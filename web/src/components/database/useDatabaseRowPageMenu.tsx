@@ -9,14 +9,14 @@ import { canPresentPage, requestPresentation } from "@/lib/pageSlides";
 import { useProductToast } from "@/lib/productToast";
 import { mutateDatabaseRowPagePermission, readDatabaseRowPagePermissions } from "@/databaseRowPageApi";
 import type { DatabaseRowPagePermissions } from "@/databaseRowPageWire.generated";
-import { pageLayoutCommentsChange, pageLayoutCommentsStyle, saveDatabasePageLayoutComments, useDatabasePageLayout } from "@/lib/databasePageLayout";
+import { pageLayoutCommentsChange, pageLayoutCommentsStyle, pageLayoutFailure, saveDatabasePageLayoutComments, useDatabasePageLayout } from "@/lib/databasePageLayout";
 import type { DatabaseRowNotificationLevel } from "@/notificationSettingsApi";
 import type { Session } from "@/types";
 import { readEveryWindow } from "@/lib/listWindows";
 import { publicMutationService } from "@/lib/publicMutationService";
 import { requestReadLogDialog } from "@/lib/readLog";
 import { requestSendItemDialog } from "@/lib/rowSend";
-import { requestPageUndo } from "../editor/pageUndo";
+import { pageHoldsUndo, requestPageUndo } from "../editor/pageUndo";
 import { pageMenuSearchWords } from "@/lib/pageMenuSearchWords";
 import { menuCheck, menuSwitch, pageMenuItem, suggestingStop, usePageMenu, type PageMenuEntry, type PageMenuShow, type PageMenuSubmenu } from "../PageMenu";
 import { usePageThemeSubmenu } from "../PageStyleControls";
@@ -250,7 +250,7 @@ export function useDatabaseRowPageMenu({
           canPresentPage(page.id) ? item(show, "present", t("rowMenu:actions.presentationMode"), <PresentIcon size="regular" aria-hidden="true" />,
             () => { onClose(); requestPresentation({ pageId: page.id }); },
             { hint: shortcutCompactLabel("presentPage"), badge: t("rowMenu:actions.beta"), data: { "data-page-present-action": "" } }) : null,
-          readOnly || !lockRows.undo || !guestRows.undo ? null : item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />,
+          readOnly || !lockRows.undo || !pageHoldsUndo(page.id) ? null : item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />,
             () => { onClose(); requestPageUndo(page.id); }, { hint: menuKeyHint("⌘Z"), data: { "data-page-undo-action": "" } }),
           onImport && lockRows.import && offers("import") ? item(show, "import", t("rowMenu:actions.import"), <ImportIcon size="regular" aria-hidden="true" />, () => { onClose(); onImport(); },
             { disabled: readOnly, data: { "data-row-page-import": "" } }) : null,
@@ -324,7 +324,7 @@ export function useDatabaseRowPageMenu({
     onStyle: pageStyle ? (change) => pageStyle.onChange(change as PageStyleChange) : undefined,
     // The comments its database's layout shows, every page's, changed from "페이지 사용자 지정" while that database's lock holds the rest.
     layoutComments: page.layout?.lockHeld ? (change) => void saveDatabasePageLayoutComments(page.session, page.layout!.pageId, page.layout!.dataSourceId,
-      pageLayoutCommentsChange(change)).catch(() => notify(t("databaseView:toast.couldntSaveChanges"), "error")) : undefined,
+      pageLayoutCommentsChange(change)).catch((error) => notify(pageLayoutFailure(error, t("databaseView:toast.couldntSaveChanges")), "error")) : undefined,
     onCopyLink: () => void onCopyLink(),
     onCopyContents: () => void copyContents(),
     onDuplicate: onDuplicate ? () => void onDuplicate() : undefined,

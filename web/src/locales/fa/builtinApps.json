@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "جعبه‌ابزار واردکردن",
-    "description": "فضاها و یادداشت‌ها را از ابزارهای دیگر، از طریق برنامه و گزارش مهاجرت، به Leafen منتقل می‌کند: خروجی‌های Confluence، Evernote، Logseq، SiYuan و Markdown.",
+    "description": "فضاها و یادداشت‌ها را از ابزارهای دیگر با طرح و گزارش مهاجرت به Leafen منتقل می‌کند: Confluence، Evernote، Logseq، SiYuan، والت‌های Obsidian و خروجی‌های Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "ابزارهای Markdown",
-          "description": "خروجی Markdown از Bear، Joplin، Craft یا Roam"
+          "description": "یک والت Obsidian، یا خروجی Markdown از Bear، Joplin، Craft یا Roam"
         }
       }
     },

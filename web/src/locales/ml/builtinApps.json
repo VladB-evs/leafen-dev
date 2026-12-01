@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "ഇംപോർട്ട് ടൂൾബോക്സ്",
-    "description": "മറ്റ് ടൂളുകളിലെ സ്പേസുകളും കുറിപ്പുകളും മൈഗ്രേഷൻ പ്ലാനും റിപ്പോർട്ടും വഴി Leafen-ലേക്ക് കൊണ്ടുവരുന്നു: Confluence, Evernote, Logseq, SiYuan, Markdown എക്സ്പോർട്ടുകൾ.",
+    "description": "മറ്റ് ടൂളുകളിലെ സ്പേസുകളും കുറിപ്പുകളും മൈഗ്രേഷന്റെ പ്ലാനും റിപ്പോർട്ടും വഴി Leafen ലേക്ക് മാറ്റുന്നു: Confluence, Evernote, Logseq, SiYuan, Obsidian വോൾട്ടുകൾ, Markdown എക്സ്പോർട്ടുകൾ.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown ടൂളുകൾ",
-          "description": "ബിയർ, ജോപ്ലിൻ, ക്രാഫ്റ്റ് അല്ലെങ്കിൽ റോമിന്റെ Markdown എക്സ്പോർട്ട്"
+          "description": "ഒരു Obsidian വോൾട്ട്, അല്ലെങ്കിൽ Bear, Joplin, Craft, Roam എന്നിവയുടെ Markdown എക്സ്പോർട്ട്"
         }
       }
     },

@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "This invitation’s workspace has been deleted.",
   "invitationMemberAddsStopped": "This server doesn’t let workspaces add members right now, so this invitation can’t be used. Ask the server’s administrator.",
   "sessionEnded": "Your login expired or was ended. Log in again to go back to where you were.",
+  "sessionEndedDataChanged": "The server’s data changed: it was restored from a backup or replaced by another server’s, and your login ended with it. Log in again to go on.",
   "passwordWait_one": "Too many wrong passwords. Try again in {{count}} minute, or log in with a code from a logged-in device.",
   "passwordWait_other": "Too many wrong passwords. Try again in {{count}} minutes, or log in with a code from a logged-in device.",
   "passwordWaitReason": "Too many wrong passwords, so password login is paused for a while.",
@@ -123,6 +124,14 @@
     "notAllowed": "Apps can’t be connected to this workspace or the chosen pages.",
     "approveFailed": "Couldn’t allow the connection. Try again."
   },
+  "consentOrigin": {
+    "returnsTo": "When you allow it, it goes back to <host>{{host}}</host>.",
+    "returnsHere": "When you allow it, it goes back to a program on the computer that started the connection (<host>{{host}}</host>).",
+    "selfNamed": "This name is the one the app gave itself, so it isn’t verified.",
+    "trustAddress": "I know this address and trust it",
+    "publishedBy": "Its name is checked against what <host>{{host}}</host> publishes.",
+    "serverNamed": "This server’s administrator set up this app."
+  },
   "mcpConsent": {
     "loadFailed": "Couldn’t load the connection request. Connect again from your MCP client.",
     "moreWorkspacesFailed": "Couldn’t load more workspaces. Try again.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "The code ran out.",
   "agentSignInDeclined": "The login was declined in the agent.",
   "agentSignInNewCode": "Get a new code",
+  "agentSignInNumberTitle": "Enter the number from your agent",
+  "agentSignInNumberBody": "Your agent approved this login and got a 6-digit number. Enter it here, and this browser logs in.",
+  "agentSignInNumberBodyApp": "Your agent approved this login and got a 6-digit number. Enter it here, and this app logs in.",
+  "agentSignInNumberLabel": "Number",
+  "agentSignInNumberWaiting_one": "Enter it within {{count}} minute.",
+  "agentSignInNumberWaiting_other": "Enter it within {{count}} minutes.",
+  "agentSignInNumberWrong_one": "That isn’t the number your agent got. {{count}} more try.",
+  "agentSignInNumberWrong_other": "That isn’t the number your agent got. {{count}} more tries.",
+  "agentSignInNumberEnded": "A wrong number was entered five times. Get a new code and send it again.",
   "deviceFirstHint": "Get a code on a logged-in device: sidebar → workspace name → Add a device.",
   "administratorCodeHint": "If you’re an administrator with no device logged in and no agent connected, get a one-time code from the server.",
   "serverLogCodeHow": "Show how",

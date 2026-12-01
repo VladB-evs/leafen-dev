@@ -39,14 +39,16 @@ without Compose, from the repository root:
 ./scripts/run-self-hosted.sh
 ```
 
-It pulls `ghcr.io/leafen-org/leafen:latest`;
-`--image ghcr.io/leafen-org/leafen:<version>` stays on one release.
+It pulls `ghcr.io/leafen-org/leafen:latest` as published each time, as
+Compose does; `--image ghcr.io/leafen-org/leafen:<version>` stays on one
+release, and an image no registry gives (offline, or built here) runs as the
+computer has it.
 
 The published image is a release build (`LEAFEN_BUILD_TAGS=leafen_release` and
 the release's version): it trusts only the production signing keys, reads the
 update notice and sponsor list from Leafen's list address and lists the
 official app catalog. An image built from the source is a development build
-(version `0.7.0-dev`), which does none of these by itself:
+(version `0.7.1-dev`), which does none of these by itself:
 
 ```sh
 docker build -t leafen:local .
@@ -91,10 +93,15 @@ docker compose up -d
 - `LEAFEN_IMAGE` names another image or tag
   (`ghcr.io/leafen-org/leafen:<version>` stays on one release), and
   `LEAFEN_PORT` the port it is served on (`8090` by default).
-- The image's tag is `latest` by default, so that an update is one
-  `docker compose pull` with nothing to edit, and a NAS's container manager
-  sees the new version by itself (Synology's marks **Update available** only
-  for `latest`). Before an update changes how data is stored, Leafen keeps a
+- The image's tag is `latest` by default, so that a new release needs
+  nothing edited and a NAS's container manager sees it by itself
+  (Synology's marks **Update available** only for `latest`). Its
+  `pull_policy: always` has Compose ask the registry for the image each time
+  it starts the service: `docker compose up -d` runs the current release,
+  on a computer that kept an older `latest` from an earlier install too,
+  while a release's tag in `LEAFEN_IMAGE` stays on that release. Offline,
+  `docker compose up -d --pull missing` starts the copy the computer has.
+  Before an update changes how data is stored, Leafen keeps a
   copy of the data folder as it was (only the newest such copy stays), and a
   failed update says which release to go back to and how
   ([Upgrades](#upgrades)).
@@ -517,6 +524,7 @@ analytics data is sent anywhere.
 | Cloudflare's network | While a quick tunnel or your own Cloudflare tunnel is on | The tunnel `cloudflared` keeps open | Settings → Server → Access from outside |
 | Tailscale's coordination servers and relays | While the Tailscale address is on | Tailscale's own connection | Settings → Server → Access from outside |
 | `https://crt.sh`, and your own address | While your own address is on, and when you check it | Certificates issued for the address, and whether it answers | Settings → Server → Access from outside |
+| `https://acme-v02.api.letsencrypt.org` (or the authority `LEAFEN_ACME_DIRECTORY` names) | While your own address gets its certificate from Leafen: to get it, and to renew it before it ends | The address's name and a request for its certificate; the authority then checks the name on the address's HTTPS port | Settings → Server → Access from outside (HTTPS: My own proxy) |
 | `https://www.cloudflare.com`, `https://1.1.1.1`, `https://www.google.com`, `https://controlplane.tailscale.com` | When Access from outside is opened | Whether the internet and Tailscale can be reached, to suggest a way in | `LEAFEN_REACH_INTERNET_URLS`, `LEAFEN_REACH_TAILSCALE_URL` |
 | The address of a link | When a person pastes a link or an agent reads one | The page's title, picture and description for the preview, or the file | The switch below |
 | `https://api.unsplash.com` | When a person searches for a cover image, and only with `LEAFEN_UNSPLASH_ACCESS_KEY` set | The search words ([cover image search](#cover-image-search)) | Leave the key unset |
@@ -552,12 +560,14 @@ list of the sponsors funding Leafen's development current
 bundled with the release. Settings → Server → Updates turns the daily check
 off, and `LEAFEN_UPDATE_CHECK=off` for the whole deployment.
 
-`LEAFEN_SPONSOR_CREDIT=off` takes Leafen's thanks out of the app for the whole
-deployment: the workspace menu's "⭐ Support Leafen on GitHub" line (shown to
-each person until they press it once) and the sponsor list and the row of top
-sponsors at the bottom of Home, which come in an early update after the first
-release — for a company's own workspace that names no one else. There is no
-switch for it in the app.
+Settings → Server → Updates → Sponsor credit takes Leafen's thanks out of the
+app for everyone on the server: the workspace menu's "⭐ Support Leafen on
+GitHub" line (shown to each person until they press it once) and the sponsor
+list and the row of top sponsors at the bottom of Home, which come in an early
+update after the first release — for a company's own workspace that names no
+one else. It works the same in the desktop app. `LEAFEN_SPONSOR_CREDIT=off`
+turns it off for the whole deployment over that switch, which then shows off
+and says so.
 
 ## Remote access for agents
 
@@ -572,7 +582,10 @@ is reached from outside:
 - Under **Other ways**, **Use my own domain**: an https address your own
   reverse proxy or port forwarding already serves (decrypted there or on this
   server), or a tunnel of your own Cloudflare account (decrypted at
-  Cloudflare) — in Settings → Server → Access from outside.
+  Cloudflare) — in Settings → Server → Access from outside. Its **HTTPS** row
+  says who takes HTTPS there: **My own proxy** (Leafen takes no port, as an
+  address saved before stays), or **Leafen gets the certificate** (see
+  [A certificate Leafen gets itself](#a-certificate-leafen-gets-itself)).
 - **Try it for a while, no account**: a Cloudflare quick tunnel, decrypted at
   Cloudflare, whose address changes each time it starts (the people whose
   agents came through an old address are told in their inbox to connect them
@@ -801,18 +814,67 @@ IPv6, whether its router opens ports by itself). The same ways, by hand:
 - **The internet, but no Tailscale**: port forwarding on your router (or its
   automatic port opening), the server's global IPv6 address, a small VPS with
   [frp](https://github.com/fatedier/frp), or a tunnel service that works where
-  you are — and a domain name pointing there, with a certificate from Let's
-  Encrypt on your proxy. Weigh what each costs, what it exposes and how long it
-  lasts.
+  you are — and a domain name pointing there, with a certificate Leafen gets
+  itself (below) or one from Let's Encrypt on your proxy. Weigh what each
+  costs, what it exposes and how long it lasts.
 - **Rules**: HTTPS only; never open Leafen's admin pages without login;
   don't turn off security settings.
 - **Last**: make the address the server's own — "Use my own domain" in the
-  settings, `leafen address` (with `--cert`, `--key` and `--port` when the
-  server takes HTTPS itself; the files are kept in the data directory's
-  `address-tls/`), or an admin agent's `leafen_remote_access` with
-  `set_address`. The server checks it: that the name resolves, and which
-  certificate answers there, until when, and whether this computer trusts it.
-  Then open it on a phone.
+  settings, `leafen address` (with `--automatic-certificate`, or `--cert`,
+  `--key` and `--port`, when the server takes HTTPS itself; the files are kept
+  in the data directory's `address-tls/`), or an admin agent's
+  `leafen_remote_access` with `set_address` (and `automatic_certificate`, or
+  `certificate` and `key`). The server checks it: that the name resolves, and
+  which certificate answers there, until when, and whether this computer
+  trusts it. Then open it on a phone.
+
+### A certificate Leafen gets itself
+
+With **Leafen gets the certificate** (`leafen address --address
+https://wiki.example.com --automatic-certificate`, or an agent's
+`set_address` with `automatic_certificate`), only the domain is given: the
+server gets the address's certificate from Let's Encrypt, renews it before it
+ends, and takes HTTPS itself. It uses [certmagic](https://github.com/caddyserver/certmagic),
+Caddy's own, and Let's Encrypt's TLS-ALPN-01 check, which comes on the HTTPS
+port — so only outside port 443 has to reach the server, never port 80.
+Choosing it accepts Let's Encrypt's terms of service.
+
+- **What stays yours**: the domain's DNS record (pointing at the public IP of
+  the network the server is on) and the router's port forwarding (outside port
+  443 to the port the screen names). Leafen changes neither and opens no
+  router port; its automatic port opening check only looks.
+- **Hand them to an agent**: **Ask an agent** under the HTTPS row (and
+  the address window's text when Tailscale can't be used, or an admin agent's
+  `leafen_remote_access` with `own_domain`) gives an agent the two steps as a
+  goal with the values the server measured — its public and local IP, the
+  port, and what the router's own WAN address says: one router, a modem in
+  front (double NAT), or the carrier's shared IP (CGNAT, where no port
+  forward helps) — what to keep (you log in yourself; no other DNS record or
+  router setting is touched; what was added is said, and removed if it
+  stops), and the check at the end, `set_address` then `status`, whose answer
+  says whether the name, Cloudflare's proxy or the port forward is still
+  wrong. It names no router's steps, so it works on any router.
+- **The port**: on a computer, 443 on every interface (`--port` names
+  another). In a container it is the server's own port, the one
+  `compose.yaml` already publishes (`LEAFEN_PORT`, 8090 by default): the
+  server tells HTTPS from plain HTTP there by each connection's first byte, so
+  nothing is added to the container and the host's own 443 (a NAS's) is left
+  alone; forward outside 443 to that published port.
+- **A port in use**: when another program already listens on the port —
+  Caddy, nginx, a NAS's web station — Leafen doesn't take it and says which
+  program holds it, on the screen and to an agent; nothing changes. Keep the
+  address on **My own proxy** and let that program hand it on to Leafen.
+- **Kept in the data folder**: the certificate and the Let's Encrypt account
+  key are in `address-acme/` beside `address-tls/`, in the container's volume,
+  so an update or a new image keeps them. A server that was off past its
+  renewal time renews as it starts; until then the old certificate serves
+  while it is valid.
+- **While it can't be got**: the screen and an agent say why (the authority's
+  own words under Details) and Leafen asks again by itself — a minute later at
+  first, then less often; applying the address again asks at once.
+- **Another authority**: `LEAFEN_ACME_DIRECTORY` names another ACME
+  directory, such as a company's own CA, and `LEAFEN_ACME_ROOTS` a PEM file of
+  the roots its own HTTPS is trusted by.
 
 ## Server settings
 

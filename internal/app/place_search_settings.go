@@ -65,7 +65,10 @@ func effectivePlaceSearchConfig(app core.App, settings storedAdministratorSettin
 func projectAdministratorPlaceSearch(app core.App, settings storedAdministratorSettings) administratorPlaceSearchSettings {
 	stored, _ := storedPlaceSearchConfig(app, settings)
 	_, effectiveErr := effectivePlaceSearchConfig(app, settings)
-	return administratorPlaceSearchSettings{Enabled: settings.PlaceSearchEnabled, EffectiveEnabled: effectiveErr == nil, Provider: stored.Provider, Configured: settings.PlaceSearchConfigCipher != "", EnvironmentConfigured: strings.TrimSpace(os.Getenv("LEAFEN_PLACE_SEARCH_PROVIDER")) != "", EnvironmentDisabled: placeSearchEnvironmentDisabled()}
+	return administratorPlaceSearchSettings{Enabled: settings.PlaceSearchEnabled, EffectiveEnabled: effectiveErr == nil,
+		Provider: stored.Provider, Configured: settings.PlaceSearchConfigCipher != "",
+		EnvironmentConfigured: strings.TrimSpace(os.Getenv("LEAFEN_PLACE_SEARCH_PROVIDER")) != "",
+		EnvironmentDisabled:   placeSearchEnvironmentDisabled()}
 }
 func placeSearchAvailable(app core.App, settings storedAdministratorSettings, loaded bool) bool {
 	if !loaded {
@@ -104,7 +107,8 @@ func normalizePlaceSearchConfig(config *placeSearchConfig) error {
 		return invalid
 	}
 	parsed, err := url.Parse(config.Endpoint)
-	if err != nil || parsed.Host == "" || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || strings.IndexFunc(config.Endpoint, unicode.IsSpace) >= 0 {
+	if err != nil || parsed.Host == "" || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.User != nil ||
+		parsed.RawQuery != "" || parsed.Fragment != "" || strings.IndexFunc(config.Endpoint, unicode.IsSpace) >= 0 {
 		return invalid
 	}
 	host := strings.ToLower(strings.TrimSuffix(parsed.Hostname(), "."))

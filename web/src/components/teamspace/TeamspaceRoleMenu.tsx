@@ -1,11 +1,14 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, ChevronDown } from "@/icons/leafen";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
 import { useMenuButtonTrigger } from "@/lib/menuButtonTrigger";
 import { NativeActionMenu, NativeActionMenuItem } from "@/lib/nativeActionMenu";
 import { placeAround, popoverPlacementStyle, popoverRectOf, usePopoverPlacement } from "@/lib/popoverPlacement";
 import type { TeamspaceMemberRole } from "@/teamspaceWire.generated";
+import { memberOwnPageRole, memberPageRoleShown, TeamspaceMemberPageRoleList, TeamspaceMemberPageRoleRow, teamspaceMemberPageRoleChoices,
+  teamspaceMemberPageRoleEntry, type TeamspaceMemberPageRole } from "./TeamspaceMemberPageRoleMenu";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { SettingsPhoneMenuScreen } from "@/components/settings/SettingsPhoneMenuScreen";
 import { SettingsTouchMenuWindow } from "@/components/settings/SettingsTouchMenuWindow";
@@ -21,14 +24,33 @@ const ROLES: TeamspaceMemberRole[] = ["owner", "member"];
  * open the whole "역할 선택" screen a workspace member's role opens there
  * (SettingsPhoneMenuScreen), its removal red; on a touch screen wider than
  * a phone, the window in the screen's middle a workspace member's role
- * opens there (SettingsTouchMenuWindow, as WorkspaceMemberRoleTouchWindow). */
-export function TeamspaceRoleMenu({ value, disabled, compact = false, label, rolesLocked = false, openRole, onChange, onRemove, removeDisabled }: {
+ * opens there (SettingsTouchMenuWindow, as WorkspaceMemberRoleTouchWindow).
+ * Where no one can be removed (a default teamspace's members), "제거" stays
+ * dimmed and says why in the tip beside it, in one line as Notion's (dimmedRowTip;
+ * seen 2026-12-01 in Chrome, two tabs at different times). The last owner's
+ * row dims "팀스페이스 멤버" too, its reason beside it up to 300px wide, as
+ * Notion's only owner's own row (seen 2026-12-01 in Chrome, in a default
+ * and another teamspace, two tabs at different times). A member's row its
+ * owners change ends with their own role on the teamspace's pages
+ * (TeamspaceMemberPageRoleRow); while they have one, the button shows it
+ * after "개별 ·", as Notion's "커스텀 • 편집 허용" (seen 2026-12-01), and
+ * "팀스페이스 멤버" gives them the members' role again. A phone's screen and
+ * a touch screen's window end the same way, their row opening the roles in
+ * a screen of their own (teamspaceMemberPageRoleEntry). */
+export function TeamspaceRoleMenu({ value, disabled, compact = false, label, rolesLocked = false, openRole, onChange, onRemove, removeLocked,
+  demoteLocked, pageRole }: {
   value: TeamspaceMemberRole; disabled: boolean; compact?: boolean; label?: string;
   /** Shows the roles without letting them change, for one who may only remove. */
   rolesLocked?: boolean;
   /** The one role still chosen while the rest are locked: a workspace owner's own "팀스페이스 소유자". */
   openRole?: TeamspaceMemberRole;
-  onChange(role: TeamspaceMemberRole): void; onRemove?(): void; removeDisabled?: boolean;
+  onChange(role: TeamspaceMemberRole): void; onRemove?(): void;
+  /** Why "제거" can't remove here: it stays dimmed, saying so beside it. */
+  removeLocked?: string;
+  /** Why "팀스페이스 멤버" can't be chosen for this owner: dimmed, saying so beside it. */
+  demoteLocked?: string;
+  /** A member's own role on the teamspace's pages, for one who may change it. */
+  pageRole?: TeamspaceMemberPageRole;
 }) {
   const { t } = useTranslation(["teamspaceDialog", "workspaceSettingsDialog"]);
   const trigger = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
@@ -36,45 +58,66 @@ export function TeamspaceRoleMenu({ value, disabled, compact = false, label, rol
   const placement = usePopoverPlacement(menu, state.isOpen ? (size, viewport) => placeAround(
     popoverRectOf(trigger.current) ?? { top: 0, bottom: 0, left: 0, right: 0 }, size, viewport, { align: "start", gap: 0 },
   ) : null, [state.isOpen], undefined, { kind: "menu", onEscape: state.close, onOutsidePress: state.close,
-    inside: () => [trigger.current], canRestoreFocus: () => !disabled });
+    inside: () => [trigger.current, document.querySelector("[data-teamspace-page-role-menu]")], canRestoreFocus: () => !disabled });
   const name = (role: TeamspaceMemberRole) => t(role === "owner" ? "memberList.ownerRole" : "memberList.memberRole");
+  // A role row is dimmed where the person may not change roles, or where the last owner would go.
+  const roleLocked = (role: TeamspaceMemberRole) => rolesLocked && role !== value && role !== openRole
+    || role === "member" && value === "owner" && Boolean(demoteLocked);
   const { phone, touch } = useSidebarLayout(true);
-  const [screenOpen, setScreenOpen] = useState(false);
+  const [screenOpen, setScreenOpen] = useState(false), [pageScreenOpen, setPageScreenOpen] = useState(false);
+  const [list, setList] = useState<{ row: HTMLElement; at: HTMLElement | null } | null>(null);
+  // The roles beside the menu go with it.
+  useEffect(() => { if (!state.isOpen) setList(null); }, [state.isOpen]);
+  // A member's own role, while it is higher than the members': "팀스페이스 멤버" is then not theirs.
+  const own = value === "member" ? memberOwnPageRole(pageRole) : null;
+  const chosen = (role: TeamspaceMemberRole) => value === role && !(role === "member" && own);
+  const choose = (role: TeamspaceMemberRole) => { if (!chosen(role)) onChange(role); };
+  const shown = own ? <><span className={styles.customMark}>{t("memberList.customRole")}</span><span>{t(`pageRoles.${own}`)}</span></>
+    : <span>{name(value)}</span>;
   if (phone || touch) {
     const Choice = phone ? SettingsPhoneMenuScreen : SettingsTouchMenuWindow;
     return <>
       <button type="button" className={compact ? styles.roleButtonCompact : styles.roleButton} aria-label={label ?? name(value)}
         aria-haspopup="dialog" aria-expanded={screenOpen} disabled={disabled} data-teamspace-role={value} onClick={() => setScreenOpen(true)}>
-        <span>{name(value)}</span><ChevronDown size="tiny" aria-hidden="true" />
+        {shown}<ChevronDown size="tiny" aria-hidden="true" />
       </button>
       {screenOpen ? <Choice title={t("workspaceSettingsDialog:memberRoleMenuTitle")} label={label ?? name(value)}
-        current={value} close={() => setScreenOpen(false)}
+        current={own ? "page-role" : value} close={() => setScreenOpen(false)}
         data={phone ? { "data-teamspace-role-screen": "" } : { "data-teamspace-role-window": "" }}
-        rows={[...ROLES.map((role) => ({ key: role, label: name(role), disabled: rolesLocked && role !== value && role !== openRole,
+        rows={[...ROLES.map((role) => ({ key: role, label: name(role), disabled: roleLocked(role),
           description: t(role === "owner" ? "memberList.ownerRoleDescription" : "memberList.memberRoleDescription"),
-          data: { "data-teamspace-role-option": role }, run: () => { if (role !== value) onChange(role); } })),
-        ...(onRemove ? [{ key: "remove", label: t("memberList.remove"), danger: true, separatorBefore: false, disabled: removeDisabled,
-          data: { "data-teamspace-role-remove": "" }, run: onRemove }] : [])]} /> : null}
+          data: { "data-teamspace-role-option": role }, run: () => choose(role) })),
+        ...(onRemove ? [{ key: "remove", label: t("memberList.remove"), danger: true, separatorBefore: false, disabled: Boolean(removeLocked),
+          data: { "data-teamspace-role-remove": "" }, run: onRemove }] : []),
+        // Their own role on the teamspace's pages, as the computer's menu ends (teamspaceMemberPageRoleEntry).
+        ...(pageRole && value === "member" ? [teamspaceMemberPageRoleEntry(pageRole, () => setPageScreenOpen(true))] : [])]} /> : null}
+      {pageScreenOpen && pageRole ? <Choice title={t("memberList.pageRole")} label={t("memberList.pageRoleMenu")}
+        current={memberPageRoleShown(pageRole)} close={() => setPageScreenOpen(false)} rows={teamspaceMemberPageRoleChoices(pageRole)}
+        data={phone ? { "data-teamspace-page-role-screen": "" } : { "data-teamspace-page-role-window": "" }} /> : null}
     </>;
   }
   return <>
     <button {...buttonProps} ref={trigger} className={compact ? styles.roleButtonCompact : styles.roleButton} aria-label={label ?? name(value)}
-      data-teamspace-role={value}>
-      <span>{name(value)}</span><ChevronDown size="tiny" aria-hidden="true" />
+      data-teamspace-role={value} data-teamspace-page-role={own ?? undefined}>
+      {shown}<ChevronDown size="tiny" aria-hidden="true" />
     </button>
     {state.isOpen ? createPortal(<div ref={menu} className={styles.roleMenu} data-role-menu={compact ? "invite" : "member"}
       style={{ ...popoverPlacementStyle(placement), position: "fixed", right: "auto", bottom: "auto" }}>
       <NativeActionMenu {...menuProps} aria-label={label ?? name(value)} autoFocus={autoFocus}>
-        {ROLES.map((role) => <NativeActionMenuItem id={role} key={role} role="menuitemradio" aria-checked={value === role} aria-label={name(role)}
-          disabled={rolesLocked && role !== value && role !== openRole}
-          onClick={() => { state.close(); if (role !== value) onChange(role); }}>
+        {ROLES.map((role) => <NativeActionMenuItem id={role} key={role} role="menuitemradio" aria-checked={chosen(role)} aria-label={name(role)}
+          disabled={roleLocked(role)} {...(role === "member" && value === "owner" ? dimmedRowTip(demoteLocked) : {})}
+          onClick={() => { state.close(); choose(role); }}>
           <span className={styles.roleText}><span>{name(role)}</span>
             <span>{t(role === "owner" ? "memberList.ownerRoleDescription" : "memberList.memberRoleDescription")}</span></span>
-          {value === role ? <CheckIcon className={`${styles.roleCheck} ${styles.roleCheckTop}`} size="small" aria-hidden="true" /> : null}
+          {chosen(role) ? <CheckIcon className={`${styles.roleCheck} ${styles.roleCheckTop}`} size="small" aria-hidden="true" /> : null}
         </NativeActionMenuItem>)}
-        {onRemove ? <NativeActionMenuItem id="remove" className={styles.roleRemove} disabled={removeDisabled}
+        {onRemove ? <NativeActionMenuItem id="remove" className={styles.roleRemove} disabled={Boolean(removeLocked)} {...dimmedRowTip(removeLocked, "widest")}
           onClick={() => { state.close(); onRemove(); }}>{t("memberList.remove")}</NativeActionMenuItem> : null}
+        {pageRole && value === "member" ? <TeamspaceMemberPageRoleRow pageRole={pageRole} open={Boolean(list)}
+          onOpen={(row, at) => setList({ row, at })} /> : null}
       </NativeActionMenu>
+      {list && pageRole ? <TeamspaceMemberPageRoleList row={list.row} at={list.at} pageRole={pageRole} onClose={() => setList(null)}
+        onChoose={(role) => { setList(null); state.close(); pageRole.onChoose(role); }} /> : null}
     </div>, document.body) : null}
   </>;
 }

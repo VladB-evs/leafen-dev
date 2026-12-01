@@ -224,7 +224,9 @@ func appPersonCatalogRoute(event *core.RequestEvent) error {
 			Name: entry.Name, Summary: entry.Summary, Developer: entry.Developer, Category: entry.Category, Reviewed: entry.Reviewed,
 			Network: entry.Network, Risk: entry.Risk, Featured: entry.Featured,
 			Allowed: settings.InstallPolicy == "allowlist" && allowed[entry.ID] == entry.CatalogID,
-			Request: requests[entry.ID], Usable: slugs[entry.ID] != "", Slug: slugs[entry.ID], FullPage: fullPages[entry.ID], Installed: installed[entry.ID], InTrash: inTrash[entry.ID], Stopped: stopped[entry.ID],
+			Request: requests[entry.ID], Usable: slugs[entry.ID] != "", Slug: slugs[entry.ID],
+			FullPage: fullPages[entry.ID], Installed: installed[entry.ID], InTrash: inTrash[entry.ID],
+			Stopped:     stopped[entry.ID],
 			Unavailable: unavailable(entry.ID, slugs[entry.ID] != "", stopped[entry.ID])})
 	}
 	// An app installed from a file is on no list, nor is one its catalog
@@ -235,10 +237,14 @@ func appPersonCatalogRoute(event *core.RequestEvent) error {
 		}
 		listed[entry.Install.AppID] = true
 		manifest := entry.Manifest
-		answer.Apps = append(answer.Apps, appPersonCatalogEntryWire{IconURL: appIconURL(event.App, entry.Install, manifest), ID: entry.Install.AppID, Name: appTextOrEmpty(manifest.Name), Summary: appTextOrEmpty(manifest.Description),
-			Developer: manifest.Developer.Name, Category: manifest.Category, Network: appManifestNetworkKind(manifest), Risk: appManifestRisk(manifest),
-			Usable: slugs[entry.Install.AppID] != "", Slug: entry.Install.Slug, FullPage: fullPages[entry.Install.AppID], Installed: installed[entry.Install.AppID],
-			Stopped: stopped[entry.Install.AppID], Unavailable: unavailable(entry.Install.AppID, slugs[entry.Install.AppID] != "", stopped[entry.Install.AppID])})
+		answer.Apps = append(answer.Apps,
+			appPersonCatalogEntryWire{IconURL: appIconURL(event.App, entry.Install, manifest), ID: entry.Install.AppID,
+				Name: appTextOrEmpty(manifest.Name), Summary: appTextOrEmpty(manifest.Description),
+				Developer: manifest.Developer.Name, Category: manifest.Category, Network: appManifestNetworkKind(manifest), Risk: appManifestRisk(manifest),
+				Usable: slugs[entry.Install.AppID] != "", Slug: entry.Install.Slug,
+				FullPage: fullPages[entry.Install.AppID], Installed: installed[entry.Install.AppID],
+				Stopped:     stopped[entry.Install.AppID],
+				Unavailable: unavailable(entry.Install.AppID, slugs[entry.Install.AppID] != "", stopped[entry.Install.AppID])})
 	}
 	return event.JSON(http.StatusOK, answer)
 }
@@ -398,6 +404,10 @@ func appConsentNeeded(app core.App, install storedAppInstall, personID string) (
 	if err != nil {
 		return nil, err
 	}
+	// The same approvals as the version they agreed to: nothing to agree to again.
+	if carried, err := carryAppConsent(app, install, manifest, personID, consented); err != nil || carried {
+		return nil, err
+	}
 	previous, err := appConsentedPermissions(app, install.AppID, consented)
 	if err != nil {
 		return nil, err
@@ -405,31 +415,6 @@ func appConsentNeeded(app core.App, install storedAppInstall, personID string) (
 	return &appConsentWire{AppID: manifest.ID, Name: manifest.Name, Developer: manifest.Developer.Name, Permissions: appPackagePermissions(app, install.PackageHash, manifest),
 		PermissionsHash: install.PermissionsHash, InstallID: install.ID, Slug: install.Slug, PreviousPermissions: previous,
 		Builtin: appInstallBuiltin(app, install)}, nil
-}
-
-// appConsentedPermissions is the list a person agreed to, from the version of
-// the app whose permissions match their consent, so agreeing again marks what
-// is new (2026-11-05: it said only that something changed). Nil when that
-// version is no longer kept.
-func appConsentedPermissions(app core.App, appID, consented string) ([]appPermissionWire, error) {
-	hashes := []string{}
-	if err := app.DB().NewQuery(`SELECT [[hash]] FROM {{leafen_app_packages}} WHERE [[app_id]] = {:app} ORDER BY [[created]] DESC`).
-		Bind(dbx.Params{"app": appID}).Column(&hashes); err != nil {
-		return nil, err
-	}
-	for _, hash := range hashes {
-		_, manifest, err := loadAppPackage(app, hash)
-		if storageFailure(err) {
-			return nil, err
-		}
-		if err != nil {
-			continue
-		}
-		if appPermissionsHash(manifest) == consented {
-			return appPackagePermissions(app, hash, manifest), nil
-		}
-	}
-	return nil, nil
 }
 
 func appConsentRoute(event *core.RequestEvent) error {

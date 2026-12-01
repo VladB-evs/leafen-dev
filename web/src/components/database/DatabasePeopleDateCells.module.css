@@ -57,15 +57,6 @@
   color: var(--text-default);
   outline: none;
 }
-/* A page's pinned property keeps no room for it, as Notion's draws none
-   (seen 2026-11-06): the value is pressed anywhere to change, and the
-   trigger stays for the keyboard over the value's end. */
-:global([data-row-pinned-property]) .propertyCellEditTrigger {
-  position: absolute;
-  top: 50%;
-  inset-inline-end: 0;
-  transform: translateY(-50%);
-}
 .personChips > .cellEmpty,
 .filesChips > .cellEmpty,
 .relationChips > .cellEmpty,

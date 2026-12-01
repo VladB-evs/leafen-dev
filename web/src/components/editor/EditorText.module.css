@@ -232,13 +232,29 @@
    block's top, a heading 1, 2, 3 and 4 there 55, 47.2, 42 and 39.4px tall
    (79, 67.2, 58 and 51.4 on the page), a toggle heading as its heading. A
    heading further down, or first in a toggle or a quote, keeps it. */
-:is(.column > * > * > :global(.node-nativeChildren) > * > * > *, .blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > * > *) > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"], [data-type="heading_2"], [data-type="toggle_heading_2"]) {
+:is(.column > * > * > :global(.node-nativeChildren) > * > * > *,
+  .blockRow[data-type="callout"] > .blockBody > * > *
+    > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+    > .calloutChildren > * > *)
+  > :global(.node-nativeBlock):first-child > * > .blockGroup
+  > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"], [data-type="heading_2"],
+    [data-type="toggle_heading_2"]) {
   margin-top: -2px;
 }
-:is(.column > * > * > :global(.node-nativeChildren) > * > * > *, .blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > * > *) > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"]) {
+:is(.column > * > * > :global(.node-nativeChildren) > * > * > *,
+  .blockRow[data-type="callout"] > .blockBody > * > *
+    > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+    > .calloutChildren > * > *)
+  > :global(.node-nativeBlock):first-child > * > .blockGroup
+  > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"]) {
   margin-top: 0;
 }
-:is(.column > * > * > :global(.node-nativeChildren) > * > * > *, .blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > * > *) > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_4"], [data-type="toggle_heading_4"]) {
+:is(.column > * > * > :global(.node-nativeChildren) > * > * > *,
+  .blockRow[data-type="callout"] > .blockBody > * > *
+    > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+    > .calloutChildren > * > *)
+  > :global(.node-nativeBlock):first-child > * > .blockGroup
+  > .blockRow:is([data-type="heading_4"], [data-type="toggle_heading_4"]) {
   margin-top: -4px;
 }
 

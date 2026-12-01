@@ -1,6 +1,12 @@
 {
   "title": "Ingiza",
   "close": "Funga uingizaji",
+  "newPageQuestion": {
+    "title": "Ilete kama ukurasa mpya?",
+    "body": "Faili haziingii moja kwa moja kwenye ukurasa wa hifadhidata, kwa hivyo huja kama ukurasa mpya.",
+    "yes": "Ndiyo, endelea",
+    "here": "Ingiza hapa"
+  },
   "navAria": "Vyanzo vya uingizaji",
   "file": "Faili",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "vizuizi {{blocks}}",
     "scanContinues": "Unaweza kufunga dirisha hili. Leafen inaendelea kusoma Notion; lifungue tena ili kuona kinachohamia.",
     "scanFailed": "Usomaji wa Notion umesimama. Angalia muunganisho na uanze tena.",
+    "stopScan": "Simamisha uchanganuzi",
+    "scanStopped": "Umesimamisha skani.",
+    "scanStoppedLead": "Ili kuhamisha kurasa au hifadhidata chache tu, rudi nyuma na uzichague: utafutaji huzipata hata zikiwa ndani kiasi gani, na skani husoma zile tu.",
+    "scanStoppedAgent": "Mwambie wakala wako ahamishe kurasa au hifadhidata zipi: huanza tena na hizo tu, na skani husoma hizo tu.",
     "reading": "Inasoma rasimu…",
     "draftTitle": "Ingiza kama ilivyo",
     "draftLead": "Kila kitu huingizwa kama kilivyo katika Notion. Angalia kinachohama na kinapokwenda.",
@@ -802,6 +812,7 @@
     "findMore": "Programu za kuhamisha kutoka zana zingine",
     "findFirst": "Programu za kuhamisha kutoka zana kama Obsidian",
     "scanning": "Inasoma kifurushi cha {{name}}…",
+    "scanContinues": "Unaweza kufunga dirisha hili. Leafen inaendelea kusoma kifurushi cha {{name}}; kifungue tena ili kuona kinachohamishwa.",
     "scanFailed": "Usomaji wa kifurushi umesimama. Kitume tena kutoka kwenye programu.",
     "draftLead": "Inahamisha kila kitu kama kilivyokuja kutoka {{name}}. Angalia kile kinachohamishwa na mahali kinapoenda.",
     "filesSkipped_one": "Faili {{count}} haikuweza kuhamishwa.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "Inakili faili {{count}} kutoka {{name}}",
     "phaseCopying_other": "Inakili faili {{count}} kutoka {{name}}",
     "phaseChangesLater": "Kila kitu kutoka uhamishaji wa mwisho uliokamilika ({{time}}) kiko hapa; kusoma kunapoisha, ni kile kilichobadilika katika {{name}} pekee kitakachobadilika.",
+    "phaseVerifying": "Inakilinganisha na {{name}}…",
+    "retryGoesOn": "Kujaribu tena kunaendelea kutoka hatua hii, na hakuna kilichotangulia kinachosomwa tena kutoka {{name}}.",
+    "canceledLead": "Kilichoundwa hadi sasa hakionekani kwenye nafasi ya kazi. Kuingiza tena kunasoma {{name}} tena tangu mwanzo na hakutengenezi mara mbili kile kilichohamishwa tayari.",
+    "canceledAgainLead": "Kilichohamishwa na mizunguko ya awali kinabaki kwenye nafasi ya kazi. Kurasa na vitalu ambavyo mzunguko huu umekwisha kuviweka sawa na {{name}} vinabaki kama ulivyovibadilisha, na kurasa zilizokuwa zikitengenezwa hazionekani. Kuingiza tena kunasoma {{name}} tena tangu mwanzo na hakutengenezi mara mbili kile kilichohamishwa tayari.",
+    "stages": {
+      "read": "Kusoma {{name}}",
+      "rerun": "Kuweka na kuondoa vitalu vilivyohamishwa au kufutwa kwenye {{name}}",
+      "verify": "Kuilinganisha na {{name}}",
+      "finish": "Kukamilisha violezo na historia ya safu"
+    },
     "failure": {
       "file": "Faili kutoka {{name}} haikuweza kunakiliwa. Jaribu tena; ikiendelea kushindwa, usijumuishe faili hilo na utume tena kutoka kwenye programu.",
       "people": "Kuoanisha watu wa {{name}} na wanachama kumesimama. Jaribu tena kutoka Mipangilio → Ingiza."

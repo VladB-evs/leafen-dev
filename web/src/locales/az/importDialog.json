@@ -1,6 +1,12 @@
 {
   "title": "İdxal",
   "close": "İdxalı bağla",
+  "newPageQuestion": {
+    "title": "Yeni səhifə kimi gətirilsin?",
+    "body": "Fayllar birbaşa verilənlər bazasının səhifəsinə yerləşmir, buna görə də yeni səhifə kimi gətirilir.",
+    "yes": "Bəli, davam edin",
+    "here": "Buraya idxal edin"
+  },
   "navAria": "İdxal mənbələri",
   "file": "Fayl",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "{{blocks}} blok",
     "scanContinues": "Bu pəncərəni bağlaya bilərsiniz. Leafen Notion-u oxumağa davam edir; nəyin köçürüləcəyini görmək üçün onu yenidən açın.",
     "scanFailed": "Notion oxunması dayandı. Bağlantınızı yoxlayın və yenidən başlayın.",
+    "stopScan": "Skanı dayandırın",
+    "scanStopped": "Skanı dayandırdınız.",
+    "scanStoppedLead": "Yalnız bəzi səhifələri və ya verilənlər bazalarını köçürmək üçün geri qayıdın və onları seçin: axtarış onları nə qədər dərin olsalar da tapır və skan yalnız onları oxuyur.",
+    "scanStoppedAgent": "Agentinizə hansı səhifələri və ya verilənlər bazalarını köçürəcəyini deyin: o, yalnız onlarla yenidən başlayır və skan yalnız onları oxuyur.",
     "reading": "Qaralama oxunur…",
     "draftTitle": "Olduğu kimi idxal",
     "draftLead": "Hər şey Notionda olduğu kimi idxal olunur. Nəyin köçdüyünü və hara getdiyini yoxlayın.",
@@ -802,6 +812,7 @@
     "findMore": "Digər alətlərdən köçürən tətbiqlər",
     "findFirst": "Obsidian kimi alətlərdən köçürən tətbiqlər",
     "scanning": "{{name}} paketi oxunur…",
+    "scanContinues": "Bu pəncərəni bağlaya bilərsiniz. Leafen {{name}} paketini oxumağa davam edir; nələrin köçürüləcəyini görmək üçün onu yenidən açın.",
     "scanFailed": "Paketin oxunması dayandı. Tətbiqdən yenidən göndərin.",
     "draftLead": "Hər şeyi {{name}} tətbiqindən gəldiyi kimi köçürür. Nəyin köçürüldüyünü və hara getdiyini yoxlayın.",
     "filesSkipped_one": "{{count}} fayl köçürülə bilmədi.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "{{name}} mənbəsindən {{count}} fayl kopyalanır",
     "phaseCopying_other": "{{name}} mənbəsindən {{count}} fayl kopyalanır",
     "phaseChangesLater": "Son tamamlanmış köçürməyə ({{time}}) qədər hər şey buradadır; oxuma bitdikdən sonra yalnız {{name}} daxilində dəyişmiş olanlar dəyişdirilir.",
+    "phaseVerifying": "{{name}} ilə müqayisə edilir…",
+    "retryGoesOn": "Yenidən cəhd bu addımdan davam edir; bundan əvvəlki heç bir şey {{name}} mənbəyindən yenidən oxunmur.",
+    "canceledLead": "İndiyə qədər yaratdıqları iş sahəsində görünmür. Yenidən idxal etmək {{name}} mənbəyini əvvəldən oxuyur və artıq köçürdüklərini ikinci dəfə yaratmır.",
+    "canceledAgainLead": "Əvvəlki icraların köçürdükləri iş sahəsində qalır. Bu icranın artıq {{name}} ilə uyğunlaşdırdığı səhifələr və bloklar onun dəyişdirdiyi kimi qalır, yaratmaqda olduğu səhifələr isə görünmür. Yenidən idxal etmək {{name}} mənbəyini əvvəldən oxuyur və artıq köçürdüklərini ikinci dəfə yaratmır.",
+    "stages": {
+      "read": "{{name}} oxunur",
+      "rerun": "{{name}} mənbəyində köçürülmüş və ya silinmiş blokların yerləşdirilməsi və çıxarılması",
+      "verify": "{{name}} ilə yoxlanılır",
+      "finish": "şablonlar və sətirlərin tarixçəsi tamamlanır"
+    },
     "failure": {
       "file": "{{name}} mənbəsindən bir fayl kopyalana bilmədi. Yenidən cəhd edin; problem davam edərsə, faylı daxil etməyin və onu tətbiqdən yenidən göndərin.",
       "people": "{{name}} mənbəsindəki şəxslərin üzvlərlə uyğunlaşdırılması dayandı. Tənzimləmələr → İdxal bölməsindən yenidən cəhd edin."

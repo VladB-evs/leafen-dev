@@ -1,11 +1,10 @@
 import type { GraphProperty, GraphRow } from "@/contentGraph";
 import type { Page } from "@/lib/types";
 import { graphRowPageTimes } from "./galleryViewModel";
-import { formatNumberForProperty, numberInputText, parseNumberInput } from "./numberFormat";
+import { formatNumberForProperty } from "./numberFormat";
 import { graphRowPropertySpans, graphRowTitleSpans } from "./richTextCellModel";
 
-// A table row read as a page, and a cell's plain editor where no property cell
-// draws it (TableGrid).
+// A table row read as a page, and a value no property cell draws (TableGrid).
 
 function displayValue(row: GraphRow, property: GraphProperty) {
   const value = row.values[property.id]?.value;
@@ -48,36 +47,18 @@ function readRowPage(row: GraphRow, title: GraphProperty | undefined, workspaceI
   };
 }
 
-export function fallbackEditor({
-  property,
-  readOnly,
-  row,
-  staticReadOnlySemantics,
-  onCellValue,
-}: {
+/**
+ * A value no property cell draws, read only. Every cell of a table that may
+ * be edited is its property's cell (TableGridRow: every value type has one,
+ * and the table has its cells' ways whenever it may be edited), whose rules
+ * a value is changed by — a number's word refused there, as Notion's — so
+ * nothing here edits a value past them.
+ */
+export function undrawnCellValue({ property, row, staticReadOnlySemantics }: {
   property: GraphProperty;
-  readOnly: boolean;
   row: GraphRow;
   staticReadOnlySemantics: boolean;
-  onCellValue(row: GraphRow, property: GraphProperty, value: unknown): void;
 }) {
   const value = row.values[property.id]?.value;
-  if (readOnly) return <span aria-label={staticReadOnlySemantics ? undefined : property.name}>{property.type === "number" ? formatNumberForProperty(value, property) : displayValue(row, property)}</span>;
-  if (property.type === "checkbox") {
-    return <input type="checkbox" aria-label={property.name} checked={Boolean(value)} onChange={(event) => onCellValue(row, property, event.target.checked)} />;
-  }
-  const inputType = property.type === "date" ? "date" : property.type === "email" ? "email" : property.type === "url" ? "url" : "text";
-  return (
-    <input
-      key={`${row.id}:${property.id}:${String(value ?? "")}`}
-      aria-label={property.name}
-      defaultValue={property.type === "number" ? numberInputText(value, property) : displayValue(row, property)}
-      type={inputType}
-      inputMode={property.type === "number" ? "decimal" : undefined}
-      onBlur={(event) => {
-        const next = property.type === "number" ? parseNumberInput(event.target.value, property) : event.target.value;
-        if (next !== undefined) onCellValue(row, property, next);
-      }}
-    />
-  );
+  return <span aria-label={staticReadOnlySemantics ? undefined : property.name}>{property.type === "number" ? formatNumberForProperty(value, property) : displayValue(row, property)}</span>;
 }

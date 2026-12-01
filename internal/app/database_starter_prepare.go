@@ -207,7 +207,9 @@ func prepareDatabaseStarter(template databaseStarterTemplate, pageID string, inp
 	}
 	for _, template := range template.Templates {
 		id, name, title, icon, position, isDefault := template.ID, template.Name, template.Title, template.Icon, template.Position, template.IsDefault
-		operation := databaseToolbarConfigMutationOperation{Kind: "createTemplate", TemplateID: &id, Name: &name, Title: &title, Icon: &icon, Position: &position, IsDefault: &isDefault, Properties: template.Properties, PropertySpans: template.PropertySpans, Blocks: template.Blocks}
+		operation := databaseToolbarConfigMutationOperation{Kind: "createTemplate", TemplateID: &id, Name: &name,
+			Title: &title, Icon: &icon, Position: &position, IsDefault: &isDefault, Properties: template.Properties,
+			PropertySpans: template.PropertySpans, Blocks: template.Blocks}
 		if !validDatabaseToolbarTemplateCreate(operation) {
 			return result, databaseStarterInvalid()
 		}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAttemptNotice } from "@/lib/useNoticeFor";
 import { useTranslation } from "react-i18next";
-import { request } from "@/apiTransport";
+import { LeafenApiError, request } from "@/apiTransport";
 import { refreshRuntimeConfig } from "@/lib/runtimeConfigService";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import { tunnelChangeMessage } from "@/components/remoteAccess/remoteAddressPrompt";
@@ -19,11 +19,12 @@ import { useServerSettingsFollow } from "@/lib/serverSettingsEvents";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { ReadFailed } from "../ReadFailed";
 import { QuickAddressNote } from "../remoteAccess/QuickAddressNote";
+import { AddressCertificateChoice, AddressCertificateState, addressCertificateOf, type AddressCertificate, type AddressCertificateStatus } from "./AdministratorTunnelCertificate";
 
 type TunnelMode = "off" | "tailscale" | "address" | "quick" | "token";
 
 /** The server's tunnel as the server tells it; the token itself never comes back. */
-type TunnelStatus = {
+type TunnelStatus = AddressCertificateStatus & {
   mode: TunnelMode;
   address: string;
   hasToken: boolean;
@@ -98,6 +99,7 @@ export function AdministratorTunnel({ session }: { session: Session }) {
   const [mode, setMode] = useState<TunnelMode>("off");
   const [token, setToken] = useState("");
   const [address, setAddress] = useState("");
+  const [certificate, setCertificate] = useState<AddressCertificate>("proxy");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useAttemptNotice<string>(mode, token, address);
   // The own address refused when applied: its field is marked with the line (rejected-entry focus).
@@ -124,6 +126,7 @@ export function AdministratorTunnel({ session }: { session: Session }) {
       if (!next) return;
       setMode(next.mode);
       setAddress(next.address);
+      setCertificate(addressCertificateOf(next));
     });
   }, [read]);
   useEffect(() => { readFirst(); }, [readFirst]);
@@ -132,16 +135,18 @@ export function AdministratorTunnel({ session }: { session: Session }) {
   // another tab, from the command line, or coming up or going down by itself
   // (lib/serverSettingsEvents.ts): its state is read again in place, and the
   // way and address too unless the person is choosing others here.
-  const shown = useRef({ status, mode, address, busy });
-  shown.current = { status, mode, address, busy };
+  const shown = useRef({ status, mode, address, certificate, busy });
+  shown.current = { status, mode, address, certificate, busy };
   useServerSettingsFollow(() => {
     const before = shown.current;
     if (before.busy) return;
     void read().then((next) => {
-      const untouched = !before.status || (before.mode === before.status.mode && before.address === before.status.address);
+      const untouched = !before.status || (before.mode === before.status.mode && before.address === before.status.address
+        && before.certificate === addressCertificateOf(before.status));
       if (!next || !untouched || shown.current.busy) return;
       setMode(next.mode);
       setAddress(next.address);
+      setCertificate(addressCertificateOf(next));
     });
   });
 
@@ -213,16 +218,22 @@ export function AdministratorTunnel({ session }: { session: Session }) {
     setAddressRefused(false);
     if (next === "tailscale") outside.prepare();
     try {
-      const body = next === "token" ? { mode: next, token, address } : next === "address" ? { mode: next, address } : { mode: next };
+      // Your own address says its certificate; files given elsewhere are kept by saying none.
+      const body = next === "token" ? { mode: next, token, address }
+        : next === "address" ? { mode: next, address, ...(certificate === "own" ? {} : { certificate: certificate === "automatic" ? "automatic" : "none" }) }
+          : { mode: next };
       setStatus(await request<TunnelStatus>("/admin/tunnel", { method: "PUT", body: JSON.stringify(body) }, session));
       setMode(next);
       setToken("");
     } catch (failure) {
       outside.settle();
-      setAddressRefused(next === "address");
+      // A port refused leaves the address as it was given: its field isn't marked.
+      setAddressRefused(next === "address" && !(failure instanceof LeafenApiError && failure.code === "LEAFEN_SERVER_TUNNEL_PORT_UNAVAILABLE"));
       // Off refused, the choice goes back to what still runs, so the row never says off while it is on.
       if (next === "off" && status) setMode(status.mode);
       setError(tunnelChangeMessage(failure, t, next === "address" || next === "token" ? next : "other"));
+      // A port another program holds is read back with its program, the setting as it was.
+      if (next === "address") void read();
     } finally {
       setBusy(false);
     }
@@ -306,18 +317,24 @@ export function AdministratorTunnel({ session }: { session: Session }) {
               onChange={(event) => { setAddress(event.target.value); setAddressRefused(false); }}
               {...(error && addressRefused ? { "aria-invalid": true as const, "aria-describedby": "tunnel-error" } : {})} />
           </SettingField>
+          <AddressCertificateChoice session={session} status={status} address={address} value={certificate} disabled={busy} onChange={setCertificate} />
         </div>
       ) : null}
       {status?.mode === "address" && status.address ? (
         <p className={styles.organizationMeta} data-tunnel-own-address>{t("tunnel.ownAddressSet", { address: status.address })}
-          {status.addressTlsPort ? ` ${t("tunnel.ownAddressTLS", { port: status.addressTlsPort })}` : ""}</p>
+          {status.addressCertificate === "automatic"
+            ? ` ${t("tunnel.ownAddressAutomatic", { port: status.addressForwardPort ?? status.addressTlsPort, issuer: status.addressIssuer || "Let's Encrypt" })}`
+            : status.addressTlsPort ? ` ${t("tunnel.ownAddressTLS", { port: status.addressTlsPort })}` : ""}</p>
       ) : null}
+      <AddressCertificateState status={status} chosen={mode === "address"} />
       {addressChecking ? (
         <p className={styles.organizationMeta} role="status" data-tunnel-address-check="checking">
           {t("remoteChoice.domainChecking", { address: status?.address ?? "" })}
         </p>
       ) : null}
-      {status?.mode === "address" && status.addressCheck ? (
+      {/* Nothing answers there while Leafen gets the certificate itself: that line says it, not the check. */}
+      {status?.mode === "address" && status.addressCheck && !(status.addressCheck.problem === "unreachable"
+        && (status.stage === "certificate" || status.failureKind === "certificate")) ? (
         <p className={status.addressCheck.problem ? styles.errorText : styles.organizationMeta} data-tunnel-address-check={status.addressCheck.problem || "ok"}>
           {status.addressCheck.problem ? t(`remoteChoice.check.${status.addressCheck.problem}`)
             : t("remoteChoice.check.ok", { names: (status.addressCheck.names ?? []).join(", "),

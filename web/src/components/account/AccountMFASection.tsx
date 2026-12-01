@@ -89,7 +89,10 @@ export function AccountMFASection({ security, onOpenChange }: {
                     <div className={styles.totpStepBody}>
                       <strong>{t("enterCodeTitle")}</strong><span>{t("enterCodeDesc")}</span>
                       <div className={styles.totpApplyFields}>
-                        <input value={security.setupCode} aria-label={t("ariaSetupVerificationCode")} placeholder="123456" inputMode="numeric" autoComplete="one-time-code" maxLength={6} onChange={(event) => security.setSetupCode(event.target.value.replace(/\D/gu, "").slice(0, 6))} disabled={security.busy === "mfa:verify"}
+                        <input value={security.setupCode} aria-label={t("ariaSetupVerificationCode")} placeholder="123456"
+                          inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                          onChange={(event) => security.setSetupCode(event.target.value.replace(/\D/gu, "").slice(0, 6))}
+                          disabled={security.busy === "mfa:verify"}
                           aria-invalid={security.error ? true : undefined} aria-describedby={security.error ? "account-mfa-error" : undefined} />
                         <div className={styles.totpActionRow}><button type="submit" className={styles.primaryButton} disabled={security.busy === "mfa:verify"}>{t("applyVerification")}</button></div>
                       </div>

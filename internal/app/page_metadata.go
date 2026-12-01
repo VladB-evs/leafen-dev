@@ -371,10 +371,8 @@ func applyPageMetadataTransactionWithLock(
 			return pageMetadataResponse{}, pageMetadataApplied, err
 		}
 	}
+	// Its personal unlocks stay through a change of the lock for everyone (page_lock_policy.go).
 	if page.GetBool("is_locked") != wasLocked {
-		if err := clearPageLockUnlocks(app, pageID); err != nil {
-			return pageMetadataResponse{}, pageMetadataApplied, err
-		}
 		if err := recordPageLockChange(app, pageID, "", actorID, !wasLocked); err != nil {
 			return pageMetadataResponse{}, pageMetadataApplied, err
 		}

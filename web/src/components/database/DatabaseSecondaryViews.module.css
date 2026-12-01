@@ -430,11 +430,11 @@
 :global([data-theme="dark"]) :is(.galleryCard:hover, .galleryCard:focus-visible):not([data-conditional-color]) .galleryCover:not([data-has-image="true"]) {
   background-color: transparent;
 }
-/* A preview, the cover or the page's content, 16:9 of its size's narrowest
-   card (180, 260 or 320) however wide the card is drawn, as Notion's first
-   draws it (seen 2026-11-07: 101.25, 146.25 and 180 tall in cards 182, 380
-   and 380 wide); once the size is changed or the window resized, 16:9 of
-   the first card's width (useGalleryCoverHeight). */
+/* A preview, the cover or the page's content, 16:9 of the first card's width
+   as it is drawn, as Notion's (useGalleryCoverHeight, seen 2026-11-30: 338,
+   305 and 228.5 wide cards 190.125, 171.56 and 128.53 tall); before a card
+   is drawn, 16:9 of its size's narrowest card (180, 260 or 320) — 101.25,
+   146.25 or 180. */
 .galleryCover {
   display: flex;
   align-items: center;

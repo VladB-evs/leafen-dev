@@ -14,6 +14,14 @@ func advanceBlockMove(ctx context.Context, app core.App, jobID string) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	// One asked while another holds one of its pages goes after it (block_move_turns.go).
+	if waiting, err := takeBlockMoveTurn(ctx, app, jobID); err != nil || waiting {
+		return err
+	}
+	// Its blocks there and its pages let go, it makes the change it lands with, then is done (block_move_arrival.go).
+	if err := arriveBlockMove(ctx, app, jobID); err != nil {
+		return err
+	}
 	// A copy from another workspace copies the files it names first, each
 	// outside a transaction, as a page's copy does (block_copy_workspaces.go).
 	if copied, err := advanceBlockCopyFiles(ctx, app, jobID); err != nil || copied {
@@ -46,6 +54,20 @@ func advanceBlockMove(ctx context.Context, app core.App, jobID string) error {
 		}
 		switch job.Phase {
 		case blockMovePhaseDiscovering:
+			placement, err := loadBlockMovePlacement(txApp, job.ID)
+			if err != nil {
+				return err
+			}
+			// Rows taken back out of a database are no blocks of the page it holds, found as the way back lands.
+			if job.Revision == 1 && (placement.Rows == nil || !placement.Rows.Back) {
+				if begun, err := blockMoveTurnBegins(txApp, job, placement); err != nil || !begun {
+					return err
+				}
+			}
+			// Blocks going into a database's rows go in as the move lands (block_move_rows.go).
+			if placement.Rows != nil {
+				return landBlockMoveRowsNext(txApp, job)
+			}
 			done, err := discoverBlockMoveWindow(txApp, job)
 			if err != nil {
 				return err
@@ -293,6 +315,19 @@ func completeBlockMove(app core.App, job storedBlockMoveJob) error {
 	`).Bind(dbx.Params{"updatedAt": now, "jobId": job.ID}).Execute(); err != nil {
 		return err
 	}
+	// Its pages let go, one with a change to make as it lands makes it before it is done (block_move_arrival.go).
+	if landing, err := blockMoveLandsWithChange(app, job); err != nil || landing {
+		if err != nil {
+			return err
+		}
+		return rescheduleBlockMove(app, job)
+	}
+	return finishBlockMoveJob(app, job)
+}
+
+// finishBlockMoveJob answers a move done, its pages let go before, and starts what follows it.
+func finishBlockMoveJob(app core.App, job storedBlockMoveJob) error {
+	now := time.Now().UTC().UnixMilli()
 	_, err := app.DB().NewQuery(`
 		UPDATE {{leafen_jobs}}
 		SET [[status]]='completed',[[processed_items]]={:processed},[[total_items]]={:processed},

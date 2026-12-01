@@ -443,7 +443,11 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
     <section className={styles.section} aria-labelledby="administrator-users-title">
       <SettingsSectionTitle id="administrator-users-title" restates>{tc("users.title")}</SettingsSectionTitle>
       <form className={userStyles.memberDirectoryTools} onSubmit={submitSearch}>
-        <label className={userStyles.memberSearch}><Search size="small" aria-hidden="true" /><input value={query} aria-label={tc("users.searchLabel")} placeholder={tc("users.searchPlaceholder")} autoComplete="off" onChange={(event) => setQuery(event.target.value)} /></label>
+        <label className={userStyles.memberSearch}>
+          <Search size="small" aria-hidden="true" />
+          <input value={query} aria-label={tc("users.searchLabel")} placeholder={tc("users.searchPlaceholder")} autoComplete="off"
+            onChange={(event) => setQuery(event.target.value)} />
+        </label>
         {nextCursor ? <span className={userStyles.memberDirectoryCount}>{tc("users.shown", { count: accounts.length })}</span> : null}
         {creating ? null : <button ref={newButton} type="button" className={styles.primaryButton} aria-expanded={false} onClick={() => setCreating(true)} data-administrator-user-new>{tc("users.create")}</button>}
       </form>
@@ -454,7 +458,13 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
       {deviceCode ? <AdministratorDeviceCode key={deviceCode.code.id} session={session} accountId={deviceCode.accountId}
         label={deviceCode.label} code={deviceCode.code} link={deviceCode.link} mailed={deviceCode.mailed} /> : null}
 
-      {cleanup && cleanup.status !== "completed" ? <CleanupPanel cleanup={cleanup} label={accountLabel(cleanup.targetUserId)} accounts={activeSuccessors} successors={successors} busy={Boolean(busyAccount)} onSuccessor={(key, value) => setSuccessors((current) => ({ ...current, [key]: value }))} onLoadMore={() => void loadMoreCleanupAssignments()} onCommit={() => void commitCleanup()} onRetry={() => void retryCleanup()} /> : null}
+      {cleanup && cleanup.status !== "completed" ?
+        <CleanupPanel cleanup={cleanup} label={accountLabel(cleanup.targetUserId)} accounts={activeSuccessors}
+          successors={successors} busy={Boolean(busyAccount)}
+          onSuccessor={(key, value) => setSuccessors((current) => ({ ...current, [key]: value }))}
+          onLoadMore={() => void loadMoreCleanupAssignments()} onCommit={() => void commitCleanup()}
+          onRetry={() => void retryCleanup()} /> :
+        null}
 
       <div className={userStyles.memberList} aria-busy={loading || Boolean(busyAccount)}>
         {accounts.map((account) => {
@@ -491,7 +501,11 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
           backdropLabel={t("common:actions.close")} close={() => setMenuFor(null)} rows={userMenuRows(menuFor)} />
       ) : null}
       {loading ? <div className={userStyles.emptyState} role="status">{tc("users.loading")}</div> : null}
-      {readFailed.text ? <EmptyLineReadFailed onRetry={() => void refreshDirectory(readFailed.query)} data-users-read-failed>{readFailed.text}</EmptyLineReadFailed> : !loading && accounts.length === 0 ? <div className={userStyles.emptyState}>{appliedQuery ? tc("users.noResults") : tc("users.empty")}</div> : null}
+      {readFailed.text ? <EmptyLineReadFailed onRetry={() => void refreshDirectory(readFailed.query)} data-users-read-failed>
+      {readFailed.text}
+      </EmptyLineReadFailed> :
+        !loading && accounts.length === 0 ?
+          <div className={userStyles.emptyState}>{appliedQuery ? tc("users.noResults") : tc("users.empty")}</div> : null}
       {nextCursor ? <button type="button" className={styles.secondaryButton} onClick={() => void loadMore()} disabled={loading || Boolean(busyAccount)}>{tc("users.more")}</button> : null}
     </section>
   );
@@ -522,7 +536,10 @@ function CleanupPanel({ cleanup, label, accounts, successors, busy, onSuccessor,
     </div>
     {cleanup.assignments.map((assignment) => <label key={assignmentKey(assignment)} className={userStyles.assignment}>
       <span><strong>{assignment.resourceName}</strong><small>{assignment.resourceType === "workspace" ? tc("users.resourceWorkspace") : tc("users.resourceOrganization")}</small></span>
-      <AppSelect aria-label={assignment.resourceName} className={userStyles.memberSelect} value={successors[assignmentKey(assignment)] ?? assignment.successorUserId ?? ""} disabled={busy || assignment.status === "completed"} onChange={(event) => onSuccessor(assignmentKey(assignment), event.target.value)}>
+      <AppSelect aria-label={assignment.resourceName} className={userStyles.memberSelect}
+        value={successors[assignmentKey(assignment)] ?? assignment.successorUserId ?? ""}
+        disabled={busy || assignment.status === "completed"}
+        onChange={(event) => onSuccessor(assignmentKey(assignment), event.target.value)}>
         <option value="">{tc("users.chooseOwner")}</option>
         {accounts.map((account) => {
           // One person owns one organization at most: someone who owns one

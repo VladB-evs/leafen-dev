@@ -64,7 +64,6 @@
     "defaultRequired": "Pracovný priestor musí mať aspoň jeden predvolený tímový priestor.",
     "conflict": "Tímový priestor sa medzitým zmenil. Skontrolujte ho a skúste to znova."
   },
-  "defaultMembers": "Všetci v pracovnom priestore patria do predvoleného tímového priestoru, preto z neho nikoho nemožno odstrániť.",
   "memberList": {
     "search": "Hľadať členov",
     "add": "Pridať členov",
@@ -75,6 +74,15 @@
     "memberRole": "Člen tímového priestoru",
     "memberRoleDescription": "Otvára stránky tímového priestoru, ale nemôže meniť jeho nastavenia.",
     "remove": "Odstrániť",
+    "removeDefault": "Členov nemožno odstrániť z predvoleného tímového priestoru.",
+    "demoteOnlyOwner": "Aby ste mohli prejsť na člena, najprv urobte niekoho iného vlastníkom.",
+    "pageRole": "Prístup k stránkam",
+    "pageRoleTip": "Určuje, čo môže táto osoba robiť na každej stránke tímového priestoru.",
+    "pageRoleMenu": "Prístup k stránkam",
+    "pageRoleDefault": "Predvolené",
+    "pageRoleBelow": "Žiadny člen nemôže mať nižší prístup, než majú členovia tímového priestoru. Ak chcete tento prístup prideliť, najprv znížte prístup členov.",
+    "customRole": "Vlastné",
+    "pageRoleQuestion": "Zmeniť prístup {{name}} k stránkam tímového priestoru?",
     "removeQuestion": "Odstrániť {{name}} z {{teamspace}}?",
     "removeQuestionDetail": "Stránky v tímovom priestore s odpojeným zdieľaním si zachovajú vlastné nastavenia.",
     "dropOwnConfirm": "Chcete prestať byť vlastníkom tohto tímového priestoru? Potom už nebudete môcť upravovať jeho nastavenia ani povolenia.",
@@ -160,6 +168,7 @@
     "everyoneCreateTitle": "Povoliť vytváranie tímových priestorov všetkým členom pracovného priestoru?",
     "confirm": "Potvrdiť"
   },
+  "pageRoleRaise": "Zvýšením prístupu členov sa zruší samostatný prístup tým členom, ktorých sa zvýšenie dotkne. Pokračovať?",
   "roleRows": {
     "owner": "Vlastníci tímového priestoru",
     "member": "Členovia tímového priestoru",

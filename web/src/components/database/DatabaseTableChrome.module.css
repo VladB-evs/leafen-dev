@@ -65,6 +65,24 @@
   margin-inline-start: calc(var(--table-gutter-width) * -1);
   overflow-x: auto;
 }
+/* A table's digits are all as wide and lining, whatever holds them — a
+   title, a text, a link, a phone number, a date, a head, a number — as
+   Notion's table view sets them on its whole ("lining-nums tabular-nums",
+   seen 2026-11-06: ₩123,456,789,012,345,680 wrapping its last 0 at 200px;
+   read again 2026-11-30 in two tabs); its buttons take it as its words do.
+   The field a value is typed in keeps the font's own, as Notion's, which
+   opens over the table (a title's, a text's, a number's: normal, read
+   2026-11-30 in two tabs); so do a page's property list, its pinned line, a
+   wiki's bar and a timeline's table (Notion's normal there, the same). */
+.tableScroll {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.tableScroll :where(button) {
+  font-variant-numeric: inherit;
+}
+.tableScroll :is(input, textarea, [contenteditable="true"]):focus {
+  font-variant-numeric: normal;
+}
 /* The rows and heads between the scroller and its sticking cells pass on
    where they stick; the table takes what the scroller keeps before its
    first column. */
@@ -119,9 +137,9 @@
   padding-inline-end: calc(var(--page-wide-offset) - 8px);
 }
 /* Its row controls no wider than the margin, so on a phone the first column
-   still starts where the text does (Notion's 26px at 375px, seen 2026-10-25). */
+   still starts where the text does (Notion's 26px at 375px, seen 2026-10-25); that margin as a side peek's room settles (usePageWideTable). */
 :global([data-page-scroll]) .db[data-placement="inline"] .tableScroll[data-page-wide="true"][data-row-gutter="true"] {
-  --table-gutter-width: min(86px, var(--page-wide-offset));
+  --table-gutter-width: min(86px, var(--page-wide-gutter-room, var(--page-wide-offset)));
 }
 .table {
   /* Notion's table lines are its secondary border (borSec, seen 2026-10-11). */

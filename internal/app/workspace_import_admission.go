@@ -80,7 +80,7 @@ func (r *durableJobRunner) startWorkspaceImport(
 	}
 	if err := runReadSnapshot(context.Background(), app, func(txApp core.App) error {
 		currentAuthorization, authErr := authorizeWorkspaceImportAdmission(
-			txApp, ownerID, workspaceID, admission.TargetPageID, admission.Append,
+			txApp, ownerID, workspaceID, admission.TargetPageID, admission.Append, input.DataSourceID,
 		)
 		if authErr != nil {
 			return authErr
@@ -101,7 +101,9 @@ func (r *durableJobRunner) startWorkspaceImport(
 		unread: &workspaceImportCSVUnread{}, clock: personLocation(app, ownerID),
 		screenDayFirst: input.CSVDayFirst, dayOrders: &dayOrders,
 	}
-	items, mergeRows, err := parseWorkspaceImportAdmission(app, ownerID, jobID, admission, reading)
+	// A CSV merge naming no column's property gets them here, by the
+	// columns' headers, after the request is known by what it sent.
+	items, mergeRows, err := parseWorkspaceImportAdmission(app, ownerID, jobID, &admission, reading)
 	if err != nil {
 		return "", false, &workspaceImportAdmitError{stage: "existing-page-own", err: err}
 	}
@@ -153,7 +155,7 @@ func (r *durableJobRunner) startWorkspaceImport(
 	})
 	err = app.RunInTransaction(func(txApp core.App) error {
 		currentAuthorization, authErr := authorizeWorkspaceImportAdmission(
-			txApp, ownerID, workspaceID, admission.TargetPageID, admission.Append,
+			txApp, ownerID, workspaceID, admission.TargetPageID, admission.Append, input.DataSourceID,
 		)
 		if authErr != nil {
 			return authErr

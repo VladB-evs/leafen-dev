@@ -43,7 +43,7 @@ func personReadsListedPage(app core.App, principalID, pageID string) (bool, erro
 		return false, err
 	}
 	if isDatabaseRowPageRecord(page) {
-		_, err = authorizeRowPageRecord(app, principalID, page, pageAccessRoleView)
+		_, err = authorizeRowPageRole(app, principalID, page, pageAccessRoleView)
 	} else if _, handled, peopleErr := authorizeIfPeoplePage(app, principalID, page, pageAccessRoleView); handled {
 		err = peopleErr
 	} else {

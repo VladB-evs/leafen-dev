@@ -108,7 +108,11 @@
       "tsName": "MCPAuthorizationConsentClient",
       "fields": [
         { "goName": "ID", "jsonName": "id", "goType": "string", "tsType": "string" },
-        { "goName": "Name", "jsonName": "name", "goType": "string", "tsType": "string" }
+        { "goName": "Name", "jsonName": "name", "goType": "string", "tsType": "string" },
+        { "goName": "ReturnHost", "jsonName": "returnHost", "goType": "string", "tsType": "string" },
+        { "goName": "ReturnsHere", "jsonName": "returnsHere", "goType": "bool", "tsType": "boolean" },
+        { "goName": "VerifiedDomain", "jsonName": "verifiedDomain", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "ConfirmReturn", "jsonName": "confirmReturn", "goType": "bool", "tsType": "boolean" }
       ]
     },
     {

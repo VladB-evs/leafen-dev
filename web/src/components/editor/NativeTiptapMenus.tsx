@@ -25,16 +25,22 @@ import { todoMenuTask } from "./todoTask";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { TouchSheetLayout, useSidebarLayout } from "@/components/shell/AppShell";
-import { useSuggestingMode } from "./suggestingMode"; import { pickSlashRowWhileSuggesting } from "./suggestedSlashRows"; import { mapMenuRange } from "./nativeTiptapMenuRange";
+import { useSuggestingMode } from "./suggestingMode";
+import { pickSlashRowWhileSuggesting } from "./suggestedSlashRows";
+import { mapMenuRange } from "./nativeTiptapMenuRange";
 import { slashMenuTrigger, mentionMenuTrigger, pageLinkMenuTrigger, plusPageLinkTrigger, triggerOpensAfter, typedTrigger } from "./textBlockInputModel";
-import { putInOnePiece } from "./keyboardMode"; import { triggerFor } from "./triggerCharacters"; import { editorHoldsPageFocus } from "./editorHoldsPageFocus";
+import { putInOnePiece } from "./keyboardMode";
+import { triggerFor } from "./triggerCharacters";
+import { editorHoldsPageFocus } from "./editorHoldsPageFocus";
 import { nativeProjectionMeta, nativeTiptapRangeSelection, resolveNativeTiptapSelection, type NativeRelativeSelection } from "./nativeTiptapBinding";
 import { nativeTiptapTextFields } from "./nativeTiptapTextFields";
 import { nativeOffsetAt, nativeRichTextToFragment, pmOffsetAt } from "./nativeTiptapInline";
 import { nativeTiptapSelectionContext } from "./nativeTiptapSelectionContext";
 import { NativeTiptapReactContext, useNativeTiptapAdapter } from "./nativeTiptapReactContext";
-import { placeSlashBlock } from "./slashBlockPlacement"; import { applyBlockColor } from "./blockHandleModel";
-import { blockMoveRefusal, turnBlocksIntoPageIn } from "./blockMoveHistory";
+import { placeSlashBlock } from "./slashBlockPlacement";
+import { applyBlockColor } from "./blockHandleModel";
+import { blockMoveRefusal } from "./blockMoveHistory";
+import { turnBlocksIntoPageIn } from "./turnIntoPageIn";
 import { turnBlocksInto } from "./blockTurnInto";
 import { requestNativeTiptapEquation } from "./nativeTiptapInlineUiEvents";
 import { registerMentionQuery, showMentionQuery, withoutMentionQuery } from "./mentionQuery";
@@ -219,7 +225,8 @@ export function NativeTiptapMenus() {
       const local = !tr.getMeta(nativeProjectionMeta) && !tr.getMeta("uiEvent");
       const firstLine = !local ? typedFirstLine : null;
       typedFirstLine = null;
-      if ((latest.current.adapter.readOnly && !suggestingRef.current.active) || !latest.current.adapter.isCurrent() || (!editorHoldsPageFocus(editor) && !menuRef.current?.explicit && !menuRef.current?.held) ||
+      if ((latest.current.adapter.readOnly && !suggestingRef.current.active) || !latest.current.adapter.isCurrent() ||
+        (!editorHoldsPageFocus(editor) && !menuRef.current?.explicit && !menuRef.current?.held) ||
         !editor.isEditable) { setMenu(null); return; }
       const target = nativeTiptapSelectionContext(editor.state);
       // An IME composing after the "/", "@" or ":" (Korean on a phone's
@@ -286,7 +293,9 @@ export function NativeTiptapMenus() {
       const next: Menu = { blockId: target.block.nativeId, occurrenceId: target.block.id,
         from,
         to: editor.state.selection.head,
-        value: { kind, query: trigger.query, trigger, anchor, only: previous?.value.only, newPageFirst: kind === "page-link" && triggerFor(target.text[trigger.start]) === "+", lineEmpty: target.text.length === trigger.end - trigger.start, composing: imeComposing(editor.view) } };
+        value: { kind, query: trigger.query, trigger, anchor, only: previous?.value.only,
+          newPageFirst: kind === "page-link" && triggerFor(target.text[trigger.start]) === "+",
+          lineEmpty: target.text.length === trigger.end - trigger.start, composing: imeComposing(editor.view) } };
       menuRef.current = next; setMenu(next);
     }
     // An input method's commit ("＠" or "／" from a Japanese keyboard, a phone keyboard's "@there" ended by a space)
@@ -350,7 +359,9 @@ export function NativeTiptapMenus() {
     const explicit = menuRef.current?.explicit;
     menuRef.current = null; setMenu(null);
     // A window opened as it closes keeps the focus, as Notion's ("+", Escape and ⌘⇧O at once: 2026-11-26, two tabs), and so does a field a press beside it went on to (pressLeftForField).
-    if (refocus && explicit) giveFocusBack({ give: () => editor.view.focus(), unlessOpened: true, when: () => !editor.isDestroyed && latest.current.adapter.isCurrent() && !latest.current.adapter.readOnly && !pressLeftForField(editor.view.dom) });
+    if (refocus && explicit) giveFocusBack({ give: () => editor.view.focus(), unlessOpened: true,
+      when: () => !editor.isDestroyed && latest.current.adapter.isCurrent() && !latest.current.adapter.readOnly &&
+        !pressLeftForField(editor.view.dom) });
   }
   function insertEmoji(emoji: string) { const range = menuRef.current; close(); if (range) replace(range, [{ text: emoji }]); }
   function holdMenu(held: boolean) { if (menuRef.current) menuRef.current.held = held; }
@@ -511,7 +522,6 @@ export function NativeTiptapMenus() {
     try {
       const caretAtTitle = await turnBlocksIntoPageIn(current, [block.id], false, destinationPageId, pageGraph,
         editor.state.doc.textBetween(range.from, range.to));
-      void current.graphSync?.reread();
       caretAtTitle?.();
     } catch (error) {
       move.onStatus?.(blockMoveRefusal(error, i18next.t("blockHandle:turnPageIn.failed")), "error");

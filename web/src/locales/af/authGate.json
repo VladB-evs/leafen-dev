@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Hierdie uitnodiging se werkruimte is uitgevee.",
   "invitationMemberAddsStopped": "Hierdie bediener laat tans nie toe dat werkruimtes lede byvoeg nie, so hierdie uitnodiging kan nie gebruik word nie. Vra die bediener se administrateur.",
   "sessionEnded": "Jou aanmelding het verval of is beëindig. Meld weer aan om terug te gaan na waar jy was.",
+  "sessionEndedDataChanged": "Die bediener se data het verander: dit is uit 'n rugsteun herstel of deur dié van 'n ander bediener vervang, en jou aanmelding het daarmee geëindig. Meld weer aan om voort te gaan.",
   "passwordWait_one": "Te veel verkeerde wagwoorde. Probeer weer oor {{count}} minuut, of meld aan met 'n kode van 'n aangemelde toestel.",
   "passwordWait_other": "Te veel verkeerde wagwoorde. Probeer weer oor {{count}} minute, of meld aan met 'n kode van 'n aangemelde toestel.",
   "passwordWaitReason": "Te veel verkeerde wagwoorde, so wagwoordaanmelding is vir 'n rukkie gestaak.",
@@ -123,6 +124,14 @@
     "notAllowed": "Apps kan nie aan hierdie werkruimte of die gekose bladsye gekoppel word nie.",
     "approveFailed": "Kon nie die verbinding toelaat nie. Probeer weer."
   },
+  "consentOrigin": {
+    "returnsTo": "Wanneer jy dit toelaat, gaan dit terug na <host>{{host}}</host>.",
+    "returnsHere": "Wanneer jy dit toelaat, gaan dit terug na 'n program op die rekenaar wat die verbinding begin het (<host>{{host}}</host>).",
+    "selfNamed": "Hierdie naam is deur die app self gekies, so dit is nie geverifieer nie.",
+    "trustAddress": "Ek ken hierdie adres en vertrou dit",
+    "publishedBy": "Die naam daarvan word gekontroleer teen wat <host>{{host}}</host> publiseer.",
+    "serverNamed": "Die administrateur van hierdie bediener het hierdie app opgestel."
+  },
   "mcpConsent": {
     "loadFailed": "Kon nie die verbindingsversoek laai nie. Verbind weer vanaf jou MCP-kliënt.",
     "moreWorkspacesFailed": "Kon nie meer werkruimtes laai nie. Probeer weer.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Die kode het verval.",
   "agentSignInDeclined": "Die aanmelding is in die agent afgekeur.",
   "agentSignInNewCode": "Kry 'n nuwe kode",
+  "agentSignInNumberTitle": "Voer jou agent se nommer in",
+  "agentSignInNumberBody": "Jou agent het hierdie aanmelding goedgekeur en 'n 6-syfernommer gekry. Voer dit hier in, dan meld hierdie blaaier aan.",
+  "agentSignInNumberBodyApp": "Jou agent het hierdie aanmelding goedgekeur en 'n 6-syfernommer gekry. Voer dit hier in, dan meld hierdie app aan.",
+  "agentSignInNumberLabel": "Nommer",
+  "agentSignInNumberWaiting_one": "Voer dit binne {{count}} minuut in.",
+  "agentSignInNumberWaiting_other": "Voer dit binne {{count}} minute in.",
+  "agentSignInNumberWrong_one": "Dit is nie die nommer wat jou agent gekry het nie. Nog {{count}} poging.",
+  "agentSignInNumberWrong_other": "Dit is nie die nommer wat jou agent gekry het nie. Nog {{count}} pogings.",
+  "agentSignInNumberEnded": "'n Verkeerde nommer is vyf keer ingevoer. Kry 'n nuwe kode en stuur dit weer.",
   "deviceFirstHint": "Kry ’n kode op ’n aangemelde toestel: kantbalk → werkruimtenaam → Voeg ’n toestel by.",
   "administratorCodeHint": "As jy ’n administrateur is met geen toestel aangemeld nie en geen agent gekoppel nie, kry ’n eenmalige kode by die bediener.",
   "serverLogCodeHow": "Wys hoe",

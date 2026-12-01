@@ -66,8 +66,9 @@ export function archivesPages(guest: boolean): boolean {
  * The rows a guest's page "⋯" leaves out — a page's and a database row's
  * page's, opened whole or in its peek, alike (seen 2026-11-16 on a page, and
  * 2026-11-28 on a row's page given edit, then full access, two tabs each):
- * "보관" (archivesPages), "더 보기 › 실행 취소", and Leafen's read log but
- * with full access, which it takes (read_log_routes.go). "옮기기" is dimmed
+ * "보관" (archivesPages), and Leafen's read log but with full access, which
+ * it takes (read_log_routes.go). "더 보기 › 실행 취소" is a guest's given edit
+ * as anyone's, while the page holds a step (pageHoldsUndo). "옮기기" is dimmed
  * without full access, a guest's or a member's, as the server's move asks it.
  * "더 보기 › 위키로 전환" and its undoing are a guest's with full access alone,
  * a page's (a row's page has none), as Notion's (seen 2026-11-28 in Chrome, two
@@ -83,7 +84,7 @@ export function archivesPages(guest: boolean): boolean {
  * refuses such a copy (page_duplication_guest.go).
  */
 export function pageMenuGuestRows(guest: boolean, fullAccess: boolean) {
-  return { archive: archivesPages(guest), undo: !guest, readLog: !guest || fullAccess, move: movesFromPage(fullAccess),
+  return { archive: archivesPages(guest), readLog: !guest || fullAccess, move: movesFromPage(fullAccess),
     contents: copiesPageContents(guest, fullAccess), wiki: !guest || fullAccess, copyElsewhere: !guest };
 }
 

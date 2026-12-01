@@ -29,14 +29,35 @@
 .header { position: sticky; top: 0; z-index: 1; display: grid; flex: none; grid-template-columns: 1fr minmax(0, 1fr) 1fr; height: 44px;
   box-shadow: 0 1px 0 var(--border-subtle); background: var(--bg-soft); color: var(--text-default); font-size: 16px; line-height: 24px; }
 .header strong { grid-column: 2; overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-.header button { grid-column: 3; justify-self: end; height: 44px; padding-block: 0; padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px)); color: var(--accent-blue);
+.header button {
+  grid-column: 3;
+  justify-self: end;
+  height: 44px;
+  padding-block: 0;
+  padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
+  color: var(--accent-blue);
   font-size: 16px; font-weight: 500; }
 .menu .section { flex: none; margin-bottom: -1px; padding-top: 28px; }
-.menu .label { margin: 0 0 8px; padding-block: 0; padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px)); color: var(--text-secondary); font-size: 15px; font-weight: 500; line-height: 17.8px; }
+.menu .label {
+  margin: 0 0 8px;
+  padding-block: 0;
+  padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 17.8px;
+}
 .menu .rows { margin-top: 1px; box-shadow: 0 -1px 0 var(--border-subtle); }
 .menu :global([data-phone-menu-list]) { max-height: calc(var(--visual-viewport-height, 100dvh) - 44px); height: auto; }
 .menu :global([data-block-menu-item]), .menu :global([data-slash-item]), .menu :global([data-mention-item]) {
-  min-height: 44px; height: auto; padding-block: 10px; padding-inline: calc(20px + var(--phone-safe-start, 0px)) calc(20px + var(--phone-safe-end, 0px)); font-size: 14px; border-radius: 0; border-bottom: 1px solid var(--border-default); }
+  min-height: 44px;
+  height: auto;
+  padding-block: 10px;
+  padding-inline: calc(20px + var(--phone-safe-start, 0px)) calc(20px + var(--phone-safe-end, 0px));
+  font-size: 14px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-default);
+}
 .menu .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 14px; box-sizing: border-box;
   width: 100%; height: 45px; min-height: 45px; padding-block: 0; padding-inline: calc(20px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px)); border-radius: 0;
   border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-default); font-size: 16px;
@@ -81,7 +102,12 @@
 .menu[data-phone-insert] :global([data-phone-insert-label]) { margin: 0 0 8px; padding-block: 0; padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
   color: var(--text-secondary); font-size: 15px; font-weight: 500; line-height: 17.8px; }
 .menu[data-phone-insert] :global([data-phone-insert-row]) { gap: 14px; box-sizing: border-box; min-height: 45px; padding-block: 0;
-  padding-inline: calc(20px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px)); border-radius: 0; border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); outline: none; }
+  padding-inline: calc(20px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  outline: none;
+}
 .menu[data-phone-insert] :global([data-phone-insert-label]) + :global([data-phone-insert-row]) { box-shadow: 0 -1px 0 var(--border-subtle); }
 .menu[data-phone-insert] :global([data-phone-insert-row]:active) { background: var(--bg-hover); }
 .menu[data-phone-insert] :global([data-phone-insert-row]) > :first-child { width: 20px; height: 20px; color: var(--icon-primary); }

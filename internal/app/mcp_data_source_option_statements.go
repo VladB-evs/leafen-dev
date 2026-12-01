@@ -43,6 +43,11 @@ func parseMCPDataSourceOptionStatement(column, body string) (mcpDataSourceUpdate
 	if !ok || name == "" {
 		return mcpDataSourceUpdateStatement{}, form, true
 	}
+	// Written without a color it is default, as Notion's API makes an option
+	// a property's settings name without one (seen 2026-12-01, twice: names
+	// added beside blue and red, and a new column's, all default) — unlike
+	// one a page's value names, which takes a color no option has yet
+	// (databaseNewOptionColor).
 	option := mcpDataSourceOptionStatement{Drop: drop, Name: name, Color: "default"}
 	rest = strings.TrimSpace(rest[next:])
 	if !drop && strings.HasPrefix(rest, ":") {

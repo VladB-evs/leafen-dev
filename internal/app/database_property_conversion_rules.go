@@ -7,7 +7,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -137,6 +136,8 @@ type databasePropertyConversionNames struct {
 	Page   func(id string) string
 	// Rows gives a data source's rows out of trash with their titles, in their order.
 	Rows func(dataSourceID string) []databasePropertyConversionRow
+	// Zone is the time zone of the person changing the type, by name, or "".
+	Zone func() string
 }
 
 // databasePropertyConversionRow is a row a relation may take, by its title.
@@ -412,19 +413,7 @@ func (conversion *databasePropertyConversion) Spans(raw, value json.RawMessage) 
 	if conversion.from != graphValueTypeDate {
 		return nil
 	}
-	date := struct {
-		Start string  `json:"start"`
-		End   *string `json:"end"`
-	}{}
-	text := ""
-	if json.Unmarshal(raw, &date) != nil || json.Unmarshal(value, &text) != nil || text == "" {
-		return nil
-	}
-	span := graphTextSpan{Text: text, Mention: "date", Date: date.Start, DateFormat: "full"}
-	if date.End != nil {
-		span.DateEnd = *date.End
-	}
-	return []graphTextSpan{span}
+	return databasePropertyConversionDateSpans(raw, value, conversion.names.Zone)
 }
 
 // fromText reads display text as the target type.
@@ -491,24 +480,8 @@ func (conversion *databasePropertyConversion) fromText(text string) (json.RawMes
 	return nil, nil
 }
 
-// databasePropertyConversionDate reads text as a date, keeping the ISO forms as
-// written and reading a month/day/year as its day, as Notion's (seen
-// 2026-11-03: "11/3/2026"; "Nov 3, 2026" and "2026년 11월 3일" stay empty).
-func databasePropertyConversionDate(value string) (string, bool) {
-	value = strings.TrimSpace(value)
-	for _, layout := range []string{"2006-01-02", "2006-01-02T15:04", "2006-01-02T15:04:05", time.RFC3339, time.RFC3339Nano} {
-		if _, err := time.Parse(layout, value); err == nil {
-			return value, true
-		}
-	}
-	if day, err := time.Parse("1/2/2006", value); err == nil {
-		return day.Format("2006-01-02"), true
-	}
-	return "", false
-}
-
-// optionFor finds the target option with this name, creating it however
-// many the target has, as Notion's conversion makes one of each value.
+// optionFor finds the target option with this name or makes it, however
+// many the target has, in a new option's color, as Notion's conversion does.
 func (conversion *databasePropertyConversion) optionFor(name string) string {
 	if name == "" || utf8.RuneCountInString(name) > maxGraphIdentifierLength {
 		return ""
@@ -528,8 +501,8 @@ func (conversion *databasePropertyConversion) optionFor(name string) string {
 	if conversion.to == graphValueTypeStatus {
 		return ""
 	}
-	id := conversion.newOptionID()
-	conversion.options = append(conversion.options, map[string]any{"id": id, "name": name, "color": "default"})
+	id, color := conversion.newOptionID(), databaseNewOptionColor(databaseOptionColors(conversion.options))
+	conversion.options = append(conversion.options, map[string]any{"id": id, "name": name, "color": color})
 	conversion.optionByName[name] = id
 	return id
 }

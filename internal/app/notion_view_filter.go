@@ -14,7 +14,7 @@ import (
 // this file translates both ways. Dates compare by day like native filters.
 
 type notionViewProperty struct {
-	ID, Name, NativeType, OfficialType string
+	ID, Name, NativeType, OfficialType, VerificationOwner string
 	// RolledType is, for a rollup that shows its related values or counts
 	// them per group, the official type of the property it rolls up: its
 	// any, every and none filters compare each value as that type, as

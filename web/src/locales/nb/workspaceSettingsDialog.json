@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Oppbevaringstid for forespørselslogg endret (dager)",
   "auditRequestLogSuccessfulUpdate": "Vellykkede forespørsler i forespørselsloggen endret",
   "auditReadLogUpdate": "Leselogg slått på eller av",
+  "auditBackupsUpdate": "Planlagte sikkerhetskopier slått på eller av",
+  "auditBackupPlaceUpdate": "Plassering for sikkerhetskopi endret",
+  "auditBackupScheduleUpdate": "Tidsplan for sikkerhetskopi endret (hver · beholdt)",
+  "auditBackupPasswordUpdate": "Passord for sikkerhetskopi angitt eller fjernet",
   "auditSignInReturnUpdate": "Endret URI for påloggingsomdirigering",
   "auditGitInstall": "git-installasjon for Git-serveren",
   "auditDetailChange": "Endret: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Det nye navnet er ikke lagret ennå. Vil du lagre det?",
   "workspaceNameLeaveSave": "Ja",
   "workspaceNameLeaveDiscard": "Nei",
+  "workspaceUrlLeave": "Den nye nettadressen for arbeidsområdet er ikke lagret ennå. Vil du lagre den?",
   "workspaceNameHint_one": "Et navn på et arbeidsområde kan ha maksimalt {{count}} tegn",
   "workspaceNameHint_other": "Et navn på et arbeidsområde kan ha maksimalt {{count}} tegn",
   "workspaceIconHint": "Bruk et bilde eller en emoji. Det vises i sidestolpen og i varslene.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} eller flere forespørsler om å installere apper",
   "requestsAppRowMore_other": "{{count}} eller flere forespørsler om å installere apper",
   "requestsAppRowDescription": "Serverens administratorer gjennomgår og installerer dem i Server → Apper.",
-  "requestPage_view": "{{name}} ba om visningstilgang til «{{page}}»",
+  "requestPage_view": "{{name}} ba om tilgang til «{{page}}»",
   "requestPage_comment": "{{name}} ba om kommentartilgang til «{{page}}»",
   "requestPage_edit": "{{name}} ba om redigeringstilgang til «{{page}}»",
   "requestPage_full_access": "{{name}} ba om full tilgang til «{{page}}»",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Arbeidsområdeinnstillinger endret"
       },
+      "invite_link": {
+        "enable": "Invitasjonslenke slått på",
+        "disable": "Invitasjonslenke slått av",
+        "reset": "Invitasjonslenke erstattet med en ny"
+      },
       "connection_policies": {
         "update": "Tilkoblingsretningslinjer endret"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Personlig tilgangstoken er tilbakekalt"
     },
     "connection": {
+      "create": "Tilkobling lagt til",
       "disconnect": "Tilkobling fjernet",
       "request": "Endret via tilkobling"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Fjerner du kontoen fra dette arbeidsområdet, mister du tilgangen til innholdet, også dine egne sider.",
   "memberLeaveConfirm": "Vil du fjerne deg selv fra dette arbeidsområdet?",
   "memberLeaveDetail": "Du mister tilgangen til sidene i arbeidsområdet. Sider som er delt direkte med deg, forblir delt med deg som gjest.",
+  "guestLeaveDetail": "Alle sider i dette arbeidsområdet som er delt med deg, blir ikke lenger delt med deg.",
   "memberLeaveManaged": "Organisasjonen din administrerer hvem som er i dette arbeidsområdet. Be en administrator om å fjerne deg.",
   "memberLeaveAction": "Fjern",
   "memberOwnerStays": "Et arbeidsområde har én eier, så du kan ikke fratre eller forlate det ennå.",

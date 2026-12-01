@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes } from "react";
 import { appReadsFromRight, wordsDirection, wordsReadBothWays } from "@/lib/textDirection";
 import styles from "./MiddleTitle.module.css";
 
@@ -29,10 +29,8 @@ const KEPT_END = 24;
  * own way under a right-to-left screen and the frame's under a left-to-right
  * one, as a value does (lib/textDirection.ts ownWords).
  */
-export function MiddleTitle({ title, after, className, ...rest }: {
+export function MiddleTitle({ title, className, ...rest }: {
   title: string;
-  /** What follows the words on their line (a verified page's mark), right after them. */
-  after?: ReactNode;
 } & HTMLAttributes<HTMLSpanElement>) {
   const letters = Array.from(title);
   const both = wordsReadBothWays(title);
@@ -46,7 +44,6 @@ export function MiddleTitle({ title, after, className, ...rest }: {
       <span className={styles.whole}>{title}</span>
       <span className={styles.start} data-words={letters.slice(0, cut).join("")} aria-hidden="true" />
       {cut < letters.length ? <span className={styles.end} data-words={letters.slice(cut).join("")} aria-hidden="true" /> : null}
-      {after ? <span className={styles.after}>{after}</span> : null}
     </span>
   );
 }

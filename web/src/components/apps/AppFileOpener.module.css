@@ -23,7 +23,21 @@
 .othersUnder { margin: 0; padding: 6px 16px; border-bottom: 1px solid var(--border-secondary); color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
 .mark { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-tertiary); font-size: 12px; }
 /* Notion's "나가기": 24px, its × 9.4px across in the icons' grey (measured 2026-11-06); ours fills 86% of its box. */
-.close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: transparent; color: var(--icon-secondary); border: 0; border-radius: 6px; padding: 0; font: inherit; cursor: pointer; }
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  color: var(--icon-secondary);
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
 .close svg { width: 11px; height: 11px; }
 .close:hover, .close:focus-visible { background: var(--bg-hover); }
 /* Leafen's own preview (DocumentPreview): Notion's preview head has "다운로드하기" beside close. */

@@ -97,7 +97,15 @@
    (the security tab's "팀스페이스 소유자만 / 모든 팀스페이스 멤버", seen
    2026-11-18 at 1440: 164.57 wide, 4px in, its 28px rows 1px apart). */
 .roleMenu {
-  z-index: 400; display: flex; flex-direction: column; min-width: 150px; max-width: min(320px, calc(100vw - 2 * var(--popover-edge))); padding: 4px; border-radius: var(--radius-menu); background: var(--bg-elevated); box-shadow: var(--shadow-menu);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  max-width: min(320px, calc(100vw - 2 * var(--popover-edge)));
+  padding: 4px;
+  border-radius: var(--radius-menu);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
 }
 
 /* A boxed setting's menu is as wide as its box (TeamspaceChoiceMenu `wide`). */
@@ -141,7 +149,7 @@
 
 .more:hover, .more:focus-visible { background: var(--bg-hover); outline: none; }
 
-.muted, .empty { margin: 6px 4px; color: var(--text-tertiary); font-size: 13px; }
+.empty { margin: 6px 4px; color: var(--text-tertiary); font-size: 13px; }
 
 /* The invite window sits in the middle of the window, as Notion's (seen 2026-10-10): 500px wide, 22px in from
    its rounded edge, the title, 18px, a 44px search field, 28px, its button at the bottom right. The title, the
@@ -308,3 +316,44 @@
 .roleMenu[data-role-menu="page"] [data-native-menu-item] { align-items: center; }
 
 .roleMenu[data-role-menu="page"] [data-native-menu-item]:has(> .roleText > span + span) { min-height: 45px; }
+
+/* A member's own role on the teamspace's pages, at the foot of their role
+   menu, as Notion's "사용 권한 설정" (seen 2026-12-01 at 894 and 1440, dpr 2):
+   a line 5 under "제거" and 6 over the row; the 28px row's words at its
+   start, the role it gives 12px in the secondary colour with its ⌄ in 8px
+   at its end — kept in its place but not drawn while the member has the
+   members' role — and the ✓ after it while they have their own. */
+.roleSeparator { height: 1px; margin-block: 5px 6px; border: 0; background: var(--border-default); }
+
+.roleMenu[data-role-menu] .pageRoleRow { align-items: center; min-height: 28px; }
+
+.pageRoleValue {
+  display: inline-flex; flex: none; align-items: center; gap: 4px; height: 28px; margin-inline-start: auto; padding-inline: 8px;
+  color: var(--text-secondary); font-size: 12px; visibility: hidden;
+}
+
+.pageRoleValue[data-shown="true"] { visibility: visible; }
+
+.pageRoleRow > .pageRoleValue + .roleCheck { margin-inline-start: 0; }
+
+/* The roles beside it, as Notion's "사용 권한 지정": its name 8 under the
+   top and 16 in, 12px in the tertiary colour on a 16px line, over the roles;
+   the members' own marked by a small grey "기본" after its name. */
+.pageRoleHead { padding: 8px 16px 0; color: var(--text-tertiary); font-size: 12px; line-height: 16px; }
+
+.roleMenu[data-teamspace-page-role-menu] { width: 264px; padding-top: 0; }
+
+.pageRoleName { display: flex; align-items: center; gap: 6px; }
+
+/* "기본" 9px on a 9px line, 2px 6px in, 4px round, on the palette's grey
+   ground, at the end of its name's line (Notion's, seen 2026-12-01 at 1440,
+   dpr 2: 28.3×13, rgb(56, 56, 54) in dark). */
+.roleMenu[data-teamspace-page-role-menu] .roleText .pageRoleName > span.pageRoleBadge:last-child {
+  flex: none; margin-inline-start: auto; padding: 2px 6px; border-radius: 4px; background: var(--c-bg-gray);
+  color: var(--text-secondary); font-size: 9px; font-weight: 400; line-height: 9px; white-space: nowrap;
+}
+
+/* A member's own role on the button: "개별 ·" in 12px secondary before it, as Notion's "커스텀 •". */
+.customMark { color: var(--text-secondary); font-size: 12px; }
+
+.customMark::after { content: " ·"; }

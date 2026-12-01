@@ -1,6 +1,12 @@
 {
   "title": "Import",
   "close": "Zamknij import",
+  "newPageQuestion": {
+    "title": "Zaimportować jako nową stronę?",
+    "body": "Pliki nie trafiają bezpośrednio na stronę bazy danych, więc zostaną zaimportowane jako nowa strona.",
+    "yes": "Tak, kontynuuj",
+    "here": "Importuj tutaj"
+  },
   "navAria": "Źródła importu",
   "file": "Plik",
   "notion": "Notion",
@@ -659,6 +665,10 @@
     "scanBlocks": "bloki: {{blocks}}",
     "scanContinues": "Możesz zamknąć to okno. Leafen nadal odczytuje Notion — otwórz je ponownie, aby zobaczyć, co zostanie przeniesione.",
     "scanFailed": "Odczytywanie Notion zostało zatrzymane. Sprawdź połączenie i rozpocznij ponownie.",
+    "stopScan": "Zatrzymaj skanowanie",
+    "scanStopped": "Zatrzymano skanowanie.",
+    "scanStoppedLead": "Aby przenieść tylko niektóre strony lub bazy danych, wróć i wybierz je: wyszukiwanie znajdzie je niezależnie od głębokości, a skanowanie odczyta tylko je.",
+    "scanStoppedAgent": "Powiedz swojemu agentowi, które strony lub bazy danych przenieść: uruchomi się ponownie tylko z nimi, a skanowanie odczyta wyłącznie je.",
     "reading": "Odczytywanie szkicu…",
     "draftTitle": "Import bez zmian",
     "draftLead": "Wszystko jest importowane tak, jak jest w Notion. Sprawdź, co się przenosi i gdzie trafi.",
@@ -1020,6 +1030,7 @@
     "findMore": "Aplikacje do przenoszenia z innych narzędzi",
     "findFirst": "Aplikacje do przenoszenia z narzędzi takich jak Obsidian",
     "scanning": "Odczytywanie pakietu {{name}}…",
+    "scanContinues": "Możesz zamknąć to okno. Leafen nadal odczytuje pakiet {{name}}; otwórz je ponownie, aby zobaczyć, co zostanie przeniesione.",
     "scanFailed": "Odczyt pakietu został przerwany. Wyślij go ponownie z aplikacji.",
     "draftLead": "Przenosi wszystko tak, jak przyszło z {{name}}. Sprawdź, co i gdzie trafi.",
     "filesSkipped_one": "Nie udało się przenieść {{count}} pliku.",
@@ -1032,6 +1043,16 @@
     "phaseCopying_many": "kopiowanie {{count}} plików z {{name}}",
     "phaseCopying_other": "kopiowanie {{count}} pliku z {{name}}",
     "phaseChangesLater": "Wszystko z ostatniego ukończonego przenoszenia ({{time}}) jest już tutaj; gdy odczytywanie się zakończy, zmieniać się będzie tylko to, co zmieniło się w {{name}}.",
+    "phaseVerifying": "Porównywanie z {{name}}…",
+    "retryGoesOn": "Ponowna próba ruszy od tego kroku, a nic wcześniejszego nie zostanie ponownie odczytane z {{name}}.",
+    "canceledLead": "To, co do tej pory utworzono, nie jest widoczne w przestrzeni roboczej. Ponowny import odczyta {{name}} od początku i nie utworzy po raz drugi tego, co już przeniesiono.",
+    "canceledAgainLead": "To, co przeniosły wcześniejsze uruchomienia, zostaje w przestrzeni roboczej. Strony i bloki, które to uruchomienie już dopasowało do {{name}}, pozostają takie, jak je zmieniło, a strony, które tworzyło, nie są widoczne. Ponowny import odczyta {{name}} od początku i nie utworzy po raz drugi tego, co już przeniesiono.",
+    "stages": {
+      "read": "odczyt {{name}}",
+      "rerun": "przenoszenie i usuwanie bloków przeniesionych lub usuniętych w {{name}}",
+      "verify": "porównywanie z {{name}}",
+      "finish": "kończenie szablonów i historii wierszy"
+    },
     "failure": {
       "file": "Nie udało się skopiować pliku z {{name}}. Spróbuj ponownie; jeśli nadal się nie udaje, pomiń ten plik i wyślij ponownie z aplikacji.",
       "people": "Dopasowywanie osób z {{name}} do członków zostało przerwane. Spróbuj ponownie w Ustawieniach → Import."

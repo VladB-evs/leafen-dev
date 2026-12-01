@@ -360,6 +360,8 @@
     "unsaved": "Not saved yet",
     "notSaved": "Couldn’t save",
     "notSavedNotice": "Couldn’t save the file. Try again.",
+    "printFailed": "Couldn’t print. Try again.",
+    "downloadFailed": "Couldn’t download the file. Try again.",
     "savedAsHwpx": "This HWP couldn’t be written back whole, so it was saved as HWPX.",
     "noEditor": "The editor couldn’t start here, so the document is shown to read.",
     "touch": "Shown to read first on a touch screen.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — notebooks’ ENEX exports",
       "item2": "Logseq — a graph folder, as a ZIP",
       "item3": "SiYuan — the data folder or a notebook’s .sy.zip export",
-      "item4": "Markdown tools — Bear, Joplin, Craft, Roam and others’ Markdown exports"
+      "item4": "Markdown tools — an Obsidian vault, or Bear, Joplin, Craft, Roam and others’ Markdown exports"
     },
     "markdownPick": "Upload a Markdown export (.zip)",
-    "markdownLead": "Export your notes as Markdown (Bear: Export Notes › Markdown or TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), zip the folder and choose it.",
+    "markdownLead": "For an Obsidian vault, zip the vault folder and choose it. From other tools, export your notes as Markdown (Bear: Export Notes › Markdown or TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), zip the folder and choose it.",
     "markdownReading": "Reading the notes… {{done}} of {{total}}",
     "markdownAgain": "Moved this export here before: only what changed since comes in.",
     "noMarkdown": "No Markdown notes (.md) in this ZIP.",
@@ -604,6 +606,7 @@
     "notSaved": "Couldn’t save",
     "notSavedNotice": "Couldn’t save the file. Try again.",
     "printFailed": "Couldn’t print",
+    "downloadFailed": "Couldn’t download",
     "openElsewhere": "Other files open from their pages: this window edits the file you opened here.",
     "exportElsewhere": "Other formats can’t be exported from here. Download the file from its page, or print it to keep it as a PDF."
   },

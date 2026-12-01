@@ -92,7 +92,7 @@ func (change *mcpViewConfigure) cover(words *mcpViewWords) error {
 	}
 	name, ok := words.value()
 	if !ok {
-		return change.unreadable("COVER", `COVER "Property"|page_cover|page_content|none [SIZE small|medium|large] [ASPECT cover|contain]`)
+		return change.unreadable("COVER", `COVER "Property"|page_cover|page_content|page_content_first|none [SIZE small|medium|large] [ASPECT cover|contain]`)
 	}
 	preview, err := change.cardPreview(name)
 	if err != nil {

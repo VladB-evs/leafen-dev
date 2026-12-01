@@ -103,6 +103,9 @@ func upsertNotionMigrationNotice(app core.App, job storedJob, migrationID, kind,
 	}
 	// Opened in the migration's workspace, whichever the app shows then (person_links.go).
 	target = workspacePath(app, job.WorkspaceID, target)
+	// A bundle's move says its tool where Notion's says Notion (bundle_source_words.go).
+	tool := moveSourceTool(app, migrationID)
+	title, line = moveSourceSentence(title, tool), moveSourceSentence(line, tool)
 	now := time.Now().UTC().UnixMilli()
 	_, err := upsertProductNotifications(context.Background(), app, []productNotificationProjection{{
 		ID: appNoticeID("notion-migration-"+kind, migrationID, job.ID), EventID: appNoticeID("notion-migration-"+kind+"-event", job.ID),

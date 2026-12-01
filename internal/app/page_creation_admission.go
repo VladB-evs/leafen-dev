@@ -23,8 +23,8 @@ const (
 	pageCreationIdentityReused
 	// The person may not add pages under the parent, or at the teamspace's
 	// top: they only view it, or don't reach it. A parent no one can add a
-	// page to now (a full-page database, being changed or deleted for good —
-	// pageCreationParentRefusal —, in another workspace or teamspace) is
+	// page to now (a full-page database, being changed or removed by a deletion
+	// job — pageCreationParentRefusal —, in another workspace or teamspace) is
 	// pageCreationParentConflict.
 	pageCreationParentDenied
 	// The parent is in the trash, or under a page that is, and the person
@@ -35,10 +35,11 @@ const (
 // pageCreationParentRefusal is a parent the person was refused: one an
 // operation holds now (pageBusyReason: its blocks being moved, a wiki's
 // change, its copy or its workspace moving, after which it takes a page
-// again; its permanent deletion, after which it takes none, as a parent in
-// the trash) is pageCreationParentConflict, told to a member of its
-// workspace as a busy page is (pageBusyForMember); any other is
-// pageCreationParentDenied (2026-11-19: a page turning into a wiki answered
+// again; a deletion job removing it, after which it takes none, as a parent
+// in the trash) is pageCreationParentConflict, told to a member of its
+// workspace as a busy page is (pageBusyForMember); any other — a parent in
+// its 30 days after a deletion for good among them, gone as one never made —
+// is pageCreationParentDenied (2026-11-19: a page turning into a wiki answered
 // 403 "You can't add pages here."). Databases being copied into a row page
 // refuse no one, so they don't count.
 func pageCreationParentRefusal(app core.App, principalID, parentID string) pageCreationAdmissionStatus {
@@ -91,6 +92,9 @@ func admitPageCreationTransactionWithLock(
 		// failed for one); the parent's own check below holds them to it.
 		authorization, err = pageGrantCreationWorkspace(app, principalID, input.WorkspaceID)
 	}
+	if isPermissionDenied(err) && input.AwaitsRow != "" {
+		authorization, err = authorizeWorkspaceImportWriter(app, principalID, input.WorkspaceID, input.AwaitsRow)
+	}
 	if isPermissionDenied(err) {
 		return pageCreateResponse{}, pageCreationWorkspaceMissing, nil
 	}
@@ -127,7 +131,7 @@ func admitPageCreationTransactionWithLock(
 		}, pageCreationApplied, nil
 	}
 	teamspaceID := input.TeamspaceID
-	if input.ParentID == "" && teamspaceID == "" && !input.AwaitsRow {
+	if input.ParentID == "" && teamspaceID == "" && input.AwaitsRow == "" {
 		// A private page, which a restricted member makes only while the
 		// organization lets them (organization_request_controls.go).
 		if refused, err := restrictedPrivatePagesRefused(app, authorization); err != nil || refused {

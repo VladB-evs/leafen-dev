@@ -139,12 +139,11 @@ func (runner *eventWebhookRunner) run(ctx context.Context, done chan struct{}) {
 		now := time.Now().UTC()
 		nextDue, err := runner.runTurn(ctx, now)
 		wait := eventWebhookMaintenance
-		if err != nil {
-			if ctx.Err() != nil {
-				return
-			}
-			runner.app.Logger().Warn("leafen webhook turn failed", "error", err)
-			wait = eventWebhookFailureDelay
+		if err != nil && ctx.Err() != nil {
+			return
+		} else if err != nil {
+			wait = runnerTurnNextWait(runner.app, "event-webhook.deliver", err, eventWebhookFailureDelay,
+				func() { runner.app.Logger().Warn("leafen webhook turn failed", "error", err) })
 		} else if nextDue >= 0 {
 			wait = min(wait, max(time.Duration(nextDue-now.UnixMilli())*time.Millisecond, time.Millisecond))
 		}
@@ -483,7 +482,8 @@ func (runner *eventWebhookRunner) deliver(
 	databaseAutomationResponseWithinLimit(response.Body)
 	switch {
 	case response.StatusCode >= 200 && response.StatusCode < 300:
-		return settle(eventWebhookDeliverySucceeded, response.StatusCode, "", now.UnixMilli())
+		return holdSettleAfterSend(ctx, runner.app, "event-webhook.deliver", now.Add(emailSettleHold),
+			func() error { return settle(eventWebhookDeliverySucceeded, response.StatusCode, "", now.UnixMilli()) })
 	case response.StatusCode == http.StatusTooManyRequests || response.StatusCode >= 500:
 		return retry("receiver_busy", response.StatusCode)
 	default:

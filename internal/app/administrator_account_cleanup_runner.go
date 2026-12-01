@@ -446,6 +446,10 @@ func (r *durableJobRunner) deferAdministratorAccountCleanup(ctx context.Context,
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	// A store busy or unavailable is the job runner's to try again, never counted (jobs_settle.go).
+	if storePassing(cause) {
+		return cause
+	}
 	now := r.clock.now()
 	attempt := job.Attempt + 1
 	status, notBefore := durableJobStatusQueued, now.Add(time.Duration(attempt)*time.Second).UnixMilli()

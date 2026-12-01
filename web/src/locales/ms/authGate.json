@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Ruang kerja jemputan ini telah dipadamkan.",
   "invitationMemberAddsStopped": "Pelayan ini tidak membenarkan ruang kerja menambah ahli buat masa ini, jadi jemputan ini tidak boleh digunakan. Tanya pentadbir pelayan.",
   "sessionEnded": "Log masuk anda telah tamat tempoh atau ditamatkan. Log masuk semula untuk kembali ke tempat anda berada.",
+  "sessionEndedDataChanged": "Data pelayan telah berubah: ia dipulihkan daripada sandaran atau digantikan dengan data pelayan lain, dan log masuk anda turut tamat. Log masuk semula untuk meneruskan.",
   "passwordWait_other": "Terlalu banyak kata laluan yang salah. Cuba lagi dalam {{count}} minit, atau log masuk dengan kod daripada peranti yang telah log masuk.",
   "passwordWaitReason": "Terlalu banyak kata laluan yang salah, jadi log masuk dengan kata laluan dijeda buat sementara waktu.",
   "invitationJoinLimited": "Terlalu banyak akaun telah dibuat dari sini melalui jemputan.",
@@ -121,6 +122,14 @@
     "notAllowed": "Aplikasi tidak boleh disambungkan ke ruang kerja ini atau halaman yang dipilih.",
     "approveFailed": "Tidak dapat membenarkan sambungan. Cuba lagi."
   },
+  "consentOrigin": {
+    "returnsTo": "Apabila anda membenarkan, ia kembali ke <host>{{host}}</host>.",
+    "returnsHere": "Apabila anda membenarkan, ia kembali ke program pada komputer yang memulakan sambungan (<host>{{host}}</host>).",
+    "selfNamed": "Nama ini diberikan oleh aplikasi itu sendiri, jadi ia tidak disahkan.",
+    "trustAddress": "Saya kenal alamat ini dan mempercayainya",
+    "publishedBy": "Namanya disemak terhadap apa yang diterbitkan oleh <host>{{host}}</host>.",
+    "serverNamed": "Pentadbir pelayan ini telah menyediakan aplikasi ini."
+  },
   "mcpConsent": {
     "loadFailed": "Tidak dapat memuatkan permintaan sambungan. Sambungkan semula daripada klien MCP anda.",
     "moreWorkspacesFailed": "Tidak dapat memuatkan lebih banyak ruang kerja. Cuba lagi.",
@@ -203,6 +212,13 @@
   "agentSignInExpired": "Kod telah tamat tempoh.",
   "agentSignInDeclined": "Log masuk telah ditolak dalam ejen.",
   "agentSignInNewCode": "Dapatkan kod baharu",
+  "agentSignInNumberTitle": "Masukkan nombor daripada ejen anda",
+  "agentSignInNumberBody": "Ejen anda telah meluluskan log masuk ini dan menerima nombor 6 digit. Masukkan nombor itu di sini, dan pelayar ini akan log masuk.",
+  "agentSignInNumberBodyApp": "Ejen anda telah meluluskan log masuk ini dan menerima nombor 6 digit. Masukkan nombor itu di sini, dan aplikasi ini akan log masuk.",
+  "agentSignInNumberLabel": "Nombor",
+  "agentSignInNumberWaiting_other": "Masukkan nombor itu dalam {{count}} minit.",
+  "agentSignInNumberWrong_other": "Itu bukan nombor yang diterima oleh ejen anda. {{count}} percubaan lagi.",
+  "agentSignInNumberEnded": "Nombor yang salah telah dimasukkan lima kali. Dapatkan kod baharu dan hantar semula.",
   "deviceFirstHint": "Dapatkan kod pada peranti yang telah log masuk: bar sisi → nama ruang kerja → Tambah peranti.",
   "administratorCodeHint": "Jika anda pentadbir tanpa peranti yang log masuk dan tanpa ejen yang disambungkan, dapatkan kod sekali guna daripada pelayan.",
   "serverLogCodeHow": "Tunjukkan cara",

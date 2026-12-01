@@ -87,6 +87,8 @@ func recordServerSettingsAudit(
 			current.MapTileURL != next.MapTileURL || current.MapAttribution != next.MapAttribution ||
 			current.MapAttributionURL != next.MapAttributionURL},
 		{"update_check", on(current.UpdateCheckEnabled), on(next.UpdateCheckEnabled), current.UpdateCheckEnabled != next.UpdateCheckEnabled},
+		{"sponsor_credit", on(current.SponsorCreditEnabled), on(next.SponsorCreditEnabled),
+			current.SponsorCreditEnabled != next.SponsorCreditEnabled},
 		{"switcher_lists", on(current.SwitcherListsEnabled), on(next.SwitcherListsEnabled),
 			current.SwitcherListsEnabled != next.SwitcherListsEnabled},
 		{"read_log", on(current.ReadLogEnabled), on(next.ReadLogEnabled), current.ReadLogEnabled != next.ReadLogEnabled},

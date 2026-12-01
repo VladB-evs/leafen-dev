@@ -118,7 +118,11 @@ func effectiveTeamspaceRoleOnPage(
 		if pageID == "" || !archivedTeamspaceKeepsMember(decision) {
 			return workspaceAuthorization{}, pageAccessRoleNone, permissionDenied()
 		}
-		decision.PageRole = archivedTeamspacePageRole(teamspace, decision)
+		memberships, err := loadActorTeamspaceMembers(app, authority, []string{teamspace.ID})
+		if err != nil {
+			return workspaceAuthorization{}, pageAccessRoleNone, err
+		}
+		decision.PageRole = archivedTeamspacePageRole(teamspace, decision, memberships)
 	}
 	if authority.Workspace.Role == workspaceRoleOwner && decision.Joined {
 		return authority.Workspace, pageAccessRoleFullAccess, nil

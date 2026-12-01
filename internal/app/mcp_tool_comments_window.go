@@ -2,12 +2,14 @@ package app
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
 // get-comments' answer is no longer than Notion's answers grow
 // (mcpNotionAnswerLength): it writes a page's discussions in its order as
-// far as they fit — at least one, however long —, its shown-count saying how
+// far as they fit — the first at least, with its newest comments when not
+// all of them fit (fill) —, its shown-count saying how
 // many of total-count those are, and next_cursor, Leafen's own, naming where
 // the rest go on: the same call with it as start_cursor writes those after
 // (2026-11-24: once a page with 25,002 discussions could be read at all, they
@@ -19,7 +21,9 @@ import (
 // writes: from after the one after names ("" from the first), while they fit
 // in what is left of its length.
 type mcpDiscussionWindow struct {
-	after string
+	// after names where the discussions go on (start_cursor), before where a
+	// discussion's comments do (cursor, fill).
+	after, before string
 	// total counts the discussions listed, left what the answer may still
 	// hold, and last names the last one written while more follow.
 	total, left int
@@ -57,22 +61,71 @@ func (window *mcpDiscussionWindow) start(roots []commentRecord) (int, error) {
 	return 0, mcpInvalid("start_cursor is the next_cursor the last notion-get-comments gave, and the discussion it goes on after is gone or no longer listed: list again without start_cursor")
 }
 
-// takes says whether the window writes a discussion after shown others.
-func (window *mcpDiscussionWindow) takes(discussion notionMCPDiscussion, shown int) (bool, error) {
+// fill writes a discussion's comments, thread in order, comment building
+// each, as far as the answer holds them, and says whether the window writes
+// it after shown others. One that fits is written whole; one that doesn't
+// after others is left for the next answer (next_cursor); the answer's first
+// keeps its newest comments that fit — at least one — and names the oldest
+// of them in next-cursor, which cursor with the discussion's ID reads on
+// from, its older ones as far as they fit, as Notion's get-comments does
+// (its tool's description, 2026-12-01: a discussion that does not fit keeps
+// its newest comments). before is the comment such a cursor names: only
+// those older than it are written. With no window all of them are.
+func (window *mcpDiscussionWindow) fill(
+	discussion *notionMCPDiscussion, thread []commentRecord, comment func(int) (notionMCPComment, error), shown int,
+) (bool, error) {
+	discussion.Total = len(thread)
+	end := len(thread)
+	if window != nil && window.before != "" {
+		if end = slices.IndexFunc(thread, func(record commentRecord) bool { return record.ID == window.before }); end < 0 {
+			return false, mcpInvalid("cursor is the next-cursor the last notion-get-comments gave this discussion, and the comment it goes on before is gone: read it again without cursor")
+		}
+	}
 	if window == nil {
+		for index := range end {
+			built, err := comment(index)
+			if err != nil {
+				return false, err
+			}
+			discussion.Comments = append(discussion.Comments, built)
+		}
 		return true, nil
 	}
-	// Its lines as the answer's JSON writes them: without its own quotes,
-	// with the line break before it ("\n", two characters).
-	size, err := mcpAnswerLength(strings.Join(mcpDiscussionElement(discussion, len(discussion.Comments), true), "\n"))
+	// Its lines but for its comments, at their longest, as the answer's JSON
+	// writes them: without its own quotes, with the line break before it
+	// ("\n", two characters) — so each comment's line adds its own length.
+	around := *discussion
+	around.Comments, around.NextCursor = nil, strings.Repeat("0", 36)
+	used, err := mcpAnswerLength(strings.Join(mcpDiscussionElement(around, 0, true), "\n"))
 	if err != nil {
 		return false, failedBecause(errMCPToolFailed, err)
 	}
-	if shown > 0 && size > window.left {
-		window.cut = true
-		return false, nil
+	kept := []notionMCPComment{}
+	for index := end - 1; index >= 0; index-- {
+		built, err := comment(index)
+		if err != nil {
+			return false, err
+		}
+		size, err := mcpAnswerLength(mcpCommentElement(built, true))
+		if err != nil {
+			return false, failedBecause(errMCPToolFailed, err)
+		}
+		if used+size > window.left && shown > 0 {
+			window.cut = true
+			return false, nil
+		}
+		if used+size > window.left && len(kept) > 0 {
+			break
+		}
+		used += size
+		kept = append(kept, built)
 	}
-	window.left -= size
+	slices.Reverse(kept)
+	discussion.Comments = kept
+	if len(kept) > 0 && len(kept) < end {
+		discussion.NextCursor = kept[0].ID
+	}
+	window.left -= used
 	window.last = discussion.RootID
 	return true, nil
 }

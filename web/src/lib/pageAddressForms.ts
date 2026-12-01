@@ -42,3 +42,27 @@ export function pagePathForOldPath(pathname: string): string | null {
   const match = OLD_PAGE_PATH.exec(pathname) ?? NOTION_PAGE_PATH.exec(pathname) ?? NOTION_FORM_PAGE_PATH.exec(pathname);
   return match ? `/p/${withUuidDashes(match[1])}` : null;
 }
+
+// The IDs an address names besides its page's: the page, row or database
+// its peek shows (`p`) and the view it shows (`v`).
+const ADDRESS_ID_PARAMS = ["p", "v"];
+
+/**
+ * An address in the app's own form, read where the app is opened at one and
+ * where it goes to one: its page's path (pagePathForOldPath), and the peek
+ * and view it names with the UUID's dashes back. Named by the 32 digits
+ * alone, as Notion's own addresses name them (seen 2026-12-01 in Chrome, two
+ * tabs: `?p=<32 hex>&pm=s` opened an inline database's, a row's and a
+ * sub-page's side peek), a peek opened nothing (an inline database's stood
+ * empty, a page's never opened) and a view was passed over for the one last
+ * chosen. A block's anchor is read in either form where it is read
+ * (blockLinkTarget).
+ */
+export function appAddressForm(url: URL): URL {
+  url.pathname = pagePathForOldPath(url.pathname) ?? url.pathname;
+  for (const name of ADDRESS_ID_PARAMS) {
+    const id = url.searchParams.get(name);
+    if (id && id !== withUuidDashes(id)) url.searchParams.set(name, withUuidDashes(id));
+  }
+  return url;
+}

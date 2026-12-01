@@ -35,7 +35,9 @@ type placeSearchProvider struct {
 }
 
 func newPlaceSearchProvider() *placeSearchProvider {
-	return &placeSearchProvider{client: &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, cache: map[string]cachedPlaceSearch{}}
+	return &placeSearchProvider{client: &http.Client{Timeout: 8 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
+		cache: map[string]cachedPlaceSearch{}}
 }
 
 // Per-server rate admission covers all users. Only a deliberate button press

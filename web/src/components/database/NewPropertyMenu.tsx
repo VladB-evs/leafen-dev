@@ -3,11 +3,12 @@ import { createPortal, flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { placeAtPoint, popoverPlacementStyle, popoverRectOf, usePopoverPlacement } from "@/lib/popoverPlacement";
 import type { PropertyType } from "@/lib/types";
-import { useDataSourceHasUniqueId, type UniqueIdSource } from "@/lib/databaseUniqueIdState";
 import { PropertyIcon } from "./PropertyIcon";
 import { propertyNameButtonClass, PropertyTypeIcon } from "./PropertyTypeIcon";
 import { ROW_PAGE_MENU_EDGE } from "./RowPagePropertyMenu";
 import { propertyTypeFound, propertyTypeLabel } from "./propertyTypes";
+import { useNewPropertyTypeRule } from "./newPropertyTypeRule";
+import type { NewPropertySource } from "./tableAddPropertyModel";
 import styles from "./PageLayoutAddMenu.module.css";
 import { inlineStartX } from "@/lib/readingDirection";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
@@ -52,8 +53,8 @@ export function NewPropertyMenu({ anchor, label, types, idSource, onCreate, onCl
   anchor: RefObject<HTMLElement | null>;
   label: string;
   types: readonly PropertyType[];
-  /** The data source, whose ID property dims "ID", as Notion's "+" (seen 2026-11-11). */
-  idSource?: UniqueIdSource;
+  /** The data source, whose ID property dims "ID" and Verification leaves it out (useNewPropertyTypeRule). */
+  idSource?: NewPropertySource;
   onCreate(type: PropertyType, name: string, icon?: string): void;
   onClose(): void;
   data?: Record<string, string>;
@@ -85,8 +86,10 @@ export function NewPropertyMenu({ anchor, label, types, idSource, onCreate, onCl
       minHeight: Math.min(cap, Math.ceil(size.height)) };
   }, [], undefined, { kind: "menu", onEscape: onClose, onOutsidePress: onClose,
     inside: () => [anchor.current, document.querySelector<HTMLElement>("[data-new-property-icon-picker]")] });
-  const shown = types.filter((type) => !typeQuery || propertyTypeFound(type, typeQuery));
-  const idDimmed = useDataSourceHasUniqueId(idSource?.dataSourceId, idSource?.has ?? false, Boolean(idSource));
+  const rule = useNewPropertyTypeRule(idSource, Boolean(idSource));
+  const offered = types.filter((type) => !rule.leftOut.includes(type));
+  const idDimmed = rule.idDimmed;
+  const shown = offered.filter((type) => !typeQuery || propertyTypeFound(type, typeQuery));
   // Nothing is marked as it opens; the keys move the mark as Notion's (typeListKeys).
   const keys = useTypeListKeys({ keys: shown, searchOpen: typeQuery !== null, searchWords: Boolean(typeQuery?.trim()),
     listRef: typesRef, menuRef: menu, onChoose: (type) => create(type as PropertyType) });
@@ -101,7 +104,7 @@ export function NewPropertyMenu({ anchor, label, types, idSource, onCreate, onCl
   // Words typed in the search mark the first type they find.
   function search(value: string) {
     setTypeQuery(value);
-    keys.setMarked(types.find((type) => !value || propertyTypeFound(type, value)) ?? null);
+    keys.setMarked(offered.find((type) => !value || propertyTypeFound(type, value)) ?? null);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>, field: "name" | "search") {
@@ -110,7 +113,7 @@ export function NewPropertyMenu({ anchor, label, types, idSource, onCreate, onCl
     if (fieldEnter(event)) {
       event.preventDefault();
       const typed = name.trim();
-      const type = (typed ? types.find((candidate) => propertyTypeLabel(candidate) === typed) : undefined)
+      const type = (typed ? offered.find((candidate) => propertyTypeLabel(candidate) === typed) : undefined)
         ?? (keys.at === null ? undefined : shown[keys.at]);
       if (type) create(type);
     }
@@ -126,7 +129,7 @@ export function NewPropertyMenu({ anchor, label, types, idSource, onCreate, onCl
     if (!typeKeys || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key.length !== 1 && !imeComposing(event)) return;
     if (event.key === " " && event.target instanceof HTMLButtonElement) return;
-    flushSync(() => { setTypeQuery((current) => current ?? ""); keys.setMarked(types[0] ?? null); });
+    flushSync(() => { setTypeQuery((current) => current ?? ""); keys.setMarked(offered[0] ?? null); });
     typeSearchRef.current?.focus({ preventScroll: true });
   }
 
@@ -167,7 +170,7 @@ export function NewPropertyMenu({ anchor, label, types, idSource, onCreate, onCl
               aria-disabled={(idDimmed && type === "unique_id") || undefined}
               onClick={() => create(type)} data-key={type} data-layout-add-type={type}>
               <PropertyTypeIcon type={type} size="regular" /><span>{propertyTypeLabel(type)}</span>
-              <PropertyTypeInfo type={type} dimmed={idDimmed && type === "unique_id"} tip={typeTip} />
+              <PropertyTypeInfo type={type} dimmed={type === "unique_id" && idDimmed} tip={typeTip} />
             </button>
           ))}
         </div>

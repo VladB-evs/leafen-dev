@@ -3,6 +3,7 @@ import { withRowTimestampFilterProperties } from "./rowTimestampFilters";
 import { relativeSprintIds } from "./databaseSprintContext";
 import type { DbProperty, DbView, FilterGroup, Page } from "@/lib/types";
 import { resolvedViewerTimeZone } from "@/lib/timeZone";
+import { weekStartDay } from "@/lib/displayPreferences";
 import { foldViewSearchText } from "@/lib/viewSearchText";
 import { effectiveFilterGroup as coreEffectiveFilterGroup, matchesFilterGroup as coreMatchesFilterGroup } from "@/shared/database/queryFilterGroups";
 import { compareKeys as coreCompareKeys, sortKey as coreSortKey, sortKeyRank } from "@/shared/database/querySortPolicy";
@@ -149,6 +150,7 @@ function webAdapters(ctx: QueryContext): QueryAdapters {
     currentUserId: ctx.currentUserId,
     timeZone: viewerTimeZone,
     referenceTime: new Date(Date.now()),
+    weekStart: weekStartDay(),
   };
 }
 

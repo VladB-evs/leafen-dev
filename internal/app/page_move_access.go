@@ -60,8 +60,22 @@ func refuseBlocksToReadOnlyPage(app core.App, actorID, destinationPageID string)
 // (pageTurnedOutBy). A copy, or a move within its page, isn't asked. One who
 // can't edit the page it leaves is refused as before.
 func refuseBlockLeavingPage(app core.App, actorID, blockID, sourcePageID, destinationPageID, operation string) error {
-	if operation, ok := normalizeBlockMoveOperation(operation); !ok || operation != blockMoveOperationMove || sourcePageID == destinationPageID {
+	return refuseBlocksLeavingPage(app, actorID, []string{blockID}, sourcePageID, destinationPageID, operation)
+}
+
+// refuseBlocksLeavingPage is refuseBlockLeavingPage for the blocks one move
+// takes: what the pages allow asked once, then what each block does. Asked
+// all of it for each block, a move of 5,000 lines waited 17 seconds for the
+// server to take it in, 3 so (2026-12-01, NAS-class server).
+func refuseBlocksLeavingPage(app core.App, actorID string, blockIDs []string, sourcePageID, destinationPageID, operation string) error {
+	if operation, ok := normalizeBlockMoveOperation(operation); !ok || operation != blockMoveOperationMove ||
+		sourcePageID == destinationPageID || len(blockIDs) == 0 {
 		return nil
+	}
+	// Asked of its pages as they stand: one another move holds, it waits its turn (block_move_turns.go).
+	app, err := blockMovePagesAsTheyStand(app, actorID, sourcePageID, destinationPageID)
+	if err != nil {
+		return err
 	}
 	if _, err := authorizePageBody(app, actorID, sourcePageID, permissionWorkspaceWrite); err != nil {
 		return err
@@ -70,26 +84,38 @@ func refuseBlockLeavingPage(app core.App, actorID, blockID, sourcePageID, destin
 		func() (bool, error) { return mayMoveFromPage(app, actorID, sourcePageID) },
 		func() (bool, error) { return pageAncestryIncludes(app, destinationPageID, sourcePageID) },
 		func() (bool, error) { return pageAncestryIncludes(app, sourcePageID, destinationPageID) },
-		func() (bool, error) { return blockMovedHereBy(app, actorID, blockID, destinationPageID, sourcePageID) },
 		func() (bool, error) { return syncedCopyJoinsPages(app, sourcePageID, destinationPageID) },
-		func() (bool, error) { return pageTurnedOutBy(app, actorID, blockID, sourcePageID) },
 	} {
 		if ok, err := allowed(); err != nil || ok {
 			return err
 		}
 	}
-	return errBlockMoveNeedsFullAccess
+	for _, blockID := range blockIDs {
+		allowed, err := blockMovedHereBy(app, actorID, blockID, destinationPageID, sourcePageID)
+		if err == nil && !allowed {
+			allowed, err = pageTurnedOutBy(app, actorID, blockID, sourcePageID)
+		}
+		if err != nil {
+			return err
+		}
+		if !allowed {
+			return errBlockMoveNeedsFullAccess
+		}
+	}
+	return nil
 }
 
 // blockMovedHereBy reports whether the actor's own finished move took the
-// block from `from` to `to`.
+// block from `from` to `to`: the block it named, or one taken with it.
 func blockMovedHereBy(app core.App, actorID, blockID, from, to string) (bool, error) {
 	var found int
 	err := app.DB().NewQuery(`
 		SELECT COUNT(*) FROM {{leafen_block_move_jobs}}
 		WHERE [[source_page_id]] = {:from} AND [[phase]] = {:completed} AND [[destination_page_id]] = {:to}
 			AND [[actor_id]] = {:actor} AND [[operation]] = {:move}
-			AND {:block} IN ([[root_block_id]], [[target_root_block_id]])
+			AND ({:block} IN ([[root_block_id]], [[target_root_block_id]]) OR EXISTS(
+				SELECT 1 FROM {{leafen_block_move_items}} [[item]]
+				WHERE [[item]].[[job_id]]={{leafen_block_move_jobs}}.[[job_id]] AND [[item]].[[block_id]]={:block} AND [[item]].[[depth]]=0))
 	`).Bind(dbx.Params{
 		"from": from, "to": to, "actor": actorID, "block": blockID,
 		"completed": blockMovePhaseCompleted, "move": blockMoveOperationMove,

@@ -1,6 +1,12 @@
 {
   "title": "Import",
   "close": "Tutup import",
+  "newPageQuestion": {
+    "title": "Bawa masuk sebagai halaman baharu?",
+    "body": "Fail tidak terus masuk ke halaman pangkalan data, jadi ia dimasukkan sebagai halaman baharu.",
+    "yes": "Ya, teruskan",
+    "here": "Import di sini"
+  },
   "navAria": "Sumber import",
   "file": "Fail",
   "notion": "Notion",
@@ -479,6 +485,10 @@
     "scanBlocks": "blok {{blocks}}",
     "scanContinues": "Anda boleh menutup tetingkap ini. Leafen terus membaca Notion; buka semula untuk melihat apa yang akan dipindahkan.",
     "scanFailed": "Pembacaan Notion terhenti. Semak sambungan dan mula semula.",
+    "stopScan": "Hentikan imbasan",
+    "scanStopped": "Anda menghentikan imbasan.",
+    "scanStoppedLead": "Untuk memindahkan hanya sebahagian halaman atau pangkalan data, kembali dan pilihnya: carian akan menemukannya tidak kira betapa dalam pun, dan imbasan hanya membaca yang dipilih.",
+    "scanStoppedAgent": "Beritahu ejen anda halaman atau pangkalan data yang hendak dipindahkan: ia bermula semula dengan hanya yang itu, dan imbasan hanya membaca yang itu.",
     "reading": "Membaca draf…",
     "draftTitle": "Import seadanya",
     "draftLead": "Semua diimport seperti dalam Notion. Semak apa yang dipindahkan dan ke mana ia pergi.",
@@ -693,12 +703,23 @@
     "findMore": "Aplikasi yang berpindah daripada alat lain",
     "findFirst": "Aplikasi yang berpindah daripada alat seperti Obsidian",
     "scanning": "Membaca pakej {{name}}…",
+    "scanContinues": "Anda boleh menutup tetingkap ini. Leafen terus membaca himpunan {{name}}; buka semula untuk melihat apa yang dipindahkan.",
     "scanFailed": "Pembacaan pakej terhenti. Hantar semula daripada aplikasi.",
     "draftLead": "Memindahkan semuanya seperti asalnya daripada {{name}}. Semak apa yang dipindahkan dan ke mana.",
     "filesSkipped_other": "{{count}} fail tidak dapat dipindahkan.",
     "phaseReading": "Membaca {{name}}…",
     "phaseCopying_other": "menyalin {{count}} fail daripada {{name}}",
     "phaseChangesLater": "Segala-galanya daripada pemindahan terakhir yang selesai ({{time}}) ada di sini; apabila bacaan tamat, hanya apa yang berubah dalam {{name}} akan berubah.",
+    "phaseVerifying": "Menyemak dengan {{name}}…",
+    "retryGoesOn": "Cuba semula akan menyambung dari langkah ini, dan tiada apa-apa sebelum ini dibaca semula daripada {{name}}.",
+    "canceledLead": "Apa yang dibuatnya setakat ini tidak dipaparkan dalam ruang kerja. Mengimport semula akan membaca {{name}} semula dari awal dan tidak menghasilkan dua kali apa yang sudah dipindahkan.",
+    "canceledAgainLead": "Apa yang dipindahkan oleh larian terdahulu kekal dalam ruang kerja. Halaman dan blok yang telah dipadankan oleh larian ini dengan {{name}} kekal seperti yang diubahnya, dan halaman yang sedang dibuatnya tidak dipaparkan. Mengimport semula akan membaca {{name}} semula dari awal dan tidak menghasilkan dua kali apa yang sudah dipindahkan.",
+    "stages": {
+      "read": "membaca {{name}}",
+      "rerun": "meletakkan dan membuang blok yang dipindahkan atau dipadam dalam {{name}}",
+      "verify": "menyemak dengan {{name}}",
+      "finish": "menyelesaikan templat dan sejarah baris"
+    },
     "failure": {
       "file": "Fail daripada {{name}} tidak dapat disalin. Cuba lagi; jika masih gagal, abaikan fail itu dan hantar semula daripada aplikasi.",
       "people": "Proses memadankan orang {{name}} dengan ahli terhenti. Cuba lagi daripada Tetapan → Import."

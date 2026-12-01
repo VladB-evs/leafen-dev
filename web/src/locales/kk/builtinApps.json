@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Импорт құралдары",
-    "description": "Басқа құралдардағы кеңістіктер мен жазбаларды көшіру жоспары мен есебі арқылы Leafen-ге тасымалдайды: Confluence, Evernote, Logseq, SiYuan және Markdown экспорттары.",
+    "description": "Басқа құралдардағы кеңістіктер мен жазбаларды көшіру жоспары мен есебі арқылы Leafen-ге көшіреді: Confluence, Evernote, Logseq, SiYuan, Obsidian қоймалары және Markdown экспорттары.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown құралдары",
-          "description": "Bear, Joplin, Craft немесе Roam бағдарламаларының Markdown экспорты"
+          "description": "Obsidian қоймасы немесе Bear, Joplin, Craft не Roam бағдарламаларының Markdown экспорты"
         }
       }
     },

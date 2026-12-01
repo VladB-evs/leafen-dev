@@ -343,7 +343,7 @@ func notionDatabaseRowPageRequestValue(
 		if err != nil {
 			return graphRowValue{}, err
 		}
-		values, peopleIDs, peopleNamed := make([]string, 0, len(items)), []string{}, []string{}
+		values, peopleIDs, peopleNamed := make([]any, 0, len(items)), []string{}, []string{}
 		seen := make(map[string]struct{}, len(items))
 		for _, id := range named {
 			stored, err := resolveNotionCompatibleUserID(id)
@@ -355,9 +355,9 @@ func notionDatabaseRowPageRequestValue(
 				peopleIDs, peopleNamed = append(peopleIDs, stored), append(peopleNamed, id)
 			} else if err != nil && invited && invitee.Invited {
 				stored, err = invitee.ID, nil
-			} else if err != nil && held[id] {
+			} else if err != nil && held[id] != nil {
 				stored, err = id, nil
-			} else if err == nil && !held[stored] {
+			} else if err == nil && held[stored] == nil {
 				peopleIDs, peopleNamed = append(peopleIDs, stored), append(peopleNamed, id)
 			}
 			// One no one here has is not found, as Notion's, when it is a
@@ -382,7 +382,7 @@ func notionDatabaseRowPageRequestValue(
 				continue
 			}
 			seen[stored] = struct{}{}
-			values = append(values, stored)
+			values = append(values, notionPeopleValueItem(held, stored))
 		}
 		known, err := notionPeopleInWorkspace(app, authorization.Identity.WorkspaceID, peopleIDs)
 		if err != nil {

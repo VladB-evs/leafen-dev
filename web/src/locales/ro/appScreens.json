@@ -371,6 +371,8 @@
     "unsaved": "Încă nesalvat",
     "notSaved": "Nu s-a putut salva",
     "notSavedNotice": "Fișierul nu a putut fi salvat. Încearcă din nou.",
+    "printFailed": "Nu s-a putut imprima. Încearcă din nou.",
+    "downloadFailed": "Nu s-a putut descărca fișierul. Încearcă din nou.",
     "savedAsHwpx": "Acest HWP nu a putut fi rescris în întregime, așa că a fost salvat ca HWPX.",
     "noEditor": "Editorul nu a putut porni aici, așa că documentul este afișat doar pentru citire.",
     "touch": "Afișat mai întâi doar pentru citire pe un ecran tactil.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — exporturile ENEX ale caietelor",
       "item2": "Logseq — un folder graf, ca ZIP",
       "item3": "SiYuan — folderul data sau exportul .sy.zip al unui caiet",
-      "item4": "Instrumente Markdown — exporturile Markdown de la Bear, Joplin, Craft, Roam și altele"
+      "item4": "Instrumente Markdown — un vault Obsidian sau exporturi Markdown din Bear, Joplin, Craft, Roam și altele"
     },
     "markdownPick": "Încarcă un export Markdown (.zip)",
-    "markdownLead": "Exportă-ți notițele ca Markdown (Bear: Exportă notițele › Markdown sau TextBundle; Joplin: Exportă › MD; Craft: Exportă › Markdown; Roam: Exportă tot › Markdown), arhivează folderul ca ZIP și selectează-l.",
+    "markdownLead": "Pentru un vault Obsidian, împachetează folderul vaultului într-un ZIP și selectează-l. Din alte instrumente, exportă notițele ca Markdown (Bear: Exportă notițele › Markdown sau TextBundle; Joplin: Exportă › MD; Craft: Exportă › Markdown; Roam: Exportă tot › Markdown), împachetează folderul într-un ZIP și selectează-l.",
     "markdownReading": "Se citesc notițele… {{done}} din {{total}}",
     "markdownAgain": "Acest export a mai fost mutat aici: intră doar ce s-a schimbat între timp.",
     "noMarkdown": "Nicio notiță Markdown (.md) în acest ZIP.",
@@ -626,6 +628,7 @@
     "notSaved": "Nu s-a putut salva",
     "notSavedNotice": "Fișierul nu a putut fi salvat. Încercați din nou.",
     "printFailed": "Nu s-a putut imprima",
+    "downloadFailed": "Nu s-a putut descărca",
     "openElsewhere": "Alte fișiere se deschid din paginile lor: această fereastră editează fișierul deschis aici.",
     "exportElsewhere": "Alte formate nu pot fi exportate de aici. Descărcați fișierul din pagina lui sau imprimați-l pentru a-l păstra ca PDF."
   },

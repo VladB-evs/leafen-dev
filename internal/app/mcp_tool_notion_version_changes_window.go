@@ -1,6 +1,9 @@
 package app
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // get-version-changes stops where Notion's answer stops
 // (mcpNotionAnswerLength): the latest edited changes that fit, then
@@ -41,6 +44,24 @@ func mcpVersionChangesWindow(output *notionMCPVersionChangesOutput) (bool, error
 	output.Changes, output.OlderChangesEndTime = changes[:kept], changes[kept].LastEditTime
 	output.Message = mcpVersionChangesOlder(output.Message, output.StartTime, output.OlderChangesEndTime)
 	return true, nil
+}
+
+// mcpVersionChangesWrittenOver is the answer's message with where a value
+// is that one contributor wrote and another changed again in the range: a
+// change lists its record only as it was at the range's start and end, so
+// such a value shows in neither, as in Notion's answer, while the history
+// keeps it (a cell's note written over by someone's whole rewrite of it).
+func mcpVersionChangesWrittenOver(message string, changes []notionMCPVersionChange) string {
+	if !slices.ContainsFunc(changes, func(change notionMCPVersionChange) bool {
+		return len(change.Contributors) > 1 && change.FirstEditTime != change.LastEditTime
+	}) {
+		return message
+	}
+	over := "A record changed by more than one contributor shows only how it was at the range's start and end; a value one wrote and another changed again is kept in the history: read it with notion-view-version at a time between the record's first_edit_time and last_edit_time."
+	if message == "" {
+		return over
+	}
+	return message + " " + over
 }
 
 // mcpVersionChangesOlder is the answer's message with how to read the

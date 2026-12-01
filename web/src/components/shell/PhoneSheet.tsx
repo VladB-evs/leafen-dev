@@ -1,5 +1,8 @@
 import { SwitchMark } from "@/components/Switch";
-import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
+import {
+  Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef,
+  useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref
+} from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, ChevronLeft, iconAtSize, SheetChevronRight } from "@/icons/leafen";
@@ -187,7 +190,8 @@ function useSheetLayer(zIndex: number | undefined) {
  * top one of several); some also have a round ✕ at the head's right
  * (`closeButton`).
  */
-export function PhoneSheet({ title, label, size = "full", head = true, start, titleFit, titleLarge, headEven, plain, closeButton, tone, sheetRef, zIndex, onClose, onBack, action, foot, children, onKeyDown, data, bodyClassName }: {
+export function PhoneSheet({ title, label, size = "full", head = true, start, titleFit, titleLarge, headEven, plain, closeButton,
+  tone, sheetRef, zIndex, onClose, onBack, action, foot, children, onKeyDown, data, bodyClassName }: {
   title: ReactNode;
   /** How its rows are drawn (SheetTone); left out, the sheet under it's, or a menu of actions'. */
   tone?: SheetTone;

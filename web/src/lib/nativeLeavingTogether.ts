@@ -1,8 +1,8 @@
-import { coalesceGraphOperation, graphOperationKey, graphOperationSubject, graphWireBounds, type GraphOperation } from "@/contentGraph";
-import type { DatabaseRowPageNewOption, DatabaseRowPageValue } from "@/databaseRowPageWire.generated";
+import { graphWireBounds, type GraphOperation } from "@/contentGraph";
+import { databaseRowPageBounds } from "@/databaseRowPageWire.generated";
 import { newId } from "@/lib/ids";
 import type { NativePageMetadataChange } from "./nativePageMetadata";
-import type { NativeGraphMutation, NativeMetadataMutation } from "./nativePageLaneEntries";
+import type { NativeGraphMutation, NativeMetadataMutation, NativeRowValues } from "./nativePageLaneEntries";
 
 // As a page goes, a page's changes made here and not yet answered — one on
 // its way, the next waiting in the lane for that one's answer, or one made
@@ -13,16 +13,14 @@ import type { NativeGraphMutation, NativeMetadataMutation } from "./nativePageLa
 // ⌘Z, the tab closed at once on a server answering in 400 ms; the letter
 // stood until the page was opened again in that browser, and for good after
 // a private window closed). Sent apart as the page goes, two requests reach
-// the server in either order. So they go as one change of their own, with a
-// new ID; each stays kept as it was and goes again in its turn after the next
-// opening, where the server takes the one it already took once by its ID,
-// and the rest after it: the page ends as it was left either way. A content
-// change alone goes as itself, under its own ID.
+// the server in either order. So they go in one request; each stays kept as
+// it was and goes again in its turn after the next opening, where the server
+// answers the one it took already as taken: the page ends as it was left.
 
 type Together = { change: NativeGraphMutation; members: string[] };
 
 // What a change holds besides these makes it go by itself.
-const CONTENT = new Set(["mutationId", "operations", "pageId"]);
+const IN_TURN = new Set(["mutationId", "operations", "pageId", "words", "typing"]);
 const ROW_VALUES = new Set(["mutationId", "operations", "pageId", "rowValues"]);
 // Operations the server takes in a change of their own (nativeContentGraphWriteCoordinator.ts).
 const ALONE = new Set<string>(["deleteDataSource", "deleteProperty", "deleteRow", "restoreDateCommand"]);
@@ -31,90 +29,70 @@ const only = (change: NativeGraphMutation, fields: Set<string>) => Object.entrie
 
 const deletesBlock = (change: NativeGraphMutation) => (change.operations as GraphOperation[]).some((operation) => operation.kind === "deleteBlock");
 
-// Content changes go as one change of the content route: their operations in
-// the order made, each record once, a row's later values over its earlier
-// ones, as the page's writes collect them (nativeContentGraphWriteCoordinator.ts).
-// A block's deletion goes in no change with others: each one, kept as it was,
-// goes again in its turn after the next opening, and a deletion the server
-// took already finds no block then and is refused (2026-11-30: a new line's
-// link picker closed by Escape as the page went, the line's turning into a
-// link unanswered: the line's deletion went beside it, and was refused after
-// the reload). Nor does one go behind the oldest change, which may be on its
-// way and land after it (`behindOldest`): the blocks it takes with it are
-// those the server holds as it lands, and a block it deletes that the change
-// makes or moves would come back; it waits, kept, for its turn after the
-// next opening. The only change not yet answered (`alone`) goes as itself,
-// under its own ID, which the server takes once however often it is sent.
-function contentTogether(chain: readonly NativeGraphMutation[], least: number, place: "alone" | "behindOldest" | "fromOldest"): Together | null {
-  let operations = new Map<string, GraphOperation>();
-  let subjects = new Map<string, string>();
-  const members: string[] = [];
-  let deletion = false;
+// Content changes go as one request of the content route that names each,
+// in the order made, under its own ID, with the text written with it
+// (`inTurn`): the server takes them one after another, each once, the one
+// on its way too — taken first by itself or here, it is answered as taken
+// the second time — so a block's deletion goes in its turn with the rest
+// (2026-11-30: kept back, a new line's link picker closed by Escape as the
+// tab closed left the line on the server until the page was opened again in
+// that browser; sent before in a change made of them all under a new ID, the
+// deletion was taken, and refused after the reload, the block gone, when it
+// went again in its turn). Behind an oldest change that can't go so
+// (`behind`), on its way by itself, they go beside it, which may land after
+// them: the blocks a deletion takes with it are those the server holds as it
+// lands, and a block it deletes that the change makes or moves would come
+// back; it waits, kept, for its turn after the next opening. One alone goes
+// as itself, under its own ID, which the server takes once however often it
+// is sent.
+function contentInTurn(chain: readonly NativeGraphMutation[], least: number, behind: boolean): Together | null {
+  const going: NativeGraphMutation[] = [];
   for (const change of chain) {
-    if (!only(change, CONTENT) || !Array.isArray(change.operations)) break;
-    const deletes = deletesBlock(change);
-    if ((place === "behindOldest" && deletes) || (members.length > 0 && (deletes || deletion))) break;
-    const next = new Map(operations), nextSubjects = new Map(subjects);
-    let fits = true;
-    for (const operation of change.operations as GraphOperation[]) {
-      const key = graphOperationKey(operation), subject = graphOperationSubject(operation);
-      const held = nextSubjects.get(subject);
-      if (ALONE.has(operation.kind) || (held !== undefined && (held !== key || operation.kind !== "upsertRow"))) {
-        fits = false;
-        break;
-      }
-      next.set(key, coalesceGraphOperation(next.get(key), operation));
-      nextSubjects.set(subject, key);
-    }
-    if (!fits || next.size > graphWireBounds.mutationOperations) break;
-    operations = next;
-    subjects = nextSubjects;
-    deletion = deletes;
-    members.push(change.mutationId);
+    const operations = change.operations as GraphOperation[];
+    if (!only(change, IN_TURN) || !Array.isArray(operations) || operations.length === 0 || operations.some(({ kind }) => ALONE.has(kind))
+      || (behind && deletesBlock(change)) || going.length === graphWireBounds.mutationsInTurn) break;
+    going.push(change);
   }
-  if (members.length < least) return null;
-  if (place === "alone") {
-    const [{ mutationId, operations: own, pageId }] = chain;
-    return { change: { mutationId, operations: own, pageId }, members };
-  }
-  return { change: { mutationId: newId(), operations: [...operations.values()], pageId: chain[0].pageId }, members };
+  if (going.length < least) return null;
+  const members = going.map(({ mutationId }) => mutationId);
+  const turns = going.map(({ mutationId, operations, words, typing }) => ({ mutationId, operations: operations as GraphOperation[],
+    ...(words ? { words } : {}), ...(typing ? { typing } : {}) }));
+  if (turns.length === 1) return { change: { ...turns[0], pageId: chain[0].pageId }, members };
+  return { change: { mutationId: newId(), operations: [], pageId: chain[0].pageId, inTurn: turns }, members };
 }
 
 // A row's values written by its page's route (rowValuesKept.ts), each over
-// the values the server held as it was made (`expected`), go as one write of
-// their row, its later values over its earlier ones, each held to what the
-// first of them to write it expected — but the one on its way
-// (`oldestOnItsWay`): the server may hold it already, which what it expected
-// would refuse.
-function rowValuesTogether(chain: readonly NativeGraphMutation[], least: number, oldestOnItsWay: boolean): Together | null {
+// the values the server held as it was made (`expected`), go so too: one
+// request of the row's writes in the order made, each under its own ID
+// (`inTurn`), which the route takes one after another, each once, over what
+// it expected — one taken already, by itself or here, is answered as taken
+// (2026-11-30: sent as one write made of them all under a new ID, each went
+// again in its turn after the next opening and was refused for the value it
+// was written over, which a later one had changed). One alone goes as itself.
+function rowValuesInTurn(chain: readonly NativeGraphMutation[], least: number): Together | null {
   const rowId = chain[0]?.rowValues?.rowId;
-  const values: Record<string, DatabaseRowPageValue> = {}, expected: Record<string, DatabaseRowPageValue> = {};
-  const options = new Map<string, DatabaseRowPageNewOption[]>();
-  const members: string[] = [];
-  for (const [index, change] of chain.entries()) {
+  const going: { mutationId: string; input: NonNullable<NativeRowValues["input"]> }[] = [];
+  for (const change of chain) {
     const row = change.rowValues, input = row?.input;
-    if (!only(change, ROW_VALUES) || change.operations.length > 0 || !row || !input || row.rowId !== rowId
-      || row.taskStatus || row.presentation || input.restoreDateCommand || input.redo) break;
-    const holds = index > 0 || !oldestOnItsWay;
-    for (const [property, value] of Object.entries(input.values)) {
-      if (!(property in values) && holds && input.expected && property in input.expected) expected[property] = input.expected[property];
-      values[property] = value;
-      const made = input.options?.[property];
-      if (made) options.set(property, made);
-      else options.delete(property);
-    }
-    members.push(change.mutationId);
+    if (!only(change, ROW_VALUES) || change.operations.length > 0 || !row || !input || row.rowId !== rowId || row.taskStatus
+      || row.presentation || input.restoreDateCommand || input.redo || input.inTurn || going.length === databaseRowPageBounds.valuesInTurn) break;
+    going.push({ mutationId: change.mutationId, input });
   }
-  if (!rowId || members.length < least) return null;
-  const input = { values, ...(Object.keys(expected).length ? { expected } : {}), ...(options.size ? { options: Object.fromEntries(options) } : {}) };
-  return { change: { mutationId: newId(), operations: [], pageId: chain[0].pageId, rowValues: { rowId, input } }, members };
+  if (!rowId || going.length < least) return null;
+  const members = going.map(({ mutationId }) => mutationId);
+  if (going.length === 1) {
+    return { change: { mutationId: going[0].mutationId, operations: [], pageId: chain[0].pageId, rowValues: { rowId, input: going[0].input } }, members };
+  }
+  const inTurn = going.map(({ mutationId, input: { values, expected, options } }) => ({ mutationId, values, ...(expected ? { expected } : {}),
+    ...(options ? { options } : {}) }));
+  return { change: { mutationId: newId(), operations: [], pageId: chain[0].pageId, rowValues: { rowId, input: { values: {}, inTurn } } }, members };
 }
 
 /**
- * What of a page's changes not yet answered here, oldest first, goes as one
- * change as the page goes, and which of them it holds; null when none can.
+ * What of a page's changes not yet answered here, oldest first, goes in one
+ * request as the page goes, and which of them it holds; null when none can.
  * The oldest may be on its way: it goes with those behind it when it can, or
- * else by itself (nativePageMutationLeaving.ts) and they after it as one.
+ * else by itself (nativePageMutationLeaving.ts) and they beside it.
  * One alone goes as itself would, a content change under its own ID: it may
  * not have gone yet, its turn in the lane still to come (2026-11-27: a ⌘Z's
  * change waited between two steps of the lane as the page went, on a
@@ -122,11 +100,11 @@ function rowValuesTogether(chain: readonly NativeGraphMutation[], least: number,
  */
 export function changesGoingTogether(chain: readonly NativeGraphMutation[]): Together | null {
   if (chain.length === 0) return null;
-  if (chain.length === 1) return contentTogether(chain, 1, "alone") ?? rowValuesTogether(chain, 1, false);
-  const fromOldest = contentTogether(chain, 2, "fromOldest") ?? rowValuesTogether(chain, 2, true);
+  if (chain.length === 1) return contentInTurn(chain, 1, false) ?? rowValuesInTurn(chain, 1);
+  const fromOldest = contentInTurn(chain, 2, false) ?? rowValuesInTurn(chain, 2);
   if (fromOldest) return fromOldest;
   const behind = chain.slice(1);
-  return contentTogether(behind, 1, "behindOldest") ?? rowValuesTogether(behind, 1, false);
+  return contentInTurn(behind, 1, true) ?? rowValuesInTurn(behind, 1);
 }
 
 /**

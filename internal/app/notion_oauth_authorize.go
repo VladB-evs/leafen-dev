@@ -34,9 +34,16 @@ type notionOAuthRequestInput struct {
 	RedirectURI string `json:"redirectUri"`
 }
 
+// notionOAuthRequestResponse names the app for its consent card: its name
+// (set by the server's administrator, who configures these apps), where it
+// goes back and that address's host as the card shows it, with whether it
+// is a program on the computer that started the connection
+// (mcp_oauth_consent_client.go).
 type notionOAuthRequestResponse struct {
 	ClientName  string   `json:"clientName"`
 	RedirectURI string   `json:"redirectUri"`
+	ReturnHost  string   `json:"returnHost"`
+	ReturnsHere bool     `json:"returnsHere"`
 	Scopes      []string `json:"scopes"`
 }
 
@@ -132,7 +139,9 @@ func readNotionOAuthRequest(event *core.RequestEvent) error {
 	if name == "" {
 		name = client.ID
 	}
+	returnHost, returnsHere := oauthConsentReturnPlace(redirectURI)
 	return event.JSON(http.StatusOK, notionOAuthRequestResponse{
-		ClientName: name, RedirectURI: redirectURI, Scopes: append([]string{}, notionOAuthDefaultScopes...),
+		ClientName: name, RedirectURI: redirectURI, ReturnHost: returnHost, ReturnsHere: returnsHere,
+		Scopes: append([]string{}, notionOAuthDefaultScopes...),
 	})
 }

@@ -20,6 +20,10 @@ const LINES: Record<string, string> = {
   "public-address": "serverConsole:tunnel.failureKinds.publicAddress",
   "certificate-elsewhere": "serverConsole:tunnel.failureKinds.certificateElsewhere",
   "own-address": "serverConsole:tunnel.failureKinds.ownAddress",
+  // Your own address's port held by another program, or its certificate not got (or not renewed) yet.
+  "port-taken": "serverConsole:tunnel.failureKinds.portTaken",
+  certificate: "serverConsole:tunnel.failureKinds.certificate",
+  "certificate-renewal": "serverConsole:tunnel.failureKinds.certificateRenewal",
   "no-tailscale": "serverConsole:tunnel.failureKinds.noTailscale",
   "outward-off": "serverConsole:tunnel.failureKinds.outwardOff",
   "held-moved": "serverConsole:tunnel.failureKinds.heldMoved",

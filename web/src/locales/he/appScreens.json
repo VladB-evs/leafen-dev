@@ -371,6 +371,8 @@
     "unsaved": "עדיין לא נשמר",
     "notSaved": "לא ניתן היה לשמור",
     "notSavedNotice": "לא ניתן היה לשמור את הקובץ. יש לנסות שוב.",
+    "printFailed": "לא ניתן היה להדפיס. יש לנסות שוב.",
+    "downloadFailed": "לא ניתן היה להוריד את הקובץ. יש לנסות שוב.",
     "savedAsHwpx": "לא ניתן היה לכתוב את קובץ ה-HWP הזה בשלמותו, ולכן הוא נשמר כ-HWPX.",
     "noEditor": "לא ניתן היה להפעיל את העורך כאן, ולכן המסמך מוצג לקריאה בלבד.",
     "touch": "במסך מגע המסמך מוצג לקריאה בלבד תחילה.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — ייצוא ENEX של מחברות",
       "item2": "Logseq — תיקיית גרף, כ-ZIP",
       "item3": "SiYuan — תיקיית הנתונים או ייצוא .sy.zip של מחברת",
-      "item4": "כלי Markdown — ייצוא Markdown של Bear, Joplin, Craft, Roam ואחרים"
+      "item4": "כלי Markdown — כספת Obsidian, או ייצוא Markdown מ-Bear, Joplin, Craft, Roam ואחרים"
     },
     "markdownPick": "העלאת ייצוא Markdown (.zip)",
-    "markdownLead": "יש לייצא את הפתקים כ-Markdown (Bear: ייצוא פתקים › Markdown או TextBundle; Joplin: ייצוא › MD; Craft: ייצוא › Markdown; Roam: ייצוא הכול › Markdown), לארוז את התיקייה ב-ZIP ולבחור אותה.",
+    "markdownLead": "כספת של Obsidian: יש לכווץ את תיקיית הכספת לקובץ ZIP ולבחור בו. בכלים אחרים, יש לייצא את ההערות כ-Markdown (Bear: ייצוא הערות › Markdown או TextBundle; Joplin: ייצוא › MD; Craft: ייצוא › Markdown; Roam: ייצוא הכול › Markdown), לכווץ את התיקייה ולבחור בה.",
     "markdownReading": "קורא את הפתקים… {{done}} מתוך {{total}}",
     "markdownAgain": "הייצוא הזה הועבר לכאן בעבר: רק מה שהשתנה מאז ייכנס.",
     "noMarkdown": "אין פתקי Markdown (.md) ב-ZIP הזה.",
@@ -626,6 +628,7 @@
     "notSaved": "לא ניתן לשמור",
     "notSavedNotice": "לא ניתן היה לשמור את הקובץ. יש לנסות שוב.",
     "printFailed": "לא ניתן להדפיס",
+    "downloadFailed": "לא ניתן היה להוריד",
     "openElsewhere": "קבצים אחרים נפתחים מהדפים שלהם: החלון הזה עורך את הקובץ שפתחתם כאן.",
     "exportElsewhere": "לא ניתן לייצא מכאן בפורמטים אחרים. יש להוריד את הקובץ מהדף שלו, או להדפיס אותו כדי לשמור אותו כקובץ PDF."
   },

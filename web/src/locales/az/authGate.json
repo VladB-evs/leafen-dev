@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Bu dəvətin iş sahəsi silinib.",
   "invitationMemberAddsStopped": "Bu server hazırda iş sahələrinə üzv əlavə etməyə icazə vermir, ona görə bu dəvətdən istifadə oluna bilməz. Serverin administratoruna müraciət edin.",
   "sessionEnded": "Girişinizin müddəti bitdi və ya o dayandırıldı. Olduğunuz yerə qayıtmaq üçün yenidən daxil olun.",
+  "sessionEndedDataChanged": "Serverin məlumatları dəyişdi: ehtiyat nüsxədən bərpa edildi və ya başqa serverin məlumatları ilə əvəz olundu, girişiniz də bununla sona çatdı. Davam etmək üçün yenidən daxil olun.",
   "passwordWait_one": "Çox sayda yanlış parol. {{count}} dəqiqə sonra yenidən cəhd edin və ya daxil olunmuş cihazdan kodla daxil olun.",
   "passwordWait_other": "Çox sayda yanlış parol. {{count}} dəqiqə sonra yenidən cəhd edin və ya daxil olunmuş cihazdan kodla daxil olun.",
   "passwordWaitReason": "Çox sayda yanlış parol daxil edildiyi üçün parolla giriş bir müddət dayandırılıb.",
@@ -123,6 +124,14 @@
     "notAllowed": "Bu iş sahəsinə və ya seçilmiş səhifələrə tətbiq qoşmaq mümkün deyil.",
     "approveFailed": "Bağlantıya icazə vermək mümkün olmadı. Yenidən cəhd edin."
   },
+  "consentOrigin": {
+    "returnsTo": "İcazə verdikdə <host>{{host}}</host> ünvanına qayıdır.",
+    "returnsHere": "İcazə verdikdə, bağlantını başladan kompüterdəki proqrama (<host>{{host}}</host>) qayıdır.",
+    "selfNamed": "Bu ad tətbiqin özünə verdiyi addır, ona görə də təsdiqlənməyib.",
+    "trustAddress": "Bu ünvanı tanıyıram və ona güvənirəm.",
+    "publishedBy": "Adı <host>{{host}}</host> tərəfindən yayımlanan məlumatlarla yoxlanılır.",
+    "serverNamed": "Bu serverin administratoru bu tətbiqi qurub."
+  },
   "mcpConsent": {
     "loadFailed": "Bağlantı sorğusunu yükləmək mümkün olmadı. MCP müştərinizdən yenidən qoşulun.",
     "moreWorkspacesFailed": "Daha çox iş sahəsini yükləmək mümkün olmadı. Yenidən cəhd edin.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Kodun vaxtı bitdi.",
   "agentSignInDeclined": "Giriş agentdə rədd edildi.",
   "agentSignInNewCode": "Yeni kod alın",
+  "agentSignInNumberTitle": "Agentinizdən gələn nömrəni daxil edin",
+  "agentSignInNumberBody": "Agentiniz bu girişi təsdiqlədi və 6 rəqəmli nömrə aldı. Onu burada daxil edin və bu brauzer hesaba daxil olacaq.",
+  "agentSignInNumberBodyApp": "Agentiniz bu girişi təsdiqlədi və 6 rəqəmli nömrə aldı. Onu burada daxil edin və bu tətbiq hesaba daxil olacaq.",
+  "agentSignInNumberLabel": "Nömrə",
+  "agentSignInNumberWaiting_one": "{{count}} dəqiqə ərzində daxil edin.",
+  "agentSignInNumberWaiting_other": "{{count}} dəqiqə ərzində daxil edin.",
+  "agentSignInNumberWrong_one": "Bu, agentinizin aldığı nömrə deyil. Daha {{count}} cəhd qalıb.",
+  "agentSignInNumberWrong_other": "Bu, agentinizin aldığı nömrə deyil. Daha {{count}} cəhd qalıb.",
+  "agentSignInNumberEnded": "Yanlış nömrə beş dəfə daxil edildi. Yeni kod alın və onu yenidən göndərin.",
   "deviceFirstHint": "Daxil olunmuş cihazda kod alın: yan panel → iş sahəsinin adı → Cihaz əlavə et.",
   "administratorCodeHint": "Əgər administratorsinizsə və heç bir cihaz daxil olmayıb, heç bir agent qoşulmayıbsa, serverdən birdəfəlik kod alın.",
   "serverLogCodeHow": "Necə etməli",

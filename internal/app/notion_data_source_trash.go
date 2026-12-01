@@ -15,8 +15,8 @@ import (
 )
 
 // A data source whose 30 days in the trash end while its database keeps
-// another source leaves it as its own recoverable database, due at once,
-// whose block records the database it came from
+// another source leaves it as its own recoverable database, held for the 30
+// days after a deletion for good, whose block records the database it came from
 // (database_source_trash_in_place_retention.go). Sources trashed before every
 // source stayed in its database were kept so for their 30 days; their reads
 // and restore still find them by that record.
@@ -71,6 +71,8 @@ func loadNotionDataSourceTrashState(
 		LEFT JOIN {{leafen_database_container_trash}} AS [[trash]]
 			ON [[trash]].[[container_id]]=[[container]].[[id]]
 		WHERE +[[source]].[[workspace_id]]={:workspaceId} AND [[source]].[[id]]={:dataSourceId}
+			AND NOT ` + deletionHeldSQL("[[source]].[[id]]") + `
+			AND NOT ` + deletionHeldSQL("COALESCE([[trash]].[[root_block_id]], '')") + `
 		ORDER BY [[container]].[[id]] LIMIT 2
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "dataSourceId": dataSourceID}).All(&rows); err != nil {
 		return notionDataSourceTrashState{}, err

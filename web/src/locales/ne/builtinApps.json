@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "आयात उपकरण",
-    "description": "माइग्रेसनको योजना र रिपोर्टमार्फत अन्य उपकरणका स्पेस र नोटहरूलाई Leafen मा सार्छ: Confluence, Evernote, Logseq, SiYuan र Markdown निर्यातहरू।",
+    "description": "अन्य उपकरणका स्पेस र नोटहरू माइग्रेसनको योजना र रिपोर्टमार्फत Leafen मा सार्छ: Confluence, Evernote, Logseq, SiYuan, Obsidian भल्ट र Markdown निर्यात।",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown उपकरणहरू",
-          "description": "बेयर, जोप्लिन, क्राफ्ट वा रोमको Markdown निर्यात"
+          "description": "Obsidian भल्ट, वा Bear, Joplin, Craft वा Roam को Markdown निर्यात"
         }
       }
     },

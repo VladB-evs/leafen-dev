@@ -89,7 +89,7 @@ export function IconTipButton({ label, tip, said, placement = "top", wait = "con
  * Notion's "..." in a path (seen 2026-10-31) — for a spot inside a link,
  * where a button cannot go — after the tips' wait (lib/tipTiming.ts).
  */
-export function HoverTip({ label, className, placement = "bottom", gap = 6, width, wide = false, wrap = false, around, children }: {
+export function HoverTip({ label, className, placement = "bottom", gap = 6, width, wide = false, widest = false, wrap = false, keepOnPress = false, keys = false, around, children }: {
   /** Its words, or more than words (the property access window's list of who has full access). */
   label: ReactNode; className?: string;
   /** The box it is placed by, when not the words' own (a setting's name with its ⓘ: SettingInfoTip). */
@@ -105,8 +105,15 @@ export function HoverTip({ label, className, placement = "bottom", gap = 6, widt
   /** As wide as its words up to 300px, then wrapped, as Notion's tip over a dim
    *  settings button (seen 2026-11-11); its class holds the cap, so it is placed by its wrapped width. */
   wide?: boolean;
+  /** The same up to 400px (iconTips' `data-tip-widest`), for one line longer than 300px. */
+  widest?: boolean;
   /** As wide as its words up to the tip's own 240px, then wrapped (an option's ⓘ: OptionInfoTip). */
   wrap?: boolean;
+  /** Kept through a press on the words, as Notion's card on a trashed page's "인증됨" (PageVerifiedBadge). */
+  keepOnPress?: boolean;
+  /** Shown at once too while the keys bring the focus to a control in it (keysLedFocus), as Notion's "인증됨"
+   *  given the focus back as Escape closes its menu (PageVerifiedBadge). */
+  keys?: boolean;
   children: ReactNode;
 }) {
   const [anchor, setAnchor] = useState<PopoverRect | null>(null);
@@ -120,11 +127,16 @@ export function HoverTip({ label, className, placement = "bottom", gap = 6, widt
         const words = event.currentTarget;
         clock.rest(() => { if (words.isConnected) setAnchor(around?.(words) ?? words.getBoundingClientRect()); });
       }} onMouseLeave={() => clock.leave(() => { fadeTipOut(tipRef.current, { copy: true }); setAnchor(null); })}
-        onPointerDown={() => { clock.stop(); fadeTipOut(tipRef.current, { copy: true }); setAnchor(null); }}>
+        onPointerDown={() => { if (keepOnPress) return; clock.stop(); fadeTipOut(tipRef.current, { copy: true }); setAnchor(null); }}
+        onFocus={keys ? (event) => {
+          const words = event.currentTarget;
+          if (keysLedFocus(event.target)) { clock.stop(); setAnchor(around?.(words) ?? words.getBoundingClientRect()); }
+        } : undefined}
+        onBlur={keys ? () => { fadeTipOut(tipRef.current, { copy: true }); setAnchor(null); } : undefined}>
         {children}
       </span>
       {anchor && typeof document !== "undefined" ? createPortal(
-        <span ref={tipRef} className={wide ? `${styles.tip} ${styles.tipWide}` : wrap ? `${styles.tip} ${styles.tipWrapped}` : styles.tip} role="tooltip"
+        <span ref={tipRef} className={widest ? `${styles.tip} ${styles.tipWidest}` : wide ? `${styles.tip} ${styles.tipWide}` : wrap ? `${styles.tip} ${styles.tipWrapped}` : styles.tip} role="tooltip"
           style={{ ...popoverPlacementStyle(place), ...(width ? { width, whiteSpace: "normal" } : null) }}>{label}</span>,
         document.body,
       ) : null}

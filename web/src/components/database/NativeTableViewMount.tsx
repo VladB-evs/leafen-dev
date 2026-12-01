@@ -237,7 +237,8 @@ export function NativeTableViewMount({
         searchDatabases: searchRelationDatabases,
       },
     } : undefined,
-  }), [adapter, contextIdentity, contextPageId, currentUserId, dashboardFiltered, dataSource, dataSources, fadedRowIds, flatSubitems, loadLimit, onAddProperty, onError, pageId, touchGroups, projectedRows, properties, readOnly, rows,
+  }), [adapter, contextIdentity, contextPageId, currentUserId, dashboardFiltered, dataSource, dataSources, fadedRowIds,
+    flatSubitems, loadLimit, onAddProperty, onError, pageId, touchGroups, projectedRows, properties, readOnly, rows,
     searchRelationDatabases, shownRows, snapshotIdentity, subitemsEnabled, subitemPair?.onTitle, taskDatabase, view, workspaceId]);
   const { propertyCellEnvironment, propertyValueContext } = useNativePropertyCells({
     // A locked page's table keeps its cells' ways: they only show their values (cellReadOnly.ts).
@@ -314,7 +315,9 @@ export function NativeTableViewMount({
       openGroupSettings: onOpenGroupSettings,
       ...noResults,
     };
-  }, [adapter, dataSource, grouped, loadLimit, noResults, onError, onFilterProperty, onCloseRow, onOpenGroupSettings, onOpenProperties, onOpenRow, openRowContextMenu, openRowContextMenuFromElement, openRowsContextMenuAt, pageId, rowContextMenu, trashRows]);
+  }, [adapter, dataSource, grouped, loadLimit, noResults, onError, onFilterProperty, onCloseRow, onOpenGroupSettings,
+    onOpenProperties, onOpenRow, openRowContextMenu, openRowContextMenuFromElement, openRowsContextMenuAt, pageId, rowContextMenu,
+    trashRows]);
   // A row whose value's editor is open, gone from these rows, closes it (useHeldCellEditor).
   const drawnFrom = useRef(rows);
   drawnFrom.current = rows;

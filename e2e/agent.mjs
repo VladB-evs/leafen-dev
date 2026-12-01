@@ -147,6 +147,16 @@ async function mcpRequest(agent, session, message) {
   return { session: response.headers.get('mcp-session-id') ?? session, answer: json ? JSON.parse(json) : null }
 }
 
+/** Calls one of the server's MCP tools as the agent and answers its result: structuredContent, content and isError. */
+export async function callTool(agent, name, args) {
+  const opened = await mcpRequest(agent, null, { jsonrpc: '2.0', id: 1, method: 'initialize',
+    params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'leafen-e2e', version: '1' } } })
+  await mcpRequest(agent, opened.session, { jsonrpc: '2.0', method: 'notifications/initialized' })
+  const { answer } = await mcpRequest(agent, opened.session, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } })
+  if (answer?.error) throw new Error(`${name} failed: ${JSON.stringify(answer.error).slice(0, 300)}`)
+  return answer.result
+}
+
 /** Reads a page as the server holds it, through MCP's leafen_fetch: its title and its content as text. */
 export async function readPageByMCP(agent, pageId) {
   const opened = await mcpRequest(agent, null, { jsonrpc: '2.0', id: 1, method: 'initialize',

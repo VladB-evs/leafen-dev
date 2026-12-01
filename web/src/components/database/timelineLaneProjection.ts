@@ -35,7 +35,9 @@ export function timelineLaneHeight(kind: TimelineLaneKind, phone: boolean) {
 }
 
 /** A table keeps every visible row's lane, even when its date is absent or outside the range; a dated row outside it keeps its lane on the canvas too. */
-export function projectTimelineLanes({ dated, away: awayRows = [], undated, hierarchy, groupProperty, properties, graphRows, pagesById, propsByDatabaseId, config, currentUserId, showTable, collapsed, adds = false, newGroup = false, subitemAddsAfter, groupCut }: {
+export function projectTimelineLanes({ dated, away: awayRows = [], undated, hierarchy, groupProperty, properties, graphRows,
+  pagesById, propsByDatabaseId, config, currentUserId, showTable, collapsed, adds = false, newGroup = false, subitemAddsAfter,
+  groupCut }: {
   dated: readonly TimelineRenderedRow[]; hierarchy: readonly TimelineHierarchyRow[];
   /** The dated rows wholly past the canvas's window, their lanes yet to be given. */
   away?: readonly Omit<TimelineAwayLane, "lane">[];
@@ -97,7 +99,12 @@ export function projectTimelineLanes({ dated, away: awayRows = [], undated, hier
   const descriptors = groupsOf && groupProperty ? tableGroupsWithCounts(groupProperty, values, config, groupsOf) : [];
   const hidden = tableHiddenGroupKeys(config), kept = tableKeptGroupKeys(config);
   const rowsByGroup = new Map<string, TimelineHierarchyRow[]>();
-  rows.forEach((row, index) => { for (const { key } of groupsOf ? groupsOf(values[index]) : [{ key: "all" }]) { const current = rowsByGroup.get(key); if (current) current.push(row); else rowsByGroup.set(key, [row]); } });
+  rows.forEach((row, index) => {
+    for (const { key } of groupsOf ? groupsOf(values[index]) : [{ key: "all" }]) {
+      const current = rowsByGroup.get(key);
+      if (current) current.push(row); else rowsByGroup.set(key, [row]);
+    }
+  });
   const rowGroups = grouper ? descriptors.filter(group => !hidden.has(group.key) && (group.count > 0 || !tableHidesEmptyGroups(config) || kept.has(group.key)))
     : [{ key: "all", count: rows.length }];
   const datedById = new Map(dated.map(row => [row.row.id, row]));
@@ -131,7 +138,8 @@ export function projectTimelineLanes({ dated, away: awayRows = [], undated, hier
     if (grouper && showTable) lane("gap");
   }
   const newGroupLane = grouper && newGroup ? lane("newGroup") : undefined;
-  return { bars, away, table, groups, kinds, addLanes, newGroupLane, laneCount: kinds.length, subitemAdds, subitemLinks, subitemElbows: elbowsOf(bars), undated: undated.filter(item => visibleIds.has(item.row.id)) };
+  return { bars, away, table, groups, kinds, addLanes, newGroupLane, laneCount: kinds.length, subitemAdds, subitemLinks,
+    subitemElbows: elbowsOf(bars), undated: undated.filter(item => visibleIds.has(item.row.id)) };
 }
 
 /** A timeline's lines by group, which its copies are placed among (copiesPlace): each group's rows under it, else its rows (`rowIds`). */

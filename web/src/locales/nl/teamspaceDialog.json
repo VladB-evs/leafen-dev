@@ -64,7 +64,6 @@
     "defaultRequired": "Een workspace moet ten minste één standaardteamspace behouden.",
     "conflict": "De teamspace is intussen gewijzigd. Controleer de teamspace en probeer het opnieuw."
   },
-  "defaultMembers": "Iedereen in de workspace is lid van de standaardteamspace, dus niemand kan eruit worden verwijderd.",
   "memberList": {
     "search": "Leden zoeken",
     "add": "Leden toevoegen",
@@ -75,6 +74,15 @@
     "memberRole": "Lid van de teamruimte",
     "memberRoleDescription": "Opent teamspace-pagina's, maar kan instellingen niet wijzigen.",
     "remove": "Verwijderen",
+    "removeDefault": "Je kunt leden niet uit een standaardteamspace verwijderen.",
+    "demoteOnlyOwner": "Maak eerst iemand anders eigenaar voordat je naar lid gaat",
+    "pageRole": "Paginatoegang",
+    "pageRoleTip": "Bepaalt wat deze persoon op elke pagina van de teamspace kan doen.",
+    "pageRoleMenu": "Hun paginatoegang",
+    "pageRoleDefault": "Standaard",
+    "pageRoleBelow": "Niemand krijgt minder toegang dan de leden van de teamspace. Verlaag eerst de toegang van de leden om dit te kunnen geven.",
+    "customRole": "Aangepast",
+    "pageRoleQuestion": "De toegang van {{name}} tot de pagina's van de teamspace wijzigen?",
     "removeQuestion": "{{name}} verwijderen uit {{teamspace}}?",
     "removeQuestionDetail": "Pagina's in de teamspace waarvan de deelinstellingen zijn losgekoppeld, behouden hun eigen instellingen.",
     "dropOwnConfirm": "Stoppen met eigenaar zijn van deze teamspace? Daarna kun je de instellingen en rechten ervan niet meer bewerken.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Wil je dat elk lid van de workspace teamspaces kan maken?",
     "confirm": "Bevestigen"
   },
+  "pageRoleRaise": "Als je de toegang van de leden verhoogt, vervalt de aparte toegang van leden die daaronder zitten. Doorgaan?",
   "roleRows": {
     "owner": "Eigenaren van de teamruimte",
     "member": "Leden van de teamruimte",

@@ -64,7 +64,6 @@
     "defaultRequired": "Przestrzeń robocza musi zachować co najmniej jedną domyślną przestrzeń zespołu.",
     "conflict": "W międzyczasie przestrzeń zespołu uległa zmianie. Sprawdź ją i spróbuj ponownie."
   },
-  "defaultMembers": "Wszyscy członkowie przestrzeni roboczej należą do jej domyślnej przestrzeni zespołu, więc nie można nikogo z niej usunąć.",
   "memberList": {
     "search": "Szukaj członków",
     "add": "Dodaj członków",
@@ -75,6 +74,15 @@
     "memberRole": "Członek przestrzeni zespołu",
     "memberRoleDescription": "Otwiera strony przestrzeni zespołu, ale nie zmienia jej ustawień.",
     "remove": "Usuń",
+    "removeDefault": "Nie można usuwać członków z domyślnej przestrzeni zespołu.",
+    "demoteOnlyOwner": "Najpierw ustaw kogoś innego jako właściciela, zanim przejdziesz na rolę członka.",
+    "pageRole": "Dostęp do stron",
+    "pageRoleTip": "Określa, co ta osoba może robić na każdej stronie przestrzeni zespołu.",
+    "pageRoleMenu": "Dostęp do stron członka",
+    "pageRoleDefault": "Domyślny",
+    "pageRoleBelow": "Żaden członek nie może mieć dostępu niższego niż mają członkowie przestrzeni zespołu. Aby przyznać ten dostęp, najpierw obniż dostęp członków.",
+    "customRole": "Niestandardowy",
+    "pageRoleQuestion": "Czy zmienić dostęp {{name}} do stron przestrzeni zespołu?",
     "removeQuestion": "Usunąć {{name}} z {{teamspace}}?",
     "removeQuestionDetail": "Strony w przestrzeni zespołu z odłączonym udostępnianiem zachowają własne ustawienia.",
     "dropOwnConfirm": "Zrezygnować z roli właściciela tej przestrzeni zespołu? Później nie będzie można edytować jej ustawień ani uprawnień.",
@@ -160,6 +168,7 @@
     "everyoneCreateTitle": "Pozwolić wszystkim członkom przestrzeni roboczej tworzyć przestrzenie zespołów?",
     "confirm": "Potwierdź"
   },
+  "pageRoleRaise": "Podniesienie dostępu członków usuwa osobny dostęp członków, których obejmie. Kontynuować?",
   "roleRows": {
     "owner": "Właściciele przestrzeni zespołu",
     "member": "Członkowie przestrzeni zespołu",

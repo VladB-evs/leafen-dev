@@ -2,7 +2,6 @@ package app
 
 import (
 	"encoding/json"
-	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -169,12 +168,12 @@ func noteCanonicalChange(app core.App, settings serverTunnelSettings) {
 	forwarding.Forwards = activeForwards(forwarding, now)
 	changed := false
 	if current.Origin != "" {
-		if forwarding.Last != nil && forwarding.Last.Origin != "" && forwarding.Last.Origin != current.Origin {
+		if forwarding.Last != nil && forwarding.Last.Origin != "" && !sameAddress(forwarding.Last.Origin, current.Origin) {
 			kept := []addressForward{}
 			for _, forward := range forwarding.Forwards {
 				// The address chosen again stops being forwarded; every
 				// earlier one goes straight to the new address, no chain.
-				if forward.From != current.Origin && forward.From != forwarding.Last.Origin {
+				if !sameAddress(forward.From, current.Origin) && !sameAddress(forward.From, forwarding.Last.Origin) {
 					forward.To = current.Origin
 					kept = append(kept, forward)
 				}
@@ -243,10 +242,9 @@ func forwardedOrigin(origin string) string {
 	if active == nil || origin == "" {
 		return ""
 	}
-	origin = strings.TrimRight(origin, "/")
 	now := time.Now().UnixMilli()
 	for _, forward := range *active {
-		if forward.Until > now && strings.EqualFold(strings.TrimRight(forward.From, "/"), origin) {
+		if forward.Until > now && sameAddress(forward.From, origin) {
 			return strings.TrimRight(forward.To, "/")
 		}
 	}
@@ -267,19 +265,17 @@ func movedResource(resource string) string {
 	return to + parsed.EscapedPath()
 }
 
-// forwardFor is the forward a request at an earlier address takes.
+// forwardFor is the forward a request at an earlier address takes, by its
+// name and port (server_address_same.go): the current address of the same
+// name on another port is answered, not sent to itself.
 func forwardFor(request *http.Request) (addressForward, bool) {
 	active := forwardingActive.Load()
 	if active == nil || request == nil {
 		return addressForward{}, false
 	}
-	host := request.Host
-	if name, _, err := net.SplitHostPort(host); err == nil {
-		host = name
-	}
 	now := time.Now().UnixMilli()
 	for _, forward := range *active {
-		if forward.Until > now && strings.EqualFold(hostOf(forward.From), host) && forward.From != chosenServerOrigin() {
+		if forward.Until > now && addressAtHost(forward.From, request.Host) && !sameAddress(forward.From, chosenServerOrigin()) {
 			return forward, true
 		}
 	}
@@ -480,7 +476,7 @@ func currentForwards() []addressForward {
 	chosen := chosenServerOrigin()
 	forwards := []addressForward{}
 	for _, forward := range *active {
-		if forward.Until > now && forward.From != chosen {
+		if forward.Until > now && !sameAddress(forward.From, chosen) {
 			_, forward.SignedOut = forwardSignedOut.Load(forward.From)
 			forwards = append(forwards, forward)
 		}

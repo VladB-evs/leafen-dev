@@ -353,6 +353,19 @@ export function useNotionMigrationDraft({ active, connectionId, follow = false, 
     }
   }, [fail, session, set, state.migration, workspaceId]);
 
+  /** Stops the scan going on: nothing is planned from it, and a move started
+   *  with the pages wanted as its roots reads only those. */
+  const stopScan = useCallback(async () => {
+    const current = state.migration;
+    if (current?.status !== "scanning") return;
+    set({ busy: true, error: "" });
+    try {
+      set({ busy: false, migration: await api.stopNotionMigrationScan(session, workspaceId, current.id) });
+    } catch (error) {
+      fail(error);
+    }
+  }, [fail, session, set, state.migration, workspaceId]);
+
   /** Runs a canceled import's plan again, on from what it had made. */
   const runAgain = useCallback(async () => {
     const current = state.migration;
@@ -369,7 +382,7 @@ export function useNotionMigrationDraft({ active, connectionId, follow = false, 
 
   const reset = useCallback(() => setState(empty), []);
 
-  return { ...state, ...notionMigrationReadsLost(state), start, show, choosePlace, approve, retry, cancel, runAgain, reset };
+  return { ...state, ...notionMigrationReadsLost(state), start, show, choosePlace, approve, retry, cancel, stopScan, runAgain, reset };
 }
 
 export type NotionMigrationDraft = ReturnType<typeof useNotionMigrationDraft>;

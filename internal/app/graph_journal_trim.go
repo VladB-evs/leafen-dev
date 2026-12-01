@@ -95,7 +95,9 @@ func (r *durableJobRunner) scanGraphJournals(ctx context.Context, now time.Time,
 	if err != nil {
 		wait = graphJournalIdleLook
 		if ctx.Err() == nil {
-			logDurableJobDiagnostic(r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "graph-journals.trim", "trim", err)
+			if !logRunnerTurnWait(r.app, "graph-journals.trim", err) {
+				logDurableJobDiagnostic(r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "graph-journals.trim", "trim", err)
+			}
 		}
 	}
 	scan.next = now.Add(wait)

@@ -4,7 +4,9 @@ import type { Session } from "./types";
 // A Notion-compatible integration's connection, which the person answers in
 // the app (components/mcp/NotionAuthorizationPage.tsx).
 
-export type NotionOAuthRequest = { clientName: string; redirectUri: string; scopes: string[] };
+// returnHost: the host it goes back to, as its consent card shows it;
+// returnsHere: that is a program on the computer that started the connection.
+export type NotionOAuthRequest = { clientName: string; redirectUri: string; returnHost: string; returnsHere: boolean; scopes: string[] };
 
 export type NotionOAuthApproval = {
   requestId: string;

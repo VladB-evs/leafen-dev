@@ -105,8 +105,8 @@ func readTrashLines(ctx context.Context, app core.App, principalID, workspaceID 
 			break
 		}
 	}
-	// The databases, those past their days gone first, as their list's read does.
-	if err := purgeExpiredDeletedDatabases(app, time.Now().UTC().UnixMilli()); err != nil {
+	// The databases, those past their days into their 30 days first, as their list's read does.
+	if err := holdExpiredDeletedDatabases(app, time.Now().UTC().UnixMilli()); err != nil {
 		return nil, err
 	}
 	databases := []deletedDatabase{}

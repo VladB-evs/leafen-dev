@@ -2,11 +2,10 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus } from "@/icons/leafen";
 import type { PropertyType } from "@/lib/types";
-import type { UniqueIdSource } from "@/lib/databaseUniqueIdState";
 import { NewPropertyMenu } from "./NewPropertyMenu";
 import { RelationPropertyCreationDialog } from "./RelationPropertyCreationDialog";
 import type { TableRelationCreation } from "./TablePropertyMenu";
-import { ROW_PAGE_ADD_PROPERTY_TYPES } from "./tableAddPropertyModel";
+import { ROW_PAGE_ADD_PROPERTY_TYPES, type NewPropertySource } from "./tableAddPropertyModel";
 import rowPageStyles from "./DatabaseRowPage.module.css";
 
 // A relation asks which database first; without a way to make one it isn't listed.
@@ -22,8 +21,8 @@ const NONE: readonly PropertyType[] = [];
  * place, then opens its settings too.
  */
 export function RowPageAddProperty({ onAdd, onRelationMade, relation, idSource }: {
-  /** The data source, whose ID property dims "ID". */
-  idSource?: UniqueIdSource;
+  /** The data source, whose ID property dims "ID" and Verification leaves it out. */
+  idSource?: NewPropertySource;
   /** Makes the property; one that opens its settings answers true, and keeps the keys. */
   onAdd(type: PropertyType, name: string, icon?: string): boolean | void;
   /** A relation made here, whose settings then open at its name, as Notion's (seen 2026-11-07). */

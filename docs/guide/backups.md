@@ -78,7 +78,8 @@ backups:
 The first backup starts as soon as you save. **Backup status** then shows the
 **Last backup** — with its size, its files, what it sent new and how long it
 took — the **Next backup** and how many **Backups kept**, and **Back up now**
-makes one at once (while one runs, it says so and starts nothing more). Saving
+makes one at once (while one runs, it says so and starts nothing more) and
+leaves the **Next backup** where it was. Saving
 says when it starts a backup: turning backups on or choosing another place
 backs up right away. While a backup runs, a bar under **Next backup** shows its
 step, the bytes and files gone through of all it has, what it has sent and

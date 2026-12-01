@@ -28,6 +28,9 @@ export type PageLinkTarget = {
   sourceTitles?: DatabaseSourceTitle[];
   /** A page's body holds something, which its document icon shows by its lines. */
   hasContent?: boolean;
+  /** A page's verification: a verified one's mark after its name, a database's page too (PageNameVerifiedMark). */
+  verifiedAt?: string;
+  verificationExpiresAt?: string;
 };
 
 type Pending = { resolve(target: PageLinkTarget | undefined): void; refuse(error: unknown): void; kind: PageLinkTargetKind; id: string };

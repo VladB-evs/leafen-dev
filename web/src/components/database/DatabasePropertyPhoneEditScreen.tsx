@@ -11,7 +11,7 @@ import type { DatabasePropertyEditScreen } from "./DatabasePropertyEditScreen";
 import { PhonePropertyTypeGroup } from "./PhonePropertySettings";
 import { PhonePropertyTypeScreen } from "./PhonePropertyTypeScreen";
 import phoneStyles from "./PhonePropertySettings.module.css";
-import { sprintManagedProperty } from "./databaseSprintContext";
+import { propertyTypeKept } from "./propertyTypeKept";
 import { usePropertyTypeChangeConfirm } from "./PropertyTypeChangeConfirm";
 import { propertyTypeHasConfig } from "./PropertyTypeConfig";
 import { PropertyAppEditorChoice } from "./PropertyAppEditorChoice";
@@ -51,7 +51,7 @@ export function DatabasePropertyPhoneEditScreen({
   const presentation = { ...property, databaseId: property.dataSourceId, position: 0, config: property.config as PropertyConfig } as DbProperty;
   const fixedType = property.type === "title";
   const taskRole = useContext(DatabaseTaskRolePropertiesContext).has(property.id);
-  const typeLocked = taskRole || sprintManagedProperty(property);
+  const typeLocked = taskRole || propertyTypeKept(property);
   // The name and description go in one change, so neither undoes the other.
   const sent = useRef({ name: property.name, description: propertyDescription(property) });
   function changeHead(change: TablePropertyHeadChange) {

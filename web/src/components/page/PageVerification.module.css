@@ -2,26 +2,46 @@
 .badgeWrap {
   position: relative;
 }
+/* "인증됨" after the page's path in the top bar, as Notion's (seen 2026-11-30
+   at 1440, dpr 1, dark): a 24px button 2px by 6px in, rounded 6, drawn 6px
+   back over the path's last piece so its 16px blue mark stands where the
+   piece's own room ends, the words 6px after it in 14px in the gray of the
+   bar's notes; it keeps its whole width while the path gives way. */
 .badgeWrap {
   display: inline-flex;
-  margin: 0 0 6px;
+  flex: none;
+  margin-inline-start: -6px;
 }
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   height: 24px;
-  padding: 0 8px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
-  color: var(--accent-blue);
-  font-size: 13px;
-  font-weight: 500;
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--text-gray-accent);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
 }
-.badge:hover,
-.badge:focus-visible {
-  background: color-mix(in srgb, var(--accent-blue) 18%, transparent);
-  outline: none;
+.badge svg {
+  flex: none;
+  color: var(--accent-blue);
+}
+.badge:hover {
+  background: var(--bg-hover);
+}
+/* Short of room, the mark alone in a 24px button 4px in, from where the path ends. */
+.badgeWrap[data-compact] {
+  margin-inline-start: 0;
+}
+.badgeWrap[data-compact] .badge {
+  padding: 2px 4px;
+}
+.badgeWrap[data-compact] .badge > span {
+  display: none;
 }
 .menu {
   position: absolute;
@@ -41,32 +61,57 @@
   font-size: 12px;
   font-weight: 600;
 }
-/* As Notion's "페이지 인증" menu (seen 2026-10-01): 254px, a 12px title, rows
-   with an icon, a 14px name and a 12px day under it (43px; 27px alone). The
-   page header's button reset doesn't reach these rows. */
+/* As Notion's "페이지 인증" menu (seen 2026-10-01; 2026-11-30 at 1440, dpr 1,
+   two tabs): 265px, 4px in, a 12px 500 grey head (the "인증됨" menu's own,
+   .configTitle), rows a pixel apart. The page header's button reset doesn't
+   reach these rows. */
 .verifyMenu {
-  width: 254px;
+  width: 265px;
   gap: 1px;
   padding: 4px;
 }
-.verifyMenu .menuTitle {
-  padding: 8px 8px 6px;
+.verifyMenu .menuTitle,
+.configTitle {
+  /* Notion's head row is as tall as the loading mark it keeps at its end. */
+  min-height: 15.4px;
+  margin: 6px 0 8px;
+  padding: 0 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
   font-weight: 500;
+  line-height: 14.4px;
 }
-/* Each choice spans the menu's row, its hover too, as Notion's 254px menu
-   (2026-10-16: rows as wide as their words, hovers jagged). */
-.verifyMenu .periodItem {
+/* Each choice spans the menu's row, its hover too, as Notion's (2026-10-16:
+   rows as wide as their words, hovers jagged). A period with its day under
+   it is 45px, its icon at the top a pixel down, the day 2px under the name
+   in 12px on 16.8px; a choice alone 28px — the same rows in the "인증됨"
+   menu's "만료일" (seen 2026-11-30 in both, two tabs). */
+.periodList {
+  display: grid;
+  gap: 1px;
+}
+.verifyMenu .periodItem,
+.configPeriods .periodItem {
   display: flex;
   width: 100%;
   align-items: center;
   gap: 8px;
   min-height: var(--menu-row-height);
-  padding: 4px 8px;
+  padding: 0 8px;
   border-radius: 6px;
   color: var(--text-default);
   font-size: 14px;
-  line-height: var(--menu-row-line-height);
+  line-height: 16.8px;
   text-align: start;
+}
+.verifyMenu .periodItem[data-verify-period],
+.configPeriods .periodItem[data-verify-period] {
+  min-height: 45px;
+  padding-block: 4px;
+}
+.periodItem[data-verify-period] .periodGlyph {
+  align-self: flex-start;
+  margin-top: 1px;
 }
 .periodItem:hover,
 .periodItem:focus-visible {
@@ -84,32 +129,17 @@
 }
 .periodText {
   display: grid;
+  flex: 1 1 auto;
 }
 .periodNote {
+  margin-top: 2px;
   color: var(--text-tertiary);
   font-size: 12px;
-  line-height: 16px;
+  line-height: 16.8px;
 }
 .verifyMenu .untilRow {
   padding: 4px 8px 8px;
 }
-.menuItem {
-  display: flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 8px;
-  border-radius: 4px;
-  color: var(--text-default);
-  font-size: 13px;
-  text-align: start;
-}
-.menuItem:hover,
-.menuItem:focus-visible,
-.menuItem[data-active="true"] {
-  background: var(--bg-hover);
-  outline: none;
-}
-.menuItem:disabled,
 .primary:disabled {
   opacity: 0.5;
 }
@@ -119,57 +149,12 @@
   color: var(--text-secondary);
   font-size: 12px;
 }
-.search {
-  min-height: 28px;
-  padding: 1px 9px;
-  border: 0; box-shadow: var(--name-field-ring);
-  border-radius: 5px;
-  background: var(--name-field-bg);
-  color: var(--text-default);
-  font-size: 13px;
-}
 .primary {
   height: 28px;
   border-radius: 5px;
   background: var(--accent-blue);
   color: var(--accent-blue-text);
   font-size: 13px;
-}
-.note {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
-}
-.owners {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.owners li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 26px;
-  padding-block: 0;
-  padding-inline: 8px 4px;
-  border-radius: 4px;
-  color: var(--text-default);
-  font-size: 13px;
-}
-.owners li button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  color: var(--text-tertiary);
-}
-.owners li button:hover {
-  background: var(--bg-hover);
 }
 .error {
   margin: 0;
@@ -181,4 +166,198 @@
   align-items: center;
   gap: 6px;
   min-height: 0;
+}
+/* The "인증됨" menu, Notion's "인증 구성" (seen 2026-11-30 at 1440, dpr 1, two
+   tabs): 320 wide (its "소유자" screen 350), no padding of its own; the rows'
+   list 4px in, a 12px 500 grey head 6px down and 8px over its first row, rows
+   28px a pixel apart, each an icon 20px 8px in, its name 8px after, a 12px
+   grey value 8px after the name and a 16px "›" 2px after the value, 8px from
+   the end; "인증 정보 제거" red. Under the list, 8px by 14px, who verified it
+   last and the day, 12px on 16px in the third grey, 4px apart. */
+.configMenu {
+  width: 320px;
+  gap: 0;
+  padding: 0;
+}
+.configMenu[data-view="owners"] {
+  width: 350px;
+}
+.configList,
+.configPeriods {
+  display: grid;
+  gap: 1px;
+  padding: 4px;
+}
+.configRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--menu-row-height);
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--text-default);
+  font-size: 14px;
+  line-height: 16.8px;
+  text-align: start;
+}
+.configRow:hover {
+  background: var(--bg-hover);
+}
+.configRow[aria-disabled="true"] {
+  cursor: default;
+}
+.configIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.configRow .periodGlyph,
+.configRow .configIcon {
+  color: currentColor;
+}
+.configName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.configValue {
+  flex: 0 1 auto;
+  max-width: 50%;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.configChevron {
+  flex: none;
+  margin-inline-start: -6px;
+  color: var(--text-secondary);
+}
+.configDanger,
+.configDanger .configIcon {
+  color: var(--menu-danger);
+}
+.configFoot {
+  display: grid;
+  gap: 4px;
+  padding: 8px 14px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.configError {
+  padding: 0 14px 8px;
+}
+/* A row's screen: its head 40px tall over a line, "←" 24px, its name 4px
+   after in 14px 600, a 22px round "×" at the end, 8px in at both sides. */
+.viewHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.viewBack,
+.viewClose {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-secondary);
+}
+.viewBack {
+  width: 24px;
+  height: 24px;
+}
+.viewClose {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--round-close-bg);
+}
+.viewBack:hover,
+.viewBack:focus-visible,
+.viewClose:hover,
+.viewClose:focus-visible {
+  background: var(--bg-hover);
+  color: var(--text-default);
+  outline: none;
+}
+.viewTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-default);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The period now chosen, checked at its row's end as Notion's (16px). */
+.periodCheck {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--text-default);
+}
+.periodItem[data-verify-period] .periodCheck {
+  align-self: flex-start;
+  margin-top: 3px;
+}
+.dateView {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+}
+.dateField {
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--name-field-bg);
+  box-shadow: var(--name-field-ring);
+  color: var(--text-default);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* The tip's person: their 18px picture 3px before the name, as Notion's. */
+.tipPerson {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: top;
+}
+/* One line, as Notion's (seen 2026-11-30: 281px wide with its date and time). */
+.tipSentence {
+  display: inline-block;
+  line-height: 18px;
+  white-space: nowrap;
+}
+/* The tip's place is the badge's own box, 6px under it. */
+.badgeTip {
+  display: inline-flex;
+}
+.badge[aria-disabled="true"] {
+  cursor: default;
+}
+.badge[aria-disabled="true"]:hover {
+  background: none;
+}
+/* "소유자": the person picker a property's people take, in place of its own
+   window (PageVerificationOwners): its field across the screen under the
+   head, "원하는 만큼 선택" and the people under it, as Notion's (seen
+   2026-11-30: a 38.5px strip, chips 12px in, 28px rows 4px in). */
+.menu .ownersPicker {
+  position: static;
+  z-index: auto;
+  width: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }

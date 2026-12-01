@@ -86,7 +86,10 @@ export function AutomationTargetDatabasePicker({ number, value, warnEmpty = fals
     const local: Option[] = databases.filter(database => !needle || database.title.toLowerCase().includes(needle))
       // A database here shows its path too, as Notion's list does (seen 2026-11-03): the page holding it.
       .map(database => { const twin = found.find(item => item.id === database.id);
-        return { id: database.id, title: database.title, pageId: twin?.pageId ?? (pagesById[database.id] ? database.id : database.parentId ?? undefined), sourceTitles: twin?.sourceTitles, databaseTitle: twin?.databaseTitle, icon: { icon: database.icon ?? "", iconType: database.iconType } }; });
+        return { id: database.id, title: database.title,
+          pageId: twin?.pageId ?? (pagesById[database.id] ? database.id : database.parentId ?? undefined),
+          sourceTitles: twin?.sourceTitles, databaseTitle: twin?.databaseTitle,
+          icon: { icon: database.icon ?? "", iconType: database.iconType } }; });
     return [...local, ...found].filter(option => !seen.has(option.id) && Boolean(seen.add(option.id)));
   }, [databases, found, pagesById, query]);
   const local = databases.find(database => database.id === value);

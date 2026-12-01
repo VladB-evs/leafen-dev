@@ -7,7 +7,7 @@ import { countText } from "@/lib/i18n";
 import { pageHref } from "../../lib/navigation";
 import { usePageNames } from "@/lib/pageNames";
 import { takesPrivatePages } from "@/lib/privatePlaces";
-import type { NativeNotionMigrationSummary } from "../../notionImportWire.generated";
+import { nativeNotionImportErrorCodes, type NativeNotionMigrationSummary } from "../../notionImportWire.generated";
 import type { Session } from "../../types";
 import { useProductPages } from "../product/productPagesContext";
 import { CsvLocationPicker } from "./CsvImportPlacePicker";
@@ -74,22 +74,33 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
   const scanning = tool ? t("importDialog:tools.scanning", { name: tool }) : t("importDialog:migration.scanning");
 
   if (migration.status === "failed") {
-    return <div className={styles.jobPanel} data-notion-migration-state="failed">
-      <strong>{tool ? t("importDialog:tools.scanFailed") : t("importDialog:migration.scanFailed")}</strong>
+    // A scan the person stopped says where to go on from: the pages and
+    // databases they want as the roots, which a scan reads alone.
+    const stoppedScan = !tool && migration.errorCode === nativeNotionImportErrorCodes.migrationScanStopped;
+    return <div className={styles.jobPanel} data-notion-migration-state={stoppedScan ? "scan-stopped" : "failed"}>
+      <strong>{tool ? t("importDialog:tools.scanFailed") : t(stoppedScan ? "importDialog:migration.scanStopped" : "importDialog:migration.scanFailed")}</strong>
+      {stoppedScan ? <p>{t(agent ? "importDialog:migration.scanStoppedAgent" : "importDialog:migration.scanStoppedLead")}</p> : null}
     </div>;
   }
   if (migration.status === "scanning") {
     return (
       <div className={styles.jobPanel} data-notion-migration-state="scanning">
         <strong>{scanning}</strong>
-        {migration.live?.stage === "scanning" ? <NotionMoveLive live={migration.live} way="out" /> : null}
+        {migration.live?.stage === "scanning" ? <NotionMoveLive live={migration.live} way="out" from={tool} /> : null}
         <UploadProgressBar className={styles.progressTrack} label={scanning}
           progress={{ phase: "preparing", percent: 0 }} />
         {/* The blocks it lists count too: a page of many blocks is read
             with the pages, databases and rows standing still. */}
         <small>{[t("importDialog:migration.counts", movingCounts(migration.counts)),
           migration.counts.blocks ? t("importDialog:migration.scanBlocks", { blocks: countText(migration.counts.blocks) }) : ""].filter(Boolean).join(" · ")}</small>
-        <p data-notion-agent-working={agent || undefined}>{t(agent ? "importDialog:migration.agentWorking" : "importDialog:migration.scanContinues")}</p>
+        <p data-notion-agent-working={agent || undefined}>{agent ? t("importDialog:migration.agentWorking") : tool ? t("importDialog:tools.scanContinues", { name: tool }) : t("importDialog:migration.scanContinues")}</p>
+        {/* A scan reads all under its roots, however long; it stops here, for
+            the agent's as for one by hand (notion_migration_scan_stop.go). */}
+        <button type="button" className={styles.secondary} disabled={busy} aria-busy={busy || undefined}
+          data-notion-migration-stop-scan onClick={() => void draft.stopScan()}>
+          {t("importDialog:migration.stopScan")}
+        </button>
+        <NotionFailureLine text={error} />
         {waiting}
       </div>
     );
@@ -205,7 +216,7 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
           <NotionMigrationTimeLeft text={progress.left} />
           <span data-notion-migration-phase={job.phase} data-notion-migration-stage={progress.stage}>{progress.phase}</span>
           {migration.live && migration.live.stage !== "scanning" && migration.live.stage !== "formats"
-            ? <NotionMoveLive live={migration.live} way={notionMoveWay(migration.live.stage)} /> : null}
+            ? <NotionMoveLive live={migration.live} way={notionMoveWay(migration.live.stage)} from={tool} /> : null}
           <UploadProgressBar className={styles.progressTrack} label={t("importDialog:stepProgress")} progress={progress.bar} />
           {progress.count ? <small>{progress.count}</small> : null}
         </>
@@ -231,7 +242,8 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
               sight, unlike a first run's (2026-11-16: it said nothing made
               shows, of pages in the workspace for days). */}
           <p data-notion-migration-canceled-lead={migration.everDone ? "again" : "first"}>
-            {t(migration.everDone ? "importDialog:migration.canceledAgainLead" : "importDialog:migration.canceledLead")}
+            {tool ? t(migration.everDone ? "importDialog:tools.canceledAgainLead" : "importDialog:tools.canceledLead", { name: tool })
+              : t(migration.everDone ? "importDialog:migration.canceledAgainLead" : "importDialog:migration.canceledLead")}
           </p>
           {plan?.estimate ? <p data-notion-migration-estimate>{plan.estimate.say}</p> : null}
           <button type="button" className={styles.secondary} disabled={busy} data-notion-migration-run-again onClick={() => void draft.runAgain()}>

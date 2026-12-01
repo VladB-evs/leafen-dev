@@ -3,6 +3,7 @@
 <!-- guide-sources:
 web/src/components/auth/SignInWays.tsx
 web/src/components/auth/AuthGateScreen.tsx
+web/src/components/auth/AgentSignInNumber.tsx
 web/src/components/account/AccountAddDevice.tsx
 web/src/lib/useDeviceCode.ts
 web/src/locales/en/authGate.json
@@ -10,6 +11,7 @@ web/src/locales/en/workspaceSettingsDialog.json
 internal/app/auth_wire.generated.go
 internal/app/account_device_codes.go
 internal/app/mcp_tool_sign_in_requests.go
+internal/app/agent_sign_in_number.go
 internal/app/administrator.go
 -->
 
@@ -111,19 +113,29 @@ log a browser in:
    code**. The screen shows the sentence to send, such as "Approve the Leafen
    login: QXR·KX7-4QP", with **Copy** beside it, and under it "Use it once,
    within 5 minutes."
-2. Press **Copy** and send the sentence to your agent. The agent asks you once
-   more, naming the browser, its address and when it asked; say yes in the
-   conversation.
-3. The browser logs in within a few seconds.
+2. Press **Copy** and send the sentence to your agent. The sentence asks for
+   the login, so the agent approves it at once, without asking you again.
+   Only when it isn't clear that you want this browser logged in, such as a
+   code sent with other text, does it ask you first, naming the browser, its
+   address and when it asked.
+3. The agent shows you a 6-digit number, naming the device that asked, such
+   as "Enter 123456 on the login screen on macOS · Chrome".
+   The screen now shows **Enter the number from your agent**: enter it,
+   press **Continue**, and the browser logs in.
 
 When the agent works in the browser itself (its own, or yours through an
 extension such as Claude in Chrome) and finds Leafen logged out there, it asks
-you once; with your yes it opens **Log in with AI** there itself and
-approves the code that screen shows.
+you once; with your yes it opens **Log in with AI** there itself, approves
+the code that screen shows and types in the number, so there is nothing more
+for you to do.
 
 The code begins with this server's own three letters (as in `QXR·KX7-4QP`), so
 an agent connected to more than one Leafen knows which one to approve it on.
-It works once, for 5 minutes. The approval goes to your inbox, and the
+It works once, for 5 minutes. Approving it alone logs nothing in: the
+browser that asked logs in only once the number the approval gave is entered
+on its own login screen, within 5 minutes, once; after five wrong numbers the
+screen asks for a new code. If your agent shows you a number for a login you
+didn't ask for, don't enter it anywhere. The approval goes to your inbox, and the
 device appears in your devices list. The agent never sees a password or a
 code of its own: it only approves the code on a login screen, one it opened
 with your yes or one you sent it. Turn this off with **Login approval by
@@ -214,9 +226,13 @@ administrator.
 ## For agents and the API
 
 An agent connected to Leafen as you uses `leafen_sign_in_requests` to approve
-the code a browser shows under **Log in with AI**, only after you say
-yes in the conversation. It takes only the code on a Leafen screen it opened
-with your yes; any other code only from you. It cannot make a device code, a
+the code a browser shows under **Log in with AI**: at once when you sent it
+the code asking to be logged in, after your one yes when it found Leafen
+logged out in a browser it works in, and after asking you first when a code
+you gave doesn't say what it is for; its answer is the 6-digit number that
+browser's login screen takes before it logs in, which the agent types there
+itself or shows you, and never sends anywhere else. It takes only the code on a Leafen
+screen it opened with your yes; any other code only from you. It cannot make a device code, a
 password or a passkey for you. The `leafen account device-code` and
 `leafen account reset-password` commands run on the server's computer; see
 [Self-hosting](../self-hosting.md#lost-devices-and-forgotten-passwords).

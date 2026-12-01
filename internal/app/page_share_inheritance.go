@@ -100,6 +100,8 @@ func mutatePageShareInheritance(event *core.RequestEvent) error {
 			err = unlinkPageShareInheritance(txApp, current, input, now)
 		case pageShareInheritanceTeamspace:
 			err = setPageTeamspaceRole(txApp, current, input, now)
+		case pageShareInheritanceTeamspacePerson:
+			err = setPageTeamspacePersonRole(txApp, current, input, now)
 		case pageShareInheritanceWebRole:
 			err = setInheritedWebLinkRole(txApp, current, input, now)
 		default:
@@ -174,6 +176,16 @@ func pageShareInheritanceInputRefusal(input publicMutationShareInheritanceInput)
 		case input.Role != teamspacePageRoleNone && !pageLinkRoles[input.Role]:
 			return publicMutationRefused("role is none, view, comment or edit for anyone with the link")
 		}
+	case pageShareInheritanceTeamspacePerson:
+		// A teamspace member with a role of their own (public_mutation_teamspace_invited.go).
+		switch {
+		case input.PrincipalType != publicMutationPrincipalUser && input.PrincipalType != publicMutationPrincipalGroup:
+			return publicMutationRefused("principalType is user or group, a teamspace member's, not %q", input.PrincipalType)
+		case input.PrincipalID == "" || len(input.PrincipalID) > 255:
+			return publicMutationRefused("principalId names the teamspace member whose role on the page changes, up to 255 bytes")
+		case input.Role != "" && !validPublicMutationRole(input.Role):
+			return publicMutationRefused("role is left out (no access) or %s", publicMutationRoles)
+		}
 	case pageShareInheritanceTeamspace:
 		// A group may also have no access to the page, as Notion's "사용 권한 없음".
 		switch {
@@ -183,7 +195,7 @@ func pageShareInheritanceInputRefusal(input publicMutationShareInheritanceInput)
 			return publicMutationRefused("role is none or %s", publicMutationRoles)
 		}
 	default:
-		return publicMutationRefused("action is unlink, relink, web_role or teamspace_role, not %q", input.Action)
+		return publicMutationRefused("action is unlink, relink, web_role, teamspace_role or teamspace_person, not %q", input.Action)
 	}
 	return nil
 }

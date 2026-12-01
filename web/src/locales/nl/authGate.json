@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "De workspace van deze uitnodiging is verwijderd.",
   "invitationMemberAddsStopped": "Deze server staat op dit moment niet toe dat workspaces leden toevoegen, dus deze uitnodiging kan niet worden gebruikt. Vraag het de beheerder van de server.",
   "sessionEnded": "Je login is verlopen of beëindigd. Log opnieuw in om terug te gaan naar waar je was.",
+  "sessionEndedDataChanged": "De gegevens van de server zijn gewijzigd: ze zijn teruggezet uit een back-up of vervangen door die van een andere server, en je aanmelding is daarmee beëindigd. Log opnieuw in om verder te gaan.",
   "passwordWait_one": "Te veel foute wachtwoorden. Probeer het over {{count}} minuut opnieuw, of log in met een code van een ingelogd apparaat.",
   "passwordWait_other": "Te veel foute wachtwoorden. Probeer het over {{count}} minuten opnieuw, of log in met een code van een ingelogd apparaat.",
   "passwordWaitReason": "Te veel foute wachtwoorden, daarom is inloggen met een wachtwoord tijdelijk gepauzeerd.",
@@ -123,6 +124,14 @@
     "notAllowed": "Apps kunnen niet worden gekoppeld aan deze workspace of aan de gekozen pagina's.",
     "approveFailed": "Kan de koppeling niet toestaan. Probeer het opnieuw."
   },
+  "consentOrigin": {
+    "returnsTo": "Als je het toestaat, gaat het terug naar <host>{{host}}</host>.",
+    "returnsHere": "Als je het toestaat, gaat het terug naar een programma op de computer die de verbinding heeft gestart (<host>{{host}}</host>).",
+    "selfNamed": "Deze naam heeft de app zichzelf gegeven, dus hij is niet geverifieerd.",
+    "trustAddress": "Ik ken dit adres en vertrouw het",
+    "publishedBy": "De naam wordt gecontroleerd aan de hand van wat <host>{{host}}</host> publiceert.",
+    "serverNamed": "De beheerder van deze server heeft deze app ingesteld."
+  },
   "mcpConsent": {
     "loadFailed": "Kan het koppelingsverzoek niet laden. Maak opnieuw verbinding vanuit je MCP-client.",
     "moreWorkspacesFailed": "Kan niet meer workspaces laden. Probeer het opnieuw.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "De code is verlopen.",
   "agentSignInDeclined": "Het inloggen is in de agent geweigerd.",
   "agentSignInNewCode": "Nieuwe code ophalen",
+  "agentSignInNumberTitle": "Nummer van je agent invoeren",
+  "agentSignInNumberBody": "Je agent heeft deze login goedgekeurd en een nummer van 6 cijfers gekregen. Voer het hier in, dan logt deze browser in.",
+  "agentSignInNumberBodyApp": "Je agent heeft deze login goedgekeurd en een nummer van 6 cijfers gekregen. Voer het hier in, dan logt deze app in.",
+  "agentSignInNumberLabel": "Nummer",
+  "agentSignInNumberWaiting_one": "Voer het in binnen {{count}} minuut.",
+  "agentSignInNumberWaiting_other": "Voer het in binnen {{count}} minuten.",
+  "agentSignInNumberWrong_one": "Dat is niet het nummer dat je agent heeft gekregen. Nog {{count}} poging.",
+  "agentSignInNumberWrong_other": "Dat is niet het nummer dat je agent heeft gekregen. Nog {{count}} pogingen.",
+  "agentSignInNumberEnded": "Er is vijf keer een verkeerd nummer ingevoerd. Vraag een nieuwe code aan en stuur die opnieuw.",
   "deviceFirstHint": "Haal een code op via een apparaat waarop je bent ingelogd: zijbalk → workspace-naam → Een apparaat toevoegen.",
   "administratorCodeHint": "Als je beheerder bent en er is geen apparaat ingelogd en geen agent verbonden, haal dan een eenmalige code van de server.",
   "serverLogCodeHow": "Toon hoe",

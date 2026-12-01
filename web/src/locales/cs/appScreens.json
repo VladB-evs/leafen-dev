@@ -382,6 +382,8 @@
     "unsaved": "Zatím neuloženo",
     "notSaved": "Nelze uložit",
     "notSavedNotice": "Soubor se nepodařilo uložit. Zkuste to znovu.",
+    "printFailed": "Tisk se nezdařil. Zkuste to znovu.",
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu.",
     "savedAsHwpx": "Tento HWP nebylo možné zapsat zpět vcelku, a proto byl uložen jako HWPX.",
     "noEditor": "Editor se zde nepodařilo spustit, a tak se dokument zobrazuje pouze ke čtení.",
     "touch": "Na dotykové obrazovce se nejprve zobrazuje jen ke čtení.",
@@ -396,10 +398,10 @@
       "item1": "Evernote — exporty poznámkových bloků ve formátu ENEX",
       "item2": "Logseq — složka grafu ve formátu ZIP",
       "item3": "SiYuan — složka data nebo export poznámkového bloku .sy.zip",
-      "item4": "Nástroje Markdown — exporty Markdown z aplikací Bear, Joplin, Craft, Roam a dalších"
+      "item4": "Nástroje Markdown – trezor Obsidian nebo exporty Markdown z aplikací Bear, Joplin, Craft, Roam a dalších"
     },
     "markdownPick": "Nahrát export Markdown (.zip)",
-    "markdownLead": "Vyexportujte poznámky jako Markdown (Bear: Export Notes › Markdown nebo TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), zazipujte složku a vyberte ji.",
+    "markdownLead": "U trezoru Obsidian zabalte složku trezoru do ZIP a vyberte ji. U jiných nástrojů exportujte poznámky jako Markdown (Bear: Exportovat poznámky › Markdown nebo TextBundle; Joplin: Exportovat › MD; Craft: Exportovat › Markdown; Roam: Exportovat vše › Markdown), zabalte složku do ZIP a vyberte ji.",
     "markdownReading": "Čtení poznámek… {{done}} z {{total}}",
     "markdownAgain": "Tento export už sem byl dříve přesunut: přenese se jen to, co se od té doby změnilo.",
     "noMarkdown": "V tomto ZIPu nejsou žádné poznámky Markdown (.md).",
@@ -648,6 +650,7 @@
     "notSaved": "Nepodařilo se uložit",
     "notSavedNotice": "Soubor se nepodařilo uložit. Zkuste to znovu.",
     "printFailed": "Nepodařilo se vytisknout",
+    "downloadFailed": "Stažení se nezdařilo",
     "openElsewhere": "Ostatní soubory otevírejte z jejich stránek: toto okno upravuje jen soubor, který jste otevřeli zde.",
     "exportElsewhere": "Ostatní formáty odsud exportovat nelze. Stáhněte soubor z jeho stránky, nebo jej vytiskněte a uložte jako PDF."
   },

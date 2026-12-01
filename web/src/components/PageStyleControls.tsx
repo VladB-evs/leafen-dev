@@ -33,7 +33,9 @@ function PageFontTiles({ font: current, disabled, onChange, header }: {
       {PAGE_FONTS.map((font) => {
         const active = current === font.value;
         return (
-          <NativeActionMenuItem key={font.value} type="button" className={styles.fontOption} data-page-font={font.value} data-font={font.value} data-active={active ? "true" : undefined} data-menu-item role="menuitemradio" aria-checked={active} disabled={disabled} onClick={() => onChange({ font: font.value })}>
+          <NativeActionMenuItem key={font.value} type="button" className={styles.fontOption} data-page-font={font.value}
+            data-font={font.value} data-active={active ? "true" : undefined} data-menu-item role="menuitemradio"
+            aria-checked={active} disabled={disabled} onClick={() => onChange({ font: font.value })}>
             <span className={styles.fontSample}>{font.sample}</span>
             <span>{t(`rowMenu:${font.labelKey}`)}</span>
           </NativeActionMenuItem>

@@ -64,7 +64,6 @@
     "defaultRequired": "Ruang kerja mesti menyimpan sekurang-kurangnya satu ruang pasukan lalai.",
     "conflict": "Ruang pasukan telah berubah sejak itu. Semak dan cuba lagi."
   },
-  "defaultMembers": "Semua orang dalam ruang kerja berada dalam ruang pasukan lalai, jadi tiada sesiapa boleh dikeluarkan daripadanya.",
   "memberList": {
     "search": "Cari ahli",
     "add": "Tambah ahli",
@@ -75,6 +74,15 @@
     "memberRole": "Ahli ruang pasukan",
     "memberRoleDescription": "Membuka halaman ruang pasukan tetapi tidak boleh mengubah tetapannya.",
     "remove": "Keluarkan",
+    "removeDefault": "Ahli tidak boleh dikeluarkan daripada teamspace lalai.",
+    "demoteOnlyOwner": "Jadikan orang lain pemilik sebelum anda turun menjadi ahli",
+    "pageRole": "Akses halaman",
+    "pageRoleTip": "Menetapkan apa yang boleh dilakukan orang ini pada setiap halaman teamspace.",
+    "pageRoleMenu": "Akses halaman orang ini",
+    "pageRoleDefault": "Lalai",
+    "pageRoleBelow": "Tiada ahli mendapat akses kurang daripada ahli teamspace. Turunkan akses ahli teamspace dahulu untuk memberikan akses ini.",
+    "customRole": "Tersuai",
+    "pageRoleQuestion": "Tukar akses {{name}} kepada halaman teamspace?",
     "removeQuestion": "Keluarkan {{name}} daripada {{teamspace}}?",
     "removeQuestionDetail": "Halaman dalam ruang pasukan yang perkongsiannya tidak dipautkan mengekalkan tetapan sendiri.",
     "dropOwnConfirm": "Berhenti menjadi pemilik ruang pasukan ini? Selepas itu, anda tidak lagi boleh mengedit tetapan atau kebenarannya.",
@@ -154,6 +162,7 @@
     "everyoneCreateTitle": "Benarkan setiap ahli ruang kerja mencipta ruang pasukan?",
     "confirm": "Sahkan"
   },
+  "pageRoleRaise": "Menaikkan akses ahli teamspace akan menghapuskan akses berasingan ahli yang dilepasinya. Teruskan?",
   "roleRows": {
     "owner": "Pemilik ruang pasukan",
     "member": "Ahli ruang pasukan",

@@ -110,7 +110,7 @@ export function CellCommentsProvider({ session, containerPageId, workspaceId, ca
       else if (commentId) setActive({ kind: "thread", ...at, commentId });
     },
     discussed: (rowId, propertyId) => shownMarks.get(`${rowId}:${propertyId}`),
-    rowDiscussions: (rowId) => rowCounts.get(rowId) ?? 0,
+    rowComments: (rowId) => rowCounts.get(rowId) ?? 0,
     openRow: (at) => setActive({ kind: "row", ...at }),
     canComment,
   } : null, [active, begin, canComment, keptAt, pendingAt, rowCounts, sentAt, session, shownMarks, shownWordThreads, writing]);

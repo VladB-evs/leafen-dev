@@ -144,7 +144,9 @@ export function NativeTimelineViewMount({
     dependencyNextCursor: null,
     dependencyHasMore: revision > 0,
     rowWindow,
-  }), [subitems, rowWindow, contextIdentity, contextPageId, currentUserId, dataSource, dependency.propertyId, dependencySnapshotIdentity, pageId, properties, propertyCellEnvironment, propertyValueContext, revision, rows, snapshotIdentity, view, workspaceId]);
+  }), [subitems, rowWindow, contextIdentity, contextPageId, currentUserId, dataSource, dependency.propertyId,
+    dependencySnapshotIdentity, pageId, properties, propertyCellEnvironment, propertyValueContext, revision, rows,
+    snapshotIdentity, view, workspaceId]);
   const currentSnapshot = useRef(snapshot);
   currentSnapshot.current = snapshot;
   const operations = useMemo<TimelineViewOperations>(() => {
@@ -186,7 +188,11 @@ export function NativeTimelineViewMount({
         if (row) widen((current) => ({ count: current.count, made: new Set([...current.made, row.id]) }));
         // In a view keeping its own order it goes after what the view shows, as a table's does.
         if (row && viewKeepsOwnRowOrder(view.config)) {
-          void adapter?.updateView({ ...view, config: { ...view.config, rowOrder: viewRowOrderPlacing(view.config, rowsInViewOrder(rows, view.config).map(({ id }) => id), [row.id]) } }, () => isCurrent(context)).catch(() => undefined);
+          void adapter?.updateView({ ...view,
+            config: { ...view.config,
+              rowOrder: viewRowOrderPlacing(view.config, rowsInViewOrder(rows, view.config).map(({ id }) => id), [row.id]) } },
+            () => isCurrent(context)).catch(() =>
+            undefined);
         }
         return row;
       },
@@ -232,7 +238,9 @@ export function NativeTimelineViewMount({
         const now = currentSnapshot.current, byId = rowsById(now.rows);
         return moveShownRows(cellAdapter, now.view, shownIds.flatMap((id) => byId[id] ?? []), rowIds, target, () => isCurrent(context), movedRowsValues(now.properties, values), withDates);
       } : undefined,
-      createDependency: (successor, predecessor, expectedRevision, context, id) => adapter?.createDependency(dataSource, successor, predecessor, expectedRevision, () => isCurrent(context), id) ?? Promise.resolve(),
+      createDependency: (successor, predecessor, expectedRevision, context,
+        id) => adapter?.createDependency(dataSource, successor, predecessor, expectedRevision, () => isCurrent(context), id) ??
+          Promise.resolve(),
       deleteDependency: (edgeIds, expectedRevision, context) => adapter?.deleteDependency(dataSource, edgeIds, expectedRevision, () => isCurrent(context)) ?? Promise.resolve(false),
       async loadMoreDependencies(cursor, visibleRowIds, context) {
         if (!adapter || revision < 1 || visibleRowIds.length === 0) {
@@ -272,6 +280,8 @@ export function NativeTimelineViewMount({
       setRowLoadLimit: readOnly || !adapter ? undefined
         : (limit) => void adapter.updateView({ ...view, config: { ...view.config, initialLoadLimit: limit } }, () => true, true).catch(onError),
     };
-  }, [subitems, readOnly, windowKey, adapter, cellAdapter, dataSource, dependencySnapshotIdentity, onError, onOpenGroupSettings, onOpenRow, onCloseRow, openRowContextMenu, openRowContextMenuFromElement, revision, rowContextMenu, trashRows, duplicateRows, view]);
+  }, [subitems, readOnly, windowKey, adapter, cellAdapter, dataSource, dependencySnapshotIdentity, onError, onOpenGroupSettings,
+    onOpenRow, onCloseRow, openRowContextMenu, openRowContextMenuFromElement, revision, rowContextMenu, trashRows, duplicateRows,
+    view]);
   return <TimelineView snapshot={snapshot} operations={operations} readOnly={readOnly || !adapter} />;
 }

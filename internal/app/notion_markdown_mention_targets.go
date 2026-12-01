@@ -14,7 +14,7 @@ import (
 // each mention alone (notion_markdown_read_ahead.go). The writer tells them
 // ahead the pages its blocks and titles mention (learnAhead), and in a read
 // scope they are read together: the pages in one read, their trash in one
-// more (primePageTrashEffectsRemembered); each mention then reads as before.
+// more (primePageLivesRemembered); each mention then reads as before.
 
 // notionMarkdownMentionTargets is what a mention reads of what it names:
 // whether it is in the trash itself (in), the page a page mention names
@@ -50,7 +50,7 @@ func readerMentionTargets(app core.App, failed *error) notionMarkdownMentionTarg
 		},
 		learn: func(pageIDs []string, trash bool) {
 			if trash {
-				_ = primePageTrashEffectsRemembered(app, pageIDs) // dropped read: a read ahead; what it misses is read one by one
+				_ = primePageLivesRemembered(app, pageIDs) // dropped read: a read ahead; what it misses is read one by one
 			}
 			if scoped {
 				learnMentionedPages(app, pages, pageIDs)

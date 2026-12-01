@@ -154,7 +154,7 @@ func ensurePageHistoryBaselineAs(app core.App, pageID string, connection pageHis
 		"id": pageHistoryVersionID(pageID, 0), "workspace_id": page.GetString("workspace"),
 		"page_id": pageID, "version_cursor": 0,
 		"actor_id": page.GetString("created_by"), "source": pageHistoryVersionBaseline,
-		"created_at": pageHistoryMoment(app), "connection_name": connection.Name,
+		"created_at": pageHistoryBaselineMoment(app, page), "connection_name": connection.Name,
 		"connection_id": connection.ID,
 	})
 }

@@ -360,6 +360,8 @@
     "unsaved": "Ba a ajiye tukuna ba",
     "notSaved": "Ba a iya ajiye ba",
     "notSavedNotice": "Ba a iya ajiye fayil ɗin ba. Sake gwadawa.",
+    "printFailed": "Ba a iya bugawa ba. Sake gwadawa.",
+    "downloadFailed": "Ba a iya saukar da fayil ɗin ba. Sake gwadawa.",
     "savedAsHwpx": "Ba a iya sake rubuta wannan HWP gaba ɗaya ba, don haka an ajiye shi a matsayin HWPX.",
     "noEditor": "Ba a iya fara editan a nan ba, don haka ana nuna takardar don karantawa.",
     "touch": "An nuna shi don karantawa da farko a kan allon taɓawa.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — fitarwar ENEX na littattafan rubutu",
       "item2": "Logseq — babban fayil ɗin graph, a matsayin ZIP",
       "item3": "SiYuan — babban fayil ɗin data ko fitarwar .sy.zip na littafin rubutu",
-      "item4": "Kayan aikin Markdown — fitarwar Markdown daga Bear, Joplin, Craft, Roam da sauransu"
+      "item4": "Kayan aikin Markdown — vault ɗin Obsidian, ko fitar da Markdown daga Bear, Joplin, Craft, Roam da sauransu"
     },
     "markdownPick": "Loda fitarwar Markdown (.zip)",
-    "markdownLead": "Fitar da rubuce-rubucenka a matsayin Markdown (Bear: Fitar da Rubutu › Markdown ko TextBundle; Joplin: Fitar da › MD; Craft: Fitar da › Markdown; Roam: Fitar da Duka › Markdown), yi ZIP da babban fayil ɗin sannan ka zaɓe shi.",
+    "markdownLead": "Don vault ɗin Obsidian, matse babban fayil ɗin vault ɗin sannan ku zaɓe shi. Daga wasu kayan aiki, fitar da bayanan ku a matsayin Markdown (Bear: Export Notes › Markdown ko TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), sannan ku matse babban fayil ɗin kuma ku zaɓe shi.",
     "markdownReading": "Ana karanta rubuce-rubucen… {{done}} cikin {{total}}",
     "markdownAgain": "An riga an motsa wannan fitarwa zuwa nan: abin da ya canza kawai tun daga lokacin ne zai shigo.",
     "noMarkdown": "Babu rubutun Markdown (.md) a cikin wannan ZIP.",
@@ -604,6 +606,7 @@
     "notSaved": "Ba a iya ajiye ba",
     "notSavedNotice": "Ba a iya ajiye fayil ɗin ba. Sake gwadawa.",
     "printFailed": "Ba a iya bugawa ba",
+    "downloadFailed": "Ba a iya saukarwa ba",
     "openElsewhere": "Ana buɗe sauran fayiloli daga shafukansu: wannan taga tana gyara fayil ɗin da ka buɗe a nan.",
     "exportElsewhere": "Ba a iya fitar da wasu tsarin fayiloli daga nan ba. Zazzage fayil ɗin daga shafinsa, ko buga shi don adana shi a matsayin PDF."
   },

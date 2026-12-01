@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Akwatin Shigo da Bayanai",
-    "description": "Yana motsa sarari da bayanan kula daga wasu kayan aiki zuwa Leafen ta hanyar shirin ƙaura da rahotonsa: Confluence, Evernote, Logseq, SiYuan da fitarwar Markdown.",
+    "description": "Yana motsa sarari da bayanai daga wasu kayan aiki zuwa Leafen ta hanyar shirin ƙaura da rahotonsa: Confluence, Evernote, Logseq, SiYuan, vault ɗin Obsidian da fitar da Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Kayan aikin Markdown",
-          "description": "Fitarwar Markdown ta Bear, Joplin, Craft ko Roam"
+          "description": "Vault ɗin Obsidian, ko fitar da Markdown daga Bear, Joplin, Craft ko Roam"
         }
       }
     },

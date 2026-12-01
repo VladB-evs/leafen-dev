@@ -26,7 +26,9 @@ import (
 
 // dataSourcesInSight sorts data sources by whether everyone may still see
 // them: in the workspace, outside every deletion's fence, the page holding
-// each and the pages over it keeping none. One gone for good is not found.
+// each and the pages over it keeping none, and not of a database deleted for
+// good from the trash in its 30 days (database_deletion_hold.go). One gone
+// for good is not found.
 // Each is found by its ID and each page's fence by its ancestors, so a page
 // read naming a few sources costs a few lookups, whatever the workspace holds.
 func dataSourcesInSight(app core.App, workspaceID string, ids []string) (map[string]bool, error) {
@@ -51,8 +53,9 @@ func dataSourcesInSight(app core.App, workspaceID string, ids []string) (map[str
 		WorkspaceID string `db:"workspace_id"`
 	}{}
 	if err := app.DB().NewQuery(`
-		SELECT [[id]], [[page_id]], [[workspace_id]] FROM {{leafen_data_sources}}
-		WHERE [[id]] IN (SELECT [[value]] FROM json_each({:ids}))
+		SELECT [[sighted]].[[id]], [[sighted]].[[page_id]], [[sighted]].[[workspace_id]] FROM {{leafen_data_sources}} AS [[sighted]]
+		WHERE [[sighted]].[[id]] IN (SELECT [[value]] FROM json_each({:ids}))
+			AND NOT ` + dataSourceHeldSQL("[[sighted]].[[id]]") + `
 	`).Bind(dbx.Params{"ids": string(encoded)}).All(&found); err != nil {
 		return nil, err
 	}

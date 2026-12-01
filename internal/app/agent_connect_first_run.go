@@ -29,7 +29,8 @@ const agentConnectNamePlaceholder = "<your program's name>"
 const agentConnectFirstRun = "run leafen connect --name \"" + agentConnectNamePlaceholder + "\" as it is, with nothing added (no " +
 	"--approved, no --add-to), once the person asked you to connect or said to go on: it connects nothing and changes no " +
 	"settings, it only says the one question to ask the person in this conversation and what to run on their yes — for " +
-	"Claude Code, the same command with --approved --add-to claude-code"
+	"Claude Code, the same command with --approved --add-to claude-code, or, where Claude Code isn't (as with Leafen in Docker), the " +
+	"line it gives"
 
 // setupAgentAsk is the question an agent asks its person before connecting
 // itself in the first run, as `leafen connect` would word it for the
@@ -44,9 +45,33 @@ func setupAgentAsk(app core.App, owner string) string {
 	return ask.Question + " " + ask.Effect
 }
 
+// setupClaudeCodeLine is, where the server runs in a container, the line
+// `leafen connect --name "Claude Code"` gives there for Claude Code, which
+// runs outside it (claudeCodePipe): setup status gives it for the person's
+// yes, so the first run adds Leafen's entry as every other road does — under
+// the server's entry name, beside one of that name, keeping one that works —
+// and what Leafen says next names that entry (a line written by hand for
+// Docker named it "leafen": beside an entry of that name Claude Code refused
+// it after a connection no one held was made, and the words after it named
+// the server's entry). "" outside a container, or where the command would
+// first need the address Leafen is opened at (--url).
+func setupClaudeCodeLine(app core.App, owner string) string {
+	if !agentConnectInContainer() {
+		return ""
+	}
+	plan := agentConnectPlan{OwnerID: owner, Name: "Claude Code", EntryNames: agentEntryNamesHere(app, owner),
+		Reach: agentEntryReachHere(app, owner)}
+	// dropped read: words of the first run only; unread, setup status sends Claude Code to connect, which says why
+	if _, err := placeAgentConnection(app, &plan, ""); err != nil || plan.Origin == "" {
+		return ""
+	}
+	return claudeCodePipe(plan, agentConnectWay{})
+}
+
 // setupConnectNext is setup status's next step at the agents step: the
-// question, asked before anything runs, and what to run on its yes.
-func setupConnectNext(ask string) string {
+// question, asked before anything runs, and what to run on its yes — for
+// Claude Code outside the server's container, claudeCodeLine.
+func setupConnectNext(ask, claudeCodeLine string) string {
 	skip := " If they'd rather not now: leafen setup skip agents"
 	if ask == "" {
 		return "connect yourself: " + agentConnectFirstRun + "." + skip
@@ -54,7 +79,15 @@ func setupConnectNext(ask string) string {
 	name, run := agentConnectNamePlaceholder, "leafen connect --name \""+agentConnectNamePlaceholder+"\" --approved (Claude Code: "+
 		"leafen connect --name \"Claude Code\" --approved --add-to claude-code, which adds Leafen to its settings for every folder "+
 		"with the key never showing)"
-	if runByClaudeCode() {
+	other := "leafen connect --name \"" + agentConnectNamePlaceholder + "\" --approved (Claude Code, which isn't where Leafen's program runs: "
+	switch {
+	case claudeCodeLine != "":
+		run = other + "run this where Claude Code runs, as it is given: it adds Leafen to Claude Code under the entry name what Leafen " +
+			"says next uses, and the key never shows: " + claudeCodeLine + ")"
+	case agentConnectInContainer():
+		run = other + "run leafen connect --name \"Claude Code\" as it is, which makes nothing and says what it needs, then the " +
+			"line it gives for Claude Code)"
+	case runByClaudeCode():
 		name, run = "Claude Code", "leafen connect --name \"Claude Code\" --approved --add-to claude-code (Leafen adds itself to Claude "+
 			"Code's settings for every folder, and the key never shows)"
 		ask = strings.ReplaceAll(ask, agentConnectNamePlaceholder, name)

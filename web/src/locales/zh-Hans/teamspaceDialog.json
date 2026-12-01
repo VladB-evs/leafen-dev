@@ -64,7 +64,6 @@
     "defaultRequired": "工作空间必须至少保留一个默认团队协作区。",
     "conflict": "团队协作区在此期间发生了更改。请检查后再试一次。"
   },
-  "defaultMembers": "工作空间中的每个人都在默认团队协作区中，因此无法从中移除任何人。",
   "memberList": {
     "search": "搜索成员",
     "add": "添加成员",
@@ -75,6 +74,15 @@
     "memberRole": "团队协作区成员",
     "memberRoleDescription": "可以打开团队协作区的页面，但不能更改其设置。",
     "remove": "移除",
+    "removeDefault": "无法将成员移出默认团队协作区。",
+    "demoteOnlyOwner": "在将自己降为成员之前，请先将其他人设为所有者",
+    "pageRole": "页面访问权限",
+    "pageRoleTip": "设置此人在团队协作区每个页面上能做什么。",
+    "pageRoleMenu": "其页面访问权限",
+    "pageRoleDefault": "默认",
+    "pageRoleBelow": "不能授予低于团队协作区成员权限的访问级别。要授予此权限，请先降低团队协作区成员的访问权限。",
+    "customRole": "自定义",
+    "pageRoleQuestion": "要更改 {{name}} 对团队协作区页面的访问权限吗？",
     "removeQuestion": "是否要将{{name}}从{{teamspace}}中移除？",
     "removeQuestionDetail": "团队协作区中共享设置已解除关联的页面会保留各自的设置。",
     "dropOwnConfirm": "不再担任此团队协作区的所有者？此后你将无法编辑它的设置或权限。",
@@ -154,6 +162,7 @@
     "everyoneCreateTitle": "允许所有工作空间成员创建团队协作区吗？",
     "confirm": "确认"
   },
+  "pageRoleRaise": "提高团队协作区成员的访问权限后，原本低于该权限的成员单独设置的权限会被取消。是否继续？",
   "roleRows": {
     "owner": "团队协作区所有者",
     "member": "团队协作区成员",

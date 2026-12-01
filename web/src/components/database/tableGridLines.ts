@@ -6,7 +6,7 @@ export type TableProjectedRow = { id: string; parentId: string | null; row: Grap
 type Line = TableTreeRow<TableProjectedRow>;
 
 export type GridEntry =
-  | { kind: "group" | "head" | "add" | "more"; key: string; group: TableGroup<TableProjectedRow> }
+  | { kind: "group" | "head" | "add" | "more" | "summary"; key: string; group: TableGroup<TableProjectedRow> }
   // A row's place among the rows shown; without one, its place among the
   // lines (a table whose lines are its rows, which then stay as they are
   // when rows before them move).
@@ -25,8 +25,8 @@ export type GridLines = {
 const rowEntries = new WeakMap<readonly Line[], readonly GridEntry[]>();
 
 /**
- * A table's lines in order — each group's header, its shown rows and its
- * "더 불러오기" — and its rows as shown. One group shown whole with no group
+ * A table's lines in order — each group's header, its shown rows, its
+ * "더 불러오기", its "+ 새 페이지" and its calculations — and its rows as shown. One group shown whole with no group
  * lines is a line for each of its rows, kept for its list; otherwise, when
  * the groups and what they show stand as they were with rows changed in
  * place in them or taken out and put in — moved by the view's sorts,
@@ -47,13 +47,16 @@ export function tableGridLines(input: {
   addGroup: boolean;
   addGroupRow: boolean;
   editEmptyGroupFilters: boolean;
+  /** Each group's calculations under its "+ 새 페이지", where the view has any (TableView). */
+  groupSummary?: boolean;
 }, last: { current: GridLines | null }): { visibleItems: readonly Line[]; entries: readonly GridEntry[] } {
   const { groups, shown, collapsedGroups, grouped, subitemAdds } = input;
   const only = groups.length === 1 && !collapsedGroups.has(groups[0].key) ? groups[0] : null;
   if (only && !grouped && !subitemAdds && shown.get(only.key) === only.rows) {
     return { visibleItems: only.rows, entries: mapItems(only.rows, rowEntries, (item) => ({ kind: "row", key: `row:${item.row.row.id}`, item })) };
   }
-  const settings = [collapsedGroups, input.expandedRows, input.openLeaves, grouped, subitemAdds, input.readOnly, input.addGroup, input.addGroupRow, input.editEmptyGroupFilters];
+  const settings = [collapsedGroups, input.expandedRows, input.openLeaves, grouped, subitemAdds, input.readOnly, input.addGroup, input.addGroupRow,
+    input.editEmptyGroupFilters, Boolean(input.groupSummary)];
   const lines = (last.current && changedLines(last.current, groups, shown, settings)) ?? allLines(input);
   last.current = { groups, shown, settings, ...lines };
   return lines;
@@ -92,6 +95,8 @@ function allLines(input: Parameters<typeof tableGridLines>[0]) {
     }
     if (shown.length < group.rows.length) entries.push({ kind: "more", key: `more:${group.key}`, group });
     if (grouped && (!readOnly ? input.addGroupRow : input.editEmptyGroupFilters && !group.rows.length)) entries.push({ kind: "add", key: `add:${group.key}`, group });
+    // As Notion's, a grouped table counts each group under its own rows, and has no foot for them all (seen 2026-12-01).
+    if (grouped && input.groupSummary) entries.push({ kind: "summary", key: `summary:${group.key}`, group });
   }
   if (grouped && !readOnly && input.addGroup) entries.push({ kind: "newGroup", key: "new-group" });
   return { visibleItems, entries };
@@ -122,7 +127,7 @@ function changedLines(
     const before = last.groups[index];
     const list = shown.get(group.key) ?? [], was = last.shown.get(before.key) ?? [];
     if (group.key !== before.key || !group.rows.length !== !before.rows.length || (list.length < group.rows.length) !== (was.length < before.rows.length)) return undefined;
-    const header = (kind: "group" | "head" | "more" | "add") => group === before ? null : { kind, key: `${kind}:${group.key}`, group };
+    const header = (kind: "group" | "head" | "more" | "add" | "summary") => group === before ? null : { kind, key: `${kind}:${group.key}`, group };
     if (grouped) line(header("group"));
     if (collapsed.has(group.key)) continue;
     if (grouped) line(header("head"));
@@ -158,6 +163,7 @@ function changedLines(
     shownNow += list.length;
     if (list.length < group.rows.length) line(header("more"));
     if (grouped && (!settings[5] ? settings[7] : settings[8] && !group.rows.length)) line(header("add"));
+    if (grouped && settings[9]) line(header("summary"));
   }
   const byPlace = <Item>(left: readonly [number, Item], right: readonly [number, Item]) => left[0] - right[0];
   if (!spliced) return { visibleItems: replaceItems(last.visibleItems, new Map(rowsIn)), entries: replaceItems(last.entries, new Map(linesIn)) };

@@ -133,20 +133,23 @@ export function useWorkspaceSettingsOverview(input: WorkspaceSettingsOverviewInp
     return true;
   }, [canManageWorkspace, commitPatch, contextKey, input, name]);
 
+  // True once the address is the workspace's, false where the server refused it.
   const saveDomain = useCallback(async () => {
-    if (!canManageWorkspace) return;
+    if (!canManageWorkspace) return false;
     const nextDomain = normalizeWorkspaceSlug(domain);
     setDomain(nextDomain);
     setDomainError("");
-    if (nextDomain === (workspaceRef.current.domain ?? "")) return;
+    if (nextDomain === (workspaceRef.current.domain ?? "")) return true;
     setDomainBusy(true);
     try {
       const updated = await commitPatch({ domain: nextDomain });
       setDomain(updated.domain ?? "");
+      return true;
     } catch (error) {
-      if (contextKeyRef.current !== contextKey) return;
+      if (contextKeyRef.current !== contextKey) return false;
       if (!isUncertainWrite(error)) setDomain(workspaceRef.current.domain ?? "");
       setDomainError(settingsErrorMessage(error, input.message("errUpdateWorkspaceUrl")));
+      return false;
     } finally {
       if (contextKeyRef.current === contextKey) setDomainBusy(false);
     }

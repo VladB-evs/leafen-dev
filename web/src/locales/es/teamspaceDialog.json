@@ -64,7 +64,6 @@
     "defaultRequired": "Un espacio de trabajo debe conservar al menos un espacio de equipo predeterminado.",
     "conflict": "El espacio de equipo cambió mientras tanto. Compruébalo e inténtalo de nuevo."
   },
-  "defaultMembers": "Todos en el espacio de trabajo están en su espacio de equipo predeterminado, por lo que no se puede eliminar a nadie de él.",
   "memberList": {
     "search": "Buscar miembros",
     "add": "Agregar miembros",
@@ -75,6 +74,15 @@
     "memberRole": "Miembro del espacio de equipo",
     "memberRoleDescription": "Abre las páginas del espacio de equipo, pero no puede cambiar su configuración.",
     "remove": "Eliminar",
+    "removeDefault": "No se puede quitar a los miembros de un espacio de equipo predeterminado.",
+    "demoteOnlyOwner": "Haz propietario a otra persona antes de pasar a miembro",
+    "pageRole": "Acceso a la página",
+    "pageRoleTip": "Define lo que esta persona puede hacer en cada página del espacio de equipo.",
+    "pageRoleMenu": "Su acceso a las páginas",
+    "pageRoleDefault": "Predeterminado",
+    "pageRoleBelow": "Nadie puede tener menos acceso que los miembros del espacio de equipo. Para dar este acceso, primero baja el de los miembros.",
+    "customRole": "Personalizado",
+    "pageRoleQuestion": "¿Quieres cambiar el acceso de {{name}} a las páginas del espacio de equipo?",
     "removeQuestion": "¿Confirmas que quieres eliminar a {{name}} de {{teamspace}}?",
     "removeQuestionDetail": "Las páginas del espacio de equipo cuya configuración de uso compartido no esté vinculada conservan su propia configuración.",
     "dropOwnConfirm": "¿Quieres dejar de ser propietario de este espacio de equipo? Después no podrás editar su configuración ni sus permisos.",
@@ -158,6 +166,7 @@
     "everyoneCreateTitle": "¿Quieres que cualquier miembro del espacio de trabajo pueda crear espacios de equipo?",
     "confirm": "Confirmar"
   },
+  "pageRoleRaise": "Si aumentas el acceso de los miembros, se elimina el acceso propio de los miembros que quede por debajo. ¿Quieres continuar?",
   "roleRows": {
     "owner": "Propietarios del espacio de equipo",
     "member": "Miembros del espacio de equipo",

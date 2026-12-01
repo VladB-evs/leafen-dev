@@ -340,6 +340,7 @@ func updateScheduledBackup(event *core.RequestEvent) error {
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorReadFailed, "Couldn't read the backup schedule.", err)
 	}
+	recordScheduledBackupSettingsAudit(event, current, saved)
 	// Turned on, sent elsewhere or sealed another way, it backs up at once:
 	// the answer says so.
 	return event.JSON(http.StatusOK, administratorScheduledBackupResult{Schedule: projectScheduledBackupWithRestore(event.App, saved),

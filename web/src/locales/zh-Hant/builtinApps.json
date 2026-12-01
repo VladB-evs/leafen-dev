@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "匯入工具箱",
-    "description": "透過移轉計畫和報告，將其他工具的空間和筆記移至 Leafen：Confluence、Evernote、Logseq、SiYuan 和 Markdown 匯出檔。",
+    "description": "透過移轉計畫和報告，將其他工具的空間和筆記移至 Leafen：Confluence、Evernote、Logseq、SiYuan、Obsidian 儲存庫及 Markdown 匯出檔。",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown 工具",
-          "description": "Bear、Joplin、Craft 或 Roam 的 Markdown 匯出檔案"
+          "description": "Obsidian 儲存庫，或 Bear、Joplin、Craft、Roam 的 Markdown 匯出檔"
         }
       }
     },

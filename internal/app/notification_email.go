@@ -416,10 +416,10 @@ func sendNotificationEmailBatch(
 	outcome, sendErr := sendConfiguredSMTP(administrator, password, recipient, message)
 	switch outcome {
 	case smtpDeliveryAccepted:
-		return settleNotificationEmails(ctx, app, lease, sending, "sent", "", now)
+		return settleNotificationEmailsAfterSend(ctx, app, lease, sending, "sent", "", now)
 	case smtpDeliveryUncertain:
 		logNotificationEmailFailure(app, "delivery-uncertain", sendErr)
-		return settleNotificationEmails(ctx, app, lease, sending, "failed", "delivery_uncertain", now)
+		return settleNotificationEmailsAfterSend(ctx, app, lease, sending, "failed", "delivery_uncertain", now)
 	default:
 		logNotificationEmailFailure(app, "delivery-failed", sendErr)
 		return settleNotificationEmails(ctx, app, lease, sending, "retry", "delivery_failed", now)

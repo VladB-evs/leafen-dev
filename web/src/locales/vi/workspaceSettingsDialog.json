@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "Đã thay đổi thời gian lưu giữ nhật ký yêu cầu (ngày)",
   "auditRequestLogSuccessfulUpdate": "Đã thay đổi số yêu cầu thành công trong nhật ký yêu cầu",
   "auditReadLogUpdate": "Bật hoặc tắt nhật ký đọc",
+  "auditBackupsUpdate": "Bật hoặc tắt bản sao lưu theo lịch",
+  "auditBackupPlaceUpdate": "Đã đổi vị trí bản sao lưu",
+  "auditBackupScheduleUpdate": "Đã thay đổi lịch sao lưu (mỗi · giữ lại)",
+  "auditBackupPasswordUpdate": "Đã đặt hoặc xóa mật khẩu sao lưu",
   "auditSignInReturnUpdate": "Đã thay đổi URI chuyển hướng đăng nhập",
   "auditGitInstall": "Cài đặt git cho máy chủ Git",
   "auditDetailChange": "Thay đổi: {{value}}",
@@ -179,6 +183,7 @@
   "workspaceNameLeave": "Tên mới chưa được lưu. Bạn có muốn lưu không?",
   "workspaceNameLeaveSave": "Có",
   "workspaceNameLeaveDiscard": "Không",
+  "workspaceUrlLeave": "URL không gian làm việc mới chưa được lưu. Lưu ngay?",
   "workspaceNameHint_other": "Tên không gian làm việc có tối đa {{count}} ký tự",
   "workspaceIconHint": "Dùng hình ảnh hoặc biểu tượng cảm xúc. Biểu tượng hiện ở thanh bên và trong thông báo.",
   "instanceAdminBadge": "Quản trị viên máy chủ",
@@ -1176,7 +1181,7 @@
   "requestsAppRow_other": "{{count}} yêu cầu cài đặt ứng dụng",
   "requestsAppRowMore_other": "{{count}} yêu cầu cài đặt ứng dụng trở lên",
   "requestsAppRowDescription": "Quản trị viên máy chủ xem xét và cài đặt chúng trong Máy chủ → Ứng dụng.",
-  "requestPage_view": "{{name}} đã yêu cầu quyền xem “{{page}}”",
+  "requestPage_view": "{{name}} đã yêu cầu quyền truy cập vào “{{page}}”",
   "requestPage_comment": "{{name}} đã yêu cầu quyền bình luận “{{page}}”",
   "requestPage_edit": "{{name}} đã yêu cầu quyền chỉnh sửa “{{page}}”",
   "requestPage_full_access": "{{name}} đã yêu cầu quyền truy cập đầy đủ vào “{{page}}”",
@@ -1563,6 +1568,11 @@
       "settings": {
         "update": "Cài đặt không gian làm việc đã thay đổi"
       },
+      "invite_link": {
+        "enable": "Đã bật liên kết mời",
+        "disable": "Đã tắt liên kết mời",
+        "reset": "Đã thay liên kết mời bằng liên kết mới"
+      },
       "connection_policies": {
         "update": "Chính sách kết nối đã thay đổi"
       },
@@ -1645,6 +1655,7 @@
       "revoke": "Token truy cập cá nhân đã bị thu hồi"
     },
     "connection": {
+      "create": "Đã thêm kết nối",
       "disconnect": "Đã xóa kết nối",
       "request": "Thay đổi qua kết nối"
     },
@@ -2222,6 +2233,7 @@
   "memberLeaveWorkspaceDesc": "Xóa tài khoản khỏi không gian làm việc này cũng xóa quyền truy cập vào nội dung của không gian, kể cả các trang của bạn.",
   "memberLeaveConfirm": "Bạn muốn rời khỏi không gian làm việc này?",
   "memberLeaveDetail": "Bạn sẽ mất quyền truy cập vào các trang của không gian làm việc. Các trang được chia sẻ trực tiếp với bạn vẫn được chia sẻ, với tư cách khách.",
+  "guestLeaveDetail": "Mọi trang trong không gian làm việc này được chia sẻ với bạn sẽ không còn được chia sẻ với bạn nữa.",
   "memberLeaveManaged": "Tổ chức của bạn quản lý những người trong không gian làm việc này. Hãy yêu cầu quản trị viên xóa bạn.",
   "memberLeaveAction": "Xóa",
   "memberOwnerStays": "Không gian làm việc chỉ có một chủ sở hữu, nên bạn chưa thể thay đổi vai trò hoặc rời đi.",

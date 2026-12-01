@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Der Workspace dieser Einladung wurde gelöscht.",
   "invitationMemberAddsStopped": "Dieser Server erlaubt es Workspaces gerade nicht, Mitglieder hinzuzufügen, daher kann diese Einladung nicht verwendet werden. Wende dich an den Admin des Servers.",
   "sessionEnded": "Deine Anmeldung ist abgelaufen oder wurde beendet. Melde dich erneut an, um dorthin zurückzukehren, wo du warst.",
+  "sessionEndedDataChanged": "Die Daten des Servers haben sich geändert: Sie wurden aus einem Backup wiederhergestellt oder durch die eines anderen Servers ersetzt, und deine Anmeldung wurde damit beendet. Melde dich erneut an, um fortzufahren.",
   "passwordWait_one": "Zu viele falsche Passwörter. Versuche es in {{count}} Minute erneut oder melde dich mit einem Code von einem angemeldeten Gerät an.",
   "passwordWait_other": "Zu viele falsche Passwörter. Versuche es in {{count}} Minuten erneut oder melde dich mit einem Code von einem angemeldeten Gerät an.",
   "passwordWaitReason": "Zu viele falsche Passwörter, deshalb ist die Anmeldung mit Passwort vorübergehend pausiert.",
@@ -123,6 +124,14 @@
     "notAllowed": "Apps können nicht mit diesem Workspace oder den ausgewählten Seiten verbunden werden.",
     "approveFailed": "Die Verbindung konnte nicht erlaubt werden. Versuche es erneut."
   },
+  "consentOrigin": {
+    "returnsTo": "Wenn du es erlaubst, geht es zurück zu <host>{{host}}</host>.",
+    "returnsHere": "Wenn du es erlaubst, geht es zurück zu einem Programm auf dem Computer, der die Verbindung gestartet hat (<host>{{host}}</host>).",
+    "selfNamed": "Dieser Name stammt von der App selbst und ist daher nicht verifiziert.",
+    "trustAddress": "Ich kenne diese Adresse und vertraue ihr",
+    "publishedBy": "Der Name wird mit den Angaben abgeglichen, die <host>{{host}}</host> veröffentlicht.",
+    "serverNamed": "Diese App wurde vom Administrator dieses Servers eingerichtet."
+  },
   "mcpConsent": {
     "loadFailed": "Die Verbindungsanfrage konnte nicht geladen werden. Stelle die Verbindung erneut über deinen MCP-Client her.",
     "moreWorkspacesFailed": "Weitere Workspaces konnten nicht geladen werden. Versuche es erneut.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Der Code ist abgelaufen.",
   "agentSignInDeclined": "Die Anmeldung wurde im Agent abgelehnt.",
   "agentSignInNewCode": "Neuen Code anfordern",
+  "agentSignInNumberTitle": "Nummer deines Agents eingeben",
+  "agentSignInNumberBody": "Dein Agent hat diese Anmeldung bestätigt und eine 6-stellige Nummer erhalten. Gib sie hier ein, dann wird dieser Browser angemeldet.",
+  "agentSignInNumberBodyApp": "Dein Agent hat diese Anmeldung bestätigt und eine 6-stellige Nummer erhalten. Gib sie hier ein, dann wird diese App angemeldet.",
+  "agentSignInNumberLabel": "Nummer",
+  "agentSignInNumberWaiting_one": "Gib sie innerhalb von {{count}} Minute ein.",
+  "agentSignInNumberWaiting_other": "Gib sie innerhalb von {{count}} Minuten ein.",
+  "agentSignInNumberWrong_one": "Das ist nicht die Nummer, die dein Agent erhalten hat. Noch {{count}} Versuch.",
+  "agentSignInNumberWrong_other": "Das ist nicht die Nummer, die dein Agent erhalten hat. Noch {{count}} Versuche.",
+  "agentSignInNumberEnded": "Die Nummer wurde fünfmal falsch eingegeben. Hole einen neuen Code und sende ihn erneut.",
   "deviceFirstHint": "Hol dir den Code auf einem angemeldeten Gerät: Seitenleiste → Workspace-Name → „Gerät hinzufügen“.",
   "administratorCodeHint": "Wenn du Administrator/-in bist und weder ein Gerät angemeldet noch ein Agent verbunden ist, hol dir einen Einmalcode vom Server.",
   "serverLogCodeHow": "So geht’s",

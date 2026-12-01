@@ -7,7 +7,7 @@ import { useOpenedFromKeyboard } from "@/lib/nativeMenu";
 import { pointerMoved } from "@/lib/pointerHover";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
 import type { PropertyType } from "@/lib/types";
-import { editablePropertyTypes, propertyTypeFound } from "./propertyTypes";
+import { editablePropertyTypes, propertyTypeFound, type PropertyTypeChoiceRow } from "./propertyTypes";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
 import { PropertyTypeInfo, usePropertyTypeTip } from "./PropertyTypeInfo";
 import { PropertyTypeSearchToggle } from "./PropertyTypeSearchToggle";
@@ -31,7 +31,7 @@ export type TypeListNameKeys = { onNameKeyDown(event: KeyboardEvent<HTMLInputEle
 export function PropertyTypeHeadedList({ property, choices, label, onChoose, heading, className, focusOnOpen = true, litOnOpen = true,
   attributes, nameKeysRef }: {
   property?: GraphProperty;
-  choices?: readonly { type: PropertyType; label: string; disabled?: boolean }[];
+  choices?: readonly PropertyTypeChoiceRow[];
   label: string; onChoose(type: PropertyType): void; heading: string;
   className?: string; focusOnOpen?: boolean; litOnOpen?: boolean; attributes?: Record<string, string>;
   nameKeysRef?: MutableRefObject<TypeListNameKeys | null>;
@@ -97,7 +97,7 @@ export function PropertyTypeHeadedList({ property, choices, label, onChoose, hea
           data-active={keys.marked === row.type ? "true" : undefined} data-pointer-row={pointerRow === row.type ? "true" : undefined}
           onClick={() => choose(row.type)}>
           <PropertyTypeIcon type={row.type} size="regular" /> <span>{row.label}</span>
-          <PropertyTypeInfo type={row.type} dimmed={row.disabled} tip={typeTip} />
+          <PropertyTypeInfo type={row.type} dimmed={row.dimmed ?? row.disabled} tip={typeTip} />
           {property?.type === row.type ? <CheckIcon size="small" aria-hidden="true" className={styles.propertyHeaderTypeCheck} /> : null}
         </button>
       ))}

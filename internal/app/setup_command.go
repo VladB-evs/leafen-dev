@@ -288,7 +288,7 @@ func writeSetupFacts(out io.Writer, state setupState) {
 			"reach it by an address of its own; for this computer alone it can wait). Tailscale, recommended: leafen tailscale. "+
 			"Their own domain: leafen address --address https://…  Later: leafen setup skip address")
 	case slices.Contains(facts.StepsLeft, "agents") && len(facts.Agents) == 0:
-		fmt.Fprintln(out, setupConnectNext(facts.AgentAsk))
+		fmt.Fprintln(out, setupConnectNext(facts.AgentAsk, facts.AgentClaudeCodeLine))
 	case facts.StartOffered:
 		// Only where nothing has come into their workspace yet (agent_start_offer.go).
 		fmt.Fprintln(out, "nothing is left of the first run. Left to do: one question, in their language, how they'd like to start — by "+

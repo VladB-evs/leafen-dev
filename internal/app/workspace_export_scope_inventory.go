@@ -99,7 +99,8 @@ func scopedExportNeedsDatabaseGraph(payload workspaceExportJobPayload) bool {
 		payload.Format == workspaceExportFormatNotionMarkdown && payload.Scope.Kind == workspaceExportScopeDatabase
 }
 
-func loadWorkspaceExportScopedPageWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedPageWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if !scopedExportNeedsPages(payload) {
 		return nil, nil
 	}
@@ -130,7 +131,8 @@ func loadWorkspaceExportScopedPageWindow(app core.App, authorization workspaceAu
 				'inlineCommentsDisplay', [[pages]].[[inline_comments_display]],
 				'kind', [[pages]].[[kind]],
 				'createdBy', [[pages]].[[created_by]], 'lastEditedBy', [[pages]].[[last_edited_by]],
-				'updatedAt', [[pages]].[[updated]]), `+workspaceExportTitleSpansPatch("[[pages]]")+`), `+workspaceExportPageReactionsPatch(commentTargetPage, "[[pages]].[[id]]")+`), `+workspaceExportPageAnchorPatch("[[pages]]")+`) AS [[payload]]
+				'updatedAt', [[pages]].[[updated]]), `+workspaceExportTitleSpansPatch("[[pages]]")+`),
+				`+workspaceExportPageReactionsPatch(commentTargetPage, "[[pages]].[[id]]")+`), `+workspaceExportPageAnchorPatch("[[pages]]")+`) AS [[payload]]
 		FROM {{leafen_workspace_export_scope_pages}} AS [[scope]]
 		JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]] = [[scope]].[[page_id]]
 		WHERE [[scope]].[[job_id]] = {:jobId} AND NOT [[scope]].[[row_page]] AND [[pages]].[[workspace]] = {:workspaceId}
@@ -140,7 +142,8 @@ func loadWorkspaceExportScopedPageWindow(app core.App, authorization workspaceAu
 	`, params, limit)
 }
 
-func loadWorkspaceExportScopedBlockWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedBlockWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Format == workspaceExportFormatDatabaseCSV {
 		return nil, nil
 	}
@@ -173,7 +176,8 @@ func loadWorkspaceExportScopedBlockWindow(app core.App, authorization workspaceA
 	`, params, limit)
 }
 
-func loadWorkspaceExportScopedDataSourceWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedDataSourceWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if !scopedExportNeedsDatabaseGraph(payload) {
 		return nil, nil
 	}
@@ -200,21 +204,24 @@ func loadWorkspaceExportScopedDataSourceWindow(app core.App, authorization works
 	`, params, limit)
 }
 
-func loadWorkspaceExportScopedViewWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedViewWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	return loadWorkspaceExportScopedDatabaseItemWindow(app, authorization, job, payload, cursor, "04", workspaceExportItemView, "leafen_database_views", workspaceExportViewItemSQL, "", limit)
 }
 
 // loadWorkspaceExportScopedPropertyWindow reads the properties of the
 // scope's databases, and of the database of a database page exported on its
 // own, without the rest of that database.
-func loadWorkspaceExportScopedPropertyWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedPropertyWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	return loadWorkspaceExportScopedDatabaseItemWindow(app, authorization, job, payload, cursor, "05", workspaceExportItemProperty, "leafen_database_properties", workspaceExportPropertyItemSQL,
 		workspaceExportRootRowSourceSQL("[[items]].[[data_source_id]]"), limit)
 }
 
 // loadWorkspaceExportScopedRowWindow reads the rows of the scope's
 // databases, and the row of a database page exported on its own.
-func loadWorkspaceExportScopedRowWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedRowWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	return loadWorkspaceExportScopedDatabaseItemWindow(app, authorization, job, payload, cursor, "06", workspaceExportItemRow, "leafen_database_rows",
 		workspaceExportRowItemSQL,
 		workspaceExportRootRowSQL("[[items]].[[id]]"), limit)
@@ -222,7 +229,9 @@ func loadWorkspaceExportScopedRowWindow(app core.App, authorization workspaceAut
 
 // loadWorkspaceExportScopedDatabaseItemWindow reads a database table's items
 // on the scope's pages, or the scope's database, and the items rootSQL takes.
-func loadWorkspaceExportScopedDatabaseItemWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor, prefix, kind, table, valueSQL, rootSQL string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedDatabaseItemWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor, prefix, kind, table, valueSQL, rootSQL string,
+	limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	// A database page's own Markdown takes just its row and its database's
 	// properties, for the lines naming them under its title.
 	rootOnly := ""
@@ -257,7 +266,11 @@ func loadWorkspaceExportScopedDatabaseItemWindow(app core.App, authorization wor
 	if table == "leafen_database_rows" {
 		filter += " AND " + pageWithoutOwnDeletionFenceSQL("[[items]].[[id]]")
 	}
-	query := `SELECT '` + kind + `' AS [[kind]], '` + prefix + `:' || [[items]].[[page_id]] || ':' || [[items]].[[position]] || ':' || [[items]].[[id]] AS [[sort_key]], [[items]].[[page_id]], ` + valueSQL + ` AS [[payload]] FROM {{` + table + `}} AS [[items]] WHERE [[items]].[[workspace_id]] = {:workspaceId} AND [[items]].[[owner]] = {:ownerId} AND ` + filter + ` AND ([[items]].[[page_id]], [[items]].[[position]], [[items]].[[id]]) > ({:afterPage}, {:afterPosition}, {:afterId}) ORDER BY [[items]].[[page_id]], [[items]].[[position]], [[items]].[[id]] LIMIT {:limit}`
+	query := `SELECT '` + kind + `' AS [[kind]], '` + prefix + `:' || [[items]].[[page_id]] || ':' || [[items]].[[position]] || ':' || [[items]].[[id]]` +
+		` AS [[sort_key]], [[items]].[[page_id]], ` + valueSQL + ` AS [[payload]] FROM {{` + table + `}} AS [[items]]` +
+		` WHERE [[items]].[[workspace_id]] = {:workspaceId} AND [[items]].[[owner]] = {:ownerId} AND ` + filter +
+		` AND ([[items]].[[page_id]], [[items]].[[position]], [[items]].[[id]]) > ({:afterPage},` +
+		` {:afterPosition}, {:afterId}) ORDER BY [[items]].[[page_id]], [[items]].[[position]], [[items]].[[id]] LIMIT {:limit}`
 	return queryWorkspaceExportStage(app, query, params, limit)
 }
 
@@ -268,7 +281,8 @@ func scopedExportNeedsText(payload workspaceExportJobPayload) bool {
 		payload.Format == workspaceExportFormatPageMarkdown || payload.Format == workspaceExportFormatNotionMarkdown
 }
 
-func loadWorkspaceExportScopedYgoWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedYgoWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if !scopedExportNeedsText(payload) {
 		return nil, nil
 	}
@@ -306,14 +320,16 @@ func loadWorkspaceExportScopedYgoWindow(app core.App, authorization workspaceAut
 	`, params, limit)
 }
 
-func loadWorkspaceExportScopedTemplateWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedTemplateWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Format != workspaceExportFormatPageNativeArchive {
 		return nil, nil
 	}
 	return loadWorkspaceExportScopedDatabaseItemWindow(app, authorization, job, payload, cursor, "08", workspaceExportItemTemplate, "leafen_database_templates", workspaceExportTemplateItemSQL, "", limit)
 }
 
-func loadWorkspaceExportScopedDatabaseContainerWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedDatabaseContainerWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Format != workspaceExportFormatPageNativeArchive && !workspaceExportRendersDocuments(payload.Format) {
 		return nil, nil
 	}
@@ -343,7 +359,8 @@ func loadWorkspaceExportScopedDatabaseContainerWindow(app core.App, authorizatio
 	`, params, limit)
 }
 
-func loadWorkspaceExportScopedBlockTrashWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedBlockTrashWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Format != workspaceExportFormatPageNativeArchive || payload.Scope.Kind == workspaceExportScopeBlockSubtree {
 		return nil, nil
 	}
@@ -378,7 +395,8 @@ func loadWorkspaceExportScopedBlockTrashWindow(app core.App, authorization works
 	`, params, limit)
 }
 
-func loadWorkspaceExportScopedRowPageBlockWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedRowPageBlockWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Format != workspaceExportFormatPageNativeArchive && !workspaceExportRendersDocuments(payload.Format) ||
 		payload.Scope.Kind == workspaceExportScopeBlockSubtree {
 		return nil, nil
@@ -419,7 +437,8 @@ func loadWorkspaceExportScopedRowPageBlockWindow(app core.App, authorization wor
 	`, params, limit)
 }
 
-func loadWorkspaceExportScopedRowBlockTrashWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedRowBlockTrashWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Format != workspaceExportFormatPageNativeArchive || payload.Scope.Kind == workspaceExportScopeBlockSubtree {
 		return nil, nil
 	}

@@ -8,7 +8,9 @@
    button, 14 apart and the last 8 after ☆, ⋯ ending 14 from the edge — no
    link to copy nor when it was edited, at any width. A peek's head keeps its
    own. */
-:global(body[data-touch="true"]) [data-topbar-bar]:not([data-row-peek-top]) :is([data-topbar-copy-link-action], [data-topbar-edited-time], [data-row-peek-copy-link], [data-row-peek-edited-time], [data-topbar-share-action] > span, [data-row-peek-share] > span) {
+:global(body[data-touch="true"]) [data-topbar-bar]:not([data-row-peek-top])
+  :is([data-topbar-copy-link-action], [data-topbar-edited-time], [data-row-peek-copy-link], [data-row-peek-edited-time],
+    [data-topbar-share-action] > span, [data-row-peek-share] > span) {
   display: none;
 }
 :global(body[data-touch="true"]:not([data-phone="true"])) [data-topbar-bar]:not([data-row-peek-top]) {
@@ -53,7 +55,9 @@
 :global(body[data-touch="true"]:not([data-phone="true"])) [data-topbar-bar]:not([data-row-peek-top]) :is([data-topbar-action-rail], [data-row-peek-actions]) {
   gap: 0;
 }
-:global(body[data-touch="true"]:not([data-phone="true"])) [data-topbar-bar]:not([data-row-peek-top]) :is([data-topbar-share-action], [data-row-peek-share], [data-topbar-comment-action], [data-row-peek-comments], [data-topbar-favorite-action], [data-row-peek-favorite], [data-page-menu-trigger], [data-row-page-actions]) {
+:global(body[data-touch="true"]:not([data-phone="true"])) [data-topbar-bar]:not([data-row-peek-top])
+  :is([data-topbar-share-action], [data-row-peek-share], [data-topbar-comment-action], [data-row-peek-comments],
+    [data-topbar-favorite-action], [data-row-peek-favorite], [data-page-menu-trigger], [data-row-page-actions]) {
   width: 26px;
   min-width: 26px;
   height: 44px;
@@ -75,7 +79,10 @@
 :global(body[data-touch="true"]:not([data-phone="true"])) [data-topbar-bar]:not([data-row-peek-top]) :is([data-page-menu-trigger], [data-row-page-actions]) {
   margin-inline-end: 0;
 }
-:global(body[data-touch="true"]:not([data-phone="true"])) [data-topbar-bar]:not([data-row-peek-top]) :is([data-topbar-share-action], [data-row-peek-share], [data-topbar-comment-action], [data-row-peek-comments], [data-page-menu-trigger], [data-row-page-actions]) svg {
+:global(body[data-touch="true"]:not([data-phone="true"])) [data-topbar-bar]:not([data-row-peek-top])
+  :is([data-topbar-share-action], [data-row-peek-share], [data-topbar-comment-action], [data-row-peek-comments],
+    [data-page-menu-trigger], [data-row-page-actions])
+  svg {
   width: 26px;
   height: 26px;
   margin: 0;

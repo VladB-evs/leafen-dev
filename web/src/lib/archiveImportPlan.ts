@@ -20,9 +20,12 @@ import type { ZipFileEntry } from "./zipArchiveReader";
 /**
  * A ZIP keeps its folder structure as pages, as Notion's ZIP import does:
  * each folder becomes a page holding the documents and folders inside it,
- * even one holding no document or nothing (seen 2026-11-07), and a document
- * named like its folder ("Page.md" beside "Page/", or in an export
- * "Page <id>.md" beside "Page/") is that folder's page. In an export a
+ * even one holding no document or nothing (seen 2026-11-07); a document named
+ * like a folder beside it ("Page.md" beside "Page/") is a page of its own
+ * after the folder's, as Notion's import makes them (seen 2026-12-01). In an
+ * export brought back, which keeps its pages as they were, a document named
+ * like its folder ("Page <id>.md" beside "Page/" or "Page <id>/") is that
+ * folder's page, where Notion's import makes two of it too. In an export a
  * database's folder holds its rows' pages ("Tasks <id>.csv" beside "Tasks/",
  * or "Tasks <id>/" in older ones, Notion's and Leafen's alike, seen
  * 2026-11-07): brought back, they are its rows, not pages of a folder. The one
@@ -84,8 +87,9 @@ export async function createArchivePages(
   const allFolders = new Set(layout.folders);
   const titledLike = (path: string, folder: string) => exported && exportFolderOf(path, allFolders) === folder;
   const inOrder = [...documentPaths].sort(archiveOrder);
-  const namedPage = (folder: string) => documentPaths.find((path) => path.replace(DOCUMENT_EXTENSION, "") === folder && documents.has(path))
-    ?? inOrder.find((path) => DOCUMENT_EXTENSION.test(path) && titledLike(path, folder));
+  const namedPage = (folder: string) => !exported ? undefined
+    : documentPaths.find((path) => path.replace(DOCUMENT_EXTENSION, "") === folder && documents.has(path))
+      ?? inOrder.find((path) => DOCUMENT_EXTENSION.test(path) && titledLike(path, folder));
   // An export's database owns its rows' folder, unless a page does.
   const rowFolders = new Map<string, string>();
   if (exported) {

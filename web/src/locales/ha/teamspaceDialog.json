@@ -64,7 +64,6 @@
     "defaultRequired": "Dole ne filin aiki ya kasance da aƙalla sararin ƙungiya na asali ɗaya.",
     "conflict": "Sararin ƙungiya ya canza a tsakanin. A duba shi sannan a sake gwadawa."
   },
-  "defaultMembers": "Kowa a cikin wurin aiki yana cikin sararin ƙungiya na asali, don haka ba za a iya cire kowa daga gare shi ba.",
   "memberList": {
     "search": "Nemo membobi",
     "add": "Ƙara mambobi",
@@ -75,6 +74,15 @@
     "memberRole": "Memban sararin ƙungiya",
     "memberRoleDescription": "Yana buɗe shafukan sararin ƙungiya amma ba zai iya canza saitunansa ba.",
     "remove": "Cire",
+    "removeDefault": "Ba za a iya cire membobi daga teamspace na asali ba.",
+    "demoteOnlyOwner": "Ku sanya wani ya zama owner kafin ku sauka zuwa member.",
+    "pageRole": "Damar shafi",
+    "pageRoleTip": "Yana ƙayyade abin da wannan mutum zai iya yi a kowane shafin teamspace ɗin.",
+    "pageRoleMenu": "Damar shafinsu",
+    "pageRoleDefault": "Na asali",
+    "pageRoleBelow": "Babu member da zai sami ƙasa da abin da membobin teamspace ɗin suke samu. Ku fara rage damar membobin don ba da wannan.",
+    "customRole": "Na musamman",
+    "pageRoleQuestion": "A canza damar {{name}} ga shafukan teamspace ɗin?",
     "removeQuestion": "A cire {{name}} daga {{teamspace}}?",
     "removeQuestionDetail": "Shafukan da ke cikin sararin ƙungiyar da aka cire haɗin rabon su suna riƙe da saitunansu.",
     "dropOwnConfirm": "Ka daina zama mai wannan sararin ƙungiya? Ba za ka iya gyara saitunansa ko izininsa daga baya ba.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "A bar kowane memba na wurin aiki ya iya ƙirƙirar teamspace?",
     "confirm": "Tabbatar"
   },
+  "pageRoleRaise": "Ƙara damar membobin yana cire damar daban na membobin da ya wuce. A ci gaba?",
   "roleRows": {
     "owner": "Masu mallakar teamspace",
     "member": "Mambobin teamspace",

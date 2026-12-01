@@ -111,6 +111,11 @@ export function RowPagePropertyMenu({ property, anchor, editing, opened, extraAc
   });
   const nameRef = useRef(name);
   const shown = presentation(property);
+  // Its "속성 표시 여부" choices: "비어있을 때 숨기기" only where it can be empty, as Notion's leaves it out (canHideWhenEmpty).
+  const visibilityChoicesOf = (prop: DbProperty) => (["always", "whenEmpty", "hidden"] as const)
+    .filter((value) => value !== "whenEmpty" || canHideWhenEmpty(prop, (editing?.properties ?? []).map(presentation)))
+    .map((value) => ({ value, label: value === "always" ? t("rowProperties:visibilityAlways")
+      : value === "whenEmpty" ? t("rowProperties:visibilityWhenEmpty") : t("rowProperties:visibilityHidden") }));
   const fixed = property.type === "title";
   // On a phone it is Notion's sheet (RowPagePropertyPhoneSheet); a rollup's small form stays by its value.
   const phoneSheet = useSidebarLayout(true).phone && opened !== "rollupForm";
@@ -213,6 +218,7 @@ export function RowPagePropertyMenu({ property, anchor, editing, opened, extraAc
       property: { id: property.id, type: property.type, dataSourceId: editing.dataSource.id, config: property.config },
       database,
       relatedDatabase: (id) => editing.dataSources.find((source) => source.id === id)?.title ?? editing.pagesById?.[id]?.title,
+      properties: editing.properties,
     })) return;
     deleteProperty(property.id);
   }
@@ -295,11 +301,7 @@ export function RowPagePropertyMenu({ property, anchor, editing, opened, extraAc
   if (phoneSheet) {
     // Notion's phone groups (seen 2026-11-11): naming, settings and "댓글"; showing, copying and deleting; the layout builder.
     const starts = new Set(["visibility", "duplicate", "delete", "layout"]);
-    const visibilityChoices = [
-      { value: "always", label: t("rowProperties:visibilityAlways") },
-      { value: "whenEmpty", label: t("rowProperties:visibilityWhenEmpty"), disabled: !canHideWhenEmpty(shown) },
-      { value: "hidden", label: t("rowProperties:visibilityHidden") },
-    ];
+    const visibilityChoices = visibilityChoicesOf(shown);
     return (
       <RowPagePropertyPhoneSheet propertyId={property.id} title={property.name} settingsTitle={t("tableView:editProperty")}
         rows={rows.map((row, index) => ({ ...row,
@@ -351,11 +353,7 @@ export function RowPagePropertyMenu({ property, anchor, editing, opened, extraAc
       ) : null}
       {visibilityRow && menuPanel ? (
         <RowMenuChoiceSubmenu row={visibilityRow} width={180} label={t("rowProperties:propertyVisibility")} marker="row-property-visibility"
-          value={visibility} onChoose={setVisibility} onClose={() => setVisibilityRow(null)} choices={[
-            { value: "always", label: t("rowProperties:visibilityAlways") },
-            { value: "whenEmpty", label: t("rowProperties:visibilityWhenEmpty"), disabled: !canHideWhenEmpty(shown) },
-            { value: "hidden", label: t("rowProperties:visibilityHidden") },
-          ]} />
+          value={visibility} onChoose={setVisibility} onClose={() => setVisibilityRow(null)} choices={visibilityChoicesOf(shown)} />
       ) : null}
       {displayRow && menuPanel && layoutRelation ? (
         <RowMenuChoiceSubmenu row={displayRow} width={180} label={t("pageLayout:relationDisplayOptions")} marker="layout-relation-display"

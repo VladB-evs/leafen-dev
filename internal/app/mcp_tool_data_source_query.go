@@ -319,12 +319,12 @@ func queryMCPDataSourceSQL(
 		return nil, notionMCPQueryDataSourcesOutput{}, mcpSQLQueryInvalid(refused)
 	}
 	if semanticCode == errorCodeDatabaseSQLQueryResourceLimit {
-		body, marshalErr := json.Marshal(databaseSQLResourceLimitRefusal())
+		body, marshalErr := mcpFetchJSON(databaseSQLResourceLimitRefusal())
 		if marshalErr != nil {
 			return nil, notionMCPQueryDataSourcesOutput{}, failedBecause(errMCPToolFailed, marshalErr)
 		}
 		return &mcp.CallToolResult{
-			Content: []mcp.Content{&mcp.TextContent{Text: string(body)}}, IsError: true,
+			Content: []mcp.Content{&mcp.TextContent{Text: body}}, IsError: true,
 		}, notionMCPQueryDataSourcesOutput{}, nil
 	}
 	return nil, mcpQueryPublicDataSourceIDs(app, withMCPQueryNotices(app, withDatabaseSQLComparisonWarnings(output, authorized), output.DataSourceIDs...)), nil
@@ -644,7 +644,7 @@ func loadMCPDataSourceLocationWhere(app core.App, dataSourceID, shown string) (m
 		SELECT [[source]].[[id]], [[source]].[[owner]], [[source]].[[workspace_id]],
 			[[source]].[[page_id]], [[source]].[[title]]
 		FROM {{leafen_data_sources}} AS [[source]]
-		WHERE [[source]].[[id]] = {:id} AND ` + shown + `
+		WHERE [[source]].[[id]] = {:id} AND ` + shown + ` AND NOT ` + dataSourceHeldSQL("[[source]].[[id]]") + `
 	`).Bind(dbx.Params{"id": dataSourceID}).One(&location)
 	if errors.Is(err, sql.ErrNoRows) {
 		return mcpDataSourceLocation{}, mcpDenied("that data source is gone, or isn't one this connection reaches")

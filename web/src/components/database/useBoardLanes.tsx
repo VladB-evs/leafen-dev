@@ -71,7 +71,7 @@ export function useBoardLanes({ props, view, snapshot, t, activeGroupProperty, c
   function addLane(name: string) {
     if (laneAdd !== "option") return void (laneAdd && keepLane(laneKeyOf(name)));
     if (!subgroupProperty || !laneOptions) return;
-    const option = newNamedOption(name);
+    const option = newNamedOption(name, laneOptions);
     void runMutation(`group-options:${subgroupProperty.id}`, (context) => operations.updateGroupOptions(subgroupProperty.id, [...laneOptions, option], context))
       .then(() => keepLane(option.id));
   }
@@ -100,7 +100,9 @@ export function useBoardLanes({ props, view, snapshot, t, activeGroupProperty, c
       { property: subgroupGraphProperty, rows: laneMenu.lane.rows, from: laneMenu.lane.key, to }))} />
     : laneMenu && !laneMenu.naming && subgroupProperty ? <GroupOptionsMenu name={laneMenu.lane.label} position={laneMenu.position} returnTo={laneMenu.returnTo}
     countShown={laneCounts.has(laneMenu.lane.key)} structureLocked={structureLocked} color={laneMenu.lane.color}
-    onColor={laneColors?.some((option) => option.id === laneMenu.lane.key) ? (color) => { setLaneMenu(null); void runMutation(`group-options:${subgroupProperty.id}`, (context) => operations.updateGroupOptions(subgroupProperty.id,
+    onColor={laneColors?.some((option) => option.id === laneMenu.lane.key) ?
+      (color) => { setLaneMenu(null);
+        void runMutation(`group-options:${subgroupProperty.id}`, (context) => operations.updateGroupOptions(subgroupProperty.id,
       laneColors.map((option) => option.id === laneMenu.lane.key ? { ...option, color, colorFromGroup: undefined } : option), context)); } : undefined}
     onClose={() => setLaneMenu(null)} onEdit={() => { const trigger = laneMenu.returnTo; setLaneMenu(null); operations.openGroupSettings?.(trigger, true); }}
     onToggleCount={() => { setLaneMenu(null); if (!readOnly && !structureLocked) writeSubgroup({ ...subgroup, shownGroupCounts: toggled(laneCounts, laneMenu.lane.key) }); }}

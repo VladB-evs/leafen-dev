@@ -1,5 +1,6 @@
 {
   "inlineDatabasePlaceholder": "Database baru",
   "sourcesAnd": " dan ",
+  "sourcesMore_other": "{{names}} dan {{count}} lainnya",
   "dashboardTitle": "Dasbor baru"
 }

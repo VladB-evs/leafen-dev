@@ -2,7 +2,8 @@ import { libraryOpeningView } from "@/components/library/libraryViewOrder";
 import { canManageNativeWorkspace } from "@/lib/nativeWorkspaceRolePolicy";
 import { beginAddingAccount } from "@/lib/serverAccounts";
 import { pageBecameRow, useOpenPageThroughMove } from "@/lib/pageBecomingRow";
-import { pageBodyOfPageView } from "@/lib/pageDrawnAsRow"; import { useOpenPageBody } from "@/lib/openPageBody";
+import { pageBodyOfPageView } from "@/lib/pageDrawnAsRow";
+import { useOpenPageBody } from "@/lib/openPageBody";
 import { onWorkspaceListChanged } from "@/lib/workspaceListEvents";
 import { useNoWorkspaceRetry } from "./useNoWorkspaceRetry";
 import { useRootPageCreation } from "./useRootPageCreation";
@@ -39,9 +40,11 @@ import { HOME_PATH, libraryHref, pushRoute, replaceRoute, routeInfoFromPath, use
 import { openPressedPastPaint } from "@/lib/openPastPaint";
 import { inlineDatabaseHolderPath } from "@/lib/inlineDatabaseAddress";
 import { inlineDatabaseFullPage, inlineDatabaseOpenedAlone, inlineDatabasePageView } from "@/lib/inlineDatabaseFullPage";
-import { useTrashedDatabasePage } from "@/components/page/TrashedDatabaseBanner"; import { withTrashedDatabase } from "@/lib/trashedDatabaseAlone";
+import { useTrashedDatabasePage } from "@/components/page/TrashedDatabaseBanner";
+import { withTrashedDatabase } from "@/lib/trashedDatabaseAlone";
 import { useTheme } from "@/lib/theme";
 import type { ImportDestination, ImportSource } from "@/components/import/ImportDialog";
+import { pageImportDestination } from "@/components/import/pageImportDestination";
 import { useNoWorkspaceOffer } from "@/lib/workspaceAllowedEmailDomains";
 import { workspaceDialogActions } from "./workspaceDialogActions";
 import { AuthenticatedPagePeek } from "./AuthenticatedPagePeek";
@@ -108,7 +111,9 @@ import { useDrawnPage, useDrawnPageSync } from "./useDrawnPage";
 import { localBodySearch } from "./localBodySearch";
 import { useProductTopNotice } from "./useProductTopNotice";
 import { usePendingShareLinkJoin } from "./usePendingShareLinkJoin";
-import { useDatabasePageLocks } from "./databasePageLocks"; import { AuthenticatedPageEditor } from "./AuthenticatedPageArea"; import { useEditorPageMenu, usePageEditorMoveContext } from "./editorPageMenu";
+import { useDatabasePageLocks } from "./databasePageLocks";
+import { AuthenticatedPageEditor } from "./AuthenticatedPageArea";
+import { useEditorPageMenu, usePageEditorMoveContext } from "./editorPageMenu";
 import { workspacePageListsOf } from "@/lib/pageIndex";
 
 // What the first screen does not draw — routes other than a page, dialogs,
@@ -150,8 +155,8 @@ export default function AuthenticatedProduct({
   useEffect(() => closeProductWindows, []);
   const openSettingsImport = useRef<(source: ImportSource, destination: ImportDestination | null) => void>(() => undefined);
   const openImport = useCallback((source: ImportSource, destination: ImportDestination | null = null) => {
-    // Notion's "가져오기" opens its settings' with the page as the place (seen 2026-11-05).
-    if (source !== "notion" && !destination?.mergeIntoPage) {
+    // Notion's "가져오기" opens its settings' with the page as the place (seen 2026-11-05); a full database's asks first (ImportDialog).
+    if (source !== "notion" && !destination?.mergeIntoPage && !destination?.askFirst) {
       openSettingsImport.current(source, destination);
       return;
     }
@@ -287,14 +292,16 @@ export default function AuthenticatedProduct({
     refreshPages, session, setData, setDatabasePickerOpen, workspaceId: selectedWorkspace?.id,
     mutationOutbox: pageMutationOutbox, inlineDatabases: data.inlineDatabases,
   });
-  const { collaboration, databaseViewAdapter, editorActions, editorBridge, graphAccessPending, graphCanEdit, graphCanSuggest, graphLoading, graphWrites, guestMFARequired, mentionSnapshot, recordDateCommand } = pageBody;
+  const { collaboration, databaseViewAdapter, editorActions, editorBridge, graphAccessPending, graphCanEdit, graphCanSuggest,
+    graphLoading, graphWrites, guestMFARequired, mentionSnapshot, recordDateCommand } = pageBody;
   // The open page's body as the product reads it, whichever screen draws it (lib/openPageBody.ts).
   const openBody = useOpenPageBody(bodyPage && { state: collaboration, canEdit: graphCanEdit, canSuggest: graphCanSuggest, pending: graphLoading || collaboration.status === "loading",
     hasContent: graphLoading ? undefined : graph.blocks.length > 0, read: () => ({ graph: graphStore.get(), document: collaboration.document }) }, bodyPage ? null : routePageId);
   const drawnPageSync = useDrawnPageSync(drawnPage, openBody, bodyPage ? bodyPage.id : routePageId);
   const productPages = useMemo(() => ({
     pages: data.pages, mentionPages: selectedWorkspaceTreePages, workspaces: data.workspaces, sharedPageIds: data.sharedPageIds,
-    workspaceWidePageIds: data.workspaceWidePageIds, organizationId: selectedWorkspace?.organizationId, workspaceId: selectedWorkspace?.id, session, setData, onStatus: announce, refreshPages, recordDateCommand,
+    workspaceWidePageIds: data.workspaceWidePageIds, organizationId: selectedWorkspace?.organizationId,
+    workspaceId: selectedWorkspace?.id, session, setData, onStatus: announce, refreshPages, recordDateCommand,
     openImport: (destination: ImportDestination) => openImport("file", destination), mutationOutbox: pageMutationOutbox,
     workspacePeople: peopleWorkspaceId ? (signal: AbortSignal) => loadWorkspacePeople(session, peopleWorkspaceId, signal) : undefined,
     databaseFavorites, setDatabaseFavorite, inlineDatabases: data.inlineDatabases, pageLinks: data.pageLinks, pageMenu: editorPageMenu,
@@ -480,7 +487,8 @@ export default function AuthenticatedProduct({
     <ProductPagesProvider value={productPages}><CommentMentionContext.Provider value={mentionSnapshot}>
     <AppShell
       routeLabel={productRouteLabel({ route, trashOpen: trashAddressed,
-        pageTitle: visitedPage ? visitedPage.title || untitledPageDisplayTitle(visitedPage) : drawnPage?.title ?? null, pageTitleSpans: visitedPage?.titleSpans, workspaceName: selectedWorkspace?.name, listSettled,
+        pageTitle: visitedPage ? visitedPage.title || untitledPageDisplayTitle(visitedPage) : drawnPage?.title ?? null,
+        pageTitleSpans: visitedPage?.titleSpans, workspaceName: selectedWorkspace?.name, listSettled,
         pageProblem: deletedWorkspaces.deletedWorkspaceName(routePageId) ? "missing" : pageProblem?.id === routePageId ? pageProblem.problem : undefined })}
       overlays={(
         <>
@@ -652,7 +660,7 @@ export default function AuthenticatedProduct({
               onFavoriteChange: (favorite) => pageFavoriteService.setFavorite(selectedPage.id, favorite).then(() => undefined),
               onPresentationChange: (change) => pageMenuActions.changePagePresentation(selectedPage, change),
               onDuplicatePage: pageMenuActions.duplicatePage, onTrashChange: pageMenuActions.trashPage,
-              onImport: (page) => openImport("file", { pageId: page.id, title: page.title || untitledPageDisplayTitle(page) }),
+              onImport: (page) => openImport("file", pageImportDestination(page)),
               onStatus: announce }} />
         ) : (
           <PageView
@@ -677,11 +685,7 @@ export default function AuthenticatedProduct({
             wikiDatabase={wikiLayout ? wikiDatabaseViews(wikiLayout, graph, !graphCanEdit || pageLock.lockedForMe || suggesting.active,
               databaseViewAdapter, renderPageEditor(selectedPage, pickWikiDatabase, wikiLayout.block.id), graphStore.get) : undefined}
             onTrashChange={pageMenuActions.trashPage}
-            onImport={(page, mode) => openImport("file", {
-              pageId: page.id, title: page.title || untitledPageDisplayTitle(page),
-              // A wiki's "CSV와 병합" merges into its database, as a database page's into its own.
-              ...(mode === "csvMerge" ? { format: "csv", mergeIntoPage: true,
-                ...(page.isWiki && page.wikiRootId === page.id && page.wikiDataSourceId ? { mergeDataSourceId: page.wikiDataSourceId } : {}) } : {}) })}
+            onImport={(page, mode) => openImport("file", pageImportDestination(page, mode, Boolean(inlineDatabase)))}
             readDocumentStats={pageMenuActions.readDocumentStats} lockedForMe={pageLock.lockedForMe && !inlineDatabase}
             viewOnly={!graphCanEdit} accessPending={graphAccessPending}
             canComment={graphCanEdit || graphCanSuggest}

@@ -83,10 +83,8 @@ func recordDatabasePropertyConversion(
 	if fromType == "" || fromType == property.Type || source != property.DataSourceID {
 		return nil, nil
 	}
-	if locked, err := databaseTaskRoleTypeLocked(app, source, property.ID, fromType, property.Type); err != nil {
+	if err := refuseKeptPropertyType(app, source, property.ID, fromType, property.Type); err != nil {
 		return nil, err
-	} else if locked {
-		return nil, graphInputError(errorCodeGraphInvalid, "This property belongs to the database's type, so its type can't change.")
 	}
 	if graphValueTypesShareRepresentation(fromType, property.Type) {
 		if fromType == graphValueTypeStatus || property.Type == graphValueTypeStatus {
@@ -366,7 +364,7 @@ func databasePropertyConversionOperations(
 	if targetConfig == nil {
 		targetConfig = map[string]any{}
 	}
-	names, namesFailed := databasePropertyConversionNamesIn(app)
+	names, namesFailed := databasePropertyConversionNamesIn(app, conversion.ActorID)
 	rules, err := databasePropertyConversionRulesFor(conversion.ListedOptions, conversion.FromType, conversion.ToType,
 		fromConfig, targetConfig, names)
 	if err != nil {

@@ -168,6 +168,8 @@
   "selectAllRows": "تحديد كل الصفوف",
   "moveSelectedToTrash": "نقل إلى سلة المهملات",
   "deletePropertyConfirm": "هل تريد حذف هذه الخاصية من {{database}}؟ ستختفي من كل عرض.",
+  "deleteVerificationPairConfirm": "هل تريد حذف هذه الخاصية من {{database}}؟ ستُحذف معها الخاصية المقترنة {{other}}.",
+  "deleteVerificationPairAction": "حذف الاثنتين",
   "deleteRelatedPropertyBoth": "حذف الخاصية المرتبطة",
   "deleteRelatedPropertyBothDetail": "تُحذف أيضاً خاصيتها المرتبطة في {{database}}.",
   "deleteRelatedPropertyOnly": "حذف هذه الخاصية فقط",
@@ -230,5 +232,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "يُسمح بخاصية معرّف واحدة فقط لكل قاعدة بيانات."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "لا يمكن أن تحتوي صفحة الويكي على خاصية المُعرِّف"
   }
 }

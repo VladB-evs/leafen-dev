@@ -78,7 +78,8 @@ const NO_NAMES: readonly FormulaScopeName[] = [];
 const DEBUG_MODE_KEY = "leafen:formula-debug-mode";
 const ROW_PLACEMENT = { gap: 0, align: "end", alignFallback: true, whole: true } as const;
 
-export function FormulaEditorDialog({ prop, props, pagesById, propsByDb, bounds, rowId, anchor, above = false, fromRow = false, fresh = false, keepOpen = false, names = NO_NAMES, resultProblem, onSave, onClose }: {
+export function FormulaEditorDialog({ prop, props, pagesById, propsByDb, bounds, rowId, anchor, above = false, fromRow = false,
+  fresh = false, keepOpen = false, names = NO_NAMES, resultProblem, onSave, onClose }: {
   prop: DbProperty;
   props: DbProperty[];
   pagesById: Record<string, Page>;

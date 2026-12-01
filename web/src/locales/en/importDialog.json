@@ -1,6 +1,12 @@
 {
   "title": "Import",
   "close": "Close import",
+  "newPageQuestion": {
+    "title": "Bring it in as a new page?",
+    "body": "Files don’t go straight into a database’s page, so they come in as a new page.",
+    "yes": "Yes, continue",
+    "here": "Import here"
+  },
   "navAria": "Import sources",
   "file": "File",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "blocks {{blocks}}",
     "scanContinues": "You can close this window. Leafen keeps reading Notion; open it again to see what moves.",
     "scanFailed": "Reading Notion stopped. Check the connection and start again.",
+    "stopScan": "Stop the scan",
+    "scanStopped": "You stopped the scan.",
+    "scanStoppedLead": "To move only some pages or databases, go back and choose them: searching finds them however deep they are, and the scan reads only those.",
+    "scanStoppedAgent": "Tell your agent which pages or databases to move: it starts again with only those, and the scan reads just them.",
     "reading": "Reading the draft…",
     "draftTitle": "Import as is",
     "draftLead": "Everything is imported as it is in Notion. Check what moves and where it goes.",
@@ -802,6 +812,7 @@
     "findMore": "Apps that move from other tools",
     "findFirst": "Apps that move from tools like Obsidian",
     "scanning": "Reading the {{name}} bundle…",
+    "scanContinues": "You can close this window. Leafen keeps reading the {{name}} bundle; open it again to see what moves.",
     "scanFailed": "Reading the bundle stopped. Send it again from the app.",
     "draftLead": "Moves everything as it came from {{name}}. Check what moves and where it goes.",
     "filesSkipped_one": "{{count}} file couldn’t be moved.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "copying {{count}} file from {{name}}",
     "phaseCopying_other": "copying {{count}} files from {{name}}",
     "phaseChangesLater": "Everything from the last finished move ({{time}}) is here; once reading ends, only what changed in {{name}} changes.",
+    "phaseVerifying": "Checking it against {{name}}…",
+    "retryGoesOn": "Retry goes on from this step, and nothing before it is read from {{name}} again.",
+    "canceledLead": "What it made so far doesn’t show in the workspace. Importing again reads {{name}} again from the start and doesn’t make what it already moved twice.",
+    "canceledAgainLead": "What earlier runs moved stays in the workspace. Pages and blocks this run already matched to {{name}} stay as it changed them, and the pages it was making don’t show. Importing again reads {{name}} again from the start and doesn’t make what it already moved twice.",
+    "stages": {
+      "read": "reading {{name}}",
+      "rerun": "placing and removing the blocks moved or deleted in {{name}}",
+      "verify": "checking it against {{name}}",
+      "finish": "finishing templates and rows’ history"
+    },
     "failure": {
       "file": "A file from {{name}} couldn’t be copied. Try again; if it keeps failing, leave the file out and send it again from the app.",
       "people": "Matching {{name}}’s people to members stopped. Try again from Settings → Import."

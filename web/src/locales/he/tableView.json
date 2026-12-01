@@ -153,6 +153,8 @@
   "selectAllRows": "בחירת כל השורות",
   "moveSelectedToTrash": "העברה לפח האשפה",
   "deletePropertyConfirm": "למחוק את המאפיין הזה ממאגר הידע {{database}}? הוא ייעלם מכל התצוגות.",
+  "deleteVerificationPairConfirm": "למחוק את המאפיין הזה מ{{database}}? המאפיין המזווג, {{other}}, יימחק יחד איתו.",
+  "deleteVerificationPairAction": "מחיקת שניהם",
   "deleteRelatedPropertyBoth": "מחיקת המאפיין הקשור",
   "deleteRelatedPropertyBothDetail": "המאפיין המקושר שלו ב-{{database}} יימחק גם הוא.",
   "deleteRelatedPropertyOnly": "מחיקת המאפיין הזה בלבד",
@@ -215,5 +217,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "ניתן להוסיף מאפיין מזהה אחד בלבד לכל מאגר ידע"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "ל-Wiki לא יכול להיות מאפיין מזהה"
   }
 }

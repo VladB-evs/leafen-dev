@@ -1,4 +1,7 @@
+import { useMemo } from "react";
+import type { GraphProperty } from "@/contentGraph";
 import type { DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
+import type { PropertyValueSchemaReadOwner } from "@/lib/propertyValueReadModel";
 import type { Page } from "@/lib/types";
 
 /**
@@ -22,4 +25,32 @@ export function standaloneRowPages(snapshot: DatabaseRowPageSnapshot, row: Page 
   // Called, untitled, after its database's default template, as a relation naming it calls it.
   if (row && !snapshot.template) pages[row.id] = { ...row, untitledName: row.untitledName ?? snapshot.untitledName };
   return pages;
+}
+
+/**
+ * What a value drawn as it is (PropValue: a locked page's, one its reader
+ * only views, the layout builder's preview) asks of a row page read away from
+ * its database, as a rollup's cell asks it where it is edited
+ * (PropertyComputedCells): a rollup's databases with their rows and values; a
+ * relation's names come with the row's read. Without it a locked page's rollup read empty
+ * where an open one's read its sum (2026-11-30, peeked over a page that holds
+ * no view of its database, and opened at its own address).
+ */
+export function useStandaloneSchemaReadOwner(properties: readonly GraphProperty[],
+  related: { load: () => void }): PropertyValueSchemaReadOwner {
+  const { load } = related;
+  return useMemo(() => {
+    const rolledUp = new Set(properties.flatMap((rollup) => {
+      const relation = rollup.type === "rollup" ? properties.find(({ id }) => id === rollup.config.rollupRelationPropertyId) : undefined;
+      const target = relation?.config.relationDatabaseId ?? relation?.dataSourceId;
+      return typeof target === "string" && target ? [target] : [];
+    }));
+    return Object.freeze({
+      request: (databaseIds: readonly (string | undefined)[]) => {
+        if (databaseIds.some((id) => id && rolledUp.has(id))) load();
+        return false;
+      },
+      retire: () => {},
+    });
+  }, [load, properties]);
 }

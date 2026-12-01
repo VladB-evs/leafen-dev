@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { Session } from "@/types";
 import type { UsableApp, UsableAppFileOpener } from "@/appPlatformWire.generated";
 import { AppFileOpener, type AppOpenedFile } from "./AppFileOpener";
+import { useAwayPageLockedForMe } from "./appFileAwayLock";
 
 // The file a person opened with an app. It is kept here, with the product,
 // not in the file block or the page that opened it, so the window stays
@@ -12,6 +13,11 @@ type AppFileOpening = {
   session: Session; app: UsableApp; opener: UsableAppFileOpener; file: AppOpenedFile;
   /** Called once the window has closed. */
   onClosed?: () => void;
+  /**
+   * A file opened where its page isn't open (the library): whether the
+   * person may change the page, and a database item's database's page.
+   */
+  away?: { canEdit: boolean; containerPageId?: string };
 };
 
 let opening: AppFileOpening | null = null;
@@ -47,8 +53,9 @@ export function useAppFileSaved(onSaved: (pageId: string) => void) {
 
 export function openAppFile(next: AppFileOpening) {
   opening = next;
-  // A file opened away from its page says what its page's lock keeps, as the page's view would (useAppFileEditAccess).
-  if (next.file.locked !== undefined) editAccess.set(next.file.pageId, { canEdit: !next.file.locked, locked: next.file.locked });
+  // A file opened away from its page says what its page's lock keeps, as the page's view would (useAppFileEditAccess),
+  // and follows the lock from there (AwayFileLock).
+  if (next.away) editAccess.set(next.file.pageId, { canEdit: next.away.canEdit && !next.file.locked, locked: Boolean(next.file.locked) });
   publish();
 }
 
@@ -76,6 +83,19 @@ export function useAppFileEditAccess(pageId: string, canEdit: boolean, locked = 
   }, [pageId, canEdit, locked]);
 }
 
+/**
+ * A file opened away from its page follows the page's lock as the page's
+ * view would (useAwayPageLockedForMe), as it was when it opened until the
+ * lock is read.
+ */
+function AwayFileLock({ opened }: { opened: AppFileOpening & { away: NonNullable<AppFileOpening["away"]> } }) {
+  const { session, file, away } = opened;
+  const read = useAwayPageLockedForMe(session, file.pageId, away.containerPageId, away.canEdit);
+  const locked = away.canEdit && (read ?? Boolean(file.locked));
+  useAppFileEditAccess(file.pageId, away.canEdit && !locked, locked);
+  return null;
+}
+
 /** The window of the file opened, which can still edit while its page can. */
 export function AppFileOpeningHost() {
   useSyncExternalStore(subscribe, () => version, () => 0);
@@ -84,6 +104,10 @@ export function AppFileOpeningHost() {
   if (!opening) return null;
   const place = opening.file.propertyId ? `${opening.file.propertyId}:${opening.file.fileId}` : opening.file.blockId;
   const access = editAccess.get(opening.file.pageId);
-  return <AppFileOpener key={`${place}:${opening.opener.key}`} session={opening.session} app={opening.app}
-    opener={opening.opener} file={opening.file} canEditNow={access?.canEdit ?? true} lockedNow={access?.locked ?? false} onClose={closeAppFile} />;
+  const { away } = opening;
+  return <>
+    {away ? <AwayFileLock key={`${opening.file.pageId}:${place}`} opened={{ ...opening, away }} /> : null}
+    <AppFileOpener key={`${place}:${opening.opener.key}`} session={opening.session} app={opening.app}
+      opener={opening.opener} file={opening.file} canEditNow={access?.canEdit ?? true} lockedNow={access?.locked ?? false} onClose={closeAppFile} />
+  </>;
 }

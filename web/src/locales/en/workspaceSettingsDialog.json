@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Request log retention changed (days)",
   "auditRequestLogSuccessfulUpdate": "Request log successful requests changed",
   "auditReadLogUpdate": "Read log turned on or off",
+  "auditBackupsUpdate": "Scheduled backups turned on or off",
+  "auditBackupPlaceUpdate": "Backup place changed",
+  "auditBackupScheduleUpdate": "Backup schedule changed (every · kept)",
+  "auditBackupPasswordUpdate": "Backup password set or removed",
   "auditSignInReturnUpdate": "Login redirect URI changed",
   "auditGitInstall": "git install for the Git server",
   "auditDetailChange": "Changed: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "The new name isn’t saved yet. Save it?",
   "workspaceNameLeaveSave": "Yes",
   "workspaceNameLeaveDiscard": "No",
+  "workspaceUrlLeave": "The new workspace URL isn’t saved yet. Save it?",
   "workspaceNameHint_one": "A workspace name can have {{count}} character at most",
   "workspaceNameHint_other": "A workspace name can have {{count}} characters at most",
   "workspaceIconHint": "Use an image or an emoji. It shows in the sidebar and in notifications.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} or more requests to install apps",
   "requestsAppRowMore_other": "{{count}} or more requests to install apps",
   "requestsAppRowDescription": "The server’s administrators review and install them in Server → Apps.",
-  "requestPage_view": "{{name}} requested view access to “{{page}}”",
+  "requestPage_view": "{{name}} requested access to “{{page}}”",
   "requestPage_comment": "{{name}} requested comment access to “{{page}}”",
   "requestPage_edit": "{{name}} requested edit access to “{{page}}”",
   "requestPage_full_access": "{{name}} requested full access to “{{page}}”",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Workspace settings changed"
       },
+      "invite_link": {
+        "enable": "Invite link turned on",
+        "disable": "Invite link turned off",
+        "reset": "Invite link replaced with a new one"
+      },
       "connection_policies": {
         "update": "Connection policies changed"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Personal access token revoked"
     },
     "connection": {
+      "create": "Connection added",
       "disconnect": "Connection removed",
       "request": "Change through a connection"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Removing your account from this workspace removes your access to its content, your own pages included.",
   "memberLeaveConfirm": "Remove yourself from this workspace?",
   "memberLeaveDetail": "You’ll lose access to the workspace’s pages. Pages shared with you directly stay shared, as a guest.",
+  "guestLeaveDetail": "Every page of this workspace shared with you stops being shared with you.",
   "memberLeaveManaged": "Your organization manages who is in this workspace. Ask an administrator to remove you.",
   "memberLeaveAction": "Remove",
   "memberOwnerStays": "A workspace has one owner, so you can’t step down or leave yet.",

@@ -64,7 +64,6 @@
     "defaultRequired": "Không gian làm việc phải giữ ít nhất một không gian nhóm mặc định.",
     "conflict": "Không gian nhóm đã thay đổi trong lúc đó. Hãy kiểm tra và thử lại."
   },
-  "defaultMembers": "Mọi người trong không gian làm việc đều thuộc không gian nhóm mặc định, nên không thể xóa ai khỏi đó.",
   "memberList": {
     "search": "Tìm thành viên",
     "add": "Thêm thành viên",
@@ -75,6 +74,15 @@
     "memberRole": "Thành viên trong không gian nhóm",
     "memberRoleDescription": "Mở các trang của không gian nhóm nhưng không thể thay đổi cài đặt.",
     "remove": "Xóa",
+    "removeDefault": "Không thể xóa thành viên khỏi không gian nhóm mặc định.",
+    "demoteOnlyOwner": "Hãy đặt người khác làm chủ sở hữu trước khi bạn hạ xuống thành viên",
+    "pageRole": "Quyền truy cập trang",
+    "pageRoleTip": "Đặt quyền của người này trên mọi trang của không gian nhóm.",
+    "pageRoleMenu": "Quyền truy cập trang của họ",
+    "pageRoleDefault": "Mặc định",
+    "pageRoleBelow": "Không thành viên nào có thể nhận quyền thấp hơn quyền của thành viên không gian nhóm. Hãy giảm quyền truy cập của thành viên không gian nhóm trước để cấp quyền này.",
+    "customRole": "Tùy chỉnh",
+    "pageRoleQuestion": "Đổi quyền truy cập của {{name}} vào các trang của không gian nhóm?",
     "removeQuestion": "Xóa {{name}} khỏi {{teamspace}}?",
     "removeQuestionDetail": "Các trang trong không gian nhóm đã ngắt liên kết chia sẻ sẽ giữ cài đặt riêng của chúng.",
     "dropOwnConfirm": "Ngừng làm chủ sở hữu không gian nhóm này? Sau đó bạn sẽ không thể chỉnh sửa cài đặt hay quyền của không gian nhóm.",
@@ -154,6 +162,7 @@
     "everyoneCreateTitle": "Cho phép mọi thành viên không gian làm việc tạo không gian nhóm?",
     "confirm": "Xác nhận"
   },
+  "pageRoleRaise": "Nâng quyền truy cập của thành viên không gian nhóm sẽ xóa quyền riêng đã đặt cho những thành viên nằm dưới mức đó. Tiếp tục?",
   "roleRows": {
     "owner": "Chủ sở hữu không gian nhóm",
     "member": "Thành viên không gian nhóm",

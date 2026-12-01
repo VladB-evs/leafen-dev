@@ -43,7 +43,8 @@ import type { Session } from "@/types";
  * On a phone the same as half sheets over "N개 보기", the first "새로운 보기"
  * with the table's mark on "기존 데이터 소스 연결하기" (seen 2026-10-25 at 375px).
  */
-export function PageLayoutTabMenu({ button, session, databasePageId, databaseTitle, ownSourceId, relations, searchSources, canRelate, onRelationTab, onNewRelation, onViewTab, onClose, phone = false }: {
+export function PageLayoutTabMenu({ button, session, databasePageId, databaseTitle, ownSourceId, relations, searchSources,
+  canRelate, onRelationTab, onNewRelation, onViewTab, onClose, phone = false }: {
   button: RefObject<HTMLButtonElement | null>;
   /** Who reads the database's page, and that page, where its own sources are read (useDatabaseOwnTabSources). */
   session?: Session;

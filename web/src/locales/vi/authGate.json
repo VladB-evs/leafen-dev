@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Không gian làm việc của lời mời này đã bị xóa.",
   "invitationMemberAddsStopped": "Máy chủ này hiện không cho phép các không gian làm việc thêm thành viên, nên không thể dùng lời mời này. Hãy hỏi quản trị viên của máy chủ.",
   "sessionEnded": "Phiên đăng nhập của bạn đã hết hạn hoặc đã bị kết thúc. Hãy đăng nhập lại để quay về nơi bạn đang xem.",
+  "sessionEndedDataChanged": "Dữ liệu của máy chủ đã thay đổi: dữ liệu đã được khôi phục từ bản sao lưu hoặc bị thay thế bằng dữ liệu của máy chủ khác, và phiên đăng nhập của bạn cũng đã kết thúc. Hãy đăng nhập lại để tiếp tục.",
   "passwordWait_other": "Quá nhiều lần nhập sai mật khẩu. Hãy thử lại sau {{count}} phút, hoặc đăng nhập bằng mã từ một thiết bị đã đăng nhập.",
   "passwordWaitReason": "Quá nhiều lần nhập sai mật khẩu, nên đăng nhập bằng mật khẩu tạm dừng một lúc.",
   "invitationJoinLimited": "Đã có quá nhiều tài khoản được tạo từ đây bằng lời mời.",
@@ -121,6 +122,14 @@
     "notAllowed": "Không thể kết nối ứng dụng với không gian làm việc này hoặc các trang đã chọn.",
     "approveFailed": "Không thể cho phép kết nối. Vui lòng thử lại."
   },
+  "consentOrigin": {
+    "returnsTo": "Khi bạn cho phép, ứng dụng sẽ quay về <host>{{host}}</host>.",
+    "returnsHere": "Khi bạn cho phép, ứng dụng sẽ quay về một chương trình trên máy tính đã bắt đầu kết nối (<host>{{host}}</host>).",
+    "selfNamed": "Tên này do ứng dụng tự đặt nên chưa được xác minh.",
+    "trustAddress": "Tôi biết và tin tưởng địa chỉ này",
+    "publishedBy": "Tên của ứng dụng được đối chiếu với thông tin do <host>{{host}}</host> công bố.",
+    "serverNamed": "Quản trị viên của máy chủ này đã thiết lập ứng dụng này."
+  },
   "mcpConsent": {
     "loadFailed": "Không thể tải yêu cầu kết nối. Hãy kết nối lại từ ứng dụng khách MCP của bạn.",
     "moreWorkspacesFailed": "Không thể tải thêm không gian làm việc. Hãy thử lại.",
@@ -203,6 +212,13 @@
   "agentSignInExpired": "Mã đã hết hạn.",
   "agentSignInDeclined": "Đăng nhập đã bị từ chối trong trợ lý.",
   "agentSignInNewCode": "Lấy mã mới",
+  "agentSignInNumberTitle": "Nhập số từ trợ lý của bạn",
+  "agentSignInNumberBody": "Trợ lý của bạn đã phê duyệt lần đăng nhập này và nhận được một số gồm 6 chữ số. Hãy nhập số đó vào đây, và trình duyệt này sẽ đăng nhập.",
+  "agentSignInNumberBodyApp": "Trợ lý của bạn đã phê duyệt lần đăng nhập này và nhận được một số gồm 6 chữ số. Hãy nhập số đó vào đây, và ứng dụng này sẽ đăng nhập.",
+  "agentSignInNumberLabel": "Số",
+  "agentSignInNumberWaiting_other": "Nhập số đó trong vòng {{count}} phút.",
+  "agentSignInNumberWrong_other": "Đó không phải số mà trợ lý của bạn nhận được. Bạn còn {{count}} lần thử.",
+  "agentSignInNumberEnded": "Đã nhập sai số năm lần. Hãy lấy mã mới và gửi lại.",
   "deviceFirstHint": "Nhận mã trên một thiết bị đã đăng nhập: thanh bên → tên không gian làm việc → Thêm thiết bị.",
   "administratorCodeHint": "Nếu bạn là quản trị viên không có thiết bị nào đăng nhập và không có trợ lý nào được kết nối, hãy lấy mã dùng một lần từ máy chủ.",
   "serverLogCodeHow": "Xem cách",

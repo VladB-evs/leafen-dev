@@ -36,6 +36,9 @@ func (tunnel *serverTunnel) stageLocked(settings serverTunnelSettings) string {
 	default:
 		return tunnelStageOff
 	}
+	if settings.Mode == serverTunnelOwnAddress && tunnel.addressCertificateFetching {
+		return tunnelStageCertificate
+	}
 	if settings.Mode != serverTunnelTailscale {
 		return tunnelStageStarting
 	}

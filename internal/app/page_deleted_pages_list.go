@@ -11,9 +11,11 @@ import (
 )
 
 // The workspace owner's list of the pages in their 30 days after a permanent
-// deletion (보안 › 데이터 보존), and bringing one back or deleting it at once,
-// name and reach only the pages the owner reads as a person
-// (owner_listed_pages.go).
+// deletion (보안 › 데이터 보존) — pages, database items, templates and
+// databases (page_deletion_hold_kinds.go) — and bringing one back or deleting
+// it at once, name and reach only the pages the owner reads as a person
+// (owner_listed_pages.go): a template or a database as they read the page
+// holding its database.
 
 // deletedPageLinesReadPerRequest is how many lines one request of the list
 // reads at most, past those the reader does not read: a workspace whose held
@@ -27,6 +29,8 @@ type storedDeletedPageLine struct {
 	Title     string `db:"title"`
 	Icon      string `db:"icon"`
 	Row       bool   `db:"row"`
+	Kind      string `db:"kind"`
+	JudgedBy  string `db:"judged_by"`
 	ActorName string `db:"actor_name"`
 	RequestID string `db:"request_id"`
 	HeldAt    int64  `db:"held_at"`
@@ -66,7 +70,7 @@ func readDeletedPages(event *core.RequestEvent) error {
 			actorName = ""
 		}
 		response.Pages = append(response.Pages, pageDeletedPageRecord{
-			PageID: row.PageID, Title: title, Icon: row.Icon, Row: row.Row, DeletedByName: actorName,
+			PageID: row.PageID, Title: title, Icon: row.Icon, Row: row.Row, Kind: row.Kind, DeletedByName: actorName,
 			DeletedAt: row.HeldAt, PurgeAt: row.PurgeAt, LegalHold: row.LegalHold,
 		})
 	}
@@ -74,7 +78,7 @@ func readDeletedPages(event *core.RequestEvent) error {
 	// mention, for a plain title to say each one (page_title_spans.go).
 	titles := make(map[string]*string, len(response.Pages))
 	for index := range response.Pages {
-		if !response.Pages[index].Row {
+		if response.Pages[index].Kind == deletedPageKindPage {
 			titles[response.Pages[index].PageID] = &response.Pages[index].Title
 		}
 	}
@@ -100,22 +104,24 @@ func readDeletedPageLines(
 	for read := 0; ; {
 		rows := []storedDeletedPageLine{}
 		if err := app.DB().NewQuery(`
-			SELECT [[kept]].[[page_id]], [[page]].[[icon]], COALESCE([[actor]].[[name]], '') AS [[actor_name]],
-				[[page]].[[data_source_id]] != '' AS [[row]],
-				CASE WHEN [[page]].[[data_source_id]] != '' THEN COALESCE((
-					SELECT [[value]].[[value]] FROM {{leafen_database_row_values}} AS [[value]]
-					JOIN {{leafen_database_properties}} AS [[property]]
-						ON [[property]].[[id]] = [[value]].[[property_id]] AND [[property]].[[type]] = 'title'
-					WHERE [[value]].[[row_id]] = [[kept]].[[page_id]] LIMIT 1), '') ELSE [[page]].[[title]] END AS [[title]],
-				[[kept]].[[request_id]], [[kept]].[[held_at]], [[kept]].[[purge_at]],
-				` + legalHoldRetainsPageSQL("[[kept]].[[page_id]]", "[[kept]].[[workspace_id]]") + ` AS [[legal_hold]]
+			SELECT [[line]].[[page_id]], [[line]].[[icon]], [[line]].[[actor_name]], [[line]].[[kind]], [[line]].[[judged_by]],
+				[[line]].[[request_id]], [[line]].[[held_at]], [[line]].[[purge_at]],
+				[[line]].[[kind]] IN ('` + deletedPageKindRow + `', '` + deletedPageKindTemplate + `') AS [[row]],
+				` + deletedPageLineTitleSQL("[[line]]") + ` AS [[title]],
+				` + legalHoldRetainsPageSQL("[[line]].[[judged_by]]", "[[line]].[[workspace_id]]") + ` AS [[legal_hold]]
+			FROM (SELECT [[kept]].[[page_id]], [[kept]].[[workspace_id]], COALESCE([[page]].[[icon]], '') AS [[icon]],
+				COALESCE([[actor]].[[name]], '') AS [[actor_name]],
+				` + deletionHoldKindSQL("[[kept]].[[page_id]]", "[[page]]") + ` AS [[kind]],
+				` + deletionHoldJudgedPageSQL("[[kept]].[[page_id]]") + ` AS [[judged_by]],
+				[[kept]].[[request_id]], [[kept]].[[held_at]], [[kept]].[[purge_at]], [[page]].[[title]] AS [[page_title]]
 			FROM {{leafen_page_deletion_holds}} AS [[kept]]
-			JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[kept]].[[page_id]]
+			LEFT JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[kept]].[[page_id]]
 			LEFT JOIN {{users}} AS [[actor]] ON [[actor]].[[id]] = [[kept]].[[actor_id]]
 			WHERE [[kept]].[[workspace_id]] = {:workspaceId}
 				AND ({:afterId} = '' OR [[kept]].[[held_at]] < {:afterAt}
 					OR ([[kept]].[[held_at]] = {:afterAt} AND [[kept]].[[page_id]] > {:afterId}))
-			ORDER BY [[kept]].[[held_at]] DESC, [[kept]].[[page_id]] LIMIT {:limit}
+			ORDER BY [[kept]].[[held_at]] DESC, [[kept]].[[page_id]] LIMIT {:limit}) AS [[line]]
+			ORDER BY [[line]].[[held_at]] DESC, [[line]].[[page_id]]
 		`).Bind(dbx.Params{
 			"workspaceId": workspaceID, "afterAt": after.At, "afterId": after.ID, "limit": pageDeletionHoldListWindow,
 		}).All(&rows); err != nil {
@@ -123,18 +129,18 @@ func readDeletedPageLines(
 		}
 		pageIDs := make([]string, 0, len(rows))
 		for _, row := range rows {
-			pageIDs = append(pageIDs, row.PageID)
+			pageIDs = append(pageIDs, row.JudgedBy)
 		}
 		reads, err := listedPagesPersonReads(app, readerID, pageIDs)
 		if err != nil {
 			return nil, "", err
 		}
 		for _, row := range rows {
-			if reads[row.PageID] && len(lines) == pageDeletionHoldListWindow {
+			if reads[row.JudgedBy] && len(lines) == pageDeletionHoldListWindow {
 				// A line past the full window: the next window starts at it.
 				return lines, encodeTimeIDCursor(after.At, after.ID), nil
 			}
-			if reads[row.PageID] {
+			if reads[row.JudgedBy] {
 				lines = append(lines, row)
 			}
 			after = timeIDCursor{At: row.HeldAt, ID: row.PageID}
@@ -146,6 +152,23 @@ func readDeletedPageLines(
 			return lines, encodeTimeIDCursor(after.At, after.ID), nil
 		}
 	}
+}
+
+// deletedPageLineTitleSQL is the title of a line of the list aliased: a
+// page's own, a row's title value, a template's name and a database's, a
+// row's and a template's as a row's title value reads.
+func deletedPageLineTitleSQL(line string) string {
+	return `(CASE ` + line + `.[[kind]]
+		WHEN '` + deletedPageKindRow + `' THEN COALESCE((
+			SELECT [[value]].[[value]] FROM {{leafen_database_row_values}} AS [[value]]
+			JOIN {{leafen_database_properties}} AS [[property]]
+				ON [[property]].[[id]] = [[value]].[[property_id]] AND [[property]].[[type]] = 'title'
+			WHERE [[value]].[[row_id]] = ` + line + `.[[page_id]] LIMIT 1), '')
+		WHEN '` + deletedPageKindTemplate + `' THEN COALESCE((
+			SELECT json_quote(` + databaseTemplateNameSQL("[[template]]") + `) FROM {{leafen_database_templates}} AS [[template]]
+			WHERE [[template]].[[id]] = ` + line + `.[[page_id]]), '')
+		WHEN '` + deletedPageKindDatabase + `' THEN ` + heldDatabaseTitleSQL(line+`.[[page_id]]`) + `
+		ELSE COALESCE(` + line + `.[[page_title]], '') END)`
 }
 
 // deletedPageRequest authorizes the workspace's owner over one page in its 30
@@ -161,7 +184,11 @@ func deletedPageRequest(txApp core.App, actorID, workspaceID, pageID string) (st
 	if err != nil {
 		return storedPageDeletionHold{}, err
 	}
-	if reads, err := personReadsListedPage(withAccessMemo(txApp), actorID, pageID); err != nil || !reads {
+	judgedBy, err := deletionHoldJudgedPage(txApp, pageID)
+	if err != nil {
+		return storedPageDeletionHold{}, err
+	}
+	if reads, err := personReadsListedPage(withAccessMemo(txApp), actorID, judgedBy); err != nil || !reads {
 		return storedPageDeletionHold{}, deniedUnless(err)
 	}
 	return hold, nil

@@ -143,6 +143,8 @@
   "selectAllRows": "Pilih semua baris",
   "moveSelectedToTrash": "Pindahkan ke Tempat Sampah",
   "deletePropertyConfirm": "Hapus properti ini dari {{database}}? Properti ini akan hilang dari semua tampilan.",
+  "deleteVerificationPairConfirm": "Hapus properti ini dari {{database}}? Pasangannya, {{other}}, akan ikut terhapus.",
+  "deleteVerificationPairAction": "Hapus keduanya",
   "deleteRelatedPropertyBoth": "Hapus juga properti terkait",
   "deleteRelatedPropertyBothDetail": "Properti terkaitnya di {{database}} juga dihapus.",
   "deleteRelatedPropertyOnly": "Hapus properti ini saja",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Hanya satu properti ID yang diizinkan per database"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki tidak dapat memiliki properti ID."
   }
 }

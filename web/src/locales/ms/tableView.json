@@ -143,6 +143,8 @@
   "selectAllRows": "Pilih semua baris",
   "moveSelectedToTrash": "Pindahkan ke Tong Sampah",
   "deletePropertyConfirm": "Padam properti ini daripada {{database}}? Ia akan hilang daripada setiap paparan.",
+  "deleteVerificationPairConfirm": "Padam sifat ini daripada {{database}}? Pasangannya, {{other}}, akan turut dipadam.",
+  "deleteVerificationPairAction": "Padam kedua-duanya",
   "deleteRelatedPropertyBoth": "Padam properti berkaitan",
   "deleteRelatedPropertyBothDetail": "Properti berkaitannya dalam {{database}} juga akan dipadamkan.",
   "deleteRelatedPropertyOnly": "Padam properti ini sahaja",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Hanya satu sifat ID dibenarkan setiap pangkalan data"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki tidak menerima sifat ID"
   }
 }

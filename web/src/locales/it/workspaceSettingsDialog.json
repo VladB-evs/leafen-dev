@@ -69,6 +69,10 @@
   "auditRequestLogRetentionUpdate": "Conservazione del registro delle richieste modificata (giorni)",
   "auditRequestLogSuccessfulUpdate": "Modificate le richieste riuscite del registro delle richieste",
   "auditReadLogUpdate": "Registro delle letture attivato o disattivato",
+  "auditBackupsUpdate": "Backup pianificati attivati o disattivati",
+  "auditBackupPlaceUpdate": "Luogo del backup modificato",
+  "auditBackupScheduleUpdate": "Pianificazione dei backup modificata (ogni · conservati)",
+  "auditBackupPasswordUpdate": "Password di backup impostata o rimossa",
   "auditSignInReturnUpdate": "URI di reindirizzamento dell'accesso modificato",
   "auditGitInstall": "Installazione git per il server Git",
   "auditDetailChange": "Modificato: {{value}}",
@@ -193,6 +197,7 @@
   "workspaceNameLeave": "Il nuovo nome non è ancora stato salvato. Vuoi salvarlo?",
   "workspaceNameLeaveSave": "Sì",
   "workspaceNameLeaveDiscard": "No",
+  "workspaceUrlLeave": "Il nuovo URL dello spazio di lavoro non è ancora salvato. Vuoi salvarlo?",
   "workspaceNameHint_one": "Il nome di uno spazio di lavoro può contenere al massimo {{count}} carattere",
   "workspaceNameHint_many": "Il nome di uno spazio di lavoro può contenere al massimo {{count}} caratteri",
   "workspaceNameHint_other": "Il nome di uno spazio di lavoro può contenere al massimo {{count}} caratteri",
@@ -1262,7 +1267,7 @@
   "requestsAppRowMore_many": "{{count}} o più richieste di installazione di app",
   "requestsAppRowMore_other": "{{count}} o più richieste di installazione di app",
   "requestsAppRowDescription": "Gli amministratori del server esaminano le richieste e installano le app in Server → App.",
-  "requestPage_view": "{{name}} ha richiesto l'accesso in visualizzazione a “{{page}}”",
+  "requestPage_view": "{{name}} ha richiesto l'accesso a “{{page}}”",
   "requestPage_comment": "{{name}} ha richiesto l'accesso per commentare “{{page}}”",
   "requestPage_edit": "{{name}} ha richiesto l'accesso in modifica a “{{page}}”",
   "requestPage_full_access": "{{name}} ha richiesto l'accesso completo a “{{page}}”",
@@ -1657,6 +1662,11 @@
       "settings": {
         "update": "Impostazioni dello spazio di lavoro modificate"
       },
+      "invite_link": {
+        "enable": "Link di invito attivato",
+        "disable": "Link di invito disattivato",
+        "reset": "Link di invito sostituito con uno nuovo"
+      },
       "connection_policies": {
         "update": "Politiche di connessione modificate"
       },
@@ -1739,6 +1749,7 @@
       "revoke": "Token di accesso personale revocato"
     },
     "connection": {
+      "create": "Connessione aggiunta",
       "disconnect": "Connessione rimossa",
       "request": "Modifica tramite una connessione"
     },
@@ -2352,6 +2363,7 @@
   "memberLeaveWorkspaceDesc": "Rimuovendo il tuo account da questo spazio di lavoro perdi l'accesso ai suoi contenuti, comprese le tue pagine.",
   "memberLeaveConfirm": "Vuoi rimuoverti da questo spazio di lavoro?",
   "memberLeaveDetail": "Perderai l'accesso alle pagine dello spazio di lavoro. Le pagine condivise direttamente con te restano condivise, come ospite.",
+  "guestLeaveDetail": "Tutte le pagine di questo spazio di lavoro condivise con te non saranno più condivise con te.",
   "memberLeaveManaged": "La tua organizzazione gestisce chi fa parte di questo spazio di lavoro. Chiedi a un amministratore di rimuoverti.",
   "memberLeaveAction": "Rimuovi",
   "memberOwnerStays": "Uno spazio di lavoro ha un solo proprietario, quindi non puoi ancora rinunciare al ruolo né uscire.",

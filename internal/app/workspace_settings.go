@@ -108,7 +108,9 @@ func (response workspaceResponse) MarshalJSON() ([]byte, error) {
 	}{
 		ID: response.ID, OrganizationID: response.OrganizationID, Name: response.Name,
 		Icon: icon, Domain: domain, SettingsRevision: response.SettingsRevision, Role: response.Role,
-		Guest: response.Guest, PendingPrivatePages: response.PendingPrivatePages, Restricted: response.Restricted, NoPrivatePages: response.NoPrivatePages, MemberCount: response.MemberCount, LandingPageID: response.LandingPageID,
+		Guest: response.Guest, PendingPrivatePages: response.PendingPrivatePages, Restricted: response.Restricted,
+		NoPrivatePages: response.NoPrivatePages, MemberCount: response.MemberCount,
+		LandingPageID:                         response.LandingPageID,
 		AppInstallID:                          response.AppInstallID,
 		AppSlug:                               response.AppSlug,
 		Staging:                               response.Staging,

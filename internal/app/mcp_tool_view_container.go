@@ -132,7 +132,13 @@ func mcpViewFetchConfig(
 	// The rest after them by name, as the view shows them (database_view_property_order.go).
 	rest := databaseViewDefaultOrder(properties,
 		func(property notionMCPDataSourceProperty) string { return property.Name },
-		func(property notionMCPDataSourceProperty) bool { return property.Type == "title" })
+		func(property notionMCPDataSourceProperty) bool { return property.Type == "title" },
+		databaseViewPair[notionMCPDataSourceProperty]{
+			id: func(property notionMCPDataSourceProperty) string { return property.ID },
+			owner: func(property notionMCPDataSourceProperty) string {
+				return databaseViewConfigOwner(property.Type, property.Config)
+			},
+		})
 	for _, property := range rest {
 		if !slices.Contains(ids, property.ID) {
 			ids = append(ids, property.ID)
@@ -151,6 +157,10 @@ func mcpViewFetchConfig(
 	mcpViewFetchGroupSettings(view.Type, view.Config, fetched, byID)
 	if view.Type == graphViewTypeGallery {
 		fetched["wrapProperties"] = mcpGalleryWrappedProperties(view.Config, shown, ids, byID)
+		// One that keeps no preview draws its pages' covers, and says so.
+		if notionViewCardPreviewDrawn(view.Type, view.Config) == notionViewCardPreviews["page_cover"] {
+			fetched["cover"] = "page_cover"
+		}
 	}
 	fetched["dataSourceUrl"] = "{{" + mcpDataSourceURL(app, dataSourceID) + "}}"
 	fetched["displayProperties"], fetched["name"], fetched["type"] = shown, view.Name, view.Type

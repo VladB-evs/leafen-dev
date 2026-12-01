@@ -148,6 +148,8 @@
   "selectAllRows": "બધી પંક્તિઓ પસંદ કરો",
   "moveSelectedToTrash": "કચરાપેટીમાં ખસેડો",
   "deletePropertyConfirm": "{{database}} માંથી આ પ્રોપર્ટી કાઢી નાખવી છે? તે દરેક વ્યૂમાંથી અદૃશ્ય થઈ જશે.",
+  "deleteVerificationPairConfirm": "{{database}}માંથી આ પ્રોપર્ટી ડિલીટ કરવી છે? તેની જોડ {{other}} પણ સાથે જશે.",
+  "deleteVerificationPairAction": "બંને ડિલીટ કરો",
   "deleteRelatedPropertyBoth": "સંબંધિત પ્રોપર્ટી કાઢી નાખો",
   "deleteRelatedPropertyBothDetail": "{{database}} માંની તેની સંબંધિત પ્રોપર્ટી પણ કાઢી નાખવામાં આવશે.",
   "deleteRelatedPropertyOnly": "ફક્ત આ પ્રોપર્ટી કાઢી નાખો",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "દરેક ડેટાબેઝમાં ફક્ત એક જ ID પ્રોપર્ટીની મંજૂરી છે"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "વિકિમાં ID પ્રોપર્ટી ઉમેરી શકાતી નથી."
   }
 }

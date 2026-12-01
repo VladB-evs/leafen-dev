@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "İçe Aktarma Araç Kutusu",
-    "description": "Diğer araçlardaki alanları ve notları, taşıma planı ve raporuyla birlikte Leafen'a taşır: Confluence, Evernote, Logseq, SiYuan ve Markdown dışa aktarımları.",
+    "description": "Diğer araçlardaki alanları ve notları, taşıma işleminin planı ve raporu aracılığıyla Leafen'e taşır: Confluence, Evernote, Logseq, SiYuan, Obsidian kasaları ve Markdown dışa aktarımları.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown araçları",
-          "description": "Bear, Joplin, Craft veya Roam'ın Markdown dışa aktarımı"
+          "description": "Bir Obsidian kasası ya da Bear, Joplin, Craft veya Roam'ın Markdown dışa aktarımı"
         }
       }
     },

@@ -360,6 +360,8 @@
     "unsaved": "Nog niet opgeslagen",
     "notSaved": "Kan niet opslaan",
     "notSavedNotice": "Kan het bestand niet opslaan. Probeer het opnieuw.",
+    "printFailed": "Kan niet afdrukken. Probeer het opnieuw.",
+    "downloadFailed": "Kan het bestand niet downloaden. Probeer het opnieuw.",
     "savedAsHwpx": "Dit HWP kon niet volledig worden teruggeschreven en is daarom als HWPX opgeslagen.",
     "noEditor": "De editor kon hier niet starten, dus wordt het document alleen weergegeven om te lezen.",
     "touch": "Op een touchscreen wordt het eerst weergegeven om te lezen.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — ENEX-exports van notitieblokken",
       "item2": "Logseq — een grafiekmap, als ZIP",
       "item3": "SiYuan — de gegevensmap of de .sy.zip-export van een notitieblok",
-      "item4": "Markdown-tools — Markdown-exports van Bear, Joplin, Craft, Roam en andere"
+      "item4": "Markdown-tools: een Obsidian-vault, of de Markdown-exports van Bear, Joplin, Craft, Roam en andere"
     },
     "markdownPick": "Markdown-export (.zip) uploaden",
-    "markdownLead": "Exporteer je notities als Markdown (Bear: Notities exporteren › Markdown of TextBundle; Joplin: Exporteren › MD; Craft: Exporteren › Markdown; Roam: Alles exporteren › Markdown), maak een ZIP van de map en selecteer die.",
+    "markdownLead": "Voor een Obsidian-vault zip je de vaultmap en kies je die. Exporteer in andere tools je notities als Markdown (Bear: Notities exporteren › Markdown of TextBundle; Joplin: Exporteren › MD; Craft: Exporteren › Markdown; Roam: Alles exporteren › Markdown), zip de map en kies die.",
     "markdownReading": "Notities lezen… {{done}} van {{total}}",
     "markdownAgain": "Je hebt deze export eerder hierheen verplaatst: alleen wat sindsdien is gewijzigd, wordt overgezet.",
     "noMarkdown": "Geen Markdown-notities (.md) in deze ZIP.",
@@ -604,6 +606,7 @@
     "notSaved": "Kan niet opslaan",
     "notSavedNotice": "Kon het bestand niet opslaan. Probeer het opnieuw.",
     "printFailed": "Kan niet afdrukken",
+    "downloadFailed": "Kan niet downloaden",
     "openElsewhere": "Andere bestanden open je vanaf hun pagina: dit venster bewerkt het bestand dat je hier hebt geopend.",
     "exportElsewhere": "Andere formaten kunnen hier niet worden geëxporteerd. Download het bestand vanaf de pagina of druk het af om het als PDF te bewaren."
   },

@@ -285,7 +285,10 @@ export function DatabaseViewSettingsPanel({
   const openFromScreen = (next: "compactCards" | "properties" | "layout" | "group" | "timelineTable") => { setGroupFromLayout(next === "group" && screen === "layout"); setScreen(next); };
   // Where "←" goes: nowhere from a source-first view's sources, to them from its source's views.
   // Opened right at its filters (a group's "필터 편집하기") or its groups ("그룹 편집하기"), it has nowhere to go back to, as Notion's (seen 2026-11-05, 2026-11-12).
-  const backOf = (at: DatabaseViewSettingsScreen) => (at === "filter" || at === "group") && at === startScreen ? undefined : at === "compactCards" || at === "timelineTable" || (at === "group" && groupFromLayout) ? () => { setGroupFromLayout(false); setScreen("layout"); } : !sourceFirst ? back
+  const backOf = (at: DatabaseViewSettingsScreen) =>
+    (at === "filter" || at === "group") && at === startScreen ? undefined :
+      at === "compactCards" || at === "timelineTable" || (at === "group" && groupFromLayout) ?
+        () => { setGroupFromLayout(false); setScreen("layout"); } : !sourceFirst ? back
     : at === "database" ? undefined : at === "databaseViews" ? () => { setScreen("database"); onSourceViews?.(null); } : back;
   // Escape closes the whole panel from any of its screens, however deep and
   // whether the focus is in a search field or not: its layer's Escape
@@ -418,10 +421,16 @@ export function DatabaseViewSettingsPanel({
           onClose={() => setTemplatesAt(null)} /> : null}
       </div> : <PanelHeading><div className={`${styles.heading} ${styles.mainHeading} ${newView ? styles.newViewHeading : ""}`}><span className={styles.label}>{newView ? labels.newView
         : view.type === "form" ? i18next.t("formView:formSettings") : labels.viewSettingsLabel}</span></div></PanelHeading>}
-      {/* My tasks' start at "레이아웃", no name row (Notion's, 2026-11-16). */ sourceSettings ? null : <DatabaseViewNameField view={view} newView={newView} locked={locked} describable={view.type !== "form"} onRename={onRename} onDone={onDoneNewView ?? onClose} onUpdateConfig={onUpdateConfig} />}
+      {/* My tasks' start at "레이아웃", no name row (Notion's, 2026-11-16). */ sourceSettings ? null :
+        <DatabaseViewNameField view={view} newView={newView} locked={locked} describable={view.type !== "form"}
+          onRename={onRename} onDone={onDoneNewView ?? onClose} onUpdateConfig={onUpdateConfig} />}
       {newView ? <>
         {/* Its "그룹화 기준 ›" goes to the grouping screen, "←" back here, as Notion's new view (seen 2026-11-07). */}
-        <div className={`${styles.screen} ${styles.newViewScreen}`}><SettingsScreenOpenContext.Provider value={openFromScreen}>{renderScreen("layout", onClose, settingsStart)}</SettingsScreenOpenContext.Provider></div>
+        <div className={`${styles.screen} ${styles.newViewScreen}`}>
+        <SettingsScreenOpenContext.Provider value={openFromScreen}>
+        {renderScreen("layout", onClose, settingsStart)}
+        </SettingsScreenOpenContext.Provider>
+        </div>
         <div className={styles.newViewDatabase}>{databaseRow}</div>
         {/* A new chart ends in a blue "차트 편집" in place of "완료", which opens its settings, as Notion's (seen 2026-11-02); a phone's sheet ends at "데이터베이스", its name's Enter being its "완료" (Notion's A90 and iPhone, seen 2026-11-18). */}
         {phone ? null : <button type="button" className={styles.done} data-new-view-done onClick={event => {
@@ -664,7 +673,11 @@ export function DatabaseViewSettingsPanel({
     </>
   );
   return (
-    <LayerBox boxRef={panelRef} layer={popover ? null : layer} raised={newView} className={`${styles.panel} ${popover ? "" : dockColumn.column}`} tabIndex={popover ? -1 : undefined} data-form-settings={view.type === "form" && !newView ? "true" : undefined} data-dashboard-settings={view.type === "dashboard" && !newView ? "true" : undefined} role="dialog" aria-label={newView ? labels.newView : labels.viewSettingsLabel}
+    <LayerBox boxRef={panelRef} layer={popover ? null : layer} raised={newView}
+      className={`${styles.panel} ${popover ? "" : dockColumn.column}`} tabIndex={popover ? -1 : undefined}
+      data-form-settings={view.type === "form" && !newView ? "true" : undefined}
+      data-dashboard-settings={view.type === "dashboard" && !newView ? "true" : undefined} role="dialog"
+      aria-label={newView ? labels.newView : labels.viewSettingsLabel}
       data-new-view-settings={newView ? "true" : undefined} data-database-view-settings={screen ?? "main"} data-popover={popover ? "true" : undefined}
       data-docked-panel={popover ? undefined : "true"} data-layout-tab-settings={layoutTab ? "true" : undefined} data-fits-content={fits ? "true" : undefined} style={style}>
       {/* A layout builder tab's have no "×", as Notion's builder (seen 2026-11-12); a view's own keep it. */}

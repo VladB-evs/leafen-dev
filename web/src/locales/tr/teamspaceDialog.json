@@ -64,7 +64,6 @@
     "defaultRequired": "Bir çalışma alanında en az bir varsayılan ekip alanı kalmalıdır.",
     "conflict": "Ekip alanı bu sırada değişti. Kontrol edip yeniden deneyin."
   },
-  "defaultMembers": "Çalışma alanındaki herkes varsayılan ekip alanında olduğundan oradan kimse kaldırılamaz.",
   "memberList": {
     "search": "Üyeleri ara",
     "add": "Üye ekle",
@@ -75,6 +74,15 @@
     "memberRole": "Ekip alanı üyesi",
     "memberRoleDescription": "Ekip alanının sayfalarını açar ancak ayarlarını değiştiremez.",
     "remove": "Kaldır",
+    "removeDefault": "Varsayılan bir ekip alanından üyeler çıkarılamaz.",
+    "demoteOnlyOwner": "Üye rolüne inmeden önce başka birini sahip yapın.",
+    "pageRole": "Sayfa erişimi",
+    "pageRoleTip": "Bu kişinin ekip alanındaki her sayfada neler yapabileceğini belirler.",
+    "pageRoleMenu": "Bu kişinin sayfa erişimi",
+    "pageRoleDefault": "Varsayılan",
+    "pageRoleBelow": "Hiçbir üye, ekip alanı üyelerinin erişiminden daha azını alamaz. Bunu vermek için önce üyelerin erişimini düşürün.",
+    "customRole": "Özel",
+    "pageRoleQuestion": "{{name}} adlı kişinin ekip alanı sayfalarına erişimi değiştirilsin mi?",
     "removeQuestion": "{{name}} {{teamspace}} alanından kaldırılsın mı?",
     "removeQuestionDetail": "Ekip alanında paylaşımı ayrı tutulan sayfalar kendi ayarlarını korur.",
     "dropOwnConfirm": "Bu ekip alanının sahibi olmayı bırakmak istiyor musunuz? Bundan sonra ekip alanının ayarlarını veya izinlerini düzenleyemeyeceksiniz.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Her çalışma alanı üyesi ekip alanı oluşturabilsin mi?",
     "confirm": "Onayla"
   },
+  "pageRoleRaise": "Üyelerin erişimini yükseltmek, bu yeni düzeyin altında kalan üyelerin ayrı erişimini ortadan kaldırır. Devam edilsin mi?",
   "roleRows": {
     "owner": "Ekip alanı sahipleri",
     "member": "Ekip alanı üyeleri",

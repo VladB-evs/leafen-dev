@@ -371,6 +371,8 @@
     "unsaved": "Aún sin guardar",
     "notSaved": "No se pudo guardar",
     "notSavedNotice": "No se pudo guardar el archivo. Inténtalo de nuevo.",
+    "printFailed": "No se pudo imprimir. Inténtalo de nuevo.",
+    "downloadFailed": "No se pudo descargar el archivo. Inténtalo de nuevo.",
     "savedAsHwpx": "Este HWP no se pudo volver a escribir completo, así que se guardó como HWPX.",
     "noEditor": "El editor no se pudo iniciar aquí, así que el documento se muestra solo para lectura.",
     "touch": "Se muestra primero para lectura en una pantalla táctil.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — exportaciones ENEX de las libretas",
       "item2": "Logseq — una carpeta de grafo, como ZIP",
       "item3": "SiYuan — la carpeta data o la exportación .sy.zip de una libreta",
-      "item4": "Herramientas Markdown — exportaciones Markdown de Bear, Joplin, Craft, Roam y otras"
+      "item4": "Herramientas de Markdown: una bóveda de Obsidian o las exportaciones en Markdown de Bear, Joplin, Craft, Roam y otros"
     },
     "markdownPick": "Subir una exportación de Markdown (.zip)",
-    "markdownLead": "Exporta tus notas como Markdown (Bear: Export Notes › Markdown o TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), comprime la carpeta en un ZIP y selecciónala.",
+    "markdownLead": "Para una bóveda de Obsidian, comprime la carpeta de la bóveda en un ZIP y selecciónala. Desde otras herramientas, exporta tus notas como Markdown (Bear: Exportar notas › Markdown o TextBundle; Joplin: Exportar › MD; Craft: Exportar › Markdown; Roam: Exportar todo › Markdown), comprime la carpeta en un ZIP y selecciónala.",
     "markdownReading": "Leyendo las notas… {{done}} de {{total}}",
     "markdownAgain": "Esta exportación ya se movió aquí antes: solo entra lo que cambió desde entonces.",
     "noMarkdown": "No hay notas de Markdown (.md) en este ZIP.",
@@ -626,6 +628,7 @@
     "notSaved": "No se pudo guardar",
     "notSavedNotice": "No se pudo guardar el archivo. Inténtalo de nuevo.",
     "printFailed": "No se pudo imprimir",
+    "downloadFailed": "No se pudo descargar",
     "openElsewhere": "Los demás archivos se abren desde sus páginas: esta ventana edita el archivo que abriste aquí.",
     "exportElsewhere": "Los demás formatos no se pueden exportar desde aquí. Descarga el archivo desde su página o imprímelo para conservarlo como PDF."
   },

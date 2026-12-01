@@ -39,7 +39,7 @@ func databaseToolbarTemplateForMutation(
 			ON [[state]].[[template_id]]=[[template]].[[id]]
 		WHERE [[template]].[[id]]={:templateId} AND [[template]].[[owner]]={:owner}
 			AND [[template]].[[workspace_id]]={:workspaceId} AND [[template]].[[page_id]]={:pageId}
-			AND [[template]].[[data_source_id]]={:dataSourceId}`).Bind(dbx.Params{
+			AND [[template]].[[data_source_id]]={:dataSourceId} AND NOT ` + deletionHeldSQL("[[template]].[[id]]")).Bind(dbx.Params{
 		"templateId": templateID, "owner": authority.OwnerID,
 		"workspaceId": authority.WorkspaceID, "pageId": authority.PageID,
 		"dataSourceId": authority.DataSourceID,

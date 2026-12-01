@@ -91,7 +91,11 @@ func admitPublicMutationEffects(
 	}
 	if input.Action == publicMutationActionGrantPermission && input.PrincipalType == publicMutationPrincipalGroup {
 		ids := []string{}
-		if err := app.DB().NewQuery(`SELECT [[id]] FROM {{leafen_page_permissions}} WHERE [[page_id]]={:page} AND [[principal_type]]='group' AND [[principal_id]]={:group} AND [[created_at]]={:now} AND [[created_by]]={:actor}`).Bind(dbx.Params{"page": state.PageID, "group": input.PrincipalID, "now": now.UnixMilli(), "actor": operation.ActorID}).Column(&ids); err != nil {
+		if err := app.DB().NewQuery(`SELECT [[id]] FROM {{leafen_page_permissions}} WHERE [[page_id]]={:page}` +
+			` AND [[principal_type]]='group' AND [[principal_id]]={:group} AND [[created_at]]={:now}` +
+			` AND [[created_by]]={:actor}`).
+			Bind(dbx.Params{"page": state.PageID, "group": input.PrincipalID, "now": now.UnixMilli(), "actor": operation.ActorID}).
+			Column(&ids); err != nil {
 			return err
 		}
 		if len(ids) == 1 {

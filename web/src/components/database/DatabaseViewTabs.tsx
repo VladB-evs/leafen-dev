@@ -15,7 +15,10 @@ import { createPortal, flushSync } from "react-dom";
 import { useTabList } from "react-aria";
 import { Item, useTabListState } from "react-stately";
 import type { GraphView, GraphViewType } from "@/contentGraph";
-import { ArrowUpRightIcon, ChevronDown, Copy, DataPathIcon, DotsHorizontal, EyeIcon, EyeSlashIcon, FileText, LinkIcon, MenuIcon, PageLayoutIcon, PaintBrushIcon, Pencil, Plus, SlidersIcon, SmileIcon, Trash } from "@/icons/leafen";
+import {
+  ArrowUpRightIcon, ChevronDown, Copy, DataPathIcon, DotsHorizontal, EyeIcon, EyeSlashIcon, FileText, LinkIcon, MenuIcon,
+  PageLayoutIcon, PaintBrushIcon, Pencil, Plus, SlidersIcon, SmileIcon, Trash
+} from "@/icons/leafen";
 import { requestPageLayoutBuilder } from "@/lib/databasePageLayout";
 import { databaseLinksSource } from "@/lib/nativeDataSourceManagement";
 import { requestInlineDatabase } from "@/lib/inlineDatabaseRequests";
@@ -414,7 +417,10 @@ export function DatabaseViewTabs({
         act: () => setDisplayRow(menuRef.current?.querySelector<HTMLElement>('[data-view-action="display"]') ?? null) },
       { id: "edit", label: labels.editView, icon: <SlidersIcon size="regular" />, act: () => openSettings(view, false) },
       // A dashboard draws from its widgets' sources, naming none of its own (Notion's, seen 2026-11-06).
-      ...(view.type === "dashboard" ? [] : [{ id: "database", label: labels.database, meta: surfaceDataSourceName(dataSources, { id: view.dataSourceId, title: source }), metaLinked: Boolean(linked), icon: <DataPathIcon size="regular" />,
+      ...(view.type === "dashboard" ? [] :
+        [{ id: "database", label: labels.database,
+          meta: surfaceDataSourceName(dataSources, { id: view.dataSourceId, title: source }), metaLinked: Boolean(linked),
+          icon: <DataPathIcon size="regular" />,
         next: switchable, disabled: !switchable, act: () => openSettings(view, false, true) }]),
       ...shared.map((action, index) => index === 0 ? { ...action, grouped: true } : action),
       { id: "duplicate", label: labels.duplicateView, icon: <Copy size="regular" />, grouped: true, disabled: Boolean(atViewLimit), reason: atViewLimit, act: () => void duplicateView(view) },

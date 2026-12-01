@@ -169,7 +169,7 @@ export function TimelineTableNameCell({ row, property, column, snapshot, cellWay
   closes: boolean;
   before?: ReactNode;
 }) {
-  const commented = (useContext(CellCommentsContext)?.rowDiscussions(row.id) ?? 0) > 0;
+  const commented = (useContext(CellCommentsContext)?.rowComments(row.id) ?? 0) > 0;
   const labels = { open: ways.t("tableView:openRowLabel"), close: ways.t("tableView:closeRowLabel"),
     openAria: openIn === "center" || openIn === "full" ? ways.t(`databaseView:peekModes.${openIn}`) : ways.t("tableView:openInSidePeek") };
   return (

@@ -130,6 +130,7 @@ func setWorkspaceInviteLink(app core.App, workspaceID, ownerID string, enabled, 
 			return workspaceInviteLink{}, err
 		}
 	}
+	now := time.Now().UTC().UnixMilli()
 	_, err = app.DB().NewQuery(`
 		INSERT INTO {{leafen_workspace_invite_links}} ([[workspace_id]],[[token]],[[enabled]],[[updated_by]],[[updated_at]])
 		VALUES ({:workspace},{:token},{:enabled},{:owner},{:now})
@@ -137,9 +138,14 @@ func setWorkspaceInviteLink(app core.App, workspaceID, ownerID string, enabled, 
 			[[token]]=excluded.[[token]], [[enabled]]=excluded.[[enabled]],
 			[[updated_by]]=excluded.[[updated_by]], [[updated_at]]=excluded.[[updated_at]]
 	`).Bind(dbx.Params{
-		"workspace": workspaceID, "token": token, "enabled": enabled, "owner": ownerID, "now": time.Now().UTC().UnixMilli(),
+		"workspace": workspaceID, "token": token, "enabled": enabled, "owner": ownerID, "now": now,
 	}).Execute()
 	if err != nil {
+		return workspaceInviteLink{}, err
+	}
+	// The change is kept in the audit log as Notion's keeps it (organization_audit_invite_link.go).
+	action := workspaceInviteLinkAuditAction(found && stored.Enabled, enabled, rotate)
+	if err := recordWorkspaceInviteLinkAudit(app, workspaceID, ownerID, action, now); err != nil {
 		return workspaceInviteLink{}, err
 	}
 	return readWorkspaceInviteLink(app, workspaceID)

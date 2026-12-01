@@ -54,18 +54,25 @@ type verificationSourceLink struct {
 	// backfill: the source was there before the change, so its pages
 	// verified one by one carry their verification into the new values.
 	backfill bool
+	// replaces is the data source's own Verification in Deleted properties
+	// that the new one brings back, and ownerBack its Owner coming back from
+	// there with it (database_verification_pair_return.go).
+	replaces, ownerBack *deletedPairMember
 }
 
 // planDatabaseVerificationProperties gives a database's new Verification
 // property what Notion's comes with: the data source names it and an Owner
-// property — the one it names already, or a new one in the language of the
-// person adding it — so its pages' verification follows the values. A page
+// property — the one it names already, or a new one named "Owner" whatever
+// the language of the person adding it, as Notion's (generatedNames) — so its
+// pages' verification follows the values. A page
 // verified on its own before keeps its verification and owners, now as the
-// values. Removing the named Verification or Owner property, or making it
-// another type, unnames it. A wiki keeps the two it was made with, and a
-// database naming a Verification property keeps that one; another is a
-// plain property — the second of two a change makes too, so a data source
-// has one Owner (2026-11-12: two made at once took "Owner" and "Owner 1").
+// values. Removing the named Verification or Owner property unnames it;
+// neither takes another type (refuseKeptPropertyType). A database naming a Verification property out of
+// Deleted properties keeps that one, a wiki's as any; another is a plain
+// property — the second of two a change makes too, so a data source has one
+// Owner (2026-11-12: two made at once took "Owner" and "Owner 1"). One whose
+// own is in Deleted properties brings it back in the new one, with its Owner
+// (database_verification_pair_return.go), as Notion's (seen 2026-11-30).
 // A Verification or Owner the same change removes or retypes names nothing.
 // The returned step runs once the change is applied.
 func planDatabaseVerificationProperties(
@@ -150,9 +157,6 @@ func planDatabaseVerificationProperties(
 		if err != nil {
 			return nil, nil, err
 		}
-		if source != nil && source.Wiki {
-			continue
-		}
 		if source != nil && source.Verification != property.ID {
 			if kept, err := named(source.Verification, graphValueTypeVerification); err != nil {
 				return nil, nil, err
@@ -169,14 +173,24 @@ func planDatabaseVerificationProperties(
 				link.owner = source.Owner
 			}
 		}
+		if link, err = verificationPairComingBack(app, link, source, gone); err != nil {
+			return nil, nil, err
+		}
 		// A new Owner reads as each page's creator until it names someone, as
 		// Notion's Owner comes with "기본값: 생성자" and shows the creator in
-		// every row at once (seen 2026-11-11).
+		// every row at once (seen 2026-11-11). A wiki's is named as its own
+		// was made, "소유자" on a Korean screen, where another database's is
+		// "Owner" in every language (seen 2026-11-30 in two tabs at two times).
 		if link.owner == "" {
+			names := generatedNamesFor(ctx, app, principalID)
+			name := names.VerificationOwner
+			if source != nil && source.Wiki {
+				name = names.Wiki.Owner
+			}
 			link.owner = uuid.NewString()
 			added = append(added, graphOperation{Kind: graphOperationKindUpsertProperty, Property: &graphProperty{
 				ID: link.owner, DataSourceID: property.DataSourceID, Type: graphValueTypePerson,
-				Name: generatedNamesFor(ctx, app, principalID).Wiki.Owner, Position: property.Position + "耀",
+				Name: name, Position: property.Position + "耀",
 				Config: json.RawMessage(`{"defaultCreator":true}`),
 			}})
 		}
@@ -197,6 +211,10 @@ func planDatabaseVerificationProperties(
 	if len(links) == 0 && len(unnamed) == 0 {
 		return operations, nil, nil
 	}
+	operations, err := placeReturningVerificationPairs(app, operations, links)
+	if err != nil {
+		return nil, nil, err
+	}
 	showVerificationOwners(operations, links)
 	operations = append(operations, added...)
 	return operations, func(txApp core.App) error {
@@ -214,12 +232,17 @@ func planDatabaseVerificationProperties(
 			if _, err := txApp.DB().NewQuery(`
 				UPDATE {{leafen_data_sources}}
 				SET [[wiki_verification_property_id]] = {:verification}, [[wiki_owner_property_id]] = {:owner}
-				WHERE [[id]] = {:source} AND [[wiki]] = 0
+				WHERE [[id]] = {:source}
 			`).Bind(dbx.Params{"source": link.source, "verification": link.verification, "owner": link.owner}).Execute(); err != nil {
 				return err
 			}
 			if link.backfill {
 				if err := carryPageVerificationIntoValues(txApp, link); err != nil {
+					return err
+				}
+			}
+			if link.replaces != nil {
+				if err := bringVerificationPairBack(txApp, link, principalID); err != nil {
 					return err
 				}
 			}
@@ -313,7 +336,8 @@ func carryPageVerificationIntoValues(app core.App, link verificationSourceLink) 
 // showVerificationOwners shows a new Verification's Owner right after it in
 // the views the same change makes show the Verification, as Notion's table
 // puts its Owner column there (seen 2026-11-03): a view that lists the
-// properties it shows would otherwise hide the Owner the server added. A view
+// properties it shows would otherwise hide the Owner the server added; an
+// Owner coming back from Deleted properties moves there from its old place. A view
 // the change makes hide the Verification — another table of the database
 // that set what it shows (database_new_property_hiding.go) — hides its Owner
 // with it.
@@ -333,22 +357,29 @@ func showVerificationOwners(operations []graphOperation, links []verificationSou
 				if !ok {
 					continue
 				}
-				at, owned := -1, false
+				at, owned := -1, -1
 				for position, id := range listed {
 					if id == link.verification {
 						at = position
 					}
 					if id == link.owner {
-						owned = true
+						owned = position
 					}
 				}
-				if at < 0 || owned {
+				// One kept from before, an Owner coming back, moves there too.
+				if at < 0 || owned >= 0 && (owned == at+1 || link.ownerBack == nil) {
 					continue
 				}
 				next := make([]any, 0, len(listed)+1)
-				next = append(next, listed[:at+1]...)
-				next = append(next, link.owner)
-				config[key] = append(next, listed[at+1:]...)
+				for position, id := range listed {
+					if position != owned {
+						next = append(next, id)
+					}
+					if position == at {
+						next = append(next, link.owner)
+					}
+				}
+				config[key] = next
 				changed = true
 			}
 			if hidden, ok := config["hiddenProperties"].([]any); ok && slices.Contains(hidden, any(link.verification)) &&

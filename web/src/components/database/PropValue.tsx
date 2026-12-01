@@ -32,7 +32,7 @@ import { normalizePersonIds } from "./people";
 import { rolledUpPageIds, rollupHopDatabaseIds, rollupMayShowCheckboxes, rollupOptionValues, unreadableRelationIds, valueAsIds } from "./rollup";
 import { rollupShownText } from "./rollupDateDisplay";
 import { rollupShownFunction } from "./rollupPolicy";
-import { rollupFormatProperty, rollupNumberShown, rollupNumberText } from "./rollupNumberDisplay";
+import { rollupFormatProperty, rollupGivesNumber, rollupNumberShown, rollupNumberText } from "./rollupNumberDisplay";
 import { hasExplicitPageIcon, PageIconGlyph } from "../page/PageIcon";
 import { propertyLink } from "./propertyLinks";
 import type { TitleIconMode } from "./propertyCellTypes";
@@ -53,7 +53,8 @@ import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { TitleWithCustomEmoji } from "@/components/page/TitleWithCustomEmoji";
 import { RollupPageLinks } from "./RollupPageLinks";
 import { useRelationChipsDrawn } from "./relationChipsDrawn";
-import { fieldEnter } from "@/lib/fieldKeyBoundary"; import { ownWords } from "@/lib/textDirection";
+import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { ownWords } from "@/lib/textDirection";
 
 // A value looks as its cell does: the title, chips, files, relations and
 // checkboxes take the database sheet, and a card's fields the views' sheet
@@ -98,7 +99,11 @@ const ReadonlyRelationChip = memo(function ReadonlyRelationChip({ page, href, li
   return (
     <span className={styles.relationChip} data-row-relation-chip
       {...(line ? { role: "button", tabIndex: 0, "aria-label": t("openRelation", { title }),
-        onClick: (event: ReactMouseEvent<HTMLElement>) => ways.current.line(page.id, event), onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => { if (fieldEnter(event) || event.key === " ") ways.current.line(page.id, event); } } : {})}>
+        onClick: (event: ReactMouseEvent<HTMLElement>) => ways.current.line(page.id, event),
+        onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => {
+          if (fieldEnter(event) || event.key === " ") ways.current.line(page.id, event);
+        } } :
+        {})}>
       <span className={styles.relationPageIcon} aria-hidden="true">
         <PageIconGlyph page={pageIconSource(page)} size={18} />
       </span>
@@ -407,7 +412,7 @@ function LeafenPropValue({
     const value = rollupNumberText(prop.config?.rollupFunction, text, presentation, context.bounds.rollup);
     const shown = rollupNumberShown(prop, text, presentation);
     if (shown) return <span className={field}><NumberValueDisplay value={shown.value} property={{ config: shown.config }} /></span>;
-    return value ? <span className={field}>{value}</span> : null;
+    return value ? <span className={field}>{rollupGivesNumber(prop.config?.rollupFunction, targetProperty, prop.config) ? <span data-number-text>{value}</span> : value}</span> : null;
   }
   if (prop.type === "formula") {
     const display = formulaDisplay(row, prop, context.bounds, untitledPageDisplayTitle("page"), () => evaluateFormula({
@@ -447,7 +452,7 @@ function LeafenPropValue({
     return (
       <span className={field}>
         {display.number !== undefined ? <NumberValueDisplay value={display.number} property={{ config: (prop.config ?? {}) as Record<string, unknown> }} />
-          : display.spans ? <RichTextCellText spans={display.spans} interactive={interactive} /> : display.text}
+          : display.spans ? <RichTextCellText spans={display.spans} interactive={interactive} /> : display.numeric ? <span data-number-text>{display.text}</span> : display.text}
       </span>
     );
   }
@@ -459,12 +464,12 @@ function LeafenPropValue({
   }
   if (prop.type === "created_time") {
     return row.createdAt ? (
-      <span className={styles.cardField}>{formatTimestampForProperty(row.createdAt, prop)}</span>
+      <span className={field}>{formatTimestampForProperty(row.createdAt, prop)}</span>
     ) : null;
   }
   if (prop.type === "last_edited_time") {
     return row.updatedAt ? (
-      <span className={styles.cardField}>{formatTimestampForProperty(row.updatedAt, prop)}</span>
+      <span className={field}>{formatTimestampForProperty(row.updatedAt, prop)}</span>
     ) : null;
   }
   if (prop.type === "created_by" || prop.type === "last_edited_by") {

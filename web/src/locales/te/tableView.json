@@ -148,6 +148,8 @@
   "selectAllRows": "అన్ని వరుసలను ఎంచుకోండి",
   "moveSelectedToTrash": "ట్రాష్కు తరలించండి",
   "deletePropertyConfirm": "{{database}} నుండి ఈ ప్రాపర్టీని తొలగించాలా? ఇది ప్రతి వ్యూలో కనిపించకుండా పోతుంది.",
+  "deleteVerificationPairConfirm": "{{database}} నుండి ఈ ప్రాపర్టీని తొలగించాలా? దాని జోడీ అయిన {{other}} కూడా దానితో పాటు తొలగిపోతుంది.",
+  "deleteVerificationPairAction": "రెండింటినీ తొలగించండి",
   "deleteRelatedPropertyBoth": "సంబంధిత ప్రాపర్టీని తొలగించండి",
   "deleteRelatedPropertyBothDetail": "{{database}}లో దాని సంబంధిత ప్రాపర్టీ కూడా తొలగించబడుతుంది.",
   "deleteRelatedPropertyOnly": "ఈ ప్రాపర్టీని మాత్రమే తొలగించండి",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "డేటాబేస్కు ఒక ID ప్రాపర్టీ మాత్రమే అనుమతించబడుతుంది."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "వికీలలో ID ప్రాపర్టీ ఉండదు"
   }
 }

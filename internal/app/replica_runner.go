@@ -210,8 +210,11 @@ func (runner *replicationRunner) run(ctx context.Context, done chan struct{}) {
 	for {
 		wait := replicaFilesEvery
 		stored, err := loadScheduledBackup(runner.app)
-		dataDir := runner.app.DataDir()
-		switch fence := readReplicaFence(dataDir); {
+		switch fence := readReplicaFence(runner.app.DataDir()); {
+		// Settings the store kept from being read leave the replica as it
+		// goes, neither off nor moved: the busy store's wait (failed).
+		case logRunnerTurnWait(runner.app, "replica.settings", err):
+			wait = runnerTurnBusyDelay
 		// A moved server may follow the server that took its data over, as
 		// its standby, still taking no changes of its own until it takes
 		// over (an old primary goes down to standby).
@@ -310,8 +313,10 @@ func (runner *replicationRunner) run(ctx context.Context, done chan struct{}) {
 				if ctx.Err() != nil {
 					return
 				}
-				runner.failed(err)
-				wait, retry = retry, min(retry*2, 5*time.Minute)
+				// One the store only kept waiting comes again after its wait.
+				if wait = runnerTurnBusyDelay; runner.failed(err) {
+					wait, retry = retry, min(retry*2, 5*time.Minute)
+				}
 			default:
 				session, retry = started, replicaRetryDelay
 				wait = 0
@@ -390,38 +395,12 @@ func replicationPaused(app core.App) bool {
 	return ok && (runner.paused.Load() || runner.lease.staleNow(time.Now()))
 }
 
-// failed notes a start or a tick that didn't go: the screen shows it, and
-// past a minute behind, administrators hear.
-func (runner *replicationRunner) failed(err error) {
-	code := replicationErrorCode(err)
-	now := time.Now()
-	alert := false
-	runner.setStatus(func(status *replicationStatus) {
-		status.ErrorCode = code
-		if status.BehindSince.IsZero() {
-			status.BehindSince = now
-		}
-		if now.Sub(status.BehindSince) >= replicaFailingAfter || code == errorCodeReplicaOwnedElsewhere {
-			if status.State != replicationStateFailing {
-				status.FailingSince, alert = now, true
-			}
-			status.State = replicationStateFailing
-		}
-	})
-	runner.app.Logger().Warn("replica: couldn't send changes", "error", err)
-	if alert {
-		if err := alertReplicationFailing(runner.app, code, now); err != nil {
-			runner.app.Logger().Warn("replica: couldn't tell administrators", "error", err)
-		}
-	}
-}
-
 // observe reads how far behind the replica is after a tick. A place that
 // fails is tried again as it was: the database's changes wait in its
 // working folder and go out once the place answers.
 func (runner *replicationRunner) observe(session *replicationSession, tickErr error) {
 	err := tickErr
-	if err == nil {
+	if err == nil || logRunnerTurnWait(runner.app, "replica.files", err) {
 		err = session.client.lastError()
 	}
 	behind := session.behind()

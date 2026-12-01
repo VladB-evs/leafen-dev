@@ -242,13 +242,19 @@ func notionImportNotWholeKey(reason, source string) string {
 // screen says it, the pages it was on folded under it, each with what was
 // there (2026-11-20: the list by page said each why again on every page,
 // dozens of times) — issues are each item's first places with how many it
-// has in all (notion_import_issue_places.go).
+// has in all (notion_import_issue_places.go). A move that brought everything
+// whole — Notion's or another tool's — writes no such line: three counts of
+// zero with nothing under them would say something didn't come.
 func renderNotionImportNotWhole(
 	line func(string, ...any), language string, text map[string]string, report notionImportReport,
 	issues []storedNotionImportBlockIssue,
 ) {
+	groups := notionImportNotWholeGroups(language, text, report.NotWhole, issues)
+	if report.BlockIssues == 0 && report.PropertyIssues == 0 && report.ViewIssues == 0 && len(groups) == 0 {
+		return
+	}
 	line("- "+text["importIssues"], report.BlockIssues, report.PropertyIssues, report.ViewIssues)
-	writeNotionMigrationReportGroups(line, language, 1, notionImportNotWholeGroups(language, text, report.NotWhole, issues))
+	writeNotionMigrationReportGroups(line, language, 1, groups)
 }
 
 // notionImportNotWholeGroups are the items, each with the pages it was on and

@@ -121,7 +121,8 @@ const ThreadCard = memo(function ThreadCard({
       canComment={canComment} canEditPage={canEditPage} replies={replies}
       replying={replying} replyDraft={replyDraft}
       replyRef={replyRef} submittingReply={submittingReply}
-      active={comment.id === activeCommentId} activeCommentId={activeCommentId} activeQuiet={activeQuiet} beside={beside} under={under} inWindow={inWindow} quoteLabel={quoteLabel} flat={flat} listedQuote={listedQuote}
+      active={comment.id === activeCommentId} activeCommentId={activeCommentId} activeQuiet={activeQuiet} beside={beside}
+      under={under} inWindow={inWindow} quoteLabel={quoteLabel} flat={flat} listedQuote={listedQuote}
       selected={selected}
       onRevealAnchor={() => {
         actions.reveal(comment);

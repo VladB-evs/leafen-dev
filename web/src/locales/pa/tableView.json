@@ -148,6 +148,8 @@
   "selectAllRows": "ਸਾਰੀਆਂ ਕਤਾਰਾਂ ਚੁਣੋ",
   "moveSelectedToTrash": "ਰੱਦੀ ਵਿੱਚ ਭੇਜੋ",
   "deletePropertyConfirm": "{{database}} ਵਿੱਚੋਂ ਇਹ ਪ੍ਰਾਪਰਟੀ ਮਿਟਾਉਣੀ ਹੈ? ਇਹ ਹਰ ਵਿਊ ਵਿੱਚੋਂ ਗਾਇਬ ਹੋ ਜਾਵੇਗੀ।",
+  "deleteVerificationPairConfirm": "{{database}} ਵਿੱਚੋਂ ਇਹ ਪ੍ਰਾਪਰਟੀ ਹਟਾਉਣੀ ਹੈ? ਇਸ ਦੀ ਜੋੜੀਦਾਰ ਪ੍ਰਾਪਰਟੀ {{other}} ਵੀ ਇਸੇ ਨਾਲ ਹਟ ਜਾਵੇਗੀ।",
+  "deleteVerificationPairAction": "ਦੋਵੇਂ ਹਟਾਓ",
   "deleteRelatedPropertyBoth": "ਸੰਬੰਧਿਤ ਵਿਸ਼ੇਸ਼ਤਾ ਮਿਟਾਓ",
   "deleteRelatedPropertyBothDetail": "{{database}} ਵਿੱਚ ਇਸ ਦੀ ਸੰਬੰਧਿਤ ਪ੍ਰਾਪਰਟੀ ਵੀ ਮਿਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ।",
   "deleteRelatedPropertyOnly": "ਸਿਰਫ਼ ਇਹ ਵਿਸ਼ੇਸ਼ਤਾ ਮਿਟਾਓ",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "ਹਰ ਡੇਟਾਬੇਸ ਲਈ ਸਿਰਫ਼ ਇੱਕ ID ਵਿਸ਼ੇਸ਼ਤਾ ਦੀ ਇਜਾਜ਼ਤ ਹੈ"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "ਵਿਕੀ ਵਿੱਚ ID ਪ੍ਰਾਪਰਟੀ ਨਹੀਂ ਰੱਖੀ ਜਾ ਸਕਦੀ"
   }
 }

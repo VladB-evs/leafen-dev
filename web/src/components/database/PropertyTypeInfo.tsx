@@ -8,8 +8,12 @@ import type { PropertyType } from "@/lib/types";
 import tipStyles from "./PropertyDescriptionTip.module.css";
 import styles from "./PropertyTypeInfo.module.css";
 
+/** Why a type shows dimmed where it is: a kind the data source can't take more of, or one a wiki takes none of. */
+export type PropertyTypeDimmed = boolean | "one" | "wiki" | null;
+
 /** A type's words for its "ⓘ", or why it is dimmed where it is. */
-export function propertyTypeTip(type: PropertyType, dimmed = false) {
+export function propertyTypeTip(type: PropertyType, dimmed: PropertyTypeDimmed = false) {
+  if (dimmed === "wiki") return i18next.t(`tableView:wikiDimmedTypeTips.${type}`);
   if (dimmed) return i18next.t(`tableView:dimmedTypeTips.${type}`);
   return i18next.exists(`tableView:typeTips.${type}`) ? i18next.t(`tableView:typeTips.${type}`) : null;
 }
@@ -46,12 +50,16 @@ export type PropertyTypeTipState = ReturnType<typeof usePropertyTypeTip>;
  * row under the pointer only; moved onto, it shows the type's words in its
  * list's tip (usePropertyTypeTip).
  */
-export function PropertyTypeInfo({ type, dimmed = false, tip }: { type: PropertyType; dimmed?: boolean; tip: PropertyTypeTipState }) {
+export function PropertyTypeInfo({ type, dimmed = false, tip }: { type: PropertyType; dimmed?: PropertyTypeDimmed; tip: PropertyTypeTipState }) {
   const text = propertyTypeTip(type, dimmed);
   if (!text) return null;
   return (
     <span className={styles.info} aria-hidden="true" data-property-type-info
-      onMouseEnter={(event) => { if (!mouseBringsTips()) return; const r = event.currentTarget.getBoundingClientRect(); tip.show(text, { top: r.top, bottom: r.bottom, left: r.left, right: r.right }, event.currentTarget); }}
+      onMouseEnter={(event) => {
+        if (!mouseBringsTips()) return;
+        const r = event.currentTarget.getBoundingClientRect();
+        tip.show(text, { top: r.top, bottom: r.bottom, left: r.left, right: r.right }, event.currentTarget);
+      }}
       onMouseLeave={tip.hide}>
       <QuestionCircleIcon size="tiny" />
     </span>

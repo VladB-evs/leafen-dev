@@ -364,12 +364,11 @@ type BlockMoveInput = {
   /** The page holding the block. */
   sourcePageId: string;
   /**
-   * Whether that page is a choice: always (a page to add something to),
-   * never ("페이지 위치"), or, for a block's move, in the tree and as a place
-   * last moved into, not as one visited nor in a search, as Notion's (seen
-   * 2026-11-22 in two Chrome tabs); chosen, the block goes last on it.
+   * Whether that page is a choice: always (a page to add something to), never, in the tree alone ("페이지 위치"), or,
+   * for a block's move, in the tree and as a place last moved into, not as one visited nor in a search, as Notion's
+   * (seen 2026-11-22 and 2026-11-30 in two Chrome tabs each); chosen, the block goes last on it.
    */
-  sourcePage?: "always" | "browsing" | "never";
+  sourcePage?: "always" | "browsing" | "tree" | "never";
   /** Why a page can't be chosen for this choice, if it can't; true dims it with no word of why. */
   unavailable: (page: Page) => string | true | undefined;
   /** Whether what moves is or holds a database, which no database takes (databaseRefused). */
@@ -432,7 +431,7 @@ function movingWithBlocks(page: Page, input: BlockMoveInput) {
 function blockMoveChoice(page: Page, input: BlockMoveInput, searching: boolean) {
   const own = input.sourcePage ?? "browsing";
   return !pageTrashRoot(page, (id) => input.pagesById[id]) && page.workspaceId === input.workspaceId
-    && (page.id !== input.sourcePageId || own === "always" || (own === "browsing" && !searching));
+    && (page.id !== input.sourcePageId || own === "always" || ((own === "browsing" || own === "tree") && !searching));
 }
 
 /**
@@ -463,7 +462,7 @@ export function blockMoveDestinations(input: BlockMoveInput & MoveSuggestionInpu
     const source = input.sourceFirst ? pagesById[sourcePageId] : undefined;
     const pages = [
       ...(source && blockMoveChoice(source, input, false) ? [source] : []),
-      ...suggestedPages(pagesById, input, (page) => page !== source && blockMoveBrowsable(page, input),
+      ...suggestedPages(pagesById, input, (page) => page !== source && blockMoveBrowsable(page, input) && (page.id !== sourcePageId || input.sourcePage !== "tree"),
         (page) => page !== source && page.id !== sourcePageId && blockMoveBrowsable(page, input)),
     ];
     return [...tops, ...pages.map((page, index) => blockPageDestination(page, input, tops.length + index))].sort(byMoveGroup(false));

@@ -148,6 +148,8 @@
   "selectAllRows": "Избери всички редове",
   "moveSelectedToTrash": "Преместване в кошчето",
   "deletePropertyConfirm": "Да се изтрие ли това свойство от {{database}}? То ще изчезне от всички изгледи.",
+  "deleteVerificationPairConfirm": "Да се изтрие ли това свойство от {{database}}? Партньорското свойство {{other}} също ще бъде изтрито.",
+  "deleteVerificationPairAction": "Изтрийте двете",
   "deleteRelatedPropertyBoth": "Изтриване и на свързаното свойство",
   "deleteRelatedPropertyBothDetail": "Свързаното му свойство в {{database}} също се изтрива.",
   "deleteRelatedPropertyOnly": "Изтриване само на това свойство",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Всяка база данни позволява само едно свойство за идентификатор"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Уикитата не поддържат свойство ID."
   }
 }

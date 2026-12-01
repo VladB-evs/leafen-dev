@@ -290,10 +290,7 @@ func serveNotionDatabaseRowPagePropertyRetrieve(
 		return notionDatabaseRowPageReadError(event, err)
 	}
 	if !found {
-		return notionCompatibilityError(
-			event, http.StatusNotFound, notionErrorObjectNotFound,
-			"The page has no such property.",
-		)
+		return notionPropertyItemMissing(event, propertyID)
 	}
 	if !inRange {
 		return notionPageValidationError(event, "start_cursor is invalid for this property.")

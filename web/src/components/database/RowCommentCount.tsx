@@ -6,16 +6,17 @@ import styles from "./RowCommentCount.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
 /**
- * A row's open discussions as a page, as Notion's views show them (seen
- * 2026-11-05): a small count beside the title in a table, a list or a
- * timeline's table, on a line of its own under the values of a board, gallery
- * or calendar card. Pressing it opens them under it; a timeline's bars don't
- * show it.
+ * The comments in a row's open discussions as a page, replies too, as
+ * Notion's views count them (seen 2026-11-05 and 2026-12-01): a small count
+ * beside the title in a table, a list or a timeline's table, on a line of its
+ * own under the values of a board, gallery or calendar card. Pressing it
+ * opens the discussions under it; a timeline's bars don't show it.
  */
-export function RowCommentCount({ rowId, line = false, inset = 10, insideButton = false, lineClassName }: { rowId: string; line?: boolean; inset?: number; insideButton?: boolean; lineClassName?: string }) {
+export function RowCommentCount({ rowId, line = false, inset = 10, insideButton = false,
+  lineClassName }: { rowId: string; line?: boolean; inset?: number; insideButton?: boolean; lineClassName?: string }) {
   const { t } = useTranslation("commentsPanel");
   const comments = useContext(CellCommentsContext);
-  const count = comments?.rowDiscussions(rowId) ?? 0;
+  const count = comments?.rowComments(rowId) ?? 0;
   if (!comments || count === 0) return null;
   const open = (event: { preventDefault(): void; stopPropagation(): void; currentTarget: Element }) => {
     event.preventDefault();

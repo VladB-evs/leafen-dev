@@ -77,8 +77,9 @@ func connectCommand(pb *pocketbase.PocketBase) *cobra.Command {
 			"or --account), in all of that account's workspaces, with everything the account may do. First " + agentConnectFirstRun + ". Only once they say yes, run it again with --approved: it " +
 			"makes the connection. With --approved, Claude Code adds --add-to claude-code: Leafen adds itself to Claude Code's " +
 			"settings, for every folder (--this-folder: the folder it runs in alone), and the key never shows. Where Claude Code " +
-			"isn't, as in Docker, --claude-code-json prints Leafen's entry " +
-			"alone for the shell to hand to it there, with the line the first run gives: claude mcp add-json --scope user <name> " +
+			"isn't, as in Docker, this command (and setup status, in the first run) gives instead one line to run where Claude Code " +
+			"runs, as it is given: it keeps an entry at this Leafen that works already, else hands Claude Code the entry " +
+			"--claude-code-json prints alone under the first free name of Leafen's entry below — … mcp add-json --scope user \"$N\" " +
 			"\"$(docker compose exec -T leafen leafen connect --name 'Claude Code' --approved --claude-code-json)\"; in a container that " +
 			"can't tell the port its host publishes it on, with no public address, the entry names the address on its network an administrator " +
 			"opened Leafen at, else --url gives the address Leafen is opened at. Leafen's entry " +
@@ -94,18 +95,14 @@ func connectCommand(pb *pocketbase.PocketBase) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			reaches := ""
-			if plan.Origin, reaches, err = agentConnectAddress(pb, address); err != nil {
+			reaches, err := placeAgentConnection(pb, &plan, address)
+			if err != nil {
 				return err
 			}
 			// Beside what the command prints, so an entry it prints alone stays whole.
 			if reaches != "" {
 				fmt.Fprintln(cmd.ErrOrStderr(), reaches)
 			}
-			if strings.TrimSpace(address) != "" {
-				plan.URL = plan.Origin
-			}
-			plan.Reach = agentConnectReachAt(pb, plan)
 			if err := way.check(); err != nil {
 				return err
 			}
@@ -137,7 +134,7 @@ func connectCommand(pb *pocketbase.PocketBase) *cobra.Command {
 	command.Flags().StringVar(&way.AddTo, "add-to", "", "claude-code: add Leafen to Claude Code's settings here, so the key never shows")
 	command.Flags().BoolVar(&way.ThisFolder, "this-folder", false, "with --add-to claude-code, for the folder it runs in alone, not every folder")
 	command.Flags().BoolVar(&way.ClaudeCodeJSON, "claude-code-json", false,
-		"print only Leafen's entry, key inside, for claude mcp add-json leafen \"$(…)\" to take where Claude Code runs (as with Docker)")
+		"print only Leafen's entry, key inside, for the line this command gives where Claude Code isn't (as with Docker) to hand on")
 	_ = command.MarkFlagRequired("name")
 	command.MarkFlagsMutuallyExclusive("email", "account")
 	command.MarkFlagsMutuallyExclusive("claude-code-json", "add-to")

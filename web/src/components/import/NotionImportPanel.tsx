@@ -31,7 +31,8 @@ type NotionImportPanelProps = {
   /**
    * How the window was come to: by the link an agent gives for the token
    * ("agent", `import_screen`), to put a new token in for a run Notion
-   * stopped ("token"), or from Leafen's own entries.
+   * stopped ("token"), back at the token's step by hand ("direct"), or from
+   * Leafen's own entries.
    */
   arrival?: NotionImportArrival;
 };
@@ -94,7 +95,7 @@ export function NotionImportPanel({
   // A saved connection whose token Notion no longer takes asks for a new one in its place.
   const rejected = !connection && savedConnectionRejected;
   // By hand ("직접 가져오기", small at the start's foot) or the agent's way.
-  const [direct, setDirect] = useState(arrival === "token");
+  const [direct, setDirect] = useState(arrival === "token" || arrival === "direct");
   // The move's words went to an agent from here: it may start the migration any moment.
   const [handed, setHanded] = useState(false);
   const phase: NotionEntryPhase | null = step !== "connect" ? null
@@ -202,6 +203,7 @@ export function NotionImportPanel({
 
       {phase ? (
         <NotionImportAgentFirst controller={controller} phase={phase} byAgent={!direct} session={session} workspaceId={workspaceId}
+          tokenArrival={!direct ? "agent" : arrival === "token" ? "token" : "direct"}
           tokenPageUrl={notionTokenPageUrl} onHanded={() => setHanded(true)} />
       ) : step === "scope" ? (
         <fieldset className={styles.scopeList}>

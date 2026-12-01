@@ -1,5 +1,6 @@
 import { api } from "@/api";
 import { restoreDatabaseRowPage } from "@/databaseRowPageApi";
+import { restoreDeletedDatabase } from "@/lib/deletedDatabases";
 import { confirmAction } from "@/components/ConfirmActionDialog";
 import { newId } from "@/lib/ids";
 import { isLegalHoldPermanentDeleteError } from "@/lib/nativeTrashLifecycle";
@@ -20,8 +21,9 @@ function formatDay(at: number) {
 
 /**
  * 보안 › 데이터 보존's list of the pages deleted for good that wait their 30
- * days (as Notion keeps a deleted page): only the workspace's
- * owner sees them, and brings one back or deletes it at once.
+ * days (as Notion keeps a deleted page) — with the database items, templates
+ * and databases deleted so: only the workspace's owner sees them, and brings
+ * one back or deletes it at once.
  */
 export function WorkspaceDeletedPages(props: { session: Session; workspaceId: string }) {
   const { session, workspaceId } = props;
@@ -68,7 +70,11 @@ export function WorkspaceDeletedPages(props: { session: Session; workspaceId: st
     setBusy(true);
     try {
       const recovered = await api.recoverDeletedPage(session, workspaceId, page.pageId);
-      if (page.row) {
+      // Back in the trash, it comes out of it as its kind does: a database by
+      // the trash's database restore, an item or a template by a row's.
+      if (page.kind === "database") {
+        await restoreDeletedDatabase(session, workspaceId, page.pageId);
+      } else if (page.row) {
         await restoreDatabaseRowPage(session, page.pageId, { requestId: newId(), expectedAuthorityRevision: recovered.authorityRevision });
       } else {
         const trashed = await api.readPage(session, page.pageId);

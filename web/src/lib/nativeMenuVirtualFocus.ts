@@ -26,7 +26,8 @@ const ITEM_KEYS = new Set(["Enter", "ArrowRight", "ArrowLeft"]);
  * `aria-activedescendant`; the owner's activation and submenu keys reach the
  * highlighted item as Aria's Autocomplete forwards them, so item press,
  * close and submenu policy stay Aria's. */
-export function useMenuVirtualFocus<T>({ state, menuRef, focusOwnerRef, ownerKeepsTab = false, ownerSearches = true, nameStop = false, searchLights, menuProps, enter, entryKey, quiet = false, tabRings = false }: {
+export function useMenuVirtualFocus<T>({ state, menuRef, focusOwnerRef, ownerKeepsTab = false, ownerSearches = true,
+  nameStop = false, searchLights, menuProps, enter, entryKey, quiet = false, tabRings = false }: {
   state: TreeState<T>; menuRef: RefObject<HTMLElement | null>; focusOwnerRef?: RefObject<HTMLElement | null>; ownerSearches?: boolean;
   ownerKeepsTab?: boolean;
   /**

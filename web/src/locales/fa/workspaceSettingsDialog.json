@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "مدت نگهداری گزارش درخواست‌ها تغییر کرد (روز)",
   "auditRequestLogSuccessfulUpdate": "درخواست‌های موفق گزارش درخواست‌ها تغییر کرد",
   "auditReadLogUpdate": "گزارش خواندن روشن یا خاموش شد",
+  "auditBackupsUpdate": "روشن یا خاموش شدن پشتیبان‌گیری زمان‌بندی‌شده",
+  "auditBackupPlaceUpdate": "تغییر محل پشتیبان‌گیری",
+  "auditBackupScheduleUpdate": "تغییر زمان‌بندی پشتیبان‌گیری (فاصله · تعداد نگه‌داری)",
+  "auditBackupPasswordUpdate": "رمز عبور پشتیبان تنظیم یا حذف شد",
   "auditSignInReturnUpdate": "URI تغییرمسیر ورود تغییر کرد",
   "auditGitInstall": "نصب git برای سرور Git",
   "auditDetailChange": "تغییر: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "نام جدید هنوز ذخیره نشده است. ذخیره شود؟",
   "workspaceNameLeaveSave": "بله",
   "workspaceNameLeaveDiscard": "خیر",
+  "workspaceUrlLeave": "نشانی وب جدید فضای کاری هنوز ذخیره نشده است. ذخیره شود؟",
   "workspaceNameHint_one": "نام فضای کاری حداکثر می‌تواند {{count}} نویسه داشته باشد.",
   "workspaceNameHint_other": "نام فضای کاری حداکثر می‌تواند {{count}} نویسه داشته باشد.",
   "workspaceIconHint": "تصویر یا ایموجی بگذارید. در نوار کناری و اعلان‌ها دیده می‌شود.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} یا بیشتر درخواست نصب برنامه",
   "requestsAppRowMore_other": "{{count}} یا بیشتر درخواست نصب برنامه",
   "requestsAppRowDescription": "مدیران سرور آن‌ها را در سرور ← برنامه‌ها بررسی و نصب می‌کنند.",
-  "requestPage_view": "{{name}} درخواست دسترسی مشاهده به «{{page}}» را داد",
+  "requestPage_view": "{{name}} درخواست دسترسی به «{{page}}» را ارسال کرد",
   "requestPage_comment": "{{name}} درخواست دسترسی برای نظردهی در «{{page}}» را داده است.",
   "requestPage_edit": "{{name}} درخواست دسترسی برای ویرایش «{{page}}» را داده است.",
   "requestPage_full_access": "{{name}} درخواست دسترسی کامل به «{{page}}» را داده است.",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "تنظیمات فضای کاری تغییر کرد"
       },
+      "invite_link": {
+        "enable": "پیوند دعوت فعال شد",
+        "disable": "پیوند دعوت غیرفعال شد",
+        "reset": "پیوند دعوت با پیوند جدیدی جایگزین شد"
+      },
       "connection_policies": {
         "update": "سیاست‌های اتصال تغییر کرد"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "توکن دسترسی شخصی لغو شد"
     },
     "connection": {
+      "create": "اتصال اضافه شد",
       "disconnect": "اتصال حذف شد",
       "request": "تغییر از طریق اتصال"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "با حذف حساب خود از این فضای کاری، دسترسی شما به محتوای آن، از جمله صفحه‌های خودتان، از بین می‌رود.",
   "memberLeaveConfirm": "خودتان را از این فضای کاری حذف کنید؟",
   "memberLeaveDetail": "دسترسی شما به صفحه‌های فضای کاری قطع می‌شود. صفحه‌هایی که مستقیماً با شما به اشتراک گذاشته شده‌اند، به‌عنوان مهمان همچنان در دسترس شما می‌مانند.",
+  "guestLeaveDetail": "هر صفحه‌ای از این فضای کاری که با شما به اشتراک گذاشته شده است، دیگر با شما به اشتراک گذاشته نمی‌شود.",
   "memberLeaveManaged": "سازمان شما مدیریت اعضای این فضای کاری را بر عهده دارد. از یک مدیر بخواهید شما را حذف کند.",
   "memberLeaveAction": "حذف",
   "memberOwnerStays": "هر فضای کاری یک مالک دارد، بنابراین هنوز نمی‌توانید از سمت خود کنار بروید یا خارج شوید.",

@@ -1,7 +1,6 @@
 package app
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 )
@@ -14,6 +13,8 @@ import (
 // "validation", tool_error_retryable "false" and the message's template): the
 // error object Leafen's public API gives for it (notion_page_markdown_matches.go),
 // its message in Leafen's words. Other refusals keep their code and words.
+// It is written as every answer's JSON is (mcpFetchJSON): an old_str or an
+// anchor the agent gave comes back as it was written, <, > and & as they are.
 
 // mcpNotionDataError is a refusal that carries Notion's error data.
 type mcpNotionDataError interface {
@@ -48,7 +49,7 @@ func mcpNotionErrorText(failure error) (string, bool) {
 		return "", false
 	}
 	data := refusal.mcpNotionData()
-	text, err := json.Marshal(mcpNotionErrorAnswer{
+	text, err := mcpFetchJSON(mcpNotionErrorAnswer{
 		Object: "error", Status: http.StatusBadRequest, Code: "validation_error", Message: refusal.Error(),
 		AdditionalData: mcpNotionErrorData{Code: data["tool_error_code"], Class: data["tool_error_class"],
 			Retryable: data["tool_error_retryable"], Template: data["tool_error_message_template"]},
@@ -56,5 +57,5 @@ func mcpNotionErrorText(failure error) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	return string(text), true
+	return text, true
 }

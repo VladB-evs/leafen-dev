@@ -216,6 +216,27 @@ textarea { resize: none; }
 /* A native menu keeps DOM focus on itself or its search field and moves only
    its highlight (Aria virtual focus), shown as Notion shows a hovered item. */
 [data-native-menu]:focus { outline: none; }
+/* A menu row points the hand anywhere on it, over its words too, and a drag
+   over it chooses none of them, whichever menu draws it — a sidebar row's
+   and the page's "⋯", a block's handle, a right press, a database's
+   property, view and filter menus, a picker's options, the workspace menu —
+   as Notion's (seen 2026-12-01 in Chrome: its menu rows and the parts in
+   them pointer and user-select none). Aria draws a row as a div, which took
+   the browser's text cursor over its words. At no weight, so a row's own
+   cursor stands; one that can't be chosen keeps the arrow (below). A field
+   in a row keeps its text caret and its words' choosing. */
+:where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"])
+  :where(textarea, [contenteditable="true"],
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="file"])) {
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
 /* A menu row that can't be chosen looks it, whichever menu draws it: Aria
    marks it aria-disabled rather than disabling its button, so a menu's own
    ":disabled" rule missed it (2026-10-16: the sidebar's "팀스페이스 보관"
@@ -280,7 +301,12 @@ textarea { resize: none; }
    the menu as much wider as its longest name needs. A desktop's keeps its own,
    and so does a teamspace picker, whose phone rows are its own
    (TeamspaceMembers.module.css, data-choice-menu). */
-[data-phone="true"] [data-native-menu]:not([data-phone-sheet] [data-native-menu], [data-choice-menu] [data-native-menu]) [data-native-menu-item] { gap: 14px; padding-block: 3px; padding-inline: 20px 16px; }
+[data-phone="true"] [data-native-menu]:not([data-phone-sheet] [data-native-menu], [data-choice-menu] [data-native-menu])
+  [data-native-menu-item] {
+  gap: 14px;
+  padding-block: 3px;
+  padding-inline: 20px 16px;
+}
 [data-phone="true"] [data-native-menu]:not([data-phone-sheet] [data-native-menu], [data-choice-menu] [data-native-menu]) [data-native-menu-item] > svg:first-child { width: 22px; height: 22px; }
 /* A key's hint ("⌘+V로 붙여넣기", a menu's "⌘D") names a keyboard a phone has
    none of: a phone's sheets and menus leave it out, as Notion's phone file and
@@ -335,6 +361,7 @@ textarea { resize: none; }
 @property --page-wide-width { syntax: "*"; inherits: false; }
 @property --page-wide-reach { syntax: "*"; inherits: false; }
 @property --page-wide-edge { syntax: "*"; inherits: false; }
+@property --page-wide-gutter-room { syntax: "*"; inherits: false; }
 @property --page-width { syntax: "*"; inherits: false; }
 @property --page-peek-room { syntax: "*"; inherits: false; }
 @property --page-scrollbar-room { syntax: "*"; inherits: false; }

@@ -360,6 +360,8 @@
     "unsaved": "Még nincs mentve",
     "notSaved": "Mentés sikertelen",
     "notSavedNotice": "Nem sikerült menteni a fájlt. Próbálja újra.",
+    "printFailed": "A nyomtatás nem sikerült. Próbálja újra.",
+    "downloadFailed": "A fájl letöltése nem sikerült. Próbálja újra.",
     "savedAsHwpx": "Ezt a HWP-t nem lehetett teljes egészében visszaírni, ezért HWPX-ként mentettük.",
     "noEditor": "A szerkesztőt nem sikerült itt elindítani, ezért a dokumentum csak olvashatóként jelenik meg.",
     "touch": "Érintőképernyőn először csak olvasásra jelenik meg.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — a jegyzetfüzetek ENEX-exportjai",
       "item2": "Logseq — egy gráfmappa ZIP-ben",
       "item3": "SiYuan — az adatmappa vagy egy jegyzetfüzet .sy.zip exportja",
-      "item4": "Markdown-eszközök — a Bear, Joplin, Craft, Roam és mások Markdown-exportjai"
+      "item4": "Markdown-eszközök – Obsidian-tároló, illetve a Bear, Joplin, Craft, Roam és mások Markdown-exportjai"
     },
     "markdownPick": "Markdown-export (.zip) feltöltése",
-    "markdownLead": "Exportálja a jegyzeteit Markdownként (Bear: Jegyzetek exportálása › Markdown vagy TextBundle; Joplin: Exportálás › MD; Craft: Exportálás › Markdown; Roam: Összes exportálása › Markdown), tömörítse a mappát ZIP-be, és válassza ki.",
+    "markdownLead": "Obsidian-tároló esetén tömörítse ZIP-be a tároló mappáját, és válassza ki azt. Más eszközökből exportálja a jegyzeteit Markdown formátumban (Bear: Jegyzetek exportálása › Markdown vagy TextBundle; Joplin: Exportálás › MD; Craft: Exportálás › Markdown; Roam: Összes exportálása › Markdown), majd tömörítse ZIP-be a mappát, és válassza ki azt.",
     "markdownReading": "Jegyzetek olvasása… {{done}}/{{total}}",
     "markdownAgain": "Ezt az exportot korábban már ide helyezte: csak az azóta megváltozott tartalom kerül be.",
     "noMarkdown": "Ebben a ZIP-ben nincsenek Markdown-jegyzetek (.md).",
@@ -604,6 +606,7 @@
     "notSaved": "Nem sikerült menteni",
     "notSavedNotice": "Nem sikerült menteni a fájlt. Próbálja újra.",
     "printFailed": "Nem sikerült nyomtatni",
+    "downloadFailed": "Letöltés sikertelen",
     "openElsewhere": "Más fájlok a saját oldalukról nyílnak meg: ez az ablak az itt megnyitott fájlt szerkeszti.",
     "exportElsewhere": "Más formátumokat innen nem lehet exportálni. Töltse le a fájlt az oldaláról, vagy nyomtassa ki PDF-ként, hogy megőrizze."
   },

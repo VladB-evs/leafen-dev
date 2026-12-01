@@ -70,9 +70,12 @@ type notionMigrationPlanChecker struct {
 	check     notionMigrationPlanCheck
 	pages     map[string]notionMigrationPage
 	databases map[string]notionMigrationDatabase
-	// Each page's and database's place in the plan: its parent and whether
-	// the plan names it, and whether it comes over.
+	// Each page's and database's place in the plan: its parent once the
+	// plan's moves are made, its parent in Notion, the plan's move of it,
+	// whether the plan names it, and whether it comes over.
 	parents  map[string]string
+	notion   map[string]string
+	moved    map[string]bool
 	explicit map[string]bool
 	skipped  map[string]bool
 	included map[string]bool
@@ -119,12 +122,8 @@ func notionMigrationPlanName(value string) (string, bool) {
 func checkNotionMigrationPlan(
 	app core.App, stored storedNotionMigration, summary notionMigrationSummary, plan notionMigrationPlan,
 ) (notionMigrationPlanCheck, error) {
-	c := &notionMigrationPlanChecker{
-		check: notionMigrationPlanCheck{Problems: []notionMigrationIssue{}, Agenda: []notionMigrationIssue{}},
-		pages: map[string]notionMigrationPage{}, databases: map[string]notionMigrationDatabase{},
-		parents: map[string]string{}, explicit: map[string]bool{}, skipped: map[string]bool{}, included: map[string]bool{},
-		app: app, stored: stored,
-	}
+	c := newNotionMigrationPlanChecker(summary)
+	c.app, c.stored = app, stored
 	if plan.Format != notionMigrationPlanFormat {
 		c.problem(notionMigrationProblemFormat, "", "", fmt.Sprint(plan.Format))
 	}
@@ -136,16 +135,6 @@ func checkNotionMigrationPlan(
 	}
 	if err := c.checkDestination(app, stored, strings.TrimSpace(plan.DestinationPageID)); err != nil {
 		return notionMigrationPlanCheck{}, err
-	}
-	for _, page := range summary.Pages {
-		key := notionMigrationSourceKey(page.ID)
-		c.pages[key] = page
-		c.parents[key] = notionMigrationSourceKey(page.ParentID)
-	}
-	for _, database := range summary.Databases {
-		key := notionMigrationSourceKey(database.ID)
-		c.databases[key] = database
-		c.parents[key] = notionMigrationSourceKey(database.ParentID)
 	}
 	planned := c.planPlaces(plan)
 	c.checkPlaces()
@@ -265,56 +254,6 @@ func (c *notionMigrationPlanChecker) planPlaces(plan notionMigrationPlan) map[st
 		c.checkSplit(key, database, planned)
 	}
 	return planned
-}
-
-// reparent moves a page or database under another page of the scan.
-func (c *notionMigrationPlanChecker) reparent(key, sourceID, parentSourceID string) {
-	if strings.TrimSpace(parentSourceID) == "" {
-		return
-	}
-	parent := notionMigrationSourceKey(parentSourceID)
-	if _, ok := c.pages[parent]; !ok || parent == key {
-		c.problem(notionMigrationProblemParentInvalid, sourceID, "", parentSourceID)
-		return
-	}
-	c.parents[key] = parent
-}
-
-// checkPlaces finds moves that loop and what the plan brings over from
-// under a page it leaves out. A page the plan doesn't name follows its
-// parent; one it names to bring over must have a parent that comes too.
-func (c *notionMigrationPlanChecker) checkPlaces() {
-	limit := len(c.parents) + 1
-	for key := range c.parents {
-		at, steps := c.parents[key], 0
-		for at != "" && at != key && steps < limit {
-			at, steps = c.parents[at], steps+1
-		}
-		if at == key {
-			c.problem(notionMigrationProblemParentInvalid, c.sourceID(key), "", "loop")
-			c.parents[key] = ""
-		}
-	}
-	var comes func(key string, depth int) bool
-	comes = func(key string, depth int) bool {
-		if included, ok := c.included[key]; ok {
-			return included
-		}
-		included := !c.skipped[key]
-		if parent := c.parents[key]; included && parent != "" && depth < limit {
-			if _, scanned := c.pages[parent]; scanned && !comes(parent, depth+1) {
-				if c.explicit[key] {
-					c.problem(notionMigrationProblemParentSkipped, c.sourceID(key), "", c.sourceID(parent))
-				}
-				included = false
-			}
-		}
-		c.included[key] = included
-		return included
-	}
-	for key := range c.parents {
-		comes(key, 0)
-	}
 }
 
 // notionMigrationTargetColumn is a target's column of a name: its type,
@@ -481,7 +420,8 @@ func (c *notionMigrationPlanChecker) countExpected(planned map[string]notionMigr
 			}
 		case "merge":
 			into := notionMigrationSourceKey(database.Into)
-			if planned[into].Action != "import" {
+			// One under a page left out goes with it.
+			if planned[into].Action != "import" || !c.included[key] {
 				continue
 			}
 			if !c.included[into] {

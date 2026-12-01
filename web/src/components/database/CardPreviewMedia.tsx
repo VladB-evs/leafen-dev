@@ -12,14 +12,14 @@ export type WorkspaceFileHook = (
 ) => { url: string; failedStatus: number };
 import type { DatabaseRowPageBodyBlock } from "@/databaseRowPageWire.generated";
 import { filePreviewWidth, type FilePreviewWidth } from "@/lib/fileUrls";
-import { cardPreviewLine, useCardPageContent, type CardPageContent } from "@/lib/cardPageContent";
+import { cardPreviewLine, cardPreviewOfPage, useCardPageContent, type CardPageContent } from "@/lib/cardPageContent";
 import { useBackgroundImageFailure } from "@/lib/imageLoadFailure";
 import type { DbProperty, Page } from "@/lib/types";
 import { CoverCredit } from "../page/CoverCredit";
 import { PageIconGlyph } from "../page/PageIcon";
 import { FeedPostBlocks } from "./FeedPostBlocks";
 import styles from "./CardPreviewMedia.module.css";
-import { CARD_PREVIEW_PAGE_CONTENT } from "./cardPreviewModePolicy";
+import { cardPreviewContentRead } from "./cardPreviewModePolicy";
 import { cardCoverValue, coverBackground } from "./cardPreviewValue";
 
 const NO_DATABASES = new Map();
@@ -51,11 +51,15 @@ export function CardPreviewMedia({
   getPageContentPreview: PageContentPreviewTransport;
   useWorkspaceFile: WorkspaceFileHook;
 }) {
-  const pageContentMode = coverProperty === CARD_PREVIEW_PAGE_CONTENT;
+  const contentRead = cardPreviewContentRead(coverProperty);
+  const pageContentMode = contentRead !== null;
+  const preview = contentRead === "preview";
   // "페이지 콘텐츠" draws the page's first block small (cardPreviewLine), as
-  // Notion's (seen 2026-10-08, 2026-11-17), read once the card comes near the
-  // screen; a viewer without the reader (a published view) keeps the page's
-  // first image.
+  // Notion's (seen 2026-10-08, 2026-11-17), or the official API's
+  // page_content the first picture in the page's first blocks, else its first
+  // lines (cardPreviewOfPage) — read once the card comes near the screen; a
+  // viewer without the reader (a published view) keeps the page's first
+  // image.
   const pageContent = useCardPageContent();
   const contentMode = pageContentMode && pageContent !== null;
   const changes = useSyncExternalStore(pageContent?.subscribe ?? noSubscription, () => pageContent?.changes(row.id) ?? 0);
@@ -88,11 +92,11 @@ export function CardPreviewMedia({
     let cancelled = false;
     // A body changed since, here or elsewhere, is read again; what was drawn
     // stands while it is read.
-    pageContent.read(row.id, row.bodyRevision)
+    pageContent.read(row.id, row.bodyRevision, preview)
       .then((read) => { if (!cancelled) setBlocks(read); })
       .catch(() => { if (!cancelled) setBlocks([]); });
     return () => { cancelled = true; };
-  }, [changes, contentMode, near, pageContent, row.bodyRevision, row.hasContent, row.id]);
+  }, [changes, contentMode, near, pageContent, preview, row.bodyRevision, row.hasContent, row.id]);
   const [pageContentCover, setPageContentCover] = useState("");
   const [pageContentResolved, setPageContentResolved] = useState(false);
   useEffect(() => {
@@ -121,7 +125,7 @@ export function CardPreviewMedia({
     };
   }, [contentMode, pageContentMode, row.blockRevision, row.id]);
 
-  const line = contentMode && blocks ? cardPreviewLine(blocks) : null;
+  const line = contentMode && blocks ? (preview ? cardPreviewOfPage(blocks) : cardPreviewLine(blocks)) : null;
   // A page whose first block is a picture shows it across the preview as a cover.
   const lineImage = line && "image" in line ? line.image : "";
   const rawCover = contentMode ? lineImage : pageContentMode
@@ -166,9 +170,9 @@ export function CardPreviewMedia({
     }
     return (
       <div ref={element} className={`${coverClassName} ${styles.pageContent}`} data-page-content-preview={blocks ? "ready" : "reading"}>
-        {line && "block" in line ? (
+        {line && ("block" in line || "blocks" in line) ? (
           <div className={styles.blocks} aria-hidden="true" inert>
-            <FeedPostBlocks blocks={[line.block]} databases={NO_DATABASES} look="card" />
+            <FeedPostBlocks blocks={"block" in line ? [line.block] : line.blocks} databases={NO_DATABASES} look="card" />
           </div>
         ) : null}
       </div>

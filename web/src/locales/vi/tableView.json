@@ -143,6 +143,8 @@
   "selectAllRows": "Chọn tất cả hàng",
   "moveSelectedToTrash": "Chuyển vào Thùng rác",
   "deletePropertyConfirm": "Xóa thuộc tính này khỏi {{database}}? Thuộc tính sẽ biến mất khỏi mọi chế độ xem.",
+  "deleteVerificationPairConfirm": "Xóa thuộc tính này khỏi {{database}}? Thuộc tính đi kèm {{other}} cũng sẽ bị xóa theo.",
+  "deleteVerificationPairAction": "Xóa cả hai",
   "deleteRelatedPropertyBoth": "Xóa thuộc tính liên quan",
   "deleteRelatedPropertyBothDetail": "Thuộc tính liên quan của nó trong {{database}} cũng bị xóa.",
   "deleteRelatedPropertyOnly": "Chỉ xóa thuộc tính này",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Mỗi cơ sở dữ liệu chỉ được có một thuộc tính ID."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki không thể có thuộc tính ID"
   }
 }

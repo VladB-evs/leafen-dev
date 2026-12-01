@@ -1,0 +1,72 @@
+/* As Notion's question before a database's own import (2026-12-01, Chrome at
+   1440): 300 by 246, rounded 12, on a menu's ground; its mark 32 at 20 from
+   the top, the title 17/22 600 8 below it, the words 14/20 grey 8 below that;
+   two buttons 260 by 32, rounded 6, 24 and 8 apart — the blue one, then one
+   of words alone — and 20 below them. */
+.dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(300px, 100%);
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--bg-element);
+  box-shadow: var(--shadow-modal);
+  color: var(--text-default);
+  text-align: center;
+  outline: none;
+}
+
+.mark {
+  display: flex;
+  color: var(--icon-secondary);
+}
+
+.title {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.body {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.yes,
+.here {
+  width: 100%;
+  max-width: 260px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16.8px;
+  cursor: pointer;
+}
+
+.yes {
+  margin-top: 24px;
+  background: var(--accent-blue);
+  color: var(--accent-blue-text);
+}
+
+.yes:hover {
+  background: var(--accent-blue-hover);
+}
+
+.here {
+  margin-top: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.here:hover {
+  background: var(--bg-hover);
+}

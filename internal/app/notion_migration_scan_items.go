@@ -31,6 +31,8 @@ type notionMigrationScanStore struct {
 	app         core.App
 	migrationID string
 	workspaceID string
+	// bundle is a move from another tool's bundle (notion_bundle_sources.go).
+	bundle bool
 }
 
 func (store notionMigrationScanStore) insert(kind, key string, ordinal int64, value any) error {
@@ -80,7 +82,13 @@ func (store notionMigrationScanStore) addDatabase(database notionMigrationDataba
 	return store.append(notionMigrationItemDatabase, notionMigrationSourceKey(database.ID), database)
 }
 
+// A bundle's move keeps none: the bundle went into a workspace of the
+// person moving it, so who made and changed what it read is that person, who
+// stays its maker in Leafen — not someone else kept by name to match later.
 func (store notionMigrationScanStore) addPerson(person notionMigrationPerson) error {
+	if store.bundle {
+		return nil
+	}
 	return store.append(notionMigrationItemPerson, person.ID, person)
 }
 

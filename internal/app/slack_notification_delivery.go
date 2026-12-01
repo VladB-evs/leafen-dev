@@ -251,7 +251,12 @@ func (runner *slackNotificationRunner) deliver(ctx context.Context, delivery sto
 	}
 	switch {
 	case outcome == databaseAutomationDeliveryResultSucceeded:
-		return runner.settle(ctx, delivery, "sent", "", now)
+		// A message Slack took is written as sent while the store is busy
+		// too, or it still reads unsent and goes again
+		// (notification_email_after_send.go).
+		return holdSettleAfterSend(ctx, app, "notification.slack.send", now.Add(emailSettleHold), func() error {
+			return runner.settle(ctx, delivery, "sent", "", now)
+		})
 	case outcome == databaseAutomationDeliveryResultRetryable && delivery.Attempts+1 < slackNotificationMaxAttempts:
 		_, err := app.DB().NewQuery(`
 			UPDATE {{leafen_slack_notification_deliveries}} SET [[attempts]] = [[attempts]] + 1,

@@ -93,6 +93,10 @@ func insertMCPConnectionWorkspaces(app core.App, connectionID, ownerID string, w
 			return err
 		}
 	}
+	// A connection made is kept in the workspaces' audit logs.
+	if err := recordAgentConnectionAddedAudit(app, connectionID, ownerID, workspaceIDs, created); err != nil {
+		return err
+	}
 	all := reach == mcpConnectionReachesAll
 	if reach == mcpConnectionReachesAsChosen {
 		var err error

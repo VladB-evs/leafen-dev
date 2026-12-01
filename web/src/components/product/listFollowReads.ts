@@ -9,6 +9,7 @@ import { notePageTitlesFromServer } from "@/lib/pageTitleFollow";
 import { withPagesShownAhead } from "@/lib/pagesShownAhead";
 import { notePagesTakenAway, recheckPageOutsideList, withPagesOutsideList } from "@/lib/pagesOutsideList";
 import { requestedPageIdFromLocation } from "@/lib/authenticatedProductRoute";
+import { readPathsAgainThrough } from "@/lib/usePagePathsAbove";
 import { requestWorkspaceChangeCheck } from "@/lib/workspaceChangeCheck";
 import { followListToken } from "@/lib/workspaceListToken";
 import { withDatabaseNamesKept } from "@/lib/databaseNamesKept";
@@ -104,6 +105,8 @@ export function createListFollowReads(state: ListFollowState) {
     if (changes.pageChangeSeq < listed.pageChangeSeq) return true;
     // A title kept for the server, or a database's name typed here (databaseNamesKept.ts), shows over the one read.
     const read = withDatabaseNamesKept(kept?.size ? withKeptPageChanges(changes, kept, null, activeSession.user.id) : changes);
+    // The paths read above shown pages through a changed one are read again (usePagePathsAbove.ts).
+    readPathsAgainThrough([...read.pages.map(({ id }) => id), ...(read.removedPageIds ?? [])]);
     if (read.removedPageIds?.length) notePagesTakenAway(listed, read.removedPageIds);
     const next = withChangedPages(listed, read, workspaceId, token);
     followListToken(workspaceId, token);

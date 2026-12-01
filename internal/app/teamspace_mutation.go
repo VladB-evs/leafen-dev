@@ -75,7 +75,7 @@ func executeTeamspaceMutation(
 			ID: turn.ReceiptID, OrganizationID: authority.Workspace.Organization.OrganizationID,
 			WorkspaceID: workspaceID, ActorID: actorID, Action: "teamspace." + input.Action,
 			TargetType: "teamspace", TargetID: response.TeamspaceID,
-			Metadata: map[string]any{"requestId": input.RequestID, "revision": response.Revision}, OccurredAt: now,
+			Metadata: teamspaceMutationAuditMetadata(input, response), OccurredAt: now,
 		}); err != nil {
 			return err
 		}
@@ -208,6 +208,10 @@ func updateTeamspace(
 	if changed, _ := result.RowsAffected(); changed != 1 {
 		return teamspaceMutationResponse{}, errTeamspaceConflict
 	}
+	// A members' role raised takes away the members' own roles it passes (teamspace_member_page_roles.go).
+	if err := dropTeamspaceMemberPageRolesBelow(app, row.ID, input.MemberPageRole, now); err != nil {
+		return teamspaceMutationResponse{}, err
+	}
 	if input.Icon != row.Icon {
 		if err := settleHeldIconFiles(app, row.WorkspaceID, row.Icon, input.Icon); err != nil {
 			return teamspaceMutationResponse{}, err
@@ -244,130 +248,6 @@ func bumpTeamspaceRevision(app core.App, row *storedTeamspace) error {
 	}
 	row.Revision++
 	return nil
-}
-
-func upsertTeamspaceMember(
-	app core.App, authority teamspaceAuthority, teamspaceID, principalType, principalID, role string, now int64,
-) (*teamspaceMemberWire, error) {
-	if ok, err := validTeamspacePrincipal(app, authority, principalType, principalID); err != nil {
-		return nil, errors.Join(err, errTeamspaceInvalid)
-	} else if !ok {
-		return nil, teamspaceRefused("principalId names no %s of the workspace", map[string]string{"user": "member", "group": "group"}[principalType])
-	}
-	row := storedTeamspaceMember{}
-	err := app.DB().NewQuery(`
-		INSERT INTO {{leafen_teamspace_members}}
-			([[id]],[[workspace_id]],[[teamspace_id]],[[principal_type]],[[principal_id]],[[workspace_member_id]],
-			 [[role]],[[revision]],[[deleted_at]],[[created_by]],[[created_at]],[[updated_at]])
-		VALUES ({:id},{:workspaceId},{:teamspaceId},{:principalType},{:principalId},{:memberId},
-			{:role},1,0,{:actorId},{:now},{:now})
-		ON CONFLICT ([[teamspace_id]],[[principal_type]],[[principal_id]]) DO UPDATE SET
-			[[role]]=excluded.[[role]],[[revision]]=[[revision]]+1,[[deleted_at]]=0,[[updated_at]]=excluded.[[updated_at]]
-		RETURNING [[id]],[[workspace_id]],[[teamspace_id]],[[principal_type]],[[principal_id]],
-			[[workspace_member_id]],[[role]],[[revision]],[[created_by]],[[created_at]],[[updated_at]]
-	`).Bind(dbx.Params{
-		"id": security.RandomString(15), "workspaceId": authority.Workspace.WorkspaceID,
-		"teamspaceId": teamspaceID, "principalType": principalType, "principalId": principalID,
-		"memberId": principalID, "role": role, "actorId": authority.Workspace.PrincipalID, "now": now,
-	}).One(&row)
-	value := projectTeamspaceMember(row)
-	return &value, err
-}
-
-func changeTeamspaceMember(
-	app core.App, authority teamspaceAuthority, teamspace storedTeamspace, input teamspaceMutationInput, now int64,
-) (teamspaceMutationResponse, error) {
-	response := baseTeamspaceMutationResponse(teamspace)
-	if input.Action != teamspaceActionRemoveMember {
-		current, err := loadActiveTeamspaceMember(app, teamspace.ID, input.PrincipalType, input.PrincipalID)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return response, err
-		}
-		if input.Action == teamspaceActionUpdateMember && errors.Is(err, sql.ErrNoRows) {
-			return response, errTeamspaceNotMember
-		}
-		// A restricted member joins only where the workspace's policy lets the person adding them.
-		if input.Action == teamspaceActionAddMember && errors.Is(err, sql.ErrNoRows) {
-			memberships, memberErr := loadActorTeamspaceMembers(app, authority, []string{teamspace.ID})
-			if memberErr != nil {
-				return response, memberErr
-			}
-			owner := false
-			for _, membership := range memberships {
-				owner = owner || membership.Role == teamspaceMemberRoleOwner
-			}
-			if err := enforceRestrictedMemberTeamspaceAdd(app, authority, owner, input.PrincipalType, input.PrincipalID); err != nil {
-				return response, err
-			}
-		}
-		if err == nil && current.Role == teamspaceMemberRoleOwner && input.MemberRole != teamspaceMemberRoleOwner {
-			owners, countErr := countTeamspaceOwners(app, teamspace.ID)
-			if countErr != nil {
-				return response, countErr
-			}
-			if owners < 2 {
-				return response, errTeamspaceLastOwner
-			}
-		}
-		member, err := upsertTeamspaceMember(app, authority, teamspace.ID, input.PrincipalType, input.PrincipalID, input.MemberRole, now)
-		response.Member = member
-		return response, err
-	}
-	// Everyone in the workspace stays in its default teamspaces; taking a
-	// row out would only look like it.
-	if settings, err := loadTeamspaceSettings(app, authority); err != nil {
-		return response, err
-	} else if settings.isDefault(teamspace.ID) {
-		return response, errTeamspaceDefaultMember
-	}
-	owners, err := countTeamspaceOwners(app, teamspace.ID)
-	if err != nil {
-		return response, err
-	}
-	if current, err := loadActiveTeamspaceMember(app, teamspace.ID, input.PrincipalType, input.PrincipalID); err == nil &&
-		current.Role == teamspaceMemberRoleOwner && owners < 2 {
-		return response, errTeamspaceLastOwner
-	} else if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return response, err
-	}
-	result, err := app.DB().NewQuery(`
-		UPDATE {{leafen_teamspace_members}} SET [[deleted_at]]={:now},[[revision]]=[[revision]]+1,[[updated_at]]={:now}
-		WHERE [[teamspace_id]]={:teamspaceId} AND [[principal_type]]={:kind} AND [[principal_id]]={:id}
-			AND [[deleted_at]]=0 AND ([[role]]!='owner' OR {:owners}>1)
-	`).Bind(dbx.Params{
-		"now": now, "teamspaceId": teamspace.ID, "kind": input.PrincipalType,
-		"id": input.PrincipalID, "owners": owners,
-	}).Execute()
-	if err != nil {
-		return response, err
-	}
-	if changed, _ := result.RowsAffected(); changed != 1 {
-		return response, errTeamspaceConflict
-	}
-	return response, nil
-}
-
-func loadActiveTeamspaceMember(
-	app core.App, teamspaceID, principalType, principalID string,
-) (storedTeamspaceMember, error) {
-	row := storedTeamspaceMember{}
-	err := app.DB().NewQuery(`
-		SELECT [[id]],[[workspace_id]],[[teamspace_id]],[[principal_type]],[[principal_id]],
-			[[workspace_member_id]],[[role]],[[revision]],[[created_by]],[[created_at]],[[updated_at]]
-		FROM {{leafen_teamspace_members}}
-		WHERE [[teamspace_id]]={:teamspaceId} AND [[principal_type]]={:kind}
-			AND [[principal_id]]={:id} AND [[deleted_at]]=0
-	`).Bind(dbx.Params{"teamspaceId": teamspaceID, "kind": principalType, "id": principalID}).One(&row)
-	return row, err
-}
-
-func countTeamspaceOwners(app core.App, teamspaceID string) (int, error) {
-	var owners int
-	err := app.DB().NewQuery(`
-		SELECT COUNT(*) FROM {{leafen_teamspace_members}}
-		WHERE [[teamspace_id]]={:teamspaceId} AND [[role]]='owner' AND [[deleted_at]]=0
-	`).Bind(dbx.Params{"teamspaceId": teamspaceID}).Row(&owners)
-	return owners, err
 }
 
 func updateTeamspaceSettings(

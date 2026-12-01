@@ -64,7 +64,6 @@
     "defaultRequired": "Uno spazio di lavoro deve mantenere almeno un teamspace predefinito.",
     "conflict": "Nel frattempo il teamspace è cambiato. Verificalo e riprova."
   },
-  "defaultMembers": "Tutti gli utenti dello spazio di lavoro fanno parte del teamspace predefinito, quindi nessuno può essere rimosso.",
   "memberList": {
     "search": "Cerca membri",
     "add": "Aggiungi membri",
@@ -75,6 +74,15 @@
     "memberRole": "Membro del teamspace",
     "memberRoleDescription": "Apre le pagine del teamspace ma non può modificarne le impostazioni.",
     "remove": "Rimuovi",
+    "removeDefault": "Impossibile rimuovere i membri da un teamspace predefinito.",
+    "demoteOnlyOwner": "Nomina un'altra persona come proprietario prima di passare al ruolo di membro",
+    "pageRole": "Accesso alla pagina",
+    "pageRoleTip": "Stabilisce cosa può fare questa persona in ogni pagina del teamspace.",
+    "pageRoleMenu": "Il suo accesso alle pagine",
+    "pageRoleDefault": "Predefinito",
+    "pageRoleBelow": "Nessun membro può avere un accesso inferiore a quello dei membri del teamspace. Per concederlo, riduci prima l'accesso dei membri del teamspace.",
+    "customRole": "Personalizzato",
+    "pageRoleQuestion": "Vuoi modificare l'accesso di {{name}} alle pagine del teamspace?",
     "removeQuestion": "Vuoi rimuovere {{name}} da {{teamspace}}?",
     "removeQuestionDetail": "Le pagine del teamspace con condivisione scollegata mantengono le proprie impostazioni.",
     "dropOwnConfirm": "Vuoi smettere di essere proprietario di questo teamspace? Dopodiché non potrai più modificarne le impostazioni o i permessi.",
@@ -158,6 +166,7 @@
     "everyoneCreateTitle": "Consentire a ogni membro dello spazio di lavoro di creare teamspace?",
     "confirm": "Conferma"
   },
+  "pageRoleRaise": "Aumentando l'accesso dei membri, gli accessi separati dei membri che ne risultano superati vengono rimossi. Vuoi continuare?",
   "roleRows": {
     "owner": "Proprietari del teamspace",
     "member": "Membri del teamspace",

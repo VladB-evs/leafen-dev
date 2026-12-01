@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "İstek günlüğü saklama süresi değişti (gün)",
   "auditRequestLogSuccessfulUpdate": "İstek günlüğündeki başarılı istekler değişti",
   "auditReadLogUpdate": "Okuma günlüğü açıldı veya kapatıldı",
+  "auditBackupsUpdate": "Zamanlanmış yedeklemeler açıldı veya kapatıldı",
+  "auditBackupPlaceUpdate": "Yedekleme konumu değiştirildi",
+  "auditBackupScheduleUpdate": "Yedekleme zamanlaması değiştirildi (sıklık · saklanan sayısı)",
+  "auditBackupPasswordUpdate": "Yedekleme şifresi ayarlandı veya kaldırıldı",
   "auditSignInReturnUpdate": "Oturum açma yönlendirme URI'si değiştirildi",
   "auditGitInstall": "Git sunucusu için git kurulumu",
   "auditDetailChange": "Değişti: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Yeni ad henüz kaydedilmedi. Kaydedilsin mi?",
   "workspaceNameLeaveSave": "Evet",
   "workspaceNameLeaveDiscard": "Hayır",
+  "workspaceUrlLeave": "Yeni çalışma alanı URL'si henüz kaydedilmedi. Kaydedilsin mi?",
   "workspaceNameHint_one": "Çalışma alanı adı en fazla {{count}} karakter olabilir.",
   "workspaceNameHint_other": "Çalışma alanı adı en fazla {{count}} karakter olabilir.",
   "workspaceIconHint": "Bir görsel veya emoji kullanın. Kenar çubuğunda ve bildirimlerde görünür.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} veya daha fazla uygulama yükleme isteği",
   "requestsAppRowMore_other": "{{count}} veya daha fazla uygulama yükleme isteği",
   "requestsAppRowDescription": "Sunucu yöneticileri bunları Sunucu → Uygulamalar bölümünde inceler ve yükler.",
-  "requestPage_view": "{{name}}, “{{page}}” sayfasına görüntüleme erişimi talep etti",
+  "requestPage_view": "{{name}}, “{{page}}” için erişim talep etti",
   "requestPage_comment": "{{name}}, “{{page}}” sayfasına yorum erişimi talep etti",
   "requestPage_edit": "{{name}}, “{{page}}” sayfasına düzenleme erişimi talep etti",
   "requestPage_full_access": "{{name}}, “{{page}}” sayfasına tam erişim talep etti",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Çalışma alanı ayarları değişti"
       },
+      "invite_link": {
+        "enable": "Davet bağlantısı açıldı",
+        "disable": "Davet bağlantısı kapatıldı",
+        "reset": "Davet bağlantısı yenisiyle değiştirildi"
+      },
       "connection_policies": {
         "update": "Bağlantı ilkeleri değişti"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Kişisel erişim belirteci iptal edildi"
     },
     "connection": {
+      "create": "Bağlantı eklendi",
       "disconnect": "Bağlantı kaldırıldı",
       "request": "Bağlantı üzerinden değişiklik"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Hesabınızı bu çalışma alanından kaldırırsanız, kendi sayfalarınız da dahil olmak üzere çalışma alanının içeriğine erişiminizi kaybedersiniz.",
   "memberLeaveConfirm": "Bu çalışma alanından ayrılmak istiyor musunuz?",
   "memberLeaveDetail": "Çalışma alanındaki sayfalara erişiminizi kaybedeceksiniz. Doğrudan sizinle paylaşılan sayfalar misafir olarak paylaşılmaya devam eder.",
+  "guestLeaveDetail": "Bu çalışma alanında seninle paylaşılan tüm sayfalar artık seninle paylaşılmayacak.",
   "memberLeaveManaged": "Kuruluşunuz bu çalışma alanında kimlerin bulunacağını yönetir. Sizi kaldırması için bir yöneticiye başvurun.",
   "memberLeaveAction": "Kaldır",
   "memberOwnerStays": "Bir çalışma alanının yalnızca bir sahibi olur; bu nedenle henüz sahipliği bırakamaz veya ayrılamazsınız.",

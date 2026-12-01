@@ -1,10 +1,8 @@
 package app
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -18,26 +16,29 @@ import (
 // read, the row's whole snapshot for its revision, the row's own lock route
 // and a read again — as the page's path refused the lock and named the
 // row's). PATCH /pages/{id}/metadata on a row's page goes on, inside, to its
-// row's own route for a lock, an archive, the trash, a restore or a move,
-// with the row's revision, expectedAuthorityRevision, which GET /pages/{id}
+// row's own route for a lock, an archive, the trash, a restore, a move or its
+// title (its title value), with the row's revision, expectedAuthorityRevision, which GET /pages/{id}
 // and GET /pages/{id}/lock read beside the page (authorityRevision, and the
 // row's own state, pageResponseAsItsRow): the
 // revision stays the check that no other change came between, as on the
 // row's route, whose refusals it passes on. Its icon, cover and style went on
 // there before (page_metadata_row_page.go), its favorite is the page's
-// (PUT /pages/{pageId}/favorite), and the row's routes stay as they are.
+// (PUT /pages/{pageId}/favorite), and the row's routes stay as they are. The
+// rule for every page path given a row's page is page_row_paths.go's.
 
 // rowPageChange is a change a row's own route makes: run is its handler, and
-// body what it takes beside the row's revision.
+// body what it takes beside the row's revision — but for one whose route
+// takes none (its title, a value), which the revision is held to here.
 type rowPageChange struct {
-	run  func(*core.RequestEvent) error
-	body map[string]any
+	run             func(*core.RequestEvent) error
+	body            map[string]any
+	takesNoRevision bool
 }
 
 const rowPageRevisionMessage = "A database row's page changes with its row's revision: send expectedAuthorityRevision as " +
 	"GET /pages/{id} or GET /pages/{id}/lock reads it (authorityRevision)."
 
-const rowPageOneChangeMessage = "Change a database row's page's lock, archive, trash or place one at a time, " +
+const rowPageOneChangeMessage = "Change a database row's page's title, lock, archive, trash or place one at a time, " +
 	"and its icon, cover and style in a change of their own."
 
 const rowPageRevisionConflictMessage = "The database row changed since its revision was read: read authorityRevision again " +
@@ -50,9 +51,8 @@ func changeRowPageOnItsRoutes(
 	event *core.RequestEvent, principalID string, page *core.Record, input pageMetadataInput, sent pageMetadataSentFields,
 	rooms workspaceRoomInvalidator, ygo *pocketBaseYgoPersistence,
 ) (changed bool, err error) {
-	// A title, a place among pages or a display has no row route by the page's id.
-	if sent.Title != nil && input.Title != page.GetString("title") || input.Position != nil ||
-		input.BacklinksDisplay != nil || input.PageCommentsDisplay != nil || input.InlineCommentsDisplay != nil {
+	// A place among pages or a display has no row route by the page's id.
+	if input.Position != nil || input.BacklinksDisplay != nil || input.PageCommentsDisplay != nil || input.InlineCommentsDisplay != nil {
 		return true, apiError(event, http.StatusBadRequest, errorCodeInvalidInput, rowPageMetadataRefusal)
 	}
 	authority, err := authorizeDatabaseRowOrTemplatePage(event.App, principalID, page.Id, permissionWorkspaceRead)
@@ -80,6 +80,8 @@ func changeRowPageOnItsRoutes(
 		return false, nil
 	case len(changes) > 1 || looks:
 		return true, apiError(event, http.StatusBadRequest, errorCodeInvalidInput, rowPageOneChangeMessage)
+	case changes[0].takesNoRevision && input.ExpectedAuthorityRevision != authority.AuthorityRevision:
+		return true, apiError(event, http.StatusConflict, errorCodeDatabaseRowPageConflict, rowPageRevisionConflictMessage)
 	}
 	return true, runRowPageChange(event, principalID, page.Id, input, changes[0])
 }
@@ -125,6 +127,15 @@ func rowPageChangesAsked(
 	app core.App, page *core.Record, authority databaseRowPageAuthority, input pageMetadataInput, sent pageMetadataSentFields,
 	rooms workspaceRoomInvalidator, ygo *pocketBaseYgoPersistence,
 ) (changes []rowPageChange, refusal string, err error) {
+	// Its title is its row's title value (2026-11-30: an agent renaming an
+	// item by its page's id was sent to the values route).
+	if sent.Title != nil && input.Title != page.GetString("title") {
+		title, err := rowPageTitleChange(app, authority, input, ygo)
+		if title == nil || err != nil {
+			return nil, rowPageMetadataRefusal, err
+		}
+		changes = append(changes, *title)
+	}
 	if input.IsLocked != nil && *input.IsLocked != authority.Locked {
 		changes = append(changes, rowPageChange{
 			run:  func(event *core.RequestEvent) error { return setDatabaseRowPageLock(event, rooms) },
@@ -236,26 +247,6 @@ func rowPageMoveSources(app core.App, authority databaseRowPageAuthority, parent
 	return sources, err
 }
 
-// rowRouteAnswer keeps what a row's route answered.
-type rowRouteAnswer struct {
-	header http.Header
-	status int
-	body   bytes.Buffer
-}
-
-func (answer *rowRouteAnswer) Header() http.Header { return answer.header }
-
-func (answer *rowRouteAnswer) WriteHeader(status int) {
-	if answer.status == 0 {
-		answer.status = status
-	}
-}
-
-func (answer *rowRouteAnswer) Write(data []byte) (int, error) {
-	answer.WriteHeader(http.StatusOK)
-	return answer.body.Write(data)
-}
-
 // revisionConflict is a refusal for a revision that changed meanwhile, said
 // with where to read it again.
 func (answer *rowRouteAnswer) revisionConflict() (map[string]any, bool) {
@@ -268,25 +259,15 @@ func (answer *rowRouteAnswer) revisionConflict() (map[string]any, bool) {
 }
 
 // runRowPageChange runs the change on its row's route, as if it were asked
-// there with the row's id and revision, and answers as a page metadata change
-// does: with the page as it is after it and the row's revision; the route's
-// refusal is passed on, a revision that changed meanwhile said with where to
-// read it.
+// there with the row's id and revision (askItsRowRoute), and answers as a
+// page metadata change does: with the page as it is after it and the row's
+// revision; the route's refusal is passed on, a revision that changed
+// meanwhile said with where to read it.
 func runRowPageChange(event *core.RequestEvent, principalID, pageID string, input pageMetadataInput, change rowPageChange) error {
-	change.body["expectedAuthorityRevision"] = input.ExpectedAuthorityRevision
-	raw, err := json.Marshal(change.body)
-	if err != nil {
-		return err
+	if !change.takesNoRevision {
+		change.body["expectedAuthorityRevision"] = input.ExpectedAuthorityRevision
 	}
-	request := event.Request.Clone(event.Request.Context())
-	request.Body, request.ContentLength = io.NopCloser(bytes.NewReader(raw)), int64(len(raw))
-	request.Header.Set("Content-Type", "application/json")
-	request.SetPathValue("rowId", pageID)
-	response, original := event.Response, event.Request
-	answer := &rowRouteAnswer{header: http.Header{}}
-	event.Response, event.Request = answer, request
-	err = change.run(event)
-	event.Response, event.Request = response, original
+	answer, err := askItsRowRoute(event, pageID, rowRouteRequest{run: change.run, body: change.body})
 	if answer.status == 0 {
 		return err
 	}
@@ -294,12 +275,7 @@ func runRowPageChange(event *core.RequestEvent, principalID, pageID string, inpu
 		if conflict, ok := answer.revisionConflict(); ok {
 			return event.JSON(answer.status, conflict)
 		}
-		for name, values := range answer.header {
-			event.Response.Header()[name] = values
-		}
-		event.Response.WriteHeader(answer.status)
-		_, err := event.Response.Write(answer.body.Bytes())
-		return err
+		return answer.passOn(event)
 	}
 	updated, err := event.App.FindRecordById(pagesCollection, pageID)
 	if err != nil {
@@ -314,4 +290,30 @@ func runRowPageChange(event *core.RequestEvent, principalID, pageID string, inpu
 		Page:    page,
 		Receipt: pageMetadataReceipt{MutationID: input.MutationID, Cursor: updated.GetInt("cursor")},
 	})
+}
+
+// rowPageTitleChange is a row's page's new title as its row's values route
+// writes it: its database's title value, with its spans where the change
+// sends them; nil for a template's, whose name its database's templates
+// keep.
+func rowPageTitleChange(app core.App, authority databaseRowPageAuthority, input pageMetadataInput, ygo *pocketBaseYgoPersistence) (*rowPageChange, error) {
+	if authority.Template || ygo == nil {
+		return nil, nil
+	}
+	var propertyID string
+	found, err := queryRow(app.DB().NewQuery(`SELECT [[id]] FROM {{leafen_database_properties}}
+		WHERE [[data_source_id]] = {:sourceId} AND [[type]] = 'title' LIMIT 1`).
+		Bind(dbx.Params{"sourceId": authority.DataSourceID}), &propertyID)
+	if err != nil || !found {
+		return nil, err
+	}
+	title := map[string]any{"type": "title", "value": input.Title}
+	if input.TitleSpans != nil {
+		title["spans"] = *input.TitleSpans
+	}
+	return &rowPageChange{
+		run:             writeDatabaseRowPageValues(ygo),
+		body:            map[string]any{"mutationId": input.MutationID, "values": map[string]any{propertyID: title}},
+		takesNoRevision: true,
+	}, nil
 }

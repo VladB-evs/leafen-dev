@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "Tempoh pengekalan log permintaan diubah (hari)",
   "auditRequestLogSuccessfulUpdate": "Permintaan berjaya dalam log permintaan diubah",
   "auditReadLogUpdate": "Log bacaan dihidupkan atau dimatikan",
+  "auditBackupsUpdate": "Sandaran berjadual dihidupkan atau dimatikan",
+  "auditBackupPlaceUpdate": "Lokasi sandaran diubah",
+  "auditBackupScheduleUpdate": "Jadual sandaran diubah (setiap · disimpan)",
+  "auditBackupPasswordUpdate": "Kata laluan sandaran ditetapkan atau dialih keluar",
   "auditSignInReturnUpdate": "URI ubah hala log masuk diubah",
   "auditGitInstall": "Pemasangan git untuk pelayan Git",
   "auditDetailChange": "Diubah: {{value}}",
@@ -179,6 +183,7 @@
   "workspaceNameLeave": "Nama baharu belum disimpan. Simpan?",
   "workspaceNameLeaveSave": "Ya",
   "workspaceNameLeaveDiscard": "Tidak",
+  "workspaceUrlLeave": "URL ruang kerja baharu belum disimpan lagi. Simpan?",
   "workspaceNameHint_other": "Nama ruang kerja boleh mempunyai paling banyak {{count}} aksara",
   "workspaceIconHint": "Gunakan imej atau emoji. Ia dipaparkan di bar sisi dan dalam pemberitahuan.",
   "instanceAdminBadge": "Admin pelayan",
@@ -1176,7 +1181,7 @@
   "requestsAppRow_other": "{{count}} permintaan untuk memasang apl",
   "requestsAppRowMore_other": "{{count}} atau lebih permintaan untuk memasang apl",
   "requestsAppRowDescription": "Pentadbir pelayan akan menyemak dan memasangnya dalam Pelayan → Apl.",
-  "requestPage_view": "{{name}} meminta akses lihat kepada “{{page}}”",
+  "requestPage_view": "{{name}} meminta akses kepada “{{page}}”",
   "requestPage_comment": "{{name}} meminta akses komen untuk “{{page}}”",
   "requestPage_edit": "{{name}} meminta akses edit untuk “{{page}}”",
   "requestPage_full_access": "{{name}} meminta akses penuh untuk “{{page}}”",
@@ -1563,6 +1568,11 @@
       "settings": {
         "update": "Tetapan ruang kerja diubah"
       },
+      "invite_link": {
+        "enable": "Pautan jemputan dihidupkan",
+        "disable": "Pautan jemputan dimatikan",
+        "reset": "Pautan jemputan diganti dengan yang baharu"
+      },
       "connection_policies": {
         "update": "Dasar sambungan diubah"
       },
@@ -1645,6 +1655,7 @@
       "revoke": "Token akses peribadi dibatalkan"
     },
     "connection": {
+      "create": "Sambungan ditambah",
       "disconnect": "Sambungan dialih keluar",
       "request": "Perubahan melalui sambungan"
     },
@@ -2222,6 +2233,7 @@
   "memberLeaveWorkspaceDesc": "Mengalih keluar akaun anda daripada ruang kerja ini akan menghilangkan akses anda kepada kandungannya, termasuk halaman anda sendiri.",
   "memberLeaveConfirm": "Keluarkan diri anda daripada ruang kerja ini?",
   "memberLeaveDetail": "Anda akan kehilangan akses kepada halaman ruang kerja. Halaman yang dikongsi secara langsung dengan anda akan kekal dikongsi, sebagai tetamu.",
+  "guestLeaveDetail": "Setiap halaman dalam ruang kerja ini yang dikongsi dengan anda tidak lagi dikongsi dengan anda.",
   "memberLeaveManaged": "Organisasi anda menguruskan siapa yang berada dalam ruang kerja ini. Minta pentadbir mengalih keluar anda.",
   "memberLeaveAction": "Alih keluar",
   "memberOwnerStays": "Ruang kerja hanya mempunyai seorang pemilik, jadi anda belum boleh melepaskan peranan atau keluar.",

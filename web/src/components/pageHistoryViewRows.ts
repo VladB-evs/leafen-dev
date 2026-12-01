@@ -1,0 +1,43 @@
+import type { GraphProperty } from "@/contentGraph";
+import type { PageHistoryRowMark } from "@/lib/pageHistoryChanges";
+import type { DbView, Page } from "@/lib/types";
+import type { PageHistoryDatabase, PageHistoryDatabaseView } from "@/pageHistoryWire.generated";
+import { nativeBoardQueryBounds } from "./database/boardViewModel";
+import { galleryPresentationProperty } from "./database/galleryViewModel";
+import { applyView } from "./database/query";
+
+/** A version's properties as the database's own (GraphProperty), which its live views read. */
+export function pageHistoryGraphProperties(database: PageHistoryDatabase): GraphProperty[] {
+  return (database.properties ?? []).map((property, index) => ({
+    id: property.id, dataSourceId: database.dataSourceId ?? "", type: property.type as GraphProperty["type"], name: property.name,
+    position: String(index).padStart(4, "0"), config: property.config,
+  }) as GraphProperty);
+}
+
+/**
+ * A version's rows as its view shows them: those its filters keep, in the
+ * order its sorts give, as the view then kept them (the history's view
+ * settings), as Notion's preview draws a version's view (seen 2026-11-30 in
+ * two tabs: a list sorted by a number ascending in that version and in its
+ * own order in the one before, and one filtered to numbers over 5 leaving
+ * out the row of 1). A view with neither, or one the query can't read,
+ * shows them in their order.
+ */
+export function pageHistoryViewRows(database: PageHistoryDatabase, view: PageHistoryDatabaseView | undefined,
+  marks: readonly PageHistoryRowMark[]): readonly PageHistoryRowMark[] {
+  const config = view?.display;
+  if (!view || !config || !(Array.isArray(config.sorts) && config.sorts.length || config.filters || config.filterGroup)) return marks;
+  const properties = pageHistoryGraphProperties(database).map(galleryPresentationProperty);
+  const titleId = properties.find((property) => property.type === "title")?.id ?? "";
+  const pages = marks.map((mark) => ({
+    id: mark.row.id, title: String(mark.row.values[titleId]?.value ?? ""), databaseId: database.dataSourceId ?? "",
+    properties: Object.fromEntries(Object.entries(mark.row.values).map(([id, cell]) => [id, cell?.value])),
+  }) as unknown as Page);
+  const shown = { id: view.id ?? "", databaseId: database.dataSourceId ?? "", name: view.name, type: view.type, config, position: 0 } as unknown as DbView;
+  try {
+    const byId = new Map(marks.map((mark) => [mark.row.id, mark]));
+    return applyView(pages, properties, shown, {}, {}, nativeBoardQueryBounds).flatMap((page) => byId.get(page.id) ?? []);
+  } catch {
+    return marks;
+  }
+}

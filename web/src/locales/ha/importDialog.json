@@ -1,6 +1,12 @@
 {
   "title": "Shigo da",
   "close": "Rufe shigo da",
+  "newPageQuestion": {
+    "title": "A kawo shi a matsayin sabon shafi?",
+    "body": "Fayiloli ba sa shiga kai tsaye cikin shafin database, don haka suna shigowa a matsayin sabon shafi.",
+    "yes": "E, ci gaba",
+    "here": "Shigo da shi a nan"
+  },
   "navAria": "Tushen shigo da",
   "file": "Fayil",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "toshe {{blocks}}",
     "scanContinues": "Ana iya rufe wannan taga. Leafen yana ci gaba da karanta Notion; sake buɗe shi don ganin abubuwan da za su motsa.",
     "scanFailed": "Karanta Notion ya tsaya. A duba haɗin sannan a sake farawa.",
+    "stopScan": "Dakatar da bincike",
+    "scanStopped": "Ka dakatar da binciken.",
+    "scanStoppedLead": "Don motsa wasu shafuka ko database kawai, koma baya ka zaɓe su: bincike yana samun su ko yaya zurfinsu, kuma binciken yana karanta waɗannan kawai.",
+    "scanStoppedAgent": "Faɗa wa agent ɗinka shafuka ko database da za a motsa: zai sake farawa da waɗannan kawai, kuma binciken yana karanta su kawai.",
     "reading": "Ana karanta daftarin…",
     "draftTitle": "Shigo da kamar yake",
     "draftLead": "Ana shigo da komai kamar yadda yake a Notion. Duba abin da zai motsa da inda zai je.",
@@ -802,6 +812,7 @@
     "findMore": "Manhajojin da ke ƙaura daga wasu kayan aiki",
     "findFirst": "Manhajojin da ke ƙaura daga kayan aiki kamar Obsidian",
     "scanning": "Ana karanta fakitin {{name}}…",
+    "scanContinues": "Za ka iya rufe wannan taga. Leafen yana ci gaba da karanta fakitin {{name}}; sake buɗe shi don ganin abin da zai motsa.",
     "scanFailed": "An daina karanta fakitin. Sake aika shi daga manhajar.",
     "draftLead": "Yana matsar da komai kamar yadda ya zo daga {{name}}. Duba abin da zai motsa da inda zai je.",
     "filesSkipped_one": "Ba a iya matsar da fayil {{count}} ba.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "ana kwafa fayil {{count}} daga {{name}}",
     "phaseCopying_other": "ana kwafa fayiloli {{count}} daga {{name}}",
     "phaseChangesLater": "Duk abin da ke cikin ƙaurar da aka gama ta ƙarshe ({{time}}) yana nan; idan karatu ya ƙare, sai abin da ya canza a {{name}} kawai zai canza.",
+    "phaseVerifying": "Ana kwatanta shi da {{name}}…",
+    "retryGoesOn": "Sake gwadawa zai ci gaba daga wannan mataki, kuma ba za a sake karanta kome kafinsa daga {{name}} ba.",
+    "canceledLead": "Abin da ya yi ya zuwa yanzu ba ya bayyana a wurin aiki. Sake shigo da shi yana sake karanta {{name}} daga farko kuma ba ya sake yin abin da ya riga ya motsa sau biyu.",
+    "canceledAgainLead": "Abin da gudanarwar da ta gabata ta motsa yana nan a wurin aiki. Shafuka da blocks ɗin da wannan gudanarwar ta riga ta daidaita da {{name}} suna nan kamar yadda ta canza su, kuma shafukan da take yin ba sa bayyana. Sake shigo da shi yana sake karanta {{name}} daga farko kuma ba ya sake yin abin da ya riga ya motsa sau biyu.",
+    "stages": {
+      "read": "karanta {{name}}",
+      "rerun": "saka da cire blocks ɗin da aka motsa ko goge a {{name}}",
+      "verify": "duba shi da {{name}}",
+      "finish": "kammala samfura da tarihin layuka"
+    },
     "failure": {
       "file": "Ba a iya kwafa wani fayil daga {{name}} ba. Sake gwadawa; idan ya ci gaba da gazawa, bar fayil ɗin sannan a sake aika shi daga manhajar.",
       "people": "Daidaita mutanen {{name}} da mambobi ya tsaya. Sake gwadawa daga Saituna → Shigo da."

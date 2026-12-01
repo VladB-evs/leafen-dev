@@ -194,8 +194,12 @@ func memoMentionCloser(pageClosed func(pageID string) bool, app core.App) search
 
 // pageRecordExists reports a page, a database page among them, by its ID;
 // one it fails to look for counts as there. A page deleted for good is gone
-// for every reader at once (page_deletion_hold.go), its 30 days held or not,
-// so a mention of it, or of a page under it, is "찾을 수 없음" too.
+// for every reader at once (page_deletion_hold.go) — in its 30 days, and
+// while its deletion job takes it away after them or purged at once — so a
+// mention of it, or of a page or database page under it, is "찾을 수 없음"
+// too, by the fence a list leaves it out by (pageNotHeldForDeletionSQL): a
+// page purged at once read closed, "사용 권한 없음", for the seconds its job
+// ran (2026-11-30).
 func pageRecordExists(app core.App, pageID string) bool {
 	workspace := ""
 	if err := app.DB().NewQuery(`SELECT [[workspace]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
@@ -209,9 +213,14 @@ func pageRecordExists(app core.App, pageID string) bool {
 	return err != nil || shown > 0
 }
 
-// mcpDatabaseHolderPageID is the page holding a database, "" for none; a
-// data source's mention, named by the source's address, stands as the page
-// holding the source's database does (data_source_mentions.go).
+// mcpDatabaseHolderPageID is the page holding a database, "" for none — one
+// deleted for good from the trash, in its 30 days, too, missing as one
+// purged is (database_mention_held.go); one deleted from its page, in the
+// trash, stands by the page it left, as one whose block is in the trash
+// does, the page its preview and its address open it alone on
+// (deleted_database_opened_alone.go); a data source's mention, named by the
+// source's address, stands as the page holding the source's database does
+// (data_source_mentions.go).
 func mcpDatabaseHolderPageID(app core.App, databaseID string) string {
 	// dropped read: a reader's mention, unread, reads as one of no page —
 	// closed to them, never opened wider; a write reads it apart
@@ -228,10 +237,15 @@ func mcpDatabaseHolderPageIDRead(app core.App, databaseID string) (string, error
 	}
 	pageID := ""
 	_, err := queryRow(app.DB().NewQuery(`
-		SELECT [[page_id]] FROM {{leafen_database_containers}}
-		WHERE [[id]] = {:id} AND [[kind]] = 'source' LIMIT 1
+		SELECT [[container]].[[page_id]] FROM {{leafen_database_containers}} AS [[container]]
+		WHERE [[container]].[[id]] = {:id} AND [[container]].[[kind]] = 'source'
+			AND NOT `+databaseHeldSQL("[[container]].[[id]]")+` LIMIT 1
 	`).Bind(dbx.Params{"id": databaseID}), &pageID)
-	return pageID, err
+	if err != nil || pageID != "" {
+		return pageID, err
+	}
+	deleted, err := deletedDatabaseAddressRecord(app, databaseID)
+	return deleted.PageID, err
 }
 
 // mcpCellAsRead is a title or text cell as an agent reads it: its words

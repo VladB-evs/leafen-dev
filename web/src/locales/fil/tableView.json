@@ -148,6 +148,8 @@
   "selectAllRows": "Piliin ang lahat ng row",
   "moveSelectedToTrash": "Ilipat sa Basurahan",
   "deletePropertyConfirm": "Burahin ang property na ito mula sa {{database}}? Mawawala ito sa lahat ng view.",
+  "deleteVerificationPairConfirm": "Burahin ang property na ito mula sa {{database}}? Kasama ring mabubura ang kapareha nitong {{other}}.",
+  "deleteVerificationPairAction": "Burahin pareho",
   "deleteRelatedPropertyBoth": "Burahin ang kaugnay na property",
   "deleteRelatedPropertyBothDetail": "Mabubura rin ang kaugnay nitong property sa {{database}}.",
   "deleteRelatedPropertyOnly": "Burahin lang ang property na ito",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Isang ID property lang ang puwede sa bawat database"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Hindi tumatanggap ng ID property ang mga wiki."
   }
 }

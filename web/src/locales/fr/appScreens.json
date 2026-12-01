@@ -371,6 +371,8 @@
     "unsaved": "Pas encore enregistré",
     "notSaved": "Impossible d’enregistrer",
     "notSavedNotice": "Impossible d’enregistrer le fichier. Réessayez.",
+    "printFailed": "Impossible d’imprimer. Réessayez.",
+    "downloadFailed": "Impossible de télécharger le fichier. Réessayez.",
     "savedAsHwpx": "Ce fichier HWP n’a pas pu être réécrit dans son intégralité, il a donc été enregistré au format HWPX.",
     "noEditor": "L’éditeur n’a pas pu démarrer ici, le document s’affiche donc en lecture seule.",
     "touch": "Sur un écran tactile, le document s’affiche d’abord en lecture seule.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — les exportations ENEX des carnets de notes",
       "item2": "Logseq — un dossier de graphe, au format ZIP",
       "item3": "SiYuan — le dossier data ou l’exportation .sy.zip d’un carnet de notes",
-      "item4": "Outils Markdown — les exportations Markdown de Bear, Joplin, Craft, Roam et d’autres"
+      "item4": "Outils Markdown — un coffre Obsidian, ou les exportations Markdown de Bear, Joplin, Craft, Roam et d’autres"
     },
     "markdownPick": "Charger une exportation Markdown (.zip)",
-    "markdownLead": "Exportez vos notes au format Markdown (Bear : Exporter les notes › Markdown ou TextBundle ; Joplin : Exporter › MD ; Craft : Exporter › Markdown ; Roam : Tout exporter › Markdown), compressez le dossier en ZIP et sélectionnez-le.",
+    "markdownLead": "Pour un coffre Obsidian, compressez le dossier du coffre en ZIP et sélectionnez-le. Pour les autres outils, exportez vos notes en Markdown (Bear : Exporter les notes › Markdown ou TextBundle ; Joplin : Exporter › MD ; Craft : Exporter › Markdown ; Roam : Tout exporter › Markdown), compressez le dossier en ZIP et sélectionnez-le.",
     "markdownReading": "Lecture des notes… {{done}} sur {{total}}",
     "markdownAgain": "Cette exportation a déjà été déplacée ici : seules les modifications depuis cette date seront importées.",
     "noMarkdown": "Aucune note Markdown (.md) dans ce fichier ZIP.",
@@ -626,6 +628,7 @@
     "notSaved": "Impossible d’enregistrer",
     "notSavedNotice": "Impossible d’enregistrer le fichier. Réessayez.",
     "printFailed": "Impossible d’imprimer",
+    "downloadFailed": "Impossible de télécharger",
     "openElsewhere": "Les autres fichiers s’ouvrent depuis leur page : cette fenêtre ne modifie que le fichier ouvert ici.",
     "exportElsewhere": "Impossible d’exporter d’autres formats depuis ici. Téléchargez le fichier depuis sa page ou imprimez-le pour le conserver au format PDF."
   },

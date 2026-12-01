@@ -39,10 +39,11 @@ import {
 import type { DatabasePropertyEditing } from "./DatabasePropertyEditPanel";
 import type { DatabaseViewOpenMode } from "./DatabaseView";
 import { DatabaseRowPage } from "./DatabaseRowPage";
-import { DatabaseTaskRowsContext, rowPageUntitledName } from "./untitledRowName"; import { DatabaseStructureLockContext } from "./databaseStructureLock";
+import { DatabaseTaskRowsContext, rowPageUntitledName } from "./untitledRowName";
+import { DatabaseStructureLockContext } from "./databaseStructureLock";
 import { CellCommentsProvider } from "./CellComments";
 import { rowPagePresentationSaver, rowPageStyle } from "./rowPageStyleSave";
-import { newRowPageProperty } from "./rowPagePropertyAdd";
+import { newRowPageProperty, WIKI_NEW_PROPERTY_SETTINGS } from "./rowPagePropertyAdd";
 import { galleryPresentationPage, galleryPresentationProperty } from "./galleryViewModel";
 import type { PropertyCellEnvironment } from "./propertyCellTypes";
 import type { PropertyValueReadContext } from "./PropValue";
@@ -76,13 +77,12 @@ import { readRowPageWithKept, rowPageInPlaceWithKept, sendRowValues } from "@/li
 import { HANDED_PAGE_READ_AFTER_MS, rowPageHandedOver } from "@/lib/rowPageHandoff";
 import { useReadAgainWhenAnswered } from "@/lib/unansweredRead";
 import { holdTypedRowValue } from "@/lib/rowValuesTyped";
-import { RowPageUnavailable } from "./RowPageUnavailable"; import { RowPageReading } from "./RowPageReading";
+import { RowPageUnavailable } from "./RowPageUnavailable";
+import { RowPageReading } from "./RowPageReading";
 import { PageMoveKey, RowPeekAddTo } from "./RowPeekAddTo";
 import type { MovePopoverAnchor } from "../movePopoverPlacement";
 import { PageLayoutTabHolderContext } from "./pageLayoutTabEnvironment";
-import { standaloneRowPages } from "./standaloneRowPages";
-
-const standaloneSchemaReadOwner = Object.freeze({ request: () => false, retire: () => {} });
+import { standaloneRowPages, useStandaloneSchemaReadOwner } from "./standaloneRowPages";
 
 /** The properties a row page read carries, as the row page draws them. */
 export function standaloneRowProperties(snapshot: DatabaseRowPageSnapshot): GraphProperty[] {
@@ -266,6 +266,7 @@ export function StandaloneRowPage({
     shownTo.current?.({ workspaceId: snapshot.workspaceId, title, inTrash: Boolean(snapshot.row.trashedAt), parentId: snapshot.row.containerPageId });
   }, [peek, rowFavicon, rowId, snapshot, valueRow]);
   const relationRows = useStandaloneRelationRows(session, snapshot?.row.containerPageId, snapshot?.workspaceId);
+  const schemaReadOwner = useStandaloneSchemaReadOwner(properties, relationRows);
   // One read of the row's values for its page and for what shows it elsewhere
   // (the page layout builder's preview): its related databases' pages and
   // properties with it, so a rollup reads the same in both.
@@ -278,10 +279,10 @@ export function StandaloneRowPage({
     // The rows its read names, each in its database as a view holds it, and the row itself (standaloneRowPages.ts).
     pagesById: standaloneRowPages(snapshot, valueRow, relationRows.pagesById),
     propsByDatabaseId: { ...relationRows.propertiesByDataSourceId, [snapshot.row.dataSourceId]: properties.map(galleryPresentationProperty) },
-    schemaReadOwner: standaloneSchemaReadOwner,
+    schemaReadOwner,
     snapshotIdentity: snapshot.snapshotIdentity,
     userId: session.user.id,
-  } : null, [properties, relationRows.hydratedIds, relationRows.pagesById, relationRows.propertiesByDataSourceId, session.user.id, snapshot, valueRow]);
+  } : null, [properties, relationRows.hydratedIds, relationRows.pagesById, relationRows.propertiesByDataSourceId, schemaReadOwner, session.user.id, snapshot, valueRow]);
 
   // The page's other properties save as their cells do, through the row
   // page's values; a person picks from the organization's people. An option
@@ -310,8 +311,12 @@ export function StandaloneRowPage({
         // link it drew, said so with a step back as a table's cell does — this page's, while it is shown
         // (sayDependencyShift) — and left those this person may not change, which the notice adds.
         const command = response.dependencyShifts ? response.dateCommand : undefined;
-        if (response.dependencyShifts || response.dependencyShiftsDenied) sayDependencyShift({ notify, pageId: snapshot.row.id, count: response.dependencyShifts ?? 0, tasks: response.dependencyShiftTasks, denied: response.dependencyShiftsDenied,
-          step: command ? { key: `${response.containerPageId}/${command}`, shown: isCurrent, back: () => writeDatabaseRowPageValues(session, snapshot.row.id, { mutationId: newId(), values: {}, restoreDateCommand: command })
+        if (response.dependencyShifts ||
+          response.dependencyShiftsDenied) sayDependencyShift({ notify, pageId: snapshot.row.id,
+            count: response.dependencyShifts ?? 0, tasks: response.dependencyShiftTasks, denied: response.dependencyShiftsDenied,
+          step: command ? { key: `${response.containerPageId}/${command}`, shown: isCurrent,
+            back: () => writeDatabaseRowPageValues(session, snapshot.row.id,
+              { mutationId: newId(), values: {}, restoreDateCommand: command })
             .then(() => undefined, (error: unknown) => notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error")).finally(() => load()) } : undefined });
         return true;
       }).catch((error) => {
@@ -340,7 +345,11 @@ export function StandaloneRowPage({
       });
       return send(propertyId, written, options, read, withdraw, typed).then(() => undefined);
     };
-    writeRowTitleAsRead.current = (property, value, spans, read) => save(property.id, property.type, value, spans, read ? { type: property.type, value: read.title, ...(read.spans?.length ? { spans: read.spans.map((span) => ({ ...span })) } : {}) } : undefined);
+    writeRowTitleAsRead.current = (property, value, spans,
+      read) => save(property.id, property.type, value, spans,
+        read ? { type: property.type, value: read.title,
+          ...(read.spans?.length ? { spans: read.spans.map((span) => ({ ...span })) } : {}) } :
+          undefined);
     return {
       snapshot: {
         fileDropBounds: FILE_DROP_BOUNDS,
@@ -535,8 +544,11 @@ export function StandaloneRowPage({
     notifications, publish: setSnapshot, onFavorite: changeFavorite,
     onLeave: () => { if (snapshot) pushRoute(pageHref(snapshot.row.containerPageId)); else onClose(); }, docked: !peek,
   });
-  const sidePanel = useRowPageDockedPanel({ rowId, whole: !peek && !snapshot?.template, read: Boolean(snapshot), keep: true, updates: { open: rowMenu.analyticsShown, show: () => rowMenu.openRowUpdates?.(rowId), close: rowMenu.closeAnalytics },
-    all: { open: Boolean(comments?.detail?.all), show: () => setComments({ detail: { pageId: rowId, all: true } }), close: () => setComments((open) => open?.detail?.all ? null : open) } }), analyticsDocked = sidePanel.docked;
+  const sidePanel = useRowPageDockedPanel({ rowId, whole: !peek && !snapshot?.template, read: Boolean(snapshot), keep: true,
+    updates: { open: rowMenu.analyticsShown, show: () => rowMenu.openRowUpdates?.(rowId), close: rowMenu.closeAnalytics },
+    all: { open: Boolean(comments?.detail?.all), show: () => setComments({ detail: { pageId: rowId, all: true } }),
+      close: () => setComments((open) => open?.detail?.all ? null : open) } }),
+    analyticsDocked = sidePanel.docked;
 
   async function copyLink() {
     setActions(null);
@@ -596,13 +608,17 @@ export function StandaloneRowPage({
     onLock: (locked: boolean) => changeLock(() => setDatabaseRowPageLock(session, rowId, {
       locked, expectedAuthorityRevision: (latestSnapshot.current ?? snapshot).row.authorityRevision,
     }), t("toast.couldntChangePageLock")),
-    onLockForMe: (unlocked: boolean) => void changeLock(() => lockForMeShownFirstIn(setSnapshot, rowId, unlocked, () => setDatabaseRowPageLockForMe(session, rowId, { unlocked })), t("toast.couldntChangeLockForMe")),
+    onLockForMe: (unlocked: boolean) => void changeLock(() => lockForMeShownFirstIn(setSnapshot, rowId, unlocked, (input) => setDatabaseRowPageLockForMe(session, rowId, input)), t("toast.couldntChangeLockForMe")),
   } : undefined;
   // The database its template band names, not the page holding an inline one.
   const band = templateBandDatabase(database, pathDatabase ?? undefined, snapshot.workspaceId), templateProps = { session, pageId: snapshot.row.containerPageId, dataSourceId: snapshot.row.dataSourceId,
-    ...band, properties, propertyCells: { environment: propertyCellEnvironment, valueContext: propertyValueContext }, workspaceId: snapshot.workspaceId, onCommitProperties: propertyEditing?.onCommitProperties };
+    ...band, properties, propertyCells: { environment: propertyCellEnvironment, valueContext: propertyValueContext },
+    workspaceId: snapshot.workspaceId, onCommitProperties: propertyEditing?.onCommitProperties };
   // A template at its own address opens whole as its database's templates open it (StandaloneRowTemplates), its layout builder over it, leaving for its database once gone.
-  if (snapshot.template && !aloneBlockId) return <><StandaloneRowTemplates key={rowId} {...templateProps} whole={rowId} writable={canWrite && snapshot.databaseWritable !== false && !snapshot.holderLocked}
+  if (snapshot.template &&
+    !aloneBlockId) return <>
+      <StandaloneRowTemplates key={rowId} {...templateProps} whole={rowId}
+        writable={canWrite && snapshot.databaseWritable !== false && !snapshot.holderLocked}
     pathDatabase={pathDatabase ?? undefined} onLeave={() => pushRoute(pathDatabase?.href ?? pageHref(snapshot.row.containerPageId))} />{layoutBuilder}</>;
   const templates = templatesWritable ? <StandaloneRowTemplates {...templateProps} /> : null;
   if (aloneBlockId) {
@@ -638,7 +654,7 @@ export function StandaloneRowPage({
         propertyCellEnvironment={editable ? propertyCellEnvironment : undefined}
         propertyEditing={propertyEditing}
         onAddProperty={propertyEditing ? (type: PropertyType, name?: string, icon?: string) => {
-          const property = newRowPageProperty(type, snapshot.row.dataSourceId, properties, name, icon);
+          const property = newRowPageProperty(type, snapshot.row.dataSourceId, properties, name, icon, snapshot.wiki ? WIKI_NEW_PROPERTY_SETTINGS : undefined);
           void propertyEditing.onCommitProperties([property]);
           return property.id;
         } : undefined}
@@ -656,7 +672,9 @@ export function StandaloneRowPage({
         bodyReadOnly={!editable}
         onCreateTemplate={templatesWritable ? () => void requestDatabaseTemplate(snapshot.row.dataSourceId) : undefined}
         topBar={{
-          onCopyLink: () => void copyLink(), onFavorite: (favorite) => void changeFavorite(favorite), lock, ...rowMenu.topBarUpdates(snapshot.row.id, analyticsDocked), onClosePanel: sidePanel.onClosePanel, discussionsDocked: sidePanel.discussionsDocked,
+          onCopyLink: () => void copyLink(), onFavorite: (favorite) => void changeFavorite(favorite), lock,
+          ...rowMenu.topBarUpdates(snapshot.row.id, analyticsDocked), onClosePanel: sidePanel.onClosePanel,
+          discussionsDocked: sidePanel.discussionsDocked,
           ...(peek ? { onChangeMode: peek.onOpenMode } : {}),
         }} />
       {comments ? (
@@ -672,7 +690,10 @@ export function StandaloneRowPage({
           onStatus={(message) => notify(message, "error")} />
       ) : null}
       {actions && pageMenu ? pageMenu(actions.anchor, () => setActions(null), { canEdit: editable, suggesting: actions.extras.suggesting,
-        openUpdates: rowMenu.topBarUpdates(snapshot.row.id, analyticsDocked).onOpenUpdates, style: editable ? { value: rowPageStyle(snapshot.row), onChange: (change) => void changePresentation(change) } : undefined }) : null}
+        openUpdates: rowMenu.topBarUpdates(snapshot.row.id, analyticsDocked).onOpenUpdates,
+        style: editable ? { value: rowPageStyle(snapshot.row), onChange: (change) => void changePresentation(change) } :
+          undefined }) :
+        null}
       {rowMenu.rowPageActionsMenu}
       {rowMenu.rowContextMenu}
       {/* On its own page ⌘⇧P moves it as its "⋯ › 옮기기" does; a peek's bar holds its own (DatabaseRowPage). */}

@@ -16,7 +16,9 @@ import (
 // administrator made with a name alone, who has no password, is never kept
 // out of their own server once every sign-in they had is gone: a device
 // still signed in makes a one-time code that signs another in; an agent
-// they connected approves the code a signed-out sign-in screen shows; and on
+// they connected approves the code a signed-out sign-in screen shows, and
+// that screen signs in once the number the approval gave is entered there;
+// and on
 // the server's own computer, `leafen setup link` and `leafen account
 // device-code` give a one-time code. Each code signs one device in, once,
 // and a sign-out is a sign-out.
@@ -42,7 +44,7 @@ func TestAdministratorGetsBackIn(t *testing.T) {
 	t.Run("ApprovedByTheirAgent", func(t *testing.T) {
 		session := connectMCP(t, mcpURL, agentKey)
 		declined := askAgentSignIn(t, s)
-		if status := approveSignIn(t, session, declined.Code, true); status != "declined" {
+		if status, _ := approveSignIn(t, session, declined.Code, true); status != "declined" {
 			t.Fatalf("declining the sign-in answered %q", status)
 		}
 		if waits := pollAgentSignIn(t, s, declined.Token); waits.status != http.StatusOK || waits.wait != "declined" {
@@ -52,16 +54,20 @@ func TestAdministratorGetsBackIn(t *testing.T) {
 		if waits := pollAgentSignIn(t, s, asked.Token); waits.wait != "pending" {
 			t.Fatalf("before its agent approved it, the screen's poll answered %d %q", waits.status, waits.wait)
 		}
-		if status := approveSignIn(t, session, asked.Code, false); status != "approved" {
-			t.Fatalf("approving the sign-in answered %q", status)
+		status, number := approveSignIn(t, session, asked.Code, false)
+		if status != "approved" || len(number) != 6 {
+			t.Fatalf("approving the sign-in answered %q with a number of %d digits", status, len(number))
 		}
-		signedIn := pollAgentSignIn(t, s, asked.Token)
+		if waits := pollAgentSignIn(t, s, asked.Token); waits.status != http.StatusOK || waits.wait != "approved" || waits.token != "" {
+			t.Fatalf("the approval alone answered the screen's poll %d %q (a sign-in given: %t)", waits.status, waits.wait, waits.token != "")
+		}
+		signedIn := confirmAgentSignIn(t, s, asked.Token, number)
 		if signedIn.status != http.StatusCreated || signedIn.token == "" {
-			t.Fatalf("the approved screen's poll answered %d %q", signedIn.status, signedIn.wait)
+			t.Fatalf("the approved screen's number answered %d %q", signedIn.status, signedIn.wait)
 		}
 		wantAdministrator(t, s, accessPerson{name: "the agent's sign-in", token: signedIn.token})
-		if again := pollAgentSignIn(t, s, asked.Token); again.token != "" {
-			t.Fatal("the approved request signed a second device in")
+		if again := confirmAgentSignIn(t, s, asked.Token, number); again.token != "" {
+			t.Fatal("the approved request's number signed a second device in")
 		}
 		signOutDevice(t, s, accessPerson{name: "the agent's sign-in", token: signedIn.token})
 	})
@@ -171,9 +177,23 @@ func pollAgentSignIn(t *testing.T, s *accessSite, secret string) signInPoll {
 	return signInPoll{status: answer.status, wait: read.Status, token: read.Token}
 }
 
+// confirmAgentSignIn is what the screen's number answered: its sign-in, or
+// why not.
+func confirmAgentSignIn(t *testing.T, s *accessSite, secret, number string) signInPoll {
+	t.Helper()
+	answer := s.call(t, "", http.MethodPost, "/auth/agent-sign-in/confirm", map[string]any{"token": secret, "number": number})
+	var read struct {
+		Status string `json:"status"`
+		Token  string `json:"token"`
+	}
+	_ = json.Unmarshal(answer.raw, &read)
+	return signInPoll{status: answer.status, wait: read.Status, token: read.Token}
+}
+
 // approveSignIn approves, or declines, a screen's code as the agent does
-// once its person gave it the code, and answers the tool's status.
-func approveSignIn(t *testing.T, session *mcp.ClientSession, code string, decline bool) string {
+// once its person gave it the code, and answers the tool's status and,
+// approved, the number the screen takes.
+func approveSignIn(t *testing.T, session *mcp.ClientSession, code string, decline bool) (string, string) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), requestWait)
 	defer cancel()
@@ -194,9 +214,10 @@ func approveSignIn(t *testing.T, session *mcp.ClientSession, code string, declin
 	}
 	var answer struct {
 		Status string `json:"status"`
+		Number string `json:"number"`
 	}
 	if err := json.Unmarshal(raw, &answer); err != nil {
 		t.Fatalf("leafen_sign_in_requests answered %s: %v", raw, err)
 	}
-	return answer.Status
+	return answer.Status, answer.Number
 }

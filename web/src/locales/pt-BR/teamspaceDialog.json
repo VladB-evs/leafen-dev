@@ -64,7 +64,6 @@
     "defaultRequired": "Um espaço de trabalho deve manter pelo menos um espaço de equipe padrão.",
     "conflict": "O espaço de equipe mudou nesse meio tempo. Verifique e tente novamente."
   },
-  "defaultMembers": "Todos no espaço de trabalho estão no espaço de equipe padrão, então ninguém pode ser removido dele.",
   "memberList": {
     "search": "Buscar membros",
     "add": "Adicionar membros",
@@ -75,6 +74,15 @@
     "memberRole": "Membro do espaço de equipe",
     "memberRoleDescription": "Abre as páginas do espaço de equipe, mas não pode alterar as configurações.",
     "remove": "Remover",
+    "removeDefault": "Não é possível remover membros de um espaço de equipe padrão.",
+    "demoteOnlyOwner": "Defina outra pessoa como proprietária antes de se rebaixar para membro",
+    "pageRole": "Acesso à página",
+    "pageRoleTip": "Define o que esta pessoa pode fazer em cada página do espaço de equipe.",
+    "pageRoleMenu": "Acesso dela às páginas",
+    "pageRoleDefault": "Padrão",
+    "pageRoleBelow": "Nenhum membro pode ter menos acesso do que os membros do espaço de equipe. Diminua o acesso dos membros primeiro para conceder esta opção.",
+    "customRole": "Personalizado",
+    "pageRoleQuestion": "Alterar o acesso de {{name}} às páginas do espaço de equipe?",
     "removeQuestion": "Remover {{name}} de {{teamspace}}?",
     "removeQuestionDetail": "As páginas do espaço de equipe cujo compartilhamento não está vinculado mantêm as próprias configurações.",
     "dropOwnConfirm": "Deixar de ser proprietário deste espaço de equipe? Depois disso, você não poderá editar as configurações nem as permissões dele.",
@@ -158,6 +166,7 @@
     "everyoneCreateTitle": "Permitir que todos os membros do espaço de trabalho criem espaços de equipe?",
     "confirm": "Confirmar"
   },
+  "pageRoleRaise": "Aumentar o acesso dos membros elimina o acesso separado dos membros que ficarem abaixo desse nível. Deseja continuar?",
   "roleRows": {
     "owner": "Proprietários de espaços de equipe",
     "member": "Membros do espaço de equipe",

@@ -220,7 +220,7 @@ export function usePageBodyEditing(input: {
     graph,
     graphStore,
     graphRevision,
-    onGraph: setGraph,
+    onGraph: graphStore?.forPage(pageId) ?? setGraph, // read as the page's (holdingPageOf)
     onCanEdit: reportCanEdit,
     onBusy: reportBusy,
     onCanSuggest: setGraphCanSuggest,

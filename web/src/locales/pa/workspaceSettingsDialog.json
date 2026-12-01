@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "ਬੇਨਤੀ ਲੌਗ ਸੰਭਾਲ ਅਵਧੀ ਬਦਲੀ (ਦਿਨ)",
   "auditRequestLogSuccessfulUpdate": "ਬੇਨਤੀ ਲੌਗ ਦੀਆਂ ਸਫਲ ਬੇਨਤੀਆਂ ਬਦਲੀਆਂ",
   "auditReadLogUpdate": "ਪੜ੍ਹਤ ਲੌਗ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕੀਤਾ ਗਿਆ",
+  "auditBackupsUpdate": "ਸ਼ਡਿਊਲ ਬੈਕਅੱਪ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕੀਤੇ ਗਏ",
+  "auditBackupPlaceUpdate": "ਬੈਕਅੱਪ ਥਾਂ ਬਦਲੀ ਗਈ",
+  "auditBackupScheduleUpdate": "ਬੈਕਅੱਪ ਸ਼ਡਿਊਲ ਬਦਲਿਆ (ਹਰ · ਰੱਖੇ)",
+  "auditBackupPasswordUpdate": "ਬੈਕਅੱਪ ਪਾਸਵਰਡ ਸੈੱਟ ਕੀਤਾ ਜਾਂ ਹਟਾਇਆ ਗਿਆ",
   "auditSignInReturnUpdate": "ਲੌਗਇਨ ਰੀਡਾਇਰੈਕਟ URI ਬਦਲਿਆ",
   "auditGitInstall": "Git ਸਰਵਰ ਲਈ git ਇੰਸਟਾਲ",
   "auditDetailChange": "ਬਦਲਿਆ: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "ਨਵਾਂ ਨਾਮ ਅਜੇ ਸੇਵ ਨਹੀਂ ਹੋਇਆ। ਕੀ ਇਸ ਨੂੰ ਸੇਵ ਕਰਨਾ ਹੈ?",
   "workspaceNameLeaveSave": "ਹਾਂ",
   "workspaceNameLeaveDiscard": "ਨਹੀਂ",
+  "workspaceUrlLeave": "ਨਵਾਂ ਵਰਕਸਪੇਸ URL ਅਜੇ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਕੀ ਇਸ ਨੂੰ ਸੰਭਾਲਣਾ ਹੈ?",
   "workspaceNameHint_one": "ਵਰਕਸਪੇਸ ਦੇ ਨਾਮ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {{count}} ਅੱਖਰ ਹੋ ਸਕਦਾ ਹੈ",
   "workspaceNameHint_other": "ਵਰਕਸਪੇਸ ਦੇ ਨਾਮ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {{count}} ਅੱਖਰ ਹੋ ਸਕਦੇ ਹਨ",
   "workspaceIconHint": "ਚਿੱਤਰ ਜਾਂ ਇਮੋਜੀ ਵਰਤੋ। ਇਹ ਸਾਈਡਬਾਰ ਅਤੇ ਸੂਚਨਾਵਾਂ ਵਿੱਚ ਦਿਸਦਾ ਹੈ।",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} ਜਾਂ ਵੱਧ ਐਪ ਸਥਾਪਤ ਕਰਨ ਦੀ ਬੇਨਤੀ",
   "requestsAppRowMore_other": "{{count}} ਜਾਂ ਵੱਧ ਐਪਾਂ ਸਥਾਪਤ ਕਰਨ ਦੀਆਂ ਬੇਨਤੀਆਂ",
   "requestsAppRowDescription": "ਸਰਵਰ ਦੇ ਪ੍ਰਬੰਧਕ ਉਨ੍ਹਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰਦੇ ਹਨ ਅਤੇ ਸਰਵਰ → ਐਪਸ ਵਿੱਚ ਸਥਾਪਤ ਕਰਦੇ ਹਨ।",
-  "requestPage_view": "{{name}} ਨੇ “{{page}}” ਲਈ ਵੇਖਣ ਦੀ ਪਹੁੰਚ ਦੀ ਬੇਨਤੀ ਕੀਤੀ",
+  "requestPage_view": "{{name}} ਨੇ “{{page}}” ਤੱਕ ਪਹੁੰਚ ਦੀ ਬੇਨਤੀ ਕੀਤੀ",
   "requestPage_comment": "{{name}} ਨੇ “{{page}}” ਲਈ ਟਿੱਪਣੀ ਦੀ ਪਹੁੰਚ ਦੀ ਬੇਨਤੀ ਕੀਤੀ",
   "requestPage_edit": "{{name}} ਨੇ “{{page}}” ਲਈ ਸੰਪਾਦਨ ਦੀ ਪਹੁੰਚ ਦੀ ਬੇਨਤੀ ਕੀਤੀ",
   "requestPage_full_access": "{{name}} ਨੇ “{{page}}” ਲਈ ਪੂਰੀ ਪਹੁੰਚ ਦੀ ਬੇਨਤੀ ਕੀਤੀ",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "ਵਰਕਸਪੇਸ ਸੈਟਿੰਗਾਂ ਬਦਲੀਆਂ ਗਈਆਂ"
       },
+      "invite_link": {
+        "enable": "ਸੱਦਾ ਲਿੰਕ ਚਾਲੂ ਕੀਤਾ ਗਿਆ",
+        "disable": "ਸੱਦਾ ਲਿੰਕ ਬੰਦ ਕੀਤਾ ਗਿਆ",
+        "reset": "ਸੱਦਾ ਲਿੰਕ ਨਵੇਂ ਲਿੰਕ ਨਾਲ ਬਦਲਿਆ ਗਿਆ"
+      },
       "connection_policies": {
         "update": "ਕਨੈਕਸ਼ਨ ਨੀਤੀਆਂ ਬਦਲੀਆਂ ਗਈਆਂ"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "ਪਰਸਨਲ ਐਕਸੈਸ ਟੋਕਨ ਰੱਦ ਕੀਤਾ ਗਿਆ"
     },
     "connection": {
+      "create": "ਕਨੈਕਸ਼ਨ ਜੋੜਿਆ ਗਿਆ",
       "disconnect": "ਕਨੈਕਸ਼ਨ ਹਟਾਇਆ ਗਿਆ",
       "request": "ਕਨੈਕਸ਼ਨ ਰਾਹੀਂ ਤਬਦੀਲੀ"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "ਇਸ ਵਰਕਸਪੇਸ ਤੋਂ ਆਪਣਾ ਖਾਤਾ ਹਟਾਉਣ ਨਾਲ ਤੁਹਾਡੀ ਇਸਦੀ ਸਮੱਗਰੀ ਤੱਕ ਪਹੁੰਚ ਹਟ ਜਾਂਦੀ ਹੈ, ਜਿਸ ਵਿੱਚ ਤੁਹਾਡੇ ਆਪਣੇ ਪੇਜ ਵੀ ਸ਼ਾਮਲ ਹਨ।",
   "memberLeaveConfirm": "ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਆਪ ਨੂੰ ਇਸ ਵਰਕਸਪੇਸ ਤੋਂ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
   "memberLeaveDetail": "ਤੁਸੀਂ ਵਰਕਸਪੇਸ ਦੇ ਪੇਜਾਂ ਤੱਕ ਪਹੁੰਚ ਗੁਆ ਦਿਓਗੇ। ਤੁਹਾਡੇ ਨਾਲ ਸਿੱਧਾ ਸਾਂਝੇ ਕੀਤੇ ਪੇਜ ਗੈਸਟ ਵਜੋਂ ਸਾਂਝੇ ਰਹਿਣਗੇ।",
+  "guestLeaveDetail": "ਇਸ ਵਰਕਸਪੇਸ ਦਾ ਤੁਹਾਡੇ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ ਹਰ ਪੰਨਾ ਹੁਣ ਤੁਹਾਡੇ ਨਾਲ ਸਾਂਝਾ ਨਹੀਂ ਰਹੇਗਾ।",
   "memberLeaveManaged": "ਤੁਹਾਡੀ ਸੰਸਥਾ ਇਹ ਪ੍ਰਬੰਧਿਤ ਕਰਦੀ ਹੈ ਕਿ ਇਸ ਵਰਕਸਪੇਸ ਵਿੱਚ ਕੌਣ ਹੈ। ਤੁਹਾਨੂੰ ਹਟਾਉਣ ਲਈ ਕਿਸੇ ਪ੍ਰਬੰਧਕ ਨੂੰ ਕਹੋ।",
   "memberLeaveAction": "ਹਟਾਓ",
   "memberOwnerStays": "ਇੱਕ ਵਰਕਸਪੇਸ ਦਾ ਇੱਕ ਹੀ ਮਾਲਕ ਹੁੰਦਾ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਹਾਲੇ ਅਹੁਦਾ ਨਹੀਂ ਛੱਡ ਸਕਦੇ ਅਤੇ ਨਾ ਹੀ ਵਰਕਸਪੇਸ ਛੱਡ ਸਕਦੇ ਹੋ।",

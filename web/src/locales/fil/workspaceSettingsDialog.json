@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Nagbago ang retention ng request log (araw)",
   "auditRequestLogSuccessfulUpdate": "Nagbago ang mga matagumpay na request sa request log",
   "auditReadLogUpdate": "Naka-on o naka-off ang read log",
+  "auditBackupsUpdate": "Binuksan o isinara ang mga naka-iskedyul na backup",
+  "auditBackupPlaceUpdate": "Nagbago ang lokasyon ng backup",
+  "auditBackupScheduleUpdate": "Nagbago ang iskedyul ng backup (bawat · itinatago)",
+  "auditBackupPasswordUpdate": "Naitakda o natanggal ang backup password",
   "auditSignInReturnUpdate": "Pagbabago ng login redirect URI",
   "auditGitInstall": "pag-install ng git para sa Git server",
   "auditDetailChange": "Nagbago: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Hindi pa naka-save ang bagong pangalan. I-save ito?",
   "workspaceNameLeaveSave": "Oo",
   "workspaceNameLeaveDiscard": "Hindi",
+  "workspaceUrlLeave": "Hindi pa naka-save ang bagong workspace URL. I-save ba ito?",
   "workspaceNameHint_one": "Maaaring umabot sa {{count}} character ang pangalan ng workspace.",
   "workspaceNameHint_other": "Maaaring umabot sa {{count}} character ang pangalan ng workspace.",
   "workspaceIconHint": "Gamitin ang larawan o emoji. Makikita ito sa sidebar at sa mga notification.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} o higit pang kahilingang mag-install ng mga app",
   "requestsAppRowMore_other": "{{count}} o higit pang kahilingang mag-install ng mga app",
   "requestsAppRowDescription": "Sinusuri at ini-install ng mga administrator ng server ang mga ito sa Server → Apps.",
-  "requestPage_view": "Humingi si {{name}} ng access para makita ang “{{page}}”",
+  "requestPage_view": "Humingi ng access si {{name}} sa “{{page}}”",
   "requestPage_comment": "Humingi si {{name}} ng access para makapag-komento sa “{{page}}”",
   "requestPage_edit": "Humingi si {{name}} ng access para makapag-edit ng “{{page}}”",
   "requestPage_full_access": "Humingi si {{name}} ng buong access sa “{{page}}”",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Binago ang settings ng workspace"
       },
+      "invite_link": {
+        "enable": "Naka-on ang invite link",
+        "disable": "Naka-off ang invite link",
+        "reset": "Napalitan ng bago ang invite link"
+      },
       "connection_policies": {
         "update": "Binago ang connection policies"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Binawi ang personal access token"
     },
     "connection": {
+      "create": "Naidagdag ang koneksyon",
       "disconnect": "Naalis ang connection",
       "request": "Binago sa pamamagitan ng connection"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Kapag inalis ang account mo sa workspace na ito, mawawalan ka ng access sa nilalaman nito, kasama na ang sarili mong mga pahina.",
   "memberLeaveConfirm": "Aalis ka ba sa workspace na ito?",
   "memberLeaveDetail": "Mawawalan ka ng access sa mga page ng workspace. Ang mga page na direktang ibinahagi sa iyo ay mananatiling nakabahagi, bilang guest.",
+  "guestLeaveDetail": "Mawawalan ka na ng access sa lahat ng page ng workspace na ito na ibinahagi sa iyo.",
   "memberLeaveManaged": "Ang iyong organisasyon ang namamahala kung sino ang nasa workspace na ito. Hilingin sa isang administrator na alisin ka.",
   "memberLeaveAction": "Alisin",
   "memberOwnerStays": "Isang may-ari lang ang workspace, kaya hindi ka pa makakababa sa tungkulin o makaalis.",

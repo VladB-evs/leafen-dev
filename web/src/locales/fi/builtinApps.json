@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Tuontityökalupakki",
-    "description": "Siirtää tiloja ja muistiinpanoja muista työkaluista Leafeniin siirtymän suunnitelman ja raportin kautta: Confluence-, Evernote-, Logseq-, SiYuan- ja Markdown-viennit.",
+    "description": "Siirtää tiloja ja muistiinpanoja muista työkaluista Leafeniin siirtymäsuunnitelman ja -raportin kautta: Confluence, Evernote, Logseq, SiYuan, Obsidian-holvit ja Markdown-viennit.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown-työkalut",
-          "description": "Bearin, Joplinin, Craftin tai Roamin Markdown-vienti"
+          "description": "Obsidian-holvi tai Bearin, Joplinin, Craftin tai Roamin Markdown-vienti"
         }
       }
     },

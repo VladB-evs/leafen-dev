@@ -118,11 +118,15 @@ func readPagePreview(event *core.RequestEvent) error {
 	}
 	// A database's name as its reader reads it (page_name_mentions.go).
 	named := readerCloser(event.App, user.Id)
+	// Its verification, for the mark after a mention of a page the reader's
+	// list doesn't hold, a database's (page_name_verification.go).
+	verification := pageNameVerificationOf(page)
 	response := pagePreviewResponse{
 		Title: projection.Title, Icon: page.GetString("icon"), IconType: page.GetString("icon_type"),
 		Lines: pagePreviewLines(projection.Body), ContainerPageID: database.ContainerPageID,
 		DatabaseTitle: databaseNameAsRead(named, database.Title, decodeStoredTextSpans(database.Spans)),
 		InTrash:       inTrash, TrashedAt: trashMark.At, TrashedBy: trashMark.By,
+		VerifiedAt: verification.VerifiedAt, VerificationExpiresAt: verification.VerificationExpiresAt,
 	}
 	if isFullPageDatabase(page) {
 		response.Title = pageTitleAsReadBy(event.App, named, pageID, page.GetString("title"))
@@ -268,7 +272,9 @@ func readDatabaseMentionPreview(event *core.RequestEvent) error {
 	}
 	database := databaseMentionPlace{}
 	// The database's page is found by its id; its workspace and flags are
-	// read after (+), or SQLite reads the workspace's every page.
+	// read after (+), or SQLite reads the workspace's every page. One
+	// deleted for good from the trash, in its 30 days, is not found
+	// (database_mention_held.go).
 	err := event.App.DB().NewQuery(`
 		SELECT [[container]].[[page_id]],
 			NOT ` + pageOutOfTrashPathSQL("[[page]].[[id]]") + ` AS [[page_in_trash]],
@@ -281,6 +287,7 @@ func readDatabaseMentionPreview(event *core.RequestEvent) error {
 		WHERE [[container]].[[id]] = {:containerId}
 			AND +[[page]].[[workspace]] = [[container]].[[workspace_id]]
 			AND +[[page]].[[notion_import_staging]] = 0
+			AND NOT ` + databaseHeldSQL("[[container]].[[id]]") + `
 		LIMIT 1
 	`).Bind(dbx.Params{"containerId": containerID}).One(&database)
 	// One deleted from its page is read from the trash (deleted_database_opened_alone.go).

@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "आयात साधनपेटी",
-    "description": "इतर साधनांतील स्पेस आणि नोट्स मायग्रेशनच्या योजना व अहवालाद्वारे Leafen मध्ये हलवते: Confluence, Evernote, Logseq, SiYuan आणि Markdown निर्याती.",
+    "description": "इतर साधनांमधील स्पेस आणि नोट्स मायग्रेशनच्या योजना व अहवालाद्वारे Leafen मध्ये हलवते: Confluence, Evernote, Logseq, SiYuan, Obsidian व्हॉल्ट आणि Markdown निर्यात.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown साधने",
-          "description": "Bear, Joplin, Craft किंवा Roam चा Markdown निर्यात"
+          "description": "Obsidian व्हॉल्ट, किंवा Bear, Joplin, Craft किंवा Roam यांचे Markdown निर्यात"
         }
       }
     },

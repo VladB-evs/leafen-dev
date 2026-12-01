@@ -3,7 +3,17 @@
    all 25px down — then 282px rows, their 20px icons 12px in (a view's 14px,
    its name 46px), the source's name 14px under "+ 새 표 보기" and its views
    9px under that. */
-.panel { width: min(290px, calc(100vw - 2 * var(--popover-edge))); max-height: calc(100vh - 2 * var(--popover-edge)); overflow: auto; padding: 4px; border-radius: var(--radius-menu); color: var(--text-default); background: var(--bg-elevated); box-shadow: var(--shadow-menu); font-size: 14px; }
+.panel {
+  width: min(290px, calc(100vw - 2 * var(--popover-edge)));
+  max-height: calc(100vh - 2 * var(--popover-edge));
+  overflow: auto;
+  padding: 4px;
+  border-radius: var(--radius-menu);
+  color: var(--text-default);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
+  font-size: 14px;
+}
 .panel > header { display: flex; align-items: center; justify-content: space-between; height: 38px; margin-bottom: 4px; padding-block: 4px 0; padding-inline: 6px 12px; }
 .panel > header strong { flex: 1; font-weight: 600; }
 .panel > header strong:first-child { margin-inline-start: 6px; }

@@ -209,6 +209,10 @@ func databaseRowPagePermissionWrite(
 ) func(txApp core.App) error {
 	return func(txApp core.App) error {
 		authority, err := authorizeDatabaseRowPage(txApp, principalID, rowID, permissionWorkspaceOwner)
+		if err == nil {
+			// Under a page in the trash it shares as it is, as a page in the trash does (refusePublicMutationInTrash).
+			err = refuseItemUnderTrash(txApp, authority)
+		}
 		if err != nil {
 			return err
 		}
@@ -372,14 +376,18 @@ func mutateDatabaseRowPagePermission(event *core.RequestEvent) error {
 	now := time.Now().UTC()
 	// A key's call asks its person only for a change that would be made
 	// (user_key_acting_ask.go).
-	if err := rehearseBeforeAsking(event, databaseRowPagePermissionChange(user.Id, rowID, input, now, true)); err != nil {
-		return databaseRowPagePermissionError(event, err, "change")
+	changed := rehearseBeforeAsking(event, databaseRowPagePermissionChange(user.Id, rowID, input, now, true))
+	if changed == nil {
+		if asked, err := askBeforeActing(event); asked {
+			return err
+		}
+		changed = changeDatabaseRowPagePermission(event.App, user.Id, rowID, input, now)
 	}
-	if asked, err := askBeforeActing(event); asked {
-		return err
+	if answered, answer := answerItemWriteRefusal(event, user.Id, rowID, changed, "database-row-share"); answered {
+		return answer
 	}
-	if err := changeDatabaseRowPagePermission(event.App, user.Id, rowID, input, now); err != nil {
-		return databaseRowPagePermissionError(event, err, "change")
+	if changed != nil {
+		return databaseRowPagePermissionError(event, changed, "change")
 	}
 	response, err := loadDatabaseRowPagePermissions(event.App, user.Id, rowID, "", "")
 	if err != nil {

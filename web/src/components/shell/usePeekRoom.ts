@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { afterNextPaint } from "@/lib/afterPress";
 import { SIDE_PEEK_CLOSE_EASING, SIDE_PEEK_CLOSE_MS, SIDE_PEEK_OPEN_EASING, SIDE_PEEK_OPEN_MS, SIDE_PEEK_SWITCH_MS, lessMotion, takePeekSwitch } from "@/lib/sidePeekMotion";
+import { tellPageBarUnderPeek } from "./pageBarUnderPeek";
+import { tellPeekRoomMotion } from "./peekRoomMotion";
 
 /** A side peek's place as the page is told it: whether one is open and how wide. */
 export type PeekPlace = { open: boolean; width?: number };
@@ -78,6 +80,7 @@ export function usePeekRoom(mainRef: RefObject<HTMLElement | null>, peek: PeekPl
       ? { id: SIDE_PEEK_ROOM, duration: SIDE_PEEK_SWITCH_MS, easing: SIDE_PEEK_CLOSE_EASING }
       : peek.open ? { id: SIDE_PEEK_ROOM, duration: SIDE_PEEK_OPEN_MS, easing: SIDE_PEEK_OPEN_EASING }
         : { id: SIDE_PEEK_ROOM, duration: SIDE_PEEK_CLOSE_MS, easing: SIDE_PEEK_CLOSE_EASING });
+    tellPeekRoomMotion(motion.current, { from: parseFloat(from) || 0, to: parseFloat(roomOf(peek)) || 0 });
   }, [mainRef, peek, phone]);
   // The page keeps its own column (PageView.module.css) while it gives the
   // room and until a peek closing has slid out, as Notion's: let go as the
@@ -104,9 +107,12 @@ export function usePeekRoom(mainRef: RefObject<HTMLElement | null>, peek: PeekPl
     going.finished.then(letGo, letGo);
     return () => { live = false; };
   }, [mainRef, phone, room.open]);
+  // The page's bar lies under the peek with the room given, as the shell says (data-side-row-peek-open).
+  useLayoutEffect(() => tellPageBarUnderPeek(room.open && !phone), [phone, room.open]);
   useEffect(() => () => {
     waiting.current?.();
     delete document.documentElement.dataset.sideRowPeekRoom;
+    tellPageBarUnderPeek(false);
   }, []);
   return room;
 }

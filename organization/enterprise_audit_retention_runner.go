@@ -105,10 +105,13 @@ func (runner *enterpriseAuditRetentionRunner) run(ctx context.Context, done chan
 			if ctx.Err() != nil {
 				return
 			}
-			leafen.LogDurableJobDiagnostic(
-				runner.app, leafen.ErrorCodeAuditRetentionRunnerFailed, leafen.NewDiagnosticReference(), "",
-				"enterprise.audit_retention", "slice", err,
-			)
+			// A store only busy is a wait: the sweep and its work stay for the runner's next wake.
+			if !leafen.LogRunnerTurnWait(runner.app, "enterprise.audit_retention", withoutRunnerLabel(err, leafen.ErrAuditRetentionUnavailable)) {
+				leafen.LogDurableJobDiagnostic(
+					runner.app, leafen.ErrorCodeAuditRetentionRunnerFailed, leafen.NewDiagnosticReference(), "",
+					"enterprise.audit_retention", "slice", err,
+				)
+			}
 		}
 		if wait == 0 {
 			continue
@@ -244,10 +247,12 @@ func (r *enterpriseAuditRetentionRunner) runSlice(
 				return result, err
 			}
 			reference := leafen.NewDiagnosticReference()
-			leafen.LogDurableJobDiagnostic(
-				r.app, leafen.ErrorCodeAuditRetentionRunnerFailed, reference, work.Organization,
-				"enterprise.audit_retention", "organization", processErr,
-			)
+			if !leafen.LogRunnerTurnWait(r.app, "enterprise.audit_retention", withoutRunnerLabel(processErr, leafen.ErrAuditRetentionUnavailable)) {
+				leafen.LogDurableJobDiagnostic(
+					r.app, leafen.ErrorCodeAuditRetentionRunnerFailed, reference, work.Organization,
+					"enterprise.audit_retention", "organization", processErr,
+				)
+			}
 			if markErr := r.markAuditRetentionRetry(ctx, work, now, processErr); markErr != nil {
 				leafen.LogDurableJobDiagnostic(
 					r.app, leafen.ErrorCodeAuditRetentionRunnerFailed, reference, work.Organization,

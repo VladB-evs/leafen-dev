@@ -249,7 +249,8 @@ func notionAdminAgentListSQL(
 		}
 		in := notionAdminAgentInClause("[[permission]].[[principal_id]]", shared.kind, values, params)
 		clauses = append(clauses, "[[agent]].[[agent_type]] = 'custom'")
-		clauses = append(clauses, "EXISTS (SELECT 1 FROM {{leafen_notion_agent_permissions}} [[permission]] WHERE [[permission]].[[agent_id]] = [[agent]].[[id]] AND [[permission]].[[principal_type]] = '"+shared.kind+"' AND "+in+")")
+		clauses = append(clauses, "EXISTS (SELECT 1 FROM {{leafen_notion_agent_permissions}} [[permission]]"+
+			" WHERE [[permission]].[[agent_id]] = [[agent]].[[id]] AND [[permission]].[[principal_type]] = '"+shared.kind+"' AND "+in+")")
 	}
 	params["statusNow"] = params["now"]
 	return notionAdminAgentStatusProjectionSQL() + `SELECT [[agent]].*

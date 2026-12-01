@@ -17,15 +17,20 @@ import (
 // The import's page is made, filled and published as any other, at the top
 // of the importer's private pages, and then becomes the database's row by
 // the same change that moves a page into a database (page_row_conversion.go),
-// after its last row. That change is a change to the content graph of the
-// page holding the database, so it goes outside the import's own
-// transactions: a batch's top pages as soon as they are made, before their
-// text goes in, and a single import's page once it is published. A lock on
-// the database, or on the page holding it, refuses neither, as no move into a
-// database is refused for one (database_move_lock.go). A database that went,
-// or that the importer can no longer add rows to, leaves the page where it was
-// made, as an import whose parent page went does — except for someone who
-// couldn't keep it there (workspace_import_row_place.go).
+// after its last row: the import's own page, judged by the database alone
+// (authorizePageToBeRow). So one who may add rows to the database but make
+// no page of the workspace, a guest it is shared with to edit, brings files
+// into it as rows (authorizeWorkspaceImportWriter), as Notion's guests do
+// (seen 2026-12-01 in two tabs: a Markdown and an HTML file, its "가져오기"
+// window listing the database). That change is a change to the content
+// graph of the page holding the database, so it goes outside the import's
+// own transactions: a batch's top pages as soon as they are made, before
+// their text goes in, and a single import's page once it is published. A lock
+// on the database, or on the page holding it, refuses neither, as no move
+// into a database is refused for one (database_move_lock.go). A database that
+// went, or that the importer can no longer add rows to, leaves the page where
+// it was made, as an import whose parent page went does — except for someone
+// who couldn't keep it there (workspace_import_row_place.go).
 
 // authorizeWorkspaceImportDataSource checks a database an import asks to go
 // into: a live data source of the workspace that takes added rows
@@ -35,6 +40,16 @@ import (
 // is refused as that page (workspaceImportTargetGone) to one who may change
 // it.
 func authorizeWorkspaceImportDataSource(app core.App, ownerID, workspaceID, dataSourceID string) (string, error) {
+	container, err := authorizeWorkspaceImportDataSourcePage(app, ownerID, workspaceID, dataSourceID)
+	if err != nil {
+		return "", err
+	}
+	return container.Page.Id, nil
+}
+
+// authorizeWorkspaceImportDataSourcePage is authorizeWorkspaceImportDataSource
+// answering the authorization of the page that holds the database.
+func authorizeWorkspaceImportDataSourcePage(app core.App, ownerID, workspaceID, dataSourceID string) (pageAuthorization, error) {
 	var source struct {
 		PageID      string `db:"page_id"`
 		WorkspaceID string `db:"workspace_id"`
@@ -45,33 +60,33 @@ func authorizeWorkspaceImportDataSource(app core.App, ownerID, workspaceID, data
 			AND ` + databaseSourceTakesAddedRowsSQL("{:id}") + `
 	`).Bind(dbx.Params{"id": dataSourceID}).One(&source)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", permissionDenied()
+		return pageAuthorization{}, permissionDenied()
 	}
 	if err != nil {
-		return "", err
+		return pageAuthorization{}, err
 	}
 	if source.WorkspaceID != workspaceID {
-		return "", permissionDenied()
+		return pageAuthorization{}, permissionDenied()
 	}
 	container, err := authorizePageBody(app, ownerID, source.PageID, permissionWorkspaceWrite)
 	if isPermissionDenied(err) {
 		if busy := pageHeldForMember(app, ownerID, source.PageID); busy != "" {
-			return "", workspaceImportParentHeld(busy)
+			return pageAuthorization{}, workspaceImportParentHeld(busy)
 		}
 	}
 	if err != nil {
-		return "", err
+		return pageAuthorization{}, err
 	}
 	if container.Workspace.WorkspaceID != workspaceID {
-		return "", permissionDenied()
+		return pageAuthorization{}, permissionDenied()
 	}
 	if gone := workspaceImportTargetGone(app, source.PageID); gone != nil {
-		return "", gone
+		return pageAuthorization{}, gone
 	}
 	if container.Page.GetBool("notion_import_staging") {
-		return "", permissionDenied()
+		return pageAuthorization{}, permissionDenied()
 	}
-	return source.PageID, nil
+	return container, nil
 }
 
 // turnWorkspaceImportPageIntoRow makes an import's page a row of the
@@ -104,7 +119,7 @@ func (r *durableJobRunner) turnWorkspaceImportPageIntoRow(
 	}
 	digest := sha256.Sum256([]byte("workspace-import-row\x00" + pageID + "\x00" + dataSourceID))
 	_, err = r.ygo.convertPageToDatabaseRow(ctx, pageToDatabaseRowRequest{
-		PrincipalID: ownerID, PageID: pageID, DataSourceID: dataSourceID, ContainerPageID: containerPageID,
+		PrincipalID: ownerID, PageID: pageID, DataSourceID: dataSourceID, ContainerPageID: containerPageID, Imported: true,
 		MutationID: "workspace-import-row:" + pageID, RequestHash: hex.EncodeToString(digest[:]), Lock: pageLockIgnored,
 	})
 	if err == nil || ctx.Err() != nil || workspaceImportBatchMayWait(err) {

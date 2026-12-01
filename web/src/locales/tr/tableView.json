@@ -148,6 +148,8 @@
   "selectAllRows": "Tüm satırları seç",
   "moveSelectedToTrash": "Çöp kutusuna taşı",
   "deletePropertyConfirm": "Bu özellik {{database}} içinden silinsin mi? Tüm görünümlerden kaybolur.",
+  "deleteVerificationPairConfirm": "{{database}} içinden bu özellik silinsin mi? Eşi {{other}} da onunla birlikte silinir.",
+  "deleteVerificationPairAction": "İkisini de sil",
   "deleteRelatedPropertyBoth": "İlişkili özelliği de sil",
   "deleteRelatedPropertyBothDetail": "{{database}} içindeki ilişkili özellik de silinir.",
   "deleteRelatedPropertyOnly": "Yalnızca bu özelliği sil",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Veritabanı başına yalnızca bir kimlik özelliğine izin verilir"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Vikilerde ID özelliği olamaz."
   }
 }

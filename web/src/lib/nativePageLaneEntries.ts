@@ -1,6 +1,6 @@
 import type { NativePageMetadataChange, PageMetadataBaseline } from "./nativePageMetadata";
 import type { NativePageMutationBounds } from "./nativePageMutationOutbox";
-import type { GraphOperation, GraphRow, GraphRowTemplateFill } from "@/contentGraphWire.generated";
+import type { GraphMutationTurn, GraphOperation, GraphRow, GraphRowTemplateFill } from "@/contentGraphWire.generated";
 import type { DatabaseRowPageActionInput, DatabaseRowPagePresentationInput, DatabaseRowPageValuesInput } from "@/databaseRowPageWire.generated";
 import type { Page, PageCreateInput } from "@/workspaceMembershipWire.generated";
 
@@ -71,6 +71,13 @@ export interface NativeGraphMutation {
    * move then a reload or a closed tab was lost (2026-11-27, 2 of 2).
    */
   rowMove?: NativeRowMove;
+  /**
+   * The page's changes not yet answered as the page goes, with no
+   * `operations` of its own: one request that the server takes one after
+   * another, each by its own ID (nativeLeavingTogether.ts), sent once and
+   * never kept.
+   */
+  inTurn?: GraphMutationTurn[];
 }
 
 /** A row's page's move as its row's move route takes it, but for its revision, which goes as it is sent (rowMoveKept.ts). */

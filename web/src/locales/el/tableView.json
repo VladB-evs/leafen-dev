@@ -148,6 +148,8 @@
   "selectAllRows": "Επιλογή όλων των γραμμών",
   "moveSelectedToTrash": "Μετακίνηση στον Κάδο",
   "deletePropertyConfirm": "Να διαγραφεί αυτή η ιδιότητα από {{database}}; Θα εξαφανιστεί από όλες τις προβολές.",
+  "deleteVerificationPairConfirm": "Διαγραφή αυτής της ιδιότητας από {{database}}; Το ζεύγος της, {{other}}, θα διαγραφεί μαζί.",
+  "deleteVerificationPairAction": "Διαγραφή και των δύο",
   "deleteRelatedPropertyBoth": "Διαγραφή σχετικής ιδιότητας",
   "deleteRelatedPropertyBothDetail": "Η σχετική ιδιότητα σε {{database}} διαγράφεται επίσης.",
   "deleteRelatedPropertyOnly": "Διαγραφή μόνο αυτής της ιδιότητας",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Επιτρέπεται μόνο μία ιδιότητα ID ανά βάση δεδομένων"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Τα wiki δεν δέχονται ιδιότητα ID"
   }
 }

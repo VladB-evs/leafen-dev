@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "ឧបករណ៍នាំចូល",
-    "description": "ផ្លាស់ទីលំហ និងកំណត់ចំណាំពីឧបករណ៍ផ្សេងទៀតចូលទៅ Leafen តាមរយៈផែនការ និងរបាយការណ៍នៃការផ្លាស់ទី៖ ការនាំចេញពី Confluence, Evernote, Logseq, SiYuan និង Markdown។",
+    "description": "ផ្លាស់ទីលំហ និងកំណត់ចំណាំពីឧបករណ៍ផ្សេងទៀតចូលទៅក្នុង Leafen តាមរយៈផែនការ និងរបាយការណ៍នៃការផ្ទេរ៖ Confluence, Evernote, Logseq, SiYuan, vault Obsidian និងការនាំចេញ Markdown។",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "ឧបករណ៍ Markdown",
-          "description": "ការនាំចេញ Markdown ពី Bear, Joplin, Craft ឬ Roam"
+          "description": "vault Obsidian ឬការនាំចេញ Markdown របស់ Bear, Joplin, Craft ឬ Roam"
         }
       }
     },

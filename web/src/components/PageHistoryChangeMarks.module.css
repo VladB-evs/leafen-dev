@@ -24,6 +24,43 @@
   border-image: linear-gradient(var(--c-accent-blue), var(--c-accent-blue)) 1 / 2px / 3px 4px 4px;
 }
 
+/* A database page's value a version changed, as Notion's preview marks it
+   (measured 2026-11-30 at 1440, dark, in two tabs: a row page's entry of
+   three changes, its title, a value and a line): the value's own box, its
+   words 6px in and 34px high, on its author's tint at 14% and rounded 4px,
+   whichever change the stepper is on; while the stepper is on the value, a
+   2px blue line 2px off that box, round with it. The title and a block are
+   outlined only while the stepper is on them, their changed words on the
+   tint throughout (above, and PageHistoryPreview.module.css). A wiki page's
+   values are marked so too, in its bar (each its column's box, 30px high)
+   and under its "⋯", whose list stands outside the preview (Notion's,
+   measured 2026-11-30 at 1440, dark, in two tabs); its "⋯" itself stays
+   unmarked. */
+.value[data-history-changed="true"] {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--history-change-color, rgb(35, 131, 226)) 14%, transparent);
+}
+
+.document .value[data-history-changed="true"][data-history-current-change] {
+  border-image-source: none;
+  outline: 2px solid var(--c-accent-blue);
+  outline-offset: 2px;
+}
+
+/* The values a version changed under a wiki page's "⋯", one change on the
+   title (PageHistoryWikiOtherChanges): over the title's box, outlined as
+   the title's own change while the stepper is on it, the pointer passing
+   through it. */
+.document h1:has(> .otherValues) {
+  position: relative;
+}
+
+.otherValues {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* An inline database's block: its name's line and its table, one block in
    the column as they stand apart. */
 .database {
@@ -65,4 +102,51 @@
 .document [data-history-returned="true"][data-history-current-change]::before {
   outline: 2px solid var(--c-accent-blue);
   outline-offset: 2px;
+}
+
+/* An inline database tinted whole (one the version made, or a restore
+   brought back), as Notion's preview tints it (measured 2026-11-30 at 1440,
+   dark, two tabs): its block, from 8px before the column to its row's end
+   and down to under its table (900 wide, 288 high round a 40px name line
+   and a 221px table), on its author's tint at 14%, rounded 4px; over that
+   its name's line, the block's width, and its table, the block's width from
+   its top to its last row, each on the tint again, and its rows on it once
+   more as added rows are. Its outline, when the stepper is on it, stands
+   2px off the block's tint (above). */
+.document .database[data-history-returned="true"]::before {
+  inset-block: 0;
+  inset-inline: -8px;
+}
+
+.document .database[data-history-returned="true"][data-history-database-row]::before {
+  inset-inline-end: auto;
+  width: var(--history-database-row, calc(100% + 16px));
+}
+
+[data-page-history-touch-preview] .database[data-history-returned="true"][data-history-database-row]::before {
+  inset-inline-end: -8px;
+  width: auto;
+}
+
+.database[data-history-returned="true"] > :first-child::before,
+.database[data-history-returned="true"] > :last-child::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: -8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--history-change-color, rgb(35, 131, 226)) 14%, transparent);
+  pointer-events: none;
+}
+
+/* The table's tint ends at its last row, over the room under it
+   (PageHistoryDatabaseRow.module.css, --history-database-tail). */
+.database[data-history-returned="true"] > :last-child {
+  position: relative;
+}
+
+.database[data-history-returned="true"] > :last-child::before {
+  inset-block-end: var(--history-database-tail, 0px);
+  inset-inline-end: 0;
 }

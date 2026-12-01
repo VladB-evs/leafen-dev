@@ -17,6 +17,7 @@ import { pageMenuSearchWords } from "@/lib/pageMenuSearchWords";
 import { menuKeyHint } from "@/lib/menuKeyHint";
 import { useGuestEditsPageAbove } from "@/lib/pageActionAccessContext";
 import { pageMenuRows } from "./lockedPageMenu";
+import { pageHoldsUndo } from "./editor/pageUndo";
 import { pageMenuGuestRows, pageMenuOffers, type PageMenuRowKey } from "@/lib/pageReaderChrome";
 import { usePageMenuDimmedTips } from "@/lib/dimmedRowTips";
 
@@ -207,8 +208,8 @@ export function useRowMenuGroups({
           // "프레젠테이션 모드 [베타]" leads, as Notion's (seen 2026-10-17).
           plainPage ? item(show, "present", t("rowMenu:actions.presentationMode"), <PresentIcon size="regular" aria-hidden="true" />, onPresent,
             { hint: shortcutCompactLabel("presentPage"), badge: t("rowMenu:actions.beta"), data: { "data-page-present-action": "" } }) : null,
-          // A guest's "더 보기" has no undo, and a wiki row only with full access, as Notion's (seen 2026-11-16, 2026-11-28; wiki_guest.go).
-          offers("undo") && !wikiRoot && guestRows.undo && lockRows.undo ? item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />, onUndo,
+          // "실행 취소" while the page holds a step to take back (pageHoldsUndo); a wiki row only with full access, as Notion's (seen 2026-11-28; wiki_guest.go).
+          offers("undo") && !wikiRoot && lockRows.undo && pageHoldsUndo(page.id) ? item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />, onUndo,
             { hint: menuKeyHint("⌘Z"), data: { "data-page-undo-action": "" } }) : null,
           offers("import") && lockRows.import ? item(show, "import", t("rowMenu:actions.import"), <ImportIcon size="regular" aria-hidden="true" />, onImport,
             { data: { "data-page-import-action": "" } }) : null,

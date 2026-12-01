@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -131,6 +132,19 @@ func loadNotionDatabaseContainerRecord(app core.App, workspaceID, containerID st
 	`).Bind(dbx.Params{"id": containerID, "workspaceId": workspaceID}).One(&container)
 	if errors.Is(err, sql.ErrNoRows) {
 		return loadNotionDeletedDatabaseContainer(app, workspaceID, containerID)
+	}
+	// One whose block in the trash was deleted for good is in its 30 days,
+	// not found (database_deletion_hold.go).
+	if err == nil && container.Trashed {
+		var held bool
+		if err := app.DB().NewQuery(`SELECT ` + deletionHeldSQL(`(SELECT [[trash]].[[root_block_id]]
+			FROM {{leafen_database_container_trash}} AS [[trash]] WHERE [[trash]].[[container_id]] = {:id})`)).
+			Bind(dbx.Params{"id": containerID}).Row(&held); err != nil {
+			return notionDatabaseContainer{}, err
+		}
+		if held {
+			return notionDatabaseContainer{}, sql.ErrNoRows
+		}
 	}
 	return container, err
 }
@@ -347,13 +361,17 @@ func loadNotionDatabaseObject(
 
 // notionListedSourceNames is an inline database's sources' names as Notion's
 // API names a database of several sources without a name of its own (seen
-// 2026-11-11): "A and B", "A, B, and C".
+// 2026-11-11): "A and B", "A, B, and C", and of four or more the first two
+// and how many more, "A, B, and 2 more" (seen 2026-12-01 with four and
+// twenty sources).
 func notionListedSourceNames(names []string) string {
-	if len(names) < 3 {
+	switch {
+	case len(names) < 3:
 		return strings.Join(names, " and ")
+	case len(names) > 3:
+		return fmt.Sprintf("%s, %s, and %d more", names[0], names[1], len(names)-2)
 	}
-	last := len(names) - 1
-	return strings.Join(names[:last], ", ") + ", and " + names[last]
+	return names[0] + ", " + names[1] + ", and " + names[2]
 }
 
 // notionDatabasePublicURL is a database's address, its data sources' too, as

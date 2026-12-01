@@ -1,5 +1,7 @@
+import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { CommentIcon, Copy, Pencil } from "@/icons/leafen";
+import type { LeafenIconProps } from "@/icons/leafen/iconPrimitives";
 import { copyText } from "@/lib/copyText";
 import { useOptionalProductToast } from "@/lib/productToast";
 import styles from "./PropertyValueTools.module.css";
@@ -19,23 +21,29 @@ export const COMMENTLESS_PROPERTY_TYPES: ReadonlySet<string> = new Set(["title",
 export const COPYABLE_PROPERTY_TYPES: ReadonlySet<string> = new Set(["rich_text", "number", "date", "url", "email", "phone",
   "unique_id", "formula", "rollup", "place", "created_time", "last_edited_time"]);
 
+/** The link a value's tools open last: where, whether in a new tab, its name and its mark. */
+export type PropertyValueToolsOpen = { href: string; newTab: boolean; label: string; mark: ComponentType<LeafenIconProps> };
+
 /**
  * A value's tools in a white tray: "댓글" then "클립보드에 복사", which
- * copies the value as it shows (a URL as stored) and says "속성 복사 완료".
- * `line` places it on a page's property line rather than in a table cell;
- * `start` on the left, over a number's room.
+ * copies the value as it shows (a URL as stored) and says "속성 복사 완료",
+ * then the value's link where it has one (a pinned line's, ValueBoxTools).
+ * `line` places it on a page's property line rather than in a table cell,
+ * `box` on a pinned line's or a wiki bar's value; `start` on the left, over
+ * a number's room.
  */
-export function PropertyValueTools({ place = "cell", side, onConfigure, onComment, copyValue }: {
-  place?: "cell" | "line";
+export function PropertyValueTools({ place = "cell", side, onConfigure, onComment, copyValue, open }: {
+  place?: "cell" | "line" | "box";
   side?: "start";
   /** A rollup's "롤업 구성". */
   onConfigure?: (button: HTMLElement) => void;
   onComment?: (button: HTMLElement) => void;
   copyValue?: (button: HTMLElement) => string;
+  open?: PropertyValueToolsOpen;
 }) {
   const { t } = useTranslation(["propertyCell", "databaseView"]);
   const toast = useOptionalProductToast();
-  if (!onConfigure && !onComment && !copyValue) return null;
+  if (!onConfigure && !onComment && !copyValue && !open) return null;
   return (
     <span className={styles.tools} data-place={place} data-side={side} data-cell-value-tools>
       {onConfigure ? (
@@ -64,6 +72,13 @@ export function PropertyValueTools({ place = "cell", side, onConfigure, onCommen
           }}>
           <Copy size="small" aria-hidden="true" />
         </button>
+      ) : null}
+      {open ? (
+        <a className={styles.tool} href={open.href} target={open.newTab ? "_blank" : undefined} rel="noreferrer noopener"
+          aria-label={open.label} title={open.label} data-property-open
+          onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+          <open.mark size="small" aria-hidden="true" />
+        </a>
       ) : null}
     </span>
   );

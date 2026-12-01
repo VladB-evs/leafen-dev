@@ -158,6 +158,8 @@
   "selectAllRows": "Выбрать все строки",
   "moveSelectedToTrash": "Переместить в корзину",
   "deletePropertyConfirm": "Удалить это свойство из «{{database}}»? Оно исчезнет из всех представлений.",
+  "deleteVerificationPairConfirm": "Удалить это свойство из {{database}}? Свойство {{other}}, составляющее с ним пару, исчезнет вместе с ним.",
+  "deleteVerificationPairAction": "Удалить оба",
   "deleteRelatedPropertyBoth": "Удалить связанное свойство",
   "deleteRelatedPropertyBothDetail": "Связанное свойство в «{{database}}» тоже будет удалено.",
   "deleteRelatedPropertyOnly": "Удалить только это свойство",
@@ -220,5 +222,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "В каждой базе данных можно использовать только одно свойство ID."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Вики не поддерживает свойство ID"
   }
 }

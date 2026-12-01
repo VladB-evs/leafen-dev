@@ -35,8 +35,9 @@ type graphTrashedDatabase struct {
 
 // loadGraphTrashedDatabase finds the page's database of that ID whose block
 // alone is in the trash — in the recoverable trash of blocks, or the deleted
-// databases' — or nil for one that isn't, or whose page is in the trash too
-// (its page's graph carries it then, PageView's banner its page's).
+// databases' — or nil for one that isn't, one in its 30 days after a
+// deletion for good, or one whose page is in the trash too (its page's graph
+// carries it then, PageView's banner its page's).
 func loadGraphTrashedDatabase(app core.App, owner, pageID, containerID string) (*graphTrashedDatabase, error) {
 	if inTrash, err := pageInTrashPath(app, pageID); err != nil || inTrash {
 		return nil, err
@@ -55,10 +56,12 @@ func loadGraphTrashedDatabase(app core.App, owner, pageID, containerID string) (
 		JOIN {{leafen_block_trash_tombstones}} [[tombstone]]
 			ON [[tombstone]].[[root_block_id]] = [[trash]].[[root_block_id]] AND [[tombstone]].[[page_id]] = [[container]].[[page_id]]
 		WHERE [[trash]].[[container_id]] = {:id} AND [[container]].[[page_id]] = {:pageId} AND [[container]].[[owner]] = {:owner}
+			AND NOT ` + deletionHeldSQL("[[trash]].[[root_block_id]]") + `
 		UNION ALL
 		SELECT '', [[deleted]].[[block_content]], [[deleted]].[[data_source_ids]]
 		FROM {{leafen_deleted_databases}} [[deleted]]
 		WHERE [[deleted]].[[block_id]] = {:id} AND [[deleted]].[[page_id]] = {:pageId} AND [[deleted]].[[owner]] = {:owner}
+			AND NOT ` + deletionHeldSQL("[[deleted]].[[block_id]]") + `
 		LIMIT 1
 	`).Bind(dbx.Params{"id": containerID, "pageId": pageID, "owner": owner}).One(&found)
 	if errors.Is(err, sql.ErrNoRows) {

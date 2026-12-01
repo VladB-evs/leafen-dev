@@ -10,7 +10,7 @@ import (
 // B", notionListedSourceNames). Notion's screen lists them in its reader's
 // language — its sidebar row "소스 가 및 소스 나" (seen 2026-11-15), as
 // Leafen's own sidebar does (untitledDatabaseSourcesName: two are "A 및 B",
-// more "A, B, C") — and heads its block with the shown view's source. A
+// three "A, B, C", more "A, B 외 2개") — and heads its block with the shown view's source. A
 // migration's scan, and an import's staged database, name such a database
 // as the sidebar does, in the language the person's report is written in
 // (serverTextLanguage), so the migration's plan and checks, its report and
@@ -21,10 +21,10 @@ import (
 // notionSourceListWords are the words listing a database's sources: between
 // two, for an untitled one among them, for one a database shows from another
 // (a linked view's name, "X 보기") and for that one untitled, the database it
-// is alone in.
-var notionSourceListWords = map[string]struct{ and, untitled, view, database string }{
-	accountLanguageKo: {and: " 및 ", untitled: "새 데이터 소스", view: "%s 보기", database: "새 데이터베이스"},
-	accountLanguageEn: {and: " and ", untitled: "New data source", view: "%s view", database: "New database"},
+// is alone in, and for four or more, the first two and how many more.
+var notionSourceListWords = map[string]struct{ and, untitled, view, database, more string }{
+	accountLanguageKo: {and: " 및 ", untitled: "새 데이터 소스", view: "%s 보기", database: "새 데이터베이스", more: "%s 외 %d개"},
+	accountLanguageEn: {and: " and ", untitled: "New data source", view: "%s view", database: "New database", more: "%s and %d more"},
 }
 
 // notionDatabaseOfSeveralSourceNames are a database's sources' names, its

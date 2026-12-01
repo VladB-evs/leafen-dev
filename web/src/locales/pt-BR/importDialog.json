@@ -1,6 +1,12 @@
 {
   "title": "Importar",
   "close": "Fechar importação",
+  "newPageQuestion": {
+    "title": "Trazer como uma nova página?",
+    "body": "Os arquivos não entram direto na página de uma base de dados, por isso vêm como uma nova página.",
+    "yes": "Sim, continuar",
+    "here": "Importar aqui"
+  },
   "navAria": "Fontes de importação",
   "file": "Arquivo",
   "notion": "Notion",
@@ -599,6 +605,10 @@
     "scanBlocks": "blocos {{blocks}}",
     "scanContinues": "Você pode fechar esta janela. O Leafen continua lendo o Notion; abra-a novamente para ver o que será transferido.",
     "scanFailed": "A leitura do Notion foi interrompida. Verifique a conexão e comece de novo.",
+    "stopScan": "Parar a varredura",
+    "scanStopped": "Você interrompeu a varredura.",
+    "scanStoppedLead": "Para mover apenas algumas páginas ou bases de dados, volte e selecione-as: a busca as encontra não importa o quão fundo estejam, e a varredura lê apenas elas.",
+    "scanStoppedAgent": "Diga ao seu agente quais páginas ou bases de dados mover: ele começa de novo apenas com elas, e a varredura lê somente elas.",
     "reading": "Lendo o rascunho…",
     "draftTitle": "Importar como está",
     "draftLead": "Tudo é importado como está no Notion. Confira o que é movido e para onde vai.",
@@ -911,6 +921,7 @@
     "findMore": "Apps que migram de outras ferramentas",
     "findFirst": "Apps que migram de ferramentas como o Obsidian",
     "scanning": "Lendo o pacote do {{name}}…",
+    "scanContinues": "Você pode fechar esta janela. O Leafen continua lendo o pacote do {{name}}; abra-a novamente para ver o que será movido.",
     "scanFailed": "Não foi possível concluir a leitura do pacote. Envie-o novamente pelo app.",
     "draftLead": "Move tudo como veio do {{name}}. Confira o que será movido e para onde vai.",
     "filesSkipped_one": "Não foi possível mover {{count}} arquivo.",
@@ -921,6 +932,16 @@
     "phaseCopying_many": "copiando {{count}} arquivos de {{name}}",
     "phaseCopying_other": "copiando {{count}} arquivos de {{name}}",
     "phaseChangesLater": "Tudo da última transferência concluída ({{time}}) está aqui; quando a leitura terminar, só muda o que mudou no {{name}}.",
+    "phaseVerifying": "Comparando com {{name}}…",
+    "retryGoesOn": "Tentar novamente continua a partir desta etapa, e nada antes dela é lido de {{name}} outra vez.",
+    "canceledLead": "O que foi criado até agora não aparece no espaço de trabalho. Importar de novo lê o {{name}} novamente do início e não cria duas vezes o que já foi movido.",
+    "canceledAgainLead": "O que execuções anteriores moveram permanece no espaço de trabalho. As páginas e os blocos que esta execução já associou ao {{name}} ficam como ele os alterou, e as páginas que ele estava criando não aparecem. Importar de novo lê o {{name}} outra vez do início e não cria duas vezes o que já foi movido.",
+    "stages": {
+      "read": "lendo {{name}}",
+      "rerun": "colocando e removendo os blocos movidos ou excluídos no {{name}}",
+      "verify": "comparando com {{name}}",
+      "finish": "finalizando modelos e o histórico das linhas"
+    },
     "failure": {
       "file": "Não foi possível copiar um arquivo do {{name}}. Tente novamente; se continuar falhando, deixe o arquivo de fora e envie-o novamente pelo app.",
       "people": "A correspondência entre as pessoas do {{name}} e os membros foi interrompida. Tente novamente em Configurações → Importar."

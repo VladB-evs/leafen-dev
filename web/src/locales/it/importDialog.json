@@ -1,6 +1,12 @@
 {
   "title": "Importa",
   "close": "Chiudi importazione",
+  "newPageQuestion": {
+    "title": "Importarlo in una nuova pagina?",
+    "body": "I file non vanno direttamente nella pagina di un database, quindi vengono importati in una nuova pagina.",
+    "yes": "Sì, continua",
+    "here": "Importa qui"
+  },
   "navAria": "Fonti di importazione",
   "file": "File",
   "notion": "Notion",
@@ -599,6 +605,10 @@
     "scanBlocks": "blocchi {{blocks}}",
     "scanContinues": "Puoi chiudere questa finestra. Leafen continua a leggere Notion; riaprila per vedere cosa verrà spostato.",
     "scanFailed": "La lettura di Notion si è interrotta. Controlla la connessione e ricomincia.",
+    "stopScan": "Interrompi la scansione",
+    "scanStopped": "Hai interrotto la scansione.",
+    "scanStoppedLead": "Per spostare solo alcune pagine o database, torna indietro e selezionali: la ricerca li trova a qualsiasi profondità e la scansione legge solo quelli.",
+    "scanStoppedAgent": "Indica al tuo agente quali pagine o database spostare: riparte solo con quelli e la scansione legge soltanto quelli.",
     "reading": "Lettura della bozza in corso…",
     "draftTitle": "Importa così com'è",
     "draftLead": "Tutto viene importato così com'è in Notion. Controlla cosa si sposta e dove arriva.",
@@ -911,6 +921,7 @@
     "findMore": "App che si spostano da altri strumenti",
     "findFirst": "App che si spostano da strumenti come Obsidian",
     "scanning": "Lettura del pacchetto {{name}}…",
+    "scanContinues": "Puoi chiudere questa finestra. Leafen continua a leggere il pacchetto {{name}}; aprilo di nuovo per vedere cosa viene spostato.",
     "scanFailed": "Lettura del pacchetto interrotta. Invia di nuovo dall'app.",
     "draftLead": "Sposta tutto così com'è arrivato da {{name}}. Controlla cosa viene spostato e dove va.",
     "filesSkipped_one": "Impossibile spostare {{count}} file.",
@@ -921,6 +932,16 @@
     "phaseCopying_many": "copia di {{count}} file da {{name}}",
     "phaseCopying_other": "copia di {{count}} file da {{name}}",
     "phaseChangesLater": "C'è già tutto dall'ultimo trasferimento completato ({{time}}); al termine della lettura cambierà solo ciò che è cambiato in {{name}}.",
+    "phaseVerifying": "Verifica rispetto a {{name}} in corso…",
+    "retryGoesOn": "Il nuovo tentativo riparte da questo passaggio e nulla di ciò che lo precede viene riletto da {{name}}.",
+    "canceledLead": "Quello che ha creato finora non compare nello spazio di lavoro. Importando di nuovo, {{name}} viene riletto dall'inizio e ciò che è già stato spostato non viene creato due volte.",
+    "canceledAgainLead": "Quello che le esecuzioni precedenti hanno spostato resta nello spazio di lavoro. Le pagine e i blocchi che questa esecuzione ha già allineato a {{name}} restano come li ha modificati, mentre le pagine che stava creando non compaiono. Importando di nuovo, {{name}} viene riletto dall'inizio e ciò che è già stato spostato non viene creato due volte.",
+    "stages": {
+      "read": "lettura di {{name}}",
+      "rerun": "inserimento e rimozione dei blocchi spostati o eliminati in {{name}}",
+      "verify": "verifica rispetto a {{name}}",
+      "finish": "completamento di modelli e cronologia delle righe"
+    },
     "failure": {
       "file": "Impossibile copiare un file da {{name}}. Riprova; se continua a non funzionare, escludi il file e invialo di nuovo dall'app.",
       "people": "L'abbinamento delle persone di {{name}} ai membri si è interrotto. Riprova da Impostazioni → Importa."

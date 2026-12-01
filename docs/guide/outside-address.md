@@ -119,8 +119,25 @@ server.
 3. **This server's address: …** in **Access from outside** shows the address
    in use. Open it on a phone to try it.
 
-For the server to take HTTPS itself with your certificate, run
+The **HTTPS** row under the address says who takes HTTPS there:
+
+- **My own proxy**: your reverse proxy does, and Leafen takes no port. An
+  address saved before this row came stays this way.
+- **Leafen gets the certificate**: with just the domain, Leafen gets its
+  certificate from Let's Encrypt, renews it, and takes HTTPS itself. Point the
+  domain's DNS record at the public IP of the server's network and have your
+  router send outside port 443 to the port the row names (443 on a computer;
+  in Docker, the port `compose.yaml` publishes). Leafen changes neither your
+  router nor your DNS. If another program already uses that port, Leafen
+  leaves it alone and names the program. From the command line:
+  `leafen address --address https://wiki.example.com --automatic-certificate`.
+  **Ask an agent** copies those two steps, with the values filled in,
+  for your agent to do while you only log in to the router and the DNS
+  provider.
+
+For the server to take HTTPS itself with a certificate you have, run
 `leafen address --address https://wiki.example.com --cert chain.pem --key key.pem --port 443`.
+More is in [Self-hosting](../self-hosting.md#a-certificate-leafen-gets-itself).
 
 An address on another port, such as `https://wiki.example.com:8443`, works for
 browsers, Leafen's apps and agents such as Claude Code, but not for Claude's
@@ -193,8 +210,11 @@ An administrator's agent connection (not an MCP token) uses
 `leafen_remote_access`: `status` reads how remote access stands; `tailscale`
 starts the Tailscale address and answers the pages for the person to log in
 and allow it; `set_address` makes
-an https address the person and the agent set up the server's own, with a
-certificate and key when the server takes HTTPS itself. The person logs in
+an https address the person and the agent set up the server's own, with
+`automatic_certificate` for the certificate Leafen gets itself, or a
+certificate and key, when the server takes HTTPS itself; `own_domain` answers
+what is left for such an address — the DNS record and the router's port
+forward — with the values the server measured. The person logs in
 to Tailscale and pays for anything themselves; the agent asks before each
 change to the network, security or money. When the server's address carries
 a port other than 443, `status` and `set_address` add that a Claude connector

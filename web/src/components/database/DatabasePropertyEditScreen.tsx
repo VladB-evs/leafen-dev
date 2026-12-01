@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { GraphProperty, GraphView } from "@/contentGraph";
 import { ArrowLeft, ArrowsExpandHorizontal, ChevronRight, Copy, EyeIcon, LockIcon, Trash, WrapIcon } from "@/icons/leafen";
 import { sprintManagedProperty } from "./databaseSprintContext";
+import { propertyTypeKept } from "./propertyTypeKept";
 import { DatabaseFixedPropertiesContext, DatabaseTaskRolePropertiesContext } from "./untitledRowName";
 import { useInSettingsPanel, useSettingsScreenHead } from "./settingsScreenHead";
 import { organizationModule } from "@/lib/organizationModule";
@@ -91,7 +92,8 @@ export function DatabasePropertyEditScreen({
   // A task database's own property keeps its type and stays, as Notion's (seen 2026-11-02).
   const taskRole = useContext(DatabaseTaskRolePropertiesContext).has(property.id);
   // A property its sprints manage keeps its type too; their relations may go (Notion's, seen 2026-11-07).
-  const typeLocked = taskRole || sprintManagedProperty(property);
+  // So does either of a Verification pair, with no word on why (propertyTypeKept).
+  const roleLocked = taskRole || sprintManagedProperty(property), typeLocked = roleLocked || propertyTypeKept(property);
   // The name and description go in one change, so neither undoes the other.
   const sent = useRef({ name: property.name, description: propertyDescription(property) });
   function changeHead(change: TablePropertyHeadChange) {
@@ -152,7 +154,7 @@ export function DatabasePropertyEditScreen({
           {typeRow ? (
             <button type="button" className={`${styles.layoutRow} ${styles.layoutChoiceRow}`} data-property-type-row
               data-locked={fixedType ? "title" : typeLocked || undefined}
-              title={typeLocked ? t("databaseView:taskPropertyTypeLocked", { type: propertyTypeLabel(presentation.type) }) : undefined}
+              title={roleLocked ? t("databaseView:taskPropertyTypeLocked", { type: propertyTypeLabel(presentation.type) }) : undefined}
               disabled={!writable || typeFixed} onClick={() => setChoosingType(true)}>
               <span className={styles.layoutRowLabel}><ConvertIcon size="regular" aria-hidden="true" />{t("type")}</span>
               <span className={styles.layoutChoiceValue}>{typeFixed ? <LockIcon size="small" aria-hidden="true" /> : null}

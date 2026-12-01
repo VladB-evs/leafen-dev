@@ -45,7 +45,9 @@ func fillDatabaseContainerPickerPreviews(app core.App, response *databaseContain
 	}
 	bySource := map[string][]graphProperty{}
 	for _, property := range properties {
-		bySource[property.DataSourceID] = append(bySource[property.DataSourceID], graphProperty{ID: property.ID, DataSourceID: property.DataSourceID, Type: property.Type, Name: property.Name, Position: property.Position, Config: json.RawMessage(property.Config)})
+		bySource[property.DataSourceID] = append(bySource[property.DataSourceID],
+			graphProperty{ID: property.ID, DataSourceID: property.DataSourceID, Type: property.Type, Name: property.Name,
+				Position: property.Position, Config: json.RawMessage(property.Config)})
 	}
 	for index := range response.Items {
 		response.Items[index].PreviewProperties = bySource[response.Items[index].DataSourceID]

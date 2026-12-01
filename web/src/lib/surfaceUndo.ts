@@ -58,7 +58,7 @@ export function useSurfaceUndo(pageKey: string) {
       if (step(event.shiftKey || key === "y")) event.preventDefault();
     };
     document.addEventListener("keydown", keys);
-    const stopAsked = listenForPageUndo(pageKey, step);
+    const stopAsked = listenForPageUndo(pageKey, step, () => done.current.length > 0);
     return () => { document.removeEventListener("keydown", keys); stopAsked(); };
   }, [pageKey]);
   return useMemo(() => Object.assign((step: SurfaceStep) => record(step), { isLatest, drop }), [drop, isLatest, record]);

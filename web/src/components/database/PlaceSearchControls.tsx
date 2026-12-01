@@ -58,7 +58,12 @@ export function PlaceSearchControls({ search, enabled, isCurrent, located, onPic
     <button type="button" className={styles.searchButton} onClick={()=>void find()} disabled={busy||!query.trim()}>{t("placeSearchButton")}</button></div>
    <p className={styles.hint}>{t("placeSearchPrivacy")}</p>
    {result?<><div className={styles.rows} aria-label={t("placeSearchResults")}>
-    {result.items.map((item,index)=><button type="button" key={index} className={styles.result} onClick={()=>{if(isCurrent())onPick(item);setResult(null);}}><strong>{item.name||item.address}</strong><span>{item.address}</span></button>)}
+    {result.items.map((item,
+      index)=><button type="button" key={index} className={styles.result}
+        onClick={()=>{if(isCurrent())onPick(item);setResult(null);}}>
+        <strong>{item.name||item.address}</strong>
+        <span>{item.address}</span>
+      </button>)}
     {!result.items.length?<p className={styles.hint}>{t("placeSearchEmpty")}</p>:null}
    </div><a className={styles.hint} href={result.attributionUrl} target="_blank" rel="noopener noreferrer">{result.attribution}</a></>:null}
   </>:null}

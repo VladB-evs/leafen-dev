@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Invoergereedskap",
-    "description": "Skuif ruimtes en notas uit ander strumente na Leafen met die migrasie se plan en verslag: Confluence-, Evernote-, Logseq-, SiYuan- en Markdown-uitvoer.",
+    "description": "Dra ruimtes en notas van ander gereedskap na Leafen oor deur die migrasie se plan en verslag: Confluence, Evernote, Logseq, SiYuan, Obsidian-kluise en Markdown-uitvoer.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown-gereedskap",
-          "description": "Bear, Joplin, Craft of Roam se Markdown-uitvoer"
+          "description": "'n Obsidian-kluis, of die Markdown-uitvoer van Bear, Joplin, Craft of Roam"
         }
       }
     },

@@ -19,17 +19,28 @@
 //   RustSec's advisories and GitHub's. A vulnerability fails the check, as
 //   cargo audit fails; an informational advisory — a crate unmaintained or
 //   unsound, a notice — is listed.
+// - GitHub: the security advisories a vendored library's own repository
+//   publishes (its advisories in scripts/vendored-libraries.json: the
+//   repository and the package names it holds), which reach neither npm's
+//   advisories nor OSV — rhwp's and the Office Editor's engines file theirs
+//   there. One that names a package the library holds and whose affected
+//   versions take in the library's version fails the check, whatever its
+//   severity, as a vulnerability in a crate does; one that names another
+//   package of the repository (its browser extension, say) is listed.
 //
 // An advisory that doesn't reach Leafen, or has no fixed version yet, is
 // kept in scripts/vulnerability-exceptions.json by its id (GO-…, GHSA-…,
 // RUSTSEC-…; an alias names it too) with the reason; it is listed as such and
 // doesn't fail the check. One no longer found is named, to take out.
 //
-//   node scripts/check-vulnerabilities.mjs [--govulncheck <program>] [--only go|npm|crates] [--osv <address>]
+//   node scripts/check-vulnerabilities.mjs [--govulncheck <program>] [--only go|npm|crates|github] [--osv <address>] [--github <address>]
 //
 // --govulncheck names the program (default: govulncheck on PATH, else in
 // `go env GOPATH`/bin); the go on PATH must be the release go.mod names.
-// --osv is OSV's API (default https://api.osv.dev).
+// --osv is OSV's API (default https://api.osv.dev), --github GitHub's
+// (default https://api.github.com), which it asks with the token in
+// GITHUB_TOKEN or GH_TOKEN when there is one (more answers an hour; the
+// token goes to GitHub's own address only).
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -247,10 +258,100 @@ async function checkCrates() {
   if (!found.size) console.log('      none')
 }
 
-const parts = only ? [only] : ['go', 'npm', 'crates']
+// Two versions in order, as semantic versioning orders them: -1, 0 or 1.
+function compareVersions(a, b) {
+  const parse = (version) => {
+    const [core, pre = ''] = version.replace(/^v/u, '').split('+')[0].split(/-(.*)/su)
+    return { numbers: core.split('.').map(Number), pre }
+  }
+  const x = parse(a), y = parse(b)
+  for (let at = 0; at < Math.max(x.numbers.length, y.numbers.length); at++) {
+    const difference = (x.numbers[at] ?? 0) - (y.numbers[at] ?? 0)
+    if (difference) return Math.sign(difference)
+  }
+  if (x.pre === y.pre) return 0
+  if (!x.pre || !y.pre) return x.pre ? -1 : 1
+  return x.pre.localeCompare(y.pre, 'en', { numeric: true })
+}
+
+// Whether a version is in an advisory's affected versions as GitHub writes
+// them: constraints joined by commas (">= 0.8.2, < 0.8.7"), a bare version
+// for that one, alternatives by "||", none for every version; undefined when
+// they can't be read.
+function inRange(version, range) {
+  const text = String(range ?? '').trim()
+  if (!text) return true
+  const results = text.split('||').map((alternative) => alternative.split(',').map((constraint) => {
+    const read = constraint.trim().match(/^(>=|<=|>|<|=)?\s*v?(\d+(?:\.\d+)*(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)$/u)
+    if (!read) return undefined
+    const order = compareVersions(version, read[2])
+    return { '>=': order >= 0, '<=': order <= 0, '>': order > 0, '<': order < 0, '=': order === 0, undefined: order === 0 }[read[1]]
+  }))
+  if (results.some((each) => each.includes(undefined))) return undefined
+  return results.some((each) => each.every(Boolean))
+}
+
+async function githubAnswer(path) {
+  const address = option('--github') ?? 'https://api.github.com'
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
+  const headers = { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' }
+  if (token && address === 'https://api.github.com') headers.authorization = `Bearer ${token}`
+  const found = []
+  for (let next = `${address}${path}`; next;) {
+    const answer = await fetch(next, { headers })
+    if (!answer.ok) throw new Error(`${path} answered ${answer.status}`)
+    found.push(...await answer.json())
+    next = answer.headers.get('link')?.match(/<([^>]+)>;\s*rel="next"/u)?.[1]
+  }
+  return found
+}
+
+async function checkRepositoryAdvisories() {
+  const libraries = JSON.parse(readFileSync(join(product, 'scripts/vendored-libraries.json'), 'utf8')).libraries.filter((library) => library.advisories)
+  const repositories = [...new Set(libraries.map((library) => library.advisories.repository))]
+  console.log(`GitHub: the security advisories of ${repositories.length} repositories (the vendored libraries' own, scripts/vendored-libraries.json)`)
+  const findings = new Map()
+  const finding = (key, made) => findings.get(key) ?? (findings.set(key, { ...made, where: new Set() }), findings.get(key))
+  try {
+    for (const repository of repositories) {
+      const from = libraries.filter((library) => library.advisories.repository === repository)
+      for (const advisory of await githubAnswer(`/repos/${repository}/security-advisories?state=published&per_page=100`)) {
+        if (advisory.withdrawn_at || advisory.state !== 'published') continue
+        for (const { package: named = {}, vulnerable_version_range: range, patched_versions: patched } of advisory.vulnerabilities ?? []) {
+          for (const library of from) {
+            const affects = inRange(library.version, range)
+            if (affects === false) continue
+            // A package none of the repository's libraries hold is listed once.
+            const ours = library.advisories.packages.includes(named.name)
+            if (!ours && from.some((each) => each.advisories.packages.includes(named.name))) continue
+            const made = finding(`${advisory.ghsa_id} ${named.ecosystem}/${named.name} ${ours ? library.version : repository}`,
+              { advisory, named, range, patched, affects, ours, version: library.version, repository })
+            made.where.add(ours ? library.folder : `the libraries from ${repository}`)
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.log(`FAIL  GitHub didn't answer: ${error.message}`)
+    failed = true
+    return
+  }
+  for (const { advisory, named, range, patched, affects, ours, version, repository, where } of findings.values()) {
+    const aliases = [advisory.cve_id, ...(advisory.identifiers ?? []).map((each) => each.value)].filter((each) => each && each !== advisory.ghsa_id)
+    const what = affects === undefined ? `affected versions "${range}" not read` : `affected ${range || 'in every version'}`
+    const line = `${named.name ?? '?'} ${version} (${advisory.severity ?? 'no severity'}, ${what}, ${patched ? `fixed in ${patched}` : 'no fixed version'}): ${(advisory.summary ?? '').trim()}` +
+      `\n        in ${[...where].join(', ')} — ${advisory.html_url ?? repository}` +
+      (ours ? '' : `\n        names ${named.ecosystem ?? '?'}/${named.name ?? '?'}, a package none of them holds (their advisories' packages)`)
+    report(advisory.ghsa_id, line, ours, [...new Set(aliases)])
+  }
+  if (!findings.size) console.log('      none')
+}
+
+const parts = only ? [only] : ['go', 'npm', 'crates', 'github']
 if (parts.includes('go')) checkGo()
 if (parts.includes('npm')) checkNpm()
 if (parts.includes('crates')) await checkCrates()
+if (parts.includes('github')) await checkRepositoryAdvisories()
 for (const id of exceptions.keys()) {
   if (!seen.has(id) && !only) console.log(`note  ${id} is kept as an exception but no longer found: take it out of scripts/vulnerability-exceptions.json`)
 }

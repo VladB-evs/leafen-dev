@@ -69,6 +69,10 @@
   "auditRequestLogRetentionUpdate": "תקופת שמירת יומן הבקשות השתנתה (בימים)",
   "auditRequestLogSuccessfulUpdate": "הגדרת הבקשות המוצלחות ביומן הבקשות השתנתה",
   "auditReadLogUpdate": "יומן הקריאה הופעל או כובה",
+  "auditBackupsUpdate": "גיבויים מתוזמנים הופעלו או כובו",
+  "auditBackupPlaceUpdate": "מקום הגיבוי שונה",
+  "auditBackupScheduleUpdate": "לוח הזמנים של הגיבוי שונה (כל · שמירה)",
+  "auditBackupPasswordUpdate": "סיסמת הגיבוי הוגדרה או הוסרה",
   "auditSignInReturnUpdate": "כתובת ה-URI להפניה מחדש של ההתחברות שונתה",
   "auditGitInstall": "התקנת git עבור שרת Git",
   "auditDetailChange": "השתנה: {{value}}",
@@ -193,6 +197,7 @@
   "workspaceNameLeave": "השם החדש עדיין לא נשמר. לשמור אותו?",
   "workspaceNameLeaveSave": "כן",
   "workspaceNameLeaveDiscard": "לא",
+  "workspaceUrlLeave": "כתובת ה-URL החדשה של סביבת העבודה עדיין לא נשמרה. לשמור אותה?",
   "workspaceNameHint_one": "שם סביבת עבודה יכול להכיל {{count}} תו לכל היותר",
   "workspaceNameHint_two": "שם סביבת עבודה יכול להכיל {{count}} תווים לכל היותר",
   "workspaceNameHint_other": "שם סביבת עבודה יכול להכיל {{count}} תווים לכל היותר",
@@ -1262,7 +1267,7 @@
   "requestsAppRowMore_two": "{{count}} בקשות או יותר להתקנת אפליקציות",
   "requestsAppRowMore_other": "{{count}} בקשות או יותר להתקנת אפליקציות",
   "requestsAppRowDescription": "מנהלי/ות המערכת של השרת בודקים ומתקינים אותן תחת שרת ← אפליקציות.",
-  "requestPage_view": "{{name}} ביקש/ה גישת צפייה עבור \"{{page}}\"",
+  "requestPage_view": "{{name}} ביקש/ה גישה אל “{{page}}”",
   "requestPage_comment": "{{name}} ביקש/ה גישה להוספת תגובות עבור \"{{page}}\"",
   "requestPage_edit": "{{name}} ביקש/ה גישת עריכה עבור \"{{page}}\"",
   "requestPage_full_access": "{{name}} ביקש/ה גישה מלאה עבור \"{{page}}\"",
@@ -1657,6 +1662,11 @@
       "settings": {
         "update": "הגדרות סביבת העבודה שונו"
       },
+      "invite_link": {
+        "enable": "קישור ההזמנה הופעל",
+        "disable": "קישור ההזמנה כובה",
+        "reset": "קישור ההזמנה הוחלף בחדש"
+      },
       "connection_policies": {
         "update": "מדיניות החיבורים שונתה"
       },
@@ -1739,6 +1749,7 @@
       "revoke": "אסימון גישה אישי בוטל"
     },
     "connection": {
+      "create": "חיבור נוסף",
       "disconnect": "חיבור הוסר",
       "request": "שינוי דרך חיבור"
     },
@@ -2352,6 +2363,7 @@
   "memberLeaveWorkspaceDesc": "הסרת החשבון מסביבת העבודה הזו תסיר את הגישה שלכם לתוכן שלה, כולל הדפים שלכם.",
   "memberLeaveConfirm": "להסיר את עצמכם מסביבת העבודה הזו?",
   "memberLeaveDetail": "תאבדו את הגישה לדפים של סביבת העבודה. דפים ששותפו איתכם ישירות יישארו משותפים, כאורח/ת.",
+  "guestLeaveDetail": "כל דף בסביבת העבודה הזו שמשותף אתכם יפסיק להיות משותף אתכם.",
   "memberLeaveManaged": "הארגון שלכם מנהל מי נמצא בסביבת העבודה הזו. יש לבקש ממנהל/ת מערכת להסיר אתכם.",
   "memberLeaveAction": "הסרה",
   "memberOwnerStays": "לסביבת עבודה יש בעלים אחד, ולכן אי אפשר לוותר על הבעלות או לעזוב בינתיים.",

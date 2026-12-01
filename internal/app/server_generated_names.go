@@ -19,7 +19,12 @@ import (
 // done later on its own too (2026-11-27: an agent's status read "Not
 // started" while its questions to the same person were Korean), Korean where
 // that language is Korean and English otherwise. The web sends a new wiki's
-// names in its own language.
+// names in its own language. The Owner that comes with a Verification property
+// a database is given is named alike in every language, as Notion names it
+// "Owner" on a Korean screen too, beside the Verification itself, while the
+// sub-item and dependency pairs it makes beside them take the screen's
+// language (seen 2026-11-30 in two tabs; no Korean text of its own reads
+// "Owner": a wiki's Owner is "소유자", made from its own words).
 
 type generatedNames struct {
 	Wiki                 wikiDatabaseNames
@@ -34,7 +39,10 @@ type generatedNames struct {
 	Date string
 	// The checkbox a to-do moved into a database keeps its check in.
 	Checked string
-	Sprints generatedSprintNames
+	// The Owner a database's new Verification property comes with
+	// (database_verification_properties.go): "Owner" in every language.
+	VerificationOwner string
+	Sprints           generatedSprintNames
 	// A new status's options and groups (newStatusWords).
 	Status generatedStatusNames
 }
@@ -64,7 +72,7 @@ var generatedNamesByLanguage = map[string]generatedNames{
 		ParentItem: "Parent item", SubItems: "Sub-items", ParentTask: "Parent task", SubTasks: "Sub-tasks",
 		ParentPage: "Parent page", SubPages: "Sub-pages",
 		BlockedBy: "Blocked by", Blocking: "Blocking", Date: "Date",
-		Checked: "Checked",
+		Checked: "Checked", VerificationOwner: "Owner",
 		Sprints: generatedSprintNames{
 			Page: "Sprints", Board: "Sprint board", Name: "Sprint name", Status: "Sprint status",
 			Dates: "Dates", Tasks: "Tasks", Sprint: "Sprint", AllSprints: "All sprints", Timeline: "Timeline",
@@ -87,7 +95,7 @@ var generatedNamesByLanguage = map[string]generatedNames{
 		ParentItem: "상위 항목", SubItems: "하위 항목", ParentTask: "상위 작업", SubTasks: "하위 작업",
 		ParentPage: "상위 페이지", SubPages: "하위 페이지",
 		BlockedBy: "선행 작업", Blocking: "후속 작업", Date: "날짜",
-		Checked: "체크 표시됨",
+		Checked: "체크 표시됨", VerificationOwner: "Owner",
 		Sprints: generatedSprintNames{
 			Page: "스프린트", Board: "스프린트 보드", Name: "스프린트 이름", Status: "스프린트 상태",
 			Dates: "날짜", Tasks: "작업", Sprint: "스프린트", AllSprints: "모든 스프린트", Timeline: "타임라인",

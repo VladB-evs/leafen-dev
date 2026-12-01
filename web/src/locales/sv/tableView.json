@@ -148,6 +148,8 @@
   "selectAllRows": "Markera alla rader",
   "moveSelectedToTrash": "Flytta till papperskorgen",
   "deletePropertyConfirm": "Vill du radera den här egenskapen från {{database}}? Den försvinner från alla vyer.",
+  "deleteVerificationPairConfirm": "Vill du radera den här egenskapen från {{database}}? Paret {{other}} tas bort samtidigt.",
+  "deleteVerificationPairAction": "Radera båda",
   "deleteRelatedPropertyBoth": "Radera relaterad egenskap",
   "deleteRelatedPropertyBothDetail": "Den relaterade egenskapen i {{database}} tas också bort.",
   "deleteRelatedPropertyOnly": "Radera endast den här egenskapen",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Endast en ID-egenskap tillåts per databas"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "En wiki kan inte ha en ID-egenskap"
   }
 }

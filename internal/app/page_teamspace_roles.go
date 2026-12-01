@@ -134,9 +134,19 @@ func setPageTeamspaceRole(
 	if err != nil {
 		return err
 	}
+	// A page that followed the teamspace's sharing until now keeps its members' own roles as their shares.
+	_, held, err := pageTeamspaceRoles(app, workspaceID, teamspaceID, pageID)
+	if err != nil {
+		return err
+	}
 	// At the teamspace's top the roles the page now holds are what unlink it.
 	if cuts && fromParent {
 		if err := cutPageShareInheritance(app, authorization, now); err != nil {
+			return err
+		}
+	}
+	if !held {
+		if err := copyTeamspaceMemberPageRolesOnto(app, authorization, teamspaceID, now); err != nil {
 			return err
 		}
 	}

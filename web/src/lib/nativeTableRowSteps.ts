@@ -2,7 +2,8 @@ import type { ProductStatusSink } from "@/lib/productStatus";
 import type { Dispatch, SetStateAction } from "react";
 import { i18next } from "@/i18n";
 import type { ContentGraph, GraphDataSource, GraphOperation, GraphRow } from "@/contentGraph";
-import { duplicateDatabaseRowPage, readDatabaseRowPage } from "@/databaseRowPageApi";
+import { readDatabaseRowPage } from "@/databaseRowPageApi";
+import { duplicateRowAsRead } from "@/lib/rowActionAsRead";
 import { newId } from "@/lib/ids";
 import { LocalizedError } from "@/lib/settingsErrors";
 import { ROWS_COPIED_EVENT, copyPositions, rowOrderWithCopies, viewKeepsOwnRowOrder, viewOrderIds } from "@/components/database/viewRowOrder";
@@ -450,14 +451,16 @@ export function createTableRowSteps({ graph, pageId, persist, rereadGraph, sessi
             // now) is sent first, whichever way the copy was asked for — ⌘D,
             // the selection bar, a row's or card's menu (2026-11-19: at a 5 s
             // round trip a name typed right before ⌘D was not in the copy).
+            // Refused as the row changed since this read, it is read the same way again and sent again (rowActionAsRead.ts).
             const read = () => readDatabaseRowPage(session, row.id, { limit: 1 });
             const holder = graphOperationsAuthorityPageId(graph, pageId, [{ kind: "upsertRow", row }]);
-            const snapshot = readAfterWrites && holder ? await readAfterWrites(holder, read) : await read();
-            if (!snapshot) throw new Error("The row to copy wasn't read.");
-            made.push((await duplicateDatabaseRowPage(session, row.id, {
-              requestId: requests[index]!, expectedAuthorityRevision: snapshot.row.authorityRevision,
+            const readSaved = async () => (readAfterWrites && holder ? await readAfterWrites(holder, read) : await read())?.row.authorityRevision ?? null;
+            const revision = await readSaved();
+            if (revision === null) throw new Error("The row to copy wasn't read.");
+            made.push((await duplicateRowAsRead(session, row.id, {
+              requestId: requests[index]!, expectedAuthorityRevision: revision,
               ...(positions?.[index] ? { position: positions[index] } : {}),
-            })).rowId);
+            }, undefined, readSaved)).rowId);
             answered(targets[index]!.values());
           }
           // Placed after they came where placing them ahead didn't take.

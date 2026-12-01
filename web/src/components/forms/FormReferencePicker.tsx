@@ -174,7 +174,11 @@ export function FormReferencePicker({
         data-form-reference-option={option.id} onPointerMove={() => setActive(index)}
         onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(option)}>
         {kind === "relation"
-          ? <span className={styles.pageIcon} aria-hidden="true"><PageIconGlyph page={{ icon: option.icon ?? "", iconType: (option.iconType || "none") as "none", hasContent: option.hasContent === true }} size={18} /></span>
+          ? <span className={styles.pageIcon} aria-hidden="true">
+          <PageIconGlyph page={{ icon: option.icon ?? "", iconType: (option.iconType || "none") as "none",
+            hasContent: option.hasContent === true }}
+            size={18} />
+          </span>
           : <PersonAvatar userId={option.id} avatar={option.avatar} name={name(option)} size={20} />}
         <span className={styles.name}>{name(option)}</span>
         {kind === "relation" ? (

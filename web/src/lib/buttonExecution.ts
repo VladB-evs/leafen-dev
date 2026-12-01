@@ -93,7 +93,9 @@ function confirmationFromWire(response: InteractiveAutomationExecuteResponse, ex
 function outcomesFromWire(outcomes: readonly InteractiveAutomationOutcome[] = []): ButtonClientOutcome[] {
   return outcomes.flatMap((outcome) => {
     const type = WIRE_OUTCOME_TYPES[outcome.type];
-    return type ? [{ actionId: "", type, pageId: outcome.pageId, databaseId: outcome.databaseId, viewId: outcome.viewId, containerId: outcome.containerId, url: outcome.url, openIn: outcome.openIn, formToken: outcome.formToken }] : [];
+    return type ? [{ actionId: "", type, pageId: outcome.pageId, databaseId: outcome.databaseId, viewId: outcome.viewId,
+      containerId: outcome.containerId, url: outcome.url, openIn: outcome.openIn, formToken: outcome.formToken }] :
+      [];
   });
 }
 

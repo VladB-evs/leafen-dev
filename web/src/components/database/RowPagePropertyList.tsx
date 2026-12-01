@@ -26,9 +26,9 @@ import type { PopoverRect } from "@/lib/popoverPlacement";
 import type { PageLayoutGroupItem } from "@/lib/databasePageLayout";
 import { RowPropertyCommentsChip, RowPropertyCommentsPopover, type RowPropertyComments } from "./RowPropertyComments";
 import {
-  canCommentOnProperty, isComputedProperty, isEmptyRowProperty, isHiddenRowProperty, propertiesAfterPageMove, ROW_PROPERTY_EMPTY_HINT_TYPES,
-  rowPagePropertyOrder,
+  canCommentOnProperty, isComputedProperty, isEmptyRowProperty, propertiesAfterPageMove, ROW_PROPERTY_EMPTY_HINT_TYPES, rowPagePropertyOrder,
 } from "./rowPropertiesModel";
+import { isHiddenRowProperty } from "./rowPropertyShowsNothing";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { DragHandleIcon } from "../icons";
 import sheet from "./databaseSheet";
@@ -38,6 +38,7 @@ import layoutStyles from "./RowPageLayout.module.css";
 import { inlineStartX } from "@/lib/readingDirection";
 import { listenForRowPropertiesRedone } from "./rowPropertyRedo";
 import { useRowPropertyTabMove } from "./rowPropertyTabMove";
+import { newPropertySource } from "./tableAddPropertyModel";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
 /** A database page's property value as its list draws it, a template's too; what its editors open over (PropertyCellMenu.tsx). */
@@ -87,9 +88,10 @@ export function RowPagePropertyList({
   /**
    * A page layout's property group: its order and named sections (a
    * property it leaves out comes last), without the properties the layout
-   * places elsewhere, and without their icons where it turns them off.
+   * places elsewhere, and without their icons where it turns them off;
+   * `all` lists those its pages hide too, unfolded, as a wiki's "⋯" does.
    */
-  layout?: { items: readonly PageLayoutGroupItem[]; placed: ReadonlySet<string>; icons: boolean };
+  layout?: { items: readonly PageLayoutGroupItem[]; placed: ReadonlySet<string>; icons: boolean; all?: boolean };
   /** Shows this property alone, as a layout's module of its own. */
   only?: string;
   /** The values the reader may not see ("사용 권한 없음") or may not change, by the database's property access rules. */
@@ -140,14 +142,14 @@ export function RowPagePropertyList({
     return [...ordered, ...[...byId.values()].map((entry) => ({ ...entry, section }))];
   }, [layout, only, properties, values]);
   const displayedProperties = useMemo(
-    () => listedProperties.filter(({ presentationProperty }) => !isHiddenRowProperty(shownRow, presentationProperty)),
-    [listedProperties, shownRow],
+    () => listedProperties.filter(({ presentationProperty }) => !isHiddenRowProperty(shownRow, presentationProperty, propertyValueContext)),
+    [listedProperties, shownRow, propertyValueContext],
   );
   // Properties set to hide wait behind "속성 N개 더 보기", which shows them
   // in their places; every other one shows, however many (Notion's, seen
   // 2026-11-03 with twenty).
-  const hiddenPropertyCount = listedProperties.length - displayedProperties.length;
-  const renderedProperties = only || showAllProperties ? listedProperties : displayedProperties;
+  const hiddenPropertyCount = layout?.all ? 0 : listedProperties.length - displayedProperties.length;
+  const renderedProperties = only || showAllProperties || layout?.all ? listedProperties : displayedProperties;
   useEffect(() => setShowAllProperties(false), [rowId]);
   // Tab in a value being written opens the next property's (rowPropertyTabMove.ts).
   useRowPropertyTabMove(listRef, (id) => renderedProperties.find(({ property }) => property.id === id)?.presentationProperty.type);
@@ -299,8 +301,8 @@ export function RowPagePropertyList({
               onRelationMade={(id) => { made.current = id; setRedoneAt((at) => at + 1); }} relation={propertyEditing?.relationCreation
               ? { databaseId: propertyEditing.dataSource.id, creation: propertyEditing.relationCreation,
                 takenNames: propertyEditing.properties.filter((property) => property.dataSourceId === propertyEditing.dataSource.id).map((property) => property.name) }
-              : undefined} idSource={propertyEditing ? { dataSourceId: propertyEditing.dataSource.id,
-                has: properties.some((property) => property.type === "unique_id") } : undefined} />
+              : undefined} idSource={propertyEditing ? newPropertySource(propertyEditing.dataSource.id,
+                propertyEditing.properties) : undefined} />
           </dd>
         </div>
       ) : null}
@@ -354,7 +356,7 @@ function rollupFormOpener(open: (anchor: { left: number; right: number; top: num
 
 /** A database page's property value: edited, as its cell edits it; read, as it shows, an empty one as "비어 있음". */
 export function RowPagePropertyValue({ property, presentationProperty, value, valueRow, editableRow, propertyValueContext,
-  onRichTextChange, propertyCellEnvironment }: {
+  onRichTextChange, propertyCellEnvironment, autoFocus }: {
   property: GraphProperty;
   presentationProperty: ReturnType<typeof galleryPresentationProperty>;
   value: { value?: unknown } | undefined;
@@ -363,6 +365,8 @@ export function RowPagePropertyValue({ property, presentationProperty, value, va
   propertyValueContext: PropertyValueReadContext;
   onRichTextChange?: (property: GraphProperty, value: string, spans?: TextSpan[]) => void;
   propertyCellEnvironment?: PropertyCellEnvironment;
+  /** Its editor opens with the caret in it: the box a pinned or wiki value is written in (ValueEditorBox). */
+  autoFocus?: boolean;
 }) {
   const { t } = useTranslation(["rowProperties", "pageLayout", "propertyCell"]);
   const computed = isComputedProperty(property);
@@ -381,12 +385,14 @@ export function RowPagePropertyValue({ property, presentationProperty, value, va
         value={editableRow.properties?.[property.id] ?? value?.value}
         onInput={(next, spans) => onRichTextChange(property, next, spans)}
         presentation="rowDetail"
+        autoFocus={autoFocus}
       />
     ) : editableRow && propertyCellEnvironment ? (
       <PropertyCell
         row={editableRow}
         prop={presentationProperty}
         presentation="rowDetail"
+        autoFocus={autoFocus}
         {...propertyCellEnvironment}
       />
     ) : templateDate ? (
@@ -395,7 +401,7 @@ export function RowPagePropertyValue({ property, presentationProperty, value, va
       // A page nobody here may edit (locked, or read only) shows it so too, its box not pressable (Notion's, seen 2026-11-16 on a locked page).
       <TableStatusCheckbox property={property} value={value?.value} readOnly label={property.name} onChange={() => undefined} />
     ) : (
-      <span data-row-property-typed-value>
+      <span className={sheet.rowTypedValue} data-row-property-typed-value>
         <PropValue
           context={propertyValueContext}
           row={valueRow}

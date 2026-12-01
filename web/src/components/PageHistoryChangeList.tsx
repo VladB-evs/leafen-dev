@@ -117,7 +117,9 @@ export function PageHistoryChangeList({
   };
   const sentence = (change: PageHistoryChange) => {
     const name = makerName(change);
-    const values = { name, subject: KOREAN_SUBJECT_PAIR, type: blockName(change.blockType), view: change.viewName?.trim() || (change.viewType ? t(`databaseView:viewTypes.${change.viewType}`, { defaultValue: change.viewType }) : "") };
+    const values = { name, subject: KOREAN_SUBJECT_PAIR, type: blockName(change.blockType),
+      view: change.viewName?.trim() ||
+        (change.viewType ? t(`databaseView:viewTypes.${change.viewType}`, { defaultValue: change.viewType }) : "") };
     const key = change.kind === "edited" ? (values.type ? "edited" : "editedBlock") : change.kind;
     return (
       <Trans t={t} i18nKey={`updatesPanel:versions.changes.${key}`} values={values}

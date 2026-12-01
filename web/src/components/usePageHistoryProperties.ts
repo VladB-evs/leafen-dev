@@ -3,7 +3,7 @@ import { readDatabaseRowPage } from "@/databaseRowPageApi";
 import type { Page, Session } from "@/types";
 import type { PageHistoryProperty } from "./PageHistoryProperties";
 
-/** A wiki page's bar: the properties side by side under its title, and those its page never shows. */
+/** A wiki page's own Owner, Verification and Tags, and the properties its page never shows; which stand in its bar their showing says (wikiBar.ts). */
 export type PageHistoryWikiBar = { bar: readonly string[]; hidden: readonly string[] };
 
 export type PageHistoryPageProperties = { properties?: readonly PageHistoryProperty[]; wiki?: PageHistoryWikiBar };

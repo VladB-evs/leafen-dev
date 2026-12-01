@@ -148,6 +148,8 @@
   "selectAllRows": "ಎಲ್ಲಾ ಸಾಲುಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "moveSelectedToTrash": "ಟ್ರ್ಯಾಶ್ಗೆ ಸರಿಸಿ",
   "deletePropertyConfirm": "{{database}}ನಿಂದ ಈ ಗುಣಲಕ್ಷಣವನ್ನು ಅಳಿಸುವುದೇ? ಇದು ಪ್ರತಿಯೊಂದು ವೀಕ್ಷಣೆಯಿಂದಲೂ ಕಾಣೆಯಾಗುತ್ತದೆ.",
+  "deleteVerificationPairConfirm": "{{database}} ನಿಂದ ಈ ಪ್ರಾಪರ್ಟಿಯನ್ನು ಅಳಿಸುವುದೇ? ಇದರ ಜೋಡಿ {{other}} ಕೂಡ ಇದರೊಂದಿಗೆ ಅಳಿಸಲ್ಪಡುತ್ತದೆ.",
+  "deleteVerificationPairAction": "ಎರಡನ್ನೂ ಅಳಿಸಿ",
   "deleteRelatedPropertyBoth": "ಸಂಬಂಧಿತ ಪ್ರಾಪರ್ಟಿ ಅಳಿಸಿ",
   "deleteRelatedPropertyBothDetail": "{{database}}ನಲ್ಲಿನ ಅದರ ಸಂಬಂಧಿತ ಗುಣಲಕ್ಷಣವೂ ಅಳಿಸಲ್ಪಡುತ್ತದೆ.",
   "deleteRelatedPropertyOnly": "ಈ ಪ್ರಾಪರ್ಟಿಯನ್ನು ಮಾತ್ರ ಅಳಿಸಿ",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "ಪ್ರತಿ ಡೇಟಾಬೇಸ್ನಲ್ಲಿ ಒಂದೇ ID ಗುಣಲಕ್ಷಣವನ್ನು ಮಾತ್ರ ಅನುಮತಿಸಲಾಗಿದೆ"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "ವಿಕಿಗಳಲ್ಲಿ ID ಪ್ರಾಪರ್ಟಿಯನ್ನು ಬಳಸಲಾಗುವುದಿಲ್ಲ."
   }
 }

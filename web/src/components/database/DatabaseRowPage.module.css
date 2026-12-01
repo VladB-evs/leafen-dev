@@ -17,7 +17,9 @@
    as Notion's: a side peek's from five (2026-11-14 at 1440: the first of five at 134.4, of four or one at 126.4;
    center and full views 8px under whatever the count), a phone's from three (2026-11-15 at 402pt and 411: one or
    two lines 8px under the title, three or four 16). */
-:global([data-row-peek-panel][data-mode="side"]:not([data-phone="true"])) :global([data-row-page-mode="side"]) > .rowProperties:has(> [data-row-property-id] ~ [data-row-property-id] ~ [data-row-property-id] ~ [data-row-property-id] ~ [data-row-property-id]),
+:global([data-row-peek-panel][data-mode="side"]:not([data-phone="true"])) :global([data-row-page-mode="side"])
+  > .rowProperties:has(> [data-row-property-id] ~ [data-row-property-id] ~ [data-row-property-id]
+    ~ [data-row-property-id] ~ [data-row-property-id]),
 :global([data-phone="true"]) .rowProperties:has(> [data-row-property-id] ~ [data-row-property-id] ~ [data-row-property-id]) {
   padding-block-start: 8px;
 }

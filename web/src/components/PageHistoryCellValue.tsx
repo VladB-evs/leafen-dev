@@ -1,18 +1,19 @@
 import { useContext } from "react";
 import { FileText } from "@/icons/leafen";
 import { useProductPages } from "@/components/product/productPagesContext";
-import { pageMapOf } from "@/lib/pageIndex";
-import type { DbProperty, TextSpan } from "@/lib/types";
+import type { DbProperty, Page, TextSpan } from "@/lib/types";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import sheet from "./database/databaseSheet";
 import { normalizeFileAttachments } from "./database/files";
+import { PersonBadge, PersonValues } from "./database/PersonBadge";
 import { propertyLink } from "./database/propertyLinks";
 import { cellSpans } from "./database/richTextCellModel";
 import { RichTextCellText } from "./database/RichTextCellText";
 import { shortUrlParts, useUrlDisplay } from "./database/urlDisplay";
 import { PageIconGlyph } from "./page/PageIcon";
 import styles from "./PageHistoryCellValue.module.css";
-import { HistoryValue, PageHistoryRelationTitles, type HistoryVersion, type PageHistoryProperty } from "./PageHistoryProperties";
+import { HistoryValue, PAGE_HISTORY_PEOPLE_TYPES, pageHistoryPeople, type HistoryVersion, type PageHistoryProperty } from "./PageHistoryProperties";
+import { PageHistoryRelationRows } from "./pageHistoryRelationRows";
 
 /**
  * A version's value as the database's own cell draws it, read only, as
@@ -20,10 +21,50 @@ import { HistoryValue, PageHistoryRelationTitles, type HistoryVersion, type Page
  * way the live ones are (seen 2026-11-13 and 2026-11-15): a text with its
  * formatting, a relation's pages as the cell's chips (the page's icon, its
  * name at 500 over a faint line), files as the cell's file chips, a link
- * over a faint line, a box ticked or not; any other kind as HistoryValue
- * reads it (option chips, dates, numbers, people, formulas).
+ * over a faint line, a box ticked or not; in a page's properties and a
+ * table's cells (`chips`) several people or options in a line of their
+ * chips 8px apart and 6px under one another as they wrap, with nothing
+ * between them (Notion's, seen 2026-11-30 in two tabs at two times: each
+ * person a 20px face and the name); any other kind as HistoryValue reads it
+ * (option chips, dates, numbers, people, formulas). In a wiki's bar
+ * (`pinned`) as the page's bar draws a value it can't change
+ * (RowPagePropertyValue, PropValue): each person, and a value read as words,
+ * in a field of its own, a relation's pages in the cell's box, so the pinned
+ * values' rules (DatabaseRowProperties.module.css .rowPinnedValue) keep it
+ * as the page's — one line cut short with "…", a list its first and "+ N".
  */
-export function PageHistoryCellValue({ property, cell, version }: {
+export function PageHistoryCellValue({ property, cell, version, pinned = false, chips = false }: {
+  property: PageHistoryProperty;
+  cell?: { value: unknown; spans?: unknown[] };
+  version?: HistoryVersion;
+  pinned?: boolean;
+  /** Several people or options as one line of chips, as a page's properties and a table's cells show them. */
+  chips?: boolean;
+}) {
+  const value = cell?.value;
+  if (property.type === "relation") return <HistoryRelation value={value} pinned={pinned} />;
+  if (property.type === "files") return <HistoryFiles value={value} />;
+  if (property.type === "checkbox") {
+    return (
+      <span className={sheet.cellCheck} data-history-checkbox>
+        <input type="checkbox" checked={value === true} readOnly tabIndex={-1} aria-label={property.name} />
+      </span>
+    );
+  }
+  if (pinned && PAGE_HISTORY_PEOPLE_TYPES.has(property.type)) return <PersonValues ids={pageHistoryPeople(value)} />;
+  if (chips && PAGE_HISTORY_PEOPLE_TYPES.has(property.type)) {
+    return <div className={styles.chips} data-history-people>{pageHistoryPeople(value).map((id) => <PersonBadge key={id} id={id} />)}</div>;
+  }
+  if ((pinned || chips) && (property.type === "select" || property.type === "multi_select" || property.type === "status")) {
+    const options = <HistoryValue property={property} value={value} version={version} />;
+    return pinned ? options : <div className={styles.chips} data-history-options>{options}</div>;
+  }
+  const words = <HistoryWords property={property} cell={cell} version={version} />;
+  return pinned ? <span className={`${sheet.cardField} ${sheet.rowPropertyFieldValue}`}>{words}</span> : words;
+}
+
+/** A value read as words: a text with its formatting, a link, or as HistoryValue reads it. */
+function HistoryWords({ property, cell, version }: {
   property: PageHistoryProperty;
   cell?: { value: unknown; spans?: unknown[] };
   version?: HistoryVersion;
@@ -33,35 +74,35 @@ export function PageHistoryCellValue({ property, cell, version }: {
     const spans = cellSpans(cell?.spans as TextSpan[] | undefined, value);
     if (spans) return <RichTextCellText spans={spans} />;
   }
-  if (property.type === "relation") return <HistoryRelation value={value} />;
-  if (property.type === "files") return <HistoryFiles value={value} />;
   if (property.type === "url" || property.type === "email" || property.type === "phone") {
     return <HistoryLink property={property} value={typeof value === "string" ? value : ""} />;
-  }
-  if (property.type === "checkbox") {
-    return (
-      <span className={sheet.cellCheck} data-history-checkbox>
-        <input type="checkbox" checked={value === true} readOnly tabIndex={-1} aria-label={property.name} />
-      </span>
-    );
   }
   return <HistoryValue property={property} value={value} version={version} />;
 }
 
-/** A relation's pages the reader may see, each as the cell's chip. */
-function HistoryRelation({ value }: { value: unknown }) {
-  const titles = useContext(PageHistoryRelationTitles);
-  const pages = pageMapOf(useProductPages()?.pages ?? []);
+/**
+ * A relation's pages the reader may see, each as the cell's chip, its icon as
+ * the server read it with its name: a related row is seldom in the page list,
+ * and one without an icon of its own is the empty page while its body holds
+ * nothing, as the table's chip and Notion's version preview draw it (seen
+ * 2026-11-30 in two tabs at two times).
+ */
+function HistoryRelation({ value, pinned }: { value: unknown; pinned: boolean }) {
+  const { titles, icons } = useContext(PageHistoryRelationRows);
+  const workspaceId = useProductPages()?.workspaceId;
   const ids = (Array.isArray(value) ? value.map(String) : []).filter((id) => id in titles);
   if (ids.length === 0) return null;
   return (
-    <span className={styles.chips} data-history-relation>
+    <span className={pinned ? `${styles.chips} ${sheet.relationChips}` : styles.chips} data-readonly={pinned ? "true" : undefined}
+      data-history-relation>
       {ids.map((id) => {
-        const page = pages.get(id);
+        const icon = icons[id];
+        const page = { id, icon: icon?.icon ?? "", iconType: (icon?.iconType || "none") as Page["iconType"],
+          hasContent: icon?.hasContent === true, workspaceId };
         return (
           <span key={id} className={sheet.relationChip} data-row-relation-chip>
             <span className={sheet.relationPageIcon} aria-hidden="true">
-              <PageIconGlyph page={page ?? { icon: "", iconType: "none" }} size={18} fallback="file" />
+              <PageIconGlyph page={page} size={18} fallback="file" />
             </span>
             <span className={sheet.relationChipLink}>
               <span className={sheet.relationChipName}>{titles[id] || untitledPageDisplayTitle("page")}</span>

@@ -19,35 +19,6 @@
   width: min(100%, 708px);
 }
 
-/* Who made a change and when, over the change the pointer is on: a 24px chip 5px above its start, the person's
-   16px picture, the name at 500 and the time after it in grey, as Notion's preview (measured 2026-11-07), on
-   bacPri raised in shaOutMd (seen 2026-11-24 twice, 1685 dark). */
-.historyChangeAuthor {
-  position: absolute;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--bg-default);
-  box-shadow: var(--shadow-raised);
-  color: var(--text-default);
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.historyChangeAuthorName {
-  font-weight: 500;
-}
-
-.historyChangeAuthorTime {
-  color: var(--text-secondary);
-}
-
 .historyPreviewDocument[data-history-full-page-database="true"] {
   width: 100%;
   padding: 0;
@@ -56,7 +27,7 @@
 .historyPreviewDocument[data-history-full-page-database="true"] > h1 {
   margin-top: 0;
   padding-block: 0;
-  padding-inline: 84px 8px;
+  padding-inline: 84px;
   font-size: 32px;
 }
 

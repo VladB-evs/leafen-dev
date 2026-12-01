@@ -17,7 +17,19 @@
 :global(:is([data-touch="true"], [data-phone="true"])) .cardTools, :global(:is([data-touch="true"], [data-phone="true"])) .inlineTools { display: none; }
 /* A list row's side view button while its title is typed: 26×20, always shown, 16 past the text, as Notion's (seen 2026-11-05). */
 .inlineOpen { display: inline-flex; flex: 0 0 auto; margin-inline-start: 16px; }
-.inlineOpen button { display: flex; align-items: center; justify-content: center; width: 26px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: var(--bg-app); color: var(--text-secondary); cursor: pointer; }
+.inlineOpen button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg-app);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
 .title[data-inline-editing] .input { width: auto; field-sizing: content; min-width: 1ch; flex: 0 1 auto; outline: none; }
 /* A list row's pencil: 26×20 on the page's own ground, rounded 6px, 17px past its title (Notion's, seen 2026-11-06). */
 .inlineTools { margin-inline-start: 11px; }

@@ -64,7 +64,6 @@
     "defaultRequired": "A munkaterületen legalább egy alapértelmezett csapattérnek meg kell maradnia.",
     "conflict": "A csapattér közben megváltozott. Ellenőrizze, és próbálja újra."
   },
-  "defaultMembers": "A munkaterület minden tagja benne van az alapértelmezett csapattérben, ezért onnan senki sem távolítható el.",
   "memberList": {
     "search": "Tagok keresése",
     "add": "Tagok hozzáadása",
@@ -75,6 +74,15 @@
     "memberRole": "Csapattér tagja",
     "memberRoleDescription": "Megnyitja a csapattér oldalait, de a beállításait nem módosíthatja.",
     "remove": "Eltávolítás",
+    "removeDefault": "A tagok nem távolíthatók el az alapértelmezett csapattérből.",
+    "demoteOnlyOwner": "Mielőtt taggá lép vissza, nevezzen ki valaki mást tulajdonosnak.",
+    "pageRole": "Oldalhozzáférés",
+    "pageRoleTip": "Beállítja, mit tehet ez a személy a csapattér minden oldalán.",
+    "pageRoleMenu": "Oldalhozzáférésük",
+    "pageRoleDefault": "Alapértelmezett",
+    "pageRoleBelow": "Egy tag sem kaphat kevesebb hozzáférést a csapattér tagjainál. Ha ezt meg akarja adni, előbb csökkentse a tagok hozzáférését.",
+    "customRole": "Egyéni",
+    "pageRoleQuestion": "Módosítja {{name}} hozzáférését a csapattér oldalaihoz?",
     "removeQuestion": "Eltávolítja a(z) {{name}} tagot a(z) {{teamspace}} csapattérből?",
     "removeQuestionDetail": "A csapattér azon oldalai, amelyeknek a megosztása nincs összekapcsolva, megtartják saját beállításaikat.",
     "dropOwnConfirm": "Lemond a csapattér tulajdonosi jogáról? Ezt követően már nem szerkesztheti a beállításait és az engedélyeket.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "A munkaterület minden tagja hozhasson létre csapattereket?",
     "confirm": "Megerősítés"
   },
+  "pageRoleRaise": "A tagok hozzáférésének növelése megszünteti azon tagok külön hozzáférését, akiknek alacsonyabb volt a hozzáférésük. Folytatja?",
   "roleRows": {
     "owner": "Csapattér tulajdonosai",
     "member": "Csapattér tagjai",

@@ -45,6 +45,16 @@ var notionMigrationReportResolved = map[string]map[string]string{
 	},
 }
 
+// notionMigrationReportPageThreads says in the report on how many pages the
+// comments left on the page itself came each as a thread of its own: Notion's
+// API gives them as one discussion without saying which answers which, and
+// a resolved thread's among them while another is open
+// (notion_migration_comment_threads.go).
+var notionMigrationReportPageThreads = map[string]string{
+	accountLanguageKo: "페이지 자체(데이터베이스 페이지는 속성 포함)에 단 댓글은 하나하나 따로 토론으로 들어왔습니다(그런 댓글이 둘 이상인 페이지 %d개). Notion이 이 연결에 그 댓글들을 한 토론으로 주면서 어느 것이 어느 것의 답글인지 알려 주지 않고, 열린 것이 하나라도 있으면 해결된 것까지 주기 때문이니, 답글과 해결 여부는 Notion에서 확인하세요.",
+	accountLanguageEn: "Comments left on a page itself (on a database page, on its properties too) came in each as a discussion of its own (pages with more than one: %d). Notion gives them to a connection as one discussion, without saying which answers which and with the resolved ones too while one is open; check their replies and what was resolved in Notion.",
+}
+
 // notionMigrationReportCommentLines are the report's lines on comments: those
 // that didn't move — none given, those Notion didn't give, a stop — which the
 // report says among the first things, and how many moved (none, when the run
@@ -53,6 +63,7 @@ var notionMigrationReportResolved = map[string]map[string]string{
 // comments.
 func notionMigrationReportCommentLines(
 	language string, text map[string]string, report notionMigrationRunReport, tool string, resolved notionMigrationResolvedLeft,
+	pageThreads int,
 ) (missed, said []string) {
 	if report.CommentsUnavailable {
 		return []string{text["comments"]}, nil
@@ -72,7 +83,11 @@ func notionMigrationReportCommentLines(
 	// only those not resolved.
 	asked := notionMigrationCommentsAsked(report) || report.CommentsImported > 0 || report.CommentsUnreadable > 0 || report.CommentsStopped
 	if tool == "" && asked {
-		said = append(said, strings.TrimSpace(text["commentsPageOnly"]+" "+notionMigrationReportResolvedSentence(language, resolved)))
+		line := text["commentsPageOnly"] + " " + notionMigrationReportResolvedSentence(language, resolved)
+		if pageThreads > 0 {
+			line = strings.TrimSpace(line) + " " + fmt.Sprintf(cmpOr(notionMigrationReportPageThreads[language], notionMigrationReportPageThreads[accountLanguageEn]), pageThreads)
+		}
+		said = append(said, strings.TrimSpace(line))
 	}
 	return missed, said
 }

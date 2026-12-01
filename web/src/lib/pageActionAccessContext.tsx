@@ -177,7 +177,11 @@ export function usePageAccessHold(pageId: string | undefined): boolean {
  * Whether the person surely can't edit a page: its access was read and says
  * so. The pages asked about are read, once each for every reader of them;
  * a page not read yet counts as one they may edit until its answer comes.
- * Outside the product (no access owner) nothing is refused.
+ * Outside the product (no access owner) nothing is refused. A page held by
+ * a move of blocks under way (busy "moving") is not refused: blocks sent
+ * there take their turn after it (the server's block move), where it was
+ * dimmed and Enter on it chose nothing (2026-11-30: another tab's move into
+ * "Target place" under way, "페이지 위치:" closed without moving the line).
  */
 export function usePageEditRefused(readPageIds: readonly string[]): (pageId: string) => boolean {
   return usePageAccessRefused(readPageIds, editRefused);
@@ -193,7 +197,7 @@ export function usePageMoveRefused(readPageIds: readonly string[]): (pageId: str
   return usePageAccessRefused(readPageIds, moveRefused);
 }
 
-const editRefused = (access: PageActionAccessReader, pageId: string) => !access.canEdit(pageId);
+const editRefused = (access: PageActionAccessReader, pageId: string) => !access.canEdit(pageId) && access.busy(pageId) !== "moving";
 const moveRefused = (access: PageActionAccessReader, pageId: string) => !movesFromPage(access.canManage(pageId));
 
 function usePageAccessRefused(readPageIds: readonly string[], refused: (access: PageActionAccessReader, pageId: string) => boolean) {

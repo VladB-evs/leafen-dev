@@ -237,7 +237,8 @@ export function useDatabaseViewController(
     onError(error, context) {
       if (isCurrent(context)) onError(error);
     },
-  }), [adapter, inPeek, isCurrent, namesAddress, onError, opener, openPages, ownPage, pageNamesView, peekedHere, publicHref, rowScope, shownMode, snapshot.activeView.id, snapshot.block, snapshot.dataSource, templateWindow]);
+  }), [adapter, inPeek, isCurrent, namesAddress, onError, opener, openPages, ownPage, pageNamesView, peekedHere, publicHref,
+    rowScope, shownMode, snapshot.activeView.id, snapshot.block, snapshot.dataSource, templateWindow]);
 
   // A database page's address names the view it shows, as Notion's does (seen
   // 2026-11-03): from the start, and whenever the address comes back to the
@@ -323,7 +324,8 @@ export function useDatabaseViewController(
       window.removeEventListener(ROUTE_CHANGE_EVENT, synchronize);
       unsubscribe();
     };
-  }, [adapter, addressRowHere, inPeek, openPages, opener, rowScope, shownMode, snapshot.activeView.id, snapshot.activeView.type, snapshot.archivedRows, snapshot.block, snapshot.rows, snapshot.trashedRowIds, snapshot.views]);
+  }, [adapter, addressRowHere, inPeek, openPages, opener, rowScope, shownMode, snapshot.activeView.id, snapshot.activeView.type,
+    snapshot.archivedRows, snapshot.block, snapshot.rows, snapshot.trashedRowIds, snapshot.views]);
 
   const closeRow = useCallback(() => {
     if (typeof window !== "undefined") {

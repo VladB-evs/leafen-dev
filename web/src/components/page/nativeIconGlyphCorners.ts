@@ -139,7 +139,9 @@ function turnPath(path: string, first: number, fill: boolean, turn: (index: numb
       // How far from the corner the arc leaves each piece: no further than half its way to the piece's far end.
       const room = (piece: Straight, end: Point) => apart(piece.from === end ? piece.to : piece.from, at) * 0.5;
       const reach = Math.min(radius * Math.tan((degrees(u, v) * Math.PI) / 360), room(before, before.to), room(after, after.from));
-      corners.set(index, { at, enter: [at[0] - u[0] * reach, at[1] - u[1] * reach], leave: [at[0] + v[0] * reach, at[1] + v[1] * reach], radius: reach / Math.tan((degrees(u, v) * Math.PI) / 360), sweep: cross > 0 ? 1 : 0 });
+      corners.set(index, { at, enter: [at[0] - u[0] * reach, at[1] - u[1] * reach],
+        leave: [at[0] + v[0] * reach, at[1] + v[1] * reach], radius: reach / Math.tan((degrees(u, v) * Math.PI) / 360),
+        sweep: cross > 0 ? 1 : 0 });
     });
     const turned = (index: number) => corners.get(index);
     const last = parts.length - 1;

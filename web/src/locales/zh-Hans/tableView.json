@@ -143,6 +143,8 @@
   "selectAllRows": "选择所有行",
   "moveSelectedToTrash": "移至垃圾箱",
   "deletePropertyConfirm": "要从 {{database}} 中删除此属性吗？它将在所有视图中消失。",
+  "deleteVerificationPairConfirm": "是否从 {{database}} 删除此属性？与之配对的 {{other}} 属性会一并删除。",
+  "deleteVerificationPairAction": "同时删除",
   "deleteRelatedPropertyBoth": "删除相关属性",
   "deleteRelatedPropertyBothDetail": "{{database}} 中的关联属性也会一并删除。",
   "deleteRelatedPropertyOnly": "仅删除此属性",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "每个数据库只能有一个 ID 属性"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wikis 百科不能包含 ID 属性"
   }
 }

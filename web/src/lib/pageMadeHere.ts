@@ -8,6 +8,7 @@ import type { ProductStatusSink } from "@/lib/productStatus";
 import { serverIdentity } from "@/lib/serverOrigin";
 import { notePageMadeHereReach } from "@/lib/usePageOnlyReader";
 import { tellPagesNotYetMade } from "@/lib/pagesNotYetMade";
+import { notePageMade, notePageMaking } from "@/lib/pagesMadeAheadOfLists";
 import { forgetPageMadeHereOpening, leaveRefusedPageMadeHere, notePageMadeHereOpening } from "@/lib/pageMadeHereRefused";
 import { holdShownGraph } from "@/lib/shownGraphs";
 import { tellPageEditedHere } from "@/lib/pageEditedHere";
@@ -71,9 +72,11 @@ tellPagesNotYetMade({
  */
 export function openPageBeforeMade(session: Session, page: Page, reached: Promise<unknown>, empty = true) {
   madeByChange.add(page.id);
+  // A page list read begun before the server made it keeps it as shown (pagesMadeAheadOfLists.ts).
+  notePageMaking(page.id);
   const told = () => { for (const listener of [...madeByChangeListeners]) listener(); };
   told();
-  void reached.catch(() => undefined).then(() => { if (madeByChange.delete(page.id)) told(); });
+  void reached.catch(() => undefined).then(() => { notePageMade(page.id); if (madeByChange.delete(page.id)) told(); });
   return openFromHere(session, page, empty ? emptyCopy() : null);
 }
 

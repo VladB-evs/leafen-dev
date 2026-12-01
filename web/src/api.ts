@@ -57,6 +57,7 @@ import {
 import {
   blockMoveOperations,
   type BlockMoveInput,
+  type BlockMovePartInput,
   type BlockMoveResponse,
 } from "./blockMoveWire.generated";
 import {
@@ -345,6 +346,19 @@ export const api = {
     { method: blockMoveOperations.startBlockMove.method, body: JSON.stringify(input), signal },
     session,
   ),
+  sendBlockMovePart: (
+    session: Session,
+    sourcePageId: string,
+    blockId: string,
+    input: BlockMovePartInput,
+    signal?: AbortSignal,
+  ) => request<{ requestId: string; part: number }>(
+    blockMoveOperations.sendBlockMovePart.path
+      .replace("{sourcePageId}", encodeURIComponent(sourcePageId))
+      .replace("{blockId}", encodeURIComponent(blockId)),
+    { method: blockMoveOperations.sendBlockMovePart.method, body: JSON.stringify(input), signal },
+    session,
+  ),
   readBlockMove: (
     session: Session,
     jobId: string,
@@ -514,7 +528,9 @@ export const api = {
   ),
   // The workspace's forms the person can read, for an open action to choose (form_view_picker.go).
   formViewPicker: (session: Session, workspaceId: string, queryValue: string, options: { limit?: number; signal?: AbortSignal } = {}) =>
-    request<{ items: Array<{ viewId: string; name: string; dataSourceId: string; pageId: string; pageTitle: string; pageKind?: string; viewBlock?: boolean; sourceTitles?: import("@/components/editor/databaseTitles").DatabaseSourceTitle[]; containerId?: string }> }>(
+    request<{ items: Array<{ viewId: string; name: string; dataSourceId: string; pageId: string; pageTitle: string;
+      pageKind?: string; viewBlock?: boolean; sourceTitles?: import("@/components/editor/databaseTitles").DatabaseSourceTitle[];
+      containerId?: string }> }>(
       `/workspaces/${encodeURIComponent(workspaceId)}/form-views?${new URLSearchParams({ q: queryValue, limit: String(options.limit ?? 25) })}`,
       { signal: options.signal },
       session,

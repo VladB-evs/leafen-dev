@@ -64,7 +64,6 @@
     "defaultRequired": "Et arbejdsområde skal beholde mindst ét standardteamområde.",
     "conflict": "Teamområdet er blevet ændret i mellemtiden. Kontrollér det, og prøv igen."
   },
-  "defaultMembers": "Alle i arbejdsområdet er med i dets standardteamområde, så ingen kan fjernes fra det.",
   "memberList": {
     "search": "Søg efter medlemmer",
     "add": "Tilføj medlemmer",
@@ -75,6 +74,15 @@
     "memberRole": "medlem af teamområde",
     "memberRoleDescription": "Åbner teamområdets sider, men kan ikke ændre indstillingerne.",
     "remove": "Fjern",
+    "removeDefault": "Medlemmer kan ikke fjernes fra et standardteamområde.",
+    "demoteOnlyOwner": "Gør en anden til ejer, før du nedgraderer dig selv til medlem.",
+    "pageRole": "Sideadgang",
+    "pageRoleTip": "Angiver, hvad denne person kan gøre på hver side i teamområdet.",
+    "pageRoleMenu": "Deres sideadgang",
+    "pageRoleDefault": "Standard",
+    "pageRoleBelow": "Intet medlem kan få mindre adgang end teamområdets medlemmer. Sænk medlemmernes adgang først for at kunne give denne adgang.",
+    "customRole": "Tilpasset",
+    "pageRoleQuestion": "Vil du ændre {{name}}s adgang til teamområdets sider?",
     "removeQuestion": "Fjern {{name}} fra {{teamspace}}?",
     "removeQuestionDetail": "Sider i teamområdet med adskilt deling beholder deres egne indstillinger.",
     "dropOwnConfirm": "Vil du stoppe med at være ejer af dette teamområde? Derefter kan du ikke redigere dets indstillinger eller tilladelser.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Vil du lade alle medlemmer af arbejdsområdet oprette teamområder?",
     "confirm": "Bekræft"
   },
+  "pageRoleRaise": "Hæver du medlemmernes adgang, fjernes den separate adgang for de medlemmer, hvis adgang den overgår. Vil du fortsætte?",
   "roleRows": {
     "owner": "Teamområdeejere",
     "member": "Medlemmer af teamområder",

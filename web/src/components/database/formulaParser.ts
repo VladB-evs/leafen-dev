@@ -7,7 +7,10 @@ import { sortedFormulaList } from "./formulaSort";
 import { FormulaRunError, FormulaWorkError } from "./formulaRunError";
 import { formulaLanguage, formulaLocale, type FormulaLocale, type FormulaViewer } from "./formulaLocales";
 import { FORMULA_NAME, MAX_FORMULA_STEPS, type FormulaReference, type FormulaToken, type FormulaValue } from "./formulaSyntax";
-import { type FormulaPropertyResult, formulaPropertyValue, formulaValueBudget, isBlankFormulaValue, isFormulaReference, isFormulaText, listValue, requireList, sameFormulaValue, toBoolean, toNumber, toText, wellFormedValue } from "./formulaValues";
+import {
+  type FormulaPropertyResult, formulaPropertyValue, formulaValueBudget, isBlankFormulaValue, isFormulaReference, isFormulaText,
+  listValue, requireList, sameFormulaValue, toBoolean, toNumber, toText, wellFormedValue
+} from "./formulaValues";
 
 export interface FormulaEvaluationOptions {
   now?: () => Date;

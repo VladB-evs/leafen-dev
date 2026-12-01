@@ -1,5 +1,6 @@
 // Named color → chip background/text, using the global color tokens.
 
+/** The ten option colors, in the order the server's new-option rule lists them (notionDatabaseRowPageNewOptionColors). */
 export const COLOR_NAMES = [
   "default",
   "gray",
@@ -41,10 +42,16 @@ export function chipStyle(color?: string): React.CSSProperties {
 }
 
 /**
- * A new option's color: any of them, "default" too, by chance, as Notion's
- * (seen 2026-11-02: two empty selects took blue, green, red, brown and blue,
- * gray, brown; another's first was default and its second orange).
+ * A new option's color, beside the property's options (taken): one none of
+ * them has yet, by chance, and once all ten are taken any of them, "default"
+ * among them — the rule the server colors one by (databaseNewOptionColor), as
+ * Notion's (seen 2026-11-02: two empty selects took blue, green, red, brown
+ * and blue, gray, brown; 2026-12-01: values made a select took the ten colors
+ * before any came back, in two tabs).
  */
-export function newOptionColor(): ColorName {
-  return COLOR_NAMES[Math.floor(Math.random() * COLOR_NAMES.length)];
+export function newOptionColor(taken: readonly { color?: string }[] = []): ColorName {
+  const used = new Set(taken.map((option) => option.color));
+  const free = COLOR_NAMES.filter((color) => !used.has(color));
+  const from = free.length > 0 ? free : COLOR_NAMES;
+  return from[Math.floor(Math.random() * from.length)];
 }

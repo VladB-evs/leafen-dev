@@ -173,7 +173,8 @@ export function QuickFilterPill({ filter, properties, snapshot, writable, open, 
           onRemove={onRemove} onToAdvanced={onToAdvanced} onClose={() => onOpenChange(false)} />
       ) : open ? (
         <PopoverLayer><div ref={editorRef} className={`${styles.popover} ${styles.placed}`} role="dialog" aria-label={labels.editQuickFilter(property.name)}
-          data-quick-filter-editor data-quick-filter-dates={isDateFilterProperty(property) ? "" : undefined} tabIndex={-1} style={{ ...popoverPlacementStyle(place), zIndex: layer.zIndex }} onKeyDown={layer.onKeyDown}>
+          data-quick-filter-editor data-quick-filter-dates={isDateFilterProperty(property) ? "" : undefined} tabIndex={-1}
+          style={{ ...popoverPlacementStyle(place), zIndex: layer.zIndex }} onKeyDown={layer.onKeyDown}>
           <QuickFilterEditor filter={filter} property={property} properties={properties} snapshot={snapshot}
             onChange={(patch) => onChange({ ...filter, ...patch })}
             onRemove={onRemove} onToAdvanced={onToAdvanced} onClose={() => onOpenChange(false)} />

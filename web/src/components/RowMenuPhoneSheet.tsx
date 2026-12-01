@@ -317,7 +317,10 @@ export function RowMenuPhoneSidebarSheet({ actions, onClose }: { actions: RowMen
         {canEdit && !favoritesList && !lockedForMe && (guestRows?.duplicate ?? true) ? (
           <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicate")} onPress={press(actions.onDuplicate)} />
         ) : null}
-        {canEdit && actions.onMove && !lockedForMe ? <PhoneSheetRow more={false} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")} disabled={guestRows ? !guestRows.move : false} onPress={press(actions.onMove)} /> : null}
+        {canEdit && actions.onMove && !lockedForMe ?
+          <PhoneSheetRow more={false} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")}
+            disabled={guestRows ? !guestRows.move : false} onPress={press(actions.onMove)} /> :
+          null}
         {canEdit && actions.archive && !guestRows ? <PhoneSheetRow more={false} icon={<ArchiveIcon size="regular" />} label={actions.archive.label} onPress={press(actions.archive.onToggle)} /> : null}
         {canEdit && !favoritesList ? (
           <PhoneSheetRow more={false} danger icon={<Trash size="regular" />} label={t("rowMenu:actions.moveToTrash")} disabled={lockedForMe || (guestRows ? !guestRows.trash : false)} onPress={press(actions.onTrash)} />

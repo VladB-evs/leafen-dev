@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Pyyntölokin säilytysaika muutettu (päivää)",
   "auditRequestLogSuccessfulUpdate": "Pyyntölokin onnistuneet pyynnöt muutettu",
   "auditReadLogUpdate": "Lukuloki otettu käyttöön tai poistettu käytöstä",
+  "auditBackupsUpdate": "Ajoitetut varmuuskopiot otettu käyttöön tai poistettu käytöstä",
+  "auditBackupPlaceUpdate": "Varmuuskopion paikka muutettu",
+  "auditBackupScheduleUpdate": "Varmuuskopioinnin aikataulu muutettu (väli · säilytys)",
+  "auditBackupPasswordUpdate": "Varmuuskopion salasana asetettu tai poistettu",
   "auditSignInReturnUpdate": "Kirjautumisen uudelleenohjauksen URI-osoite muutettu",
   "auditGitInstall": "git-asennus Git-palvelimelle",
   "auditDetailChange": "Muutettu: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Uutta nimeä ei ole vielä tallennettu. Tallennetaanko se?",
   "workspaceNameLeaveSave": "Kyllä",
   "workspaceNameLeaveDiscard": "Ei",
+  "workspaceUrlLeave": "Uutta työtilan URL-osoitetta ei ole vielä tallennettu. Tallennetaanko se?",
   "workspaceNameHint_one": "Työtilan nimessä voi olla enintään {{count}} merkki",
   "workspaceNameHint_other": "Työtilan nimessä voi olla enintään {{count}} merkkiä",
   "workspaceIconHint": "Käytä kuvaa tai emojia. Se näkyy sivuvalikossa ja ilmoituksissa.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} tai useampi sovelluksen asennuspyyntö",
   "requestsAppRowMore_other": "{{count}} tai useampia sovelluksen asennuspyyntöjä",
   "requestsAppRowDescription": "Palvelimen ylläpitäjät tarkistavat ja asentavat ne kohdassa Palvelin → Sovellukset.",
-  "requestPage_view": "{{name}} pyysi sivun “{{page}}” katseluoikeutta",
+  "requestPage_view": "{{name}} pyysi käyttöoikeutta kohteeseen “{{page}}”",
   "requestPage_comment": "{{name}} pyysi sivun “{{page}}” kommentointioikeutta",
   "requestPage_edit": "{{name}} pyysi sivun “{{page}}” muokkausoikeutta",
   "requestPage_full_access": "{{name}} pyysi sivun “{{page}}” täysiä käyttöoikeuksia",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Työtilan asetuksia muutettu"
       },
+      "invite_link": {
+        "enable": "Kutsulinkki otettu käyttöön",
+        "disable": "Kutsulinkki poistettu käytöstä",
+        "reset": "Kutsulinkki korvattu uudella"
+      },
       "connection_policies": {
         "update": "Yhteyksien käytäntöjä muutettu"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Peruutettiin henkilökohtainen käyttöoikeusvaltuus"
     },
     "connection": {
+      "create": "Yhteys lisätty",
       "disconnect": "Yhteys poistettu",
       "request": "Muutos yhteyden kautta"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Käyttäjätilin poistaminen työtilasta poistaa käyttöoikeutesi sen sisältöön, myös omiin sivuihisi.",
   "memberLeaveConfirm": "Poistetaanko sinut tästä työtilasta?",
   "memberLeaveDetail": "Menetät käyttöoikeuden työtilan sivuihin. Sinulle suoraan jaetut sivut pysyvät jaettuina, ja olet niillä vieraana.",
+  "guestLeaveDetail": "Yhtäkään tässä työtilassa sinulle jaettua sivua ei enää jaeta kanssasi.",
   "memberLeaveManaged": "Organisaatiosi hallinnoi tämän työtilan jäseniä. Pyydä ylläpitäjää poistamaan sinut.",
   "memberLeaveAction": "Poista",
   "memberOwnerStays": "Työtilassa on vain yksi omistaja, joten et voi vielä luopua roolistasi tai poistua.",

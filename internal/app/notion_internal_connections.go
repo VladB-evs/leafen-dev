@@ -215,8 +215,10 @@ func internalConnectionResponseOf(stored storedInternalConnection) internalConne
 	_ = json.Unmarshal([]byte(stored.CapabilitiesJSON), &capabilities)
 	return internalConnectionResponse{
 		ID: stored.ID, Name: stored.Name, Icon: stored.Icon, GrantID: stored.GrantID, Capabilities: capabilities,
-		TokenHint: stored.TokenHint, TokenMadeAt: stored.TokenMadeAt, PreviousUntil: previousTokenUntil(stored.PreviousUntil), Creator: workspaceConnectionPerson{ID: stored.CreatorID, Name: stored.CreatorName},
-		Pages: stored.Pages, CreatedAt: stored.CreatedAt,
+		TokenHint: stored.TokenHint, TokenMadeAt: stored.TokenMadeAt,
+		PreviousUntil: previousTokenUntil(stored.PreviousUntil),
+		Creator:       workspaceConnectionPerson{ID: stored.CreatorID, Name: stored.CreatorName},
+		Pages:         stored.Pages, CreatedAt: stored.CreatedAt,
 	}
 }
 
@@ -302,6 +304,9 @@ func createInternalConnection(event *core.RequestEvent) error {
 			"workspace_id": workspaceID, "scope": strings.Join(capabilities.scopes(), " "),
 			"credential_generation": 1, "status": "active", "created_at": now, "updated_at": now, "revoked_at": 0,
 		}).Execute(); err != nil {
+			return err
+		}
+		if err := recordConnectionAddedAudit(txApp, []string{workspaceID}, user.Id, grantID, connectionAddedKindNotionAPI, name, now); err != nil {
 			return err
 		}
 		sealed, err := sealInternalConnectionSecret(txApp, secret)

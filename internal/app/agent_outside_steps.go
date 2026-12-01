@@ -26,7 +26,8 @@ import "strings"
 // does everything up to the step only the person can do and shows just that
 // step, marked on a picture where it can; and after asking once it signs in a
 // Leafen screen signed out in a browser it works in, the only code it takes on
-// its own being the one on a Leafen screen it opened. A guide puts
+// its own being the one on a Leafen screen it opened, and types there the
+// number its approval answers (agent_sign_in_number.go). A guide puts
 // agentOutsideStepsMark where the rule goes (withAgentOutsideSteps); a tool's
 // answer that hands the agent a page says agentInTheirBrowser; the steps
 // themselves stay the guide's or its tool's, in the person's words. The rule
@@ -100,11 +101,13 @@ them.
   screen in a browser the agent works in, pasting is no way round it: one
   question asks whether the agent may log it in as them; on a yes, the
   agent presses “Log in with AI”, right under “Log in with a code”,
-  there itself (as that screen names it in its language) and approves the
-  code it shows with ` + "`leafen_sign_in_requests`" + `, and the
-  window opens logged in. The agent takes only the code on a Leafen screen
-  it opened with their yes; any other code only from the person: in a
-  browser it doesn't work in, they press it and send the sentence it shows.`
+  there itself (as that screen names it in its language), approves the
+  code it shows with ` + "`leafen_sign_in_requests`" + ` and types the
+  number that answers into that screen, and the window opens logged in.
+  The agent takes only the code on a Leafen screen it opened with their
+  yes; any other code only from the person: in a browser it doesn't work
+  in, they press it, send the sentence it shows and enter there the number
+  the agent shows them. The number goes into that screen and nowhere else.`
 
 // agentOpensInTheirBrowser is the rule's "without one" part for a tool's
 // answer: the agent opens the page in the person's browser itself.

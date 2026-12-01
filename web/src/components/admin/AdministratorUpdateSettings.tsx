@@ -3,6 +3,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { DEFAULT_LEGAL_LINKS, THIRD_PARTY_NOTICES_PATH } from "../../lib/legalLinks";
 import { fetchRuntimeConfig } from "../../lib/runtimeConfigService";
 import type {
+  AdministratorSponsorCreditSettings,
+  AdministratorSponsorCreditSettingsInput,
   AdministratorUpdateSettings as UpdateStatus,
   AdministratorUpdateSettingsInput,
 } from "../../administratorWire.generated";
@@ -15,25 +17,34 @@ import { displayDateTime } from "@/lib/displayDate";
 
 /**
  * The newer-release notice only administrators see, from the signed release
- * manifest the server checks once a day, with the daily check's switch (the
- * sponsor credit's switch was taken out with the credit;
- * LEAFEN_SPONSOR_CREDIT=off stays the server's). The version line
+ * manifest the server checks once a day, with the two switches that manifest
+ * feeds: the daily check and the sponsor credit, the one switch for Leafen's
+ * thanks on this server (the workspace menu's GitHub line, and the sponsor
+ * list the manifest brings), so an app's owner turns it off here too.
+ * LEAFEN_SPONSOR_CREDIT=off wins over it for the whole deployment: the switch
+ * then shows off, can't be turned on, and says why. The version line
  * links the open source notices and the source (2026-10-18: once a line on
  * the sign-in screen), over a line thanking the tools that help build Leafen.
  */
 export function AdministratorUpdateSettings({
   status,
   value,
+  sponsorStatus,
+  sponsorValue,
   outwardOff,
   busy,
   onChange,
+  onSponsorChange,
 }: {
   status: UpdateStatus;
   value: AdministratorUpdateSettingsInput;
+  sponsorStatus: AdministratorSponsorCreditSettings;
+  sponsorValue: AdministratorSponsorCreditSettingsInput;
   /** The server's outside connections are off (Access from outside): no check reaches out. */
   outwardOff: boolean;
   busy: boolean;
   onChange: (change: Partial<AdministratorUpdateSettingsInput>) => void;
+  onSponsorChange: (change: Partial<AdministratorSponsorCreditSettingsInput>) => void;
 }) {
   const { t } = useTranslation("serverConsole");
   const checking = value.enabled && !status.environmentDisabled && !outwardOff;
@@ -90,6 +101,10 @@ export function AdministratorUpdateSettings({
         <SettingSwitch title={t("updates.dailyCheck")} on={checking} disabled={busy || status.environmentDisabled || outwardOff}
           description={status.environmentDisabled ? t("updates.checkEnvironmentOff") : outwardOff ? t("updates.checkOutwardOff") : t("updates.checkHelp")}
           onChange={(enabled) => onChange({ enabled })} />
+        <SettingSwitch title={t("updates.sponsor")} on={sponsorValue.enabled && !sponsorStatus.environmentDisabled}
+          disabled={busy || sponsorStatus.environmentDisabled} data-administrator-sponsor-credit=""
+          description={sponsorStatus.environmentDisabled ? t("updates.sponsorEnvironmentOff") : t("updates.sponsorHelp")}
+          onChange={(enabled) => onSponsorChange({ enabled })} />
         <AppAutoUpdateSetting />
       </div>
     </section>

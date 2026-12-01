@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Muda wa kuhifadhi logi ya maombi umebadilika (siku)",
   "auditRequestLogSuccessfulUpdate": "Maombi yaliyofanikiwa kwenye logi ya maombi yamebadilika",
   "auditReadLogUpdate": "Logi ya usomaji imewashwa au imezimwa",
+  "auditBackupsUpdate": "Nakala rudufu zilizopangwa zimewashwa au kuzimwa",
+  "auditBackupPlaceUpdate": "Mahali pa nakala rudufu pamebadilika",
+  "auditBackupScheduleUpdate": "Ratiba ya nakala rudufu imebadilika (kila · iliyohifadhiwa)",
+  "auditBackupPasswordUpdate": "Nenosiri la chelezo limewekwa au limeondolewa",
   "auditSignInReturnUpdate": "URI ya uelekezaji ya kuingia imebadilishwa",
   "auditGitInstall": "Usakinishaji wa git kwa seva ya Git",
   "auditDetailChange": "Imebadilika: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Jina jipya halijahifadhiwa bado. Unataka kulihifadhi?",
   "workspaceNameLeaveSave": "Ndiyo",
   "workspaceNameLeaveDiscard": "Hapana",
+  "workspaceUrlLeave": "URL mpya ya nafasi ya kazi bado haijahifadhiwa. Je, uihifadhi?",
   "workspaceNameHint_one": "Jina la nafasi ya kazi linaweza kuwa na hadi herufi {{count}}.",
   "workspaceNameHint_other": "Jina la nafasi ya kazi linaweza kuwa na hadi herufi {{count}}.",
   "workspaceIconHint": "Tumia picha au emoji. Inaonekana kwenye upau wa kando na kwenye arifa.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "Ombi {{count}} au zaidi la kusakinisha programu",
   "requestsAppRowMore_other": "Maombi {{count}} au zaidi ya kusakinisha programu",
   "requestsAppRowDescription": "Wasimamizi wa seva hukagua na kuyasakinisha katika Seva → Programu.",
-  "requestPage_view": "{{name}} ameomba ufikiaji wa kuona kwa “{{page}}”",
+  "requestPage_view": "{{name}} ameomba ufikiaji wa “{{page}}”",
   "requestPage_comment": "{{name}} ameomba ufikiaji wa kutoa maoni kwa “{{page}}”",
   "requestPage_edit": "{{name}} ameomba ufikiaji wa kuhariri kwa “{{page}}”",
   "requestPage_full_access": "{{name}} ameomba ufikiaji kamili kwa “{{page}}”",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Mipangilio ya nafasi ya kazi imebadilishwa"
       },
+      "invite_link": {
+        "enable": "Kiungo cha mwaliko kimewashwa",
+        "disable": "Kiungo cha mwaliko kimezimwa",
+        "reset": "Kiungo cha mwaliko kimebadilishwa na kipya"
+      },
       "connection_policies": {
         "update": "Sera za muunganisho zimebadilishwa"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Tokeni ya ufikiaji ya kibinafsi imebatilishwa"
     },
     "connection": {
+      "create": "Muunganisho umeongezwa",
       "disconnect": "Muunganisho umeondolewa",
       "request": "Mabadiliko kupitia muunganisho"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Kuondoa akaunti yako kwenye nafasi hii ya kazi kutaondoa ufikiaji wako wa maudhui yake, ikiwemo kurasa zako mwenyewe.",
   "memberLeaveConfirm": "Ujiondoe kwenye nafasi hii ya kazi?",
   "memberLeaveDetail": "Utapoteza ufikiaji wa kurasa za nafasi ya kazi. Kurasa zilizoshirikiwa nawe moja kwa moja zitabaki zimeshirikiwa, kama mgeni.",
+  "guestLeaveDetail": "Kila ukurasa wa nafasi hii ya kazi ulioshirikiwa nawe hautashirikiwa nawe tena.",
   "memberLeaveManaged": "Shirika lako linasimamia nani yuko katika nafasi hii ya kazi. Omba msimamizi akuondoe.",
   "memberLeaveAction": "Ondoa",
   "memberOwnerStays": "Nafasi ya kazi ina mmiliki mmoja, kwa hivyo huwezi kuachia wadhifa au kuondoka bado.",

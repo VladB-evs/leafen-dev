@@ -360,6 +360,8 @@
     "unsaved": "እስካሁን አልተቀመጠም",
     "notSaved": "ማስቀመጥ አልተቻለም",
     "notSavedNotice": "ፋይሉን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
+    "printFailed": "ማተም አልተቻለም። እንደገና ይሞክሩ።",
+    "downloadFailed": "ፋይሉን ማውረድ አልተቻለም። እንደገና ይሞክሩ።",
     "savedAsHwpx": "ይህ HWP ሙሉ በሙሉ እንደገና ሊጻፍ ስላልቻለ በHWPX ተቀምጧል።",
     "noEditor": "አርታያው እዚህ ስላልተከፈተ ሰነዱ ለንባብ ብቻ ነው የሚታየው።",
     "touch": "በንክኪ ማያ ገጽ ላይ መጀመሪያ ለንባብ ብቻ ይታያል።",
@@ -374,10 +376,10 @@
       "item1": "Evernote — የማስታወሻ ደብተሮች ENEX ወደ ውጭ ማውጣት",
       "item2": "Logseq — የግራፍ አቃፊ፣ እንደ ZIP",
       "item3": "SiYuan — የdata አቃፊ ወይም የማስታወሻ ደብተር .sy.zip ወደ ውጭ ማውጣት",
-      "item4": "የMarkdown መሣሪያዎች — ከBear፣ Joplin፣ Craft፣ Roam እና ከሌሎች የመጡ የMarkdown ወደ ውጭ የተላኩ ፋይሎች"
+      "item4": "የMarkdown መሣሪያዎች — የObsidian ቫውልት፣ ወይም የBear፣ Joplin፣ Craft፣ Roam እና ሌሎችም የMarkdown ወደ ውጭ የተላኩ ፋይሎች"
     },
     "markdownPick": "የMarkdown ወደ ውጭ የተላከ ፋይል (.zip) ይስቀሉ",
-    "markdownLead": "ማስታወሻዎችዎን በMarkdown ወደ ውጭ ይላኩ (Bear፦ ማስታወሻዎችን ወደ ውጭ ላክ › Markdown ወይም TextBundle፤ Joplin፦ ወደ ውጭ ላክ › MD፤ Craft፦ ወደ ውጭ ላክ › Markdown፤ Roam፦ ሁሉንም ወደ ውጭ ላክ › Markdown)፣ አቃፊውን ዚፕ አድርገው ይምረጡ።",
+    "markdownLead": "ለObsidian ቫልት፦ የቫልት አቃፊውን በZIP አሽገው ይምረጡት። ከሌሎች መሣሪያዎች፦ ማስታወሻዎችዎን በMarkdown ወደ ውጭ ያስወጡ (Bear፦ ማስታወሻዎችን ወደ ውጭ አውጣ › Markdown ወይም TextBundle፤ Joplin፦ ወደ ውጭ አውጣ › MD፤ Craft፦ ወደ ውጭ አውጣ › Markdown፤ Roam፦ ሁሉንም ወደ ውጭ አውጣ › Markdown)፣ አቃፊውን በZIP አሽገው ይምረጡት።",
     "markdownReading": "ማስታወሻዎቹን በማንበብ ላይ… {{done}} ከ{{total}}",
     "markdownAgain": "ይህ ወደ ውጭ ማውጣት ከዚህ በፊት ተዛውሯል፦ ከዚያ በኋላ የተለወጠው ብቻ ይገባል።",
     "noMarkdown": "በዚህ ZIP ውስጥ የMarkdown ማስታወሻዎች (.md) የሉም።",
@@ -604,6 +606,7 @@
     "notSaved": "ማስቀመጥ አልተቻለም",
     "notSavedNotice": "ፋይሉን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
     "printFailed": "ማተም አልተቻለም",
+    "downloadFailed": "ማውረድ አልተቻለም",
     "openElsewhere": "ሌሎች ፋይሎች ከገጻቸው ይከፈታሉ፤ ይህ መስኮት እዚህ የከፈቱትን ፋይል ያርትዓል።",
     "exportElsewhere": "ሌሎች ቅርጸቶች ከዚህ ወደ ውጭ ሊላኩ አይችሉም። ፋይሉን ከገጹ ላይ ያውርዱት፣ ወይም እንደ PDF ለማስቀመጥ ያትሙት።"
   },

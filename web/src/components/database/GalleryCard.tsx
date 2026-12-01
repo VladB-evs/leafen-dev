@@ -161,7 +161,11 @@ export const GalleryCard = memo(function GalleryCard({ row, title, tint, childCo
                 </CardValuePress></CardValueTip>
               ) : (
                 <CardValueTip key={prop.id} name={prop.name}><CardValuePress className={styles.cardLine} line property={prop} page={row}
-                  environment={readOnly ? undefined : cellEnvironment}><PropValue context={context} row={row} prop={prop} interactive={false} linksOpen checkboxName onOpenPage={onOpenPage} /></CardValuePress></CardValueTip>
+                  environment={readOnly ? undefined : cellEnvironment}>
+                <PropValue context={context} row={row} prop={prop} interactive={false} linksOpen checkboxName
+                  onOpenPage={onOpenPage} />
+                </CardValuePress>
+                </CardValueTip>
               ))}
               <CardSubitemMeta row={row} presentation={presentation} />
             </div>

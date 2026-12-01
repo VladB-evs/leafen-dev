@@ -1203,6 +1203,17 @@ div.pageStarterMenu {
   --block-color: var(--c-red);
   color: var(--c-red);
 }
+/* A date's or a person's mention takes the text color of its own block,
+   not of a block it sits under, as Notion's (seen 2026-11-30: in a red
+   toggle, list item or heading they are red, in a plain line inside the red
+   toggle grey): --mention-ink (EditorInlineMarks). */
+.blockBody {
+  --mention-ink: initial;
+}
+.blockBody:is([data-block-color="gray"], [data-block-color="brown"], [data-block-color="orange"], [data-block-color="yellow"],
+  [data-block-color="green"], [data-block-color="blue"], [data-block-color="purple"], [data-block-color="pink"], [data-block-color="red"]) {
+  --mention-ink: currentColor;
+}
 /* A background is also the ground a table in the block covers what scrolls
    under its kept parts with (DatabaseTableChrome --table-surface). */
 .blockBody[data-block-color$="_background"] {
@@ -1356,7 +1367,9 @@ div.pageStarterMenu {
 /* A database the page can't show is its one line, "데이터베이스를 사용할 수
    없습니다" (InlineDatabaseBlock): the handle stands at that line's middle,
    as a line of text's does. */
-.blockRow[data-type="inline_database"] > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]) {
+.blockRow[data-type="inline_database"]
+  > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+    > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]) {
   --handle-line-top: 0px;
   --handle-line: 24px;
 }
@@ -1473,7 +1486,8 @@ div.pageStarterMenu {
      toggle). */
   .blockRow:where(:not([data-type="inline_database"], [data-type="synced_block"]):hover) > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]):has(
     ~ .blockBody > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .blockGroup > .blockRow:hover,
-    ~ .blockBody > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .column > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .blockGroup > .blockRow:hover),
+    ~ .blockBody > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .column > * > *
+      > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .blockGroup > .blockRow:hover),
   /* Its comment and reaction marks past the text bring no handles either,
      its window open or not, as Notion's "💬 1" (seen 2026-11-12 at 1024). */
   .blockRow > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]):has(~ .blockMarks:hover),
@@ -1514,10 +1528,20 @@ div.pageStarterMenu {
   .blockGroup[data-block-type="inline_database"] > .blockRow:focus-within > .gutter {
     opacity: 0;
   }
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase) > .inlineDatabaseHeader:hover),
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-database-link-pending]:hover),
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]:hover),
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase) > :where([data-database-view]) > [data-database-chrome]:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase)
+      > .inlineDatabaseHeader:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-database-link-pending]:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase)
+      > :where([data-database-view]) > [data-database-chrome]:hover),
   .blockGroup[data-block-type="inline_database"] > .blockRow[data-database-pointed="empty-row"] > .gutter,
   .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:hover,
   .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:focus-within,
@@ -1526,7 +1550,11 @@ div.pageStarterMenu {
     opacity: 1;
     pointer-events: auto;
   }
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]):has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase) > :where(.inlineDatabaseHeader) > .inlineDatabaseTitle:focus),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:not(:hover, :focus-within, [data-menu-open="true"],
+      [data-pointer-arrived="true"]):has(~ :where(.blockBody) > :where([data-node-view-content])
+        > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget])
+        > :where(.inlineDatabase) > :where(.inlineDatabaseHeader) > .inlineDatabaseTitle:focus),
   .blockGroup[data-block-type="inline_database"] > .blockRow[data-database-pointed="tool"] > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]) {
     opacity: 0;
   }
@@ -1551,7 +1579,10 @@ div.pageStarterMenu {
    the key marks (typingFade.ts). */
 .blockGroup .blockRow[data-type][data-typing-pointed] > .gutter:not(:focus-visible, :focus-within),
 .blockGroup .blockRow[data-type][data-typing-pointed] > .blockCommentAdd:not(:focus-within),
-:global(:root[data-typing="true"]) :is(.simpleTableHandle, .simpleTableAdd, .simpleTableRangeGrip, .syncedToolbar):not(:hover, :focus-visible, :focus-within, [aria-expanded="true"], [data-chosen="true"], [data-menu-open="true"], [data-pointer-arrived="true"], :has([aria-expanded="true"])) {
+:global(:root[data-typing="true"])
+  :is(.simpleTableHandle, .simpleTableAdd, .simpleTableRangeGrip, .syncedToolbar):not(:hover, :focus-visible,
+    :focus-within, [aria-expanded="true"], [data-chosen="true"], [data-menu-open="true"], [data-pointer-arrived="true"],
+    :has([aria-expanded="true"])) {
   opacity: 0;
   pointer-events: none;
 }
@@ -1849,13 +1880,29 @@ div.pageStarterMenu {
    block's top, a heading 1, 2, 3 and 4 there 55, 47.2, 42 and 39.4px tall
    (79, 67.2, 58 and 51.4 on the page), a toggle heading as its heading. A
    heading further down, or first in a toggle or a quote, keeps it. */
-:is(.column > * > * > :global(.node-nativeChildren) > * > * > *, .blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > * > *) > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"], [data-type="heading_2"], [data-type="toggle_heading_2"]) {
+:is(.column > * > * > :global(.node-nativeChildren) > * > * > *,
+  .blockRow[data-type="callout"] > .blockBody > * > *
+    > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+    > .calloutChildren > * > *)
+  > :global(.node-nativeBlock):first-child > * > .blockGroup
+  > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"], [data-type="heading_2"],
+    [data-type="toggle_heading_2"]) {
   margin-top: -2px;
 }
-:is(.column > * > * > :global(.node-nativeChildren) > * > * > *, .blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > * > *) > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"]) {
+:is(.column > * > * > :global(.node-nativeChildren) > * > * > *,
+  .blockRow[data-type="callout"] > .blockBody > * > *
+    > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+    > .calloutChildren > * > *)
+  > :global(.node-nativeBlock):first-child > * > .blockGroup
+  > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"]) {
   margin-top: 0;
 }
-:is(.column > * > * > :global(.node-nativeChildren) > * > * > *, .blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > * > *) > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_4"], [data-type="toggle_heading_4"]) {
+:is(.column > * > * > :global(.node-nativeChildren) > * > * > *,
+  .blockRow[data-type="callout"] > .blockBody > * > *
+    > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+    > .calloutChildren > * > *)
+  > :global(.node-nativeBlock):first-child > * > .blockGroup
+  > .blockRow:is([data-type="heading_4"], [data-type="toggle_heading_4"]) {
   margin-top: -4px;
 }
 
@@ -2284,13 +2331,22 @@ div.pageStarterMenu {
 .blockRow[data-type="callout"] > .blockBody {
   --callout-icon-top: 7.5px;
 }
-.blockRow[data-type="callout"] > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > * > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"])) {
+.blockRow[data-type="callout"]
+  > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > *
+    > :global(.node-nativeBlock):first-child > * > .blockGroup
+    > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"])) {
   --callout-icon-top: 17px;
 }
-.blockRow[data-type="callout"] > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > * > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_2"], [data-type="toggle_heading_2"])) {
+.blockRow[data-type="callout"]
+  > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > *
+    > :global(.node-nativeBlock):first-child > * > .blockGroup
+    > .blockRow:is([data-type="heading_2"], [data-type="toggle_heading_2"])) {
   --callout-icon-top: 13px;
 }
-.blockRow[data-type="callout"] > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > * > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"])) {
+.blockRow[data-type="callout"]
+  > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > *
+    > :global(.node-nativeBlock):first-child > * > .blockGroup
+    > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"])) {
   --callout-icon-top: 10.5px;
 }
 /* Each looks at its own icon and lines, not those of a callout inside it
@@ -2305,11 +2361,16 @@ div.pageStarterMenu {
 /* Its first line, beside its icon, shows no handle of its own; hovered, the
    callout's shows, as Notion's (seen 2026-11-05: here it covered the icon,
    whose press then chose the line instead of opening the icon picker). */
-.blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow > .gutter {
+.blockRow[data-type="callout"] > .blockBody > * > *
+  > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+  > .calloutChildren > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow > .gutter {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .blockRow[data-type="callout"] > .gutter:has(~ .blockBody > * > * > :global(.node-nativeWidget) > * > .callout[data-icon-only="true"]):has(~ .blockBody > * > * > :global(.node-nativeChildren) > .calloutChildren > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:hover) {
+  .blockRow[data-type="callout"]
+    > .gutter:has(~ .blockBody > * > * > :global(.node-nativeWidget) > *
+      > .callout[data-icon-only="true"]):has(~ .blockBody > * > * > :global(.node-nativeChildren) > .calloutChildren
+      > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:hover) {
     opacity: 1;
     pointer-events: auto;
   }
@@ -5447,7 +5508,9 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
    blocks in: a table on 517.5–1201.5 and 547.5–1195.5 under a head ending at
    1165.5 and 1159.5, its toolbar 8px further in, its title cut that much
    sooner); a column's keeps its own. */
-.blockGroup[data-block-type="inline_database"]:not([data-depth="0"], .column *) > .blockRow .inlineDatabase[data-contained="true"]:not(:global(:is([data-database-page="true"], [data-phone="true"])) *) :global([data-database-chrome]) {
+.blockGroup[data-block-type="inline_database"]:not([data-depth="0"], .column *) > .blockRow
+  .inlineDatabase[data-contained="true"]:not(:global(:is([data-database-page="true"], [data-phone="true"])) *)
+  :global([data-database-chrome]) {
   margin-inline-end: 36px;
 }
 .inlineDatabaseHeader {
@@ -7236,18 +7299,18 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
 :is(.editable, .richMarks) [data-mention="date"][data-reminder-due="true"] {
   color: var(--c-accent-red);
 }
-/* A date or a person reads as grey text, its "@" lighter, as Notion's do,
-   inline in its line with the line's own white space: a long one breaks
-   with the words where its line wraps (a wrapped cell's, a page's text) and
-   stays whole on a line that doesn't, as Notion's (seen 2026-11-16 in a
-   200px wrapped text cell: "@2026년 11월 16일 → 2026" / "년 11월 26일",
-   "@테스트연결(한" / "지) 뒤"). */
+/* A date or a person reads as grey text, its "@" lighter — in the color of
+   a colored text or of its own colored block (whose mark or block body sets
+   --mention-ink), grey on a colored background — as Notion's do (seen
+   2026-11-30); inline in its line with the line's own white space: a long
+   one breaks with the words where its line wraps and stays whole on a line
+   that doesn't (seen 2026-11-16 in a 200px wrapped cell: "@테스트연결(한"). */
 :is(.editable, .richMarks) :is([data-mention="date"], [data-mention="person"], [data-mention="group"], [data-mention="teamspace"]) {
   display: inline;
   padding: 0;
   border-radius: 0;
   background: none;
-  color: var(--text-secondary);
+  color: var(--mention-ink, var(--text-secondary));
   line-height: inherit;
   white-space: inherit;
 }
@@ -7423,15 +7486,15 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
   text-decoration-color: var(--mention-underline);
   text-underline-offset: 0.1em;
 }
-:is(.editable, .richMarks) [data-color="gray"] { color: var(--c-gray); }
-:is(.editable, .richMarks) [data-color="brown"] { color: var(--c-brown); }
-:is(.editable, .richMarks) [data-color="orange"] { color: var(--c-orange); }
-:is(.editable, .richMarks) [data-color="yellow"] { color: var(--c-yellow); }
-:is(.editable, .richMarks) [data-color="green"] { color: var(--c-green); }
-:is(.editable, .richMarks) [data-color="blue"] { color: var(--c-blue); }
-:is(.editable, .richMarks) [data-color="purple"] { color: var(--c-purple); }
-:is(.editable, .richMarks) [data-color="pink"] { color: var(--c-pink); }
-:is(.editable, .richMarks) [data-color="red"] { color: var(--c-red); }
+:is(.editable, .richMarks) [data-color="gray"] { color: var(--c-gray); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="brown"] { color: var(--c-brown); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="orange"] { color: var(--c-orange); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="yellow"] { color: var(--c-yellow); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="green"] { color: var(--c-green); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="blue"] { color: var(--c-blue); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="purple"] { color: var(--c-purple); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="pink"] { color: var(--c-pink); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="red"] { color: var(--c-red); --mention-ink: currentColor; }
 :is(.editable, .richMarks) [data-color="gray_background"] { background: var(--c-bg-gray); border-radius: 3px; }
 :is(.editable, .richMarks) [data-color="brown_background"] { background: var(--c-bg-brown); border-radius: 3px; }
 :is(.editable, .richMarks) [data-color="orange_background"] { background: var(--c-bg-orange); border-radius: 3px; }

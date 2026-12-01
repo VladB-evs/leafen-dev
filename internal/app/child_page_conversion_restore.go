@@ -44,37 +44,75 @@ func prepareChildPageConversionRestore(
 	return rememberChildPageBlockPlace(app, pageID, parent.Workspace.WorkspaceID, parent.Page.Id, entry.ParentID, after)
 }
 
-func restoreChildPageConversion(app core.App, actorID, parentID, pageID, mutationID string) (string, error) {
-	var count int
-	if err := app.DB().NewQuery(`SELECT EXISTS (SELECT 1 FROM {{leafen_blocks}} WHERE [[page_id]]={:pageId} LIMIT 1)`).
-		Bind(dbx.Params{"pageId": pageID}).Row(&count); err != nil {
-		return "", err
-	}
-	jobID := ""
-	// Apply the metadata lifecycle before the move's fences deny ordinary
-	// page writes. Both actions are still inside the graph transaction.
-	if err := setChildPageTrash(app, actorID, pageID, true, mutationID); err != nil {
-		return "", err
-	}
-	if count == 0 {
-		// No body to move: its discussions go to the block at once.
-		if err := moveConvertedPageComments(app, pageID, parentID, true); err != nil {
-			return "", err
+// restoreChildPageConversions turns pages a change takes back into the lines
+// they were made from: each to the trash, and the body of each that has one
+// back inside its line by a move; it answers those moves.
+func restoreChildPageConversions(
+	app core.App, actorID, parentID string, pageIDs []string, mutationID string, beforeBodies func() error,
+) ([]string, error) {
+	// Apply the metadata lifecycle of every page — these, and the change's
+	// other pages' (`beforeBodies`) — before any move's fence denies ordinary
+	// page writes: a page with a body holds the page it goes back to from its
+	// return on, and the next page's trash there was refused (2026-11-30:
+	// blocks taken back out of a database at once, a line after one holding a
+	// line stayed a page, and a page made around a block stayed, with "The
+	// page couldn't be changed."). All of it is still inside the graph
+	// transaction.
+	for _, pageID := range pageIDs {
+		if err := setChildPageTrash(app, actorID, pageID, true, mutationID); err != nil {
+			return nil, err
 		}
 	}
-	if count > 0 {
+	if err := beforeBodies(); err != nil {
+		return nil, err
+	}
+	jobIDs := []string{}
+	for _, pageID := range pageIDs {
+		var count int
+		if err := app.DB().NewQuery(`SELECT EXISTS (SELECT 1 FROM {{leafen_blocks}} WHERE [[page_id]]={:pageId} LIMIT 1)`).
+			Bind(dbx.Params{"pageId": pageID}).Row(&count); err != nil {
+			return nil, err
+		}
+		if count == 0 {
+			// No body to move: its discussions go to the block at once.
+			if err := moveConvertedPageComments(app, pageID, parentID, true); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		admission, err := admitPageBodyConversionReturn(app, actorID, pageID, blockMoveInput{
 			RequestID: "page-block-return:" + childPageBlockDigest(mutationID, pageID), DestinationPageID: parentID,
 		})
 		if err != nil {
-			return "", err
+			return nil, err
 		}
-		jobID = admission.Job.ID
+		jobIDs = append(jobIDs, admission.Job.ID)
 	}
 	// The restored block is already in the parent projection, so the page's
 	// usual trash lifecycle leaves it alone. A durable move holds both bodies
 	// and brings every current child back without a second text snapshot.
-	return jobID, nil
+	return jobIDs, nil
+}
+
+// trashPages brings back the pages whose blocks a change put back and sends
+// those whose blocks it deleted to the trash, each remembering its place.
+func (plan childPageBlockPlan) trashPages(app core.App, actorID string, authorization pageAuthorization, mutationID string) error {
+	for _, id := range plan.restore {
+		if err := setChildPageTrash(app, actorID, id, false, mutationID); err != nil {
+			return err
+		}
+	}
+	for _, trashed := range plan.trash {
+		if err := setChildPageTrash(app, actorID, trashed.pageID, true, mutationID); err != nil {
+			return err
+		}
+		if err := rememberChildPageBlockPlace(
+			app, trashed.pageID, authorization.Workspace.WorkspaceID, authorization.Page.Id, trashed.containerID, trashed.afterID,
+		); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // A failed return keeps the current body on its original page. If the

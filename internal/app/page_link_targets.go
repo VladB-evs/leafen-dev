@@ -47,6 +47,10 @@ type pageLinkTarget struct {
 	// reader's list doesn't hold, a database's page, draws the empty or the
 	// lined document by it, as Notion's do (seen 2026-11-30).
 	HasContent bool `json:"hasContent,omitempty"`
+	// A page's verification: a link to a verified page the reader's list
+	// doesn't hold, a database's, draws its blue mark after its name, as
+	// Notion's does (page_name_verification.go).
+	pageNameVerification
 }
 
 func registerPageLinkTargetRoutes(event *core.ServeEvent) {
@@ -153,6 +157,7 @@ func resolvePageLinkPage(app core.App, principalID string, current pageAuthoriza
 	} else if err == nil {
 		// Its title as its reader reads it (page_name_mentions.go).
 		target.Title, target.Icon, target.IconType = pageTitleAsRead(app, principalID, page), page.GetString("icon"), page.GetString("icon_type")
+		target.pageNameVerification = pageNameVerificationOf(page)
 		return target, nil
 	}
 	title := ""

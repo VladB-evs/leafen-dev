@@ -123,9 +123,9 @@ func dataSourceMentionPreviewOf(app core.App, readerID, dataSourceID, containerI
 		preview.ViewID = ""
 	}
 	// Who sent it there and when, which its mention says under the pointer
-	// (mention_trash_mark.go); the trash keeps none for one sent there alone.
+	// (mention_trash_mark.go): one sent there alone by its own record.
 	if preview.InTrash {
-		mark, err := databaseMentionTrashMarkOf(app, containerID, pageID)
+		mark, err := dataSourceMentionTrashMarkOf(app, dataSourceID, containerID, pageID, preview.TrashedAlone)
 		if err != nil {
 			return dataSourceMentionPreviewResponse{}, err
 		}

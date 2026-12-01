@@ -148,6 +148,8 @@
   "selectAllRows": "Zaɓi dukan layuka",
   "moveSelectedToTrash": "Matsar zuwa Kwandon shara",
   "deletePropertyConfirm": "A share wannan sifa daga {{database}}? Za ta ɓace daga kowane kallo.",
+  "deleteVerificationPairConfirm": "A share wannan property daga {{database}}? Property ɗin da ke tare da shi, {{other}}, zai tafi tare da shi.",
+  "deleteVerificationPairAction": "Share duka biyu",
   "deleteRelatedPropertyBoth": "Share sifa mai alaƙa",
   "deleteRelatedPropertyBothDetail": "Sifar da ke da alaƙa a {{database}} ita ma za a share.",
   "deleteRelatedPropertyOnly": "Share wannan sifa kawai",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Ana yarda da sifar ID ɗaya kawai a kowane rumbun bayanai."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki ba sa ɗaukar property na ID."
   }
 }

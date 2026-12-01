@@ -87,8 +87,9 @@ no agent of yours does.
 3. Only on your yes, it runs the same command again with `--approved`. For
    Claude Code (`--approved --add-to claude-code`), Leafen adds itself to Claude Code's
    settings for every folder, and the key never shows to the agent; with
-   Leafen in Docker, one line hands the key from the container to Claude Code
-   the same way. Another agent gets the MCP address and the key, once, with
+   Leafen in Docker, the one line Leafen gives for it hands the key from the
+   container to Claude Code the same way, under the same name (below).
+   Another agent gets the MCP address and the key, once, with
    the line that adds them. The agent appears under **Connected agents**, and
    tells you that Leafen is in every folder: if you want it in one folder
    only, say so.
@@ -215,12 +216,14 @@ along.
   fills the rest and shows you just that step, marked on a picture, instead
   of handing the work back to you.
 - **Asking you first.** Some steps always come back to you in the
-  conversation: logging in a browser, moving a server, a backup code, and a
-  yes before it makes something for you on another service, such as the
-  Notion connection a move reads through. When Leafen is logged out in a
-  browser the agent works in, it asks you once, then presses **Log in with
-  AI** there itself and approves the code that screen shows. An agent never sees a password, a recovery code or another person's
-  login.
+  conversation: logging in a browser the agent works in, moving a server, a
+  backup code, and a yes before it makes something for you on another
+  service, such as the Notion connection a move reads through. When Leafen is
+  logged out in a browser the agent works in, it asks you once, then presses
+  **Log in with AI** there itself and approves the code that screen shows. A
+  login code you send it yourself, copied from **Log in with AI**, is already
+  your yes: it approves it at once. An agent never sees a password, a
+  recovery code or another person's login.
 - **With your inbox, when you ask.** An agent reads the notices in your Leafen
   inbox, such as comments, mentions and approvals for you, when you ask about
   them or the work at hand concerns one, and tells you only what bears on
@@ -291,8 +294,9 @@ groups: a group lists what your connection can run and counts in one line
 what it can't (`all: true` lists those too, each with what it lacks), and
 within the task you do what it can. If
 Leafen is logged out in a browser you work in, ask them once, then press
-**Log in with AI**, under **Log in with a code**, there yourself and approve
-the code it shows. Take only the code on a Leafen screen you opened with their
+**Log in with AI**, under **Log in with a code**, there yourself, approve
+the code it shows and type the number the approval answers into that screen
+(the number goes nowhere else). Take only the code on a Leafen screen you opened with their
 yes; any other code only from the person. Ask them in their words.
 
 ## Differences from Notion

@@ -235,7 +235,9 @@ export function AutomationValueFormula({ action, properties, pages, names, ancho
     name: title, type: "formula", config: { formula: formulaStart }, position: UNBOUNDED }), [action.id, property?.databaseId, title, formulaStart]);
   const resultProblem = useAutomationResultProblem(property, properties, names);
   return <FormulaEditorDialog prop={formulaProp} props={properties} pagesById={pagesById} bounds={VALUE_FORMULA_BOUNDS} names={names}
-    anchor={anchor} above={above} fresh={action.value.kind !== "formula"} keepOpen={keepOpen} resultProblem={resultProblem} onSave={(next) => onChange({ ...action, value: next.trim() ? { kind: "formula", expression: next.trim() } : { kind: "literal", value: null } })}
+    anchor={anchor} above={above} fresh={action.value.kind !== "formula"} keepOpen={keepOpen} resultProblem={resultProblem}
+    onSave={(next) => onChange({ ...action,
+      value: next.trim() ? { kind: "formula", expression: next.trim() } : { kind: "literal", value: null } })}
     onClose={onClose} />;
 }
 

@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Bewaartermijn van verzoeklogboek gewijzigd (dagen)",
   "auditRequestLogSuccessfulUpdate": "Geslaagde verzoeken in verzoeklogboek gewijzigd",
   "auditReadLogUpdate": "Leeslogboek in- of uitgeschakeld",
+  "auditBackupsUpdate": "Geplande back-ups aan- of uitgezet",
+  "auditBackupPlaceUpdate": "Back-uplocatie gewijzigd",
+  "auditBackupScheduleUpdate": "Back-upschema gewijzigd (interval · bewaard)",
+  "auditBackupPasswordUpdate": "Back-upwachtwoord ingesteld of verwijderd",
   "auditSignInReturnUpdate": "Omleidings-URI voor inloggen gewijzigd",
   "auditGitInstall": "git-installatie voor de Git-server",
   "auditDetailChange": "Gewijzigd: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "De nieuwe naam is nog niet opgeslagen. Wil je deze opslaan?",
   "workspaceNameLeaveSave": "Ja",
   "workspaceNameLeaveDiscard": "Nee",
+  "workspaceUrlLeave": "De nieuwe workspace-URL is nog niet opgeslagen. Opslaan?",
   "workspaceNameHint_one": "Een workspacenaam mag maximaal {{count}} teken bevatten",
   "workspaceNameHint_other": "Een workspacenaam mag maximaal {{count}} tekens bevatten",
   "workspaceIconHint": "Gebruik een afbeelding of emoji. Die verschijnt in de zijbalk en in meldingen.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} of meer verzoeken om apps te installeren",
   "requestsAppRowMore_other": "{{count}} of meer verzoeken om apps te installeren",
   "requestsAppRowDescription": "De beheerders van de server beoordelen en installeren ze in Server → Apps.",
-  "requestPage_view": "{{name}} heeft weergavetoegang gevraagd voor “{{page}}”",
+  "requestPage_view": "{{name}} heeft toegang aangevraagd tot “{{page}}”",
   "requestPage_comment": "{{name}} heeft toegang tot opmerkingen gevraagd voor “{{page}}”",
   "requestPage_edit": "{{name}} heeft bewerkingstoegang gevraagd voor “{{page}}”",
   "requestPage_full_access": "{{name}} heeft volledige toegang gevraagd voor “{{page}}”",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Workspace-instellingen gewijzigd"
       },
+      "invite_link": {
+        "enable": "Uitnodigingslink aangezet",
+        "disable": "Uitnodigingslink uitgezet",
+        "reset": "Uitnodigingslink vervangen door een nieuwe"
+      },
       "connection_policies": {
         "update": "Koppelingsbeleid gewijzigd"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Persoonlijk toegangstoken ingetrokken"
     },
     "connection": {
+      "create": "Koppeling toegevoegd",
       "disconnect": "Koppeling verwijderd",
       "request": "Gewijzigd via een koppeling"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Als je je account uit deze workspace verwijdert, verlies je je toegang tot de inhoud ervan, inclusief je eigen pagina's.",
   "memberLeaveConfirm": "Jezelf uit deze workspace verwijderen?",
   "memberLeaveDetail": "Je hebt dan geen toegang meer tot de pagina's van de workspace. Pagina's die rechtstreeks met je zijn gedeeld, blijven gedeeld, als gast.",
+  "guestLeaveDetail": "Alle pagina's van deze workspace die met je zijn gedeeld, worden niet meer met je gedeeld.",
   "memberLeaveManaged": "Je organisatie beheert wie er in deze workspace zit. Vraag een beheerder om je te verwijderen.",
   "memberLeaveAction": "Verwijderen",
   "memberOwnerStays": "Een workspace heeft één eigenaar, dus je kunt je rol nog niet opgeven of vertrekken.",

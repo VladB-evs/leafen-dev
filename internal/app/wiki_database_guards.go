@@ -9,8 +9,10 @@ import (
 
 // A wiki's database belongs to its wiki, as in Notion, where a wiki is undone
 // rather than its database deleted: the database's block stays on the wiki's
-// page as it is, its data source stays in it, and its Owner and Verification
-// properties stay with their kind. Undoing the wiki is what removes them.
+// page as it is and its data source stays in it. Undoing the wiki is what
+// removes them. Its Owner and Verification stay in it, keep their type as
+// any database's pair does, and are deleted and restored as any pair is
+// (database_verification_pair.go).
 
 const (
 	wikiDatabaseKeptMessage = "Undo the wiki to remove its database."
@@ -78,8 +80,9 @@ func loadWikiDatabaseOnPage(app core.App, ownerID, pageID string) (wikiDatabaseO
 }
 
 // guardWikiDatabaseOperations refuses graph operations that would take a
-// wiki's database, its block or its Owner and Verification properties from
-// the wiki.
+// wiki's database or its block from the wiki, or give its Owner and
+// Verification another database; their type is the pair's to keep
+// (refuseKeptPropertyType).
 func guardWikiDatabaseOperations(app core.App, ownerID, pageID string, operations []graphOperation) error {
 	wiki, err := loadWikiDatabaseOnPage(app, ownerID, pageID)
 	if err != nil || len(wiki.Sources) == 0 {
@@ -94,12 +97,6 @@ func guardWikiDatabaseOperations(app core.App, ownerID, pageID string, operation
 					return errWikiDatabaseKept
 				}
 			}
-		case graphOperationKindDeleteProperty:
-			if operation.PropertyDeletion != nil {
-				if _, kept := wiki.Properties[operation.PropertyDeletion.ID]; kept {
-					return errWikiPropertyKept
-				}
-			}
 		case graphOperationKindUpsertProperty:
 			if operation.Property == nil {
 				continue
@@ -107,12 +104,12 @@ func guardWikiDatabaseOperations(app core.App, ownerID, pageID string, operation
 			if _, kept := wiki.Properties[operation.Property.ID]; !kept {
 				continue
 			}
-			var kind, sourceID string
-			if err := app.DB().NewQuery(`SELECT [[type]], [[data_source_id]] FROM {{leafen_database_properties}} WHERE [[id]] = {:id}`).
-				Bind(dbx.Params{"id": operation.Property.ID}).Row(&kind, &sourceID); err != nil {
+			var sourceID string
+			if err := app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_properties}} WHERE [[id]] = {:id}`).
+				Bind(dbx.Params{"id": operation.Property.ID}).Row(&sourceID); err != nil {
 				return err
 			}
-			if kind != operation.Property.Type || sourceID != operation.Property.DataSourceID {
+			if sourceID != operation.Property.DataSourceID {
 				return errWikiPropertyKept
 			}
 		case graphOperationKindMoveBlock:
@@ -179,40 +176,19 @@ func blocksWithinDeletion(app core.App, ownerID, pageID string, blockIDs []strin
 	return within, err
 }
 
-// guardWikiDatabaseDeletion keeps a wiki's data source and its Owner and
-// Verification properties out of the database deletion lifecycle.
+// guardWikiDatabaseDeletion keeps a wiki's data source out of the database
+// deletion lifecycle.
 func guardWikiDatabaseDeletion(app core.App, targetKind, targetID string) error {
-	switch targetKind {
-	case databaseMutationTargetSource:
-		if _, wiki, err := loadWikiSourceProperties(app, targetID); err != nil || wiki {
-			if err == nil {
-				err = errWikiDatabaseKept
-			}
-			return err
+	if targetKind != databaseMutationTargetSource {
+		return nil
+	}
+	if _, wiki, err := loadWikiSourceProperties(app, targetID); err != nil || wiki {
+		if err == nil {
+			err = errWikiDatabaseKept
 		}
-	case databaseMutationTargetProperty:
-		if kept, err := wikiPropertyKept(app, targetID); err != nil || kept {
-			if err == nil {
-				err = errWikiPropertyKept
-			}
-			return err
-		}
+		return err
 	}
 	return nil
-}
-
-// wikiPropertyKept reports whether a property is a wiki's Owner or
-// Verification property.
-func wikiPropertyKept(app core.App, propertyID string) (bool, error) {
-	var kept int
-	err := app.DB().NewQuery(`
-		SELECT EXISTS (
-			SELECT 1 FROM {{leafen_data_sources}} WHERE [[wiki]] = 1 AND [[wiki_owner_property_id]] = {:id}
-		) OR EXISTS (
-			SELECT 1 FROM {{leafen_data_sources}} WHERE [[wiki]] = 1 AND [[wiki_verification_property_id]] = {:id}
-		)
-	`).Bind(dbx.Params{"id": propertyID}).Row(&kept)
-	return kept == 1, err
 }
 
 // wikiBlocksWithin reports whether a block, or a block inside it, is a wiki's

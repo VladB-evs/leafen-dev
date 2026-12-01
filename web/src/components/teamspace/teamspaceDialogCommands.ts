@@ -4,6 +4,7 @@ import type {
   TeamspaceMemberRole,
   TeamspaceMutationInput,
   TeamspaceMutationResponse,
+  TeamspacePageRole,
   TeamspaceSettings,
 } from "@/teamspaceWire.generated";
 import { duplicateTeamspaceName, teamspaceKindChanges, teamspaceSecurity, type DialogTeamspace, type TeamspaceSecurity } from "./teamspaceDialogModel";
@@ -125,10 +126,11 @@ export function teamspaceDialogCommands({ execute, selected, settings, teamspace
       action: "request", teamspaceId: teamspace.id, expectedRevision: teamspace.revision,
       ...(message.trim() ? { joinMessage: message.trim() } : {}),
     }, success); },
-    updateMember(member: TeamspaceMember, role: TeamspaceMemberRole, success: string) {
+    // A member's role, and with it their own role on the teamspace's pages, where one is given (the members' otherwise).
+    updateMember(member: TeamspaceMember, role: TeamspaceMemberRole, success: string, pageRole?: TeamspacePageRole) {
       return selected ? execute({ action: "update_member", teamspaceId: selected.id,
         expectedRevision: selected.revision, principalType: member.principalType,
-        principalId: member.principalId, memberRole: role }, success) : Promise.resolve(false);
+        principalId: member.principalId, memberRole: role, ...(pageRole ? { pageRole } : {}) }, success) : Promise.resolve(false);
     },
     // A workspace owner making themselves its owner from their own row, after
     // Notion's privileged question (teamspacePrivilegedQuestion): the one

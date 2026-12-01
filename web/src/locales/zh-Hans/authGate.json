@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "此邀请所属的工作空间已被删除。",
   "invitationMemberAddsStopped": "此服务器目前不允许工作空间添加成员，因此无法使用此邀请。请联系服务器管理员。",
   "sessionEnded": "你的登录已过期或已结束。请重新登录，以回到你之前所在的位置。",
+  "sessionEndedDataChanged": "服务器的数据已发生变化：它已从备份还原，或已被另一台服务器的数据替换，你的登录也随之结束。请重新登录以继续。",
   "passwordWait_other": "密码错误次数过多。请在 {{count}} 分钟后重试，或在已登录的设备上使用登录码登录。",
   "passwordWaitReason": "密码错误次数过多，密码登录已暂停一段时间。",
   "invitationJoinLimited": "通过邀请从此处创建的帐号过多。",
@@ -121,6 +122,14 @@
     "notAllowed": "无法将应用连接到此工作空间或所选页面。",
     "approveFailed": "无法允许此连接。请再试一次。"
   },
+  "consentOrigin": {
+    "returnsTo": "当你允许后，它将返回 <host>{{host}}</host>。",
+    "returnsHere": "当你允许后，它会返回到启动此连接的计算机上的程序（<host>{{host}}</host>）。",
+    "selfNamed": "此名称由应用自行命名，因此未经验证。",
+    "trustAddress": "我了解并信任此地址",
+    "publishedBy": "其名称会与 <host>{{host}}</host> 发布的内容进行核对。",
+    "serverNamed": "此应用由该服务器的管理员设置。"
+  },
   "mcpConsent": {
     "loadFailed": "无法加载连接请求。请从 MCP 客户端重新连接。",
     "moreWorkspacesFailed": "无法加载更多工作空间。请再试一次。",
@@ -203,6 +212,13 @@
   "agentSignInExpired": "代码已过期。",
   "agentSignInDeclined": "该登录已在代理中被拒绝。",
   "agentSignInNewCode": "获取新代码",
+  "agentSignInNumberTitle": "输入代理发来的号码",
+  "agentSignInNumberBody": "你的代理已批准此登录并收到一个 6 位号码。在此输入该号码，此浏览器即可登录。",
+  "agentSignInNumberBodyApp": "你的代理已批准此登录并收到一个 6 位号码。在此输入该号码，此应用即可登录。",
+  "agentSignInNumberLabel": "号码",
+  "agentSignInNumberWaiting_other": "请在 {{count}} 分钟内输入该号码。",
+  "agentSignInNumberWrong_other": "这不是你的代理收到的号码。还可再试 {{count}} 次。",
+  "agentSignInNumberEnded": "错误号码已输入五次。请获取新验证码并重新发送。",
   "deviceFirstHint": "在已登录的设备上获取验证码：侧边栏 → 工作空间名称 → 添加设备。",
   "administratorCodeHint": "如果你是管理员，且没有已登录的设备、也没有已连接的代理，请从服务器获取一次性验证码。",
   "serverLogCodeHow": "显示方法",

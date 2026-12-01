@@ -272,7 +272,7 @@ func instanceProductExportPolicyDefinitions() map[string]instanceProductExportTa
 		"leafen_block_copy_database_states", "leafen_block_copy_files", "leafen_block_copy_custom_emojis",
 		"leafen_unavailable_database_blocks",
 		"leafen_block_move_database_items", "leafen_block_move_database_scopes",
-		"leafen_block_move_items", "leafen_block_move_jobs",
+		"leafen_block_move_items", "leafen_block_move_jobs", "leafen_block_move_parts",
 		"leafen_page_permanent_delete_items", "leafen_page_permanent_delete_jobs",
 		"leafen_trash_empty_items", "leafen_trash_empty_jobs", "leafen_page_trash_retention_waits",
 		"leafen_scim_operation_members", "leafen_scim_operations", "leafen_search_dirty", "leafen_search_pages", "leafen_search_chunks", "leafen_search_cell_person_mentions", "leafen_search_pages_fts", "leafen_search_pages_fts_config", "leafen_search_pages_fts_content",

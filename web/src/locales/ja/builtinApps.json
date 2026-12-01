@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "インポートツールボックス",
-    "description": "移行プランとレポートを通じて、他のツールのスペースとノートをLeafenに移します。Confluence、Evernote、Logseq、SiYuan、Markdownエクスポートに対応。",
+    "description": "移行プランとレポートを通じて、他のツールのスペースとノートをLeafenに移します。Confluence、Evernote、Logseq、SiYuan、Obsidianボルト、Markdownエクスポートに対応しています。",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdownツール",
-          "description": "Bear、Joplin、Craft、RoamのMarkdownエクスポート"
+          "description": "Obsidianボルト、またはBear、Joplin、Craft、RoamのMarkdownエクスポート"
         }
       }
     },

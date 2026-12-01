@@ -68,7 +68,12 @@ export function DatabaseViewNameField({ view, newView, locked, describable = tru
               the audit and 2026-11-17 in Chrome 1440: "z" typed after it went nowhere). A new view's name takes the
               focus, but not on a touch screen: Notion's phone "새 보기" opens with the keyboard down (seen
               2026-11-15 on a Galaxy A90, no script before the press: one letter typed after it went nowhere). */}
-          <input key={view.id} autoFocus={newView && fieldFocusOnOpen()} data-view-settings-name placeholder={labels.viewName} value={viewName} onChange={event => { setViewName(event.currentTarget.value); if (!newView) namedKept.typed(event.currentTarget.value); }} aria-label={labels.viewName} disabled={locked}
+          <input key={view.id} autoFocus={newView && fieldFocusOnOpen()} data-view-settings-name placeholder={labels.viewName}
+            value={viewName} onChange={event => {
+              setViewName(event.currentTarget.value);
+              if (!newView) namedKept.typed(event.currentTarget.value);
+            }}
+            aria-label={labels.viewName} disabled={locked}
             onFocus={event => event.currentTarget.select()}
             onKeyDown={(event) => {
               if (!fieldEnter(event)) return;

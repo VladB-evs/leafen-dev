@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Import vositalari",
-    "description": "Boshqa vositalardagi bo‘shliqlar va eslatmalarni migratsiya rejasi va hisoboti orqali Leafen’ga ko‘chiradi: Confluence, Evernote, Logseq, SiYuan va Markdown eksportlari.",
+    "description": "Boshqa vositalardagi bo‘shliqlar va eslatmalarni ko‘chirish rejasi hamda hisoboti orqali Leafen’ga o‘tkazadi: Confluence, Evernote, Logseq, SiYuan, Obsidian omborlari va Markdown eksporti.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown vositalari",
-          "description": "Bear, Joplin, Craft yoki Roam’ning Markdown eksporti"
+          "description": "Obsidian ombori yoki Bear, Joplin, Craft yoki Roam’ning Markdown eksporti"
         }
       }
     },

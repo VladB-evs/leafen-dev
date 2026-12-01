@@ -371,6 +371,8 @@
     "unsaved": "Ainda não guardado",
     "notSaved": "Falha ao guardar",
     "notSavedNotice": "Não foi possível guardar o ficheiro. Tente novamente.",
+    "printFailed": "Não foi possível imprimir. Tente novamente.",
+    "downloadFailed": "Não foi possível transferir o ficheiro. Tente novamente.",
     "savedAsHwpx": "Este HWP não pôde ser reescrito na íntegra, por isso foi guardado como HWPX.",
     "noEditor": "Não foi possível iniciar o editor aqui, por isso o documento é apresentado apenas para leitura.",
     "touch": "Apresentado primeiro para leitura num ecrã tátil.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — exportações ENEX dos cadernos",
       "item2": "Logseq — uma pasta de grafo, em ZIP",
       "item3": "SiYuan — a pasta de dados ou a exportação .sy.zip de um caderno",
-      "item4": "Ferramentas Markdown — exportações Markdown do Bear, Joplin, Craft, Roam e outras"
+      "item4": "Ferramentas Markdown — um cofre do Obsidian, ou exportações Markdown do Bear, Joplin, Craft, Roam e de outros"
     },
     "markdownPick": "Carregar uma exportação Markdown (.zip)",
-    "markdownLead": "Exporte as suas notas como Markdown (Bear: Exportar notas › Markdown ou TextBundle; Joplin: Exportar › MD; Craft: Exportar › Markdown; Roam: Exportar tudo › Markdown), comprima a pasta num ZIP e escolha-a.",
+    "markdownLead": "Para um cofre do Obsidian, compacte a pasta do cofre num ficheiro ZIP e selecione-o. A partir de outras ferramentas, exporte as suas notas como Markdown (Bear: Exportar notas › Markdown ou TextBundle; Joplin: Exportar › MD; Craft: Exportar › Markdown; Roam: Exportar tudo › Markdown), compacte a pasta num ficheiro ZIP e selecione-o.",
     "markdownReading": "A ler as notas… {{done}} de {{total}}",
     "markdownAgain": "Esta exportação já foi movida para aqui antes: só entra o que mudou desde então.",
     "noMarkdown": "Não há notas Markdown (.md) neste ZIP.",
@@ -626,6 +628,7 @@
     "notSaved": "Falha ao guardar",
     "notSavedNotice": "Não foi possível guardar o ficheiro. Tente novamente.",
     "printFailed": "Falha ao imprimir",
+    "downloadFailed": "Falha ao transferir",
     "openElsewhere": "Os outros ficheiros abrem-se a partir das respetivas páginas: esta janela edita o ficheiro que abriu aqui.",
     "exportElsewhere": "Não é possível exportar outros formatos a partir daqui. Transfira o ficheiro a partir da sua página ou imprima-o para o manter como PDF."
   },

@@ -33,11 +33,13 @@ import { dropTargetByPointer } from "@/lib/pointerDrag";
 import type { TimelineAddLane, TimelineAwayLane, TimelineBarLane, TimelineGroupLane, TimelineSubitemAddLane, TimelineSubitemElbow, TimelineSubitemLink } from "./timelineLaneProjection";
 import { rowOpenModeOfClick } from "./rowOpenClick";
 import { useOwnPageViewFill } from "./useOwnPageViewFill";
-import { textWidth, useTextWidthsVersion } from "@/lib/textWidth";
+import { useTextWidthsVersion } from "@/lib/textWidth";
+import { timelineBarNarrow } from "./timelineBarFit";
 import { arrowAlongRow, inlineScrolled, readsRightToLeft } from "@/lib/readingDirection";
 import { scrollInlineTo, useTimelineHeldPlace } from "./timelineHeldPlace";
 import { TimelineDayHeads } from "./TimelineDayHeads";
-import { TimelineCreateLane } from "./TimelineCreateLane"; import { TimelineUndatedLanes, type TimelineUndatedLane } from "./TimelineUndatedLanes";
+import { TimelineCreateLane } from "./TimelineCreateLane";
+import { TimelineUndatedLanes, type TimelineUndatedLane } from "./TimelineUndatedLanes";
 import { OwnPageViewBar } from "./OwnPageViewBar";
 import { useTimelineRangePill } from "./TimelineRangePill";
 import { timelineBarValuesWidth } from "./timelineBarValuesWidth";
@@ -58,17 +60,6 @@ function shownCenter(scroller: HTMLElement, days: readonly Date[], dayWidth: num
 // around them: under 1000px, as Notion's (seen 2026-11-13: 900 short of
 // either end drawn again, 1000 not), and nearer where its window is short.
 const NEAR_END = 1000;
-
-// A bar whose title and values fit shows them inside, 6px in, as Notion's
-// one-day bar shows "A" (seen 2026-11-02); one too short for them starts
-// them there and runs them on past its end (seen 2026-11-12: "셋째 카드" and
-// its chip past a two-day bar's end). `values` is the width the values took
-// as last drawn, with their gaps.
-function contentFits(title: string, icon: boolean, values: number, barWidth: number) {
-  const width = textWidth(title, "500 14px");
-  if (width === null) return barWidth >= 76 + values;
-  return width + (icon ? 22 : 0) + values + 12 <= barWidth - 3;
-}
 
 type BarRect = { left: number; right: number; midY: number };
 const NO_AWAY: readonly TimelineAwayLane[] = [];
@@ -302,7 +293,7 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
     return () => { dropFirst(); observer?.disconnect(); };
   }, [props.showTable]);
 
-  // The width each bar's values take once drawn, for its fit (contentFits), measured with the view's other measures
+  // The width each bar's values take once drawn, for its fit (timelineBarNarrow), measured with the view's other measures
   // (holdMeasure): each bar's fit is written on it as measured (data-narrow) and read from what was measured as it is
   // drawn, before that from their words (timelineBarValuesWidth). Kept as the canvas's state, a bar made drew every
   // bar again once measured (2026-11-15: ~20 ms at CPU ×2 inside a new row's press).
@@ -433,7 +424,9 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
     before: props.barProperties.slice(0, Math.max(0, titleAt)).filter((property) => property.type !== "title"),
     after: props.barProperties.slice(titleAt + 1).filter((property) => property.type !== "title"),
     pageIcons: props.pageIcons !== false, titled: titleAt >= 0, readOnly: props.readOnly, datesFixed: Boolean(props.datesFixed),
-    resizes: Boolean(props.endProperty) && !props.readOnly && !props.datesFixed, dependencies: props.canonicalDependencyGraphActive && !props.readOnly, hourColumns: firstSaturday < 0 && props.days.length > 1 ? props.days[1].getTime() - props.days[0].getTime() : null,
+    resizes: Boolean(props.endProperty) && !props.readOnly && !props.datesFixed,
+    dependencies: props.canonicalDependencyGraphActive && !props.readOnly,
+    hourColumns: firstSaturday < 0 && props.days.length > 1 ? props.days[1].getTime() - props.days[0].getTime() : null,
     flattenedSubtasks: props.flattenedSubtasks, hiddenSubtasks: props.hiddenSubtasks,
   });
   const barWays = useLiveWays<TimelineBarWays>({
@@ -464,11 +457,15 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
 
   const nowShown = props.nowOffset !== undefined && props.todayIndex >= 0 && props.todayIndex < props.rangeDays;
   const range = useTimelineRangePill({ items: props.items, preview: props.preview, dayWidth: props.dayWidth, days: props.days, onTick: !!props.dayLabelOnTick });
-  const newBarColumns = props.newBarColumns ?? 4, newBar = { dayWidth: props.dayWidth, rangeDays: props.rangeDays, columns: newBarColumns, cover: newBarColumns + (barFrame.hourColumns === null ? 1 : 0), label: props.t("timelineView:toolbar.createInCanvas") };
+  const newBarColumns = props.newBarColumns ?? 4,
+    newBar = { dayWidth: props.dayWidth, rangeDays: props.rangeDays, columns: newBarColumns,
+      cover: newBarColumns + (barFrame.hourColumns === null ? 1 : 0), label: props.t("timelineView:toolbar.createInCanvas") };
   return (
     <><div ref={scrollRef} className={styles.timelineScroll} onScroll={scrolled} data-timeline-canvas
       onPointerDownCapture={viewerMoves} onWheelCapture={viewerMoves} onKeyDownCapture={viewerMoves} onTouchStartCapture={viewerMoves}>
-      <div className={styles.timelineCanvas} data-weekends={weekends ? "true" : undefined} style={{ width: props.windowWidth, minWidth: props.windowWidth, maxWidth: props.windowWidth, overflowX: "clip", ...weekends }}>
+      <div className={styles.timelineCanvas} data-weekends={weekends ? "true" : undefined}
+        style={{ width: props.windowWidth, minWidth: props.windowWidth, maxWidth: props.windowWidth, overflowX: "clip",
+          ...weekends }}>
         {/* The line on the whole pixel it falls in, as Notion's (seen 2026-11-12 at 1440: at 854 or 855 for now at 855.0). */}
         {nowShown && <div className={styles.timelineToday} style={{ insetInlineStart: Math.floor(props.nowOffset!) }} />}
         {/* The months and days stay under the page's top as it scrolls past them, the dot of now with the days (useStickyViewHeads). */}
@@ -479,7 +476,9 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
           ref={lanesRef} onPointerOver={range.over} onPointerLeave={range.leave}
           className={styles.timelineLanes} data-timeline-lanes
           data-grouped={grouped ? props.showTable ? "table" : "true" : undefined}
-          style={{ gridTemplateColumns: props.gridTemplate, gridTemplateRows: props.laneHeights?.length ? props.laneHeights.map(height => `${height}px`).join(" ") : props.laneCount ? `repeat(${props.laneCount}, minmax(var(--timeline-lane), auto))` : undefined,
+          style={{ gridTemplateColumns: props.gridTemplate,
+            gridTemplateRows: props.laneHeights?.length ? props.laneHeights.map(height => `${height}px`).join(" ") :
+              props.laneCount ? `repeat(${props.laneCount}, minmax(var(--timeline-lane), auto))` : undefined,
             // Only as tall as its lanes, a lone bar one line; empty, room to say so.
             minHeight: props.items.length || away.length || props.laneCount ? props.laneHeights?.reduce((sum, height) => sum + height, 0) ?? `calc(${props.laneCount ?? 0} * var(--timeline-lane))`
               // Nothing yet: "+ 새로 만들기" is its first line, as Notion's (seen 2026-11-03).
@@ -496,7 +495,8 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
           {props.onCreateSubitem ? props.lanes?.subitemAdds.map((add) => <TimelineSubitemGhostLane key={`add:${add.parentId}`} lane={add.lane}
             dayWidth={props.dayWidth} columns={props.subitemGhostColumns ?? 5} onCreate={(first) => props.onCreateSubitem?.(add.parentId, first)} />) : null}
           {props.onDateRow && props.undated?.length ? <TimelineUndatedLanes lanes={props.undated} newBar={newBar} rowTitle={props.rowTitle} onDate={props.onDateRow} onPoint={range.ghost} /> : null}
-          <TimelineOffRangeMarkers scrollRef={scrollRef} barElements={barElements} items={props.items} away={away} onBringAway={props.onBringAway} layoutKey={`${layoutSignature}:${props.dayWidth}:${props.showTable}`}
+          <TimelineOffRangeMarkers scrollRef={scrollRef} barElements={barElements} items={props.items} away={away}
+            onBringAway={props.onBringAway} layoutKey={`${layoutSignature}:${props.dayWidth}:${props.showTable}`}
             titleOf={(item) => props.rowTitle(item.row)} dateOf={(item) => {
               // Its dates, start → end, either side, as Notion's (seen 2026-11-13: "2026년 11월 14일 → 2026년 11월 18일").
               const dates = props.rowDateLabels?.(item.row) ?? { start: props.fullDateLabel(item.start), end: props.fullDateLabel(item.end) };
@@ -505,14 +505,16 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
           {props.items.map((shownItem) => {
             // A bar moved whole goes faint with the pointer from its own place, which it leaves empty (useTimelineRowReorder; Notion's, seen 2026-11-15 and
             // 2026-11-24); one stretched by an end is drawn as it is over the days it would take, that edge's day beside it (TimelineResizeEdge; seen 2026-11-24), the chosen bars it carries over theirs.
-            const preview = props.preview?.rowId === shownItem.row.id ? props.preview : null, edge = preview?.mode === "resize-start" ? "start" : preview?.mode === "resize-end" ? "end" : null, along = props.preview?.along?.get(shownItem.row.id);
-            const item = edge ? { ...shownItem, first: preview!.first, last: preview!.last, [edge]: props.days[edge === "start" ? preview!.first : preview!.last] ?? shownItem[edge] } : along ? { ...shownItem, ...along } : shownItem;
+            const preview = props.preview?.rowId === shownItem.row.id ? props.preview : null,
+              edge = preview?.mode === "resize-start" ? "start" : preview?.mode === "resize-end" ? "end" : null,
+              along = props.preview?.along?.get(shownItem.row.id);
+            const item = edge ? { ...shownItem, first: preview!.first, last: preview!.last,
+              [edge]: props.days[edge === "start" ? preview!.first : preview!.last] ?? shownItem[edge] } :
+              along ? { ...shownItem, ...along } : shownItem;
             const title = props.rowTitle(item.row);
             const dates = props.rowDateLabels?.(item.row) ?? { start: props.fullDateLabel(item.start), end: props.fullDateLabel(item.end) };
-            // A bar with its sub-items' toggle starts with it and runs its
-            // title on past its end, as Notion's (seen 2026-11-03).
-            const icon = props.pageIcons !== false && barShowsPageIcon(item.row), room = (item.last - item.first + 1) * props.dayWidth;
-            const narrowWith = (valuesWidth: number) => !item.hasChildren && !contentFits(titleAt >= 0 ? title : "", icon && titleAt >= 0, valuesWidth, room);
+            const icon = props.pageIcons !== false && barShowsPageIcon(item.row), width = (item.last - item.first + 1) * props.dayWidth;
+            const narrowWith = (values: number) => timelineBarNarrow({ title: titleAt >= 0 ? title : "", icon: icon && titleAt >= 0, values, width, toggle: item.hasChildren });
             narrowAt.current.set(item.row.id, narrowWith);
             const parent = props.flattenedSubtasks && item.row.subitemParentId ? props.pagesById[item.row.subitemParentId] : undefined;
             return <TimelineBar key={(item as TimelineBarLane).line ?? item.row.id} item={item} title={title} dateStart={dates.start} dateEnd={dates.end}

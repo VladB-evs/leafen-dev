@@ -39,8 +39,10 @@ connects where frames have no origin, as an app's frame in Leafen has none.
   and it goes back through Leafen's save in its own format (a save over a
   newer version offers overwrite, save as a copy or open the latest). The
   bar says what Leafen has (`ui/saving.js`): an engine counts its document
-  saved the moment it hands it over. An export to PDF prints; other exports
-  say where to get the file. The spreadsheet counts what is being typed into
+  saved the moment it hands it over. An export to PDF prints (the engines'
+  Print hands one over too); other exports and copies download through
+  Leafen (`downloadFile`, at the person's press), and a Leafen without
+  downloads for apps says where to get the file. The spreadsheet counts what is being typed into
   a cell only once the cell is entered, and its Save does nothing until
   then, so the page holds it as not saved and enters the cell before saving
   (`ui/cell-editing.js`). Keys go to what shows: the editor once it shows,

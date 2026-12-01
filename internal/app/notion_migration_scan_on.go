@@ -62,7 +62,10 @@ func goOnNotionMigrationScan(
 		requests, idle := -1, 0
 		for idle < notionMigrationScanIdleSteps {
 			started := time.Now()
-			migration, err := stepNotionMigration(context.Background(), app, ownerID, workspaceID, id, clientFor)
+			// Stopping the scan cuts this step short (notion_migration_scan_stop.go).
+			stepContext, done := notionMigrationScanStepContext(id)
+			migration, err := stepNotionMigration(stepContext, app, ownerID, workspaceID, id, clientFor)
+			done()
 			if err != nil {
 				app.Logger().Warn("notion migration scan: a step failed", "migration", id, "error", err)
 				return

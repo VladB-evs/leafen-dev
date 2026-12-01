@@ -360,6 +360,8 @@
     "unsaved": "Hali saqlanmagan",
     "notSaved": "Saqlab bo‘lmadi",
     "notSavedNotice": "Faylni saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+    "printFailed": "Chop etib bo‘lmadi. Qayta urinib ko‘ring.",
+    "downloadFailed": "Faylni yuklab olib bo‘lmadi. Qayta urinib ko‘ring.",
     "savedAsHwpx": "Bu HWPni to‘liq qayta yozib bo‘lmadi, shuning uchun HWPX sifatida saqlandi.",
     "noEditor": "Bu yerda muharrir ishga tushmadi, shuning uchun hujjat faqat o‘qish uchun ko‘rsatilmoqda.",
     "touch": "Sensorli ekranda avval o‘qish uchun ko‘rsatiladi.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — daftarlarning ENEX eksporti",
       "item2": "Logseq — graf papkasi (ZIP)",
       "item3": "SiYuan — ma'lumotlar papkasi yoki daftarning .sy.zip eksporti",
-      "item4": "Markdown vositalari — Bear, Joplin, Craft, Roam va boshqalarning Markdown eksportlari"
+      "item4": "Markdown vositalari — Obsidian ombori yoki Bear, Joplin, Craft, Roam va boshqalarning Markdown eksporti"
     },
     "markdownPick": "Markdown eksportini (.zip) yuklang",
-    "markdownLead": "Qaydlaringizni Markdown sifatida eksport qiling (Bear: qaydlarni eksport qilish › Markdown yoki TextBundle; Joplin: eksport › MD; Craft: eksport › Markdown; Roam: hammasini eksport qilish › Markdown), papkani ZIP faylga jamlang va uni tanlang.",
+    "markdownLead": "Obsidian ombori uchun ombor papkasini ZIP qilib, uni tanlang. Boshqa vositalardan esa eslatmalaringizni Markdown sifatida eksport qiling (Bear: Export Notes › Markdown yoki TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), so‘ng papkani ZIP qilib, uni tanlang.",
     "markdownReading": "Qaydlar o'qilmoqda… {{total}} tadan {{done}} tasi",
     "markdownAgain": "Bu eksport avval ham bu yerga ko'chirilgan: faqat shundan buyon o'zgargan narsalar kiradi.",
     "noMarkdown": "Bu ZIPda Markdown qaydlari (.md) yo'q.",
@@ -604,6 +606,7 @@
     "notSaved": "Saqlab boʻlmadi",
     "notSavedNotice": "Faylni saqlab boʻlmadi. Qayta urinib koʻring.",
     "printFailed": "Chop etib boʻlmadi",
+    "downloadFailed": "Yuklab olib bo‘lmadi",
     "openElsewhere": "Boshqa fayllar oʻz sahifalaridan ochiladi: bu oyna faqat shu yerda ochilgan faylni tahrirlaydi.",
     "exportElsewhere": "Bu yerdan boshqa formatlarga eksport qilib boʻlmaydi. Faylni oʻz sahifasidan yuklab oling yoki PDF sifatida saqlash uchun chop eting."
   },

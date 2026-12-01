@@ -349,6 +349,8 @@
     "unsaved": "未保存",
     "notSaved": "保存できませんでした",
     "notSavedNotice": "ファイルを保存できませんでした。やり直してください。",
+    "printFailed": "印刷できませんでした。もう一度お試しください。",
+    "downloadFailed": "ファイルをダウンロードできませんでした。もう一度お試しください。",
     "savedAsHwpx": "このHWPはそのままでは書き戻せなかったため、HWPXとして保存されました。",
     "noEditor": "ここではエディタを起動できなかったため、ドキュメントは閲覧用に表示されています。",
     "touch": "タッチ画面では、まず閲覧用に表示されます。",
@@ -363,10 +365,10 @@
       "item1": "Evernote — ノートブックのENEXエクスポート",
       "item2": "Logseq — グラフフォルダー（ZIP）",
       "item3": "SiYuan — データフォルダーまたはノートブックの.sy.zipエクスポート",
-      "item4": "Markdownツール — Bear、Joplin、Craft、RoamなどのMarkdownエクスポート"
+      "item4": "Markdownツール — ObsidianボルトやBear、Joplin、Craft、RoamなどのMarkdownエクスポート"
     },
     "markdownPick": "Markdownエクスポート（.zip）をアップロード",
-    "markdownLead": "ノートをMarkdownとしてエクスポートし（Bear：ノートをエクスポート › MarkdownまたはTextBundle、Joplin：エクスポート › MD、Craft：エクスポート › Markdown、Roam：すべてエクスポート › Markdown）、フォルダーをZIPにまとめて選択してください。",
+    "markdownLead": "Obsidianボルトの場合は、ボルトのフォルダーをZIPにまとめて選択してください。その他のツールの場合は、ノートをMarkdownとしてエクスポートし（Bear: ノートをエクスポート › MarkdownまたはTextBundle、Joplin: エクスポート › MD、Craft: エクスポート › Markdown、Roam: すべてエクスポート › Markdown）、フォルダーをZIPにまとめて選択してください。",
     "markdownReading": "ノートを読み込み中… {{total}}件中{{done}}件",
     "markdownAgain": "以前にこのエクスポートを移動済みです。前回以降に変更されたものだけが取り込まれます。",
     "noMarkdown": "このZIPにはMarkdownノート（.md）がありません。",
@@ -582,6 +584,7 @@
     "notSaved": "保存できませんでした",
     "notSavedNotice": "ファイルを保存できませんでした。もう一度お試しください。",
     "printFailed": "印刷できませんでした",
+    "downloadFailed": "ダウンロードできませんでした",
     "openElsewhere": "他のファイルはそれぞれのページから開きます。このウィンドウでは、ここで開いたファイルだけを編集します。",
     "exportElsewhere": "ここから他の形式にエクスポートすることはできません。ページからファイルをダウンロードするか、印刷してPDFとして保存してください。"
   },

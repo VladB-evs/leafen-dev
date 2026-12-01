@@ -15,18 +15,14 @@
 
 <p align="center"><img src="assets/readme/leafen-demo.gif" alt="Leafen in use: slash menu, a team home page, table, board, calendar and gallery views, search, comments, a chart, a form, dark mode, version history and twelve languages" width="800" /></p>
 
-Leafen is an early release (0.7). From 0.7 on, your data carries over when
-you update Leafen; on 0.1 or 0.2, update to 0.7.0 first, which carries their
-data over. My company has run its daily work on it for several weeks,
-and a few friends use it too. If something breaks or gets in your
-way, tell the agent you connected to Leafen: "report this as an issue." It writes the report with
-made-up data and shows it to you; once you say yes, it files the issue, or gives you
-a link to file it yourself.
+Leafen is an early release (0.7). My company has run its daily work on it for
+several weeks, and a few friends use it too. If something breaks or gets in
+your way, tell the agent you connected to Leafen: "report this as an issue." It
+writes the report with made-up data and shows it to you; once you say yes, it
+files the issue, or gives you a link to file it yourself.
 
 ## Get started
 
-- **Let your agent do it:** paste this to the agent you use:
-  `Read https://github.com/leafen-org/leafen/blob/main/docs/install.md, install Leafen on this computer and take me through its setup.`
 - **Desktop app:** download the macOS or Windows build from the
   [latest release](../../releases/latest).
 - **Docker:** `docker compose up -d` with the repository's [compose.yaml](compose.yaml).
@@ -38,6 +34,9 @@ a link to file it yourself.
   [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/leafen?referralCode=clR_3T&utm_medium=integration&utm_source=template&utm_campaign=generic)<br>
   <sub>Leafen receives a share of Railway's revenue from this template; the price you pay is the same.</sub>
 
+- **Let your agent do it:** paste this to the agent you use:
+  `Read https://github.com/leafen-org/leafen/blob/main/docs/install.md, install Leafen on this computer and take me through its setup.`
+
 More in [Install](#install) and the [install guide](docs/install.md).
 
 ## Why we made it
@@ -48,95 +47,62 @@ and my life. Records that precious sitting on someone else's server made me
 worry they could one day just disappear.
 
 So I rebuilt Notion as open source: the same way of working, with the data
-kept where I hold it.
+kept where I hold it. I hope it can keep your precious records the same way.
 
-- Moving over must not change how you work, so being no different from the
-  Notion you used comes first.
-- It has to work for companies, so it has enterprise features too: SSO, SCIM,
-  audit logs, legal hold and data loss prevention.
-- It has to work for one person, so it runs as a single desktop app. It opens
-  from your phone outside the house through Tailscale, for free, with no
-  server and no port forwarding, and nobody in between can read your data.
-- I took care to keep it light enough to run comfortably on an old NAS at home.
-  With a real Notion workspace moved in, about 1,800 pages and rows and 25,000
-  blocks, it uses about 500 MB of memory within a 2 GB limit.
-- It was made so that I hold my data, so Leafen holds nobody else's and sends
-  your workspace data nowhere. The few connections the server opens on its
-  own, such as the daily check for a new version, are all listed in
-  [Self-hosting](docs/self-hosting.md#outside-connections), and one switch
-  turns them all off for a closed network.
-- So that you can take everything with you at any time, the data lives in one
-  folder, with backups, exports and moving to another server built in.
-- I believe everyone using it should be able to use every feature with peace
-  of mind and no limits, so even the enterprise features are open under
-  AGPL-3.0. Putting some features behind a paywall is something I will not
-  do, now or later. Leafen doesn't sell hosting either: you run the server
-  where you like, on your computer, a NAS, Docker or a hosting template.
+## Works like Notion
 
-I hope it can keep your precious records the same way.
+Moving over must not change how you work.
 
-## Goals
+- **Pages, databases and every view.** Blocks, relations, rollups and
+  formulas, forms, buttons and automations, templates, wikis, comments and
+  mentions, version history, public sites.
+- **Bring it in, take it out.** Notion, Confluence, Evernote, Obsidian,
+  Logseq, SiYuan, Markdown and CSV come in, and everything goes out to
+  Markdown, CSV, HTML or PDF.
+- **Notion's API, as is.** The official SDKs, notion-to-md, the LlamaIndex and
+  LangChain readers and Notion's own MCP server connect by changing one
+  address.
 
-Have Notion's features, and add what Notion can't do.
+## Different from Notion
 
-- **Notion's features.** Pages and blocks, databases and every view,
-  relations, rollups and formulas, forms, buttons and automations, templates,
-  wikis, comments and mentions, version history, public sites.
-- **Notion's API, as is.** Programs and agents written for Notion's API connect
-  by changing one address: the official SDKs, notion-to-md, the LlamaIndex and
-  LangChain Notion readers and Notion's own MCP server all work this way. The
-  Notion-compatible API takes `Notion-Version` 2022-06-28 (the version before
-  data sources, which the JavaScript SDK 4.x and older, the Python SDK
-  (`notion_client`) 2.4 and older and the LlamaIndex and LangChain readers
-  send), 2025-09-03 and 2026-03-11; at 2022-06-28 a database of more than one
-  data source is refused with the reason, as Notion refuses it.
-- **Bring it in, take it out.** A Notion workspace comes over with its pages,
-  databases, relations and files as they were. Confluence, Evernote, Obsidian,
-  Logseq, SiYuan, Markdown and CSV come in too. Export to Markdown and CSV,
-  HTML, PDF or a Leafen archive, and move the whole server elsewhere.
-- **No separate server needed.** The desktop app is the server. Phones and
-  other devices join by QR code, and the built-in Tailscale gives the address
-  to use from outside, free for personal use; a company uses its own domain
-  (port forwarding or a reverse proxy) or a paid Tailscale plan. When you need
-  a server that is always on, move to a single Docker container.
-- **Nothing lost.** Continuous replication and failover to a standby server,
-  scheduled backups to a folder, WebDAV or S3, offline use when the connection
-  drops, and a record of who changed what and when.
-- **Enterprise features, free.** SSO, SCIM, audit logs, legal hold and data
-  loss prevention are all in. Sign-up is closed by default, and logging in is
-  by device registration (QR code or a code).
-- **Apps.** Apps that run inside Leafen add features: document viewing and
-  Hangul (HWP) editing, web clips a clipper such as MarkSnip sends, imports
-  from other tools. Office document editing, a drive over WebDAV, mail,
-  approvals and a daily briefing come from the app list.
-- **58 languages.** The interface speaks 58 languages, and search finds Korean
-  compounds and words inside Chinese, Japanese and Thai sentences.
-- **What people do, agents can do.** Anything a person does on screen, the
-  agent you use can do through the API and MCP. Agents such as Claude, ChatGPT
-  and Codex work with that person's permissions, through the same checks as
-  the screen, and leave their name on what they change. An agent connected
-  the usual way reaches all its person reaches; to give one less, give it an
-  MCP token for one workspace, with the pages and tools you choose
-  ([MCP.md](MCP.md#connection-lifecycle)).
-- **What is not included.** Notion AI (AI writing, search, agents, meeting
-  notes), Notion Calendar and Mail, and the marketplace and template gallery
-  that Notion runs are not here. For AI, connect what you already use, as
-  above.
+- **It runs where you choose.** The desktop app is the server. Phones join by
+  QR code and reach it from outside through the built-in Tailscale, free for
+  personal use. For a team, keep it on a computer that stays on, a NAS or a
+  server with Docker.
+- **Your data stays in one folder.** A standard SQLite database and the
+  attached files, with scheduled backups, exports and moving to another server
+  built in. Leafen sends your workspace data nowhere.
+- **Every feature, free.** No plans, no billing and no block limits, for any
+  number of people. SSO, SCIM, audit logs, legal hold and data loss prevention
+  are included.
+- **Bring your own AI.** No AI is built in. Agents such as Claude, ChatGPT and
+  Codex do anything you do on screen, with your permissions and no connecting
+  page by page, and leave their name on what they change.
+- **Nothing lost.** It keeps working offline, with replication and failover to
+  a standby server.
+- **58 languages,** with search that finds Korean compounds and words inside
+  Chinese, Japanese and Thai sentences.
+- **Apps** add document viewing, Hangul (HWP) and Office editing, a drive, mail
+  and approvals.
+- **Not here:** Notion AI, Notion Calendar and Mail, and Notion's marketplace
+  and template gallery.
+
+More in [Differences from Notion](docs/guide/differences-from-notion.md).
 
 ## Where it is now
 
-This is the 0.7.0 release. My company already runs on it: its Notion
+This is the 0.7.1 release. My company already runs on it: its Notion
 workspace came in through Leafen's Notion import, its staff use it, and
 agents work in it over MCP.
 
-Every area below is built. The table says how far each one has been finished
-and checked:
+The first two rows are built; the table says how far each area has been
+finished, and what comes next:
 
 | | |
 | --- | --- |
-| Finished | Editing pages and blocks, files and media, getting around (sidebar, search, links) |
-| Being finished | Databases — properties, views, filters and sorts, forms, templates, automations, task management |
-| Built and in use, final check to come | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing, offline, organization features, apps, document apps, many tabs and dropped connections |
+| Finished | Editing pages and blocks, files and media, getting around (sidebar, search, links), databases (properties, views, filters and sorts, forms, templates, automations, task management) |
+| Being finished | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing, offline, organization features, apps, document apps, many tabs and dropped connections |
+| Next | Phone apps (iOS, Android) and app store releases (Microsoft Store, Mac App Store, Snap Store) |
 
 - It runs as a desktop app (macOS, Windows) and in Docker; on Linux, run it in
   Docker and use it in a browser. The Mac app is signed and notarized by
@@ -166,6 +132,52 @@ and checked:
    signed yet.
 4. After that — app store releases, the phone apps among them. Until then a
    phone uses Leafen in its browser.
+
+## FAQ
+
+<details>
+<summary>What happens to my data if Leafen stops?</summary>
+
+Your data is one folder: a standard SQLite database that SQLite tools read
+without Leafen, and the attached files. You can export everything to
+Markdown, CSV, HTML or PDF at any time, and the source is AGPL, so anyone can
+keep running it.
+
+</details>
+
+<details>
+<summary>What does the commercial license lock?</summary>
+
+Nothing. Every feature is in every Leafen, free. The commercial license is
+only for a company that wants terms other than the AGPL's.
+
+</details>
+
+<details>
+<summary>Could Leafen's license close later?</summary>
+
+Every version already released stays AGPL-3.0 for good, and anyone can fork
+it. Contributions come in under the [CLA](CLA.md), which lets Leafen relicense
+them only under OSI-approved open source licenses, besides a commercial
+license given in a contract and app store terms for its store editions.
+
+</details>
+
+<details>
+<summary>Why does this repository have so few commits?</summary>
+
+Leafen is developed in a private repository. Each release lands here with its
+notes in the [CHANGELOG](CHANGELOG.md).
+
+</details>
+
+<details>
+<summary>Why does Windows warn me when I open it?</summary>
+
+The Windows build isn't signed yet, so Windows warns the first time you open
+it. A Microsoft Store edition is on its way.
+
+</details>
 
 ## Install
 

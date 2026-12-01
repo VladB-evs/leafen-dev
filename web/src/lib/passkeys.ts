@@ -57,7 +57,9 @@ function creationOptions(json: Record<string, unknown>): PublicKeyCredentialCrea
   }
   const options = json as unknown as PublicKeyCredentialCreationOptionsJSON;
   return { ...options, challenge: buffer(options.challenge), user: { ...options.user, id: buffer(options.user.id) },
-    excludeCredentials: options.excludeCredentials?.map((item) => ({ ...item, type: "public-key", id: buffer(item.id), transports: item.transports as AuthenticatorTransport[] })) } as unknown as PublicKeyCredentialCreationOptions;
+    excludeCredentials: options.excludeCredentials?.map((item) =>
+      ({ ...item, type: "public-key", id: buffer(item.id),
+        transports: item.transports as AuthenticatorTransport[] })) } as unknown as PublicKeyCredentialCreationOptions;
 }
 
 function requestOptions(json: Record<string, unknown>): PublicKeyCredentialRequestOptions {
@@ -65,7 +67,10 @@ function requestOptions(json: Record<string, unknown>): PublicKeyCredentialReque
     return PublicKeyCredential.parseRequestOptionsFromJSON(json as unknown as PublicKeyCredentialRequestOptionsJSON);
   }
   const options = json as unknown as PublicKeyCredentialRequestOptionsJSON;
-  return { ...options, challenge: buffer(options.challenge), allowCredentials: options.allowCredentials?.map((item) => ({ ...item, type: "public-key", id: buffer(item.id), transports: item.transports as AuthenticatorTransport[] })) } as unknown as PublicKeyCredentialRequestOptions;
+  return { ...options, challenge: buffer(options.challenge),
+    allowCredentials: options.allowCredentials?.map((item) =>
+      ({ ...item, type: "public-key", id: buffer(item.id),
+        transports: item.transports as AuthenticatorTransport[] })) } as unknown as PublicKeyCredentialRequestOptions;
 }
 
 function credentialJSON(value: PublicKeyCredential): Record<string, unknown> {

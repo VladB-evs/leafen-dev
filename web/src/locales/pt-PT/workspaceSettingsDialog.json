@@ -69,6 +69,10 @@
   "auditRequestLogRetentionUpdate": "Retenção do registo de pedidos alterada (dias)",
   "auditRequestLogSuccessfulUpdate": "Registo de pedidos bem-sucedidos alterado",
   "auditReadLogUpdate": "Registo de leituras ativado ou desativado",
+  "auditBackupsUpdate": "Cópias de segurança agendadas ligadas ou desligadas",
+  "auditBackupPlaceUpdate": "Local da cópia de segurança alterado",
+  "auditBackupScheduleUpdate": "Periodicidade da cópia de segurança alterada (intervalo · mantidas)",
+  "auditBackupPasswordUpdate": "Palavra-passe de cópia de segurança definida ou removida",
   "auditSignInReturnUpdate": "URI de redirecionamento do início de sessão alterado",
   "auditGitInstall": "Instalação do git para o servidor Git",
   "auditDetailChange": "Alterado: {{value}}",
@@ -193,6 +197,7 @@
   "workspaceNameLeave": "O novo nome ainda não foi guardado. Guardar?",
   "workspaceNameLeaveSave": "Sim",
   "workspaceNameLeaveDiscard": "Não",
+  "workspaceUrlLeave": "O novo URL do espaço de trabalho ainda não foi guardado. Guardar?",
   "workspaceNameHint_one": "O nome de um espaço de trabalho pode ter, no máximo, {{count}} carácter",
   "workspaceNameHint_many": "O nome de um espaço de trabalho pode ter, no máximo, {{count}} de caracteres",
   "workspaceNameHint_other": "O nome de um espaço de trabalho pode ter, no máximo, {{count}} caracteres",
@@ -1262,7 +1267,7 @@
   "requestsAppRowMore_many": "{{count}} ou mais pedidos para instalar aplicações",
   "requestsAppRowMore_other": "{{count}} ou mais pedidos para instalar aplicações",
   "requestsAppRowDescription": "Os administradores do servidor analisam e instalam os pedidos em Servidor → Aplicações.",
-  "requestPage_view": "{{name}} pediu acesso de visualização a “{{page}}”",
+  "requestPage_view": "{{name}} pediu acesso a «{{page}}»",
   "requestPage_comment": "{{name}} pediu acesso de comentário a “{{page}}”",
   "requestPage_edit": "{{name}} pediu acesso de edição a “{{page}}”",
   "requestPage_full_access": "{{name}} pediu acesso total a “{{page}}”",
@@ -1657,6 +1662,11 @@
       "settings": {
         "update": "Definições do espaço de trabalho alteradas"
       },
+      "invite_link": {
+        "enable": "Ligação de convite ativada",
+        "disable": "Ligação de convite desativada",
+        "reset": "Ligação de convite substituída por uma nova"
+      },
       "connection_policies": {
         "update": "Políticas de ligação alteradas"
       },
@@ -1739,6 +1749,7 @@
       "revoke": "Token de acesso pessoal revogado"
     },
     "connection": {
+      "create": "Conexão adicionada",
       "disconnect": "Ligação removida",
       "request": "Alteração através de uma ligação"
     },
@@ -2352,6 +2363,7 @@
   "memberLeaveWorkspaceDesc": "Remover a sua conta deste espaço de trabalho retira-lhe o acesso ao conteúdo, incluindo às suas próprias páginas.",
   "memberLeaveConfirm": "Remover-se deste espaço de trabalho?",
   "memberLeaveDetail": "Vai perder o acesso às páginas do espaço de trabalho. As páginas partilhadas diretamente consigo continuam partilhadas, como convidado.",
+  "guestLeaveDetail": "Deixa de ter acesso a todas as páginas deste espaço de trabalho que foram partilhadas consigo.",
   "memberLeaveManaged": "A sua organização gere quem está neste espaço de trabalho. Peça a um administrador que o remova.",
   "memberLeaveAction": "Remover",
   "memberOwnerStays": "Um espaço de trabalho tem um único proprietário, por isso ainda não pode abdicar da função nem sair.",

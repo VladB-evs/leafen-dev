@@ -140,80 +140,94 @@ func (p *pocketBaseYgoPersistence) createContentGraphMutation(event *core.Reques
 		return apiError(event, http.StatusBadRequest, errorCodeGraphInvalid, refusalMessage("Check the content change details.",
 			fmt.Sprintf("mutationId is a new id of yours, 1–%d bytes, so the same change sent again isn't made twice", maxGraphIdentifierLength)))
 	}
-	// The templates the rows it writes start from or were chosen for, filled once it is taken (content_graph_row_templates.go).
-	templateFills, templateRows, err := takeRowTemplateFills(&input)
-	if err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphInvalid, "Check the content change details.")
+	// Several changes one after another, each by its own ID (content_graph_in_turn.go).
+	changes, reason := graphMutationsInTurn(input)
+	inTurn := len(input.InTurn) > 0
+	if reason != "" {
+		return apiError(event, http.StatusBadRequest, errorCodeGraphInvalid, refusalMessage("Check the content change details.", reason))
 	}
-	// The text the editor wrote with the change, and before it, goes with it (content_graph_mutation_words.go).
-	words, typing, err := takeGraphMutationText(&input)
-	if err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphInvalid, "Check the content change details.")
-	}
-	lifted, err := liftGraphBlockStoredText(&input)
-	if err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphInvalid, "Check the content change details.")
-	}
-	// A row's icon, cover and style change on its page, not with its row
-	// (content_graph_row_presentation.go).
-	if err := refuseRowPresentationChanges(p.app, pageID, input); err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphInvalid, "Check the content change details.")
-	}
-	if err := validateContentGraphCompoundInput(&input); err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphInvalid, "Check the content change details.")
-	}
-	// What the writer's reading left out is put back (content_graph_writer_mentions.go), an app's names as made.
-	if err := restoreGraphWriteAsStored(p.app, &input); err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
-	}
-	if err := appGraphWriteInMadeNames(p.app, event.Get(userKeyAuthorityKey), &input); err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
-	}
-	keptCopies, err := p.letDeletedSyncedOriginalsGo(event.Request.Context(), user.Id, pageID, input.Operations)
-	if err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
-	}
-	// The rows this change makes are followed by their maker, as Notion's (an
-	// integration's or an import's aren't: they don't come this way).
-	fresh, err := newRowIDs(p.app, input.Operations)
-	if err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
-	}
-	// The typing the page's room took before the change is stored first.
-	storeRoomTypingAhead(event.Request.Context(), p.app, pageID)
-	receipt, err := p.applyContentGraphMutationContext(
-		event.Request.Context(), user.Id, pageID, input,
-		// A block added after the page's last goes in without its siblings'
-		// places read and written again, as an import's does
-		// (content_graph_append_projection.go; 2026-10-21: a long page's
-		// every block read all its siblings while it held the one write
-		// connection).
-		// A column's options are checked against the ones it holds; an agent's key leaves none out that pages hold (database_option_removal.go).
-		contentGraphMutationHooks{EnforcePageLock: true, PersonChange: true, LiftedTextBlockIDs: lifted, SearchFromNamedBlocks: true,
-			StructuralAppend: true, Words: words, Typing: typing, TellRoom: true, CheckOperations: databaseOptionChangesChecked(event.Get(userKeyAuthorityKey) != nil)},
-	)
-	if err != nil {
-		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
-	}
-	if !receipt.Duplicate {
-		if err := followNewRowsComments(p.app, user.Id, fresh); err != nil {
-			logAPIDiagnostic(event, http.StatusOK, errorCodeGraphMutationFailed, newDiagnosticReference(), "content_graph.mutation",
-				"follow-new-rows", errorCodeGraphMutationFailed, err, diagnosticSourcePosition(0))
+	var answered graphMutationReceipt
+	taken := false
+	for turn, input := range changes {
+		// A change of several refused says which (inTurn[n]).
+		placed := func(err error) error { return graphRefusalInTurn(err, inTurn, turn) }
+		// The templates the rows it writes start from or were chosen for, filled once it is taken (content_graph_row_templates.go).
+		templateFills, templateRows, err := takeRowTemplateFills(&input)
+		if err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphInvalid, "Check the content change details.")
 		}
-		p.fillRowsFromTemplates(event, user.Id, input.MutationID, templateFills, templateRows)
+		// The text the editor wrote with the change, and before it, goes with it (content_graph_mutation_words.go).
+		words, typing, err := takeGraphMutationText(&input)
+		if err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphInvalid, "Check the content change details.")
+		}
+		lifted, err := liftGraphBlockStoredText(&input)
+		if err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphInvalid, "Check the content change details.")
+		}
+		// A row's icon, cover and style change on its page, not with its row
+		// (content_graph_row_presentation.go).
+		if err := refuseRowPresentationChanges(p.app, pageID, input); err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphInvalid, "Check the content change details.")
+		}
+		if err := validateContentGraphCompoundInput(&input); err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphInvalid, "Check the content change details.")
+		}
+		// What the writer's reading left out is put back (content_graph_writer_mentions.go), an app's names as made.
+		if err := restoreGraphWriteAsStored(p.app, &input); err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+		}
+		if err := appGraphWriteInMadeNames(p.app, event.Get(userKeyAuthorityKey), &input); err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+		}
+		keptCopies, err := p.letDeletedSyncedOriginalsGo(event.Request.Context(), user.Id, pageID, input.Operations)
+		if err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+		}
+		// The rows this change makes are followed by their maker, as Notion's (an
+		// integration's or an import's aren't: they don't come this way).
+		fresh, err := newRowIDs(p.app, input.Operations)
+		if err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+		}
+		// The typing the page's room took before the change is stored first.
+		storeRoomTypingAhead(event.Request.Context(), p.app, pageID)
+		receipt, err := p.applyContentGraphMutationContext(
+			event.Request.Context(), user.Id, pageID, input,
+			// A block added after the page's last goes in without its siblings'
+			// places read and written again, as an import's does
+			// (content_graph_append_projection.go; 2026-10-21: a long page's
+			// every block read all its siblings while it held the one write
+			// connection).
+			// A column's options are checked against the ones it holds; an agent's key leaves none out that pages hold (database_option_removal.go).
+			contentGraphMutationHooks{EnforcePageLock: true, PersonChange: true, LiftedTextBlockIDs: lifted, SearchFromNamedBlocks: true,
+				StructuralAppend: true, Words: words, Typing: typing, TellRoom: true, CheckOperations: databaseOptionChangesChecked(event.Get(userKeyAuthorityKey) != nil)},
+		)
+		if err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+		}
+		if !receipt.Duplicate {
+			if err := followNewRowsComments(p.app, user.Id, fresh); err != nil {
+				logAPIDiagnostic(event, http.StatusOK, errorCodeGraphMutationFailed, newDiagnosticReference(), "content_graph.mutation",
+					"follow-new-rows", errorCodeGraphMutationFailed, err, diagnosticSourcePosition(0))
+			}
+			p.fillRowsFromTemplates(event, user.Id, input.MutationID, templateFills, templateRows)
+		}
+		// The copies of a deleted original left on pages the person can't
+		// change, which the editor tells them of.
+		receipt.KeptSyncedCopies = keptCopies
+		// The page's title as its writer reads it (page_name_mentions.go).
+		if receipt.Page != nil {
+			receipt.Page.Title = rowTitleAsRead(p.app, user.Id, pageID, receipt.Page.Title)
+		}
+		taken = taken || !receipt.Duplicate
+		answered = receipt
 	}
-	// The copies of a deleted original left on pages the person can't
-	// change, which the editor tells them of.
-	receipt.KeptSyncedCopies = keptCopies
-	// The page's title as its writer reads it (page_name_mentions.go).
-	if receipt.Page != nil {
-		receipt.Page.Title = rowTitleAsRead(p.app, user.Id, pageID, receipt.Page.Title)
+	status := http.StatusOK
+	if taken {
+		status = http.StatusCreated
 	}
-	status := http.StatusCreated
-	if receipt.Duplicate {
-		status = http.StatusOK
-	}
-	return event.JSON(status, receipt)
+	return event.JSON(status, answered)
 }
 
 func readContentGraph(event *core.RequestEvent) error {
@@ -382,6 +396,9 @@ func readContentGraph(event *core.RequestEvent) error {
 			return err
 		}
 		if err := markSprintDatabases(txApp, response.Items); err != nil {
+			return err
+		}
+		if err := markVerificationPairs(txApp, response.Items); err != nil {
 			return err
 		}
 		if err := markNotionPropertyOrder(txApp, response.Items); err != nil {

@@ -371,6 +371,8 @@
     "unsaved": "Još nije spremljeno",
     "notSaved": "Spremanje nije uspjelo",
     "notSavedNotice": "Spremanje datoteke nije uspjelo. Pokušajte ponovno.",
+    "printFailed": "Ispis nije uspio. Pokušajte ponovno.",
+    "downloadFailed": "Preuzimanje datoteke nije uspjelo. Pokušajte ponovno.",
     "savedAsHwpx": "Ovaj se HWP nije mogao u cijelosti ponovno zapisati, pa je spremljen kao HWPX.",
     "noEditor": "Uređivač se ovdje nije mogao pokrenuti pa je dokument prikazan samo za čitanje.",
     "touch": "Na dodirnom se zaslonu najprije prikazuje samo za čitanje.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — ENEX izvozi bilježnica",
       "item2": "Logseq — mapa grafa, kao ZIP",
       "item3": "SiYuan — mapa podataka ili izvoz bilježnice .sy.zip",
-      "item4": "Markdown alati — Markdown izvozi Beara, Joplina, Crafta, Roama i drugih"
+      "item4": "Markdown alati — Obsidianov vault ili Markdown izvoz iz aplikacija Bear, Joplin, Craft, Roam i drugih."
     },
     "markdownPick": "Prenesite Markdown izvoz (.zip)",
-    "markdownLead": "Izvezite svoje bilješke kao Markdown (Bear: Izvezi bilješke › Markdown ili TextBundle; Joplin: Izvezi › MD; Craft: Izvezi › Markdown; Roam: Izvezi sve › Markdown), sažmite mapu u ZIP i odaberite je.",
+    "markdownLead": "Za Obsidianov vault spakirajte mapu vaulta u ZIP i odaberite je. Iz drugih alata izvezite bilješke kao Markdown (Bear: Izvezi bilješke › Markdown ili TextBundle; Joplin: Izvezi › MD; Craft: Izvezi › Markdown; Roam: Izvezi sve › Markdown), spakirajte mapu u ZIP i odaberite je.",
     "markdownReading": "Čitanje bilješki… {{done}} od {{total}}",
     "markdownAgain": "Ovaj je izvoz već prije premješten ovamo: uvozi se samo ono što se od tada promijenilo.",
     "noMarkdown": "U ovom ZIP-u nema Markdown bilješki (.md).",
@@ -626,6 +628,7 @@
     "notSaved": "Nije moguće spremiti",
     "notSavedNotice": "Nije moguće spremiti datoteku. Pokušajte ponovno.",
     "printFailed": "Nije moguće ispisati",
+    "downloadFailed": "Nije moguće preuzeti",
     "openElsewhere": "Druge se datoteke otvaraju sa svojih stranica: ovaj prozor uređuje samo datoteku koju ste ovdje otvorili.",
     "exportElsewhere": "Druge formate nije moguće izvesti odavde. Preuzmite datoteku sa stranice ili je ispišite da biste je sačuvali kao PDF."
   },

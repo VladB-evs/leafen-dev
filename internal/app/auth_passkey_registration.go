@@ -69,7 +69,9 @@ func beginPasskeyRegistration(event *core.RequestEvent) error {
 			return err
 		}
 		if err == nil && previous.RequestID == input.RequestID {
-			if previous.BaseRevision != state.Revision || previous.SessionID != sessionID || previous.TokenKeyHash != hashAuthMFAValue(user.TokenKey()) || previous.ExpiresAt <= now.UnixMilli() || previous.CredentialID != "" {
+			if previous.BaseRevision != state.Revision || previous.SessionID != sessionID ||
+				previous.TokenKeyHash != hashAuthMFAValue(user.TokenKey()) || previous.ExpiresAt <= now.UnixMilli() ||
+				previous.CredentialID != "" {
 				return errPasskeyConflict
 			}
 			response.Ticket = previous.ID

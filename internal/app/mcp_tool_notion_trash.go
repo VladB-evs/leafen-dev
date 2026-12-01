@@ -307,7 +307,8 @@ func mcpFindDeletedDatabase(app core.App, authority mcpAuthority, id string) (st
 	}
 	deleted := storedDeletedDatabase{}
 	if err := app.DB().NewQuery(`
-		SELECT [[block_id]], [[workspace_id]], [[page_id]], [[title]] FROM {{leafen_deleted_databases}} WHERE [[block_id]] = {:id} LIMIT 1
+		SELECT [[block_id]], [[workspace_id]], [[page_id]], [[title]] FROM {{leafen_deleted_databases}}
+		WHERE [[block_id]] = {:id} AND NOT ` + deletionHeldSQL("[[block_id]]") + ` LIMIT 1
 	`).Bind(dbx.Params{"id": blockID}).One(&deleted); errors.Is(err, sql.ErrNoRows) {
 		return storedDeletedDatabase{}, false, nil
 	} else if err != nil {

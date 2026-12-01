@@ -194,17 +194,13 @@
   background: var(--button-outline);
   content: "";
 }
-/* A locked row's "잠금" in a peek is the page bar's chip (TopBarChrome.module.css .lockPill: 24px, 6px in,
-   a 16px lock 4px before its 14px word), after a 1×14px line 8px from "⤢" and 6px before it, as Notion's
-   (seen 2026-11-16 at 1440 dark: "⤢" ends at 782, the line at 790, the chip at 797, its word at 823). */
+/* A locked page's "잠금" in a peek, an item's too, is the page bar's chip (TopBarChrome.module.css .lockPill:
+   24px, 6px in, a 16px lock 4px before its 14px word; "다시 잠금" blue on a blue line), after a 1×14px line
+   8px from "⤢" and 6px before it, as Notion's (seen 2026-11-16 at 1440 dark: "⤢" ends at 782, the line at
+   790, the chip at 797, its word at 823; its item peek's "다시 잠금" the bar's, seen 2026-11-30). */
 .rowPeek:not([data-phone="true"]) .rowPeekChromeSide > :is([data-page-lock-status], [data-page-lock-again]) {
   position: relative;
-  height: 24px;
   margin-inline-start: 13px;
-  padding: 0 6px;
-  gap: 4px;
-  border-radius: 4px;
-  font-size: 14px;
 }
 .rowPeek:not([data-phone="true"]) .rowPeekChromeSide > [data-page-lock-status] { color: var(--text-tertiary); }
 .rowPeek:not([data-phone="true"]) .rowPeekChromeSide > [data-page-lock-status] svg { color: var(--icon-tertiary); }
@@ -217,6 +213,8 @@
   background: var(--button-outline);
   content: "";
 }
+/* It stands from inside its blue line, so its own line stays where it was. */
+.rowPeek:not([data-phone="true"]) .rowPeekChromeSide > [data-page-lock-again]::before { top: 4px; inset-inline-start: -8px; }
 .rowPeekTop:hover :is(.rowPeekViewOptions, .rowPeekSiblings),
 :is(.rowPeekViewOptions, .rowPeekSiblings):focus-within,
 .rowPeekViewOptions:has([aria-expanded="true"]) {

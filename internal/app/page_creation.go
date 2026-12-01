@@ -35,10 +35,11 @@ type pageCreationAdmissionInput struct {
 	AnchorBlockID string
 	// Imported is a page coming with its text: what it mentions notifies nobody.
 	Imported bool
-	// AwaitsRow is an import's page held at the top of private pages until it
-	// is a database's row (workspace_import_row_place.go), which one kept
-	// from making private pages has made too.
-	AwaitsRow bool
+	// AwaitsRow is the database an import's page is held at the top of
+	// private pages for until it is its row (workspace_import_row_place.go),
+	// which one kept from making private pages has made too — a guest who may
+	// add rows to it among them.
+	AwaitsRow string
 	// Kind is pageKindDatabase for a full-page database; empty is a page.
 	Kind string
 	// Place is where a top-level page goes other than the top

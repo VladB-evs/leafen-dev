@@ -25,6 +25,8 @@ export type NativeEditorHistoryScope = {
   holds(key: string): boolean;
   /** Takes the history's latest step back, as ⌘Z on its page does. */
   back(): void;
+  /** Whether it has a step to take back. */
+  undoable(): boolean;
   /** A step outside the page's graph and text that the next action made within `within` ms, and that `takes`, takes with it, as one ⌘Z. */
   joinNext(step: (forward: boolean) => void, within: number, takes?: (graph: ContentGraph) => boolean): void;
   /** Once the ⌘Z and ⌘⇧Z pressed so far have begun: at once, or as the last of those waiting their turn goes. */
@@ -43,6 +45,11 @@ export function letGoOfNativeEditorScope(scope: string, history: NativeEditorHis
 
 export function nativeEditorScope(scope: string) {
   return scopes.get(scope);
+}
+
+/** Whether the history of a page/principal has a step to take back. */
+export function nativeEditorScopeUndoable(scope: string) {
+  return scopes.get(scope)?.undoable() ?? false;
 }
 
 /**

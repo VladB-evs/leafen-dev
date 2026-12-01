@@ -233,9 +233,9 @@ func (r *durableJobRunner) importNotionMigrationComments(
 	if err != nil && !errors.Is(err, errBundleSourceNotFound) {
 		return false, err
 	}
-	fromBundle := err == nil
+	bundle := map[bool]string{true: payload.ConnectionID}[err == nil]
 	if payload.CommentBlocks {
-		return r.importNotionMigrationBlockComments(ctx, job, payload, client, people, members, fromBundle)
+		return r.importNotionMigrationBlockComments(ctx, job, payload, client, people, members, bundle)
 	}
 	// Only a page this run's source gave has comments to ask for; one an
 	// earlier run moved that the source no longer has would be refused.
@@ -319,7 +319,7 @@ func (r *durableJobRunner) importNotionMigrationComments(
 			unreadable++
 		}
 		count, err := createNotionMigrationComments(r.app, job, payload.MigrationID, page.NativeID, "", page.Kind == "row", comments, people,
-			members, fromBundle)
+			members, bundle)
 		if notionImportChangedMeanwhile(err) {
 			passed++
 		} else if err != nil {
@@ -350,7 +350,7 @@ func (r *durableJobRunner) importNotionMigrationComments(
 // to their blocks and reports whether blocks remain.
 func (r *durableJobRunner) importNotionMigrationBlockComments(
 	ctx context.Context, job storedJob, payload *notionImportJobPayload, client notionProviderClient,
-	people func(string) string, members map[string]string, fromBundle bool,
+	people func(string) string, members map[string]string, bundle string,
 ) (bool, error) {
 	blocks := []struct {
 		SourceID string `db:"source_id"`
@@ -428,7 +428,7 @@ func (r *durableJobRunner) importNotionMigrationBlockComments(
 		}
 		if len(comments) > 0 {
 			count, err := createNotionMigrationComments(r.app, job, payload.MigrationID, block.PageID, block.NativeID, block.Row,
-				comments, people, members, fromBundle)
+				comments, people, members, bundle)
 			if notionImportChangedMeanwhile(err) {
 				passed++
 			} else if err != nil {

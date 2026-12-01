@@ -113,7 +113,7 @@ func removeWorkspaceImportBatchText(appDir, jobID string) error {
 // or what kept one from being converted, and answers with the batch: one that
 // has already gone on (from another tab) takes nothing more.
 func (r *durableJobRunner) receiveWorkspaceImportBatchDocuments(event *core.RequestEvent) error {
-	user, workspaceID, ok, err := authorizeWorkspaceArchiveUpload(event, "batch-documents-authorize")
+	user, workspaceID, ok, err := authorizeWorkspaceImportBatchPerson(event, "batch-documents-authorize")
 	if !ok {
 		return err
 	}

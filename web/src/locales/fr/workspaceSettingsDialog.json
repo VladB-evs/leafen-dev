@@ -69,6 +69,10 @@
   "auditRequestLogRetentionUpdate": "Conservation du journal des requêtes modifiée (jours)",
   "auditRequestLogSuccessfulUpdate": "Requêtes réussies du journal des requêtes modifiées",
   "auditReadLogUpdate": "Journal des consultations activé ou désactivé",
+  "auditBackupsUpdate": "Sauvegardes planifiées activées ou désactivées",
+  "auditBackupPlaceUpdate": "Modification de l’emplacement de sauvegarde",
+  "auditBackupScheduleUpdate": "Modification de la planification des sauvegardes (fréquence · conservation)",
+  "auditBackupPasswordUpdate": "Mot de passe de sauvegarde configuré ou supprimé",
   "auditSignInReturnUpdate": "URI de redirection de connexion modifiée",
   "auditGitInstall": "Installation git pour le serveur Git",
   "auditDetailChange": "Modifié : {{value}}",
@@ -193,6 +197,7 @@
   "workspaceNameLeave": "Le nouveau nom n’est pas encore enregistré. L’enregistrer ?",
   "workspaceNameLeaveSave": "Oui",
   "workspaceNameLeaveDiscard": "Non",
+  "workspaceUrlLeave": "La nouvelle URL de l’espace de travail n’est pas encore enregistrée. L’enregistrer ?",
   "workspaceNameHint_one": "Le nom d’un espace de travail est limité à {{count}} caractère",
   "workspaceNameHint_many": "Le nom d’un espace de travail est limité à {{count}} caractères",
   "workspaceNameHint_other": "Le nom d’un espace de travail est limité à {{count}} caractères",
@@ -1262,7 +1267,7 @@
   "requestsAppRowMore_many": "{{count}} demandes d’installation d’applications ou plus",
   "requestsAppRowMore_other": "{{count}} demandes d’installation d’applications ou plus",
   "requestsAppRowDescription": "Les administrateurs du serveur les examinent et les installent dans Serveur → Applications.",
-  "requestPage_view": "{{name}} a demandé l’accès en lecture à « {{page}} »",
+  "requestPage_view": "{{name}} a demandé l’accès à « {{page}} »",
   "requestPage_comment": "{{name}} a demandé l’accès aux commentaires à « {{page}} »",
   "requestPage_edit": "{{name}} a demandé l’accès en écriture à « {{page}} »",
   "requestPage_full_access": "{{name}} a demandé l’accès complet à « {{page}} »",
@@ -1657,6 +1662,11 @@
       "settings": {
         "update": "Paramètres de l’espace de travail modifiés"
       },
+      "invite_link": {
+        "enable": "Lien d’invitation activé",
+        "disable": "Lien d’invitation désactivé",
+        "reset": "Lien d’invitation remplacé par un nouveau"
+      },
       "connection_policies": {
         "update": "Politiques de connexion modifiées"
       },
@@ -1739,6 +1749,7 @@
       "revoke": "Jeton d’accès personnel révoqué"
     },
     "connection": {
+      "create": "Connexion ajoutée",
       "disconnect": "Connexion supprimée",
       "request": "Modification via une connexion"
     },
@@ -2352,6 +2363,7 @@
   "memberLeaveWorkspaceDesc": "Retirer votre compte de cet espace de travail vous retire l’accès à son contenu, y compris à vos propres pages.",
   "memberLeaveConfirm": "Voulez-vous vraiment quitter cet espace de travail ?",
   "memberLeaveDetail": "Vous perdrez l’accès aux pages de l’espace de travail. Les pages partagées directement avec vous restent partagées, avec un accès invité.",
+  "guestLeaveDetail": "Toutes les pages de cet espace de travail qui ont été partagées avec vous ne seront plus partagées avec vous.",
   "memberLeaveManaged": "Votre organisation gère qui fait partie de cet espace de travail. Demandez à un administrateur ou une administratrice de vous retirer.",
   "memberLeaveAction": "Retirer",
   "memberOwnerStays": "Un espace de travail n’a qu’un propriétaire : vous ne pouvez pas encore renoncer à votre rôle ni le quitter.",

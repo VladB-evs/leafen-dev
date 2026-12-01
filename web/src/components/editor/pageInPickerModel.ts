@@ -8,7 +8,10 @@ import { outOfTrashIn, pageMapOf } from "@/lib/pageIndex";
 // that can open to show its sub-pages (a database can't); a search lists the
 // pages whose names hold it, without their sub-pages. Above the visited
 // pages, "〈이름〉 개인 페이지" opens to the reader's private pages; it is
-// no place itself — pressed, it opens or closes (seen 2026-10-02).
+// no place itself — pressed, it opens or closes (seen 2026-10-02). The page
+// the lines are on is offered only in the tree, under the page holding it
+// (or among the private pages), not visited nor found, as Notion's (seen
+// 2026-11-30 in two tabs): chosen, the lines become pages where they stand.
 
 /** How many visited pages "추천" offers. */
 export const PAGE_IN_SUGGESTED = 8;
@@ -42,10 +45,13 @@ type Input = {
   unavailable?: (page: Page) => string | true | undefined;
 };
 
-/** The pages a place may be: none in the trash or under a page in it (outOfTrashIn), nor the page the blocks leave. */
-function offeredIn(input: Input): (page: Page | undefined) => page is Page {
+/**
+ * The pages a place may be: none in the trash or under a page in it
+ * (outOfTrashIn), nor, but in the tree (`inTree`), the page the blocks are on.
+ */
+function offeredIn(input: Input, inTree = false): (page: Page | undefined) => page is Page {
   const outOfTrash = outOfTrashIn(input.pages);
-  return (page): page is Page => Boolean(page && outOfTrash(page) && page.id !== input.sourcePageId);
+  return (page): page is Page => Boolean(page && outOfTrash(page) && (inTree || page.id !== input.sourcePageId));
 }
 
 function row(page: Page, depth: number, expanded: ReadonlySet<string>, unavailable: Input["unavailable"]): PageInRow {
@@ -59,7 +65,7 @@ function byPosition(left: Page, right: Page) {
 
 /** The given pages from the given depth, each followed by its sub-pages, in their order, once opened. */
 function treeRows(top: readonly Page[], depth: number, input: Input & { expanded: ReadonlySet<string> }): PageInRow[] {
-  const children = new Map<string, Page[]>(), offered = offeredIn(input);
+  const children = new Map<string, Page[]>(), offered = offeredIn(input, true);
   for (const page of input.pages) {
     if (!page.parentId || !offered(page)) continue;
     children.set(page.parentId, [...(children.get(page.parentId) ?? []), page]);
@@ -109,7 +115,7 @@ export function pageInPrivateRows(input: Input & {
 }): PageInListRow[] {
   const head: PageInPrivateRow = { private: true, depth: 0, expandable: true, expanded: input.open };
   if (!input.open) return [head];
-  const shared = new Set(input.sharedPageIds), offered = offeredIn(input);
+  const shared = new Set(input.sharedPageIds), offered = offeredIn(input, true);
   const top = input.pages
     .filter((page) => !page.parentId && !page.teamspaceId && page.workspaceId === input.workspaceId && !shared.has(page.id)
       && offered(page))

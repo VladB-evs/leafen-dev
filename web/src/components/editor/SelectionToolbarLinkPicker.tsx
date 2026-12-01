@@ -115,7 +115,8 @@ function VisitedLinkPicker(props: PickerProps & { source: SelectionLinkPages }) 
   return <LinkPicker {...props} visits={visits} rowPages={rowPages} />;
 }
 
-function LinkPicker({ inputRef, value, onValue, source, onPage, onAddress, onClose, popoverRef, placeholder, current, pageLink, pageIconSize = 20, enterKeyHint, visits, rowPages = NO_ROW_PAGES }: PickerProps & {
+function LinkPicker({ inputRef, value, onValue, source, onPage, onAddress, onClose, popoverRef, placeholder, current, pageLink,
+  pageIconSize = 20, enterKeyHint, visits, rowPages = NO_ROW_PAGES }: PickerProps & {
   visits: readonly { pageId: string }[];
   /** Visited pages of database rows, which the page list lacks. */
   rowPages?: ReadonlyMap<string, Page>;

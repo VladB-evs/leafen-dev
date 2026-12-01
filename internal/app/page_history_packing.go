@@ -39,7 +39,9 @@ func (r *durableJobRunner) scanPageHistoryPacking(ctx context.Context, now time.
 	if err != nil {
 		scan.next = now.Add(time.Minute)
 		if ctx.Err() == nil {
-			logDurableJobDiagnostic(r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "page-history.packing", "pack", err)
+			if !logRunnerTurnWait(r.app, "page-history.packing", err) {
+				logDurableJobDiagnostic(r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "page-history.packing", "pack", err)
+			}
 		}
 		return
 	}

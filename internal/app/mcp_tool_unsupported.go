@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"slices"
 
@@ -260,14 +259,13 @@ func addUnsupportedNotionMCPTool(server *mcp.Server, name, brief string, answer 
 
 func registerApprovedUnsupportedNotionMCPTool(server *mcp.Server, spec notionMCPUnsupportedToolSpec) {
 	addUnsupportedNotionMCPTool(server, spec.Name, spec.Brief, func() (string, error) {
-		body, err := json.Marshal(notionMCPUnsupportedResult{
+		return mcpFetchJSON(notionMCPUnsupportedResult{
 			Code:        notionMeetingNotesUnsupportedCode,
 			Message:     "This official Notion MCP capability is not enabled in Leafen.",
 			Reason:      spec.Reason,
 			Alternative: spec.Alternative,
 			Retryable:   false,
 		})
-		return string(body), err
 	})
 }
 
@@ -309,7 +307,7 @@ func mcpUnsupportedToolsLast() mcp.Middleware {
 // take as its unsupported tools answer: a tool error carrying the reason and
 // what to do instead.
 func notionMCPUnsupportedOption(reason, alternative string) error {
-	body, err := json.Marshal(notionMCPUnsupportedResult{
+	body, err := mcpFetchJSON(notionMCPUnsupportedResult{
 		Code:        notionMeetingNotesUnsupportedCode,
 		Message:     "This official Notion MCP capability is not enabled in Leafen.",
 		Reason:      reason,
@@ -319,7 +317,7 @@ func notionMCPUnsupportedOption(reason, alternative string) error {
 	if err != nil {
 		return failedBecause(errMCPToolFailed, err)
 	}
-	return errors.New(string(body))
+	return errors.New(body)
 }
 
 // mcpSkillPageUnsupported answers a page tool asked to make its page a Skill.

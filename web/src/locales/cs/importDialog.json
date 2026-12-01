@@ -1,6 +1,12 @@
 {
   "title": "Import",
   "close": "Zavřít import",
+  "newPageQuestion": {
+    "title": "Přinést jako novou stránku?",
+    "body": "Soubory nelze vložit přímo do stránky databáze, proto se přinesou jako nová stránka.",
+    "yes": "Ano, pokračovat",
+    "here": "Importovat sem"
+  },
   "navAria": "Zdroje importu",
   "file": "Soubor",
   "notion": "Notion",
@@ -659,6 +665,10 @@
     "scanBlocks": "bloků {{blocks}}",
     "scanContinues": "Toto okno můžete zavřít. Leafen dál čte Notion; až ho znovu otevřete, uvidíte, co se přenese.",
     "scanFailed": "Čtení z Notionu se zastavilo. Zkontrolujte připojení a začněte znovu.",
+    "stopScan": "Zastavit skenování",
+    "scanStopped": "Skenování jste zastavili.",
+    "scanStoppedLead": "Chcete-li přesunout jen některé stránky nebo databáze, vraťte se a vyberte je: hledání je najde, ať jsou jakkoli hluboko, a skenování přečte jen je.",
+    "scanStoppedAgent": "Řekněte svému agentovi, které stránky nebo databáze má přesunout: začne znovu jen s nimi a skenování přečte jen je.",
     "reading": "Načítání návrhu…",
     "draftTitle": "Import tak, jak je",
     "draftLead": "Vše se importuje tak, jak je v Notionu. Zkontrolujte, co se přesune a kam.",
@@ -1020,6 +1030,7 @@
     "findMore": "Aplikace pro přesun z jiných nástrojů",
     "findFirst": "Aplikace pro přesun z nástrojů, jako je Obsidian",
     "scanning": "Čtu balíček {{name}}…",
+    "scanContinues": "Toto okno můžete zavřít. Leafen dál čte balíček {{name}}; otevřete ho znovu a uvidíte, co se přesune.",
     "scanFailed": "Čtení balíčku se zastavilo. Odešlete ho znovu z aplikace.",
     "draftLead": "Přesune vše tak, jak přišlo z {{name}}. Zkontrolujte, co se přesune a kam.",
     "filesSkipped_one": "{{count}} soubor se nepodařilo přesunout.",
@@ -1032,6 +1043,16 @@
     "phaseCopying_many": "kopírování {{count}} souboru z {{name}}",
     "phaseCopying_other": "kopírování {{count}} souborů z {{name}}",
     "phaseChangesLater": "Vše z posledního dokončeného přesunu ({{time}}) je tady; až čtení skončí, budou se měnit jen věci změněné v {{name}}.",
+    "phaseVerifying": "Porovnává se s {{name}}…",
+    "retryGoesOn": "Opakování pokračuje od tohoto kroku a nic před ním se z {{name}} znovu nečte.",
+    "canceledLead": "Co se dosud vytvořilo, se v pracovním prostoru nezobrazuje. Další import přečte {{name}} znovu od začátku a to, co už přesunul, nevytvoří dvakrát.",
+    "canceledAgainLead": "Co přesunuly dřívější běhy, zůstává v pracovním prostoru. Stránky a bloky, které tento běh už přiřadil k {{name}}, zůstanou tak, jak je změnil, a stránky, které právě vytvářel, se nezobrazují. Další import přečte {{name}} znovu od začátku a to, co už přesunul, nevytvoří dvakrát.",
+    "stages": {
+      "read": "čtení {{name}}",
+      "rerun": "umísťování a odebírání bloků přesunutých nebo smazaných v {{name}}",
+      "verify": "kontrola proti {{name}}",
+      "finish": "dokončení šablon a historie řádků"
+    },
     "failure": {
       "file": "Soubor z {{name}} se nepodařilo zkopírovat. Zkuste to znovu; pokud se to bude opakovat, soubor vynechte a odešlete ho znovu z aplikace.",
       "people": "Párování osob z {{name}} s členy se zastavilo. Zkuste to znovu v Nastavení → Import."

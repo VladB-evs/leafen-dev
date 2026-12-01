@@ -28,7 +28,14 @@
    Safari would color the status bar from a short sticky box at the screen's
    top, where Notion's bar, laid the same way, keeps its soft ground
    (index.html, .bar-ground). */
-.topbar[data-phone="true"] { position: relative; height: 44px; padding-block: 0; padding-inline: calc(4px + var(--phone-safe-start, 0px) + var(--phone-bleed-start, 0px)) calc(18px + var(--phone-safe-end, 0px) + var(--phone-bleed-end, 0px)); margin-inline: calc(-1 * var(--phone-bleed-start, 0px)) calc(-1 * var(--phone-bleed-end, 0px)); }
+.topbar[data-phone="true"] {
+  position: relative;
+  height: 44px;
+  padding-block: 0;
+  padding-inline: calc(4px + var(--phone-safe-start, 0px) + var(--phone-bleed-start, 0px))
+    calc(18px + var(--phone-safe-end, 0px) + var(--phone-bleed-end, 0px));
+  margin-inline: calc(-1 * var(--phone-bleed-start, 0px)) calc(-1 * var(--phone-bleed-end, 0px));
+}
 /* Notion's phone bar (seen 2026-10-27): a 36×44 ☰ in the text color, its
    22px icon 7px in, the unread count over its lines: a gray pill 16px high,
    3px past the lines' start and 9px down, gray 10px words (seen 2026-11-13;
@@ -411,7 +418,8 @@ button.editedTime:focus-visible {
 /* "잠금" as Notion's (seen 2026-10-31): 24px, 6px in, rounded 4, 14px in the light grey with a
    filled lock 4px before its word (+26 from its edge, 2026-11-16); under the pointer only its ground
    tints. After a path it stands 3px past the path's last piece and 2px before what follows (Notion's
-   path keeps 8px after it, the lock takes 5 back). Unlocked for the reader, "다시 잠금" is blue on a blue line. */
+   path keeps 8px after it, the lock takes 5 back). Unlocked for the reader, "다시 잠금" is blue on a blue line, its lock
+   where the grey one's was and its ground tinted under the pointer only, in the bar and the peeks alike (seen 2026-11-30). */
 .lockPill {
   display: inline-flex;
   align-items: center;
@@ -431,13 +439,12 @@ button.editedTime:focus-visible {
   outline: none;
 }
 .lockPill[data-page-lock-again] {
+  padding-inline: 5px 6px;
   border: 1px solid var(--accent-blue);
-  background: rgba(0, 128, 213, 0.047);
   color: var(--accent-blue);
 }
-.lockPill[data-page-lock-again] svg {
-  color: var(--accent-blue);
-}
+.lockPill[data-page-lock-again]:is(:hover, :focus-visible) { background: var(--board-col-bg-blue); }
+.lockPill[data-page-lock-again] svg { color: var(--accent-blue); }
 
 .menuBackdrop {
   position: fixed;

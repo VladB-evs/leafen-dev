@@ -1,5 +1,6 @@
 /* A property's value as its cell shows it, an option's chip 18px in 12px
-   type, 3px into its 24px row (Notion's, seen 2026-11-13). */
+   type, 3px into its 24px row (Notion's, seen 2026-11-13); the value it
+   replaced, the faint "›" and the value 6px apart. */
 .value {
   display: inline-flex;
   flex-wrap: wrap;
@@ -7,7 +8,21 @@
   vertical-align: top;
 }
 
-.value > span {
+/* One value: several options 4px apart, several people 8px apart, a line
+   that runs out wrapping 4px under (Notion's page updates, seen 2026-11-30). */
+.part {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.part[data-update-people] {
+  gap: 4px 8px;
+}
+
+.part:not([data-update-people]) > span {
   height: 18px;
   margin-block: 1.5px;
   padding-inline: 8px;
@@ -15,7 +30,15 @@
   line-height: 18px;
 }
 
-.value > span > span {
+.part:not([data-update-people]) > span > span {
+  line-height: 18px;
+}
+
+/* A person as a card shows them: the 18px face and the 12px name on an 18px
+   line, 3px into the 24px row. */
+.part[data-update-people] > span {
+  margin-block: 3px;
+  font-size: 12px;
   line-height: 18px;
 }
 

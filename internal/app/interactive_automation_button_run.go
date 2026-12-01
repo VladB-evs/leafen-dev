@@ -45,7 +45,9 @@ func (run *interactiveAutomationButtonRun) prepare(app core.App, auth pageAuthor
 	}
 	run.stored, run.found = stored, found
 	if found {
-		if stored.OwnerID != auth.Workspace.OwnerID || stored.WorkspaceID != auth.Workspace.WorkspaceID || stored.PageID != run.locator.PageID || stored.SourceKind != run.locator.Kind || stored.SourceID != run.locator.sourceID() {
+		if stored.OwnerID != auth.Workspace.OwnerID || stored.WorkspaceID != auth.Workspace.WorkspaceID ||
+			stored.PageID != run.locator.PageID || stored.SourceKind != run.locator.Kind ||
+			stored.SourceID != run.locator.sourceID() {
 			return empty, automationRunRefused("executionId is a run of another button or page: a new run takes a new id")
 		}
 		previous := storedInteractiveAutomationResult{}
@@ -89,7 +91,8 @@ func (run *interactiveAutomationButtonRun) prepare(app core.App, auth pageAuthor
 		}
 		run.progress.ConsumedTokens = append(run.progress.ConsumedTokens, token)
 		run.progress.Done = true
-		run.response = interactiveAutomationExecuteResponse{Receipt: &interactiveAutomationReceipt{ExecutionID: run.input.ExecutionID}, CanUndo: (len(run.progress.UndoBlocks) > 0 || len(run.progress.CopyJobs) > 0)}
+		run.response = interactiveAutomationExecuteResponse{Receipt: &interactiveAutomationReceipt{ExecutionID: run.input.ExecutionID},
+			CanUndo: (len(run.progress.UndoBlocks) > 0 || len(run.progress.CopyJobs) > 0)}
 		return empty, nil
 	}
 	if run.input.Undo || run.input.Cancel && !found {

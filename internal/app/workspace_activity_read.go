@@ -45,7 +45,8 @@ func readWorkspaceActivities(app core.App, user *core.Record, workspaceID, rawLi
 // (schema_baseline.json), with the reader's permission lines
 // of the page (workspace_activity_permission_notices.go).
 func readWorkspaceSourceActivities(ctx context.Context, app core.App, user *core.Record, workspaceID, rawLimit, token, sourceID, trashOf string) (workspaceActivityResponse, error) {
-	if _, ok := workspaceActivitySourceIDs(sourceID); !ok || len(trashOf) > 128 || sourceID != "" && trashOf != "" {
+	sources, ok := workspaceActivitySourceIDs(sourceID)
+	if !ok || len(trashOf) > 128 || sourceID != "" && trashOf != "" {
 		return workspaceActivityResponse{}, errWorkspaceActivityInvalid
 	}
 	limit := workspaceActivityDefaultLimit
@@ -78,12 +79,13 @@ func readWorkspaceSourceActivities(ctx context.Context, app core.App, user *core
 		}
 		if token == "" {
 			cursor = workspaceActivityCursor{Version: workspaceActivityCursorVersion, WorkspaceID: workspaceID, OrganizationID: scope.Organization.OrganizationID,
-				PrincipalID: user.Id, StartedAt: time.Now().UTC().UnixMilli(), RetentionDays: retention.FeedDays, SourceID: sourceID, TrashOf: trashOf}
-			if err := tx.DB().NewQuery(`SELECT rowid,[[id]] FROM {{leafen_workspace_activity}} ORDER BY rowid DESC LIMIT 1`).Row(&cursor.Frontier, &cursor.FrontierID); err != nil && !errors.Is(err, sql.ErrNoRows) {
+				PrincipalID: user.Id, StartedAt: time.Now().UTC().UnixMilli(), RetentionDays: retention.FeedDays, SourceID: workspaceActivitySourcesKey(sourceID), TrashOf: trashOf}
+			if err := tx.DB().NewQuery(`SELECT rowid,[[id]] FROM {{leafen_workspace_activity}} ORDER BY rowid DESC LIMIT 1`).
+				Row(&cursor.Frontier, &cursor.FrontierID); err != nil && !errors.Is(err, sql.ErrNoRows) {
 				return err
 			}
 		} else if cursor.WorkspaceID != workspaceID || cursor.OrganizationID != scope.Organization.OrganizationID ||
-			cursor.RetentionDays != retention.FeedDays || cursor.SourceID != sourceID || cursor.TrashOf != trashOf {
+			cursor.RetentionDays != retention.FeedDays || cursor.SourceID != workspaceActivitySourcesKey(sourceID) || cursor.TrashOf != trashOf {
 			return errWorkspaceActivityInvalid
 		}
 		if token != "" {
@@ -99,13 +101,14 @@ func readWorkspaceSourceActivities(ctx context.Context, app core.App, user *core
 				return err
 			}
 		}
-		response, err = readWorkspaceActivityTurn(ctx, tx, user, scope, cursor, limit)
+		response, err = readWorkspaceActivityTurn(ctx, tx, user, scope, cursor, sources, limit)
 		return err
 	})
 	return response, err
 }
 
-func readWorkspaceActivityTurn(ctx context.Context, app core.App, user *core.Record, scope workspaceAuthorization, cursor workspaceActivityCursor, limit int) (workspaceActivityResponse, error) {
+func readWorkspaceActivityTurn(ctx context.Context, app core.App, user *core.Record, scope workspaceAuthorization, cursor workspaceActivityCursor,
+	sources []string, limit int) (workspaceActivityResponse, error) {
 	rows := []storedWorkspaceActivity{}
 	params := dbx.Params{"workspace": scope.WorkspaceID, "organization": scope.Organization.OrganizationID, "frontier": cursor.Frontier,
 		"cutoff": activityRetentionCutoff(cursor.RetentionDays, time.Now()), "time": cursor.Time, "seq": cursor.Seq, "notice": cursor.Notice, "limit": workspaceActivityScanTurn + 1,
@@ -115,14 +118,16 @@ func readWorkspaceActivityTurn(ctx context.Context, app core.App, user *core.Rec
 	// is its own restore too, which a page's updates leave out, as Notion's list no line for
 	// one (seen 2026-11-15: three version restores, none listed).
 	index, source := "idx_leafen_workspace_activity_feed", ""
-	if cursor.SourceID != "" {
-		ids, _ := workspaceActivitySourceIDs(cursor.SourceID)
-		names := make([]string, len(ids))
-		for position, id := range ids {
-			names[position] = "{:source" + strconv.Itoa(position) + "}"
-			params["source"+strconv.Itoa(position)] = id
+	if len(sources) > 0 {
+		// However many sources a database has, one read walks them all by
+		// their index in one order under one cursor: the list goes in as one
+		// value, so its length meets no limit of the query's.
+		encoded, err := json.Marshal(sources)
+		if err != nil {
+			return workspaceActivityResponse{}, err
 		}
-		index, source = "idx_leafen_workspace_activity_source", " AND json_extract([[metadata_json]], '$.sourceId') IN ("+strings.Join(names, ",")+")"
+		params["sources"] = string(encoded)
+		index, source = "idx_leafen_workspace_activity_source", " AND json_extract([[metadata_json]], '$.sourceId') IN (SELECT [[value]] FROM json_each({:sources}))"
 	} else if cursor.TrashOf != "" {
 		// A page at the top's own block deleted is its page's deleted line again (workspace_activity_page_block.go).
 		index, source = "idx_leafen_workspace_activity_subject", " AND [[subject_id]]={:subject} AND [[subject_type]] IN ('page','block')"+
@@ -131,7 +136,8 @@ func readWorkspaceActivityTurn(ctx context.Context, app core.App, user *core.Rec
 	}
 	// Groups of one time list as they were written, the last first
 	// (workspaceActivityOrder); a permission line of that time stands over them.
-	if err := app.DB().NewQuery(`SELECT [[id]],[[page_id]],[[actor_id]],[[action]],[[subject_type]],[[subject_id]],[[metadata_json]],[[created]],[[last_at]],rowid AS [[seq]],[[first_version]],[[last_version]]
+	if err := app.DB().NewQuery(`SELECT [[id]],[[page_id]],[[actor_id]],[[action]],[[subject_type]],[[subject_id]],
+		[[metadata_json]],[[created]],[[last_at]],rowid AS [[seq]],[[first_version]],[[last_version]]
 		FROM {{leafen_workspace_activity}} INDEXED BY [[` + index + `]]
 		WHERE [[workspace_id]]={:workspace} AND [[organization_id]]={:organization}` + source + `
 			AND rowid<={:frontier} AND [[last_at]]>={:cutoff}
@@ -146,7 +152,7 @@ func readWorkspaceActivityTurn(ctx context.Context, app core.App, user *core.Rec
 	// The workspace's own updates hold the reader's permission lines too
 	// (workspace_activity_permission_notices.go), and a page's its own; a database's doesn't.
 	notices, noticesMore := []storedWorkspacePermissionNotice{}, false
-	if cursor.SourceID == "" {
+	if len(sources) == 0 {
 		var err error
 		if notices, err = readWorkspacePermissionNotices(app, user.Id, scope.WorkspaceID, params["cutoff"].(int64), cursor, limit+1); err != nil {
 			return workspaceActivityResponse{}, err
@@ -271,7 +277,9 @@ func workspaceActivityPage(app core.App, actor string, scope workspaceAuthorizat
 	return &page, nil
 }
 
-func visibleWorkspaceActivity(ctx context.Context, app core.App, actor string, scope workspaceAuthorization, row storedWorkspaceActivity, targets workspaceActivityTargets, cache map[string]*pageAuthorization, places workspaceActivityPlaces) (workspaceActivityRecord, bool, error) {
+func visibleWorkspaceActivity(ctx context.Context, app core.App, actor string, scope workspaceAuthorization,
+	row storedWorkspaceActivity, targets workspaceActivityTargets, cache map[string]*pageAuthorization,
+	places workspaceActivityPlaces) (workspaceActivityRecord, bool, error) {
 	var metadata workspaceActivityMetadata
 	var item workspaceActivityRecord
 	if json.Unmarshal([]byte(row.Metadata), &metadata) != nil || metadata.PageID == "" {
@@ -313,7 +321,8 @@ func visibleWorkspaceActivity(ctx context.Context, app core.App, actor string, s
 	item = workspaceActivityRecord{ID: row.ID, Action: row.Action, EntityType: row.EntityType, EntityID: row.EntityID,
 		PageID: page.Page.Id, BlockID: metadata.BlockID, ActorID: row.ActorID, Name: metadata.Name, PreviousName: metadata.PreviousName, Kind: metadata.Kind,
 		OccurredAt: notificationInboxTime(row.LastAt),
-		HasChanges: workspaceActivityHasChanges(row, metadata, page.Page) || workspaceActivityCopyKind(row, metadata, targets.copyJobs) != "", Through: metadata.Through}
+		HasChanges: workspaceActivityHasChanges(row, metadata, page.Page) || workspaceActivityCopyKind(row, metadata, targets.copyJobs) != "", Through: metadata.Through,
+		Times: metadata.Times}
 	// A page back from the trash is its block restored, a row made again, and
 	// a page at the top put in the trash its block deleted too
 	// (workspace_activity_page_block.go).
@@ -435,15 +444,13 @@ func workspaceActivityIntegrations(app core.App, row storedWorkspaceActivity) ([
 }
 
 // workspaceActivitySourceIDs are the sources whose own updates are asked
-// for: none, one, or a database's several, separated by commas.
+// for: none, one, or a database's several, separated by commas, as many as
+// it has — a database's own updates are those of every source it has.
 func workspaceActivitySourceIDs(sourceID string) ([]string, bool) {
 	if sourceID == "" {
 		return nil, true
 	}
 	ids := strings.Split(sourceID, ",")
-	if len(ids) > workspaceActivityMaxSources {
-		return nil, false
-	}
 	for _, id := range ids {
 		if id == "" || len(id) > 128 || strings.TrimSpace(id) != id {
 			return nil, false
@@ -451,6 +458,3 @@ func workspaceActivitySourceIDs(sourceID string) ([]string, bool) {
 	}
 	return ids, true
 }
-
-// workspaceActivityMaxSources is the most sources one read asks for.
-const workspaceActivityMaxSources = 32

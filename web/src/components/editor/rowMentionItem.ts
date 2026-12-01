@@ -18,9 +18,11 @@ export function rowMentionItem(
   icon: (page: Page) => string,
 ): MentionItem {
   const byId = pagesById as unknown as Record<string, WirePage>;
+  // A verified row's page has its mark after its name, as Notion's "@", "[[" and page link menus draw it (seen 2026-11-30 in two tabs).
   const page = {
     id: row.rowId, workspaceId: "", parentId: row.containerPageId, parentType: "database",
     kind: "page", title: row.databaseId ? row.rowTitle ?? "" : row.title, untitledName: row.untitledName, icon: row.icon, iconType: row.iconType || "none", position: 0,
+    verifiedAt: row.verifiedAt ?? "", verificationExpiresAt: row.verificationExpiresAt ?? "",
   } as unknown as Page;
   // People itself, by its People icon (PageIcon), as Notion's "[[People" (seen 2026-11-21).
   if (row.peopleDatabase && row.databaseId) {

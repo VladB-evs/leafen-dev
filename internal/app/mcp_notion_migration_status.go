@@ -168,7 +168,7 @@ func leafenMCPNotionMigrationStatusOf(
 	output.StageLine = notionMigrationStageLineIn(language, migration, job, output.Link, minutes)
 	if migration.RunState == notionMigrationRunDone {
 		text := notionImportNotWholeText(language, migration.Source)
-		output.CheckGroups = notionMigrationReportGroupsSaid(notionMigrationVerifyGroups(migration.RunReport.Verify, language, text))
+		output.CheckGroups = notionMigrationReportGroupsSaid(notionMigrationVerifyGroups(migration.RunReport.Verify, language, migration.Source, text))
 		// dropped read: a report's file groups only; unread, none are listed this time
 		if settled, err := notionMigrationIssuesSettled(app, migration.ID); err == nil {
 			// dropped read: a report's file groups only; unread, none are listed this time

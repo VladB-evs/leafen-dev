@@ -108,7 +108,8 @@ export function AuthenticatedTrashView({
     for (const page of pages) {
       if (page.inTrash || page.workspaceId !== workspace.id || page.movedDatabase) continue;
       const root = pageTrashRoot(page, (id) => byId.get(id));
-      if (root) nested.set(page.id, { ...page, inTrash: true, trashedAt: page.updatedAt || root.trashedAt });
+      // One the trash holds with a database's page above it (a path piece, pageTrash.ts) lists as it did.
+      if (root && byId.has(root.id)) nested.set(page.id, { ...page, inTrash: true, trashedAt: page.updatedAt || root.trashedAt });
     }
     return nested;
   }, [pages, workspace.id]);

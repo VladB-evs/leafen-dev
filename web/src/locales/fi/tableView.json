@@ -148,6 +148,8 @@
   "selectAllRows": "Valitse kaikki rivit",
   "moveSelectedToTrash": "Siirrä roskakoriin",
   "deletePropertyConfirm": "Poistetaanko tämä ominaisuus kohteesta {{database}}? Se poistuu kaikista näkymistä.",
+  "deleteVerificationPairConfirm": "Poistetaanko tämä ominaisuus tietokannasta {{database}}? Myös sen pari {{other}} poistetaan.",
+  "deleteVerificationPairAction": "Poista molemmat",
   "deleteRelatedPropertyBoth": "Poista myös liittyvä ominaisuus",
   "deleteRelatedPropertyBothDetail": "Sen liittyvä ominaisuus kohteessa {{database}} poistetaan myös.",
   "deleteRelatedPropertyOnly": "Poista vain tämä ominaisuus",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Tietokannassa sallitaan vain yksi tunnus-ominaisuus"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wikillä ei voi olla tunnusominaisuutta"
   }
 }

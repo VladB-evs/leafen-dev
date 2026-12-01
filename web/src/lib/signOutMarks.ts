@@ -1,5 +1,6 @@
 import type { Session } from "@/types";
 import { tokenSessionId } from "./authSessionStore";
+import { serverDataChangedFor } from "./dataEpoch";
 
 // A sign-out the person asked for, in this tab or another of theirs, keeps no
 // place to come back to (reauthReturnPath.ts). A sign-in that ended by itself
@@ -26,23 +27,26 @@ function signInOf(session: Session) {
   return { userId: session.user.id.trim(), signIn: tokenSessionId(session.token) || session.sessionId || "" };
 }
 
-function mark(key: string, session: Session) {
+function mark(key: string, session: Session, more: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(key, JSON.stringify({ ...signInOf(session), at: Date.now() }));
+    window.localStorage.setItem(key, JSON.stringify({ ...signInOf(session), ...more, at: Date.now() }));
   } catch {
     // Without storage the other tabs go to the sign-in screen as for a sign-in that ended by itself, or without the reason.
   }
 }
 
-function marked(key: string, session: Session): boolean {
-  if (typeof window === "undefined") return false;
+type Mark = { userId?: unknown; signIn?: unknown; at?: unknown; dataChanged?: unknown };
+
+function marked(key: string, session: Session): Mark | null {
+  if (typeof window === "undefined") return null;
   try {
-    const kept = JSON.parse(window.localStorage.getItem(key) ?? "null") as { userId?: unknown; signIn?: unknown; at?: unknown } | null;
+    const kept = JSON.parse(window.localStorage.getItem(key) ?? "null") as Mark | null;
     const { userId, signIn } = signInOf(session);
-    return kept?.userId === userId && (kept.signIn ?? "") === signIn && typeof kept.at === "number" && Date.now() - kept.at < MARK_MS;
+    return kept?.userId === userId && (kept.signIn ?? "") === signIn && typeof kept.at === "number" && Date.now() - kept.at < MARK_MS
+      ? kept : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -53,15 +57,34 @@ export function markSignedOutByHand(session: Session) {
 
 /** Whether the person just signed out of this sign-in on purpose, in this tab or another. */
 export function signedOutByHand(session: Session): boolean {
-  return marked(SIGNED_OUT_BY_HAND_KEY, session);
+  return marked(SIGNED_OUT_BY_HAND_KEY, session) !== null;
 }
 
 /** The server ended this sign-in: the person's other tabs that held it say so as they follow it away. */
-export function markSignedOutByServer(session: Session) {
-  mark(SIGNED_OUT_BY_SERVER_KEY, session);
+export function markSignedOutByServer(session: Session, dataChanged = false) {
+  mark(SIGNED_OUT_BY_SERVER_KEY, session, dataChanged ? { dataChanged: true } : {});
 }
 
-/** Whether the server just ended this sign-in, seen from this tab or another, and the person did not sign out of it themselves. */
-export function signedOutByServer(session: Session): boolean {
-  return !signedOutByHand(session) && marked(SIGNED_OUT_BY_SERVER_KEY, session);
+/**
+ * How the server ended a sign-in, as the sign-in screen says it: "restored"
+ * when it ended with the server's data (lib/dataEpoch.ts serverDataChangedFor),
+ * true otherwise, false when it didn't end by itself.
+ */
+export type SessionEndedBy = boolean | "restored";
+
+/** How the server just ended this sign-in, seen from this tab or another, the person not signing out of it themselves. */
+export function signedOutByServer(session: Session): SessionEndedBy {
+  const kept = signedOutByHand(session) ? null : marked(SIGNED_OUT_BY_SERVER_KEY, session);
+  return kept ? (kept.dataChanged === true ? "restored" : true) : false;
+}
+
+/**
+ * Marks a sign-in the server no longer takes as ended by it, with whether
+ * the server's data changed with it, and answers how the sign-in screen says
+ * so — every screen that holds a sign-in the server may end says it alike.
+ */
+export async function markEndedByServer(session: Session): Promise<SessionEndedBy> {
+  const dataChanged = await serverDataChangedFor(session.user.id);
+  markSignedOutByServer(session, dataChanged);
+  return dataChanged ? "restored" : true;
 }

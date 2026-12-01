@@ -4,9 +4,12 @@
  * panels. Notion's view keeps no order until one is set through it, and
  * shows its title first and the rest by name meanwhile; once set (a column
  * added from its head, inserted, moved, resized, wrapped or hidden, a
- * property shown from its panel), the listed ones keep their places and those
- * made since follow them by name (seen 2026-11-12, every layout; the server's
- * read is database_view_property_order.go).
+ * property shown from its panel, one made from its settings' "새 속성"), the
+ * listed ones keep their places and those made since elsewhere — another
+ * view, a page, the API — follow them by name (seen 2026-11-12 and
+ * 2026-11-30, every layout; the server's read is
+ * database_view_property_order.go). The view a property is made from lists
+ * it last (viewPropertyMade.ts, tableConfigAfterAdd).
  */
 
 /**
@@ -19,12 +22,14 @@ export function comparePropertyNames(left: string, right: string) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-type ViewPropertyLike = { id: string; name: string; type: string };
+type ViewPropertyLike = { id: string; name: string; type: string; config?: unknown };
 
 /**
  * The properties in a view's order: the ones `order` lists first, as listed,
- * then the rest by name with the title ahead of them. Properties of the same
- * name keep the order they came in.
+ * then the rest by name with the title ahead of them, an Owner made with a
+ * Verification right after it unless `order` lists it
+ * (ownersAfterVerifications). Properties of the same name keep the order
+ * they came in.
  */
 export function orderViewProperties<Property extends ViewPropertyLike>(
   properties: readonly Property[],
@@ -36,5 +41,29 @@ export function orderViewProperties<Property extends ViewPropertyLike>(
   const rest = properties.filter((property) => !seen.has(property.id)).sort((left, right) => (
     Number(right.type === "title") - Number(left.type === "title") || comparePropertyNames(left.name, right.name)
   ));
-  return [...listed, ...rest];
+  return ownersAfterVerifications([...listed, ...rest], seen);
+}
+
+/**
+ * Each Owner made with a Verification — the one the Verification names
+ * (ownerPropertyId) — right after it, where its name would put it before it
+ * ("Owner" before "Verification", or before "인증"), as Notion's views show
+ * a new Verification's Owner at its right in every view (seen 2026-11-30),
+ * unless the view's order lists the Owner somewhere of its own. A wiki's own
+ * pair, made Owner first, names none and keeps its order. The server's views
+ * follow the same rule (database_view_property_order.go).
+ */
+function ownersAfterVerifications<Property extends ViewPropertyLike>(ordered: Property[], listed: ReadonlySet<string>): Property[] {
+  const present = new Map(ordered.map((property) => [property.id, property]));
+  const following = new Map<string, Property>();
+  for (const property of ordered) {
+    const owner = property.type === "verification" ? (property.config as { ownerPropertyId?: unknown } | undefined)?.ownerPropertyId : undefined;
+    if (typeof owner === "string" && owner !== property.id && !listed.has(owner) && present.has(owner)) following.set(owner, present.get(owner)!);
+  }
+  if (!following.size) return ordered;
+  return ordered.flatMap((property) => {
+    if (following.has(property.id)) return [];
+    const owner = property.type === "verification" ? (property.config as { ownerPropertyId?: unknown } | undefined)?.ownerPropertyId : undefined;
+    return typeof owner === "string" && following.has(owner) ? [property, following.get(owner)!] : [property];
+  });
 }

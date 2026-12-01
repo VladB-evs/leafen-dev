@@ -18,7 +18,7 @@
 }
 /* The title's words once, whole: what a screen reader and the row's name
    read. Unseen over the drawn pieces, so a press on the words lands on it as
-   it did on them; the mark after the words stays above it. */
+   it did on them. */
 .whole {
   position: absolute;
   inset: 0;
@@ -45,12 +45,4 @@
 .end {
   flex: none;
   max-width: 50%;
-}
-/* What follows the words (a verified page's mark), right after them. */
-.after {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  margin-inline-start: 5px;
 }

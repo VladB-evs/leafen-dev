@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Bewaarperiode van versoeklog verander (dae)",
   "auditRequestLogSuccessfulUpdate": "Suksesvolle versoeke in versoeklog verander",
   "auditReadLogUpdate": "Leeslog aangeskakel of afgeskakel",
+  "auditBackupsUpdate": "Geskeduleerde rugsteune aan- of afgeskakel",
+  "auditBackupPlaceUpdate": "Rugsteunplek verander",
+  "auditBackupScheduleUpdate": "Rugsteunskedule verander (interval · bewaarde aantal)",
+  "auditBackupPasswordUpdate": "Backup-wagwoord gestel of verwyder",
   "auditSignInReturnUpdate": "Herleidings-URI vir aanmelding verander",
   "auditGitInstall": "git-installasie vir die Git-bediener",
   "auditDetailChange": "Verander: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Die nuwe naam is nog nie gestoor nie. Stoor dit?",
   "workspaceNameLeaveSave": "Ja",
   "workspaceNameLeaveDiscard": "Nee",
+  "workspaceUrlLeave": "Die nuwe werkruimte-URL is nog nie gestoor nie. Stoor dit?",
   "workspaceNameHint_one": "’n Werkruimtenaam kan hoogstens {{count}} karakter hê",
   "workspaceNameHint_other": "’n Werkruimtenaam kan hoogstens {{count}} karakters hê",
   "workspaceIconHint": "Gebruik ’n prent of emoji. Dit verskyn in die sybalk en in kennisgewings.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} of meer versoeke om apps te installeer",
   "requestsAppRowMore_other": "{{count}} of meer versoeke om apps te installeer",
   "requestsAppRowDescription": "Die bediener se administrateurs hersien en installeer dit in Bediener → Apps.",
-  "requestPage_view": "{{name}} het bekyktoegang tot “{{page}}” aangevra",
+  "requestPage_view": "{{name}} het toegang tot “{{page}}” versoek",
   "requestPage_comment": "{{name}} het kommentaartoegang tot “{{page}}” aangevra",
   "requestPage_edit": "{{name}} het wysigtoegang tot “{{page}}” aangevra",
   "requestPage_full_access": "{{name}} het volle toegang tot “{{page}}” aangevra",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Werkruimte-instellings verander"
       },
+      "invite_link": {
+        "enable": "Uitnodigingskakel aangeskakel",
+        "disable": "Uitnodigingskakel afgeskakel",
+        "reset": "Uitnodigingskakel met ’n nuwe een vervang"
+      },
       "connection_policies": {
         "update": "Verbindingsbeleid verander"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Persoonlike toegangstoken herroep"
     },
     "connection": {
+      "create": "Verbinding bygevoeg",
       "disconnect": "Verbinding verwyder",
       "request": "Wysiging via 'n verbinding"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "As jou rekening uit hierdie werkruimte verwyder word, verloor jy toegang tot die inhoud, ook jou eie bladsye.",
   "memberLeaveConfirm": "Verwyder jouself uit hierdie werkruimte?",
   "memberLeaveDetail": "Jy sal toegang tot die werkruimte se bladsye verloor. Bladsye wat direk met jou gedeel is, bly gedeel, as 'n gas.",
+  "guestLeaveDetail": "Elke bladsy van hierdie werkruimte wat met jou gedeel is, word nie meer met jou gedeel nie.",
   "memberLeaveManaged": "Jou organisasie bestuur wie in hierdie werkruimte is. Vra 'n administrateur om jou te verwyder.",
   "memberLeaveAction": "Verwyder",
   "memberOwnerStays": "’n Werkruimte het een eienaar, so jy kan nog nie terugtree of die werkruimte verlaat nie.",

@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log/slog"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -49,7 +51,7 @@ func (r *durableJobRunner) scanDatabaseBlockBackfill(ctx context.Context, scan *
 	databases, err := loadUnshownImportedDatabases(ctx, r.app, databaseBlockBackfillWindow+len(scan.failed))
 	if err != nil {
 		scan.pending = false
-		if ctx.Err() == nil {
+		if ctx.Err() == nil && !r.databaseBlocksAgainAfterStore(err, "scan") {
 			logDurableJobDiagnostic(r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "database.blocks", "scan", err)
 		}
 		return
@@ -65,6 +67,10 @@ func (r *durableJobRunner) scanDatabaseBlockBackfill(ctx context.Context, scan *
 		}
 		filled++
 		if err := r.fillDatabaseBlock(ctx, database); err != nil {
+			if ctx.Err() == nil && r.databaseBlocksAgainAfterStore(err, "fill") {
+				scan.pending = false
+				return
+			}
 			scan.failed[database.DataSourceID] = struct{}{}
 			if ctx.Err() == nil {
 				logDurableJobDiagnostic(r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "database.blocks", "fill", err)
@@ -72,6 +78,26 @@ func (r *durableJobRunner) scanDatabaseBlockBackfill(ctx context.Context, scan *
 		}
 	}
 	scan.pending = false
+}
+
+// databaseBlocksAgainAfterStore asks the scan again a little later when what
+// stopped it was the store busy or unavailable, as a job's turn is tried
+// again (jobs_settle.go), and reports whether it did: a database it was
+// filling isn't one it can't fill, which waited for the next archive import,
+// nor did the databases wait for one when their list was refused.
+func (r *durableJobRunner) databaseBlocksAgainAfterStore(err error, stage string) bool {
+	if !storePassing(err) {
+		return false
+	}
+	if !logRunnerTurnWait(r.app, "database.blocks", err) {
+		logDurableJobScheduledAgain(r.app, slog.LevelWarn, errorCodeJobRunnerFailed, newDiagnosticReference(), "",
+			"database.blocks", stage, persistentWriteStorageUnavailableCauseCode, err)
+	}
+	time.AfterFunc(durableJobStoreRetryDelay, func() {
+		r.databaseBlocksRequested.Store(true)
+		r.notify()
+	})
+	return true
 }
 
 // notifyWorkspaceArchiveImportBackfills asks, once an archive import's pages

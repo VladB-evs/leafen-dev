@@ -12,10 +12,13 @@ import (
 )
 
 // A notice's comment thread, for an agent (leafen_inbox_item): the
-// discussion the comment is in, a window of it — its newest comments,
-// reaching back to the one the notice is about when that is older — with how
-// many it leaves out before and after, and the discussion's name, which
-// notion-get-comments reads whole.
+// discussion the comment is in, as notion-get-comments reads it — its
+// thread, or for a comment left on the page itself the page's own
+// discussion, all its threads (comment_page_discussion.go) — a window of it
+// — its newest comments, reaching back to the one the notice is about when
+// that is older, as many as the answer holds as get-comments' window does
+// (mcpDiscussionWindow.fill) — with how many it leaves out before and after,
+// and the discussion's name, which notion-get-comments reads whole.
 
 const mcpInboxThreadWindow = 50
 
@@ -34,12 +37,10 @@ type storedMCPInboxThreadComment struct {
 // A suggested edit's thread begins with the words its card says, settled or
 // not (suggestion_thread_words.go), not an empty comment.
 func readMCPInboxThread(app core.App, closed searchMentionCloser, clock *time.Location, language string, notice mcpInboxNotice, output *leafenMCPInboxItemOutput) error {
-	about := struct {
-		ID      string `db:"id"`
-		Parent  string `db:"parent_id"`
-		Created string `db:"created_at"`
-	}{}
-	err := app.DB().NewQuery(`SELECT [[id]], [[parent_id]], [[created_at]] FROM {{leafen_comments}} WHERE [[id]] = {:id} AND [[page_id]] = {:pageId}`).
+	about := storedComment{}
+	err := app.DB().NewQuery(`SELECT [[id]], [[workspace_id]], [[target_kind]], [[target_id]], [[block_id]], [[parent_id]],
+		[[body_json]], [[notion_discussion_id]], [[created_at]]
+		FROM {{leafen_comments}} WHERE [[id]] = {:id} AND [[page_id]] = {:pageId}`).
 		Bind(dbx.Params{"id": notice.CommentID, "pageId": notice.PageID}).One(&about)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
@@ -53,21 +54,28 @@ func readMCPInboxThread(app core.App, closed searchMentionCloser, clock *time.Lo
 		TargetID    string `db:"target_id"`
 		WorkspaceID string `db:"workspace_id"`
 	}{ID: about.ID}
-	if about.Parent != "" {
-		root.ID = about.Parent
+	if about.ParentID != "" {
+		root.ID = about.ParentID
 	}
 	if err := app.DB().NewQuery(`SELECT [[id]], [[block_id]], [[target_id]], [[workspace_id]] FROM {{leafen_comments}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": root.ID}).One(&root); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
-	const thread = ` FROM {{leafen_comments}} [[comment]]
-		WHERE [[comment]].[[page_id]] = {:pageId} AND ([[comment]].[[id]] = {:root} OR [[comment]].[[parent_id]] = {:root})`
-	const comments = `SELECT [[comment]].[[id]], COALESCE(NULLIF(trim([[user]].[[name]]), ''), [[user]].[[email]], '') AS [[author]],
+	in := `[[comment]].[[page_id]] = {:pageId} AND ([[comment]].[[id]] = {:root} OR [[comment]].[[parent_id]] = {:root})`
+	if onPage, err := commentThreadOnPage(app, about); err != nil {
+		return err
+	} else if onPage {
+		in = `[[comment]].[[workspace_id]] = {:workspaceId} AND [[comment]].[[target_kind]] = {:targetKind}
+			AND [[comment]].[[target_id]] = {:targetId} AND [[comment]].[[block_id]] = '' AND ` + commentInPageDiscussionSQL("[[comment]]")
+	}
+	thread := ` FROM {{leafen_comments}} [[comment]] WHERE ` + in
+	comments := `SELECT [[comment]].[[id]], COALESCE(NULLIF(trim([[user]].[[name]]), ''), [[user]].[[email]], '') AS [[author]],
 		[[comment]].[[body_json]], [[comment]].[[created_at]]
 		FROM {{leafen_comments}} [[comment]] LEFT JOIN {{users}} [[user]] ON [[user]].[[id]] = [[comment]].[[author_id]]
-		WHERE [[comment]].[[page_id]] = {:pageId} AND ([[comment]].[[id]] = {:root} OR [[comment]].[[parent_id]] = {:root})`
+		WHERE ` + in
 	params := dbx.Params{
-		"pageId": notice.PageID, "root": root.ID, "at": about.Created, "id": about.ID, "limit": mcpInboxThreadWindow,
+		"pageId": notice.PageID, "root": root.ID, "at": about.CreatedAt, "id": about.ID, "limit": mcpInboxThreadWindow,
+		"workspaceId": about.WorkspaceID, "targetKind": about.TargetKind, "targetId": about.TargetID,
 	}
 	newer := 0
 	if err := app.DB().NewQuery(`SELECT COUNT(*)` + thread + `
@@ -95,12 +103,17 @@ func readMCPInboxThread(app core.App, closed searchMentionCloser, clock *time.Lo
 	if err := app.DB().NewQuery(`SELECT COUNT(*)` + thread).Bind(params).Row(&total); err != nil {
 		return err
 	}
+	params["firstAt"], params["firstId"] = rows[0].Created, rows[0].ID
 	if err := app.DB().NewQuery(`SELECT COUNT(*)` + thread + `
 		AND ([[comment]].[[created_at]] < {:firstAt} OR ([[comment]].[[created_at]] = {:firstAt} AND [[comment]].[[id]] < {:firstId}))`).
-		Bind(dbx.Params{"pageId": notice.PageID, "root": root.ID, "firstAt": rows[0].Created, "firstId": rows[0].ID}).Row(&earlier); err != nil {
+		Bind(params).Row(&earlier); err != nil {
 		return err
 	}
+	noticed := len(rows) - 1
 	for _, row := range rows {
+		if row.ID == about.ID {
+			noticed = len(output.Thread)
+		}
 		body, err := decodeNotionCommentProjectionBody(row.Body)
 		if err != nil {
 			continue
@@ -114,10 +127,55 @@ func readMCPInboxThread(app core.App, closed searchMentionCloser, clock *time.Lo
 		}
 		output.Thread = append(output.Thread, leafenMCPInboxThreadComment{From: row.Author, Text: text.String(), At: personClockRestamp(row.Created, clock)})
 	}
-	output.ThreadEarlier, output.ThreadLater = earlier, max(total-earlier-len(rows), 0)
 	if root.TargetID != "" {
 		output.DiscussionID = mcpDiscussionID(app, root.WorkspaceID, root.TargetID, root.BlockID, root.ID)
 		output.DiscussionPage = root.TargetID
 	}
+	from, to, err := mcpInboxThreadFitting(*output, min(noticed, len(output.Thread)-1))
+	if err != nil {
+		return err
+	}
+	shown := len(output.Thread)
+	output.Thread = output.Thread[from:to]
+	output.ThreadEarlier, output.ThreadLater = earlier+from, max(total-earlier-len(rows), 0)+shown-to
 	return nil
+}
+
+// mcpInboxThreadFitting is the part of a thread read (from, to) the answer
+// holds: its newest comments, as many as fit in Notion's answer length
+// (mcpNotionAnswerLength) with the rest of the answer, when they reach back
+// to the comment the notice is about (noticed); else that comment and those
+// after it that fit — at least that one.
+func mcpInboxThreadFitting(output leafenMCPInboxItemOutput, noticed int) (int, int, error) {
+	thread := output.Thread
+	if len(thread) == 0 {
+		return 0, 0, nil
+	}
+	around := output
+	around.Thread, around.ThreadEarlier, around.ThreadLater = []leafenMCPInboxThreadComment{}, 999999, 999999
+	used, err := mcpAnswerLength(around)
+	if err != nil {
+		return 0, 0, err
+	}
+	sizes := make([]int, len(thread))
+	for index, comment := range thread {
+		if sizes[index], err = mcpAnswerLength(comment); err != nil {
+			return 0, 0, err
+		}
+		sizes[index]++ // the comma before or after it
+	}
+	from, held := len(thread)-1, used+sizes[len(thread)-1]
+	for from > 0 && held+sizes[from-1] <= mcpNotionAnswerLength {
+		from--
+		held += sizes[from]
+	}
+	if from <= max(noticed, 0) {
+		return from, len(thread), nil
+	}
+	to, held := noticed+1, used+sizes[noticed]
+	for to < len(thread) && held+sizes[to] <= mcpNotionAnswerLength {
+		held += sizes[to]
+		to++
+	}
+	return noticed, to, nil
 }

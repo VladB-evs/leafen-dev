@@ -49,6 +49,7 @@ func registerProductSchema(pb *pocketbase.PocketBase) {
 	registerPageStyleMetadataHooks(pb)
 	registerPersonRenameHooks(pb)
 	registerMigrationAnswerHandOver(pb)
+	registerSharedServerPort(pb)
 	pb.OnBootstrap().BindFunc(func(event *core.BootstrapEvent) error {
 		// PocketBase empties its temporary folder as it starts: not while a
 		// backup in another process writes there (data_folder_temp.go).
@@ -97,9 +98,9 @@ func registerProductRoutes(
 	event.Router.POST(apiRoot+pageWorkspaceMoveStartPath, startPageWorkspaceMove).
 		Bind(apis.BodyLimit(pageWorkspaceMoveMaxBodyBytes))
 	event.Router.GET(apiRoot+pageWorkspaceMoveReadPath, readPageWorkspaceMove)
-	event.Router.POST(apiRoot+blockMoveStartPath, startBlockMove).
-		Bind(apis.BodyLimit(blockMoveMaxBodyBytes))
+	event.Router.POST(apiRoot+blockMoveStartPath, startBlockMove).Bind(blockMoveBodyLimit())
 	event.Router.GET(apiRoot+blockMoveReadPath, readBlockMove)
+	registerBlockMovePartRoutes(event)
 	event.Router.POST(apiRoot+wikiMutationStartPath, startWikiMutation).
 		Bind(apis.BodyLimit(wikiMutationMaxBodyBytes))
 	event.Router.GET(apiRoot+wikiMutationReadPath, readWikiMutation)
@@ -248,6 +249,10 @@ func updatePage(event *core.RequestEvent) error {
 	user, ok := authenticatedUser(event)
 	if !ok {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
+	}
+	// A database row's page keeps its content in its body (page_row_path_requests.go).
+	if answered, err := answeredOnItsRowRoute(event, itemContentReplaced); answered {
+		return err
 	}
 	pageID := strings.TrimSpace(event.Request.PathValue("id"))
 	var input pageMutationInput

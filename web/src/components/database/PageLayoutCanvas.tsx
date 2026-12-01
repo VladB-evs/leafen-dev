@@ -15,7 +15,8 @@ import { PropertyIcon } from "./PropertyIcon";
 import { RowPagePropertyValue } from "./RowPagePropertyList";
 import { PinnedPropertyLine } from "./RowPagePinnedProperties";
 import { layoutHasDetailsPanel, RelationLineContext } from "./RowPageLayoutBody";
-import { isHiddenRowProperty, rowPagePropertyOrder } from "./rowPropertiesModel";
+import { rowPagePropertyOrder } from "./rowPropertiesModel";
+import { isHiddenRowProperty } from "./rowPropertyShowsNothing";
 import sheet from "./databaseSheet";
 import { propertyGroupItems, relationShownAs, type PageLayoutPlace } from "./pageLayoutModel";
 import { usePageLayoutDrag } from "./usePageLayoutDrag";
@@ -61,7 +62,9 @@ const TAB_SETTINGS_WAIT_MS = 5_000;
  * modules each under a light blue head with its name and "⋯", a "+" between
  * the page's modules, and the details panel opened by "«" with "패널에 추가".
  */
-export function PageLayoutCanvas({ layout, properties, row, propertyValueContext, selected, onSelect, onModuleMenu, onAdd, adding = null, tabSettings = null, onTabSettings, panelShown = true, onPanel, onDropModule, onAddTab, onTabView, onTabActions, onMoveTab, previewPages, phoneArea, phoneTabs, touch = false, viewer, session, databasePageId }: {
+export function PageLayoutCanvas({ layout, properties, row, propertyValueContext, selected, onSelect, onModuleMenu, onAdd,
+  adding = null, tabSettings = null, onTabSettings, panelShown = true, onPanel, onDropModule, onAddTab, onTabView, onTabActions,
+  onMoveTab, previewPages, phoneArea, phoneTabs, touch = false, viewer, session, databasePageId }: {
   layout: DatabasePageLayout;
   /** Reads the previewed page's body for the "콘텐츠" module, and its discussions for "페이지". */
   session?: Session;
@@ -194,7 +197,8 @@ export function PageLayoutCanvas({ layout, properties, row, propertyValueContext
         // Those set to hide wait behind "속성 N개 더 보기", in the page's own order, as on the page.
         const hides = (id: string) => {
           const index = properties.findIndex((candidate) => candidate.id === id);
-          return row ? isHiddenRowProperty(row, galleryPresentationProperty(properties[index], index)) : Boolean(properties[index].config?.hideInPagePanel);
+          return row ? isHiddenRowProperty(row, galleryPresentationProperty(properties[index], index), propertyValueContext)
+            : Boolean(properties[index].config?.hideInPagePanel);
         };
         let more = 0;
         const ordered = rowPagePropertyOrder(properties.filter((item) => item.type !== "title").map((property) => ({ property })));
@@ -348,7 +352,7 @@ export function PageLayoutCanvas({ layout, properties, row, propertyValueContext
     onChooseContent: () => onSelect(CONTENT_TAB_SELECTION), onChoose: (id) => onSelect(`${TAB_SELECTION}${id}`),
     onSettings: (id) => onTabSettings?.(id), onTabActions });
   const tabRow = layout.structure === "tabbed" ? (
-    <LayoutTabStrip className={canvasStyles.tabs} gap={5} wholeMore attributes={{ "data-layout-tabs": "" }} activeId={shownStripTab} tabs={stripTabs}
+    <LayoutTabStrip className={canvasStyles.tabs} attributes={{ "data-layout-tabs": "" }} activeId={shownStripTab} tabs={stripTabs}
       onPick={(id) => { if (id !== shownStripTab) press(id); }} onAdd={onAddTab} onMove={onMoveTab} rowActions={rowActions}
       listOpen={tabList} onListOpen={setTabList}
       // The shown tab's pill pressed again opens its settings, and once more closes them.

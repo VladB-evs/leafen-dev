@@ -1,15 +1,14 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { GraphBlock, GraphOperation } from "@/contentGraph";
 import { graphTextBlockTypes } from "@/contentGraphWire.generated";
-import { movePageIntoDatabase } from "@/databaseRowPageApi";
 import { i18next } from "@/i18n";
+import { blockTextsNow, showBlockTextAhead } from "@/lib/blockTextAhead";
 import { keepBlockTexts, type KeptBlockTextsBack } from "@/lib/blockTextKept";
 import { createBlockMoveService } from "@/lib/blockMoveService";
-import { sendContentGraphChange } from "@/lib/contentGraphSend";
-import { createDatabaseDeletedPropertiesSurface } from "@/lib/databaseDeletedProperties";
-import { createDatabaseRowPageService } from "@/lib/databaseRowPageService";
+import { holdLeaving } from "@/lib/leavingHeld";
 import { newId } from "@/lib/ids";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
+import { holdPagesUntilMoved } from "@/lib/pagesMadeByMoves";
 import { pageNamesNow } from "@/lib/pageNames";
 import { fullPageDatabaseSource } from "@/lib/relationDatabaseSearch";
 import { graphsDrawn, holdRowsShown, rowsDrawn, withoutRows, withoutRowsWhereDrawn, withRowsAsDrawn } from "@/lib/rowsShownAtPress";
@@ -20,13 +19,12 @@ import { blockPlaces, blocksDrawn, showBlocksBack, showBlocksGone } from "./bloc
 import { editorBlockChildren, editorDescendantIds } from "./editorBlockIndex";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import type { CaretLanding } from "./focus";
+import { carryGraphChanges } from "./graphChangesCarried";
 import { isPageBlock } from "./nativeEditorGraphAdapter";
 import { hidePassingPages } from "./pagesCarriedAhead";
-import {
-  dropNativeEditorCommand, joinCommittedNativeEditorCommand, landingNativeEditorCommand, startNativeEditorCommand,
-} from "./nativeEditorUndoOwner";
+import { dropNativeEditorCommand, startNativeEditorCommand } from "./nativeEditorUndoOwner";
 import type { CommandAhead } from "./nativeEditorCommandSteps";
-import { blockMoveRefusal, putTurnedLinesBack } from "./turnedLinesBack";
+import { blockMoveRefusal, turnedLinesBackChange, turnLinesBackHere } from "./turnedLinesBack";
 
 /**
  * Blocks moved into a full-page database become its rows, as Notion's do
@@ -130,7 +128,6 @@ export async function moveBlocksIntoDatabase(
   const places = blockPlaces(graph, blockIds);
   const scope = `${adapter.workspaceId}/${sourcePageId}/${session.user.id}`;
   const key = `move-blocks-into:${blockIds[0]}:${Date.now()}`;
-  const rows = createDatabaseRowPageService(session, () => {});
   const moves = createBlockMoveService(session);
   // The database's source, as drawn here or read behind the press.
   const known = databaseSourceShown(store, database);
@@ -146,10 +143,21 @@ export async function moveBlocksIntoDatabase(
     const title = turned.includes(id) && block ? adapter.text(block) : "";
     return { first: true, page: { id: wrappers.get(id) ?? id, title, createdBy: session.user.id, lastEditedBy: session.user.id } };
   });
-  // The blocks as drawn before the move, which its ⌘Z shows back (showBlocksBack),
-  // and the lines made pages as they went in, which the page's history takes back.
+  // The blocks as drawn before the move, which its ⌘Z shows back (showBlocksBack), and the lines made pages as they
+  // went in, which it turns back into these lines.
   const drawnBlocks = blocksDrawn(graph, blockIds);
-  const asTurned = new Map<string, GraphBlock>();
+  let asTurned: GraphBlock[] = [];
+  // Their words as they went, which their ⌘Z shows back with them, what is typed into them meanwhile written in once
+  // the step is done (blockTextAhead.ts): lines made rows keep their text here all along, the rest leave with them.
+  const textDocument = adapter.collaborationDocument;
+  const wentTexts = textDocument ? blockTextsNow(textDocument, drawnBlocks.map(({ id }) => id)) : new Map<string, never>();
+  const showTextsBack = () => {
+    let stepDone = () => {};
+    const joinAfter = new Promise<void>((done) => { stepDone = done; });
+    const part = (staying: boolean) => new Map([...wentTexts].filter(([id]) => turned.includes(id) === staying));
+    const releases = textDocument ? [true, false].map((staying) => showBlockTextAhead(textDocument, part(staying), { joinAfter, staying })) : [];
+    return { done: () => window.setTimeout(stepDone), letGo: () => { for (const release of releases) release(); } };
+  };
   const leaving = withPagesUnder(context.pages, blockIds.filter((id) => isPageBlock(blockOf(id))));
   const listed = context.pages.filter(({ id }) => leaving.has(id));
   const listPages = (shown: boolean) => {
@@ -173,69 +181,70 @@ export async function moveBlocksIntoDatabase(
     return { done: () => { drawn?.(); pages?.done(); } };
   };
   // The title's caret is asked for as what moves them begins (`land`), what
-  // is typed till then typed there (caretOnceAnswered).
-  const caretAtTitle = (land: CaretLanding) => land({ key: `title:${sourcePageId}`, position: "start" });
-  // Once begun it goes on to the end, so no block is left half moved; the
-  // first time, pages made around blocks take the IDs their rows were shown by.
-  const goIn = async (pageIds?: ReadonlyMap<string, string>) => {
-    if (!source) throw new Error("The database was not found.");
-    await flush();
-    checkbox = newId();
-    for (const id of blockIds) {
-      const row = wrapped.includes(id) ? { rowId: await wrapInPage(id, pageIds?.get(id)), wrapped: id, inDatabase: false }
-        : { rowId: id, inDatabase: false };
-      if (row.wrapped) rowIds.push(row);
-      const checked = checks.get(id);
-      await movePageIntoDatabase(session, row.rowId, {
-        requestId: newId(), dataSourceId: source.id, ...(row.wrapped || turned.includes(id) ? { first: true } : {}),
-        ...(checked === undefined ? {} : { checked, checkedPropertyId: checkbox }),
-      });
-      row.inDatabase = true;
-      if (!row.wrapped) rowIds.push(row);
-    }
-  };
-  // A block without words goes in a new untitled page made where it stands.
-  const wrapInPage = async (blockId: string, pageId = newId()) => {
-    const block = blockOf(blockId)!;
+  // is typed till then typed there (caretOnceAnswered), and put there once the frame after is drawn (pageMove's).
+  const caretAtTitle = (land: CaretLanding) => land({ key: `title:${sourcePageId}`, position: "start" }, true);
+  // The lines made pages where they stand, drawn here at once — gone at once too (showGoingIn) — and carried by the
+  // move, no change of this page's own nor a step of its history (graphChangesCarried.ts): sent first, a line left
+  // a sub-page here when the tab was closed before its page went in (2026-11-30, NAS-class server, three of three).
+  const linesMadePages = () => turned.length ? carryGraphChanges(sourcePageId, () => {
+    adapter.changeType(turned, "child_page");
+    // Listed here as the change made them, they are hidden at once (hidePassing).
+    context.showPagesAhead?.();
+    asTurned = blocksDrawn(adapter.graph, turned);
+  }) : [];
+  // Each block without words goes in a new untitled page made where it stands, by the IDs its row was shown by.
+  const madeAround = (wrappers: ReadonlyMap<string, string>) => wrapped.flatMap((blockId): GraphOperation[] => {
+    const block = blockOf(blockId)!, pageId = wrappers.get(blockId)!;
     const siblings = editorBlockChildren(graph, block.parentId);
     const before = siblings.slice(0, siblings.findIndex((candidate) => candidate.id === blockId)).reverse()
       .find((candidate) => !blockIds.includes(candidate.id));
-    const wrapper: GraphBlock = {
-      id: pageId, parentId: block.parentId, afterId: before?.id ?? null, position: block.position,
-      type: "child_page", content: { childPageId: pageId, childPageTitle: "" },
-    };
-    const operations: GraphOperation[] = [
-      { kind: "upsertBlock", block: wrapper },
+    return [
+      { kind: "upsertBlock", block: { id: pageId, parentId: block.parentId, afterId: before?.id ?? null, position: block.position,
+        type: "child_page", content: { childPageId: pageId, childPageTitle: "" } } },
       { kind: "moveBlock", move: { blockId, parentId: pageId, afterId: null } },
     ];
-    await sendContentGraphChange(session, sourcePageId, operations);
-    return pageId;
+  });
+  // They go in as one move on the server, all of them or, refused, none (block_move_rows.go): each made a page where
+  // it stands, or its own page, and that page into the database as its row, in their order. Till the server has
+  // taken it in, leaving the tab asks first (leavingHeld.ts); then it goes on there whatever this tab does.
+  const goIn = async (wrappers: ReadonlyMap<string, string>, lines: readonly GraphOperation[]) => {
+    if (!source) throw new Error("The database was not found.");
+    await flush();
+    checkbox = newId();
+    // The rows they go in as, which a ⌘Z pressed meanwhile takes out of the database where it is drawn (showComingBack).
+    rowIds.splice(0, rowIds.length, ...blockIds.map((id) => wrappers.has(id)
+      ? { rowId: wrappers.get(id)!, wrapped: id, inDatabase: true } : { rowId: id, inDatabase: true }));
+    const asking = holdLeaving();
+    try {
+      await moves.move({
+        blockId: blockIds[0], followingBlockIds: blockIds.slice(1), sourcePageId, destinationPageId: source.pageId,
+        dataSourceId: source.id, checkedPropertyId: checkbox, departureChange: [...lines, ...madeAround(wrappers)], onAccepted: asking,
+      });
+    } catch (error) {
+      rowIds.length = 0;
+      throw error;
+    } finally {
+      asking();
+    }
   };
-  // Each row comes out as a page under this page, last, and goes where its
-  // block stood; a page made around a block gives it back and goes.
-  const goBack = async () => {
-    const made: string[] = [];
-    while (rowIds.length > 0) {
-      const { rowId, wrapped: blockId, inDatabase } = rowIds[rowIds.length - 1];
-      if (inDatabase) await rows.move(rowId, { kind: "page", id: sourcePageId });
-      if (blockId) {
-        await moves.move({ blockId, destinationPageId: sourcePageId, sourcePageId: rowId });
-        made.push(rowId);
-      }
-      rowIds.pop();
-    }
-    for (const place of places) await sendContentGraphChange(session, sourcePageId, [{ kind: "moveBlock", move: place }]);
-    if (made.length > 0) {
-      await sendContentGraphChange(session, sourcePageId, made.map((blockId) => ({ kind: "deleteBlock", deletion: { blockId } })));
-    }
-    // The checkbox the to-dos made goes with them for good, not into the
-    // database's deleted properties (Notion's, seen 2026-11-11); one they found stays.
-    if (checks.size > 0 && source) {
-      const { pageId, id } = source;
-      await sendContentGraphChange(session, pageId, [{ kind: "deleteProperty", propertyDeletion: { id: checkbox } }])
-        .then(() => createDatabaseDeletedPropertiesSurface(session, pageId, id, () => undefined).deletePermanently(checkbox))
-        .catch(() => undefined);
-    }
+  // Taken back as one move on the server too (block_move_rows_back.go): each row out of the database as the page it
+  // went in as, where its block stood, a line made a page that line again, a page made around a block gone once the
+  // block is out of it, and the checkbox the to-dos made gone for good (not into the database's deleted properties,
+  // as Notion's, seen 2026-11-11; one they found stays) — all of it before it is answered done. Sent as requests of
+  // their own, left between them a line stayed a page here or a row stayed in the database.
+  const goBack = async (leaving: () => void) => {
+    if (!source || rowIds.length === 0) return;
+    const wrapperOf = new Map(rowIds.flatMap(({ rowId, wrapped }) => wrapped ? [[wrapped, rowId] as const] : []));
+    const root = (id: string | null) => id === null ? null : wrapperOf.get(id) ?? id;
+    const arrivalChange: GraphOperation[] = [
+      ...places.map((place): GraphOperation => ({ kind: "moveBlock", move: { ...place, blockId: root(place.blockId)!, afterId: root(place.afterId) } })),
+      ...turnedLinesBackChange(asTurned, drawnBlocks).operations,
+      ...[...wrapperOf.values()].map((blockId): GraphOperation => ({ kind: "deleteBlock", deletion: { blockId } })),
+    ];
+    const [first, ...following] = rowIds.map(({ rowId }) => rowId);
+    await moves.move({ blockId: first!, followingBlockIds: following, sourcePageId: source.pageId, destinationPageId: sourcePageId,
+      dataSourceId: source.id, checkedPropertyId: checks.size > 0 ? checkbox : "", arrivalChange, onAccepted: leaving });
+    rowIds.length = 0;
   };
   const settle = async () => {
     await sync?.reread();
@@ -278,12 +287,7 @@ export async function moveBlocksIntoDatabase(
   // rows leave the database, and a page's block is back in the sidebar
   // (a press answers on the next frame — they came
   // back once the server had moved each back, 0.7 s on a NAS). Let go once
-  // the server has them back, before the page is read again: a line made a
-  // page goes back to a line after this, by the page's own history.
-  // Lines made pages are let go as the pages they went as (`asTurned`),
-  // which the page's own history then turns back into lines in the same
-  // task (showBlocksBack): let go before the page was read again, the read
-  // drew them as pages a frame before the history's step, a timer later.
+  // the server has them back, lines made pages those lines again, before the page is read again.
   const showComingBack = () => {
     goingIn?.moved();
     goingIn = null;
@@ -292,59 +296,65 @@ export async function moveBlocksIntoDatabase(
     const release = showBlocksBack(store, adapter, drawnBlocks, places, new Set(rowIds.flatMap(({ rowId, wrapped }) => wrapped ? [rowId] : [])),
       { shown: withoutRowsWhereDrawn(rows), undo: withRowsAsDrawn(rows) });
     listPages(true);
+    const texts = showTextsBack();
     let back = true;
     return {
-      moved: () => { if (!back) return; back = false; release(turned.length ? drawnBlocks.map((block) => asTurned.get(block.id) ?? block) : false); passing?.done(); },
-      refused: () => { if (back) listPages(false); back = false; release(true); passing?.done(); },
+      moved: () => { if (!back) return; back = false; release(); passing?.done(); },
+      done: texts.done,
+      refused: () => { if (back) listPages(false); back = false; release(true); passing?.done(); texts.letGo(); },
       settled: () => passing?.done(),
       // The move in not done after all, they stand as the page has them.
-      letGo: () => { back = false; release(); passing?.done(); },
+      letGo: () => { back = false; release(); passing?.done(); texts.letGo(); },
     };
   };
   // A ⌘Z pressed before the blocks are in shows them back at its key, its caret asked for then, and the step takes
-  // that over once they are in (landingNativeEditorCommand's `ahead`), as a move to another page does.
-  type ComingBack = { asked: MovedOffCaret; shown: ReturnType<typeof showComingBack> };
+  // that over once they are in (startNativeEditorCommand's `ahead`), as a move to another page does.
+  // Leaving the tab asks first from that key till the server has them back (leavingHeld.ts).
+  type ComingBack = { asked: MovedOffCaret; shown: ReturnType<typeof showComingBack>; leaving: () => void };
   const backAhead: CommandAhead<ComingBack> = {
-    show: (forward) => forward ? null : { asked: askMovedOffCaret(false, !chosen), shown: showComingBack() },
-    drop: ({ shown }) => shown.letGo(),
+    show: (forward) => forward ? null : { asked: askMovedOffCaret(false, !chosen), shown: showComingBack(), leaving: holdLeaving() },
+    drop: ({ shown, leaving }) => { leaving(); shown.letGo(); },
   };
+  // Refused, lines made pages are drawn back as the lines they were, as nothing went: no change of this page's own.
+  const linesBackHere = () => { if (turned.length) carryGraphChanges(sourcePageId, () => turnLinesBackHere(adapter, drawnBlocks)); };
   const step = async (forward: boolean, early?: ComingBack) => {
     // The caret it leaves, asked for at its key, by the rule a move to another page keeps (askMovedOffCaret).
     const asked = early?.asked ?? askMovedOffCaret(forward, !chosen);
     const wrappers = forward ? freshWrappers() : new Map<string, string>();
     const shown = forward ? showGoingIn(wrappers) : early?.shown ?? showComingBack();
+    const leaving = forward ? () => undefined : early?.leaving ?? holdLeaving();
     try {
-      if (forward) await goIn(wrappers);
+      if (forward) await goIn(wrappers, linesMadePages());
       else {
-        await goBack();
+        await goBack(leaving);
         await keptText?.([...editorDescendantIds(graph, wrapped)]);
-        // Lines made pages stay shown as lines till the page's history takes them back (asTurned).
-        if (!turned.length) shown.moved();
+        shown.moved();
       }
       await sync?.reread();
+      // Done again, the caret lands with the blocks, not behind the page list read again (pageMove's step).
+      if (forward) landMovedOffCaret(asked, caretAtTitle);
       if (forward) await context.onPagesChanged?.();
       else void context.onPagesChanged?.();
-      // Lines made pages go back to lines by the page's own history after
-      // this, against the page as drawn: drawn as the server holds them
-      // (pages), or the history, finding them lines as shown, left them pages
-      // (seen 2026-11-13).
       shown.moved();
-      landMovedOffCaret(asked, caretAtTitle, chosen ? { pageId: sourcePageId, blockIds } : undefined);
+      if (!forward) landMovedOffCaret(asked, caretAtTitle, chosen ? { pageId: sourcePageId, blockIds } : undefined);
+      if ("done" in shown) shown.done();
       return true;
     } catch (error) {
       asked.land?.(null);
       shown.refused();
+      if (forward) linesBackHere();
       context.onStatus?.(blockMoveRefusal(error), "error");
       await sync?.reread();
       shown.settled();
       return false;
+    } finally {
+      leaving();
     }
   };
   // One ⌘Z from the moment it starts: one pressed before the blocks are in
   // shows them back at its key and takes them back once they are
-  // (landingNativeEditorCommand, backAhead). Blocks made pages first go
-  // back with it, or alone when the move didn't happen. All of it shows at
-  // the press (showGoingIn). The move, its ⌘Z and its ⌘⇧Z leave the caret
+  // (startNativeEditorCommand, backAhead). All of it shows at the press
+  // (showGoingIn), the lines made pages too (linesMadePages). The move, its ⌘Z and its ⌘⇧Z leave the caret
   // by the rule a move to another page keeps (blockMoveCaret.ts): gone in or
   // done again, at the start of the page's title when a line held it, none
   // for chosen blocks; taken back, none, chosen blocks chosen again. A line's
@@ -352,39 +362,31 @@ export async function moveBlocksIntoDatabase(
   const asked = askMovedOffCaret(true, !chosen);
   const wrappers = freshWrappers();
   const shown = showGoingIn(wrappers);
-  const command = turned.length > 0 ? landingNativeEditorCommand(() => Promise.resolve(true), backAhead) : null;
-  const started = command ? null : startNativeEditorCommand(scope, key, backAhead);
-  if (command) {
-    adapter.changeType(turned, "child_page");
-    // Listed here as the change made them, they are hidden at once (hidePassing).
-    context.showPagesAhead?.();
-    for (const block of blocksDrawn(adapter.graph, turned)) asTurned.set(block.id, block);
-    joinCommittedNativeEditorCommand(scope, command.step);
-  }
+  const started = startNativeEditorCommand(scope, key, backAhead);
+  const lines = linesMadePages();
   const moving = (async () => {
     // One a page's body holds is no page of the reader's: it is chosen by its database's ID.
     source ??= await fullPageDatabaseSource(session, database, undefined, !context.pages.some(({ id }) => id === database.id));
     if (!source) throw new Error("The database was not found.");
     shown.showRows(source.id);
-    await goIn(wrappers);
+    await goIn(wrappers, lines);
   })();
+  // What asks the server about the pages the move makes waits till it has made them (pagesMadeByMoves.ts).
+  holdPagesUntilMoved([...turned, ...wrappers.values()], moving);
   let dismiss: (() => void) | void = undefined;
   void moving.then(async () => {
-    command?.land(step);
-    started?.land(step);
+    started.land(step);
     // Read again with the blocks gone and the rows in, nothing is held any more.
     await settle().catch(() => undefined);
     shown.moved();
   }, async (error: unknown) => {
-    command?.fail();
-    started?.fail();
+    started.fail();
     shown.refused();
     dismiss?.();
     context.onStatus?.(blockMoveRefusal(error), "error");
-    // Those that went in come back, and lines made pages are lines again (putTurnedLinesBack).
-    await goBack().catch(() => undefined);
+    // Nothing went: the lines made pages are those lines here again, and the page shows what the server holds.
+    linesBackHere();
     await settle().catch(() => undefined);
-    if (command) putTurnedLinesBack(adapter, scope, command.step, drawnBlocks);
     shown.settled();
   });
   const page = blockIds.length === 1 && isPageBlock(blockOf(blockIds[0]))

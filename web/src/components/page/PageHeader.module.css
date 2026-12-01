@@ -370,7 +370,10 @@
 :global(:is([data-row-page-mode="center"], [data-peek-mode="center"])[data-has-cover="false"]):not(:global(:is([data-phone="true"], [data-touch="true"])) *) .header[data-has-icon="true"] {
   padding-top: 84px;
 }
-:global(:is([data-row-page-mode="center"], [data-peek-mode="center"])[data-has-cover="false"]):not(:global(:is([data-phone="true"], [data-touch="true"])) *) .header[data-has-icon="false"]:is(:has(> .controls:not(:empty)), [data-row-page-header]) {
+:global(:is([data-row-page-mode="center"],
+  [data-peek-mode="center"])[data-has-cover="false"]):not(:global(:is([data-phone="true"], [data-touch="true"]))
+  *)
+  .header[data-has-icon="false"]:is(:has(> .controls:not(:empty)), [data-row-page-header]) {
   padding-top: 20px;
 }
 .bigIcon:hover,

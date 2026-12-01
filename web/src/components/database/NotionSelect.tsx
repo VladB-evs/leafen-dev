@@ -215,8 +215,11 @@ export function NotionSelect(props: Parameters<typeof DesktopNotionSelect>[0]) {
 /** Native options, filtering and visual policy; Aria owns trigger, menu/item
  * interaction, collection focus and selection semantics. */
 function DesktopNotionSelect({ ariaLabel, value, options, onChange, disabled = false, className, buttonClassName,
-  menuClassName, optionClassName, search, showCheck = true, settingLabel, settingIcon, settingValueIcon = true, settingCaret, settingPlace = "below", settingMenuWidth = 250, placeholder, deselectable = false,
-  describedBy, multiple, autoFocus = false, menuSize, menuMinWidth = 220, menuAlign = "start", menuUnder, settingsRow = false, settingsList = false, rowChoice = false, propertyChoice = false, unmarked = false, openAtFirst = false, plain = false, firstLit = false, choiceIcons = false, buttonContent, caret }: {
+  menuClassName, optionClassName, search, showCheck = true, settingLabel, settingIcon, settingValueIcon = true, settingCaret,
+  settingPlace = "below", settingMenuWidth = 250, placeholder, deselectable = false,
+  describedBy, multiple, autoFocus = false, menuSize, menuMinWidth = 220, menuAlign = "start", menuUnder, settingsRow = false,
+  settingsList = false, rowChoice = false, propertyChoice = false, unmarked = false, openAtFirst = false, plain = false,
+  firstLit = false, choiceIcons = false, buttonContent, caret }: {
   /** The ⌄ its button draws after its words, Notion's own mark at that place (a pill editor's filled 12px one, a relative date's thin 16px one); else its place's (NotionSelectCaret), else the default. */
   caret?: ReactNode;
   /** A plain list right under it, as Notion's filter conditions and sort directions (seen 2026-11-05): 4px in, 28px rows a pixel apart in 14px, unticked, no marks.
@@ -412,15 +415,25 @@ function DesktopNotionSelect({ ariaLabel, value, options, onChange, disabled = f
     return () => observer.disconnect();
   }, [open, menuMinWidth]);
 
-  const menu = open ? <SelectMenu id={triggerMenuProps.id} ariaLabel={ariaLabel} values={unmarked || plain === "spaced" ? [] : multiple ? multiple.values : [value]} multiple={Boolean(multiple)} options={options}
+  const menu = open ? <SelectMenu id={triggerMenuProps.id} ariaLabel={ariaLabel}
+    values={unmarked || plain === "spaced" ? [] : multiple ? multiple.values : [value]} multiple={Boolean(multiple)}
+    options={options}
     visibleOptions={visibleOptions} search={search} query={query} setQuery={setQuery} menuRef={menuRef} searchInputRef={searchInputRef}
-    menuStyle={menuStyle} menuClassName={`${settingLabel || settingsList ? styles.settingMenu : ""} ${settingsRow || settingsList || rowChoice || propertyChoice || settingLabel ? styles.settingsRowMenu : ""} ${propertyChoice ? styles.propertyChoiceMenu : ""} ${propertyChoice && unmarked ? styles.unmarkedChoices : ""} ${choiceIcons ? styles.iconChoices : ""} ${plain ? styles.plainMenu : ""} ${plain === "spaced" || plain === "ticked" ? styles.plainSpaced : ""} ${menuClassName ?? ""}`}
+    menuStyle={menuStyle}
+    menuClassName={`${settingLabel || settingsList ? styles.settingMenu : ""} `
+      + `${settingsRow || settingsList || rowChoice || propertyChoice || settingLabel ? styles.settingsRowMenu : ""} `
+      + `${propertyChoice ? styles.propertyChoiceMenu : ""} ${propertyChoice && unmarked ? styles.unmarkedChoices : ""} `
+      + `${choiceIcons ? styles.iconChoices : ""} ${plain ? styles.plainMenu : ""} `
+      + `${plain === "spaced" || plain === "ticked" ? styles.plainSpaced : ""} ${menuClassName ?? ""}`}
     optionClassName={`${plain ? styles.plainOption : ""} ${plain === "ticked" ? styles.plainTicked : ""} ${optionClassName ?? ""}`}
     showCheck={showCheck && !unmarked && (!plain || plain === "ticked")} lightFirst={rowChoice || firstLit || Boolean(settingLabel)}
     unlit={plain === "spaced" || plain === "ticked"} choose={choose} close={close} /> : null;
   return <span className={`${styles.notionSelect} ${className ?? ""}`} data-notion-select="">
     {settingLabel ? <PropertySettingButton {...buttonProps} buttonRef={buttonRef} label={settingLabel} icon={settingIcon}
-      value={placeheld ? placeholder : shown} valueIcon={settingValueIcon ? selected?.icon : undefined} caret={settingCaret} className={buttonClassName} /> : <button {...buttonProps} ref={buttonRef} type="button" className={`${styles.notionSelectButton} ${buttonClassName ?? styles.fieldLook}`} data-notion-select-button=""
+      value={placeheld ? placeholder : shown} valueIcon={settingValueIcon ? selected?.icon : undefined} caret={settingCaret}
+      className={buttonClassName} /> :
+      <button {...buttonProps} ref={buttonRef} type="button"
+        className={`${styles.notionSelectButton} ${buttonClassName ?? styles.fieldLook}`} data-notion-select-button=""
       data-property-choice={propertyChoice ? "true" : undefined}>
       {buttonContent && !placeheld ? buttonContent : <>
         {selected?.icon && !rowChoice && <span className={styles.notionSelectIcon} aria-hidden="true">{selected.icon}</span>}

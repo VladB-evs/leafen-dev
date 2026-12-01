@@ -307,6 +307,12 @@ func (runner *webPushRunner) deliver(ctx context.Context, delivery storedWebPush
 	if err != nil {
 		return err
 	}
+	// What each push service answered is written while the store is busy
+	// too (notification_email_after_send.go): given up at once, a push a
+	// service had taken still read unsent and every device got it again.
+	write := func(settle func() error) error {
+		return holdSettleAfterSend(ctx, app, "notification.web-push.send", now.Add(emailSettleHold), settle)
+	}
 	sent, retry := false, false
 	for index := 0; index < len(subscriptions); index++ {
 		subscription := subscriptions[index]
@@ -323,12 +329,17 @@ func (runner *webPushRunner) deliver(ctx context.Context, delivery storedWebPush
 			retry = true
 		case status >= 200 && status < 300:
 			sent = true
-			err = updateWebPushSubscriptionFailures(ctx, app, subscription.ID, 0)
+			err = write(func() error { return updateWebPushSubscriptionFailures(ctx, app, subscription.ID, 0) })
 		case status == http.StatusNotFound || status == http.StatusGone || subscription.Failures+1 >= webPushMaxSubscriberFails:
-			_, err = app.DB().NewQuery(`DELETE FROM {{leafen_web_push_subscriptions}} WHERE [[id]] = {:id}`).
-				WithContext(ctx).Bind(dbx.Params{"id": subscription.ID}).Execute()
+			err = write(func() error {
+				_, err := app.DB().NewQuery(`DELETE FROM {{leafen_web_push_subscriptions}} WHERE [[id]] = {:id}`).
+					WithContext(ctx).Bind(dbx.Params{"id": subscription.ID}).Execute()
+				return err
+			})
 		default:
-			err = updateWebPushSubscriptionFailures(ctx, app, subscription.ID, subscription.Failures+1)
+			err = write(func() error {
+				return updateWebPushSubscriptionFailures(ctx, app, subscription.ID, subscription.Failures+1)
+			})
 		}
 		if err != nil {
 			return err
@@ -336,19 +347,21 @@ func (runner *webPushRunner) deliver(ctx context.Context, delivery storedWebPush
 	}
 	switch {
 	case sent:
-		return settleWebPushDelivery(ctx, app, delivery, "sent", now)
+		return write(func() error { return settleWebPushDelivery(ctx, app, delivery, "sent", now) })
 	case retry && delivery.Attempts+1 < webPushMaxAttempts:
-		_, err := app.DB().NewQuery(`
-			UPDATE {{leafen_web_push_deliveries}} SET [[attempts]] = [[attempts]] + 1,
-				[[next_attempt_at]] = {:next}, [[updated_at]] = {:now}
-			WHERE [[notification_id]] = {:id} AND [[status]] = 'pending'
-		`).WithContext(ctx).Bind(dbx.Params{
-			"id": delivery.NotificationID, "now": now.UnixMilli(),
-			"next": now.Add(time.Duration(delivery.Attempts+1) * time.Minute).UnixMilli(),
-		}).Execute()
-		return err
+		return write(func() error {
+			_, err := app.DB().NewQuery(`
+				UPDATE {{leafen_web_push_deliveries}} SET [[attempts]] = [[attempts]] + 1,
+					[[next_attempt_at]] = {:next}, [[updated_at]] = {:now}
+				WHERE [[notification_id]] = {:id} AND [[status]] = 'pending'
+			`).WithContext(ctx).Bind(dbx.Params{
+				"id": delivery.NotificationID, "now": now.UnixMilli(),
+				"next": now.Add(time.Duration(delivery.Attempts+1) * time.Minute).UnixMilli(),
+			}).Execute()
+			return err
+		})
 	default:
-		return settleWebPushDelivery(ctx, app, delivery, "failed", now)
+		return write(func() error { return settleWebPushDelivery(ctx, app, delivery, "failed", now) })
 	}
 }
 
@@ -366,8 +379,11 @@ func webPushNotificationPayload(app core.App, userID string, item storedNotifica
 	item = notificationItemSuggested(app, item)
 	return json.Marshal(webPushPayload{
 		Title: notificationEmailHeadline(language, item, notificationEmailItemActor(language, actors, item)),
-		Body:  inviteMessageQuoted(item.Kind, notificationEmailLine(notificationLineAsItStands(item.Preview, item.PreviewSpans, language, accountLocation(app, userID), time.Now()), notificationEmailPreviewRunes)),
-		URL:   item.Target, Tag: item.ID,
+		Body: inviteMessageQuoted(item.Kind,
+			notificationEmailLine(notificationLineAsItStands(item.Preview, item.PreviewSpans, language,
+				accountLocation(app, userID), time.Now()),
+				notificationEmailPreviewRunes)),
+		URL: item.Target, Tag: item.ID,
 	})
 }
 

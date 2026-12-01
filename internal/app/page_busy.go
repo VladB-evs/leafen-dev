@@ -8,7 +8,7 @@ import (
 )
 
 // A page under an operation that holds it for a while — its blocks being
-// moved, its permanent deletion, a wiki's change, its copy — takes no edits
+// moved, a deletion job removing it, a wiki's change, its copy — takes no edits
 // until it is done. That isn't a matter of permission: the page says why
 // and that it will take edits again, rather than that the person may no
 // longer edit (2026-10-16: an owner's page being copied read as read-only
@@ -72,7 +72,9 @@ func pageBusyReasonOf(app core.App, pageID string, copies bool) (string, error) 
 		active func(core.App, string) (bool, error)
 	}{
 		{fences.Moving, pageBusyMoving, blockMovePageFenceActive},
-		{fences.Deleting, pageBusyDeleting, pagePermanentDeleteFenceActive},
+		// A deletion job under way; a page in its 30 days is gone, not busy
+		// (page_deletion_running.go).
+		{fences.Deleting, pageBusyDeleting, pagePermanentDeleteRunning},
 		{fences.Wiki, pageBusyWiki, wikiMutationFenceActive},
 		{fences.Duplicating, pageBusyCopying, pageDuplicationHeldFenceActive},
 		{fences.WorkspaceMoving, pageBusyWorkspaceMoving, pageWorkspaceMoveHeldPage},
@@ -94,9 +96,10 @@ func pageBusyReasonOf(app core.App, pageID string, copies bool) (string, error) 
 // whoever may open the page apart from them — a member it opens to, or a
 // guest it is shared with (page_access_hold.go; 2026-11-23: a member a
 // private page wasn't shared with heard it held, and a guest it was shared
-// with heard it not found); a deletion for good, its workspace moving, or its
-// databases being copied into it, which the page's decision doesn't tell
-// apart, to a member of its workspace.
+// with heard it not found); a deletion job removing it, its workspace moving,
+// or its databases being copied into it, which the page's decision doesn't
+// tell apart, to a member of its workspace. A page in its 30 days after a
+// deletion for good is held by none: it is not found (page_deletion_running.go).
 func pageBusyForMember(app core.App, principalID, pageID string) string {
 	return pageBusyForMemberOf(app, principalID, pageID, true)
 }
@@ -146,10 +149,10 @@ func pageSetBusyRefusal(app core.App, principalID string, pageIDs []string) erro
 // pageHeldForMember is the operation holding a page for a while, told only
 // to a member of its workspace (pageBusyForMemberOf): one that ends with the
 // page back, so a road that says a page is held says to try again. A
-// permanent deletion ends with the page gone, out of everyone's sight at
-// once and kept 30 days only for its owner's recovery (page_deletion_hold.go),
-// so such a road tells it as gone; databases being copied into a row page
-// refuse no one, so they don't count. "" for any other page.
+// deletion job ends with the page gone, as it is gone already in its 30 days
+// (page_deletion_running.go), so such a road tells it as gone; databases
+// being copied into a row page refuse no one, so they don't count. "" for
+// any other page.
 func pageHeldForMember(app core.App, principalID, pageID string) string {
 	if busy := pageBusyForMemberOf(app, principalID, pageID, false); busy != pageBusyDeleting {
 		return busy

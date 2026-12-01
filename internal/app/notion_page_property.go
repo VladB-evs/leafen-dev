@@ -39,10 +39,7 @@ func serveNotionPagePropertyRetrieve(
 		return notionPageNotFound(event)
 	}
 	if !strings.EqualFold(strings.TrimSpace(propertyID), "title") {
-		return notionCompatibilityError(
-			event, http.StatusNotFound, notionErrorObjectNotFound,
-			"The page has no such property.",
-		)
+		return notionPropertyItemMissing(event, propertyID)
 	}
 	pageSize, err := notionPagePropertyPageSize(event.Request)
 	if err != nil {

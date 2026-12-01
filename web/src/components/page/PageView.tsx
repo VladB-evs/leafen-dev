@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import { commentServiceFor } from "@/lib/commentService";
 import { setDocumentChrome } from "@/lib/documentChrome";
-import { useNamedPage } from "@/lib/pageNames"; import { nameTypedForPage } from "@/lib/databaseNamesKept";
+import { useNamedPage } from "@/lib/pageNames";
+import { nameTypedForPage } from "@/lib/databaseNamesKept";
 import { usePageFaviconHref } from "./pageFavicon";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { matchesKeyboardShortcut } from "@/lib/keyboardShortcuts";
@@ -35,8 +36,7 @@ import {
   useMarginCompose,
   type OpenCommentsDetail,
 } from "../comments/commentPanelEvents";
-import { pageLookup } from "@/lib/pageArchive";
-import { pageTrashRoot } from "@/lib/pageTrash";
+import { usePageTrashRoot } from "@/lib/pageTrash";
 import { PageTrashBanner } from "./PageTrashBanner";
 import { PageArchiveBanner } from "./PageArchiveBanner";
 import { PageTeamspaceArchiveBanner } from "./PageTeamspaceArchiveBanner";
@@ -214,9 +214,9 @@ export function PageView({
           };
   // A page in the trash, or under one, reads as it was and takes no edits
   // until the trashed page that holds it is restored.
-  const trashRoot = !publicReadOnly && pages ? pageTrashRoot(page, pageLookup(pages)) : null;
-  // While suggesting, the page's title, icon and cover stay as they are; locked, its verification is still offered (verifyHeld), as Notion's "인증 추가 · 댓글 추가" (seen 2026-11-14 and 2026-11-16).
-  const verifyHeld = publicReadOnly || Boolean(trashRoot || inlineDatabasePage?.trashBanner) || viewOnly || Boolean(suggesting?.active), readOnly = verifyHeld || Boolean(lockedForMe);
+  const trashRoot = usePageTrashRoot(publicReadOnly ? null : page, pages);
+  // While suggesting, the page's title, icon and cover stay as they are; locked, its verification is still offered and its "인증됨" still changes (verifyHeld), as Notion's "인증 추가 · 댓글 추가" (seen 2026-11-14 and 2026-11-16) and 인증 정보 제거 (seen 2026-11-30).
+  const inTrash = Boolean(trashRoot || inlineDatabasePage?.trashBanner), verifyHeld = publicReadOnly || inTrash || viewOnly || Boolean(suggesting?.active), readOnly = verifyHeld || Boolean(lockedForMe);
   // An inline database opened alone heads itself under its own lock, as a full page under its page's (databaseHeadLock.ts).
   const headLocked = useInlineDatabaseHeadLocked(inlineDatabasePage);
   useAppFileEditAccess(page.id, !readOnly, !verifyHeld && Boolean(lockedForMe));
@@ -271,7 +271,10 @@ export function PageView({
   const viewBlockFullPage: InlineDatabasePage | undefined = !inlineDatabasePage && viewBlockPage ? {
     blockId: "", title: page.title, viewBlock: true, windowTitle: page.title, placeholder: untitledPageDisplayTitle(page),
     icon: pageIcon, cover: page.cover ?? "", coverPosition: page.coverPosition ?? 50, href: "",
-    onTitleChange: nameWrite ? (title, spans) => nameTypedForPage(page, title, spans as TextSpan[] | undefined, nameWrite(title, (spans ?? []) as TextSpan[]), onPageChange) : (title) => void onTitleChange(title),
+    onTitleChange: nameWrite ?
+      (title, spans) => nameTypedForPage(page, title, spans as TextSpan[] | undefined,
+        nameWrite(title, (spans ?? []) as TextSpan[]), onPageChange) :
+      (title) => void onTitleChange(title),
     onIconChange: (icon) => void onPresentationChange(icon),
   } : undefined;
   const fullPageHead = linkedPage ?? viewBlockFullPage;
@@ -379,11 +382,15 @@ export function PageView({
             : linkedPage ? { id: page.id, title: windowTitle, linked: true }
               : { id: databaseDescription.source.id, title: databaseDescription.source.title }) : undefined}
           inlineDatabase={inlineDatabasePage?.blockId}
-          trailingCrumb={inlineDatabasePage ? {
-            label: windowTitle,
-            icon: inlineDatabasePage.icon,
-            href: inlineDatabasePage.href,
-          } : undefined}
+          trailingCrumb={inlineDatabasePage ? { label: windowTitle, icon: inlineDatabasePage.icon, href: inlineDatabasePage.href } : undefined}
+          // Its "인증됨" after its path, as Notion's: a database opened alone has its own (useDatabaseVerification).
+          verifiedMark={publicReadOnly || !session ? undefined : !inlineDatabasePage ? (
+            <PageVerifiedBadge page={page} session={session} organizationId={organizationId}
+              readOnly={verifyHeld} inTrash={inTrash} onChange={(change) => onPageChange?.({ ...page, ...change })} />
+          ) : databaseVerification && !databaseVerification.failed ? (
+            <PageVerifiedBadge page={databaseVerification.fields} session={session} organizationId={organizationId}
+              readOnly={readOnly} inTrash={inTrash} onChange={databaseVerification.onChange} />
+          ) : undefined}
           onTrashChange={onTrashChange}
           onImport={onImport}
           readDocumentStats={readDocumentStats}
@@ -472,13 +479,7 @@ export function PageView({
               ) : undefined) : session && !readOnly && databaseVerification && !databaseVerification.failed ? (
                 <PageVerifyControl page={databaseVerification.fields} session={session} onChange={databaseVerification.onChange} />
               ) : undefined}
-              verifiedBadge={fullPageHead ? (!publicReadOnly && session ? (
-                <PageVerifiedBadge page={page} session={session} organizationId={organizationId}
-                  readOnly={readOnly} onChange={(change) => onPageChange?.({ ...page, ...change })} />
-              ) : undefined) : session && databaseVerification && !databaseVerification.failed ? (
-                <PageVerifiedBadge page={databaseVerification.fields} session={session} organizationId={organizationId}
-                  readOnly={readOnly} onChange={databaseVerification.onChange} />
-              ) : session && databaseVerification?.failed ? (
+              verificationNote={!fullPageHead && session && databaseVerification?.failed ? (
                 <ReadFailed message={t("pageHeader:verify.loadFailed")} onRetry={databaseVerification.retry} />
               ) : undefined} />
           ) : <PageHeader
@@ -509,10 +510,6 @@ export function PageView({
             verifyControl={session && !verifyHeld ? (
               <PageVerifyControl page={page} session={session}
                 onChange={(change) => onPageChange?.({ ...page, ...change })} />
-            ) : undefined}
-            verifiedBadge={!publicReadOnly && session ? (
-              <PageVerifiedBadge page={page} session={session} organizationId={organizationId}
-                readOnly={readOnly} onChange={(change) => onPageChange?.({ ...page, ...change })} />
             ) : undefined}
             backlinks={!publicReadOnly && session && pages ? (
               <PageHeaderBacklinks

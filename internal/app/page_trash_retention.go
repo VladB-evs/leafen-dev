@@ -214,6 +214,10 @@ func retirePageTrash(app core.App, rooms workspaceRoomInvalidator, now time.Time
 		if errors.Is(err, errPageTrashRetentionNotDue) {
 			return true, sql.NullInt64{}, nil
 		}
+		// A store busy or unavailable is no change under way to wait an hour for: the turn waits and comes again.
+		if storePassing(err) {
+			return true, sql.NullInt64{}, err
+		}
 		if err != nil {
 			return true, sql.NullInt64{}, waitPageTrashRetention(app, candidate.PageID, candidate.TrashedAt, nowMillis, err)
 		}
@@ -231,6 +235,9 @@ func retirePageTrash(app core.App, rooms workspaceRoomInvalidator, now time.Time
 	}
 	for advance := 0; advance < pageTrashRetentionAdvancesPerTurn; advance++ {
 		advanced, err := advancePagePermanentDelete(app, job.ID)
+		if storePassing(err) {
+			return true, sql.NullInt64{}, err
+		}
 		if err != nil {
 			return true, sql.NullInt64{}, stopPageTrashRetention(app, job.ID, nowMillis, err)
 		}

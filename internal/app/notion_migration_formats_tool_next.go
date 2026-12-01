@@ -36,9 +36,10 @@ func notionMigrationFormatsToolOutput(
 			"it goes on there. " + stillReading
 	case reader.ReadAt == 0:
 		output.Next = "No reading yet: the settings reading the one question explained goes in the person's Notion. " + notionMigrationLiveWords + ". " +
-			"reader_page is Leafen's page for it, opened in the browser the token came from, theirs or the agent's own; its one button opens Notion in a new tab (they log in once if it asks). " +
-			"In that Notion tab, reader_start — a line, with a browser tool's JavaScript — takes the reader from Leafen's page and runs it (`reader` is the same reader whole, " +
-			"for a tab opened otherwise); it tells Leafen how far it is whatever Leafen's address, and answers once the tab has gone to Leafen and back, " +
+			"reader_page is Leafen's page for it, opened in the browser the token came from, theirs or the agent's own; its one button opens Notion in a new tab, or in that same tab in a browser that opens none (they log in once if it asks). " +
+			"In that Notion tab, reader_start — a line, with a browser tool's JavaScript — takes the reader Leafen's page handed the tab and runs it (`reader` is the same reader whole, " +
+			"for a tab opened otherwise; it runs only Leafen's own reader, and if it says there is none or another, nothing ran — the tab left the page it opened at, to log in or reloaded, or came from elsewhere: open it with the button again); " +
+			"in a new tab it tells Leafen how far it is whatever Leafen's address, in the same tab only to an https one, and it answers once the tab has gone to Leafen and back, " +
 			"and this tool then answers with read — the same reader until then. " +
 			stillReading + " Without a browser to run it in, the run goes on without it and lists what it couldn't match."
 	default:

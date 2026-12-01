@@ -27,19 +27,21 @@ import (
 
 // trashedPageTreeCTE names, for a WITH clause, a workspace's pages in the
 // trash and the pages under them as [[trashed_tree]], each once with when it
-// went there in milliseconds: a page sent there on its own from its own
-// time, a page under it from the time of the page above it.
+// went there in milliseconds and who sent it: a page sent there on its own
+// from its own time, by its last editor as the app names a page's, a page
+// under it from the time of the page above it, by that page's.
 func trashedPageTreeCTE() string {
-	return `RECURSIVE [[trashed_tree]]([[id]], [[deleted_at]]) AS (
+	return `RECURSIVE [[trashed_tree]]([[id]], [[deleted_at]], [[deleted_by]]) AS (
 			SELECT [[trashed_page]].[[id]],
-				CAST(ROUND((julianday([[trashed_page]].[[trashed_at]]) - 2440587.5) * 86400000) AS INTEGER)
+				CAST(ROUND((julianday([[trashed_page]].[[trashed_at]]) - 2440587.5) * 86400000) AS INTEGER),
+				[[trashed_page]].[[last_edited_by]]
 			FROM {{leafen_pages}} AS [[trashed_page]]
 			WHERE [[trashed_page]].[[workspace]] = {:workspaceId} AND [[trashed_page]].[[in_trash]] = 1
 				AND [[trashed_page]].[[trashed_at]] != '' AND [[trashed_page]].[[deletion_job_id]] = ''
 				AND [[trashed_page]].[[data_source_id]] = ''
 			UNION
 			-- A page under it sent to the trash on its own lists from its own time.
-			SELECT [[child]].[[id]], [[trashed_tree]].[[deleted_at]] FROM [[trashed_tree]]
+			SELECT [[child]].[[id]], [[trashed_tree]].[[deleted_at]], [[trashed_tree]].[[deleted_by]] FROM [[trashed_tree]]
 			CROSS JOIN {{leafen_pages}} AS [[child]] ON [[child]].[[parent_id]] = [[trashed_tree]].[[id]]
 			WHERE [[child]].[[data_source_id]] = '' AND [[child]].[[in_trash]] = 0 AND [[child]].[[deletion_job_id]] = ''
 		)`
@@ -124,8 +126,9 @@ func restoreDatabaseFromTrashedPage(
 
 // deleteDatabaseInTrashedPageForever takes the database's block out of the
 // page in the trash, which keeps it as a deleted database
-// (deleted_databases.go), and deletes that forever in the same change; one
-// another database relates to stays where it is.
+// (deleted_databases.go), and deletes that for good, into its 30 days, in the
+// same change (database_deletion_hold.go); one another database relates to
+// stays where it is.
 func deleteDatabaseInTrashedPageForever(
 	event *core.RequestEvent, ygo *pocketBaseYgoPersistence, userID string, item trashedDatabaseContainer,
 ) error {
@@ -153,7 +156,7 @@ func deleteDatabaseInTrashedPageForever(
 				if err != nil {
 					return err
 				}
-				return purgeDeletedDatabase(txApp, stored)
+				return holdTrashedDatabase(txApp, stored.BlockID, userID, "database-trash-delete:"+stored.BlockID)
 			},
 		},
 	)

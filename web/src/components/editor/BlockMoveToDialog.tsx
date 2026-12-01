@@ -97,8 +97,8 @@ export function BlockMoveToDialog({
   title?: string;
   /** The search field's prompt, for a choice other than moving blocks. */
   placeholder?: string;
-  /** Whether the page holding the block is a choice: always, never, or before a search (pageMoveDialogModel). */
-  sourcePage?: "always" | "browsing" | "never";
+  /** Whether the page holding the block is a choice: always, never, in the tree alone, or before a search (pageMoveDialogModel). */
+  sourcePage?: "always" | "browsing" | "tree" | "never";
   /**
    * Notion's picker of a page to put something on (its file preview's
    * "페이지에 추가", seen 2026-11-06): the page it is on comes first, tagged
@@ -239,7 +239,9 @@ export function BlockMoveToDialog({
       childrenOf: (destination) => blockMoveTreeChildren(destination, input) }) };
     // The paths read so far place them again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [databaseMoving, intoItems, databasePages, editRefused, expanded, inlineDatabases, movedToPageIds, movingPageKey, place, places, query, recentPageIds, searchablePagesById, searching, shown, sharedPageIds, sourcePage, sourcePageId, t, unavailable, workspaceId, pathsRead]);
+  }, [databaseMoving, intoItems, databasePages, editRefused, expanded, inlineDatabases, movedToPageIds, movingPageKey, place,
+    places, query, recentPageIds, searchablePagesById, searching, shown, sharedPageIds, sourcePage, sourcePageId, t, unavailable,
+    workspaceId, pathsRead]);
   const destinations = useMemo(() => rows.flatMap((row) => (
     row.kind === "option" && row.destination.type === "page" ? [{ key: row.key, destination: row.destination }] : []
   )), [rows]);

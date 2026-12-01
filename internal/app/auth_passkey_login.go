@@ -122,7 +122,9 @@ func finishPasskeyLogin(event *core.RequestEvent) error {
 	err = event.App.RunInTransaction(func(tx core.App) error {
 		replay := replayIdentity
 		row := storedPasskey{}
-		err := tx.DB().NewQuery(`SELECT [[id]], [[user_id]], [[rp_id]], [[credential_json]], [[created_at]], [[last_used_at]] FROM {{leafen_passkeys}} WHERE [[id]] = {:id} AND [[rp_id]] = {:rp}`).Bind(dbx.Params{"id": id, "rp": capability.RPID}).One(&row)
+		err := tx.DB().NewQuery(`SELECT [[id]], [[user_id]], [[rp_id]], [[credential_json]], [[created_at]],` +
+			` [[last_used_at]] FROM {{leafen_passkeys}} WHERE [[id]] = {:id} AND [[rp_id]] = {:rp}`).
+			Bind(dbx.Params{"id": id, "rp": capability.RPID}).One(&row)
 		if errors.Is(err, sql.ErrNoRows) {
 			return errPasskeyInvalid
 		}
@@ -145,7 +147,8 @@ func finishPasskeyLogin(event *core.RequestEvent) error {
 			return err
 		}
 		var receiptOwner string
-		err = tx.DB().NewQuery(`SELECT [[owner_id]] FROM {{leafen_auth_sessions}} WHERE [[request_id]] = {:request} AND [[request_id]] GLOB 'passkey-login:*' LIMIT 1`).Bind(dbx.Params{"request": replay.RequestID}).Row(&receiptOwner)
+		err = tx.DB().NewQuery(`SELECT [[owner_id]] FROM {{leafen_auth_sessions}} WHERE [[request_id]] = {:request}` +
+			` AND [[request_id]] GLOB 'passkey-login:*' LIMIT 1`).Bind(dbx.Params{"request": replay.RequestID}).Row(&receiptOwner)
 		if err == nil {
 			if receiptOwner != user.Id {
 				return errPasskeyInvalid
@@ -204,7 +207,9 @@ func finishPasskeyLogin(event *core.RequestEvent) error {
 		if errors.Is(err, errLoginVerificationRequired) {
 			failure.Status, failure.Code, failure.Message = http.StatusForbidden, errorCodeEmailVerificationRequired, "Email verification required."
 		}
-		return recordRejectedAuthAttemptWithCause(event, ownerID, "", authAuditMethodPasskeySignin, authAuditPhaseVerify, failure.Status, failure.Code, failure.Message, "auth.passkey", failure.Stage, failure.CauseCode, err)
+		return recordRejectedAuthAttemptWithCause(event, ownerID, "", authAuditMethodPasskeySignin,
+			authAuditPhaseVerify, failure.Status, failure.Code, failure.Message, "auth.passkey",
+			failure.Stage, failure.CauseCode, err)
 	}
 	if ticket.AppReturn.Address != "" {
 		result, err := passkeyAppCompletion(event.App, ticket, response, ownerTokenKeyHash)

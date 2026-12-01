@@ -4,10 +4,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Search } from "@/icons/leafen";
 import { confirmAction } from "@/components/ConfirmActionDialog";
-import type { TeamspaceMember, TeamspaceMemberRole } from "@/teamspaceWire.generated";
+import type { TeamspaceMember, TeamspaceMemberRole, TeamspacePageRole } from "@/teamspaceWire.generated";
 import { TeamspaceInviteDialog } from "./TeamspaceInviteDialog";
 import { TeamspaceRoleMenu } from "./TeamspaceRoleMenu";
 import { teamspaceOwnerDropQuestion, teamspaceRemoveMemberQuestion } from "./teamspaceLeaveQuestion";
+import { teamspacePageRoleQuestion } from "./TeamspaceMemberPageRoleMenu";
 import { teamspacePrivilegedQuestion } from "./teamspacePrivilegedQuestion";
 import type { TeamspaceDialogController } from "./useTeamspaceDialog";
 import styles from "./TeamspaceMembers.module.css";
@@ -51,6 +52,16 @@ export function TeamspaceMembersView({ controller, initialInvite = false, onLeav
   // Roles and removals are its owners' — not a restricted owner's, who changes no one's place
   // (membersLocked, the server's decision; Notion's offers them and refuses, seen 2026-11-18).
   const changesMembers = canManageSelected && !selected.membersLocked;
+  const ownerCount = members.filter((member) => member.role === "owner").length || selected.summary.ownerCount;
+  // No one leaves a default teamspace, and a teamspace keeps an owner (the server's refusals): "제거"
+  // and the last owner's "팀스페이스 멤버" stay dimmed, saying why beside them — on the only owner's
+  // own row, in a default teamspace or another, that another owner is needed first (Notion's, seen
+  // 2026-12-01 in Chrome, two tabs at different times).
+  const lastOwner = (member: TeamspaceMember) => member.role === "owner" && ownerCount < 2;
+  const removeLocked = (member: TeamspaceMember, you: boolean) => lastOwner(member) && you ? t("manageSection.leaveOnlyOwner")
+    : selected.isDefault ? t("memberList.removeDefault") : lastOwner(member) ? t("error.lastOwner") : undefined;
+  const demoteLocked = (member: TeamspaceMember, you: boolean) => !lastOwner(member) ? undefined
+    : t(you ? "memberList.demoteOnlyOwner" : "error.lastOwner");
   const normalized = query.trim().toLocaleLowerCase();
   const rank = (member: TeamspaceMember) => (member.role === "owner") === ownersFirst ? 0 : 1;
   const shown = (normalized ? members.filter((member) => controller.memberLabel(member).toLocaleLowerCase().includes(normalized)) : members)
@@ -65,6 +76,12 @@ export function TeamspaceMembersView({ controller, initialInvite = false, onLeav
     }
     if (you && member.role === "owner" && role !== "owner" && !await confirmAction(teamspaceOwnerDropQuestion())) return;
     void controller.updateMember(member, role, t("notice.memberUpdated"));
+  }
+
+  // A member's own role on the teamspace's pages, after Notion's question; the members' own gives them that again.
+  async function changePageRole(member: TeamspaceMember, role: TeamspacePageRole) {
+    if (!selected || !await confirmAction(teamspacePageRoleQuestion(controller.memberLabel(member)))) return;
+    void controller.updateMember(member, "member", t("notice.memberUpdated"), role === selected.memberPageRole ? undefined : role);
   }
 
   async function remove(member: TeamspaceMember, you: boolean) {
@@ -87,7 +104,6 @@ export function TeamspaceMembersView({ controller, initialInvite = false, onLeav
           {t("memberList.add")}
         </button> : null}
       </div>
-      {selected.isDefault ? <p className={styles.muted}>{t("defaultMembers")}</p> : null}
       {/* A search that finds no one keeps only the table's top rule and says so under it, its
           "이름 / 역할" head gone, as Notion's (2026-11-19, its Korean and English screens). */}
       <div className={styles.table} role="table" aria-label={t("members")}>
@@ -130,7 +146,10 @@ export function TeamspaceMembersView({ controller, initialInvite = false, onLeav
                   <TeamspaceRoleMenu value={member.role} disabled={busy} label={t("memberList.roleMenu", { name: label })} rolesLocked={!changesMembers}
                     openRole={you && workspaceAdmin && member.principalType === "user" ? "owner" : undefined}
                     onChange={(role) => void changeRole(member, role, you)}
-                    onRemove={() => void remove(member, you)} removeDisabled={selected.isDefault} />
+                    onRemove={() => void remove(member, you)} removeLocked={removeLocked(member, you)}
+                    demoteLocked={demoteLocked(member, you)}
+                    pageRole={changesMembers && member.role === "member" ? { own: member.pageRole ?? "", floor: selected.memberPageRole,
+                      onChoose: (role) => void changePageRole(member, role) } : undefined} />
                 ) : <span className={styles.roleFixed}>{t(member.role === "owner" ? "memberList.ownerRole" : "memberList.memberRole")}</span>}
               </span>
             </div>

@@ -61,12 +61,16 @@ func fillPageHistoryDatabaseTableRows(
 	// the row index up to the limit; their creation time is read after (+),
 	// or SQLite, which keeps no statistics, takes the index by creation time
 	// and sorts every row of the source.
+	// Whether each had come back from trash by then, which a version that
+	// brings it back marks as the row alone (the web's pageHistoryChanges.ts).
 	rows := []struct {
 		ID         string `db:"id"`
 		HasContent bool   `db:"has_content"`
+		Returned   bool   `db:"returned"`
 	}{}
 	if err := app.DB().NewQuery(`
-		SELECT [[row]].[[id]], COALESCE(` + pageHasContentSQL + `, 0) AS [[has_content]]
+		SELECT [[row]].[[id]], COALESCE(` + pageHasContentSQL + `, 0) AS [[has_content]],
+			` + databaseRowBackByAtSQL("[[row]].[[id]]") + ` AS [[returned]]
 		FROM {{leafen_database_rows}} AS [[row]]
 		LEFT JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[row]].[[id]]
 		LEFT JOIN {{leafen_database_row_trash}} AS [[trash]] ON [[trash]].[[row_id]] = [[row]].[[id]]
@@ -98,6 +102,7 @@ func fillPageHistoryDatabaseTableRows(
 		}
 		database.Rows = append(database.Rows, pageHistoryDatabaseRowWire{
 			ID: row.ID, Values: state.Values, Icon: state.Icon, IconType: state.IconType, HasContent: row.HasContent,
+			Returned: row.Returned,
 		})
 	}
 	return nil

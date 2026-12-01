@@ -17,10 +17,6 @@ var notionViewChartTypes = map[string]string{"column": "bar", "bar": "horizontal
 // 2026-10-05) and brown, which charts made before kept.
 var notionViewChartColorThemes = []string{"auto", "colorful", "gray", "brown", "orange", "yellow", "green", "blue", "purple", "teal", "pink", "red"}
 
-// notionViewCardPreviews are the official card cover types a native board or
-// gallery shows from the page itself rather than from a property.
-var notionViewCardPreviews = map[string]string{"page_cover": "__page_cover", "page_content": "__page_content"}
-
 func notionViewGroupType(officialType string) (string, map[string]any) {
 	switch officialType {
 	case "select", "multi_select", "relation", "checkbox", "title", "url", "email", "phone_number":
@@ -191,18 +187,8 @@ func (scope notionViewFilterScope) officialViewConfiguration(viewType string, co
 				configuration["sub_group_by"] = scope.withEmptyGroupsHidden(group, viewType, subGroup, settings, true)
 			}
 		}
-		if cover, ok := text("coverProperty"); ok {
-			if scope.lists(cover) {
-				configuration["cover"] = map[string]any{"type": "property", "property_id": scope.viewID(cover)}
-			}
-			for official, native := range notionViewCardPreviews {
-				if cover == native {
-					configuration["cover"] = map[string]any{"type": official}
-				}
-			}
-			if cover == "__none" {
-				delete(configuration, "cover")
-			}
+		if cover, shown := scope.officialViewCover(viewType, config); shown {
+			configuration["cover"] = cover
 		}
 		if size, ok := text("cardSize"); ok {
 			configuration["cover_size"] = size
@@ -711,42 +697,5 @@ func (scope notionViewFilterScope) applyOfficialViewProperties(value any, config
 	}
 	config["propertyWidths"] = widths
 	delete(config, "visibleProperties")
-	return nil
-}
-
-func applyOfficialViewCover(scope notionViewFilterScope, field string, value any, config map[string]any) error {
-	switch field {
-	case "cover_size":
-		if value != "small" && value != "medium" && value != "large" {
-			return notionViewFieldCheck(false, field)
-		}
-		config["cardSize"] = value
-	case "cover_aspect":
-		if value != "contain" && value != "cover" {
-			return notionViewFieldCheck(false, field)
-		}
-		config["fitImage"] = value == "contain"
-	case "cover":
-		cover, _ := value.(map[string]any)
-		coverType, _ := cover["type"].(string)
-		// A property cover naming no property shows the page's content, as
-		// Notion's API reads it back (seen 2026-11-12: a board's and a
-		// gallery's {type: property}, and one with property_id "").
-		if id, _ := cover["property_id"].(string); coverType == "property" && id == "" {
-			coverType = "page_content"
-		}
-		if native, page := notionViewCardPreviews[coverType]; page {
-			config["coverProperty"] = native
-			return nil
-		}
-		if coverType != "property" {
-			return notionViewFilterInvalid("only page_cover, page_content and property covers are supported")
-		}
-		id, err := scope.viewPropertyReference(cover["property_id"], nil)
-		if err != nil {
-			return err
-		}
-		config["coverProperty"] = id
-	}
 	return nil
 }

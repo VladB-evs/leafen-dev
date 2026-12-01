@@ -18,14 +18,19 @@ import (
 // again (loadDatabaseAddress), as Notion opens a source database whose block
 // is in the trash (seen 2026-11-30 in Chrome, two tabs at two times). Before,
 // none was found: each of those opened its page without it, and once it
-// opened, its header said its verification couldn't be read.
+// opened, its header said its verification couldn't be read. Its mentions
+// stand by the page it left, by the same record (mcpDatabaseHolderPageIDRead),
+// so a reader who may open that page reads them by its name and in the trash,
+// as its preview says; they read "찾을 수 없음" before, and a search or an
+// agent read them so, where one whose block is in the trash reads closed.
 
 // deletedDatabaseAddressRecord is a deleted database its block's ID names
 // and its page, for its address to open it alone there; empty for none.
 func deletedDatabaseAddressRecord(app core.App, blockID string) (databaseAddressFound, error) {
 	found := databaseAddressFound{}
 	err := app.DB().NewQuery(`
-		SELECT [[block_id]] AS [[id]], [[page_id]] FROM {{leafen_deleted_databases}} WHERE [[block_id]] = {:blockId} LIMIT 1
+		SELECT [[block_id]] AS [[id]], [[page_id]] FROM {{leafen_deleted_databases}}
+		WHERE [[block_id]] = {:blockId} AND NOT ` + deletionHeldSQL("[[block_id]]") + ` LIMIT 1
 	`).Bind(dbx.Params{"blockId": blockID}).One(&found)
 	if errors.Is(err, sql.ErrNoRows) {
 		return databaseAddressFound{}, nil
@@ -49,7 +54,7 @@ func deletedDatabaseMentionPlace(app core.App, blockID string) (databaseMentionP
 			1 AS [[gone]]
 		FROM {{leafen_deleted_databases}} [[deleted]]
 		JOIN {{leafen_pages}} [[page]] ON [[page]].[[id]] = [[deleted]].[[page_id]]
-		WHERE [[deleted]].[[block_id]] = {:blockId}
+		WHERE [[deleted]].[[block_id]] = {:blockId} AND NOT ` + deletionHeldSQL("[[deleted]].[[block_id]]") + `
 			AND +[[page]].[[workspace]] = [[deleted]].[[workspace_id]]
 			AND +[[page]].[[notion_import_staging]] = 0
 		LIMIT 1

@@ -37,7 +37,7 @@ func listPropertyDiscussions(event *core.RequestEvent) error {
 	if err != nil {
 		return commentAPIError(event, err, persistentReadComment)
 	}
-	rows, err := readRowDiscussionCounts(event.App, user.Id, pageID)
+	rows, err := readRowCommentCounts(event.App, user.Id, pageID)
 	if err != nil {
 		return commentAPIError(event, err, persistentReadComment)
 	}
@@ -88,19 +88,30 @@ func readOpenWordDiscussions(app core.App, readerID, pageID string) ([]string, e
 	return threads, nil
 }
 
-// readRowDiscussionCounts counts the open discussions on each row as a page,
-// not on one of its values, leaving out rows the reader can't see: a row with
-// any shows their number beside its title, as Notion's does.
-func readRowDiscussionCounts(app core.App, readerID, pageID string) ([]rowDiscussionCount, error) {
+// readRowCommentCounts counts the comments, replies too, in the open
+// discussions on each row as a page, not on one of its values, leaving out
+// rows the reader can't see: a row with any shows their number beside its
+// title, as Notion's does (seen 2026-12-01: one discussion of three comments
+// shows 3, two of one comment each 2, a comment on a value none, and a
+// resolved discussion takes its comments away).
+func readRowCommentCounts(app core.App, readerID, pageID string) ([]rowDiscussionCount, error) {
 	found := []struct {
 		RowID    string `db:"row_id"`
 		SourceID string `db:"source_id"`
 		Count    int    `db:"count"`
 	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[comment]].[[target_id]] AS [[row_id]], [[row]].[[data_source_id]] AS [[source_id]], COUNT(*) AS [[count]]
+		WITH [[replies]] AS (
+			SELECT [[reply]].[[parent_id]] AS [[thread_id]], COUNT(*) AS [[count]]
+			FROM {{leafen_comments}} [[reply]]
+			WHERE [[reply]].[[page_id]] = {:page} AND COALESCE([[reply]].[[parent_id]], '') <> ''
+			GROUP BY [[reply]].[[parent_id]]
+		)
+		SELECT [[comment]].[[target_id]] AS [[row_id]], [[row]].[[data_source_id]] AS [[source_id]],
+			SUM(1 + COALESCE([[replies]].[[count]], 0)) AS [[count]]
 		FROM {{leafen_comments}} [[comment]]
 		JOIN {{leafen_database_rows}} [[row]] ON [[row]].[[id]] = [[comment]].[[target_id]]
+		LEFT JOIN [[replies]] ON [[replies]].[[thread_id]] = [[comment]].[[id]]
 		WHERE [[comment]].[[page_id]] = {:page} AND [[comment]].[[target_kind]] = {:kind}
 			AND COALESCE([[comment]].[[parent_id]], '') = '' AND [[comment]].[[resolved]] = 0
 			AND json_extract([[comment]].[[body_json]], '$.propertyId') IS NULL

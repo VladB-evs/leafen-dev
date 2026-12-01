@@ -382,7 +382,7 @@ export function createNativePageMutationOutboxBrowser<TResult>(options: {
       const result = await openingOrServer();
       if (result.kind !== "ready") return;
       // One another writer's turn sent already is answered, not kept again.
-      if (!(await result.owner.keepGraph(input))) tracker.settle(input);
+      if (!(await result.owner.keepGraph(input, true))) tracker.settle(input);
       leaving.noLongerOnItsWay(input.mutationId);
     },
     // Kept, a page's settings change stays on its way until admitAndSendMetadata hears it answered: as the page goes, the
@@ -392,7 +392,7 @@ export function createNativePageMutationOutboxBrowser<TResult>(options: {
       leaving.nowOnItsWay({ kind: "metadata", input });
       if (pageLeaving()) return;
       const result = await openingOrServer();
-      if (result.kind === "ready") await result.owner.keepMetadata(input);
+      if (result.kind === "ready") await result.owner.keepMetadata(input, true);
     },
     async admitAndSendMetadata(input, signal) {
       // The lists' cached copy shows the page as it was until the answer is kept there (cacheStaleness).
@@ -409,7 +409,7 @@ export function createNativePageMutationOutboxBrowser<TResult>(options: {
       const result = await openingOrServer();
       if (result.kind !== "ready") return false;
       // Made already by another writer's turn, it isn't kept again: its sending hears the answer.
-      if (!(await result.owner.keepPageCreation(input))) return false;
+      if (!(await result.owner.keepPageCreation(input, true))) return false;
       tracker.creationKept(input.pageId);
       return true;
     },

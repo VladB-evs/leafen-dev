@@ -64,7 +64,6 @@
     "defaultRequired": "Um espaço de trabalho tem de manter pelo menos um espaço de equipa predefinido.",
     "conflict": "O espaço de equipa foi alterado entretanto. Verifique e tente novamente."
   },
-  "defaultMembers": "Todas as pessoas do espaço de trabalho estão no espaço de equipa predefinido, pelo que ninguém pode ser removido dele.",
   "memberList": {
     "search": "Pesquisar membros",
     "add": "Adicionar membros",
@@ -75,6 +74,15 @@
     "memberRole": "Membro do espaço de equipa",
     "memberRoleDescription": "Abre as páginas do espaço de equipa, mas não altera as definições.",
     "remove": "Remover",
+    "removeDefault": "Não é possível remover membros de um espaço de equipa predefinido.",
+    "demoteOnlyOwner": "Torne outra pessoa proprietária antes de descer a membro",
+    "pageRole": "Acesso a páginas",
+    "pageRoleTip": "Define o que esta pessoa pode fazer em todas as páginas do espaço de equipa.",
+    "pageRoleMenu": "Acesso a páginas da pessoa",
+    "pageRoleDefault": "Predefinido",
+    "pageRoleBelow": "Nenhum membro pode ter menos do que os membros do espaço de equipa. Reduza primeiro o acesso dos membros para poder atribuir este.",
+    "customRole": "Personalizado",
+    "pageRoleQuestion": "Alterar o acesso de {{name}} às páginas do espaço de equipa?",
     "removeQuestion": "Remover {{name}} de {{teamspace}}?",
     "removeQuestionDetail": "As páginas do espaço de equipa cuja partilha está desassociada mantêm as suas próprias definições.",
     "dropOwnConfirm": "Deixar de ser proprietário deste espaço de equipa? Depois disso, deixa de poder editar as definições e as permissões.",
@@ -158,6 +166,7 @@
     "everyoneCreateTitle": "Permitir que todos os membros do espaço de trabalho criem espaços de equipa?",
     "confirm": "Confirmar"
   },
+  "pageRoleRaise": "Aumentar o acesso dos membros elimina o acesso individual daqueles que ficam abaixo. Continuar?",
   "roleRows": {
     "owner": "Proprietários do espaço de equipa",
     "member": "Membros do espaço de equipa",

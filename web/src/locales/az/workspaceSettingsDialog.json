@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Sorğu jurnalının saxlanma müddəti dəyişdi (gün)",
   "auditRequestLogSuccessfulUpdate": "Sorğu jurnalının uğurlu sorğuları dəyişdi",
   "auditReadLogUpdate": "Oxu jurnalı yandırıldı və ya söndürüldü",
+  "auditBackupsUpdate": "Planlı ehtiyat nüsxələr açıldı və ya bağlandı",
+  "auditBackupPlaceUpdate": "Ehtiyat nüsxə yeri dəyişdi",
+  "auditBackupScheduleUpdate": "Ehtiyat nüsxə cədvəli dəyişdi (tezlik · saxlanılan sayı)",
+  "auditBackupPasswordUpdate": "Ehtiyat nüsxə parolu təyin edildi və ya silindi",
   "auditSignInReturnUpdate": "Giriş yönləndirmə URI-si dəyişdirildi",
   "auditGitInstall": "Git serveri üçün git quraşdırması",
   "auditDetailChange": "Dəyişdi: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Yeni ad hələ saxlanmayıb. Saxlansın?",
   "workspaceNameLeaveSave": "Bəli",
   "workspaceNameLeaveDiscard": "Xeyr",
+  "workspaceUrlLeave": "Yeni iş sahəsi URL-i hələ saxlanmayıb. Saxlanılsın?",
   "workspaceNameHint_one": "İş sahəsinin adı ən çoxu {{count}} simvol ola bilər.",
   "workspaceNameHint_other": "İş sahəsinin adı ən çoxu {{count}} simvol ola bilər.",
   "workspaceIconHint": "Şəkil və ya emoji istifadə edin. O, yan paneldə və bildirişlərdə görünür.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} və daha çox tətbiq quraşdırma sorğusu",
   "requestsAppRowMore_other": "{{count}} və daha çox tətbiq quraşdırma sorğusu",
   "requestsAppRowDescription": "Serverin administratorları onları Server → Tətbiqlər bölməsində nəzərdən keçirib quraşdırır.",
-  "requestPage_view": "{{name}} “{{page}}” səhifəsinə baxış icazəsi istədi",
+  "requestPage_view": "{{name}} “{{page}}” səhifəsinə giriş icazəsi istədi",
   "requestPage_comment": "{{name}} “{{page}}” səhifəsinə şərh icazəsi istədi",
   "requestPage_edit": "{{name}} “{{page}}” səhifəsinə redaktə icazəsi istədi",
   "requestPage_full_access": "{{name}} “{{page}}” səhifəsinə tam giriş icazəsi istədi",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "İş sahəsi ayarları dəyişdirildi"
       },
+      "invite_link": {
+        "enable": "Dəvət linki aktivləşdirildi",
+        "disable": "Dəvət linki deaktivləşdirildi",
+        "reset": "Dəvət linki yenisi ilə əvəz edildi"
+      },
       "connection_policies": {
         "update": "Bağlantı siyasətləri dəyişdirildi"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Şəxsi giriş tokeni ləğv edildi"
     },
     "connection": {
+      "create": "Bağlantı əlavə edildi",
       "disconnect": "Bağlantı silindi",
       "request": "Bağlantı vasitəsilə dəyişiklik"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Hesabınızı bu iş sahəsindən çıxardıqda, öz səhifələriniz də daxil olmaqla onun məzmununa girişinizi itirirsiniz.",
   "memberLeaveConfirm": "Özünüzü bu iş sahəsindən çıxarmaq istəyirsiniz?",
   "memberLeaveDetail": "İş sahəsinin səhifələrinə girişinizi itirəcəksiniz. Sizinlə birbaşa paylaşılan səhifələr qonaq kimi paylaşılmağa davam edəcək.",
+  "guestLeaveDetail": "Bu iş sahəsində sizinlə paylaşılan bütün səhifələr artıq sizinlə paylaşılmayacaq.",
   "memberLeaveManaged": "Təşkilatınız bu iş sahəsində kimlərin olduğunu idarə edir. Çıxarılmağınız üçün administratora müraciət edin.",
   "memberLeaveAction": "Çıxar",
   "memberOwnerStays": "İş sahəsinin bir sahibi olur, buna görə hələ sahiblikdən imtina edə və ya iş sahəsini tərk edə bilməzsiniz.",

@@ -44,6 +44,7 @@ type storedAdministratorSettings struct {
 	MapAttribution           string `db:"map_attribution"`
 	MapAttributionURL        string `db:"map_attribution_url"`
 	UpdateCheckEnabled       bool   `db:"update_check_enabled"`
+	SponsorCreditEnabled     bool   `db:"sponsor_credit_enabled"`
 	SwitcherListsEnabled     bool   `db:"switcher_lists_enabled"`
 	ReadLogEnabled           bool   `db:"read_log_enabled"`
 	ServerName               string `db:"server_name"`
@@ -53,13 +54,14 @@ type storedAdministratorSettings struct {
 func loadAdministratorSettings(app core.App) (storedAdministratorSettings, error) {
 	settings := storedAdministratorSettings{}
 	err := app.DB().NewQuery(`
-		SELECT [[place_search_enabled]], [[place_search_config_cipher]], [[format_version]], [[revision]], [[signup_policy]], [[signup_contact]], [[member_add_policy]], [[smtp_enabled]], [[smtp_host]], [[smtp_port]],
+		SELECT [[place_search_enabled]], [[place_search_config_cipher]], [[format_version]], [[revision]], [[signup_policy]], [[signup_contact]],
+			[[member_add_policy]], [[smtp_enabled]], [[smtp_host]], [[smtp_port]],
 			[[smtp_username]], [[smtp_password_cipher]], [[smtp_tls_mode]], [[sender_name]],
 			[[sender_address]], [[require_email_verification]], [[google_enabled]],
 			[[google_client_id]], [[google_secret_cipher]], [[oidc_enabled]], [[oidc_name]],
 			[[oidc_issuer]], [[oidc_client_id]], [[oidc_secret_cipher]], [[oidc_scopes]],
 			[[map_tiles_enabled]], [[map_tile_url]], [[map_attribution]], [[map_attribution_url]],
-			[[update_check_enabled]], [[switcher_lists_enabled]], [[read_log_enabled]],
+			[[update_check_enabled]], [[sponsor_credit_enabled]], [[switcher_lists_enabled]], [[read_log_enabled]],
 			[[server_name]], (SELECT [[alias]] FROM {{leafen_server_identity}} WHERE [[id]] = 'current') AS [[server_alias]]
 		FROM {{leafen_server_settings}} WHERE [[id]] = 'default'
 	`).One(&settings)
@@ -113,6 +115,7 @@ func projectAdministratorSettings(app core.App, settings storedAdministratorSett
 		Map:           projectAdministratorMapSettings(settings),
 		PlaceSearch:   projectAdministratorPlaceSearch(app, settings),
 		Updates:       projectAdministratorUpdateSettings(app, settings),
+		SponsorCredit: projectAdministratorSponsorCreditSettings(settings),
 		SwitcherLists: administratorSwitcherListSettings{Enabled: settings.SwitcherListsEnabled},
 		ReadLog:       administratorReadLogSettings{Enabled: settings.ReadLogEnabled},
 		// What the update check and the map say when the server keeps to its network.
@@ -197,6 +200,10 @@ func updateAdministratorSettings(event *core.RequestEvent) error {
 		next.UpdateCheckEnabled = input.Updates.Enabled
 	}
 	checkNow := next.UpdateCheckEnabled && !current.UpdateCheckEnabled
+	next.SponsorCreditEnabled = current.SponsorCreditEnabled
+	if input.SponsorCredit != nil {
+		next.SponsorCreditEnabled = input.SponsorCredit.Enabled
+	}
 	next.SignupContact = current.SignupContact
 	if input.SignupContact != nil {
 		next.SignupContact = *input.SignupContact
@@ -236,7 +243,7 @@ func updateAdministratorSettings(event *core.RequestEvent) error {
 				[[oidc_secret_cipher]] = {:oidcSecretCipher}, [[oidc_scopes]] = {:oidcScopes},
 				[[map_tiles_enabled]] = {:mapTilesEnabled}, [[map_tile_url]] = {:mapTileUrl},
 				[[map_attribution]] = {:mapAttribution}, [[map_attribution_url]] = {:mapAttributionUrl},
-				[[update_check_enabled]] = {:updateCheckEnabled},
+				[[update_check_enabled]] = {:updateCheckEnabled}, [[sponsor_credit_enabled]] = {:sponsorCreditEnabled},
 				[[switcher_lists_enabled]] = {:switcherListsEnabled}, [[read_log_enabled]] = {:readLogEnabled}, [[server_name]] = {:serverName},
 				[[updated_at]] = {:updatedAt}
 			WHERE [[id]] = 'default' AND [[format_version]] = {:version} AND [[revision]] = {:revision}
@@ -296,7 +303,7 @@ func administratorSettingsParams(input administratorSettingsInput, next storedAd
 		"oidcClientId": next.OIDCClientID, "oidcSecretCipher": next.OIDCSecretCipher,
 		"oidcScopes": next.OIDCScopes, "mapTilesEnabled": next.MapTilesEnabled, "mapTileUrl": next.MapTileURL,
 		"mapAttribution": next.MapAttribution, "mapAttributionUrl": next.MapAttributionURL,
-		"updateCheckEnabled":   next.UpdateCheckEnabled,
+		"updateCheckEnabled": next.UpdateCheckEnabled, "sponsorCreditEnabled": next.SponsorCreditEnabled,
 		"switcherListsEnabled": next.SwitcherListsEnabled, "readLogEnabled": next.ReadLogEnabled,
 		"serverName": next.ServerName,
 		"updatedAt":  updatedAt, "version": input.Version, "revision": input.Revision,

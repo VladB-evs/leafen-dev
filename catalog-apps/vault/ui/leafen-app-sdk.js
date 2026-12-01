@@ -142,13 +142,11 @@ function channel(port, given) {
         openPage: async (pageId) => { await call("openPage", { pageId }); },
         openLink: (url) => call("openLink", { url }),
         notice: async (message) => { await call("notice", { message }); },
-        saveFile: async (data, options) => call("saveFile", {
-            bytes: data instanceof Blob ? await data.arrayBuffer() : data instanceof Uint8Array ? data.slice().buffer : data, ...options,
-        }),
+        saveFile: async (data, options) => call("saveFile", { bytes: await bytesOf(data), ...options }),
         setUnsaved: async (unsaved) => { await call("setUnsaved", { unsaved: unsaved === true }); },
-        printDocument: async (pdf) => {
-            await call("printDocument", { bytes: pdf instanceof Blob ? await pdf.arrayBuffer() : pdf instanceof Uint8Array ? pdf.slice().buffer : pdf });
-        },
+        printDocument: async (pdf) => { await call("printDocument", { bytes: await bytesOf(pdf) }); },
+        printPages: async (pages, options) => { await call("printPages", { pages, title: options?.title ?? "" }); },
+        downloadFile: async (data, name, options) => call("downloadFile", { bytes: await bytesOf(data), name, contentType: options?.contentType ?? "" }),
         importBundle: async (bundle) => { await call("importBundle", { bundle }); },
         onTheme: (listener) => listen(themeListeners, listener),
         onLocation: (listener) => listen(locationListeners, listener),
@@ -170,6 +168,10 @@ function channel(port, given) {
             waiting.clear();
         },
     };
+}
+// A file's bytes as the channel carries them.
+async function bytesOf(data) {
+    return data instanceof Blob ? data.arrayBuffer() : data instanceof Uint8Array ? data.slice().buffer : data;
 }
 function randomId() {
     return Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => byte.toString(16).padStart(2, "0")).join("");

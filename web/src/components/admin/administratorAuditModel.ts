@@ -37,6 +37,11 @@ const settingsFields: Record<string, string> = {
   google_return_address: "auditSignInReturnUpdate",
   oidc_return_address: "auditSignInReturnUpdate",
   git_install: "auditGitInstall",
+  // A backup schedule's save: its place by kind, its password by whether there is one (server_audit_backup_settings.go).
+  backups: "auditBackupsUpdate",
+  backup_place: "auditBackupPlaceUpdate",
+  backup_schedule: "auditBackupScheduleUpdate",
+  backup_password: "auditBackupPasswordUpdate",
 };
 
 // What a settings change's values are shown as.
@@ -49,6 +54,8 @@ const settingsValueKeys: Record<string, string> = {
   google_return_address: "auditDetailChange",
   oidc_return_address: "auditDetailChange",
   git_install: "auditDetailChange",
+  backup_place: "auditDetailChange",
+  backup_schedule: "auditDetailChange",
 };
 
 /** The catalog key that names what an audit event records. */

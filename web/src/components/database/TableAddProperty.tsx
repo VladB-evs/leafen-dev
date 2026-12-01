@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { placeAtPoint, popoverPlacementStyle, popoverRectOf, usePopoverPlacement } from "@/lib/popoverPlacement";
 import type { PropertyType } from "@/lib/types";
-import type { UniqueIdSource } from "@/lib/databaseUniqueIdState";
+import type { NewPropertySource } from "./tableAddPropertyModel";
 import { DotsHorizontal, Plus } from "../icons";
 import {
   TABLE_PROPERTY_TYPE_MENU_MAX_HEIGHT,
@@ -52,7 +52,7 @@ function revealInTable(cell: HTMLElement | null) {
 export function TableAddProperty({ onAdd, omit, idSource, onMore, labeled = false }: {
   onAdd(type: PropertyType, typedName: string, icon?: string): void;
   omit?: readonly PropertyType[];
-  idSource?: UniqueIdSource;
+  idSource?: NewPropertySource;
   /** With the title its only column, "+ 속성 추가" in words and no "⋯", as Notion's new table (seen 2026-10-24). */
   labeled?: boolean;
   /** Beside "+", Notion's "⋯" shows or hides the view's properties. */
@@ -163,7 +163,7 @@ export function TableNewPropertyBox({ at, element, omit, idSource, marker, onFin
   /** What it opens from, which a press on stays inside and whose reading direction it follows. */
   element(): HTMLElement | null;
   omit?: readonly PropertyType[];
-  idSource?: UniqueIdSource;
+  idSource?: NewPropertySource;
   marker: "data-table-add-property-menu" | "data-table-insert-property";
   onFinish(chosen: TableNewPropertyChoice | null): void;
 }) {

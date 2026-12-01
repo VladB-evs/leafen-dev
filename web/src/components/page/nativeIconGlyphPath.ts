@@ -191,7 +191,9 @@ export function walk(path: string, visit: (piece: Piece) => void) {
     last = upper;
     const to: Point = [x, y];
     // A smooth curve is written out whole, as the curve it is.
-    visit({ upper: upper === "S" ? "C" : upper === "T" ? "Q" : upper, values: absolute, from: upper === "M" ? to : from, to, ...(upper === "M" ? { turnsX: [], turnsY: [], along: NONE_ALONG, leaves: null, arrives: null } : shape ?? line(from, to)) });
+    visit({ upper: upper === "S" ? "C" : upper === "T" ? "Q" : upper, values: absolute, from: upper === "M" ? to : from, to,
+      ...(upper === "M" ? { turnsX: [], turnsY: [], along: NONE_ALONG, leaves: null, arrives: null } :
+        shape ?? line(from, to)) });
   }
 }
 

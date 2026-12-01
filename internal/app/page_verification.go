@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"net/http"
@@ -133,6 +134,9 @@ func writePageVerification(event *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
+		if err := refuseVerificationInTrash(txApp, event, target); err != nil {
+			return err
+		}
 		if err := applyVerification(txApp, user.Id, target, input, time.Now().UTC()); err != nil {
 			return err
 		}
@@ -140,9 +144,36 @@ func writePageVerification(event *core.RequestEvent) error {
 		return err
 	})
 	if err != nil {
+		// The trash answers as any page write it refuses does.
+		if pageWriteTrashRefusal(err) {
+			if answered, answerErr := answerPageWrite(event, user.Id, strings.TrimSpace(event.Request.PathValue("pageId")), err, false, "write-verification"); answered {
+				return answerErr
+			}
+		}
 		return wikiAPIError(event, err, "write-verification")
 	}
 	return event.JSON(http.StatusOK, wire)
+}
+
+// refuseVerificationInTrash keeps the verification of a page in the trash,
+// or under a page in it, and of a database in it, as it stands till it is
+// restored, as Notion's (seen 2026-11-30 in Chrome at 1440, two tabs: a
+// verified page moved to the trash showed no "인증 추가", and its "인증됨"
+// only said who verified it, with no menu to change it). A lock doesn't
+// keep it: a locked page's "인증됨" there took 인증 정보 제거, and its "인증
+// 추가" verified it again, the page staying locked.
+func refuseVerificationInTrash(app core.App, event *core.RequestEvent, target verificationTarget) error {
+	trashed, err := pageInTrashPath(app, strings.TrimSpace(event.Request.PathValue("pageId")))
+	if err == nil && !trashed && target.DataSourceID != "" {
+		trashed, err = dataSourceInTrash(app, target.DataSourceID)
+	}
+	if err != nil {
+		return err
+	}
+	if trashed {
+		return pageInTrashError()
+	}
+	return nil
 }
 
 type storedPageVerification struct {
@@ -178,8 +209,8 @@ func loadStoredVerification(app core.App, target verificationTarget) (storedPage
 }
 
 // loadVerification reads a verification and its owners in their order: a
-// page verified by its Verification property has its Owner values, another
-// page or a database those it names.
+// page verified by its Verification property has its Owner values as they
+// read (verificationOwnersAsRead), another page or a database those it names.
 func loadVerification(app core.App, target verificationTarget) (pageVerificationWire, error) {
 	pageID := target.PageID
 	stored, way, err := loadStoredVerification(app, target)
@@ -188,17 +219,18 @@ func loadVerification(app core.App, target verificationTarget) (pageVerification
 	}
 	owners := []pageVerificationOwner{}
 	if way.ByProperty {
+		value, readErr := verificationOwnersAsRead(context.Background(), app, pageID)
+		if readErr != nil {
+			return pageVerificationWire{}, readErr
+		}
 		err = app.DB().NewQuery(`
 			SELECT [[owner]].[[value]] AS [[user_id]], COALESCE([[user]].[[name]], '') AS [[name]],
 				COALESCE([[user]].[[email]], '') AS [[email]]
-			FROM {{leafen_database_row_values}} AS [[value]]
-			JOIN {{leafen_data_sources}} AS [[source]] ON [[source]].[[id]] = {:dataSourceId}
-			JOIN json_each(CASE WHEN json_valid([[value]].[[value]]) THEN [[value]].[[value]] ELSE '[]' END) AS [[owner]]
+			FROM json_each({:owners}) AS [[owner]]
 			LEFT JOIN {{users}} AS [[user]] ON [[user]].[[id]] = [[owner]].[[value]]
-			WHERE [[value]].[[row_id]] = {:pageId} AND [[value]].[[property_id]] = [[source]].[[wiki_owner_property_id]]
-				AND [[owner]].[[type]] = 'text'
+			WHERE [[owner]].[[type]] = 'text'
 			ORDER BY [[owner]].[[key]] LIMIT {:limit}
-		`).Bind(dbx.Params{"pageId": pageID, "dataSourceId": stored.DataSourceID, "limit": maxWikiOwnersPerPage}).All(&owners)
+		`).Bind(dbx.Params{"owners": value, "limit": maxWikiOwnersPerPage}).All(&owners)
 	} else {
 		err = app.DB().NewQuery(`
 			SELECT [[owner]].[[user_id]], COALESCE([[user]].[[name]], '') AS [[name]],

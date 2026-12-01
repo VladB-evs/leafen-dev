@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "የጥያቄ መዝገብ ማቆያ ጊዜ ተቀይሯል (ቀናት)",
   "auditRequestLogSuccessfulUpdate": "የጥያቄ መዝገብ ስኬታማ ጥያቄዎች ተቀይረዋል",
   "auditReadLogUpdate": "የንባብ መዝገብ በርቷል ወይም ጠፍቷል",
+  "auditBackupsUpdate": "የጊዜ ሰሌዳ ምትኬ ማብራት ወይም ማጥፋት",
+  "auditBackupPlaceUpdate": "የምትኬ ቦታ ተቀይሯል",
+  "auditBackupScheduleUpdate": "የምትኬ መርሐ ግብር ተቀይሯል (ክፍተት · የሚቆይ ብዛት)",
+  "auditBackupPasswordUpdate": "የመጠባበቂያ የይለፍ ቃል ተዘጋጅቷል ወይም ተወግዷል",
   "auditSignInReturnUpdate": "የመግቢያ ማዞሪያ URI ተቀይሯል",
   "auditGitInstall": "ለGit አገልጋይ የgit ጭነት",
   "auditDetailChange": "ተቀይሯል፦ {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "አዲሱ ስም ገና አልተቀመጠም። ያስቀምጡት?",
   "workspaceNameLeaveSave": "አዎ",
   "workspaceNameLeaveDiscard": "አይ",
+  "workspaceUrlLeave": "አዲሱ የስራ ቦታ URL ገና አልተቀመጠም። ያስቀምጡት?",
   "workspaceNameHint_one": "የስራ ቦታ ስም ቢበዛ {{count}} ቁምፊ ሊኖረው ይችላል።",
   "workspaceNameHint_other": "የስራ ቦታ ስም ቢበዛ {{count}} ቁምፊዎች ሊኖሩት ይችላል።",
   "workspaceIconHint": "ምስል ወይም ኢሞጂ ይጠቀሙ። በጎን አሞሌና በማሳወቂያዎች ይታያል።",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "መተግበሪያ ለመጫን {{count}} ወይም ከዚያ በላይ ጥያቄዎች",
   "requestsAppRowMore_other": "መተግበሪያዎችን ለመጫን {{count}} ወይም ከዚያ በላይ ጥያቄዎች",
   "requestsAppRowDescription": "የአገልጋዩ አስተዳዳሪዎች በአገልጋይ → መተግበሪያዎች ውስጥ ገምግመው ይጭኗቸዋል።",
-  "requestPage_view": "{{name}} ለ“{{page}}” የማየት መዳረሻ ጠይቀዋል",
+  "requestPage_view": "{{name}} የ“{{page}}” መዳረሻ ጠይቀዋል።",
   "requestPage_comment": "{{name}} ለ“{{page}}” የአስተያየት መዳረሻ ጠይቀዋል",
   "requestPage_edit": "{{name}} ለ“{{page}}” የማርትዕ መዳረሻ ጠይቀዋል",
   "requestPage_full_access": "{{name}} ለ“{{page}}” ሙሉ መዳረሻ ጠይቀዋል",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "የስራ ቦታ ቅንብሮች ተቀይረዋል"
       },
+      "invite_link": {
+        "enable": "የግብዣ አገናኝ በርቷል",
+        "disable": "የግብዣ አገናኝ ተዘግቷል",
+        "reset": "የግብዣ አገናኝ በአዲስ ተተክቷል"
+      },
       "connection_policies": {
         "update": "የግንኙነት ፖሊሲዎች ተቀይረዋል"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "የግል መዳረሻ ቶከን ተሽሯል"
     },
     "connection": {
+      "create": "ግንኙነት ተጨምሯል",
       "disconnect": "ግንኙነት ተወግዷል",
       "request": "በግንኙነት በኩል ለውጥ"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "መለያዎን ከዚህ የሥራ ቦታ ማስወገድ የራስዎን ገጾች ጨምሮ የይዘቱን መዳረሻ ያስወግዳል።",
   "memberLeaveConfirm": "ከዚህ የስራ ቦታ መውጣት ይፈልጋሉ?",
   "memberLeaveDetail": "የሥራ ቦታውን ገጾች መዳረሻ ያጣሉ። በቀጥታ ከእርስዎ ጋር የተጋሩ ገጾች እንደ እንግዳ ሆነው ይቆያሉ።",
+  "guestLeaveDetail": "በዚህ የስራ ቦታ ውስጥ ከእርስዎ ጋር የተጋሩ ገጾች ሁሉ ከእንግዲህ ከእርስዎ ጋር አይጋሩም።",
   "memberLeaveManaged": "ድርጅትዎ በዚህ ሥራ ቦታ ውስጥ ማን እንደሚገኝ ያስተዳድራል። እርስዎን እንዲያስወግድ አስተዳዳሪን ይጠይቁ።",
   "memberLeaveAction": "አስወግድ",
   "memberOwnerStays": "የሥራ ቦታ አንድ ባለቤት ብቻ ስላለው አሁን ሚናዎን መቀየር ወይም መውጣት አይችሉም።",

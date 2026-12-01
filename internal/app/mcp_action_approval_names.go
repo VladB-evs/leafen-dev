@@ -247,6 +247,7 @@ var mcpActionFieldNames = map[string]mcpWords{
 	"placeSearch.apiKeyId":    {"장소 검색 API 키 ID", "Place search API key ID"},
 	"placeSearch.clearConfig": {"저장된 장소 검색 공급자 설정 지우기", "Remove saved place search provider settings"},
 	"updates.enabled":         {"매일 새 버전 확인", "Check for new versions daily"},
+	"sponsorCredit.enabled":   {"후원 표시", "Sponsor credit"},
 	"switcherLists.enabled":   {"다른 리펜 서버에서 목록 보기", "Lists for other Leafen servers"}, "readLog.enabled": {"열람을 기록", "Record reads"},
 }
 

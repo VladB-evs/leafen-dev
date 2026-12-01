@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Zana za Uingizaji",
-    "description": "Huhamisha nafasi na madokezo kutoka zana nyingine hadi Leafen kupitia mpango na ripoti ya uhamishaji: faili zilizohamishwa nje za Confluence, Evernote, Logseq, SiYuan na Markdown.",
+    "description": "Huhamisha nafasi na noti kutoka zana nyingine kwenda Leafen kupitia mpango na ripoti ya uhamishaji: Confluence, Evernote, Logseq, SiYuan, hifadhi za Obsidian na matoleo ya Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Zana za Markdown",
-          "description": "Faili ya Markdown ya Bear, Joplin, Craft au Roam iliyohamishwa nje"
+          "description": "Hifadhi ya Obsidian, au matoleo ya Markdown ya Bear, Joplin, Craft au Roam"
         }
       }
     },

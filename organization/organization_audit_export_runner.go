@@ -47,6 +47,11 @@ func applyOrganizationAuditExportChunk(r *leafen.DurableJobRunner, ctx context.C
 	if err == nil {
 		return nil
 	}
+	// A store busy or unavailable is the job runner's to try again from where the export was, never counted
+	// (jobs_settle.go): one such turn failed the export.
+	if leafen.StorePassing(err) {
+		return err
+	}
 	code := leafen.ErrorCodeOrganizationAuditUnavailable
 	if errors.Is(err, leafen.ErrOrganizationAuditTooLarge) {
 		code = leafen.ErrorCodeOrganizationAuditTooLarge

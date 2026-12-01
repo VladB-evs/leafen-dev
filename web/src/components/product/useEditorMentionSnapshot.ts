@@ -33,7 +33,8 @@ export function useEditorMentionSnapshot({
   const peers = presence?.peers;
   // The people an empty "@" lists are looked for as the page opens (lib/mentionPeopleSeen.ts).
   useEffect(() => {
-    if (workspaceId) warmMentionPeople(session.user.id, organizationId ?? undefined, (input, options) => api.searchOrganizationPeople(session, { ...input, workspaceId, invitees: true }, options), workspaceId);
+    if (workspaceId) warmMentionPeople(session.user.id, organizationId ?? undefined,
+      (input, options) => api.searchOrganizationPeople(session, { ...input, workspaceId, invitees: true }, options), workspaceId);
   }, [organizationId, session, workspaceId]);
   // A page under a page in the trash is in the trash too, so it is no
   // mention, link or database to pick. Worked out once for the list, not as

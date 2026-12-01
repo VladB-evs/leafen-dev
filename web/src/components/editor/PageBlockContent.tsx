@@ -1,10 +1,12 @@
 import { useDatabasePageTurning } from "@/lib/turningDatabasePages";
-import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { GraphBlock } from "@/contentGraph";
 import { openComments } from "@/components/comments/commentPanelEvents";
 import { AnchoredIconPicker, PICKER_WIDTH } from "@/components/page/AnchoredEmojiPicker";
 import { PageIconGlyph } from "@/components/page/PageIcon";
 import { TitleWithCustomEmoji } from "@/components/page/TitleWithCustomEmoji";
+import { PageNameVerifiedMark, verifiedNameStyles } from "@/components/page/PageNameVerifiedMark";
+import { isPageVerified } from "@/lib/pageVerification";
 import i18next from "i18next";
 import { DotsHorizontal, EyeSlashIcon } from "@/icons/leafen";
 import { TRASH_MARK, TRASH_MARK_BACKGROUND, TRASH_MARK_COLOR } from "./trashMark";
@@ -15,8 +17,7 @@ import { inlineDatabaseFullPageHref } from "@/lib/inlineDatabaseFullPage";
 import { databasePageHref, databasePageViewUnknown, readDatabasePageViews, useDatabasePageViewsRead } from "@/lib/databasePageLink";
 import { readDatabaseViewChoice, useDatabaseViewChoices } from "@/lib/databaseViewChoice";
 import { pageHref } from "@/lib/navigation";
-import { pageLookup } from "@/lib/pageArchive";
-import { pageTrashRoot } from "@/lib/pageTrash";
+import { usePageTrashRoot } from "@/lib/pageTrash";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { useNamedPage, usePageNames } from "@/lib/pageNames";
 import { usePageLinkTarget, type PageLinkTargetKind } from "@/lib/pageLinkTargets";
@@ -200,15 +201,19 @@ function useLinkedPage(block: GraphBlock, adapter?: NativeEditorGraphAdapter, pa
   // at once); the server's answer, kept a while, where the list hasn't it.
   // A sub-page goes to the trash with the page holding it, so it is in the
   // trash when that page is (Notion's link shows it, seen 2026-11-07).
-  const listedPages = adapter?.moveContext?.pages;
-  const byId = useMemo(() => pageLookup(listedPages ?? []), [listedPages]);
-  const inTrash = workspacePage ? pageTrashRoot(workspacePage, byId) !== null : resolved?.inTrash === true;
+  // Under a database item in the trash too, by the path read above the page it is in (pageTrash.ts).
+  const trashRoot = usePageTrashRoot(workspacePage, adapter?.moveContext?.pages ?? NO_PAGES);
+  const inTrash = workspacePage ? trashRoot !== null : resolved?.inTrash === true;
   // It names something, though a database's or comment's page comes later.
   const namesTarget = Boolean(target.id || target.publicPageId);
   // Its title's custom emoji are drawn by the page's own spans, as Notion's (TitleWithCustomEmoji).
   const titled = target.kind === "comment" ? undefined : named;
-  return { pageId, namesTarget, title, titled, emoji, iconSource, workspacePage, href, onClick, readView, unavailable, copying, inTrash };
+  // Its verification, for the mark after its name: the reader's list's, else the server's for a page it lacks, a database's.
+  const verification = workspacePage ?? (target.kind === "page" && !moved && !publicHref ? resolved : undefined);
+  return { pageId, namesTarget, title, titled, emoji, iconSource, workspacePage, verification, href, onClick, readView, unavailable, copying, inTrash };
 }
+
+const NO_PAGES: readonly WorkspacePage[] = [];
 
 function NoAccess() {
   return <div className={styles.childPageMissing} data-page-link-no-access="true">
@@ -296,7 +301,8 @@ function ChildPageBlock({ adapter, block, pagesById }: { adapter?: NativeEditorG
   }
 
   return <span className={styles.childPageWrap} contentEditable={false}>
-    <a ref={linkRef} className={styles.childPageLink} href={link.href} data-page-card="" data-page-id={link.pageId} onClick={(event) => { if (renaming === null) link.onClick(event); else event.preventDefault(); }}
+    <a ref={linkRef} className={styles.childPageLink} href={link.href} data-page-card="" data-page-id={link.pageId}
+      onClick={(event) => { if (renaming === null) link.onClick(event); else event.preventDefault(); }}
       onKeyDown={openMenuFromKeyboard} onPointerEnter={link.readView} onFocus={link.readView}>
       <span className={styles.childPageIcon}>
         <PageIconGlyph page={link.iconSource} size={20} fallback={database ? "database" : "file"} /></span>
@@ -309,7 +315,9 @@ function ChildPageBlock({ adapter, block, pagesById }: { adapter?: NativeEditorG
             if (fieldEnter(event)) event.currentTarget.blur();
             if (event.key === "Escape") rename(null);
           }} />
-      ) : <span className={styles.childPageTitle} {...ownWords()}><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span>}
+      ) : <NamedWithMark page={link.inTrash ? undefined : link.workspacePage}>
+        <span className={styles.childPageTitle} {...ownWords()}><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span>
+      </NamedWithMark>}
       {/* A sub-page in the trash says so after its name, as a link to a page
           does (Notion's, seen 2026-11-07: "🗑 휴지통에 있음"). */}
       {link.inTrash && renaming === null ? <TrashPill /> : null}
@@ -408,7 +416,9 @@ export function LinkToPageBlock({ adapter, block, pagesById }: { adapter?: Nativ
         <span className={styles.childPageIcon} data-link-arrow={wikiPage ? undefined : ""}>
           {linked ? <PageIconGlyph page={linked} size={20} /> : link.emoji ? <span data-emoji-glyph="">{link.emoji}</span>
             : <PageIconGlyph page={link.iconSource} size={20} />}</span>
-        <span className={styles.linkToPageText}><span {...ownWords()}><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span></span>
+        <span className={styles.linkToPageText}><NamedWithMark page={link.inTrash ? undefined : link.verification}>
+          <span {...ownWords()}><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span>
+        </NamedWithMark></span>
         {link.inTrash ? <TrashPill /> : null}
       </a>
     </div> : null}
@@ -424,6 +434,15 @@ export function PageBlockContent({ adapter, block, pagesById }: {
   if (block.type === "link_to_page") return <LinkToPageBlock adapter={adapter} block={block} pagesById={pagesById} />;
   if (block.type === "breadcrumb") return <BreadcrumbBlock adapter={adapter} block={block} />;
   return adapter ? <TableOfContentsBlock adapter={adapter} color={typeof block.content.color === "string" ? block.content.color : undefined} /> : null;
+}
+
+/**
+ * A sub-page's or a linked page's name, a verified page's blue mark 4px after
+ * it on its baseline, as Notion's blocks draw it (PageNameVerifiedMark).
+ */
+function NamedWithMark({ page, children }: { page?: Parameters<typeof isPageVerified>[0]; children: ReactNode }) {
+  if (!isPageVerified(page)) return <>{children}</>;
+  return <span className={verifiedNameStyles.line}>{children}<PageNameVerifiedMark page={page} place="line" /></span>;
 }
 
 /** "휴지통에 있음" after the name of a page in the trash, gray with its bin. */

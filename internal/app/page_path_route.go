@@ -65,6 +65,16 @@ type pagePathPieceWire struct {
 	// template of: a page under it draws the band of a template being edited,
 	// as Notion's sub-page of a template does (seen 2026-11-16).
 	TemplateOf string `json:"templateOf,omitempty"`
+	// A page's verification: a verified page above, a database's page too,
+	// draws its blue mark after its name in the path, as Notion's does
+	// (page_name_verification.go).
+	pageNameVerification
+	// InTrash says the page is in the trash itself, since TrashedAt, sent
+	// there by TrashedBy: the pages under it are there with it
+	// (page_path_trash.go).
+	InTrash   bool   `json:"inTrash,omitempty"`
+	TrashedAt string `json:"trashedAt,omitempty"`
+	TrashedBy string `json:"trashedBy,omitempty"`
 }
 
 type pagePathsWire struct {
@@ -107,6 +117,9 @@ func readPagePathsRoute(event *core.RequestEvent) error {
 		if err == nil {
 			pieces, err = pagePathAboveFor(event.Request.Context(), event.App, user.Id, authorization.Page)
 		}
+		if err == nil {
+			err = markPagePathTrash(event.App, pieces)
+		}
 		if err != nil {
 			return apiErrorWithCause(event, http.StatusInternalServerError, errorCodePagePathFailed,
 				"Couldn't read where the page is.", "page_path", "read", errorCodePagePathFailed, err)
@@ -144,7 +157,8 @@ func pagePathAboveFor(ctx context.Context, app core.App, principalID string, pag
 				Title: title, TitleSpans: pageTitleSpansAsReadBy(app, closer, record.Id, title),
 				Icon: record.GetString("icon"), IconType: record.GetString("icon_type"),
 				TeamspaceID: record.GetString("teamspace_id"), Row: isDatabaseRowPageRecord(record),
-				ArchivedAt: strings.TrimSpace(record.GetString("archived_at")),
+				ArchivedAt:           strings.TrimSpace(record.GetString("archived_at")),
+				pageNameVerification: pageNameVerificationOf(record),
 			})
 			if isDatabaseTemplatePageRecord(record) {
 				pieces[len(pieces)-1].TemplateOf = record.GetString("data_source_id")

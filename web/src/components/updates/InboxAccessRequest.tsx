@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { publicMutationRoles, type PublicMutationRole } from "@/publicMutationWire.generated";
+import type { PublicMutationRole } from "@/publicMutationWire.generated";
+import { accessRequestApprovalRole } from "@/lib/accessRequestApproval";
 import { displayDateTime } from "@/lib/displayDate";
 import { koreanActorSubject } from "@/lib/koreanParticles";
 import { TopBarSharePermissionPicker } from "../page/TopBarSharePermissionPicker";
@@ -13,8 +14,8 @@ type AccessRequests = ReturnType<typeof useAccessRequestDecisions>;
 /**
  * An access request's part of its inbox row, as Notion's (seen 2026-11-09, a
  * guest asking for a page). While it waits: a yellow warning when the person
- * is outside the workspace, then a bordered role choice — "편집 허용" unless
- * more was asked for — a bordered "승인" and a plain "거부". Approving marks
+ * is outside the workspace, then a bordered role choice — where approving
+ * starts (accessRequestApprovalRole) — a bordered "승인" and a plain "거부". Approving marks
  * the row read. "거부" is Notion's ignore (seen 2026-11-09): the row is read
  * and archived, and the request still waits, approvable from 보관됨 (a
  * member's is in Settings › 요청 too). Once decided it says by whom and when
@@ -57,8 +58,7 @@ export function InboxAccessRequest({ requestId, requests, readerId, unread, onMa
   }
   // One's own request waits for others to decide.
   if (request.mine) return null;
-  const asked = request.role === publicMutationRoles.fullAccess ? publicMutationRoles.fullAccess : publicMutationRoles.edit;
-  const chosen = role ?? asked;
+  const chosen = role ?? accessRequestApprovalRole(request);
   const busy = Boolean(requests.busy);
   const approve = async () => {
     if (!await requests.decide(requestId, true, chosen)) return;

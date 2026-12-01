@@ -64,7 +64,8 @@ function menuWidth(width: number | undefined, search: boolean, fit?: number, con
   return width === undefined || search ? { width } : { minWidth: width, width: "max-content", maxWidth: width + FONT_SLACK };
 }
 
-export function SidebarActionMenu({ button, label, width, fit, contentWidth = false, rows, backdropLabel, close, search, shift = 0, gap = 4, heading, highlightFirst = false, current, pastWindow = false, data, at: pressedAt }: {
+export function SidebarActionMenu({ button, label, width, fit, contentWidth = false, rows, backdropLabel, close, search,
+  shift = 0, gap = 4, heading, highlightFirst = false, current, pastWindow = false, data, at: pressedAt }: {
   button: RefObject<HTMLButtonElement | null>; label: string; width?: number; rows: SidebarMenuRow[];
   /** As wide as its rows, up to this (Notion's person's teamspaces, 350px — its code, 2026-11-09). */
   fit?: number;

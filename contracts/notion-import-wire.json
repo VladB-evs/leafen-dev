@@ -33,6 +33,7 @@
     { "goName": "errorCodeNotionMigrationRunning", "tsName": "migrationRunning", "value": "LEAFEN_NOTION_MIGRATION_RUNNING" },
     { "goName": "errorCodeNotionMigrationMovedBefore", "tsName": "migrationMovedBefore", "value": "LEAFEN_NOTION_MIGRATION_MOVED_BEFORE" },
     { "goName": "errorCodeNotionMigrationFileSkipped", "tsName": "migrationFileSkipped", "value": "LEAFEN_NOTION_MIGRATION_FILE_SKIPPED" },
+    { "goName": "errorCodeNotionMigrationScanStopped", "tsName": "migrationScanStopped", "value": "LEAFEN_NOTION_MIGRATION_SCAN_STOPPED" },
     { "goName": "errorCodeNotionImportCreateFailed", "tsName": "createFailed", "value": "LEAFEN_NOTION_IMPORT_CREATE_FAILED" },
     { "goName": "errorCodeNotionImportNotFound", "tsName": "notFound", "value": "LEAFEN_NOTION_IMPORT_NOT_FOUND" },
     { "goName": "errorCodeNotionImportProviderFailed", "tsName": "providerFailed", "value": "LEAFEN_NOTION_IMPORT_PROVIDER_FAILED" },

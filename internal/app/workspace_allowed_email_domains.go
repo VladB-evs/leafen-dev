@@ -296,7 +296,8 @@ func loadJoinableWorkspaces(app core.App, user *core.Record, workspaceID string,
 			` + workspaceMemberCountSQL("[[workspace]].[[id]]") + ` AS [[members]]
 		FROM {{leafen_workspace_allowed_email_domains}} [[allowed]]
 		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[allowed]].[[workspace_id]]
-		WHERE [[allowed]].[[domain]] IN (SELECT lower(substr([[email]], instr([[email]], '@') + 1)) FROM {{leafen_account_emails}} WHERE [[user_id]] = {:userId} AND ` + provenAccountEmailSQL("") + `) AND [[workspace]].[[deletion_job_id]] = ''
+		WHERE [[allowed]].[[domain]] IN (SELECT lower(substr([[email]], instr([[email]], '@') + 1)) FROM {{leafen_account_emails}} WHERE [[user_id]] = {:userId} AND ` + provenAccountEmailSQL("") + `)
+			AND [[workspace]].[[deletion_job_id]] = ''
 			AND ({:workspaceId} = '' OR [[workspace]].[[id]] = {:workspaceId})
 			AND [[workspace]].[[workspace_owner]] != {:userId}
 			AND NOT EXISTS (SELECT 1 FROM {{leafen_workspace_memberships}} [[mine]]

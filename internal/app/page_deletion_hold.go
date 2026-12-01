@@ -18,9 +18,10 @@ import (
 // The 30 days after a permanent deletion (as Notion keeps a deleted page):
 // a page someone deletes
 // for good, or whose 30 days in the trash are up, leaves everyone's sight at
-// once, its fence keeping every read and write out as a deletion under way
-// does, and goes for good only 30 days later. Until then the workspace's owner
-// sees it under 보안 › 데이터 보존 and can bring it back or delete it at once.
+// once, its fence keeping every read and write out as a page not found
+// (page_deletion_running.go), and goes for good only 30 days later. Until
+// then the workspace's owner sees it under 보안 › 데이터 보존 and can bring it
+// back or delete it at once.
 // An active legal hold keeps it past the 30 days.
 
 const (
@@ -47,18 +48,15 @@ type storedPageDeletionHold struct {
 	RetryAt     int64  `db:"retry_at"`
 }
 
-// pageNotHeldForDeletionSQL says a sidebar page is neither in its 30 days nor
-// under a page that is. The holds are few and leave quickly from a workspace's
-// lists, so the walk costs next to nothing when there are none.
+// pageNotHeldForDeletionSQL says a page a list shows is outside every
+// deletion's fence (pageOutsideDeletionFenceSQL): neither in its 30 days nor
+// being deleted, nor under a page or database page that is. A deletion job's
+// fence takes a page out as its 30 days do: at the end of those days, or
+// purged at once, it came back into the page list, and so to the trash
+// window, for the seconds its job ran, and the pages under a database page
+// deleted for good with it (2026-11-30).
 func pageNotHeldForDeletionSQL(alias, workspace string) string {
-	return alias + `.[[id]] NOT IN (
-		WITH RECURSIVE [[held_pages]] ([[id]]) AS (
-			SELECT [[page_id]] FROM {{leafen_page_deletion_holds}} WHERE [[workspace_id]] = ` + workspace + `
-			UNION
-			SELECT [[child]].[[id]] FROM {{leafen_pages}} AS [[child]]
-			JOIN [[held_pages]] ON [[child]].[[parent_id]] = [[held_pages]].[[id]]
-		)
-		SELECT [[id]] FROM [[held_pages]])`
+	return pageOutsideDeletionFenceSQL(alias+`.[[id]]`, workspace)
 }
 
 // pageOutsideDeletionFenceSQL says the page or database page the expression
@@ -290,17 +288,20 @@ func holdDatabaseRowTrashEvent(app core.App, rootRowID, actorID, workspaceID, re
 	return auditPageDeletionHold(app, workspaceID, actorID, pageDeletionAuditHeld, rootRowID)
 }
 
-// endDeletionHoldAndDelete ends a page's or a row's 30 days and deletes it.
+// endDeletionHoldAndDelete ends a page's or a row's 30 days and deletes it,
+// its 30 days' fence giving way in the same step to its deletion job's.
 func endDeletionHoldAndDelete(txApp core.App, workspaceID, pageID string, subject pageAccessSubject, requestID string) (storedPagePermanentDeleteJob, error) {
 	row, err := heldRowTrashEvent(txApp, pageID)
 	if err != nil {
 		return storedPagePermanentDeleteJob{}, err
 	}
-	if err := endPageDeletionHold(txApp, workspaceID, pageID); err != nil {
+	if row {
+		return storedPagePermanentDeleteJob{}, deleteHeldDatabaseRowTrashEvent(txApp, workspaceID, pageID, subject)
+	}
+	if other, err := endHeldKindAndDelete(txApp, workspaceID, pageID, subject); other || err != nil {
 		return storedPagePermanentDeleteJob{}, err
 	}
-	if row {
-		_, err := deleteDatabaseRowTrashEventBy(txApp, pageID, subject)
+	if err := endPageDeletionHold(txApp, workspaceID, pageID); err != nil {
 		return storedPagePermanentDeleteJob{}, err
 	}
 	admission, err := admitPagePermanentDelete(txApp, subject, pageID, requestID)
@@ -318,7 +319,7 @@ func releaseDuePageDeletionHold(app core.App, now int64) (bool, error) {
 	err := app.DB().NewQuery(`
 		SELECT [[kept]].[[page_id]], [[kept]].[[workspace_id]] FROM {{leafen_page_deletion_holds}} AS [[kept]]
 		WHERE [[kept]].[[purge_at]] <= {:now} AND [[kept]].[[retry_at]] <= {:now}
-			AND NOT ` + legalHoldRetainsPageSQL("[[kept]].[[page_id]]", "[[kept]].[[workspace_id]]") + `
+			AND NOT ` + legalHoldRetainsPageSQL(deletionHoldJudgedPageSQL("[[kept]].[[page_id]]"), "[[kept]].[[workspace_id]]") + `
 		ORDER BY [[kept]].[[purge_at]], [[kept]].[[page_id]] LIMIT 1
 	`).Bind(dbx.Params{"now": now}).One(&due)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -382,6 +383,9 @@ func recoverDeletedPage(rooms workspaceRoomInvalidator) func(*core.RequestEvent)
 			if err := auditPageDeletionHold(txApp, workspaceID, user.Id, pageDeletionAuditRecovered, pageID); err != nil {
 				return err
 			}
+			if other, err := recoverHeldKind(txApp, workspaceID, pageID); other || err != nil {
+				return err
+			}
 			row, err := heldRowTrashEvent(txApp, pageID)
 			if err != nil {
 				return err
@@ -410,13 +414,8 @@ func recoverDeletedPage(rooms workspaceRoomInvalidator) func(*core.RequestEvent)
 		if err := invalidatePermanentPageRooms(rooms, workspaceID); err != nil {
 			return pagePermanentDeleteError(event, errors.Join(errPagePermanentDeleteUnavailable, err), "deleted-page-recover-invalidate")
 		}
-		// A row's restore asks for its authority revision.
-		response := pageDeletedPageRecoverResponse{}
-		// dropped read: the answer's revision only; unread, the restore asks it again
-		if authority, err := loadDatabaseRowPageAuthority(event.App, pageID); err == nil {
-			response.AuthorityRevision = authority.AuthorityRevision
-		}
-		return event.JSON(http.StatusOK, response)
+		// A row's or a template's restore asks for its authority revision.
+		return event.JSON(http.StatusOK, pageDeletedPageRecoverResponse{AuthorityRevision: heldKindAuthorityRevision(event.App, pageID)})
 	}
 }
 

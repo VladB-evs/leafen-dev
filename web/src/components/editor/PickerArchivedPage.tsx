@@ -1,6 +1,8 @@
 import type { HTMLAttributes } from "react";
 import { useTranslation } from "react-i18next";
 import { ArchivedMarkIcon } from "@/icons/leafen";
+import { isPageVerified } from "@/lib/pageVerification";
+import { PageNameVerifiedMark } from "../page/PageNameVerifiedMark";
 import styles from "./PickerArchivedPage.module.css";
 
 /**
@@ -24,17 +26,20 @@ export function PickerArchivedMark({ place }: { place: "end" | "after" }) {
 }
 
 /**
- * A page's title in the "/페이지 링크" picker: as it is, or greyed with the
- * archive box 4px after it while the page is archived.
+ * A page's title in the "/페이지 링크" picker: as it is, a verified page's
+ * blue mark 4px after it (PageNameVerifiedMark), or greyed with the archive
+ * box 4px after it while the page is archived.
  */
-export function PickerPageTitle({ title, archived, labelProps }: {
-  title: string; archived: boolean; labelProps: HTMLAttributes<HTMLElement>;
+export function PickerPageTitle({ title, archived, page, labelProps }: {
+  title: string; archived: boolean; page?: Parameters<typeof isPageVerified>[0]; labelProps: HTMLAttributes<HTMLElement>;
 }) {
-  if (!archived) return <span {...labelProps}>{title}</span>;
+  const verified = isPageVerified(page);
+  if (!archived && !verified) return <span {...labelProps}>{title}</span>;
   return (
     <span className={styles.line}>
-      <span {...labelProps} className={styles.title}>{title}</span>
-      <PickerArchivedMark place="after" />
+      <span {...labelProps} className={archived ? `${styles.title} ${styles.archived}` : styles.title}>{title}</span>
+      <PageNameVerifiedMark page={page} place="after" />
+      {archived ? <PickerArchivedMark place="after" /> : null}
     </span>
   );
 }

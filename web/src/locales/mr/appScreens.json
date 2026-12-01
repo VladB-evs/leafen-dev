@@ -360,6 +360,8 @@
     "unsaved": "अजून जतन केले नाही",
     "notSaved": "जतन करता आले नाही",
     "notSavedNotice": "फाइल जतन करता आली नाही. पुन्हा प्रयत्न करा.",
+    "printFailed": "प्रिंट करता आले नाही. पुन्हा प्रयत्न करा.",
+    "downloadFailed": "फाइल डाउनलोड करता आली नाही. पुन्हा प्रयत्न करा.",
     "savedAsHwpx": "हा HWP पूर्णपणे परत लिहिता आला नाही, म्हणून तो HWPX म्हणून जतन केला.",
     "noEditor": "येथे संपादक सुरू करता आला नाही, म्हणून दस्तऐवज वाचनासाठी दाखवला आहे.",
     "touch": "टच स्क्रीनवर प्रथम वाचनासाठी दाखवले आहे.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — नोटबुक्सच्या ENEX निर्याती",
       "item2": "Logseq — ग्राफ फोल्डर, ZIP स्वरूपात",
       "item3": "SiYuan — डेटा फोल्डर किंवा नोटबुकची .sy.zip निर्यात",
-      "item4": "Markdown साधने — Bear, Joplin, Craft, Roam आणि इतरांच्या Markdown निर्याती"
+      "item4": "Markdown साधने — Obsidian व्हॉल्ट, किंवा Bear, Joplin, Craft, Roam व इतरांचे Markdown निर्यात"
     },
     "markdownPick": "Markdown निर्यात (.zip) अपलोड करा",
-    "markdownLead": "तुमच्या नोटा Markdown म्हणून निर्यात करा (Bear: नोटा निर्यात › Markdown किंवा TextBundle; Joplin: निर्यात › MD; Craft: निर्यात › Markdown; Roam: सर्व निर्यात › Markdown), फोल्डरचे ZIP बनवा आणि ते निवडा.",
+    "markdownLead": "Obsidian व्हॉल्टसाठी, व्हॉल्ट फोल्डर ZIP करा आणि तो निवडा. इतर साधनांमधून तुमच्या नोट्स Markdown म्हणून निर्यात करा (Bear: Export Notes › Markdown किंवा TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), फोल्डर ZIP करा आणि तो निवडा.",
     "markdownReading": "नोटा वाचत आहेत… {{total}} पैकी {{done}}",
     "markdownAgain": "ही निर्यात यापूर्वी येथे हलवली होती: तेव्हापासून बदललेलेच आत येईल.",
     "noMarkdown": "या ZIP मध्ये Markdown नोटा (.md) नाहीत.",
@@ -604,6 +606,7 @@
     "notSaved": "जतन करता आले नाही",
     "notSavedNotice": "फाइल जतन करता आली नाही. पुन्हा प्रयत्न करा.",
     "printFailed": "प्रिंट करता आले नाही",
+    "downloadFailed": "डाउनलोड अयशस्वी",
     "openElsewhere": "इतर फाइली त्यांच्या पानांवरून उघडल्या जातात: ही विंडो येथे तुम्ही उघडलेली फाइल संपादित करते.",
     "exportElsewhere": "येथून इतर स्वरूपांमध्ये निर्यात करता येत नाही. फाइल तिच्या पानावरून डाउनलोड करा किंवा ती PDF स्वरूपात ठेवण्यासाठी प्रिंट करा."
   },

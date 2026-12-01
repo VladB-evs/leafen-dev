@@ -32,7 +32,7 @@ export function TopBarEditedTime({ updatedAt, onOpenUpdates, activity, ...marks 
   const anchor = useRef<HTMLElement | null>(null);
   anchor.current = node;
   const { hover, card } = useTopBarActivityCard(activity, anchor);
-  const style = useBarRoom(node) ? undefined : { display: "none" };
+  const style = useBarRoom(node, EDITED_TIME_MIN_BAR_WIDTH) ? undefined : { display: "none" };
   if (!label) return null;
   return <>{onOpenUpdates ? (
     <button ref={setNode} type="button" className={styles.editedTime} style={style} {...marks} {...hover} onClick={onOpenUpdates}>{label}</button>
@@ -48,21 +48,22 @@ export function TopBarEditedTime({ updatedAt, onOpenUpdates, activity, ...marks 
 const EDITED_TIME_MIN_BAR_WIDTH = 1150;
 
 /**
- * Whether the bar holding the edited time (marked data-topbar-bar) is wide
- * enough for it: its whole width, its padding with it, as the observer saw it
- * before the frame was drawn — never laid out again to read it (TopBar).
+ * Whether the bar holding this piece (marked data-topbar-bar) is at least so
+ * wide: its whole width, its padding with it, as the observer saw it before
+ * the frame was drawn — never laid out again to read it (TopBar). The edited
+ * time's, and "인증됨"'s words (PageVerifiedBadge).
  */
-function useBarRoom(node: HTMLElement | null) {
+export function useBarRoom(node: HTMLElement | null, minWidth: number) {
   const [roomy, setRoomy] = useState(true);
   useLayoutEffect(() => {
     const bar = node?.closest<HTMLElement>("[data-topbar-bar]");
     if (!bar || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => {
-      setRoomy((entry.borderBoxSize?.[0]?.inlineSize ?? bar.offsetWidth) >= EDITED_TIME_MIN_BAR_WIDTH);
+      setRoomy((entry.borderBoxSize?.[0]?.inlineSize ?? bar.offsetWidth) >= minWidth);
     });
     observer.observe(bar);
     return () => observer.disconnect();
-  }, [node]);
+  }, [minWidth, node]);
   return roomy;
 }
 

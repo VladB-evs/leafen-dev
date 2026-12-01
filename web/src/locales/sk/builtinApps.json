@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Nástroje importu",
-    "description": "Presúva priestory a poznámky z iných nástrojov do Leafenu pomocou plánu a správy migrácie: exporty z Confluence, Evernote, Logseq, SiYuan a Markdown.",
+    "description": "Presúva priestory a poznámky z iných nástrojov do Leafenu pomocou plánu a správy migrácie: Confluence, Evernote, Logseq, SiYuan, trezory Obsidian a exporty Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Nástroje Markdown",
-          "description": "Export Markdown z Bear, Joplin, Craft alebo Roam"
+          "description": "Trezor Obsidian alebo export Markdown z aplikácií Bear, Joplin, Craft alebo Roam"
         }
       }
     },

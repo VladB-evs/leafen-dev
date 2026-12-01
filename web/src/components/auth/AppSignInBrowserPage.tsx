@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import { clearSessionIfCurrent } from "@/lib/authSessionStore";
 import { onSignedOutResponse } from "@/lib/signedOutResponse";
-import { markSignedOutByServer } from "@/lib/signOutMarks";
+import { markEndedByServer, type SessionEndedBy } from "@/lib/signOutMarks";
 import type { Session } from "@/types";
 import { AuthGate } from "./AuthGate";
 import styles from "../AuthGate.module.css";
@@ -26,7 +26,7 @@ export function AppSignInBrowserPage({ initialSession }: { initialSession: Sessi
   const [error, setError] = useState("");
   const [done, setDone] = useState<"" | "registered" | "cancelled">("");
   // The server ended the sign-in kept here, which the sign-in screen says, as the app's does (App.tsx).
-  const [ended, setEnded] = useState(false);
+  const [ended, setEnded] = useState<SessionEndedBy>(false);
   // How many times someone signed in on this page: each sign-in draws the card anew.
   const [signIns, setSignIns] = useState(0);
   const appName = (entry.get("app_name") ?? "").trim().slice(0, 120) || t("appSignIn.someApp");
@@ -36,11 +36,12 @@ export function AppSignInBrowserPage({ initialSession }: { initialSession: Sessi
     if (!session) return undefined;
     const stop = onSignedOutResponse((token) => {
       if (token !== session.token) return;
-      markSignedOutByServer(session);
-      void clearSessionIfCurrent(session, true);
-      setError("");
-      setEnded(true);
-      setSession(null);
+      void markEndedByServer(session).then((how) => {
+        void clearSessionIfCurrent(session, true);
+        setError("");
+        setEnded(how);
+        setSession(null);
+      });
     });
     const check = new AbortController();
     void api.readAccountProfile(session, check.signal).catch(() => undefined);

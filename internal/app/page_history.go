@@ -138,7 +138,13 @@ func listPageHistoryVersions(event *core.RequestEvent) error {
 		}
 		versions := make([]pageHistoryVersionWire, 0, len(rows))
 		actorIDs := make([]string, 0, len(rows))
+		// A moved page's versions name the Notion people it kept (page_history_kept_actors.go).
+		kept, err := loadNotionKeptVersionActors(txApp, pageID)
+		if err != nil {
+			return err
+		}
 		for _, row := range rows {
+			row.ActorID = kept.actor(row.VersionCursor, row.CreatedAt, row.ActorID)
 			versions = append(versions, pageHistoryVersionWire{
 				ID: row.ID, PageID: row.PageID, VersionCursor: row.VersionCursor,
 				Revision: row.VersionCursor, ActorID: row.ActorID,
@@ -195,6 +201,11 @@ func pageHistoryCreation(app core.App, pageID string, frontier int) (*pageHistor
 		return nil, nil
 	}
 	row := rows[0]
+	kept, err := loadNotionKeptVersionActors(app, pageID)
+	if err != nil {
+		return nil, err
+	}
+	row.ActorID = kept.actor(row.VersionCursor, row.CreatedAt, row.ActorID)
 	return &pageHistoryVersionWire{
 		ID: row.ID, PageID: row.PageID, VersionCursor: row.VersionCursor,
 		Revision: row.VersionCursor, ActorID: row.ActorID,
@@ -221,7 +232,12 @@ func pageHistoryActorProfiles(app core.App, actorIDs []string) ([]pageHistoryAct
 	if err != nil {
 		return nil, err
 	}
-	return append(profiles, standIns...), nil
+	// A Notion move's kept people by the names Notion gave them (page_history_kept_actors.go).
+	kept, err := notionKeptActorProfiles(app, actorIDs, known)
+	if err != nil {
+		return nil, err
+	}
+	return append(append(profiles, standIns...), kept...), nil
 }
 
 func readPageHistorySnapshot(event *core.RequestEvent) error {

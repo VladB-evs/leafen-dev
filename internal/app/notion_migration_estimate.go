@@ -138,6 +138,11 @@ func notionMigrationEstimateOf(parts notionMigrationEstimateParts, language stri
 	// The check against Notion, the report and the rest take a few minutes;
 	// a run again goes by what the run before took (notion_migration_estimate_took.go).
 	reading, making, asking, rest := [2]float64{readMin, readMax}, [2]float64{makeMin, makeMax}, [2]float64{commentMin, commentMax}, [2]float64{1, 3}
+	// A bundle's check and report read Leafen alone (bundle_source_estimate.go).
+	roundDown, roundUp := notionMigrationRoundDown, notionMigrationRoundUp
+	if parts.bundle {
+		rest, roundDown, roundUp = bundleMoveRest, bundleMoveRoundDown, bundleMoveRoundUp
+	}
 	took := 0
 	if parts.took != nil {
 		parts.took.weigh(estimate, parts.comments, &reading, &making, &asking, &rest)
@@ -145,14 +150,14 @@ func notionMigrationEstimateOf(parts notionMigrationEstimateParts, language stri
 	}
 	low := reading[0] + making[0] + asking[0] + rest[0]
 	high := (reading[1] + making[1] + asking[1] + rest[1]) * 1.2
-	estimate.MinMinutes, estimate.MaxMinutes = notionMigrationRoundDown(low), notionMigrationRoundUp(high)
-	estimate.ReadMinutes = notionMigrationRoundUp(reading[1])
-	estimate.MakeMinutes = notionMigrationRoundUp(making[1])
+	estimate.MinMinutes, estimate.MaxMinutes = roundDown(low), roundUp(high)
+	estimate.ReadMinutes = roundUp(reading[1])
+	estimate.MakeMinutes = roundUp(making[1])
 	if parts.comments {
-		estimate.CommentMinutes = notionMigrationRoundUp(asking[1])
+		estimate.CommentMinutes = roundUp(asking[1])
 	}
-	read := [2]int{notionMigrationRoundDown(reading[0]), estimate.ReadMinutes}
-	comments := [2]int{notionMigrationRoundDown(asking[0]), estimate.CommentMinutes}
+	read := [2]int{roundDown(reading[0]), estimate.ReadMinutes}
+	comments := [2]int{roundDown(asking[0]), estimate.CommentMinutes}
 	estimate.Say = notionMigrationEstimateSay(language, estimate, parts.bundle, read, comments)
 	if parts.again {
 		estimate.Say = notionMigrationRunAgainSay(language, estimate, parts.bundle, parts.asked, took, read, comments)
@@ -310,6 +315,7 @@ func notionMigrationPlanEstimate(ctx context.Context, app core.App, stored store
 	}
 	if state.Check != nil {
 		parts.pages, parts.databases, parts.rows = state.Check.Expected.Pages, state.Check.Expected.Databases, state.Check.Expected.Rows
+		parts.counts = notionMigrationPlanScope(summary, *plan)
 	}
 	language, err := serverTextLanguageIn(ctx, app, stored.Owner)
 	// dropped read: words' language only; unread, they are in English

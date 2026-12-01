@@ -4,11 +4,9 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -71,8 +69,8 @@ type pageTrashEffect struct {
 // the first one in the trash itself (pageInTrashSQL), as [[trash_walk]]
 // (page_id, id, parent_id, in_trash, trashed_at): the one rule of what the
 // trash holds — a page in it, and every page and database item under it —
-// which loadPageTrashEffects reads and pageOutOfTrashPathSQL asks inside a
-// list's own query.
+// for pageOutOfTrashPathSQL to ask inside a list's own query; a page's own
+// read of it is its life's (page_life.go), by the same steps.
 func pageTrashWalkSQL(seed string) string {
 	return `WITH RECURSIVE [[trash_walk]] ([[page_id]], [[id]], [[parent_id]], [[in_trash]], [[trashed_at]]) AS (
 			SELECT [[walk_page]].[[id]], [[walk_page]].[[id]], ` + pageAncestryParentSQL("[[walk_page]]") + `,
@@ -95,85 +93,31 @@ func pageOutOfTrashPathSQL(pageIDExpression string) string {
 		SELECT 1 FROM [[trash_walk]] WHERE [[trash_walk]].[[in_trash]])`
 }
 
-// loadPageTrashEffects is the single reader of effective page trash state.
-// Pages outside the trash are absent from the result.
+// loadPageTrashEffects reads the trash of each page, as one read of its life
+// sees it (page_life.go). Pages outside the trash are absent from the result.
 func loadPageTrashEffects(app core.App, pageIDs []string) (map[string]pageTrashEffect, error) {
 	effects := map[string]pageTrashEffect{}
-	if len(pageIDs) == 0 {
-		return effects, nil
-	}
-	params := dbx.Params{}
-	placeholders := make([]string, 0, len(pageIDs))
-	for index, pageID := range pageIDs {
-		name := "page" + strconv.Itoa(index)
-		params[name] = pageID
-		placeholders = append(placeholders, "{:"+name+"}")
-	}
-	rows := []pageTrashEffect{}
-	err := app.DB().NewQuery(pageTrashWalkSQL(`[[walk_page]].[[id]] IN (`+strings.Join(placeholders, ",")+`)`) + `
-		SELECT [[page_id]], [[id]] AS [[root_id]], [[trashed_at]] FROM [[trash_walk]] WHERE [[in_trash]]
-	`).Bind(params).All(&rows)
+	lives, err := readPageLives(app, pageIDs, true)
 	if err != nil {
 		return nil, err
 	}
-	for _, row := range rows {
-		effects[row.PageID] = row
+	for pageID, life := range lives {
+		if effect, trashed := life.trashEffect(pageID); trashed {
+			effects[pageID] = effect
+		}
 	}
 	return effects, nil
 }
 
+// loadPageTrashEffect is a page's trash, read once a read scope with the
+// rest of its life (readPageTrashLife).
 func loadPageTrashEffect(app core.App, pageID string) (pageTrashEffect, bool, error) {
-	// Read once a read scope: a graph read asked it for editing and for
-	// suggesting (2026-10-17); many may be read ahead together
-	// (primePageTrashEffectsRemembered).
-	found, err := remembered(app, pageTrashEffectMemoKey{pageID}, func() (pageTrashEffectMemoValue, error) {
-		effects, err := loadPageTrashEffects(app, []string{pageID})
-		if err != nil {
-			return pageTrashEffectMemoValue{}, err
-		}
-		effect, trashed := effects[pageID]
-		return pageTrashEffectMemoValue{effect: effect, trashed: trashed}, nil
-	})
-	return found.effect, found.trashed, err
-}
-
-// primePageTrashEffectsRemembered reads the trash state of pages together
-// into a read scope's memo, where loadPageTrashEffect then finds each as it
-// would have read it alone: a page's Markdown asked the trash of each page
-// it names (2026-11-25: 2,100 reads for a page naming its 2,100 sub-pages).
-// Outside a read scope it reads nothing.
-func primePageTrashEffectsRemembered(app core.App, pageIDs []string) error {
-	holder, ok := app.(accessMemoHolder)
-	if !ok {
-		return nil
+	life, err := readPageTrashLife(app, pageID)
+	if err != nil {
+		return pageTrashEffect{}, false, err
 	}
-	memo := holder.accessMemo()
-	wanted, listed := make([]string, 0, len(pageIDs)), map[string]bool{}
-	for _, pageID := range pageIDs {
-		if _, known := memo[pageTrashEffectMemoKey{pageID}]; !known && pageID != "" && !listed[pageID] {
-			listed[pageID] = true
-			wanted = append(wanted, pageID)
-		}
-	}
-	for start := 0; start < len(wanted); start += 500 {
-		part := wanted[start:min(start+500, len(wanted))]
-		effects, err := loadPageTrashEffects(app, part)
-		if err != nil {
-			return err
-		}
-		for _, pageID := range part {
-			effect, trashed := effects[pageID]
-			memo[pageTrashEffectMemoKey{pageID}] = accessMemoEntry{value: pageTrashEffectMemoValue{effect: effect, trashed: trashed}}
-		}
-	}
-	return nil
-}
-
-type pageTrashEffectMemoKey struct{ pageID string }
-
-type pageTrashEffectMemoValue struct {
-	effect  pageTrashEffect
-	trashed bool
+	effect, trashed := life.trashEffect(pageID)
+	return effect, trashed, nil
 }
 
 // pageInTrashError refuses a change to a page in the trash, as Notion keeps a

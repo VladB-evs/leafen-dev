@@ -89,6 +89,12 @@ func mcpDatabasePageLayout(
 		if _, err := authorizeDatabasePageLayout(txApp, authority.PrincipalID, location.PageID, location.ID, role); err != nil {
 			return mcpRefusedUnlessStorage(refused, err)
 		}
+		// A database in the trash changes once restored (database_page_layout_write.go).
+		if writes || input.Reset {
+			if err := databasePageLayoutAgentHeld(txApp, authority, location); err != nil {
+				return err
+			}
+		}
 		current, err := loadDatabasePageLayout(txApp, location.ID)
 		if err != nil {
 			return err
@@ -140,7 +146,8 @@ func mcpDatabasePageLayout(
 	case errors.Is(err, errDatabasePageLayoutConflict):
 		return nil, leafenMCPDatabasePageLayoutOutput{}, mcpInvalid("the layout is at revision %d now: read it again (without layout) "+
 			"and make the change on that one", revision)
-	case errors.Is(err, errMCPCantRead), errors.Is(err, errMCPCantChange):
+	case errors.Is(err, errMCPCantRead), errors.Is(err, errMCPCantChange), errors.Is(err, errMCPToolInvalid),
+		errors.Is(err, errMCPScopeDenied), errors.Is(err, errMCPToolFailed):
 		return nil, leafenMCPDatabasePageLayoutOutput{}, err
 	case err != nil:
 		return nil, leafenMCPDatabasePageLayoutOutput{}, failedBecause(errMCPToolFailed, err)

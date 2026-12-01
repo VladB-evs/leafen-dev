@@ -382,6 +382,8 @@
     "unsaved": "Ще не збережено",
     "notSaved": "Не вдалося зберегти",
     "notSavedNotice": "Не вдалося зберегти файл. Спробуйте ще раз.",
+    "printFailed": "Не вдалося роздрукувати. Спробуйте ще раз.",
+    "downloadFailed": "Не вдалося завантажити файл. Спробуйте ще раз.",
     "savedAsHwpx": "Цей HWP не вдалося перезаписати повністю, тому його збережено як HWPX.",
     "noEditor": "Не вдалося запустити редактор, тому документ показано для читання.",
     "touch": "На сенсорному екрані спершу показано для читання.",
@@ -396,10 +398,10 @@
       "item1": "Evernote — ENEX-експорти блокнотів",
       "item2": "Logseq — папка графа у форматі ZIP",
       "item3": "SiYuan — папка data або експорт блокнота у форматі .sy.zip",
-      "item4": "Інструменти Markdown — експорти Markdown від Bear, Joplin, Craft, Roam та інших"
+      "item4": "Інструменти Markdown — сховище Obsidian або експорт Markdown із Bear, Joplin, Craft, Roam та інших"
     },
     "markdownPick": "Завантажити експорт Markdown (.zip)",
-    "markdownLead": "Експортуйте нотатки як Markdown (Bear: Експорт нотаток › Markdown або TextBundle; Joplin: Експорт › MD; Craft: Експорт › Markdown; Roam: Експорт усього › Markdown), запакуйте папку в ZIP і виберіть її.",
+    "markdownLead": "Для сховища Obsidian заархівуйте папку сховища в ZIP і виберіть її. З інших інструментів експортуйте нотатки як Markdown (Bear: Export Notes › Markdown або TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), заархівуйте папку в ZIP і виберіть її.",
     "markdownReading": "Читання нотаток… {{done}} з {{total}}",
     "markdownAgain": "Цей експорт уже переносили сюди раніше: надійде лише те, що змінилося відтоді.",
     "noMarkdown": "У цьому ZIP немає нотаток Markdown (.md).",
@@ -648,6 +650,7 @@
     "notSaved": "Не вдалося зберегти",
     "notSavedNotice": "Не вдалося зберегти файл. Спробуйте ще раз.",
     "printFailed": "Не вдалося надрукувати",
+    "downloadFailed": "Не вдалося завантажити",
     "openElsewhere": "Інші файли відкриваються зі своїх сторінок: це вікно редагує файл, який ви відкрили тут.",
     "exportElsewhere": "Інші формати не можна експортувати звідси. Завантажте файл із його сторінки або надрукуйте його, щоб зберегти як PDF."
   },

@@ -110,7 +110,9 @@
 /* A database the page can't show is its one line, "데이터베이스를 사용할 수
    없습니다" (InlineDatabaseBlock): the handle stands at that line's middle,
    as a line of text's does. */
-.blockRow[data-type="inline_database"] > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]) {
+.blockRow[data-type="inline_database"]
+  > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+    > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]) {
   --handle-line-top: 0px;
   --handle-line: 24px;
 }
@@ -227,7 +229,8 @@
      toggle). */
   .blockRow:where(:not([data-type="inline_database"], [data-type="synced_block"]):hover) > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]):has(
     ~ .blockBody > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .blockGroup > .blockRow:hover,
-    ~ .blockBody > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .column > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .blockGroup > .blockRow:hover),
+    ~ .blockBody > * > * > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .column > * > *
+      > :global(.node-nativeChildren) > * > * > * > :global(.node-nativeBlock) > * > .blockGroup > .blockRow:hover),
   /* Its comment and reaction marks past the text bring no handles either,
      its window open or not, as Notion's "💬 1" (seen 2026-11-12 at 1024). */
   .blockRow > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]):has(~ .blockMarks:hover),
@@ -268,10 +271,20 @@
   .blockGroup[data-block-type="inline_database"] > .blockRow:focus-within > .gutter {
     opacity: 0;
   }
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase) > .inlineDatabaseHeader:hover),
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-database-link-pending]:hover),
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]:hover),
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase) > :where([data-database-view]) > [data-database-chrome]:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase)
+      > .inlineDatabaseHeader:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-database-link-pending]:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > [data-inline-database-missing]:hover),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react])
+      > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase)
+      > :where([data-database-view]) > [data-database-chrome]:hover),
   .blockGroup[data-block-type="inline_database"] > .blockRow[data-database-pointed="empty-row"] > .gutter,
   .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:hover,
   .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:focus-within,
@@ -280,7 +293,11 @@
     opacity: 1;
     pointer-events: auto;
   }
-  .blockGroup[data-block-type="inline_database"] > .blockRow > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]):has(~ :where(.blockBody) > :where([data-node-view-content]) > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget]) > :where(.inlineDatabase) > :where(.inlineDatabaseHeader) > .inlineDatabaseTitle:focus),
+  .blockGroup[data-block-type="inline_database"] > .blockRow
+    > .gutter:not(:hover, :focus-within, [data-menu-open="true"],
+      [data-pointer-arrived="true"]):has(~ :where(.blockBody) > :where([data-node-view-content])
+        > :where([data-node-view-content-react]) > :where(:global(.react-renderer)) > :where([data-native-widget])
+        > :where(.inlineDatabase) > :where(.inlineDatabaseHeader) > .inlineDatabaseTitle:focus),
   .blockGroup[data-block-type="inline_database"] > .blockRow[data-database-pointed="tool"] > .gutter:not(:hover, :focus-within, [data-menu-open="true"], [data-pointer-arrived="true"]) {
     opacity: 0;
   }
@@ -305,7 +322,10 @@
    the key marks (typingFade.ts). */
 .blockGroup .blockRow[data-type][data-typing-pointed] > .gutter:not(:focus-visible, :focus-within),
 .blockGroup .blockRow[data-type][data-typing-pointed] > .blockCommentAdd:not(:focus-within),
-:global(:root[data-typing="true"]) :is(.simpleTableHandle, .simpleTableAdd, .simpleTableRangeGrip, .syncedToolbar):not(:hover, :focus-visible, :focus-within, [aria-expanded="true"], [data-chosen="true"], [data-menu-open="true"], [data-pointer-arrived="true"], :has([aria-expanded="true"])) {
+:global(:root[data-typing="true"])
+  :is(.simpleTableHandle, .simpleTableAdd, .simpleTableRangeGrip, .syncedToolbar):not(:hover, :focus-visible,
+    :focus-within, [aria-expanded="true"], [data-chosen="true"], [data-menu-open="true"], [data-pointer-arrived="true"],
+    :has([aria-expanded="true"])) {
   opacity: 0;
   pointer-events: none;
 }

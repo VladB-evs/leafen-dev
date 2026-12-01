@@ -124,8 +124,12 @@ func admitBlockMoveOf(
 	children, body, readSource bool,
 ) (blockMoveAdmission, error) {
 	operation, ok := normalizeBlockMoveOperation(input.Operation)
-	if !ok || input.WithoutContent && operation != blockMoveOperationCopy {
-		return blockMoveAdmission{}, errBlockMoveInvalid
+	landing, err := blockMoveArrival(input, sourcePageID, blockID)
+	if err == nil && (!ok || input.WithoutContent && operation != blockMoveOperationCopy) {
+		err = errBlockMoveInvalid
+	}
+	if err != nil {
+		return blockMoveAdmission{}, err
 	}
 	input.Operation = operation
 	// A page's body copied, rather than moved back (admitPageBodyCopy).
@@ -141,7 +145,7 @@ func admitBlockMoveOf(
 		requestHash = blockMoveRequestHash(sourcePageID, blockID+"\x00body-copy", input)
 	}
 	result := blockMoveAdmission{}
-	err := app.RunInTransaction(func(txApp core.App) error {
+	err = app.RunInTransaction(func(txApp core.App) error {
 		existing, err := loadStoredJobByRequest(txApp, actorID, input.RequestID)
 		if err == nil {
 			if existing.Kind != blockMoveJobKind || existing.RequestHash != requestHash {
@@ -165,13 +169,7 @@ func admitBlockMoveOf(
 		if bodyCopy || readSource && operation == blockMoveOperationCopy {
 			sourceRequirement = permissionWorkspaceRead
 		}
-		source, err := authorizePageBody(txApp, actorID, sourcePageID, sourceRequirement)
-		if err != nil {
-			return err
-		}
-		destination, err := authorizePageBody(
-			txApp, actorID, input.DestinationPageID, permissionWorkspaceWrite,
-		)
+		source, destination, err := authorizeBlockMovePages(txApp, actorID, sourcePageID, input.DestinationPageID, sourceRequirement)
 		if err != nil {
 			return err
 		}
@@ -187,29 +185,18 @@ func admitBlockMoveOf(
 		crossWorkspace := source.Workspace.WorkspaceID != destination.Workspace.WorkspaceID
 		if crossWorkspace && (!readSource || operation != blockMoveOperationCopy || children || body) ||
 			ownPage && input.Operation != blockMoveOperationCopy && (children || body) ||
-			isFullPageDatabase(destination.Page) ||
+			isFullPageDatabase(destination.Page) && input.DataSourceID == "" ||
 			isFullPageDatabase(source.Page) && input.Operation != blockMoveOperationCopy && !body ||
 			body && !bodyCopy && source.Page.GetString("parent_id") != input.DestinationPageID ||
 			bodyCopy && (ownPage || isFullPageDatabase(source.Page)) {
 			return errBlockMoveConflict
 		}
-		root := storedBlockMoveRoot{}
+		// The blocks it takes, where they stand (blockMoveRootsOf); a body's root is the page.
+		roots := []storedBlockMoveRoot{{ID: sourcePageID}}
 		if !body {
-			if err := txApp.DB().NewQuery(`
-			SELECT [[id]],[[parent_id]],[[position]] FROM {{leafen_blocks}}
-			WHERE [[owner]]={:ownerId} AND [[workspace_id]]={:workspaceId}
-				AND [[page_id]]={:pageId} AND [[id]]={:blockId}
-		`).Bind(dbx.Params{
-				"ownerId": source.Workspace.OwnerID, "workspaceId": source.Workspace.WorkspaceID,
-				"pageId": sourcePageID, "blockId": blockID,
-			}).One(&root); err != nil {
-				if errors.Is(err, sql.ErrNoRows) {
-					return errBlockMoveNotFound
-				}
+			if roots, err = blockMoveRootsOf(txApp, source.Workspace, sourcePageID, blockID, input.FollowingBlockIDs); err != nil {
 				return err
 			}
-		} else {
-			root.ID = sourcePageID
 		}
 		if crossWorkspace {
 			crosses, err := blockCopyCrossesWorkspaces(txApp, source.Workspace, sourcePageID, blockID)
@@ -232,14 +219,13 @@ func admitBlockMoveOf(
 			writes = destination.Workspace
 			sourceOwnerID, sourceWorkspaceID = source.Workspace.OwnerID, source.Workspace.WorkspaceID
 		}
-		if ownPage && input.Operation == blockMoveOperationMove {
+		if ownPage && input.Operation == blockMoveOperationMove && input.DataSourceID == "" {
 			job, err := moveBlockToOwnPageEnd(
 				txApp, actorID, source.Workspace.OwnerID, source.Workspace.WorkspaceID, sourcePageID, blockID, input, requestHash,
 			)
 			result = blockMoveAdmission{Job: job, Admitted: true}
 			return err
 		}
-		roots := []storedBlockMoveRoot{root}
 		copyChildren := children && operation == blockMoveOperationCopy && !body
 		if children && !body && !copyChildren {
 			roots = nil
@@ -275,7 +261,7 @@ func admitBlockMoveOf(
 				return errBlockMoveConflict
 			}
 		} else if !body && input.Operation != blockMoveOperationCopy {
-			wiki, err := wikiBlocksWithin(txApp, source.Workspace.OwnerID, sourcePageID, blockID)
+			wiki, err := blockMoveRootsHoldWiki(txApp, source.Workspace.OwnerID, sourcePageID, roots)
 			if err != nil {
 				return err
 			}
@@ -283,7 +269,7 @@ func admitBlockMoveOf(
 				return errBlockMoveConflict
 			}
 			// Sub-pages go with their blocks, where they may go.
-			pages, err := blockSubtreeChildPages(txApp, source.Workspace.OwnerID, sourcePageID, blockID)
+			pages, err := blockMoveRootsChildPages(txApp, source.Workspace.OwnerID, sourcePageID, roots)
 			if err != nil {
 				return err
 			}
@@ -291,7 +277,8 @@ func admitBlockMoveOf(
 				// The block whose blocks move stays.
 				pages = slices.DeleteFunc(pages, func(id string) bool { return id == blockID })
 			}
-			if len(pages) > 0 {
+			// Into a database's rows, a page goes as one is moved into it (blockMoveRowsLanding.admit).
+			if len(pages) > 0 && input.DataSourceID == "" {
 				allowed, err := childPagesMayMoveTo(txApp, actorID, pages, sourcePageID, input.DestinationPageID)
 				if err != nil {
 					return err
@@ -301,16 +288,10 @@ func admitBlockMoveOf(
 				}
 			}
 		}
-		active, err := blockMoveSetFenceActive(
-			txApp, []string{sourcePageID, input.DestinationPageID},
-		)
-		if err != nil {
+		payload := map[string]any{}
+		if err := landing.admit(txApp, actorID, sourcePageID, input.DestinationPageID, payload); err != nil {
 			return err
 		}
-		if active {
-			return errBlockMoveConflict
-		}
-		payload := map[string]any{}
 		if copyChildren {
 			payload["copyChildrenParent"] = blockID
 		}
@@ -468,10 +449,7 @@ func blockMoveResponseForJob(app core.App, job storedBlockMoveJob, duplicate boo
 }
 
 func blockMoveRequestHash(sourcePageID, blockID string, input blockMoveInput) string {
-	parts := []string{blockMoveJobKind, sourcePageID, blockID, input.DestinationPageID, input.Operation}
-	if input.WithoutContent {
-		parts = append(parts, "without-content")
-	}
+	parts := append([]string{blockMoveJobKind, sourcePageID, blockID, input.DestinationPageID, input.Operation}, blockMoveRequestParts(input)...)
 	value := strings.Join(parts, "\x00")
 	digest := sha256.Sum256([]byte(value))
 	return hex.EncodeToString(digest[:])
@@ -486,30 +464,6 @@ func normalizeBlockMoveOperation(operation string) (string, bool) {
 	default:
 		return "", false
 	}
-}
-
-func blockMovePageFenceActive(app core.App, pageID string) (bool, error) {
-	return blockMoveSetFenceActive(app, []string{pageID})
-}
-
-// The parent copy stays fenced until its child page copies finish as well.
-func blockMoveActiveFenceSQL(alias string) string {
-	return `(` + alias + `.[[phase]] NOT IN ('completed','failed') OR (` + alias + `.[[phase]]='completed' AND EXISTS(SELECT 1 FROM {{leafen_page_duplication_jobs}} [[child]] WHERE ` + partialIndexKey(`[[child]].[[parent_block_copy_job_id]]`, `=`+alias+`.[[job_id]]`) + ` AND [[child]].[[phase]] NOT IN ('completed','failed'))))`
-}
-func blockMovePageUnfencedSQL(pageExpression string) string {
-	return `NOT EXISTS (SELECT 1 FROM {{leafen_block_move_jobs}} [[move]] WHERE ` + blockMoveActiveFenceSQL("[[move]]") + ` AND ([[move]].[[source_page_id]]=` + pageExpression + ` OR [[move]].[[destination_page_id]]=` + pageExpression + `))`
-}
-func blockMoveSetFenceActive(app core.App, pageIDs []string) (bool, error) {
-	if len(pageIDs) == 0 {
-		return false, nil
-	}
-	encoded, err := json.Marshal(pageIDs)
-	if err != nil {
-		return false, err
-	}
-	var active int
-	err = app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM {{leafen_block_move_jobs}} [[move]] WHERE ` + blockMoveActiveFenceSQL("[[move]]") + ` AND ([[move]].[[source_page_id]] IN (SELECT [[value]] FROM json_each({:pageIds})) OR [[move]].[[destination_page_id]] IN (SELECT [[value]] FROM json_each({:pageIds}))))`).Bind(dbx.Params{"pageIds": string(encoded)}).Row(&active)
-	return active != 0, err
 }
 
 func blockMovePagesCurrent(app core.App, job storedBlockMoveJob) (bool, error) {

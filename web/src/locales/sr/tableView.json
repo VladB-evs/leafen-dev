@@ -153,6 +153,8 @@
   "selectAllRows": "Изабери све редове",
   "moveSelectedToTrash": "Премести у корпу",
   "deletePropertyConfirm": "Избрисати ово својство из {{database}}? Нестаће из свих приказа.",
+  "deleteVerificationPairConfirm": "Избрисати ово својство из {{database}}? Његов пар, {{other}}, брише се с њим.",
+  "deleteVerificationPairAction": "Избриши оба",
   "deleteRelatedPropertyBoth": "Избриши повезано својство",
   "deleteRelatedPropertyBothDetail": "Повезано својство у {{database}} такође се брише.",
   "deleteRelatedPropertyOnly": "Избриши само ово својство",
@@ -215,5 +217,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Дозвољено је само једно својство ИД по бази података"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Викији не прихватају ID својство"
   }
 }

@@ -6,6 +6,7 @@ import { withPagesShownAhead } from "@/lib/pagesShownAhead";
 import type { Bootstrap, Page, Session } from "@/types";
 import { withMadeDatabase } from "./databaseSimpleTable";
 import { applyEditorBlockChanges } from "./editorGraphModel";
+import { carriedGraphChange } from "./graphChangesCarried";
 import type { EditorCommit, EditorGraphSync, EditorMoveContext } from "./editorRuntimeTypes";
 
 type GraphWriter = {
@@ -56,6 +57,8 @@ export function createAuthenticatedEditorBridge({
     onGraphMutation(nextGraph, operations, change) {
       for (const operation of operations) if (operation.kind === "upsertDataSource") onDataSourceMade?.(operation.dataSource.id);
       setGraph((current) => withMadeDatabase(applyEditorBlockChanges(current, nextGraph, operations), nextGraph, operations));
+      // Drawn here, a request of its own carries it (graphChangesCarried.ts).
+      if (carriedGraphChange(pageId, operations)) return;
       graphWrites.queue(pageId, [...operations], change?.reshapes);
     },
   };

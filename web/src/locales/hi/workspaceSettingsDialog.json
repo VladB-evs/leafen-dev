@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "अनुरोध लॉग की अवधि बदली (दिन)",
   "auditRequestLogSuccessfulUpdate": "अनुरोध लॉग के सफल अनुरोध बदले",
   "auditReadLogUpdate": "रीड लॉग चालू या बंद किया गया",
+  "auditBackupsUpdate": "शेड्यूल्ड बैकअप चालू या बंद किए गए",
+  "auditBackupPlaceUpdate": "बैकअप स्थान बदला गया",
+  "auditBackupScheduleUpdate": "बैकअप शेड्यूल बदला गया (हर · रखे गए)",
+  "auditBackupPasswordUpdate": "बैकअप पासवर्ड सेट या हटाया गया",
   "auditSignInReturnUpdate": "लॉग इन रीडायरेक्ट URI बदला गया",
   "auditGitInstall": "Git सर्वर के लिए git इंस्टॉल",
   "auditDetailChange": "बदला गया: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "नया नाम अभी सहेजा नहीं गया है। इसे सहेजें?",
   "workspaceNameLeaveSave": "हाँ",
   "workspaceNameLeaveDiscard": "नहीं",
+  "workspaceUrlLeave": "नया वर्कस्पेस URL अभी सेव नहीं हुआ है। इसे सेव करें?",
   "workspaceNameHint_one": "वर्कस्पेस नाम में अधिकतम {{count}} अक्षर हो सकता है",
   "workspaceNameHint_other": "वर्कस्पेस नाम में अधिकतम {{count}} अक्षर हो सकते हैं",
   "workspaceIconHint": "इमेज या इमोजी चुनें। यह साइडबार और सूचनाओं में दिखता है।",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "ऐप इंस्टॉल करने के {{count}} या अधिक अनुरोध",
   "requestsAppRowMore_other": "ऐप इंस्टॉल करने के {{count}} या अधिक अनुरोध",
   "requestsAppRowDescription": "सर्वर के एडमिन उन्हें सर्वर → ऐप्स में देखकर इंस्टॉल करते हैं।",
-  "requestPage_view": "{{name}} ने “{{page}}” को देखने की पहुँच का अनुरोध किया",
+  "requestPage_view": "{{name}} ने “{{page}}” के लिए एक्सेस का अनुरोध किया",
   "requestPage_comment": "{{name}} ने “{{page}}” पर टिप्पणी करने की पहुँच का अनुरोध किया",
   "requestPage_edit": "{{name}} ने “{{page}}” पर संपादन की पहुँच का अनुरोध किया",
   "requestPage_full_access": "{{name}} ने “{{page}}” पर पूरी पहुँच का अनुरोध किया",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "वर्कस्पेस सेटिंग्स बदली गईं"
       },
+      "invite_link": {
+        "enable": "इनवाइट लिंक चालू किया गया",
+        "disable": "इनवाइट लिंक बंद किया गया",
+        "reset": "इनवाइट लिंक को नए लिंक से बदला गया"
+      },
       "connection_policies": {
         "update": "कनेक्शन नीतियाँ बदली गईं"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "व्यक्तिगत एक्सेस टोकन रद्द किया गया"
     },
     "connection": {
+      "create": "कनेक्शन जोड़ा गया",
       "disconnect": "कनेक्शन हटाया गया",
       "request": "कनेक्शन के ज़रिए बदलाव"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "इस वर्कस्पेस से अपना अकाउंट हटाने पर आपके अपने पेजों सहित इसकी सामग्री तक पहुँच भी चली जाएगी।",
   "memberLeaveConfirm": "क्या आप इस वर्कस्पेस से खुद को हटाना चाहते हैं?",
   "memberLeaveDetail": "आप वर्कस्पेस के पेजों तक अपनी पहुंच खो देंगे। आपके साथ सीधे शेयर किए गए पेज गेस्ट के रूप में शेयर रहेंगे।",
+  "guestLeaveDetail": "इस वर्कस्पेस के आपके साथ शेयर किए गए सभी पेज अब आपके साथ शेयर नहीं रहेंगे।",
   "memberLeaveManaged": "आपका संगठन यह नियंत्रित करता है कि इस वर्कस्पेस में कौन है। आपको हटाने के लिए किसी एडमिन से कहें।",
   "memberLeaveAction": "हटाएँ",
   "memberOwnerStays": "वर्कस्पेस में एक ही मालिक होता है, इसलिए आप अभी अपनी भूमिका नहीं बदल सकते या वर्कस्पेस नहीं छोड़ सकते।",

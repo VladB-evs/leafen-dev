@@ -96,7 +96,7 @@ func loadActorTeamspaceMembers(app core.App, authority teamspaceAuthority, teams
 	// a person was checked on (2026-10-15).
 	columns := `[[member]].[[id]],[[member]].[[workspace_id]],[[member]].[[teamspace_id]],
 			[[member]].[[principal_type]],[[member]].[[principal_id]],
-			[[member]].[[workspace_member_id]],[[member]].[[role]],[[member]].[[revision]],
+			[[member]].[[workspace_member_id]],[[member]].[[role]],[[member]].[[page_role]],[[member]].[[revision]],
 			[[member]].[[created_by]],[[member]].[[created_at]],[[member]].[[updated_at]]`
 	err := app.DB().NewQuery(`
 		SELECT ` + columns + `
@@ -199,7 +199,7 @@ func decideTeamspaceAccess(
 	if active && decision.MembershipRole == teamspaceMemberRoleOwner {
 		decision.PageRole = teamspacePageRoleFullAccess
 	} else if active && decision.MembershipRole != "" {
-		decision.PageRole = teamspace.MemberPageRole
+		decision.PageRole = teamspaceMemberPageRole(teamspace, memberships)
 	} else if role := teamspaceOutsideRole(teamspace); active && role != teamspacePageRoleNone && !restricted {
 		decision.PageRole = role
 	}
@@ -214,15 +214,18 @@ func archivedTeamspaceKeepsMember(decision teamspaceAccessDecisionWire) bool {
 }
 
 // archivedTeamspacePageRole is the role an archived teamspace's member had on
-// its pages before it was archived, which they keep there.
-func archivedTeamspacePageRole(teamspace storedTeamspace, decision teamspaceAccessDecisionWire) string {
+// its pages before it was archived, which they keep there: their own where
+// it was higher (memberships, their rows).
+func archivedTeamspacePageRole(
+	teamspace storedTeamspace, decision teamspaceAccessDecisionWire, memberships []storedTeamspaceMember,
+) string {
 	if !archivedTeamspaceKeepsMember(decision) {
 		return ""
 	}
 	if decision.MembershipRole == teamspaceMemberRoleOwner {
 		return teamspacePageRoleFullAccess
 	}
-	return teamspace.MemberPageRole
+	return teamspaceMemberPageRole(teamspace, memberships)
 }
 
 func authorizeTeamspace(

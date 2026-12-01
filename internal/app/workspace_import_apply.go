@@ -314,7 +314,7 @@ func workspaceImportGraphAuthorization(job storedJob, pageID string) func(core.A
 		if payload.AppendToExistingPage {
 			return authorizeWorkspaceImportTarget(txApp, job.Owner, job.WorkspaceID, pageID)
 		}
-		authorization, err := authorizeWorkspace(txApp, job.Owner, job.WorkspaceID, permissionWorkspaceWrite)
+		authorization, err := authorizeWorkspaceImportWriter(txApp, job.Owner, job.WorkspaceID, payload.DataSourceID)
 		if err != nil {
 			return pageAuthorization{}, err
 		}

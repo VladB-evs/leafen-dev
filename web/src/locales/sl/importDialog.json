@@ -1,6 +1,12 @@
 {
   "title": "Uvoz",
   "close": "Zapri uvoz",
+  "newPageQuestion": {
+    "title": "Naj se uvozi kot nova stran?",
+    "body": "Datoteke ne gredo neposredno na stran baze podatkov, zato se uvozijo kot nova stran.",
+    "yes": "Da, nadaljuj",
+    "here": "Uvozi sem"
+  },
   "navAria": "Viri za uvoz",
   "file": "Datoteka",
   "notion": "Notion",
@@ -659,6 +665,10 @@
     "scanBlocks": "bloki {{blocks}}",
     "scanContinues": "To okno lahko zaprete. Leafen še naprej bere Notion; znova ga odprite, da vidite, kaj se bo premaknilo.",
     "scanFailed": "Branje Notiona se je ustavilo. Preverite povezavo in začnite znova.",
+    "stopScan": "Ustavi iskanje",
+    "scanStopped": "Skeniranje ste ustavili.",
+    "scanStoppedLead": "Če želite premakniti samo nekatere strani ali zbirke podatkov, se vrnite in jih izberite: iskanje jih najde ne glede na to, kako globoko so, skeniranje pa prebere samo izbrane.",
+    "scanStoppedAgent": "Agentu povejte, katere strani ali zbirke podatkov naj premakne: znova začne samo s temi, skeniranje pa prebere samo njih.",
     "reading": "Branje osnutka…",
     "draftTitle": "Uvoz kot je",
     "draftLead": "Vse se uvozi tako, kot je v Notionu. Preverite, kaj se premakne in kam gre.",
@@ -1020,6 +1030,7 @@
     "findMore": "Aplikacije za premik iz drugih orodij",
     "findFirst": "Aplikacije za premik iz orodij, kot je Obsidian",
     "scanning": "Prebiranje paketa {{name}}…",
+    "scanContinues": "To okno lahko zaprete. Leafen še naprej bere paket {{name}}; znova ga odprite, da vidite, kaj se premakne.",
     "scanFailed": "Prebiranje paketa se je ustavilo. Znova ga pošljite iz aplikacije.",
     "draftLead": "Premakne vse tako, kot je prišlo iz {{name}}. Preverite, kaj se premakne in kam gre.",
     "filesSkipped_one": "{{count}} datoteka ni bila premaknjena.",
@@ -1032,6 +1043,16 @@
     "phaseCopying_few": "kopiram {{count}} datoteke iz {{name}}",
     "phaseCopying_other": "kopiram {{count}} datotek iz {{name}}",
     "phaseChangesLater": "Vse od zadnje končane selitve ({{time}}) je tukaj; ko se branje konča, se posodobi samo tisto, kar se je spremenilo v {{name}}.",
+    "phaseVerifying": "Preverjanje z {{name}}…",
+    "retryGoesOn": "Ponovni poskus se nadaljuje od tega koraka in ničesar pred njim se iz {{name}} ne prebere znova.",
+    "canceledLead": "Kar je doslej ustvaril, se v delovnem prostoru ne prikaže. Ponovni uvoz znova prebere {{name}} od začetka in ne ustvari dvakrat tistega, kar je že premaknil.",
+    "canceledAgainLead": "Kar so premaknili prejšnji poskusi, ostane v delovnem prostoru. Strani in bloki, ki jih je ta poskus že uskladil z {{name}}, ostanejo taki, kot jih je spremenil, strani, ki jih je ustvarjal, pa se ne prikažejo. Ponovni uvoz znova prebere {{name}} od začetka in ne ustvari dvakrat tistega, kar je že premaknil.",
+    "stages": {
+      "read": "branje {{name}}",
+      "rerun": "nameščanje in odstranjevanje blokov, premaknjenih ali izbrisanih v {{name}}",
+      "verify": "preverjanje z {{name}}",
+      "finish": "dokončevanje predlog in zgodovine vrstic"
+    },
     "failure": {
       "file": "Datoteke iz {{name}} ni bilo mogoče kopirati. Poskusite znova; če se napaka ponavlja, izpustite datoteko in znova pošljite paket iz aplikacije.",
       "people": "Povezovanje oseb iz {{name}} s člani se je ustavilo. Poskusite znova v Nastavitvah → Uvoz."

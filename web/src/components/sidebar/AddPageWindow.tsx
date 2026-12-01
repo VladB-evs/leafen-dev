@@ -175,7 +175,9 @@ export function AddPageWindow({ request, teamspaces, canAddPrivate, onCreate, on
       }}>
       <button type="button" className={styles.backdrop} tabIndex={-1} aria-label={t("common:actions.close")}
         onClick={() => { if (!busy) onClose(); }} />
-      <section ref={dialogRef} className={styles.window} role="dialog" aria-modal="true" aria-labelledby={template ? undefined : labelId} aria-label={template ? t("addWindow.customize", { title: databaseStarterLabel(template.name) }) : undefined}
+      <section ref={dialogRef} className={styles.window} role="dialog" aria-modal="true"
+        aria-labelledby={template ? undefined : labelId}
+        aria-label={template ? t("addWindow.customize", { title: databaseStarterLabel(template.name) }) : undefined}
         aria-busy={busy || undefined} data-add-page-window={request.mode}>
         {template ? <DatabaseStarterCustomizer template={template} busy={busy} failed={failed} previewAuthor={previewAuthor} onCancel={() => { setTemplate(null); setFailure(null); }}
           onApply={selection => void create("database", databaseStarterLabel(template.name), { kind: "template", selection })} /> : <>

@@ -34,7 +34,8 @@ export function createNativePageApi(request: typeof apiRequest) {
       { method: "PATCH", body: JSON.stringify(input), signal },
       session,
     ),
-    updatePage: (session: Session, pageId: string, content: string, mutationId: string, baseCursor: number, signal?: AbortSignal) => request<{ page: Page; receipt: { mutationId: string; cursor: number; duplicate: boolean } }>(
+    updatePage: (session: Session, pageId: string, content: string, mutationId: string, baseCursor: number,
+      signal?: AbortSignal) => request<{ page: Page; receipt: { mutationId: string; cursor: number; duplicate: boolean } }>(
       `/pages/${encodeURIComponent(pageId)}`,
       { method: "PATCH", body: JSON.stringify({ content, mutationId, baseCursor }), signal },
       session,

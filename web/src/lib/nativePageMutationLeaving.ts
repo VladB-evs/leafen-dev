@@ -31,7 +31,7 @@ export interface LeavingChangesStore {
  * goes, and the ones on their way to the store or the server meanwhile.
  */
 export interface NativePageLeavingChanges {
-  /** Writes a change down as the page goes, sealed under the passphrase lock. */
+  /** Writes a change made as the page goes down, after those on their way, sealed under the passphrase lock. */
   keep(change: LeavingPageChange): void;
   /** Writes a change down the store couldn't take (nativePageMutationPastStore.ts); whether it could. */
   writeDown(change: LeavingPageChange): Promise<boolean>;
@@ -284,7 +284,6 @@ export function createNativePageLeavingChanges(options: {
   })().finally(() => { movingLeaving = null; });
 
   return {
-    keep: keepLeaving,
     writeDown,
     hasKept: () => readLeaving().length > 0,
     async keptChanges() {
@@ -294,6 +293,16 @@ export function createNativePageLeavingChanges(options: {
         if (change) changes.push(change);
       }
       return changes;
+    },
+    // Made as the page goes, it comes after the changes on their way to the
+    // store or the server, and is written down after them, to go after them
+    // when the store next opens (2026-11-30: a new line's deletion, collected
+    // as the tab closed, was written down before the line's turning into a
+    // link on its way to the store; after the reload the deletion went first
+    // and the line stood on the server again, a link).
+    keep(change) {
+      for (const older of onItsWay.values()) if (older.input.mutationId !== change.input.mutationId) keepLeaving(older);
+      keepLeaving(change);
     },
     nowOnItsWay,
     noLongerOnItsWay,

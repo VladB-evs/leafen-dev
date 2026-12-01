@@ -2,7 +2,9 @@ import { createContext, useContext, useLayoutEffect, useMemo, useState, useSyncE
 import type { GraphBlock } from "@/contentGraph";
 import type { ButtonClientOutcome, ButtonConfirmationChallenge } from "@/lib/buttonExecutionContract";
 
-type Run = { current: string | null; phase?: { inserted: string[]; created: number; edited: number; tasks: boolean; first: string; canUndo: boolean; lastWindow: string; outcomes: ButtonClientOutcome[] } };
+type Run = { current: string | null;
+  phase?: { inserted: string[]; created: number; edited: number; tasks: boolean; first: string; canUndo: boolean;
+    lastWindow: string; outcomes: ButtonClientOutcome[] } };
 type State = { running: boolean; challenge: ButtonConfirmationChallenge | null };
 const empty: State = { running: false, challenge: null };
 function createStore() {
@@ -13,7 +15,13 @@ function createStore() {
  return {
   read: (id: string) => entries.get(id) ?? empty,
   run(id: string) { let value = runs.get(id); if (!value) { value = { current: null }; runs.set(id,value); } return value; },
-  subscribe(id: string, callback: () => void) { const set = listeners.get(id) ?? new Set();set.add(callback);listeners.set(id,set);return () => { set.delete(callback);if (!set.size) listeners.delete(id); }; },
+  subscribe(id: string,
+    callback: () => void) {
+      const set = listeners.get(id) ?? new Set();
+      set.add(callback);
+      listeners.set(id,set);
+      return () => { set.delete(callback);if (!set.size) listeners.delete(id); };
+    },
   patch(id: string, next: Partial<State>) {
    const previous = this.read(id);
    if (!alive.has(id) && !previous.running && !previous.challenge) return;

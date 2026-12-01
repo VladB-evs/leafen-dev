@@ -12,7 +12,7 @@ workspace bundle and hands it to Leafen with `importBundle`.
 | Evernote | Notebooks' ENEX exports (a notebook's Export notebook… › ENEX), several at once or in a ZIP | `ui/evernote.html` |
 | Logseq | A graph folder (pages, journals, assets), as a ZIP | `ui/logseq.html` |
 | SiYuan | The workspace's data folder, or a notebook's .sy.zip export, as a ZIP | `ui/siyuan.html` |
-| Markdown tools | Bear (Markdown or TextBundle), Joplin (MD), Craft, Roam and other tools' Markdown exports, as a ZIP | `ui/markdown.html` |
+| Markdown tools | An Obsidian vault folder, or Bear (Markdown or TextBundle), Joplin (MD), Craft, Roam and other tools' Markdown exports, as a ZIP | `ui/markdown.html` |
 
 An app shows at most eight cards (docs/apps.md).
 

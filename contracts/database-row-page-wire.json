@@ -142,6 +142,11 @@
       "goName": "databaseRowValuesBatchRows",
       "tsName": "valuesBatchRows",
       "value": 100
+    },
+    {
+      "goName": "databaseRowPageValuesInTurn",
+      "tsName": "valuesInTurn",
+      "value": 64
     }
   ],
   "errors": [
@@ -316,6 +321,13 @@
           "jsonName": "unlockedForMe",
           "goType": "bool",
           "tsType": "boolean"
+        },
+        {
+          "goName": "UnlockedAt",
+          "jsonName": "unlockedAt",
+          "goType": "int64",
+          "tsType": "number",
+          "optional": true
         },
         {
           "goName": "ArchivedAt",
@@ -722,6 +734,45 @@
           "goType": "bool",
           "tsType": "boolean",
           "optional": true
+        },
+        {
+          "goName": "InTurn",
+          "jsonName": "inTurn",
+          "goType": "[]databaseRowPageValuesTurn",
+          "tsType": "DatabaseRowPageValuesTurn[]",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "goName": "databaseRowPageValuesTurn",
+      "tsName": "DatabaseRowPageValuesTurn",
+      "fields": [
+        {
+          "goName": "MutationID",
+          "jsonName": "mutationId",
+          "goType": "string",
+          "tsType": "string"
+        },
+        {
+          "goName": "Values",
+          "jsonName": "values",
+          "goType": "map[string]graphRowValue",
+          "tsType": "Record<string, DatabaseRowPageValue>"
+        },
+        {
+          "goName": "Expected",
+          "jsonName": "expected",
+          "goType": "map[string]graphRowValue",
+          "tsType": "Record<string, DatabaseRowPageValue>",
+          "optional": true
+        },
+        {
+          "goName": "Options",
+          "jsonName": "options",
+          "goType": "map[string][]databaseRowPageNewOption",
+          "tsType": "Record<string, DatabaseRowPageNewOption[]>",
+          "optional": true
         }
       ]
     },
@@ -861,6 +912,13 @@
           "jsonName": "unlocked",
           "goType": "bool",
           "tsType": "boolean"
+        },
+        {
+          "goName": "UnlockedAt",
+          "jsonName": "unlockedAt",
+          "goType": "int64",
+          "tsType": "number",
+          "optional": true
         }
       ]
     },
@@ -879,6 +937,13 @@
           "jsonName": "unlockedForMe",
           "goType": "bool",
           "tsType": "boolean"
+        },
+        {
+          "goName": "UnlockedAt",
+          "jsonName": "unlockedAt",
+          "goType": "int64",
+          "tsType": "number",
+          "optional": true
         }
       ]
     },

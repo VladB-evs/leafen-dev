@@ -1,13 +1,14 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { PropertyType } from "@/lib/types";
-import { useDataSourceHasUniqueId, type UniqueIdSource } from "@/lib/databaseUniqueIdState";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
 import { propertyTypeFound, propertyTypeLabel } from "./propertyTypes";
+import { useNewPropertyTypeRule } from "./newPropertyTypeRule";
 import {
   TABLE_ADD_PROPERTY_GROUPS,
   tableAddPropertyRows,
   tableAddPropertyStep,
+  type NewPropertySource,
   type TableAddPropertySpot,
 } from "./tableAddPropertyModel";
 import { keysMovedHighlight, pointerTakenRow } from "@/lib/pointerHover";
@@ -31,9 +32,17 @@ export type TablePropertyTypeChoice = ReturnType<typeof useTablePropertyTypeChoi
 
 const ID_DIMMED: readonly PropertyType[] = ["unique_id"];
 
-/** The types to choose from, with "ID" dimmed where the data source has one already. */
-export function useTablePropertyTypeChoice(omit: readonly PropertyType[] = NONE, idSource?: UniqueIdSource, open = true) {
-  const dimmed = useDataSourceHasUniqueId(idSource?.dataSourceId, idSource?.has ?? false, open && Boolean(idSource)) ? ID_DIMMED : NONE;
+/**
+ * The types to choose from, as the type lists' rule offers them
+ * (useNewPropertyTypeRule): "ID" dimmed where the data source has one
+ * already or is a wiki's (`idDimmed`, why), "Verification" left out where it
+ * shows one or its pair's Owner, or is a wiki's.
+ */
+export function useTablePropertyTypeChoice(omit: readonly PropertyType[] = NONE, idSource?: NewPropertySource, open = true) {
+  const rule = useNewPropertyTypeRule(idSource, open && Boolean(idSource), true);
+  const idDimmed = rule.idDimmed;
+  const dimmed = idDimmed ? ID_DIMMED : NONE;
+  const leftOut = rule.leftOut;
   const [search, setSearch] = useState<string | null>(null);
   // The type marked, or none: the open search's own stop among the keys.
   const [at, setAt] = useState<TableAddPropertySpot | null>({ row: 0, column: 0 });
@@ -44,11 +53,11 @@ export function useTablePropertyTypeChoice(omit: readonly PropertyType[] = NONE,
   // "u" finds URL there, no type by its English name).
   const { groups, firsts } = useMemo(() => {
     const words = (search ?? "").trim();
-    const shown = TABLE_ADD_PROPERTY_GROUPS.map((group) => group.filter((type) => !omit.includes(type)
+    const shown = TABLE_ADD_PROPERTY_GROUPS.map((group) => group.filter((type) => !omit.includes(type) && !leftOut.includes(type)
       && (!words || propertyTypeFound(type, words, { shownOnly: true }))));
     const kept = shown.flatMap((group, index) => group.length ? [{ group, first: index === 0 }] : []);
     return { groups: kept.map(({ group }) => group), firsts: kept.map(({ first }) => first) };
-  }, [omit, search]);
+  }, [leftOut, omit, search]);
   const rows = useMemo(() => tableAddPropertyRows(groups), [groups]);
   const flatRows = useMemo(() => rows.flat(), [rows]);
   const chosen = at ? flatRows[at.row]?.[at.column] ?? null : null;
@@ -96,7 +105,7 @@ export function useTablePropertyTypeChoice(omit: readonly PropertyType[] = NONE,
       event.preventDefault();
       if (field === "search" && !(search ?? "").trim()) return;
       const typed = name.trim();
-      const named = typed ? TABLE_ADD_PROPERTY_GROUPS.flat().find((type) => !omit.includes(type)
+      const named = typed ? TABLE_ADD_PROPERTY_GROUPS.flat().find((type) => !omit.includes(type) && !leftOut.includes(type)
         && propertyTypeLabel(type) === typed) : undefined;
       const type = named ?? chosen;
       if (type && !dimmed.includes(type)) finish(type);
@@ -145,7 +154,7 @@ export function useTablePropertyTypeChoice(omit: readonly PropertyType[] = NONE,
     setAt((current) => current !== null && current.row === row && current.column === column ? current : { row, column });
   }
 
-  return { search, setSearch, at, setAt, rows, firsts, reset, onFieldKeyDown, onListKeyDown, dimmed, listRef, searchRef, onPointerMove };
+  return { search, setSearch, at, setAt, rows, firsts, reset, onFieldKeyDown, onListKeyDown, dimmed, idDimmed, listRef, searchRef, onPointerMove };
 }
 
 export function TablePropertyTypeList({ choice, onFinish }: {
@@ -156,7 +165,8 @@ export function TablePropertyTypeList({ choice, onFinish }: {
   const { searchRef } = choice;
   const typeTip = usePropertyTypeTip();
   // A type the data source can't take more of shows dimmed, its "?" telling
-  // why, as Notion's "ID" where the database has one (seen 2026-11-11).
+  // why, as Notion's "ID" where the database has one (seen 2026-11-11) or is
+  // a wiki's (seen 2026-11-30).
 
   // The 🔍 hands the keys to its search. Measured 2026-11-15 after the press only (no script in the page before it), Notion in Chrome 1440:
   // "+ 속성 추가" opened on its name field ("z" went there), the 🔍 pressed, "q" went into the search (Leafen the same).
@@ -194,7 +204,7 @@ export function TablePropertyTypeList({ choice, onFinish }: {
                 onClick={() => { if (!choice.dimmed.includes(type)) onFinish(type); }}>
                 <PropertyTypeIcon type={type} size="regular" />
                 <span>{propertyTypeLabel(type)}</span>
-                <PropertyTypeInfo type={type} dimmed={choice.dimmed.includes(type)} tip={typeTip} />
+                <PropertyTypeInfo type={type} dimmed={choice.dimmed.includes(type) && choice.idDimmed} tip={typeTip} />
               </button>
             ));
           })}

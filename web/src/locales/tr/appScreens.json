@@ -360,6 +360,8 @@
     "unsaved": "Henüz kaydedilmedi",
     "notSaved": "Kaydedilemedi",
     "notSavedNotice": "Dosya kaydedilemedi. Tekrar deneyin.",
+    "printFailed": "Yazdırılamadı. Tekrar deneyin.",
+    "downloadFailed": "Dosya indirilemedi. Tekrar deneyin.",
     "savedAsHwpx": "Bu HWP tam olarak geri yazılamadı, bu yüzden HWPX olarak kaydedildi.",
     "noEditor": "Düzenleyici burada açılamadığı için belge okunacak şekilde gösteriliyor.",
     "touch": "Dokunmatik ekranda önce okunacak şekilde gösterilir.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — not defterlerinin ENEX dışa aktarımları",
       "item2": "Logseq — ZIP olarak bir grafik klasörü",
       "item3": "SiYuan — data klasörü veya bir not defterinin .sy.zip dışa aktarımı",
-      "item4": "Markdown araçları — Bear, Joplin, Craft, Roam ve diğerlerinin Markdown dışa aktarımları"
+      "item4": "Markdown araçları — bir Obsidian kasası veya Bear, Joplin, Craft, Roam ve diğerlerinin Markdown dışa aktarımları"
     },
     "markdownPick": "Bir Markdown dışa aktarımı yükleyin (.zip)",
-    "markdownLead": "Notlarınızı Markdown olarak dışa aktarın (Bear: Notları Dışa Aktar › Markdown veya TextBundle; Joplin: Dışa Aktar › MD; Craft: Dışa Aktar › Markdown; Roam: Tümünü Dışa Aktar › Markdown), klasörü ZIP olarak sıkıştırıp seçin.",
+    "markdownLead": "Bir Obsidian kasası için kasa klasörünü ZIP olarak sıkıştırıp seçin. Diğer araçlardan notlarınızı Markdown olarak dışa aktarın (Bear: Notları Dışa Aktar › Markdown veya TextBundle; Joplin: Dışa Aktar › MD; Craft: Dışa Aktar › Markdown; Roam: Tümünü Dışa Aktar › Markdown), klasörü ZIP olarak sıkıştırıp seçin.",
     "markdownReading": "Notlar okunuyor… {{done}} / {{total}}",
     "markdownAgain": "Bu dışa aktarım daha önce buraya taşınmış: yalnızca o zamandan bu yana değişenler içe aktarılır.",
     "noMarkdown": "Bu ZIP’te Markdown notu (.md) yok.",
@@ -604,6 +606,7 @@
     "notSaved": "Kaydedilemedi",
     "notSavedNotice": "Dosya kaydedilemedi. Tekrar deneyin.",
     "printFailed": "Yazdırılamadı",
+    "downloadFailed": "İndirilemedi",
     "openElsewhere": "Diğer dosyalar kendi sayfalarından açılır: bu pencere yalnızca burada açtığınız dosyayı düzenler.",
     "exportElsewhere": "Diğer biçimler buradan dışa aktarılamaz. Dosyayı sayfasından indirin veya PDF olarak saklamak için yazdırın."
   },

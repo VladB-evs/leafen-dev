@@ -127,7 +127,8 @@ export function ImportKindWindow({ kind, initialFiles, session, workspaceId, ini
         <button type="button" className={styles.continue} disabled={files.length === 0 || needsPlace} data-import-kind-continue
           onClick={() => onContinue(files, place)}>{t("importDialog:kindWindow.continue")}</button>
         {picking ? (
-          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} privatePlace={teamspaces.privatePlace} teamspaces={teamspaces.teamspaces} databases={{ session, workspaceId }} current={place} field={picking}
+          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} privatePlace={teamspaces.privatePlace}
+            teamspaces={teamspaces.teamspaces} databases={{ session, workspaceId }} current={place} field={picking}
             query={placeQuery} onQuery={setPlaceQuery} onClose={() => setPicking(null)}
             onChoose={(next) => { setPlace(next); setPicking(null); }}
             onNewTeamspace={teamspaces.onNewTeamspace ? () => { setPicking(null); teamspaces.onNewTeamspace?.(); } : undefined} />

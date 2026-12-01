@@ -55,6 +55,8 @@ export const buildChecks = [
   ["../scripts/check-not-found-codes.mjs"],
   // No line points at the maintainers' private notes, which the repository doesn't carry.
   ["../scripts/check-private-doc-markers.mjs"],
+  // Code isn't packed onto few lines: an import a line, at most 200 characters of code a line.
+  ["../scripts/check-packed-lines.mjs"],
   ["scripts/check-raw-error-text.mjs"],
   // A failure's fields are read so that reading them can't fail (src/lib/errorField.ts).
   ["scripts/check-error-field-reads.mjs"],

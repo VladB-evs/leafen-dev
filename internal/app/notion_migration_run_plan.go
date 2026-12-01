@@ -45,6 +45,9 @@ type notionMigrationRunPlan struct {
 	// Each formula's and rollup's definition in a target, found once
 	// (notion_migration_merge_computed.go).
 	definitions map[string]string
+	// A first run's scan, by which what Notion made after it stays there
+	// (notion_migration_after_scan.go); nil for a run again.
+	afterScan *notionMigrationAfterScan
 }
 
 // loadNotionMigrationRunPlan reads the plan of the migration an import job
@@ -57,9 +60,10 @@ func loadNotionMigrationRunPlan(app core.App, ownerID string, payload notionImpo
 		PlanJSON     string `db:"plan_json"`
 		PlanRevision int    `db:"plan_revision"`
 		WorkspaceID  string `db:"workspace_id"`
+		CreatedAt    int64  `db:"created_at"`
 	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[plan_json]],[[plan_revision]],[[workspace_id]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id} AND [[owner]]={:owner}
+		SELECT [[plan_json]],[[plan_revision]],[[workspace_id]],[[created_at]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id} AND [[owner]]={:owner}
 	`).Bind(dbx.Params{"id": payload.MigrationID, "owner": ownerID}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && stored.PlanRevision != payload.MigrationPlanRevision) {
 		return nil, errNotionMigrationPlanConflict
@@ -103,6 +107,14 @@ func loadNotionMigrationRunPlan(app core.App, ownerID string, payload notionImpo
 		if database.Action == "import" && len(database.Split) > 0 {
 			run.splits[key] = database.Split
 		}
+	}
+	// Until a run of the move finishes, it brings what the scan found.
+	if payload.MigrationStampedBefore < 0 {
+		run.afterScan = newNotionMigrationAfterScan(
+			notionMigrationScanStore{app: app, migrationID: payload.MigrationID, workspaceID: stored.WorkspaceID}, stored.CreatedAt)
+	}
+	for _, item := range payload.AfterScan {
+		run.skipped[notionMigrationSourceKey(item.ID)] = true
 	}
 	return run, nil
 }

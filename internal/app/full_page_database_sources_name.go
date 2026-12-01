@@ -157,7 +157,8 @@ func namePagesBySources(app core.App, n int, idOf func(int) string, name func(in
 
 // untitledDatabaseSourcesNameIn is such a database's name in a message the
 // server writes, in its reader's language, as the app names it
-// (untitledDatabaseSourcesName): two "A 및 B", more "A, B, C", an untitled
+// (untitledDatabaseSourcesName): two "A 및 B", three "A, B, C", four or more
+// the first two and how many more, "A, B 외 18개", an untitled
 // source "새 데이터 소스", one it shows from another database by its linked
 // view's name, "X 보기" (database_source_titles.go).
 func untitledDatabaseSourcesNameIn(language string, titles []databaseSourceTitle) string {
@@ -178,8 +179,11 @@ func untitledDatabaseSourcesNameIn(language string, titles []databaseSourceTitle
 			shown[index] = words.untitled
 		}
 	}
-	if len(shown) == 2 {
+	switch {
+	case len(shown) == 2:
 		return strings.Join(shown, words.and)
+	case len(shown) > 3:
+		return fmt.Sprintf(words.more, strings.Join(shown[:2], ", "), len(shown)-2)
 	}
 	return strings.Join(shown, ", ")
 }

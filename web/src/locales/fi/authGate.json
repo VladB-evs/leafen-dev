@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Tämän kutsun työtila on poistettu.",
   "invitationMemberAddsStopped": "Tämä palvelin ei salli työtilojen lisätä jäseniä juuri nyt, joten tätä kutsua ei voi käyttää. Kysy palvelimen ylläpitäjältä.",
   "sessionEnded": "Kirjautumisesi vanheni tai päätettiin. Kirjaudu uudelleen palataksesi siihen, missä olit.",
+  "sessionEndedDataChanged": "Palvelimen tiedot muuttuivat: ne palautettiin varmuuskopiosta tai korvattiin toisen palvelimen tiedoilla, ja kirjautumisesi päättyi samalla. Jatka kirjautumalla uudelleen.",
   "passwordWait_one": "Liian monta väärää salasanaa. Yritä uudelleen {{count}} minuutin kuluttua tai kirjaudu sisään koodilla kirjautuneelta laitteelta.",
   "passwordWait_other": "Liian monta väärää salasanaa. Yritä uudelleen {{count}} minuutin kuluttua tai kirjaudu sisään koodilla kirjautuneelta laitteelta.",
   "passwordWaitReason": "Liian monta väärää salasanaa, joten salasanakirjautuminen on keskeytetty hetkeksi.",
@@ -123,6 +124,14 @@
     "notAllowed": "Sovelluksia ei voi yhdistää tähän työtilaan tai valittuihin sivuihin.",
     "approveFailed": "Yhteyden salliminen epäonnistui. Yritä uudelleen."
   },
+  "consentOrigin": {
+    "returnsTo": "Kun sallit sen, se palaa kohteeseen <host>{{host}}</host>.",
+    "returnsHere": "Kun sallit sen, se palaa yhteyden aloittaneen tietokoneen ohjelmaan (<host>{{host}}</host>).",
+    "selfNamed": "Tämä nimi on sovelluksen itselleen antama, joten sitä ei ole vahvistettu.",
+    "trustAddress": "Tunnen tämän osoitteen ja luotan siihen",
+    "publishedBy": "Nimi on tarkistettu sen perusteella, mitä <host>{{host}}</host> julkaisee.",
+    "serverNamed": "Tämän palvelimen ylläpitäjä on määrittänyt tämän sovelluksen."
+  },
   "mcpConsent": {
     "loadFailed": "Yhteyspyynnön lataaminen epäonnistui. Yhdistä uudelleen MCP-asiakasohjelmastasi.",
     "moreWorkspacesFailed": "Lisää työtiloja ei voitu ladata. Yritä uudelleen.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Koodi vanheni.",
   "agentSignInDeclined": "Kirjautuminen hylättiin palvelijassa.",
   "agentSignInNewCode": "Hanki uusi koodi",
+  "agentSignInNumberTitle": "Syötä palvelijasi numero",
+  "agentSignInNumberBody": "Palvelijasi hyväksyi tämän kirjautumisen ja sai 6-numeroisen luvun. Syötä se tähän, niin tämä selain kirjautuu sisään.",
+  "agentSignInNumberBodyApp": "Palvelijasi hyväksyi tämän kirjautumisen ja sai 6-numeroisen luvun. Syötä se tähän, niin tämä sovellus kirjautuu sisään.",
+  "agentSignInNumberLabel": "Numero",
+  "agentSignInNumberWaiting_one": "Syötä se {{count}} minuutin kuluessa.",
+  "agentSignInNumberWaiting_other": "Syötä se {{count}} minuutin kuluessa.",
+  "agentSignInNumberWrong_one": "Tuo ei ole luku, jonka palvelijasi sai. {{count}} yritys jäljellä.",
+  "agentSignInNumberWrong_other": "Tuo ei ole luku, jonka palvelijasi sai. {{count}} yritystä jäljellä.",
+  "agentSignInNumberEnded": "Väärä luku syötettiin viisi kertaa. Hanki uusi koodi ja lähetä se uudelleen.",
   "deviceFirstHint": "Hanki koodi kirjautuneella laitteella: sivuvalikko → työtilan nimi → Lisää laite.",
   "administratorCodeHint": "Jos olet järjestelmänvalvoja eikä kirjautunutta laitetta tai yhdistettyä palvelijaa ole, hae palvelimelta kertaluonteinen koodi.",
   "serverLogCodeHow": "Näytä ohjeet",

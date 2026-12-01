@@ -75,7 +75,9 @@ func (runner *peopleGuestRowsRunner) run(ctx context.Context, done chan struct{}
 			return
 		case <-look.C:
 			runGuarded(runner.app, "leafen people guest rows", func() {
-				if err := lookAtPeopleGuests(ctx, runner.app); err != nil {
+				// A store only busy is a wait (runner_turn_wait.go): the marked
+				// workspaces stay marked for the next look, a second on.
+				if err := lookAtPeopleGuests(ctx, runner.app); err != nil && !logRunnerTurnWait(runner.app, "people.guest-rows", err) {
 					runner.app.Logger().Warn("people guest rows not read", "error", err)
 				}
 			})

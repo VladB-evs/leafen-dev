@@ -1,7 +1,10 @@
 /* A value's tools under the pointer, as Notion's (seen 2026-11-03): 24x20
-   each in a white tray 4px in from the end its value doesn't start at (a
+   each in a tray 4px in from the end its value doesn't start at (a
    number's left), 6px down in a table cell and 5px down on a page's 34px
-   property line. */
+   property line. The tray's ground is Notion's bacEle, white in light and
+   #202020 in dark, not a menu's #252525, wherever it shows: a table's cell,
+   a page's property line, a pinned line, a wiki's bar (Notion's
+   quickActionContainer, read 2026-11-30 in both themes, two tabs). */
 .tools {
   display: none;
   position: absolute;
@@ -10,7 +13,7 @@
   z-index: 3;
   padding: 2px;
   border-radius: 6px;
-  background: var(--bg-elevated);
+  background: var(--bg-element);
   box-shadow: var(--shadow-block-toolbar);
 }
 
@@ -20,7 +23,15 @@
   top: 5px;
   width: auto;
   border-bottom: 0;
-  background: var(--bg-elevated);
+  background: var(--bg-element);
+}
+
+/* A pinned line's or a wiki bar's value (ValueBoxTools): 4 in from its
+   box's end and 3 down, in the middle of its 30 high box (Notion's, measured
+   2026-11-30 in two tabs: 48x24 for a copy and a link, 4 from the value's end). */
+.tools.tools[data-place="box"] {
+  top: 3px;
+  width: auto;
 }
 
 .tools[data-side="start"] {
@@ -63,6 +74,11 @@
   height: 20px;
   border-radius: 4px;
   color: var(--icon-secondary);
+}
+
+/* A value's link, after its copy: 20 wide (Notion's, seen 2026-11-30). */
+.tool[data-property-open] {
+  width: 20px;
 }
 
 .tool:hover,

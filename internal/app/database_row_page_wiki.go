@@ -4,12 +4,15 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// databaseRowPageWiki names what a wiki's page shows under its title, as
-// Notion's wiki pages (seen 2026-10-15): the wiki's Owner, Verification and
-// Tags side by side, its other properties behind "⋯" — its Parent page and
-// Sub-pages among them once turned on. A page of any other database has
-// none. A wiki's page that is a full-page database shows them over its
-// database, its name the page's title, as Notion's (seen 2026-10-29).
+// databaseRowPageWiki names a wiki's page's own properties: the wiki's
+// Owner, Verification and Tags (BarPropertyIDs), whose Verification the
+// head's "인증 추가" opens. Which of the page's properties stand in its bar
+// under the title and which behind "⋯" each property's own showing on the
+// pages says, by the values as they stand, as Notion's wiki pages (measured
+// 2026-11-30; the web's wikiBar.ts, wiki_property_visibility.go). A page of
+// any other database has none. A wiki's page that is a full-page database
+// shows them over its database, its name the page's title, as Notion's (seen
+// 2026-10-29).
 func databaseRowPageWiki(
 	app core.App, rowID, dataSourceID string, properties []databaseRowPagePropertyWire,
 ) (*databaseRowPageWikiWire, error) {

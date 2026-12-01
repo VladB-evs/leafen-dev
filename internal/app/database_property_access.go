@@ -360,18 +360,21 @@ func propertyAccessEditsValues(level string) bool {
 	return propertyAccessRank[level] >= propertyAccessRank[propertyAccessEditValues]
 }
 
-// peopleInValue reads the people a person value names: their IDs.
+// peopleInValue reads the people a person value names: their IDs, an
+// imported person's as their record keeps it — a value may hold both.
 func peopleInValue(raw []byte) []string {
-	people := []string{}
-	if err := json.Unmarshal(raw, &people); err == nil {
+	people, items := []string{}, []any{}
+	if json.Unmarshal(raw, &items) != nil {
 		return people
 	}
-	objects := []struct {
-		ID string `json:"id"`
-	}{}
-	if err := json.Unmarshal(raw, &objects); err == nil {
-		for _, object := range objects {
-			people = append(people, object.ID)
+	for _, item := range items {
+		switch typed := item.(type) {
+		case string:
+			people = append(people, typed)
+		case map[string]any:
+			if id, _ := typed["id"].(string); id != "" {
+				people = append(people, id)
+			}
 		}
 	}
 	return people

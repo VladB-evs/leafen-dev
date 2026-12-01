@@ -82,11 +82,14 @@ export function AuthenticatedPagePeek({
   // Read for a page this peek opens: a database row a view opens isn't one,
   // and its read stood in line with the row page's (2026-11-12).
   const access = usePageActionAccess(shownPageId ?? "", Boolean(page));
-  // A locked page it shows is locked for the person as on its own page, and
-  // says so, so text written here that its room refuses is let go and
-  // offered to copy (lib/refusedTextLetGo.ts); a database page shown as one
-  // says so itself (DatabaseRowPage).
-  usePageLockState(session, page && !pageDrawnAsRowPage(page) ? page : null);
+  // A locked page it shows is locked for the person as on its own page —
+  // unless this tab unlocked it for them, which the peek honors as Notion's
+  // side and center peeks do (seen 2026-11-30 in Chrome) — and says so, so
+  // text written here that its room refuses is let go and offered to copy
+  // (lib/refusedTextLetGo.ts); a database page shown as one says so itself
+  // (DatabaseRowPage).
+  const pageLock = usePageLockState(session, page && !pageDrawnAsRowPage(page) ? page : null);
+  const lock = { lockedForMe: pageLock.lockedForMe, unlockedForMe: pageLock.unlockedForMe, change: pageLock.changeForMe };
   // A database page opened from inside another opened page, or one a view on
   // the screen opens, opens in that view's peek above the page it came from.
   // One opened to be put somewhere (My tasks, the sidebar's "+") is this peek's, whatever view is on the screen.
@@ -167,7 +170,7 @@ export function AuthenticatedPagePeek({
   if (databaseBlockId) {
     return (
       <PagePeek page={page} mode={modeParam === "c" ? "center" : "side"} session={session} inlineDatabaseBlockId={databaseBlockId}
-        organizationId={organizationId} canEdit={access.canEdit} readOnly={Boolean(page.isLocked) || !access.canEdit}
+        organizationId={organizationId} canEdit={access.canEdit} readOnly={lock.lockedForMe || !access.canEdit} lock={lock}
         onClose={closePagePeek}
         onOpenMode={(mode) => {
           const full = inlineDatabaseFullPageHref(page.id, databaseBlockId);
@@ -194,8 +197,8 @@ export function AuthenticatedPagePeek({
   };
   return (
     <PagePeek page={page} mode={modeParam === "c" ? "center" : "side"} session={session}
-      organizationId={organizationId} canEdit={access.canEdit} canComment={access.canComment} readOnly={Boolean(page.isLocked) || !access.canEdit}
-      addTo={addTo} onClose={close}
+      organizationId={organizationId} canEdit={access.canEdit} canComment={access.canComment} readOnly={lock.lockedForMe || !access.canEdit}
+      lock={lock} addTo={addTo} onClose={close}
       onOpenMode={(mode) => {
         keepFreshPage(page.id);
         if (mode === "full") pushRoute(pageHref(page.id));

@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "この招待のワークスペースは削除されました。",
   "invitationMemberAddsStopped": "このサーバーでは現在、ワークスペースにメンバーを追加できないため、この招待は使用できません。サーバーの管理者に問い合わせてください。",
   "sessionEnded": "ログインの有効期限が切れたか、ログインが終了しました。もう一度ログインすると、元の場所に戻れます。",
+  "sessionEndedDataChanged": "サーバーのデータが変更されました。バックアップから復元されたか、別のサーバーのデータに置き換えられたため、ログインも終了しました。続行するには、もう一度ログインしてください。",
   "passwordWait_other": "パスワードの誤入力が多すぎます。{{count}}分後にやり直すか、ログイン済みのデバイスのコードでログインしてください。",
   "passwordWaitReason": "パスワードの誤入力が多すぎるため、パスワードでのログインをしばらく停止しています。",
   "invitationJoinLimited": "ここから招待で作成されたアカウントが多すぎます。",
@@ -121,6 +122,14 @@
     "notAllowed": "このワークスペースまたは選択したページにアプリを接続することはできません。",
     "approveFailed": "接続を許可できませんでした。もう一度お試しください。"
   },
+  "consentOrigin": {
+    "returnsTo": "許可すると、<host>{{host}}</host>に戻ります。",
+    "returnsHere": "許可すると、接続を開始したコンピューター上のプログラム（<host>{{host}}</host>）に戻ります。",
+    "selfNamed": "この名前はアプリが自ら名乗っているもので、確認されていません。",
+    "trustAddress": "このアドレスに心当たりがあり、信頼しています",
+    "publishedBy": "この名前は、<host>{{host}}</host>が公開している情報と照合されます。",
+    "serverNamed": "このサーバーの管理者がこのアプリを設定しました。"
+  },
   "mcpConsent": {
     "loadFailed": "接続リクエストを読み込めませんでした。MCPクライアントから再接続してください。",
     "moreWorkspacesFailed": "ワークスペースをさらに読み込めませんでした。もう一度お試しください。",
@@ -203,6 +212,13 @@
   "agentSignInExpired": "コードの有効期限が切れました。",
   "agentSignInDeclined": "エージェントでログインが拒否されました。",
   "agentSignInNewCode": "新しいコードを取得",
+  "agentSignInNumberTitle": "エージェントから受け取った番号を入力",
+  "agentSignInNumberBody": "エージェントがこのログインを承認し、6桁の番号を受け取りました。ここにその番号を入力すると、このブラウザがログインします。",
+  "agentSignInNumberBodyApp": "エージェントがこのログインを承認し、6桁の番号を受け取りました。ここにその番号を入力すると、このアプリがログインします。",
+  "agentSignInNumberLabel": "番号",
+  "agentSignInNumberWaiting_other": "{{count}}分以内に番号を入力してください。",
+  "agentSignInNumberWrong_other": "エージェントが受け取った番号ではありません。あと{{count}}回入力できます。",
+  "agentSignInNumberEnded": "間違った番号が5回入力されました。新しいコードを取得して、もう一度送信してください。",
   "deviceFirstHint": "ログイン済みのデバイスでコードを取得してください：サイドバー → ワークスペース名 →「デバイスを追加」。",
   "administratorCodeHint": "ログインしているデバイスも接続済みのエージェントもない管理者の場合は、サーバーからワンタイムコードを取得してください。",
   "serverLogCodeHow": "方法を表示",

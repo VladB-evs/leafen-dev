@@ -31,7 +31,7 @@ import type { PageGraphStore } from "@/lib/pageGraphStore";
 import { rowDatesOnWritersClock } from "@/lib/writerClock";
 import { api } from "@/api";
 import type { SearchOrganizationPeopleInput, SearchOrganizationPeopleResult } from "@/lib/typeaheadSearch";
-import { markDatabaseViewShown } from "@/lib/databaseDeletedProperties";
+import { markDatabaseViewShown, withoutDeletedProperties } from "@/lib/databaseDeletedProperties";
 import { propertyDeletion } from "@/lib/relatedPropertyDeletion";
 import { rowMoveStep, saveRowMove, stepRowMove, type RowMoveStep } from "@/lib/nativeRowMoveSteps";
 import { createTableRowSteps, type RecordRows, type RowStep } from "@/lib/nativeTableRowSteps";
@@ -467,8 +467,7 @@ export function createNativeTableProductAdapter({
       const ids = [...new Set(propertyIds)].filter((id) => graph.properties.some((property) => property.id === id && property.type !== "title"));
       if (!ids.length || !await persist(ids.map((id) => ({ kind: "deleteProperty", propertyDeletion: propertyDeletion(id) })))) return;
       if (!isCurrent()) return;
-      const deleted = new Set(ids);
-      setGraph((current) => ({ ...current, properties: current.properties.filter((property) => !deleted.has(property.id)) }));
+      setGraph((current) => ({ ...current, properties: withoutDeletedProperties(current.properties, ids) }));
       setMessage(i18next.t("databaseView:status.deleted"));
     },
     async updateView(view, isCurrent, step) {

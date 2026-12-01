@@ -134,16 +134,12 @@ func (document *workspaceExportDocument) viewTable(dataSourceID string, view *wo
 }
 
 // workspaceExportViewProperties orders and filters properties as the view
-// shows them: the view's property order first, the title always shown, and
-// then its visible list or hidden set.
+// shows them (visibleViewProperties): in the view's property order, its title
+// where that order puts it and always shown, and then its visible list or
+// hidden set. An older imported Notion view lists its visible properties in
+// Notion's order, and an older imported gallery without the list shows only
+// its title; one keeping no order of its own shows its title ahead of them.
 func workspaceExportViewProperties(properties []*workspaceExportDocProperty, view *workspaceExportDocView) []*workspaceExportDocProperty {
-	byID := map[string]*workspaceExportDocProperty{}
-	for _, property := range properties {
-		byID[property.ID] = property
-	}
-	ordered := workspaceExportViewOrder(properties, view)
-	// Imported Notion views list their visible properties in Notion's
-	// order, and an imported gallery without the list shows only titles.
 	visible, hasVisible := view.Config["visibleProperties"].([]any)
 	_, listsVisible := view.Config["visibleProperties"]
 	_, hasSettings := view.Config["notionPropertySettings"]
@@ -154,26 +150,18 @@ func workspaceExportViewProperties(properties []*workspaceExportDocProperty, vie
 	hidden := notionViewStringSet(view.Config["hiddenProperties"])
 	_, settingsList := view.Config["notionPropertySettings"].([]any)
 	_, notionViewID := view.Config["notionViewId"].(string)
-	if hasVisible && (settingsList || notionViewID) {
-		result := []*workspaceExportDocProperty{}
-		seen := map[string]bool{}
-		for _, raw := range visible {
-			id, _ := raw.(string)
-			if property := byID[id]; property != nil && !seen[id] {
-				result = append(result, property)
-				seen[id] = true
+	order, kept := view.Config["propertyOrder"].([]any)
+	if !kept && hasVisible && (settingsList || notionViewID) {
+		order = []any{}
+		for _, property := range properties {
+			if property.Type == graphValueTypeTitle {
+				order = append(order, property.ID)
 			}
 		}
-		for _, property := range ordered {
-			if property.Type == graphValueTypeTitle && !seen[property.ID] {
-				result = append(result, property)
-				seen[property.ID] = true
-			}
-		}
-		return workspaceExportTitleFirst(result)
+		order = append(order, visible...)
 	}
 	result := []*workspaceExportDocProperty{}
-	for _, property := range ordered {
+	for _, property := range workspaceExportOrdered(properties, order) {
 		_, listed := visibleIDs[property.ID]
 		_, isHidden := hidden[property.ID]
 		if property.Type == graphValueTypeTitle || (hasVisible && listed) || (!hasVisible && !isHidden) {
@@ -191,9 +179,21 @@ func workspaceExportViewOrder(properties []*workspaceExportDocProperty, view *wo
 	if view != nil {
 		order, _ = view.Config["propertyOrder"].([]any)
 	}
+	return workspaceExportOrdered(properties, order)
+}
+
+// workspaceExportOrdered is every property, those order lists first as
+// listed, the title and the rest after by name.
+func workspaceExportOrdered(properties []*workspaceExportDocProperty, order []any) []*workspaceExportDocProperty {
 	properties = databaseViewDefaultOrder(properties,
 		func(property *workspaceExportDocProperty) string { return property.Name },
-		func(property *workspaceExportDocProperty) bool { return property.Type == graphValueTypeTitle })
+		func(property *workspaceExportDocProperty) bool { return property.Type == graphValueTypeTitle },
+		databaseViewPair[*workspaceExportDocProperty]{
+			id: func(property *workspaceExportDocProperty) string { return property.ID },
+			owner: func(property *workspaceExportDocProperty) string {
+				return databaseViewConfigOwner(property.Type, property.Config)
+			},
+		})
 	byID := map[string]*workspaceExportDocProperty{}
 	for _, property := range properties {
 		byID[property.ID] = property
@@ -209,18 +209,6 @@ func workspaceExportViewOrder(properties []*workspaceExportDocProperty, view *wo
 	}
 	for _, property := range properties {
 		if !seen[property.ID] {
-			ordered = append(ordered, property)
-		}
-	}
-	return ordered
-}
-
-func workspaceExportTitleFirst(properties []*workspaceExportDocProperty) []*workspaceExportDocProperty {
-	ordered := make([]*workspaceExportDocProperty, 0, len(properties))
-	for _, property := range properties {
-		if property.Type == graphValueTypeTitle {
-			ordered = append([]*workspaceExportDocProperty{property}, ordered...)
-		} else {
 			ordered = append(ordered, property)
 		}
 	}

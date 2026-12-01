@@ -16,7 +16,9 @@ import { errorField } from "@/lib/errorField";
  * red-tinted 28-tall button — then the workspace's ID. Leaving asks first, in
  * Notion's words and buttons (seen 2026-11-04); one the identity provider keeps
  * here is told so. Notion's "사이드바에 다른 Notion 앱 표시" row above it is
- * Notion's own apps, which Leafen has none of.
+ * Notion's own apps, which Leafen has none of. A guest's is the same, as
+ * Notion's guest's (seen 2026-12-01 in Chrome, two tabs at different times):
+ * leaving takes every page of the workspace shared with them away.
  */
 export function WorkspaceMemberGeneral({ session, workspace, onNavigate, onWorkspaceRefresh }: {
   session: Session;
@@ -31,12 +33,13 @@ export function WorkspaceMemberGeneral({ session, workspace, onNavigate, onWorks
   const [error, setError] = useState("");
 
   async function leave() {
-    if (!await confirmAction({ message: t("memberLeaveConfirm"), detail: t("memberLeaveDetail"),
+    if (!await confirmAction({ message: t("memberLeaveConfirm"), detail: t(workspace.guest ? "guestLeaveDetail" : "memberLeaveDetail"),
       confirmLabel: t("memberLeaveAction"), danger: true })) return;
     setBusy(true);
     setError("");
     try {
-      await api.revokeWorkspaceMember(session, workspace.id, session.user.id);
+      if (workspace.guest) await api.removeWorkspaceGuests(session, workspace.id, [session.user.id]);
+      else await api.revokeWorkspaceMember(session, workspace.id, session.user.id);
       onNavigate?.("/");
       await onWorkspaceRefresh();
     } catch (reason) {

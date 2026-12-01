@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Alatnica za uvoz",
-    "description": "Premješta prostore i bilješke iz drugih alata u Leafen kroz plan i izvješće migracije: izvoze iz Confluencea, Evernotea, Logseqsa, SiYuana i Markdowna.",
+    "description": "Premješta prostore i bilješke iz drugih alata u Leafen pomoću plana i izvješće migracije: Confluence, Evernote, Logseq, SiYuan, Obsidianovi vaultovi i Markdown izvozi.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown alati",
-          "description": "Markdown izvoz iz Beara, Joplina, Crafta ili Roama"
+          "description": "Obsidianov vault ili Markdown izvoz iz Beara, Joplina, Crafta ili Roama."
         }
       }
     },

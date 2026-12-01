@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Orodje za uvoz",
-    "description": "Premakne prostore in zapiske iz drugih orodij v Leafen s pomočjo načrta in poročila o selitvi: izvozi iz Confluence, Evernote, Logseq, SiYuan in Markdown.",
+    "description": "Premakne prostore in zapiske iz drugih orodij v Leafen prek načrta in poročila selitve: Confluence, Evernote, Logseq, SiYuan, shrambe Obsidian in izvozi Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Orodja Markdown",
-          "description": "Izvoz Markdown iz aplikacij Bear, Joplin, Craft ali Roam"
+          "description": "Shramba Obsidian ali izvoz Markdown iz orodij Bear, Joplin, Craft ali Roam"
         }
       }
     },

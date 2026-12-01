@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { DatabaseRowPageRow, DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
-import { pageLayoutCommentsChange, pageLayoutCommentsStyle, saveDatabasePageLayoutComments, useDatabasePageLayout } from "@/lib/databasePageLayout";
+import { pageLayoutCommentsChange, pageLayoutCommentsStyle, pageLayoutFailure, saveDatabasePageLayoutComments, useDatabasePageLayout } from "@/lib/databasePageLayout";
 import { useProductToast } from "@/lib/productToast";
 import { sendRowPresentation } from "@/lib/rowValuesKept";
 import type { Page, Session } from "@/types";
@@ -56,7 +56,7 @@ export function useWikiPageComments(session: Session, page: Pick<Page, "wikiRoot
     value: pageLayoutCommentsStyle(layout),
     onChange: (change: PagePresentationChange) => !rootId || !dataSourceId ? Promise.resolve(false)
       : saveDatabasePageLayoutComments(session, rootId, dataSourceId, pageLayoutCommentsChange(change))
-        .then(() => true, () => { notify(t("toast.couldntSaveChanges"), "error"); return false; }),
+        .then(() => true, (error) => { notify(pageLayoutFailure(error, t("toast.couldntSaveChanges")), "error"); return false; }),
   };
 }
 

@@ -74,7 +74,7 @@ func mcpFetchDiscussions(app core.App, authority mcpAuthority, pageID string) (*
 	if err != nil {
 		return nil, mcpCommentError(err)
 	}
-	all, places, err := mcpPageDiscussions(app, authority, target, records, func(commentRecord) bool { return true }, false, false, nil)
+	all, places, err := mcpPageDiscussions(app, authority, target, groupMCPPageThreads(records), func(commentRecord) bool { return true }, false, false, nil)
 	if err != nil {
 		return nil, err
 	}

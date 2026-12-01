@@ -29,7 +29,8 @@ import { useEnteredFromSwitcher } from "./switcherEntry";
 import { useWorkspaceMenuConnect } from "./WorkspaceMenuConnectRows";
 import { SidebarOfflineMark } from "./SidebarOfflineMark";
 import { signOutAsks } from "@/lib/signOutWayBack";
-import { ownWords } from "@/lib/textDirection"; import { nameInitial } from "@/lib/nameInitial";
+import { ownWords } from "@/lib/textDirection";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * The workspace switcher and its menu, at the foot of the sidebar as Notion's

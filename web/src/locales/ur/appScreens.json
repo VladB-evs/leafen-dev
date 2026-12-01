@@ -360,6 +360,8 @@
     "unsaved": "ابھی محفوظ نہیں ہوا",
     "notSaved": "محفوظ نہیں ہو سکا",
     "notSavedNotice": "فائل محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+    "printFailed": "پرنٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    "downloadFailed": "فائل ڈاؤن لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
     "savedAsHwpx": "یہ HWP پوری طرح واپس نہیں لکھا جا سکا، اس لیے اسے HWPX کے طور پر محفوظ کیا گیا۔",
     "noEditor": "یہاں ایڈیٹر شروع نہیں ہو سکا، اس لیے دستاویز صرف پڑھنے کے لیے دکھائی جا رہی ہے۔",
     "touch": "ٹچ اسکرین پر پہلے صرف پڑھنے کے لیے دکھایا گیا۔",
@@ -374,10 +376,10 @@
       "item1": "Evernote — نوٹ بکس کے ENEX ایکسپورٹس",
       "item2": "Logseq — ایک گراف فولڈر، ZIP کے طور پر",
       "item3": "SiYuan — ڈیٹا فولڈر یا نوٹ بک کا .sy.zip ایکسپورٹ",
-      "item4": "Markdown ٹولز — Bear، Joplin، Craft، Roam اور دیگر کے Markdown ایکسپورٹ"
+      "item4": "مارک ڈاؤن ٹولز — ایک Obsidian والٹ، یا Bear، Joplin، Craft، Roam اور دیگر کی مارک ڈاؤن ایکسپورٹس"
     },
     "markdownPick": "Markdown ایکسپورٹ (.zip) اپ لوڈ کریں",
-    "markdownLead": "اپنے نوٹس کو Markdown کے طور پر ایکسپورٹ کریں (Bear: Export Notes › Markdown یا TextBundle؛ Joplin: Export › MD؛ Craft: Export › Markdown؛ Roam: Export All › Markdown)، فولڈر کو زپ کریں اور اسے منتخب کریں۔",
+    "markdownLead": "Obsidian والٹ کے لیے، والٹ فولڈر کو ZIP کریں اور اسے منتخب کریں۔ دیگر ٹولز سے، اپنے نوٹس کو Markdown کے طور پر ایکسپورٹ کریں (Bear: نوٹس ایکسپورٹ کریں › Markdown یا TextBundle؛ Joplin: ایکسپورٹ › MD؛ Craft: ایکسپورٹ › Markdown؛ Roam: سب کچھ ایکسپورٹ کریں › Markdown)، فولڈر کو ZIP کریں اور اسے منتخب کریں۔",
     "markdownReading": "نوٹس پڑھے جا رہے ہیں… {{total}} میں سے {{done}}",
     "markdownAgain": "یہ ایکسپورٹ پہلے یہاں منتقل ہو چکا ہے: صرف وہی شامل ہوگا جو اس کے بعد سے بدلا ہو۔",
     "noMarkdown": "اس ZIP میں Markdown نوٹس (.md) نہیں ہیں۔",
@@ -604,6 +606,7 @@
     "notSaved": "محفوظ نہیں ہو سکا",
     "notSavedNotice": "فائل محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
     "printFailed": "پرنٹ نہیں ہو سکا",
+    "downloadFailed": "ڈاؤن لوڈ نہیں ہو سکا",
     "openElsewhere": "دیگر فائلیں اپنے صفحات سے کھلتی ہیں: یہ ونڈو اُس فائل میں ترمیم کرتی ہے جو آپ نے یہاں کھولی ہے۔",
     "exportElsewhere": "دیگر فارمیٹس یہاں سے ایکسپورٹ نہیں کیے جا سکتے۔ فائل کو اس کے صفحے سے ڈاؤن لوڈ کریں، یا PDF کے طور پر رکھنے کے لیے اسے پرنٹ کریں۔"
   },

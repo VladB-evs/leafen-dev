@@ -183,7 +183,7 @@ func planPageHistoryRevert(
 					prior, changedDatabases = pageHistoryPriorDatabases(state, envelope.Databases), envelope.Databases
 				}
 				for _, row := range envelope.Rows {
-					notePageHistoryRevertRow(rows, row, reverted)
+					notePageHistoryRevertRow(rows, row, reverted, version.CreatedAt)
 				}
 			}
 			if err := applyPageHistoryEvent(&state, event); err != nil {

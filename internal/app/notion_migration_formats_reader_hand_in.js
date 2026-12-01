@@ -47,7 +47,9 @@
     form.method = "POST";
     form.action = endpoint;
     form.style.display = "none";
-    for (const [name, text] of [["key", key], ["back", location.href], ["sizes", sizes], ...parts]) {
+    // Back to this page, without the reader the reading page packed into its address.
+    const back = location.href.split("#leafenReader=")[0];
+    for (const [name, text] of [["key", key], ["back", back], ["sizes", sizes], ...parts]) {
       const field = document.createElement("textarea");
       field.name = name;
       field.value = text;

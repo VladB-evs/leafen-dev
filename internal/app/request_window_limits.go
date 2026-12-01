@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"encoding/json"
 	"math"
 	"strconv"
 	"sync"
@@ -218,8 +217,8 @@ func mcpRateLimitedResult(reason string, wait time.Duration) *mcp.CallToolResult
 		"retry_after_seconds": requestWindowRetryAfter(wait), "rate_limit_reason": reason,
 	}
 	structured := map[string]any{"error": detail}
-	body, _ := json.Marshal(structured)
+	body, _ := mcpFetchJSON(structured)
 	return &mcp.CallToolResult{
-		Content: []mcp.Content{&mcp.TextContent{Text: string(body)}}, IsError: true, StructuredContent: structured,
+		Content: []mcp.Content{&mcp.TextContent{Text: body}}, IsError: true, StructuredContent: structured,
 	}
 }

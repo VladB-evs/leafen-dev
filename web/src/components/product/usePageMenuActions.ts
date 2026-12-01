@@ -8,11 +8,13 @@ import {
   isWikiDatabasePage,
   optimisticPageMetadata,
   pageMetadataBaseline,
+  withRefusedPageChangeTakenBack,
   type NativePageMetadataChange,
   type sendKeptPageMetadata,
 } from "@/lib/nativePageMetadata";
 import type { NativePageMutationBrowser } from "@/lib/nativePageMutationBrowser";
-import { duplicateDatabaseRowPage, readDatabaseRowPage } from "@/databaseRowPageApi";
+import { readDatabaseRowPage } from "@/databaseRowPageApi";
+import { duplicateRowAsRead } from "@/lib/rowActionAsRead";
 import { keptSentFor } from "@/lib/keptSentFor";
 import { newId } from "@/lib/ids";
 import { holdOwnWrite } from "@/lib/ownWritesInFlight";
@@ -100,6 +102,9 @@ export function usePageMenuActions({
   function isCurrent(generation: number, signal?: AbortSignal) {
     return lifecycleGeneration.current === generation && !signal?.aborted;
   }
+  // Who is signed in now: a refusal is said to the person who made the change, wherever the screen went meanwhile.
+  const signedIn = useRef(session.user.id);
+  signedIn.current = session.user.id;
 
   // Whether the page open is this page or under it.
   function holdsOpenPage(pageId: string) {
@@ -129,7 +134,7 @@ export function usePageMenuActions({
     signal?: AbortSignal,
     titleBase?: PageTitleBase,
   ) {
-    const generation = lifecycleGeneration.current;
+    const generation = lifecycleGeneration.current, by = session.user.id;
     // A lock changed here reopens the page's room for this tab too, as a
     // move to or out of the trash does, which turns it read-only or editable
     // (lib/ownLockFlips.ts).
@@ -245,12 +250,18 @@ export function usePageMenuActions({
         // stayed in the sidebar and the tab).
         if (latestPages.current.get(page.id) === optimistic) latestPages.current.set(page.id, baseline);
         if (change.title !== undefined) dropTypedPageTitle(page.id);
-        if (isCurrent(generation, signal)) {
-          putInList((current) => ({ ...current, pages: current.pages.map((item) => item.id === page.id ? { ...baseline, hasContent: item.hasContent ?? baseline.hasContent } : item) }));
-          // It says why the server refused, or which change didn't happen (a sidebar drop's or a list's move included).
-          onStatus(pageChangeFailureWords(change, changesPlace(change, baseline), error), "error");
-          await refreshBootstrap(session, signal);
+        // The list gives back what the change set by the page's own values, not by the screen: another page opened
+        // meanwhile kept a refused title, icon or style in the sidebar, the window's title and the page opened again
+        // (2026-12-01). A value written over it since stays.
+        const byWhoChanged = signedIn.current === by;
+        if (byWhoChanged) {
+          putInList((shown) => ({ ...shown, pages: shown.pages.map((item) => item.id === page.id ? withRefusedPageChangeTakenBack(item, baseline, optimistic) : item) }));
         }
+        // It says why the server refused, or which change didn't happen (a sidebar drop's or a list's move included),
+        // though the screen moved on meanwhile — as trashing the page open, or one it is under, moves it at once
+        // (RowMenu), whose caller takes the false as said and only brings the page back (2026-12-01: nothing said).
+        if (byWhoChanged) onStatus(pageChangeFailureWords(change, changesPlace(change, baseline), error), "error");
+        if (byWhoChanged) await refreshBootstrap(session, signal);
         return false;
       }
     });
@@ -303,7 +314,7 @@ export function usePageMenuActions({
     // it goes as a page of its own.
     const readRow = () => readDatabaseRowPage(session, page.id, { signal });
     const duplicateId = isWikiDatabasePage(page) && !options?.toPrivatePages
-      ? (await duplicateDatabaseRowPage(session, page.id, {
+      ? (await duplicateRowAsRead(session, page.id, {
         requestId: newId(),
         expectedAuthorityRevision: (await readRow().then(async (read) => await keptSentFor(session, read.row.containerPageId) ? readRow() : read)).row.authorityRevision,
       }, signal)).rowId

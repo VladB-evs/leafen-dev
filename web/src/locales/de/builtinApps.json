@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Import-Toolbox",
-    "description": "Verschiebt Bereiche und Notizen aus anderen Tools über Plan und Bericht der Migration nach Leafen: Confluence-, Evernote-, Logseq-, SiYuan- und Markdown-Exporte.",
+    "description": "Verschiebt Bereiche und Notizen aus anderen Tools über Plan und Bericht der Migration nach Leafen: Confluence, Evernote, Logseq, SiYuan, Obsidian-Vaults und Markdown-Exporte.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown-Tools",
-          "description": "Markdown-Export von Bear, Joplin, Craft oder Roam"
+          "description": "Ein Obsidian-Vault oder der Markdown-Export von Bear, Joplin, Craft oder Roam"
         }
       }
     },

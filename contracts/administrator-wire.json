@@ -1041,6 +1041,14 @@
       ]
     },
     {
+      "goName": "administratorSponsorCreditSettings",
+      "tsName": "AdministratorSponsorCreditSettings",
+      "fields": [
+        { "goName": "Enabled", "jsonName": "enabled", "goType": "bool", "tsType": "boolean" },
+        { "goName": "EnvironmentDisabled", "jsonName": "environmentDisabled", "goType": "bool", "tsType": "boolean" }
+      ]
+    },
+    {
       "goName": "administratorSettingsResponse",
       "tsName": "AdministratorSettings",
       "fields": [
@@ -1054,6 +1062,7 @@
         { "goName": "Map", "jsonName": "map", "goType": "administratorMapSettings", "tsType": "AdministratorMapSettings" },
         { "goName": "PlaceSearch", "jsonName": "placeSearch", "goType": "administratorPlaceSearchSettings", "tsType": "AdministratorPlaceSearchSettings" },
         { "goName": "Updates", "jsonName": "updates", "goType": "administratorUpdateSettings", "tsType": "AdministratorUpdateSettings" },
+        { "goName": "SponsorCredit", "jsonName": "sponsorCredit", "goType": "administratorSponsorCreditSettings", "tsType": "AdministratorSponsorCreditSettings" },
         { "goName": "SwitcherLists", "jsonName": "switcherLists", "goType": "administratorSwitcherListSettings", "tsType": "AdministratorSwitcherListSettings" },
         { "goName": "ReadLog", "jsonName": "readLog", "goType": "administratorReadLogSettings", "tsType": "AdministratorReadLogSettings" },
         { "goName": "ServerID", "jsonName": "serverId", "goType": "string", "tsType": "string" },
@@ -1201,6 +1210,13 @@
       ]
     },
     {
+      "goName": "administratorSponsorCreditSettingsInput",
+      "tsName": "AdministratorSponsorCreditSettingsInput",
+      "fields": [
+        { "goName": "Enabled", "jsonName": "enabled", "goType": "bool", "tsType": "boolean" }
+      ]
+    },
+    {
       "goName": "administratorSwitcherListSettings",
       "tsName": "AdministratorSwitcherListSettings",
       "fields": [
@@ -1229,6 +1245,7 @@
         { "goName": "Map", "jsonName": "map", "goType": "*administratorMapSettingsInput", "tsType": "AdministratorMapSettingsInput", "optional": true },
         { "goName": "PlaceSearch", "jsonName": "placeSearch", "goType": "*administratorPlaceSearchSettingsInput", "tsType": "AdministratorPlaceSearchSettingsInput", "optional": true },
         { "goName": "Updates", "jsonName": "updates", "goType": "*administratorUpdateSettingsInput", "tsType": "AdministratorUpdateSettingsInput", "optional": true },
+        { "goName": "SponsorCredit", "jsonName": "sponsorCredit", "goType": "*administratorSponsorCreditSettingsInput", "tsType": "AdministratorSponsorCreditSettingsInput", "optional": true },
         { "goName": "SwitcherLists", "jsonName": "switcherLists", "goType": "*administratorSwitcherListSettings", "tsType": "AdministratorSwitcherListSettings", "optional": true },
         { "goName": "ReadLog", "jsonName": "readLog", "goType": "*administratorReadLogSettings", "tsType": "AdministratorReadLogSettings", "optional": true }
       ]

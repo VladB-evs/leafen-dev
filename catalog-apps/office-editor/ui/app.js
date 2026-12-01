@@ -220,7 +220,7 @@ function screenKind(context) {
 // the Hangul fonts handed to it and then the file once it says it is ready,
 // in the person's language and Leafen's theme; what its Save hands over saved
 // in the file's own format (savingState), an export to PDF printed and other
-// exports declined; its ways out turned off (outside.js). Answers its
+// exports downloaded; its ways out turned off (outside.js). Answers its
 // control and the saving state once it lists the file as open; fails when it
 // can't start, open the file, or says so (no WebGPU or WebGL2 after all).
 async function load(leafen, file, ext, reading, shown) {
@@ -237,9 +237,13 @@ async function load(leafen, file, ext, reading, shown) {
       return leafen.notice(say.openElsewhere).catch(() => undefined);
     }
     if (kind === ext && !exported) return saving.save(bytes);
-    // The frame can't hand the person a file: a PDF prints, where it can be kept as one.
+    // A PDF prints — the engines' Print hands one over — where it can be kept
+    // as a PDF; any other export, or a copy, Leafen downloads, as the frame
+    // can't. A Leafen without downloads for apps says where to get the file.
     if (kind === "pdf") return leafen.printDocument(new Uint8Array(bytes)).catch(() => leafen.notice(say.printFailed));
-    return leafen.notice(say.exportElsewhere).catch(() => undefined);
+    const named = String(handed ?? "").split(/[\\/]/u).pop() || name;
+    return leafen.downloadFile(new Uint8Array(bytes), named).catch((error) =>
+      leafen.notice(error?.code === "LEAFEN_APP_BRIDGE_UNKNOWN_CALL" ? say.exportElsewhere : say.downloadFailed)).catch(() => undefined);
   };
   keepInside(leafen, say);
   // The engines read the screen's language and theme from the page's address as they start.

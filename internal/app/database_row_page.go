@@ -277,14 +277,15 @@ func readDatabaseRowPage(event *core.RequestEvent) error {
 	rowID := strings.TrimSpace(event.Request.PathValue("rowId"))
 	query := event.Request.URL.Query()
 	limit, err := parseDatabaseRowPageLimit(query.Get("limit"))
-	// "body=first" reads only the body's first block and the first block
-	// inside it, what a card's "페이지 콘텐츠" draws; it has no next window.
-	firstBlock := query.Get("body") == "first"
-	if err != nil || rowID == "" || query.Get("body") != "" && (!firstBlock || query.Get("cursor") != "") {
+	// "body=first" and "body=preview" read only what a card's "페이지
+	// 콘텐츠" draws (database_row_page_preview.go); they have no next window.
+	body := query.Get("body")
+	cardRead := body == "first" || body == "preview"
+	if err != nil || rowID == "" || body != "" && (!cardRead || query.Get("cursor") != "") {
 		return apiError(event, http.StatusBadRequest, errorCodeDatabaseRowPageInvalid, "Check the database row query range.")
 	}
 	response, err := loadDatabaseRowPageWindowFor(
-		event.Request.Context(), event.App, user.Id, rowID, query.Get("cursor"), limit, firstBlock,
+		event.Request.Context(), event.App, user.Id, rowID, query.Get("cursor"), limit, body,
 	)
 	switch {
 	case errors.Is(err, errDatabaseRowPageNotFound):
@@ -431,7 +432,7 @@ func decodeDatabaseRowPageCursor(raw, principalID, rowID string, limit int) (dat
 func loadDatabaseRowPageWindow(
 	app core.App, principalID string, rowID string, rawCursor string, limit int, firstBlock bool,
 ) (databaseRowPageSnapshot, error) {
-	return loadDatabaseRowPageWindowFor(context.Background(), app, principalID, rowID, rawCursor, limit, firstBlock)
+	return loadDatabaseRowPageWindowFor(context.Background(), app, principalID, rowID, rawCursor, limit, databaseRowPageBodyRead(firstBlock))
 }
 
 // loadDatabaseRowPageWindowFor is loadDatabaseRowPageWindow for the reader
@@ -443,13 +444,13 @@ func loadDatabaseRowPageWindowFor(
 	rowID string,
 	rawCursor string,
 	limit int,
-	firstBlock bool,
+	body string,
 ) (databaseRowPageSnapshot, error) {
 	response := databaseRowPageSnapshot{}
 	err := runReadSnapshot(context.Background(), app, func(txApp core.App) error {
 		var err error
 		response, err = loadDatabaseRowPageWindowInTransactionFor(
-			ctx, txApp, principalID, rowID, rawCursor, limit, firstBlock,
+			ctx, txApp, principalID, rowID, rawCursor, limit, body,
 		)
 		return err
 	})

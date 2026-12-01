@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Kotak Alat Import",
-    "description": "Memindahkan ruang dan nota daripada alat lain ke Leafen melalui pelan dan laporan migrasi: eksport Confluence, Evernote, Logseq, SiYuan dan Markdown.",
+    "description": "Memindahkan ruang dan nota daripada alat lain ke Leafen melalui pelan dan laporan migrasi: Confluence, Evernote, Logseq, SiYuan, vault Obsidian dan eksport Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Alat Markdown",
-          "description": "Eksport Markdown Bear, Joplin, Craft atau Roam"
+          "description": "Vault Obsidian, atau eksport Markdown daripada Bear, Joplin, Craft atau Roam"
         }
       }
     },

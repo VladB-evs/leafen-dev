@@ -237,7 +237,7 @@ function computedDate(value: unknown): unknown {
 function dateFilterMatches(v: unknown, f: QueryFilter, a: QueryAdapters): boolean {
   const dv = dateKey(f.datePart === "end" ? dateEndValue(v) : v, a.timeZone);
   if (isRelativeDateFilterOperator(f.operator)) {
-    return relativeDateFilterMatches(dv, f.operator, filterReferenceDay(a), f.value);
+    return relativeDateFilterMatches(dv, f.operator, filterReferenceDay(a), f.value, a.weekStart);
   }
   if (f.operator === "is_between") {
     // "범위 내" takes both days; with one, it runs open on the other side.

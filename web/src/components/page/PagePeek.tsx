@@ -1,4 +1,7 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent
+} from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { DoubleChevronRight, OpenAsPage } from "@/icons/leafen";
@@ -16,6 +19,7 @@ import { useSideRowPeekPlace } from "@/lib/sideRowPeekLayout";
 import { useSidePeekMotion } from "@/lib/sidePeekMotion";
 import { usePageNames } from "@/lib/pageNames";
 import { type BodyFocus, holdingTyping } from "@/lib/pageTitleFocus";
+import type { PageLockForMe } from "@/components/RowMenu";
 import type { Page, Session } from "@/types";
 import type { PageTitleBase } from "@/lib/pageTitleFollow";
 import type { TextSpan } from "@/lib/types";
@@ -26,8 +30,9 @@ import { PageHeader } from "./PageHeader";
 import type { PagePresentationChange } from "./pagePresentation";
 import { PagePeekActions } from "./PagePeekActions";
 import { PagePeekAddTo } from "./PagePeekAddTo";
+import { PagePeekLock } from "./PagePeekLock";
 import { followFreshPageEdits, isFreshPage } from "./freshPages";
-import { PageVerifiedBadge, PageVerifyControl } from "./PageVerification";
+import { PageVerifyControl } from "./PageVerification";
 import { usePageCommentSummary } from "./usePageCommentSummary";
 import { usePageDiscussionPlace } from "./usePageDiscussionPlace";
 import { usePageColumn } from "./usePageColumn";
@@ -61,6 +66,7 @@ export function PagePeek({
   actions,
   inlineDatabaseBlockId,
   addTo = false,
+  lock,
 }: {
   page: Page;
   mode: "side" | "center";
@@ -89,6 +95,12 @@ export function PagePeek({
   inlineDatabaseBlockId?: string;
   /** A page the sidebar's "+" just made: "추가 대상 ⌄" in the bar, and what is done in it keeps it (freshPages.ts). */
   addTo?: boolean;
+  /**
+   * The page's lock as it holds the reader in this tab, the open page's own
+   * (usePageLockState): unlocked for themselves, the peek edits it and its
+   * bar says "다시 잠금". Without one, a locked page holds them.
+   */
+  lock?: PageLockForMe & { lockedForMe: boolean };
 }) {
   const pageNames = usePageNames();
   const { t } = useTranslation(["pagePeek", "databaseView", "topBar"]);
@@ -103,7 +115,10 @@ export function PagePeek({
   // takes the key; a center peek holds the page still. Either gives the focus
   // back as a row's peek does (peekFocusReturn), not by the layer.
   // A side peek goes with a press on the room of the page beside it, which acts on the page too (sidePeekPressBeside).
-  useOverlayLayer(true, { kind: mode === "side" ? "side-peek" : "dialog", ref: panelRef, modal: mode === "center", restoreFocus: false, waitsForHeldTyping: true, modalOwned: () => [panelRef.current?.previousElementSibling], onEscape: () => { if (!peekControlKeepsEscape(panelRef.current)) onClose(); },
+  useOverlayLayer(true,
+    { kind: mode === "side" ? "side-peek" : "dialog", ref: panelRef, modal: mode === "center", restoreFocus: false,
+      waitsForHeldTyping: true, modalOwned: () => [panelRef.current?.previousElementSibling],
+      onEscape: () => { if (!peekControlKeepsEscape(panelRef.current)) onClose(); },
     ...(mode === "side" ? sidePeekPressBeside(onClose) : {}) });
   usePeekTitleEscape(panelRef, true, onClose);
   useCenterPeekScrollbar(panelRef, mode === "center");
@@ -140,10 +155,11 @@ export function PagePeek({
   // Suggesting edits, as the page opened full and Notion's peek (seen
   // 2026-11-13): its "…" menu and a block's "편집 내용 제안" turn it on where
   // the reader may comment, not on a locked page; the head waits meanwhile.
-  const suggesting = useRowPageSuggesting(page.id, canComment && !page.isLocked && !inlineDatabaseBlockId && page.kind !== "database");
+  const lockedForMe = lock ? lock.lockedForMe : Boolean(page.isLocked);
+  const suggesting = useRowPageSuggesting(page.id, canComment && !lockedForMe && !inlineDatabaseBlockId && page.kind !== "database");
   const headReadOnly = readOnly || suggesting.active;
   // Locked, its description still shows or hides, as on its own page (useDatabaseDescription).
-  const lockedOnly = readOnly && canEdit && page.isLocked;
+  const lockedOnly = readOnly && canEdit && lockedForMe;
   const description = useDatabaseDescription({
     source: databasePeek && !databaseSource?.linked && !(page.kind === "database" && page.viewBlock === true) ? databaseSource?.source ?? null : null,
     readOnly: suggesting.active || readOnly && !lockedOnly, locked: lockedOnly, onChange: databaseSource?.onChange,
@@ -282,6 +298,11 @@ export function PagePeek({
             {addTo ? (
               <PagePeekAddTo page={page} pages={actions.pages} session={session} onPageChange={onPageChange} onStatus={actions.onStatus} />
             ) : null}
+            {lock && page.isLocked && !inlineDatabaseBlockId ? (
+              <PagePeekLock page={page} lock={lock} canEdit={canEdit} place={sheet.rowPeekTextAction}
+                onUnlockForEveryone={actions.onPageMetadataChange
+                  ? () => actions.onPageMetadataChange(page, { isLocked: false }, new AbortController().signal) : undefined} />
+            ) : null}
             <RowPeekViewOptions mode={mode} onOpenMode={onOpenMode} />
           </div>
           <PagePeekActions {...actions} page={page} session={session} canEdit={canEdit} onPageChange={onPageChange}
@@ -307,12 +328,8 @@ export function PagePeek({
               onPresentationChange={onPresentationChange} onFocusBody={focusBody} commentsHostId={commentsHostId}
               onOpenComments={pageCommentsAllowed && !databasePeek && canComment && discussionPlace.addInHead ? () => setComposingPageComment(true) : undefined}
               // Locked, the page still offers its verification to one who may edit it, as a page opened whole (PageView).
-              verifyControl={suggesting.active || (readOnly && !(canEdit && page.isLocked)) ? undefined : (
+              verifyControl={suggesting.active || (readOnly && !(canEdit && lockedForMe)) ? undefined : (
                 <PageVerifyControl page={page} session={session} onChange={(change) => onPageChange({ ...page, ...change })} />
-              )}
-              verifiedBadge={(
-                <PageVerifiedBadge page={page} session={session} organizationId={organizationId}
-                  readOnly={headReadOnly} onChange={(change) => onPageChange({ ...page, ...change })} />
               )} />
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Enter in the title does the same. */}
             <section className={sheet.rowPeekEditor} data-page-peek-body aria-label={title} {...writeFromRoom}>

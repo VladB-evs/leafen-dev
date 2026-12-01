@@ -148,7 +148,9 @@ export function handOffUrl(target: string, path: string, workspaceId = "", creat
   const url = new URL(path || "/", target);
   // What the page's own address carries after "#" (a setup link's code) stays beside it.
   const kept = url.hash.replace(/^#/u, "");
-  url.hash = `${kept ? `${kept}&` : ""}${HAND_OFF}=${encode({ workspace: workspaceId, keys: knownListKeys(target), order: profileOrder(), ...(create ? { create: true } : {}), ...(addAccount ? { addAccount: true } : {}) })}`;
+  url.hash = `${kept ? `${kept}&` :
+    ""}${HAND_OFF}=${encode({ workspace: workspaceId, keys: knownListKeys(target), order: profileOrder(),
+      ...(create ? { create: true } : {}), ...(addAccount ? { addAccount: true } : {}) })}`;
   return url.toString();
 }
 

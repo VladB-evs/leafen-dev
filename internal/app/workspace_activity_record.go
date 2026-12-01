@@ -50,6 +50,9 @@ type workspaceActivityMetadata struct {
 	// Made is a sub-page's making read as an edit of it, its name its change
 	// (workspace_activity_sub_page.go); its group keeps it.
 	Made bool `json:"made,omitempty"`
+	// Times are when a database's own changes in the group were, the last of
+	// each minute (workspace_activity_times.go).
+	Times []int64 `json:"times,omitempty"`
 }
 
 const (
@@ -185,7 +188,8 @@ func recordWorkspaceActivityTimes(app core.App, page *core.Record, actorID, orig
 // workspaceActivityEntryOf is the entry a change writes to its group — a
 // block's change folded into its page's edit — or none for a change no one
 // made or a page being imported.
-func workspaceActivityEntryOf(app core.App, page *core.Record, actorID, entityType, entityID, action string, metadata workspaceActivityMetadata, at int64, version, times int) (*workspaceActivityEntry, error) {
+func workspaceActivityEntryOf(app core.App, page *core.Record, actorID, entityType, entityID, action string,
+	metadata workspaceActivityMetadata, at int64, version, times int) (*workspaceActivityEntry, error) {
 	if page.GetBool("notion_import_staging") || actorID == "" {
 		return nil, nil
 	}
@@ -338,7 +342,9 @@ func writeWorkspaceActivity(app core.App, entry workspaceActivityEntry, audit bo
 			entry.Action, entry.Metadata.PreviousName = "edit", ""
 		}
 	}
-	metadata, err := json.Marshal(entry.Metadata)
+	stored := entry.Metadata
+	stored.Times = workspaceActivityStoredTimes(entry)
+	metadata, err := json.Marshal(stored)
 	if err != nil {
 		return false, err
 	}
@@ -358,7 +364,7 @@ func writeWorkspaceActivity(app core.App, entry workspaceActivityEntry, audit bo
 			[[last_at]] = MAX([[last_at]], excluded.[[last_at]]),
 			[[first_version]] = COALESCE(MIN([[first_version]], excluded.[[first_version]]), [[first_version]], excluded.[[first_version]]),
 			[[last_version]] = COALESCE(MAX([[last_version]], excluded.[[last_version]]), [[last_version]], excluded.[[last_version]]),
-			[[metadata_json]] = ` + workspaceActivityCopyJobsKept(`CASE WHEN excluded.[[last_at]] >= [[last_at]] THEN
+			[[metadata_json]] = ` + workspaceActivityTimesKept(workspaceActivityCopyJobsKept(`CASE WHEN excluded.[[last_at]] >= [[last_at]] THEN
 				CASE WHEN [[action]] = 'rename'
 					THEN json_set(excluded.[[metadata_json]], '$.previousName', COALESCE(json_extract([[metadata_json]], '$.previousName'), ''))
 					WHEN json_extract([[metadata_json]], '$.made') THEN json_set(excluded.[[metadata_json]], '$.made', json('true'))
@@ -367,7 +373,7 @@ func writeWorkspaceActivity(app core.App, entry workspaceActivityEntry, audit bo
 				CASE WHEN [[action]] = 'rename'
 					THEN json_set([[metadata_json]], '$.previousName', COALESCE(json_extract(excluded.[[metadata_json]], '$.previousName'), ''))
 					ELSE [[metadata_json]] END
-			END`) + `
+			END`)) + `
 		RETURNING [[changes]]
 	`).Bind(dbx.Params{"id": id, "organization": entry.OrganizationID, "workspace": entry.WorkspaceID, "page": entry.Metadata.PageID,
 		"actor": entry.ActorID, "action": entry.Action, "type": entry.EntityType, "subject": entry.EntityID,
@@ -440,7 +446,9 @@ func auditWorkspaceActivityGroup(app core.App, id string, entry workspaceActivit
 		ID: id, OrganizationID: entry.OrganizationID,
 		WorkspaceID: entry.WorkspaceID, ActorID: entry.ActorID, Action: workspaceActivityPrefix + entry.Action,
 		TargetType: entry.EntityType, TargetID: entry.EntityID, OccurredAt: entry.At, KeepsLatestName: entry.Action == "rename",
-		Metadata: map[string]any{"pageId": m.PageID, "blockId": m.BlockID, "name": workspaceActivityName(m.Name), "previousName": workspaceActivityName(m.PreviousName), "kind": m.Kind, "locationId": m.LocationID, "sourceId": m.SourceID, "subjectPageId": m.SubjectPageID, "operationJobId": m.OperationJobID},
+		Metadata: map[string]any{"pageId": m.PageID, "blockId": m.BlockID, "name": workspaceActivityName(m.Name),
+			"previousName": workspaceActivityName(m.PreviousName), "kind": m.Kind, "locationId": m.LocationID,
+			"sourceId": m.SourceID, "subjectPageId": m.SubjectPageID, "operationJobId": m.OperationJobID},
 	})
 }
 

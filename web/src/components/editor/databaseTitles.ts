@@ -49,14 +49,18 @@ export function databaseSourceTitleLinked(entry: DatabaseSourceTitle): boolean {
 /**
  * An untitled database's name while it holds several sources, as Notion's
  * page title, path and window name it (seen 2026-11-02): two are "A 및 B",
- * more "A, B, C" — a source it shows from another database by that one's
- * linked view's name, "C 및 X 보기", "A, B, X 보기" (seen 2026-11-25 in its
- * placeholder opened alone, window, path and mentions; linkedDatabaseName).
+ * three "A, B, C", four or more the first two and how many more, "A, B 외
+ * 18개" (seen 2026-12-01 at 1440 in its placeholder opened alone, its version
+ * history and its window, with two, three, four, six and twenty sources) — a
+ * source it shows from another database by that one's linked view's name,
+ * "C 및 X 보기", "A, B, X 보기" (seen 2026-11-25 in its placeholder opened
+ * alone, window, path and mentions; linkedDatabaseName).
  */
 export function untitledDatabaseSourcesName(titles: readonly DatabaseSourceTitle[]): string {
   const names = titles.map((entry) => databaseSourceTitleLinked(entry)
     ? linkedDatabaseName(undefined, databaseSourceTitleText(entry))
     : dataSourceDisplayTitle(databaseSourceTitleText(entry), titles.length));
+  if (names.length > 3) return i18next.t("databaseTitles:sourcesMore", { names: names.slice(0, 2).join(", "), count: names.length - 2 });
   return names.length === 2 ? names.join(i18next.t("databaseTitles:sourcesAnd")) : names.join(", ");
 }
 

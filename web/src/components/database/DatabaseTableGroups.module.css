@@ -23,11 +23,18 @@
 :global([data-sticky-heads]) .tableGroupHeader[data-sticky-head] {
   background: var(--table-surface, var(--bg-app));
 }
+/* Its toggle, name, count and "⋯ +" stay at the first column's start as the
+   table scrolls sideways, as Notion's (seen 2026-12-01 at 1280, dpr 2, in two
+   tabs: the head's words box, as wide as they are, sticks where it starts
+   while the columns and the group's calculations move on under it). */
 .tableGroupHeaderInner {
   grid-column: 1 / -1;
+  position: sticky;
+  inset-inline-start: calc(var(--table-scroll-pad) + var(--table-gutter-width));
   display: inline-flex;
   align-items: center;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
   min-width: 0;
   height: 41px;
   padding: 0;
@@ -248,8 +255,15 @@
 :global([data-touch="true"]) .tableGroupAction { opacity: 1; }
 :global([data-touch="true"]) .tableGroupAction svg { width: 18px; height: 18px; }
 /* A group's "+ 새 페이지" is a 37px line 12px over the next group, as
-   Notion's (seen 2026-10-24 at 1280px). */
+   Notion's (seen 2026-10-24 at 1280px); with calculations those 12px come
+   after them, a 35px line right under it (seen 2026-12-01 at 1280, dpr 2). */
 .newRowRail[data-table-group-new-row="true"] {
+  padding-bottom: 12px;
+}
+[data-table-rows][data-group-sums="true"] > .newRowRail[data-table-group-new-row="true"] {
+  padding-bottom: 0;
+}
+[data-table-rows] > [data-table-group-line="summary"] {
   padding-bottom: 12px;
 }
 .newRowRail[data-table-group-new-row="true"] .newRowGutterCell,
@@ -271,7 +285,8 @@
    1440×723 on a database's own page: an empty line with an 8px margin at
    725.4, the room after it), so its last group's "+ 새 페이지" ends its
    table 4px early the same way. */
-[data-table-rows] > .newRowRail[data-table-group-new-row="true"]:last-child {
+[data-table-rows] > .newRowRail[data-table-group-new-row="true"]:last-child,
+[data-table-rows] > [data-table-group-line="summary"]:last-child {
   margin-bottom: -4px;
 }
 .newRowRail[data-table-new-group="true"] .newRowGutterCell,
@@ -287,6 +302,8 @@
    where they start unscrolled. */
 .tableGrid,
 .tableGrid > [data-table-rows],
+.tableGrid > [data-table-rows] > .tableGroupHeader,
+.tableGroupHeaderInner,
 .newRowRail,
 .newRowCell,
 .newRowCell > *,

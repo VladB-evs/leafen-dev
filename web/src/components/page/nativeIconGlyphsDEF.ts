@@ -164,7 +164,9 @@ export const NATIVE_ICON_GLYPHS_DEF: Readonly<Record<string, NativeIconGlyph>> =
   // five rays 1.25 wide round its point — left, up, right and the two upper diagonals and the lower left.
   "cursor-click": {
     fill: `${bar(1.875, 9.375, 4.375, 1.25)}${bar(9.375, 1.875, 1.25, 4.375)}${bar(13.75, 9.375, 4.375, 1.25)}`
-      + `${polygon([[16.19, 4.7], [15.3, 3.81], [12.21, 6.91], [13.09, 7.79]])}${polygon([[3.81, 15.3], [4.7, 16.19], [7.79, 13.09], [6.91, 12.21]])}${polygon([[3.81, 4.7], [6.91, 7.79], [7.79, 6.91], [4.7, 3.81]])}`
+      + `${polygon([[16.19, 4.7], [15.3, 3.81], [12.21, 6.91], [13.09, 7.79]])}`
+        + `${polygon([[3.81, 15.3], [4.7, 16.19], [7.79, 13.09], [6.91, 12.21]])}`
+        + `${polygon([[3.81, 4.7], [6.91, 7.79], [7.79, 6.91], [4.7, 3.81]])}`
       + polygon([[9.38, 9.34], [9.38, 16.36], [9.81, 16.8], [11.37, 15.25], [12.69, 18.44], [14.13, 17.84], [12.81, 14.65], [15, 14.65], [15, 14.02], [10.04, 9.06]]),
   },
 
@@ -310,7 +312,9 @@ export const NATIVE_ICON_GLYPHS_DEF: Readonly<Record<string, NativeIconGlyph>> =
     fill: `M10.94 4.34V6.25H11.875${curve(roundQuarters(11.875, 8.125, 1.875)[0])}V17.5H6.25V8.125${curve(roundQuarters(8.125, 8.125, 1.875)[3])}H9.06V5H8.125`
       + `${curve(back(roundQuarters(8.125, 8.125, 3.125)[3]))}V15.625H3.125V8.125${curve(roundQuarters(8.125, 8.125, 5)[3])}H9.06V1.875H14.375V3.125Z`,
   },
-  "fire-truck": { stroke: "M2.2 8.35h8.7v-1.1h2.75v-1h1.4v1h1.85l.9 3.35v2.85H2.2ZM3.4 9.95h6.2", fill: `${bar(1.25, 5, 8.75, 1.3)}${bar(1.25, 6.3, 0.9, 1.15)}${bar(3.85, 6.3, 0.9, 1.15)}${bar(6.45, 6.3, 0.9, 1.15)}${bar(9.1, 6.3, 0.9, 1.15)}${bar(13.2, 8.3, 3.3, 2.3)}${circle(5, 15.25, 1.65)}${circle(15, 15.25, 1.65)}` },
+  "fire-truck": { stroke: "M2.2 8.35h8.7v-1.1h2.75v-1h1.4v1h1.85l.9 3.35v2.85H2.2ZM3.4 9.95h6.2",
+    fill: `${bar(1.25, 5, 8.75, 1.3)}${bar(1.25, 6.3, 0.9, 1.15)}${bar(3.85, 6.3, 0.9, 1.15)}${bar(6.45, 6.3, 0.9, 1.15)}`
+      + `${bar(9.1, 6.3, 0.9, 1.15)}${bar(13.2, 8.3, 3.3, 2.3)}${circle(5, 15.25, 1.65)}${circle(15, 15.25, 1.65)}` },
   fireworks: { stroke: fireworkRays, fill: circle(10, 10, 1.1) },
   // Its arms end on the round edge.
   "first-aid": { fill: `M8 ${10 - ROUND_EDGE}h4V8H${10 + ROUND_EDGE}v4H12V${10 + ROUND_EDGE}H8V12H${10 - ROUND_EDGE}V8H8Z` },

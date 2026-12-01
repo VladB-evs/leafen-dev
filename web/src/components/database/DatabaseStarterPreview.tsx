@@ -35,7 +35,8 @@ function OptionPill({ option, status, small, format }: { option: Option; status:
   return <span className={sheet.chip} style={chipStyle(option.color)} data-status-chip={status ? "" : undefined}>
     <span className={sheet.chipText}>{format(option.name)}</span></span>;
 }
-function value(property: GraphProperty, format: (text: string) => string, small: boolean, row?: GraphRow, sample = 0, model?: ReturnType<typeof databaseStarterPreviewModel>, author?: DatabaseStarterAuthor) {
+function value(property: GraphProperty, format: (text: string) => string, small: boolean, row?: GraphRow, sample = 0,
+  model?: ReturnType<typeof databaseStarterPreviewModel>, author?: DatabaseStarterAuthor) {
   const raw = row?.values[property.id]?.value;
   if (property.type === "select" || property.type === "status") {
     const option = row ? options(property).find(o => o.id === raw) : options(property)[sample % (options(property).length || 1)];
@@ -77,7 +78,11 @@ export function DatabaseStarterPreview({ title, icon, properties, rows, view, th
   if (!thumbnail && view?.type === "list") {
     const status = properties.find(p => p.id === view.config.statusCheckboxPropertyId);
     return <div className={styles.preview}>{titleNode}{examples.map((row, i) => <div className={styles.listRow} key={row?.id ?? i}>
-      {status ? <span className={styles.completion} aria-hidden="true">{row?.values[status.id]?.value === options(status).at(-1)?.id ? "✓" : row?.values[status.id]?.value === options(status)[1]?.id ? "−" : ""}</span> : null}
+      {status ? <span className={styles.completion} aria-hidden="true">
+      {row?.values[status.id]?.value === options(status).at(-1)?.id ? "✓" :
+        row?.values[status.id]?.value === options(status)[1]?.id ? "−" : ""}
+      </span> :
+        null}
       {name ? display(name, row, i) : null}
     </div>)}</div>;
   }

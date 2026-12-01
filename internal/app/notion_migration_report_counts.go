@@ -88,6 +88,7 @@ var notionMigrationReportCountText = map[string]map[string]string{
 		"newLine":       "이번 실행에서 새로 만든 것: 페이지 %d · 데이터베이스 %d · 행 %d · 블록 %d",
 		"changedLine":   "Notion에서 바뀌어 이번 실행이 바꾼 것: 페이지 %d · 데이터베이스 %d · 행 %d · 블록 %d",
 		"keptLine":      "Notion에서 바뀌지 않아 그대로 둔 것(수정 시각과 편집한 사람도 그대로): 페이지 %d · 데이터베이스 %d · 행 %d · 블록 %d",
+		"planLine":      "그중 이 계획이 옮기는 것: 페이지 %d · 데이터베이스 %d · 행 %d",
 		"countsNote":    "스캔과 수가 다른 것은 실행이 행 본문 안의 페이지·데이터베이스까지 읽어 스캔이 찾지 못한 것을 더 찾았거나, 그 사이 Notion이 바뀌었기 때문입니다.",
 		"viewsLine":     "Notion 보기 %d개를 옮겼습니다: 데이터베이스와 페이지의 보기 %d개, 행 페이지 안의 보기 %d개. Notion과 다르게 온 설정은 위 대조 결과에 까닭과 함께 있습니다.",
 		"linkedLine":    "연결된 데이터베이스 %d개를 원본에 이어 옮겼습니다(행 페이지 안의 %d개 포함).",
@@ -101,6 +102,7 @@ var notionMigrationReportCountText = map[string]map[string]string{
 		"newLine":             "Made new by this run: pages %d · databases %d · rows %d · blocks %d",
 		"changedLine":         "Changed by this run, as Notion changed them: pages %d · databases %d · rows %d · blocks %d",
 		"keptLine":            "Left as they were, unchanged in Notion (their times and editors too): pages %d · databases %d · rows %d · blocks %d",
+		"planLine":            "Of them, this plan brings: pages %d · databases %d · rows %d",
 		"countsNote":          "The scan counted otherwise because the run reads into rows’ bodies, where it found pages and databases the scan didn’t, or Notion changed since.",
 		"viewsLine":           "%d Notion views came over: %d of databases and pages, %d inside row pages. Settings that came otherwise than in Notion are above with the check, each with why.",
 		"linkedLine":          "%d linked databases came over, linked to their sources (%d of them inside row pages).",
@@ -110,6 +112,14 @@ var notionMigrationReportCountText = map[string]map[string]string{
 // notionMigrationReportCountLines are the report's lines of what moved: what
 // it read from Notion as Notion counts it, what a run again made, the scan's
 // count and why the two differ, the files, the views and linked databases.
+// A line whose counts are all zero says nothing and is left out (2026-12-01:
+// a vault of pages alone was told "Files: copied 0"), as the report leaves
+// out such lines everywhere: the trashed rows, templates, files, views and
+// linked databases here, the check's count (renderNotionMigrationVerify)
+// and what didn't come whole (renderNotionImportNotWhole). Kept whatever
+// they count are what the run read and moved and the scan's count, which the
+// rest is held against, and a run again's three lines, which together say
+// what it made new, changed and left.
 func notionMigrationReportCountLines(
 	language string, text map[string]string, summary notionMigrationSummary, job notionImportJob,
 	details notionMigrationReportDetails, origin notionMigrationOrigin,
@@ -150,19 +160,32 @@ func notionMigrationReportCountLines(
 		scanRows += database.Rows
 	}
 	lines = append(lines, fmt.Sprintf(text["scanLine"], summary.Counts.Pages, len(summary.Databases), scanRows))
-	if real.Pages != summary.Counts.Pages || real.Databases != len(summary.Databases) || real.Rows != scanRows {
+	// What the run read is held against what the plan brings of the scan:
+	// a plan that leaves things out says so, and only a difference beyond
+	// it has the note's reason (2026-12-01: a plan of 10 pages read out of
+	// 449 was said to differ because the run reads into rows' bodies).
+	expected := notionMigrationPlanCounts{Pages: summary.Counts.Pages, Databases: len(summary.Databases), Rows: scanRows}
+	if planned := details.Expected; planned != nil && *planned != expected {
+		expected = *planned
+		lines = append(lines, fmt.Sprintf(counted["planLine"], expected.Pages, expected.Databases, expected.Rows))
+	}
+	if real.Pages != expected.Pages || real.Databases != expected.Databases || real.Rows != expected.Rows {
 		lines = append(lines, counted["countsNote"])
 	}
-	if origin.Tool != "" {
-		lines = append(lines, fmt.Sprintf(text["filesLineTool"], job.Report.FilesCopied))
-	} else {
+	switch left := job.Report.FilesOmitted; {
+	case origin.Tool != "":
+		if job.Report.FilesCopied > 0 {
+			lines = append(lines, fmt.Sprintf(text["filesLineTool"], job.Report.FilesCopied))
+		}
+	default:
 		// What stays in Notion is the files the list under what didn't move
 		// counts (notion_migration_report_files.go).
-		left := job.Report.FilesOmitted
 		if details.FileCounts != nil {
 			left = notionMigrationReportFilesLeft(details)
 		}
-		lines = append(lines, fmt.Sprintf(text["filesLine"], job.Report.FilesCopied, left))
+		if job.Report.FilesCopied > 0 || left > 0 {
+			lines = append(lines, fmt.Sprintf(text["filesLine"], job.Report.FilesCopied, left))
+		}
 	}
 	if details.Views > 0 {
 		inRows := min(real.ViewsInRows, details.Views)

@@ -38,7 +38,9 @@ func nativeBlockCopyRootSpot(app core.App, job storedBlockMoveJob, doc *crdt.Doc
 	roots := []struct {
 		ID string `db:"target_block_id"`
 	}{}
-	if err := app.DB().NewQuery(`SELECT [[target_block_id]] FROM {{leafen_block_move_items}} WHERE [[job_id]]={:id} AND [[depth]]=0 AND [[moved]]=1 ORDER BY [[position]] DESC,[[block_id]] DESC LIMIT 1`).Bind(dbx.Params{"id": job.ID}).All(&roots); err != nil {
+	if err := app.DB().NewQuery(`SELECT [[target_block_id]] FROM {{leafen_block_move_items}} WHERE [[job_id]]={:id}` +
+		` AND [[depth]]=0 AND [[moved]]=1 ORDER BY [[position]] DESC,[[block_id]] DESC LIMIT 1`).
+		Bind(dbx.Params{"id": job.ID}).All(&roots); err != nil {
 		return "", nil, err
 	}
 	after := placement.CopyAfter
@@ -82,13 +84,16 @@ func linkNativePageCopyUndo(app core.App, job storedBlockMoveJob, sourcePageID s
 	if err := updateNativeCopyPayload(app, pageJob.ID, func(value map[string]any) error { value["parentBlockCopyJobId"] = job.ID; return nil }); err != nil {
 		return err
 	}
-	if _, err := app.DB().NewQuery(`UPDATE {{leafen_page_duplication_jobs}} SET [[parent_block_copy_job_id]]={:parent} WHERE [[job_id]]={:id}`).Bind(dbx.Params{"parent": job.ID, "id": pageJob.ID}).Execute(); err != nil {
+	if _, err := app.DB().NewQuery(`UPDATE {{leafen_page_duplication_jobs}} SET [[parent_block_copy_job_id]]={:parent} WHERE [[job_id]]={:id}`).
+		Bind(dbx.Params{"parent": job.ID, "id": pageJob.ID}).Execute(); err != nil {
 		return err
 	}
 	if placement.CopyUndo == nil {
 		return nil
 	}
-	if _, err := app.DB().NewQuery(`UPDATE {{leafen_block_move_items}} SET [[undo_page_job_id]]={:pageJob} WHERE [[job_id]]={:job} AND [[block_id]]={:source}`).Bind(dbx.Params{"pageJob": pageJob.ID, "job": job.ID, "source": sourcePageID}).Execute(); err != nil {
+	if _, err := app.DB().NewQuery(`UPDATE {{leafen_block_move_items}} SET [[undo_page_job_id]]={:pageJob}` +
+		` WHERE [[job_id]]={:job} AND [[block_id]]={:source}`).
+		Bind(dbx.Params{"pageJob": pageJob.ID, "job": job.ID, "source": sourcePageID}).Execute(); err != nil {
 		return err
 	}
 	return updateNativeCopyPayload(app, pageJob.ID, func(value map[string]any) error { value["copyUndoParentJobId"] = job.ID; return nil })
@@ -116,7 +121,10 @@ func captureNativePageCopyUndo(app core.App, job storedPageDuplicationJob) error
 	if err != nil {
 		return err
 	}
-	_, err = app.DB().NewQuery(`UPDATE {{leafen_block_move_items}} SET [[undo_target_id]]={:target},[[undo_fingerprint]]={:digest} WHERE [[job_id]]={:parent} AND ` + partialIndexKey(`[[undo_page_job_id]]`, `={:job}`)).Bind(dbx.Params{"target": job.TargetRootPageID, "digest": fingerprints[job.TargetRootPageID], "parent": payload.ParentJobID, "job": job.ID}).Execute()
+	_, err = app.DB().NewQuery(`UPDATE {{leafen_block_move_items}} SET [[undo_target_id]]={:target},[[undo_fingerprint]]={:digest}` +
+		` WHERE [[job_id]]={:parent} AND ` + partialIndexKey(`[[undo_page_job_id]]`, `={:job}`)).
+		Bind(dbx.Params{"target": job.TargetRootPageID, "digest": fingerprints[job.TargetRootPageID],
+			"parent": payload.ParentJobID, "job": job.ID}).Execute()
 	return err
 }
 
@@ -139,7 +147,10 @@ func captureNativeBlockCopyUndoWindow(app core.App, job storedBlockMoveJob, item
 		return err
 	}
 	for _, item := range items {
-		if _, err := app.DB().NewQuery(`UPDATE {{leafen_block_move_items}} SET [[undo_target_id]]={:target},[[undo_fingerprint]]={:digest} WHERE [[job_id]]={:job} AND [[block_id]]={:source}`).Bind(dbx.Params{"target": item.TargetBlockID, "digest": fingerprints[item.TargetBlockID], "job": job.ID, "source": item.BlockID}).Execute(); err != nil {
+		if _, err := app.DB().NewQuery(`UPDATE {{leafen_block_move_items}} SET [[undo_target_id]]={:target},[[undo_fingerprint]]={:digest}` +
+			` WHERE [[job_id]]={:job} AND [[block_id]]={:source}`).
+			Bind(dbx.Params{"target": item.TargetBlockID, "digest": fingerprints[item.TargetBlockID], "job": job.ID,
+				"source": item.BlockID}).Execute(); err != nil {
 			return err
 		}
 	}

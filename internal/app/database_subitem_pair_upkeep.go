@@ -97,7 +97,7 @@ func (r *durableJobRunner) scanDatabaseSubitemPairs(ctx context.Context, now tim
 	if !scan.pending {
 		scan.settled = nil
 	}
-	if err != nil && ctx.Err() == nil {
+	if err != nil && ctx.Err() == nil && !logRunnerTurnWait(r.app, "database.subitems", err) {
 		logDurableJobDiagnostic(
 			r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "database.subitems", "migrate", err,
 		)

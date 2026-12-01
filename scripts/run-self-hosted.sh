@@ -51,6 +51,20 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+# docker run keeps any copy of the tag it has, so a latest pulled for an
+# earlier install would start an old release: fetch the image as published
+# first, as compose.yaml's pull_policy has Compose do. An image no registry
+# gives now (offline, or built here) runs as this computer has it.
+if [ "$print_only" = false ]; then
+  if ! pull_error=$(docker pull --quiet "$image" 2>&1 >/dev/null); then
+    if ! docker image inspect "$image" >/dev/null 2>&1; then
+      printf '%s\n' "$pull_error" >&2
+      exit 1
+    fi
+    printf '%s\n' "Leafen: $image wasn't fetched from a registry (offline, or built here); this computer's copy runs." >&2
+  fi
+fi
+
 if [ "$print_only" = true ] && [ -n "${LEAFEN_MEMORY_LIMIT:-}" ]; then
   memory_limit=$LEAFEN_MEMORY_LIMIT
 else
@@ -91,6 +105,7 @@ done
 
 printf '%s\n' "Leafen memory policy: $memory_limit (hard and swap limits are equal)." >&2
 if [ "$print_only" = true ]; then
+  printf 'docker pull %s\n' "$image"
   printf 'docker run -d --name %s --restart unless-stopped --memory %s --memory-swap %s -p %s:8090 --env LEAFEN_PUBLISHED_PORT=%s -v %s:/data -v %s:/backups%s %s\n' \
     "$name" "$memory_limit" "$memory_limit" "$port" "$port" "$volume" "$backups" "$cover_key_option" "$image"
   printf 'docker exec %s leafen setup link\n' "$name"

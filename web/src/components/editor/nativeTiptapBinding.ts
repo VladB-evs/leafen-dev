@@ -4,7 +4,7 @@ import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } 
 import type { EditorView } from "@tiptap/pm/view";
 import * as Y from "yjs";
 import { BLOCK_TEXT_ROOT_PREFIX, localEditorOrigin } from "@/lib/blockTextEditing";
-import { blockRichText } from "@/lib/blockTextAhead";
+import { blockRichText, showsTextAhead, typeIntoTextAhead } from "@/lib/blockTextAhead";
 import { textHoldsEmbeds, textIndexAt, textOffsetAt, writeRichTextToYText } from "@/lib/collaborationCrdtCodec";
 import {
   emptyPiecesBefore, fragmentToNativeRichText, nativeOffsetAt, nativeRichTextToFragment, pmOffsetAt, pmOffsetPastEmptyPieces,
@@ -313,7 +313,8 @@ export function createNativeTiptapBinding(options: NativeTiptapBindingOptions) {
         // A text with an empty piece's embed is written as typed text is
         // (writeRichTextToYText), which places the piece where the line has it.
         const shared = block && options.document.getText(BLOCK_TEXT_ROOT_PREFIX + block.nativeId);
-        if (block && shared && !textHoldsEmbeds(shared)) composition = { id: block.id, nativeId: block.nativeId,
+        // So is a line coming back (typeIntoTextAhead), its words not its own text yet.
+        if (block && shared && !textHoldsEmbeds(shared) && !showsTextAhead(options.document, block.nativeId)) composition = { id: block.id, nativeId: block.nativeId,
           text: createNativeCompositionText(options.document, shared) };
         return false;
       },
@@ -357,7 +358,11 @@ export function createNativeTiptapBinding(options: NativeTiptapBindingOptions) {
                   const previousBlock = previousById.get(block.id);
                   if (composition?.id === block.id && previousBlock) composition.text.write(
                     fragmentToNativeRichText(previousBlock.node.content), fragmentToNativeRichText(block.node.content));
-                  else writeRichTextToYText(text, fragmentToNativeRichText(block.node.content));
+                  else {
+                    // A line a move's ⌘Z is bringing back takes what is typed as the words it shows till its own are back.
+                    const rich = fragmentToNativeRichText(block.node.content);
+                    if (!typeIntoTextAhead(options.document, block.nativeId, rich)) writeRichTextToYText(text, rich);
+                  }
                 }
                 const remaining = new Set(after.map((block) => block.nativeId));
                 for (const block of before) {

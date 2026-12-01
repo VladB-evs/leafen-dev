@@ -322,8 +322,11 @@
    way to the room the peek leaves, as Notion's peek lies over its bar (seen
    2026-11-30 at 1024, 768 and 640, dpr 1: the bar the window's width, its
    pieces at their own widths under the peek). Squeezed to that room, the
-   page's name stood three letters wide at 768. */
-.shell[data-side-row-peek-open="true"]:not([data-phone="true"]) > .main [data-topbar-path] > * {
+   page's name stood three letters wide at 768. The path marks itself
+   (TopBarPath): read through the shell's mark, a rule over every piece had
+   the whole app styled again as a peek opened, and the page laid out anew in
+   the press that opened it. */
+.shell:not([data-phone="true"]) > .main [data-topbar-path][data-under-side-peek="true"] > * {
   flex-shrink: 0;
 }
 

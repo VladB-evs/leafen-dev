@@ -11,7 +11,7 @@ import { useDataFindSource } from "@/lib/useDataFindSource";
 import { useTranslation } from "react-i18next";
 import type { GraphProperty, GraphRow, GraphRowValue } from "@/contentGraph";
 import type { Page, PropertyType } from "@/lib/types";
-import type { UniqueIdSource } from "@/lib/databaseUniqueIdState";
+import { newPropertySourceKey, type NewPropertySource } from "./tableAddPropertyModel";
 import type { ColorName } from "./colors";
 import type { PropertyValueReadContext } from "./PropValue";
 import { LOCAL_PROPERTY_CELL_TYPES, type PropertyCellEnvironment } from "./propertyCellTypes";
@@ -28,7 +28,8 @@ import { growingCutWrites, useWrappedTextCut } from "./useWrappedTextCut";
 import { usePageWideTable } from "./usePageWideTable";
 import { useStickyViewHeads } from "./useStickyViewHeads";
 import { TABLE_LOAD_MORE_ROWS } from "./queryProjection";
-import { chosenCellAfterKey, stickyPad, tablePart } from "./tableInteractionModel"; import { headBoxPointer, noteColumnsUnderBoxes } from "./tableBoxBand";
+import { chosenCellAfterKey, stickyPad, tablePart } from "./tableInteractionModel";
+import { headBoxPointer, noteColumnsUnderBoxes } from "./tableBoxBand";
 import { cellOnLine } from "./tableCellLine";
 import { cellClears, cellFills, chooseCellByKey } from "./tableCellKeys";
 import { type TableGroup, type TableTreeRow } from "./tableViewModel";
@@ -112,6 +113,8 @@ type TableGridProps = {
   groupCounts?: boolean;
   /** "+ 신규 그룹" under the last group (ViewGroupAdd), given the class that places it. */
   groupAdd?(className: string): ReactNode;
+  /** A group's calculations under its "+ 새 페이지", the view having any (tableGridLines). */
+  groupSummary?(groupKey: string): ReactNode;
   /** A filtered table's way to its filters, from an empty group. */
   onEditEmptyGroupFilters?(trigger: HTMLElement): void;
   hasMore: boolean;
@@ -142,7 +145,7 @@ type TableGridProps = {
   /** Types the "+" leaves out, such as a relation where none can be made. */
   addPropertyOmits?: readonly PropertyType[];
   /** The source new properties go to, whose ID property dims "ID" there. */
-  addPropertyIdSource?: UniqueIdSource;
+  addPropertyIdSource?: NewPropertySource;
   /** The source has no property but its title: "+ 속성 추가" in words, as Notion's; a hidden one leaves "+ ⋯" to bring it back. */
   onlyTitle?: boolean;
   /** Opens the view's properties menu beside the header's "⋯". */
@@ -281,8 +284,8 @@ export function TableGrid(props: TableGridProps) {
   const subitemAdds = Boolean(props.subitems) && !readOnly;
   const linesDrawn = useRef<GridLines | null>(null);
   const { visibleItems, entries } = useMemo(() => tableGridLines({ groups, shown: shownRows, collapsedGroups: foldedGroups, expandedRows, openLeaves, grouped, subitemAdds,
-    readOnly, addGroup: addsGroup, addGroupRow: Boolean(onAddGroupRow), editEmptyGroupFilters: Boolean(onEditEmptyGroupFilters) }, linesDrawn),
-  [addsGroup, expandedRows, foldedGroups, grouped, groups, onAddGroupRow, onEditEmptyGroupFilters, openLeaves, readOnly, shownRows, subitemAdds]);
+    readOnly, addGroup: addsGroup, addGroupRow: Boolean(onAddGroupRow), editEmptyGroupFilters: Boolean(onEditEmptyGroupFilters), groupSummary: Boolean(props.groupSummary) }, linesDrawn),
+  [addsGroup, expandedRows, foldedGroups, grouped, groups, onAddGroupRow, onEditEmptyGroupFilters, openLeaves, props.groupSummary, readOnly, shownRows, subitemAdds]);
   const shownRowIds = useMemo(() => mapItems(visibleItems, shownIds, (item) => item.row.row.id) as string[], [visibleItems]);
   const allSelected = shownRowIds.length > 0 && shownRowIds.every((id) => selectedRows.has(id));
   const selectAllRef = useRef<HTMLInputElement>(null), drag = useMemo(() => tableGridDrag(entries, selectedRows), [entries, selectedRows]);
@@ -355,7 +358,10 @@ export function TableGrid(props: TableGridProps) {
   const gridId = useId();
   // A head dragged goes with the pointer, the heads it passes making way, as Notion's (dragReorderLive).
   const columnReorder = useDragReorder(`table-column:${gridId}`, onMoveProperty, { axis: "horizontal", live: true });
-  const rowReorder = useDragReorder(`table-row:${gridId}`, (_sourceId, targetId, side, carried) => { const moved = drag.moved(carried, targetId); onMoveRow(moved.rowIds, moved.targetId, side, moved); }, { band: true, next: (sourceId) => drag.next(sourceId), carry: (sourceId) => drag.carry(sourceId) });
+  const rowReorder = useDragReorder(`table-row:${gridId}`,
+    (_sourceId, targetId, side,
+      carried) => { const moved = drag.moved(carried, targetId); onMoveRow(moved.rowIds, moved.targetId, side, moved); },
+    { band: true, next: (sourceId) => drag.next(sourceId), carry: (sourceId) => drag.carry(sourceId) });
   // Only the cell under the pointer, or whose tools have the focus, draws them.
   const cellTools = useCellToolsShown();
   useKeysHideRowTools(scrollRef, cellTools);
@@ -501,7 +507,7 @@ export function TableGrid(props: TableGridProps) {
   const headsShown = new Map<string, { shape: string; element: ReactElement }>();
   // What every head shows alike, read as the heads are drawn (stickyKey comes below).
   const headShape = () => [readOnly, headReadOnly, headAddable, columns, frozen, stickyKey, keyOf(properties), keyOf(t), Boolean(props.onSelectAll),
-    Boolean(props.onAddProperty), props.addPropertyOmits?.join(",") ?? "", props.addPropertyIdSource ? `${props.addPropertyIdSource.dataSourceId}:${props.addPropertyIdSource.has}` : "",
+    Boolean(props.onAddProperty), props.addPropertyOmits?.join(",") ?? "", newPropertySourceKey(props.addPropertyIdSource),
     Boolean(props.onOpenProperties), props.onlyTitle ?? "", columnReorder.dragging ?? ""].join("\n");
   function headRow(rowIds: readonly string[], entry?: { key: string; index: number; stack: string }) {
     const all = rowIds.length > 0 && rowIds.every((id) => selectedRows.has(id));
@@ -537,14 +543,11 @@ export function TableGrid(props: TableGridProps) {
     return element;
   }
 
-  function groupMoreRow(group: TableGroup<TableProjectedRow>, index: number, key: string) {
-    return (
-      <div key={key} ref={measureEntry(key)} data-index={index}>
-        <TableLoadMoreRow loading={loading} limit={groupRowLimit} onLimit={onLoadLimit}
-          onLoadMore={() => setGroupMore((current) => ({ ...current, [group.key]: (current[group.key] ?? 0) + 1 }))} />
-      </div>
-    );
-  }
+  // A group's "더 불러오기" or its calculations, a line of its own.
+  const groupLine = (key: string, index: number, content: ReactNode, line?: "summary") => <div key={key} ref={measureEntry(key)} data-index={index} data-table-group-line={line}>{content}</div>;
+  const groupMoreRow = (group: TableGroup<TableProjectedRow>, index: number, key: string) => groupLine(key, index,
+    <TableLoadMoreRow loading={loading} limit={groupRowLimit} onLimit={onLoadLimit}
+      onLoadMore={() => setGroupMore((current) => ({ ...current, [group.key]: (current[group.key] ?? 0) + 1 }))} />);
 
   // Each row is drawn again for its own changes only (TableGridRow): what
   // every row is drawn with, the same while only rows' values change, and the
@@ -600,7 +603,10 @@ export function TableGrid(props: TableGridProps) {
     // property's right one, not its handle (Notion's, seen 2026-10-24).
     const tint = props.rowColor?.(tableRowPage(row, properties, workspaceId)) ?? null;
     return <TableGridRow key={key} frame={frame} live={live} item={item} displayIndex={displayIndex} index={index}
-      line={line} rowRef={outOfView ? noRowRef : rowElement(line)} heldOut={outOfView} heldMoved={heldEditor.movedColumn(line)} environment={rowEnvironment} valueContext={propertyValueContext} selected={selectedRows.has(line) && !rowReorder.carried?.has(line)} chosenRow={drag.chosenRows.has(row.id) && !rowReorder.carried?.has(line)}
+      line={line} rowRef={outOfView ? noRowRef : rowElement(line)} heldOut={outOfView} heldMoved={heldEditor.movedColumn(line)}
+      environment={rowEnvironment} valueContext={propertyValueContext}
+      selected={selectedRows.has(line) && !rowReorder.carried?.has(line)}
+      chosenRow={drag.chosenRows.has(row.id) && !rowReorder.carried?.has(line)}
       dragging={reorder["data-dragging"]} dropSide={reorder["data-drop-side"]} nativeDragSource={reorder["data-native-drag-source"]}
       focused={line === focusedLine} textExpanded={wrapCut.expanded(row.id)}
       range={cellRange.box ? properties.map((_, column) => cellRange.inRange(displayIndex, column) ? "1" : "0").join("") : ""}
@@ -642,7 +648,7 @@ export function TableGrid(props: TableGridProps) {
           write: readOnly || !props.onPasteCells ? undefined : (rows, column, paste) => props.onPasteCells!(rows, properties.slice(column), paste) })}>
         <div className={styles.tableGrid}>
           {!grouped && headRow(shownRowIds)}
-          <div ref={listRef} data-table-rows
+          <div ref={listRef} data-table-rows data-group-sums={props.groupSummary ? "true" : undefined}
             onPointerMove={grouped ? (event) => {
               const at = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-index]") : null;
               let index = at ? Number(at.dataset.index) : -1, key: string | null = null;
@@ -663,6 +669,7 @@ export function TableGrid(props: TableGridProps) {
               if (entry.kind === "group") return groupHeader(entry.group, slot.index, entry.key);
               if (entry.kind === "head") return headRow(gridGroupLines(entry.group.key, shownRows.get(entry.group.key) ?? []), { key: entry.key, index: slot.index, stack: entry.group.key });
               if (entry.kind === "more") return groupMoreRow(entry.group, slot.index, entry.key);
+              if (entry.kind === "summary") return groupLine(entry.key, slot.index, props.groupSummary?.(entry.group.key), "summary");
               // A view showing its archived rows makes no page (seen 2026-10-12).
               if (!offersNewRows && (entry.kind === "subitemAdd" || entry.kind === "add")) return null;
               if (entry.kind === "subitemAdd") {

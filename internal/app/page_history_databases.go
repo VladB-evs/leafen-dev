@@ -72,6 +72,10 @@ func pageHistoryVersionDatabases(
 			if ok && !database.FullPage {
 				sourceID, _ := entry.Content["dataSourceId"].(string)
 				database.DataSourceID = sourceID
+				// Its name then, which its preview shows and marks a rename of; Title, its name now, names it in a restore.
+				if source := state.Databases[sourceID].Source; source != nil && source.Title != database.Title {
+					database.VersionTitle = source.Title
+				}
 				if err := fillPageHistoryDatabaseTable(app, &database, sourceID, state.Databases[sourceID], at); err != nil {
 					return err
 				}
@@ -81,7 +85,10 @@ func pageHistoryVersionDatabases(
 				if err := fillPageHistoryDatabaseSourceTables(app, pageID, &database, state.Databases, at); err != nil {
 					return err
 				}
-				if database.Views, err = pageHistoryDatabaseViews(app, id); err != nil {
+				// Its tabs as the version kept them, else (kept before views were) as they are now.
+				if views, kept := pageHistoryVersionViews(id, entry, state.Databases); kept {
+					database.Views = views
+				} else if database.Views, err = pageHistoryDatabaseViews(app, id); err != nil {
 					return err
 				}
 				if nowStates == nil {
@@ -288,13 +295,12 @@ func pageHistoryDatabaseOf(
 	return pageHistoryDatabaseWire{}, false, nil
 }
 
-// pageHistoryDatabaseViews names a database block's view tabs in their
+// pageHistoryDatabaseViews names a database block's view tabs now in their
 // order, each with the source it shows, which a full-page database's preview
 // shows over its table as Notion's does (seen 2026-11-05), and an inline one
 // of several sources or views over the table of the tab chosen (seen
-// 2026-11-30). They are its views now, by their IDs, as a tab chosen there is
-// the person's view of the database: the history keeps rows and properties,
-// not views.
+// 2026-11-30): those of a version that kept none of the block's
+// (pageHistoryVersionViews).
 func pageHistoryDatabaseViews(app core.App, blockID string) ([]pageHistoryDatabaseViewWire, error) {
 	stored := []struct {
 		ID       string `db:"id"`
@@ -349,12 +355,19 @@ func pageHistoryViewPropertyWidths(config string) map[string]float64 {
 
 // pageHistoryViewDisplayKeys are the settings of a view that say how it lays
 // its rows out, which a version's preview draws it by as the view draws it:
-// a list's, a board's and a gallery's shown properties and their order, a
-// board's grouping, its cards' size and its columns' colors. What it filters
-// or sorts, and anything else it keeps, stay out.
+// a list's, a board's, a gallery's, a calendar's and a timeline's shown
+// properties and their order; a board's grouping and its groups' order,
+// those it hides and how a date's or a number's groups run; the dates a
+// calendar or a timeline places its rows by and how it shows them; its
+// cards' size and preview and its columns' colors; and the rows it keeps and
+// their order, its filters and sorts. Anything else it keeps stays out.
 var pageHistoryViewDisplayKeys = []string{
 	"visibleProperties", "hiddenProperties", "propertyOrder", "notionViewId", "notionPropertySettings",
-	"groupBy", "groupByMode", "hiddenGroups", "boardColumnColors", "cardSize", "cardLayout", "showPageIcons", "wrap",
+	"groupBy", "groupByMode", "hiddenGroups", "groupSort", "groupOrder", "keptGroups", "hideEmptyGroups", "noValueAt",
+	"dateGroupBy", "startDayOfWeek", "textGroupBy", "numberGroupBy", "numberGroupRange",
+	"boardColumnColors", "cardSize", "cardLayout", "showPageIcons", "wrap", "coverProperty",
+	"calendarBy", "showWeekends", "calendarWrapTitles", "timelineBy", "timelineEndBy", "timelineZoom",
+	"filters", "filterConjunction", "filterGroup", "sorts",
 }
 
 // pageHistoryViewDisplay reads a view's layout settings (pageHistoryViewDisplayKeys).

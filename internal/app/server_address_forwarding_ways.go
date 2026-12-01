@@ -2,9 +2,7 @@ package app
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
-	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -20,26 +18,6 @@ import (
 // (server_address_forwarding.go): its kept certificate on its own port, or
 // Tailscale's earlier device, each run until the address stops forwarding,
 // and the kept certificates let go after.
-
-// forwardingCertificates are the kept certificates of earlier addresses that
-// forward on a port, for the listener there to pick by name.
-func forwardingCertificates(app core.App, port int) []tls.Certificate {
-	active := forwardingActive.Load()
-	if active == nil {
-		return nil
-	}
-	certificates := []tls.Certificate{}
-	for _, forward := range *active {
-		if forward.Kind != forwardKindTLS || forward.Port != port {
-			continue
-		}
-		dir := addressTLSDir(app, forward.From)
-		if certificate, err := tls.LoadX509KeyPair(filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")); err == nil {
-			certificates = append(certificates, certificate)
-		}
-	}
-	return certificates
-}
 
 // keepForwardingWays keeps the server reachable at earlier addresses it held
 // while they forward — their own certificate on their port, Tailscale's old
@@ -171,15 +149,15 @@ var errTailscaleForwardSignedOut = errors.New("the earlier Tailscale device asks
 	"(turning Tailscale on does it); until then its address doesn't forward")
 
 // serveForwardingTLS takes HTTPS on an earlier address's port with its kept
-// certificate, until the forward ends.
+// certificate — or the one the server got itself for it, renewed while it
+// forwards — until the forward ends.
 func serveForwardingTLS(ctx context.Context, app core.App, forward addressForward, handler http.Handler) error {
-	dir := addressTLSDir(app, forward.From)
-	certificate, err := tls.LoadX509KeyPair(filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem"))
+	certificates, err := loadAddressCertificates(app, []string{forward.From}, forward.Port, acmeEvents{})
 	if err != nil {
 		return err
 	}
-	listener, err := tls.Listen("tcp", net.JoinHostPort("", strconv.Itoa(forward.Port)),
-		&tls.Config{Certificates: []tls.Certificate{certificate}, MinVersion: tls.VersionTLS12})
+	defer certificates.stop()
+	listener, err := takeTLSPort(forward.Port, certificates.tlsConfig())
 	if err != nil {
 		return err
 	}
@@ -188,6 +166,10 @@ func serveForwardingTLS(ctx context.Context, app core.App, forward addressForwar
 		<-ctx.Done()
 		_ = server.Close()
 	}()
+	if err := certificates.manage(ctx); err != nil {
+		_ = server.Close()
+		return err
+	}
 	if err := server.Serve(listener); err != nil && ctx.Err() == nil {
 		return err
 	}
@@ -232,4 +214,5 @@ func tidyAddressCertificates(app core.App, active []addressForward) {
 			_ = os.RemoveAll(filepath.Join(root, entry.Name()))
 		}
 	}
+	tidyAutomaticCertificates(app, keep)
 }

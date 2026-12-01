@@ -148,6 +148,8 @@
   "selectAllRows": "Chagua safu zote",
   "moveSelectedToTrash": "Hamisha kwenye Tupio",
   "deletePropertyConfirm": "Futa sifa hii kutoka {{database}}? Itatoweka kwenye kila mwonekano.",
+  "deleteVerificationPairConfirm": "Ufute sifa hii kutoka {{database}}? Sifa inayolingana nayo, {{other}}, itaondolewa pamoja nayo.",
+  "deleteVerificationPairAction": "Futa zote mbili",
   "deleteRelatedPropertyBoth": "Futa sifa inayohusiana",
   "deleteRelatedPropertyBothDetail": "Sifa yake inayohusiana katika {{database}} pia itafutwa.",
   "deleteRelatedPropertyOnly": "Futa sifa hii pekee",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Sifa moja tu ya kitambulisho inaruhusiwa kwa kila hifadhidata."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki hazikubali sifa ya ID"
   }
 }

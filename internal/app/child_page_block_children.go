@@ -60,6 +60,11 @@ func (p *pocketBaseYgoPersistence) settleChildPageBlockMoves(ctx context.Context
 			if err != nil || job.Status != durableJobStatusQueued {
 				break
 			}
+			// One waiting its turn behind another move goes on in the job runner (block_move_turns.go).
+			// dropped read: only waits for the move to settle; unread, it stops waiting and the move goes on by itself
+			if waits, err := blockMoveTurnAhead(p.app, job); err != nil || waits {
+				break
+			}
 			if err := advanceBlockMove(ctx, p.followUpApp(nil), jobID); err != nil {
 				break
 			}

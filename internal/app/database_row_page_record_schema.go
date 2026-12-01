@@ -71,12 +71,29 @@ func databaseRowPageContainer(app core.App, rowPage *core.Record) (string, error
 
 type rowPageContainerMemoKey struct{ sourceID, ownerID, workspaceID string }
 
-// authorizeRowPageRecord authorizes a row page by the higher of the role the
+// authorizeRowPageRecord authorizes a row page its state lets anyone have a
+// role on — none while a deletion fences it, as one deleted for good is in
+// its 30 days (page_deletion_hold.go): gone from its row's own routes
+// (databaseRowPageAuthoritySQL), it is gone from every road by its page's id
+// too, as pageStateAdmits refuses any other page a deletion fences. Only the
+// owner's lists of pages in their 30 days judge its role whatever its state
+// (owner_listed_pages.go).
+func authorizeRowPageRecord(
+	app core.App, principalID string, rowPage *core.Record, minimum pageAccessRole,
+) (pageAuthorization, error) {
+	if rowPage.GetString("deletion_job_id") != "" {
+		return pageAuthorization{}, permissionDenied()
+	}
+	return authorizeRowPageRole(app, principalID, rowPage, minimum)
+}
+
+// authorizeRowPageRole authorizes a row page by the higher of the role the
 // page above it gives — its database's page, or for a page of a wiki the page
 // it sits under — and the role the row page is shared with; an unlinked one
 // by its own (database_row_unlinked_access.go). The higher is its role
 // whatever minimum was asked, which only refuses (decidePersonPageRole).
-func authorizeRowPageRecord(
+// The page above is judged as it stands by its own decision.
+func authorizeRowPageRole(
 	app core.App, principalID string, rowPage *core.Record, minimum pageAccessRole,
 ) (pageAuthorization, error) {
 	if principalID == "" || minimum <= pageAccessRoleNone {

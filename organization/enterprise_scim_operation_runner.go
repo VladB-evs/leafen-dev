@@ -88,10 +88,13 @@ func (runner *scimOperationRunner) run(ctx context.Context, done chan struct{}) 
 			if ctx.Err() != nil {
 				return
 			}
-			leafen.LogDurableJobDiagnostic(
-				runner.app, leafen.ErrorCodeSCIMRequestFailed, leafen.NewDiagnosticReference(), "",
-				"scim.group.continue", "runner-turn", err,
-			)
+			// A store only busy is a wait: the operation keeps its turn, tried again after its delay.
+			if !leafen.LogRunnerTurnWait(runner.app, "scim.group.continue", err) {
+				leafen.LogDurableJobDiagnostic(
+					runner.app, leafen.ErrorCodeSCIMRequestFailed, leafen.NewDiagnosticReference(), "",
+					"scim.group.continue", "runner-turn", err,
+				)
+			}
 		}
 		if wait == 0 {
 			continue

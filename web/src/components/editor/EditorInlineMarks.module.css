@@ -158,18 +158,18 @@
 :is(.editable, .richMarks) [data-mention="date"][data-reminder-due="true"] {
   color: var(--c-accent-red);
 }
-/* A date or a person reads as grey text, its "@" lighter, as Notion's do,
-   inline in its line with the line's own white space: a long one breaks
-   with the words where its line wraps (a wrapped cell's, a page's text) and
-   stays whole on a line that doesn't, as Notion's (seen 2026-11-16 in a
-   200px wrapped text cell: "@2026년 11월 16일 → 2026" / "년 11월 26일",
-   "@테스트연결(한" / "지) 뒤"). */
+/* A date or a person reads as grey text, its "@" lighter — in the color of
+   a colored text or of its own colored block (whose mark or block body sets
+   --mention-ink), grey on a colored background — as Notion's do (seen
+   2026-11-30); inline in its line with the line's own white space: a long
+   one breaks with the words where its line wraps and stays whole on a line
+   that doesn't (seen 2026-11-16 in a 200px wrapped cell: "@테스트연결(한"). */
 :is(.editable, .richMarks) :is([data-mention="date"], [data-mention="person"], [data-mention="group"], [data-mention="teamspace"]) {
   display: inline;
   padding: 0;
   border-radius: 0;
   background: none;
-  color: var(--text-secondary);
+  color: var(--mention-ink, var(--text-secondary));
   line-height: inherit;
   white-space: inherit;
 }
@@ -345,15 +345,15 @@
   text-decoration-color: var(--mention-underline);
   text-underline-offset: 0.1em;
 }
-:is(.editable, .richMarks) [data-color="gray"] { color: var(--c-gray); }
-:is(.editable, .richMarks) [data-color="brown"] { color: var(--c-brown); }
-:is(.editable, .richMarks) [data-color="orange"] { color: var(--c-orange); }
-:is(.editable, .richMarks) [data-color="yellow"] { color: var(--c-yellow); }
-:is(.editable, .richMarks) [data-color="green"] { color: var(--c-green); }
-:is(.editable, .richMarks) [data-color="blue"] { color: var(--c-blue); }
-:is(.editable, .richMarks) [data-color="purple"] { color: var(--c-purple); }
-:is(.editable, .richMarks) [data-color="pink"] { color: var(--c-pink); }
-:is(.editable, .richMarks) [data-color="red"] { color: var(--c-red); }
+:is(.editable, .richMarks) [data-color="gray"] { color: var(--c-gray); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="brown"] { color: var(--c-brown); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="orange"] { color: var(--c-orange); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="yellow"] { color: var(--c-yellow); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="green"] { color: var(--c-green); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="blue"] { color: var(--c-blue); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="purple"] { color: var(--c-purple); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="pink"] { color: var(--c-pink); --mention-ink: currentColor; }
+:is(.editable, .richMarks) [data-color="red"] { color: var(--c-red); --mention-ink: currentColor; }
 :is(.editable, .richMarks) [data-color="gray_background"] { background: var(--c-bg-gray); border-radius: 3px; }
 :is(.editable, .richMarks) [data-color="brown_background"] { background: var(--c-bg-brown); border-radius: 3px; }
 :is(.editable, .richMarks) [data-color="orange_background"] { background: var(--c-bg-orange); border-radius: 3px; }

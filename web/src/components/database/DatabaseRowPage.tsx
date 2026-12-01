@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent,
+  type CSSProperties, type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { heldInAnotherTab, noteUnlockedInThisTab, unlockedInThisTab } from "@/lib/pageUnlockSession";
+import { noteUnlockedInThisTab, unlockLeftBehind, unlockedInThisTab } from "@/lib/pageUnlockSession";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, DoubleChevronRight, OpenAsPage } from "@/icons/leafen";
 import { OPEN_COMMENTS_EVENT, useMarginCompose, type OpenCommentsDetail } from "@/components/comments/commentPanelEvents";
@@ -14,7 +14,8 @@ import type { DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { peekControlKeepsEscape, usePeekTitleEscape } from "@/lib/peekTitleEscape";
 import { useSideRowPeekPlace } from "@/lib/sideRowPeekLayout";
-import { useSidePeekMotion } from "@/lib/sidePeekMotion"; import { handRowPageOver, ROW_PAGE_READING } from "@/lib/rowPageHandoff";
+import { useSidePeekMotion } from "@/lib/sidePeekMotion";
+import { handRowPageOver, ROW_PAGE_READING } from "@/lib/rowPageHandoff";
 import type { Page, PropertyType, TextSpan } from "@/lib/types";
 import type { TitleValue } from "@/lib/titleMerge";
 import { PageFindBar } from "../page/PageFindBar";
@@ -24,14 +25,15 @@ import { RowPeekAddTo, useFreshRowAddTo } from "./RowPeekAddTo";
 import { CellCommentMarks } from "./CellCommentMarks";
 import { PageHeaderBacklinks } from "../page/PageHeaderBacklinks";
 import type { PagePresentationChange } from "../page/pagePresentation";
-import { RowPageVerification, rowPageVerifyControl, useRowPageVerification } from "../page/PageVerification";
+import { RowPageVerification, RowPageVerifiedMark, rowPageVerifyControl, useRowPageVerification } from "../page/PageVerification";
 import { TopBarSidebarToggle } from "../page/TopBarSidebarToggle";
 import type { Page as ProductPage, Session } from "@/types";
 import { DatabaseRowArchiveBanner } from "./DatabaseRowArchiveBanner";
 import { RowPageBodyEditor } from "./RowPageBodyEditor";
 import { DatabaseRowTrashBanner, useRowTrashDeletion } from "./DatabaseRowTrashBanner";
 import { PageSiteBand, PageTopBands } from "../page/PageTopBands";
-import { sidePeekPressBeside } from "./rowOpenPress"; import { openingTakesTitleCaret, peekFocusReturn } from "./peekFocusReturn";
+import { sidePeekPressBeside } from "./rowOpenPress";
+import { openingTakesTitleCaret, peekFocusReturn } from "./peekFocusReturn";
 import { RowPeekSiblingButtons, RowPeekViewOptions, type RowPageTopBarActions } from "./RowPageTopBarItems";
 import { DatabaseRowPageActions } from "./DatabaseRowPageActions";
 import { useRowPageTransfer } from "./useRowPageTransfer";
@@ -41,11 +43,13 @@ import type { DatabasePropertyEditing } from "./DatabasePropertyEditPanel";
 import { RowPageCover, RowPageHeading, type RowPagePresentation } from "./RowPageHeader";
 import { RowPagePropertyList } from "./RowPagePropertyList";
 import { RowPagePinnedProperties, detailsToggleLast } from "./RowPagePinnedProperties";
-import { RowPageWikiControls, RowPageWikiProperties } from "./RowPageWikiProperties";
+import { RowPageWikiControls, RowPageWikiProperties, useRowPageWikiBar } from "./RowPageWikiProperties";
 import { verificationPropertyValue } from "./structuredPropertyValues";
+import { rowPageVerificationValues } from "./rowPageVerificationValues";
 import { RowPageLayoutBody, useRowPageDetails } from "./RowPageLayoutBody";
 import { RowPageTemplatePrompt } from "./RowPageTemplatePrompt";
-import { useDatabaseTemplates, useRowTakingTemplate } from "@/lib/databaseTemplateRequests"; import { chooseRowTemplate } from "@/lib/rowTemplateChosenHere";
+import { useDatabaseTemplates, useRowTakingTemplate } from "@/lib/databaseTemplateRequests";
+import { chooseRowTemplate } from "@/lib/rowTemplateChosenHere";
 import { RowPageLayoutTabs } from "./RowPageLayoutTabs";
 import { type DatabasePageLayout, pageLayoutPlacedProperties, requestPageLayoutBuilder, saveDatabasePageLayoutTabView, useDatabasePageLayout } from "@/lib/databasePageLayout";
 import sheet from "./databaseSheet";
@@ -57,22 +61,30 @@ import { useRowPageTitle } from "./useRowPageTitle";
 import type { RowPageMenuExtras } from "./DatabaseRowMenu";
 import { RowPageHistoryDialog } from "./RowPageHistoryDialog";
 import { useRowPageSuggesting } from "./useRowPageSuggesting";
-import { RowPagePath, RowPathPiece, type RowPathDatabase } from "./RowPagePath"; import { usePersonRowPage } from "../people/usePersonRowPage";
+import { RowPagePath, RowPathPiece, type RowPathDatabase } from "./RowPagePath";
+import { usePersonRowPage } from "../people/usePersonRowPage";
 import { inlineDatabasePlaceholderTitle } from "../editor/databaseTitles";
-import {
-  ROW_PEEK_FALLBACK_WIDTH, clampRowPeekWidth, rowPeekMaxWidth, rowPeekMinWidth, sidePeekStacksColumns, storedRowPeekWidth, storeRowPeekWidth, useCenterPeekScrollbar,
-} from "./sidePeekWidth";
+import { rowPeekMaxWidth, rowPeekMinWidth, sidePeekStacksColumns, useCenterPeekScrollbar } from "./sidePeekWidth";
+import { useSidePeekResize } from "./useSidePeekResize";
 import { usePageCommentSummary } from "@/components/page/usePageCommentSummary";
-import type { BodyFocus } from "@/lib/pageTitleFocus"; import { enterBodyOrTitleStart } from "../editor/pageBodyFrame"; import { takePeekFocus, useNewRowTitleCaret } from "./rowPageTitleCaret";
-import { registerEditable } from "@/components/editor/focus"; import { rowPageMadeEmpty } from "@/lib/rowMadeHere"; import { useFullPageTitleFocus } from "./useFullPageTitleFocus"; import { usePageColumn } from "../page/usePageColumn"; import { useFullRowWindowTitle } from "./useFullRowWindowTitle"; import { titleWithClosedMentions } from "@/lib/closedMentions";
+import type { BodyFocus } from "@/lib/pageTitleFocus";
+import { enterBodyOrTitleStart } from "../editor/pageBodyFrame";
+import { takePeekFocus, useNewRowTitleCaret } from "./rowPageTitleCaret";
+import { registerEditable } from "@/components/editor/focus";
+import { rowPageMadeEmpty } from "@/lib/rowMadeHere";
+import { useFullPageTitleFocus } from "./useFullPageTitleFocus";
+import { usePageColumn } from "../page/usePageColumn";
+import { useFullRowWindowTitle } from "./useFullRowWindowTitle";
+import { titleWithClosedMentions } from "@/lib/closedMentions";
 import { MarginDiscussions } from "@/components/comments/MarginDiscussions";
 import { TopBarLock } from "@/components/page/TopBarLock";
 import { untitledRowPageName, useUntitledRowName } from "./untitledRowName";
 import { followFreshRowEdits, isFreshRow, leaveFreshRowSoon } from "./freshRows";
 import { usePageVisitRecorder } from "../product/usePageVisitRecorder";
-import { useMainContentRect } from "./useMainContentRect"; import { useRowWindowUnderTemplate } from "./rowWindowTemplate"; import { useRowWindowEndsHistoryBehind } from "./rowWindowHistory";
+import { useMainContentRect } from "./useMainContentRect";
+import { useRowWindowUnderTemplate } from "./rowWindowTemplate";
+import { useRowWindowEndsHistoryBehind } from "./rowWindowHistory";
 import { chordLetter, primaryModifier } from "@/lib/keyboardShortcuts";
-import { inlineSign, inlineStartKey } from "@/lib/readingDirection";
 
 const styles: Record<string, string> = {
   ...sheet,
@@ -218,7 +230,10 @@ export function DatabaseRowPage({
   // Escape in its select menu closed the peek too). A center peek holds the
   // page still; the focus on opening and closing is the effect's below.
   const escapeRef = useRef<() => void>(() => undefined);
-  useOverlayLayer(mode !== "full", { kind: mode === "side" ? "side-peek" : "dialog", ref: panelRef, modal: mode === "center", restoreFocus: false, initialFocus: { current: null }, waitsForHeldTyping: true, modalOwned: () => [panelRef.current?.previousElementSibling], onEscape: () => escapeRef.current(), ...(mode === "side" ? sidePeekPressBeside(onClose) : {}) });
+  useOverlayLayer(mode !== "full",
+    { kind: mode === "side" ? "side-peek" : "dialog", ref: panelRef, modal: mode === "center", restoreFocus: false,
+      initialFocus: { current: null }, waitsForHeldTyping: true, modalOwned: () => [panelRef.current?.previousElementSibling],
+      onEscape: () => escapeRef.current(), ...(mode === "side" ? sidePeekPressBeside(onClose) : {}) });
   usePeekTitleEscape(panelRef, mode !== "full", () => escapeRef.current()); useCenterPeekScrollbar(panelRef, mode === "center"); useRowWindowEndsHistoryBehind(mode !== "full", snapshot.row.id);
   const findRootRef = useRef<HTMLDivElement>(null);
   usePageColumn(findRootRef, mode === "full");
@@ -256,11 +271,7 @@ export function DatabaseRowPage({
     setBodyEmpty((was) => { if (!was && !hasContent) setTemplatesSet(false); return !hasContent; });
     onBodyContentChange?.(hasContent);
   }, [onBodyContentChange]);
-  // `sign` is 1 left to right: a side peek at the window's end widens toward its start.
-  const resizeStartRef = useRef<{ startX: number; startWidth: number; sign: 1 | -1 } | null>(null);
-  const sideWidthRef = useRef(ROW_PEEK_FALLBACK_WIDTH);
-  const [sideWidth, setSideWidth] = useState(storedRowPeekWidth);
-  const [resizingSide, setResizingSide] = useState(false);
+  const { sideWidth, resizingSide, startSideResize, onResizeKeyDown } = useSidePeekResize(mode);
   const [entered, setEntered] = useState(false);
   const [findOpen, setFindOpen] = useState(false);
   // A row's page is a page visited, however it opens; quick find and the library's "최근" list it.
@@ -281,14 +292,12 @@ export function DatabaseRowPage({
   const unlockedForMe = snapshot.row.unlockedForMe && unlockedInThisTab(snapshot.row.id);
   const lockedForMe = snapshot.row.locked && !unlockedForMe;
   const lockForMe = topBar?.lock?.onLockForMe;
-  const staleUnlock = snapshot.row.locked && snapshot.row.unlockedForMe && !unlockedInThisTab(snapshot.row.id);
+  const { locked: rowLocked, unlockedForMe: rowUnlocked, unlockedAt: rowUnlockedAt } = snapshot.row;
   useEffect(() => {
-    // An unlock from a tab since closed or reloaded ends unless another tab holds it.
-    if (!staleUnlock || !lockForMe) return;
-    let current = true;
-    void heldInAnotherTab(snapshot.row.id).then((held) => { if (current && !held) lockForMe(false); });
-    return () => { current = false; };
-  }, [lockForMe, snapshot.row.id, staleUnlock]);
+    // An unlock a tab since closed or reloaded left ends unless another tab holds it (lockForMeShownFirst.ts);
+    // one made elsewhere since this tab showed the page stands, out of it (pageUnlockSession.ts unlockLeftBehind).
+    if (lockForMe && unlockLeftBehind(snapshot.row.id, { locked: rowLocked, unlockedForMe: rowUnlocked, unlockedAt: rowUnlockedAt })) lockForMe(false);
+  }, [lockForMe, rowLocked, rowUnlocked, rowUnlockedAt, snapshot.row.id]);
   // Suggesting edits needs the menu that turns it on and the discussion that shows the suggestions; meanwhile the head
   // waits as a lock holds it, as Notion's (seen 2026-11-14: no "+ 속성 추가" or buttons over its title, values not pressable).
   const suggesting = useRowPageSuggesting(
@@ -321,8 +330,12 @@ export function DatabaseRowPage({
   const focusRowBody = (selection: BodyFocus = "new") => rowBodyFocus.current ? rowBodyFocus.current(selection)
     : bodyRef.current?.querySelector<HTMLElement>("[contenteditable='true']")?.focus();
   useNewRowTitleCaret(snapshot.row.id, titleEditable, findRootRef);
-  useFullPageTitleFocus(mode === "full" && bodyEmpty && titleEditable && !phone, mode === "full" && !titleEditable && !snapshot.snapshotIdentity.startsWith(ROW_PAGE_READING), snapshot.row.id, panelRef, findRootRef);
-  useFullRowWindowTitle(mode === "full", title, { icon: snapshot.row.icon ?? "", iconType: snapshot.row.iconType ?? "none", workspaceId, id: snapshot.row.id, drawn: { inTrash: Boolean(snapshot.row.trashedAt), parentId: snapshot.row.containerPageId } });
+  useFullPageTitleFocus(mode === "full" && bodyEmpty && titleEditable && !phone,
+    mode === "full" && !titleEditable && !snapshot.snapshotIdentity.startsWith(ROW_PAGE_READING), snapshot.row.id, panelRef,
+    findRootRef);
+  useFullRowWindowTitle(mode === "full", title,
+    { icon: snapshot.row.icon ?? "", iconType: snapshot.row.iconType ?? "none", workspaceId, id: snapshot.row.id,
+      drawn: { inTrash: Boolean(snapshot.row.trashedAt), parentId: snapshot.row.containerPageId } });
   // The body's first line goes up to this title on ↑, ← and Backspace, as a
   // page's (2026-11-02: nothing took it, so the line stayed put).
   useLayoutEffect(() => {
@@ -337,16 +350,14 @@ export function DatabaseRowPage({
     id: snapshot.row.id, workspaceId: workspaceId ?? snapshot.workspaceId, icon: snapshot.row.icon,
     iconType: snapshot.row.iconType, cover: snapshot.row.cover ?? "", coverPosition: snapshot.row.coverPosition ?? 50,
   };
-  const pageStyle = { font: snapshot.row.font ?? "default", smallText: Boolean(snapshot.row.smallText), fullWidth: Boolean(snapshot.row.fullWidth), tableOfContentsDisplay: snapshot.row.tableOfContentsDisplay ?? "default" };
+  const pageStyle = { font: snapshot.row.font ?? "default", smallText: Boolean(snapshot.row.smallText),
+    fullWidth: Boolean(snapshot.row.fullWidth), tableOfContentsDisplay: snapshot.row.tableOfContentsDisplay ?? "default" };
   const showMarginDiscussions = mode === "full" && !body && ((wiki ? databaseLayout : pageLayout)?.options.inlineComments ?? "default") !== "minimal";
   const transfer = useRowPageTransfer({
     rowId: snapshot.row.id, title: storedTitle, workspaceId, session: body ? undefined : session,
     readOnly: bodyReadOnly !== false || lockedForMe,
   });
 
-  useEffect(() => {
-    sideWidthRef.current = sideWidth;
-  }, [sideWidth]);
   const marginCompose = useMarginCompose(), takeMarginCompose = marginCompose.take;
   // The body's comment buttons and suggestions open the row's discussion.
   useEffect(() => {
@@ -373,31 +384,6 @@ export function DatabaseRowPage({
     return () => { focus(); giveBack(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapshot.row.id]);
-  useEffect(() => {
-    if (!resizingSide) return;
-    function move(event: PointerEvent) {
-      if (!resizeStartRef.current) return;
-      const next = clampRowPeekWidth(
-        resizeStartRef.current.startWidth + (resizeStartRef.current.startX - event.clientX) * resizeStartRef.current.sign,
-      );
-      sideWidthRef.current = next;
-      setSideWidth(next);
-    }
-    function stop() {
-      setResizingSide(false);
-      resizeStartRef.current = null;
-      storeRowPeekWidth(sideWidthRef.current);
-    }
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", stop, { once: true });
-    window.addEventListener("pointercancel", stop, { once: true });
-    return () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", stop);
-    };
-  }, [resizingSide]);
-
   escapeRef.current = () => {
     if (findOpen) setFindOpen(false);
     else if (!peekControlKeepsEscape(panelRef.current)) onClose();
@@ -413,30 +399,6 @@ export function DatabaseRowPage({
 
   }
 
-  function commitSideWidth(next: number) {
-    const width = clampRowPeekWidth(next);
-    sideWidthRef.current = width;
-    setSideWidth(width);
-    storeRowPeekWidth(width);
-  }
-
-  function startSideResize(event: ReactPointerEvent<HTMLDivElement>) {
-    if (mode !== "side" || event.button !== 0) return;
-    event.preventDefault();
-    resizeStartRef.current = { startX: event.clientX, startWidth: sideWidthRef.current, sign: inlineSign(event.currentTarget) };
-    setResizingSide(true);
-  }
-
-  function onResizeKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    if (mode !== "side" || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const step = event.shiftKey ? 80 : 24;
-    if (event.key === inlineStartKey(event.currentTarget)) commitSideWidth(sideWidthRef.current + step);
-    else if (event.key !== "Home" && event.key !== "End") commitSideWidth(sideWidthRef.current - step);
-    else if (event.key === "Home") commitSideWidth(rowPeekMinWidth());
-    else commitSideWidth(rowPeekMaxWidth());
-  }
-
   const motionState = entered ? "open" : "opening";
   const rowPeekStyle = mode === "side" ? ({ "--row-peek-width": `${sideWidth}px` } as CSSProperties)
     : mode === "full" && fullRect ? ({ left: fullRect.left, top: fullRect.top, width: fullRect.width, height: fullRect.height } as CSSProperties) : undefined;
@@ -449,8 +411,8 @@ export function DatabaseRowPage({
   const trashBanner = <><DatabaseRowTrashBanner trashedAt={snapshot.row.trashedAt} trashedBy={snapshot.row.trashedBy}
     currentUserId={currentUserId} onRestore={onRestore} onDeleteForever={onDeleteForever} {...trashDeletion} />
     {session && snapshot.row.trashedAt ? <PageSiteBand session={session} workspaceId={snapshot.workspaceId} pageId={snapshot.row.id} /> : null}</>;
-  const rowLock = (className?: string) => snapshot.row.locked && !snapshot.row.trashedAt ? (
-    <TopBarLock className={className} pageId={snapshot.row.id} unlockedForMe={unlockedForMe} lockedBy={snapshot.row.lockedBy}
+  const rowLock = (place?: string) => snapshot.row.locked && !snapshot.row.trashedAt ? (
+    <TopBarLock place={place} pageId={snapshot.row.id} unlockedForMe={unlockedForMe} lockedBy={snapshot.row.lockedBy}
       onUnlockForMe={lock ? () => { noteUnlockedInThisTab(snapshot.row.id, true); lock.onLockForMe(true); } : undefined}
       onLockAgain={lock ? () => { noteUnlockedInThisTab(snapshot.row.id, false); lock.onLockForMe(false); } : undefined}
       onUnlockForEveryone={lock ? () => lock.onLock(false) : undefined} />
@@ -468,11 +430,11 @@ export function DatabaseRowPage({
       onRichTextChange={onRichTextChange} propertyCellEnvironment={propertyCellEnvironment} propertyEditing={propertyMenu.editing} onAddProperty={headHeld ? undefined : onAddProperty}
       onCustomizeLayout={customizeLayout} comments={propertyMenu.comments} {...shape} />
   );
-  // A wiki page's other properties, without the wiki's nesting.
-  const wikiPlaced = wiki ? new Set([...wiki.barPropertyIds, ...wiki.hiddenPropertyIds]) : null;
-  const wikiMore = wikiPlaced && (onAddProperty && !headHeld
-    || properties.some((property) => property.type !== "title" && !wikiPlaced.has(property.id)))
-    ? propertyList({ layout: { items: [], placed: wikiPlaced, icons: true } }) : null;
+  // A wiki page's bar as its properties' showing says and its others under "⋯", by the values as they stand, without the wiki's nesting.
+  const wikiBar = useRowPageWikiBar(wiki, properties, editableRow ?? valueRow, propertyValueContext);
+  const wikiPlaced = wikiBar?.placed ?? null;
+  const wikiMore = wikiPlaced && (onAddProperty && !headHeld || Boolean(wikiBar?.hasMore))
+    ? propertyList({ layout: { items: [], placed: wikiPlaced, icons: true, all: true } }) : null;
   // A wiki's template shows its comments as a database page does, as Notion's (seen 2026-11-01); its pages, as the wiki's page comments switch says (useWikiPageComments).
   const wikiCommentsShown = !wiki || Boolean(template) || databaseLayout?.options.pageComments !== false && (comments.open > 0 || wikiComposing);
   // One who adds none — a page in Trash (comment_trash.go), a reader of a page or template (seen 2026-11-15) — reads its threads; with none, no comments block, as Notion's.
@@ -495,19 +457,22 @@ export function DatabaseRowPage({
     <RowPageWikiControls onVerify={() => findRootRef.current
       ?.querySelector<HTMLElement>(`[data-row-property-id="${CSS.escape(namedVerification.id)}"] button[aria-haspopup='dialog']`)?.click()} />
   ) : undefined;
-  // The badge over the title follows the Verification value the page is
-  // verified with as it changes here, before the server is read again.
+  // The badge after its path follows the Verification value the page is verified with as it changes here (its menu's writes too), before the server is read again.
   const verifiedWith = wikiVerification ?? namedVerification;
   const verifiedValue = verifiedWith
     ? verificationPropertyValue(editableRow?.properties?.[verifiedWith.id] ?? snapshot.row.values[verifiedWith.id]?.value) : null;
   const verifiedNow = verifiedValue?.state === "verified";
   const shownVerification = rowVerification && !rowVerification.failed && verifiedWith ? {
     ...rowVerification, page: { ...rowVerification.page,
-      // No badge over the title of a page in an ordinary database, its value says it, as Notion's (seen 2026-11-05).
-      verifiedAt: verifiedNow && wikiVerification ? verifiedValue?.date?.start ?? "" : "",
+      // "인증됨" after its path, an ordinary database's page as a wiki's, as Notion's (seen 2026-11-30 in two tabs, a value carried in too).
+      verifiedAt: verifiedNow ? verifiedValue?.date?.start ?? "" : "",
       verifiedBy: verifiedNow ? String(verifiedValue?.verified_by ?? session?.user.id ?? "") : "",
       verificationExpiresAt: verifiedNow ? verifiedValue?.date?.end ?? "" : "" },
   } : rowVerification;
+  const verifiedMark = <RowPageVerifiedMark verification={shownVerification} readOnly={bodyReadOnly !== false} inTrash={inTrash}
+    organizationId={propertyCellEnvironment?.snapshot.organization?.id}
+    values={rowPageVerificationValues(propertyCellEnvironment, snapshot.row.id, properties, verifiedWith,
+      wiki?.barPropertyIds)} />; // After its path, none in a peek (Notion, 2026-11-30); its menu writes the value it is verified with.
   const wikiControls = wiki ? (
     <RowPageWikiControls
       onVerify={wikiVerification && !wikiVerified && editableRow && propertyCellEnvironment
@@ -541,7 +506,8 @@ export function DatabaseRowPage({
       data-under-wiki-line={wiki && !pageComments && !pageLayout ? "true" : undefined} {...writeFromRoom}>
       {/* The prompt stands on the empty body's first line, as Notion's (seen 2026-11-01); the editor's room follows. */}
       {templatePrompt
-        ? <RowPageTemplatePrompt dataSourceId={snapshot.row.dataSourceId} untitledName={template ? undefined : untitledRow} templates={templates} onCreate={onCreateTemplate} onWrite={() => { setTemplatesSet(true); focusRowBody(); }}
+        ? <RowPageTemplatePrompt dataSourceId={snapshot.row.dataSourceId} untitledName={template ? undefined : untitledRow}
+          templates={templates} onCreate={onCreateTemplate} onWrite={() => { setTemplatesSet(true); focusRowBody(); }}
           onApply={(templateId) => {
             setTemplatesSet(true);
             if (session) void chooseRowTemplate(session, snapshot.row, templateId).then(() => {
@@ -551,7 +517,9 @@ export function DatabaseRowPage({
           }} /> : null}
       {body ?? (session && workspaceId && (bodyReadOnly === false || snapshot.body.length > 0 || (snapshot.accessRole !== "view" && !inTrash)) ? (
         <RowPageBodyEditor key={`${snapshot.row.id}:${bodyGeneration}`} session={session}
-          rowId={snapshot.row.id} workspaceId={workspaceId} tableOfContentsDisplay={snapshot.row.tableOfContentsDisplay} readOnly={bodyReadOnly !== false || lockedForMe} lockedForMe={lockedForMe} databasesLockable={lockedForMe && bodyReadOnly === false}
+          rowId={snapshot.row.id} workspaceId={workspaceId} tableOfContentsDisplay={snapshot.row.tableOfContentsDisplay}
+          readOnly={bodyReadOnly !== false || lockedForMe} lockedForMe={lockedForMe}
+          databasesLockable={lockedForMe && bodyReadOnly === false}
           suggesting={suggesting.active} peek={mode === "full" ? undefined : mode} whole={mode === "full"} onSuggestingChange={suggesting.control?.onChange}
           onCanSuggestChange={suggesting.onBodyCanSuggest} onContentChange={hearBodyContent} fullPageDatabase={fullPageDatabase}
           template={snapshot.template === true} pageStarter={!templatePrompt && !templatesSet && bodyEmpty && !takingTemplate} focusRef={rowBodyFocus}
@@ -571,7 +539,9 @@ export function DatabaseRowPage({
           data-row-peek-backdrop data-motion-state={motionState} tabIndex={-1}
           aria-label={t("databaseView:closeRowPreview")} onClick={onClose} />
       )}
-      <aside ref={panelRef} className={styles.rowPeek} data-mode={mode} data-row-peek-panel hidden={underTemplate || undefined} data-phone={phone ? "true" : undefined} data-stack-columns={mode === "side" && sidePeekStacksColumns(sideWidth) ? "true" : undefined}
+      <aside ref={panelRef} className={styles.rowPeek} data-mode={mode} data-row-peek-panel hidden={underTemplate || undefined}
+        data-phone={phone ? "true" : undefined}
+        data-stack-columns={mode === "side" && sidePeekStacksColumns(sideWidth) ? "true" : undefined}
         data-motion-state={motionState} data-resizing={resizingSide ? "true" : undefined}
         style={rowPeekStyle} role={mode === "full" ? "region" : "dialog"} aria-modal={mode === "center" ? true : undefined}
         aria-label={mode === "full" ? title : t("databaseView:rowPreviewFor", { title })} tabIndex={-1} onKeyDown={onPanelKeyDown}>
@@ -590,7 +560,11 @@ export function DatabaseRowPage({
             {mode === "full" ? (
               <>
                 <TopBarSidebarToggle />
-                <RowPagePath row={snapshot.row} title={title} untitled={fullPageDatabase ? undefined : untitledRow} spelled={{ title: storedTitle, titleSpans }} workspaceId={snapshot.workspaceId} database={pathDatabase} onReturn={onClose} currentOnly={phone} trailing={phone ? undefined : rowLock()}
+                <RowPagePath row={snapshot.row} title={title} untitled={fullPageDatabase ? undefined : untitledRow}
+                  spelled={{ title: storedTitle, titleSpans }} workspaceId={snapshot.workspaceId} database={pathDatabase}
+                  onReturn={onClose} currentOnly={phone}
+                  verified={shownVerification?.failed === false ? shownVerification.page : undefined}
+                  trailing={phone ? undefined : <>{verifiedMark}{rowLock()}</>}
                   rename={titleEditable && titleProperty ? {
                     title: storedTitle, titleSpans, onPresentationChange, onTitleChange: heading.rename,
                   } : undefined} fallback={(
@@ -600,7 +574,7 @@ export function DatabaseRowPage({
                     <span>{containerTitle?.trim() || t("databaseView:databaseFallbackTitle")}</span>
                   </button>
                 )} />
-                {phone ? rowLock(styles.rowPeekTextAction) : null}
+                {phone ? <>{verifiedMark}{rowLock(styles.rowPeekTextAction)}</> : null}
               </>
             ) : (
               <>
@@ -620,8 +594,18 @@ export function DatabaseRowPage({
                 ) : null}
                 {/* Moving it is changing it: a reader who may only view the item gets no move. */}
                 {bodyReadOnly === false ? <RowPeekAddTo snapshot={snapshot} title={title} containerTitle={containerTitle} session={session} addTo={freshRow.addTo} moving={mode === "side"} /> : null}
-                {rowLock(styles.rowPeekTextAction)}<RowPathPiece row={snapshot.row} title={title} untitled={fullPageDatabase ? undefined : untitledRow} spelled={{ title: storedTitle, titleSpans }} workspaceId={snapshot.workspaceId} database={pathDatabase} />
-                {topBar?.onChangeMode ? <RowPeekViewOptions mode={mode} onOpenMode={(next) => { if (next === "full") handRowPageOver(snapshot, valueRow, findRootRef.current); topBar.onChangeMode?.(next); }} onChangeDefault={topBar.onChangeDefaultMode} /> : null}
+                {rowLock(styles.rowPeekTextAction)}
+                <RowPathPiece row={snapshot.row} title={title} untitled={fullPageDatabase ? undefined : untitledRow}
+                  spelled={{ title: storedTitle, titleSpans }} workspaceId={snapshot.workspaceId} database={pathDatabase}
+                  verified={shownVerification?.failed === false ? shownVerification.page : undefined} />
+                {topBar?.onChangeMode ?
+                  <RowPeekViewOptions mode={mode}
+                    onOpenMode={(next) => {
+                      if (next === "full") handRowPageOver(snapshot, valueRow, findRootRef.current);
+                      topBar.onChangeMode?.(next);
+                    }}
+                    onChangeDefault={topBar.onChangeDefaultMode} /> :
+                  null}
                 {topBar?.siblings ? <RowPeekSiblingButtons siblings={topBar.siblings} /> : null}
               </>
             )}
@@ -636,7 +620,11 @@ export function DatabaseRowPage({
               page: session && workspaceId ? {
                 id: snapshot.row.id, title, workspaceId, session, dataSourceId: snapshot.row.dataSourceId,
                 sendable: properties.some((property) => property.type === "person"), layoutHeld: !customizeLayout && !suggesting.active && !wiki,
-                shownStyle: pageStyle, layout: wiki ? undefined : { pageId: snapshot.row.containerPageId, dataSourceId: snapshot.row.dataSourceId, lockHeld: Boolean(snapshot.databaseLocked) && !suggesting.active } } : undefined,
+                shownStyle: pageStyle,
+                layout: wiki ? undefined :
+                  { pageId: snapshot.row.containerPageId, dataSourceId: snapshot.row.dataSourceId,
+                    lockHeld: Boolean(snapshot.databaseLocked) && !suggesting.active } } :
+                undefined,
               onCustomizeLayout: customizeLayout, openWhole,
             })} />
         </div>
@@ -649,13 +637,14 @@ export function DatabaseRowPage({
             currentUserId={currentUserId} workspaceId={snapshot.workspaceId} onUnarchive={onUnarchive} />
           <RowPageCover row={presentation} compact={mode !== "full"} onChange={onPresentationChange} />
           <div ref={findRootRef} className={styles.rowPeekDoc} data-has-cover={presentation.cover ? "true" : "false"}
-            data-font={pageStyle.font} data-small-text={pageStyle.smallText} data-full-width={pageStyle.fullWidth || pageLayout?.options.fullWidth === true} data-row-page="true" data-row-page-row={snapshot.row.id} data-row-page-mode={mode} data-row-peek-search-root
+            data-font={pageStyle.font} data-small-text={pageStyle.smallText}
+            data-full-width={pageStyle.fullWidth || pageLayout?.options.fullWidth === true} data-row-page="true"
+            data-row-page-row={snapshot.row.id} data-row-page-mode={mode} data-row-peek-search-root
             data-margin-discussions={marginDiscussions && showMarginDiscussions ? "true" : undefined}>
             <RowPageHeading row={presentation} onChange={onPresentationChange} onCustomizeLayout={customizeLayout} controls={wikiControls} backlinks={backlinks}
               verifyControl={rowPageVerifyControl(rowVerification, bodyReadOnly !== false || suggesting.active) ?? namedControls} titleEmpty={storedTitle === ""} compact={mode === "side"}
               layoutHeading={!wiki && mode !== "full"}>
-              <RowPageVerification verification={shownVerification} readOnly={bodyReadOnly !== false}
-                organizationId={propertyCellEnvironment?.snapshot.organization?.id} />
+              <RowPageVerification verification={shownVerification} />
               {titleEditable && titleProperty ? (
                 // The heading edits the row's title property, as a database page's
                 // title does in Notion, saving as the typing pauses and as it finishes.
@@ -665,11 +654,14 @@ export function DatabaseRowPage({
                   ariaLabel={t("rowProperties:rowTitle")} placeholder={fullPageDatabase ? inlineDatabasePlaceholderTitle() : untitledRow} onKeyDown={rowTitleKeys(snapshot.row.id, titleHandle, focusRowBody)}
                   onEnter={() => enterBodyOrTitleStart(findRootRef.current?.querySelector<HTMLElement>("[data-row-page-title]") ?? null, focusRowBody)}
                   dataAttributes={{ "data-row-page-title": "", dir: "auto" }} pastedLines={bodyReadOnly === false && !body && !fullPageDatabase ? { titleOf: snapshot.row.id } : undefined}
-                  onChange={heading.save} pageTitle={{ comment: () => onOpenComments && session && snapshot.accessRole !== "view" && !snapshot.row.trashedAt ? () => onOpenComments({ pageId: snapshot.row.id, blockId: null, compose: true }) : undefined }} />
+                  onChange={heading.save}
+                  pageTitle={{ comment: () =>
+                    onOpenComments && session && snapshot.accessRole !== "view" && !snapshot.row.trashedAt ?
+                      () => onOpenComments({ pageId: snapshot.row.id, blockId: null, compose: true }) : undefined }} />
               ) : <h1 className={styles.rowPeekTitle}>{titleSpans ? <RichTextCellText spans={titleSpans} interactive /> : title}</h1>}
               {wiki ? (
-                <RowPageWikiProperties bar={wiki.barPropertyIds} properties={properties} values={snapshot.row.values} valueRow={valueRow}
-                  editableRow={editableRow} propertyValueContext={propertyValueContext} onRichTextChange={onRichTextChange}
+                <RowPageWikiProperties wikiBar={wikiBar} properties={properties} values={snapshot.row.values} valueRow={valueRow}
+                  editableRow={editableRow} propertyValueContext={propertyValueContext} onRichTextChange={onRichTextChange} menu={propertyMenu}
                   propertyCellEnvironment={propertyCellEnvironment} more={wikiMore} verifyRequest={wikiVerifyRequest}
                   lined={!pageComments} />
               ) : pageLayout ? (
@@ -679,7 +671,9 @@ export function DatabaseRowPage({
               ) : null}
             </RowPageHeading>
             {pageLayout ? (
-              <RowPageLayoutTabs layout={pageLayout} row={valueRow} context={propertyValueContext} underDetails={detailsToggleLast(pageLayout.heading.pinned, properties, details)} memory={snapshot.row.dataSourceId} onSaveTabView={session ? (tabId, view) =>
+              <RowPageLayoutTabs layout={pageLayout} row={valueRow} context={propertyValueContext}
+                underDetails={detailsToggleLast(pageLayout.heading.pinned, properties, details)}
+                memory={snapshot.row.dataSourceId} onSaveTabView={session ? (tabId, view) =>
                 saveDatabasePageLayoutTabView(session, snapshot.row.containerPageId, snapshot.row.dataSourceId, tabId, view) : undefined}>
                 <RowPageLayoutBody layout={pageLayout} details={details} properties={properties} frameMode={phone ? "phone" : mode} valueOf={(propertyId) => valueRow.properties?.[propertyId]}
                   renderModule={(module) => module.kind === "properties"
@@ -695,7 +689,10 @@ export function DatabaseRowPage({
             </>}
             {showMarginDiscussions && session && workspaceId ? (
               <MarginDiscussions pageId={snapshot.row.id} rowId={snapshot.row.id} session={session} workspaceId={workspaceId}
-                canEditPage={bodyReadOnly === false && !lockedForMe} canComment={Boolean(onOpenComments) && !snapshot.row.trashedAt} compose={marginCompose.compose} onComposeClose={marginCompose.closeCompose} onFitChange={marginCompose.setRoom} onActiveChange={setMarginDiscussions} />
+                canEditPage={bodyReadOnly === false && !lockedForMe}
+                canComment={Boolean(onOpenComments) && !snapshot.row.trashedAt} compose={marginCompose.compose}
+                onComposeClose={marginCompose.closeCompose} onFitChange={marginCompose.setRoom}
+                onActiveChange={setMarginDiscussions} />
             ) : null}
           </div>
         </div>

@@ -72,10 +72,16 @@ func databaseQueryAccessRow(row databaseQueryRow) *databasePropertyAccessRow {
 
 // redactDatabaseQueryRows takes from the query's rows what the person may
 // not see, naming what they may see but not change, and the unlinked items
-// they may not change (database_row_unlinked_access.go).
+// they may not change (database_row_unlinked_access.go). The values of
+// properties in Deleted properties go first, as from a page's read and the
+// content graph (database_property_trash_values.go): no one reads them, the
+// rules naming a person property among them neither.
 func redactDatabaseQueryRows(app core.App, readerID, dataSourceID string, rows []databaseQueryRow) error {
 	if len(rows) == 0 {
 		return nil
+	}
+	if err := withoutDeletedQueryValues(app, rows); err != nil {
+		return err
 	}
 	items, err := loadDatabaseRowAccess(app, readerID, []string{dataSourceID})
 	if err != nil {

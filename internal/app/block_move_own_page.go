@@ -2,18 +2,29 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"slices"
+	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"github.com/reearth/ygo/crdt"
 )
 
-// moveBlockToOwnPageEnd moves a block to the end of the page it is on, as
-// Notion's block move does when its own page is chosen (seen 2026-11-10):
-// with what it holds, after the page's last top block, in one change made
+// moveBlockToOwnPageEnd moves a block, and those that follow it in the move
+// (followingBlockIds), to the end of the page it is on, as Notion's block
+// move does when its own page is chosen (seen 2026-11-10): with what they
+// hold, after the page's last top block, in their order, in one change made
 // at once. It is kept as a finished move, so the same request again finds
-// it done rather than moving the block once more. A block already last on
-// the page stays.
+// it done rather than moving the blocks once more. Blocks already last on
+// the page in that order stay. Taken back (its ⌘Z), they go where its
+// arrival change names, each where it stood, as they stand: one change, as
+// a move taking them back from another page is one job, where the editor
+// sent their places as a change of its own — which the server refuses past
+// 1,000 blocks.
 func moveBlockToOwnPageEnd(
 	app core.App,
 	actorID, ownerID, workspaceID, pageID, blockID string,
@@ -30,19 +41,18 @@ func moveBlockToOwnPageEnd(
 	if err != nil {
 		return storedBlockMoveJob{}, err
 	}
-	entry, exists, err := newStructuralMetadataView(batch.doc).get(blockID)
+	ids, reason := append([]string{blockID}, input.FollowingBlockIDs...), "block-move-own-page:"+blockID+blockMoveOwnPageMore(input)
+	operations := []graphOperation{}
+	if input.ArrivalChange == "" {
+		operations, err = blocksToOwnPageEnd(batch.doc, ids)
+	} else {
+		reason += ":back"
+		operations, err = blocksToOwnPagePlaces(batch.doc, ids, input.ArrivalChange)
+	}
 	if err != nil {
 		return storedBlockMoveJob{}, err
 	}
-	if !exists {
-		return storedBlockMoveJob{}, errBlockMoveNotFound
-	}
-	last, err := blockMoveLastStructuralID(batch.doc, "")
-	if err != nil {
-		return storedBlockMoveJob{}, err
-	}
-	if last != nil && (entry.ParentID != "" || *last != blockID) {
-		operations := []graphOperation{{Kind: graphOperationKindMoveBlock, Move: &graphBlockMove{BlockID: blockID, AfterID: last}}}
+	if len(operations) > 0 {
 		history, err := beginServerPageHistoryCapture(app, pageID, batch.doc, operations)
 		if err != nil {
 			return storedBlockMoveJob{}, err
@@ -52,7 +62,7 @@ func moveBlockToOwnPageEnd(
 		); err != nil {
 			return storedBlockMoveJob{}, err
 		}
-		if err := saveServerStructuralBatch(app, ownerID, pageID, actorID, "block-move-own-page:"+blockID, batch, history); err != nil {
+		if err := saveServerStructuralBatch(app, ownerID, pageID, actorID, reason, batch, history); err != nil {
 			return storedBlockMoveJob{}, err
 		}
 		// A change to its blocks, which edits the page (block_move_page_edits.go).
@@ -95,4 +105,72 @@ func moveBlockToOwnPageEnd(
 		return storedBlockMoveJob{}, err
 	}
 	return job, nil
+}
+
+// blocksToOwnPageEnd is the change that puts blocks last on their page in
+// their order: each after the one before it, the first after the page's last
+// top block that isn't one of them; none when they stand so already.
+func blocksToOwnPageEnd(doc *crdt.Doc, blockIDs []string) ([]graphOperation, error) {
+	view := newStructuralMetadataView(doc)
+	for _, id := range blockIDs {
+		if _, exists, err := view.get(id); err != nil {
+			return nil, err
+		} else if !exists {
+			return nil, errBlockMoveNotFound
+		}
+	}
+	order, err := structuralOrder(doc, "")
+	if err != nil {
+		return nil, err
+	}
+	if len(order) >= len(blockIDs) && slices.Equal(order[len(order)-len(blockIDs):], blockIDs) {
+		return nil, nil
+	}
+	var after *string
+	moving := blockMoveIDSet(blockIDs)
+	for _, id := range order {
+		if !moving[id] {
+			last := id
+			after = &last
+		}
+	}
+	operations := []graphOperation{}
+	for _, id := range blockIDs {
+		operations = append(operations, graphOperation{Kind: graphOperationKindMoveBlock, Move: &graphBlockMove{BlockID: id, AfterID: after}})
+		moved := id
+		after = &moved
+	}
+	return operations, nil
+}
+
+// blocksToOwnPagePlaces is the change that puts blocks back on their page
+// where a move's arrival change names, each as it stands
+// (blockMoveArrivalStanding).
+func blocksToOwnPagePlaces(doc *crdt.Doc, blockIDs []string, change string) ([]graphOperation, error) {
+	places := []graphOperation{}
+	if err := json.Unmarshal([]byte(change), &places); err != nil {
+		return nil, errBlockMoveInvalid
+	}
+	landings, err := blockMoveLandingsOf(doc, places)
+	if err != nil {
+		return nil, err
+	}
+	operations := []graphOperation{}
+	for _, id := range blockIDs {
+		kept, err := blockMoveArrivalStanding(doc, id, landings[id])
+		if err != nil {
+			return nil, err
+		}
+		operations = append(operations, kept...)
+	}
+	return operations, nil
+}
+
+// blockMoveOwnPageMore names, in a move's change, the blocks that went with its own.
+func blockMoveOwnPageMore(input blockMoveInput) string {
+	if len(input.FollowingBlockIDs) == 0 {
+		return ""
+	}
+	digest := sha256.Sum256([]byte(strings.Join(input.FollowingBlockIDs, "\x00")))
+	return ":" + hex.EncodeToString(digest[:8])
 }

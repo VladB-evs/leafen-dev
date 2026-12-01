@@ -180,7 +180,9 @@ export function chartData({ rows, groupProp, stackProp, settings, theme, colorBy
   const groups = [...axisOrder.map((entry) => entry.bucket), ...buckets.filter((bucket) => !groupKeys.has(bucket.key))]
     .map((bucket) => group(bucket, settings.hiddenGroups));
 
-  const shown = inOrder.filter((entry) => !(numericAxis && entry.bucket.empty) && !settings.hiddenGroups.has(entry.bucket.key) && !((settings.hideEmptyGroups || settings.axisHidesEmptyGroups) && entry.value === 0));
+  const shown = inOrder.filter((entry) =>
+    !(numericAxis && entry.bucket.empty) && !settings.hiddenGroups.has(entry.bucket.key) &&
+      !((settings.hideEmptyGroups || settings.axisHidesEmptyGroups) && entry.value === 0));
   let running = 0;
   const runningSegments = new Map<string, number>();
   const cumulative = shown.map((entry) => {

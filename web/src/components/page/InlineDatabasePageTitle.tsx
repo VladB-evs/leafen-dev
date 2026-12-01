@@ -25,7 +25,8 @@ import styles from "./InlineDatabasePageTitle.module.css";
  * The database's description sits under it, its control beside "아이콘 추가".
  * The top bar's last piece renames it from the rename popover (seen 2026-10-27).
  */
-export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown", placeholder: givenPlaceholder, readOnly, onTitleChange, onIconChange, uploadTarget, onAddCover, description, verifyControl, verifiedBadge }: {
+export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown", placeholder: givenPlaceholder, readOnly,
+  onTitleChange, onIconChange, uploadTarget, onAddCover, description, verifyControl, verificationNote }: {
   title: string;
   /** The name's formatting, which it shows and edits, as Notion's (seen 2026-11-07). */
   titleSpans?: readonly TextSpan[];
@@ -49,8 +50,8 @@ export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown
   description?: DatabaseDescriptionParts;
   /** "인증 추가", as a page's header has it. */
   verifyControl?: ReactNode;
-  /** "인증됨" above the title, once verified. */
-  verifiedBadge?: ReactNode;
+  /** Why its verification couldn't be read, above the title; its "인증됨" is in the top bar (TopBar). */
+  verificationNote?: ReactNode;
 }) {
   const placeholder = givenPlaceholder || inlineDatabasePlaceholderTitle();
   const nameShown = name === "shown" || (name === "onceNamed" && Boolean(title.trim()));
@@ -117,7 +118,7 @@ export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown
           {description?.control}
         </div>
       ) : null}
-      {verifiedBadge}
+      {verificationNote}
       <div className={styles.row}>
         {hasIcon ? (
           editableIcon ? (

@@ -64,7 +64,6 @@
     "defaultRequired": "Kailangang magtabi ang isang workspace ng kahit isang default teamspace.",
     "conflict": "Samantala, nagbago ang teamspace. Tingnan ito at subukang muli."
   },
-  "defaultMembers": "Ang lahat ng tao sa workspace ay nasa default teamspace nito, kaya walang sinuman ang maaaring alisin mula rito.",
   "memberList": {
     "search": "Maghanap ng mga miyembro",
     "add": "Magdagdag ng mga miyembro",
@@ -75,6 +74,15 @@
     "memberRole": "Miyembro ng teamspace",
     "memberRoleDescription": "Binubuksan ang mga page ng teamspace pero hindi mababago ang mga setting nito.",
     "remove": "Alisin",
+    "removeDefault": "Hindi maaaring alisin ang mga miyembro sa isang default na teamspace.",
+    "demoteOnlyOwner": "Gawin mong owner ang ibang tao bago ka bumaba bilang miyembro.",
+    "pageRole": "Access sa page",
+    "pageRoleTip": "Nagtatakda kung ano ang magagawa ng taong ito sa bawat page ng teamspace.",
+    "pageRoleMenu": "Access niya sa page",
+    "pageRoleDefault": "Default",
+    "pageRoleBelow": "Walang miyembrong makakakuha ng mas mababa kaysa sa mga miyembro ng teamspace. Ibaba muna ang access ng mga miyembro para maibigay ito.",
+    "customRole": "Custom",
+    "pageRoleQuestion": "Palitan ba ang access ni {{name}} sa mga page ng teamspace?",
     "removeQuestion": "Aalisin ba si {{name}} sa {{teamspace}}?",
     "removeQuestionDetail": "Ang mga page sa teamspace na hindi naka-link ang sharing ay mananatili sa sarili nilang mga setting.",
     "dropOwnConfirm": "Itigil ang pagiging may-ari ng teamspace na ito? Hindi mo na ma-e-edit ang mga setting o permission nito pagkatapos.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Makakagawa ba ng teamspace ang bawat miyembro ng workspace?",
     "confirm": "Kumpirmahin"
   },
+  "pageRoleRaise": "Kapag itinaas ang access ng mga miyembro, mawawala ang hiwalay na access ng mga miyembrong malalampasan nito. Magpatuloy?",
   "roleRows": {
     "owner": "Mga may-ari ng teamspace",
     "member": "Mga miyembro ng teamspace",

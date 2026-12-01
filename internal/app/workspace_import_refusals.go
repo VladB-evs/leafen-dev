@@ -44,7 +44,10 @@ func workspaceImportTextProblem(field, text string) string {
 }
 
 // workspaceImportInputProblem is why an import request can't run, or "".
+// A file goes into a database (dataSourceId) as its row, a CSV as its rows
+// (mergeWorkspaceImportCSV), listed under the database's name.
 func workspaceImportInputProblem(input workspaceImportInput) string {
+	merge := input.Format == workspaceImportFormatCSV && input.DataSourceID != ""
 	switch count := len([]rune(input.Title)); {
 	case input.Title == "":
 		return "title is empty: name the page or database the import makes"
@@ -60,8 +63,6 @@ func workspaceImportInputProblem(input workspaceImportInput) string {
 		return fmt.Sprintf("dataSourceId is %d bytes, over %d", len(input.DataSourceID), maxGraphIdentifierLength)
 	case input.DataSourceID != "" && (input.ParentPageID != "" || input.TeamspaceID != ""):
 		return "dataSourceId is given with parentPageId or teamspaceId: the import goes into a database as its rows, under a page or at a teamspace's top, one of them"
-	case input.DataSourceID != "" && input.Format != workspaceImportFormatMarkdown:
-		return "dataSourceId goes with format \"markdown\": a file goes into a database as its row; a CSV's rows join one through its own import"
 	case input.Locale != "" && input.Locale != workspaceImportLocaleEnglish && input.Locale != workspaceImportLocaleKorean:
 		return fmt.Sprintf("locale %q isn't %q or %q", input.Locale, workspaceImportLocaleEnglish, workspaceImportLocaleKorean)
 	}
@@ -77,6 +78,14 @@ func workspaceImportInputProblem(input workspaceImportInput) string {
 	case workspaceImportFormatCSV:
 		if input.Markdown != "" {
 			return "markdown goes with format \"markdown\"; a CSV import sends csv"
+		}
+		// Rows going into a database fill its properties, where csvColumnTypes
+		// would give each column a property of its own type: it is refused,
+		// not passed over. csvViewName names a table a merge doesn't make,
+		// and is passed over, as fillEmptyPage is for any CSV.
+		if merge && len(input.CSVColumnTypes) != 0 {
+			return "csvColumnTypes types a new database's columns; a CSV's rows going into a database (dataSourceId) fill the properties their headers name and make new ones for the rest — " +
+				"or name each column's property with columnPropertyIds of POST /workspaces/{workspaceId}/data-sources/{dataSourceId}/imports/csv"
 		}
 		if utf8.RuneCountInString(input.CSVViewName) > sidebarViewNameRunes {
 			return fmt.Sprintf("csvViewName is at most %d characters", sidebarViewNameRunes)

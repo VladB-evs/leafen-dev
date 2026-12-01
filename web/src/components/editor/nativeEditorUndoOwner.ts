@@ -438,7 +438,9 @@ export function createNativeEditorUndoOwner<Selection>(
     textUndo.stopCapturing(); textUndo.clear();
     remember(createEditorHistory(getAdapter().graph));
   }
-  const outside: NativeEditorHistoryScope = { command, drop, latest, join, refuse, adopt: adoptCommandBlocks, keepOut: (ids) => { for (const id of ids) keptOut.add(id); }, forget, holds: (key) => undo.some((action) => action.commandId === key), back: () => { (replay ?? step)(false); },
+  const outside: NativeEditorHistoryScope = { command, drop, latest, join, refuse, adopt: adoptCommandBlocks,
+    keepOut: (ids) => { for (const id of ids) keptOut.add(id); }, forget,
+    holds: (key) => undo.some((action) => action.commandId === key), back: () => { (replay ?? step)(false); }, undoable: () => undo.length > 0,
     joinNext: (step, within, takes) => withNext(step, within, takes),
     begun: () => pressed.length ? new Promise<void>((go) => { waiting.push(go); }) : Promise.resolve() };
   function dispose() {

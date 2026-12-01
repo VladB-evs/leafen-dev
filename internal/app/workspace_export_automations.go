@@ -80,7 +80,8 @@ func loadWorkspaceExportAutomationWindow(
 
 // loadWorkspaceExportScopedAutomationWindow reads the automations of the
 // data sources a page's or a database's archive takes.
-func loadWorkspaceExportScopedAutomationWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedAutomationWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Format != workspaceExportFormatPageNativeArchive {
 		return nil, nil
 	}

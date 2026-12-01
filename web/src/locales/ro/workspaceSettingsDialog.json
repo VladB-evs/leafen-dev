@@ -69,6 +69,10 @@
   "auditRequestLogRetentionUpdate": "Perioada de păstrare a jurnalului de cereri modificată (zile)",
   "auditRequestLogSuccessfulUpdate": "Număr de cereri reușite din jurnal modificat",
   "auditReadLogUpdate": "Jurnalul de citiri activat sau dezactivat",
+  "auditBackupsUpdate": "Backup programat activat sau dezactivat",
+  "auditBackupPlaceUpdate": "Locația backup-ului schimbată",
+  "auditBackupScheduleUpdate": "Programul de backup schimbat (frecvență · păstrate)",
+  "auditBackupPasswordUpdate": "Parolă de backup setată sau eliminată",
   "auditSignInReturnUpdate": "URI de redirecționare a autentificării modificat",
   "auditGitInstall": "Instalare git pentru serverul Git",
   "auditDetailChange": "Modificat: {{value}}",
@@ -193,6 +197,7 @@
   "workspaceNameLeave": "Numele nou nu a fost încă salvat. Îl salvați?",
   "workspaceNameLeaveSave": "Da",
   "workspaceNameLeaveDiscard": "Nu",
+  "workspaceUrlLeave": "Noul URL al spațiului de lucru nu este încă salvat. Vrei să îl salvezi?",
   "workspaceNameHint_one": "Numele unui spațiu de lucru poate avea cel mult {{count}} caracter",
   "workspaceNameHint_few": "Numele unui spațiu de lucru poate avea cel mult {{count}} caractere",
   "workspaceNameHint_other": "Numele unui spațiu de lucru poate avea cel mult {{count}} de caractere",
@@ -1262,7 +1267,7 @@
   "requestsAppRowMore_few": "{{count}} sau mai multe cereri de instalare a unor aplicații",
   "requestsAppRowMore_other": "{{count}} sau mai multe cereri de instalare a unor aplicații",
   "requestsAppRowDescription": "Administratorii serverului le verifică și le instalează în Server → Aplicații.",
-  "requestPage_view": "{{name}} a cerut acces de vizualizare la „{{page}}”",
+  "requestPage_view": "{{name}} a solicitat acces la „{{page}}”",
   "requestPage_comment": "{{name}} a cerut acces de comentare la „{{page}}”",
   "requestPage_edit": "{{name}} a cerut acces de editare la „{{page}}”",
   "requestPage_full_access": "{{name}} a cerut acces complet la „{{page}}”",
@@ -1657,6 +1662,11 @@
       "settings": {
         "update": "Setări spațiu de lucru modificate"
       },
+      "invite_link": {
+        "enable": "Link de invitație activat",
+        "disable": "Link de invitație dezactivat",
+        "reset": "Link de invitație înlocuit cu unul nou"
+      },
       "connection_policies": {
         "update": "Politici de conexiune modificate"
       },
@@ -1739,6 +1749,7 @@
       "revoke": "Token de acces personal revocat"
     },
     "connection": {
+      "create": "Conexiune adăugată",
       "disconnect": "Conexiune eliminată",
       "request": "Modificare prin conexiune"
     },
@@ -2352,6 +2363,7 @@
   "memberLeaveWorkspaceDesc": "Dacă îți scoți contul din acest spațiu de lucru, pierzi accesul la conținutul acestuia, inclusiv la paginile proprii.",
   "memberLeaveConfirm": "Părăsești acest spațiu de lucru?",
   "memberLeaveDetail": "Vei pierde accesul la paginile spațiului de lucru. Paginile partajate direct cu tine rămân partajate, ca invitat.",
+  "guestLeaveDetail": "Toate paginile din acest spațiu de lucru care ți-au fost partajate nu vor mai fi partajate cu tine.",
   "memberLeaveManaged": "Organizația ta gestionează cine face parte din acest spațiu de lucru. Cere unui administrator să te elimine.",
   "memberLeaveAction": "Elimină",
   "memberOwnerStays": "Un spațiu de lucru are un singur proprietar, așa că deocamdată nu îți poți schimba rolul și nu poți pleca.",

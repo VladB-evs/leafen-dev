@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "Retensi log permintaan diubah (hari)",
   "auditRequestLogSuccessfulUpdate": "Pencatatan permintaan yang berhasil diubah",
   "auditReadLogUpdate": "Log baca diaktifkan atau dinonaktifkan",
+  "auditBackupsUpdate": "Pencadangan terjadwal diaktifkan atau dinonaktifkan",
+  "auditBackupPlaceUpdate": "Lokasi pencadangan diubah",
+  "auditBackupScheduleUpdate": "Jadwal pencadangan diubah (interval · jumlah disimpan)",
+  "auditBackupPasswordUpdate": "Kata sandi pencadangan diatur atau dihapus",
   "auditSignInReturnUpdate": "URI pengalihan login diubah",
   "auditGitInstall": "instalasi git untuk server Git",
   "auditDetailChange": "Diubah: {{value}}",
@@ -179,6 +183,7 @@
   "workspaceNameLeave": "Nama baru belum disimpan. Simpan?",
   "workspaceNameLeaveSave": "Ya",
   "workspaceNameLeaveDiscard": "Tidak",
+  "workspaceUrlLeave": "URL ruang kerja baru belum disimpan. Simpan?",
   "workspaceNameHint_other": "Nama ruang kerja paling banyak {{count}} karakter",
   "workspaceIconHint": "Gunakan gambar atau emoji. Ikon tampil di bilah sisi dan notifikasi.",
   "instanceAdminBadge": "Admin server",
@@ -1176,7 +1181,7 @@
   "requestsAppRow_other": "{{count}} permintaan untuk menginstal aplikasi",
   "requestsAppRowMore_other": "{{count}} atau lebih permintaan untuk menginstal aplikasi",
   "requestsAppRowDescription": "Administrator server meninjau dan menginstalnya di Server → Aplikasi.",
-  "requestPage_view": "{{name}} meminta akses lihat ke “{{page}}”",
+  "requestPage_view": "{{name}} meminta akses ke “{{page}}”",
   "requestPage_comment": "{{name}} meminta akses komentar ke “{{page}}”",
   "requestPage_edit": "{{name}} meminta akses edit ke “{{page}}”",
   "requestPage_full_access": "{{name}} meminta akses penuh ke “{{page}}”",
@@ -1563,6 +1568,11 @@
       "settings": {
         "update": "Pengaturan ruang kerja diubah"
       },
+      "invite_link": {
+        "enable": "Tautan undangan diaktifkan",
+        "disable": "Tautan undangan dinonaktifkan",
+        "reset": "Tautan undangan diganti dengan yang baru"
+      },
       "connection_policies": {
         "update": "Kebijakan koneksi diubah"
       },
@@ -1645,6 +1655,7 @@
       "revoke": "Token akses pribadi dicabut"
     },
     "connection": {
+      "create": "Koneksi ditambahkan",
       "disconnect": "Koneksi dihapus",
       "request": "Perubahan melalui koneksi"
     },
@@ -2222,6 +2233,7 @@
   "memberLeaveWorkspaceDesc": "Menghapus akun Anda dari ruang kerja ini menghapus akses Anda ke kontennya, termasuk halaman milik Anda sendiri.",
   "memberLeaveConfirm": "Keluar dari ruang kerja ini?",
   "memberLeaveDetail": "Anda akan kehilangan akses ke halaman di ruang kerja ini. Halaman yang dibagikan langsung kepada Anda tetap dibagikan, sebagai tamu.",
+  "guestLeaveDetail": "Setiap halaman di ruang kerja ini yang dibagikan kepada Anda tidak lagi dibagikan kepada Anda.",
   "memberLeaveManaged": "Organisasi Anda mengelola siapa saja yang ada di ruang kerja ini. Minta administrator untuk menghapus Anda.",
   "memberLeaveAction": "Hapus",
   "memberOwnerStays": "Ruang kerja hanya memiliki satu pemilik, sehingga Anda belum dapat mengundurkan diri atau keluar.",

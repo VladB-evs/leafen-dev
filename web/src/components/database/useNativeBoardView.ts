@@ -79,7 +79,9 @@ export function useNativeBoardView(input: {
     filterSnapshot,
     sourceContainerId: typeof block.content.sourceContainerId === "string" ? block.content.sourceContainerId : block.id,
     propertyCellEnvironment: readOnly ? undefined : cellEnvironment,
-  }), [block.content.sourceContainerId, block.id, containerPageId, contextIdentity, properties, filterSnapshot, readOnly, cellEnvironment, propertyValueContext, rows, currentUserId, requestGeneration, snapshotIdentity, source, subitems, view, workspaceId]);
+  }), [block.content.sourceContainerId, block.id, containerPageId, contextIdentity, properties, filterSnapshot, readOnly,
+    cellEnvironment, propertyValueContext, rows, currentUserId, requestGeneration, snapshotIdentity, source, subitems, view,
+    workspaceId]);
   const current = useRef(snapshot);
   current.current = snapshot;
   // The latest of what changes every render, read when an operation runs.

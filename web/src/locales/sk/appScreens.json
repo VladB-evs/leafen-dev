@@ -382,6 +382,8 @@
     "unsaved": "Zatiaľ neuložené",
     "notSaved": "Nepodarilo sa uložiť",
     "notSavedNotice": "Súbor sa nepodarilo uložiť. Skúste to znova.",
+    "printFailed": "Nepodarilo sa vytlačiť. Skúste to znova.",
+    "downloadFailed": "Nepodarilo sa stiahnuť súbor. Skúste to znova.",
     "savedAsHwpx": "Tento HWP sa nepodarilo zapísať späť celý, preto bol uložený ako HWPX.",
     "noEditor": "Editor sa tu nepodarilo spustiť, preto sa dokument zobrazuje len na čítanie.",
     "touch": "Na dotykovej obrazovke sa najprv zobrazuje len na čítanie.",
@@ -396,10 +398,10 @@
       "item1": "Evernote – exporty ENEX z poznámkových blokov",
       "item2": "Logseq – priečinok grafu ako ZIP",
       "item3": "SiYuan – priečinok data alebo export .sy.zip z poznámkového bloku",
-      "item4": "Nástroje Markdown – exporty Markdown z aplikácií Bear, Joplin, Craft, Roam a ďalších"
+      "item4": "Nástroje Markdown – trezor Obsidian alebo exporty Markdown z aplikácií Bear, Joplin, Craft, Roam a ďalších"
     },
     "markdownPick": "Nahrať export Markdown (.zip)",
-    "markdownLead": "Exportujte poznámky ako Markdown (Bear: Export Notes › Markdown alebo TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), zabalte priečinok do ZIP a vyberte ho.",
+    "markdownLead": "V prípade trezora Obsidian zabaľte priečinok trezora do ZIP a vyberte ho. Z iných nástrojov exportujte poznámky ako Markdown (Bear: Exportovať poznámky › Markdown alebo TextBundle; Joplin: Exportovať › MD; Craft: Exportovať › Markdown; Roam: Exportovať všetko › Markdown), zabaľte priečinok do ZIP a vyberte ho.",
     "markdownReading": "Čítajú sa poznámky… {{done}} z {{total}}",
     "markdownAgain": "Tento export už bol predtým presunutý sem: príde len to, čo sa odvtedy zmenilo.",
     "noMarkdown": "V tomto ZIP nie sú žiadne poznámky Markdown (.md).",
@@ -648,6 +650,7 @@
     "notSaved": "Nepodarilo sa uložiť",
     "notSavedNotice": "Súbor sa nepodarilo uložiť. Skúste to znova.",
     "printFailed": "Nepodarilo sa vytlačiť",
+    "downloadFailed": "Stiahnutie zlyhalo",
     "openElsewhere": "Iné súbory otvárajte na ich stránkach: toto okno upravuje iba súbor, ktorý ste otvorili tu.",
     "exportElsewhere": "Iné formáty sa odtiaľto nedajú exportovať. Stiahnite súbor zo stránky alebo ho vytlačte, ak si ho chcete ponechať ako PDF."
   },

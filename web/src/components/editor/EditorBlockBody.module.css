@@ -180,6 +180,17 @@
   --block-color: var(--c-red);
   color: var(--c-red);
 }
+/* A date's or a person's mention takes the text color of its own block,
+   not of a block it sits under, as Notion's (seen 2026-11-30: in a red
+   toggle, list item or heading they are red, in a plain line inside the red
+   toggle grey): --mention-ink (EditorInlineMarks). */
+.blockBody {
+  --mention-ink: initial;
+}
+.blockBody:is([data-block-color="gray"], [data-block-color="brown"], [data-block-color="orange"], [data-block-color="yellow"],
+  [data-block-color="green"], [data-block-color="blue"], [data-block-color="purple"], [data-block-color="pink"], [data-block-color="red"]) {
+  --mention-ink: currentColor;
+}
 /* A background is also the ground a table in the block covers what scrolls
    under its kept parts with (DatabaseTableChrome --table-surface). */
 .blockBody[data-block-color$="_background"] {

@@ -339,7 +339,9 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
         // list is placed: its layer then stands over the list's, and Escape
         // closes it alone, the list staying, as Notion's (2026-11-26, two tabs).
         <FilesEditorFrame label={t("propertyCell:editFilesProperty")} triggerRef={triggerRef} editorRef={editorRef} onClose={() => closeMenu(true)}>
-          {(placed) => <div ref={holdSurface} tabIndex={-1} className={styles.filesMenuDropSurface} data-file-drop-zone="true" data-file-drop-active={fileDropActive ? "true" : undefined} data-empty={files.length === 0 ? "true" : undefined} aria-busy={uploading}>
+          {(placed) => <div ref={holdSurface} tabIndex={-1} className={styles.filesMenuDropSurface} data-file-drop-zone="true"
+            data-file-drop-active={fileDropActive ? "true" : undefined} data-empty={files.length === 0 ? "true" : undefined}
+            aria-busy={uploading}>
             {files.length > 0 && (
               <div className={styles.filesMenuList} role="list">
                 {files.map((file, index) => (
@@ -382,10 +384,16 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
               </button>
             </div>
             {addOpen && placed && (
-              <FilesAddWindow line={addLineRef} holder={editorRef} returnTo={addFromLine ? addLineRef : surfaceRef} leavesFocus={() => leaveFocus.current} ringsFirst={!addFromLine} busy={uploading} error={uploadError}
+              <FilesAddWindow line={addLineRef} holder={editorRef} returnTo={addFromLine ? addLineRef : surfaceRef}
+                leavesFocus={() => leaveFocus.current} ringsFirst={!addFromLine} busy={uploading} error={uploadError}
                 status={uploadProgress && (
                   <div className={styles.filesUploadProgress} role="status" aria-live="polite">
-                    <div className={styles.filesUploadProgressHeader}><span>{uploadProgressText(uploadProgress)}</span><strong>{uploadProgress.waiting ? null : <UploadProgressValue progress={progressBarProgress(uploadProgress)} />}</strong></div>
+                    <div className={styles.filesUploadProgressHeader}>
+                      <span>{uploadProgressText(uploadProgress)}</span>
+                      <strong>
+                      {uploadProgress.waiting ? null : <UploadProgressValue progress={progressBarProgress(uploadProgress)} />}
+                      </strong>
+                    </div>
                     <div className={styles.filesUploadProgressName}>{uploadProgress.fileName}</div>
                     <UploadProgressBar className={styles.filesUploadProgressTrack} label={t("propertyCell:uploadingFile", { name: uploadProgress.fileName })} progress={progressBarProgress(uploadProgress)} />
                   </div>

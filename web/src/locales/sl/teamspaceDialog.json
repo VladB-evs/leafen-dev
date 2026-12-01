@@ -64,7 +64,6 @@
     "defaultRequired": "Delovni prostor mora ohraniti vsaj en privzeti ekipni prostor.",
     "conflict": "Ekipni prostor se je medtem spremenil. Preverite ga in poskusite znova."
   },
-  "defaultMembers": "Vsi v delovnem prostoru so v privzetem ekipnem prostoru, zato iz njega ni mogoče odstraniti nikogar.",
   "memberList": {
     "search": "Iskanje članov",
     "add": "Dodaj člane",
@@ -75,6 +74,15 @@
     "memberRole": "Član ekipnega prostora",
     "memberRoleDescription": "Odpira strani ekipnega prostora, a ne more spreminjati nastavitev.",
     "remove": "Odstrani",
+    "removeDefault": "Članov ni mogoče odstraniti iz privzetega timskega prostora.",
+    "demoteOnlyOwner": "Preden se spustite na člana, nastavite nekoga drugega za lastnika.",
+    "pageRole": "Dostop do strani",
+    "pageRoleTip": "Določa, kaj lahko ta oseba počne na vsaki strani timskega prostora.",
+    "pageRoleMenu": "Dostop člana do strani",
+    "pageRoleDefault": "Privzeto",
+    "pageRoleBelow": "Noben član ne more imeti manjšega dostopa od članov timskega prostora. Če želite to dodeliti, najprej znižajte dostop članov.",
+    "customRole": "Po meri",
+    "pageRoleQuestion": "Ali naj spremenim dostop osebe {{name}} do strani timskega prostora?",
     "removeQuestion": "Ali želite odstraniti {{name}} iz {{teamspace}}?",
     "removeQuestionDetail": "Strani v ekipnem prostoru, katerih deljenje ni povezano, obdržijo svoje nastavitve.",
     "dropOwnConfirm": "Želite prenehati biti lastnik tega ekipnega prostora? Po tem ne boste mogli urejati njegovih nastavitev ali dovoljenj.",
@@ -160,6 +168,7 @@
     "everyoneCreateTitle": "Omogočiti ustvarjanje ekipnih prostorov vsem članom delovnega prostora?",
     "confirm": "Potrdi"
   },
+  "pageRoleRaise": "Zvišanje dostopa članov odvzame ločen dostop tistim članom, ki jih to zvišanje preseže. Ali nadaljujete?",
   "roleRows": {
     "owner": "Lastniki ekipnega prostora",
     "member": "Člani ekipnega prostora",

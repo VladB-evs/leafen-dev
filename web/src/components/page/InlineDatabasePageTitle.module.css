@@ -70,6 +70,7 @@
   outline: none;
 }
 .name {
+  composes: flows from "../database/DatabaseTitleHint.module.css";
   min-width: 0;
   flex: 1 1 auto;
   margin: 0;
@@ -87,12 +88,10 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-/* "새 데이터베이스" on the caret's line while it has no name, as every rich
-   field's placeholder (floated, no height). */
+/* "새 데이터베이스", or its sources' names, while it has no name: in its
+   line, as tall as it runs (DatabaseTitleHint). */
 .name[data-empty="true"]::before {
   content: attr(data-placeholder);
-  float: inline-start;
-  height: 0;
   color: var(--text-title-placeholder);
   pointer-events: none;
 }

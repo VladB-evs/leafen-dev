@@ -124,90 +124,128 @@ func writeDatabaseRowPageValues(ygo *pocketBaseYgoPersistence) func(*core.Reques
 				"mutationId is a new id of yours, 1–128 bytes, so the same change sent again isn't made twice"))
 		}
 		authority, _, err := databaseRowPageMutationAuthorization(event.App, user.Id, rowID, permissionWorkspaceWrite)
+		if answered, answer := answerItemWriteRefusal(event, user.Id, rowID, err, "database-row-values"); answered {
+			return answer
+		}
 		if err != nil {
 			return databaseRowPageValuesError(event, err)
 		}
-		receipt, err := ygo.applyContentGraphMutationContext(
-			event.Request.Context(), user.Id, authority.ContainerPageID,
-			graphMutationInput{MutationID: "database-row-values:" + rowID + ":" + mutationID},
-			contentGraphMutationHooks{
-				// A locked database page keeps its values.
-				EnforcePageLock:  true,
-				DateCommandRowID: rowID,
-				// Its options checked; an agent's values name options their columns have (database_option_values.go).
-				CheckOperations: databaseOptionChangesChecked(event.Get(userKeyAuthorityKey) != nil),
-				Authorize: func(txApp core.App) (pageAuthorization, error) {
-					current, page, err := databaseRowPageMutationAuthorization(txApp, user.Id, rowID, permissionWorkspaceWrite)
-					if err == nil && current.ContainerPageID != authority.ContainerPageID {
-						err = errDatabaseRowPageConflict
+		// A row's writes one after another, each by its own ID (database_row_page_values_in_turn.go).
+		writes, reason := databaseRowPageValuesWrites(input)
+		if reason != "" {
+			return apiError(event, http.StatusBadRequest, errorCodeDatabaseRowPageInvalid, refusalMessage("Check the database row values.", reason))
+		}
+		var answered graphMutationReceipt
+		for _, input := range writes {
+			mutationID := strings.TrimSpace(input.MutationID)
+			changeID := "database-row-values:" + rowID + ":" + mutationID
+			// Known by what it asks, wherever the row sits when it comes again (database_row_values_request_hash.go).
+			requestHash, err := databaseRowValuesRequestHash("row", databaseRowValuesWriteRequest(rowID, input))
+			if err != nil {
+				return databaseRowPageValuesError(event, err)
+			}
+			// The change it becomes, written over the value it was written over when asRead.
+			prepare := func(txApp core.App, asRead bool) (contentGraphMutationPreparation, error) {
+				current, _, err := databaseRowPageMutationAuthorization(txApp, user.Id, rowID, permissionWorkspaceWrite)
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				if input.RestoreDateCommand != "" {
+					if len(input.Values) > 0 || len(input.Options) > 0 {
+						return contentGraphMutationPreparation{}, refuse(errDatabaseRowPageValuesInvalid, "restoreDateCommand goes without values or options")
 					}
-					return page, err
-				},
-				Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
-					current, _, err := databaseRowPageMutationAuthorization(txApp, user.Id, rowID, permissionWorkspaceWrite)
-					if err != nil {
-						return contentGraphMutationPreparation{}, err
-					}
-					if input.RestoreDateCommand != "" {
-						if len(input.Values) > 0 || len(input.Options) > 0 {
-							return contentGraphMutationPreparation{}, refuse(errDatabaseRowPageValuesInvalid, "restoreDateCommand goes without values or options")
-						}
-						return contentGraphMutationPreparation{Operations: []graphOperation{{
-							Kind:        graphOperationKindRestoreDateCommand,
-							DateRestore: &graphDateCommandRestore{MutationID: input.RestoreDateCommand, Forward: input.Redo},
-						}}}, nil
-					}
-					// A value sent with the one its writer read is written only over
-					// that; both, and new options, by property name or ID.
-					if err := databaseRowPageReadByID(txApp, current, &input); err != nil {
-						return contentGraphMutationPreparation{}, err
-					}
+					return contentGraphMutationPreparation{Operations: []graphOperation{{
+						Kind:        graphOperationKindRestoreDateCommand,
+						DateRestore: &graphDateCommandRestore{MutationID: input.RestoreDateCommand, Forward: input.Redo},
+					}}}, nil
+				}
+				// A value sent with the one its writer read is written only over
+				// that; both, and new options, by property name or ID.
+				if err := databaseRowPageReadByID(txApp, current, &input); err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				if asRead {
 					if err := databaseRowValuesAsRead(txApp, current, input.Expected); err != nil {
 						return contentGraphMutationPreparation{}, err
 					}
-					relationsWritable, err := databaseRowRelationsWritable(txApp, user.Id, current.ContainerPageID)
-					if err != nil {
-						return contentGraphMutationPreparation{}, err
+				}
+				relationsWritable, err := databaseRowRelationsWritable(txApp, user.Id, current.ContainerPageID)
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				values, err := planDatabaseRowPageValues(txApp, current, input.Values, relationsWritable)
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				// The options a value adds come first, so the value names
+				// them; a database its own lock holds keeps the options it
+				// has, from a row page's editor too (databaseLockedFor),
+				// who hears whether they can unlock it (lock_refusal.go).
+				operations, err := planDatabaseRowPageNewOptions(txApp, current, input.Options, values)
+				if locked := false; err == nil && len(operations) > 0 {
+					if locked, err = databaseRowPageDatabaseLockedFor(txApp, user.Id, current); err == nil && locked {
+						err = databaseLockedRefusal(txApp, user.Id, current.ContainerPageID)
 					}
-					values, err := planDatabaseRowPageValues(txApp, current, input.Values, relationsWritable)
-					if err != nil {
-						return contentGraphMutationPreparation{}, err
-					}
-					// The options a value adds come first, so the value names
-					// them; a database its own lock holds keeps the options it
-					// has, from a row page's editor too (databaseLockedFor),
-					// who hears whether they can unlock it (lock_refusal.go).
-					operations, err := planDatabaseRowPageNewOptions(txApp, current, input.Options, values)
-					if locked := false; err == nil && len(operations) > 0 {
-						if locked, err = databaseRowPageDatabaseLockedFor(txApp, user.Id, current); err == nil && locked {
-							err = databaseLockedRefusal(txApp, user.Id, current.ContainerPageID)
+				}
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				written := graphMutationInput{Operations: append(operations, graphOperation{
+					Kind: graphOperationKindUpsertRow,
+					Row: &graphDatabaseRow{
+						ID: current.RowID, DataSourceID: current.DataSourceID,
+						SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
+						Position:        current.Position, Values: values,
+					},
+				})}
+				// A value written as its writer read it — a title from its
+				// rename box or heading, a mention they can't open in marks —
+				// keeps the mention as stored, as a graph write does
+				// (content_graph_writer_mentions.go).
+				if err := restoreGraphWriteAsStored(txApp, &written); err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				return contentGraphMutationPreparation{Operations: written.Operations}, nil
+			}
+			receipt, err := ygo.applyContentGraphMutationContext(
+				event.Request.Context(), user.Id, authority.ContainerPageID,
+				graphMutationInput{MutationID: changeID},
+				contentGraphMutationHooks{
+					// A locked database page keeps its values.
+					EnforcePageLock:  true,
+					DateCommandRowID: rowID,
+					// Its options checked; an agent's values name options their columns have (database_option_values.go).
+					CheckOperations: databaseOptionChangesChecked(event.Get(userKeyAuthorityKey) != nil),
+					Authorize: func(txApp core.App) (pageAuthorization, error) {
+						current, page, err := databaseRowPageMutationAuthorization(txApp, user.Id, rowID, permissionWorkspaceWrite)
+						if err == nil && current.ContainerPageID != authority.ContainerPageID {
+							err = errDatabaseRowPageConflict
 						}
-					}
-					if err != nil {
-						return contentGraphMutationPreparation{}, err
-					}
-					written := graphMutationInput{Operations: append(operations, graphOperation{
-						Kind: graphOperationKindUpsertRow,
-						Row: &graphDatabaseRow{
-							ID: current.RowID, DataSourceID: current.DataSourceID,
-							SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
-							Position:        current.Position, Values: values,
-						},
-					})}
-					// A value written as its writer read it — a title from its
-					// rename box or heading, a mention they can't open in marks —
-					// keeps the mention as stored, as a graph write does
-					// (content_graph_writer_mentions.go).
-					if err := restoreGraphWriteAsStored(txApp, &written); err != nil {
-						return contentGraphMutationPreparation{}, err
-					}
-					return contentGraphMutationPreparation{Operations: written.Operations}, nil
+						return page, err
+					},
+					ResolveRequestHash: func(txApp core.App, page pageAuthorization, _ *crdt.Doc) (string, error) {
+						return databaseRowValuesKnownHash(txApp, page, changeID, requestHash, func() (contentGraphMutationPreparation, error) {
+							return prepare(txApp, false)
+						})
+					},
+					// One taken already is answered by its receipt before this
+					// reads the row again, so it is read over the value it was
+					// written over only when it is new.
+					Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
+						return prepare(txApp, true)
+					},
 				},
-			},
-		)
-		if err != nil {
-			return databaseRowPageValuesError(event, err)
+			)
+			// The page holding its database in the trash refuses its values as it refuses its body.
+			if refused, answer := answerItemWriteRefusal(event, user.Id, rowID, err, "database-row-values"); refused {
+				return answer
+			}
+			if err != nil {
+				return databaseRowPageValuesError(event, err)
+			}
+			answered = receipt
 		}
+		receipt := answered
 		current, err := authorizeDatabaseRowPage(event.App, user.Id, rowID, permissionWorkspaceRead)
 		if err != nil {
 			return databaseRowPageValuesError(event, err)
@@ -250,6 +288,13 @@ func databaseRowPageValuesError(event *core.RequestEvent, err error) error {
 		return apiError(event, http.StatusConflict, errorCodeDatabaseRowPageValueChanged, "The value changed since it was read.")
 	}
 	graphError := &graphRequestError{}
+	// A conflict the change met — its ID one a different change of the
+	// page's took — is said as it is, the caller's to send anew, not as the
+	// server's failure (answered 500 "Couldn't save", a write the editor kept
+	// was dropped as failed).
+	if errors.As(err, &graphError) && graphError.status == http.StatusConflict && graphError.reference == "" {
+		return apiError(event, http.StatusConflict, graphError.code, graphError.told())
+	}
 	if errors.As(err, &graphError) && graphError.status == http.StatusNotFound {
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseRowPageNotFound, "Database row not found.")
 	}

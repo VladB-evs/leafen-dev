@@ -77,7 +77,7 @@ func (p *pocketBaseYgoPersistence) restorePageHistoryDatabaseContents(
 	var failed error
 	for _, sourceID := range sourceIDs {
 		plan, err := planPageHistoryDatabaseRestore(
-			p.app, owner, pageID, sourceID, state.Databases[sourceID], version.CreatedAt, input, scopes[sourceID],
+			p.app, actorID, owner, pageID, sourceID, state.Databases[sourceID], version.CreatedAt, input, scopes[sourceID],
 		)
 		if err == nil {
 			err = p.applyPageHistoryDatabaseRestore(ctx, actorID, pageID, input.RequestID, plan)
@@ -168,11 +168,7 @@ func (p *pocketBaseYgoPersistence) applyPageHistoryDatabaseRestoreChange(
 				for _, propertyID := range effects.propertiesAway {
 					target, err := loadDatabasePropertyTrashTarget(txApp, pageID, propertyID)
 					if err == nil && target.DeletedAt == 0 {
-						if kept, keptErr := wikiPropertyKept(txApp, target.ID); keptErr != nil || kept {
-							err = keptErr
-						} else {
-							err = trashDatabaseProperty(txApp, target, actorID, now)
-						}
+						err = trashDatabaseProperty(txApp, target, actorID, now)
 					}
 					if err != nil && !errors.Is(err, errDatabaseMutationNotFound) &&
 						!errors.Is(err, errDatabasePropertyInUse) && !errors.Is(err, errDatabaseMutationConflict) {
@@ -210,8 +206,8 @@ func pageHistoryRowIDs(rows []databaseRowPageAuthority) []string {
 // planPageHistoryDatabaseRestore lists what differs from the version in one
 // database the page holds now.
 func planPageHistoryDatabaseRestore(
-	app core.App, owner, pageID, sourceID string, kept pageHistoryDatabaseState, at int64, input pageHistoryRestoreRequest,
-	scope pageHistoryDatabaseScope,
+	app core.App, actorID, owner, pageID, sourceID string, kept pageHistoryDatabaseState, at int64,
+	input pageHistoryRestoreRequest, scope pageHistoryDatabaseScope,
 ) (pageHistoryDatabaseRestore, error) {
 	if scope.LinkedBy != "" {
 		return planPageHistoryLinkedSourceViews(app, owner, pageID, sourceID, kept, scope)
@@ -283,7 +279,7 @@ func planPageHistoryDatabaseRestore(
 	}
 	// A version that doesn't know its properties leaves them and the values.
 	if len(kept.Properties) == 0 {
-		return plan, planPageHistoryRowRestore(app, &plan, owner, pageID, nil, at)
+		return plan, planPageHistoryRowRestore(app, &plan, actorID, owner, pageID, nil, at)
 	}
 	restoredTypes, err := planPageHistoryPropertyRestore(app, &plan, pageID, kept, input.KeepDatabaseProperties)
 	if err != nil {
@@ -294,7 +290,7 @@ func planPageHistoryDatabaseRestore(
 			delete(restoredTypes, propertyID)
 		}
 	}
-	return plan, planPageHistoryRowRestore(app, &plan, owner, pageID, restoredTypes, at)
+	return plan, planPageHistoryRowRestore(app, &plan, actorID, owner, pageID, restoredTypes, at)
 }
 
 func planPageHistoryDataSourceRestore(app core.App, plan *pageHistoryDatabaseRestore, kept pageHistoryDatabaseState) error {

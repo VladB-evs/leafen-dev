@@ -51,7 +51,8 @@ type Read = {
  * the icon it gives — or, without one, whether anything is in it — and
  * whether it is in the trash, itself, with its database or under a page
  * there, as Notion's mentions say (seen 2026-11-24 in Chrome at 1440, two
- * tabs), one that came in marks taking its icon with its name as it opens
+ * tabs), and its verification, a verified row's mention marked after its
+ * name as Notion's is (seen 2026-11-30, two tabs), one that came in marks taking its icon with its name as it opens
  * (given only to those already drawn with their IDs, a row read while closed
  * and opened again was named and kept the plain page's icon, 2026-11-27).
  * Read at once as one comes on screen; again once the page list has stayed
@@ -132,16 +133,19 @@ export function useUnlistedMentionedPages(
           const id = ids[index];
           if (!preview || knownIds.has(id)) return [];
           const hasContent = (preview.blocks?.length ?? 0) > 0, inTrash = preview.inTrash === true;
+          const verified = preview.verifiedAt ? { verifiedAt: preview.verifiedAt, verificationExpiresAt: preview.verificationExpiresAt ?? "" } : {};
           if (preview.iconType !== "none" && preview.icon) {
-            return [[id, { id, icon: preview.icon, iconType: preview.iconType as Page["iconType"], inTrash, workspaceId, hasContent }]];
+            return [[id, { id, icon: preview.icon, iconType: preview.iconType as Page["iconType"], inTrash, workspaceId, hasContent, ...verified }]];
           }
-          return hasContent || inTrash ? [[id, { id, icon: "", iconType: "none", inTrash, workspaceId, hasContent }]] : [];
+          return hasContent || inTrash || preview.verifiedAt
+            ? [[id, { id, icon: "", iconType: "none", inTrash, workspaceId, hasContent, ...verified }]] : [];
         }) : []);
         setOthers((current) => {
           const next = [...keptFurther(new Map(current.map((page) => [page.id, page])), now, taken, still).values()];
           return current.length === next.length && current.every((page, index) => (
             page.id === next[index].id && page.icon === next[index].icon && page.iconType === next[index].iconType
             && page.hasContent === next[index].hasContent && page.inTrash === next[index].inTrash
+            && page.verifiedAt === next[index].verifiedAt && page.verificationExpiresAt === next[index].verificationExpiresAt
           )) ? current : next;
         });
         const held = [...new Set(previews.flatMap((preview) => preview?.containerPageId ? [preview.containerPageId] : []))]

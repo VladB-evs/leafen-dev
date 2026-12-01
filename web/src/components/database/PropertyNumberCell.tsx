@@ -6,6 +6,7 @@ import { formatNumberForProperty, numberInputText, parseNumberInput } from "./nu
 import { NumberValueDisplay } from "./NumberValueDisplay";
 import styles from "./databaseSheet";
 import { readOnlyStop, useCellReadOnly } from "./cellReadOnly";
+import { showFieldEnd } from "@/lib/fieldEnd";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { useOptionalProductToast } from "@/lib/productToast";
 
@@ -15,7 +16,8 @@ import { useOptionalProductToast } from "@/lib/productToast";
  * at once, the editor still open; Escape then chose the moved row's cell).
  * The typed character shows first; the write, which sorts and counts, goes
  * after the next frame, a newer key's taking its place. What doesn't read as
- * a number ("-", "1e") writes nothing until it does.
+ * a number ("-", "1e") writes nothing until it does. It opens with the
+ * value as its format writes it ("₩1,234,568", "25.6%": numberInputText).
  */
 export function PropertyNumberCell({
   prop,
@@ -34,7 +36,8 @@ export function PropertyNumberCell({
   const [text, setText] = useState(() => numberInputText(value, property));
   const [editing, setEditing] = useState(!!autoFocus);
   const inputRef = useRef<HTMLInputElement>(null);
-  // The value this editor last wrote or opened with: a key that reads the same writes nothing.
+  // The number this editor last wrote or its opening text reads as: a key that reads the same writes
+  // nothing, so a value the opening text rounds ("₩1,234,568" for 1234567.891) keeps its own until one changes it.
   const written = useRef<number | null | undefined>(parseNumberInput(text, property));
   const pending = useRef<(() => void) | null>(null);
   const composing = useRef(false);
@@ -45,11 +48,17 @@ export function PropertyNumberCell({
   // it, as Notion's (seen 2026-11-07: a cell cut by the window's edge), the
   // caret in it (measured once 2026-11-15 in Chrome 1440 with no script
   // before the press: a digit typed then went in; the cut cell not measured
-  // again).
+  // again), showing its end with the caret there (showFieldEnd).
   useLayoutEffect(() => {
     if (!editing) return;
-    inputRef.current?.focus({ preventScroll: true });
-    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    const openField = () => {
+      const input = inputRef.current;
+      if (!input || document.activeElement === input) return;
+      input.focus({ preventScroll: true });
+      showFieldEnd(input);
+    };
+    openField();
+    requestAnimationFrame(openField);
   }, [editing]);
   useEffect(() => () => pending.current?.(), []);
 

@@ -77,6 +77,24 @@ func answerPageWrite(event *core.RequestEvent, personID, pageID string, err erro
 	return true, answerPageWriteRefusal(event, refusal, stage)
 }
 
+// answerItemWriteRefusal answers a database item's change the trash
+// refused — the item's own, its database's or a page's above them — as the
+// table answers a change of its body; ok false for any other err, which the
+// item's route answers its own way.
+func answerItemWriteRefusal(event *core.RequestEvent, personID, rowID string, err error, stage string) (bool, error) {
+	if err == nil || !pageWriteTrashRefusal(err) && !errors.Is(err, errDatabaseRowPageNotFound) {
+		return false, nil
+	}
+	refusal, askErr := pageWriteRefusalOf(event.App, personID, rowID, err, false)
+	if askErr != nil {
+		return true, askErr
+	}
+	if refusal.reason != pageWriteInTrash {
+		return false, nil
+	}
+	return true, answerPageWriteRefusal(event, refusal, stage)
+}
+
 // mcpPageWriteTarget is what an agent's tool wrote to, as its refusal names
 // it: what ("the page that file is on"; "" for the page, or the database
 // item, the tool named), what it does once it may ("replace its file"), and

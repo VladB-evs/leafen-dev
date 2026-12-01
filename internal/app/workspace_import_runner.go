@@ -90,7 +90,7 @@ func (r *durableJobRunner) createWorkspaceImportRoot(job storedJob, payload work
 			return r.updateWorkspaceImportPayload(txApp, current, payload, current.Cursor, current.Processed, false)
 		}
 		payload.SourceVerified = true
-		authorization, err := authorizeWorkspace(txApp, current.Owner, current.WorkspaceID, permissionWorkspaceWrite)
+		authorization, err := authorizeWorkspaceImportWriter(txApp, current.Owner, current.WorkspaceID, payload.DataSourceID)
 		if err != nil {
 			return err
 		}
@@ -224,7 +224,7 @@ func (r *durableJobRunner) publishWorkspaceImport(job storedJob, payload workspa
 					}
 				}
 			} else {
-				authorization, err := authorizeWorkspace(txApp, current.Owner, current.WorkspaceID, permissionWorkspaceWrite)
+				authorization, err := authorizeWorkspaceImportWriter(txApp, current.Owner, current.WorkspaceID, payload.DataSourceID)
 				if err != nil {
 					return err
 				}

@@ -159,7 +159,8 @@ func loadWorkspaceExportPageWindow(
 				'kind', [[kind]],
 				'movedDatabase', `+databasePageSignpostContainerSQL("[[pages]]")+`,
 				'createdBy', [[created_by]], 'lastEditedBy', [[last_edited_by]],
-				'updatedAt', [[updated]]), `+workspaceExportTitleSpansPatch("[[pages]]")+`), `+workspaceExportPageReactionsPatch(commentTargetPage, "[[pages]].[[id]]")+`), `+workspaceExportPageAnchorPatch("[[pages]]")+`) AS [[payload]]
+				'updatedAt', [[updated]]), `+workspaceExportTitleSpansPatch("[[pages]]")+`),
+				`+workspaceExportPageReactionsPatch(commentTargetPage, "[[pages]].[[id]]")+`), `+workspaceExportPageAnchorPatch("[[pages]]")+`) AS [[payload]]
 		FROM {{leafen_pages}} AS [[pages]]
 		WHERE [[workspace]] = {:workspaceId} AND [[owner]] = {:ownerId}
 			AND [[notion_import_staging]] = FALSE AND [[data_source_id]] = '' AND `+filter.sql("[[pages]]")+`
@@ -220,7 +221,8 @@ func loadWorkspaceExportPropertyWindow(
 			[[items]].[[page_id]], json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]],
 				'dataSourceId', [[items]].[[data_source_id]], 'type', [[items]].[[type]], 'name', [[items]].[[name]],
 				'position', [[items]].[[position]], 'config', json([[items]].[[config]]),
-				'deletedAt', (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', [[deleted_at]] / 1000.0, 'unixepoch') FROM {{leafen_database_property_trash}} WHERE [[property_id]]=[[items]].[[id]] AND [[deleting]]=0)) AS [[payload]]
+				'deletedAt', (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', [[deleted_at]] / 1000.0, 'unixepoch')
+					FROM {{leafen_database_property_trash}} WHERE [[property_id]]=[[items]].[[id]] AND [[deleting]]=0)) AS [[payload]]
 		FROM {{leafen_database_properties}} AS [[items]] JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]] = [[items]].[[page_id]]
 	`, filter.sharedSourceSQL("[[items]].[[data_source_id]]"))
 }

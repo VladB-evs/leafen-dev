@@ -1,5 +1,7 @@
 {
   "inlineDatabasePlaceholder": "புதிய தரவுத்தளம்",
   "sourcesAnd": " மற்றும் ",
+  "sourcesMore_one": "{{names}} மற்றும் இன்னும் {{count}}",
+  "sourcesMore_other": "{{names}} மற்றும் இன்னும் {{count}}",
   "dashboardTitle": "புதிய டாஷ்போர்டு"
 }

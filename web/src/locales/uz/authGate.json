@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Bu taklifning ish maydoni o'chirilgan.",
   "invitationMemberAddsStopped": "Bu server hozir ish maydonlariga a'zo qo'shishga ruxsat bermaydi, shuning uchun bu taklifdan foydalanib bo'lmaydi. Server administratoriga murojaat qiling.",
   "sessionEnded": "Tizimga kirishingiz muddati tugadi yoki u to'xtatildi. Qayerda bo'lganingizga qaytish uchun yana tizimga kiring.",
+  "sessionEndedDataChanged": "Server ma’lumotlari o‘zgardi: ular zaxira nusxadan tiklandi yoki boshqa serverning ma’lumotlari bilan almashtirildi va sizning kirishingiz ham u bilan tugadi. Davom etish uchun qayta kiring.",
   "passwordWait_one": "Parol juda ko'p marta noto'g'ri kiritildi. {{count}} daqiqadan so'ng qayta urinib ko'ring yoki tizimga kirgan qurilmadagi kod bilan kiring.",
   "passwordWait_other": "Parol juda ko'p marta noto'g'ri kiritildi. {{count}} daqiqadan so'ng qayta urinib ko'ring yoki tizimga kirgan qurilmadagi kod bilan kiring.",
   "passwordWaitReason": "Parol juda ko'p marta noto'g'ri kiritildi, shuning uchun parol bilan kirish bir muddat to'xtatildi.",
@@ -123,6 +124,14 @@
     "notAllowed": "Bu ish maydoniga yoki tanlangan sahifalarga ilovalarni ulab bo'lmaydi.",
     "approveFailed": "Ulanishga ruxsat berib bo'lmadi. Qayta urinib ko'ring."
   },
+  "consentOrigin": {
+    "returnsTo": "Ruxsat bersangiz, u <host>{{host}}</host> manziliga qaytadi.",
+    "returnsHere": "Ruxsat bersangiz, u ulanishni boshlagan kompyuterdagi dasturga (<host>{{host}}</host>) qaytadi.",
+    "selfNamed": "Bu nomni ilova o‘zi qo‘ygan, shuning uchun u tasdiqlanmagan.",
+    "trustAddress": "Men bu manzilni bilaman va unga ishonaman",
+    "publishedBy": "Bu nom <host>{{host}}</host> e’lon qilgan ma’lumotlar bilan tekshirilgan.",
+    "serverNamed": "Bu ilovani shu serverning administratori sozlagan."
+  },
   "mcpConsent": {
     "loadFailed": "Ulanish so'rovini yuklab bo'lmadi. MCP mijozingiz orqali qayta ulang.",
     "moreWorkspacesFailed": "Ko'proq ish maydonlarini yuklab bo'lmadi. Qayta urinib ko'ring.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Kodning muddati tugadi.",
   "agentSignInDeclined": "Agentda kirish rad etildi.",
   "agentSignInNewCode": "Yangi kod olish",
+  "agentSignInNumberTitle": "Agentingizdan kelgan raqamni kiriting",
+  "agentSignInNumberBody": "Agentingiz bu kirishni tasdiqladi va 6 xonali raqam oldi. Uni shu yerga kiriting va bu brauzer hisobingizga kiradi.",
+  "agentSignInNumberBodyApp": "Agentingiz bu kirishni tasdiqladi va 6 xonali raqam oldi. Uni shu yerga kiriting va bu ilova hisobingizga kiradi.",
+  "agentSignInNumberLabel": "Raqam",
+  "agentSignInNumberWaiting_one": "Uni {{count}} daqiqa ichida kiriting.",
+  "agentSignInNumberWaiting_other": "Uni {{count}} daqiqa ichida kiriting.",
+  "agentSignInNumberWrong_one": "Bu agentingiz olgan raqam emas. Yana {{count}} ta urinish qoldi.",
+  "agentSignInNumberWrong_other": "Bu agentingiz olgan raqam emas. Yana {{count}} ta urinish qoldi.",
+  "agentSignInNumberEnded": "Noto‘g‘ri raqam besh marta kiritildi. Yangi kod oling va uni qayta yuboring.",
   "deviceFirstHint": "Tizimga kirgan qurilmada kod oling: yon panel → ish maydoni nomi → Qurilma qo‘shish.",
   "administratorCodeHint": "Agar siz administrator bo‘lsangiz, lekin hech bir qurilmada login qilinmagan va hech qanday agent ulanmagan bo‘lsa, serverdan bir martalik kod oling.",
   "serverLogCodeHow": "Qanday qilish",

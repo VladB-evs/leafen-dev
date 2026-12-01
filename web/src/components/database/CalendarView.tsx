@@ -41,7 +41,7 @@ import { pagesOver, presentedPagesById, rowPagesInOrder, type PagePresenting } f
 import { conditionalColorResolver } from "./conditionalColorModel";
 import { createListOperationCoordinator } from "./listViewModel";
 import { useWeekStartDay, weekOrder } from "@/lib/displayPreferences";
-import { calendarAnchorForLayout, calendarAnchorMoved, calendarShownMonth, calendarTitle, calendarTodayAnchor, layoutCalendarWeek, projectCalendarRows } from "./calendarViewModel";
+import { calendarAnchorForLayout, calendarAnchorMoved, calendarShownMonth, calendarTitle, calendarTodayAnchor, layoutCalendarWeek, projectCalendarRows, weekShownMonth } from "./calendarViewModel";
 import { ChevronLeft, ChevronRight } from "../icons";
 import styles from "./databaseSheet";
 import { viewShowsPageIcons } from "./CardTitleIcon";
@@ -128,7 +128,7 @@ export function CalendarView({
   const structureLocked = useDatabaseStructureLocked();
   // A view showing its archived rows makes no page.
   const creates = !readOnly && useViewOffersNewRows();
-  // It opens on the day it last showed in this browser, else on today: the month today's week ends in, or that week (calendarShownMonth).
+  // It opens on the day it last showed in this browser, else on today: the month today's week ends in, or that week (calendarShownMonth); on its own page the head and the month's own days then follow the week scrolled to, ‹ › 오늘 still going from the anchor.
   const [anchor, setAnchor] = useKeptCalendarAnchor(snapshot.currentUserId, snapshot.view.id, (snapshot.view.config as ViewConfig | undefined)?.calendarLayout ?? "month");
   const [draggingRowId, setDraggingRowId] = useState<string | null>(null);
   const [dragOverDay, setDragOverDay] = useState<string | null>(null);
@@ -235,7 +235,7 @@ export function CalendarView({
     setAnchorLayout(calendarLayout);
     setAnchor((current) => calendarAnchorForLayout(current, calendarLayout, weekStart));
   }
-  const gridRef = useRef<HTMLDivElement>(null), { cells, ownPage } = useCalendarCells(anchor, calendarLayout, weekStart, gridRef);
+  const gridRef = useRef<HTMLDivElement>(null), { cells, ownPage, scrolled } = useCalendarCells(anchor, calendarLayout, weekStart, gridRef);
   // Its date shows on the cards too while the view shows it, as Notion's (seen 2026-11-06).
   const metaProps = useMemo(() => visibleViewProperties(props, view, snapshot.queryBounds).filter((property) => property.type !== "title"),
     [props, snapshot.queryBounds, view]);
@@ -420,8 +420,8 @@ export function CalendarView({
     ) : undefined} />;
   }
 
-  const title = calendarTitle(anchor, calendarLayout, weekStart, weeks[0]?.days ?? [], activeDateLocale());
-  const month = calendarShownMonth(anchor, weekStart), shownMonth = calendarLayout === "month" ? `${month.getFullYear()}-${month.getMonth()}` : null;
+  const title = calendarTitle(scrolled ?? anchor, calendarLayout, weekStart, weeks[0]?.days ?? [], activeDateLocale());
+  const month = calendarShownMonth(scrolled ?? anchor, weekStart), shownMonth = calendarLayout === "month" ? `${month.getFullYear()}-${month.getMonth()}` : null;
   const todayKey = dateKey(new Date());
   const weekdayKeys = weekOrder(WEEKDAYS, weekStart).filter((day) => showWeekends || (day !== "sun" && day !== "sat"));
 
@@ -491,7 +491,7 @@ export function CalendarView({
         </div>
         {weeks.map(({ days, cards }, weekIndex) => (
           <CalendarWeek key={`week-${weekIndex}`} weekIndex={weekIndex} days={days} cards={cards} heights={laneHeights[weekIndex]} cardLine={cardLine}
-            shownMonth={shownMonth} todayKey={todayKey} adds={creates && !datesFixed} look={look} act={act}
+            shownMonth={weekShownMonth(days, shownMonth)} todayKey={todayKey} adds={creates && !datesFixed} look={look} act={act}
             dragOverKey={dragOverDay && days.some((day) => dateKey(day) === dragOverDay) ? dragOverDay : null}
             draggingRowId={draggingRowId && cards.some((card) => card.row.id === draggingRowId) ? draggingRowId : null} />
         ))}

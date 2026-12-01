@@ -91,7 +91,9 @@ func (p *pocketBaseYgoPersistence) applyDatabaseStarterTemplate(
 	if translated, ok := labels[title]; ok {
 		title = translated
 	}
-	mutation := graphMutationInput{MutationID: input.MutationID, Operations: prepared.Operations, BasePageCursor: &input.BasePageCursor, BaseGraphRevision: &input.BaseGraphRevision, PageKind: &kind, PageTitle: &title, AsHeld: input.AsHeld}
+	mutation := graphMutationInput{MutationID: input.MutationID, Operations: prepared.Operations,
+		BasePageCursor: &input.BasePageCursor, BaseGraphRevision: &input.BaseGraphRevision, PageKind: &kind,
+		PageTitle: &title, AsHeld: input.AsHeld}
 	// Started on a page of the person's, the template's database is the page
 	// itself, its ID kept, under the template's icon, nothing going to the
 	// trash (2026-11-29: the page's ID a database through the API). A title
@@ -131,7 +133,8 @@ func (p *pocketBaseYgoPersistence) applyDatabaseStarterTemplate(
 				Type     string `db:"type"`
 				ParentID string `db:"parent_id"`
 			}{}
-			if err := app.DB().NewQuery(`SELECT [[id]],[[type]],[[parent_id]] FROM {{leafen_blocks}} WHERE [[page_id]]={:pageId} ORDER BY [[position]],[[id]] LIMIT 3`).Bind(dbx.Params{"pageId": pageID}).All(&blocks); err != nil {
+			if err := app.DB().NewQuery(`SELECT [[id]],[[type]],[[parent_id]] FROM {{leafen_blocks}} WHERE [[page_id]]={:pageId}` +
+				` ORDER BY [[position]],[[id]] LIMIT 3`).Bind(dbx.Params{"pageId": pageID}).All(&blocks); err != nil {
 				return contentGraphMutationPreparation{}, err
 			}
 			if len(blocks) > 1 {

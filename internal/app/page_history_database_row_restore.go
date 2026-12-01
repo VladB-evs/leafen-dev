@@ -8,13 +8,14 @@ import (
 )
 
 // A version's databases restored (page_history_database_content_restore.go)
-// take back their rows' values as they were then, those taken away since
-// back from the trash and those made since to it.
+// take back their rows' values as they were then, their relations among them
+// (page_history_revert_relations.go), those taken away since back from the
+// trash and those made since to it.
 
 // planPageHistoryRowRestore plans each row the version had back to its
-// values then, and the rows made since to the trash.
+// values then, and the rows made since to the trash, as actorID restores them.
 func planPageHistoryRowRestore(
-	app core.App, plan *pageHistoryDatabaseRestore, owner, pageID string, types map[string]string, at int64,
+	app core.App, plan *pageHistoryDatabaseRestore, actorID, owner, pageID string, types map[string]string, at int64,
 ) error {
 	rows := []struct {
 		databaseRowPageAuthority
@@ -62,6 +63,9 @@ func planPageHistoryRowRestore(
 		}
 	}
 	backRoots := map[string]struct{}{}
+	// The page as the person restoring it reaches it, read once a relation
+	// has rows to ready.
+	var holder *pageAuthorization
 	for _, row := range rows {
 		if row.CreatedAt > at {
 			if row.TrashedAt == 0 {
@@ -92,11 +96,23 @@ func planPageHistoryRowRestore(
 		if err != nil {
 			return err
 		}
-		values, changed, err := pageHistoryRowRestoreValues(types, then, current[row.RowID])
+		values, err := pageHistoryRowRestoreValues(types, then)
 		if err != nil {
 			return err
 		}
-		if changed {
+		if pageHistoryRelationsDiffer(values, current[row.RowID]) {
+			if holder == nil {
+				authorization, err := authorizePageBody(app, actorID, pageID, permissionWorkspaceWrite)
+				if err != nil {
+					return err
+				}
+				holder = &authorization
+			}
+			if _, err := leavePageHistoryUnreachableRelations(app, actorID, *holder, values, current[row.RowID]); err != nil {
+				return err
+			}
+		}
+		if pageHistoryRowValuesDiffer(values, current[row.RowID]) {
 			plan.rows = append(plan.rows, graphOperation{Kind: graphOperationKindUpsertRow, Row: &graphDatabaseRow{
 				ID: row.RowID, DataSourceID: plan.sourceID, SubitemParentID: optionalDatabaseRowParent(row.SubitemParentID),
 				Position: row.Position, Values: values,
@@ -108,30 +124,35 @@ func planPageHistoryRowRestore(
 
 // pageHistoryRowRestoreValues are a row's values for the properties the
 // version had, as they were then: none where it had none.
-func pageHistoryRowRestoreValues(
-	types map[string]string, then, now map[string]pageHistoryRowValue,
-) (map[string]graphRowValue, bool, error) {
+func pageHistoryRowRestoreValues(types map[string]string, then map[string]pageHistoryRowValue) (map[string]graphRowValue, error) {
 	values := map[string]graphRowValue{}
-	changed := false
 	for propertyID, valueType := range types {
-		if databaseRowPageComputedValueTypes[valueType] {
+		if !pageHistoryValueRestorable(valueType) {
 			continue
 		}
 		cell, found := then[propertyID]
 		value := graphRowValue{Type: valueType, Value: graphRowValueCleared}
-		if found && cell.Type == valueType {
+		if found && cell.Type == valueType && len(cell.Value) > 0 {
 			value.Value = cell.Value
 			if len(cell.Spans) > 0 && json.Unmarshal(cell.Spans, &value.Spans) != nil {
-				return nil, false, errDatabaseRowPageValuesInvalid
+				return nil, errDatabaseRowPageValuesInvalid
 			}
 		}
 		values[propertyID] = value
+	}
+	return values, nil
+}
+
+// pageHistoryRowValuesDiffer is whether any of a row's values to restore
+// differs from its value now.
+func pageHistoryRowValuesDiffer(values map[string]graphRowValue, now map[string]pageHistoryRowValue) bool {
+	for propertyID, value := range values {
 		current, has := now[propertyID]
 		if !pageHistoryRowValueSame(value, current, has) {
-			changed = true
+			return true
 		}
 	}
-	return values, changed, nil
+	return false
 }
 
 func pageHistoryRowValueSame(value graphRowValue, current pageHistoryRowValue, has bool) bool {

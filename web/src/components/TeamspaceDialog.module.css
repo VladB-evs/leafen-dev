@@ -1,7 +1,18 @@
 /* In the window's middle, as Notion's (seen 2026-11-03). */
 .overlay { position: fixed; inset: 0; z-index: 260; display: flex; align-items: center; }
 .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--modal-shade); }
-.dialog { position: relative; display: flex; flex-direction: column; width: min(760px, calc(100vw - 32px)); max-height: min(760px, calc(100vh - 48px)); margin: 0 auto; overflow: hidden; border-radius: var(--modal-radius); background: var(--modal-bg); box-shadow: var(--shadow-modal); }
+.dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(760px, calc(100vh - 48px));
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--modal-radius);
+  background: var(--modal-bg);
+  box-shadow: var(--shadow-modal);
+}
 /* The teamspace windows' close ("팀스페이스 만들기", a teamspace's settings,
    the invite after making one), as Notion's (seen 2026-11-18 at 1440, light
    and dark): its 16px ✕ in the icons' secondary colour in a 22px circle on

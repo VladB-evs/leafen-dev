@@ -285,8 +285,12 @@ func workspaceCSVMergeRelationName(part string) string {
 
 // option is the option a name names: one the property has, or a new one —
 // a status's in its first group — in the default color, as Notion's merge
-// adds it (seen 2026-10-14), however many the property has already (100 is
-// the Notion API's limit for one request, not a property's).
+// adds it (seen 2026-10-14, and again 2026-12-01 in two tabs: twelve new
+// names of a select beside a blue option, ten beside blue and red, and a
+// multi-select's and a status's all default, though its preview draws them
+// in colors), not the color no option has yet that one typed into a cell
+// takes (databaseNewOptionColor), however many the property has already
+// (100 is the Notion API's limit for one request, not a property's).
 func (column *workspaceCSVMergeColumn) option(name string) (string, bool) {
 	if name == "" {
 		return "", false

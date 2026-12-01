@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTranslation } from "react-i18next";
 import type { GraphBlock, GraphDataSource, GraphProperty, GraphRow, GraphView, GraphViewType } from "@/contentGraph";
 import { DatabaseFullPageLinkContext, DatabaseOwnPageContext } from "@/components/database/databaseFullPageLink";
-import { DatabaseEmptyRowsContext, DatabaseNewRowControlContext, DatabaseOwnValueContext, DatabaseRowsAddableContext, DatabaseSearchableContext, DatabaseSettingsFootContext, DatabaseSourceSettingsContext } from "@/components/database/databaseNewRowControl";
+import {
+  DatabaseEmptyRowsContext, DatabaseNewRowControlContext, DatabaseOwnValueContext, DatabaseRowsAddableContext,
+  DatabaseSearchableContext, DatabaseSettingsFootContext, DatabaseSourceSettingsContext
+} from "@/components/database/databaseNewRowControl";
 import { NativeDatabaseViewMount } from "@/components/database/NativeDatabaseViewMount";
 import { projectRows } from "@/components/database/viewRowProjection";
 import { readMyTaskViews, saveMyTaskViews } from "@/databaseToolbarConfigApi";
@@ -50,7 +53,8 @@ function MyTaskSourceValue({ task }: { task: DatabaseMyTask }) {
  * status is the three groups, whatever a source calls them, and what is
  * changed here goes to the task's own database.
  */
-export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newRowControl, emptyRows = null, sourceSettings, settingsFoot, widgetHead = null, onLockControls, onFavorite, onOpenRow, onChanged, onTaskMade }: {
+export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newRowControl, emptyRows = null, sourceSettings,
+  settingsFoot, widgetHead = null, onLockControls, onFavorite, onOpenRow, onChanged, onTaskMade }: {
   session: Session;
   workspaceId: string;
   tasks: readonly DatabaseMyTask[];
@@ -421,7 +425,8 @@ export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newR
     <DatabaseOwnValueContext.Provider value={ownValue}>
       <DatabaseOwnPageContext.Provider value={!widgetHead}><DatabaseFullPageLinkContext.Provider value={widgetHead ? MY_TASKS_PATH : null}>
         <NativeDatabaseViewMount block={block} source={source} displayTitle={t("title")} dataSources={[source]} filterGraph={graph}
-          views={widgetHead ? [activeView] : shownViews} activeView={activeView} properties={shownProperties} rows={rows} databaseViewAdapter={viewAdapter} tableAdapter={tableAdapter} boardAdapter={boardAdapter}
+          views={widgetHead ? [activeView] : shownViews} activeView={activeView} properties={shownProperties} rows={rows}
+          databaseViewAdapter={viewAdapter} tableAdapter={tableAdapter} boardAdapter={boardAdapter}
           pageId={sourceId} workspaceId={workspaceId} session={session} embedded={Boolean(widgetHead)} widgetHead={widgetHead ? { slot: widgetHead, mode: "home" } : null}
           onOpenRow={(rowId) => onOpenRow(rowId)} listOnly="tasks" configurationReady={false} />
       </DatabaseFullPageLinkContext.Provider></DatabaseOwnPageContext.Provider>

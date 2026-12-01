@@ -360,6 +360,8 @@
     "unsaved": "තවම සුරකා නැත",
     "notSaved": "සුරැකීමට නොහැකි විය",
     "notSavedNotice": "ගොනුව සුරැකීමට නොහැකි විය. නැවත උත්සාහ කරන්න.",
+    "printFailed": "මුද්‍රණය කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
+    "downloadFailed": "ගොනුව බාගත කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
     "savedAsHwpx": "මෙම HWP සම්පූර්ණයෙන් නැවත ලිවිය නොහැකි වූ බැවින් HWPX ලෙස සුරකින ලදි.",
     "noEditor": "මෙහි සංස්කාරකය ආරම්භ කළ නොහැකි වූ බැවින් ලේඛනය කියවීමට පමණක් පෙන්වයි.",
     "touch": "ස්පර්ශ තිරයක් වන බැවින් මුලින් කියවීමට පමණක් පෙන්වයි.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — සටහන් පොත්වල ENEX අපනයන",
       "item2": "Logseq — ප්‍රස්තාර ෆෝල්ඩරයක්, ZIP ලෙස",
       "item3": "SiYuan — data ෆෝල්ඩරය හෝ සටහන් පොතක .sy.zip අපනයනය",
-      "item4": "Markdown මෙවලම් — Bear, Joplin, Craft, Roam සහ අනෙකුත් ඒවායේ Markdown නිර්යාත"
+      "item4": "Markdown මෙවලම් — Obsidian vault එකක් හෝ Bear, Joplin, Craft, Roam සහ අනෙකුත් ඒවායේ Markdown අපනයන"
     },
     "markdownPick": "Markdown අපනයනයක් (.zip) උඩුගත කරන්න",
-    "markdownLead": "ඔබේ සටහන් Markdown ලෙස නිර්යාත කරන්න (Bear: සටහන් නිර්යාත කරන්න › Markdown හෝ TextBundle; Joplin: නිර්යාත කරන්න › MD; Craft: නිර්යාත කරන්න › Markdown; Roam: සියල්ල නිර්යාත කරන්න › Markdown), ෆෝල්ඩරය ZIP කර එය තෝරන්න.",
+    "markdownLead": "Obsidian vault එකක් සඳහා, vault ෆෝල්ඩරය ZIP කර එය තෝරන්න. වෙනත් මෙවලම්වලින් ඔබේ සටහන් Markdown ලෙස අපනයනය කරන්න (Bear: සටහන් අපනයනය › Markdown හෝ TextBundle; Joplin: අපනයනය › MD; Craft: අපනයනය › Markdown; Roam: සියල්ල අපනයනය › Markdown), පසුව ෆෝල්ඩරය ZIP කර එය තෝරන්න.",
     "markdownReading": "සටහන් කියවමින්… {{total}} න් {{done}}",
     "markdownAgain": "මෙම අපනයනය කලින් මෙහි ගෙනවිත් ඇත: එතැන් සිට වෙනස් වූ දේ පමණක් එයි.",
     "noMarkdown": "මෙම ZIP තුළ Markdown සටහන් (.md) නොමැත.",
@@ -604,6 +606,7 @@
     "notSaved": "සුරකින්නට නොහැකි විය",
     "notSavedNotice": "ගොනුව සුරකින්නට නොහැකි විය. නැවත උත්සාහ කරන්න.",
     "printFailed": "මුද්‍රණය කරන්නට නොහැකි විය",
+    "downloadFailed": "බාගැනීමට නොහැක",
     "openElsewhere": "වෙනත් ගොනු ඒවායේ පිටුවලින් විවෘත වේ: මෙම කවුළුව සංස්කරණය කරන්නේ ඔබ මෙහි විවෘත කළ ගොනුවයි.",
     "exportElsewhere": "වෙනත් ආකෘති මෙතැනින් අපනයනය කළ නොහැක. ගොනුව එහි පිටුවෙන් බාගන්න, නැතහොත් PDF ලෙස තබා ගැනීමට එය මුද්‍රණය කරන්න."
   },

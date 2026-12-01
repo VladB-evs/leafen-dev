@@ -392,7 +392,9 @@ function DiscussionsPanel({
         onClick={close} tabIndex={-1} aria-label={t("commentsPanel:closeAria")} data-comments-backdrop />}
       <aside
         ref={controller.panelRef}
-        className={`${styles.panel} ${inline || anchored || sheet ? styles.inlinePanel : ""} ${inline ? titleStyles.titleDiscussion : ""} ${docked ? allStyles.docked : ""} ${anchored ? cardStyles.card : ""} ${sheet ? sheetStyles.sheet : ""}`}
+        className={`${styles.panel} ${inline || anchored || sheet ? styles.inlinePanel : ""} `
+          + `${inline ? titleStyles.titleDiscussion : ""} ${docked ? allStyles.docked : ""} ${anchored ? cardStyles.card : ""} `
+          + `${sheet ? sheetStyles.sheet : ""}`}
         data-side-only={input.sideOnly || undefined}
         style={input.sideOnly ? { display: "none" } : readSheet ? undefined : anchored ? { ...anchoredPlace, zIndex, visibility: anchoredPlace && !sending ? undefined : "hidden" }
           : sheet ? { top: sheetTop ?? 0, zIndex, visibility: sheetTop !== null && !sending ? undefined : "hidden" }

@@ -183,7 +183,11 @@ Once there is a connection, the road goes on: the roots, then the scan.
 With a `connection_id`, the same tool lists the pages and databases the
 connection reaches. The move starts with all it lists at the top: they are
 the pages the connection was given in Notion, and the one question (part 4)
-names what moves. Leafen gives the time after the scan, from it.
+names what moves. Leafen gives the time after the scan, from it. When the
+person names only some pages or databases to move, those are the roots
+instead — with `query` the tool finds them by title at any depth: the scan
+reads only them and what is under them, and the page above them doesn't
+come, its body neither.
 
 ## 2. Scan
 
@@ -207,7 +211,11 @@ Leafen's import window, the names of what is read or made passing, with the
 counts; between those, their inbox tells them as each stage ends. The scan goes on with each
 `leafen_notion_migration_scan` while its status is `scanning`; nothing waits
 on the person while it scans, nor while the settings reading or the run goes
-on. Then read what it found with `leafen_notion_migration_items`, one kind at a time, calling
+on. The person can stop it from Leafen's import screen, or on their word
+`stop` true does: its status is then `failed`, its error code
+`LEAFEN_NOTION_MIGRATION_SCAN_STOPPED`, nothing is planned from it, and a
+move started with the pages and databases they want as the roots reads only
+those. Then read what it found with `leafen_notion_migration_items`, one kind at a time, calling
 again with `start_cursor` set to its `next_cursor` while it gives one:
 
 - `pages`: the page tree with each page's block count (bodies are counted,
@@ -260,15 +268,23 @@ it covers it. Once they've said yes, before the run:
    characters, with its comments), for a person to read.
 2. Its `reader_page` opens in a tab of your own — the browser you got the
    token in, theirs or your own — and its one button opens Notion (they sign
-   in there once if it asks). `reader_start` runs in that Notion tab with
-   your browser tool's JavaScript: it takes the reader from Leafen's page
-   that opened the tab and runs it with its key, answering once it has
-   handed in (in a Notion tab opened otherwise, `reader` runs whole). It reads settings only — and which blocks have comments,
+   in there once if it asks): in a new tab, or in that same tab in a browser
+   that opens none or blocks it. `reader_start` runs in that Notion tab with
+   your browser tool's JavaScript: it takes the reader Leafen's page handed
+   the tab and runs it with its key, answering once it has handed in. It
+   runs only the reader Leafen made, by its hash: handed another — by a link
+   made to look like the button's, or another page that opened the tab — it
+   runs nothing and says so. If it says there is no reader, the tab left the
+   page it opened at (to sign in, or reloaded): press the button again and
+   run it in the page that opens (in a Notion tab opened otherwise, `reader`
+   runs whole). It reads settings only — and which blocks have comments,
    with how many of their discussions are resolved — never page text, with
    Notion's own web API, and hands them to Leafen itself: the tab goes to
    Leafen and back, and what it reads doesn't pass through you. The
    answer's `link` is Leafen's import window, which shows the reading live
-   with its counts.
+   with its counts — from a Notion tab opened in the same tab, only when
+   Leafen's address is https; else `window.leafenReading` in that tab says
+   how far it is.
 3. Call `leafen_notion_migration_formats` again: `read` says how many pages,
    databases and views Leafen got, and how many it couldn't read; the plan's
    `estimate` counts the comments step anew from it. The reader loads each
@@ -394,7 +410,11 @@ reads the plan back, just what it changes with `changes_only`. Format 1:
   is a `plan_destination_in_trash`: ask the person to restore it or to choose
   another place.
 - Pages you don't list come as they are, under their parent. A skipped page
-  leaves out everything under it.
+  leaves out everything under it, whatever the plan says of each: skip only
+  the top of what stays out. A page or database made in Notion after the scan
+  began isn't in the plan, and the first run leaves it in Notion, which the
+  report names; a run again brings it. Moving a page or database (`parentSourceId`)
+  out from under a skipped page, or under one, is a `plan_parent_skipped`.
 - A database you don't list comes as it is, every property `map`ped (or
   `report`ed, one Leafen has no type for); so does a property you don't list
   of a database you do. Each property you list is `map` (to a
@@ -536,7 +556,8 @@ people and matches what the reading brought; with the content done and in
 its place, it brings comments — the person can look it over meanwhile, and
 stop the comments from Leafen's import screen — then checks what it made
 against what it read from Notion and writes the report; `runState` is
-`done` only after all of it. The check
+`done` only after all of it, and from the run on the migration's `status`
+says the run's state as `runState` does (`running`, `done` or `failed`). The check
 (`runReport.verify`) compares each database's rows and templates, the
 cells Notion holds empty, two-way relations held one way, the columns a
 split's targets have, formula and rollup values, and each

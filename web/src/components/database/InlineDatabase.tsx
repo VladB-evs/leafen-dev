@@ -342,7 +342,8 @@ function InlineDatabaseView({
   const title = !pageTitleNamesSource && (dashboardTitle ? ownPage && titleOn : titleOn || (editing && !viewBlock)) ? (
     <div className={viewProps.activeView.type === "form" ? `${styles.inlineDatabaseHeader} ${formHeadStyles.formHead}` : styles.inlineDatabaseHeader} data-inline-database-header>
       {!linkedMember && !dashboardTitle && hasExplicitPageIcon(titleIcon) && (
-        <DatabaseTitleIcon className={INLINE_TITLE_ICON.className} icon={titleIcon} size={INLINE_TITLE_ICON.size(titleIcon)} onIconChange={!readOnly && !locked ? (next) => changeIcon(next.icon, next.iconType) : undefined}
+        <DatabaseTitleIcon className={INLINE_TITLE_ICON.className} icon={titleIcon} size={INLINE_TITLE_ICON.size(titleIcon)}
+          onIconChange={!readOnly && !locked ? (next) => changeIcon(next.icon, next.iconType) : undefined}
           uploadTarget={{ workspaceId: viewProps.workspaceId, pageId: linkedBlock ? viewProps.pageId : headSource.pageId ?? viewProps.pageId }} />
       )}
       {dashboardTitle ? (

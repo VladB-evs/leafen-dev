@@ -145,6 +145,9 @@ export type RowPageMentionCandidate = {
   sourceTitles?: DatabaseSourceTitle[];
   /** When it was edited last, in milliseconds, which orders those answering as well (searchAnswerOrder). */
   editedAt?: number;
+  /** The row's page's verification, by its own or its database's Verification property: its mark after its name (PageNameVerifiedMark). */
+  verifiedAt?: string;
+  verificationExpiresAt?: string;
 };
 
 /** A database a listed page holds in its body, which the @ menu offers beside the pages. */

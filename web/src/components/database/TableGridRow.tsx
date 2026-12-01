@@ -14,11 +14,15 @@ import { PropValue, type PropertyValueReadContext } from "./PropValue";
 import { LOCAL_PROPERTY_CELL_TYPES, type PropertyCellEnvironment } from "./propertyCellTypes";
 import { TableStatusCheckbox } from "./TableStatusDisplay";
 import { WrappedTextExpand } from "./WrappedTextExpand";
-import { fallbackEditor, tableRowPage } from "./tableGridRowCells";
+import { tableRowPage, undrawnCellValue } from "./tableGridRowCells";
 import { RowCommentCount } from "./RowCommentCount";
 import { stickyPad, type TablePart } from "./tableInteractionModel";
 import { chosenCellTakesComposition } from "./chosenCellComposition";
-import { caretAtEndOfPressedText, cellClears, cellFills, cellOpensFromRoom, cellTyping, clearsChosenCell, editChosenCellByKey, enterMovesDown, escapeKeepsChosen, fitCellEditor, keepCellChosen, openCellFromRoom, phoneCellLeavesKey, stepsPageHistory, tabChoosesNextCell, typeIntoChosenCell } from "./tableCellKeys";
+import {
+  caretAtEndOfPressedText, cellClears, cellFills, cellOpensFromRoom, cellTyping, clearsChosenCell, editChosenCellByKey,
+  enterMovesDown, escapeKeepsChosen, fitCellEditor, keepCellChosen, openCellFromRoom, phoneCellLeavesKey, stepsPageHistory,
+  tabChoosesNextCell, typeIntoChosenCell
+} from "./tableCellKeys";
 import { undoneCellKey } from "./tableCellUndoneChoice";
 import type { TableTreeRow } from "./tableViewModel";
 import type { TableProjectedRow } from "./tableGridLines";
@@ -294,7 +298,7 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
             aria-keyshortcuts={isTitle ? "Meta+Enter Control+Enter" : undefined}
             data-table-cell
             data-title={isTitle ? "true" : undefined}
-            data-row-commented={isTitle && cellComments && cellComments.rowDiscussions(row.id) > 0 ? "true" : undefined}
+            data-row-commented={isTitle && cellComments && cellComments.rowComments(row.id) > 0 ? "true" : undefined}
             data-subitem-meta={meta ? "true" : undefined}
             data-wrap={wrapped ? "true" : undefined}
             data-wrap-cut={cut ? "true" : undefined}
@@ -431,8 +435,7 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
               ) : cellDrawn ? (
                 <PropertyCell {...props.environment!} row={page} prop={dbProperty} titleIcon={frame.titleIcon} readOnly={readOnly}
                   onOpenPage={(id) => live.current.onOpenRow(id)} />
-              ) : fallbackEditor({ property, readOnly: readOnly || valueLocked, row, staticReadOnlySemantics: frame.staticReadOnlySemantics,
-                onCellValue: (...args) => live.current.onCellValue(...args) })}
+              ) : undrawnCellValue({ property, row, staticReadOnlySemantics: frame.staticReadOnlySemantics })}
             </div>
             </UrlDisplayContext.Provider>
             {frame.fills && writable(property) && (

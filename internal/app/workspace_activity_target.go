@@ -71,7 +71,8 @@ func loadWorkspaceActivityTargets(app core.App, rows []storedWorkspaceActivity) 
 			return result, err
 		}
 		targets := []workspaceActivityTarget{}
-		if err = app.DB().NewQuery(`SELECT [[id]],[[page_id]],` + source + ` AS [[source_id]] FROM {{` + table + `}} WHERE [[id]] IN (SELECT [[value]] FROM json_each({:ids}))`).Bind(dbx.Params{"ids": string(encoded)}).All(&targets); err != nil {
+		if err = app.DB().NewQuery(`SELECT [[id]],[[page_id]],` + source + ` AS [[source_id]] FROM {{` + table + `}} WHERE [[id]] IN (SELECT [[value]] FROM json_each({:ids}))`).
+			Bind(dbx.Params{"ids": string(encoded)}).All(&targets); err != nil {
 			return result, err
 		}
 		for _, target := range targets {
@@ -87,7 +88,8 @@ func loadWorkspaceActivityTargets(app core.App, rows []storedWorkspaceActivity) 
 			return result, err
 		}
 		targets := []workspaceActivityTarget{}
-		if err = app.DB().NewQuery(`SELECT [[id]],[[page_id]],[[title]] FROM {{leafen_data_sources}} WHERE [[id]] IN (SELECT [[value]] FROM json_each({:ids}))`).Bind(dbx.Params{"ids": string(encoded)}).All(&targets); err != nil {
+		if err = app.DB().NewQuery(`SELECT [[id]],[[page_id]],[[title]] FROM {{leafen_data_sources}}` +
+			` WHERE [[id]] IN (SELECT [[value]] FROM json_each({:ids}))`).Bind(dbx.Params{"ids": string(encoded)}).All(&targets); err != nil {
 			return result, err
 		}
 		for _, target := range targets {
@@ -123,7 +125,8 @@ func loadWorkspaceActivityTargets(app core.App, rows []storedWorkspaceActivity) 
 
 // A moved resource and its linked source require their current page authority.
 // Deleted resources use their recorded page, already authorized by the reader.
-func workspaceActivityTargetVisible(app core.App, actor string, scope workspaceAuthorization, row storedWorkspaceActivity, targets workspaceActivityTargets, cache map[string]*pageAuthorization) (bool, error) {
+func workspaceActivityTargetVisible(app core.App, actor string, scope workspaceAuthorization,
+	row storedWorkspaceActivity, targets workspaceActivityTargets, cache map[string]*pageAuthorization) (bool, error) {
 	if row.EntityType == "page" {
 		page, err := workspaceActivityPage(app, actor, scope, row.EntityID, cache)
 		return page != nil, err

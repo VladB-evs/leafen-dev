@@ -357,15 +357,16 @@ func mcpDatabasePageList(name string, value any, example string) ([]string, erro
 
 // mcpDatabasePageUserID is the Notion-compatible ID of someone named by it,
 // by a user:// link or an SQL row's notion_user- value, or by their Leafen
-// ID; a bot of the workspace's connections (notion_people_value_bots.go) or
-// someone invited (people_value_invitees.go) by their ID, which the write
+// ID; a bot of the workspace's connections (notion_people_value_bots.go),
+// someone invited (people_value_invitees.go) or a person an import kept
+// (notion-user:…, notion_people_value_held.go) by their ID, which the write
 // then looks for.
 func mcpDatabasePageUserID(reference string) (string, error) {
 	reference = notionPersonReferenceID(reference)
 	if validNotionCompatibleInternalID(reference) {
 		return notionCompatibleUserID(reference)
 	}
-	if notionBotUserIDShape(reference) || peopleValueInviteeIDShape(reference) {
+	if notionBotUserIDShape(reference) || peopleValueInviteeIDShape(reference) || validImportedPeopleSourceID(reference) {
 		return reference, nil
 	}
 	if _, err := resolveNotionCompatibleUserID(reference); err != nil {

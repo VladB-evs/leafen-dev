@@ -198,7 +198,7 @@ export const ListViewRow = memo(function ListViewRow({ row, index, depth, hasChi
       ) : (
         // What its values' pickers, drawn over the page, send here through React isn't the row's (CardValuePress).
         <div className={styles.listRow} role="button" tabIndex={0} data-row-card data-card-choice={line ?? row.id} data-card-title={title}
-          aria-label={t("listView:openRow", { title })} style={valueShare(frame.leading.length + frame.others.length)}
+          aria-label={t("listView:openRow", { title })} style={valueShare(frame.leading.length, frame.others.length)}
           onClick={(e) => {
             if (!fromWithinCard(e)) return;
             // "페이지 이름 직접 편집": a plain press on the row, not on its values, types its title (titleCaretAt) on the line pressed.
@@ -343,9 +343,10 @@ function sameListRow(previous: ListViewRowProps, next: ListViewRowProps) {
  * A value's share of its row, past which it ends in "…" (DatabaseListRowRoom):
  * the row over the properties shown, its title among them, rounded down, as
  * Notion's list (seen 2026-11-29: 8% for 12, 5% for 17); a files value takes
- * that share of its own slot (seen 2026-11-30).
+ * that share of its own slot (seen 2026-11-30). Those before the title share
+ * the row less the title's room among them, so it counts them.
  */
-function valueShare(values: number): CSSProperties {
-  const share = Math.floor(100 / (values + 1));
-  return { "--list-value-share": `${share}cqi`, "--list-value-part": `${share}%` } as CSSProperties;
+function valueShare(leading: number, others: number): CSSProperties {
+  const share = Math.floor(100 / (leading + others + 1));
+  return { "--list-value-share": `${share}cqi`, "--list-value-part": `${share}%`, "--list-lead-count": Math.max(1, leading) } as CSSProperties;
 }

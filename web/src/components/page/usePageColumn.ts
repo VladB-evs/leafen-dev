@@ -3,6 +3,7 @@ import { scrollbarWidth } from "../comments/marginDiscussionLayout";
 import { holdStyleWrite } from "../database/heldStyleWrites";
 import { useBlockHoverReach } from "../editor/useBlockHoverReach";
 import { watchPageSize } from "./pageSizeWatch";
+import { glideDocStartWithPeekRoom } from "./docStartGlide";
 import styles from "./pageColumn.module.css";
 
 let standingScrollbar: number | null = null;
@@ -46,17 +47,22 @@ export function usePageColumn(ref: RefObject<HTMLElement | null>, column = true)
       // keeps the page's own width behind it can (PageView.module.css).
       const main = page.closest<HTMLElement>("[data-app-main]");
       const peekRoom = main ? parseFloat(getComputedStyle(main).marginInlineEnd) || 0 : 0;
+      const start = glide.follow(width);
       write(() => {
         element.style.setProperty("--page-width", `${width}px`);
         element.style.setProperty("--page-scrollbar-room", `${room}px`);
         element.style.setProperty("--page-peek-room", `${peekRoom}px`);
+        start?.();
       });
     }
+    // Its text goes with a side peek's room as Notion's beside its discussions (docStartGlide.ts).
+    const glide = glideDocStartWithPeekRoom(element, () => measure((change) => change()));
     measure((change) => change());
     element.classList.add(styles.column);
     const stop = watchPageSize(page, measure);
     return () => {
       stop();
+      glide.stop();
       element.classList.remove(styles.column);
     };
   }, [ref, column]);

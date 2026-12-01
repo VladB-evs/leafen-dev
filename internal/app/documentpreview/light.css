@@ -29,8 +29,26 @@
    the bar, the letters and the numbers on the page's color with lines a step lighter, white cells with gray lines in
    the file's own face (Calibri 11pt), the chosen cell's letter and number lit, and under them the sheet bar. */
 .light.xlsx, .sheets { --sheet-chrome: #ffffff; --sheet-line: #f0efed; --sheet-bar: #f9f8f7; --sheet-lit: #e5f2fc; --sheet-faint: #a19e99; --sheet-ink: var(--ink); }
-:root[data-theme="dark"] .light.xlsx, :root[data-theme="dark"] .sheets { --sheet-chrome: #191919; --sheet-line: #2c2c2b; --sheet-bar: #202020; --sheet-lit: #233850; --sheet-faint: #7d7a75; --sheet-ink: #f0efed; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .light.xlsx, :root:not([data-theme]) .sheets { --sheet-chrome: #191919; --sheet-line: #2c2c2b; --sheet-bar: #202020; --sheet-lit: #233850; --sheet-faint: #7d7a75; --sheet-ink: #f0efed; } }
+:root[data-theme="dark"] .light.xlsx,
+:root[data-theme="dark"] .sheets {
+  --sheet-chrome: #191919;
+  --sheet-line: #2c2c2b;
+  --sheet-bar: #202020;
+  --sheet-lit: #233850;
+  --sheet-faint: #7d7a75;
+  --sheet-ink: #f0efed;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .light.xlsx,
+  :root:not([data-theme]) .sheets {
+    --sheet-chrome: #191919;
+    --sheet-line: #2c2c2b;
+    --sheet-bar: #202020;
+    --sheet-lit: #233850;
+    --sheet-faint: #7d7a75;
+    --sheet-ink: #f0efed;
+  }
+}
 .light.xlsx { display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--sheet-chrome); }
 .formula { flex: none; display: flex; align-items: center; height: 40px; box-sizing: border-box; border-bottom: 1px solid var(--sheet-line); }
 .formula input { min-width: 0; height: 20px; padding: 0; border: 0; outline: none; background: none; font: inherit; font-size: 14px; }
@@ -74,7 +92,15 @@
   color: var(--sheet-ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: 11px; font-weight: 400; overflow: hidden; }
 .grid th.lit { background: var(--sheet-lit); }
 .grid thead th { top: 0; height: 22px; padding-block-end: 2px; text-align: center; border-block-end-width: var(--grid-line); border-inline-start-width: var(--grid-line); }
-.grid tbody th { inset-inline-start: 0; padding-inline-end: 3px; padding-block-end: 4px; text-align: end; line-height: 0; border-block-start-width: var(--grid-line); border-inline-end-width: var(--grid-line); }
+.grid tbody th {
+  inset-inline-start: 0;
+  padding-inline-end: 3px;
+  padding-block-end: 4px;
+  text-align: end;
+  line-height: 0;
+  border-block-start-width: var(--grid-line);
+  border-inline-end-width: var(--grid-line);
+}
 .grid thead th:first-child { inset-inline-start: 0; z-index: 2; border-inline-start-width: 0; border-inline-end-width: var(--grid-line); }
 .sheets[hidden] { display: none; }
 .sheets { flex: none; display: flex; align-items: flex-end; height: 30px; box-sizing: border-box; padding-inline-end: 10px; background: var(--sheet-bar); }
@@ -82,7 +108,16 @@
 .sheets button:disabled { cursor: default; opacity: .5; }
 .sheets .step { align-self: stretch; width: 25px; font-size: 9px; }
 .sheets .tabs { display: flex; align-items: flex-end; gap: 1px; min-width: 0; overflow-x: auto; margin-inline-start: 1px; }
-.sheets [role="tab"] { height: 25px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--sheet-line); border-bottom: 0; border-radius: 3px 3px 0 0; background: var(--sheet-lit); font-size: 11px; }
+.sheets [role="tab"] {
+  height: 25px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid var(--sheet-line);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--sheet-lit);
+  font-size: 11px;
+}
 .sheets [role="tab"][aria-selected="true"] { height: 28px; background: var(--sheet-chrome); color: var(--ink); font-size: 13px; font-weight: 600; }
 .sheetZoom { display: flex; align-items: center; gap: 2px; margin-inline-start: auto; align-self: center; color: var(--muted); }
 .sheetZoom .zoomStep { width: 18px; height: 18px; font-size: 14px; line-height: 18px; }

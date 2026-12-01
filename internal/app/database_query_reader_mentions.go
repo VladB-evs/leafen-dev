@@ -80,6 +80,9 @@ type databaseQueryMentions struct {
 	// API connection's reading does on its person's (onClock,
 	// database_query_reader_clock.go); nil, on the query's own time zone.
 	clock *time.Location
+	// weekStart is the day its person's weeks start on, which "this week"
+	// reads (inWeekOf, database_query_week_start.go); Sunday by default.
+	weekStart time.Weekday
 }
 
 // reachesRelatedPage is whether the query reads the rows of a related page
@@ -160,7 +163,7 @@ func (mentions databaseQueryMentions) reading(app core.App, principalID string) 
 		opens = pageReader(principalID).opens
 	}
 	return &databaseQueryMentionReading{
-		app: app, open: map[string]bool{}, screen: mentions.screen, agentTrash: mentions.agentTrash, clock: mentions.clock,
+		app: app, open: map[string]bool{}, screen: mentions.screen, agentTrash: mentions.agentTrash, clock: mentions.clock, weekStart: mentions.weekStart,
 		opens: func(pageIDs []string) (map[string]bool, error) { return opens(app, pageIDs) },
 	}
 }
@@ -174,9 +177,10 @@ type databaseQueryMentionReading struct {
 	open   map[string]bool
 	closes searchMentionCloser
 	screen bool
-	// agentTrash and clock: see databaseQueryMentions.
+	// agentTrash, clock and weekStart: see databaseQueryMentions.
 	agentTrash bool
 	clock      *time.Location
+	weekStart  time.Weekday
 }
 
 // closer is how the mentions stand to the reading (memoMentionCloser).

@@ -64,7 +64,6 @@
     "defaultRequired": "Un espace de travail doit conserver au moins un espace d’équipe par défaut.",
     "conflict": "L’espace d’équipe a changé entre-temps. Vérifiez-le et réessayez."
   },
-  "defaultMembers": "Comme tous les membres de l’espace de travail font partie de son espace d’équipe par défaut, personne ne peut en être retiré.",
   "memberList": {
     "search": "Chercher des membres",
     "add": "Ajouter des membres",
@@ -75,6 +74,15 @@
     "memberRole": "Membre de l’espace d’équipe",
     "memberRoleDescription": "Ouvre les pages de l’espace d’équipe, sans pouvoir modifier ses paramètres.",
     "remove": "Supprimer",
+    "removeDefault": "Les membres ne peuvent pas être retirés d’un espace d’équipe par défaut.",
+    "demoteOnlyOwner": "Nommez une autre personne propriétaire avant de repasser au rôle de membre",
+    "pageRole": "Accès aux pages",
+    "pageRoleTip": "Définit ce que cette personne peut faire sur les pages de l’espace d’équipe.",
+    "pageRoleMenu": "Son accès aux pages",
+    "pageRoleDefault": "Par défaut",
+    "pageRoleBelow": "Aucun membre ne peut avoir moins d’accès que les membres de l’espace d’équipe. Abaissez d’abord l’accès des membres pour accorder celui-ci.",
+    "customRole": "Personnalisé",
+    "pageRoleQuestion": "Modifier l’accès de {{name}} aux pages de l’espace d’équipe ?",
     "removeQuestion": "Voulez-vous vraiment supprimer {{name}} de {{teamspace}} ?",
     "removeQuestionDetail": "Les pages de l’espace d’équipe dont le partage est dissocié conservent leurs propres paramètres.",
     "dropOwnConfirm": "Ne plus être propriétaire de cet espace d’équipe ? Vous ne pourrez plus modifier ses paramètres ni ses autorisations par la suite.",
@@ -158,6 +166,7 @@
     "everyoneCreateTitle": "Autoriser tous les membres de l’espace de travail à créer des espaces d’équipe ?",
     "confirm": "Confirmer"
   },
+  "pageRoleRaise": "Relever l’accès des membres supprime l’accès distinct de ceux dont le niveau est inférieur. Continuer ?",
   "roleRows": {
     "owner": "Propriétaires de l’espace d’équipe",
     "member": "Membres de l’espace d’équipe",

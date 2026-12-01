@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "درآمد ٹول باکس",
-    "description": "دوسرے ٹولز کی اسپیسز اور نوٹس کو منتقلی کے پلان اور رپورٹ کے ذریعے Leafen میں منتقل کرتا ہے: Confluence، Evernote، Logseq، SiYuan اور Markdown ایکسپورٹس۔",
+    "description": "دوسرے ٹولز کی اسپیسز اور نوٹس کو مائیگریشن کے پلان اور رپورٹ کے ذریعے Leafen میں منتقل کرتا ہے: Confluence، Evernote، Logseq، SiYuan، Obsidian والٹس اور Markdown ایکسپورٹس۔",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown ٹولز",
-          "description": "Bear، Joplin، Craft یا Roam کی Markdown ایکسپورٹ"
+          "description": "Obsidian والٹ، یا Bear، Joplin، Craft یا Roam کی مارک ڈاؤن ایکسپورٹ"
         }
       }
     },

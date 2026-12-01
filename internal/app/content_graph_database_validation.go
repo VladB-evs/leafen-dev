@@ -210,8 +210,8 @@ func normalizeGraphView(view *graphDatabaseView) error {
 }
 
 func normalizeGraphProperty(property *graphProperty) error {
-	// What a property is to its database's sprints is read from them, never written.
-	property.SprintManaged = ""
+	// What a property is to its database's sprints or its Verification pair is read from them, never written.
+	property.SprintManaged, property.VerificationPair = "", ""
 	var err error
 	property.ID, err = graphIDField("id", property.ID)
 	if err != nil {

@@ -59,7 +59,12 @@ function MyTasksPageBody({ session, workspaceId, read }: { session: Session; wor
       ) : null} />
       <main className={styles.page} data-my-tasks-page>
         <h1 className={styles.title}>{t("title")}</h1>
-        {!sources || !tasks ? <div className={styles.bar}><span className={styles.viewTab}><CheckboxIcon size="small" aria-hidden="true" />{t("viewName")}</span><div className={styles.tools}>{actions.newTaskButton}</div></div> : null}
+        {!sources || !tasks ?
+          <div className={styles.bar}>
+            <span className={styles.viewTab}><CheckboxIcon size="small" aria-hidden="true" />{t("viewName")}</span>
+            <div className={styles.tools}>{actions.newTaskButton}</div>
+          </div> :
+          null}
         {failed ? (
           <div className={styles.empty} role="alert">
             <p>{t("failed")}</p>
@@ -70,7 +75,9 @@ function MyTasksPageBody({ session, workspaceId, read }: { session: Session; wor
         ) : (
           <>
             <MyTasksDatabaseView session={session} workspaceId={workspaceId} tasks={tasks} sources={actions.picked}
-              newRowControl={actions.newTaskButton} emptyRows={actions.empty ? noSourceRows : actions.noMatchingTasks} sourceSettings={actions.sourceSettings} settingsFoot={actions.settingsFoot} onLockControls={setLock} onFavorite={onFavorite} onOpenRow={(rowId) => pushRoute(myTaskHref(rowId))}
+              newRowControl={actions.newTaskButton} emptyRows={actions.empty ? noSourceRows : actions.noMatchingTasks}
+              sourceSettings={actions.sourceSettings} settingsFoot={actions.settingsFoot} onLockControls={setLock}
+              onFavorite={onFavorite} onOpenRow={(rowId) => pushRoute(myTaskHref(rowId))}
               onChanged={read.reload} onTaskMade={read.taskMade} />
             {actions.empty ? (
               <div className={styles.empty} data-my-tasks-empty="sources">

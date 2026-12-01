@@ -33,6 +33,11 @@ func applyOrganizationDiscoveryExport(r *leafen.DurableJobRunner, ctx context.Co
 	if err == nil {
 		return nil
 	}
+	// A store busy or unavailable is the job runner's to try again from where the export was, never counted
+	// (jobs_settle.go): one such turn failed the export.
+	if leafen.StorePassing(err) {
+		return err
+	}
 	code := leafen.ErrorCodeOrganizationDiscoveryUnavailable
 	if errors.Is(err, errOrganizationDiscoveryTooLarge) {
 		code = leafen.ErrorCodeOrganizationDiscoveryTooLarge

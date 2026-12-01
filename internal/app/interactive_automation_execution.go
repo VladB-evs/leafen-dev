@@ -79,7 +79,9 @@ func executeInteractiveAutomationButton(event *core.RequestEvent, ygo *pocketBas
 			return pageAuthorization{}, err
 		}
 		previous := storedInteractiveAutomationResult{}
-		if found && stored.PageID == locator.PageID && stored.SourceKind == locator.Kind && stored.SourceID == locator.sourceID() && json.Unmarshal([]byte(stored.ResultJSON), &previous) == nil && previous.Progress != nil && previous.Progress.PendingCopyJob != "" {
+		if found && stored.PageID == locator.PageID && stored.SourceKind == locator.Kind &&
+			stored.SourceID == locator.sourceID() && json.Unmarshal([]byte(stored.ResultJSON), &previous) == nil &&
+			previous.Progress != nil && previous.Progress.PendingCopyJob != "" {
 			return authorizePageBodyWithOwnedCopy(app, user.Id, locator.PageID, permissionWorkspaceWrite, previous.Progress.PendingCopyJob)
 		}
 		return authorizePageBody(app, user.Id, locator.PageID, permissionWorkspaceWrite)

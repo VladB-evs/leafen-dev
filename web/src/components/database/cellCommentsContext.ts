@@ -38,8 +38,8 @@ export type CellComments = {
    * 2026-11-03).
    */
   discussed(rowId: string, propertyId: string): { count: number; commentId: string } | undefined;
-  /** How many open discussions a row has as a page, not on one of its values. */
-  rowDiscussions(rowId: string): number;
+  /** How many comments, replies too, a row's open discussions as a page hold, not those on one of its values. */
+  rowComments(rowId: string): number;
   /** A row's comment count pressed: its discussions, under the count (Notion's, seen 2026-11-05). */
   openRow(at: { rowId: string; rect: DOMRect }): void;
   /** Whether this reader may start a discussion here. */

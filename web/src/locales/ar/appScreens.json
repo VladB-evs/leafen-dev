@@ -404,6 +404,8 @@
     "unsaved": "لم يُحفظ بعد",
     "notSaved": "تعذّر الحفظ",
     "notSavedNotice": "تعذّر حفظ الملف. حاول مرة أخرى.",
+    "printFailed": "تعذّرت الطباعة. حاول مرة أخرى.",
+    "downloadFailed": "تعذّر تنزيل الملف. حاول مرة أخرى.",
     "savedAsHwpx": "تعذّرت إعادة كتابة هذا الملف HWP بالكامل، لذلك تم حفظه بصيغة HWPX.",
     "noEditor": "تعذّر بدء المحرر هنا، لذلك يُعرض المستند للقراءة فقط.",
     "touch": "يُعرض للقراءة أولاً على شاشة اللمس.",
@@ -418,10 +420,10 @@
       "item1": "Evernote — تصديرات ENEX من دفاتر الملاحظات",
       "item2": "Logseq — مجلد رسم بياني بصيغة ZIP",
       "item3": "SiYuan — مجلد data أو تصدير .sy.zip لدفتر ملاحظات",
-      "item4": "أدوات Markdown — عمليات تصدير Markdown من Bear وJoplin وCraft وRoam وتطبيقات أخرى"
+      "item4": "أدوات Markdown — خزنة Obsidian، أو عمليات تصدير Markdown من Bear وJoplin وCraft وRoam وغيرها"
     },
     "markdownPick": "تحميل تصدير Markdown (.zip)",
-    "markdownLead": "صدّر ملاحظاتك بصيغة Markdown (Bear: تصدير الملاحظات › Markdown أو TextBundle؛ Joplin: تصدير › MD؛ Craft: تصدير › Markdown؛ Roam: تصدير الكل › Markdown)، ثم اضغط المجلد في ملف ZIP واختره.",
+    "markdownLead": "بالنسبة إلى مخزن Obsidian، اضغط مجلد المخزن في ملف ZIP ثم اختره. أما الأدوات الأخرى، فصدّر ملاحظاتك بتنسيق Markdown (Bear: تصدير الملاحظات › Markdown أو TextBundle، Joplin: تصدير › MD، Craft: تصدير › Markdown، Roam: تصدير الكل › Markdown)، ثم اضغط المجلد في ملف ZIP واختره.",
     "markdownReading": "جارٍ قراءة الملاحظات... {{done}} من {{total}}",
     "markdownAgain": "سبق نقل هذا التصدير إلى هنا: لن يُستورد إلا ما تغيّر منذ ذلك الحين.",
     "noMarkdown": "لا توجد ملاحظات Markdown (.md) في هذا الملف ZIP.",
@@ -692,6 +694,7 @@
     "notSaved": "تعذّر الحفظ",
     "notSavedNotice": "تعذّر حفظ الملف. حاول مرة أخرى.",
     "printFailed": "تعذّرت الطباعة",
+    "downloadFailed": "تعذّر التنزيل",
     "openElsewhere": "تُفتح الملفات الأخرى من صفحاتها: هذه النافذة تحرّر الملف الذي فتحته هنا.",
     "exportElsewhere": "لا يمكن تصدير تنسيقات أخرى من هنا. نزّل الملف من صفحته، أو اطبعه للاحتفاظ به بصيغة PDF."
   },

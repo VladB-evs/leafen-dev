@@ -55,7 +55,8 @@ export function InlineEmojiMenu({ anchor, query, custom, onPick, onClose }: {
       // The line keeps the caret while the menu is used.
       onMouseDown={(event) => { if (!(event.target instanceof Element && event.target.closest("[data-custom-emoji-add]"))) event.preventDefault(); }}>
       {/* A click in the add dialog, outside the menu, doesn't close it. */}
-      <EmojiCatalogPanel filter={query} offerRandom={false} workspaceId={custom?.workspaceId} onPick={onPick} onClose={() => { if (!adding) onClose(); }} caretLayerRef={menuRef} onLayerZIndexChange={setZIndex}
+      <EmojiCatalogPanel filter={query} offerRandom={false} workspaceId={custom?.workspaceId} onPick={onPick}
+        onClose={() => { if (!adding) onClose(); }} caretLayerRef={menuRef} onLayerZIndexChange={setZIndex}
         custom={custom ? { workspaceId: custom.workspaceId, refreshKey, onPick: custom.onPick,
           onAdd: (opener) => { custom.onHold?.(true); setAddAnchor(opener); } } : undefined} />
       {addAnchor && custom ? (

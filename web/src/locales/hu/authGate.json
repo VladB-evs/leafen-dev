@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "A meghívó munkaterülete törölve lett.",
   "invitationMemberAddsStopped": "Ez a szerver jelenleg nem engedélyezi, hogy a munkaterületek tagokat vegyenek fel, ezért ez a meghívó nem használható. Forduljon a szerver rendszergazdájához.",
   "sessionEnded": "Lejárt vagy megszakadt a bejelentkezése. Jelentkezzen be újra, hogy visszatérjen oda, ahol volt.",
+  "sessionEndedDataChanged": "A szerver adatai megváltoztak: visszaállították egy biztonsági másolatból, vagy egy másik szerver adataira cserélték, és ezzel a bejelentkezése is véget ért. A folytatáshoz jelentkezzen be újra.",
   "passwordWait_one": "Túl sok hibás jelszó. Próbálja újra {{count}} perc múlva, vagy jelentkezzen be egy bejelentkezett eszközön lévő kóddal.",
   "passwordWait_other": "Túl sok hibás jelszó. Próbálja újra {{count}} perc múlva, vagy jelentkezzen be egy bejelentkezett eszközön lévő kóddal.",
   "passwordWaitReason": "Túl sok hibás jelszó miatt a jelszavas bejelentkezés egy időre szünetel.",
@@ -123,6 +124,14 @@
     "notAllowed": "Ehhez a munkaterülethez vagy a kiválasztott oldalakhoz nem csatlakoztatható alkalmazás.",
     "approveFailed": "Nem sikerült engedélyezni a kapcsolatot. Próbálja újra."
   },
+  "consentOrigin": {
+    "returnsTo": "Ha engedélyezi, a következő címre tér vissza: <host>{{host}}</host>.",
+    "returnsHere": "Ha engedélyezi, visszatér a kapcsolatot indító számítógépen futó programhoz (<host>{{host}}</host>).",
+    "selfNamed": "Ezt a nevet az alkalmazás maga adta magának, ezért nincs ellenőrizve.",
+    "trustAddress": "Ismerem ezt a címet, és megbízom benne.",
+    "publishedBy": "A nevet a(z) <host>{{host}}</host> által közzétett adatok alapján ellenőrizték.",
+    "serverNamed": "Ezt az alkalmazást a szerver rendszergazdája állította be."
+  },
   "mcpConsent": {
     "loadFailed": "Nem sikerült betölteni a kapcsolódási kérést. Csatlakozzon újra az MCP-ügyfélből.",
     "moreWorkspacesFailed": "Nem sikerült további munkaterületeket betölteni. Próbálja újra.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "A kód lejárt.",
   "agentSignInDeclined": "Az ügynök elutasította a bejelentkezést.",
   "agentSignInNewCode": "Új kód kérése",
+  "agentSignInNumberTitle": "Írja be az ügynöktől kapott számot",
+  "agentSignInNumberBody": "Az ügynöke jóváhagyta ezt a bejelentkezést, és egy 6 jegyű számot kapott. Írja be ide, és ez a böngésző jelentkezik be.",
+  "agentSignInNumberBodyApp": "Az ügynöke jóváhagyta ezt a bejelentkezést, és egy 6 jegyű számot kapott. Írja be ide, és ez az alkalmazás jelentkezik be.",
+  "agentSignInNumberLabel": "Szám",
+  "agentSignInNumberWaiting_one": "{{count}} percen belül adja meg.",
+  "agentSignInNumberWaiting_other": "{{count}} percen belül adja meg.",
+  "agentSignInNumberWrong_one": "Ez nem az a szám, amelyet az ügynöke kapott. Még {{count}} próbálkozás.",
+  "agentSignInNumberWrong_other": "Ez nem az a szám, amelyet az ügynöke kapott. Még {{count}} próbálkozás.",
+  "agentSignInNumberEnded": "Ötször hibás számot adtak meg. Kérjen új kódot, és küldje el újra.",
   "deviceFirstHint": "Kérjen kódot egy bejelentkezett eszközön: oldalsáv → munkaterület neve → Eszköz hozzáadása.",
   "administratorCodeHint": "Ha rendszergazda, és nincs bejelentkezett eszköze vagy csatlakoztatott ügynöke, kérjen egyszeri kódot a szervertől.",
   "serverLogCodeHow": "Hogyan működik",

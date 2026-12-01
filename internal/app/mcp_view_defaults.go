@@ -9,7 +9,7 @@ import (
 // (the web's newViewDefaults, seen in Notion 2026-10-04 to 2026-11-04): the
 // layouts of cards and lines show the title alone, a board groups by a status
 // first, a list shows its first person, date, select or status beside the
-// title and a gallery previews the page's content. A table beside other views
+// title and a gallery previews its pages' first block. A table beside other views
 // shows what the source's first table shows. A chart says what it charts, or
 // is refused as Notion's is (mcpNewChartRefusal).
 
@@ -79,7 +79,7 @@ func mcpNewViewConfig(
 			}
 		}
 	case graphViewTypeGallery:
-		config["coverProperty"] = notionViewCardPreviews["page_content"]
+		config["coverProperty"] = notionViewCardPreviews["page_content_first"]
 	case graphViewTypeList:
 		for _, property := range properties {
 			if slices.Contains(mcpNewListShownTypes, property.Type) {

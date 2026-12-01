@@ -15,8 +15,20 @@
    365..720 in two lines) while its title keeps the page's own width as if a scrollbar stood, the
    peek's room with it (--page-peek-room; Notion's, 2026-11-18 at 1440, 1024, 768 and 640: window − 15). */
 :global([data-side-row-peek-room="true"]:not([data-phone="true"])) .scroll:not([data-database-canvas="true"]) { overflow-x: auto; }
-:global([data-side-row-peek-room="true"]:not([data-phone="true"])) .doc[data-database-page="true"] { --head-room: calc(var(--page-width) + var(--page-peek-room, 0px) - var(--page-scrollbar-room, 0px) - 206px); --head-fold: calc(var(--page-width) - 95px); }
-.doc > :global([data-page-header-root]) { width: var(--head-room, auto); } .doc > :global(:not([data-page-header-root])), .doc > :global([data-page-header-root]) > * { --head-room: initial; } .doc > :global(:not([data-page-header-root])) { --head-fold: initial; }
+:global([data-side-row-peek-room="true"]:not([data-phone="true"])) .doc[data-database-page="true"] {
+  --head-room: calc(var(--page-width) + var(--page-peek-room, 0px) - var(--page-scrollbar-room, 0px) - 206px);
+  --head-fold: calc(var(--page-width) - 95px);
+}
+.doc > :global([data-page-header-root]) {
+  width: var(--head-room, auto);
+}
+.doc > :global(:not([data-page-header-root])),
+.doc > :global([data-page-header-root]) > * {
+  --head-room: initial;
+}
+.doc > :global(:not([data-page-header-root])) {
+  --head-fold: initial;
+}
 .doc[data-database-page="true"]:not(:global(:is([data-phone="true"], [data-touch="true"]) *)) :global([data-page-header-controls]) { margin-inline-end: -104px; max-width: var(--head-fold, none); }
 /* A page's text column is Notion's (measured 2026-10-24 at 1280 and 900px):
    a 720px column 96px in from the page's edges, each block 6px inside it and

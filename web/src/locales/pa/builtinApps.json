@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "ਆਯਾਤ ਟੂਲਬਾਕਸ",
-    "description": "ਹੋਰ ਟੂਲਾਂ ਤੋਂ ਸਪੇਸ ਅਤੇ ਨੋਟਸ ਨੂੰ ਮਾਈਗ੍ਰੇਸ਼ਨ ਦੀ ਯੋਜਨਾ ਅਤੇ ਰਿਪੋਰਟ ਰਾਹੀਂ Leafen ਵਿੱਚ ਲੈ ਜਾਂਦਾ ਹੈ: Confluence, Evernote, Logseq, SiYuan ਅਤੇ Markdown ਐਕਸਪੋਰਟ।",
+    "description": "ਮਾਈਗ੍ਰੇਸ਼ਨ ਦੀ ਯੋਜਨਾ ਅਤੇ ਰਿਪੋਰਟ ਰਾਹੀਂ ਹੋਰ ਟੂਲਾਂ ਦੇ ਸਪੇਸ ਅਤੇ ਨੋਟ Leafen ਵਿੱਚ ਭੇਜਦਾ ਹੈ: Confluence, Evernote, Logseq, SiYuan, Obsidian ਵੌਲਟ ਅਤੇ Markdown ਐਕਸਪੋਰਟ।",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown ਟੂਲ",
-          "description": "ਬੀਅਰ, ਜੋਪਲਿਨ, ਕ੍ਰਾਫਟ ਜਾਂ ਰੋਮ ਦਾ Markdown ਐਕਸਪੋਰਟ"
+          "description": "Obsidian ਵੌਲਟ, ਜਾਂ Bear, Joplin, Craft ਜਾਂ Roam ਦਾ Markdown ਐਕਸਪੋਰਟ"
         }
       }
     },

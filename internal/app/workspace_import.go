@@ -198,15 +198,20 @@ func (r *durableJobRunner) createWorkspaceImport(event *core.RequestEvent) error
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	_, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceWrite)
-	if isPermissionDenied(err) {
-		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You don't have permission to import.")
-	}
-	if err != nil {
+	if err != nil && !isPermissionDenied(err) {
 		return workspaceImportAPIError(event, err, "authorize")
 	}
 	input := workspaceImportInput{}
-	if err := event.BindBody(&input); err != nil {
-		return workspaceImportBodyRefused(event, "import request", err)
+	bindErr := event.BindBody(&input)
+	// One who may not write in the workspace may still bring a file or a
+	// CSV's rows into a database they may add rows to — a guest its page is
+	// shared with to edit — judged as its place (authorizeWorkspaceImportWriter,
+	// mergeWorkspaceImportCSV); anything else they hear first.
+	if err != nil && (bindErr != nil || strings.TrimSpace(input.DataSourceID) == "") {
+		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You don't have permission to import.")
+	}
+	if bindErr != nil {
+		return workspaceImportBodyRefused(event, "import request", bindErr)
 	}
 	input.RequestID = strings.TrimSpace(input.RequestID)
 	input.Format = strings.TrimSpace(input.Format)
@@ -223,6 +228,9 @@ func (r *durableJobRunner) createWorkspaceImport(event *core.RequestEvent) error
 	if err := requireDataDiskRoom(event.App, 0); err != nil {
 		return writeServerDiskLow(event, "workspace-import", err)
 	}
+	if input.Format == workspaceImportFormatCSV && input.DataSourceID != "" {
+		return r.mergeWorkspaceImportCSV(event, user.Id, workspaceID, input)
+	}
 	admission := workspaceImportAdmission{Input: input}
 	if input.Format == workspaceImportFormatMarkdown && input.FillEmptyPage {
 		empty, err := workspaceImportPlaceIsEmpty(event.App, input.ParentPageID)
@@ -236,18 +244,20 @@ func (r *durableJobRunner) createWorkspaceImport(event *core.RequestEvent) error
 	return r.admitWorkspaceImport(event, user.Id, workspaceID, admission)
 }
 
-// authorizeWorkspaceImportAdmission authorizes an import into the workspace,
-// or into its target page: an append adds to the page's body, as a database
-// page's body takes it.
+// authorizeWorkspaceImportAdmission authorizes an import into the workspace
+// (into a database, dataSourceID, for one who may add rows to it:
+// authorizeWorkspaceImportWriter), or into its target page: an append adds
+// to the page's body, as a database page's body takes it.
 func authorizeWorkspaceImportAdmission(
 	app core.App,
 	ownerID string,
 	workspaceID string,
 	targetPageID string,
 	appendBody bool,
+	dataSourceID string,
 ) (workspaceAuthorization, error) {
 	if targetPageID == "" {
-		return authorizeWorkspace(app, ownerID, workspaceID, permissionWorkspaceWrite)
+		return authorizeWorkspaceImportWriter(app, ownerID, workspaceID, dataSourceID)
 	}
 	authorize := authorizePage
 	if appendBody {

@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "เปลี่ยนระยะเวลาการเก็บรักษาบันทึกคำขอ (วัน)",
   "auditRequestLogSuccessfulUpdate": "เปลี่ยนการบันทึกคำขอที่สำเร็จ",
   "auditReadLogUpdate": "เปิด/ปิดบันทึกการอ่าน",
+  "auditBackupsUpdate": "เปิดหรือปิดการสำรองข้อมูลตามกำหนดเวลา",
+  "auditBackupPlaceUpdate": "เปลี่ยนสถานที่สำรองข้อมูล",
+  "auditBackupScheduleUpdate": "เปลี่ยนกำหนดการสำรองข้อมูล (ความถี่ · จำนวนที่เก็บ)",
+  "auditBackupPasswordUpdate": "ตั้งหรือลบรหัสผ่านการสำรองข้อมูล",
   "auditSignInReturnUpdate": "เปลี่ยน URI การเปลี่ยนเส้นทางเข้าสู่ระบบแล้ว",
   "auditGitInstall": "การติดตั้ง git สำหรับเซิร์ฟเวอร์ Git",
   "auditDetailChange": "เปลี่ยน: {{value}}",
@@ -179,6 +183,7 @@
   "workspaceNameLeave": "ชื่อใหม่ยังไม่ได้บันทึก ต้องการบันทึกหรือไม่",
   "workspaceNameLeaveSave": "ใช่",
   "workspaceNameLeaveDiscard": "ไม่",
+  "workspaceUrlLeave": "URL พื้นที่ทำงานใหม่ยังไม่ได้บันทึก ต้องการบันทึกหรือไม่?",
   "workspaceNameHint_other": "ชื่อพื้นที่ทำงานยาวได้ไม่เกิน {{count}} ตัวอักษร",
   "workspaceIconHint": "ใช้รูปภาพหรืออิโมจิ จะแสดงในแถบด้านข้างและการแจ้งเตือน",
   "instanceAdminBadge": "ผู้ดูแลเซิร์ฟเวอร์",
@@ -1176,7 +1181,7 @@
   "requestsAppRow_other": "คำขอติดตั้งแอพ {{count}} รายการ",
   "requestsAppRowMore_other": "คำขอติดตั้งแอพ {{count}} รายการขึ้นไป",
   "requestsAppRowDescription": "ผู้ดูแลเซิร์ฟเวอร์จะตรวจสอบและติดตั้งในเซิร์ฟเวอร์ → แอพ",
-  "requestPage_view": "{{name}} ขอสิทธิในการดู “{{page}}”",
+  "requestPage_view": "{{name}} ขอสิทธิเข้าถึง “{{page}}”",
   "requestPage_comment": "{{name}} ขอสิทธิในการแสดงความคิดเห็นใน “{{page}}”",
   "requestPage_edit": "{{name}} ขอสิทธิในการแก้ไข “{{page}}”",
   "requestPage_full_access": "{{name}} ขอสิทธิเข้าถึงเต็มรูปแบบใน “{{page}}”",
@@ -1563,6 +1568,11 @@
       "settings": {
         "update": "เปลี่ยนการตั้งค่าพื้นที่ทำงานแล้ว"
       },
+      "invite_link": {
+        "enable": "เปิดลิงค์คำเชิญแล้ว",
+        "disable": "ปิดลิงค์คำเชิญแล้ว",
+        "reset": "แทนที่ลิงค์คำเชิญด้วยลิงค์ใหม่แล้ว"
+      },
       "connection_policies": {
         "update": "เปลี่ยนนโยบายการเชื่อมต่อแล้ว"
       },
@@ -1645,6 +1655,7 @@
       "revoke": "มีการเพิกถอนโทเค็นการเข้าถึงส่วนบุคคล"
     },
     "connection": {
+      "create": "เพิ่มการเชื่อมต่อแล้ว",
       "disconnect": "ลบการเชื่อมต่อออกแล้ว",
       "request": "การเปลี่ยนแปลงผ่านการเชื่อมต่อ"
     },
@@ -2222,6 +2233,7 @@
   "memberLeaveWorkspaceDesc": "การลบบัญชีของคุณออกจากพื้นที่ทำงานนี้จะตัดสิทธิเข้าถึงเนื้อหาทั้งหมด รวมถึงหน้าของคุณเอง",
   "memberLeaveConfirm": "ออกจากพื้นที่ทำงานนี้ใช่ไหม?",
   "memberLeaveDetail": "คุณจะเสียสิทธิเข้าถึงหน้าในพื้นที่ทำงานนี้ หน้าที่แชร์กับคุณโดยตรงจะยังแชร์อยู่ในฐานะผู้ใช้ชั่วคราว",
+  "guestLeaveDetail": "ทุกหน้าที่แชร์ให้คุณในพื้นที่ทำงานนี้จะไม่ถูกแชร์ให้คุณอีกต่อไป",
   "memberLeaveManaged": "องค์กรของคุณจัดการว่าผู้ใดอยู่ในพื้นที่ทำงานนี้ โปรดขอให้ผู้ดูแลระบบลบคุณออก",
   "memberLeaveAction": "ลบออก",
   "memberOwnerStays": "พื้นที่ทำงานมีเจ้าของได้เพียงคนเดียว จึงยังเปลี่ยนบทบาทหรือออกจากพื้นที่ทำงานไม่ได้",

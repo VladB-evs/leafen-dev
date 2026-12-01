@@ -1,6 +1,12 @@
 {
   "title": "Importar",
   "close": "Cerrar importación",
+  "newPageQuestion": {
+    "title": "¿Importarlo como página nueva?",
+    "body": "Los archivos no entran directamente en la página de una base de datos, así que se importan como una página nueva.",
+    "yes": "Sí, continuar",
+    "here": "Importar aquí"
+  },
   "navAria": "Fuentes de importación",
   "file": "Archivo",
   "notion": "Notion",
@@ -599,6 +605,10 @@
     "scanBlocks": "bloques {{blocks}}",
     "scanContinues": "Puedes cerrar esta ventana. Leafen sigue leyendo Notion; vuelve a abrirla para ver qué se mueve.",
     "scanFailed": "Se detuvo la lectura de Notion. Revisa la conexión y vuelve a empezar.",
+    "stopScan": "Detener el escaneo",
+    "scanStopped": "Detuviste el escaneo.",
+    "scanStoppedLead": "Para mover solo algunas páginas o bases de datos, vuelve atrás y selecciónalas: la búsqueda las encuentra por muy profundas que estén y el escaneo lee solo esas.",
+    "scanStoppedAgent": "Dile a tu agente qué páginas o bases de datos mover: volverá a empezar solo con esas y el escaneo leerá solo esas.",
     "reading": "Leyendo el borrador…",
     "draftTitle": "Importar tal cual",
     "draftLead": "Todo se importa tal como está en Notion. Revisa qué se mueve y a dónde va.",
@@ -911,6 +921,7 @@
     "findMore": "Apps que se mueven desde otras herramientas",
     "findFirst": "Apps que se mueven desde herramientas como Obsidian",
     "scanning": "Leyendo el paquete de {{name}}…",
+    "scanContinues": "Puedes cerrar esta ventana. Leafen sigue leyendo el paquete de {{name}}; vuelve a abrirlo para ver qué se mueve.",
     "scanFailed": "No se pudo leer el paquete. Vuelve a enviarlo desde la app.",
     "draftLead": "Mueve todo tal como llegó de {{name}}. Revisa qué se mueve y adónde va.",
     "filesSkipped_one": "No se pudo mover {{count}} archivo.",
@@ -921,6 +932,16 @@
     "phaseCopying_many": "copiando {{count}} archivos de {{name}}",
     "phaseCopying_other": "copiando {{count}} archivos de {{name}}",
     "phaseChangesLater": "Todo lo de la última migración finalizada ({{time}}) ya está aquí; cuando termine la lectura, solo cambiará lo que haya cambiado en {{name}}.",
+    "phaseVerifying": "Comprobándolo con {{name}}…",
+    "retryGoesOn": "Al reintentar, se sigue desde este paso y no se vuelve a leer de {{name}} nada de lo anterior.",
+    "canceledLead": "Lo que se creó hasta ahora no aparece en el espacio de trabajo. Si vuelves a importar, {{name}} se vuelve a leer desde el principio y lo que ya se movió no se duplica.",
+    "canceledAgainLead": "Lo que movieron las ejecuciones anteriores permanece en el espacio de trabajo. Las páginas y los bloques que esta ejecución ya hizo coincidir con {{name}} quedan tal como los cambió, y las páginas que estaba creando no aparecen. Si vuelves a importar, {{name}} se vuelve a leer desde el principio y lo que ya se movió no se duplica.",
+    "stages": {
+      "read": "leyendo {{name}}",
+      "rerun": "colocando y quitando los bloques movidos o eliminados en {{name}}",
+      "verify": "comprobándolo con {{name}}",
+      "finish": "terminando las plantillas y el historial de las filas"
+    },
     "failure": {
       "file": "No se pudo copiar un archivo de {{name}}. Inténtalo de nuevo; si sigue fallando, omite el archivo y vuelve a enviarlo desde la app.",
       "people": "No se pudo completar la asignación de las personas de {{name}} a los miembros. Vuelve a intentarlo desde Configuración → Importar."

@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "आयात टूलबॉक्स",
-    "description": "माइग्रेशन की योजना और रिपोर्ट के ज़रिए अन्य टूल के स्पेस और नोट्स को Leafen में स्थानांतरित करता है: Confluence, Evernote, Logseq, SiYuan और Markdown एक्सपोर्ट।",
+    "description": "माइग्रेशन की योजना और रिपोर्ट के ज़रिए दूसरे टूल के स्पेस और नोट्स को Leafen में स्थानांतरित करता है: Confluence, Evernote, Logseq, SiYuan, Obsidian वॉल्ट और Markdown एक्सपोर्ट।",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown टूल",
-          "description": "बेयर, जॉप्लिन, क्राफ़्ट या रोम का Markdown एक्सपोर्ट"
+          "description": "Obsidian वॉल्ट, या Bear, Joplin, Craft या Roam का Markdown एक्सपोर्ट"
         }
       }
     },

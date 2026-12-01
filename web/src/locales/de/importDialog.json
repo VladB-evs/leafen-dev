@@ -1,6 +1,12 @@
 {
   "title": "Importieren",
   "close": "Import schließen",
+  "newPageQuestion": {
+    "title": "Als neue Seite importieren?",
+    "body": "Dateien werden nicht direkt in die Seite einer Datenbank importiert, sondern als neue Seite angelegt.",
+    "yes": "Ja, fortfahren",
+    "here": "Hier importieren"
+  },
   "navAria": "Importquellen",
   "file": "Datei",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "{{blocks}} Blöcke",
     "scanContinues": "Du kannst dieses Fenster schließen. Leafen liest Notion weiter; öffne es erneut, um zu sehen, was übernommen wird.",
     "scanFailed": "Das Lesen von Notion wurde gestoppt. Überprüfe die Verbindung und starte erneut.",
+    "stopScan": "Scan anhalten",
+    "scanStopped": "Du hast den Scan gestoppt.",
+    "scanStoppedLead": "Wenn du nur einige Seiten oder Datenbanken verschieben möchtest, geh zurück und wähle sie aus: Die Suche findet sie, egal wie tief sie liegen, und der Scan liest nur diese.",
+    "scanStoppedAgent": "Sag deinem Agent, welche Seiten oder Datenbanken verschoben werden sollen: Er beginnt erneut nur mit diesen, und der Scan liest nur sie.",
     "reading": "Entwurf wird gelesen …",
     "draftTitle": "Unverändert importieren",
     "draftLead": "Alles wird so importiert, wie es in Notion ist. Prüfe, was verschoben wird und wohin es kommt.",
@@ -802,6 +812,7 @@
     "findMore": "Apps, die aus anderen Tools umziehen",
     "findFirst": "Apps, die aus Tools wie Obsidian umziehen",
     "scanning": "{{name}}-Bundle wird gelesen …",
+    "scanContinues": "Du kannst dieses Fenster schließen. Leafen liest das Paket {{name}} weiter; öffne es erneut, um zu sehen, was verschoben wird.",
     "scanFailed": "Das Lesen des Bundles wurde gestoppt. Sende es erneut aus der App.",
     "draftLead": "Verschiebt alles so, wie es aus {{name}} kam. Prüfe, was verschoben wird und wohin.",
     "filesSkipped_one": "{{count}} Datei konnte nicht verschoben werden.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "{{count}} Datei aus {{name}} wird kopiert",
     "phaseCopying_other": "{{count}} Dateien aus {{name}} werden kopiert",
     "phaseChangesLater": "Alles aus der letzten abgeschlossenen Übertragung ({{time}}) ist hier; wenn das Lesen endet, ändert sich nur noch, was sich in {{name}} geändert hat.",
+    "phaseVerifying": "Wird mit {{name}} abgeglichen …",
+    "retryGoesOn": "Ein erneuter Versuch setzt bei diesem Schritt fort, und nichts davor wird erneut aus {{name}} gelesen.",
+    "canceledLead": "Was bisher erstellt wurde, erscheint nicht im Workspace. Ein erneuter Import liest {{name}} wieder von Anfang an und erstellt bereits Verschobenes nicht doppelt.",
+    "canceledAgainLead": "Was frühere Läufe verschoben haben, bleibt im Workspace. Seiten und Blöcke, die dieser Lauf bereits an {{name}} angeglichen hat, bleiben so, wie er sie geändert hat, und die Seiten, die er gerade erstellt hat, erscheinen nicht. Ein erneuter Import liest {{name}} wieder von Anfang an und erstellt bereits Verschobenes nicht doppelt.",
+    "stages": {
+      "read": "Lesen von {{name}}",
+      "rerun": "Setzen und Entfernen der in {{name}} verschobenen oder gelöschten Blöcke",
+      "verify": "Abgleich mit {{name}}",
+      "finish": "Abschluss von Vorlagen und Zeilenverlauf"
+    },
     "failure": {
       "file": "Eine Datei aus {{name}} konnte nicht kopiert werden. Versuche es erneut; wenn es weiter fehlschlägt, lass die Datei aus und sende sie erneut aus der App.",
       "people": "Die Zuordnung der Personen von {{name}} zu Mitgliedern wurde gestoppt. Versuche es erneut unter Einstellungen → Import."

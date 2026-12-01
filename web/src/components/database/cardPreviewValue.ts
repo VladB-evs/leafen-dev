@@ -5,7 +5,7 @@ import { fileAttachmentAddress, firstImageAttachment } from "./files";
 import {
   CARD_PREVIEW_NONE,
   CARD_PREVIEW_PAGE,
-  CARD_PREVIEW_PAGE_CONTENT,
+  cardPreviewContentRead,
   cardPreviewMode,
 } from "./cardPreviewModePolicy";
 
@@ -30,7 +30,7 @@ function isDisplayableCover(value: string) {
 export function cardCoverValue(row: Page, props: DbProperty[], coverProperty?: string) {
   const mode = cardPreviewMode(coverProperty);
   if (mode === CARD_PREVIEW_NONE) return "";
-  if (mode === CARD_PREVIEW_PAGE_CONTENT) return "";
+  if (cardPreviewContentRead(mode)) return "";
   if (mode === CARD_PREVIEW_PAGE) return isDisplayableCover(row.cover ?? "") ? (row.cover ?? "") : "";
   const prop = props.find((item) => item.id === mode);
   if (!prop) return "";

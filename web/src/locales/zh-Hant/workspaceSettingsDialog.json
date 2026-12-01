@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "要求記錄保留期限已變更（天）",
   "auditRequestLogSuccessfulUpdate": "要求記錄的成功要求已變更",
   "auditReadLogUpdate": "讀取記錄已開啟或關閉",
+  "auditBackupsUpdate": "已開啟或關閉排程備份",
+  "auditBackupPlaceUpdate": "備份位置已變更",
+  "auditBackupScheduleUpdate": "備份排程已變更（間隔 · 保留份數）",
+  "auditBackupPasswordUpdate": "備份密碼已設定或移除",
   "auditSignInReturnUpdate": "登入重新導向 URI 已變更",
   "auditGitInstall": "在 Git 伺服器上安裝 git",
   "auditDetailChange": "已變更：{{value}}",
@@ -179,6 +183,7 @@
   "workspaceNameLeave": "新名稱尚未儲存。要儲存嗎？",
   "workspaceNameLeaveSave": "是",
   "workspaceNameLeaveDiscard": "否",
+  "workspaceUrlLeave": "新的工作空間網址尚未儲存。要儲存嗎？",
   "workspaceNameHint_other": "工作空間名稱最多可有 {{count}} 個字元",
   "workspaceIconHint": "使用圖片或表情符號，會顯示在側邊欄和通知中。",
   "instanceAdminBadge": "伺服器管理員",
@@ -1176,7 +1181,7 @@
   "requestsAppRow_other": "{{count}} 個應用程式安裝要求",
   "requestsAppRowMore_other": "{{count}} 個以上應用程式安裝要求",
   "requestsAppRowDescription": "伺服器管理員會在伺服器 → 應用程式審核並安裝。",
-  "requestPage_view": "{{name}} 已申請「{{page}}」的檢視權限",
+  "requestPage_view": "{{name}} 要求「{{page}}」的存取權限",
   "requestPage_comment": "{{name}} 已申請「{{page}}」的留言權限",
   "requestPage_edit": "{{name}} 已申請「{{page}}」的編輯權限",
   "requestPage_full_access": "{{name}} 已申請「{{page}}」的全部權限",
@@ -1563,6 +1568,11 @@
       "settings": {
         "update": "工作空間設定已變更"
       },
+      "invite_link": {
+        "enable": "已開啟邀請連結",
+        "disable": "已關閉邀請連結",
+        "reset": "邀請連結已替換為新連結"
+      },
       "connection_policies": {
         "update": "連接政策已變更"
       },
@@ -1645,6 +1655,7 @@
       "revoke": "已撤銷個人存取權杖"
     },
     "connection": {
+      "create": "已新增連接",
       "disconnect": "連接已移除",
       "request": "透過連接變更"
     },
@@ -2222,6 +2233,7 @@
   "memberLeaveWorkspaceDesc": "從此工作空間移除你的帳號後，你將無法再存取其內容，包括你自己的頁面。",
   "memberLeaveConfirm": "確定要將自己從此工作空間移除嗎？",
   "memberLeaveDetail": "你將失去此工作空間頁面的存取權限。直接與你分享的頁面仍會保持分享，你會以訪客身分保留。",
+  "guestLeaveDetail": "此工作空間與你共用的所有頁面將不再與你共用。",
   "memberLeaveManaged": "你的組織管理此工作空間的成員。請要求管理員將你移除。",
   "memberLeaveAction": "移除",
   "memberOwnerStays": "每個工作空間只有一位擁有者，因此你目前無法卸任或離開。",

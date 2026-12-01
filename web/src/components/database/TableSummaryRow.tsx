@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { GraphProperty, GraphRow } from "@/contentGraph";
 import type { DbProperty, Page } from "@/lib/types";
@@ -11,6 +11,8 @@ import { galleryPresentationProperty } from "./galleryViewModel";
 import { TableCalculationMenu } from "./TableCalculationMenu";
 import { tableCalculation, tableCalculationResult, type TableCalculation } from "./tableCalculationModel";
 import { tableRowPage } from "./TableGrid";
+import type { TableProjectedRow } from "./tableGridLines";
+import type { TableGroup } from "./tableViewModel";
 import styles from "./databaseSheet";
 import { tableTrackColumns, withNewColumnCell } from "./tableNewColumn";
 
@@ -138,3 +140,48 @@ export function TableSummaryRow({
     </div>
   );
 }
+
+/**
+ * A grouped table's calculations, each group's under its own rows: the rows
+ * it holds, with their sub-items where the table nests them (folded ones
+ * too, as the table's foot counts them), each once. None where the table
+ * isn't grouped or has no calculation, so it draws no line for them.
+ */
+export function useGroupSummaries(
+  groups: readonly TableGroup<TableProjectedRow>[] | null, rows: readonly GraphRow[], nested: boolean, properties: readonly GraphProperty[],
+  calculations: Readonly<Record<string, unknown>>, summaryOf: (counted: readonly GraphRow[]) => ReactNode,
+) {
+  const counted = useMemo((): ReadonlyMap<string, readonly GraphRow[]> => {
+    const byGroup = new Map<string, readonly GraphRow[]>();
+    if (!groups) return byGroup;
+    const children = new Map<string, GraphRow[]>();
+    for (const row of nested ? rows : []) {
+      if (!row.subitemParentId) continue;
+      const under = children.get(row.subitemParentId);
+      if (under) under.push(row); else children.set(row.subitemParentId, [row]);
+    }
+    for (const group of groups) {
+      const held = new Map<string, GraphRow>();
+      const hold = (row: GraphRow) => {
+        if (held.has(row.id)) return;
+        held.set(row.id, row);
+        children.get(row.id)?.forEach(hold);
+      };
+      group.rows.forEach(({ row }) => hold(row.row));
+      byGroup.set(group.key, [...held.values()]);
+    }
+    return byGroup;
+  }, [groups, nested, rows]);
+  // Groups the table did not show a moment ago (another view's, just switched
+  // to) get their calculations a frame later, an empty line of the same height
+  // first, so the press that shows them draws only its rows; a group shown
+  // before draws them at once, their counting deferred as the foot's is.
+  const shown = useDeferredValue(counted, NO_GROUP_COUNTS);
+  const latest = useRef(summaryOf);
+  latest.current = summaryOf;
+  const draw = useCallback((groupKey: string) => shown.has(groupKey)
+    ? latest.current(counted.get(groupKey) ?? []) : <div className={styles.tableSummary} aria-hidden="true" />, [counted, shown]);
+  return groups && properties.some((property) => tableCalculation(calculations[property.id])) ? draw : undefined;
+}
+
+const NO_GROUP_COUNTS: ReadonlyMap<string, readonly GraphRow[]> = new Map();

@@ -232,6 +232,9 @@ func issueNotionOAuthAuthorizationCode(event *core.RequestEvent) error {
 			}).Execute(); err != nil {
 				return err
 			}
+			if err := recordConnectionAddedAudit(txApp, []string{input.WorkspaceID}, user.Id, newGrantID, connectionAddedKindNotionAPI, client.Name, now); err != nil {
+				return err
+			}
 		} else {
 			if _, err := txApp.DB().NewQuery(`
 				DELETE FROM {{leafen_notion_oauth_authorization_codes}} WHERE [[grant_id]]={:grantId}

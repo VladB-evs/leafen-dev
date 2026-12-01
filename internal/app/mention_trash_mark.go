@@ -16,9 +16,11 @@ import (
 // database's "휴지통으로 이동한 사용자", a data source's "삭제한 사용자"). Its
 // mark is the trash's own record of the move: a database's block gone from
 // its page by who deleted it (leafen_deleted_databases, or the recoverable
-// trash of its block), else the page in the trash holding it, itself or the
-// nearest above it (loadPageTrashEffects) — by its row's mover for a database
-// page, by its last editor for another page, as its trash banner names them
+// trash of its block), a data source sent there alone by its own record
+// (database_source_trash_in_place_record.go), else the page in the trash
+// holding it, itself or the nearest above it (loadPageTrashEffects) — by who
+// sent a database page there, its row or its source (pageTrashedByOrSourceSQL),
+// by its last editor for another page, as its trash banner names them
 // (PageTrashBanner.tsx); a database page that went there with its database
 // by its database's mark. A page's preview carries it (readPagePreview),
 // which a mention of a page the reader's list lacks, a database page's, reads.
@@ -57,6 +59,29 @@ func databaseMentionTrashMarkOf(app core.App, containerID, pageID string) (menti
 	return pageTrashMarkOf(app, pageID)
 }
 
+// dataSourceMentionTrashMarkOf is the mark of a data source in the trash: by
+// its own record when sent there alone, else by its database's.
+func dataSourceMentionTrashMarkOf(app core.App, dataSourceID, containerID, pageID string, alone bool) (mentionTrashMark, error) {
+	if !alone {
+		return databaseMentionTrashMarkOf(app, containerID, pageID)
+	}
+	kept := struct {
+		At int64  `db:"at"`
+		By string `db:"by"`
+	}{}
+	err := app.DB().NewQuery(`
+		SELECT [[deleted_at]] AS [[at]], [[deleted_by]] AS [[by]] FROM {{leafen_data_source_trash_in_place}}
+		WHERE [[data_source_id]] = {:id}
+	`).Bind(dbx.Params{"id": dataSourceID}).One(&kept)
+	if errors.Is(err, sql.ErrNoRows) {
+		return mentionTrashMark{}, nil
+	}
+	if err != nil {
+		return mentionTrashMark{}, err
+	}
+	return mentionTrashMark{At: time.UnixMilli(kept.At).UTC().Format(time.RFC3339Nano), By: kept.By}, nil
+}
+
 // pageTrashMarkOf is the mark of a page in the trash, itself or under a page
 // there; none for a page out of it.
 func pageTrashMarkOf(app core.App, pageID string) (mentionTrashMark, error) {
@@ -88,7 +113,7 @@ func pageMentionTrashOf(app core.App, pageID string) (bool, mentionTrashMark, er
 		RowTrashed bool   `db:"row_trashed"`
 	}{}
 	err = app.DB().NewQuery(`
-		SELECT COALESCE([[row_trash]].[[trashed_by]], [[page]].[[last_edited_by]]) AS [[by]], [[page]].[[data_source_id]],
+		SELECT ` + pageTrashedByOrSourceSQL("[[page]]") + ` AS [[by]], [[page]].[[data_source_id]],
 			[[row_trash]].[[row_id]] IS NOT NULL AS [[row_trashed]]
 		FROM {{leafen_pages}} [[page]]
 		LEFT JOIN {{leafen_database_row_trash}} [[row_trash]] ON [[row_trash]].[[row_id]] = [[page]].[[id]]
@@ -103,9 +128,12 @@ func pageMentionTrashOf(app core.App, pageID string) (bool, mentionTrashMark, er
 		if err != nil {
 			return true, mentionTrashMark{}, err
 		}
+		// One whose source went there alone, its database not, by its own.
 		if held && holderID != effect.RootID {
 			mark, err := databaseMentionTrashMarkOf(app, containerID, holderID)
-			return true, mark, err
+			if err != nil || mark != (mentionTrashMark{}) {
+				return true, mark, err
+			}
 		}
 	}
 	return true, mentionTrashMark{At: effect.TrashedAt, By: root.By}, nil

@@ -80,8 +80,13 @@ func revertPageHistoryVersion(
 ) (pageHistoryRevertResponse, error) {
 	requestHash := pageHistoryRevertRequestHash(pageID, versionID, input.BaseRevision, input.Connection, input.Through)
 	response := pageHistoryRevertResponse{Kept: []pageHistoryRevertKept{}}
-	// A repeated request answers as the first did.
+	// A repeated request answers as the first did, and goes on with one its
+	// page's change left unfinished (page_history_revert_finish.go).
 	if existing, err := loadPageHistoryRestoreReceipt(app, actorID, input.RequestID); err == nil {
+		if existing.PageID == pageID && existing.RestoredVersionID == versionID &&
+			existing.RequestHash == pageHistoryRevertUnfinished(requestHash) {
+			return ygo.resumePageHistoryRevert(ctx, actorID, pageID, versionID, input, requestHash)
+		}
 		if existing.PageID != pageID || existing.RequestHash != requestHash || existing.RestoredVersionID != versionID {
 			return response, errPageHistoryRequestReused
 		}
@@ -106,49 +111,17 @@ func revertPageHistoryVersion(
 
 	var plan pageHistoryRevertPlan
 	makePlan := func(txApp core.App) error {
-		target, err := loadPageHistoryVersion(txApp, pageID, versionID)
-		if pageHistoryVersionMissing(err) {
-			return errPageHistoryVersionMissing
-		}
+		target, err := loadPageHistoryRevertTarget(txApp, pageID, versionID, input)
 		if err != nil {
 			return err
 		}
-		if input.Connection && target.ConnectionID == "" {
-			return errPageHistoryRevertInvalid
-		}
-		frontier, err := pageHistorySnapshotFrontier(txApp, pageID)
-		if err != nil {
+		if frontier, err := pageHistorySnapshotFrontier(txApp, pageID); err != nil {
 			return err
-		}
-		if frontier != input.BaseRevision {
+		} else if frontier != input.BaseRevision {
 			return errPageHistoryRevisionChanged
 		}
-		// The version that made the page made the page itself, which stays,
-		// as a page a connection made stays in its parent's history; what
-		// the connection changed after it is reverted (2026-11-06: an
-		// agent's new page offered its changes' revert, and it failed).
-		from := target.VersionCursor
-		start, err := pageHistoryStartCursor(txApp, pageID)
-		if err != nil {
-			return err
-		}
-		made := from <= start
-		if made {
-			from = start + 1
-		}
-		if from > frontier {
-			plan = pageHistoryRevertPlan{
-				Blocks: map[string]pageHistoryRevertBlock{}, Moved: map[string]bool{}, Fields: map[string]json.RawMessage{},
-			}
-		} else if picks, pickErr := pageHistoryRevertPicks(txApp, pageID, target, input); pickErr != nil {
-			return pickErr
-		} else if plan, err = planPageHistoryRevert(txApp, pageID, from, frontier, picks); err != nil {
-			return err
-		}
-		if made {
-			plan.Kept = append(plan.Kept, pageHistoryRevertKept{BlockID: pageID, Reason: pageHistoryRevertPageBlock})
-		}
-		return planPageHistoryRevertLinkedBlocks(txApp, pageID, &plan)
+		plan, err = planPageHistoryRevertAt(txApp, pageID, target, input)
+		return err
 	}
 	finish := func(txApp core.App, authorization pageAuthorization) error {
 		if err := revertPageHistoryFields(txApp, authorization, actorID, &plan); err != nil {
@@ -158,19 +131,17 @@ func revertPageHistoryVersion(
 		if err != nil {
 			return err
 		}
+		// Unfinished until the steps after it are done.
 		if err := storePageHistoryRevertReceipt(txApp, actorID, authorization.Workspace.WorkspaceID, pageID, versionID,
-			input.RequestID, requestHash, revision); err != nil {
+			input.RequestID, pageHistoryRevertUnfinished(requestHash), revision); err != nil {
 			return err
 		}
 		page, err := txApp.FindRecordById(pagesCollection, pageID)
 		if err != nil {
 			return err
 		}
-		if response.Page, err = pageRecordResponseWithWiki(txApp, page); err != nil {
-			return err
-		}
-		response.Receipt = pageHistoryReceiptAt(input.RequestID, versionID, revision, false)
-		return nil
+		response.Page, err = pageRecordResponseWithWiki(txApp, page)
+		return err
 	}
 
 	explicitStarts := map[string]struct{}{}
@@ -218,21 +189,8 @@ func revertPageHistoryVersion(
 	if err != nil {
 		return pageHistoryRevertResponse{}, err
 	}
-	// The content change records its version as it commits, after the rest.
-	if revision, err := settlePageHistoryRevertReceipt(app, actorID, pageID, input.RequestID); err == nil {
-		response.Receipt = pageHistoryReceiptAt(input.RequestID, versionID, revision, false)
-	}
-	rows, err := ygo.revertPageHistoryRows(ctx, actorID, pageID, input.RequestID, &plan)
-	if err != nil {
-		return pageHistoryRevertResponse{}, err
-	}
-	values, err := ygo.revertDatabaseRowPageValues(ctx, actorID, pageID, input.RequestID, plan.RowValues)
-	if err != nil {
-		return pageHistoryRevertResponse{}, err
-	}
-	response.Reverted = len(plan.Blocks) + len(plan.Fields) + rows + values
-	response.Kept = append(response.Kept, plan.Kept...)
-	return response, nil
+	// Its databases' rows and a database page's own values, then its receipt.
+	return ygo.finishPageHistoryRevert(ctx, actorID, pageID, versionID, input.RequestID, requestHash, &plan, response)
 }
 
 func revertOnlyPageMaking(
@@ -468,10 +426,12 @@ func pageHistoryRevertGraphBlock(id string, target pageHistoryRevertBlock) *grap
 func revertPageHistoryFields(
 	app core.App, authorization pageAuthorization, actorID string, plan *pageHistoryRevertPlan,
 ) error {
+	page := authorization.Page
+	row := isDatabaseRowPageRecord(page)
+	takePageHistoryRevertRowValues(plan, row)
 	if len(plan.Fields) == 0 {
 		return nil
 	}
-	page := authorization.Page
 	state, err := pageHistoryPageStateFor(app, page)
 	if err != nil {
 		return err
@@ -480,31 +440,12 @@ func revertPageHistoryFields(
 	if err != nil {
 		return err
 	}
-	row := isDatabaseRowPageRecord(page)
-	names := make([]string, 0, len(plan.Fields))
-	for name := range plan.Fields {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		if propertyID, value := strings.CutPrefix(name, "values."); value || (row && name == "title") {
-			if value {
-				if plan.RowValues == nil {
-					plan.RowValues = map[string]json.RawMessage{}
-				}
-				plan.RowValues[propertyID] = plan.Fields[name]
-			}
-			delete(plan.Fields, name)
-			continue
-		}
-		if value := plan.Fields[name]; len(value) == 0 {
+	for name, value := range plan.Fields {
+		if len(value) == 0 {
 			delete(fields, name)
 		} else {
 			fields[name] = value
 		}
-	}
-	if len(plan.Fields) == 0 {
-		return nil
 	}
 	encoded, err := json.Marshal(fields)
 	if err != nil {

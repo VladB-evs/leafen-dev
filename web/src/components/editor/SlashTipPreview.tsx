@@ -83,15 +83,35 @@ function view(key: string) {
     case "inline_database_gallery":
       return <span className={styles.gallery}>{Array.from({ length: 4 }, (_, index) => <span key={index}>{card(bar(60))}</span>)}</span>;
     case "inline_database_list":
-      return <span className={styles.rows}>{[70, 55, 80].map((width, index) => <span key={index} className={styles.row}><span className={styles.marker}>▫</span>{bar(width)}<span className={styles.pill} /></span>)}</span>;
+      return <span className={styles.rows}>
+      {[70, 55, 80].map((width,
+        index) => <span key={index} className={styles.row}>
+          <span className={styles.marker}>▫</span>
+          {bar(width)}
+          <span className={styles.pill} />
+        </span>)}
+      </span>;
     case "inline_database_feed":
-      return <span className={styles.rows}>{[0, 1].map((index) => <span key={index}>{card(<><span className={styles.row}><span className={styles.dot} />{bar(50, styles.strong)}</span>{text(90)}</>)}</span>)}</span>;
+      return <span className={styles.rows}>
+      {[0, 1].map((index) =>
+        <span key={index}>
+        {card(<><span className={styles.row}><span className={styles.dot} />{bar(50, styles.strong)}</span>{text(90)}</>)}
+        </span>)}
+      </span>;
     case "inline_database_dashboard":
-      return <span className={styles.gallery}><span>{card(<span className={styles.number}>7</span>)}</span><span>{card(chart("chart_bar"))}</span><span>{card(chart("chart_line"))}</span><span>{card(text(80, 60))}</span></span>;
+      return <span className={styles.gallery}>
+        <span>{card(<span className={styles.number}>7</span>)}</span>
+        <span>{card(chart("chart_bar"))}</span>
+        <span>{card(chart("chart_line"))}</span>
+        <span>{card(text(80, 60))}</span>
+      </span>;
     case "inline_database_calendar":
       return <>{grid(7, 4, styles.calendar)}</>;
     case "inline_database_timeline":
-      return <span className={styles.rows}>{[[0, 45], [25, 50], [50, 40], [15, 30]].map(([left, width], index) => <span key={index} className={styles.row}>{bar(width, styles.accent, { marginInlineStart: `${left}%` })}</span>)}</span>;
+      return <span className={styles.rows}>
+      {[[0, 45], [25, 50], [50, 40], [15, 30]].map(([left, width],
+        index) => <span key={index} className={styles.row}>{bar(width, styles.accent, { marginInlineStart: `${left}%` })}</span>)}
+      </span>;
     case "inline_database_map":
       return <span className={styles.map}><span className={styles.pin} /></span>;
     case "inline_database_form":

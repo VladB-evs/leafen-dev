@@ -42,7 +42,9 @@ export function AuthenticatedPageEditor({
     addGraphProperty, applyConfiguredFormView, boardAdapter, collaboration, databaseViewAdapter, editorActions, editorBridge, formService,
     graphCanEdit, graphCanSuggest, graphLoading, graphUnavailable, mentionSnapshot, pendingToolbarDataSourceIds, tableAdapter, timelineAdapter,
   } = body;
-  const pageLocked = pageLockHoldsBody(page, lockedForMe, onlyBlockId && onlyBlockId === inlineDatabaseBlockId ? onlyBlockId : undefined), writable = !pageTrashRoot(page, pageLookup(pages)) && graphCanEdit, editable = writable && !pageLocked;
+  const pageLocked = pageLockHoldsBody(page, lockedForMe,
+    onlyBlockId && onlyBlockId === inlineDatabaseBlockId ? onlyBlockId : undefined),
+    writable = !pageTrashRoot(page, pageLookup(pages)) && graphCanEdit, editable = writable && !pageLocked;
   const readOnly = !editable || suggesting.active;
   const lock = databasePageLock(page, graphCanEdit);
   const loading = graphLoading || collaboration.status === "loading";

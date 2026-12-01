@@ -33,13 +33,17 @@
 // has read the ZIP (TestExportBatchImport), and a Notion workspace read
 // through Notion's API from a made-up one the test serves itself
 // (TestNotionAPIImport), with nothing asked of Notion; that one serves on
-// the first port LEAFEN_SMOKE_EXTRA_PORTS names, or on a free one.
+// the first port LEAFEN_SMOKE_EXTRA_PORTS names, or on a free one. A CSV's
+// rows go into a database an agent has in one call, by either route, its
+// columns paired with the properties by their headers (TestCSVIntoDatabase).
 //
 // Who may do what is walked the same way (TestPermissionsAndSharing,
 // TestRouteClasses): what a page's owner, the people it is shared with, a
 // guest and someone outside its workspace may read and change, public web
 // links, teamspaces, the class each API route has, and an agent's key held
-// to the rights of the person who connected it. So is a new server's first
+// to the rights of the person who connected it; and who may bring a CSV's
+// rows into a database through the import routes, as they may add rows to
+// it (TestImportsIntoADatabase). So is a new server's first
 // setup — by name from its own network, by the setup code from outside — and
 // an administrator getting back in once every sign-in is gone
 // (TestFirstSetup, TestAdministratorGetsBackIn).

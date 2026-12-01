@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useDataSourceHasUniqueId, type UniqueIdSource } from "@/lib/databaseUniqueIdState";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
 import type { PropertyType } from "@/lib/types";
 import { BuiltInIconGlyph } from "../page/PageIcon";
@@ -9,7 +8,8 @@ import { propertyNameButtonClass, PropertyTypeIcon } from "./PropertyTypeIcon";
 import { PropertyTypeMenu } from "./PropertyTypeChoices";
 import type { TypeListNameKeys } from "./PropertyTypeHeadedList";
 import { propertyTypeLabel } from "./propertyTypes";
-import { ROW_PAGE_ADD_PROPERTY_TYPES } from "./tableAddPropertyModel";
+import { useNewPropertyTypeRule } from "./newPropertyTypeRule";
+import { ROW_PAGE_ADD_PROPERTY_TYPES, type NewPropertySource } from "./tableAddPropertyModel";
 import styles from "./databaseSheet";
 import menuStyles from "./TablePropertyMenu.module.css";
 import own from "./DatabaseNewPropertyScreen.module.css";
@@ -39,8 +39,8 @@ export type NewPropertyChoice = { type: PropertyType; name: string; icon?: strin
  * page's "속성 추가" whose keys would go to the types' search (newPropertyOpening).
  */
 export function DatabaseNewPropertyScreen({ idSource, onMake }: {
-  /** The data source, whose ID property dims "ID". */
-  idSource: UniqueIdSource;
+  /** The data source, whose ID property dims "ID" and Verification leaves it out (useNewPropertyTypeRule). */
+  idSource: NewPropertySource;
   onMake(choice: NewPropertyChoice): void;
 }) {
   const { t } = useTranslation(["tableView", "rowProperties"]);
@@ -50,10 +50,10 @@ export function DatabaseNewPropertyScreen({ idSource, onMake }: {
   const nameRef = useRef<HTMLInputElement>(null);
   const typeKeys = useRef<TypeListNameKeys | null>(null);
   useEffect(() => markNewPropertyOpened(), []);
-  const idDimmed = useDataSourceHasUniqueId(idSource.dataSourceId, idSource.has, true);
-  const choices = useMemo(() => ROW_PAGE_ADD_PROPERTY_TYPES.map((type) => ({
-    type, label: propertyTypeLabel(type), ...(type === "unique_id" && idDimmed ? { disabled: true } : {}),
-  })), [idDimmed]);
+  const { idDimmed, leftOut } = useNewPropertyTypeRule(idSource, true);
+  const choices = useMemo(() => ROW_PAGE_ADD_PROPERTY_TYPES.filter((type) => !leftOut.includes(type)).map((type) => ({
+    type, label: propertyTypeLabel(type), ...(type === "unique_id" && idDimmed ? { disabled: true, dimmed: idDimmed } : {}),
+  })), [idDimmed, leftOut]);
   const chosenIcon = icon ? parseNativeIconValue(icon) : undefined;
   const make = (type: PropertyType) => onMake({ type, name, ...(icon ? { icon } : {}) });
   function closeIconPicker() {

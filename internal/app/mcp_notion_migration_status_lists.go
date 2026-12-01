@@ -83,11 +83,17 @@ func notionMigrationVerifyAnswered(verify notionMigrationVerify) notionMigration
 }
 
 // notionMigrationAnswered is a migration as an agent's answer carries it: its
-// run report's reported properties with their counts and without their row
+// status where the whole move is — the scan's until it is scanned, then its
+// run's, as runState says it (2026-12-01: a move done and checked said status
+// "scanned" beside runState "done", and was taken for one not run) —, its run
+// report's reported properties with their counts and without their row
 // values (a computed property's definition stays), and its check as
 // notionMigrationVerifyAnswered gives it. The migration itself is left as it
 // is.
 func notionMigrationAnswered(migration notionMigration) notionMigration {
+	if migration.Status == notionMigrationStatusScanned && migration.RunState != "" {
+		migration.Status = migration.RunState
+	}
 	if len(migration.RunReport.Reported) > 0 {
 		reported := make([]notionMigrationReportedProperty, 0, len(migration.RunReport.Reported))
 		for _, property := range migration.RunReport.Reported {

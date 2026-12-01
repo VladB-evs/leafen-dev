@@ -89,15 +89,19 @@ function shiftedClampedUtcDay(value, count, unit) {
 
 /**
  * The days a relative value covers, from `start` up to but not including
- * `end`, as Notion's (seen 2026-10-01): "이번" is the calendar day, week
- * (from Sunday), month or year holding today; "지난 N" runs from N units
- * before today to today and "다음 N" from today to N units after, both ends
+ * `end`, as Notion's (seen 2026-10-01): "이번" is the calendar day, week,
+ * month or year holding today, a week from the day the reader's weeks start
+ * on — Sunday, or Monday where they start their weeks on Monday (seen
+ * 2026-12-01 in two tabs: with it on, "이번 주" on a Tuesday kept Monday to
+ * Sunday, in its calendar and its rows); "지난 N" runs from N units before
+ * today to today and "다음 N" from today to N units after, both ends
  * included.
  *
  * @param {Date} today
  * @param {{ direction: "past" | "next" | "this", count?: number, unit: "day" | "week" | "month" | "year" }} value
+ * @param {0 | 1} [weekStart]
  */
-function relativeDateValueInterval(today, value) {
+function relativeDateValueInterval(today, value, weekStart = 0) {
   const dayAfter = (/** @type {Date} */ day) => shiftedClampedUtcDay(day, 1, "day");
   if (value.direction === "past") {
     return [shiftedClampedUtcDay(today, -value.count, value.unit), dayAfter(today)];
@@ -108,7 +112,7 @@ function relativeDateValueInterval(today, value) {
 
   const start = utcDay(today);
   if (value.unit === "week") {
-    start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+    start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() - weekStart + 7) % 7));
   } else if (value.unit === "month") {
     start.setUTCDate(1);
   } else if (value.unit === "year") {
@@ -140,8 +144,9 @@ export const FIXED_RELATIVE_DATE_FILTER_VALUES = Object.freeze({
  * @param {unknown} operator
  * @param {unknown} referenceDay
  * @param {unknown} [filterValue]
+ * @param {0 | 1} [weekStart]
  */
-export function relativeDateFilterMatches(actualDay, operator, referenceDay, filterValue) {
+export function relativeDateFilterMatches(actualDay, operator, referenceDay, filterValue, weekStart = 0) {
   if (
     !isIsoCalendarDay(actualDay)
     || !isIsoCalendarDay(referenceDay)
@@ -155,7 +160,7 @@ export function relativeDateFilterMatches(actualDay, operator, referenceDay, fil
   if (!isRelativeDateFilterValue(value)) return false;
 
   const actual = new Date(`${actualDay}T00:00:00.000Z`).getTime();
-  const [start, end] = relativeDateValueInterval(new Date(`${referenceDay}T00:00:00.000Z`), value);
+  const [start, end] = relativeDateValueInterval(new Date(`${referenceDay}T00:00:00.000Z`), value, weekStart);
   if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return false;
   return actual >= start.getTime() && actual < end.getTime();
 }
@@ -167,15 +172,16 @@ export function relativeDateFilterMatches(actualDay, operator, referenceDay, fil
  * @param {unknown} operator
  * @param {unknown} referenceDay
  * @param {unknown} [filterValue]
+ * @param {0 | 1} [weekStart]
  * @returns {{ start: string, end: string } | null}
  */
-export function relativeDateFilterDays(operator, referenceDay, filterValue) {
+export function relativeDateFilterDays(operator, referenceDay, filterValue, weekStart = 0) {
   if (!isIsoCalendarDay(referenceDay) || !isRelativeDateFilterOperator(operator)) return null;
   const value = operator === RELATIVE_DATE_FILTER_OPERATOR
     ? filterValue
     : FIXED_RELATIVE_DATE_FILTER_VALUES[/** @type {keyof typeof FIXED_RELATIVE_DATE_FILTER_VALUES} */ (operator)];
   if (!isRelativeDateFilterValue(value)) return null;
-  const [start, end] = relativeDateValueInterval(new Date(`${referenceDay}T00:00:00.000Z`), value);
+  const [start, end] = relativeDateValueInterval(new Date(`${referenceDay}T00:00:00.000Z`), value, weekStart);
   if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return null;
   const last = shiftedClampedUtcDay(end, -1, "day");
   return { start: start.toISOString().slice(0, 10), end: last.toISOString().slice(0, 10) };

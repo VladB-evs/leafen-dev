@@ -95,7 +95,8 @@ type notionMentionedDatabase struct {
 }
 
 // loadNotionMentionedDatabase finds a source database by its own ID, in the
-// trash or out of it; false for one neither holds.
+// trash or out of it; false for one neither holds, and for one deleted for
+// good from the trash, in its 30 days (database_mention_held.go).
 func loadNotionMentionedDatabase(app core.App, containerID string) (notionMentionedDatabase, bool, error) {
 	found := []notionMentionedDatabase{}
 	err := app.DB().NewQuery(`
@@ -109,9 +110,10 @@ func loadNotionMentionedDatabase(app core.App, containerID string) (notionMentio
 				SELECT 1 FROM {{leafen_database_container_sources}} AS [[membership]]
 				WHERE [[membership]].[[container_id]] = [[container]].[[id]]
 			)
+			AND NOT ` + databaseHeldSQL("[[container]].[[id]]") + `
 		UNION ALL
 		SELECT [[owner]], [[workspace_id]], [[page_id]], 1 AS [[trashed]]
-		FROM {{leafen_deleted_databases}} WHERE [[block_id]] = {:id}
+		FROM {{leafen_deleted_databases}} WHERE [[block_id]] = {:id} AND NOT ` + deletionHeldSQL("{:id}") + `
 		LIMIT 1
 	`).Bind(dbx.Params{"id": containerID}).All(&found)
 	if err != nil || len(found) == 0 {

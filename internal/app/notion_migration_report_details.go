@@ -24,6 +24,11 @@ type notionMigrationReportDetails struct {
 	// changed and left as it was (notion_migration_report_counts.go).
 	Counts notionMigrationRunCounts
 	Tally  *notionMigrationRunTally
+	// What the run's plan brings of the scan, as its check counts it, and
+	// what a first run left in Notion, made there after the scan
+	// (notion_migration_after_scan.go).
+	Expected  *notionMigrationPlanCounts
+	AfterScan []notionMigrationAfterScanItem
 	// The imported forms that came without questions, by why
 	// (notion_migration_report_forms.go).
 	Forms notionMigrationReportForms
@@ -48,6 +53,9 @@ type notionMigrationReportDetails struct {
 	// The resolved discussions Notion's API didn't give, as a reading of
 	// the person's Notion counted them (notion_migration_comment_discussions.go).
 	Resolved notionMigrationResolvedLeft
+	// The pages whose own comments came each as a thread of its own
+	// (notion_migration_comment_threads.go).
+	PageThreads int
 }
 
 func loadNotionMigrationReportDetails(app core.App, jobID, migrationID string) (notionMigrationReportDetails, error) {
@@ -65,6 +73,9 @@ func loadNotionMigrationReportDetails(app core.App, jobID, migrationID string) (
 		return details, err
 	}
 	if details.Resolved, err = loadNotionMigrationResolvedLeft(app, jobID, migrationID); err != nil {
+		return details, err
+	}
+	if details.PageThreads, err = notionMigrationPagesOwnThreads(app, migrationID); err != nil {
 		return details, err
 	}
 	if err := app.DB().NewQuery(`

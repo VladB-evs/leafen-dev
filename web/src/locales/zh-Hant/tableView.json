@@ -143,6 +143,8 @@
   "selectAllRows": "選取所有列",
   "moveSelectedToTrash": "移至「垃圾桶」",
   "deletePropertyConfirm": "要從 {{database}} 刪除此屬性嗎？它會從所有瀏覽模式中消失。",
+  "deleteVerificationPairConfirm": "要從「{{database}}」刪除此屬性嗎？與它成對的「{{other}}」也會一併刪除。",
+  "deleteVerificationPairAction": "兩者都刪除",
   "deleteRelatedPropertyBoth": "同時刪除相關屬性",
   "deleteRelatedPropertyBothDetail": "{{database}} 中的相關屬性也會一併刪除。",
   "deleteRelatedPropertyOnly": "僅刪除此屬性",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "每個資料庫只能有一個 ID 屬性"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wikis 百科不能有 ID 屬性"
   }
 }

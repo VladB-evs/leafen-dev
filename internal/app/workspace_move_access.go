@@ -41,6 +41,8 @@ type workspaceMoveTeamspaceMember struct {
 	TeamspaceID string `db:"teamspace_id" json:"teamspaceId"`
 	UserID      string `db:"user_id" json:"userId"`
 	Role        string `db:"role" json:"role"`
+	// PageRole is the member's own role on the teamspace's pages, if any.
+	PageRole string `db:"page_role" json:"pageRole,omitempty"`
 }
 
 // workspaceMoveLink is a page open to anyone with its link on the old server.
@@ -68,7 +70,7 @@ func collectWorkspaceMoveAccess(app core.App, workspaceID string) (workspaceMove
 		return access, err
 	}
 	if err := app.DB().NewQuery(`
-		SELECT [[teamspace_id]] AS teamspace_id, [[principal_id]] AS user_id, [[role]] AS role
+		SELECT [[teamspace_id]] AS teamspace_id, [[principal_id]] AS user_id, [[role]] AS role, [[page_role]] AS page_role
 		FROM {{leafen_teamspace_members}}
 		WHERE [[workspace_id]] = {:workspace} AND [[principal_type]] = 'user' AND [[deleted_at]] = 0
 		ORDER BY [[teamspace_id]], [[principal_id]]`).
@@ -136,12 +138,12 @@ func applyWorkspaceMoveAccess(app core.App, workspaceID, ownerID string, access 
 		if _, err := app.DB().NewQuery(`
 			INSERT INTO {{leafen_teamspace_members}}
 				([[id]],[[workspace_id]],[[teamspace_id]],[[principal_type]],[[principal_id]],[[workspace_member_id]],
-				 [[role]],[[revision]],[[deleted_at]],[[created_by]],[[created_at]],[[updated_at]])
-			SELECT {:id},{:workspace},[[id]],'user',{:user},{:user},{:role},1,0,{:owner},{:now},{:now}
+				 [[role]],[[page_role]],[[revision]],[[deleted_at]],[[created_by]],[[created_at]],[[updated_at]])
+			SELECT {:id},{:workspace},[[id]],'user',{:user},{:user},{:role},{:pageRole},1,0,{:owner},{:now},{:now}
 			FROM {{leafen_teamspaces}} WHERE [[id]] = {:teamspace} AND [[workspace_id]] = {:workspace}
 			ON CONFLICT ([[teamspace_id]],[[principal_type]],[[principal_id]]) DO NOTHING`).
 			Bind(dbx.Params{"id": security.RandomString(15), "workspace": workspaceID, "teamspace": place.TeamspaceID,
-				"user": user, "role": place.Role, "owner": ownerID, "now": now}).Execute(); err != nil {
+				"user": user, "role": place.Role, "pageRole": workspaceMovePageRole(place), "owner": ownerID, "now": now}).Execute(); err != nil {
 			return err
 		}
 	}
@@ -252,4 +254,13 @@ func readWorkspaceMovedSummary(app core.App, workspaceID string) *workspaceMoved
 		return nil
 	}
 	return &summary
+}
+
+// workspaceMovePageRole is the member's own role on a teamspace's pages a
+// move keeps: a member's only, and one this server knows.
+func workspaceMovePageRole(place workspaceMoveTeamspaceMember) string {
+	if place.Role != teamspaceMemberRoleMember || !validTeamspacePageRole(place.PageRole) {
+		return ""
+	}
+	return place.PageRole
 }

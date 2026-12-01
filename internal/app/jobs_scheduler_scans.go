@@ -52,10 +52,14 @@ func (r *durableJobRunner) runScans(ctx context.Context, now time.Time, localAct
 			if ctx.Err() != nil {
 				return false, false
 			}
-			logDurableJobDiagnostic(
-				r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "",
-				"database-automation.schedule", "admit", scheduleErr,
-			)
+			// A store only busy leaves the runs due as they were, nothing of
+			// the scan kept, for the next minute's scan: a wait, said as one.
+			if !logRunnerTurnWait(r.app, "database-automation.schedule", scheduleErr) {
+				logDurableJobDiagnostic(
+					r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "",
+					"database-automation.schedule", "admit", scheduleErr,
+				)
+			}
 		}
 	}
 	for _, look := range []func(){

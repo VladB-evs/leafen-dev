@@ -3,6 +3,7 @@ import { watchPageSize } from "../page/pageSizeWatch";
 import { flushHeldStyleWrites, holdStyleWrite, startWithMeasures } from "./heldStyleWrites";
 import { handDownAgain } from "./handDownAgain";
 import { useWindowedTableRows } from "./useWindowedTableRows";
+import { peekRoomMotion } from "../shell/peekRoomMotion";
 
 /**
  * A wide table in a page's text scrolls across the page's margins, as
@@ -70,9 +71,11 @@ export function usePageWideTable(ref: RefObject<HTMLElement | null>, columnsWidt
       return undefined;
     }
     const clear = () => writeWide(scroller, null);
+    let live = true;
     // What it measures it writes after the view's other hooks have measured
     // too (heldStyleWrites): one restyling of the table for them all.
     const apply = () => {
+      if (!live) return;
       const section = scroller.closest<HTMLElement>('[data-placement="inline"]')!;
       if (!wide) {
         carried.set(section, "boxed");
@@ -81,6 +84,14 @@ export function usePageWideTable(ref: RefObject<HTMLElement | null>, columnsWidt
       }
       const frame = page.getBoundingClientRect();
       const box = host.getBoundingClientRect();
+      // While a side peek's room moves, a table across the page keeps where it stands, its width following the page (heldAcross).
+      const held = heldAcross(scroller, apply);
+      if (held) {
+        const across = { ...held, pageWidth: page.clientWidth, room: box.width };
+        carried.set(section, across);
+        holdStyleWrite(() => writeWide(scroller, across));
+        return;
+      }
       // With the text moved left for the discussions beside it, its box
       // moves as far with it, as Notion's whole page does (seen 2026-11-12
       // at 1440: 99–1254 by a page at 270–1425, the text 165 left of the
@@ -130,7 +141,7 @@ export function usePageWideTable(ref: RefObject<HTMLElement | null>, columnsWidt
       const centred = margin >= CENTRED_MARGIN_FROM
         && !scroller.closest('[data-full-width="true"], [data-database-page="true"]');
       const edge = centred ? Math.round((margin + 8 - offset) * 10) / 10 : scroller.closest('[data-phone="true"]') ? 6 : 0;
-      const across = { offset, pageWidth, edge, room: box.width };
+      const across = { offset, pageWidth, edge, room: box.width, gutterRoom: offset };
       carried.set(section, across);
       holdStyleWrite(() => writeWide(scroller, across));
     };
@@ -148,6 +159,7 @@ export function usePageWideTable(ref: RefObject<HTMLElement | null>, columnsWidt
     });
     if (doc) moved.observe(doc, { attributes: true, attributeFilter: ["data-margin-discussions", "style"] });
     return () => {
+      live = false;
       stopPage();
       stopHost();
       moved.disconnect();
@@ -161,7 +173,37 @@ export function usePageWideTable(ref: RefObject<HTMLElement | null>, columnsWidt
 const CENTRED_MARGIN_FROM = 88.5;
 
 /** How a view's box is drawn: across the page by its measures and its box's width (room), in its box ("boxed"), or as it is (null). */
-type WideDrawing = { offset: number; pageWidth: number; edge: number; room: number } | "boxed" | null;
+type WideDrawing = { offset: number; pageWidth: number; edge: number; room: number; gutterRoom: number } | "boxed" | null;
+
+// The motion each table waits for before it takes the place it settles at.
+const awaited = new WeakMap<HTMLElement, Animation>();
+
+/**
+ * Where a table across the page stands while a side peek's room moves: the
+ * margin before its first column, its edge and its row controls' margin
+ * (--page-wide-gutter-room, DatabaseTableChrome) as they were, taken again
+ * as the motion ends; its width follows the page. The margins a motion
+ * passes through are gone a frame later: a page with discussions beside its
+ * text went 233, 68, 42 and 104 as a peek opened, the row controls — whose
+ * width inherits into every element of the table — 86, 68, 42 and 86 wide,
+ * each change restyling all of a 60-row table's 5,000 elements; and as the
+ * text glides with the motion (docStartGlide.ts), its first column moved
+ * every frame and its rows were laid out again each time. Either way some
+ * 90 ms a frame on the NAS condition at CPU ×2, what was typed or pressed
+ * then waiting behind them. Nothing while it is not across the page.
+ */
+function heldAcross(scroller: HTMLElement, again: () => void) {
+  const motion = peekRoomMotion();
+  if (!motion || scroller.dataset.pageWide !== "true") return null;
+  const read = (name: string) => parseFloat(scroller.style.getPropertyValue(name));
+  const held = { offset: read("--page-wide-offset"), edge: read("--page-wide-edge"), gutterRoom: read("--page-wide-gutter-room") };
+  if (![held.offset, held.edge, held.gutterRoom].every(Number.isFinite)) return null;
+  if (awaited.get(scroller) !== motion) {
+    awaited.set(scroller, motion);
+    motion.finished.then(again, again);
+  }
+  return held;
+}
 
 // Each database's last worked out (by its inline section, which its views share).
 const carried = new WeakMap<Element, WideDrawing>();
@@ -199,6 +241,7 @@ function writeWide(scroller: HTMLElement, drawing: WideDrawing) {
   const values: Record<string, string | null> = {
     "--page-wide-offset": across && `${across.offset}px`, "--page-wide-width": across && `${across.pageWidth}px`,
     "--page-wide-edge": across && `${across.edge}px`, "--page-wide-reach": across && `${across.offset + across.edge}px`,
+    "--page-wide-gutter-room": across && `${across.gutterRoom}px`,
   };
   for (const [name, value] of Object.entries(values)) {
     if ((scroller.style.getPropertyValue(name) || null) === value) continue;
@@ -219,8 +262,8 @@ function writeWide(scroller: HTMLElement, drawing: WideDrawing) {
   else table.style.setProperty("--table-scroll-pad", pad);
 }
 
-/** Blink (Chrome, Edge, Android's web views): its user agent names Chrome; WebKit's (Safari, the Mac app, iOS) and Gecko's don't. */
-const laysOutAroundScrollbars = typeof navigator !== "undefined" && /\bChrome\//u.test(navigator.userAgent);
+/** Blink (Chrome, Edge, Android's web views): its user agent names Chrome, a headless one's HeadlessChrome; WebKit's (Safari, the Mac app, iOS) and Gecko's don't. */
+const laysOutAroundScrollbars = typeof navigator !== "undefined" && /Chrome\//u.test(navigator.userAgent);
 
 /**
  * How wide a table's "+ ⋯" after its last column is drawn: its buttons from

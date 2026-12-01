@@ -36,6 +36,15 @@ const (
 	// The administrator's own address: its certificate can't be read, or
 	// HTTPS on it stopped (server_address_tls.go).
 	tunnelFailureOwnAddress = "own-address"
+	// The address's port is held by another program, which keeps it: the
+	// address stays down until it is applied again (server_address_port_holder.go).
+	tunnelFailurePortTaken = "port-taken"
+	// The certificate the server gets itself for its address hasn't been
+	// got: the address is down until it is, asked for again on its own
+	// (server_address_acme.go); and its renewal failed while the one it
+	// has still serves.
+	tunnelFailureCertificate        = "certificate"
+	tunnelFailureCertificateRenewal = "certificate-renewal"
 	// Tailscale isn't built into this server (a phone's).
 	tunnelFailureNoTailscale = "no-tailscale"
 	// The server's outside connections are off, and the tunnel would reach

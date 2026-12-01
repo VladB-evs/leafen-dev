@@ -168,7 +168,9 @@ export function EditorDropLayer({
     const blockTarget = (args: Pick<ElementDropTargetEventBasePayload, "location" | "source">) => innermost(args) || inPane(args)
       ? dropTargetAt(root, latest.current.adapter.graph, pointed(args), args.location.current.input.clientX, args.location.current.input.clientY, draggedBlockIds(args.source.data)) : null;
     // Whether a drag of blocks or of a sidebar page, as it is now (⌥ copying), may be dropped.
-    const takes = (args: { source: Pick<ElementDropTargetEventBasePayload["source"], "data">; input: Parameters<typeof dragCopies>[0] }) => !latest.current.adapter.readOnly && latest.current.sidebarPage.takes(args.source.data, dragCopies(args.input));
+    const takes = (args: { source: Pick<ElementDropTargetEventBasePayload["source"], "data">;
+      input: Parameters<typeof dragCopies>[0] }) =>
+      !latest.current.adapter.readOnly && latest.current.sidebarPage.takes(args.source.data, dragCopies(args.input));
     // Dropped blocks move, or copy when Alt is held as they are let go (dragCopyKey).
     const dropBlocks = (args: Pick<ElementDropTargetEventBasePayload, "location" | "source">) => {
       setDropTarget(null);

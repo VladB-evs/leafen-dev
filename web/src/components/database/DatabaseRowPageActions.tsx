@@ -100,7 +100,9 @@ export function DatabaseRowPageActions({
             <TopBarShareFace reach={reach} phone={phone || (touch && mode === "full")} />
           </button>
           {shareOpen ? (
-            <RowPageShareMenu anchorRef={shareRef} containerPageId={snapshot.row.containerPageId} session={session} page={{ ...valueRow, id: snapshot.row.id, workspaceId: snapshot.workspaceId, title }} invite={shareInvite} onClose={() => { setShareOpen(false); setShareInvite(""); }} />
+            <RowPageShareMenu anchorRef={shareRef} containerPageId={snapshot.row.containerPageId} session={session}
+              page={{ ...valueRow, id: snapshot.row.id, workspaceId: snapshot.workspaceId, title }} invite={shareInvite}
+              onClose={() => { setShareOpen(false); setShareInvite(""); }} />
           ) : null}
         </span>
       ) : null}

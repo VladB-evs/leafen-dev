@@ -160,7 +160,18 @@
 .card .actionWarning { margin: 0; color: var(--danger); font-size: 12px; line-height: 16px; } /* 12/16 (Notion's, seen 2026-11-21) */
 .actionFields { display: grid; gap: 8px; min-width: 0; }
 .actionFields[hidden] { display: none; }
-.menu > input { width: 100%; min-height: 32px; padding: 7px 9px; font: inherit; color: inherit; background: var(--name-field-bg); border: 0; box-shadow: var(--name-field-ring); border-radius: 5px; box-sizing: border-box; }
+.menu > input {
+  width: 100%;
+  min-height: 32px;
+  padding: 7px 9px;
+  font: inherit;
+  color: inherit;
+  background: var(--name-field-bg);
+  border: 0;
+  box-shadow: var(--name-field-ring);
+  border-radius: 5px;
+  box-sizing: border-box;
+}
 
 .blockDraft { position: relative; min-height: 70px; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: 6px; background: var(--bg-app); }
 /* Empty — one empty paragraph — it says to click in it, and clicked it shows
@@ -182,12 +193,37 @@
 .blockDraft [data-native-editor-content] { min-height: 48px; }
 /* A select's or a checkbox's value in a page line: its pills or its box 6px in, no ground and a 1px ring outside, opening the
    value window, lighter under the pointer (Notion's, seen 2026-11-05, 2026-11-10; its ring 2026-11-15 on a desktop and an A90). */
-.changeValue { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-width: 0; height: 28px; padding: 0 6px; border: 0; border-radius: 6px; overflow: hidden; background: transparent; box-shadow: 0 0 0 1px var(--button-outline); }
+.changeValue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--button-outline);
+}
 .changeValue:hover { background: var(--bg-hover); }
 .changeValue > svg { flex: none; color: var(--icon-secondary); }
 .changeValue input[type="checkbox"] { display: block; width: 16px; height: 16px; margin: 0; }
 .changePlaceholder { color: var(--text-tertiary); }
-.card [data-automation-add-change] { display: inline-flex; align-items: center; gap: 4px; justify-self: start; align-self: flex-start; width: auto; height: 28px; padding: 0 6px; border-radius: 6px; font-size: 14px; }
+.card [data-automation-add-change] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  align-self: flex-start;
+  width: auto;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 14px;
+}
 .card [data-automation-add-change]:hover { background: var(--bg-hover); }
 
 .positionWrap { position: relative; flex: none; }
@@ -195,7 +231,20 @@
 .card header .positionButton:hover { background: var(--bg-hover); }
 
 /* Where an action adds or edits pages: a database chosen from a search, as Notion's. */
-.card .targetButton { display: inline-flex; align-items: center; gap: 4px; justify-self: start; max-width: 100%; min-height: 28px; border: 0; border-radius: 6px; padding: 0 6px; background: var(--bg-hover); color: inherit; font: inherit; }
+.card .targetButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  max-width: 100%;
+  min-height: 28px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 6px;
+  background: var(--bg-hover);
+  color: inherit;
+  font: inherit;
+}
 .card .targetButton > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Unfinished, once asked for: red words and a 16px ⚠ 4px in on a pale red
    ground, its "⌄" grey, in both themes (Notion's, seen 2026-11-15 dark:
@@ -444,7 +493,11 @@
   font-size: 14px;
   font-weight: 400;
 }
-:global(:is([data-automation-dialog], [data-page-button-setup])) .actionFields :is(.fieldLabel, .messageFieldLabel) input:not([class]):focus { outline: none; box-shadow: var(--name-field-ring-focus); }
+:global(:is([data-automation-dialog], [data-page-button-setup])) .actionFields :is(.fieldLabel, .messageFieldLabel)
+  input:not([class]):focus {
+  outline: none;
+  box-shadow: var(--name-field-ring-focus);
+}
 :global(:is([data-automation-dialog], [data-page-button-setup])) .actionFields:has(> .messageFieldLabel):not([hidden]) {
   gap: 16px;
 }

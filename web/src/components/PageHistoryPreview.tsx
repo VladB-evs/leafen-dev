@@ -1,9 +1,8 @@
-import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, useMemo, useRef, useState } from "react";
+import { type CSSProperties, Fragment, type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AudioIcon, ChevronUp, FileText, FileUploadIcon, ImageIcon, PdfFileIcon, VideoIcon } from "@/icons/leafen";
 import { useProductPages } from "@/components/product/productPagesContext";
 import type { PageHistoryRowMark, PageHistoryTextPart } from "@/lib/pageHistoryChanges";
-import type { PageHistoryMarked } from "@/lib/pageHistoryMakers";
 import { pageHistoryRowLayout } from "@/lib/pageHistoryRowLayout";
 import {
   pageHistoryPreviewCallouts,
@@ -20,7 +19,6 @@ import { calloutGlyphSize, storedBlockIcon } from "./editor/blockIconModel";
 import { blockColorStyle } from "./editor/blockHandleModel";
 import { fileKindIcon, fileRowKindOf } from "./editor/fileKindIcon";
 import { PageIconGlyph } from "./page/PageIcon";
-import { PersonAvatar } from "./people/PersonAvatar";
 import { PageHistoryDatabaseName, PageHistoryDatabaseTools, PageHistoryInlineDatabaseTable, severalSources, viewTabsShown } from "./PageHistoryInlineDatabase";
 import { PageHistoryDatabasePage } from "./PageHistoryDatabasePage";
 import { historyMediaShown, PageHistoryMedia } from "./PageHistoryMedia";
@@ -29,9 +27,10 @@ import rowStyles from "./PageHistoryDatabaseRow.module.css";
 import { PageHistoryProperties, type PageHistoryProperty } from "./PageHistoryProperties";
 import type { PageHistoryMarks } from "./usePageHistoryMarks";
 import { PageHistoryMovedFrom } from "./PageHistoryMovedFrom";
+import { usePageHistoryChangeAuthor } from "./PageHistoryChangeAuthor";
 import { usePageHistoryColumnRoom } from "./usePageHistoryColumnRoom";
 import { pagePresenceColor } from "@/lib/pagePresenceModel";
-import { PageHistoryWikiProperties } from "./PageHistoryWikiProperties";
+import { PageHistoryWikiOtherChanges, PageHistoryWikiProperties } from "./PageHistoryWikiProperties";
 import type { PageHistoryWikiBar } from "./usePageHistoryProperties";
 import { pageHistoryPreviewColors, pageHistoryRowColorProps } from "./pageHistoryPreviewColors";
 import { RichTextCellText } from "./database/RichTextCellText";
@@ -112,32 +111,8 @@ export function PageHistoryPreview({
   const { t } = useTranslation(["updatesPanel", "common", "wikiView", "blockItem"]);
   const articleRef = useRef<HTMLElement>(null);
   usePageHistoryColumnRoom(articleRef);
-  const [authorAt, setAuthorAt] = useState<{ top: number; left: number; author: NonNullable<ReturnType<PageHistoryMarks["author"]>> } | null>(null);
+  const author = usePageHistoryChangeAuthor(articleRef, marks);
   const colorVar = (color: string | undefined) => color ? { "--history-change-color": color } as CSSProperties : undefined;
-  // Over a change the pointer is on, who made it and when, as Notion's
-  // preview (measured 2026-11-07): 4px over the block's first changed words
-  // at their start, else 5px over the changed row; over a block a restore
-  // brought back, 4px over its tint at its start (measured 2026-11-16, where
-  // it covers the line above, as Notion's); nothing elsewhere.
-  const pointAuthor = (event: MouseEvent) => {
-    const article = articleRef.current;
-    const change = (event.target as Element | null)?.closest?.('[data-history-changed="true"], [data-history-row-change]');
-    const changeAuthor = change && marks?.author(markedAt(change));
-    if (!article || !change || !changeAuthor) {
-      setAuthorAt(null);
-      return;
-    }
-    const words = change.querySelector("[data-history-change]");
-    const frame = article.getBoundingClientRect();
-    if (change.hasAttribute("data-history-returned")) {
-      // The tint is the block's ::before (PageHistoryChangeMarks.module.css).
-      const row = change.getBoundingClientRect(), tint = getComputedStyle(change, "::before");
-      setAuthorAt({ top: row.top - frame.top + parseFloat(tint.top) - 28, left: row.left - frame.left + parseFloat(tint.left), author: changeAuthor });
-      return;
-    }
-    const box = (words ?? change).getBoundingClientRect();
-    setAuthorAt({ top: box.top - frame.top - (words ? 28 : 29), left: box.left - frame.left, author: changeAuthor });
-  };
   // A page block shows its page's icon and name, as Notion's preview does
   // (seen 2026-10-01); one made elsewhere keeps its name only on the page.
   const pagesById = pageMapOf(useProductPages()?.pages ?? []);
@@ -170,14 +145,8 @@ export function PageHistoryPreview({
       // The version's own font and small text, as Notion's preview reads them (PageHistoryPreviewFont.module.css).
       data-font={preview?.font && preview.font !== "default" ? preview.font : undefined}
       data-small-text={preview?.smallText ? "true" : undefined}
-      onMouseOver={pointAuthor} onMouseLeave={() => setAuthorAt(null)}>
-      {authorAt && marks ? (
-        <span className={styles.historyChangeAuthor} style={{ top: authorAt.top, left: authorAt.left }} aria-hidden="true" data-history-change-author>
-          <PersonAvatar userId={authorAt.author.userId} name={authorAt.author.name} avatar={authorAt.author.avatar} bot={authorAt.author.bot} size={16} />
-          <span className={styles.historyChangeAuthorName}>{authorAt.author.name}</span>
-          <span className={styles.historyChangeAuthorTime}>· {authorAt.author.time}</span>
-        </span>
-      ) : null}
+      onMouseOver={author.onMouseOver} onMouseLeave={author.onMouseLeave}>
+      {author.chip}
       {/* The version's icon as a page's head shows it: 78px, 8px in, 12px over
           the title, as Notion's preview (seen 2026-10-17). */}
       {preview?.icon ? (
@@ -189,6 +158,8 @@ export function PageHistoryPreview({
         style={titleParts ? colorVar(marks?.color({ title: true })) : undefined}>
         {titleParts && titleParts.filter((part) => part.change !== "removed").map((part) => part.text).join("") === title.trim()
           ? <span className={styles.historyPreviewBlockText}>{changedText(titleParts, null)}</span> : title}
+        {titleParts ? null : <PageHistoryWikiOtherChanges wiki={wiki} properties={properties} values={preview?.values}
+          pageId={preview?.pageId} title={preview?.title} changed={changedValues} />}
       </h1>
       {properties && preview?.values ? (wiki ? <PageHistoryWikiProperties wiki={wiki} properties={properties} values={preview.values} pageId={preview.pageId}
         title={preview.title} changed={changedValues} changeColor={marks?.color()} />
@@ -287,7 +258,7 @@ export function PageHistoryPreview({
       : FILE_BLOCK_TYPES.has(block.type) ? FILE_BLOCK_ICONS[block.type as keyof typeof FILE_BLOCK_ICONS] : null;
     const fileSize = fileBlockSize(block);
     const page = pageBlock ? pagesById.get(String(block.content.childPageId ?? block.id)) : undefined;
-    const text = database ? plainTitleOf(database) || untitledPageDisplayTitle("database")
+    const text = database ? (database.versionTitle !== undefined ? database.versionTitle.trim() : plainTitleOf(database)) || untitledPageDisplayTitle("database")
       : blockPreviewText(block) || (pageBlock ? plainTitleOf(page) || untitledPageDisplayTitle(page) : "");
     const parts = removed ? undefined : changes?.get(block.id);
     // The text reads as on the page: its formatting, mentions and equations.
@@ -353,7 +324,7 @@ export function PageHistoryPreview({
             {/* An equation block is drawn as its page draws it, not as its TeX, changed or not (its outline says so). */}
             {block.type === "equation" && text ? <EquationPreview className={styles.historyPreviewEquation} expression={text} />
               : inlineDatabase && severalSources(inlineDatabase) ? <PageHistoryDatabaseName database={inlineDatabase} fallback={text} />
-              : parts?.length && !database ? changedText(parts, rich)
+              : parts?.length && (!database || parts.some((part) => part.change)) ? changedText(parts, rich)
               : rich ? <RichTextCellText spans={previewSpansBetween(rich, 0, text.length)} />
               : text || (TEXT_BLOCK_TYPES.has(block.type) ? "\u200b" : t("updatesPanel:versions.emptyBlock"))}
           </span>
@@ -369,7 +340,8 @@ export function PageHistoryPreview({
     const changedDatabase = Boolean(parts) || changedDatabases?.has(block.id);
     const indent = { "--history-indent": `${(layouts.get(block.id)?.indent ?? 0) - base}px` } as CSSProperties;
     return (
-      <div key={block.id} className={changeMarks.database} data-history-changed={changedDatabase ? "true" : undefined}
+      <div key={block.id} className={changeMarks.database} data-history-changed={changedDatabase ? "true" : undefined} data-history-database-row={ownRow}
+        data-history-returned={returnedBlocks?.has(block.id) ? "true" : undefined}
         style={changedDatabase ? colorVar(marks?.color({ block: block.id })) : undefined}>
         {row}
         {keptNow.has(inlineDatabase.blockId) ? (
@@ -458,16 +430,6 @@ function changedText(parts: readonly PageHistoryTextPart[], spans: readonly Text
       : spans ? <RichTextCellText spans={previewSpansBetween(spans, from, offset)} /> : part.text;
     return part.change ? <span key={index} data-history-change={part.change} style={color}>{shown}</span> : <Fragment key={index}>{shown}</Fragment>;
   });
-}
-
-/** The thing a change the pointer is on marks. */
-function markedAt(change: Element): PageHistoryMarked {
-  if (change.tagName === "H1") return { title: true };
-  const row = change.getAttribute("data-history-row");
-  if (row) return { row };
-  const block = change.getAttribute("data-history-marked") ?? change.getAttribute("data-history-block")
-    ?? change.querySelector("[data-history-block]")?.getAttribute("data-history-block");
-  return { block: block ?? "" };
 }
 
 /**

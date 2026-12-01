@@ -42,10 +42,13 @@ type storedTeamspaceMember struct {
 	PrincipalID       string `db:"principal_id"`
 	WorkspaceMemberID string `db:"workspace_member_id"`
 	Role              string `db:"role"`
-	Revision          int    `db:"revision"`
-	CreatedBy         string `db:"created_by"`
-	CreatedAt         int64  `db:"created_at"`
-	UpdatedAt         int64  `db:"updated_at"`
+	// PageRole is a member's own role on the teamspace's pages, higher than
+	// its members have; '' for the members' (teamspace_member_page_roles.go).
+	PageRole  string `db:"page_role"`
+	Revision  int    `db:"revision"`
+	CreatedBy string `db:"created_by"`
+	CreatedAt int64  `db:"created_at"`
+	UpdatedAt int64  `db:"updated_at"`
 }
 
 type storedTeamspaceJoinRequest struct {
@@ -110,7 +113,7 @@ func projectTeamspaceMember(value storedTeamspaceMember) teamspaceMemberWire {
 	return teamspaceMemberWire{
 		ID: value.ID, WorkspaceID: value.WorkspaceID, TeamspaceID: value.TeamspaceID,
 		PrincipalType: value.PrincipalType, PrincipalID: value.PrincipalID,
-		WorkspaceMemberID: value.WorkspaceMemberID, Role: value.Role, Revision: value.Revision,
+		WorkspaceMemberID: value.WorkspaceMemberID, Role: value.Role, PageRole: value.PageRole, Revision: value.Revision,
 		CreatedBy: value.CreatedBy, CreatedAt: value.CreatedAt, UpdatedAt: value.UpdatedAt,
 	}
 }

@@ -29,7 +29,10 @@ import { CardPropertySlots, fromWithinCard } from "./CardPropertySlots";
 import { CardValuePress } from "./CardValuePress";
 import type { PropertyCellEnvironment } from "./propertyCellTypes";
 import type { BoardBucket, BoardOption } from "./boardViewModel";
-import { columnCards } from "./boardColumns"; import { boardCardSide, boardCardsCarried, cardCarried, carriedCardCopies, carriedCardsData } from "./boardCardOwnPlace"; import { useBoardColumnDrop } from "./boardColumnDrop"; import { carryChosen } from "@/lib/carriedChoice";
+import { columnCards } from "./boardColumns";
+import { boardCardSide, boardCardsCarried, cardCarried, carriedCardCopies, carriedCardsData } from "./boardCardOwnPlace";
+import { useBoardColumnDrop } from "./boardColumnDrop";
+import { carryChosen } from "@/lib/carriedChoice";
 import styles from "./databaseSheet";
 import { rowOpenModeOfClick } from "./rowOpenClick";
 import { CardRowTitle } from "./CardRowTitle";
@@ -294,7 +297,11 @@ function BoardCard({
             </CardValuePress></CardValueTip>
           ) : (
             <CardValueTip key={property.id} name={property.name}><CardValuePress className={styles.cardLine} line property={property} page={page}
-              environment={readOnly ? undefined : cellEnvironment}><PropValue context={context} row={page} prop={property} interactive={false} linksOpen checkboxName onOpenPage={openPage} /></CardValuePress></CardValueTip>
+              environment={readOnly ? undefined : cellEnvironment}>
+            <PropValue context={context} row={page} prop={property} interactive={false} linksOpen checkboxName
+              onOpenPage={openPage} />
+            </CardValuePress>
+            </CardValueTip>
           ))}
           <CardSubitemMeta row={page} presentation={presentation} />
         </div>}
@@ -393,7 +400,13 @@ export function BoardColumn(props: BoardColumnProps) {
   const draftSlots: DraftSlots = { cardProps: props.cardProps, context: props.context, environment: props.cellEnvironment,
     page: draft?.rowId ? props.pagesById[draft.rowId] : undefined,
     group: props.groupPropertyId && option ? { propertyId: props.groupPropertyId,
-      value: props.personGroups ? <PersonBadge id={option.id} /> : statusGroupTitle(column, option.name) ?? (option.color ? <span className={styles.chip} style={chipStyle(option.color)}><span className={styles.chipText}>{option.name}</span></span> : option.name) } : undefined };
+      value: props.personGroups ? <PersonBadge id={option.id} /> :
+        statusGroupTitle(column, option.name) ??
+          (option.color ? <span className={styles.chip} style={chipStyle(option.color)}>
+          <span className={styles.chipText}>{option.name}</span>
+          </span> :
+            option.name) } :
+      undefined };
   let renderedIndex = 0;
   // A card's actions stay the same functions, reaching what the board last drew.
   const latestColumn = useRef(props);
@@ -481,7 +494,11 @@ export function BoardColumn(props: BoardColumnProps) {
           >
             {/* A group of what cards hold has no color: a title's text, a related page's with its glyph (Notion's, seen 2026-10-11),
                 its name on one line, cut with "…" before the head's "⋯ +" (seen 2026-11-12). */}
-            {props.personGroups ? <span className={styles.boardValueGroup}><PersonAvatar className={styles.personAvatar} userId={option.id} name={option.name} size={20} /><span className={styles.boardColName}>{option.name}</span></span>
+            {props.personGroups ?
+              <span className={styles.boardValueGroup}>
+                <PersonAvatar className={styles.personAvatar} userId={option.id} name={option.name} size={20} />
+                <span className={styles.boardColName}>{option.name}</span>
+              </span>
               : statusGroupTitle(column, option.name) ?? (option.color ? <span className={styles.chip} style={chipStyle(option.color)}><span className={styles.chipText}>{option.name}</span></span>
               : <span className={styles.boardValueGroup}><GroupPageGlyph page={column.page} pixels={18} /><span className={styles.boardColName}>{option.name}</span></span>)}
           </button>
@@ -498,7 +515,11 @@ export function BoardColumn(props: BoardColumnProps) {
         {!props.countHidden && <span className={styles.boardCount}>{cappedCount(column.rows.length + (props.drafting ? 1 : 0))}</span>}
         {/* At the head's end "⋯" and then "+", as Notion's board (seen 2026-10-25). */}
         {!readOnly && (
-          <button type="button" className={styles.boardGroupMore} data-board-group-actions aria-label={t("groupActions", { groupName: column.label })} onClick={(event) => onGroupMenu({ id: column.key, name: column.label, color: column.color }, event.currentTarget)}><DotsHorizontal size="small" aria-hidden="true" /></button>
+          <button type="button" className={styles.boardGroupMore} data-board-group-actions
+            aria-label={t("groupActions", { groupName: column.label })}
+            onClick={(event) => onGroupMenu({ id: column.key, name: column.label, color: column.color }, event.currentTarget)}>
+          <DotsHorizontal size="small" aria-hidden="true" />
+          </button>
         )}
         {!readOnly && offersNewRows && <button type="button" className={styles.boardGroupMore} aria-label={newPageLabel} disabled={rowBusy}
           onClick={() => props.onAddOpenRow(column.key)}><Plus size="small" aria-hidden="true" /></button>}

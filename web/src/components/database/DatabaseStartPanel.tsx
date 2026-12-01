@@ -1,4 +1,4 @@
-import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { StarterTemplateIcon } from "./DatabaseStarterPreview";
 import { lazyScreen } from "@/lib/lazyScreen";
 import { createPortal } from "react-dom";
@@ -12,29 +12,26 @@ import { keepLinkedViewWindowPlace } from "@/lib/linkedViewWindowPlace";
 import { noteDatabaseStartPanelShown, noteLinkedFromStartPanel, takeStartPanelPageStep } from "@/lib/databaseStartPanel";
 import { blockPeekedAlone, shownBlockElement } from "@/lib/shownBlockCopy";
 import { keepLayerKeys, useOverlayLayer } from "@/lib/overlayLayer";
-import { ArrowUpRightIcon, ChevronLeft, DotsHorizontal, ImportIcon, Plus, X } from "@/icons/leafen";
-import { useProductPages } from "@/components/product/productPagesContext";
-import { foundDatabaseSourcePlace } from "@/lib/pagePath";
+import { ArrowUpRightIcon, ImportIcon, Plus, X } from "@/icons/leafen";
 import type { EditorDatabaseStartActions } from "@/components/editor/editorRuntimeTypes";
-import { dataSourceDisplayTitle, inlineDatabasePlaceholderTitle } from "@/components/editor/databaseTitles";
+import { inlineDatabasePlaceholderTitle } from "@/components/editor/databaseTitles";
 import { DatabaseStarterCustomizer } from "./DatabaseStarterCustomizer";
 import { useStarterTip } from "./DatabaseStarterTip";
 import { bringNewDatabaseUp } from "./newDatabaseScroll";
 import windowStyles from "@/components/sidebar/AddPageWindow.module.css";
 import styles from "./DatabaseStartPanel.module.css";
 import { useDockedPanelTop } from "./useDockedPanelTop";
-import { DataSourceListRow } from "./DataSourceListRow";
 import { holdingTyping, requestPageTitleFocus } from "@/lib/pageTitleFocus";
 import { focusNextFrame } from "@/components/editor/focus";
 import dockColumn from "./dockedPanelColumn.module.css";
 import { inlineEndX, readsRightToLeft } from "@/lib/readingDirection";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { PhoneLinkSourceSheet } from "./DatabaseLinkPhoneSheets";
-import { StartRowLit, sourceRowKey, useStartPanelRows } from "./startPanelRows";
-import { EXISTING_COUNTED, existingSourcesShown, LINK_FIRST_SHOWN, LINK_MOST_SHOWN, useLinkableSources, useSourceListLimit } from "./linkableSources";
+import { StartRowLit, useStartPanelRows } from "./startPanelRows";
+import { LINK_FIRST_SHOWN, LINK_MOST_SHOWN } from "./linkableSources";
+import { SourceList } from "./StartPanelSourceList";
 import { ExistingSources, StartSearchFound } from "./StartPanelSources";
 import { SearchClearButton } from "@/components/PageActionSearch";
-import { pagesByIdOf } from "@/lib/pageIndex";
 
 const CsvImportDialog = lazyScreen(() => import("@/components/import/CsvImportDialog").then((module) => ({ default: module.CsvImportDialog })));
 
@@ -44,7 +41,9 @@ const CsvImportDialog = lazyScreen(() => import("@/components/import/CsvImportDi
  * suggested template, or link an existing data source in its place. Escape,
  * a press elsewhere and "비어 있는 새 데이터 소스" keep the empty database.
  */
-export function DatabaseStartPanel({ session, workspaceId, pageId, pageTitle, blockId, dataSourceId, viewId, addedSource, link = false, existing, relink = false, sources = false, docked: alone = false, chart = false, slash = false, onBlank, actions, onClose }: {
+export function DatabaseStartPanel({ session, workspaceId, pageId, pageTitle, blockId, dataSourceId, viewId, addedSource,
+  link = false, existing, relink = false, sources = false, docked: alone = false, chart = false, slash = false, onBlank, actions,
+  onClose }: {
   session: Session; workspaceId: string; pageId: string; pageTitle: string; blockId: string; dataSourceId: string;
   /** Opened by a database just made from "/" on the page: put away, the caret goes to the page title's start. */
   slash?: boolean;
@@ -317,13 +316,24 @@ export function DatabaseStartPanel({ session, workspaceId, pageId, pageTitle, bl
         onChoose={(source) => { noteLinkedFromStartPanel(blockId, "start"); void apply(() => linkSource(source)); }}
         onNamed={() => { onBlank?.(named); putAway(); }} onCsv={() => setScreen("csv")} />
       : <>
-      {!relink && shown(t("startPanel.blank")) ? <button ref={firstRef} type="button" className={`${styles.item} ${styles.start} ${styles.blank}`} {...row("blank")} onClick={startBlank}><span className={styles.mark} aria-hidden="true"><Plus size="regular" /></span>{t("startPanel.blank")}</button> : null}
+      {!relink && shown(t("startPanel.blank")) ?
+        <button ref={firstRef} type="button" className={`${styles.item} ${styles.start} ${styles.blank}`} {...row("blank")}
+          onClick={startBlank}>
+          <span className={styles.mark} aria-hidden="true"><Plus size="regular" /></span>
+          {t("startPanel.blank")}
+        </button> :
+        null}
       {!relink && shown(t("startPanel.csv")) ? <button type="button" className={`${styles.item} ${styles.start}`} {...row("csv")} onClick={() => setScreen("csv")}><ImportIcon size="regular" aria-hidden="true" />{t("startPanel.csv")}</button> : null}
       {chart ? <ExistingSources query={filter} first={LINK_FIRST_SHOWN} most={LINK_MOST_SHOWN} busy={busy} failed={failed} load={actions.loadDatabaseSources} own={dataSourceId}
         onChoose={(source) => { noteLinkedFromStartPanel(blockId, "start"); void apply(() => linkSource(source)); }} /> : null}
       {!chart && suggested.length ? <div className={`${styles.heading} ${styles.listHeading}`}>{t("startPanel.suggested")}</div> : null}
       {!chart && suggested.map((candidate) => <button key={candidate.key} type="button" className={`${styles.item} ${styles.start}`} data-starter-template={candidate.key}
-        {...row(`template:${candidate.key}`)} {...starterTip.rowProps(candidate)} onClick={() => pick(candidate)}><span className={styles.mark} data-tone={candidate.tone} aria-hidden="true"><StarterTemplateIcon icon={candidate.icon} size={16} /></span>{label(candidate.name)}</button>)}
+        {...row(`template:${candidate.key}`)} {...starterTip.rowProps(candidate)} onClick={() => pick(candidate)}>
+        <span className={styles.mark} data-tone={candidate.tone} aria-hidden="true">
+        <StarterTemplateIcon icon={candidate.icon} size={16} />
+        </span>
+        {label(candidate.name)}
+      </button>)}
       {starterTip.tip}
       <hr className={styles.rule} />
       <button type="button" className={`${styles.item} ${styles.small} ${styles.start}`} {...row("link")} onClick={() => setScreen("link")}>
@@ -339,92 +349,6 @@ export function DatabaseStartPanel({ session, workspaceId, pageId, pageTitle, bl
         noteLinkedFromStartPanel(blockId, "sources"); void apply(() => linkSource(source));
       }} />}
   </div>, document.body);
-}
-
-/**
- * The linked source chooser, as Notion's: a search, then each source by its
- * place, a 20px cylinder for its database as in every list of sources to
- * link (Notion's "collection", seen 2026-11-11), five of the hundred it
- * reads before "N개 더 보기", a search's first twenty, the reach every
- * source window keeps (useSourceListLimit, existingSourcesShown). "기존 데이터
- * 소스" stays when it holds none, "결과 없음" under it, searched in vain or
- * with every source found under "추천" (Notion's, seen 2026-11-11).
- */
-export function SourceList({ searchRef, busy, failed, load, own, ownCounted = false, suggest = [], onBack, onClose, onChoose }: {
-  searchRef: React.RefObject<HTMLInputElement | null>; busy: boolean; failed: boolean; own: string;
-  /**
-   * Whether the database's own empty source, not offered, counts first among
-   * the five and the hundred: a new database's, as Notion's (seen 2026-11-18
-   * twice from its panel: 4 and "95개 더 보기", pressed 24 and "75개 더 보기").
-   */
-  ownCounted?: boolean;
-  /** The sources a linked view shows, first under "추천" (Notion's, seen 2026-11-05). */
-  suggest?: readonly string[];
-  /** "←" back to the panel's first screen, where it was reached from there. */
-  onBack?(): void;
-  load: EditorDatabaseStartActions["loadDatabaseSources"]; onClose(): void; onChoose(source: DatabaseContainerSource): void;
-}) {
-  const { t } = useTranslation(["databaseView", "editor", "common", "formView"]);
-  // Five, a search's first twenty, twenty more a press, the reach kept through searches (useSourceListLimit; Notion's,
-  // seen 2026-11-18 twice: 20 + "53개 더 보기", 40 + 33, another search 40, emptied 39 + "60개 더 보기").
-  const [query, setQuery] = useState(""), { limit, more: showMore } = useSourceListLimit(query);
-  const search = setQuery;
-  const pages = useProductPages()?.pages;
-  const pagesById = pagesByIdOf(pages ?? []);
-  // The new database itself isn't offered: it would link to its own empty source.
-  const { sources, cursor, loading, failed: loadFailed, more, shownFor } = useLinkableSources(load, query, own, EXISTING_COUNTED, suggest);
-  // Reached from the panel's first screen, it takes the keys at once, as
-  // Notion's "연결하기…" (measured 2026-11-15 in Chrome at 1440 with no script
-  // in the page: after "기존 데이터 소스 연결하기" a typed "z" went into its
-  // search).
-  useEffect(() => { searchRef.current?.focus({ preventScroll: true }); }, [searchRef]);
-  // None lit until ↓ or a search, which lights the first found as it comes
-  // in (Notion's, seen 2026-11-05); round past its ends, "N개 더 보기"
-  // among its rows (seen 2026-11-14).
-  const listRef = useRef<HTMLDivElement>(null), rows = useStartPanelRows(listRef, "round");
-  const lightFound = useRef<string | null>(null);
-  const suggested = sources.filter((source) => suggest.includes(source.dataSourceId));
-  const others = sources.filter((source) => !suggest.includes(source.dataSourceId));
-  const ordered = [...suggested, ...others];
-  const { shown: visible, hidden } = existingSourcesShown(sources.map(({ dataSourceId }) => dataSourceId), ordered,
-    { searched: query.trim() !== "", limit, ahead: ownCounted && own ? 1 : 0, key: ({ dataSourceId }) => dataSourceId });
-  const groupsShown = [{ heading: t("startPanel.suggested"), items: suggested.filter((source) => visible.includes(source)) },
-    { heading: t("editor:starter.sources"), items: others.filter((source) => visible.includes(source)) }]
-    .filter(({ items }, index) => index > 0 || items.length > 0);
-  const listed = groupsShown.flatMap(({ items }) => items);
-  useEffect(() => {
-    if (lightFound.current === null || shownFor !== lightFound.current) return;
-    lightFound.current = null;
-    rows.light(listed[0] ? sourceRowKey(listed[0]) : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownFor, sources]);
-  return <>
-    <header className={styles.head}>
-      {onBack ? <button type="button" className={styles.back} aria-label={t("common:actions.back")} onClick={onBack}><ChevronLeft size="small" /></button> : null}
-      <strong>{t("linkExistingDataSource")}</strong>
-      <button type="button" className={styles.close} aria-label={t("common:actions.close")} onClick={onClose}><X size="tiny" /></button></header>
-    {/* ↑ ↓ move the lit row and Enter presses it, the keys staying in the search, as Notion's (seen 2026-11-05). */}
-    <input ref={searchRef} className={styles.search} value={query} placeholder={t("startPanel.linkSearch")} aria-label={t("startPanel.linkSearch")}
-      disabled={busy} onChange={(event) => { search(event.target.value); lightFound.current = event.target.value; }} onKeyDown={rows.onKeyDown} />
-    <div ref={listRef} className={styles.rows} onPointerMove={rows.onPointerMove}>
-    {groupsShown.map(({ heading, items }, index) => <Fragment key={heading}>
-        <div className={`${styles.heading} ${styles.listHeading}`}>{heading}</div>
-        {/* Under its name, where it sits, as Notion's path line (DataSourceListRow). */}
-        {items.map((source) => <DataSourceListRow key={`${source.id}:${source.dataSourceId}`} className={styles.source}
-          disabled={busy} data-start-source={source.dataSourceId} data-key={sourceRowKey(source)}
-          data-active={rows.lit === sourceRowKey(source) ? "true" : undefined} onClick={() => onChoose(source)}
-          source={source} name={dataSourceDisplayTitle(source.title, source.sourceTitles?.length ?? 1)} place={foundDatabaseSourcePlace(source, pagesById)} />)}
-        {index > 0 && !loading && !others.length ? <p className={styles.note}>{t("noSearchResults")}</p> : null}
-      </Fragment>)}
-    {hidden > 0 ? <button type="button" className={`${styles.item} ${styles.more}`} disabled={busy}
-      data-key="more" data-active={rows.lit === "more" ? "true" : undefined} onClick={showMore}>
-      <DotsHorizontal size="regular" aria-hidden="true" />{t("showMoreDataSources", { count: hidden })}</button> : null}
-    {loading ? <p className={styles.note} role="status">{t("editor:starter.loading")}</p> : null}
-    {loadFailed || failed ? <p className={styles.note} role="alert">{t("editor:starter.loadFailed")}</p> : null}
-    {cursor && !loading ? <button type="button" className={`${styles.item} ${styles.small}`} disabled={busy}
-      data-key="load-more" data-active={rows.lit === "load-more" ? "true" : undefined} onClick={more}>{t("formView:loadMore")}</button> : null}
-    </div>
-  </>;
 }
 
 /**

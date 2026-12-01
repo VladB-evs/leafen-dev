@@ -6,20 +6,45 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// fillPageHistoryComputedValues gives a database page's version its formulas'
-// and rollups' values as its reader's screen works them out: from the
-// version's own values, the related pages they name read as they are now.
-// Notion's version preview shows them so (seen 2026-11-29 on a synthetic
-// database: a rollup summing the version's related rows' quantities as they
-// were changed after it, and a formula adding that sum to the version's
-// stock). A version keeps no such value, and its preview showed the rollup
-// empty and the formula worked out over an empty rollup. Values the reader
-// may not see are left out before, so no formula reads them.
+// fillPageHistoryComputedValues gives a database page's version, and the
+// rows of a version's databases, their formulas' and rollups' values as its
+// reader's screen works them out: from the version's own values, the related
+// pages they name read as they are now. Notion's version preview shows them
+// so (seen 2026-11-29 on a synthetic database: a rollup summing the
+// version's related rows' quantities as they were changed after it, and a
+// formula adding that sum to the version's stock; seen 2026-11-30 twice, an
+// inline database's rows in a page's version preview and in its restore
+// preview: a rollup summing over the related rows its version named, less
+// those in the trash now). A version keeps no such value, and its preview
+// showed the rollup empty and the formula worked out over an empty rollup.
+// Values the reader may not see are left out before, so no formula reads them.
 func fillPageHistoryComputedValues(app core.App, readerID, pageID string, response *pageHistorySnapshotResponse) error {
-	if len(response.Values) == 0 {
+	if len(response.Values) > 0 {
+		if err := fillPageHistoryRowsComputedValues(app, readerID, nil, []pageHistoryDatabaseRowWire{
+			{ID: pageID, Values: response.Values},
+		}); err != nil {
+			return err
+		}
+	}
+	for _, database := range response.databaseTables() {
+		if err := fillPageHistoryRowsComputedValues(app, readerID, database.Properties, database.Rows); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fillPageHistoryRowsComputedValues works out the computed values of rows of
+// one database, read together: a page's own values (shown, nil: all its
+// database's), or a version's table, whose properties then say which it
+// shows as computed.
+func fillPageHistoryRowsComputedValues(
+	app core.App, readerID string, shown []pageHistoryDatabasePropertyWire, rows []pageHistoryDatabaseRowWire,
+) error {
+	if len(rows) == 0 {
 		return nil
 	}
-	authority, err := loadDatabaseRowPageAuthority(app, pageID)
+	authority, err := loadDatabaseRowPageAuthority(app, rows[0].ID)
 	if errors.Is(err, errDatabaseRowPageNotFound) {
 		return nil
 	}
@@ -33,34 +58,53 @@ func fillPageHistoryComputedValues(app core.App, readerID, pageID string, respon
 	if err != nil {
 		return err
 	}
-	computes := false
+	computed := []storedDatabaseQueryProperty{}
 	for _, property := range context.Properties {
 		if property.Type == graphValueTypeFormula || property.Type == graphValueTypeRollup {
-			computes = true
-			break
+			computed = append(computed, property)
 		}
 	}
-	if !computes {
+	if shown != nil {
+		kept := computed[:0]
+		for _, property := range computed {
+			for _, column := range shown {
+				if column.ID == property.ID && column.Type == property.Type {
+					kept = append(kept, property)
+					break
+				}
+			}
+		}
+		computed = kept
+	}
+	if len(computed) == 0 {
 		return nil
 	}
-	row := storedDatabaseQueryRow{ID: pageID, Values: make(map[string]graphRowValue, len(response.Values))}
-	for id, value := range response.Values {
-		row.Values[id] = graphRowValue{Type: value.Type, Value: value.Value}
+	read := make([]storedDatabaseQueryRow, 0, len(rows))
+	for _, row := range rows {
+		values := make(map[string]graphRowValue, len(row.Values))
+		for id, value := range row.Values {
+			values[id] = graphRowValue{Type: value.Type, Value: value.Value}
+		}
+		read = append(read, storedDatabaseQueryRow{ID: row.ID, Values: values})
 	}
-	dependencies, within, err := loadDatabaseRowDependencyClosure(app, authority.OwnerID, authority.ContainerPageID, row, context, nil)
+	dependencies, within, err := loadDatabaseRowsDependencyClosure(
+		app, authority.OwnerID, authority.ContainerPageID, read, context, nil,
+	)
 	if err != nil || !within {
 		return err
 	}
-	computed, err := computeDatabaseRowValues(row, dependencies, context)
-	if err != nil {
-		return err
-	}
-	for _, property := range context.Properties {
-		if property.Type != graphValueTypeFormula && property.Type != graphValueTypeRollup {
+	for index, row := range read {
+		if rows[index].Values == nil {
 			continue
 		}
-		if value, ok := computed[property.ID]; ok {
-			response.Values[property.ID] = pageHistoryRowValue{Type: property.Type, Value: value.Value}
+		values, err := computeDatabaseRowValues(row, dependencies, context)
+		if err != nil {
+			return err
+		}
+		for _, property := range computed {
+			if value, ok := values[property.ID]; ok {
+				rows[index].Values[property.ID] = pageHistoryRowValue{Type: property.Type, Value: value.Value}
+			}
 		}
 	}
 	return nil

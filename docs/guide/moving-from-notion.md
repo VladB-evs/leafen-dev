@@ -152,8 +152,10 @@ workspace keeps much more through the Notion import above than through a
 Notion export file.
 
 **Leafen** restores a workspace exported from Leafen, from a file or from a
-running server. Apps move content from other tools such as Obsidian; **Find
-more apps** under **Import from other tools** lists them, and
+running server. Apps move content from other tools: the **Import Toolbox**
+moves Confluence, Evernote, Logseq and SiYuan, and an Obsidian vault or other
+Markdown notes under **Markdown tools**. **Find more apps** under **Import from
+other tools** lists the apps, and
 [Leafen workspace bundles](../bundle.md#moving-from-another-tool) shows how they
 work.
 

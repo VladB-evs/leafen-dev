@@ -254,7 +254,9 @@ function ButtonSetup({ adapter, block, name, nameKeys, actions, pages, propertie
   const panelRef = useRef<HTMLDivElement>(null);
   const { dialogProps } = useDialog({ "aria-label": blockItemText("button.configure") }, panelRef);
   return <div ref={panelRef} className={styles.buttonConfig} {...dialogProps} data-page-button-setup data-block-panel>
-    <div className={styles.buttonConfigTitle}><PageButtonIcon adapter={adapter} block={block} picker /><input className={styles.buttonConfigName} value={name} autoFocus={nameKeys} placeholder={blockItemText("button.newButton")}
+    <div className={styles.buttonConfigTitle}>
+      <PageButtonIcon adapter={adapter} block={block} picker />
+      <input className={styles.buttonConfigName} value={name} autoFocus={nameKeys} placeholder={blockItemText("button.newButton")}
       aria-label={blockItemText("button.name")} onFocus={(event) => event.currentTarget.select()} onChange={(event) => onName(event.currentTarget.value)} /></div>
     <div className={styles.buttonConfigBody}>
     <div className={styles.buttonConfigLabel}>{blockItemText("button.when")}</div>

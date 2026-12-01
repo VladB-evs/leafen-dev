@@ -27,10 +27,13 @@ func peopleDatabasePageOf(app core.App, page *core.Record) (database peopleDatab
 		place := peopleDatabasePlace{}
 		workspaceID := page.GetString("workspace")
 		if source := page.GetString("data_source_id"); source != "" {
-			// Most rows are no one's: their data source is looked for first.
-			var people int
-			if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspace_people_databases}} WHERE [[data_source_id]] = {:sourceId}`).
-				Bind(dbx.Params{"sourceId": source}).Row(&people); err != nil || people == 0 {
+			// Most rows are no one's: their data source is looked for first, once a read scope for its rows.
+			if people, err := remembered(app, peopleDatabaseSourceMemoKey{source}, func() (int, error) {
+				var people int
+				err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspace_people_databases}} WHERE [[data_source_id]] = {:sourceId}`).
+					Bind(dbx.Params{"sourceId": source}).Row(&people)
+				return people, err
+			}); err != nil || people == 0 {
 				return place, err
 			}
 			// A row the server is still making is People's, of no one yet.
@@ -197,3 +200,5 @@ func refusePeopleDatabaseGeneralAccessChange(app core.App, authorization pageAut
 	}
 	return publicMutationRefused("People's database is open to the workspace by its own rule")
 }
+
+type peopleDatabaseSourceMemoKey struct{ sourceID string }

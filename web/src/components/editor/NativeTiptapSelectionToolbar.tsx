@@ -20,7 +20,8 @@ import { requestNativeTiptapEquation } from "./nativeTiptapInlineUiEvents";
 import { markLinkWindowTarget } from "./nativeTiptapLinkTarget";
 import { useSuggestingMode } from "./suggestingMode";
 import type { BlockPageInAnchor } from "./BlockActionMenu";
-import { blockMoveRefusal, turnBlocksIntoPageIn } from "./blockMoveHistory";
+import { blockMoveRefusal } from "./blockMoveHistory";
+import { turnBlocksIntoPageIn } from "./turnIntoPageIn";
 import { turnBlocksInto } from "./blockTurnInto";
 import { PageInPicker } from "./PageInPicker";
 import { pageInUnavailable } from "./pageInPickerModel";
@@ -344,7 +345,6 @@ function ShownSelectionToolbar({ rect, page, hide, toolbarRef, dismissedSelectio
     if (!context || !writable) return;
     try {
       const caretAtTitle = await turnBlocksIntoPageIn(adapter, ids, false, destinationPageId, pageGraph);
-      void adapter.graphSync?.reread();
       caretAtTitle?.();
     } catch (error) {
       toast?.notify(blockMoveRefusal(error, t("blockHandle:turnPageIn.failed")), "error");
@@ -363,7 +363,9 @@ function ShownSelectionToolbar({ rect, page, hide, toolbarRef, dismissedSelectio
   const { $from } = editor.state.selection;
   const offMarks = { code: $from.parent.type.name === "nativeCode"
     || ($from.parent.type.name === "nativeCaption" && $from.node($from.depth - 1).attrs.kind === "code"), link: several };
-  return createPortal(<div style={{ display: "contents", visibility: away ? "hidden" : undefined }}><SelectionToolbarView rect={rect} page={page} activeMarks={activeMarks} offMarks={offMarks} activeColor={activeColor} activeBackground={activeBackground}
+  return createPortal(<div style={{ display: "contents", visibility: away ? "hidden" : undefined }}>
+    <SelectionToolbarView rect={rect} page={page} activeMarks={activeMarks} offMarks={offMarks} activeColor={activeColor}
+      activeBackground={activeBackground}
     selectionOwnerRef={selectionOwnerRef} linkReturnFocusRef={selectionOwnerRef} selectLinkOnOpen
     dismissToolbar={() => {
       dismissedSelection.current = editor.state.selection;

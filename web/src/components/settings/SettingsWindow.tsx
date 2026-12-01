@@ -102,7 +102,7 @@ export function SettingsWindow(windowProps: SettingsWindowProps) {
   const { zIndex } = useOverlayLayer(true, { kind: "dialog", ref: dialogRef, modalOwned: () => [dialogRef.current?.parentElement], onEscape: onClose,
     initialFocus: phone ? dialogRef : searchRef, returnFocusRef: windowProps.opener });
 
-  const workspace = props.workspace && !props.workspace.guest ? props.workspace : null;
+  const workspace = props.workspace ?? null;
   // One tree whether or not the workspace is known yet: settings opened by an
   // address before it was read kept the layout above, and switched to another
   // once it came, dropping what its sections held (2026-10-16).
@@ -178,7 +178,7 @@ function SettingsLayout({
   }, []);
   const access: SettingsAccess = {
     workspace: workspaceAccess !== null,
-    restricted: workspace?.restricted === true,
+    restricted: workspace?.restricted === true, guest: workspace?.guest === true,
     canManage: workspaceAccess?.canManage ?? false,
     canUseImports: workspaceAccess !== null,
     canViewEnterprise: workspaceAccess ? workspaceAccess.canViewEnterprise : false,
@@ -317,7 +317,7 @@ function SettingsLayout({
     <AccountSettingsContent
       section={item}
       session={props.session}
-      workspaceId={workspace?.id ?? null}
+      workspaceId={workspace && !workspace.guest ? workspace.id : null}
       onSession={onSession}
       onAccountDeleted={accountDeleted}
       localLockSettings={props.localLockSettings}
@@ -338,7 +338,7 @@ function SettingsLayout({
         onSettingsChange={props.onAdministratorSettingsChange}
         appInstall={section === "server-apps" ? props.state.appInstall : undefined}
         appRow={section === "server-apps" ? props.state.appRow : undefined}
-        currentTenancy={workspace?.organizationId ? `org:${workspace.organizationId}` : undefined}
+        currentTenancy={workspace?.organizationId && !workspace.guest ? `org:${workspace.organizationId}` : undefined}
         onSelectSection={(next) => props.onSelect(`server-${next}`)}
       />
     );
@@ -480,7 +480,9 @@ function SettingsLayout({
         ))}</div>}
       </nav>
       <div ref={panelRef} className={styles.panel} role="region" aria-labelledby={titleId}>
-        <div className={`${styles.content} ${section === "account" && emailManagementOpen ? styles.emailContent : ""} ${touchList ? touchHead.head : ""}`} data-settings-content={section} data-settings-touch={touchList || undefined}>
+        <div className={`${styles.content} ${section === "account" && emailManagementOpen ? styles.emailContent : ""} `
+          + `${touchList ? touchHead.head : ""}`}
+          data-settings-content={section} data-settings-touch={touchList || undefined}>
           {section === "account" && emailManagementOpen ? <div id={titleId} className={styles.breadcrumb}>
             <button type="button" onClick={() => setEmailManagementOpen(false)}>{labels.section("account")}</button>
             <span aria-hidden="true">/</span><span>{t("emailManagementTitle")}</span>

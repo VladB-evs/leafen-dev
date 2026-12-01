@@ -360,6 +360,8 @@
     "unsaved": "Noch nicht gespeichert",
     "notSaved": "Speichern fehlgeschlagen",
     "notSavedNotice": "Die Datei konnte nicht gespeichert werden. Versuche es erneut.",
+    "printFailed": "Konnte nicht gedruckt werden. Versuche es erneut.",
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Versuche es erneut.",
     "savedAsHwpx": "Dieses HWP konnte nicht vollständig zurückgeschrieben werden und wurde deshalb als HWPX gespeichert.",
     "noEditor": "Der Editor konnte hier nicht gestartet werden, deshalb wird das Dokument nur zum Lesen angezeigt.",
     "touch": "Auf einem Touchscreen wird das Dokument zuerst nur zum Lesen angezeigt.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — ENEX-Exporte deiner Notizbücher",
       "item2": "Logseq — ein Graph-Ordner als ZIP",
       "item3": "SiYuan — der Datenordner oder der .sy.zip-Export eines Notizbuchs",
-      "item4": "Markdown-Tools — Markdown-Exporte von Bear, Joplin, Craft, Roam und anderen"
+      "item4": "Markdown-Tools — ein Obsidian-Vault oder Markdown-Exporte aus Bear, Joplin, Craft, Roam und anderen"
     },
     "markdownPick": "Markdown-Export (.zip) hochladen",
-    "markdownLead": "Exportiere deine Notizen als Markdown (Bear: Notizen exportieren › Markdown oder TextBundle; Joplin: Exportieren › MD; Craft: Exportieren › Markdown; Roam: Alles exportieren › Markdown), zippe den Ordner und wähle ihn aus.",
+    "markdownLead": "Für einen Obsidian-Vault: Zippe den Vault-Ordner und wähle ihn aus. Aus anderen Tools: Exportiere deine Notizen als Markdown (Bear: Notizen exportieren › Markdown oder TextBundle; Joplin: Exportieren › MD; Craft: Exportieren › Markdown; Roam: Alles exportieren › Markdown), zippe den Ordner und wähle ihn aus.",
     "markdownReading": "Notizen werden gelesen… {{done}} von {{total}}",
     "markdownAgain": "Diesen Export hast du schon einmal hierher verschoben: Es kommt nur herein, was sich seither geändert hat.",
     "noMarkdown": "Keine Markdown-Notizen (.md) in dieser ZIP-Datei.",
@@ -604,6 +606,7 @@
     "notSaved": "Speichern fehlgeschlagen",
     "notSavedNotice": "Die Datei konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "printFailed": "Drucken fehlgeschlagen",
+    "downloadFailed": "Herunterladen fehlgeschlagen",
     "openElsewhere": "Andere Dateien werden von ihren Seiten aus geöffnet: In diesem Fenster bearbeitest du die Datei, die du hier geöffnet hast.",
     "exportElsewhere": "Andere Formate können von hier nicht exportiert werden. Lade die Datei von ihrer Seite herunter oder drucke sie, um sie als PDF zu behalten."
   },

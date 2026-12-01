@@ -143,6 +143,8 @@
   "selectAllRows": "ជ្រើសរើសជួរទាំងអស់",
   "moveSelectedToTrash": "ផ្លាស់ទីទៅធុងសំរាម",
   "deletePropertyConfirm": "លុបលក្ខណសម្បត្តិនេះពី {{database}} ឬ? វានឹងបាត់ពីគ្រប់ទិដ្ឋភាព។",
+  "deleteVerificationPairConfirm": "តើលុបលក្ខណៈសម្បត្តិនេះចេញពី {{database}} ឬ? លក្ខណៈសម្បត្តិគូ {{other}} ក៏នឹងត្រូវលុបជាមួយដែរ។",
+  "deleteVerificationPairAction": "លុបទាំងពីរ",
   "deleteRelatedPropertyBoth": "លុបគុណលក្ខណៈពាក់ព័ន្ធផង",
   "deleteRelatedPropertyBothDetail": "លក្ខណសម្បត្តិពាក់ព័ន្ធរបស់វានៅក្នុង {{database}} ក៏ត្រូវបានលុបដែរ។",
   "deleteRelatedPropertyOnly": "លុបតែគុណលក្ខណៈនេះ",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "មូលដ្ឋានទិន្នន័យនីមួយៗអនុញ្ញាតឱ្យមានលក្ខណសម្បត្តិ ID តែមួយប៉ុណ្ណោះ"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "វិគីមិនអាចប្រើលក្ខណៈសម្បត្តិ ID បានទេ"
   }
 }

@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Aufbewahrung des Anfrageprotokolls geändert (Tage)",
   "auditRequestLogSuccessfulUpdate": "Erfolgreiche Anfragen im Anfrageprotokoll geändert",
   "auditReadLogUpdate": "Leseprotokoll aktiviert oder deaktiviert",
+  "auditBackupsUpdate": "Geplante Backups aktiviert oder deaktiviert",
+  "auditBackupPlaceUpdate": "Backup-Ort geändert",
+  "auditBackupScheduleUpdate": "Backup-Zeitplan geändert (Intervall · Aufbewahrung)",
+  "auditBackupPasswordUpdate": "Backup-Passwort festgelegt oder entfernt",
   "auditSignInReturnUpdate": "Anmelde-Umleitungs-URI geändert",
   "auditGitInstall": "Git-Installation für den Git-Server",
   "auditDetailChange": "Geändert: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Der neue Name ist noch nicht gespeichert. Speichern?",
   "workspaceNameLeaveSave": "Ja",
   "workspaceNameLeaveDiscard": "Nein",
+  "workspaceUrlLeave": "Die neue Workspace-URL ist noch nicht gespeichert. Jetzt speichern?",
   "workspaceNameHint_one": "Ein Workspace-Name darf höchstens {{count}} Zeichen haben.",
   "workspaceNameHint_other": "Ein Workspace-Name darf höchstens {{count}} Zeichen haben.",
   "workspaceIconHint": "Ein Bild oder Emoji. Es erscheint in der Seitenleiste und in Benachrichtigungen.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} oder mehr Anfragen zum Installieren von Apps",
   "requestsAppRowMore_other": "{{count}} oder mehr Anfragen zum Installieren von Apps",
   "requestsAppRowDescription": "Die Admins des Servers prüfen sie und installieren sie unter Server → Apps.",
-  "requestPage_view": "{{name}} hat Ansichtszugriff für „{{page}}“ angefordert",
+  "requestPage_view": "{{name}} hat Zugriff auf „{{page}}“ angefordert",
   "requestPage_comment": "{{name}} hat Kommentarzugriff für „{{page}}“ angefordert",
   "requestPage_edit": "{{name}} hat Bearbeitungszugriff für „{{page}}“ angefordert",
   "requestPage_full_access": "{{name}} hat Vollzugriff für „{{page}}“ angefordert",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Workspace-Einstellungen geändert"
       },
+      "invite_link": {
+        "enable": "Einladungslink wurde aktiviert",
+        "disable": "Einladungslink wurde deaktiviert",
+        "reset": "Einladungslink wurde durch einen neuen ersetzt"
+      },
       "connection_policies": {
         "update": "Verbindungsrichtlinien geändert"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Persönliches Zugriffstoken wurde widerrufen"
     },
     "connection": {
+      "create": "Verbindung wurde hinzugefügt",
       "disconnect": "Verbindung entfernt",
       "request": "Änderung über eine Verbindung"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Entfernst du dein Konto aus diesem Workspace, verlierst du den Zugriff auf seine Inhalte, auch auf deine eigenen Seiten.",
   "memberLeaveConfirm": "Möchtest du dich aus diesem Workspace entfernen?",
   "memberLeaveDetail": "Du verlierst den Zugriff auf die Seiten des Workspaces. Seiten, die direkt mit dir geteilt wurden, bleiben dir als Gast erhalten.",
+  "guestLeaveDetail": "Alle Seiten dieses Workspaces, die mit dir geteilt wurden, werden nicht mehr mit dir geteilt.",
   "memberLeaveManaged": "Deine Organisation verwaltet, wer in diesem Workspace ist. Bitte einen Admin, dich zu entfernen.",
   "memberLeaveAction": "Entfernen",
   "memberOwnerStays": "Ein Workspace hat nur eine/-n Besitzer/-in, daher kannst du noch nicht zurücktreten oder ihn verlassen.",

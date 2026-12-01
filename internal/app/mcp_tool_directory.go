@@ -112,6 +112,9 @@ func getMCPUsers(
 		internalID := userID
 		if userID == "self" {
 			internalID = authority.PrincipalID
+		} else if kept := notionPersonReferenceID(userID); validImportedPeopleSourceID(kept) {
+			// A Notion person an import kept, by their person values' ID (mcp_tool_directory_kept.go).
+			return mcpKeptNotionUser(app, workspace.WorkspaceID, kept)
 		} else {
 			internalID, err = resolveNotionCompatibleUserID(userID)
 			if err != nil {

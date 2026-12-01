@@ -22,7 +22,8 @@ import { sameTitle } from "@/lib/titleMerge";
 import { usePageTreeRowContext } from "./pageTreeContext";
 import { usePageTreeRow } from "./pageTreeRowStore";
 import { bodyOrderedChildren, treeMenuPoint, treePageDragId, type PageTreeDropIntent } from "./pageTreeModel";
-import { SidebarPageLinkRow } from "./SidebarPageLinkRow"; import { withPageLinks } from "./sidebarPageLinks";
+import { SidebarPageLinkRow } from "./SidebarPageLinkRow";
+import { withPageLinks } from "./sidebarPageLinks";
 import { pageTreeRowDrops } from "./pageTreeDrops";
 import { isFavoriteRowDrag, usePageTreeRowDrag, type PageTreeRowDrag } from "./usePageTreeRowDrag";
 import { onTreeRowKeyDown } from "./pageTreeDom";
@@ -35,10 +36,15 @@ import { SidebarFavoriteDatabaseRow } from "./SidebarFavoriteDatabaseRow";
 import { inlineStartX } from "@/lib/readingDirection";
 import { pressedHere } from "@/lib/ownPresses";
 import { hidePageBlockHalo, showPageBlockHalo } from "@/lib/pageBlockHalo";
-import { openPastPaint } from "@/lib/openPastPaint"; import { pageTitleKept } from "@/lib/typedDraftSender"; import { ownWords } from "@/lib/textDirection";
-import { useSettledPage } from "./settledPage"; import { lockedForMeHere } from "@/lib/pageUnlockSession";
+import { openPastPaint } from "@/lib/openPastPaint";
+import { pageTitleKept } from "@/lib/typedDraftSender";
+import { ownWords } from "@/lib/textDirection";
+import { useSettledPage } from "./settledPage";
+import { lockedForMeHere } from "@/lib/pageUnlockSession";
 import { onRowContextMenu } from "./sidebarRowPress";
-import { treeRowIndent } from "./pageTreeIndent"; import { addFailedNotice } from "./addFailedNotice"; import { SidebarRowContents } from "./SidebarViewRows";
+import { treeRowIndent } from "./pageTreeIndent";
+import { addFailedNotice } from "./addFailedNotice";
+import { SidebarRowContents } from "./SidebarViewRows";
 
 export const PageTreeItem = memo(
   PageTreeItemComponent,
@@ -501,7 +507,10 @@ function PageTreeItemComponent({
       ) : null}
       {expanded ? (
         <div role="group" aria-label={t("pageTreeItem:subpages", { title: pageTitle })} data-drop-inside={drop === "inside" || undefined}>
-          <SidebarRowContents session={session} page={page} depth={depth}>{hasChildren ? <>{withPageLinks(bodyOrderedChildren(childIds, session ? databases : []), links).map((child, childIndex) => child.kind === "page" ? (
+          <SidebarRowContents session={session} page={page} depth={depth}>
+          {hasChildren ? <>
+          {withPageLinks(bodyOrderedChildren(childIds, session ? databases : []), links).map((child,
+            childIndex) => child.kind === "page" ? (
             <PageTreeItem key={child.id} pageId={child.id} depth={depth + 1} index={childIndex} setSize={childIds.length + databases.length + links.length} />
           ) : child.kind === "link" ? <SidebarPageLinkRow key={child.link.blockId} link={child.link} depth={depth + 1} /> : session ? (
             <SidebarFavoriteDatabaseRow key={child.database.containerId} session={session} depth={depth + 1} database={child.database} />

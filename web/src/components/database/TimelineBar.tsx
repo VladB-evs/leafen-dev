@@ -67,7 +67,7 @@ type TimelineBarProps = {
   title: string;
   dateStart: string;
   dateEnd: string;
-  /** Too short for its title and values, which run on past its end (contentFits). */
+  /** Too short for its title and values, which run on past its end (timelineBarNarrow). */
   narrow: boolean;
   /** Moved "whole" with the pointer, or stretched by its start or end (drawn over the days it would take). */
   moving: false | "whole" | "start" | "end";

@@ -54,7 +54,7 @@ export function FormQuestionOptions({ options, multiple, marks = true, onChange 
       setAdding(false);
       return;
     }
-    onChange?.([...options, { id: newId(), name: uniqueName(options, name), color: newOptionColor() }]);
+    onChange?.([...options, { id: newId(), name: uniqueName(options, name), color: newOptionColor(options) }]);
   }
   const enter = (event: KeyboardEvent<HTMLInputElement>, done: () => void) => {
     if (imeComposing(event)) return;

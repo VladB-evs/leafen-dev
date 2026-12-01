@@ -145,6 +145,12 @@ func withPageHistoryMaking(
 	if time.UnixMilli(first.CreatedAt).Sub(page.GetDateTime("created").Time()) > pageHistoryMadeWithin {
 		return changes, nil
 	}
+	// Its maker as the history names them (page_history_kept_actors.go).
+	named := []storedPageHistoryVersion{first}
+	if err := namePageHistoryKeptActors(app, pageID, named); err != nil {
+		return nil, err
+	}
+	first = named[0]
 	made := pageHistoryChangeWire{
 		VersionID: first.ID, ActorID: first.ActorID, CreatedAt: first.CreatedAt,
 		ConnectionName: first.ConnectionName, ConnectionKind: pageHistoryConnectionKind(first.ConnectionID),

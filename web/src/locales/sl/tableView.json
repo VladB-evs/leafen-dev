@@ -158,6 +158,8 @@
   "selectAllRows": "Izberi vse vrstice",
   "moveSelectedToTrash": "Premakni v smeti",
   "deletePropertyConfirm": "Ali želite izbrisati to lastnost iz {{database}}? Izginila bo iz vseh pogledov.",
+  "deleteVerificationPairConfirm": "Ali naj izbrišem to lastnost iz {{database}}? Njena dvojica, {{other}}, bo izbrisana z njo.",
+  "deleteVerificationPairAction": "Izbriši obe",
   "deleteRelatedPropertyBoth": "Izbriši povezano lastnost",
   "deleteRelatedPropertyBothDetail": "Izbrisana bo tudi njena povezana lastnost v {{database}}.",
   "deleteRelatedPropertyOnly": "Izbriši samo to lastnost",
@@ -220,5 +222,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "V vsaki zbirki podatkov je dovoljena le ena lastnost ID."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Vikiji ne podpirajo lastnosti ID."
   }
 }

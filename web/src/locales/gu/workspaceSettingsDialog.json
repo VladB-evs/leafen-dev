@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "વિનંતી લોગ સંગ્રહ અવધિ બદલાઈ (દિવસ)",
   "auditRequestLogSuccessfulUpdate": "વિનંતી લોગની સફળ વિનંતીઓ બદલાઈ",
   "auditReadLogUpdate": "વાંચન લોગ ચાલુ કે બંધ થયો",
+  "auditBackupsUpdate": "શેડ્યુલ કરેલા બૅકઅપ ચાલુ કે બંધ કરવામાં આવ્યા",
+  "auditBackupPlaceUpdate": "બૅકઅપ સ્થળ બદલાયું",
+  "auditBackupScheduleUpdate": "બૅકઅપ શેડ્યુલ બદલાયું (દર · રાખવાની સંખ્યા)",
+  "auditBackupPasswordUpdate": "બેકઅપ પાસવર્ડ સેટ કર્યો અથવા દૂર કર્યો",
   "auditSignInReturnUpdate": "લોગિન રીડાયરેક્ટ URI બદલાયું",
   "auditGitInstall": "Git સર્વર માટે git ઇન્સ્ટોલ",
   "auditDetailChange": "બદલાયું: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "નવું નામ હજી સાચવેલું નથી. તેને સાચવવું છે?",
   "workspaceNameLeaveSave": "હા",
   "workspaceNameLeaveDiscard": "ના",
+  "workspaceUrlLeave": "નવું વર્કસ્પેસ URL હજી સાચવ્યું નથી. તેને સાચવીએ?",
   "workspaceNameHint_one": "વર્કસ્પેસ નામમાં વધુમાં વધુ {{count}} અક્ષર હોઈ શકે",
   "workspaceNameHint_other": "વર્કસ્પેસ નામમાં વધુમાં વધુ {{count}} અક્ષરો હોઈ શકે",
   "workspaceIconHint": "ઇમેજ અથવા ઇમોજી વાપરો. તે સાઇડબાર અને સૂચનાઓમાં દેખાય છે.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "એપ્સ ઇન્સ્ટૉલ કરવાની {{count}} કે તેથી વધુ વિનંતી",
   "requestsAppRowMore_other": "એપ્સ ઇન્સ્ટૉલ કરવાની {{count}} કે તેથી વધુ વિનંતીઓ",
   "requestsAppRowDescription": "સર્વરના વ્યવસ્થાપકો તેમને સર્વર → એપ્સમાં સમીક્ષા કરીને ઇન્સ્ટૉલ કરે છે.",
-  "requestPage_view": "{{name}}એ “{{page}}” માટે જોવાની ઍક્સેસની વિનંતી કરી.",
+  "requestPage_view": "{{name}} એ “{{page}}” માટે ઍક્સેસની વિનંતી કરી",
   "requestPage_comment": "{{name}}એ “{{page}}” માટે ટિપ્પણીની ઍક્સેસની વિનંતી કરી.",
   "requestPage_edit": "{{name}}એ “{{page}}” માટે સંપાદનની ઍક્સેસની વિનંતી કરી.",
   "requestPage_full_access": "{{name}}એ “{{page}}” માટે સંપૂર્ણ ઍક્સેસની વિનંતી કરી.",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "વર્કસ્પેસ સેટિંગ્સ બદલાઈ"
       },
+      "invite_link": {
+        "enable": "આમંત્રણ લિંક ચાલુ કરી",
+        "disable": "આમંત્રણ લિંક બંધ કરી",
+        "reset": "આમંત્રણ લિંક નવી લિંકથી બદલી"
+      },
       "connection_policies": {
         "update": "કનેક્શન નીતિઓ બદલાઈ"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "વ્યક્તિગત ઍક્સેસ ટોકન રદ કરાયો"
     },
     "connection": {
+      "create": "કનેક્શન ઉમેર્યું",
       "disconnect": "કનેક્શન દૂર કરાયું",
       "request": "કનેક્શન દ્વારા ફેરફાર"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "આ વર્કસ્પેસમાંથી એકાઉન્ટ દૂર કરવાથી તમારા પોતાના પેજ સહિત તેની સામગ્રીની ઍક્સેસ ગુમાવશો.",
   "memberLeaveConfirm": "તમે આ વર્કસ્પેસમાંથી નીકળી જવા માંગો છો?",
   "memberLeaveDetail": "તમે વર્કસ્પેસના પૃષ્ઠોની એક્સેસ ગુમાવશો. તમારી સાથે સીધા શેર કરાયેલા પૃષ્ઠો મહેમાન તરીકે શેર રહેશે.",
+  "guestLeaveDetail": "આ વર્કસ્પેસનો તમારી સાથે શેર કરેલો દરેક પેજ હવે તમારી સાથે શેર નહીં રહે.",
   "memberLeaveManaged": "તમારી સંસ્થા આ વર્કસ્પેસમાં કોણ છે તેનું સંચાલન કરે છે. તમને દૂર કરવા માટે એડમિનિસ્ટ્રેટરને કહો.",
   "memberLeaveAction": "દૂર કરો",
   "memberOwnerStays": "વર્કસ્પેસનો એક જ માલિક હોય છે, તેથી તમે હજી સુધી પદ છોડી શકતા નથી કે નીકળી શકતા નથી.",

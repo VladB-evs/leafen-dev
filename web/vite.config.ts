@@ -68,7 +68,9 @@ function stylesAfterBootScreen(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [tiptapSelectionCache(), tiptapDeleteSelectionMarks(), prosemirrorUnfocusedSelection(), reactEditorSelection(), tiptapNodeViewPortals(), portalsIntoOverlayRoot(), react(), serviceWorkerPrecache(), organizationModuleEntry(), stylesAfterBootScreen(),
+  plugins: [tiptapSelectionCache(), tiptapDeleteSelectionMarks(), prosemirrorUnfocusedSelection(), reactEditorSelection(),
+    tiptapNodeViewPortals(), portalsIntoOverlayRoot(), react(), serviceWorkerPrecache(), organizationModuleEntry(),
+    stylesAfterBootScreen(),
     // The face every first screen draws in, asked for as the page is read (first-screen-font-preload.mjs).
     firstScreenFontPreload(__dirname),
     // What the loading screen needs, in the page itself (page-own-parts.mjs).

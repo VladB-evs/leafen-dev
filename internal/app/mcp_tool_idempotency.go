@@ -144,7 +144,7 @@ func mcpCreatedAllBefore(pages []notionMCPCreatedPage) bool {
 // mcpCommentMadeBefore is the comment a create-comment call given a key made
 // before, as that call answered, when it made one: sent again it is answered
 // as it is, though what the call names may read otherwise now — given the
-// page alone, its open discussion is the one the first call began.
+// page alone, its discussion is the one the first call began, not another.
 func mcpCommentMadeBefore(app core.App, actorID, requestID string, keyed bool) (commentMutationResponse, bool, error) {
 	response := commentMutationResponse{}
 	if !keyed {

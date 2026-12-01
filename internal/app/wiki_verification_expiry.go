@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
@@ -273,25 +272,14 @@ func currentWikiVerificationRecipients(
 	claim storedWikiVerificationClaim,
 ) ([]wikiVerificationRecipient, error) {
 	recipients := []wikiVerificationRecipient{}
-	// A wiki page's owners are its Owner values, the first of them as many
-	// as a page may have owners; a database's are those it names.
-	var owners sql.NullString
-	err := sql.ErrNoRows
+	// A page its Verification property verifies is owned by its Owner values
+	// as they read (verificationOwnersAsRead), the first of them as many as a
+	// page may have owners; another page or a database by those it names.
+	ownerValue, err := "[]", sql.ErrNoRows
 	if claim.DataSourceID == "" {
-		err = app.DB().NewQuery(`
-		SELECT [[value]].[[value]] FROM {{leafen_pages}} AS [[page]]
-		JOIN {{leafen_data_sources}} AS [[source]] ON [[source]].[[id]] = [[page]].[[data_source_id]]
-			AND [[source]].[[wiki_verification_property_id]] != ''
-		LEFT JOIN {{leafen_database_row_values}} AS [[value]]
-			ON [[value]].[[row_id]] = [[page]].[[id]] AND [[value]].[[property_id]] = [[source]].[[wiki_owner_property_id]]
-		WHERE [[page]].[[id]] = {:pageId}
-	`).WithContext(ctx).Bind(dbx.Params{"pageId": claim.PageID}).Row(&owners)
+		ownerValue, err = verificationOwnersAsRead(ctx, app, claim.PageID)
 	}
 	if err == nil {
-		ownerValue := "[]"
-		if owners.Valid && json.Valid([]byte(owners.String)) {
-			ownerValue = owners.String
-		}
 		err = app.DB().NewQuery(`
 			SELECT [[owner]].[[value]] AS [[user_id]], [[user]].[[email]]
 			FROM json_each({:owners}) AS [[owner]]

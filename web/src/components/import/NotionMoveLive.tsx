@@ -46,7 +46,8 @@ function usePassingName(items: readonly NativeNotionMigrationLiveItem[]) {
   return shown;
 }
 
-export function NotionMoveLive({ live, way }: { live: NativeNotionMigrationLive; way: NotionMoveWay }) {
+/** `from` names the source at the lane's start: Notion's by default, or the tool a bundle came from. */
+export function NotionMoveLive({ live, way, from = "" }: { live: NativeNotionMigrationLive; way: NotionMoveWay; from?: string }) {
   const { t } = useTranslation(["importDialog"]);
   const item = usePassingName(live.items);
   const still = prefersReducedMotion();
@@ -55,7 +56,7 @@ export function NotionMoveLive({ live, way }: { live: NativeNotionMigrationLive;
     <div className={styles.live} data-notion-move-live={live.stage} data-notion-move-way={way}>
       {still ? null : (
         <div className={styles.track} aria-hidden>
-          <span className={styles.end}>{t("importDialog:migration.liveFrom")}</span>
+          <span className={styles.end}>{from || t("importDialog:migration.liveFrom")}</span>
           <span className={styles.lane}>
             {item ? <span key={item.at} className={`${styles.chip} ${styles[way]}`}>{glyph}<span>{item.name}</span></span> : null}
           </span>

@@ -29,7 +29,10 @@
 .title {
   overflow: hidden;
   min-width: 0;
-  color: var(--text-tertiary);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.archived {
+  color: var(--text-tertiary);
 }

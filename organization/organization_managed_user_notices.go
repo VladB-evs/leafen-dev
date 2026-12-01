@@ -151,12 +151,16 @@ func sendDueNotices(ctx context.Context, app core.App, now time.Time) error {
 		}
 		recipient := strings.TrimSpace(user.Email())
 		outcome, sendErr := leafen.SendConfiguredSMTP(settings, password, recipient, buildManagedUserNotice(settings, recipient, language, row))
+		// What the mail server answered is written while the store is busy
+		// too, or the notice still reads unsent and goes again.
 		switch outcome {
 		case leafen.SMTPDeliveryAccepted:
-			turnErrors = append(turnErrors, settle(row, "sent", "", row.Attempts+1, 0))
+			turnErrors = append(turnErrors, leafen.HoldSettleAfterSend(ctx, app, "managed-user-notice.send", now.Add(leafen.EmailSettleHold),
+				func() error { return settle(row, "sent", "", row.Attempts+1, 0) }))
 		case leafen.SMTPDeliveryUncertain:
 			leafen.LogNotificationEmailFailure(app, "managed-user-notice-uncertain", sendErr)
-			turnErrors = append(turnErrors, settle(row, "failed", "delivery_uncertain", row.Attempts+1, 0))
+			turnErrors = append(turnErrors, leafen.HoldSettleAfterSend(ctx, app, "managed-user-notice.send", now.Add(leafen.EmailSettleHold),
+				func() error { return settle(row, "failed", "delivery_uncertain", row.Attempts+1, 0) }))
 		default:
 			leafen.LogNotificationEmailFailure(app, "managed-user-notice-failed", sendErr)
 			turnErrors = append(turnErrors, retry(row, "delivery_failed"))

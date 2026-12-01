@@ -189,8 +189,8 @@
       "fields": [
         { "goName": "RequestID", "jsonName": "requestId", "goType": "string", "tsType": "string" },
         { "goName": "CSV", "jsonName": "csv", "goType": "string", "tsType": "string" },
-        { "goName": "ColumnPropertyIDs", "jsonName": "columnPropertyIds", "goType": "[]string", "tsType": "string[]" },
-        { "goName": "NewProperties", "jsonName": "newProperties", "goType": "[]workspaceCSVMergeNewProperty", "tsType": "WorkspaceCSVMergeNewProperty[]" },
+        { "goName": "ColumnPropertyIDs", "jsonName": "columnPropertyIds", "goType": "[]string", "tsType": "string[]", "optional": true },
+        { "goName": "NewProperties", "jsonName": "newProperties", "goType": "[]workspaceCSVMergeNewProperty", "tsType": "WorkspaceCSVMergeNewProperty[]", "optional": true },
         { "goName": "KeepFirstRow", "jsonName": "keepFirstRow", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "DayFirst", "jsonName": "dayFirst", "goType": "bool", "tsType": "boolean", "optional": true }
       ]

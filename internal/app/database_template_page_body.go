@@ -286,13 +286,18 @@ func workspaceExportTemplatePayloadWithBody(app core.App, payload string) (strin
 	return string(encoded), err
 }
 
-// isDatabaseTemplatePageID reports whether a page ID is a template's page.
+// isDatabaseTemplatePageID reports whether a page ID is a template's page,
+// once a read scope (access_memo.go).
 func isDatabaseTemplatePageID(app core.App, pageID string) (bool, error) {
-	var count int
-	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id} AND [[database_template]]`).
-		Bind(dbx.Params{"id": pageID}).Row(&count)
-	return count == 1, err
+	return remembered(app, databaseTemplatePageMemoKey{pageID}, func() (bool, error) {
+		var count int
+		err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id} AND [[database_template]]`).
+			Bind(dbx.Params{"id": pageID}).Row(&count)
+		return count == 1, err
+	})
 }
+
+type databaseTemplatePageMemoKey struct{ pageID string }
 
 // authorizeDatabaseTemplateBody admits a template page's body to someone with
 // the role on its database's page, as the template editor is. Changes need a
@@ -313,7 +318,9 @@ func authorizeDatabaseTemplateBodyBy(
 	container func(containerID string) (pageAuthorization, error),
 ) (pageAuthorization, error) {
 	page, err := app.FindRecordById(pagesCollection, templateID)
-	if errors.Is(err, sql.ErrNoRows) || err == nil && !isDatabaseTemplatePageRecord(page) {
+	// One in its 30 days after a deletion for good (database_template_hold.go),
+	// or its database's, is gone, as a page behind a deletion's fence is.
+	if errors.Is(err, sql.ErrNoRows) || err == nil && (!isDatabaseTemplatePageRecord(page) || page.GetString("deletion_job_id") != "") {
 		return pageAuthorization{}, permissionDenied()
 	}
 	if err != nil {

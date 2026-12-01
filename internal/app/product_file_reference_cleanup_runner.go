@@ -190,14 +190,18 @@ func loadDueProductFileReferenceCleanups(ctx context.Context, app core.App, now 
 	rows := []storedProductFileReferenceCleanup{}
 	err := app.DB().NewQuery(`SELECT [[file_id]],[[workspace_id]],[[status]],[[cleanup_due_at]],[[cleanup_attempts]],[[cleanup_error_code]]
 		FROM {{leafen_file_reference_cleanups}} WHERE [[cleanup_due_at]]>0 AND [[cleanup_due_at]]<={:now}
-			AND [[status]] IN ({:pending},{:cleanupPending}) ORDER BY [[cleanup_due_at]],[[file_id]] LIMIT {:limit}`).WithContext(ctx).Bind(dbx.Params{"now": now, "pending": fileReferenceCleanupStatusPending, "cleanupPending": fileReferenceCleanupStatusCleanupPending, "limit": fileReferenceCleanupTurnLimit}).All(&rows)
+			AND [[status]] IN ({:pending},{:cleanupPending}) ORDER BY [[cleanup_due_at]],[[file_id]] LIMIT {:limit}`).WithContext(ctx).Bind(dbx.Params{"now": now,
+		"pending": fileReferenceCleanupStatusPending, "cleanupPending": fileReferenceCleanupStatusCleanupPending,
+		"limit": fileReferenceCleanupTurnLimit}).All(&rows)
 	return rows, err
 }
 func claimProductFileReferenceCleanup(ctx context.Context, app core.App, fileID string, now int64) (bool, error) {
 	claimed := false
 	err := app.RunInTransaction(func(txApp core.App) error {
 		var row storedProductFileReferenceCleanup
-		if err := txApp.DB().NewQuery(`SELECT [[file_id]],[[workspace_id]],[[status]],[[cleanup_due_at]],[[cleanup_attempts]],[[cleanup_error_code]] FROM {{leafen_file_reference_cleanups}} WHERE [[file_id]]={:fileId}`).WithContext(ctx).Bind(dbx.Params{"fileId": fileID}).One(&row); err != nil {
+		if err := txApp.DB().NewQuery(`SELECT [[file_id]],[[workspace_id]],[[status]],[[cleanup_due_at]],[[cleanup_attempts]],[[cleanup_error_code]]` +
+			` FROM {{leafen_file_reference_cleanups}} WHERE [[file_id]]={:fileId}`).WithContext(ctx).
+			Bind(dbx.Params{"fileId": fileID}).One(&row); err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
 				return nil
 			}
@@ -220,7 +224,12 @@ func claimProductFileReferenceCleanup(ctx context.Context, app core.App, fileID 
 		if pendingDelete {
 			return cancelProductFileReferenceCleanup(ctx, txApp, fileID)
 		}
-		result, err := txApp.DB().NewQuery(`UPDATE {{leafen_file_reference_cleanups}} SET [[status]]={:cleanupPending}, [[cleanup_attempts]]=[[cleanup_attempts]]+1, [[cleanup_error_code]]='', [[updated_at]]={:now} WHERE [[file_id]]={:fileId} AND [[cleanup_due_at]]<={:now} AND [[status]] IN ({:pending},{:cleanupPending})`).WithContext(ctx).Bind(dbx.Params{"cleanupPending": fileReferenceCleanupStatusCleanupPending, "pending": fileReferenceCleanupStatusPending, "fileId": fileID, "now": now}).Execute()
+		result, err := txApp.DB().NewQuery(`UPDATE {{leafen_file_reference_cleanups}}` +
+			` SET [[status]]={:cleanupPending}, [[cleanup_attempts]]=[[cleanup_attempts]]+1,` +
+			` [[cleanup_error_code]]='', [[updated_at]]={:now} WHERE [[file_id]]={:fileId}` +
+			` AND [[cleanup_due_at]]<={:now} AND [[status]] IN ({:pending},{:cleanupPending})`).WithContext(ctx).
+			Bind(dbx.Params{"cleanupPending": fileReferenceCleanupStatusCleanupPending,
+				"pending": fileReferenceCleanupStatusPending, "fileId": fileID, "now": now}).Execute()
 		if err != nil {
 			return err
 		}
@@ -315,7 +324,12 @@ func productFileReferenceCleanupFrontier(ctx context.Context, app core.App, now 
 		HasMore int           `db:"has_more"`
 		NextDue sql.NullInt64 `db:"next_due"`
 	}
-	err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM {{leafen_file_reference_cleanups}} WHERE [[cleanup_due_at]]>0 AND [[cleanup_due_at]]<={:now} AND [[status]] IN ({:pending},{:cleanupPending}) LIMIT 1) AS [[has_more]], MIN([[cleanup_due_at]]) AS [[next_due]] FROM {{leafen_file_reference_cleanups}} WHERE [[status]] IN ({:pending},{:cleanupPending})`).WithContext(ctx).Bind(dbx.Params{"now": now, "pending": fileReferenceCleanupStatusPending, "cleanupPending": fileReferenceCleanupStatusCleanupPending}).One(&frontier)
+	err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM {{leafen_file_reference_cleanups}} WHERE [[cleanup_due_at]]>0` +
+		` AND [[cleanup_due_at]]<={:now} AND [[status]] IN ({:pending},{:cleanupPending}) LIMIT 1)` +
+		` AS [[has_more]], MIN([[cleanup_due_at]]) AS [[next_due]]` +
+		` FROM {{leafen_file_reference_cleanups}} WHERE [[status]] IN ({:pending},{:cleanupPending})`).WithContext(ctx).
+		Bind(dbx.Params{"now": now, "pending": fileReferenceCleanupStatusPending,
+			"cleanupPending": fileReferenceCleanupStatusCleanupPending}).One(&frontier)
 	if err != nil {
 		return false, 0, err
 	}

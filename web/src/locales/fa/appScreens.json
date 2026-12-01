@@ -360,6 +360,8 @@
     "unsaved": "هنوز ذخیره نشده",
     "notSaved": "ذخیره نشد",
     "notSavedNotice": "فایل ذخیره نشد. دوباره تلاش کنید.",
+    "printFailed": "چاپ نشد. دوباره تلاش کنید.",
+    "downloadFailed": "فایل دانلود نشد. دوباره تلاش کنید.",
     "savedAsHwpx": "این HWP به‌طور کامل بازنویسی نشد، بنابراین به‌صورت HWPX ذخیره شد.",
     "noEditor": "ویرایشگر در اینجا باز نشد، بنابراین سند فقط برای خواندن نمایش داده می‌شود.",
     "touch": "در صفحهٔ لمسی، ابتدا فقط برای خواندن نمایش داده می‌شود.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — خروجی‌های ENEX دفترچه‌ها",
       "item2": "Logseq — یک پوشهٔ گراف، به‌صورت ZIP",
       "item3": "SiYuan — پوشهٔ data یا خروجی .sy.zip یک دفترچه",
-      "item4": "ابزارهای Markdown — خروجی‌های Markdown برنامه‌های Bear، Joplin، Craft، Roam و دیگران"
+      "item4": "ابزارهای Markdown — یک والت Obsidian، یا خروجی‌های Markdown از Bear، Joplin، Craft، Roam و دیگران"
     },
     "markdownPick": "بارگذاری خروجی Markdown (.zip)",
-    "markdownLead": "یادداشت‌های خود را به‌صورت Markdown صادر کنید (Bear: صدور یادداشت‌ها › Markdown یا TextBundle؛ Joplin: صدور › MD؛ Craft: صدور › Markdown؛ Roam: صدور همه › Markdown)، سپس پوشه را در قالب ZIP فشرده کنید و آن را انتخاب کنید.",
+    "markdownLead": "برای والت Obsidian، پوشهٔ والت را ZIP کنید و آن را انتخاب کنید. از ابزارهای دیگر، یادداشت‌هایتان را به‌صورت Markdown خروجی بگیرید (Bear: برون‌ریزی یادداشت‌ها › Markdown یا TextBundle؛ Joplin: برون‌ریزی › MD؛ Craft: برون‌ریزی › Markdown؛ Roam: برون‌ریزی همه › Markdown)، سپس پوشه را ZIP کنید و آن را انتخاب کنید.",
     "markdownReading": "در حال خواندن یادداشت‌ها… {{done}} از {{total}}",
     "markdownAgain": "این خروجی پیش‌تر به اینجا منتقل شده است: فقط آنچه از آن پس تغییر کرده وارد می‌شود.",
     "noMarkdown": "هیچ یادداشت Markdown (.md) در این ZIP نیست.",
@@ -604,6 +606,7 @@
     "notSaved": "ذخیره نشد",
     "notSavedNotice": "فایل ذخیره نشد. دوباره تلاش کنید.",
     "printFailed": "چاپ نشد",
+    "downloadFailed": "دانلود نشد",
     "openElsewhere": "فایل‌های دیگر از صفحه‌های خودشان باز می‌شوند: این پنجره فایلی را ویرایش می‌کند که اینجا باز کرده‌اید.",
     "exportElsewhere": "نمی‌توان از اینجا در قالب‌های دیگر خروجی گرفت. فایل را از صفحه‌اش دانلود کنید یا آن را چاپ کنید تا به‌صورت PDF نگه دارید."
   },

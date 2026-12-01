@@ -236,7 +236,7 @@ func deleteDatabaseRowPageForever(
 		return holdDatabaseRowTrashEvent(txApp, root, userID, authority.WorkspaceID, "row-trash-delete:"+root)
 	})
 	if errors.Is(err, errDatabaseRowPageNotFound) {
-		// So does a deleted template go for good, at once.
+		// So does a deleted template go for good, into its 30 days.
 		response, err = changeDatabaseTemplateTrash(app, userID, rowID, input.ExpectedAuthorityRevision, true)
 		response.Status = databaseRowPageDeletionCompleted
 	}

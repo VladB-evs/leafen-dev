@@ -70,7 +70,11 @@ func commentNotificationID(workspaceID, userID, activityKey string) string {
 // recipients in one commit, as many as fit in commentNotificationDeliveryHold,
 // after people's edits (write_lane.go); the rest wait for the next turn. When
 // that commit fails, each recipient is delivered on its own, so one that
-// fails holds back no other and alone is retried.
+// fails holds back no other and alone is retried. A store busy or
+// unavailable — another program, a backup or a long write holding the write
+// lock — leaves every recipient pending as it was for the runner's next turn,
+// none of it counted (jobs_settle.go), and is not tried one by one, where each
+// recipient would wait out the lock in turn and count it among its attempts.
 func deliverCommentNotificationEventSlice(
 	ctx context.Context,
 	app core.App,
@@ -106,6 +110,9 @@ func deliverCommentNotificationEventSlice(
 	if err == nil || ctx.Err() != nil {
 		return processed, err
 	}
+	if storePassing(err) {
+		return 0, err
+	}
 	return deliverCommentNotificationsOneByOne(ctx, app, eventID, rows, now)
 }
 
@@ -124,12 +131,17 @@ func deliverCommentNotificationsOneByOne(
 		if err := ctx.Err(); err != nil {
 			return processed, errors.Join(append(errs, err)...)
 		}
-		processed++
 		err := settleCommentNotificationDelivery(ctx, app, row.ID, now)
 		if err == nil {
+			processed++
 			continue
 		}
 		errs = append(errs, err)
+		// A store busy or unavailable leaves it and the rest pending for the runner's next turn, not counted.
+		if storePassing(err) {
+			return processed, errors.Join(errs...)
+		}
+		processed++
 		if retryErr := scheduleCommentNotificationDeliveryRetry(
 			ctx, app, row.ID, row.Attempts, now,
 		); retryErr != nil {

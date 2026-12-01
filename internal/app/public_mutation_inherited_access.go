@@ -143,7 +143,19 @@ func loadInheritedShares(
 	return rows, err
 }
 
+// populatePublicMutationInheritedAccess lists the people a page inherits:
+// from the pages above, then its teamspace's members with roles of their own
+// (public_mutation_teamspace_invited.go).
 func populatePublicMutationInheritedAccess(
+	ctx context.Context, app core.App, authorization pageAuthorization, state *publicMutationState,
+) error {
+	if err := populatePublicMutationPageInheritedAccess(ctx, app, authorization, state); err != nil {
+		return err
+	}
+	return populatePublicMutationTeamspaceInvited(ctx, app, authorization, state)
+}
+
+func populatePublicMutationPageInheritedAccess(
 	ctx context.Context, app core.App, authorization pageAuthorization, state *publicMutationState,
 ) error {
 	if isDatabaseRowPageRecord(authorization.Page) {

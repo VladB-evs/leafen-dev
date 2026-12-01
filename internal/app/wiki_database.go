@@ -100,8 +100,15 @@ func wikiDatabaseOperations(
 	// Last edited time shows its dates relative to today ("오늘 오전 3:52",
 	// an older one in full), as a new Notion wiki's does (its date format
 	// "상대", seen 2026-11-18 on a wiki made then and one made 2026-11-01).
+	// It hides on the wiki's pages, under "⋯", and Owner, Verification, Tags
+	// and it lead the pages' order, the properties added after them, as a
+	// new Notion wiki's (wiki_property_visibility.go).
 	lastEdited := property(ids.LastEdited, graphValueTypeLastEditedTime, names.LastEditedTime, "a4")
-	lastEdited.Property.Config = json.RawMessage(`{"dateFormat":"relative"}`)
+	lastEdited.Property.Config = json.RawMessage(`{"dateFormat":"relative","hideInPagePanel":true,"pagePosition":"` + wikiOwnPropertyPagePosition(3) + `"}`)
+	leading := func(operation graphOperation, place int) graphOperation {
+		operation.Property.Config = json.RawMessage(`{"pagePosition":"` + wikiOwnPropertyPagePosition(place) + `"}`)
+		return operation
+	}
 	// Both views sort by Last edited time, newest first, their bar folded until
 	// a sort or filter is opened; Pages I own keeps its owner's pages. Their
 	// columns stand in the properties' order at Notion's widths.
@@ -131,9 +138,9 @@ func wikiDatabaseOperations(
 	return []graphOperation{
 		{Kind: graphOperationKindUpsertDataSource, DataSource: &graphDataSource{ID: ids.Source, Title: title}},
 		property(ids.Title, graphValueTypeTitle, names.Page, "a0"),
-		property(ids.Owner, graphValueTypePerson, names.Owner, "a1"),
-		property(ids.Verification, graphValueTypeVerification, names.Verification, "a2"),
-		property(ids.Tags, graphValueTypeMultiSelect, names.Tags, "a3"),
+		leading(property(ids.Owner, graphValueTypePerson, names.Owner, "a1"), 0),
+		leading(property(ids.Verification, graphValueTypeVerification, names.Verification, "a2"), 1),
+		leading(property(ids.Tags, graphValueTypeMultiSelect, names.Tags, "a3"), 2),
 		lastEdited,
 		{Kind: graphOperationKindUpsertView, View: &graphDatabaseView{
 			ID: ids.AllPages, DataSourceID: ids.Source, Type: graphViewTypeTable, Name: names.AllPages,

@@ -94,6 +94,10 @@ func trashDatabaseRowEvent(
 	).Bind(params).Execute(); err != nil {
 		return 0, err
 	}
+	// The pages under them go with them (database_row_trash_page_list.go).
+	if err := noteRowTrashSubPagesChanged(app, authority.RowID); err != nil {
+		return 0, err
+	}
 	notifyRecoverableBlockTrashRetentionAfterCommit(app)
 	recordDatabaseRowTrashWebhookEvent(app, authority, actorID, true)
 	return count, touchDatabaseRowTrashEvent(app, authority.RowID, now)
@@ -112,6 +116,10 @@ func restoreDatabaseRowEvent(app core.App, rootRowID, actorID string, now time.T
 		return 0, errDatabaseRowPageConflict
 	}
 	if err := touchDatabaseRowTrashEvent(app, rootRowID, now); err != nil {
+		return 0, err
+	}
+	// The pages under them come back with them (database_row_trash_page_list.go).
+	if err := noteRowTrashSubPagesChanged(app, rootRowID); err != nil {
 		return 0, err
 	}
 	if _, err := app.DB().NewQuery(`
@@ -154,45 +162,12 @@ func touchDatabaseRowTrashEvent(app core.App, rootRowID string, now time.Time) e
 }
 
 // deleteDatabaseRowTrashEvent hands every row of the trash event to the
-// database deletion lifecycle, as a person or, By, the system; the rows stay
-// hidden until they are gone.
+// database deletion lifecycle at once, as a person; the trash list leaves
+// them out until they are gone. A row deleted for good goes there after its
+// 30 days instead, behind its job's fence (database_row_trash_deletion.go).
 func deleteDatabaseRowTrashEvent(app core.App, rootRowID, actorID string) (int, error) {
-	return deleteDatabaseRowTrashEventBy(app, rootRowID, personAccessSubject(actorID))
-}
-
-func deleteDatabaseRowTrashEventBy(app core.App, rootRowID string, subject pageAccessSubject) (int, error) {
-	rows := []struct {
-		RowID  string `db:"row_id"`
-		PageID string `db:"page_id"`
-	}{}
-	if err := app.DB().NewQuery(`
-		SELECT [[trash]].[[row_id]], [[row]].[[page_id]]
-		FROM {{leafen_database_row_trash}} AS [[trash]]
-		INDEXED BY [[idx_leafen_database_row_trash_root]]
-		JOIN {{leafen_database_rows}} AS [[row]] ON [[row]].[[id]] = [[trash]].[[row_id]]
-		WHERE [[trash]].[[root_row_id]] = {:rootId} AND [[trash]].[[deleting]] = 0
-		ORDER BY [[trash]].[[row_id]]
-	`).Bind(dbx.Params{"rootId": rootRowID}).All(&rows); err != nil {
-		return 0, err
-	}
-	for _, row := range rows {
-		requestID := "row-trash-delete:" + row.RowID
-		if _, err := admitDatabaseMutationDeletionInTransactionBy(app, subject, row.PageID, databaseMutationInput{
-			RequestID: requestID, MutationID: requestID,
-			TargetKind: databaseMutationTargetRow, TargetID: row.RowID,
-		}); err != nil {
-			return 0, err
-		}
-	}
-	if _, err := app.DB().NewQuery(`
-		UPDATE {{leafen_database_row_trash}} SET [[deleting]] = 1 WHERE [[root_row_id]] = {:rootId}
-	`).Bind(dbx.Params{"rootId": rootRowID}).Execute(); err != nil {
-		return 0, err
-	}
-	if len(rows) > 0 {
-		notifyDatabaseMutationDeletionAfterCommit(app)
-	}
-	return len(rows), nil
+	deletions, err := admitDatabaseRowTrashEventDeletion(app, rootRowID, personAccessSubject(actorID))
+	return len(deletions), err
 }
 
 // deleteExpiredDatabaseRowTrashSlice deletes the trash events whose retention

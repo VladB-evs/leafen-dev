@@ -80,6 +80,7 @@ func registerNotionMigrationRoutes(event *core.ServeEvent, jobs *durableJobRunne
 	event.Router.GET(apiRoot+"/workspaces/{workspaceId}/notion-migrations", listNotionMigrationsRoute)
 	event.Router.GET(apiRoot+"/workspaces/{workspaceId}/notion-migrations/{migrationId}", readNotionMigrationRoute)
 	event.Router.POST(apiRoot+"/workspaces/{workspaceId}/notion-migrations/{migrationId}/scan", jobs.scanNotionMigrationRoute)
+	event.Router.POST(apiRoot+"/workspaces/{workspaceId}/notion-migrations/{migrationId}/scan/stop", stopNotionMigrationScanRoute)
 	event.Router.GET(apiRoot+"/workspaces/{workspaceId}/notion-migrations/{migrationId}/scan-items", readNotionMigrationScanItemsRoute)
 	event.Router.GET(apiRoot+"/workspaces/{workspaceId}/notion-migrations/{migrationId}/plan", readNotionMigrationPlanRoute)
 	event.Router.PUT(apiRoot+"/workspaces/{workspaceId}/notion-migrations/{migrationId}/plan", saveNotionMigrationPlanRoute)
@@ -190,7 +191,7 @@ func notionMigrationCountsOf(stored storedNotionMigration) (notionMigrationCount
 
 // notionMigrationScanOf is a migration's scan items.
 func notionMigrationScanOf(app core.App, stored storedNotionMigration) notionMigrationScanStore {
-	return notionMigrationScanStore{app: app, migrationID: stored.ID, workspaceID: stored.WorkspaceID}
+	return notionMigrationScanStore{app: app, migrationID: stored.ID, workspaceID: stored.WorkspaceID, bundle: stored.SourceLabel != ""}
 }
 
 // loadNotionMigrationSummary is a migration's whole scan with its counts.
@@ -348,30 +349,6 @@ func stepNotionMigration(
 		}
 	}
 	return finishNotionMigration(app, store.withRootTitles(stored), &counts, status, code)
-}
-
-func finishNotionMigration(
-	app core.App, stored storedNotionMigration, counts *notionMigrationCounts, status, errorCode string,
-) (notionMigration, error) {
-	if counts != nil {
-		encoded, err := json.Marshal(notionMigrationSummary{Counts: *counts})
-		if err != nil {
-			return notionMigration{}, err
-		}
-		stored.SummaryJSON = string(encoded)
-	}
-	stored.Status, stored.ErrorCode, stored.UpdatedAt = status, errorCode, time.Now().UTC().UnixMilli()
-	if _, err := app.DB().NewQuery(`
-		UPDATE {{leafen_notion_migrations}} SET [[status]]={:status},
-			[[summary_json]]={:summary},[[error_code]]={:errorCode},[[updated_at]]={:updatedAt}
-		WHERE [[id]]={:id}
-	`).Bind(dbx.Params{
-		"status": stored.Status, "summary": stored.SummaryJSON, "errorCode": stored.ErrorCode,
-		"updatedAt": stored.UpdatedAt, "id": stored.ID,
-	}).Execute(); err != nil {
-		return notionMigration{}, err
-	}
-	return notionMigrationWire(stored)
 }
 
 func createNotionMigrationRoute(event *core.RequestEvent) error {

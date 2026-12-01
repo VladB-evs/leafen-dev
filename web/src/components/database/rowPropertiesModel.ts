@@ -4,6 +4,8 @@ import type { DbProperty, Page, PropertyConfig } from "@/lib/types";
 import { valueAsRead } from "./valueAsRead";
 import { verificationPropertyValue } from "./structuredPropertyValues";
 import { comparePropertyNames } from "./viewPropertyOrder";
+import { formulaPropertyTypes } from "./formulaPropertyTypes";
+import { formulaValueTypeOf } from "./formulaTypes";
 
 // A property's place in its database's own page order, once the database has one.
 const PAGE_POSITION = "pagePosition";
@@ -115,18 +117,25 @@ export function propertiesAfterPageMove(
   return order.flatMap((property, index) => pagePosition(property) === nthPosition(index) ? [] : [placed(property, nthPosition(index))]);
 }
 
+// The types a page's "속성 표시 여부" offers no "비어있을 때 숨기기" for, as
+// Notion's (measured 2026-11-30 in two tabs, a wiki's and a database's
+// pages alike): a checkbox, and the times and people a page records of
+// itself — those two choices only; a formula, a rollup and an ID offer it.
 const HIDE_WHEN_EMPTY_UNSUPPORTED = new Set<DbProperty["type"]>([
-  "formula",
-  "rollup",
-  "unique_id",
+  "checkbox",
   "created_time",
   "last_edited_time",
   "created_by",
   "last_edited_by",
 ]);
 
-export function canHideWhenEmpty(prop: DbProperty) {
-  return !HIDE_WHEN_EMPTY_UNSUPPORTED.has(prop.type);
+/** Whether a page's "속성 표시 여부" offers "비어있을 때 숨기기": not a checkbox's, a formula giving one among `properties` too. */
+export function canHideWhenEmpty(prop: { type: string; config?: unknown }, properties: readonly DbProperty[] = []) {
+  if (HIDE_WHEN_EMPTY_UNSUPPORTED.has(prop.type as DbProperty["type"])) return false;
+  if (prop.type !== "formula") return true;
+  const config = (prop.config ?? {}) as { formula?: unknown; expression?: unknown };
+  const result = formulaValueTypeOf(String(config.formula ?? config.expression ?? ""), formulaPropertyTypes(properties));
+  return (result?.type === "array" ? result.items : result?.type) !== "boolean";
 }
 
 // The values an editable database page or template says "비어 있음" for when
@@ -166,11 +175,15 @@ export function isEmptyRowProperty(row: Page, prop: DbProperty) {
   return false;
 }
 
-export function isHiddenRowProperty(row: Page, prop: DbProperty) {
-  return (
-    !!prop.config?.hideInPagePanel ||
-    (canHideWhenEmpty(prop) && !!prop.config?.hideWhenEmpty && isEmptyRowProperty(row, prop))
-  );
+/**
+ * Whether a database's pages hide a property, by its "속성 표시 여부":
+ * always, or while `empty` says it shows nothing (rowPropertyShowsNothing)
+ * — set so where its menu doesn't offer it too, as an agent or a wiki's
+ * start may, as Notion's then hides an unticked box (seen 2026-11-30).
+ */
+export function pageHidesProperty(prop: { type: string; config?: unknown }, empty: () => boolean) {
+  const config = prop.config as { hideInPagePanel?: unknown; hideWhenEmpty?: unknown } | undefined;
+  return !!config?.hideInPagePanel || (!!config?.hideWhenEmpty && empty());
 }
 
 export function clonePropertyConfig(config?: PropertyConfig) {

@@ -29,10 +29,58 @@ var notionDatabaseRowPageOptionColors = map[string]struct{}{
 	"green": {}, "blue": {}, "purple": {}, "pink": {}, "red": {},
 }
 
-// notionDatabaseRowPageNewOptionColors are the colors a new option takes,
-// one at random, as Notion gives an option the API adds.
+// notionDatabaseRowPageNewOptionColors are the colors a new option takes
+// (databaseNewOptionColor), in the order the web lists them (COLOR_NAMES,
+// whose newOptionColor follows the same rule).
 var notionDatabaseRowPageNewOptionColors = []string{
 	"default", "gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red",
+}
+
+// databaseNewOptionColor is the color an option a value names first takes,
+// beside the colors its property's options have (taken): one no option has
+// yet, at random, and once all ten are taken any of them, "default" among
+// them, as Notion colors one its API adds and one a change of type makes of
+// a cell's text (seen 2026-12-01: a select of blue and red given nine new
+// names through the API took the eight colors left, then gray; twelve values
+// made a select took the ten colors, then default and gray).
+func databaseNewOptionColor(taken []string) string {
+	used := make(map[string]bool, len(taken))
+	for _, color := range taken {
+		used[color] = true
+	}
+	free := make([]string, 0, len(notionDatabaseRowPageNewOptionColors))
+	for _, color := range notionDatabaseRowPageNewOptionColors {
+		if !used[color] {
+			free = append(free, color)
+		}
+	}
+	if len(free) == 0 {
+		free = notionDatabaseRowPageNewOptionColors
+	}
+	return free[rand.IntN(len(free))]
+}
+
+// databaseOptionColors are the colors a property's options have, as its
+// settings keep them.
+func databaseOptionColors(options []map[string]any) []string {
+	colors := make([]string, 0, len(options))
+	for _, option := range options {
+		color, _ := option["color"].(string)
+		colors = append(colors, color)
+	}
+	return colors
+}
+
+// databaseConfigOptionColors are the colors of a property's options as its
+// config decodes them (map[string]any), those before a change's new ones.
+func databaseConfigOptionColors(options []any) []string {
+	colors := make([]string, 0, len(options))
+	for _, raw := range options {
+		option, _ := raw.(map[string]any)
+		color, _ := option["color"].(string)
+		colors = append(colors, color)
+	}
+	return colors
 }
 
 // notionDatabaseRowPageOptionValue is the option a select or a status sets
@@ -176,10 +224,11 @@ func notionDatabaseRowPageRequestOption(
 			"database property %q has too many options", property.Name,
 		)
 	}
-	option := databaseRowPageNewOption{
-		ID: security.RandomString(15), Name: name,
-		Color: notionDatabaseRowPageNewOptionColors[rand.IntN(len(notionDatabaseRowPageNewOptionColors))],
+	taken := make([]string, 0, len(options))
+	for _, option := range options {
+		taken = append(taken, option.Color)
 	}
+	option := databaseRowPageNewOption{ID: security.RandomString(15), Name: name, Color: databaseNewOptionColor(taken)}
 	*added = append(*added, option)
 	return notionDatabaseRowPageOption{ID: option.ID, Name: option.Name, Color: option.Color}, nil
 }

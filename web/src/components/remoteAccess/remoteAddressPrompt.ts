@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { LeafenApiError } from "@/apiTransport";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
+import { ownDomainSteps, type OwnDomainFacts } from "./ownDomainPrompt";
 
 /**
  * Why a server's address or tunnel didn't change: what was given says what it
@@ -8,6 +9,10 @@ import { settingsErrorMessage } from "@/lib/settingsErrors";
  * which has no tunnel to change).
  */
 export function tunnelChangeMessage(failure: unknown, t: TFunction, given: "address" | "token" | "other"): string {
+  // The port your own address needs, held by another program or not to be taken here: the setting stayed as it was.
+  if (failure instanceof LeafenApiError && failure.code === "LEAFEN_SERVER_TUNNEL_PORT_UNAVAILABLE") {
+    return t("serverConsole:tunnel.portUnavailable");
+  }
   if (failure instanceof LeafenApiError && failure.code === "LEAFEN_SERVER_TUNNEL_INVALID" && given !== "other") {
     return t(given === "address" ? "serverConsole:tunnel.addressInvalid" : "serverConsole:tunnel.tokenInvalid");
   }
@@ -31,6 +36,8 @@ export type ServerReach = {
   company?: boolean;
   /** The server's outside connections are off: a closed network by its setting, nothing measured (server_tunnel_reach.go). */
   outwardOff?: boolean;
+  /** What an own domain's DNS record and port forward take, and what the router's outside address tells (server_address_own_domain.go). */
+  ownDomain?: OwnDomainFacts;
 };
 
 const REASONS = ["dns", "timeout", "intercepted", "refused", "answer", "unreachable"];
@@ -50,7 +57,10 @@ export function tailscaleReason(t: TFunction, reach: ServerReach): string {
  * change to the network, security or money — the safety rules, and the last
  * step, the settings tool. A closed network turns it to a company address and
  * certificate. It closes the connection text (agentConnectionPrompt's
- * startWith), so the agent connects first and can reach the tool.
+ * startWith), so the agent connects first and can reach the tool. A network
+ * that reaches the internet is also given the two steps an own domain with
+ * the certificate Leafen gets itself leaves — its DNS record and the
+ * router's port forward — with the values measured (ownDomainPrompt.ts).
  */
 export function remoteAddressPrompt(t: TFunction, reach: ServerReach): string {
   const yes = t("serverConsole:remoteChoice.prompt.yes");
@@ -74,6 +84,7 @@ export function remoteAddressPrompt(t: TFunction, reach: ServerReach): string {
     "",
     t(closed ? "serverConsole:remoteChoice.prompt.closedWays" : "serverConsole:remoteChoice.prompt.ownWays"),
     "",
+    ...(closed ? [] : [...ownDomainSteps(t, reach.ownDomain), ""]),
     t("serverConsole:remoteChoice.prompt.consult"),
     "",
     t("serverConsole:remoteChoice.prompt.safety"),

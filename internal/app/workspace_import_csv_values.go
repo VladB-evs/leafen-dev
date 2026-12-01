@@ -26,16 +26,18 @@ var (
 	workspaceImportCSVDashDateTimePattern  = regexp.MustCompile(`(?i)^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$`)
 	workspaceImportCSVSlashYearDateTime    = regexp.MustCompile(`^(\d{4})/(\d{1,2})/(\d{1,2})(?: (\d{1,2}):(\d{2})(?::(\d{2}))?)?$`)
 	workspaceImportCSVSlashDateTimePattern = regexp.MustCompile(`^(\d{1,2})/(\d{1,2})/(\d{4})(?: (\d{1,2}):(\d{2})(?::(\d{2}))?)?$`)
-	workspaceImportCSVFullMonthPattern     = regexp.MustCompile(`(?i)^(january|february|march|april|may|june|july|august|september|october|november|december) (\d{1,2}), (\d{4})$`)
+	workspaceImportCSVFullMonthPattern     = regexp.MustCompile(`(?i)^(january|february|march|april|may|june|july|august|september|october|november|december) (\d{1,2}),? (\d{4})$`)
+	workspaceImportCSVDayShortMonthPattern = regexp.MustCompile(`(?i)^(\d{1,2})([ -])(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)([ -])(\d{4})$`)
 )
 
 // inferWorkspaceImportCSVType is the type, and for a number its format, a
 // column of a CSV in a ZIP takes from its filled values, as Notion's ZIP import
 // infers it (seen 2026-11-12): a number when every value is one — signed, or
 // a percent without a sign, with no thousands commas — a column of percents
-// shown as percents; then a checkbox, an email, a URL (with a scheme or a bare
-// domain) or a date (workspaceImportCSVDateTime) when every value reads as
-// one; else text. An export's files property comes before these
+// shown as percents, and a column of amounts in one currency shown in it
+// (seen 2026-12-01, workspace_import_csv_amounts.go); then a checkbox, an
+// email, a URL (with a scheme or a bare domain) or a date
+// (workspaceImportCSVDateTime) when every value reads as one; else text. An export's files property comes before these
 // (workspace_import_csv_files.go). The CSV window infers its columns itself,
 // with a looser rule (csvImportModel.ts), and sends the types it chose.
 func inferWorkspaceImportCSVType(values []string) (string, string) {
@@ -59,6 +61,8 @@ func inferWorkspaceImportCSVType(values []string) (string, string) {
 		return workspaceImportCSVNumberPattern.MatchString(value) || workspaceImportCSVPercentPattern.MatchString(value)
 	}):
 		return graphValueTypeNumber, ""
+	case workspaceImportCSVAmountsFormat(values) != "":
+		return graphValueTypeNumber, workspaceImportCSVAmountsFormat(values)
 	case every(func(value string) bool { _, ok := parseWorkspaceImportCSVBoolean(value); return ok }):
 		return graphValueTypeCheckbox, ""
 	case every(workspaceImportCSVEmailPattern.MatchString):
@@ -82,6 +86,10 @@ func inferWorkspaceImportCSVType(values []string) (string, string) {
 // leaves empty (seen 2026-11-29).
 func parseWorkspaceImportCSVNumber(value string) (float64, bool) {
 	normalized := strings.TrimSpace(asciiDigitsText(value))
+	// An amount as a ZIP's currency column holds one ("SGD320.00", "CHF -12.25").
+	if number, _, ok := workspaceImportCSVAmount(normalized); ok {
+		return number, true
+	}
 	if match := workspaceImportCSVCurrencyPattern.FindStringSubmatch(normalized); match != nil {
 		if match[1] != "" && match[2] != "" {
 			return 0, false
@@ -139,12 +147,19 @@ func parseWorkspaceImportCSVBoolean(value string) (bool, bool) {
 // can't be month-first), each with or without a 24-hour time after a space —
 // or after a "T" — kept to the minute and on the reader's clock; a time
 // written with its zone keeps it; a day written as Notion's export writes it
-// ("November 1, 2026"). An abbreviated month, a Korean date, dots and a
+// ("November 1, 2026", or without the comma); a day before an abbreviated
+// month, with spaces or dashes ("5 Jan 2027", "05-Jan-2027", seen
+// 2026-12-01). A month spelled out after its day ("5 January 2027"), an
+// abbreviated one before it ("Jan 5, 2027"), a Korean date, dots and a
 // 12-hour time are not among them.
 func workspaceImportCSVDateTime(value string) (string, bool) {
 	raw := strings.TrimSpace(value)
-	if workspaceImportCSVFullMonthPattern.MatchString(raw) {
-		parsed, err := time.Parse("January 2, 2006", raw)
+	if match := workspaceImportCSVFullMonthPattern.FindStringSubmatch(raw); match != nil {
+		parsed, err := time.Parse("January 2 2006", match[1]+" "+match[2]+" "+match[3])
+		return parsed.Format(time.DateOnly), err == nil
+	}
+	if match := workspaceImportCSVDayShortMonthPattern.FindStringSubmatch(raw); match != nil && match[2] == match[4] {
+		parsed, err := time.Parse("2 Jan 2006", match[1]+" "+match[3]+" "+match[5])
 		return parsed.Format(time.DateOnly), err == nil
 	}
 	match := workspaceImportCSVDashDateTimePattern.FindStringSubmatch(raw)

@@ -56,7 +56,8 @@ import listRowRoom from "./DatabaseListRowRoom.module.css";
 const databaseSheet = mergeStyleModules(
   viewTabs, viewConfiguration, toolbar, templateMenu, templateSettings, automation, layout, settingValueRow, layoutEditChart, sourceProperties, rules,
   tableChrome, propertyHeader, propertyOptions, tableGroups, tableRows, tableWindowedRows, tablePhoneCell, tableSelection, cellBasics, peopleDateCells, fileCells,
-  relationCells, relationSearch, selectCells, boardGroups, boardCards, cardValues, secondaryViews, cardTitleBox, phoneList, phoneCards, calendar, timelineCore, timelineOffRange, timelineTable, timelineControls,
+  relationCells, relationSearch, selectCells, boardGroups, boardCards, cardValues, secondaryViews, cardTitleBox, phoneList,
+  phoneCards, calendar, timelineCore, timelineOffRange, timelineTable, timelineControls,
   rowPreview, rowPeekBody, rowProperties, tableBoxBand, headToolsZone, tableHeadGround, tableCellCut, cardValueCut, listRowRoom,
 );
 

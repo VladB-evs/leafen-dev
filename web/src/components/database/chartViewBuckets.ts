@@ -17,6 +17,7 @@ import { normalizePersonIds, personLabel } from "./people";
 import { cellValue } from "./query";
 import { admitPageLookup, createRollupBudget, valueAsIdsWithin } from "./rollupPolicy";
 import { effectiveSummaryValue, type SummaryValueBounds } from "./summaryValue";
+import { weekRangeLabel } from "./tableDateGroups";
 import { NO_TABLE_GROUP, tableGrouper } from "./tableGrouping";
 import type { ChartSettings } from "./chartViewSettings";
 import { statusGroupColumns, statusGroupLabelKey } from "./propertyStatusPolicy";
@@ -111,16 +112,10 @@ function weekStartKey(dayKey: string, weekStart: 0 | 1) {
   return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-/**
- * A week by its first and last days with no commas, "2026년 10월 18일 ~ 24일", "Aug 31 – Sep 6 2026",
- * "Dec 27 2026 – Jan 2 2027" (Notion's, seen 2026-11-12).
- */
+/** A week by its first and last days, as a table's week group is named (weekRangeLabel). */
 function formatWeekLabel(key: string) {
   const [year, month, day] = key.split("-").map(Number);
-  const range = new Intl.DateTimeFormat(activeDateLocale(), { year: "numeric", month: "short", day: "numeric" })
-    .formatRange(new Date(year, month - 1, day), new Date(year, month - 1, day + 6)).replace(/,/gu, "");
-  // One space each side of "~", whether the browser's range puts them there or not.
-  return isKoreanLocale() ? range.replace(/\s*~\s*/u, " ~ ") : range;
+  return weekRangeLabel(new Date(year, month - 1, day), new Date(year, month - 1, day + 6));
 }
 
 /** A day with its month's whole name, "2026년 10월 1일", "October 1, 2026" (Notion's, seen 2026-11-12). */

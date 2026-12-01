@@ -56,6 +56,24 @@ export function organizationAuditKindLabel(event: OrganizationSettingsAuditEvent
   return organizationAuditLabel(event, t);
 }
 
+/**
+ * Every kind of event the log names, as the filter offers them: each one its
+ * catalog words (`auditEvents`, nested by the action's dots), and a key's
+ * policy change, which has its own words. Notion's audit log filter offers
+ * all its kinds, not only those on the page read so far (2026-12-01: a week
+ * of content reads left only their kinds in the filter, and an
+ * administrator's invites, teamspaces and settings changes couldn't be picked).
+ */
+export function organizationAuditKinds(catalog: unknown, t: Translate): Array<[action: string, label: string]> {
+  const actions: string[] = ["user_key_policy.update"];
+  const walk = (node: unknown, path: string) => {
+    if (typeof node === "string") actions.push(path);
+    else if (node && typeof node === "object") for (const [key, value] of Object.entries(node)) walk(value, path ? `${path}.${key}` : key);
+  };
+  walk(catalog, "");
+  return actions.map((action) => [action, organizationAuditKindLabel({ action, metadata: {} } as unknown as OrganizationSettingsAuditEvent, t)]);
+}
+
 // What a key's call reached, by its path's part after the version, in a
 // person's words: the method and path are a developer's, and stay in the CSV.
 const CALL_TARGETS: Readonly<Record<string, string>> = {

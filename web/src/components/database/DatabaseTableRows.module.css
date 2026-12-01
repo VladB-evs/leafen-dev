@@ -502,7 +502,9 @@
 [data-table-scroll][data-keys-pressed="true"] [data-table-row-id]:not([data-row-selected="true"], [data-row-dragging="true"]) > [data-table-row-gutter-cell]:not(:focus-within) {
   --row-gutter-shown: 0;
 }
-[data-table-scroll][data-keys-pressed="true"] [role="grid"]:not([data-frozen-columns]) [data-table-row-id]:not([data-row-selected="true"], [data-row-dragging="true"]) > [data-table-row-gutter-cell]:not(:focus-within) {
+[data-table-scroll][data-keys-pressed="true"] [role="grid"]:not([data-frozen-columns])
+  [data-table-row-id]:not([data-row-selected="true"], [data-row-dragging="true"])
+  > [data-table-row-gutter-cell]:not(:focus-within) {
   opacity: 0;
   pointer-events: none;
 }

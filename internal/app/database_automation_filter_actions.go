@@ -38,7 +38,10 @@ func advanceDatabaseAutomationFilteredActions(app core.App, doc *crdt.Doc, state
 		ID      string `db:"id"`
 		Payload string `db:"payload_json"`
 	}
-	if err := app.DB().NewQuery(`SELECT [[job]].[[id]],[[job]].[[payload_json]] FROM {{leafen_jobs}} [[job]] JOIN {{leafen_database_automation_events}} [[event]] ON [[event]].[[job_id]]=[[job]].[[id]] WHERE [[event]].[[id]]={:event}`).Bind(dbx.Params{"event": candidate.EventID}).One(&stored); err != nil {
+	if err := app.DB().NewQuery(`SELECT [[job]].[[id]],[[job]].[[payload_json]] FROM {{leafen_jobs}} [[job]]` +
+		` JOIN {{leafen_database_automation_events}} [[event]]` +
+		` ON [[event]].[[job_id]]=[[job]].[[id]] WHERE [[event]].[[id]]={:event}`).
+		Bind(dbx.Params{"event": candidate.EventID}).One(&stored); err != nil {
 		return false, false, "", err
 	}
 	payload := map[string]json.RawMessage{}

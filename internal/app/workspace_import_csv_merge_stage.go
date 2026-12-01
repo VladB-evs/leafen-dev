@@ -24,11 +24,13 @@ const (
 // parseWorkspaceCSVMerge stages a CSV's rows for a database: the properties
 // it makes, the options it adds and the tables that show its new properties,
 // then a row for each CSV row after the header, or the header's too when the
-// first row is kept as a row.
+// first row is kept as a row. An admission that names no column's property
+// takes them, and the new ones, by the columns' headers
+// (workspace_import_csv_merge_headers.go), kept in the admission for its job.
 func parseWorkspaceCSVMerge(
 	app core.App,
 	ownerID, jobID string,
-	admission workspaceImportAdmission,
+	admission *workspaceImportAdmission,
 	reading *workspaceImportCSVReading,
 ) (workspaceImportItemSource, int, error) {
 	records, err := readWorkspaceCSVMergeRecords(admission.Input.CSV)
@@ -39,6 +41,12 @@ func parseWorkspaceCSVMerge(
 	stored, err := loadWorkspaceCSVMergeProperties(app, dataSourceID)
 	if err != nil {
 		return nil, 0, err
+	}
+	if len(admission.MergeColumns) == 0 {
+		admission.MergeColumns, admission.MergeNewProperties, err = workspaceCSVMergeColumnsByHeader(records, admission.Input.Locale, stored)
+		if err != nil {
+			return nil, 0, err
+		}
 	}
 	created, err := workspaceCSVMergeNewProperties(app, dataSourceID, stored, admission.MergeNewProperties)
 	if err != nil {
@@ -78,7 +86,7 @@ func parseWorkspaceCSVMerge(
 		mapped[index], columns[propertyID] = column, column
 	}
 	if len(columns) == 0 {
-		return nil, 0, workspaceImportInvalid(`columnPropertyIds names no property: give, for each of the CSV's columns in order, the property it goes into ("" leaves that column out)`)
+		return nil, 0, workspaceImportInvalid(`columnPropertyIds names no property: give, for each of the CSV's columns in order, the property it goes into ("" leaves that column out), or leave columnPropertyIds out to pair the columns with properties by their headers`)
 	}
 	if firstLine == 2 {
 		records = records[1:]

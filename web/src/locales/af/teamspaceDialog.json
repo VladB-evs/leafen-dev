@@ -64,7 +64,6 @@
     "defaultRequired": "'n Werkruimte moet ten minste een verstek-spanruimte behou.",
     "conflict": "Die spanruimte het intussen verander. Kontroleer dit en probeer weer."
   },
-  "defaultMembers": "Almal in die werkruimte is in die verstek-spanruimte, dus kan niemand daaruit verwyder word nie.",
   "memberList": {
     "search": "Soek lede",
     "add": "Voeg lede by",
@@ -75,6 +74,15 @@
     "memberRole": "Spanruimte-lid",
     "memberRoleDescription": "Maak die spanruimte se bladsye oop, maar kan nie die instellings verander nie.",
     "remove": "Verwyder",
+    "removeDefault": "Lede kan nie uit 'n verstekteamsruimte verwyder word nie.",
+    "demoteOnlyOwner": "Maak eers iemand anders 'n eienaar voordat jy na lid afgradeer.",
+    "pageRole": "Bladsytoegang",
+    "pageRoleTip": "Bepaal wat hierdie persoon op elke bladsy van die teamsruimte kan doen.",
+    "pageRoleMenu": "Hul bladsytoegang",
+    "pageRoleDefault": "Verstek",
+    "pageRoleBelow": "Geen lid kry minder as die teamsruimte se lede nie. Verlaag eers die lede se toegang om dit te kan gee.",
+    "customRole": "Pasgemaak",
+    "pageRoleQuestion": "Verander {{name}} se toegang tot die teamsruimte se bladsye?",
     "removeQuestion": "Verwyder {{name}} uit {{teamspace}}?",
     "removeQuestionDetail": "Bladsye in die spanruimte waarvan die deelinstellings ontkoppel is, behou hul eie instellings.",
     "dropOwnConfirm": "Wil jy ophou om ’n eienaar van hierdie spanruimte te wees? Daarna kan jy nie meer die instellings of toestemmings daarvan wysig nie.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Laat elke lid van die werkruimte spanruimtes skep?",
     "confirm": "Bevestig"
   },
+  "pageRoleRaise": "As jy die lede se toegang verhoog, verval die aparte toegang van lede wat onder die nuwe vlak val. Gaan voort?",
   "roleRows": {
     "owner": "Spanruimte-eienaars",
     "member": "Spanruimtelede",

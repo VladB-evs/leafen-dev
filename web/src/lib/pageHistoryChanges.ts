@@ -21,8 +21,12 @@ export { pageHistoryTextChanges, type PageHistoryTextPart };
 // A page's maker and last editor, each with when, which a version reads from
 // the versions (page_history_automatic_values.go), not a value it changed:
 // Notion's version preview outlines the value an edit changed, never its
-// last edited time or editor (seen 2026-11-18 at 1416).
-const AUTOMATIC_VALUE_TYPES = new Set(["created_time", "created_by", "last_edited_time", "last_edited_by"]);
+// last edited time or editor (seen 2026-11-18 at 1416). Nor a formula's or a
+// rollup's, which the database works out from what an edit changed (the
+// server's, page_history_computed_values.go): Notion's outlines a relation
+// changed, not the rollup summing over it (seen 2026-11-30 in two tabs, a
+// table's row, and once a database page's, "1 / 1").
+const AUTOMATIC_VALUE_TYPES = new Set(["created_time", "created_by", "last_edited_time", "last_edited_by", "formula", "rollup"]);
 
 /** Whether a property's value in a version is an automatic one. */
 function automaticValue(before?: { type?: string }, after?: { type?: string }) {
@@ -154,6 +158,11 @@ export function pageHistoryDatabaseRowChanges(
   ];
 }
 
+/** A version's inline database's name as the version had it (versionTitle), else as it is now. */
+export function pageHistoryDatabaseName(database: PageHistoryDatabase) {
+  return (database.versionTitle ?? database.title ?? "").trim();
+}
+
 /** The key of a database's further source's table: its block and the source. */
 export function pageHistoryTableKey(blockId: string, dataSourceId: string) {
   return `${blockId}:${dataSourceId}`;
@@ -205,31 +214,50 @@ export function pageHistoryRenamedProperties(before: readonly PageHistoryDatabas
 
 /**
  * The databases a version changed themselves, not only their rows, by their
- * blocks: their properties (a name, a kind, an option) or their views, as
- * Notion counts its database block as a change of its own and outlines it
- * (seen 2026-11-13 and again 2026-11-15, a property renamed by hand and
- * through the API); and a row added, which a person adds through a view,
- * changing its rows' order (Notion's "1 / 2개 변경 사항", the database then
- * the row, seen 2026-11-13 and 2026-11-15 by hand; a row only the API added
- * left the view alone, one change, which a version here can't tell apart).
- * A row's value changed alone leaves the database block unmarked, as
- * Notion's (seen 2026-11-15).
+ * blocks: their properties (a name, a kind, an option) or their tabs (a view
+ * added or taken away), as Notion counts its database block as a change of
+ * its own and outlines it (seen 2026-11-13 and again 2026-11-15, a property
+ * renamed by hand and through the API; 2026-11-30, a view added); and a row
+ * a person added, which they add through a view, changing its rows' order
+ * (Notion's "1 / 2개 변경 사항", the database then the row, seen 2026-11-13,
+ * 2026-11-15 and 2026-11-30 by hand). A row an integration or an agent added
+ * leaves the view alone, one change (Notion's "1 / 1" for a row the API
+ * added, seen 2026-11-30 twice): an entry made wholly through a connection
+ * (`throughConnection`) marks its rows alone. A row brought back from the
+ * trash (its `returned`) is the row alone whoever brought it back, as
+ * Notion's (seen 2026-11-30 in two tabs: a row restored by hand from its
+ * page three times and through the API twice, "1 / 1" and the database not
+ * outlined). A row's value changed alone, or a row taken away by hand or
+ * through the API, leaves the database block unmarked, as Notion's (seen
+ * 2026-11-15; 2026-11-30, a value by hand and through the API, rows moved to
+ * the trash through the API, by a row's menu and by the selection bar, each
+ * drawn red as one change). A view's settings changed (what
+ * it shows, sorts or filters, as the version kept them) mark its database
+ * beside another change of the entry, but an entry that changed nothing else
+ * marks nothing, as Notion's (seen 2026-11-30 in two tabs: a list made to
+ * show two values with a line added outlined the database, "1 / 2"; its
+ * shown values, sort or filter changed alone, five entries, no change).
  */
 export function pageHistoryChangedDatabases(
   before: readonly PageHistoryDatabase[],
   after: readonly PageHistoryDatabase[],
   rowChanges: ReadonlyMap<string, readonly PageHistoryRowMark[]>,
+  throughConnection = false,
+  /** Whether the entry changed anything besides its databases' views' settings. */
+  othersChanged = true,
 ) {
   const previous = new Map(pageHistoryTables(before));
-  const changed = new Set<string>();
+  const tabs = (views: PageHistoryDatabase["views"]) => (views ?? []).map((view) => [view.id ?? "", view.dataSourceId ?? ""]);
+  const changed = new Set<string>(), settings = new Set<string>();
   for (const [key, table] of pageHistoryTables(after)) {
     const old = previous.get(key);
     if (!old) continue;
-    if (!sameStoredValue(old.properties ?? [], table.properties ?? []) || !sameStoredValue(old.views ?? [], table.views ?? [])
-      || rowChanges.get(key)?.some((mark) => mark.change === "added")) {
+    if (!sameStoredValue(old.properties ?? [], table.properties ?? []) || !sameStoredValue(tabs(old.views), tabs(table.views))
+      || (!throughConnection && rowChanges.get(key)?.some((mark) => mark.change === "added" && !mark.row.returned))) {
       changed.add(table.blockId);
-    }
+    } else if (!sameStoredValue(old.views ?? [], table.views ?? [])) settings.add(table.blockId);
   }
+  if (othersChanged || changed.size) for (const blockId of settings) changed.add(blockId);
   return changed;
 }
 
@@ -251,6 +279,18 @@ export function pageHistoryChangedValues(before: PageHistorySnapshotResponse["va
 }
 
 /**
+ * Whether a version changed a value the preview doesn't draw: one of a
+ * property deleted since, which the page's properties as they are now leave
+ * out (`shown`). Notion's preview outlines the page's title for it, its words
+ * untinted, one change beside the values it draws (seen 2026-11-30 in two
+ * tabs: a value of a property deleted since alone, "1 / 1", the title
+ * outlined; with a value still drawn, "1 / 2", the title then the value).
+ */
+export function pageHistoryUnshownValueChanged(changedValues: ReadonlySet<string>, shown?: ReadonlySet<string>) {
+  return Boolean(shown) && [...changedValues].some((propertyId) => !shown!.has(propertyId));
+}
+
+/**
  * What a version changed from the entry before it, for its preview: its
  * blocks' words, its databases' rows and renamed properties, a database
  * page's changed values, and, the version whole, the entry before's blocks
@@ -268,7 +308,9 @@ export function pageHistoryComparison(
    * new, by hand or through the API, keeps its words on the tint). A page
    * locked or unlocked ("page_lock"): its title is the change, outlined, as
    * Notion's preview of a lock's version (seen 2026-11-16, a lock and an
-   * unlock: "1 / 1", the title outlined).
+   * unlock: "1 / 1", the title outlined). Made wholly through a connection
+   * ("connection"): the rows it added leave their database unmarked
+   * (pageHistoryChangedDatabases).
    */
   sources: ReadonlySet<string> = new Set(),
   /** A block's text as its spans (pageHistoryBlockChanges). */
@@ -277,6 +319,8 @@ export function pageHistoryComparison(
   makers?: PageHistoryMarkMakers | null,
   /** The blocks the version moved (pageHistoryMovedBlocks). */
   moved?: ReadonlySet<string>,
+  /** A database page's properties the preview draws, by ID (pageHistoryUnshownValueChanged). */
+  shownProperties?: ReadonlySet<string>,
 ) {
   if (!preview || !before) return null;
   const restored = sources.has("restore");
@@ -294,6 +338,13 @@ export function pageHistoryComparison(
     steps: (makers.states.get(titleKey) ?? []).map((state) => ({ by: state.by, spans: [{ text: state.plainText.trim() }] })),
   } : undefined;
   const changes = pageHistoryBlockChanges(before.blocks, preview.blocks, textOf, before.complete, returnedBlocks, spansOf, makers);
+  // An inline database renamed: its name's words as a block's, outlining it (Notion's, seen 2026-11-30: "1 / 1", the
+  // database outlined and the word added to its name on the tint, renamed through the API).
+  const namesBefore = new Map(before.databases.map((database) => [database.blockId, pageHistoryDatabaseName(database)]));
+  for (const database of preview.databases ?? []) {
+    const was = namesBefore.get(database.blockId), now = pageHistoryDatabaseName(database);
+    if (!database.fullPage && was !== undefined && was !== now) changes.set(database.blockId, pageHistoryTextChanges(was, now, false));
+  }
   // A block moved and not rewritten is tinted whole, its words as they read.
   const tinted = new Set(returnedBlocks);
   for (const block of moved?.size ? preview.blocks : []) {
@@ -302,22 +353,44 @@ export function pageHistoryComparison(
     changes.set(block.id, text ? [{ text }] : []);
     tinted.add(block.id);
   }
+  // An inline database the version made is tinted whole, its name as it
+  // reads: Notion's preview tints its block and, over that, its name's line
+  // and its table again (seen 2026-11-30 in two tabs, a database made with
+  // its page and one added to a page later, PageHistoryChangeMarks.module.css).
+  const heldBefore = new Set(before.databases.filter((database) => !database.later).map((database) => database.blockId));
+  for (const database of preview.databases ?? []) {
+    const parts = changes.get(database.blockId);
+    if (database.fullPage || database.later || heldBefore.has(database.blockId) || !parts) continue;
+    const text = parts.map((part) => part.text).join("");
+    changes.set(database.blockId, text ? [{ text }] : []);
+    tinted.add(database.blockId);
+  }
+  const renamedProperties = pageHistoryRenamedProperties(before.databases, preview.databases ?? []);
+  const changedValues = pageHistoryChangedValues(before.values, preview.values);
+  // The title's words as a block's are marked: those added on the
+  // author's tint, those taken out struck through (Notion's, seen
+  // 2026-11-13 and 2026-11-15, a title written and one added to). A page
+  // made untitled with words outlines its name's placeholder as part of its
+  // making (Notion's, seen 2026-11-30, two synthetic pages). A value of a
+  // property deleted since outlines it too (pageHistoryUnshownValueChanged).
+  const titleParts = titleBefore !== titleAfter ? pageHistoryTextChanges(titleBefore, titleAfter, false, titleMakers)
+    : sources.has("page_lock") || (before.versionId === "" && !titleAfter && preview.blocks.length > 0)
+      || pageHistoryUnshownValueChanged(changedValues, shownProperties) ? [{ text: titleAfter }] : undefined;
+  const kept = new Set(preview.blocks.map((block) => block.id));
+  // Whether the entry changed more than its databases' views' settings (pageHistoryChangedDatabases).
+  const othersChanged = changes.size > 0 || Boolean(titleParts) || changedValues.size > 0
+    || [...rowChanges.values()].some((marks) => marks.some((mark) => mark.change))
+    || (!preview.hasMore && before.blocks.some((block) => !kept.has(block.id) && !databaseBlocks.has(block.id)));
   return {
     changes,
     returnedBlocks: (restored || tinted.size ? tinted : undefined) as ReadonlySet<string> | undefined,
     moved: moved?.size ? { ids: moved, before: before.blocks } : undefined,
     rowChanges,
-    renamedProperties: pageHistoryRenamedProperties(before.databases, preview.databases ?? []),
-    changedDatabases: pageHistoryChangedDatabases(before.databases, preview.databases ?? [], rowChanges),
-    changedValues: pageHistoryChangedValues(before.values, preview.values),
+    renamedProperties,
+    changedDatabases: pageHistoryChangedDatabases(before.databases, preview.databases ?? [], rowChanges, sources.has("connection"), othersChanged),
+    changedValues,
     removedFrom: preview.hasMore ? undefined : before.blocks.filter((block) => !databaseBlocks.has(block.id)),
-    // The title's words as a block's are marked: those added on the
-    // author's tint, those taken out struck through (Notion's, seen
-    // 2026-11-13 and 2026-11-15, a title written and one added to). A page
-    // made untitled with words outlines its name's placeholder as part of its
-    // making (Notion's, seen 2026-11-30, two synthetic pages).
-    titleParts: titleBefore !== titleAfter ? pageHistoryTextChanges(titleBefore, titleAfter, false, titleMakers)
-      : sources.has("page_lock") || (before.versionId === "" && !titleAfter && preview.blocks.length > 0) ? [{ text: titleAfter }] : undefined,
+    titleParts,
   };
 }
 

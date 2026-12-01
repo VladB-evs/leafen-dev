@@ -76,7 +76,15 @@ export function parseBlocks(lines) {
   const listItem = /^(\s*)([-*+]|\d+[.)])\s+(?:\[([ xX/-])\]\s+)?(.*)$/u;
   const fence = /^\s*(```+|~~~+)\s*([\w#+-]*)/u;
   const tableRule = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/u;
-  const startsBlock = (line) => /^\s{0,3}(#{1,6}\s|>|```|~~~|\$\$|---\s*$|\*\*\*\s*$|___\s*$)/u.test(line) || listItem.test(line);
+  // A numbered line whose words begin with another marker, its first number
+  // not 1 (a date, "2026. 12. 1. meeting"), goes on the words above it, as
+  // CommonMark and Leafen's page import read it: as lists numbered from 1 it
+  // would lose the date.
+  const dated = (line) => {
+    const numbered = /^\s{0,3}(\d{1,9})[.)]\s+(.*)$/u.exec(line);
+    return numbered !== null && Number(numbered[1]) !== 1 && listItem.test(numbered[2]);
+  };
+  const startsBlock = (line) => /^\s{0,3}(#{1,6}\s|>|```|~~~|\$\$|---\s*$|\*\*\*\s*$|___\s*$)/u.test(line) || listItem.test(line) && !dated(line);
   while (index < lines.length) {
     const line = lines[index];
     if (isBlank(line)) { index += 1; continue; }
@@ -107,7 +115,22 @@ export function parseBlocks(lines) {
     if (/^\s{0,3}(---|\*\*\*|___)\s*$/u.test(line)) { blocks.push({ type: "hr" }); index += 1; continue; }
     if (/^\s{0,3}>/u.test(line)) {
       const inner = [];
-      while (index < lines.length && /^\s{0,3}>/u.test(lines[index])) { inner.push(lines[index].replace(/^\s{0,3}>\s?/u, "")); index += 1; }
+      for (let fenced = false; index < lines.length; index += 1) {
+        const current = lines[index];
+        if (/^\s{0,3}>/u.test(current)) {
+          const text = current.replace(/^\s{0,3}>\s?/u, "");
+          if (fence.test(text)) fenced = !fenced;
+          inner.push(text);
+          continue;
+        }
+        // A line of words right under the quote's words goes on them, as
+        // CommonMark's lazy line does and as Obsidian shows it ("> a", then
+        // "b", then the "> " closing it, the way Notion's and Leafen's exports
+        // write a quote's line breaks); code, a table or another block don't.
+        const last = inner[inner.length - 1] ?? "";
+        if (fenced || isBlank(current) || isBlank(last) || startsBlock(current) || startsBlock(last) || /^\s*\|/u.test(last)) break;
+        inner.push(current);
+      }
       const callout = /^\[!([\w-]+)\]([+-]?)\s*(.*)$/u.exec(inner[0] ?? "");
       if (callout) blocks.push({ type: "callout", kind: callout[1].toLowerCase(), fold: callout[2], title: callout[3], children: parseBlocks(inner.slice(1)) });
       else blocks.push({ type: "quote", children: parseBlocks(inner) });
@@ -121,15 +144,32 @@ export function parseBlocks(lines) {
         const current = listItem.exec(lines[index]);
         if (!current || indentOf(lines[index]) !== base) break;
         const sub = [];
+        const words = [current[4]];
         index += 1;
+        // A line of words right under the item's words goes on them, as
+        // CommonMark's lazy line does (Notion's and Leafen's exports write a
+        // list item's line breaks that way); a block's start, a table or a
+        // picture's line doesn't.
+        while (index < lines.length && words[0].trim() !== "" && !startsBlock(words[0]) && !isBlank(lines[index]) && indentOf(lines[index]) <= base
+          && !startsBlock(lines[index]) && !(lines[index].includes("|") && tableRule.test(lines[index + 1] ?? ""))
+          && !/^\s*!\[/u.test(lines[index])) {
+          words.push(lines[index].trimStart());
+          index += 1;
+        }
         while (index < lines.length && (isBlank(lines[index]) ? index + 1 < lines.length && indentOf(lines[index + 1]) > base && !isBlank(lines[index + 1])
           : indentOf(lines[index]) > base)) {
           sub.push(lines[index]);
           index += 1;
         }
         const shift = Math.min(...sub.filter((part) => !isBlank(part)).map(indentOf), Infinity);
+        const children = parseBlocks(sub.map((part) => part.replace(/\t/gu, "    ").slice(Number.isFinite(shift) ? shift : 0)));
+        // An item whose words begin with another marker holds a list of its
+        // own, as CommonMark reads it and Leafen's and Notion's imports do:
+        // "2026. 12. 1. meeting" is three lists, one in another, "meeting"
+        // the last one's item.
+        const holds = current[3] === undefined && listItem.test(words[0]);
         items.push({ ordered: /\d/u.test(current[2]), task: current[3] !== undefined, checked: current[3] !== undefined && current[3] !== " ",
-          text: current[4], children: parseBlocks(sub.map((part) => part.replace(/\t/gu, "    ").slice(Number.isFinite(shift) ? shift : 0))) });
+          text: holds ? "" : words.join("\n"), children: holds ? [...parseBlocks(words), ...children] : children });
         while (index < lines.length && isBlank(lines[index]) && listItem.test(lines[index + 1] ?? "") && indentOf(lines[index + 1]) === base) index += 1;
       }
       blocks.push({ type: "list", items });
@@ -340,9 +380,12 @@ class NoteConverter {
       case "callout": {
         const [icon, color] = CALLOUTS[block.kind] ?? ["📌", "gray_background"];
         if (block.fold) this.lose(this.labels.lossFold, this.labels.lossFoldWhy);
+        // The callout's line is its title as written, its own marks and no
+        // more: Notion's Markdown import keeps that line's words as they are
+        // (it reads "> [!warning] …" as a quote), so nothing turns it bold.
         const title = block.title || block.kind[0].toUpperCase() + block.kind.slice(1);
         const { runs } = this.runs(title);
-        const id = this.block(parentId, "callout", { icon, iconType: "emoji", color }, runs.map((run) => ({ ...run, attributes: { ...(run.attributes ?? {}), bold: true } })));
+        const id = this.block(parentId, "callout", { icon, iconType: "emoji", color }, runs);
         return this.blocks(block.children, id);
       }
       case "list":

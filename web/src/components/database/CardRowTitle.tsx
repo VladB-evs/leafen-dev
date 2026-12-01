@@ -23,7 +23,8 @@ import { keysLedFocus } from "@/lib/lastPress";
  * keys this surface by its view context and owns the guarded row write. An
  * unrelated refreshed row must not discard the title being typed. A row just
  * made in place opens its title for typing (editNow), as Notion's list. */
-export function CardRowTitle({ row, icon, editingIcon, className, readOnly, inline = false, showTitle = true, editNow = false, editCaret, opensBeside = false, onEditStarted, onEscaped, onCommit, onMenu, onOpenSide, onEditingChange, holdRef, after }: {
+export function CardRowTitle({ row, icon, editingIcon, className, readOnly, inline = false, showTitle = true, editNow = false,
+  editCaret, opensBeside = false, onEditStarted, onEscaped, onCommit, onMenu, onOpenSide, onEditingChange, holdRef, after }: {
   row: Page; icon?: ReactNode; className?: string; readOnly: boolean; inline?: boolean; showTitle?: boolean;
   /** A card's title being typed stands by this where its page has no icon: the empty page's (Notion's board, seen 2026-11-06). */
   editingIcon?: ReactNode;
@@ -125,7 +126,9 @@ export function CardRowTitle({ row, icon, editingIcon, className, readOnly, inli
   </span> : null;
   return <>
     {!inline && tools}
-    {showTitle || draft !== null ? <span ref={titleRef} className={`${className ?? ""} ${styles.title}`} data-row-title={draft === null ? "" : undefined} data-inline-editing={inline && draft !== null ? "" : undefined}>
+    {showTitle || draft !== null ?
+      <span ref={titleRef} className={`${className ?? ""} ${styles.title}`} data-row-title={draft === null ? "" : undefined}
+        data-inline-editing={inline && draft !== null ? "" : undefined}>
       {draft !== null && editingIcon && !row.icon ? editingIcon : icon}
       {/* An untitled row reads "새 페이지" in the faint placeholder color, and an empty title being typed says "이름 입력", as Notion's (seen 2026-10-11). */}
       {draft === null ? row.title ? <RowTitleText row={row} title={title} />

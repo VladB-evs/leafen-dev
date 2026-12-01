@@ -360,6 +360,8 @@
     "unsaved": "Ikke gemt endnu",
     "notSaved": "Kunne ikke gemme",
     "notSavedNotice": "Filen kunne ikke gemmes. Prøv igen.",
+    "printFailed": "Kunne ikke udskrive. Prøv igen.",
+    "downloadFailed": "Kunne ikke downloade filen. Prøv igen.",
     "savedAsHwpx": "Denne HWP kunne ikke skrives tilbage i sin helhed og blev derfor gemt som HWPX.",
     "noEditor": "Editoren kunne ikke starte her, så dokumentet vises kun til læsning.",
     "touch": "Vises først til læsning på en berøringsskærm.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — notesbøgers ENEX-eksport",
       "item2": "Logseq — en grafmappe som ZIP",
       "item3": "SiYuan — datamappen eller en notesbogs .sy.zip-eksport",
-      "item4": "Markdown-værktøjer — Bear, Joplin, Craft, Roam og andres Markdown-eksport"
+      "item4": "Markdown-værktøjer – et Obsidian-vault eller Markdown-eksport fra Bear, Joplin, Craft, Roam og andre"
     },
     "markdownPick": "Upload en Markdown-eksport (.zip)",
-    "markdownLead": "Eksportér dine noter som Markdown (Bear: Eksportér noter › Markdown eller TextBundle; Joplin: Eksportér › MD; Craft: Eksportér › Markdown; Roam: Eksportér alle › Markdown), zip mappen, og vælg den.",
+    "markdownLead": "For et Obsidian-vault skal du zippe vault-mappen og vælge den. Fra andre værktøjer skal du eksportere dine noter som Markdown (Bear: Eksportér noter › Markdown eller TextBundle; Joplin: Eksportér › MD; Craft: Eksportér › Markdown; Roam: Eksportér alle › Markdown), zippe mappen og vælge den.",
     "markdownReading": "Læser noterne … {{done}} af {{total}}",
     "markdownAgain": "Denne eksport er flyttet hertil før: kun det, der er ændret siden, kommer med.",
     "noMarkdown": "Ingen Markdown-noter (.md) i denne ZIP.",
@@ -604,6 +606,7 @@
     "notSaved": "Kunne ikke gemme",
     "notSavedNotice": "Filen kunne ikke gemmes. Prøv igen.",
     "printFailed": "Kunne ikke udskrive",
+    "downloadFailed": "Kunne ikke downloade",
     "openElsewhere": "Andre filer åbnes fra deres sider: dette vindue redigerer den fil, du åbnede her.",
     "exportElsewhere": "Andre formater kan ikke eksporteres herfra. Download filen fra dens side, eller udskriv den for at gemme den som PDF."
   },

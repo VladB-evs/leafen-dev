@@ -64,7 +64,6 @@
     "defaultRequired": "En arbetsyta måste behålla minst ett standardteamutrymme.",
     "conflict": "Teamutrymmet ändrades under tiden. Kontrollera det och försök igen."
   },
-  "defaultMembers": "Alla i arbetsytan är med i dess standardteamutrymme, så ingen kan tas bort från det.",
   "memberList": {
     "search": "Sök medlemmar",
     "add": "Lägg till medlemmar",
@@ -75,6 +74,15 @@
     "memberRole": "Medlem i teamutrymme",
     "memberRoleDescription": "Öppnar teamutrymmets sidor men kan inte ändra dess inställningar.",
     "remove": "Ta bort",
+    "removeDefault": "Medlemmar kan inte tas bort från ett standardteamutrymme.",
+    "demoteOnlyOwner": "Gör någon annan till ägare innan du går ner till medlem",
+    "pageRole": "Sidåtkomst",
+    "pageRoleTip": "Anger vad personen kan göra på varje sida i teamutrymmet.",
+    "pageRoleMenu": "Personens sidåtkomst",
+    "pageRoleDefault": "Standard",
+    "pageRoleBelow": "Ingen medlem kan få lägre åtkomst än teamutrymmets medlemmar. Minska medlemmarnas åtkomst först för att kunna ge detta.",
+    "customRole": "Anpassad",
+    "pageRoleQuestion": "Vill du ändra {{name}}s åtkomst till teamutrymmets sidor?",
     "removeQuestion": "Vill du ta bort {{name}} från {{teamspace}}?",
     "removeQuestionDetail": "Sidor i teamutrymmet med frikopplad delning behåller sina egna inställningar.",
     "dropOwnConfirm": "Vill du sluta vara ägare av det här teamutrymmet? Efteråt kan du inte redigera dess inställningar eller behörigheter.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Ska alla medlemmar i arbetsytan få skapa teamutrymmen?",
     "confirm": "Bekräfta"
   },
+  "pageRoleRaise": "Om du höjer medlemmarnas åtkomst försvinner den separat angivna åtkomsten för de medlemmar som nivån passerar. Vill du fortsätta?",
   "roleRows": {
     "owner": "Ägare till teamutrymme",
     "member": "Medlemmar i teamutrymme",

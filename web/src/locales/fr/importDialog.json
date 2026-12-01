@@ -1,6 +1,12 @@
 {
   "title": "Importer",
   "close": "Fermer l’importation",
+  "newPageQuestion": {
+    "title": "Importer dans une nouvelle page ?",
+    "body": "Les fichiers ne peuvent pas être importés directement dans la page d’une base de données ; ils arrivent donc dans une nouvelle page.",
+    "yes": "Oui, continuer",
+    "here": "Importer ici"
+  },
   "navAria": "Sources d’importation",
   "file": "Fichier",
   "notion": "Notion",
@@ -599,6 +605,10 @@
     "scanBlocks": "blocs {{blocks}}",
     "scanContinues": "Vous pouvez fermer cette fenêtre. Leafen continue de lire Notion ; rouvrez-la pour voir ce qui sera déplacé.",
     "scanFailed": "La lecture de Notion s’est arrêtée. Vérifiez la connexion et relancez.",
+    "stopScan": "Arrêter l’analyse",
+    "scanStopped": "Vous avez arrêté l’analyse.",
+    "scanStoppedLead": "Pour ne déplacer que certaines pages ou bases de données, revenez en arrière et sélectionnez-les : la recherche les trouve quelle que soit leur profondeur, et l’analyse ne lit que celles-ci.",
+    "scanStoppedAgent": "Indiquez à votre agent quelles pages ou bases de données déplacer : il recommence avec celles-ci uniquement, et l’analyse ne lit qu’elles.",
     "reading": "Lecture du brouillon…",
     "draftTitle": "Importer tel quel",
     "draftLead": "Tout est importé tel quel depuis Notion. Vérifiez ce qui est déplacé et vers où.",
@@ -911,6 +921,7 @@
     "findMore": "Applications qui migrent depuis d’autres outils",
     "findFirst": "Applications qui migrent depuis des outils comme Obsidian",
     "scanning": "Lecture du paquet {{name}}…",
+    "scanContinues": "Vous pouvez fermer cette fenêtre. Leafen continue de lire le lot {{name}} ; rouvrez-la pour voir ce qui sera déplacé.",
     "scanFailed": "La lecture du paquet s’est arrêtée. Renvoyez-le depuis l’application.",
     "draftLead": "Déplace tout tel quel depuis {{name}}. Vérifiez ce qui est déplacé et où cela va.",
     "filesSkipped_one": "{{count}} fichier n’a pas pu être déplacé.",
@@ -921,6 +932,16 @@
     "phaseCopying_many": "copie de {{count}} fichiers depuis {{name}}",
     "phaseCopying_other": "copie de {{count}} fichiers depuis {{name}}",
     "phaseChangesLater": "Tout ce qui a été déplacé jusqu’au dernier déplacement terminé ({{time}}) est ici ; une fois la lecture terminée, seules les modifications faites dans {{name}} seront reprises.",
+    "phaseVerifying": "Vérification par rapport à {{name}}…",
+    "retryGoesOn": "La nouvelle tentative reprend à partir de cette étape, et rien de ce qui précède n’est relu depuis {{name}}.",
+    "canceledLead": "Ce qui a été créé jusqu’ici n’apparaît pas dans l’espace de travail. Relancer l’importation relit {{name}} depuis le début et ne crée pas deux fois ce qui a déjà été déplacé.",
+    "canceledAgainLead": "Ce que les exécutions précédentes ont déplacé reste dans l’espace de travail. Les pages et les blocs que cette exécution a déjà associés à {{name}} restent tels qu’elle les a modifiés, et les pages qu’elle était en train de créer n’apparaissent pas. Relancer l’importation relit {{name}} depuis le début et ne crée pas deux fois ce qui a déjà été déplacé.",
+    "stages": {
+      "read": "Lecture de {{name}}",
+      "rerun": "Placement et suppression des blocs déplacés ou supprimés dans {{name}}",
+      "verify": "Vérification par rapport à {{name}}",
+      "finish": "Finalisation des modèles et de l’historique des lignes"
+    },
     "failure": {
       "file": "Un fichier de {{name}} n’a pas pu être copié. Réessayez ; si cela échoue encore, excluez le fichier et relancez l’envoi depuis l’application.",
       "people": "La mise en correspondance des personnes de {{name}} avec les membres s’est arrêtée. Réessayez depuis Paramètres → Importation."

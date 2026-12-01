@@ -215,7 +215,7 @@ func projectDatabaseContainerBlockChecked(
 	// The trash keeps when each source it lists in the trash where it
 	// stands went there, and webhooks hear of it going and coming back
 	// (database_source_trash_in_place_record.go).
-	trashedBefore, trashedAfter, err := reconcileDatabaseSourceTrashInPlace(app, owner, workspaceID, pageID, blockID, content)
+	trashedBefore, trashedAfter, err := reconcileDatabaseSourceTrashInPlace(app, owner, workspaceID, pageID, blockID, check.actorID, content)
 	if err != nil {
 		return err
 	}

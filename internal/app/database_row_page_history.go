@@ -121,8 +121,9 @@ func restoreDatabaseRowPageHistoryState(app core.App, rowID, actorID string, sta
 
 // restoreDatabaseRowPageHistoryValues sets a database page's property values
 // to a version's, as its values route writes them: the version's value for
-// each property it has now, and none where the version had none. A version
-// from before database pages kept their values leaves them as they are.
+// each property it has now, and none where the version had none, its
+// relations among them (page_history_revert_relations.go). A version from
+// before database pages kept their values leaves them as they are.
 func (p *pocketBaseYgoPersistence) restoreDatabaseRowPageHistoryValues(
 	ctx context.Context, actorID, rowID, versionID, requestID string,
 ) error {
@@ -141,8 +142,40 @@ func (p *pocketBaseYgoPersistence) restoreDatabaseRowPageHistoryValues(
 	if err != nil {
 		return err
 	}
+	// A repeated request is known by the version it restores, wherever the
+	// row sits by then (database_row_values_request_hash.go).
+	requestHash, err := databaseRowValuesRequestHash("restore", struct {
+		RowID     string `json:"rowId"`
+		VersionID string `json:"versionId"`
+	}{rowID, versionID})
+	if err != nil {
+		return err
+	}
+	changeID := "page-history-restore-values:" + rowID + ":" + requestID
+	// The change it becomes, the row where it sits now.
+	prepare := func(txApp core.App) (contentGraphMutationPreparation, error) {
+		current, holder, err := databaseRowPageMutationAuthorization(txApp, actorID, rowID, permissionWorkspaceWrite)
+		if err != nil {
+			return contentGraphMutationPreparation{}, err
+		}
+		values, err := databaseRowPageHistoryValues(txApp, current, state.Values)
+		if err == nil {
+			_, err = leavePageHistoryRelations(txApp, actorID, current, holder, values)
+		}
+		if err != nil || len(values) == 0 {
+			return contentGraphMutationPreparation{Deferred: err == nil}, err
+		}
+		return contentGraphMutationPreparation{Operations: []graphOperation{{
+			Kind: graphOperationKindUpsertRow,
+			Row: &graphDatabaseRow{
+				ID: current.RowID, DataSourceID: current.DataSourceID,
+				SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
+				Position:        current.Position, Values: values,
+			},
+		}}}, nil
+	}
 	_, err = p.applyContentGraphMutationContext(ctx, actorID, authority.ContainerPageID,
-		graphMutationInput{MutationID: "page-history-restore-values:" + rowID + ":" + requestID},
+		graphMutationInput{MutationID: changeID},
 		contentGraphMutationHooks{
 			EnforcePageLock: true,
 			StoredFiles:     true,
@@ -153,23 +186,13 @@ func (p *pocketBaseYgoPersistence) restoreDatabaseRowPageHistoryValues(
 				}
 				return page, err
 			},
+			ResolveRequestHash: func(txApp core.App, page pageAuthorization, _ *crdt.Doc) (string, error) {
+				return databaseRowValuesKnownHash(txApp, page, changeID, requestHash, func() (contentGraphMutationPreparation, error) {
+					return prepare(txApp)
+				})
+			},
 			Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
-				current, _, err := databaseRowPageMutationAuthorization(txApp, actorID, rowID, permissionWorkspaceWrite)
-				if err != nil {
-					return contentGraphMutationPreparation{}, err
-				}
-				values, err := databaseRowPageHistoryValues(txApp, current, state.Values)
-				if err != nil || len(values) == 0 {
-					return contentGraphMutationPreparation{Deferred: err == nil}, err
-				}
-				return contentGraphMutationPreparation{Operations: []graphOperation{{
-					Kind: graphOperationKindUpsertRow,
-					Row: &graphDatabaseRow{
-						ID: current.RowID, DataSourceID: current.DataSourceID,
-						SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
-						Position:        current.Position, Values: values,
-					},
-				}}}, nil
+				return prepare(txApp)
 			},
 		},
 	)
@@ -177,13 +200,17 @@ func (p *pocketBaseYgoPersistence) restoreDatabaseRowPageHistoryValues(
 }
 
 // revertDatabaseRowPageValues takes back a database page's own property
-// values a revert of a connection's changes names, each to what it was before
-// them, as its values route writes them (a property gone since, or computed,
-// is left), and answers how many it took back. A revert used to leave them
-// and close the history in silence: an agent's wrong price stayed.
+// values a revert of a connection's changes names (the plan's RowValues),
+// each to what it was before them, as its values route writes them, and
+// answers how many it took back. A computed property is left as it is; one
+// gone since is left and named in the plan's kept, and the revert goes on
+// (page_history_revert_gone.go), as does a relation the person may not
+// write (page_history_revert_relations.go). A revert used to leave them and close the
+// history in silence: an agent's wrong price stayed.
 func (p *pocketBaseYgoPersistence) revertDatabaseRowPageValues(
-	ctx context.Context, actorID, rowID, requestID string, before map[string]json.RawMessage,
+	ctx context.Context, actorID, rowID, requestID string, plan *pageHistoryRevertPlan,
 ) (int, error) {
+	before := plan.RowValues
 	if len(before) == 0 {
 		return 0, nil
 	}
@@ -197,13 +224,56 @@ func (p *pocketBaseYgoPersistence) revertDatabaseRowPageValues(
 		}
 		stored[propertyID] = value
 	}
+	// A page taken out of its database since keeps no values to take back:
+	// each is left, named as changed afterwards.
+	if rowPage, err := isDatabaseRowPageRoom(p.app, rowID); err != nil {
+		return 0, err
+	} else if !rowPage {
+		keepPageHistoryRevertGoneValues(plan, "", workspaceExportSortedKeys(stored))
+		return 0, nil
+	}
 	authority, _, err := databaseRowPageMutationAuthorization(p.app, actorID, rowID, permissionWorkspaceWrite)
 	if err != nil {
 		return 0, err
 	}
-	taken := 0
+	// Known by what it takes back, wherever the row sits by then
+	// (database_row_values_request_hash.go); with nothing left to take back
+	// it changes nothing, as a restore's values do.
+	requestHash, err := databaseRowValuesRequestHash("revert", struct {
+		RowID  string                     `json:"rowId"`
+		Before map[string]json.RawMessage `json:"before"`
+	}{rowID, before})
+	if err != nil {
+		return 0, err
+	}
+	changeID := "page-history-revert-values:" + rowID + ":" + requestID
+	// It answers too the values it leaves for being gone, and the relations it
+	// leaves as the database's (page_history_revert_relations.go).
+	prepare := func(txApp core.App) (contentGraphMutationPreparation, []string, []string, error) {
+		current, holder, err := databaseRowPageMutationAuthorization(txApp, actorID, rowID, permissionWorkspaceWrite)
+		if err != nil {
+			return contentGraphMutationPreparation{}, nil, nil, err
+		}
+		values, gone, err := databaseRowPageRevertValues(txApp, current, stored)
+		if err != nil {
+			return contentGraphMutationPreparation{}, nil, nil, err
+		}
+		theirs, err := leavePageHistoryRelations(txApp, actorID, current, holder, values)
+		if err != nil || len(values) == 0 {
+			return contentGraphMutationPreparation{Deferred: err == nil}, gone, theirs, err
+		}
+		return contentGraphMutationPreparation{Operations: []graphOperation{{
+			Kind: graphOperationKindUpsertRow,
+			Row: &graphDatabaseRow{
+				ID: current.RowID, DataSourceID: current.DataSourceID,
+				SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
+				Position:        current.Position, Values: values,
+			},
+		}}}, gone, theirs, nil
+	}
+	taken, gone, theirs := 0, []string(nil), []string(nil)
 	_, err = p.applyContentGraphMutationContext(ctx, actorID, authority.ContainerPageID,
-		graphMutationInput{MutationID: "page-history-revert-values:" + rowID + ":" + requestID},
+		graphMutationInput{MutationID: changeID},
 		contentGraphMutationHooks{
 			EnforcePageLock: true,
 			StoredFiles:     true,
@@ -214,37 +284,28 @@ func (p *pocketBaseYgoPersistence) revertDatabaseRowPageValues(
 				}
 				return page, err
 			},
+			ResolveRequestHash: func(txApp core.App, page pageAuthorization, _ *crdt.Doc) (string, error) {
+				return databaseRowValuesKnownHash(txApp, page, changeID, requestHash, func() (contentGraphMutationPreparation, error) {
+					prepared, _, _, err := prepare(txApp)
+					return prepared, err
+				})
+			},
 			Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
-				current, _, err := databaseRowPageMutationAuthorization(txApp, actorID, rowID, permissionWorkspaceWrite)
-				if err != nil {
-					return contentGraphMutationPreparation{}, err
+				prepared, left, relations, err := prepare(txApp)
+				taken, gone, theirs = 0, left, relations
+				if len(prepared.Operations) > 0 {
+					taken = len(prepared.Operations[0].Row.Values)
 				}
-				values, err := databaseRowPageHistoryValues(txApp, current, stored)
-				if err != nil {
-					return contentGraphMutationPreparation{}, err
-				}
-				// Only the properties the revert names.
-				for propertyID := range values {
-					if _, named := stored[propertyID]; !named {
-						delete(values, propertyID)
-					}
-				}
-				taken = len(values)
-				if taken == 0 {
-					return contentGraphMutationPreparation{Deferred: true}, nil
-				}
-				return contentGraphMutationPreparation{Operations: []graphOperation{{
-					Kind: graphOperationKindUpsertRow,
-					Row: &graphDatabaseRow{
-						ID: current.RowID, DataSourceID: current.DataSourceID,
-						SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
-						Position:        current.Position, Values: values,
-					},
-				}}}, nil
+				return prepared, err
 			},
 		},
 	)
-	return taken, err
+	if err != nil {
+		return 0, err
+	}
+	keepPageHistoryRevertGoneValues(plan, "", gone)
+	keepPageHistoryRevertValues(plan, "", theirs, pageHistoryRevertDatabase)
+	return taken, nil
 }
 
 // databaseRowPageHistoryValues plans a version's values for the row's
@@ -258,7 +319,7 @@ func databaseRowPageHistoryValues(
 	}
 	values := map[string]graphRowValue{}
 	for _, property := range properties {
-		if databaseRowPageComputedValueTypes[property.Type] {
+		if !pageHistoryValueRestorable(property.Type) {
 			continue
 		}
 		cell, found := stored[property.ID]

@@ -382,6 +382,8 @@
     "unsaved": "Še ni shranjeno",
     "notSaved": "Shranjevanje ni uspelo",
     "notSavedNotice": "Datoteke ni bilo mogoče shraniti. Poskusi znova.",
+    "printFailed": "Natisniti ni uspelo. Poskusite znova.",
+    "downloadFailed": "Datoteke ni bilo mogoče prenesti. Poskusite znova.",
     "savedAsHwpx": "Tega HWP ni bilo mogoče v celoti prepisati nazaj, zato je bil shranjen kot HWPX.",
     "noEditor": "Urejevalnika tukaj ni bilo mogoče zagnati, zato je dokument prikazan samo za branje.",
     "touch": "Na zaslonu na dotik je najprej prikazan samo za branje.",
@@ -396,10 +398,10 @@
       "item1": "Evernote – izvozi ENEX beležnic",
       "item2": "Logseq – mapa grafa v obliki ZIP",
       "item3": "SiYuan – mapa data ali izvoz .sy.zip beležnice",
-      "item4": "Markdown orodja – izvozi Markdown iz orodij Bear, Joplin, Craft, Roam in drugih"
+      "item4": "Orodja Markdown — shramba Obsidian ali izvozi Markdown iz orodij Bear, Joplin, Craft, Roam in drugih"
     },
     "markdownPick": "Naloži izvoz Markdown (.zip)",
-    "markdownLead": "Izvezi svoje opombe kot Markdown (Bear: Izvozi opombe › Markdown ali TextBundle; Joplin: Izvozi › MD; Craft: Izvozi › Markdown; Roam: Izvozi vse › Markdown), mapo stisni v ZIP in jo izberi.",
+    "markdownLead": "Za shrambo Obsidian stisnite mapo shrambe v ZIP in jo izberite. Iz drugih orodij izvozite zapiske v Markdown (Bear: Izvozi zapiske › Markdown ali TextBundle; Joplin: Izvozi › MD; Craft: Izvozi › Markdown; Roam: Izvozi vse › Markdown), stisnite mapo v ZIP in jo izberite.",
     "markdownReading": "Branje opomb … {{done}} od {{total}}",
     "markdownAgain": "Ta izvoz je bil že prej uvožen: uvozi se samo, kar se je od takrat spremenilo.",
     "noMarkdown": "V tem ZIP-u ni opomb Markdown (.md).",
@@ -648,6 +650,7 @@
     "notSaved": "Shranjevanje ni uspelo",
     "notSavedNotice": "Datoteke ni bilo mogoče shraniti. Poskusite znova.",
     "printFailed": "Tiskanje ni uspelo",
+    "downloadFailed": "Prenos ni uspel",
     "openElsewhere": "Druge datoteke se odprejo na svojih straneh; to okno ureja datoteko, ki ste jo odprli tukaj.",
     "exportElsewhere": "Drugih formatov od tu ni mogoče izvoziti. Datoteko prenesite z njene strani ali jo natisnite, da jo ohranite kot PDF."
   },

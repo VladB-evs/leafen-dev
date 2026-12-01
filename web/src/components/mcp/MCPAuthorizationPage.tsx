@@ -7,6 +7,7 @@ import { useReadGeneration, useRequestGeneration } from "../../lib/useReadGenera
 import { mcpOAuthErrorCodes, type MCPAuthorizationConsent } from "../../mcpOAuth";
 import type { Session, Workspace } from "../../types";
 import styles from "./MCPAuthorizationPage.module.css";
+import { ConsentReturnPlace } from "./ConsentReturnPlace";
 import { keysFocusHolder } from "@/lib/lastPress";
 import { errorField } from "@/lib/errorField";
 import { sentenceGap } from "@/lib/sentenceGap";
@@ -45,6 +46,9 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
   const [role, setRole] = useState<"guest" | "member">("guest");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // The person's tick that they know where the code goes back, which the
+  // server asks for a self-given name returning off this computer.
+  const [trusted, setTrusted] = useState(false);
   // The answer to a web agent waiting at the tunnel's address.
   const [answered, setAnswered] = useState<"allowed" | "denied" | null>(null);
   const beginConsentRead = useReadGeneration({
@@ -63,6 +67,7 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
     setConsent(null);
     setWorkspaces([]);
     setSelected([]);
+    setTrusted(false);
     setBusy(false);
     setError("");
     mcpConsentService.initial(session, authorizationRequest, read.signal)
@@ -142,7 +147,7 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
   }
 
   async function approve() {
-    if (selected.length === 0 || busy) return;
+    if (selected.length === 0 || busy || untrusted) return;
     const action = beginConsentAction();
     setBusy(true);
     setError("");
@@ -198,6 +203,8 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
   // the screen says why in place of an "연결 허용" lying pressed down, and
   // "거부" answers the agent's program (mcp_oauth_consent_standing.go).
   const refusal = agent ? consent?.agentRefusal : undefined;
+  // Allowing waits for the tick the server asked for, if it asked.
+  const untrusted = Boolean(consent?.client.confirmReturn && !trusted);
   // A guest's agent works on the pages shared with them, with the guest's
   // own access, and is let go by asking it to disconnect (a guest has no
   // agents' settings); the screen says so for one who is only a guest here.
@@ -292,12 +299,17 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
                 </button>
               )}
             </fieldset>}
+            {refusal ? null : (
+              <ConsentReturnPlace host={consent.client.returnHost} here={consent.client.returnsHere}
+                name={consent.client.verifiedDomain ? "verified" : "unverified"} verifiedDomain={consent.client.verifiedDomain}
+                confirm={consent.client.confirmReturn ? { checked: trusted, disabled: busy, onChange: setTrusted } : undefined} />
+            )}
             <div className={styles.actions}>
               <button className={styles.deny} data-mcp-consent-deny type="button" onClick={() => void deny()} disabled={busy}>
                 {t("mcpConsent.deny")}
               </button>
               {refusal ? null : (
-                <button className={styles.allow} data-mcp-consent-allow type="button" onClick={() => void approve()} disabled={busy || selected.length === 0 || connectionsFull}>
+                <button className={styles.allow} data-mcp-consent-allow type="button" onClick={() => void approve()} disabled={busy || selected.length === 0 || connectionsFull || untrusted}>
                   {busy ? t("mcpConsent.processing") : t("mcpConsent.allow")}
                 </button>
               )}

@@ -8,6 +8,7 @@ import type {
   WorkspaceExportScope,
 } from "@/workspaceExportWire.generated";
 import { newId } from "@/lib/ids";
+import { startRefused } from "./startRefused";
 import {
   clearRememberedWorkspaceExportStartIntent,
   readRememberedWorkspaceExportStartIntent,
@@ -151,16 +152,17 @@ export function createWorkspaceExportService(transport: WorkspaceExportTransport
   return {
     async start(session: Session, input: StartWorkspaceExportInput) {
       const intent = workspaceExportStartIntent(session.user.id, input);
-      return rememberStartedJob(session.user.id, input.workspaceId, exactJobResult(
-        await transport.startWorkspaceExport(session, input.workspaceId, {
-          requestId: intent.requestId,
-          format: input.format,
-          scope: input.scope,
-          options: input.options,
-        }),
-        input.workspaceId,
-        "start",
-      ));
+      // Refused by the server, the export began nothing and its intent goes (startRefused.ts).
+      const started = await transport.startWorkspaceExport(session, input.workspaceId, {
+        requestId: intent.requestId,
+        format: input.format,
+        scope: input.scope,
+        options: input.options,
+      }).catch((error: unknown) => {
+        if (startRefused(error)) clearRememberedWorkspaceExportStartIntent(session.user.id, input.workspaceId, intent.requestId);
+        throw error;
+      });
+      return rememberStartedJob(session.user.id, input.workspaceId, exactJobResult(started, input.workspaceId, "start"));
     },
 
     async current(session: Session, workspaceId: string): Promise<WorkspaceExportCurrentJobResult> {

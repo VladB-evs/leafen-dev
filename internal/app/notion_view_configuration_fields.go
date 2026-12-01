@@ -50,7 +50,7 @@ func notionViewConfigurationFields(viewType string) []notionViewFormField {
 		return field(name, notionViewGroupForm(presence))
 	}
 	cards := []notionViewFormField{
-		field("cover", notionViewFormObject(nullable, field("type", notionViewFormEnum(required, "page_cover", "page_content", "property")),
+		field("cover", notionViewFormObject(nullable, field("type", notionViewCoverTypeForm),
 			field("property_id", notionViewFormOf("string", optional)))),
 		enum("cover_size", "small", "medium", "large"), enum("cover_aspect", "contain", "cover"), enum("card_layout", "list", "compact"),
 	}

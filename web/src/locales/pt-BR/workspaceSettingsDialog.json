@@ -69,6 +69,10 @@
   "auditRequestLogRetentionUpdate": "Retenção do registro de solicitações alterada (dias)",
   "auditRequestLogSuccessfulUpdate": "Solicitações bem-sucedidas do registro de solicitações alteradas",
   "auditReadLogUpdate": "Registro de leitura ativado ou desativado",
+  "auditBackupsUpdate": "Backups agendados ativados ou desativados",
+  "auditBackupPlaceUpdate": "Local do backup alterado",
+  "auditBackupScheduleUpdate": "Agendamento do backup alterado (intervalo · retidos)",
+  "auditBackupPasswordUpdate": "Senha do backup definida ou removida",
   "auditSignInReturnUpdate": "URI de redirecionamento de login alterado",
   "auditGitInstall": "instalação do git para o servidor Git",
   "auditDetailChange": "Alterado: {{value}}",
@@ -193,6 +197,7 @@
   "workspaceNameLeave": "O novo nome ainda não foi salvo. Quer salvar?",
   "workspaceNameLeaveSave": "Sim",
   "workspaceNameLeaveDiscard": "Não",
+  "workspaceUrlLeave": "O novo URL do espaço de trabalho ainda não foi salvo. Salvar?",
   "workspaceNameHint_one": "Um nome de espaço de trabalho pode ter no máximo {{count}} caractere",
   "workspaceNameHint_many": "Um nome de espaço de trabalho pode ter no máximo {{count}} caracteres",
   "workspaceNameHint_other": "Um nome de espaço de trabalho pode ter no máximo {{count}} caracteres",
@@ -1262,7 +1267,7 @@
   "requestsAppRowMore_many": "{{count}} ou mais solicitações para instalar apps",
   "requestsAppRowMore_other": "{{count}} ou mais solicitações para instalar apps",
   "requestsAppRowDescription": "Os administradores do servidor analisam e instalam os apps em Servidor → Aplicativos.",
-  "requestPage_view": "{{name}} solicitou acesso para visualizar “{{page}}”",
+  "requestPage_view": "{{name}} solicitou acesso a “{{page}}”",
   "requestPage_comment": "{{name}} solicitou acesso para comentar “{{page}}”",
   "requestPage_edit": "{{name}} solicitou acesso para editar “{{page}}”",
   "requestPage_full_access": "{{name}} solicitou acesso completo a “{{page}}”",
@@ -1657,6 +1662,11 @@
       "settings": {
         "update": "Configurações do espaço de trabalho alteradas"
       },
+      "invite_link": {
+        "enable": "Link de convite ativado",
+        "disable": "Link de convite desativado",
+        "reset": "Link de convite substituído por um novo"
+      },
       "connection_policies": {
         "update": "Políticas de conexão alteradas"
       },
@@ -1739,6 +1749,7 @@
       "revoke": "Token de acesso individual revogado"
     },
     "connection": {
+      "create": "Conexão adicionada",
       "disconnect": "Conexão removida",
       "request": "Alteração por meio de conexão"
     },
@@ -2352,6 +2363,7 @@
   "memberLeaveWorkspaceDesc": "Remover sua conta deste espaço de trabalho remove seu acesso ao conteúdo dele, incluindo suas próprias páginas.",
   "memberLeaveConfirm": "Remover você deste espaço de trabalho?",
   "memberLeaveDetail": "Você perderá o acesso às páginas do espaço de trabalho. As páginas compartilhadas diretamente com você continuarão compartilhadas, como convidado.",
+  "guestLeaveDetail": "Você deixará de ter acesso a todas as páginas deste espaço de trabalho compartilhadas com você.",
   "memberLeaveManaged": "Sua organização gerencia quem está neste espaço de trabalho. Peça a um administrador para remover você.",
   "memberLeaveAction": "Remover",
   "memberOwnerStays": "Um espaço de trabalho tem um único proprietário, então você ainda não pode deixar de ser proprietário nem sair.",

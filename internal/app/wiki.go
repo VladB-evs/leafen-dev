@@ -350,10 +350,18 @@ func pageWithinWiki(app core.App, pageID string) (bool, error) {
 	return found > 0, err
 }
 
+// wikiMutationFenceActive says whether a wiki change is under way on the page
+// or a page above it, once a read scope (access_memo.go).
 func wikiMutationFenceActive(app core.App, pageID string) (bool, error) {
 	if !tableKnown(app, wikiMutationsTable) {
 		return false, nil
 	}
+	return remembered(app, wikiMutationFenceMemoKey{pageID}, func() (bool, error) { return wikiMutationFenceRead(app, pageID) })
+}
+
+type wikiMutationFenceMemoKey struct{ pageID string }
+
+func wikiMutationFenceRead(app core.App, pageID string) (bool, error) {
 	// Every page above, however deep, each once.
 	var active int
 	err := app.DB().NewQuery(`

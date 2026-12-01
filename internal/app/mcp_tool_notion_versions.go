@@ -84,7 +84,7 @@ func registerMCPVersionTools(server *mcp.Server, app core.App, readOnly *mcp.Too
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-get-version-changes", Title: "List changes to a Leafen page",
-		Description: "List what changed in a page or database between two times and who changed it, with whether through an agent (mcp). Each block, property, row, data source or view that changed is listed once, as it was at the start and at the end of the range, the latest edited first; the range defaults to the last 24 hours. Filter by authors (user:// addresses) or sources. Comments aren’t listed, nor changes inside a page’s inline databases: pass an inline database’s url to read them. Times carry the offset of the person’s time zone.",
+		Description: "List what changed in a page or database between two times and who changed it, with whether through an agent (mcp). Each block, property, row, data source or view that changed is listed once, as it was at the start and at the end of the range, the latest edited first; the range defaults to the last 24 hours. A value written in between and changed again, such as a note someone wrote over, shows in neither; the history keeps it: read it with notion-view-version at a time in between. Filter by authors (user:// addresses) or sources. Comments aren’t listed, nor changes inside a page’s inline databases: pass an inline database’s url to read them. Times carry the offset of the person’s time zone.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPVersionChangesInput) (*mcp.CallToolResult, notionMCPVersionChangesOutput, error) {
 		output, err := listMCPPageVersionChanges(ctx, app, input)

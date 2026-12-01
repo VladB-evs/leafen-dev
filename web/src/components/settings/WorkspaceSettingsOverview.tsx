@@ -10,6 +10,7 @@ import { keyCameLast } from "@/lib/lastPress";
 import type { Session, Workspace } from "@/types";
 import { api } from "@/api";
 import {
+  normalizeWorkspaceSlug,
   workspaceDeletionDeletedRecords,
   workspaceDeletionPhaseKey,
   workspaceUrlPrefix,
@@ -46,6 +47,7 @@ const NAME_SAVE_WORDS: SettingsSaveWords = {
   save: "workspaceSettingsDialog:workspaceNameLeaveSave",
   discard: "workspaceSettingsDialog:workspaceNameLeaveDiscard",
 };
+const URL_SAVE_WORDS: SettingsSaveWords = { ...NAME_SAVE_WORDS, message: "workspaceSettingsDialog:workspaceUrlLeave" };
 
 export function WorkspaceSettingsOverview({
   session,
@@ -97,6 +99,14 @@ export function WorkspaceSettingsOverview({
   // another section, which drops the field (Notion's not seen there).
   const nameUnsaved = canManageWorkspace && overview.name.trim() !== "" && overview.name !== workspace.name;
   useSettingsUnsaved(nameUnsaved, undefined, undefined, { words: NAME_SAVE_WORDS, run: overview.saveName });
+  // The workspace's address is saved the same way, from its own button, as
+  // Notion changes a workspace's domain only from its "변경 사항 저장", which
+  // stays dimmed until the address differs (seen 2026-12-01 in Chrome, two
+  // tabs at different times); Enter presses that button rather than saving
+  // out of sight, and leaving the field keeps what was typed.
+  const domainUnsaved = canManageWorkspace && !overview.domainBusy
+    && normalizeWorkspaceSlug(overview.domain) !== (workspace.domain ?? "");
+  useSettingsUnsaved(domainUnsaved, undefined, undefined, { words: URL_SAVE_WORDS, run: overview.saveDomain });
   // A legal hold that would refuse the deletion, said as the window opens
   // rather than after the name is typed (2026-11-06).
   const [deleteHeld, setDeleteHeld] = useState(false);
@@ -188,12 +198,17 @@ export function WorkspaceSettingsOverview({
                 overview.setDomain(event.target.value);
                 if (overview.domainError) overview.setDomainError("");
               }}
-              onBlur={() => void overview.saveDomain()}
               onKeyDown={(event) => {
                 if (imeComposing(event)) return;
-                if (fieldEnter(event)) event.currentTarget.blur();
+                if (fieldEnter(event) && domainUnsaved) {
+                  event.preventDefault();
+                  void overview.saveDomain();
+                }
               }}
             />
+            {/* Saved from here (and by Enter, which presses it), as the name is (domainUnsaved). */}
+            {domainUnsaved
+              ? <button type="button" className={general.boxSave} data-workspace-url-save onClick={() => void overview.saveDomain()}>{t("saveName")}</button> : null}
           </div>
           {overview.domainError ? (
             <div id={domainStatusId} className={general.message} data-tone="error" role="alert">{overview.domainError}</div>

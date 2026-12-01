@@ -38,9 +38,12 @@ export function optionRenameChange(graph: ContentGraph, propertyId: string, conf
   return property && config ? [{ kind: "upsertProperty", property: { ...property, config: { ...config } } }] : null;
 }
 
-/** A new option named so — its commas left out — in a color of its own, as a group added to a view makes one. */
-export function newNamedOption(name: string): SelectOption {
-  return { id: newId(), name: optionNameWithoutCommas(name).trim(), color: newOptionColor() };
+/**
+ * A new option named so — its commas left out — in a color of its own beside
+ * the property's options (newOptionColor), as a group added to a view makes one.
+ */
+export function newNamedOption(name: string, options: readonly { color?: string }[]): SelectOption {
+  return { id: newId(), name: optionNameWithoutCommas(name).trim(), color: newOptionColor(options) };
 }
 
 /**

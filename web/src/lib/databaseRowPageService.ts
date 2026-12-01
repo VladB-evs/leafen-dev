@@ -24,6 +24,7 @@ import { keepRowPage } from "./keptRowPage";
 import { keptSentFor } from "./keptSentFor";
 import { lockForMeShownFirst, withUnlockedForMe } from "./lockForMeShownFirst";
 import { pageWritesSent } from "./pageKindChange";
+import { rowRevisionAfterKeptWrites, sentOnRowAsRead } from "./rowActionAsRead";
 import { sendRowMove } from "./rowMoveKept";
 import { rowPageInPlaceWithKept, rowPageWithKept, sendRowPresentation } from "./rowValuesKept";
 
@@ -115,6 +116,8 @@ export function createDatabaseRowPageService(
   const newestRead = new Map<string, number>();
   const newestOf = (rowId: string) => newestRead.get(rowId) ?? 0;
   const alive = () => !disposed && ownerSessionIdentity === sessionIdentity(session);
+  // A row action refused as the row changed since its read goes again on it read again (rowActionAsRead.ts).
+  const readAgain = (rowId: string, signal?: AbortSignal) => () => rowRevisionAfterKeptWrites(session, rowId, signal);
   let currentSnapshot: DatabaseRowPageSnapshot | null = null;
   // The person's own unlock as last pressed, drawn over every read of its
   // page until the server has it, and the page as last drawn here.
@@ -188,10 +191,10 @@ export function createDatabaseRowPageService(
     const controller = new AbortController();
     actionControllers.add(controller);
     try {
-      await setDatabaseRowPageFavorite(session, rowId, {
+      await sentOnRowAsRead((sent) => setDatabaseRowPageFavorite(session, rowId, sent, controller.signal), {
         favorite,
         expectedAuthorityRevision: snapshot.row.authorityRevision,
-      }, controller.signal);
+      }, readAgain(rowId, controller.signal), { signal: controller.signal });
     } finally {
       actionControllers.delete(controller);
     }
@@ -208,10 +211,10 @@ export function createDatabaseRowPageService(
     const controller = new AbortController();
     actionControllers.add(controller);
     try {
-      await setDatabaseRowPageArchive(session, rowId, {
+      await sentOnRowAsRead((sent) => setDatabaseRowPageArchive(session, rowId, sent, controller.signal), {
         archived,
         expectedAuthorityRevision: snapshot.row.authorityRevision,
-      }, controller.signal);
+      }, readAgain(rowId, controller.signal), { signal: controller.signal });
     } finally {
       actionControllers.delete(controller);
     }
@@ -243,7 +246,8 @@ export function createDatabaseRowPageService(
   async function setLock(rowId: string, locked: boolean) {
     const snapshot = await refresh(rowId);
     if (!snapshot || !alive()) return null;
-    await setDatabaseRowPageLock(session, rowId, { locked, expectedAuthorityRevision: snapshot.row.authorityRevision });
+    await sentOnRowAsRead((sent) => setDatabaseRowPageLock(session, rowId, sent), { locked, expectedAuthorityRevision: snapshot.row.authorityRevision },
+      readAgain(rowId));
     if (!alive()) return null;
     currentSnapshot = null;
     return refresh(rowId);
@@ -261,7 +265,7 @@ export function createDatabaseRowPageService(
           held = { rowId, unlocked: value, press };
           if (lastShown?.row.id === rowId) show(lastShown);
         },
-        write: () => setDatabaseRowPageLockForMe(session, rowId, { unlocked }),
+        write: (ending) => setDatabaseRowPageLockForMe(session, rowId, { unlocked, ...ending }),
       });
       if (!done || !alive()) return null;
       const going = reads.get(rowId);
@@ -281,12 +285,12 @@ export function createDatabaseRowPageService(
     const controller = new AbortController();
     actionControllers.add(controller);
     try {
-      const result = await moveDatabaseRowPage(session, rowId, {
+      const result = await sentOnRowAsRead((sent) => moveDatabaseRowPage(session, rowId, sent, controller.signal), {
         requestId: actionRequestId("move-preview", rowId),
         expectedAuthorityRevision: snapshot.row.authorityRevision,
         ...moveTargetInput(target),
         preview: true,
-      }, controller.signal);
+      }, readAgain(rowId, controller.signal), { signal: controller.signal });
       return result.droppedProperties ?? [];
     } finally {
       actionControllers.delete(controller);
@@ -334,8 +338,12 @@ export function createDatabaseRowPageService(
         restore: restoreDatabaseRowPage,
         deletePermanently: deleteDatabaseRowPagePermanently,
       }[action];
+      const send = (sent: DatabaseRowPageActionInput) => operation(session, rowId, sent, controller.signal);
       try {
-        const result = await operation(session, rowId, input, controller.signal);
+        // The input kept for a send whose answer was lost is the one sent last; a permanent deletion, which the
+        // server decides first, isn't sent again on the row read again.
+        const result = action === "deletePermanently" ? await send(input) : await sentOnRowAsRead(send, input,
+          readAgain(rowId, controller.signal), { signal: controller.signal, resent: (sent) => pendingActionInputs.set(key, sent) });
         pendingActionInputs.delete(key);
         return newestOf(rowId) === generation && alive() ? result : null;
       } catch (error) {

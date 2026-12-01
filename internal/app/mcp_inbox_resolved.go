@@ -10,7 +10,9 @@ import (
 // (markResolvedNotificationThreads): notion-get-comments lists such a
 // discussion with include_resolved or by its discussion_id, and an agent
 // that looked for one among the open ones found nothing and no word of why
-// (2026-11-29). A reply's discussion is its thread's root.
+// (2026-11-29). A reply's discussion is its thread's root; a comment left
+// on the page itself is in the page's own discussion, resolved only once
+// all its threads are (comment_page_discussion.go), as get-comments says.
 func mcpInboxNoticesResolved(app core.App, notices []mcpInboxNotice) {
 	ids := make([]any, 0, len(notices))
 	for _, notice := range notices {
@@ -31,6 +33,7 @@ func mcpInboxNoticesResolved(app core.App, notices []mcpInboxNotice) {
 		InnerJoin(commentsTable+" root", dbx.NewExp(
 			"[[root.id]] = CASE WHEN [[comment.parent_id]] = '' THEN [[comment.id]] ELSE [[comment.parent_id]] END")).
 		Where(dbx.HashExp{"root.resolved": 1}).
+		AndWhere(dbx.NewExp("NOT (" + commentOnPageItselfSQL("[[root]]") + " AND " + pageDiscussionOpenSQL("[[root]]") + ")")).
 		AndWhere(dbx.In("comment.id", ids...)).
 		All(&rows); err != nil {
 		return

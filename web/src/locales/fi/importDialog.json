@@ -1,6 +1,12 @@
 {
   "title": "Tuo",
   "close": "Sulje tuonti",
+  "newPageQuestion": {
+    "title": "Tuodaanko se uutena sivuna?",
+    "body": "Tiedostot eivät mene suoraan tietokannan sivulle, joten ne tuodaan uutena sivuna.",
+    "yes": "Kyllä, jatka",
+    "here": "Tuo tähän"
+  },
   "navAria": "Tuontilähteet",
   "file": "Tiedosto",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "{{blocks}} lohkoa",
     "scanContinues": "Voit sulkea tämän ikkunan. Leafen jatkaa Notionin lukemista; avaa se uudelleen, niin näet, mitä siirtyy.",
     "scanFailed": "Notionin lukeminen pysähtyi. Tarkista yhteys ja aloita uudelleen.",
+    "stopScan": "Lopeta skannaus",
+    "scanStopped": "Pysäytit skannauksen.",
+    "scanStoppedLead": "Jos haluat siirtää vain osan sivuista tai tietokannoista, palaa takaisin ja valitse ne: haku löytää ne syvyydestä riippumatta, ja skannaus lukee vain ne.",
+    "scanStoppedAgent": "Kerro palvelijallesi, mitkä sivut tai tietokannat siirretään: se aloittaa uudelleen vain niillä, ja skannaus lukee vain ne.",
     "reading": "Luetaan luonnosta…",
     "draftTitle": "Tuo sellaisenaan",
     "draftLead": "Kaikki tuodaan sellaisenaan kuin se on Notionissa. Tarkista, mitä siirretään ja minne.",
@@ -802,6 +812,7 @@
     "findMore": "Sovellukset, joista voi siirtää sisältöä",
     "findFirst": "Sovellukset, joista voi siirtää sisältöä, kuten Obsidianista",
     "scanning": "Luetaan {{name}}-pakettia…",
+    "scanContinues": "Voit sulkea tämän ikkunan. Leafen jatkaa {{name}}-paketin lukemista; avaa se uudelleen, niin näet, mitä siirretään.",
     "scanFailed": "Paketin lukeminen pysähtyi. Lähetä se uudelleen sovelluksesta.",
     "draftLead": "Siirtää kaiken sellaisenaan kohteesta {{name}}. Tarkista, mitä siirretään ja mihin se menee.",
     "filesSkipped_one": "{{count}} tiedostoa ei voitu siirtää.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "kopioidaan {{count}} tiedostoa kohteesta {{name}}",
     "phaseCopying_other": "kopioidaan {{count}} tiedostoa kohteesta {{name}}",
     "phaseChangesLater": "Kaikki viimeksi päättyneestä siirrosta ({{time}}) on täällä; kun lukeminen loppuu, vain se, mikä on muuttunut kohteessa {{name}}, muuttuu.",
+    "phaseVerifying": "Verraataan {{name}}-lähteeseen…",
+    "retryGoesOn": "Uudelleen yrittäminen jatkuu tästä vaiheesta, eikä mitään sitä ennen lueta {{name}}-lähteestä uudelleen.",
+    "canceledLead": "Tähän mennessä luodut eivät näy työtilassa. Kun tuot uudelleen, {{name}} luetaan alusta asti, eikä jo siirrettyä luoda kahdesti.",
+    "canceledAgainLead": "Aiempien suoritusten siirtämät asiat jäävät työtilaan. Sivut ja lohkot, jotka tämä suoritus on jo sovittanut {{name}}-lähteeseen, jäävät sellaisina kuin se muutti ne, eikä sen tekemät sivut näy. Kun tuot uudelleen, {{name}} luetaan alusta asti, eikä jo siirrettyä luoda kahdesti.",
+    "stages": {
+      "read": "luetaan {{name}}",
+      "rerun": "sijoitetaan ja poistetaan lohkot, jotka siirrettiin tai poistettiin kohteessa {{name}}",
+      "verify": "verrataan {{name}}-lähteeseen",
+      "finish": "viimeistellään mallit ja rivien historia"
+    },
     "failure": {
       "file": "Kohteesta {{name}} tullutta tiedostoa ei voitu kopioida. Yritä uudelleen; jos se epäonnistuu jatkuvasti, jätä tiedosto pois ja lähetä se uudelleen sovelluksesta.",
       "people": "Kohteen {{name}} henkilöiden yhdistäminen jäseniin pysäytettiin. Yritä uudelleen kohdasta Asetukset → Tuo."

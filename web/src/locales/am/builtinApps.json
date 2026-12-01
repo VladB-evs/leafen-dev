@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "የማስገቢያ መሣሪያ ሳጥን",
-    "description": "የሌሎች መሣሪያዎችን ቦታዎችና ማስታወሻዎች በዝውውሩ ዕቅድና ሪፖርት በኩል ወደ Leafen ያዛውራል፦ የConfluence፣ Evernote፣ Logseq፣ SiYuan እና Markdown ወደ ውጭ ማስወጫዎች።",
+    "description": "ከሌሎች መሣሪያዎች የሚመጡ ቦታዎችንና ማስታወሻዎችን በፍልሰቱ እቅድና ሪፖርት በኩል ወደ Leafen ያስተላልፋል፦ Confluence፣ Evernote፣ Logseq፣ SiYuan፣ የObsidian ቫልቶች እና የMarkdown ወደ ውጭ ማውጣቶች።",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "የማርክዳውን መሣሪያዎች",
-          "description": "የቤር፣ ጆፕሊን፣ ክራፍት ወይም ሮም የማርክዳውን ወደ ውጭ የተላከ ፋይል"
+          "description": "የObsidian ቫውልት፣ ወይም የBear፣ Joplin፣ Craft ወይም Roam የMarkdown ወደ ውጭ የተላከ ፋይል"
         }
       }
     },

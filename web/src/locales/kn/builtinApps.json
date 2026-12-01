@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "ಆಮದು ಪರಿಕರ ಪೆಟ್ಟಿಗೆ",
-    "description": "ಇತರ ಸಾಧನಗಳ ಸ್ಪೇಸ್‌ಗಳನ್ನು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ವಲಸೆಯ ಯೋಜನೆ ಮತ್ತು ವರದಿಯ ಮೂಲಕ Leafen ಗೆ ಸಾಗಿಸುತ್ತದೆ: Confluence, Evernote, Logseq, SiYuan ಮತ್ತು Markdown ರಫ್ತುಗಳು.",
+    "description": "ಇತರ ಪರಿಕರಗಳಿಂದ ಸ್ಪೇಸ್ಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ವಲಸೆಯ ಯೋಜನೆ ಮತ್ತು ವರದಿಯ ಮೂಲಕ Leafen ಗೆ ಸಾಗಿಸುತ್ತದೆ: Confluence, Evernote, Logseq, SiYuan, Obsidian ವಾಲ್ಟ್ಗಳು ಮತ್ತು Markdown ರಫ್ತುಗಳು.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown ಸಾಧನಗಳು",
-          "description": "ಬೇರ್, ಜಾಪ್ಲಿನ್, ಕ್ರಾಫ್ಟ್ ಅಥವಾ ರೋಮ್ನ Markdown ರಫ್ತು"
+          "description": "Obsidian ವಾಲ್ಟ್, ಅಥವಾ Bear, Joplin, Craft ಅಥವಾ Roam ನ Markdown ರಫ್ತು"
         }
       }
     },

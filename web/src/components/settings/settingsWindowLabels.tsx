@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
 import {
-  Bell, ChartIcon, ConnectionsIcon, DeveloperIcon, EnvelopeIcon, GlobeIcon, IdentityIcon, ImportIcon, LayoutIcon, MailIcon, McpTokenIcon, SecurityKeyIcon, ServerAuditIcon, ServerDataIcon, ServerMapIcon, ServerRestoreIcon, ServerStandbyIcon, ServerProvidersIcon, ServerUpdatesIcon, ServerUsersIcon, ServerAppsIcon, ServerWorkspacesIcon, ServerAccountsIcon, OrganizationIcon, Settings as Gear, GroupPeopleIcon, SlidersIcon, SmileIcon, TeamspaceIcon, Upload, UserGearIcon, VerifiedIcon,
+  Bell, ChartIcon, ConnectionsIcon, DeveloperIcon, EnvelopeIcon, GlobeIcon, IdentityIcon, ImportIcon, LayoutIcon, MailIcon,
+  McpTokenIcon, SecurityKeyIcon, ServerAuditIcon, ServerDataIcon, ServerMapIcon, ServerRestoreIcon, ServerStandbyIcon,
+  ServerProvidersIcon, ServerUpdatesIcon, ServerUsersIcon, ServerAppsIcon, ServerWorkspacesIcon, ServerAccountsIcon,
+  OrganizationIcon, Settings as Gear, GroupPeopleIcon, SlidersIcon, SmileIcon, TeamspaceIcon, Upload, UserGearIcon, VerifiedIcon,
   Search,
 } from "@/icons/leafen";
 import type { SettingsGroupId, SettingsSection } from "./settingsWindowModel";

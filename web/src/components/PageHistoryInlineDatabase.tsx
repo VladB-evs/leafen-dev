@@ -17,6 +17,7 @@ import { ViewTypeIcon, viewDisplayName } from "./database/databaseViewShared";
 import { dataSourceDisplayTitle } from "./editor/databaseTitles";
 import { PageHistoryDatabaseKind, pageHistoryDrawsKind } from "./PageHistoryDatabaseKinds";
 import { PageHistoryDatabaseTable } from "./PageHistoryDatabaseTable";
+import { pageHistoryViewRows } from "./pageHistoryViewRows";
 import type { PageHistoryMarks } from "./usePageHistoryMarks";
 import previewStyles from "./PageHistoryPreview.module.css";
 import styles from "./PageHistoryInlineDatabase.module.css";
@@ -218,10 +219,12 @@ export function PageHistoryShownTable({ database, live, asView, rowChanges, rena
   const shownKey = several ? key : database.blockId;
   const shown = viewTabsShown(database) ? table : database;
   const view = shown.views?.[0];
+  // An inline one's rows as its view then kept them: filtered and sorted (pageHistoryViewRows).
+  const rows = rowChanges?.get(shownKey) ?? (shown.rows ?? []).map((row): PageHistoryRowMark => ({ row }));
+  const viewRows = asView ? pageHistoryViewRows(shown, view, rows) : rows;
   const drawn = asView && view && pageHistoryDrawsKind(shown, view) ? (
-    <PageHistoryDatabaseKind database={shown} view={view} colorOf={colorOf} workspaceId={workspaceId}
-      rows={rowChanges?.get(shownKey) ?? (shown.rows ?? []).map((row): PageHistoryRowMark => ({ row }))} />
-  ) : <PageHistoryDatabaseTable database={shown} marks={rowChanges?.get(shownKey)}
+    <PageHistoryDatabaseKind database={shown} view={view} colorOf={colorOf} workspaceId={workspaceId} rows={viewRows} />
+  ) : <PageHistoryDatabaseTable database={shown} marks={asView && viewRows !== rows ? viewRows : rowChanges?.get(shownKey)}
     renamed={renamedProperties?.get(shownKey)} colorOf={colorOf} workspaceId={workspaceId} />;
   if (live || !several || !source?.linked) return drawn;
   return (

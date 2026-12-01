@@ -85,6 +85,11 @@ func (runner *recoverableBlockTrashRetentionRunner) run(ctx context.Context, don
 			}
 			logRunnerTurnError(runner.app, errorCodeJobRunnerFailed, "block-trash.retention", err)
 			wait = recoverableBlockTrashRetentionFailureDelay
+			// A store busy or unavailable left what was due due; the turn
+			// comes back after the busy store's wait (runner_turn_wait.go).
+			if storePassing(err) {
+				wait = runnerTurnBusyDelay
+			}
 		}
 		if wait == 0 {
 			continue
@@ -138,7 +143,7 @@ func (runner *recoverableBlockTrashRetentionRunner) runTurn(ctx context.Context)
 		if err != nil {
 			return err
 		}
-		templateTrashDeleted, err = deleteExpiredDatabaseTemplateTrashSlice(txApp, now)
+		templateTrashDeleted, err = holdExpiredDatabaseTemplateTrashSlice(txApp, now)
 		if err != nil {
 			return err
 		}

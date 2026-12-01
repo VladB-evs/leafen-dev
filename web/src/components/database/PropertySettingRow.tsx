@@ -37,11 +37,16 @@ export function PropertySettingButton({ label, labelTip, value, icon, valueIcon,
   // a date's, a select's, a person's and a rollup's rows all 20 at 8), its value's as given.
   const mark = iconAtSize(icon, phoneList ? "wide" : "regular"), valueMark = phoneList ? iconAtSize(valueIcon, "wide") : valueIcon;
   const placeCaret = useContext(PropertySettingCaret);
-  return <button {...props} type="button" ref={buttonRef} className={`${styles.row} ${props.className ?? ""}`} data-property-setting-row aria-description={props["aria-description"] ?? (typeof value === "string" ? value : undefined)}>
+  return <button {...props} type="button" ref={buttonRef} className={`${styles.row} ${props.className ?? ""}`}
+    data-property-setting-row aria-description={props["aria-description"] ?? (typeof value === "string" ? value : undefined)}>
     {mark && <span className={styles.icon} aria-hidden="true">{mark}</span>}
     <span className={styles.label} data-property-setting-label data-setting-name>{label}</span>
     {labelTip && <SettingInfoTip label={labelTip} className={styles.labelTip} />}
-    {value !== undefined && <span className={styles.value} data-property-setting-value>{valueMark && <span className={styles.icon} aria-hidden="true">{valueMark}</span>}<span className={styles.valueLabel}>{value}</span></span>}
+    {value !== undefined &&
+      <span className={styles.value} data-property-setting-value>
+        {valueMark && <span className={styles.icon} aria-hidden="true">{valueMark}</span>}
+        <span className={styles.valueLabel}>{value}</span>
+      </span>}
     {/* A dim row, one that cannot change, draws no "›", as Notion's (seen 2026-11-19 in Chrome 1440: a rollup's
         "대상 속성" and "계산" before its relation, from a column's "속성 편집" and the view's, and a relation's "관계형 대상"). */}
     {caret === "none" || props.disabled ? null : placeCaret ? placeCaret : caret === "down" || props["aria-expanded"] === true

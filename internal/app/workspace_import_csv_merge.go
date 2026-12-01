@@ -83,15 +83,19 @@ type workspaceCSVMergeDestination struct {
 	Title        string
 }
 
-// loadWorkspaceCSVMergeDestination is the database a request names, when
-// it takes added rows (database_added_rows.go) and the user may add rows to
-// the page that holds it, as its own rows join it.
+// loadWorkspaceCSVMergeDestination is the database a request's path names
+// (workspaceCSVMergeDestinationOf).
 func loadWorkspaceCSVMergeDestination(event *core.RequestEvent, userID string) (workspaceCSVMergeDestination, error) {
-	destination := workspaceCSVMergeDestination{
-		WorkspaceID:  strings.TrimSpace(event.Request.PathValue("workspaceId")),
-		DataSourceID: strings.TrimSpace(event.Request.PathValue("dataSourceId")),
-	}
-	err := event.App.DB().NewQuery(`
+	return workspaceCSVMergeDestinationOf(event.App, userID,
+		strings.TrimSpace(event.Request.PathValue("workspaceId")), strings.TrimSpace(event.Request.PathValue("dataSourceId")))
+}
+
+// workspaceCSVMergeDestinationOf is a workspace's database, when it takes
+// added rows (database_added_rows.go) and the user may add rows to the page
+// that holds it, as its own rows join it.
+func workspaceCSVMergeDestinationOf(app core.App, userID, workspaceID, dataSourceID string) (workspaceCSVMergeDestination, error) {
+	destination := workspaceCSVMergeDestination{WorkspaceID: workspaceID, DataSourceID: dataSourceID}
+	err := app.DB().NewQuery(`
 		SELECT [[page_id]], [[title]] FROM {{leafen_data_sources}}
 		WHERE [[id]] = {:id} AND [[workspace_id]] = {:workspaceId}
 			AND `+databaseSourceTakesAddedRowsSQL("{:id}")+`
@@ -106,7 +110,7 @@ func loadWorkspaceCSVMergeDestination(event *core.RequestEvent, userID string) (
 	}
 	// Its rows go in while the database's page takes changes
 	// (workspace_import_target_gone.go).
-	authorization, err := admitWorkspaceImportTarget(event.App, userID, destination.WorkspaceID, destination.PageID)
+	authorization, err := admitWorkspaceImportTarget(app, userID, destination.WorkspaceID, destination.PageID)
 	if err != nil {
 		return destination, err
 	}
@@ -177,8 +181,14 @@ func (r *durableJobRunner) createWorkspaceCSVMerge(event *core.RequestEvent) err
 	}
 	input.RequestID = strings.TrimSpace(input.RequestID)
 	columnsProblem := ""
-	if len(input.ColumnPropertyIDs) > maxWorkspaceCSVMergeColumns || len(input.NewProperties) > maxWorkspaceCSVMergeColumns {
+	switch {
+	case len(input.ColumnPropertyIDs) > maxWorkspaceCSVMergeColumns || len(input.NewProperties) > maxWorkspaceCSVMergeColumns:
 		columnsProblem = fmt.Sprintf("columnPropertyIds and newProperties hold up to %d each", maxWorkspaceCSVMergeColumns)
+	case len(input.ColumnPropertyIDs) == 0 && len(input.NewProperties) > 0:
+		// Left out, the columns pair with properties by their headers and
+		// make their own new ones (workspace_import_csv_merge_headers.go).
+		columnsProblem = "newProperties go with columnPropertyIds, which name the column each fills; " +
+			"without both, the columns pair with properties by their headers and the rest make new ones"
 	}
 	if problem := firstNonempty(durableRequestIDProblem(input.RequestID), workspaceImportTextProblem("csv", input.CSV), columnsProblem); problem != "" {
 		return workspaceImportRefused(event, problem)
@@ -191,6 +201,30 @@ func (r *durableJobRunner) createWorkspaceCSVMerge(event *core.RequestEvent) err
 		TargetPageID: destination.PageID, Append: true,
 		MergeDataSourceID: destination.DataSourceID, MergeColumns: input.ColumnPropertyIDs,
 		MergeNewProperties: input.NewProperties,
+	})
+}
+
+// mergeWorkspaceImportCSV admits a CSV an import sends into a database
+// (dataSourceId) as the merge of its rows into it, the work of its own
+// route (createWorkspaceCSVMerge) with the columns paired by their headers:
+// an agent's one call puts the rows where it asked, as a file's import makes
+// its page that database's row. The import is named after the database.
+func (r *durableJobRunner) mergeWorkspaceImportCSV(
+	event *core.RequestEvent, userID, workspaceID string, input workspaceImportInput,
+) error {
+	destination, err := workspaceCSVMergeDestinationOf(event.App, userID, workspaceID, input.DataSourceID)
+	if isPermissionDenied(err) {
+		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You don't have permission to import.")
+	}
+	if err != nil {
+		return workspaceImportAPIError(event, err, "authorize-csv-merge")
+	}
+	return r.admitWorkspaceImport(event, userID, workspaceID, workspaceImportAdmission{
+		Input: workspaceImportInput{
+			RequestID: input.RequestID, Format: workspaceImportFormatCSV, Locale: input.Locale, Title: destination.Title,
+			CSV: input.CSV, CSVKeepFirstRow: input.CSVKeepFirstRow, CSVDayFirst: input.CSVDayFirst,
+		},
+		TargetPageID: destination.PageID, Append: true, MergeDataSourceID: destination.DataSourceID,
 	})
 }
 
@@ -207,6 +241,12 @@ func workspaceImportAdmissionHash(workspaceID string, admission workspaceImportA
 		}
 		if input.CSVDayFirst {
 			version += "-day-first"
+		}
+		if len(admission.MergeColumns) == 0 {
+			// Its columns go by their headers, whose blank ones the locale
+			// names (workspace_import_csv_merge_headers.go): the same CSV
+			// sent again is the same request, whatever the pairing then.
+			version = "csv-merge-by-header-v1\x00" + input.Locale + "\x00" + version
 		}
 		digest := sha256.Sum256([]byte(strings.Join(append([]string{
 			version, workspaceID, admission.MergeDataSourceID, input.CSV, string(created),
@@ -235,7 +275,7 @@ func workspaceCSVMergeNewPropertyIDs(properties []workspaceCSVMergeNewProperty) 
 func parseWorkspaceImportAdmission(
 	app core.App,
 	ownerID, jobID string,
-	admission workspaceImportAdmission,
+	admission *workspaceImportAdmission,
 	reading *workspaceImportCSVReading,
 ) (workspaceImportItemSource, int, error) {
 	if admission.MergeDataSourceID != "" {
@@ -244,7 +284,7 @@ func parseWorkspaceImportAdmission(
 	if !admission.Append && !admission.Replace {
 		// A batch's database takes the data source ID its documents' mentions name it by
 		// (workspace_import_data_source_references.go).
-		dataSourceID, err := workspaceImportReservedDataSourceID(app, admission)
+		dataSourceID, err := workspaceImportReservedDataSourceID(app, *admission)
 		if err != nil {
 			return nil, 0, err
 		}

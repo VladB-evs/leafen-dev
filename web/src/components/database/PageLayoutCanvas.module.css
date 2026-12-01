@@ -14,7 +14,9 @@
 
 /* The tabbed structure's tab row, as Notion's builder (seen 2026-11-12 at
    1440): a 60 high band meeting the cards over and under it (past the
-   column's 12 gaps), its pills from 10 in and 5 apart, each 32 high, 12 in,
+   column's 12 gaps), its line 8 in and its pills 2 into it (seen 2026-11-30:
+   the line, which its tabs fold by, from 72 in a box from 64, the first pill
+   at 74) and 5 apart, each 32 high, 12 in,
    a 20 icon 6 before its 14/500 name, in a 1px ring of the cards' blue —
    the one shown in a 2.5px ring of the bright blue, its name in the text's
    colour — and the "+" a 28 blue circle 5 after them, which its menu opens
@@ -25,7 +27,8 @@
   gap: 5px;
   height: 60px;
   margin-block: -12px;
-  padding-inline-start: 10px;
+  margin-inline-start: 8px;
+  padding-inline-start: 2px;
 }
 
 .tab {

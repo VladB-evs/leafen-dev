@@ -139,7 +139,10 @@ func followAppBuiltinAtFirst(app core.App, install storedAppInstall, source fs.F
 		return install, err
 	}
 	defer done()
-	if install.PermissionsHash != appPermissionsHash(pkg.Manifest) {
+	// Both versions' approvals as this Leafen takes them, not the one kept
+	// at install, which an earlier Leafen may have taken otherwise.
+	approved := appPermissionsHash(pkg.Manifest)
+	if appPermissionsHash(installed) != approved {
 		return install, nil
 	}
 	hash, err := keepAppBuiltinPackage(app, pkg, "")
@@ -149,7 +152,7 @@ func followAppBuiltinAtFirst(app core.App, install storedAppInstall, source fs.F
 	if err != nil {
 		return install, err
 	}
-	updated, err := installAppPackage(app, hash, install.PermissionsHash, "", false)
+	updated, err := installAppPackage(app, hash, approved, "", false)
 	if errors.Is(err, errAppDataRemovals) {
 		return install, nil
 	}

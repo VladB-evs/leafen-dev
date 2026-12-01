@@ -8,6 +8,11 @@
       "value": 1000
     },
     {
+      "goName": "maxGraphMutationsInTurn",
+      "tsName": "mutationsInTurn",
+      "value": 64
+    },
+    {
       "goName": "maxGraphReadItems",
       "tsName": "readItems",
       "value": 100
@@ -974,6 +979,45 @@
           "goType": "bool",
           "tsType": "boolean",
           "optional": true
+        },
+        {
+          "goName": "InTurn",
+          "jsonName": "inTurn",
+          "goType": "[]graphMutationTurn",
+          "tsType": "GraphMutationTurn[]",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "goName": "graphMutationTurn",
+      "tsName": "GraphMutationTurn",
+      "fields": [
+        {
+          "goName": "MutationID",
+          "jsonName": "mutationId",
+          "goType": "string",
+          "tsType": "string"
+        },
+        {
+          "goName": "Operations",
+          "jsonName": "operations",
+          "goType": "[]graphOperation",
+          "tsType": "GraphOperation[]"
+        },
+        {
+          "goName": "Words",
+          "jsonName": "words",
+          "goType": "string",
+          "tsType": "string",
+          "optional": true
+        },
+        {
+          "goName": "Typing",
+          "jsonName": "typing",
+          "goType": "string",
+          "tsType": "string",
+          "optional": true
         }
       ]
     },
@@ -1856,6 +1900,13 @@
           "jsonName": "sprintManaged",
           "goType": "string",
           "tsType": "\"taskSprint\" | \"sprintTasks\" | \"sprintStatus\"",
+          "optional": true
+        },
+        {
+          "goName": "VerificationPair",
+          "jsonName": "verificationPair",
+          "goType": "string",
+          "tsType": "string",
           "optional": true
         },
         {

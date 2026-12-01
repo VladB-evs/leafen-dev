@@ -152,8 +152,10 @@ func saveNotionImportConnection(ctx context.Context, app core.App, owner, worksp
 		if err != nil {
 			return err
 		}
-		inserted, err = result.RowsAffected()
-		return err
+		if inserted, err = result.RowsAffected(); err != nil || inserted == 0 {
+			return err
+		}
+		return recordConnectionAddedAudit(txApp, []string{workspaceID}, owner, connection.ID, connectionAddedKindNotionImport, label, now)
 	})
 	if isPermissionDenied(err) {
 		return storedNotionImportConnection{}, false, err

@@ -134,7 +134,7 @@ func (r *durableJobRunner) makeWorkspaceImportBatchPageRows(
 					refused[row.Position] = code
 					continue
 				}
-				input.AwaitsRow = true
+				input.AwaitsRow = payload.DataSourceID
 			default:
 				input.TeamspaceID = payload.TeamspaceID
 				after, err := workspaceImportBatchTopBefore(txApp, job.ID, row.PageID)

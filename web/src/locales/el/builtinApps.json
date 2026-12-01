@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Εργαλειοθήκη εισαγωγής",
-    "description": "Μεταφέρει χώρους και σημειώσεις από άλλα εργαλεία στο Leafen μέσω του σχεδίου και της αναφοράς της μετεγκατάστασης: εξαγωγές από Confluence, Evernote, Logseq, SiYuan και Markdown.",
+    "description": "Μεταφέρει χώρους και σημειώσεις από άλλα εργαλεία στο Leafen μέσω του σχεδίου και της αναφοράς της μετεγκατάστασης: Confluence, Evernote, Logseq, SiYuan, vault Obsidian και εξαγωγές Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Εργαλεία Markdown",
-          "description": "Εξαγωγή Markdown από Bear, Joplin, Craft ή Roam"
+          "description": "Ένα θησαυροφυλάκιο του Obsidian ή εξαγωγή Markdown από το Bear, το Joplin, το Craft ή το Roam"
         }
       }
     },

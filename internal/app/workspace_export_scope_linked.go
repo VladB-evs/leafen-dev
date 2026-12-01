@@ -28,9 +28,46 @@ const (
 	// (data_source_starter_identity.go), so that an archive brings them back
 	// with it. A view names the database that owns it, as a linked database
 	// owns its views, in a page's export as in a workspace's.
-	workspaceExportDataSourceItemSQL = `json_patch(json_patch(json_patch(json_patch(json_patch(json_patch(json_patch(json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'title', [[items]].[[title]], 'icon', [[items]].[[icon]], 'iconType', [[items]].[[icon_type]]), CASE WHEN [[items]].[[title_spans]] != '' AND json_valid([[items]].[[title_spans]]) THEN json_object('titleSpans', json([[items]].[[title_spans]])) ELSE '{}' END), CASE WHEN [[items]].[[description]] != '' OR [[items]].[[description_hidden]] = 1 THEN json_patch(json_object('description', [[items]].[[description]], 'descriptionHidden', json(CASE WHEN [[items]].[[description_hidden]] = 1 THEN 'true' ELSE 'false' END)), CASE WHEN [[items]].[[description_spans]] != '' AND json_valid([[items]].[[description_spans]]) THEN json_object('descriptionSpans', json([[items]].[[description_spans]])) ELSE '{}' END) ELSE '{}' END), CASE WHEN [[items]].[[cover]] != '' THEN json_object('cover', [[items]].[[cover]], 'coverPosition', [[items]].[[cover_position]]) ELSE '{}' END), CASE WHEN [[items]].[[wiki]] = 1 THEN json_object('wiki', json('true'), 'wikiOwnerPropertyId', [[items]].[[wiki_owner_property_id]], 'wikiVerificationPropertyId', [[items]].[[wiki_verification_property_id]]) ELSE '{}' END), COALESCE((SELECT json_object('taskFeatures', json_object('subitems', json([[features]].[[subitems_json]]), 'dependencies', json([[features]].[[dependencies_json]]), 'tasks', json([[features]].[[tasks_json]]))) FROM {{leafen_database_task_features}} AS [[features]] WHERE [[features]].[[data_source_id]] = [[items]].[[id]]), '{}')), COALESCE((SELECT json_object('dependencyBinding', json_object('predecessorPropertyId', [[binding]].[[predecessor_property_id]], 'successorPropertyId', [[binding]].[[successor_property_id]], 'dataKey', [[binding]].[[data_key]])) FROM {{leafen_database_dependency_bindings}} AS [[binding]] WHERE [[binding]].[[data_source_id]] = [[items]].[[id]]), '{}')), CASE WHEN [[items]].[[starter_template]] != '' OR [[items]].[[database_type]] != '' OR [[items]].[[untitled_name]] != '' THEN json_object('starterIdentity', json_object('starterTemplate', [[items]].[[starter_template]], 'databaseType', [[items]].[[database_type]], 'untitledName', [[items]].[[untitled_name]])) ELSE '{}' END)`
-	workspaceExportViewItemSQL       = `json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'dataSourceId', [[items]].[[data_source_id]], 'containerId', NULLIF([[items]].[[container_id]], ''), 'type', [[items]].[[type]], 'name', [[items]].[[name]], 'position', [[items]].[[position]], 'config', json([[items]].[[config]]))`
-	workspaceExportPropertyItemSQL   = `json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'dataSourceId', [[items]].[[data_source_id]], 'type', [[items]].[[type]], 'name', [[items]].[[name]], 'position', [[items]].[[position]], 'config', json([[items]].[[config]]), 'deletedAt', (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', [[deleted_at]] / 1000.0, 'unixepoch') FROM {{leafen_database_property_trash}} WHERE [[property_id]]=[[items]].[[id]] AND [[deleting]]=0))`
+	workspaceExportDataSourceItemSQL = `json_patch(json_patch(json_patch(json_patch(json_patch(json_patch(json_patch(json_object('id',` +
+		` [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'title', [[items]].[[title]], 'icon',` +
+		` [[items]].[[icon]], 'iconType', [[items]].[[icon_type]]), CASE` +
+		` WHEN [[items]].[[title_spans]] != '' AND json_valid([[items]].[[title_spans]])` +
+		` THEN json_object('titleSpans', json([[items]].[[title_spans]])) ELSE '{}' END), CASE` +
+		` WHEN [[items]].[[description]] != '' OR [[items]].[[description_hidden]] = 1` +
+		` THEN json_patch(json_object('description', [[items]].[[description]],` +
+		` 'descriptionHidden', json(CASE WHEN [[items]].[[description_hidden]] = 1 THEN 'true'` +
+		` ELSE 'false' END)), CASE WHEN [[items]].[[description_spans]] != ''` +
+		` AND json_valid([[items]].[[description_spans]])` +
+		` THEN json_object('descriptionSpans', json([[items]].[[description_spans]])) ELSE '{}'` +
+		` END) ELSE '{}' END), CASE WHEN [[items]].[[cover]] != ''` +
+		` THEN json_object('cover', [[items]].[[cover]], 'coverPosition',` +
+		` [[items]].[[cover_position]]) ELSE '{}' END), CASE WHEN [[items]].[[wiki]] = 1` +
+		` THEN json_object('wiki', json('true'), 'wikiOwnerPropertyId',` +
+		` [[items]].[[wiki_owner_property_id]], 'wikiVerificationPropertyId',` +
+		` [[items]].[[wiki_verification_property_id]]) ELSE '{}'` +
+		` END), COALESCE((SELECT json_object('taskFeatures', json_object('subitems',` +
+		` json([[features]].[[subitems_json]]), 'dependencies',` +
+		` json([[features]].[[dependencies_json]]), 'tasks', json([[features]].[[tasks_json]])))` +
+		` FROM {{leafen_database_task_features}} AS [[features]]` +
+		` WHERE [[features]].[[data_source_id]] = [[items]].[[id]]), '{}')), COALESCE((SELECT` +
+		` json_object('dependencyBinding', json_object('predecessorPropertyId',` +
+		` [[binding]].[[predecessor_property_id]], 'successorPropertyId',` +
+		` [[binding]].[[successor_property_id]], 'dataKey', [[binding]].[[data_key]]))` +
+		` FROM {{leafen_database_dependency_bindings}} AS [[binding]]` +
+		` WHERE [[binding]].[[data_source_id]] = [[items]].[[id]]), '{}')), CASE` +
+		` WHEN [[items]].[[starter_template]] != '' OR [[items]].[[database_type]] != ''` +
+		` OR [[items]].[[untitled_name]] != '' THEN json_object('starterIdentity',` +
+		` json_object('starterTemplate', [[items]].[[starter_template]], 'databaseType',` +
+		` [[items]].[[database_type]], 'untitledName', [[items]].[[untitled_name]])) ELSE '{}' END)`
+	workspaceExportViewItemSQL = `json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'dataSourceId',` +
+		` [[items]].[[data_source_id]], 'containerId', NULLIF([[items]].[[container_id]], ''),` +
+		` 'type', [[items]].[[type]], 'name', [[items]].[[name]], 'position',` +
+		` [[items]].[[position]], 'config', json([[items]].[[config]]))`
+	workspaceExportPropertyItemSQL = `json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'dataSourceId',` +
+		` [[items]].[[data_source_id]], 'type', [[items]].[[type]], 'name', [[items]].[[name]],` +
+		` 'position', [[items]].[[position]], 'config', json([[items]].[[config]]), 'deletedAt',` +
+		` (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', [[deleted_at]] / 1000.0, 'unixepoch')` +
+		` FROM {{leafen_database_property_trash}} WHERE [[property_id]]=[[items]].[[id]] AND [[deleting]]=0))`
 )
 
 // workspaceExportRowItemSQL is a database page as an export carries it, from
@@ -154,7 +191,8 @@ func workspaceExportLinkedSources(
 	return string(encoded), err
 }
 
-func loadWorkspaceExportLinkedSourceWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportLinkedSourceWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	sources, err := workspaceExportLinkedSources(app, authorization, job, payload)
 	if err != nil || sources == "[]" {
 		return nil, err
@@ -193,7 +231,8 @@ func workspaceExportBesideRootSQL(payload workspaceExportJobPayload, sourceID st
 
 // Only the views the exported linked databases show join; the source's own
 // views stay out.
-func loadWorkspaceExportLinkedViewWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportLinkedViewWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	return loadWorkspaceExportLinkedItemWindow(app, authorization, job, payload, cursor, "16", workspaceExportItemView,
 		"leafen_database_views", workspaceExportViewItemSQL, `AND NOT `+workspaceExportInScope("[[items]].[[page_id]]")+`
 			AND [[items]].[[id]] IN (
@@ -203,18 +242,22 @@ func loadWorkspaceExportLinkedViewWindow(app core.App, authorization workspaceAu
 			)`, limit)
 }
 
-func loadWorkspaceExportLinkedPropertyWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportLinkedPropertyWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	return loadWorkspaceExportLinkedItemWindow(app, authorization, job, payload, cursor, "17", workspaceExportItemProperty,
 		"leafen_database_properties", workspaceExportPropertyItemSQL, workspaceExportBesideRootSQL(payload, "[[items]].[[data_source_id]]"), limit)
 }
 
-func loadWorkspaceExportLinkedRowWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportLinkedRowWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	return loadWorkspaceExportLinkedItemWindow(app, authorization, job, payload, cursor, "18", workspaceExportItemRow,
 		"leafen_database_rows", workspaceExportRowItemSQL, "AND "+pageWithoutOwnDeletionFenceSQL("[[items]].[[id]]")+
 			" AND [[items]].[[id]] != {:targetId}", limit)
 }
 
-func loadWorkspaceExportLinkedItemWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor, prefix, kind, table, valueSQL, filter string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportLinkedItemWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor, prefix, kind, table, valueSQL, filter string,
+	limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	sources, err := workspaceExportLinkedSources(app, authorization, job, payload)
 	if err != nil || sources == "[]" {
 		return nil, err

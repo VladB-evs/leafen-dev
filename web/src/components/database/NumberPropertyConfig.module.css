@@ -112,7 +112,18 @@
 /* In line with the color's row above it. */
 .displaySwitch { padding: 0 8px; }
 .divideRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 8px; color: var(--text-default); font-size: 14px; }
-.divideRow input { width: 110px; min-width: 0; height: 30px; padding: 1px 9px; border: 0; box-shadow: var(--name-field-ring); border-radius: 5px; background: var(--name-field-bg); color: var(--text-default); text-align: end; }
+.divideRow input {
+  width: 110px;
+  min-width: 0;
+  height: 30px;
+  padding: 1px 9px;
+  border: 0;
+  box-shadow: var(--name-field-ring);
+  border-radius: 5px;
+  background: var(--name-field-bg);
+  color: var(--text-default);
+  text-align: end;
+}
 .divideRow input:focus-visible { outline: none; box-shadow: var(--name-field-ring-focus); }
 
 .note {

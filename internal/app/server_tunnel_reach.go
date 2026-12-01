@@ -69,6 +69,9 @@ type serverReach struct {
 	// was measured: the internet and Tailscale it may not reach, and its
 	// router's port mapping, a way in from outside, isn't one it takes.
 	OutwardOff bool `json:"outwardOff,omitempty"`
+	// What an own domain's DNS record and port forward take, and what the
+	// router's own outside address tells (server_address_own_domain.go).
+	OwnDomain ownDomainFacts `json:"ownDomain"`
 }
 
 var (
@@ -109,6 +112,7 @@ func measureServerReach(ctx context.Context, tunnel *serverTunnel, fresh bool) s
 	ctx, cancel := context.WithTimeout(ctx, reachTimeout)
 	defer cancel()
 	reach := serverReach{OS: runtime.GOOS, Arch: runtime.GOARCH, Container: runningInContainer(), IPv6: portmap.GlobalIPv6()}
+	routerIP := ""
 	var wait sync.WaitGroup
 	wait.Add(3)
 	go func() {
@@ -121,9 +125,10 @@ func measureServerReach(ctx context.Context, tunnel *serverTunnel, fresh bool) s
 	}()
 	go func() {
 		defer wait.Done()
-		reach.NATPMP, reach.UPnP = portmap.PortMapper{}.Probe(ctx)
+		reach.NATPMP, reach.UPnP, routerIP = portmap.PortMapper{}.Probe(ctx)
 	}()
 	wait.Wait()
+	reach.OwnDomain = measureOwnDomainFacts(reach, routerIP)
 	// Tailscale reached but its sign-in failing counts as not usable.
 	if reach.Tailscale && tunnel != nil {
 		tunnel.mu.Lock()

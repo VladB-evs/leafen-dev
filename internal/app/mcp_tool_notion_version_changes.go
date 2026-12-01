@@ -246,6 +246,7 @@ func listMCPPageVersionChanges(ctx context.Context, app core.App, input notionMC
 	if output.Authors, err = mcpVersionAuthors(app, output.Changes); err != nil {
 		return output, err
 	}
+	output.Message = mcpVersionChangesWrittenOver(output.Message, output.Changes)
 	if stopped, err := mcpVersionChangesWindow(&output); err != nil {
 		return output, failedBecause(errMCPToolFailed, err)
 	} else if stopped {

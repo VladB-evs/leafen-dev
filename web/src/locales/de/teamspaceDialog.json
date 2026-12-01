@@ -64,7 +64,6 @@
     "defaultRequired": "Ein Workspace muss mindestens einen Standard-Teamspace behalten.",
     "conflict": "Der Teamspace wurde zwischenzeitlich geändert. Prüfe ihn und versuche es erneut."
   },
-  "defaultMembers": "Alle im Workspace sind in dessen Standard-Teamspace, daher kann niemand daraus entfernt werden.",
   "memberList": {
     "search": "Mitglieder suchen",
     "add": "Mitglieder hinzufügen",
@@ -75,6 +74,15 @@
     "memberRole": "Teamspace-Mitglied",
     "memberRoleDescription": "Kann die Seiten des Teamspaces öffnen, aber die Einstellungen nicht ändern.",
     "remove": "Entfernen",
+    "removeDefault": "Mitglieder können aus einem Standard-Teamspace nicht entfernt werden.",
+    "demoteOnlyOwner": "Bestimme eine andere Person als Besitzer/-in, bevor du zum Mitglied herabgestuft wirst",
+    "pageRole": "Seitenzugriff",
+    "pageRoleTip": "Legt fest, was diese Person auf jeder Seite des Teamspaces tun darf.",
+    "pageRoleMenu": "Sein/ihr Seitenzugriff",
+    "pageRoleDefault": "Standard",
+    "pageRoleBelow": "Niemand kann weniger Zugriff haben als die Mitglieder des Teamspaces. Senke zuerst den Zugriff der Mitglieder, um diese Option zu vergeben.",
+    "customRole": "Individuell",
+    "pageRoleQuestion": "Zugriff von {{name}} auf die Seiten des Teamspaces ändern?",
     "removeQuestion": "Möchtest du {{name}} wirklich aus {{teamspace}} entfernen?",
     "removeQuestionDetail": "Seiten im Teamspace, deren Freigabe nicht verknüpft ist, behalten ihre eigenen Einstellungen.",
     "dropOwnConfirm": "Nicht mehr Besitzer/-in dieses Teamspaces sein? Danach kannst du seine Einstellungen und Berechtigungen nicht mehr bearbeiten.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Dürfen alle Workspace-Mitglieder Teamspaces erstellen?",
     "confirm": "Bestätigen"
   },
+  "pageRoleRaise": "Wenn du den Zugriff der Mitglieder erhöhst, entfällt der separat festgelegte Zugriff der Mitglieder, die darunter liegen. Fortfahren?",
   "roleRows": {
     "owner": "Teamspace-Besitzer/-innen",
     "member": "Teamspace-Mitglieder",

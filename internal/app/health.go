@@ -17,6 +17,9 @@ const (
 	healthDatabaseProbeOperation     = "health.readiness"
 	healthDatabaseProbeStage         = "database.probe"
 	healthDatabaseProbeIdentityBytes = 24
+	// healthDatabaseProbeWait is how long the probe's write waits for the
+	// write lock, well within the few seconds a device gives the answer.
+	healthDatabaseProbeWait = 2 * time.Second
 )
 
 var errHealthDatabaseProbeReceipt = errors.New("health database probe receipt invalid")
@@ -26,8 +29,15 @@ func registerHealthRoutes(event *core.ServeEvent) {
 	event.Router.GET(apiRoot+"/health", handleHealthReadiness)
 }
 
+// handleHealthReadiness answers whether the server can write its data. A
+// store only busy — another program, a backup or a long write holding the
+// write lock past the probe's wait — can, and is said as a wait by the busy
+// store's rule (runner_turn_wait.go): answered as not ready, a device asking
+// took the server for away while a backup ran. A store that refuses writes
+// — read-only, full, not there — is not ready.
 func handleHealthReadiness(event *core.RequestEvent) error {
-	if err := runHealthDatabaseProbe(event.Request.Context(), event.App); err != nil {
+	if err := runHealthDatabaseProbe(event.Request.Context(), event.App); err != nil &&
+		!logRunnerTurnWait(event.App, healthDatabaseProbeOperation, err) {
 		return apiErrorWithCause(
 			event,
 			http.StatusServiceUnavailable,
@@ -56,7 +66,8 @@ func runHealthDatabaseProbe(ctx context.Context, app core.App) error {
 		return errHealthDatabaseProbeAuthority
 	}
 	probeID := "health_" + security.RandomString(healthDatabaseProbeIdentityBytes)
-	return database.TransactionalContext(ctx, nil, func(tx *dbx.Tx) error {
+	box := healthProbeTimeBox{Context: ctx, end: time.Now().Add(healthDatabaseProbeWait)}
+	return database.TransactionalContext(box, nil, func(tx *dbx.Tx) error {
 		var existing int
 		if err := tx.NewQuery(`
 			SELECT COUNT(*) FROM {{leafen_health_write_probes}} WHERE [[id]] = {:id}
@@ -90,4 +101,21 @@ func runHealthDatabaseProbe(ctx context.Context, app core.App) error {
 		}
 		return nil
 	})
+}
+
+// healthProbeTimeBox gives the probe's write its own wait for the write lock:
+// the write gate waits until a context's deadline (sqlite_write_gate.go), and
+// this one ends the wait there without calling the write off then, so a store
+// still held answers busy — a context ended mid-wait answers only that it
+// ended. The request's own end still calls the probe off.
+type healthProbeTimeBox struct {
+	context.Context
+	end time.Time
+}
+
+func (box healthProbeTimeBox) Deadline() (time.Time, bool) {
+	if deadline, ok := box.Context.Deadline(); ok && deadline.Before(box.end) {
+		return deadline, true
+	}
+	return box.end, true
 }

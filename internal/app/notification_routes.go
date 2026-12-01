@@ -211,11 +211,6 @@ func notificationSyncAPIError(event *core.RequestEvent, err error) error {
 			event, http.StatusBadRequest, errorCodeCommentNotificationSyncInvalid,
 			refusalMessage("Check the notification sync request.", refusalReason(err)),
 		)
-	case errors.Is(err, errNotificationSyncTargetChanged):
-		return apiError(
-			event, http.StatusConflict, errorCodeCommentNotificationSyncTargetChanged,
-			"The notification target changed. Try again with the latest page state.",
-		)
 	default:
 		return apiErrorWithCause(
 			event, http.StatusInternalServerError, errorCodeCommentNotificationSyncFailed,

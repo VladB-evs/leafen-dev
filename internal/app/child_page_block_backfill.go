@@ -44,7 +44,7 @@ func (r *durableJobRunner) scanChildPageBlockBackfill(ctx context.Context, now t
 	scan.pending, scan.next = more || err != nil, now
 	if err != nil {
 		scan.next = now.Add(time.Minute)
-		if ctx.Err() == nil {
+		if ctx.Err() == nil && !logRunnerTurnWait(r.app, "child-page.blocks", err) {
 			logDurableJobDiagnostic(
 				r.app, errorCodeJobRunnerFailed, newDiagnosticReference(), "", "child-page.blocks", "fill", err,
 			)

@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "请求日志保留期限已更改（天）",
   "auditRequestLogSuccessfulUpdate": "请求日志的成功请求数已更改",
   "auditReadLogUpdate": "阅读记录已开启或关闭",
+  "auditBackupsUpdate": "定时备份已开启或关闭",
+  "auditBackupPlaceUpdate": "备份位置已更改",
+  "auditBackupScheduleUpdate": "备份周期已更改（间隔 · 保留数量）",
+  "auditBackupPasswordUpdate": "备份密码已设置或移除",
   "auditSignInReturnUpdate": "登录重定向 URI 已更改",
   "auditGitInstall": "Git 服务器的 git 安装",
   "auditDetailChange": "已更改：{{value}}",
@@ -179,6 +183,7 @@
   "workspaceNameLeave": "新名称尚未保存。要保存吗？",
   "workspaceNameLeaveSave": "是",
   "workspaceNameLeaveDiscard": "否",
+  "workspaceUrlLeave": "新的工作空间 URL 尚未保存。要保存吗？",
   "workspaceNameHint_other": "工作空间名称最多可包含 {{count}} 个字符",
   "workspaceIconHint": "使用图片或表情符号，它会显示在侧边栏和通知中。",
   "instanceAdminBadge": "服务器管理员",
@@ -1176,7 +1181,7 @@
   "requestsAppRow_other": "{{count}} 个应用安装请求",
   "requestsAppRowMore_other": "{{count}} 个或更多应用安装请求",
   "requestsAppRowDescription": "服务器管理员会在“服务器 → 应用”中审核并安装它们。",
-  "requestPage_view": "{{name}} 请求了“{{page}}”的查看权限",
+  "requestPage_view": "{{name}} 请求访问“{{page}}”",
   "requestPage_comment": "{{name}} 请求了“{{page}}”的评论权限",
   "requestPage_edit": "{{name}} 请求了“{{page}}”的编辑权限",
   "requestPage_full_access": "{{name}} 请求了“{{page}}”的全部权限",
@@ -1563,6 +1568,11 @@
       "settings": {
         "update": "工作空间设置已更改"
       },
+      "invite_link": {
+        "enable": "邀请链接已开启",
+        "disable": "邀请链接已关闭",
+        "reset": "邀请链接已更换为新链接"
+      },
       "connection_policies": {
         "update": "连接策略已更改"
       },
@@ -1645,6 +1655,7 @@
       "revoke": "个人访问令牌已撤销"
     },
     "connection": {
+      "create": "已添加连接",
       "disconnect": "连接已移除",
       "request": "通过连接进行的更改"
     },
@@ -2222,6 +2233,7 @@
   "memberLeaveWorkspaceDesc": "从此工作空间中移除你的帐号后，你将失去对其内容的访问权限，包括你自己的页面。",
   "memberLeaveConfirm": "确定要将自己从此工作空间移除吗？",
   "memberLeaveDetail": "你将失去对工作空间页面的访问权限。直接与你共享的页面仍会以访客身份保持共享。",
+  "guestLeaveDetail": "此工作空间中与你共享的每个页面都将不再与你共享。",
   "memberLeaveManaged": "你所在的组织管理此工作空间的成员。请联系管理员将你移除。",
   "memberLeaveAction": "移除",
   "memberOwnerStays": "一个工作空间只有一位所有者，因此你暂时无法更改角色或离开。",

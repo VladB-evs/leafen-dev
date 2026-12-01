@@ -68,6 +68,11 @@ type databaseRowMentionCandidate struct {
 	// (database_source_mention_search.go).
 	SourceID     string                `json:"dataSourceId,omitempty" db:"-"`
 	SourceTitles []databaseSourceTitle `json:"sourceTitles,omitempty" db:"-"`
+	// A row's page verified, by its own verification or its database's
+	// Verification property, has its blue mark after its name in the menus
+	// (page_name_verification.go), as Notion's "@" draws it (seen 2026-11-30
+	// in two tabs).
+	pageNameVerification
 }
 
 func registerDatabaseRowMentionSearchRoute(event *core.ServeEvent) {
@@ -208,6 +213,7 @@ func readDatabaseRowMentionWindow(
 		SELECT * FROM (
 			SELECT [[page]].[[row_id]], [[page]].[[container_page_id]], [[page]].[[data_source_id]], [[page]].[[updated]],
 				[[row_record]].[[icon]], [[row_record]].[[icon_type]],
+				[[row_record]].[[verified_at]], [[row_record]].[[verification_expires_at]],
 				COALESCE((SELECT json_extract([[value]].[[value]], '$') FROM {{leafen_database_row_values}} AS [[value]]
 					WHERE [[value]].[[row_id]] = [[page]].[[row_id]] AND [[value]].[[type]] = 'title' LIMIT 1), '') AS [[title]]
 			FROM {{leafen_database_row_pages}} AS [[page]]

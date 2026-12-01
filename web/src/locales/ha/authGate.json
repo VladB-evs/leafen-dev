@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "An share wurin aikin wannan gayyata.",
   "invitationMemberAddsStopped": "Wannan uwar garken ba ta barin wuraren aiki su ƙara mambobi a yanzu, don haka ba za a iya amfani da wannan gayyata ba. Ka tuntuɓi mai kula da uwar garken.",
   "sessionEnded": "Shigarka ta ƙare ko an kawo ƙarshen ta. Sake shiga don komawa inda kake.",
+  "sessionEndedDataChanged": "Bayanan uwar garke sun canza: an dawo da su daga ajiya ko kuma an maye gurbinsu da na wata uwar garke, kuma shigarku ta ƙare tare da su. Sake shiga don ci gaba.",
   "passwordWait_one": "Kalmomin sirri da ba daidai ba sun yi yawa. Sake gwadawa cikin minti {{count}}, ko shiga da lambar shiga daga na'urar da aka shiga.",
   "passwordWait_other": "Kalmomin sirri da ba daidai ba sun yi yawa. Sake gwadawa cikin mintuna {{count}}, ko shiga da lambar shiga daga na'urar da aka shiga.",
   "passwordWaitReason": "Kalmomin sirri da ba daidai ba sun yi yawa, don haka an dakatar da shiga da kalmar sirri na ɗan lokaci.",
@@ -123,6 +124,14 @@
     "notAllowed": "Ba za a iya haɗa manhajoji da wannan wurin aiki ko shafukan da aka zaɓa ba.",
     "approveFailed": "Ba a iya ba da izinin haɗin ba. Sake gwadawa."
   },
+  "consentOrigin": {
+    "returnsTo": "Idan kun yarda, zai koma <host>{{host}}</host>.",
+    "returnsHere": "Idan kun yarda, zai koma wani shiri a kwamfutar da ta fara haɗin (<host>{{host}}</host>).",
+    "selfNamed": "Wannan sunan da manhajar ta ba wa kanta ne, don haka ba a tabbatar da shi ba.",
+    "trustAddress": "Na san wannan adireshin kuma na amince da shi",
+    "publishedBy": "An tabbatar da sunansa da abin da <host>{{host}}</host> ke wallafawa.",
+    "serverNamed": "Mai kula da wannan uwar garke ya saita wannan manhaja."
+  },
   "mcpConsent": {
     "loadFailed": "Ba a iya loda buƙatar haɗin ba. Sake haɗawa daga MCP client ɗinku.",
     "moreWorkspacesFailed": "Ba a iya loda ƙarin wuraren aiki ba. Sake gwadawa.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Lambar ta ƙare.",
   "agentSignInDeclined": "An ƙi shiga a cikin wakilin.",
   "agentSignInNewCode": "Sami sabuwar lamba",
+  "agentSignInNumberTitle": "Shigar da lambar daga wakilin ku",
+  "agentSignInNumberBody": "Wakilin ku ya amince da wannan shiga kuma ya sami lamba mai lambobi 6. Shigar da ita a nan, kuma wannan burauza za ta shiga.",
+  "agentSignInNumberBodyApp": "Wakilin ku ya amince da wannan shiga kuma ya sami lamba mai lambobi 6. Shigar da ita a nan, kuma wannan manhaja za ta shiga.",
+  "agentSignInNumberLabel": "Lamba",
+  "agentSignInNumberWaiting_one": "Shigar da ita cikin minti {{count}}.",
+  "agentSignInNumberWaiting_other": "Shigar da ita cikin minti {{count}}.",
+  "agentSignInNumberWrong_one": "Wannan ba lambar da wakilin ku ya samu ba. Kuna da ƙarin gwadawa {{count}}.",
+  "agentSignInNumberWrong_other": "Wannan ba lambar da wakilin ku ya samu ba. Kuna da ƙarin gwadawa {{count}}.",
+  "agentSignInNumberEnded": "An shigar da kuskuren lamba sau biyar. Sami sabuwar lambar tabbatarwa kuma sake aika ta.",
   "deviceFirstHint": "Sami lamba a na'urar da aka shiga: gefen shafin → sunan wurin aiki → Ƙara na'ura.",
   "administratorCodeHint": "Idan kuna da matsayin mai gudanarwa ba tare da wata na'ura da ta shiga ba kuma ba wani wakili da ke haɗe ba, ku sami lambar amfani sau ɗaya daga uwar garke.",
   "serverLogCodeHow": "Nuna yadda",

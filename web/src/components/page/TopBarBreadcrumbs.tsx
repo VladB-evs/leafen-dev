@@ -1,6 +1,7 @@
 import {
   type ComponentProps,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -19,6 +20,8 @@ import { useRouter } from "@/lib/router";
 import type { Page } from "@/types";
 import { hasExplicitPageIcon, PageIconGlyph } from "./PageIcon";
 import { TitleWithCustomEmoji } from "./TitleWithCustomEmoji";
+import { PageNameVerifiedMark, verifiedNameStyles } from "./PageNameVerifiedMark";
+import { isPageVerified } from "@/lib/pageVerification";
 import {
   partitionTopBarBreadcrumbs,
   projectTopBarBreadcrumbs,
@@ -34,12 +37,13 @@ import { DEFAULT_SIDEBAR_LAYOUT, SIDEBAR_HOME_TAB, sidebarSection } from "@/comp
 import { useReadSidebarLayout } from "@/components/sidebar/useSidebarLayout";
 import { pageMapOf } from "@/lib/pageIndex";
 import { ownWords } from "@/lib/textDirection";
+import { usePageBarUnderPeek } from "@/components/shell/pageBarUnderPeek";
 
 function includeBreadcrumb(page: Page) {
   return !isSyntheticNotionImportRootPage(page);
 }
 
-function BreadcrumbContent({ breadcrumb, cut = false }: { breadcrumb: TopBarBreadcrumb<Page>; cut?: boolean }) {
+function BreadcrumbContent({ breadcrumb, cut = false, current = false }: { breadcrumb: TopBarBreadcrumb<Page>; cut?: boolean; current?: boolean }) {
   const pageNames = usePageNames();
   const { t } = useTranslation("topBar");
   // The page as it is named now, a title being typed in its field as it is typed (lib/pageNames.ts).
@@ -48,6 +52,15 @@ function BreadcrumbContent({ breadcrumb, cut = false }: { breadcrumb: TopBarBrea
   // Spread out from the "…", its own title cut, else the name it goes by whole (revealedBreadcrumbLabel).
   const label = cut ? revealedBreadcrumbLabel(titleWithClosedMentions(page.title, page.titleSpans), name) : name;
   const showIcon = hasExplicitPageIcon(breadcrumb.page);
+  const labelled = (
+    <span className={styles.crumbLabel} data-topbar-crumb-label {...ownWords()}>
+      <TitleWithCustomEmoji text={label} named={breadcrumb.page} workspaceId={breadcrumb.page.workspaceId} />
+    </span>
+  );
+  // A verified page above this one has its blue mark after its name, as
+  // Notion's path (PageNameVerifiedMark); the page's own piece has its
+  // "인증됨" after the path instead (PageVerifiedBadge).
+  const verified = !current && isPageVerified(breadcrumb.page);
   return (
     <>
       {showIcon ? (
@@ -55,9 +68,9 @@ function BreadcrumbContent({ breadcrumb, cut = false }: { breadcrumb: TopBarBrea
           <PageIconGlyph page={breadcrumb.page} size={18} fallback="none" />
         </span>
       ) : null}
-      <span className={styles.crumbLabel} data-topbar-crumb-label {...ownWords()}>
-        <TitleWithCustomEmoji text={label} named={breadcrumb.page} workspaceId={breadcrumb.page.workspaceId} />
-      </span>
+      {verified ? (
+        <span className={verifiedNameStyles.path}>{labelled}<PageNameVerifiedMark page={breadcrumb.page} place="path" /></span>
+      ) : labelled}
       {breadcrumb.page.archivedAt ? (
         <span className={styles.crumbIcon} data-topbar-crumb-archived title={t("archivedPage")}>
           <ArchiveIcon size="small" aria-label={t("archivedPage")} />
@@ -73,6 +86,17 @@ export type TopBarTrailingCrumb = {
   icon: ComponentProps<typeof PageIconGlyph>["page"];
   href: string;
 };
+
+/**
+ * The bar's path, marked while a side peek lies over the bar's end, when its
+ * pieces keep the widths they have in the whole bar (AppShell.module.css).
+ * The mark is the path's own, so a peek opening styles only the path again
+ * (pageBarUnderPeek.ts).
+ */
+export function TopBarPath({ className, children }: { className: string; children: ReactNode }) {
+  const underPeek = usePageBarUnderPeek();
+  return <div className={className} data-topbar-path data-under-side-peek={underPeek ? "true" : undefined}>{children}</div>;
+}
 
 export function TopBarBreadcrumbs({
   onOpenPage,
@@ -215,7 +239,7 @@ export function TopBarBreadcrumbs({
         onPointerOver={current ? undefined : readView(breadcrumb.id)}
         {...(hoverable(breadcrumb.id) ? hover.bind(breadcrumb.id) : {})}
       >
-        <BreadcrumbContent breadcrumb={breadcrumb} cut={cut} />
+        <BreadcrumbContent breadcrumb={breadcrumb} cut={cut} current={current} />
       </a>
     );
   }

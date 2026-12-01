@@ -21,7 +21,8 @@ import { useDisplayPreferences } from "@/lib/displayPreferences";
 import { blockTextDirection, isRightToLeftLanguage, TEXT_DIRECTION_BLOCK_TYPES, type TextDirection } from "@/lib/textDirection";
 import { BlockMoveToDialog } from "./BlockMoveToDialog";
 import { PageBlockMoveDialog, pageBlockMoving } from "./PageBlockMoveDialog";
-import { blockMoveRefusal, moveBlocksToPage, turnBlocksIntoPageIn } from "./blockMoveHistory";
+import { blockMoveRefusal, moveBlocksToPage } from "./blockMoveHistory";
+import { turnBlocksIntoPageIn } from "./turnIntoPageIn";
 import { blocksMoving, moveBlocksIntoDatabase } from "./blockMoveIntoDatabase";
 import { nativeTiptapSelectionContext } from "./nativeTiptapSelectionContext";
 import { SlashMenu, type SlashMenuAnchor } from "./SlashMenu";
@@ -330,7 +331,6 @@ export function ActiveBlockHandle({
     if (!context) return;
     try {
       const caretAtTitle = await turnBlocksIntoPageIn(adapter, selectedIds, selection.has(block.id), destinationPageId, pageGraph);
-      void adapter.graphSync?.reread();
       caretAtTitle?.();
     } catch (error) {
       notify(blockMoveRefusal(error, t("turnPageIn.failed")), "error");
@@ -634,14 +634,13 @@ export function ActiveBlockHandle({
           pages={adapter.moveContext.pages}
           session={adapter.moveContext.session}
           title={t("turnPageIn.title")}
-          sourcePage="never"
+          sourcePage="tree"
           placeholder={blockItemText("mention.addPagePlaceholder")}
           doneMessage={null}
           failedMessage={t("turnPageIn.failed")}
           unavailable={pageInBlocked}
           onChooseDestination={(destinationPageId) => turnBlocksIntoPageIn(adapter, selectedIds, selection.has(block.id), destinationPageId, pageGraph)}
           onClose={() => setPageInOpen(false)}
-          onMoved={() => void adapter.graphSync?.reread()}
           onPageChange={adapter.moveContext.onPageChange}
           onStatus={adapter.moveContext.onStatus}
         />

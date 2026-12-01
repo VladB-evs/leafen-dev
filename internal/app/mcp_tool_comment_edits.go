@@ -85,7 +85,7 @@ func registerMCPCommentEditTools(server *mcp.Server, app core.App) {
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-set-discussion-resolved", Title: "Resolve a Leafen discussion",
-		Description: "Resolve or reopen a discussion. Use it only when a person asks to resolve that discussion — not because its feedback was addressed, a reply was written or related work is done.",
+		Description: "Resolve or reopen a discussion — the page's own discussion each of its threads. Use it only when a person asks to resolve that discussion — not because its feedback was addressed, a reply was written or related work is done.",
 		Annotations: idempotent,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPDiscussionResolvedInput) (*mcp.CallToolResult, notionMCPCommentChangeOutput, error) {
 		return resolveMCPNotionDiscussion(ctx, app, input)
@@ -121,8 +121,12 @@ func mcpCommentAuthorize(authority mcpAuthority, target mcpCommentTargetAuthoriz
 }
 
 // mcpCommentDiscussionOf is the address of a comment's discussion, by the ID
-// each of its comments keeps — read before the comment is changed or deleted.
+// each of its comments keeps — read before the comment is changed or deleted
+// — or the page's own discussion's name (comment_page_discussion.go).
 func mcpCommentDiscussionOf(app core.App, row storedComment, target mcpCommentTargetAuthorization) string {
+	if name, onPage := mcpCommentPageDiscussion(app, row); onPage {
+		return mcpDiscussionAddress(target.PageID, "", name)
+	}
 	rootID := row.ID
 	if row.ParentID != "" {
 		rootID = row.ParentID
@@ -244,6 +248,15 @@ func resolveMCPNotionDiscussion(ctx context.Context, app core.App, input notionM
 		return nil, notionMCPCommentChangeOutput{}, mcpInvalid("that is a reply, not a discussion: give the discussion's discussion:// address from notion-get-comments")
 	}
 	discussion := mcpCommentDiscussionOf(app, row, target)
+	// A page's own discussion is resolved or reopened whole, each of its threads.
+	if mcpNamesPageDiscussion(app, authority, input.DiscussionID) {
+		if err := resolveMCPPageDiscussion(app, authority, row, target, input.Resolved); err != nil {
+			return nil, notionMCPCommentChangeOutput{}, err
+		}
+		return nil, notionMCPCommentChangeOutput{Result: notionMCPCommentChangeResult{
+			Status: "success", DiscussionID: discussion, Resolved: &input.Resolved,
+		}}, nil
+	}
 	// As the comment's menu offers it (authorizeCommentMutation): to the one
 	// who started it, or to someone who may edit the page — said so, where
 	// "can't comment there" misled one who may comment.

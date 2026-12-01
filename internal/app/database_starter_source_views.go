@@ -74,7 +74,8 @@ func readDatabaseStarterSourceViews(event *core.RequestEvent) error {
 	 JOIN {{leafen_database_views}} [[view]] ON [[view]].[[id]]=[[member]].[[view_id]]
 	 WHERE [[member]].[[container_id]]={:container} AND [[view]].[[data_source_id]]={:source}
 	 AND ([[member]].[[position]]>{:position} OR ([[member]].[[position]]={:position} AND [[member]].[[view_id]]>{:id}))
-	 ORDER BY [[member]].[[position]],[[member]].[[view_id]] LIMIT {:limit}`).Bind(dbx.Params{"container": containerID, "source": sourceID, "position": after.Position, "id": after.ID, "limit": databaseStarterSourceViewLimit + 1}).All(&stored)
+	 ORDER BY [[member]].[[position]],[[member]].[[view_id]] LIMIT {:limit}`).Bind(dbx.Params{"container": containerID, "source": sourceID,
+		"position": after.Position, "id": after.ID, "limit": databaseStarterSourceViewLimit + 1}).All(&stored)
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeGraphReadFailed, "Couldn't read the database views.", err)
 	}
@@ -83,7 +84,9 @@ func readDatabaseStarterSourceViews(event *core.RequestEvent) error {
 		if index == databaseStarterSourceViewLimit {
 			break
 		}
-		response.Views = append(response.Views, graphDatabaseView{ID: view.ID, ContainerID: containerID, DataSourceID: sourceID, Position: view.Position, Type: view.Type, Name: view.Name, Config: json.RawMessage(view.Config)})
+		response.Views = append(response.Views,
+			graphDatabaseView{ID: view.ID, ContainerID: containerID, DataSourceID: sourceID, Position: view.Position,
+				Type: view.Type, Name: view.Name, Config: json.RawMessage(view.Config)})
 	}
 	if len(stored) > databaseStarterSourceViewLimit {
 		last := stored[databaseStarterSourceViewLimit-1]

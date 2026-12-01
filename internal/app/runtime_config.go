@@ -81,7 +81,7 @@ func readPublicRuntimeConfig(event *core.RequestEvent) error {
 		UnsplashCoverEnabled:   unsplashCoverConfigured(),
 		Map:                    publicRuntimeMap(settings, err == nil),
 		PlaceSearchEnabled:     placeSearchAvailable(event.App, settings, err == nil),
-		SponsorCredits:         publicRuntimeSponsorCredits(event.App),
+		SponsorCredits:         publicRuntimeSponsorCredits(event.App, settings, err == nil),
 		Legal: publicRuntimeLegalLinks{
 			SourceURL: upstreamRepositoryURL,
 		},

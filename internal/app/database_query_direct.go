@@ -181,11 +181,11 @@ func (memo *databaseQueryContextMemo) loadScope(
 	mentions databaseQueryMentions,
 ) (databaseQueryScope, error) {
 	if memo == nil {
-		return loadDatabaseQueryScope(app, principalID, pageID, canonical, queryHash, mentions)
+		return loadDatabaseQueryScope(app, principalID, pageID, canonical, queryHash, mentions.inWeekOf(app, principalID))
 	}
 	key := strings.Join([]string{principalID, pageID, canonical.DataSourceID, queryHash, mentions.key}, "\x00")
 	if memo.scopeKey != key {
-		scope, err := loadDatabaseQueryScope(app, principalID, pageID, canonical, queryHash, mentions)
+		scope, err := loadDatabaseQueryScope(app, principalID, pageID, canonical, queryHash, mentions.inWeekOf(app, principalID))
 		if err != nil {
 			return databaseQueryScope{}, err
 		}

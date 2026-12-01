@@ -221,15 +221,23 @@ They work while Leafen runs.
      It connects you with no browser and adds Leafen to Claude Code's
      settings for every folder itself, so the key never shows in your output.
    - **Claude Code with Leafen in Docker**, whose program runs in the
-     container, where Claude Code isn't: one line hands the key from the
-     container to Claude Code without it showing,
-     `claude mcp add-json --scope user leafen "$(docker compose exec -T leafen leafen connect --name "Claude Code" --approved --claude-code-json)"`
-     — the same over `ssh` to the server Leafen runs on; with a container
+     container, where Claude Code isn't: run, where you run, the one line
+     `leafen setup status` gives there for Claude Code (outside the first
+     run, `docker compose exec -T leafen leafen connect --name "Claude Code"`
+     gives it), as it is given. It hands the key from the container to
+     Claude Code without it showing, under Leafen's entry name,
+     `leafen-<server>-<code>`
+     ([Agents: The name Leafen takes in the agent's settings](guide/agents.md#the-name-leafen-takes-in-the-agents-settings)),
+     and keeps an entry at this Leafen that works already instead of making
+     another. Don't write a line of your own with another name: Claude Code
+     refuses a name it holds already only after Leafen has made the
+     connection, and what Leafen says next names its entry by that name.
+     The same over `ssh` to the server Leafen runs on; with a container
      started by `docker run`, `docker exec <container> leafen connect …` in
-     place of `docker compose exec -T leafen leafen connect …`. A container started
-     without `compose.yaml`'s `LEAFEN_PUBLISHED_PORT` and with no public
-     address can't tell where its host publishes it: the command then says
-     to add `--url <the address Leafen is opened at>`.
+     place of `docker compose exec -T leafen leafen connect …` in that line.
+     A container started without `compose.yaml`'s `LEAFEN_PUBLISHED_PORT`
+     and with no public address can't tell where its host publishes it: the
+     command then says to add `--url <the address Leafen is opened at>`.
    - **Another program**: `leafen connect --name "<your program's name>" --approved`
      connects you and prints Leafen's MCP address and its key, once, with the
      lines to add it (Cursor: the `url` and `headers` under `mcpServers` in
@@ -400,7 +408,10 @@ network, where the setup asks no code.
    ```
 
    Docker pulls Leafen's image (`ghcr.io/leafen-org/leafen`) for the
-   computer's processor. The data lives in the `leafen-data` volume. In a
+   computer's processor, as it is published now: `compose.yaml` has
+   `docker compose up -d` ask for it each time, so a computer that kept an
+   older copy from an earlier install gets the current release too. The
+   data lives in the `leafen-data` volume. In a
    copy of the repository, the two `docker compose` lines in its folder do
    the same.
 2. Open the setup link the last command printed.

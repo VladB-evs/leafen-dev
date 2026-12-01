@@ -54,6 +54,79 @@
   line-height: 1.5;
 }
 
+/* Where the code goes back once allowed, and what vouches for the asking
+   program's name (ConsentReturnPlace): a note like the one above, in the
+   warning's colours with its triangle for a name the program gave itself,
+   as Notion's MCP consent shows the address it returns to. */
+.origin {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.origin > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.origin p {
+  margin: 0;
+}
+
+/* A host reads whole: it moves to the next line rather than breaking at its
+   hyphen, and breaks only when it is wider than the line. */
+.origin strong {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--text-default);
+  font-weight: 600;
+}
+
+.origin[data-consent-name="unverified"] {
+  background: var(--c-notice-yellow-bg);
+  color: var(--c-notice-yellow-text);
+}
+
+.origin[data-consent-name="unverified"] strong {
+  color: inherit;
+}
+
+/* The one tick that the person knows where the code goes back, in the
+   note's own colours, as Notion's sits in its address box. */
+.originConfirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-block-start: 4px;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.originConfirm input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent-blue);
+}
+
+.origin > svg {
+  flex: 0 0 auto;
+  margin-block-start: 1px;
+  color: var(--c-notice-yellow-icon);
+}
+
 .workspaceSet {
   display: grid;
   gap: 8px;

@@ -63,6 +63,7 @@ var notionMigrationReportText = map[string]map[string]string{
 		"commentsDone":                       "댓글 %d개를 옮겼습니다 (작성자·시각은 각 댓글 첫 줄에).",
 		"commentsUnreadable":                 "댓글: Notion이 페이지·블록 %d개의 댓글을 주지 않아 그 댓글은 옮기지 못했습니다. Notion에서 확인하세요.",
 		"changedMeanwhile":                   "실행하는 동안 휴지통으로 옮기거나 지운 것 %d개(페이지·행·데이터베이스와 그 댓글·템플릿)는 옮겨 둔 그대로 두고 건너뛰었습니다. 복원했다면 다시 실행하면 이어서 옮깁니다.",
+		"afterScan":                          "스캔을 시작한 뒤 Notion에 생겨 계획에 없던 페이지·데이터베이스 %d개는 Notion에 그대로 두었습니다: %s. 바뀐 것 다시 가져오기를 하면 함께 옮깁니다.",
 		"commentsPageOnly":                   "댓글: 블록에 단 댓글은 그 블록에 붙지만, Notion이 댓글이 가리키던 글 부분을 주지 않아 블록 전체에 붙습니다.",
 		"viewsStay":                          "보기: 다시 가져올 때는 처음 옮긴 보기를 그대로 둡니다. Notion에서 바꾼 보기는 따라오지 않으니 필요하면 리펜에서 편집하세요.",
 		"people":                             "사람 매핑을 끝내지 못했습니다(%s). " + notionMigrationPeoplePlaceLink(accountLanguageKo) + "에서 다시 이으세요.",
@@ -122,6 +123,7 @@ var notionMigrationReportText = map[string]map[string]string{
 		"commentsDone":                       "%d comments moved (each says who wrote it and when on its first line).",
 		"commentsUnreadable":                 "Comments: Notion didn’t give the comments of %d pages or blocks, so those weren’t moved. Check them in Notion.",
 		"changedMeanwhile":                   "%d things moved to the trash or deleted while the run went on (pages, rows, databases and their comments or templates) were left as they were and passed by. If you restored them, run it again to move them.",
+		"afterScan":                          "%d pages and databases made in Notion after the scan began weren’t in the plan, so they stayed in Notion: %s. Running the move again brings them too.",
 		"commentsPageOnly":                   "Comments: a comment on a block comes on that block as a whole, as Notion doesn’t give the text it pointed at.",
 		"viewsStay":                          "Views: a run again leaves the views it moved as they are. Views changed in Notion don’t follow, so change them in Leafen if you need to.",
 		"people":                             "Mapping people didn’t finish (%s). Match them again in " + notionMigrationPeoplePlaceLink(accountLanguageEn) + ".",
@@ -158,10 +160,7 @@ type notionMigrationOrigin struct {
 // notionMigrationReportForTool is the report's words for a move from another
 // tool: they name that tool, and it has no people to match to members.
 func notionMigrationReportForTool(text map[string]string, tool string) map[string]string {
-	named := make(map[string]string, len(text))
-	for key, value := range text {
-		named[key] = strings.ReplaceAll(strings.ReplaceAll(value, "Notion이 ", tool+" 내보내기가 "), "Notion", tool)
-	}
+	named := moveSourceWords(text, tool)
 	named["importerAuthored"] = text["importerAuthoredTool"]
 	return named
 }
@@ -203,7 +202,7 @@ func renderNotionMigrationReport(
 	// (notion_migration_report_not_moved.go).
 	line("")
 	renderNotionMigrationReportNotMoved(line, language, text, plan, summary, report, job, origin, importerAuthored, details)
-	renderNotionMigrationVerify(details.Verify, details.VerifyLanguage, text, line)
+	renderNotionMigrationVerify(details.Verify, details.VerifyLanguage, text, origin.Tool, line)
 	line("")
 	line("## %s", text["moved"])
 	for _, counted := range notionMigrationReportCountLines(language, text, summary, job, details, origin) {
@@ -432,6 +431,7 @@ func (r *durableJobRunner) writeNotionMigrationReport(ctx context.Context, app c
 	if err != nil {
 		return err
 	}
+	details.Expected, details.AfterScan = &check.Expected, payload.AfterScan
 	cleanup, err := notionMigrationCleanupLines(r.app, job.ID, language, plan, summary, time.Now().In(personLocation(r.app, job.Owner)))
 	if err != nil {
 		return err

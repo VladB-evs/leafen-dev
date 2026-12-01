@@ -188,6 +188,13 @@ func (runner *notificationEmailRunner) runTurn(ctx context.Context, now time.Tim
 	if noticeDue >= 0 && (turn.NextDue < 0 || noticeDue < turn.NextDue) {
 		turn.NextDue = noticeDue
 	}
+	leaseLapse, err := nextNotificationEmailLeaseLapse(ctx, runner.app)
+	if err != nil {
+		turnErrors = append(turnErrors, err)
+	}
+	if leaseLapse >= 0 && (turn.NextDue < 0 || leaseLapse < turn.NextDue) {
+		turn.NextDue = leaseLapse
+	}
 	return turn, errors.Join(turnErrors...)
 }
 

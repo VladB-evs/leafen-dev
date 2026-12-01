@@ -134,7 +134,14 @@ export const CalendarWeek = memo(function CalendarWeek({ weekIndex, days, cards,
                       <span className={styles.calendarCardTitle}><CardTitleIcon row={row} show={pageIcons} size={14} className={styles.cardTitleIcon} /><RowTitleText row={row} title={rowTitle} /></span>
                     </span>
                     <span className={styles.calendarCardMeta}>
-                      <PersonValueLookArea look="calendar">{shownProps.map((property) => <CardValueTip key={property.id} name={property.name}><span className={styles.calendarCardProp} data-prop-type={property.type}><PropValue context={propertyValueContext} row={row} prop={property} interactive={false} checkboxName /></span></CardValueTip>)}</PersonValueLookArea>
+                      <PersonValueLookArea look="calendar">
+                      {shownProps.map((property) =>
+                        <CardValueTip key={property.id} name={property.name}>
+                        <span className={styles.calendarCardProp} data-prop-type={property.type}>
+                        <PropValue context={propertyValueContext} row={row} prop={property} interactive={false} checkboxName />
+                        </span>
+                        </CardValueTip>)}
+                      </PersonValueLookArea>
                       <CardSubitemMeta row={row} presentation={presentation} />
                     </span>
                     {shownProps.length ? <RowCommentCount rowId={row.id} line inset={0} insideButton /> : null}

@@ -73,7 +73,7 @@ type databasePropertyConversionHistory struct {
 func loadDatabasePropertyConversionHistory(
 	app core.App, conversion storedDatabasePropertyConversion,
 ) (databasePropertyConversionHistory, error) {
-	names, namesFailed := databasePropertyConversionNamesIn(app)
+	names, namesFailed := databasePropertyConversionNamesIn(app, conversion.ActorID)
 	history := databasePropertyConversionHistory{own: map[string]any{}, names: names, namesFailed: namesFailed}
 	if json.Unmarshal([]byte(conversion.FromConfig), &history.own) != nil {
 		return history, errNotionDatabaseRowPageProjectionInvalid

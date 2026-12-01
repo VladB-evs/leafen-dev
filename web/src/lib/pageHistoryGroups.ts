@@ -235,10 +235,18 @@ export function pageHistoryDayAndTime(
   return { day, time: date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) };
 }
 
-/** What made an entry's versions — a restore of an older one ("restore"), a page lock ("page_lock") — by their sources. */
+/**
+ * What made an entry's versions — a restore of an older one ("restore"), a
+ * page lock ("page_lock") — by their sources, and "connection" where every
+ * one came through an integration or an agent rather than a person's own
+ * screen.
+ */
 export function pageHistoryGroupSources(group: PageHistoryGroup | undefined, versions: readonly PageHistoryVersion[]): ReadonlySet<string> {
   const ids = new Set(group?.versionIds ?? []);
-  return new Set(versions.filter((version) => ids.has(version.id)).map((version) => version.source));
+  const made = versions.filter((version) => ids.has(version.id));
+  const sources = new Set(made.map((version) => version.source));
+  if (made.length && made.every((version) => version.connectionKind)) sources.add("connection");
+  return sources;
 }
 
 // A version named by when one of its page's updates was made rather than by

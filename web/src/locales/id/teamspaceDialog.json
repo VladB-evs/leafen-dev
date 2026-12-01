@@ -64,7 +64,6 @@
     "defaultRequired": "Ruang kerja harus menyisakan setidaknya satu ruang tim default.",
     "conflict": "Ruang tim berubah sementara itu. Periksa kembali dan coba lagi."
   },
-  "defaultMembers": "Semua orang di ruang kerja ini tergabung dalam ruang tim default, jadi tidak ada yang dapat dihapus darinya.",
   "memberList": {
     "search": "Cari anggota",
     "add": "Tambahkan anggota",
@@ -75,6 +74,15 @@
     "memberRole": "Anggota ruang tim",
     "memberRoleDescription": "Membuka halaman ruang tim tetapi tidak dapat mengubah pengaturannya.",
     "remove": "Hapus",
+    "removeDefault": "Anggota tidak dapat dikeluarkan dari ruang tim default.",
+    "demoteOnlyOwner": "Jadikan orang lain pemilik sebelum Anda turun menjadi anggota.",
+    "pageRole": "Akses halaman",
+    "pageRoleTip": "Menentukan apa yang dapat dilakukan orang ini di setiap halaman ruang tim.",
+    "pageRoleMenu": "Akses halaman orang ini",
+    "pageRoleDefault": "Default",
+    "pageRoleBelow": "Tidak ada anggota yang bisa mendapat akses lebih rendah daripada anggota ruang tim. Turunkan dulu akses anggota ruang tim untuk memberikan akses ini.",
+    "customRole": "Kustom",
+    "pageRoleQuestion": "Ubah akses {{name}} ke halaman ruang tim?",
     "removeQuestion": "Hapus {{name}} dari {{teamspace}}?",
     "removeQuestionDetail": "Halaman di ruang tim yang tautan berbaginya dilepas tetap memakai pengaturannya sendiri.",
     "dropOwnConfirm": "Berhenti menjadi pemilik ruang tim ini? Setelah itu Anda tidak dapat mengedit pengaturan atau izinnya.",
@@ -154,6 +162,7 @@
     "everyoneCreateTitle": "Izinkan setiap anggota ruang kerja membuat ruang tim?",
     "confirm": "Konfirmasi"
   },
+  "pageRoleRaise": "Menaikkan akses anggota akan menghapus akses terpisah anggota yang aksesnya di bawahnya. Lanjutkan?",
   "roleRows": {
     "owner": "Pemilik ruang tim",
     "member": "Anggota ruang tim",

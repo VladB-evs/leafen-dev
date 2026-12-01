@@ -2,7 +2,7 @@ import { startTransition, useEffect, useLayoutEffect, useRef, useState, useSyncE
 import { compareGraphOrder, type ContentGraph, type GraphRow } from "@/contentGraph";
 import { readDatabaseRowPage, setDatabaseRowPageArchive } from "@/databaseRowPageApi";
 import { afterNextPaint } from "@/lib/afterPress";
-import { createPageGraphStore, useOpenPageGraphStore, type PageGraphStore } from "@/lib/pageGraphStore";
+import { createPageGraphStore, holdingPageOf, useOpenPageGraphStore, type PageGraphStore } from "@/lib/pageGraphStore";
 import { itemsWithout, replaceItems } from "@/lib/rowsReplaced";
 import { sendRowTrash, type RowTrashPlace } from "@/lib/rowTrashKept";
 import type { Session } from "@/types";
@@ -91,14 +91,17 @@ export function holdRowsShown(store: PageGraphStore | null, shown: (graph: Conte
   if (!store) return () => {};
   let held = true;
   // The open page's graph takes the change whole; one drawn beside it its
-  // rows and its databases' names and icons (a section's heading) alone.
+  // rows and its databases' names and icons (a section's heading) alone, and
+  // so does the open page's once it holds another page than at the press
+  // (holdingPageOf): a page's blocks shown ahead are that page's own.
+  const onItsPage = holdingPageOf(store);
   const graphs = [{ graph: store as HeldGraph, whole: true, changed: false },
     ...besideOf(store).map((graph) => ({ graph, whole: false, changed: false }))];
   const change = (target: (typeof graphs)[number], made: (graph: ContentGraph) => ContentGraph) => {
     const now = target.graph.get();
-    const next = made(now);
-    if (next === now || (!target.whole && next.rows === now.rows && next.dataSources === now.dataSources)) return false;
-    target.graph.set(target.whole ? next : { ...now, rows: next.rows, dataSources: next.dataSources });
+    const next = made(now), whole = target.whole && onItsPage();
+    if (next === now || (!whole && next.rows === now.rows && next.dataSources === now.dataSources)) return false;
+    target.graph.set(whole ? next : { ...now, rows: next.rows, dataSources: next.dataSources });
     return true;
   };
   const show = (target: (typeof graphs)[number]) => {

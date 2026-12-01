@@ -56,13 +56,15 @@ export function useShareInheritanceActions({ stateRef, runMutation, t }: {
     confirmLabel: t("topBar:unlinkConfirm"), danger: "filled" as const, compact: true,
     icon: <UnlinkSharingIcon size="card" aria-hidden="true" /> });
 
-  async function changeInherited(person: PublicMutationInheritedPerson, role: PublicMutationRole | null) {
+  async function changeInherited(person: PublicMutationInheritedPerson, role: PublicMutationRole | null, teamspace = false) {
     if (role && roleRank(role) > roleRank(person.role)) {
       void runMutation({ action: "grant_permission", principalType: person.principalType, principalId: person.principalId, role });
       return;
     }
     if (!await confirmAction(unlinkConfirm())) return;
-    void runMutation({ inheritance: { action: "unlink", principalType: person.principalType, principalId: person.principalId, role: role ?? "" } });
+    // One of the teamspace's members with a role of their own leaves the teamspace's sharing instead (teamspace_person).
+    void runMutation({ inheritance: { action: teamspace ? "teamspace_person" : "unlink", principalType: person.principalType,
+      principalId: person.principalId, role: role ?? "" } });
   }
 
   async function changeTeamspaceRole(group: TeamspaceShareGroup, role: ShareRoleChoice) {

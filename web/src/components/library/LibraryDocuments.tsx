@@ -84,6 +84,8 @@ export function LibraryDocuments({ session, workspace, pages, views, list, canCr
   // The window belongs to the product, so it stays while the person moves elsewhere; the list reads again once it closes.
   const openWith = ({ app, opener, document }: { app: UsableApp; opener: UsableAppFileOpener; document: WorkspaceDocument }) => openAppFile({
     session, app, opener, onClosed: () => setRefresh((count) => count + 1),
+    // Its page's lock changed while it is open shows in it, as on the page (useAwayPageLockedForMe).
+    away: { canEdit: document.canEdit, containerPageId: document.containerPageId || undefined },
     file: {
       // A files property's document names its place in the list's own words ("row:property:index"), not a block.
       workspaceId: workspace.id, pageId: document.pageId, blockId: document.propertyId ? "" : document.blockId, propertyId: document.propertyId, fileId: document.fileId,

@@ -143,6 +143,8 @@
   "selectAllRows": "เลือกแถวทั้งหมด",
   "moveSelectedToTrash": "ย้ายไปยังถังขยะ",
   "deletePropertyConfirm": "ลบพร็อพเพอร์ตี้นี้ออกจาก {{database}} ใช่ไหม? พร็อพเพอร์ตี้นี้จะหายไปจากทุกมุมมอง",
+  "deleteVerificationPairConfirm": "ต้องการลบพร็อพเพอร์ตี้นี้ออกจาก {{database}} ใช่ไหม? พร็อพเพอร์ตี้คู่กันอย่าง {{other}} จะถูกลบไปด้วย",
+  "deleteVerificationPairAction": "ลบทั้งคู่",
   "deleteRelatedPropertyBoth": "ลบพร็อพเพอร์ตี้ที่เกี่ยวข้องด้วย",
   "deleteRelatedPropertyBothDetail": "พร็อพเพอร์ตี้ที่เกี่ยวข้องใน {{database}} จะถูกลบไปด้วย",
   "deleteRelatedPropertyOnly": "ลบเฉพาะพร็อพเพอร์ตี้นี้",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "แต่ละฐานข้อมูลมีพร็อพเพอร์ตี้ ID ได้เพียงหนึ่งรายการเท่านั้น"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki ใช้พร็อพเพอร์ตี้ ID ไม่ได้"
   }
 }

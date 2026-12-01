@@ -345,6 +345,10 @@ func loadCommentByID(app core.App, commentID string) (storedComment, error) {
 	return row, err
 }
 
+// authorizeNotionDiscussion finds the discussion a reply goes to by its
+// ID: a thread's, whose first comment it answers, or a page's own
+// discussion's, where it starts a thread of its own (comment_page_discussion.go)
+// — its first comment then the zero one.
 func authorizeNotionDiscussion(
 	event *core.RequestEvent,
 	publicDiscussionID string,
@@ -373,8 +377,14 @@ func authorizeNotionDiscussion(
 	`).Bind(dbx.Params{
 		"workspaceId": workspace.Identity.WorkspaceID, "discussionId": discussionID,
 	}).One(&root)
+	onPage := false
 	if errors.Is(err, sql.ErrNoRows) {
-		return notionCommentTarget{}, storedComment{}, false, notionCommentNotFound(event)
+		root, onPage, err = pageDiscussionLead(event.App, discussionID, func(workspaceID string) bool {
+			return workspaceID == workspace.Identity.WorkspaceID
+		})
+		if err == nil && !onPage {
+			return notionCommentTarget{}, storedComment{}, false, notionCommentNotFound(event)
+		}
 	}
 	if err != nil {
 		return notionCommentTarget{}, storedComment{}, false, notionCommentInternalError(event, err)
@@ -388,6 +398,9 @@ func authorizeNotionDiscussion(
 	}
 	if err != nil {
 		return notionCommentTarget{}, storedComment{}, false, notionCommentInternalError(event, err)
+	}
+	if onPage {
+		root = storedComment{}
 	}
 	return target, root, true, nil
 }

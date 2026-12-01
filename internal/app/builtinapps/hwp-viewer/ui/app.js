@@ -4,14 +4,15 @@
 // choose to, after reading — in the frame with no origin every app opens in,
 // where the studio's bridge takes the handshake, and saving puts it back in
 // its own format: an HWP that rhwp can't write back whole goes as HWPX, with
-// a notice.
+// a notice. What the studio prints and downloads, Leafen prints and
+// downloads for it.
 // Otherwise, or when the studio doesn't start, @rhwp/core draws its pages to
 // read.
 import { connect } from "./leafen-app-sdk.js";
 import { nameScreen, shapedWords } from "./screen-words.js";
 import { closeByEscape } from "./closing-key.js";
 
-const VERSION = "0.8.6";
+const VERSION = "0.8.7";
 const STUDIO_WAIT_MS = 30_000;
 const vendor = new URL("./vendor/", import.meta.url);
 const studioUrl = new URL(`rhwp-studio-${VERSION}/index.html`, vendor).href;
@@ -215,6 +216,12 @@ async function openStudio(host) {
   const { EditorTransport } = await import(new URL(`rhwp-editor-${VERSION}/transport.js`, vendor).href);
   const address = new URL(studioUrl);
   address.searchParams.set("renderer", "canvas2d");
+  // The studio's embed profile: the app holds the one document, the page's,
+  // so the studio opens, creates, compares or takes in by a drop no other
+  // document its Save would then write over the page's file
+  // (build-rhwp.mjs keeps its print, PDF, exports and Save, which go
+  // through the app).
+  address.searchParams.set("chrome", "embed");
   const frame = document.createElement("iframe");
   frame.src = address.href;
   frame.style.cssText = "width: 100%; height: 100%; border: none;";
@@ -300,7 +307,9 @@ async function edit(leafen, file, bytes) {
   });
   // What the save in progress holds.
   let saving;
-  saveButton.addEventListener("click", async () => {
+  // The bar's Save, and the studio's own (its menu's and Ctrl+S): the file is the page's.
+  const save = async () => {
+    if (saveButton.disabled) return;
     saveButton.disabled = true;
     status.textContent = say.saving;
     saving = await changes();
@@ -351,6 +360,22 @@ async function edit(leafen, file, bytes) {
     } finally {
       saveButton.disabled = false;
       focusEditor();
+    }
+  };
+  saveButton.addEventListener("click", save);
+  // What the studio would print or download, which its frame can't, Leafen
+  // does for it (leafen-bridge.js): it prints the pages the studio drew, the
+  // way the studio's own print and PDF would, and downloads the file of an
+  // export or of "save as"; the studio's own Save is the bar's.
+  addEventListener("message", (event) => {
+    if (event.source !== editor.element.contentWindow) return;
+    const { leafenStudio: kind, pages, title, blob, name } = event.data ?? {};
+    if (kind === "print" && Array.isArray(pages)) {
+      leafen.printPages(pages, { title: String(title ?? "") }).catch(() => leafen.notice(say.printFailed));
+    } else if (kind === "download" && blob instanceof Blob) {
+      leafen.downloadFile(blob, String(name ?? ""), { contentType: blob.type }).catch(() => leafen.notice(say.downloadFailed));
+    } else if (kind === "save") {
+      void save();
     }
   });
   // The document has the caret as it shows, so what is typed goes into it.

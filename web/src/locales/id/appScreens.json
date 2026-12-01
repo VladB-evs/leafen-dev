@@ -349,6 +349,8 @@
     "unsaved": "Belum disimpan",
     "notSaved": "Tidak dapat menyimpan",
     "notSavedNotice": "Tidak dapat menyimpan file. Coba lagi.",
+    "printFailed": "Tidak dapat mencetak. Coba lagi.",
+    "downloadFailed": "Tidak dapat mengunduh file. Coba lagi.",
     "savedAsHwpx": "HWP ini tidak dapat ditulis kembali secara utuh, jadi disimpan sebagai HWPX.",
     "noEditor": "Editor tidak dapat dimulai di sini, jadi dokumen ditampilkan untuk dibaca.",
     "touch": "Ditampilkan untuk dibaca dulu di layar sentuh.",
@@ -363,10 +365,10 @@
       "item1": "Evernote — ekspor ENEX buku catatan",
       "item2": "Logseq — folder grafik, sebagai ZIP",
       "item3": "SiYuan — folder data atau ekspor .sy.zip buku catatan",
-      "item4": "Alat Markdown — ekspor Markdown Bear, Joplin, Craft, Roam, dan lainnya"
+      "item4": "Alat Markdown — vault Obsidian, atau ekspor Markdown dari Bear, Joplin, Craft, Roam, dan lainnya"
     },
     "markdownPick": "Unggah ekspor Markdown (.zip)",
-    "markdownLead": "Ekspor catatan Anda sebagai Markdown (Bear: Ekspor Catatan › Markdown atau TextBundle; Joplin: Ekspor › MD; Craft: Ekspor › Markdown; Roam: Ekspor Semua › Markdown), zip foldernya, lalu pilih.",
+    "markdownLead": "Untuk vault Obsidian, kompres folder vault menjadi ZIP lalu pilih file ZIP-nya. Dari alat lain, ekspor catatan Anda sebagai Markdown (Bear: Ekspor Catatan › Markdown atau TextBundle; Joplin: Ekspor › MD; Craft: Ekspor › Markdown; Roam: Ekspor Semua › Markdown), kompres foldernya menjadi ZIP, lalu pilih file ZIP-nya.",
     "markdownReading": "Membaca catatan… {{done}} dari {{total}}",
     "markdownAgain": "Ekspor ini pernah dipindahkan ke sini: hanya yang berubah sejak itu yang masuk.",
     "noMarkdown": "Tidak ada catatan Markdown (.md) di ZIP ini.",
@@ -582,6 +584,7 @@
     "notSaved": "Tidak dapat menyimpan",
     "notSavedNotice": "Tidak dapat menyimpan file. Coba lagi.",
     "printFailed": "Tidak dapat mencetak",
+    "downloadFailed": "Tidak dapat mengunduh",
     "openElsewhere": "File lain dibuka dari halamannya: jendela ini mengedit file yang Anda buka di sini.",
     "exportElsewhere": "Format lain tidak dapat diekspor dari sini. Unduh file dari halamannya, atau cetak untuk menyimpannya sebagai PDF."
   },

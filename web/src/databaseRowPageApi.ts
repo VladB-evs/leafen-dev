@@ -30,15 +30,17 @@ function rowPagePath(template: string, rowId: string) {
 export function readDatabaseRowPage(
   session: Session,
   rowId: string,
-  options: { cursor?: string; limit?: number; signal?: AbortSignal; firstBlock?: boolean } = {},
+  options: { cursor?: string; limit?: number; signal?: AbortSignal; firstBlock?: boolean; preview?: boolean } = {},
 ) {
   const parameters = new URLSearchParams({
     limit: String(options.limit ?? databaseRowPageBounds.bodyPageSize),
   });
   if (options.cursor) parameters.set("cursor", options.cursor);
-  // Only the page's first block and the first block inside it, what a card's
-  // "페이지 콘텐츠" draws (cardPreviewLine).
+  // Only what a card's "페이지 콘텐츠" draws: the page's first block and the
+  // first block inside it (cardPreviewLine), or its first blocks and what
+  // stands inside them (cardPreviewOfPage).
   if (options.firstBlock) parameters.set("body", "first");
+  else if (options.preview) parameters.set("body", "preview");
   return request<DatabaseRowPageSnapshot>(
     `${rowPagePath(databaseRowPageOperations.read.path, rowId)}?${parameters}`,
     { method: databaseRowPageOperations.read.method, signal: options.signal },

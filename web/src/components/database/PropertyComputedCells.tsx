@@ -17,7 +17,7 @@ import { rollupShownFunction } from "./rollupPolicy";
 import { chipStyle } from "./colors";
 import { rollupShownText } from "./rollupDateDisplay";
 import { rollupFormatProperty, rollupGivesNumber, rollupNumberShown, rollupNumberText } from "./rollupNumberDisplay";
-import { placePropertySummary, placePropertyValue, verificationPropertySummary, verificationPropertyValue } from "./structuredPropertyValues";
+import { placePropertySummary, placePropertyValue, unverifiedPropertyValue, verificationPropertySummary, verificationPropertyValue, verifiedPropertyValue } from "./structuredPropertyValues";
 import { CellMenuPortal, propertyValueCell, valueCellFoot } from "./PropertyCellMenu";
 import { PlacePicker } from "./PlacePicker";
 import { abortWhileRunning, capturePropertyCellRequest, type PropertyCellEnvironment } from "./propertyCellTypes";
@@ -38,6 +38,7 @@ import { RollupPageLinks } from "./RollupPageLinks";
 import { PersonBadge } from "./PersonBadge";
 import { readOnlyStop, useCellReadOnly } from "./cellReadOnly";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { verificationDays, verificationEnd, verificationEndIn } from "@/lib/verificationEnd";
 
 /**
  * A place shows as it does everywhere (placePropertySummary); pressed, its
@@ -121,8 +122,8 @@ export function VerificationCell({ prop, value, currentUserId, onCommit }: {
   const chosen = (() => {
     if (currentState === "unverified" || !current?.date || typeof current.date !== "object") return null;
     if (!current.date.end) return "indefinite";
-    const length = (Date.parse(current.date.end) - Date.parse(current.date.start)) / 86_400_000;
-    return VERIFICATION_PRESET_DAYS.find((days) => Math.abs(length - days) < 1 / 24) ?? null;
+    const length = verificationDays(current.date.start, current.date.end);
+    return VERIFICATION_PRESET_DAYS.find((days) => days === length) ?? null;
   })();
   const tick = <CheckIcon size="small" className={styles.verificationTick} aria-hidden="true" />;
   const ariaLabel = t("propertyCell:edit", { name: prop.name });
@@ -141,24 +142,19 @@ export function VerificationCell({ prop, value, currentUserId, onCommit }: {
 
   // Tomorrow is the first day it can end on; today and before can't be picked (Notion, seen 2026-11-11).
   const firstDay = () => { const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() + 1); return day; };
-  // To the end of the day chosen: it reads "… 6일까지".
+  // Until the day chosen begins, as every verification ends (verificationEnd): it reads "… 6일까지".
   function verifyUntilDay(day: Date) {
-    const end = new Date(day);
-    end.setHours(23, 59, 59, 0);
-    verify(end);
+    verify(verificationEnd(day));
   }
 
   // A verification runs from now until a time or indefinitely, as a Notion
-  // page is verified.
+  // page is verified, the same value its page's "인증됨" menu writes.
   function verify(end: Date | null) {
-    commit({ state: "verified", date: { start: new Date().toISOString(), end: end ? end.toISOString() : null },
-      ...(currentUserId ? { verified_by: currentUserId } : {}) });
+    commit(verifiedPropertyValue(end, currentUserId));
   }
 
   function verifyForDays(days: number) {
-    const end = new Date();
-    end.setDate(end.getDate() + days);
-    verify(end);
+    verify(verificationEndIn(days));
   }
 
   return (
@@ -240,7 +236,7 @@ export function VerificationCell({ prop, value, currentUserId, onCommit }: {
               onClick={() => setPicking(true)}><CalendarIcon size="small" aria-hidden="true" /><span>{t("wikiView:verifyPickDate")}</span></button>
             {currentState !== "unverified" ? (
               <button type="button" className={`${styles.summaryMenuItem} ${styles.verificationPlain} ${styles.verificationRemove}`} data-verification-choice="remove"
-                onClick={() => commit({ state: "unverified" })}><X size="small" aria-hidden="true" /><span>{t("wikiView:removeVerification")}</span></button>
+                onClick={() => commit(unverifiedPropertyValue())}><X size="small" aria-hidden="true" /><span>{t("wikiView:removeVerification")}</span></button>
             ) : null}
             {currentState !== "unverified" && verifier ? (
               <div className={styles.verificationFoot} data-verification-foot>

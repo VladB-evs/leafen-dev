@@ -7,6 +7,7 @@ import { keepRowPageReads, readKeptRowPage } from "./keptRowPage";
 import { isServerUnreachable } from "./serverReach";
 import { useReadAgainWhenAnswered } from "./unansweredRead";
 import { errorField } from "@/lib/errorField";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 // A database's page layout, as Notion's "레이아웃 사용자 지정" (seen
 // 2026-10-12): one per data source, for every page in it. Read once per
@@ -183,6 +184,15 @@ function emptyState(dataSourceId: string) {
   let state = emptyStates.get(dataSourceId);
   if (!state) emptyStates.set(dataSourceId, state = empty(dataSourceId));
   return state;
+}
+
+/**
+ * Why a layout change was refused, when the trash or the database's lock
+ * keeps the layout as it is (the server's database_page_layout_write.go),
+ * or `failed` for any other failure.
+ */
+export function pageLayoutFailure(error: unknown, failed: string) {
+  return heldRefusalReason(error) || failed;
 }
 
 /** Applies a layout to every page of the data source ("모든 페이지에 적용"). */

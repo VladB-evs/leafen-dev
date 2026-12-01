@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Trusă de import",
-    "description": "Mută spații și note din alte instrumente în Leafen prin planul și raportul migrării: exporturi Confluence, Evernote, Logseq, SiYuan și Markdown.",
+    "description": "Mută spații și notițe din alte instrumente în Leafen prin planul și raportul migrării: Confluence, Evernote, Logseq, SiYuan, vaulturi Obsidian și exporturi Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Instrumente Markdown",
-          "description": "Exportul Markdown din Bear, Joplin, Craft sau Roam"
+          "description": "Un vault Obsidian sau exportul Markdown din Bear, Joplin, Craft sau Roam"
         }
       }
     },

@@ -13,8 +13,9 @@ import (
 // marked in the trash (authorizeLinkedDatabaseReadScope, graphTrashed); a
 // linked database keeps its link through its own writes — moved, its views
 // changed — and goes to the trash as any block; and once the source's 30
-// days end it is an empty link (database_gone_links_live.go). A new link to
-// it waits for it to come back.
+// days end, or it is deleted for good (database_deletion_hold.go), it is an
+// empty link (database_gone_links_live.go). A new link to it waits for it to
+// come back.
 
 // loadKeptTrashedSourceLink is the reference of a source in the trash that a
 // linked database already links through that source database.
@@ -33,6 +34,7 @@ func loadKeptTrashedSourceLink(
 		WHERE [[link]].[[container_id]] = {:linkedContainerId} AND [[link]].[[source_container_id]] = {:sourceContainerId}
 			AND [[link]].[[data_source_id]] = {:dataSourceId}
 			AND [[data_source]].[[owner]] = {:owner} AND [[data_source]].[[workspace_id]] = {:workspaceId}
+			AND NOT ` + dataSourceHeldSQL("[[data_source]].[[id]]") + `
 			AND (EXISTS (
 				SELECT 1 FROM {{leafen_database_containers}} AS [[source]]
 				JOIN {{leafen_database_container_sources}} AS [[own]] ON [[own]].[[container_id]] = [[source]].[[id]]

@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import type { Session } from "../../types";
 import { useImportSources, type ImportSource } from "./ImportSourcePanels";
 import { CsvImportDialog } from "./CsvImportDialog";
 import { NotionMigrationWindow } from "./NotionMigrationWindow";
+import { DatabaseImportQuestion } from "./DatabaseImportQuestion";
+import { requestSettingsWindow } from "../settings/settingsWindowRequest";
 
 export type { ImportSource } from "./ImportSourcePanels";
 
@@ -23,6 +25,8 @@ export type ImportDestination = {
   mergeIntoPage?: boolean;
   /** Which of the page's databases, for an inline database's "CSV와 병합". */
   mergeDataSourceId?: string;
+  /** A full database's, an inline database's opened alone or a wiki's own "가져오기": the window asks first (pageImportDestination). */
+  askFirst?: boolean;
   /** The page took an imported page, which its body shows once read again. */
   onImported?: () => void;
 };
@@ -40,9 +44,11 @@ type ImportDialogProps = {
 };
 
 /**
- * The windows an import opens over a page: "Notion에서 옮기기" and a database's
- * "CSV와 병합". A page's own "가져오기" and the slash menu's open the settings
- * window's, as Notion's do (seen 2026-11-05).
+ * The windows an import opens over a page: "Notion에서 옮기기", a database's
+ * "CSV와 병합", and what a database's or a wiki's own "가져오기" asks first —
+ * a new page from the settings' 가져오기, or its "CSV와 병합" here. A page's own
+ * "가져오기" and the slash menu's open the settings window's, as Notion's do
+ * (seen 2026-11-05).
  */
 export function ImportDialog({
   open,
@@ -55,6 +61,9 @@ export function ImportDialog({
 }: ImportDialogProps) {
   const importSources = useImportSources({ active: open, initialSource, session, workspaceId });
   const { setSource } = importSources;
+  // "여기로 가져오기" answered: the database's "CSV와 병합", until the window closes.
+  const [here, setHere] = useState(false);
+  useEffect(() => { if (!open) setHere(false); }, [open]);
 
   useEffect(() => {
     if (open) setSource(initialSource);
@@ -67,7 +76,11 @@ export function ImportDialog({
         onClose={onClose} />
     );
   }
-  if (!destination?.mergeIntoPage) return null;
+  if (destination?.askFirst && !here) {
+    return <DatabaseImportQuestion onClose={onClose} onHere={() => setHere(true)}
+      onNewPage={() => { onClose(); requestSettingsWindow({ section: "import" }); }} />;
+  }
+  if (!destination || (!destination.mergeIntoPage && !here)) return null;
   return (
     <CsvImportDialog
       session={session}

@@ -118,11 +118,15 @@ func (runner *productFileMaintenanceRunner) run(ctx context.Context, done chan s
 			if ctx.Err() != nil {
 				return
 			}
-			logDurableJobDiagnosticWithCause(
-				runner.app, errorCodeFileMaintenanceFailed, newDiagnosticReference(), "",
-				"file_maintenance.run", "runner-turn",
-				fileMaintenanceOperationalCauseCode(err), err,
-			)
+			// A store only busy is a wait, its slice kept for the next turn
+			// (runner_turn_wait.go); anything else is the runner's failure.
+			if !logRunnerTurnWait(runner.app, "file_maintenance.run", err) {
+				logDurableJobDiagnosticWithCause(
+					runner.app, errorCodeFileMaintenanceFailed, newDiagnosticReference(), "",
+					"file_maintenance.run", "runner-turn",
+					fileMaintenanceOperationalCauseCode(err), err,
+				)
+			}
 			wait = time.Duration(fileMaintenanceRunnerRetrySeconds) * time.Second
 		}
 		if wait == 0 {

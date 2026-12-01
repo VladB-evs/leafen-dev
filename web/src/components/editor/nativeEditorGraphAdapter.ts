@@ -56,6 +56,7 @@ import type { BlockPickerSnapshot } from "./blockPickerModel";
 import { databaseStandingNow, noteDatabaseTurned } from "./databaseTurnStanding";
 import { isPageBlock } from "./pageBlock";
 import { keepTextTurnedIntoPages, turnedPageTitles } from "./turnedPageOperations";
+import { localGraphChanges } from "./localGraphChanges";
 
 const textBlockTypes = new Set<string>(graphTextBlockTypes);
 
@@ -106,7 +107,7 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
   // Each change is computed from the graph after this adapter's earlier
   // changes, so several changes in one event build on one another.
   let current = input.graph;
-  let graphListener: ((before: ContentGraph, after: ContentGraph, operations: readonly GraphOperation[]) => void) | null = null;
+  const localChanges = localGraphChanges(input.collaborationDocument);
   let fillListener: ((blockId: string, type: GraphBlockType, content: Record<string, unknown>) => void) | null = null;
 
   function blockText(block: GraphBlock) {
@@ -169,7 +170,7 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
         ? { ...operation, block: { ...operation.block, baseContent: old.content } } : operation;
     });
     current = next;
-    if (recordHistory) graphListener?.(previous, next, operations);
+    if (recordHistory) localChanges.tell(previous, next, operations);
     const document = input.collaborationDocument;
     if (recordHistory && document && operations.some((operation) => operation.kind === "deleteBlock")) {
       const present = new Set(next.blocks.map((block) => block.id));
@@ -423,11 +424,8 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
   }
 
   return {
-    observeLocalGraphChanges(listener) {
-      graphListener = listener;
-      return () => { if (graphListener === listener) graphListener = null; };
-    },
-    localGraphChanged(before, after, operations) { graphListener?.(before, after, operations); },
+    observeLocalGraphChanges: localChanges.observe,
+    localGraphChanged: localChanges.tell,
     pageId: input.pageId,
     workspaceId: input.workspaceId,
     session: input.session,

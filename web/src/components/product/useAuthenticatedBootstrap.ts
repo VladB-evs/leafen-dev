@@ -29,6 +29,7 @@ import { markSwitcherEntry } from "@/components/sidebar/switcherEntry";
 import { leavingPageHeld, onLeavingPageGone } from "@/lib/pageLeftAfterPaint";
 import { afterNextPaint } from "@/lib/afterPress";
 import { withDatabaseNamesKept } from "@/lib/databaseNamesKept";
+import { pageListReadBegins } from "@/lib/pagesMadeAheadOfLists";
 
 // A list read a later one retired.
 const retiredRead = Symbol("retired bootstrap read");
@@ -242,7 +243,7 @@ export function useAuthenticatedBootstrap({
     const showing = shownPrincipalId.current === activeSession.user.id;
     let denied = false;
     let result: LocalFirstSnapshotLoadResult<Bootstrap>;
-    const loadStarted = Date.now();
+    const loadStarted = Date.now(), madeHere = pageListReadBegins();
     try {
       result = await lifecycle.load({
         cacheBehind: () => cacheBehind(activeSession.user.id, BOOTSTRAP_CACHE),
@@ -289,9 +290,9 @@ export function useAuthenticatedBootstrap({
           // A title or icon this device keeps for the server shows over the
           // server's older one until it goes (2026-11-07: a new page's title,
           // kept while the server took nothing, read back as "새 페이지"), and
-          // a page made here stays listed until the server has it.
+          // a page made here stays listed until a read begun once the server made it (pagesMadeAheadOfLists.ts).
           const kept = keptPageChanges ? await keptPageChanges().catch(() => null) : null;
-          const made = keptNewPages ? await keptNewPages().catch(() => null) : null;
+          const made = madeHere.made(keptNewPages ? await keptNewPages().catch(() => null) : null, shownPages.current);
           if (!isCurrent()) return false;
           // An open title field takes the server's titles as read (pageTitleFollow.ts).
           if (source === "network") notePageTitlesFromServer(next.pages);
@@ -300,13 +301,13 @@ export function useAuthenticatedBootstrap({
           // A page shown ahead of a change in steps shows so till its last (pagesShownAhead.ts);
           // one open though the list lacks it stays as shown (pagesOutsideList.ts).
           // What is the same as shown stays the same (lib/bootstrapSameParts.ts).
-          const shownNext = await sharingShownParts(withPagesOutsideList(withPagesShownAhead(kept?.size || made?.length
+          const shownNext = await sharingShownParts(withPagesOutsideList(withPagesShownAhead(kept?.size || made.length
             ? withKeptPageChanges(read, kept, made, activeSession.user.id) : read), shownPages.current), listNow.current);
           if (!isCurrent()) return false;
           // A page read ahead while they were compared stays too, and a database's name typed here (databaseNamesKept.ts).
           applySnapshot(withDatabaseNamesKept(source === "network" ? withPagesReadAhead(shownNext) : shownNext));
           // The open one of those is asked again, as the list was (pagesOutsideList.ts).
-          if (source === "network") recheckPageOutsideList(activeSession, requestedPageIdFromLocation(), setData);
+          if (source === "network") { madeHere.listed(); recheckPageOutsideList(activeSession, requestedPageIdFromLocation(), setData); }
           setListSettled(source === "network");
           shownPrincipalId.current = activeSession.user.id;
           onStatus(source === "cache" ? i18next.t("syncStatusBadge:status.openingFromCache") : i18next.t("syncStatusBadge:status.synced"));

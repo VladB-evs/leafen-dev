@@ -61,7 +61,7 @@ func registerMCPNotionMigrationVerifyTool(server *mcp.Server, app core.App) {
 			}
 		}
 		language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
-		groups := notionMigrationVerifyGroups(&verify, language, notionImportNotWholeText(language, stored.SourceLabel))
+		groups := notionMigrationVerifyGroups(&verify, language, stored.SourceLabel, notionImportNotWholeText(language, stored.SourceLabel))
 		return nil, leafenMCPNotionMigrationVerifyOutput{Verify: notionMigrationVerifyAnswered(verify),
 			CheckGroups: notionMigrationReportGroupsSaid(groups), Next: notionMigrationVerifyNext(verify)}, nil
 	})

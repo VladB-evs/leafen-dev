@@ -26,10 +26,12 @@ import (
 // which shows them the
 // browser's device, address and time (leafen_sign_in_requests, asking them
 // as person_ask.go does) and approves it as the person it works for. The
-// agent never makes a code: it approves only one a screen shows, so an agent
-// steered by what it reads can't sign anything in. The code lasts five
-// minutes and is used once; only the browser that asked — holding a secret
-// of its own besides the code — takes the sign-in, which lasts as a
+// agent never makes a code: it approves only one a screen shows. The code
+// lasts five minutes and is used once. Approving, the agent gets a number
+// that only the screen that asked takes (agent_sign_in_number.go): only
+// that browser — holding a secret of its own besides the code — signs in,
+// with the number, so an agent steered by what it reads into approving a
+// stranger's code signs no one in by that alone; the sign-in lasts as a
 // device's does. The approval lands in the person's inbox, and the person
 // can turn approvals by agents off in Settings › Account.
 
@@ -39,7 +41,6 @@ const (
 	// reads as 1 or 0 (readTypedCode).
 	agentSignInCodeAlphabet    = "0123456789ABCDEFGHJKMNPQRSTUVWXYZ"
 	agentSignInLifetime        = 5 * time.Minute
-	agentSignInClaimWindow     = 2 * time.Minute
 	agentSignInPollInterval    = 2 * time.Second
 	agentSignInTokenPrefix     = "lsb_"
 	agentSignInTokenLength     = 40
@@ -77,6 +78,7 @@ func registerAgentSignInRoutes(event *core.ServeEvent) {
 	event.Router.POST(apiRoot+agentSignInPath, askAgentSignIn).Bind(apis.BodyLimit(4 << 10))
 	event.Router.POST(apiRoot+agentSignInPath+"/poll", pollAgentSignIn).Bind(apis.BodyLimit(4 << 10))
 	event.Router.POST(apiRoot+agentSignInPath+"/cancel", cancelAgentSignIn).Bind(apis.BodyLimit(4 << 10))
+	registerAgentSignInNumberRoute(event)
 	event.Router.GET(apiRoot+agentSignInSettingPath, readAgentSignInSetting)
 	event.Router.PUT(apiRoot+agentSignInSettingPath, setAgentSignInSetting).Bind(apis.BodyLimit(1 << 10))
 }
@@ -92,9 +94,12 @@ type agentSignInRequest struct {
 	CreatedAt int64  `db:"created_at"`
 	ExpiresAt int64  `db:"expires_at"`
 	OwnerID   string `db:"owner_id"`
+	// The hash of the number the approval gave (agent_sign_in_number.go).
+	NumberHash string `db:"number_hash"`
 }
 
-const agentSignInColumns = `[[id]], [[request_ip]], [[request_user_agent]], [[request_origin]], [[status]], [[created_at]], [[expires_at]], [[owner_id]]`
+const agentSignInColumns = `[[id]], [[request_ip]], [[request_user_agent]], [[request_origin]], [[status]], [[created_at]], [[expires_at]], ` +
+	`[[owner_id]], [[number_hash]]`
 
 type agentSignInStart struct {
 	Code      string `json:"code"`
@@ -104,15 +109,15 @@ type agentSignInStart struct {
 }
 
 type agentSignInTokenInput struct {
-	Token                string `json:"token"`
-	ReplaceOldestSession bool   `json:"replaceOldestSession"`
+	Token string `json:"token"`
 }
 
-// agentSignInWait is a request not signed in yet: pending (until
-// expiresAt), declined, or expired.
+// agentSignInWait is a request not signed in yet: pending or approved —
+// waiting for its number on the screen (agent_sign_in_number.go) — until
+// expiresAt, declined, or expired.
 type agentSignInWait struct {
 	Status    string `json:"status"`
-	ExpiresAt int64  `json:"expiresAt,omitempty"`
+	ExpiresAt int64  `json:"expiresAt,omitzero"`
 }
 
 // agentSignInCodeShown is a code as the screen shows it, in threes.
@@ -183,44 +188,61 @@ func askAgentSignIn(event *core.RequestEvent) error {
 		Interval: int(agentSignInPollInterval.Seconds())})
 }
 
-// pollAgentSignIn answers the browser that asked: still waiting, declined,
-// ran out, or — once approved — its sign-in, made once.
+// pollAgentSignIn answers the browser that asked: still waiting, approved
+// and waiting for the number its agent was given, declined, or ran out. The
+// approval alone signs nothing in: the screen sends the number
+// (confirmAgentSignIn).
 func pollAgentSignIn(event *core.RequestEvent) error {
 	input := agentSignInTokenInput{}
 	_ = event.BindBody(&input)
+	stored, found, refused := readAgentSignInByToken(event, input.Token)
+	if !found {
+		return refused
+	}
+	event.Response.Header().Set("Cache-Control", "no-store")
+	return answerAgentSignInWait(event, stored)
+}
+
+// readAgentSignInByToken is the request whose browser holds token; a
+// token no request holds counts against the address it came from. Not
+// found, it has answered the refusal, and the handler returns what that
+// answer returned.
+func readAgentSignInByToken(event *core.RequestEvent, typed string) (agentSignInRequest, bool, error) {
 	limiter := agentSignInLimiterOf(event.App)
 	address := "address:" + requestLimitAddress(event.RealIP())
 	if admitted, _ := limiter.wrongTokens.admit(address, time.Now()); !admitted {
-		return deviceCodeAPIError(event, errDeviceCodeLimited)
+		return agentSignInRequest{}, false, deviceCodeAPIError(event, errDeviceCodeLimited)
 	}
-	token := strings.TrimSpace(input.Token)
+	token := strings.TrimSpace(typed)
 	stored := agentSignInRequest{}
 	err := event.App.DB().NewQuery(`SELECT ` + agentSignInColumns + ` FROM {{leafen_agent_sign_in_requests}}
 		WHERE [[browser_token_hash]] = {:hash}`).Bind(dbx.Params{"hash": mcpTokenHash(token)}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) || token == "" {
-		return deviceCodeAPIError(event, errDeviceCodeInvalid)
+		return stored, false, deviceCodeAPIError(event, errDeviceCodeInvalid)
 	}
 	if err != nil {
-		return deviceCodeAPIError(event, err)
+		return stored, false, deviceCodeAPIError(event, err)
 	}
 	limiter.wrongTokens.refund(address)
-	now := time.Now().UnixMilli()
-	event.Response.Header().Set("Cache-Control", "no-store")
+	return stored, true, nil
+}
+
+// answerAgentSignInWait says how a request stands that signed nothing in.
+func answerAgentSignInWait(event *core.RequestEvent, stored agentSignInRequest) error {
 	switch {
 	case stored.Status == "used":
 		return deviceCodeAPIError(event, errDeviceCodeInvalid)
 	case stored.Status == "declined":
 		return event.JSON(http.StatusOK, agentSignInWait{Status: "declined"})
-	case stored.ExpiresAt <= now:
+	case stored.ExpiresAt <= time.Now().UnixMilli():
 		return event.JSON(http.StatusOK, agentSignInWait{Status: "expired"})
-	case stored.Status == "pending":
-		return event.JSON(http.StatusOK, agentSignInWait{Status: "pending", ExpiresAt: stored.ExpiresAt})
 	}
-	return claimAgentSignIn(event, stored, input.ReplaceOldestSession)
+	return event.JSON(http.StatusOK, agentSignInWait{Status: stored.Status, ExpiresAt: stored.ExpiresAt})
 }
 
 // claimAgentSignIn signs the browser in as the person whose agent approved
-// it; the sign-in's making and the request's use commit together. At the
+// it, once its number was entered there (confirmAgentSignIn); the
+// sign-in's making and the request's use commit together. At the
 // account's limit the request stays approved and the browser may end the
 // account's oldest sign-in for it, as signing in by a device code does.
 func claimAgentSignIn(event *core.RequestEvent, stored agentSignInRequest, replaceOldest bool) error {
@@ -308,30 +330,31 @@ func findWaitingAgentSignIn(app core.App, typed string) (agentSignInRequest, boo
 }
 
 // decideAgentSignIn keeps the answer the person gave through their agent's
-// connection; approved, the browser has a little while to take it, and the
-// person's inbox says so.
-func decideAgentSignIn(app core.App, request agentSignInRequest, yes bool, ownerID, clientName, byConnection, in string) error {
-	now := time.Now().UnixMilli()
-	status, until := "declined", request.ExpiresAt
+// connection; approved, it answers the number the screen that asked takes
+// and until when (agent_sign_in_number.go), and the person's inbox says so.
+func decideAgentSignIn(app core.App, request agentSignInRequest, yes bool, ownerID, clientName, byConnection, in string) (agentSignInApproval, error) {
+	now := time.Now()
+	status, approval := "declined", agentSignInApproval{Until: request.ExpiresAt}
 	if yes {
-		status, until = "approved", now+agentSignInClaimWindow.Milliseconds()
+		status, approval = "approved", newAgentSignInApproval(request, now)
 	}
 	result, err := app.DB().NewQuery(`UPDATE {{leafen_agent_sign_in_requests}} SET [[status]] = {:status}, [[owner_id]] = {:owner},
-		[[client_name]] = {:client}, [[decided_by_connection]] = {:by}, [[decided_in]] = {:in}, [[decided_at]] = {:now}, [[expires_at]] = {:until}
+		[[client_name]] = {:client}, [[decided_by_connection]] = {:by}, [[decided_in]] = {:in}, [[decided_at]] = {:now}, [[expires_at]] = {:until},
+		[[number_hash]] = {:number}, [[number_misses]] = 0
 		WHERE [[id]] = {:id} AND [[status]] = 'pending' AND [[expires_at]] > {:now}`).Bind(dbx.Params{
 		"id": request.ID, "status": status, "owner": ownerID, "client": appOneLine(clientName, 255), "by": byConnection, "in": in,
-		"now": now, "until": until,
+		"now": now.UnixMilli(), "until": approval.Until, "number": approval.NumberHash,
 	}).Execute()
 	if err != nil {
-		return err
+		return agentSignInApproval{}, err
 	}
 	if rows, _ := result.RowsAffected(); rows != 1 {
-		return errAgentSignInMissing
+		return agentSignInApproval{}, errAgentSignInMissing
 	}
 	if yes {
 		notifyAgentSignInApproved(app, request, ownerID, clientName)
 	}
-	return nil
+	return approval, nil
 }
 
 var (

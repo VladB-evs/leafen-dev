@@ -113,6 +113,11 @@ func (r *durableJobRunner) discoverNotionPageChunk(
 	if err != nil {
 		return err
 	}
+	// A first run leaves what Notion made after the scan in Notion
+	// (notion_migration_after_scan.go).
+	if results, err = runPlan.leaveAfterScan(results, &payload); err != nil {
+		return err
+	}
 	// A callout with no words whose first line is empty holds that line
 	// first; its children follow it.
 	startPosition, staged := discovery.Position, make([]stagedNotionSource, 0, len(results)+1)

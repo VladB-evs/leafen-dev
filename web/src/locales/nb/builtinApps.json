@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Importverktøy",
-    "description": "Flytter områder og notater fra andre verktøy inn i Leafen via overføringsplanen og rapporten: Confluence, Evernote, Logseq, SiYuan og Markdown-eksport.",
+    "description": "Flytter områder og notater fra andre verktøy over til Leafen gjennom overføringsplanen og -rapporten: Confluence, Evernote, Logseq, SiYuan, Obsidian-hvelv og Markdown-eksporter.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown-verktøy",
-          "description": "Markdown-eksport fra Bear, Joplin, Craft eller Roam"
+          "description": "Et Obsidian-hvelv, eller Markdown-eksport fra Bear, Joplin, Craft eller Roam"
         }
       }
     },

@@ -615,7 +615,24 @@
    no ring when it has the caret, as Notion's (seen 2026-11-11: 18px in from
    each side; dark rgb(32,32,32) under rgba(255,255,243,.082), a faint shadow
    up over the list). */
-.inviteMessage { display: block; box-sizing: border-box; width: calc(100% + 16px); min-height: 100px; margin: 12px -8px 0; padding: 18px; border: 0; border-top: 1px solid var(--border-subtle); border-radius: 0; background: var(--bg-soft); box-shadow: 0 -4px 4px rgba(0, 0, 0, .03); color: var(--text-default); font: inherit; font-size: 14px; line-height: 21px; resize: none; }
+.inviteMessage {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 16px);
+  min-height: 100px;
+  margin: 12px -8px 0;
+  padding: 18px;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: var(--bg-soft);
+  box-shadow: 0 -4px 4px rgba(0, 0, 0, .03);
+  color: var(--text-default);
+  font: inherit;
+  font-size: 14px;
+  line-height: 21px;
+  resize: none;
+}
 .inviteMessage:focus, .inviteMessage:focus-visible { outline: none; }
 
 .inviteBox[data-has-chips="true"] .inviteEntries > input { flex-basis: 100%; min-width: 60px; height: 20px; padding-inline-start: 2px; }

@@ -341,10 +341,8 @@ func projectNotionDatabaseRowPageProperty(
 		}
 		value = selected
 	case graphValueTypePerson:
-		peopleIDs := []string{}
-		if stored.Value.Valid && json.Unmarshal([]byte(stored.Value.String), &peopleIDs) != nil {
-			return result, errNotionDatabaseRowPageProjectionInvalid
-		}
+		// By their IDs, a Notion person an import kept as their imported record's.
+		peopleIDs := peopleInValue([]byte(stored.Value.String))
 		// A person that defaults to the creator reads as the row's creator
 		// while it names no one, as Notion's API returns it.
 		if len(peopleIDs) == 0 && authorization.Authority.CreatedBy != "" &&

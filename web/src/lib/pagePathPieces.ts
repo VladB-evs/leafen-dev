@@ -35,6 +35,13 @@ export type PagePathPieceWire = {
   sourceTitles?: DatabaseSourceTitle[];
   /** A database template's page: the source it is a template of (page_path_route.go). */
   templateOf?: string;
+  /** A page's verification: a verified piece's mark after its name, a database's page too (PageNameVerifiedMark). */
+  verifiedAt?: string;
+  verificationExpiresAt?: string;
+  /** A page in the trash itself, since `trashedAt`, sent there by `trashedBy`: the pages under it are there with it (page_path_trash.go). */
+  inTrash?: boolean;
+  trashedAt?: string;
+  trashedBy?: string;
 };
 
 /** What a piece's name and address are read from, as a workspace update's place carries it too. */
@@ -121,11 +128,14 @@ function piecePage(wire: PagePathPieceWire, id: string, parentId: string, worksp
     id, workspaceId, teamspaceId: wire.teamspaceId ?? "", title, content: "", revision: 0, cursor: 0,
     // Its mentions as a plain title says them (closedMentions.ts).
     ...(title && wire.titleSpans?.length ? { titleSpans: wire.titleSpans } : {}),
-    parentId, position: 0, isLocked: false, inTrash: false, ...(wire.archivedAt ? { archivedAt: wire.archivedAt } : {}),
+    parentId, position: 0, isLocked: false, inTrash: wire.inTrash === true, ...(wire.archivedAt ? { archivedAt: wire.archivedAt } : {}),
+    ...(wire.inTrash && wire.trashedAt ? { trashedAt: wire.trashedAt } : {}),
+    ...(wire.verifiedAt ? { verifiedAt: wire.verifiedAt, verificationExpiresAt: wire.verificationExpiresAt ?? "" } : {}),
     ...(untitledName ? { untitledName } : {}),
     icon: wire.icon, iconType: wire.iconType || "none", cover: "", coverPosition: 0, font: "default", smallText: false, fullWidth: false,
     backlinksDisplay: "default", pageCommentsDisplay: "default", tableOfContentsDisplay: "default", inlineCommentsDisplay: "default",
-    kind: wire.kind === "page" ? "page" : "database", createdAt: "", updatedAt: "", createdBy: "", lastEditedBy: "",
+    // Who sent a page in the trash there, as a trashed page's last edit says (PageTrashBanner).
+    kind: wire.kind === "page" ? "page" : "database", createdAt: "", updatedAt: "", createdBy: "", lastEditedBy: wire.inTrash ? wire.trashedBy ?? "" : "",
   };
 }
 
@@ -177,9 +187,13 @@ export function rowPiecePage(row: { id: string; title: string; icon?: string | n
 export function rememberDrawnRowPiece(row: Page, over: readonly { page: Page; href: string }[] = []) {
   const named = above.get(row.id);
   const parentId = named || row.parentId;
-  const was = pieces.get(row.id)?.page.parentId;
+  const known = pieces.get(row.id)?.page;
+  const was = known?.parentId;
   for (const piece of named ? [] : over) if (!pieces.has(piece.page.id)) pieces.set(piece.page.id, piece);
-  pieces.set(row.id, { page: parentId === row.parentId ? row : { ...row, parentId }, href: pageHref(row.id) });
+  // Drawn where its verification isn't read, it keeps the one the server named, for its mark (PageNameVerifiedMark).
+  const marked = row.verifiedAt === undefined && known?.verifiedAt
+    ? { ...row, verifiedAt: known.verifiedAt, verificationExpiresAt: known.verificationExpiresAt } : row;
+  pieces.set(row.id, { page: parentId === row.parentId ? marked : { ...marked, parentId }, href: pageHref(row.id) });
   if (was === undefined || was === parentId) return;
   version += 1;
   for (const listener of listeners) listener();
@@ -234,6 +248,20 @@ export function forgetPagePath(pageId: string) {
   if (!above.delete(pageId)) return;
   version += 1;
   for (const listener of listeners) listener();
+}
+
+/**
+ * Whether the path read above a page passes through any of the given pages:
+ * the page itself, or a page or piece above it as the path named them.
+ */
+export function pathPassesThrough(pageId: string, through: ReadonlySet<string>) {
+  const seen = new Set<string>();
+  for (let current: string | undefined = pageId; current && !seen.has(current);) {
+    if (through.has(current)) return true;
+    seen.add(current);
+    current = above.get(current) ?? (pieces.get(current)?.page.parentId || undefined);
+  }
+  return false;
 }
 
 /** The piece just above a page the server was asked about: "" for none, undefined until asked. */

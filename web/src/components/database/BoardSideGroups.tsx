@@ -88,7 +88,9 @@ export function BoardSideGroups({ addGroup, pinned, onUnpin, onMoreGroups, previ
         </ul>
       </>}
       {previewed && preview ? <BoardGroupPreview key={previewed.key} group={{ ...previewed, rows: previewed.rows.flatMap((row) => preview.pagesById[row.id] ?? []) }}
-        properties={preview.properties} groupPropertyId={preview.groupPropertyId} context={preview.context} databaseTitle={preview.databaseTitle} databaseSourceId={preview.databaseSourceId} databaseIcon={preview.databaseIcon} databaseHref={preview.databaseHref}
+        properties={preview.properties} groupPropertyId={preview.groupPropertyId} context={preview.context}
+        databaseTitle={preview.databaseTitle} databaseSourceId={preview.databaseSourceId} databaseIcon={preview.databaseIcon}
+        databaseHref={preview.databaseHref}
         filters={preview.filters} onOpenRow={preview.onOpenRow} onClose={() => setPreviewKey(null)} /> : null}
     </div>
   );

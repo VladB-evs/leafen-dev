@@ -3,6 +3,7 @@ import type {
   NativeGraphMutation,
 } from "./nativePageMutationOutbox";
 import { tellPagesNotYetMade } from "./pagesNotYetMade";
+import { notePageMade, notePageMaking } from "./pagesMadeAheadOfLists";
 
 /**
  * The pages whose structure changes the outbox keeps for the server, and the
@@ -211,6 +212,8 @@ export function createNativeGraphPagesTracker(options: {
     // A page's settings refused say nothing of its making.
     if (event.kind === "made" || (event.kind === "rejected" && !event.settings)) {
       creationsAnswered += 1;
+      // A page list read begun before lists it only as it read it (pagesMadeAheadOfLists.ts).
+      if (event.kind === "made" || creating.has(event.pageId)) notePageMade(event.pageId);
       if (creating.delete(event.pageId)) announceWaiting();
     }
     for (const listener of [...laneListeners]) listener(event);
@@ -234,11 +237,14 @@ export function createNativeGraphPagesTracker(options: {
       let changed = false;
       // A page made here and kept before this read, no longer kept, was made by another tab.
       for (const pageId of madeBefore) {
-        if (!made.some((creation) => creation.pageId === pageId)) changed = creating.delete(pageId) || changed;
+        if (made.some((creation) => creation.pageId === pageId)) continue;
+        notePageMade(pageId);
+        changed = creating.delete(pageId) || changed;
       }
       for (const { pageId } of made) {
         if (!creating.has(pageId)) {
           creating.add(pageId);
+          notePageMaking(pageId);
           changed = true;
         }
       }
@@ -352,13 +358,16 @@ export function createNativeGraphPagesTracker(options: {
     olderGraphUnsettled,
     creationKept(pageId) {
       creating.add(pageId);
+      notePageMaking(pageId);
       announceWaiting();
     },
     creationAnswered(pageId) {
+      notePageMade(pageId);
       if (creating.delete(pageId)) announceWaiting();
     },
     forgetCreations() {
       if (creating.size) {
+        for (const pageId of creating) notePageMade(pageId);
         creating.clear();
         announceWaiting();
       }

@@ -67,7 +67,7 @@ func authorizePagePlaceMove(
 func authorizeDatabaseRowPlaceMove(
 	app core.App, actorID string, authority databaseRowPageAuthority, _ *core.Record,
 ) error {
-	record, err := app.FindRecordById(pagesCollection, authority.RowID)
+	record, err := findRecordRemembered(app, pagesCollection, authority.RowID)
 	if err != nil {
 		return err
 	}

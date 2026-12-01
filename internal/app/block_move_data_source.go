@@ -238,7 +238,10 @@ func finishDataSourceMove(app core.App, job storedBlockMoveJob, payload dataSour
 	if err = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]]={:id}`).Bind(dbx.Params{"id": payload.DataSourceID}).Row(&title); err != nil {
 		return false, err
 	}
-	if err = recordWorkspaceActivity(app, page, job.ActorID, "data-source-move:"+job.ID, "dataSource", payload.DataSourceID, "move", workspaceActivityMetadata{Name: title, LocationID: page.Id, SourceID: payload.DataSourceID, OperationJobID: job.ID}, time.Now().UTC().UnixMilli()); err != nil {
+	if err = recordWorkspaceActivity(app, page, job.ActorID, "data-source-move:"+job.ID, "dataSource",
+		payload.DataSourceID, "move", workspaceActivityMetadata{Name: title, LocationID: page.Id,
+			SourceID: payload.DataSourceID, OperationJobID: job.ID},
+		time.Now().UTC().UnixMilli()); err != nil {
 		return false, err
 	}
 	return true, nil

@@ -360,6 +360,8 @@
     "unsaved": "Hələ saxlanmayıb",
     "notSaved": "Saxlanıla bilmədi",
     "notSavedNotice": "Fayl saxlanıla bilmədi. Yenidən cəhd edin.",
+    "printFailed": "Çap edilə bilmədi. Yenidən cəhd edin.",
+    "downloadFailed": "Fayl endirilə bilmədi. Yenidən cəhd edin.",
     "savedAsHwpx": "Bu HWP tam şəkildə geri yazıla bilmədi, ona görə HWPX formatında saxlandı.",
     "noEditor": "Redaktor burada işə salına bilmədi, ona görə sənəd yalnız oxumaq üçün göstərilir.",
     "touch": "Toxunma ekranında əvvəlcə oxumaq üçün göstərilir.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — not dəftərlərinin ENEX ixracı",
       "item2": "Logseq — ZIP formatında qraf qovluğu",
       "item3": "SiYuan — data qovluğu və ya not dəftərinin .sy.zip ixracı",
-      "item4": "Markdown alətləri — Bear, Joplin, Craft, Roam və digərlərinin Markdown ixracı"
+      "item4": "Markdown alətləri — Obsidian anbarı və ya Bear, Joplin, Craft, Roam və digərlərinin Markdown ixracı"
     },
     "markdownPick": "Markdown ixracını (.zip) yüklə",
-    "markdownLead": "Qeydlərinizi Markdown formatında ixrac edin (Bear: Qeydləri ixrac et › Markdown və ya TextBundle; Joplin: İxrac › MD; Craft: İxrac › Markdown; Roam: Hamısını ixrac et › Markdown), qovluğu ZIP arxivinə yığın və seçin.",
+    "markdownLead": "Obsidian anbarı üçün anbar qovluğunu ZIP-ləyin və onu seçin. Digər alətlərdə qeydlərinizi Markdown formatında ixrac edin (Bear: Qeydləri ixrac et › Markdown və ya TextBundle; Joplin: İxrac › MD; Craft: İxrac › Markdown; Roam: Hamısını ixrac et › Markdown), qovluğu ZIP-ləyin və onu seçin.",
     "markdownReading": "Qeydlər oxunur… {{done}} / {{total}}",
     "markdownAgain": "Bu ixrac əvvəllər buraya köçürülüb: yalnız o vaxtdan bəri dəyişənlər daxil edilir.",
     "noMarkdown": "Bu ZIP-də Markdown qeydləri (.md) yoxdur.",
@@ -604,6 +606,7 @@
     "notSaved": "Saxlana bilmədi",
     "notSavedNotice": "Fayl saxlana bilmədi. Yenidən cəhd edin.",
     "printFailed": "Çap edilə bilmədi",
+    "downloadFailed": "Endirilə bilmədi",
     "openElsewhere": "Digər fayllar öz səhifələrindən açılır: bu pəncərə burada açdığınız faylı redaktə edir.",
     "exportElsewhere": "Digər formatlar buradan ixrac edilə bilməz. Faylı öz səhifəsindən endirin və ya PDF kimi saxlamaq üçün çap edin."
   },

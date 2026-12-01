@@ -36,7 +36,7 @@ import {
 import { newNamedOption } from "./optionNameText";
 import { drawArrivalsWhole } from "@/lib/arrivingWhole";
 import { useGalleryCoverHeight } from "./useGalleryCoverHeight";
-import { CARD_PREVIEW_PAGE_CONTENT, hasCardPreview } from "./cardPreviewModePolicy";
+import { cardPreviewContentRead, hasCardPreview } from "./cardPreviewModePolicy";
 import {
   projectCardViewSubitems,
   propertySearchText,
@@ -261,7 +261,9 @@ export function GalleryView({
   const moves = !readOnly && !viewingArchived && Boolean(operations.moveRows);
   // The cards dropped are chosen, as Notion's (seen 2026-11-12), a chosen one carrying the other chosen ones (2026-11-24); into another group they take its value in the move's one step of ⌘Z (moveShownRows, groupMoveValues), a card under several groups by its line there (viewLinesDrag).
   const cardReorder = useDragReorder(`gallery-card:${view.id}`, (_sourceId, targetId, side, carried) => { const moved = drag.moved(carried, targetId); selection.chooseMany(moved.landed);
-    void operations.moveRows?.(moved.rowIds, moved.targetId, side, context, groupMoveValues(groupProperty, moved.rowIds, moved.to, moved.groupOf, viewConfig, snapshot.rows)).catch((error) => operations.onError(error, context));
+    void operations.moveRows?.(moved.rowIds, moved.targetId, side, context,
+      groupMoveValues(groupProperty, moved.rowIds, moved.to, moved.groupOf, viewConfig, snapshot.rows)).catch((error) =>
+      operations.onError(error, context));
   }, { axis: "horizontal", gaps: true, carry: (sourceId) => drag.carry(sourceId) });
   // "+ 신규 그룹" after the last group adds what its grouping takes (viewGroupAddKind), as a list's.
   const addKind = !useViewAddsGroups("gallery") || readOnly || !operations.commitProperty || !operations.updateViewConfig ? undefined : viewGroupAddKind(groupProperty, viewConfig);
@@ -272,7 +274,7 @@ export function GalleryView({
       addKind === "person" ? (galleryGroups ?? []).map((group) => group.key) : undefined), context, true);
     const config = groupProperty.config as Record<string, unknown>;
     const options = Array.isArray(config.options) ? config.options : [];
-    const option = newNamedOption(name);
+    const option = newNamedOption(name, options);
     void operations.commitProperty?.({ ...groupProperty, config: { ...config, options: [...options, option] } } as GraphProperty, context)
       .then(() => keepGroup(option.id));
   }
@@ -395,11 +397,16 @@ export function GalleryView({
     );
   }
 
-  const contentPreview = coverProperty === CARD_PREVIEW_PAGE_CONTENT;
+  const contentPreview = cardPreviewContentRead(coverProperty) !== null;
   if (galleryGroups && groupProperty) {
     // No group to show — each hidden, or the empty ones while its filters leave none — and the gallery says so in their place with a board's actions, as Notion's (seen 2026-11-27 twice), its "+ 새 페이지" opening the card's page as a gallery's does.
     const { searching, queried } = viewQuery(view, props, snapshot.queryBounds);
-    if (!galleryGroups.length) return <div className={styles.galleryGroups} data-gallery-groups><DatabaseNoResults searching={searching} onEditFilters={operations.openFilterSettings} onEditGroups={queried ? undefined : operations.openGroupSettings} onClearSearch={operations.clearSearch} onAddRow={readOnly ? undefined : () => void createRow()} />{rowContextMenu}</div>;
+    if (!galleryGroups.length) return <div className={styles.galleryGroups} data-gallery-groups>
+      <DatabaseNoResults searching={searching} onEditFilters={operations.openFilterSettings}
+        onEditGroups={queried ? undefined : operations.openGroupSettings} onClearSearch={operations.clearSearch}
+        onAddRow={readOnly ? undefined : () => void createRow()} />
+      {rowContextMenu}
+    </div>;
     const adds = !readOnly && offersNewRows;
     const head = (group: (typeof galleryGroups)[number], collapsed: boolean) => (
       <div className={`${styles.listGroupHead} ${styles.galleryGroupHead}`} data-gallery-group-head>
@@ -421,7 +428,14 @@ export function GalleryView({
         <Plus size="small" aria-hidden="true" /> {newItemText}
       </button>,
     );
-    const shown = (group: (typeof galleryGroups)[number]) => groupLoads.cut(group.key, group.rows), tiles = (group: (typeof galleryGroups)[number]) => shown(group).more ? <>{tile(group)}<CardsLoadMore placement="view" limit={groupLoads.step} onLimit={groupLoads.onLimit} onLoadMore={() => groupLoads.loadMore(group.key)} /></> : tile(group);
+    const shown = (group: (typeof galleryGroups)[number]) => groupLoads.cut(group.key, group.rows),
+      tiles = (group: (typeof galleryGroups)[number]) =>
+        shown(group).more ? <>
+          {tile(group)}
+          <CardsLoadMore placement="view" limit={groupLoads.step} onLimit={groupLoads.onLimit}
+            onLoadMore={() => groupLoads.loadMore(group.key)} />
+        </> :
+          tile(group);
     const places = galleryGroups.reduce((sum, group) => sum + 1 + (collapsedGroups.has(group.key) ? 0 : shown(group).rows.length + 1), 0);
     return (
       <CardSelectionProvider value={selection.value}>
@@ -456,7 +470,12 @@ export function GalleryView({
           </div>
         ) : null}
         {groupMenu ? <ViewGroupOptions at={groupMenu} property={groupProperty} config={viewConfig}
-          structureLocked={readOnly} onClose={() => setGroupMenu(null)} people={operations.commitRows ? { environment: snapshot.propertyCellEnvironment, has: (id) => galleryGroups.some((group) => group.key === viewGroupAddedKey("person", id)), write: (rows) => void operations.commitRows?.(rows, context) } : undefined}
+          structureLocked={readOnly} onClose={() => setGroupMenu(null)}
+          people={operations.commitRows ?
+            { environment: snapshot.propertyCellEnvironment,
+              has: (id) => galleryGroups.some((group) => group.key === viewGroupAddedKey("person", id)),
+              write: (rows) => void operations.commitRows?.(rows, context) } :
+            undefined}
           onConfig={(next) => void operations.updateViewConfig?.(next, context, true)}
           onProperty={(next) => void operations.commitProperty?.(next, context)}
           onTrash={operations.trashRows ? (ids) => void operations.trashRows?.(ids) : undefined}

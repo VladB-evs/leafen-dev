@@ -1,5 +1,6 @@
 {
   "inlineDatabasePlaceholder": "新数据库",
   "sourcesAnd": "与",
+  "sourcesMore_other": "{{names}} 及另外 {{count}} 个",
   "dashboardTitle": "新管理面板"
 }

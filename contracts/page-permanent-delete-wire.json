@@ -239,6 +239,32 @@
           "value": "database"
         }
       ]
+    },
+    {
+      "tsName": "DeletedPageKind",
+      "tsValuesName": "deletedPageKinds",
+      "values": [
+        {
+          "goName": "deletedPageKindPage",
+          "tsName": "page",
+          "value": "page"
+        },
+        {
+          "goName": "deletedPageKindRow",
+          "tsName": "row",
+          "value": "row"
+        },
+        {
+          "goName": "deletedPageKindTemplate",
+          "tsName": "template",
+          "value": "template"
+        },
+        {
+          "goName": "deletedPageKindDatabase",
+          "tsName": "database",
+          "value": "database"
+        }
+      ]
     }
   ],
   "records": [
@@ -486,6 +512,12 @@
           "jsonName": "row",
           "goType": "bool",
           "tsType": "boolean"
+        },
+        {
+          "goName": "Kind",
+          "jsonName": "kind",
+          "goType": "string",
+          "tsType": "DeletedPageKind"
         },
         {
           "goName": "DeletedByName",

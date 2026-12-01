@@ -148,6 +148,8 @@
   "selectAllRows": "Velg alle rader",
   "moveSelectedToTrash": "Flytt til papirkurven",
   "deletePropertyConfirm": "Vil du slette denne egenskapen fra {{database}}? Den forsvinner fra alle visninger.",
+  "deleteVerificationPairConfirm": "Vil du slette denne egenskapen fra {{database}}? {{other}}, som hører sammen med den, blir også slettet.",
+  "deleteVerificationPairAction": "Slett begge",
   "deleteRelatedPropertyBoth": "Slett relatert egenskap",
   "deleteRelatedPropertyBothDetail": "Den relaterte egenskapen i {{database}} slettes også.",
   "deleteRelatedPropertyOnly": "Slett kun denne egenskapen",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Bare én ID-egenskap er tillatt per database"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "En wiki kan ikke ha en ID-egenskap"
   }
 }

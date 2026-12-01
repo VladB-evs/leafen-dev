@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "ආයාත මෙවලම් පෙට්ටිය",
-    "description": "සංක්‍රමණයේ සැලැස්ම සහ වාර්තාව හරහා වෙනත් මෙවලම්වල අවකාශ සහ සටහන් Leafen වෙත ගෙන එයි: Confluence, Evernote, Logseq, SiYuan සහ Markdown අපනයන.",
+    "description": "වෙනත් මෙවලම්වල අවකාශ සහ සටහන්, සංක්‍රමණ සැලැස්ම සහ වාර්තාව හරහා Leafen වෙත ගෙන එයි: Confluence, Evernote, Logseq, SiYuan, Obsidian vaults සහ Markdown අපනයන.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown මෙවලම්",
-          "description": "Bear, Joplin, Craft හෝ Roam වෙතින් Markdown අපනයනය"
+          "description": "Obsidian vault එකක් හෝ Bear, Joplin, Craft හෝ Roam හි Markdown අපනයනය"
         }
       }
     },

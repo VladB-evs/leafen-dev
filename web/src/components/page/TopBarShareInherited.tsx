@@ -17,10 +17,12 @@ import { SharePersonMark } from "./SharePersonMark";
 import { shareParentTitle, sharePrincipalNote, shareUnlinkDefaultsHref } from "./topBarShareModel";
 import { styles } from "./topBarStyles";
 import inherited from "./TopBarShareInherited.module.css";
+import access from "./TopBarShareAccess.module.css";
 import { useMenuButtonTrigger } from "@/lib/menuButtonTrigger";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { sharePhoneStyles as phoneCss } from "./TopBarSharePhone";
 import { nameInitial } from "@/lib/nameInitial";
+import { KeptIconGlyph } from "@/components/teamspace/KeptIconGlyph";
 
 /**
  * The people a page inherits from the pages above it, as Notion's share
@@ -31,11 +33,16 @@ import { nameInitial } from "@/lib/nameInitial";
  * icon, and each person's menu names the page above that gives their role
  * (seen 2026-10-13).
  */
-export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIcon, onChange, loadPeople }: {
+export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIcon, teamspaceIcon = "", teamspaceMemberRole, onChange, loadPeople }: {
   groups: readonly PublicMutationInheritedGroup[]; disabled: boolean; readOnly: boolean;
   /** The page's own icon, as Notion's row shows it. */
   pageIcon(pageId: string): ReactNode;
-  onChange(person: PublicMutationInheritedPerson, role: PublicMutationRole | null): void;
+  /** The page's teamspace's icon, for the row of its members with roles of their own (group.teamspace). */
+  teamspaceIcon?: string;
+  /** What the teamspace's members have on the page: one of them is offered nothing under it, as Notion's greyed rows (seen 2026-12-01). */
+  teamspaceMemberRole?: PublicMutationRole | "none";
+  /** teamspace: the person is one of the teamspace's members with a role of their own (group.teamspace). */
+  onChange(person: PublicMutationInheritedPerson, role: PublicMutationRole | null, teamspace?: boolean): void;
   /** Everyone a page above gives, read as its row opens past the first ones shown. */
   loadPeople?(pageAboveId: string): Promise<PublicMutationInheritedPerson[]>;
 }) {
@@ -49,14 +56,16 @@ export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIco
       if (!next.delete(group.pageId)) next.add(group.pageId);
       return next;
     });
-    if (loadPeople && !loaded[group.pageId] && group.count > group.people.length) {
+    if (loadPeople && !group.teamspace && !loaded[group.pageId] && group.count > group.people.length) {
       void loadPeople(group.pageId).then(people => setLoaded(current => ({ ...current, [group.pageId]: people })), () => undefined);
     }
   };
   return <>{groups.map(group => {
     const title = shareParentTitle({ title: group.pageTitle, database: group.database }), expanded = open.has(group.pageId);
     // The tips name the page above, with its icon, as Notion's (seen 2026-10-13).
-    const icon = group.database ? <TableIcon size="small" aria-hidden="true" /> : pageIcon(group.pageId);
+    // The teamspace's members with roles of their own go under its mark, as Notion's (seen 2026-12-01).
+    const icon = group.teamspace ? <KeptIconGlyph icon={teamspaceIcon} fallback={nameInitial(group.pageTitle)} />
+      : group.database ? <TableIcon size="small" aria-hidden="true" /> : pageIcon(group.pageId);
     const page = <ShareRowTipPage icon={icon} />;
     return <Fragment key={group.pageId}>
       {/* A phone's is a person's row, as Notion's phone "공유 설정" (seen
@@ -73,17 +82,23 @@ export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIco
         onClick={() => toggle(group)} data-share-row data-share-inherited-group={group.pageId}>
         <span className={inherited.groupLead} aria-hidden="true">
           <ChevronRight size="regular" className={inherited.groupChevron} />
-          <span className={inherited.groupIcon}>{icon}</span>
+          {/* The teamspace's members under its square mark, as its own row has it (TopBarShareTeamspace). */}
+          {group.teamspace ? <span className={`${access.teamspaceIcon} ${inherited.teamspaceLeadIcon}`}>{icon}</span>
+            : <span className={inherited.groupIcon}>{icon}</span>}
         </span>
         <ShareRowTip className={styles.shareText}
-          text={<Trans t={t} i18nKey="topBar:rowTipGroup" count={group.count} values={{ title }} components={{ page }} />}>
+          text={<Trans t={t} i18nKey={group.teamspace ? "topBar:rowTipInherited" : "topBar:rowTipGroup"} count={group.count} values={{ title }}
+            components={{ page }} />}>
           <span className={inherited.groupTitle}>{t("inheritedGroup", { title })}</span>
           <span>{t("inheritedPeople", { count: group.count })}</span></ShareRowTip>
         {/* Closed, its role with the up-down mark that opens it, as Notion's (seen 2026-11-06). */}
         {expanded ? null : <span className={`${styles.sharePermission} ${inherited.teamspaceRole}`}>
           {sharePermissionLabel(group.role, t)} <ChevronUpDown size="tiny" aria-hidden="true" /></span>}
       </button>}
-      {expanded ? (loaded[group.pageId] ?? group.people).map(person => { const note = sharePrincipalNote({ principalType: person.principalType, label: person.label, email: person.email, principalId: person.principalId }, t);
+      {expanded ? (loaded[group.pageId] ??
+        group.people).map(person => { const note = sharePrincipalNote({ principalType: person.principalType, label: person.label,
+          email: person.email, principalId: person.principalId },
+          t);
       return <div key={`${person.principalType}:${person.principalId}`}
         className={`${styles.shareRow} ${inherited.person}`} data-share-row data-share-inherited-person={person.principalType}>
         {person.principalType === "user" || person.userId
@@ -95,8 +110,13 @@ export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIco
             <SharePersonMark guest={person.guest} restricted={person.restricted} /></span>
           {note ? <span>{note}</span> : null}</ShareRowTip>
         {/* Its menu says what a change does, as Notion's (seen 2026-11-06). */}
-        <TopBarSharePermissionPicker value={person.role} disabled={disabled} readOnly={readOnly} note={t("teamspaceRoleNote")} current={<Trans t={t} i18nKey="topBar:pageAccessVia" values={{ title: person.fromTitle?.trim() || title }} components={{ b: <strong /> }} />}
-          onChange={next => { if (next !== person.role && next !== "none") onChange(person, next); }} onRemove={() => onChange(person, null)} />
+        <TopBarSharePermissionPicker value={person.role} disabled={disabled} readOnly={readOnly} note={t("teamspaceRoleNote")}
+          {...(group.teamspace && teamspaceMemberRole && teamspaceMemberRole !== "none"
+            ? { minimumRole: teamspaceMemberRole, removeDisabled: true } : {})}
+          current={<Trans t={t} i18nKey="topBar:pageAccessVia" values={{ title: person.fromTitle?.trim() || title }}
+            components={{ b: <strong /> }} />}
+          onChange={next => { if (next !== person.role && next !== "none") onChange(person, next, group.teamspace); }}
+          onRemove={() => onChange(person, null, group.teamspace)} />
       </div>; }) : null}
       {expanded && !loaded[group.pageId] && group.count > group.people.length
         ? <p className={inherited.more}>{t("inheritedMore", { count: group.count - group.people.length })}</p> : null}

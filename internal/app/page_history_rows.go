@@ -34,6 +34,12 @@ type pageHistoryRowChange struct {
 	// Before holds the values of Values as they were, for reverting the change;
 	// one the row had none of is an empty value.
 	Before map[string]pageHistoryRowValue `json:"before,omitempty"`
+	// Unspelled are the values it changed that its line doesn't spell — a
+	// relation's, a person's, a file's or a place's, a text's formatting
+	// alone — by property, with their types, and Before holds them too: a
+	// revert takes them back as it does the others. A revert used to leave
+	// them as the change made them, and name them nowhere.
+	Unspelled map[string]string `json:"unspelled,omitempty"`
 }
 
 type pageHistoryCapturedRowValue struct {
@@ -136,16 +142,6 @@ func (capture *pageHistoryRowCapture) finish(app core.App) ([]pageHistoryRowChan
 			if !known {
 				continue
 			}
-			from := pageHistoryRowValueText(capture.before[change.ID][propertyID], property.Config)
-			to := pageHistoryRowValueText(after[change.ID][propertyID], property.Config)
-			if from == to {
-				continue
-			}
-			changes[index].Values = append(changes[index].Values, pageHistoryRowValueChangeWire{
-				PropertyID: propertyID, PropertyName: property.Name, Type: property.Type, From: from, To: to,
-				FromSpans: pageHistoryRowValueMentionSpans(capture.before[change.ID][propertyID], from),
-				ToSpans:   pageHistoryRowValueMentionSpans(after[change.ID][propertyID], to),
-			})
 			if changes[index].Before == nil {
 				changes[index].Before = map[string]pageHistoryRowValue{}
 			}
@@ -157,6 +153,20 @@ func (capture *pageHistoryRowCapture) finish(app core.App) ([]pageHistoryRowChan
 				}
 				changes[index].Before[propertyID] = cell
 			}
+			from := pageHistoryRowValueText(capture.before[change.ID][propertyID], property.Config)
+			to := pageHistoryRowValueText(after[change.ID][propertyID], property.Config)
+			if from == to {
+				if changes[index].Unspelled == nil {
+					changes[index].Unspelled = map[string]string{}
+				}
+				changes[index].Unspelled[propertyID] = property.Type
+				continue
+			}
+			changes[index].Values = append(changes[index].Values, pageHistoryRowValueChangeWire{
+				PropertyID: propertyID, PropertyName: property.Name, Type: property.Type, From: from, To: to,
+				FromSpans: pageHistoryRowValueMentionSpans(capture.before[change.ID][propertyID], from),
+				ToSpans:   pageHistoryRowValueMentionSpans(after[change.ID][propertyID], to),
+			})
 		}
 	}
 	return changes, nil

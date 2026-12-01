@@ -128,10 +128,13 @@ account), in all of that account's workspaces with everything it may do. For Cla
 `--approved --add-to claude-code` has Leafen run Claude Code's own `claude mcp add-json`
 with the key, for every folder (`--this-folder`: Claude Code's settings for
 the folder it runs in), and print none; where Claude Code isn't, as with
-Leafen in Docker, `--claude-code-json` prints Leafen's entry alone for the
-shell to hand to it,
-`claude mcp add-json --scope user <name> "$(docker compose exec -T leafen leafen connect … --approved --claude-code-json)"`,
-and says the rest on standard error. In a container the entry names the
+Leafen in Docker, the command (and `leafen setup status` in the first run)
+gives instead one line to run where Claude Code runs, as it is given: it
+keeps an entry at this Leafen that works already, else hands Claude Code
+the entry `--claude-code-json` prints alone under the first free name below,
+`… mcp add-json --scope user "$N" "$(docker compose exec -T leafen leafen connect … --approved --claude-code-json)"`,
+and `--claude-code-json` says the rest on standard error, naming the entry
+by that name. In a container the entry names the
 port the host publishes it on, which `compose.yaml` passes in
 (`LEAFEN_PUBLISHED_PORT`); a container not told it names the server's
 public address, and with none the command says to give the address Leafen
@@ -323,11 +326,18 @@ call with `askFirst`, which approves
 nothing and gives the browser and system (Leafen's own desktop or phone app
 named as the app, "macOS · Leafen app"), the address and country it asked
 from and when, the account it logs in as and the question to ask them in
-the conversation (`decline` declines). Approved, only the
-browser that asked — polling `POST /api/leafen/v1/auth/agent-sign-in/poll`
-with a secret of its own — logs in, as a device that joined with a code
-does, and the person's inbox says "New device login approved (through
-\<agent>)". The person turns such approvals off in Settings › Account
+the conversation (`decline` declines). Approval alone logs nothing in: the
+tool answers a six-digit `number` with the device that asked, the screen's
+poll (`POST /api/leafen/v1/auth/agent-sign-in/poll`, with a secret of its
+own) answers `approved`, and only that browser logs in, sending the number
+with its secret to `POST /api/leafen/v1/auth/agent-sign-in/confirm`, as a
+device that joined with a code does. The agent types the number into a
+screen it opened itself, or shows it to its person ("Enter 123456 on the
+login screen on macOS · Chrome"), and sends it nowhere else; it lasts five
+minutes from the approval and works once, and five wrong numbers end the
+request (`ended`; a wrong one answers `wrong` with `triesLeft`). Only the
+number's hash is kept. The person's inbox says "New device login approved
+(through \<agent>)". The person turns such approvals off in Settings › Account
 (Devices), logged in themselves; asking is limited by address and to 256
 waiting on the server, wrong codes by the connection and across the server.
 

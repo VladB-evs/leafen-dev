@@ -68,9 +68,10 @@ export function PageHistoryDatabaseTable({ database, marks, renamed, colorOf, wo
               style={change ? colorVar(colorOf?.({ row: row.id })) : undefined}>
               {properties.map((property) => (
                 <td key={property.id} data-history-cell-changed={changed?.has(property.id) ? "true" : undefined}
+                  data-history-number={numberCell(property.type, row.values[property.id]?.value) ? "" : undefined}
                   style={changed?.has(property.id) ? colorVar(colorOf?.({ row: row.id, property: property.id })) : undefined}>
                   {property.type === "title" ? <RowTitle row={row} titleId={property.id} workspaceId={workspaceId} untitled={t("common:labels.untitled")} />
-                    : <PageHistoryCellValue property={property} cell={row.values[property.id]}
+                    : <PageHistoryCellValue property={property} cell={row.values[property.id]} chips
                       version={{ id: row.id, title: String(row.values[titleId ?? ""]?.value ?? ""), values: row.values, properties }} />}
                 </td>
               ))}
@@ -82,6 +83,16 @@ export function PageHistoryDatabaseTable({ database, marks, renamed, colorOf, wo
       {database.hasMoreRows ? <div className={styles.more}>{t("updatesPanel:versions.moreDatabaseRows")}</div> : null}
     </div>
   );
+}
+
+/**
+ * Whether a cell holds a number, which the table's cell sets at its end as
+ * the database's table does: a number's, or a formula's or a rollup's that
+ * works out to one (Notion's version preview, seen 2026-11-30 twice: a
+ * number's and a rollup's 9px before the column's line).
+ */
+function numberCell(type: string, value: unknown) {
+  return type === "number" || ((type === "formula" || type === "rollup") && typeof value === "number");
 }
 
 function colorVar(color: string | undefined) {

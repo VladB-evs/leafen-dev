@@ -19,6 +19,11 @@ type goneDatabaseLinksRead struct {
 }
 
 func withoutGoneDatabaseLinksRead(app core.App, pageID string, items []graphReadItem) ([]graphReadItem, error) {
+	// A database in its 30 days after a deletion for good leaves its sources' reads.
+	items, err := withoutHeldDatabaseItems(app, items)
+	if err != nil {
+		return nil, err
+	}
 	ids, viewIDs := []string{}, []string{}
 	for _, item := range items {
 		switch item.Kind {

@@ -1,6 +1,12 @@
 {
   "title": "I-import",
   "close": "Isara ang import",
+  "newPageQuestion": {
+    "title": "Ipasok ito bilang bagong page?",
+    "body": "Hindi direktang pumapasok ang mga file sa page ng database, kaya pumapasok sila bilang bagong page.",
+    "yes": "Oo, magpatuloy",
+    "here": "I-import dito"
+  },
   "navAria": "Mga source ng import",
   "file": "File",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "mga block {{blocks}}",
     "scanContinues": "Maaari mong isara ang window na ito. Patuloy na binabasa ng Leafen ang Notion; buksan itong muli para makita kung ano ang ililipat.",
     "scanFailed": "Huminto ang pagbasa sa Notion. Suriin ang koneksyon at magsimula muli.",
+    "stopScan": "Itigil ang scan",
+    "scanStopped": "Inihinto mo ang scan.",
+    "scanStoppedLead": "Para ilipat lang ang ilang page o database, bumalik at piliin ang mga ito: mahahanap sila ng paghahanap kahit gaano pa kalalim, at ang mga ito lang ang binabasa ng scan.",
+    "scanStoppedAgent": "Sabihin sa iyong agent kung aling mga page o database ang ililipat: magsisimula itong muli gamit lang ang mga iyon, at ang mga iyon lang ang binabasa ng scan.",
     "reading": "Binabasa ang burador…",
     "draftTitle": "I-import nang buo",
     "draftLead": "Lahat ay ini-import tulad ng nasa Notion. Suriin ang ililipat at kung saan ito pupunta.",
@@ -802,6 +812,7 @@
     "findMore": "Mga app na naglilipat mula sa ibang tool",
     "findFirst": "Mga app na naglilipat mula sa mga tool tulad ng Obsidian",
     "scanning": "Binabasa ang {{name}} bundle…",
+    "scanContinues": "Puwede mong isara ang window na ito. Patuloy na binabasa ng Leafen ang {{name}} bundle; buksan itong muli para makita kung ano ang ililipat.",
     "scanFailed": "Huminto ang pagbasa ng bundle. Ipadala itong muli mula sa app.",
     "draftLead": "Inililipat ang lahat gaya ng pagdating nito mula sa {{name}}. Tingnan kung ano at saan ililipat.",
     "filesSkipped_one": "{{count}} file ang hindi nailipat.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "kinokopya ang {{count}} file mula sa {{name}}",
     "phaseCopying_other": "kinokopya ang {{count}} file mula sa {{name}}",
     "phaseChangesLater": "Narito ang lahat mula sa huling natapos na paglipat ({{time}}); kapag natapos ang pagbasa, ang mga nagbago lang sa {{name}} ang babaguhin.",
+    "phaseVerifying": "Ihinahambing ito sa {{name}}…",
+    "retryGoesOn": "Magpapatuloy ang retry mula sa hakbang na ito, at wala nang anumang nauna rito ang babasahin muli mula sa {{name}}.",
+    "canceledLead": "Hindi lumalabas sa workspace ang mga nagawa nito hanggang ngayon. Kapag nag-import muli, babasahin muli ang {{name}} mula sa simula at hindi gagawin nang doble ang mga nailipat na.",
+    "canceledAgainLead": "Mananatili sa workspace ang inilipat ng mga naunang run. Ang mga page at block na itinugma na ng run na ito sa {{name}} ay mananatili kung paano niya binago ang mga ito, at hindi lumalabas ang mga page na ginagawa nito. Kapag nag-import muli, babasahin muli ang {{name}} mula sa simula at hindi gagawin nang doble ang mga nailipat na.",
+    "stages": {
+      "read": "pagbasa ng {{name}}",
+      "rerun": "paglalagay at pag-aalis ng mga block na inilipat o tinanggal sa {{name}}",
+      "verify": "paghahambing sa {{name}}",
+      "finish": "pagtatapos ng mga template at history ng mga row"
+    },
     "failure": {
       "file": "Hindi nakopya ang isang file mula sa {{name}}. Subukan muli; kung patuloy na pumalya, huwag isama ang file at muling ipadala ito mula sa app.",
       "people": "Huminto ang pagtutugma ng mga tao ng {{name}} sa mga miyembro. Subukan muli mula sa Mga Setting → Import."

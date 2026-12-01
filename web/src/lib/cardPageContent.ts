@@ -8,8 +8,15 @@ import type { Session } from "@/types";
 const CACHED_PAGES = 300;
 const PARALLEL_READS = 4;
 
-/** What a card's "페이지 콘텐츠" draws: nothing, a picture across it, or one block's own line. */
-export type CardPreviewLine = { image: string } | { block: DatabaseRowPageBodyBlock } | null;
+/** What a card's "페이지 콘텐츠" draws: nothing, a picture across it, one block's own line, or the page's first lines. */
+export type CardPreviewLine =
+  | { image: string }
+  | { block: DatabaseRowPageBodyBlock }
+  | { blocks: readonly DatabaseRowPageBodyBlock[] }
+  | null;
+
+/** The most lines a card's page_content draws, as Notion's (seen 2026-11-30: six of eight, nine and twenty). */
+const PAGE_PREVIEW_LINES = 6;
 
 /**
  * The first blocks a card's "페이지 콘텐츠" draws: a line of words — text, a
@@ -44,9 +51,7 @@ export function cardPreviewLine(blocks: readonly DatabaseRowPageBodyBlock[]): Ca
   const first = blocks.find((block) => !block.parentId);
   if (!first) return null;
   if (first.type === "image") {
-    const fileId = typeof first.content.fileId === "string" ? first.content.fileId : "";
-    const url = typeof first.content.url === "string" ? first.content.url : "";
-    const image = fileId ? nativeWorkspaceFileLocator(fileId) : url;
+    const image = pictureOf(first);
     return image ? { image } : null;
   }
   if (!CARD_LINE_BLOCK_TYPES.has(first.type)) return null;
@@ -59,6 +64,45 @@ export function cardPreviewLine(blocks: readonly DatabaseRowPageBodyBlock[]): Ca
   return { block: first };
 }
 
+/** An image block's picture: its uploaded file, else its address. */
+function pictureOf(block: DatabaseRowPageBodyBlock) {
+  const fileId = typeof block.content.fileId === "string" ? block.content.fileId : "";
+  const url = typeof block.content.url === "string" ? block.content.url : "";
+  return fileId ? nativeWorkspaceFileLocator(fileId) : url;
+}
+
+/**
+ * What a card's page_content (the official view API's, CARD_PREVIEW_PAGE_CONTENT_IMAGE)
+ * draws from its page's first blocks and what stands inside them, as the
+ * server reads them (loadDatabaseRowPagePreview — eight, none a shut
+ * toggle keeps), as Notion's (seen 2026-11-30 in a gallery and a board, in
+ * two tabs at different times): the first picture among them, one in a
+ * column or a callout too, across the preview; else its first lines of words
+ * (CARD_LINE_BLOCK_TYPES, the first block's rule for each), six at most, a
+ * callout with what is inside it — code and other blocks left out.
+ */
+export function cardPreviewOfPage(blocks: readonly DatabaseRowPageBodyBlock[]): CardPreviewLine {
+  const childrenOf = new Map<string, DatabaseRowPageBodyBlock[]>();
+  for (const block of blocks) childrenOf.set(block.parentId ?? "", [...(childrenOf.get(block.parentId ?? "") ?? []), block]);
+  const pictureIn = (list: readonly DatabaseRowPageBodyBlock[]): string => {
+    for (const block of list) {
+      const picture = block.type === "image" ? pictureOf(block) : pictureIn(childrenOf.get(block.id) ?? []);
+      if (picture) return picture;
+    }
+    return "";
+  };
+  const top = childrenOf.get("") ?? [];
+  const image = pictureIn(top);
+  if (image) return { image };
+  const lines = top.filter((block) => {
+    const line = cardPreviewLine([block, ...(childrenOf.get(block.id) ?? [])]);
+    return line !== null && "block" in line;
+  }).slice(0, PAGE_PREVIEW_LINES);
+  if (!lines.length) return null;
+  const inCallouts = lines.filter((block) => block.type === "callout").flatMap((block) => childrenOf.get(block.id) ?? []);
+  return { blocks: [...lines, ...inCallouts] };
+}
+
 /**
  * The cards' pages' first block and the first line inside it (a callout's
  * words, cardPreviewLine): each read once at the body revision its card's row
@@ -67,7 +111,8 @@ export function cardPreviewLine(blocks: readonly DatabaseRowPageBodyBlock[]): Ca
  * open (where it may have changed) — its cards hear of it.
  */
 export type CardPageContent = {
-  read(rowId: string, revision: number | undefined): Promise<readonly DatabaseRowPageBodyBlock[]>;
+  /** The page's first block, or with `preview` its first blocks (cardPreviewOfPage). */
+  read(rowId: string, revision: number | undefined, preview?: boolean): Promise<readonly DatabaseRowPageBodyBlock[]>;
   /** How many times the page was marked changed; a card reads again when it grows. */
   changes(rowId: string): number;
   changed(rowId: string): void;
@@ -91,11 +136,11 @@ export function createCardPageContent(session: Session, readPage: typeof readDat
     }
   }
   return {
-    read(rowId, revision) {
-      const key = `${rowId}:${revision ?? ""}:${changeCounts.get(rowId) ?? 0}`;
+    read(rowId, revision, preview = false) {
+      const key = `${rowId}:${revision ?? ""}:${changeCounts.get(rowId) ?? 0}:${preview ? "preview" : "first"}`;
       const cached = cache.get(key);
       if (cached) return cached;
-      const reading = inTurn(() => readPage(session, rowId, { firstBlock: true }).then((snapshot) => snapshot.body));
+      const reading = inTurn(() => readPage(session, rowId, preview ? { preview: true } : { firstBlock: true }).then((snapshot) => snapshot.body));
       // A page the viewer can't read, or a failed read, shows no content and is asked again next time.
       reading.catch(() => cache.delete(key));
       cache.set(key, reading);

@@ -7,18 +7,10 @@
   margin-block: 8px 28px;
 }
 
-/* A wiki page version's values in its bar, where the page's own values
-   stand (RowPageWikiProperties.module.css): a 30px line of 14px words 6px
-   into the column, under the name's icon; an empty one "비어 있음" in the
-   tertiary color, as the page's. */
-.value {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 30px;
-  font-size: 14px;
-}
-
+/* A wiki page version's values in its bar, in the page's own value box
+   (RowPageWikiProperties.module.css .value): 14px words 6px into the
+   column, under the name's icon; an empty one "비어 있음" in the tertiary
+   color, as the page's. */
 .text,
 .empty {
   display: flex;
@@ -34,4 +26,13 @@
 
 .empty {
   color: var(--text-tertiary);
+}
+
+/* One line, as the page's bar keeps its values: a text cut short with "…"
+   where its column ends and a list its first and "+ N", by the pinned
+   values' rules (DatabaseRowProperties.module.css .rowPinnedValue). */
+.text {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
 }

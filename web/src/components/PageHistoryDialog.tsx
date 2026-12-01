@@ -27,7 +27,6 @@ import { type PageHistoryDatabaseKeeps,
   type PageHistoryService,
 } from "@/lib/pageHistoryService";
 import {
-  type PageHistoryDatabase,
   pageHistoryErrorCodes,
   type PageHistoryActorProfile,
   type PageHistoryBookmark,
@@ -42,8 +41,11 @@ import { PageHistoryChangeList, PageHistoryChangeUnshown, usePageHistoryChanges 
 import { PageHistoryPreview } from "./PageHistoryPreview";
 import { pageHistoryMarks, usePageHistoryMakers } from "./usePageHistoryMarks";
 import { blockPreviewText, blockPreviewTextSpans } from "./pageHistoryPreviewText";
-import { PageHistoryRelationTitles, readablePageHistoryValue, type PageHistoryProperty } from "./PageHistoryProperties";
+import { readablePageHistoryValue, type PageHistoryProperty } from "./PageHistoryProperties";
+import { PageHistoryRelationRows, pageHistoryRelationRows } from "./pageHistoryRelationRows";
+import { appendPageHistorySnapshot } from "./pageHistorySnapshotAppend";
 import { usePageHistoryProperties } from "./usePageHistoryProperties";
+import { usePageHistoryKeptDatabases } from "./usePageHistoryKeptDatabases";
 import { announcePageRestored } from "./product/PageRestoredNotice";
 import { PageHistoryRestorePanel } from "./PageHistoryRestorePanel";
 import { PageHistoryRevertButtons, pageHistoryRevertStatus } from "./PageHistoryRevertButtons";
@@ -55,19 +57,6 @@ import { useSidebarLayout } from "./shell/AppShell";
 import styles from "./UpdatesPanelHistory.module.css";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { plainTitleOf } from "@/lib/closedMentions";
-
-function appendSnapshot(
-  current: PageHistorySnapshotResponse,
-  next: PageHistorySnapshotResponse,
-) {
-  if (
-    current.pageId !== next.pageId
-    || current.versionId !== next.versionId
-    || current.snapshotFrontier !== next.snapshotFrontier
-    || current.revision !== next.revision
-  ) throw new Error("Page history preview continuation changed authority.");
-  return { ...next, blocks: [...current.blocks, ...next.blocks], databases: current.databases, relationRowTitles: current.relationRowTitles };
-}
 
 // The entry before the chosen one, as far as its first blocks.
 
@@ -81,7 +70,6 @@ function profileMap(profiles: PageHistoryActorProfile[]) {
  * chosen version on the right under its time, with "복원 시작" opening the
  * restore over it.
  */
-const noRelationTitles: Readonly<Record<string, string>> = {};
 
 export function PageHistoryDialog({
   page,
@@ -187,20 +175,9 @@ export function PageHistoryDialog({
   // The oldest entry of the whole history is compared with an empty page.
   const firstVersion = heldIndex >= 0 && !previousVersionId && !versionsHaveMore && grouping !== "bookmark";
   const [compared, setCompared] = useState<PageHistoryComparedVersion | null>(null);
-  // While a restore keeps the page's databases, they show as they are now,
-  // as Notion's restore does (seen 2026-11-07).
-  const [currentDatabases, setCurrentDatabases] = useState<{ versionId: string; databases: PageHistoryDatabase[] } | null>(null);
-  const keepsCurrentDatabases = restoreOpen && !restoreDatabases && !fullPageDatabase && !currentVersionSelected;
-  useEffect(() => {
-    if (!keepsCurrentDatabases || !currentVersionId || currentDatabases?.versionId === currentVersionId) return;
-    let live = true;
-    service.readCurrentSnapshot(currentVersionId).then((result) => {
-      if (live && result) setCurrentDatabases({ versionId: currentVersionId, databases: result.databases ?? [] });
-    }).catch(() => {
-      // Without them, the restore shows the version's own.
-    });
-    return () => { live = false; };
-  }, [currentDatabases?.versionId, currentVersionId, keepsCurrentDatabases, service]);
+  // While a restore keeps the page's databases, they show as they are now, their relations naming their rows now.
+  const keptDatabases = usePageHistoryKeptDatabases(service, currentVersionId,
+    restoreOpen && !restoreDatabases && !fullPageDatabase && !currentVersionSelected, preview);
   const pageLocked = page.isLocked;
   const locale = activeDateLocale();
   const timeLabel = (createdAt: number) => pageHistoryTimeLabel(createdAt, locale, pageHistoryTimeWords(t));
@@ -271,7 +248,10 @@ export function PageHistoryDialog({
   const { makers, moved, pending: makersPending } = usePageHistoryMakers(service, groups[heldIndex], preview, compared);
   const comparing = preview && compared?.versionId === previousVersionId && preview.versionId === selectedVersionId && !makersPending
     ? compared : null;
-  const comparison = useMemo(() => pageHistoryComparison(preview, comparing, blockPreviewText, pageHistoryGroupSources(groups[heldIndex], versions), blockPreviewTextSpans, makers, moved), [comparing, groups, heldIndex, makers, moved, preview, versions]);
+  const comparison = useMemo(() =>
+    pageHistoryComparison(preview, comparing, blockPreviewText, pageHistoryGroupSources(groups[heldIndex], versions),
+      blockPreviewTextSpans, makers, moved, properties && new Set(properties.map(({ id }) => id))),
+    [comparing, groups, heldIndex, makers, moved, preview, properties, versions]);
   const previewBlockIds = useMemo(() => new Set(
     [...(preview?.blocks ?? []), ...(comparison?.removedFrom ?? [])].map(({ id }) => id),
   ), [comparison?.removedFrom, preview?.blocks]);
@@ -328,7 +308,7 @@ export function PageHistoryDialog({
     setLoadingPreview(true);
     try {
       const next = await service.readPageHistorySnapshot(selectedVersionId, preview.nextCursor);
-      if (next) setPreview((current) => current ? appendSnapshot(current, next) : next);
+      if (next) setPreview((current) => current ? appendPageHistorySnapshot(current, next) : next);
     } catch (caught) {
       setError(userErrorText(caught, t("updatesPanel:versions.loadFailed")));
     } finally {
@@ -400,15 +380,18 @@ export function PageHistoryDialog({
   const restoreHint = currentVersionSelected ? t("updatesPanel:versions.alreadyCurrent") : undefined;
   // A bookmark shows its version as it read, unmarked, as Notion's (seen 2026-11-07).
   const versionPreview = (marked: boolean) => (
-    <PageHistoryRelationTitles.Provider value={preview?.relationRowTitles ?? noRelationTitles}>
+    <PageHistoryRelationRows.Provider value={(!marked && keptDatabases?.relationRows) || pageHistoryRelationRows(preview)}>
       <PageHistoryPreview preview={preview} title={previewTitle} untitled={Boolean(preview) && !versionTitle} properties={properties} wiki={wiki}
         databases={databases} loading={loadingPreview} onLoadMore={() => void loadMorePreview()}
-        changes={marked ? comparison?.changes : undefined} returnedBlocks={marked ? comparison?.returnedBlocks : undefined} moved={marked ? comparison?.moved : undefined} rowChanges={marked ? comparison?.rowChanges : undefined}
+        changes={marked ? comparison?.changes : undefined} returnedBlocks={marked ? comparison?.returnedBlocks : undefined}
+        moved={marked ? comparison?.moved : undefined} rowChanges={marked ? comparison?.rowChanges : undefined}
         renamedProperties={marked ? comparison?.renamedProperties : undefined} removedFrom={marked ? comparison?.removedFrom : undefined}
-        changedDatabases={marked ? comparison?.changedDatabases : undefined} titleParts={marked ? comparison?.titleParts : undefined} changedValues={marked ? comparison?.changedValues : undefined} fullPageDatabase={fullPageDatabase}
-        currentDatabases={!marked && keepsCurrentDatabases && currentDatabases?.versionId === currentVersionId ? currentDatabases.databases : undefined}
+        changedDatabases={marked ? comparison?.changedDatabases : undefined}
+        titleParts={marked ? comparison?.titleParts : undefined} changedValues={marked ? comparison?.changedValues : undefined}
+        fullPageDatabase={fullPageDatabase}
+        currentDatabases={marked ? undefined : keptDatabases?.databases}
         marks={marked && groups[heldIndex] ? pageHistoryMarks(groups[heldIndex], makers, actorLabel, actorProfiles, timeLabel(groups[heldIndex].version.createdAt)) : undefined} />
-    </PageHistoryRelationTitles.Provider>
+    </PageHistoryRelationRows.Provider>
   );
 
   if (touch) {

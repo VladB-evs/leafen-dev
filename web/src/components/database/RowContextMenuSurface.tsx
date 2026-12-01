@@ -163,7 +163,9 @@ export function RowContextMenuSurface({ store, options, close, onAnalytics, sugg
   // after the last one closed. Not on a phone, whose menus are sheets.
   const { phone } = useSidebarLayout(true);
   const [warm] = usePageMenuWarm(page ? options.snapshot?.row.id : "rows");
-  const ahead: RowMenuState | null = open || !warm || phone || wikiPage || (page ? options.pageReadOnly ?? options.readOnly : options.readOnly) ? null : !page ? { rowId: options.rowId, anchor: AHEAD_AT }
+  const ahead: RowMenuState | null = open || !warm || phone || wikiPage ||
+    (page ? options.pageReadOnly ?? options.readOnly : options.readOnly) ?
+    null : !page ? { rowId: options.rowId, anchor: AHEAD_AT }
     : options.snapshot && footSession && workspaceId ? { rowId: options.snapshot.row.id, anchor: AHEAD_AT, rowPage: { page: {
       id: options.snapshot.row.id, title: options.rowTitle, workspaceId, session: footSession, dataSourceId: options.snapshot.row.dataSourceId,
     } } } : null;

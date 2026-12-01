@@ -34,10 +34,24 @@ type workspaceActivityCursor struct {
 	Seq           int64 `json:"q"`
 	Notice        bool  `json:"n,omitempty"`
 	RetentionDays int   `json:"d"`
-	// SourceID keeps a walk to one database's own updates (readWorkspaceSourceActivities).
+	// SourceID keeps a walk to one database's own updates
+	// (readWorkspaceSourceActivities): a digest of its sources as asked, which
+	// keeps the cursor short however many sources the database has
+	// (workspaceActivitySourcesKey).
 	SourceID string `json:"src,omitempty"`
 	// TrashOf keeps a walk to one page's moves to and from the trash (schema_baseline.json).
 	TrashOf string `json:"trash,omitempty"`
+}
+
+// workspaceActivitySourcesKey is what a walk of some sources' updates keeps
+// of them: a digest, which the next turn's sources must match. A walk of the
+// workspace's updates keeps none.
+func workspaceActivitySourcesKey(sourceID string) string {
+	if sourceID == "" {
+		return ""
+	}
+	digest := sha256.Sum256([]byte("leafen-workspace-activity-sources-v1\x00" + sourceID))
+	return base64.RawURLEncoding.EncodeToString(digest[:])
 }
 
 func workspaceActivityCursorKey(user *core.Record) (string, error) {
@@ -84,7 +98,9 @@ func openWorkspaceActivityCursor(user *core.Record, token string) (workspaceActi
 	}
 	now := time.Now().UTC().UnixMilli()
 	if cursor.Version != workspaceActivityCursorVersion || cursor.PrincipalID != user.Id || cursor.WorkspaceID == "" || cursor.OrganizationID == "" ||
-		cursor.Frontier <= 0 || cursor.FrontierID == "" || cursor.Time <= 0 || cursor.ID == "" || cursor.Seq <= 0 || cursor.StartedAt <= 0 || cursor.StartedAt > now || now-cursor.StartedAt > int64(24*time.Hour/time.Millisecond) {
+		cursor.Frontier <= 0 || cursor.FrontierID == "" || cursor.Time <= 0 || cursor.ID == "" || cursor.Seq <= 0 ||
+		cursor.StartedAt <= 0 || cursor.StartedAt > now ||
+		now-cursor.StartedAt > int64(24*time.Hour/time.Millisecond) {
 		return cursor, errWorkspaceActivityInvalid
 	}
 	return cursor, nil

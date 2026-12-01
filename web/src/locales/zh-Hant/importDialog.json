@@ -1,6 +1,12 @@
 {
   "title": "匯入",
   "close": "關閉匯入",
+  "newPageQuestion": {
+    "title": "要以新頁面匯入嗎？",
+    "body": "檔案無法直接匯入資料庫頁面，因此會以新頁面匯入。",
+    "yes": "是，繼續",
+    "here": "在此匯入"
+  },
   "navAria": "匯入來源",
   "file": "檔案",
   "notion": "Notion",
@@ -479,6 +485,10 @@
     "scanBlocks": "區塊 {{blocks}}",
     "scanContinues": "你可以關閉此視窗。Leafen 會繼續讀取 Notion；再次打開即可查看要移動的內容。",
     "scanFailed": "讀取 Notion 已停止。請檢查連接並重新開始。",
+    "stopScan": "停止掃描",
+    "scanStopped": "你已停止掃描。",
+    "scanStoppedLead": "如要只移動部分頁面或資料庫，請返回並選取這些項目：搜尋功能會找到它們，不論層級多深，而掃描只會讀取這些項目。",
+    "scanStoppedAgent": "請告訴代理程式要移動哪些頁面或資料庫：它會只以這些項目重新開始，掃描也只會讀取這些項目。",
     "reading": "正在讀取草稿…",
     "draftTitle": "依原樣匯入",
     "draftLead": "所有內容都會依 Notion 中的原樣匯入。請確認要移動的內容和目的地。",
@@ -693,12 +703,23 @@
     "findMore": "從其他工具移動的應用程式",
     "findFirst": "從 Obsidian 等工具移動的應用程式",
     "scanning": "正在讀取 {{name}} 組合包…",
+    "scanContinues": "你可以關閉此視窗。Leafen 會繼續讀取 {{name}} 組合包；再次開啟即可查看要移動的內容。",
     "scanFailed": "讀取組合包已停止。請在應用程式中重新傳送。",
     "draftLead": "將 {{name}} 的內容原樣全部移動。請確認要移動的內容及其目的地。",
     "filesSkipped_other": "有 {{count}} 個檔案無法移動。",
     "phaseReading": "正在讀取 {{name}}…",
     "phaseCopying_other": "正在從 {{name}} 複製 {{count}} 個檔案",
     "phaseChangesLater": "上次完成的移動（{{time}}）的所有內容都在這裡；讀取結束後，只會變更 {{name}} 中有所變動的內容。",
+    "phaseVerifying": "正在與 {{name}} 比對…",
+    "retryGoesOn": "重試會從此步驟繼續，且不會再從 {{name}} 讀取先前的內容。",
+    "canceledLead": "目前建立的內容不會顯示在工作空間中。再次匯入會從頭重新讀取 {{name}}，且不會重複建立已經移動的內容。",
+    "canceledAgainLead": "先前執行移動的內容會留在工作空間中。本次執行已與 {{name}} 對應的頁面和區塊會保持變更後的樣子，而正在建立的頁面不會顯示。再次匯入會從頭重新讀取 {{name}}，且不會重複建立已經移動的內容。",
+    "stages": {
+      "read": "正在讀取 {{name}}",
+      "rerun": "在 {{name}} 中放置及移除已移動或刪除的區塊",
+      "verify": "與 {{name}} 比對",
+      "finish": "完成範本與列的歷史紀錄"
+    },
     "failure": {
       "file": "無法複製來自 {{name}} 的檔案。請再試一次；若持續失敗，請略過該檔案，並在應用程式中重新傳送。",
       "people": "將 {{name}} 的人員對應至成員的作業已停止。請至「設定」→「匯入」重新嘗試。"

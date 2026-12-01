@@ -58,13 +58,16 @@ const CHANGE_TYPE_ORDER: PropertyType[] = [
   "button", "place", "location", "unique_id", "verification",
 ];
 
+/** A type a list offers, shown dimmed where it can't be chosen and why (PropertyTypeInfo's tip). */
+export type PropertyTypeChoiceRow = { type: PropertyType; label: string; disabled?: boolean; dimmed?: "one" | "wiki" };
+
 /**
  * The types a property can change to from the given one, as both property
  * menus list them, in Notion's order (seen 2026-10-05): every type, the
  * automatic ones too; "ID" shows dimmed, as Notion's does, and a
  * Verification only when it is the current type.
  */
-export function editablePropertyTypes(currentType: PropertyType): { type: PropertyType; label: string; disabled?: boolean }[] {
+export function editablePropertyTypes(currentType: PropertyType): PropertyTypeChoiceRow[] {
   const byType = new Map(PROPERTY_TYPES.map((entry) => [entry.type, entry]));
   return CHANGE_TYPE_ORDER.flatMap((type) => {
     const entry = byType.get(type);
@@ -76,6 +79,17 @@ export function editablePropertyTypes(currentType: PropertyType): { type: Proper
 export function propertyTypeLabel(type: PropertyType) {
   if (!PROPERTY_TYPE_ORDER.includes(type)) return type;
   return i18next.t(`propertyTypes:labels.${type}`);
+}
+
+/**
+ * The name a new property takes when none is typed: its type's, as the type
+ * list names it — but a Verification's is "Verification" whatever the
+ * language, as Notion's is, the "Owner" the server adds beside it too
+ * (server_generated_names.go), while a new date is "날짜" on the same Korean
+ * screen (seen 2026-11-30 in two tabs).
+ */
+export function newPropertyTypeName(type: PropertyType) {
+  return type === "verification" ? "Verification" : propertyTypeLabel(type);
 }
 
 /**

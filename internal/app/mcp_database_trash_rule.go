@@ -26,7 +26,7 @@ import (
 // trash.
 func mcpDataSourceInTrash(app core.App, location mcpDataSourceLocation) (bool, error) {
 	itself := false
-	if err := app.DB().NewQuery(`SELECT NOT ` + databaseSourceNotTrashedSQL("{:id}") + ` OR ` + databaseSourceDeletedSQL("{:id}")).
+	if err := app.DB().NewQuery(`SELECT ` + dataSourceInTrashSQL("{:id}")).
 		Bind(dbx.Params{"id": location.ID}).Row(&itself); err != nil || itself {
 		return itself, err
 	}

@@ -22,7 +22,8 @@ const workspaceExportTemplateRootSQL = `[[template]].[[id]] = {:targetId}
 		WHERE [[root]].[[job_id]] = {:jobId} AND [[root]].[[page_id]] = [[template]].[[id]]
 			AND [[root]].[[is_root]] AND [[root]].[[row_page]])`
 
-func loadWorkspaceExportScopedTemplateRootWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
+func loadWorkspaceExportScopedTemplateRootWindow(app core.App, authorization workspaceAuthorization, job storedJob,
+	payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {
 	if payload.Scope.Kind != workspaceExportScopePage || !workspaceExportRendersDocuments(payload.Format) {
 		return nil, nil
 	}

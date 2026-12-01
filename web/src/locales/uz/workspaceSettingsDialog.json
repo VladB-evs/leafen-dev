@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "So'rov jurnalini saqlash muddati o'zgardi (kun)",
   "auditRequestLogSuccessfulUpdate": "So'rov jurnalining muvaffaqiyatli so'rovlari o'zgardi",
   "auditReadLogUpdate": "O‘qish jurnali yoqildi yoki o‘chirildi",
+  "auditBackupsUpdate": "Rejalashtirilgan zaxira nusxalari yoqildi yoki o‘chirildi",
+  "auditBackupPlaceUpdate": "Zaxira joyi o‘zgartirildi",
+  "auditBackupScheduleUpdate": "Zaxira jadvali o‘zgartirildi (davriylik · saqlash)",
+  "auditBackupPasswordUpdate": "Zaxira paroli o‘rnatildi yoki olib tashlandi",
   "auditSignInReturnUpdate": "Kirish qayta yo‘naltirish URI manzili o‘zgartirildi",
   "auditGitInstall": "Git serveri uchun git o'rnatish",
   "auditDetailChange": "O'zgartirildi: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Yangi nom hali saqlanmagan. Saqlansinmi?",
   "workspaceNameLeaveSave": "Ha",
   "workspaceNameLeaveDiscard": "Yo‘q",
+  "workspaceUrlLeave": "Yangi ish maydoni URL manzili hali saqlanmagan. Uni saqlaysizmi?",
   "workspaceNameHint_one": "Ish maydoni nomi {{count}} ta belgidan oshmasligi kerak.",
   "workspaceNameHint_other": "Ish maydoni nomi {{count}} ta belgidan oshmasligi kerak.",
   "workspaceIconHint": "Rasm yoki emoji ishlating. U yon panelda va bildirishnomalarda ko‘rinadi.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "Ilova o‘rnatish uchun {{count}} ta yoki undan ko‘p so‘rov",
   "requestsAppRowMore_other": "Ilova o‘rnatish uchun {{count}} ta yoki undan ko‘p so‘rov",
   "requestsAppRowDescription": "Server administratorlari ularni Server → Ilovalar bo‘limida ko‘rib chiqadi va o‘rnatadi.",
-  "requestPage_view": "{{name}} “{{page}}” sahifasini ko‘rish uchun ruxsat so‘radi",
+  "requestPage_view": "{{name}} “{{page}}” sahifasiga kirish huquqini so‘radi",
   "requestPage_comment": "{{name}} “{{page}}” sahifasida izoh qoldirish uchun ruxsat so‘radi",
   "requestPage_edit": "{{name}} “{{page}}” sahifasini tahrirlash uchun ruxsat so‘radi",
   "requestPage_full_access": "{{name}} “{{page}}” sahifasiga to‘liq ruxsat so‘radi",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Ish maydoni sozlamalari o'zgardi"
       },
+      "invite_link": {
+        "enable": "Taklif havolasi yoqildi",
+        "disable": "Taklif havolasi o‘chirildi",
+        "reset": "Taklif havolasi yangisiga almashtirildi"
+      },
       "connection_policies": {
         "update": "Ulanish siyosatlari o'zgardi"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Shaxsiy kirish tokeni bekor qilindi"
     },
     "connection": {
+      "create": "Ulanish qo‘shildi",
       "disconnect": "Ulanish olib tashlandi",
       "request": "Ulanish orqali o‘zgartirish"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Hisobingizni bu ish maydonidan olib tashlasangiz, oʻz sahifalaringiz bilan birga uning kontentiga kirish huquqingiz ham yoʻqoladi.",
   "memberLeaveConfirm": "Bu ish maydonidan chiqmoqchimisiz?",
   "memberLeaveDetail": "Ish maydonining sahifalariga kirish huquqingizni yo'qotasiz. Sizga bevosita ulashilgan sahifalar mehmon sifatida siz uchun ochiq qoladi.",
+  "guestLeaveDetail": "Bu ish maydonida siz bilan bo‘lishilgan barcha sahifalarni endi ko‘ra olmaysiz.",
   "memberLeaveManaged": "Tashkilotingiz bu ish maydonidagi a'zolarni boshqaradi. Administratordan sizni chiqarishni so'rang.",
   "memberLeaveAction": "Chiqarish",
   "memberOwnerStays": "Ish maydonining bitta egasi bo'ladi, shuning uchun hozircha bu roldan voz kecha olmaysiz yoki ish maydonini tark eta olmaysiz.",

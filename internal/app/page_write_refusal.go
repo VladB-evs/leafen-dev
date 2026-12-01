@@ -13,7 +13,9 @@ import (
 // view this page." to its body and "Restore the database row before editing
 // it." to its files property, and a file save refused inside its change read
 // "The file couldn't be saved here." for the trash, a lock and the DLP policy
-// alike). Each reason has one answer (page_write_refusal_answers.go):
+// alike), and why a database item's own routes — its lock, look, values and
+// sharing — are refused for the trash (answerItemWriteRefusal). Each reason
+// has one answer (page_write_refusal_answers.go):
 //
 //	reason        Leafen's routes                       an agent's tools                 Notion-compatible API
 //	not reached   404 LEAFEN_PAGE_NOT_FOUND             not found, as the road names it  404 object_not_found
@@ -230,4 +232,22 @@ func itemWriteRefusalAsked(app core.App, personID, rowID string, trashed bool) (
 		refusal.reason = pageWriteInTrash
 	}
 	return refusal, nil
+}
+
+// refuseItemUnderTrash refuses a change of a database item whose database's
+// page is in the trash, or under a page in it, as a change of its body is
+// refused (itemWriteRefusalAsked): its lock, for everyone or for the person,
+// its look, its values and who it is shared with stay as they are until that
+// page is restored. Before (2026-11-30) its lock changed there while its body
+// was refused. An item itself in the trash, or in a database in it, is
+// refused by its own authorization.
+func refuseItemUnderTrash(app core.App, authority databaseRowPageAuthority) error {
+	if authority.ContainerPageID == "" {
+		return nil
+	}
+	inTrash, err := pageInTrashPath(app, authority.ContainerPageID)
+	if err != nil {
+		return err
+	}
+	return pageInTrashErrorWhen(inTrash)
 }

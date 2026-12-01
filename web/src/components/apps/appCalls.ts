@@ -22,6 +22,7 @@ import { callsOnCurrentInstall } from "./appInstallMove";
 import { saveAppFile, type AppFileSaveTarget } from "./appFileSave";
 import { askServerForApp } from "./appAskServer";
 import { pressedInFrame } from "./appFramePress";
+import { downloadAppFile, printAppPages } from "./appHandOver";
 
 /** The code an app sees when the person didn't allow its action, one of the platform's own. */
 const APPROVAL_DECLINED = appPlatformErrorCodes.approvalDeclined;
@@ -30,8 +31,9 @@ const APPROVAL_DECLINED = appPlatformErrorCodes.approvalDeclined;
 // one of its blocks in a page, beside a page (docs/app-platform.md 4): its
 // calls to Leafen with a token the frame never sees, outside sign-ins,
 // actions that may need the person's approval, the relay, rooms, its stores,
-// an outside link after asking, a Leafen page, a short notice. Moving within
-// the app and anything only one place has are that place's to answer.
+// an outside link after asking, a Leafen page, a short notice, printing and
+// downloading what it hands over. Moving within the app and anything only
+// one place has are that place's to answer.
 
 const API_METHODS = new Set(["GET", "POST", "PATCH", "PUT", "DELETE"]);
 
@@ -359,6 +361,12 @@ export function appCallAnswerer({ app: opened, session, tokenRef, t, language, n
       await printPdfDocument(params.bytes, ended).catch(() => { throw appBridgeRefusal("invalidCall"); });
       return null;
     }
+    // Pages the app drew, printed as images, and a file it made, downloaded at the person's press in its frame (appHandOver.ts).
+    if (method === "printPages") {
+      if (!ended) throw appBridgeRefusal("unknownCall");
+      return printAppPages(params, ended);
+    }
+    if (method === "downloadFile") return downloadAppFile(params, frame?.());
     if (method === "notice") {
       notice(String(params.message ?? "").slice(0, 200));
       return null;

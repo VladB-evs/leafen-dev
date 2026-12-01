@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "İdxal alət qutusu",
-    "description": "Digər alətlərdən məkanları və qeydləri miqrasiya planı və hesabatı vasitəsilə Leafen-ə köçürür: Confluence, Evernote, Logseq, SiYuan və Markdown ixracı.",
+    "description": "Digər alətlərdəki məkanları və qeydləri miqrasiyanın planı və hesabatı vasitəsilə Leafen-ə köçürür: Confluence, Evernote, Logseq, SiYuan, Obsidian anbarları və Markdown ixracı.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown alətləri",
-          "description": "Bear, Joplin, Craft və ya Roam-ın Markdown ixracı"
+          "description": "Obsidian anbarı və ya Bear, Joplin, Craft və ya Roam-un Markdown ixracı"
         }
       }
     },

@@ -14,17 +14,19 @@ import (
 )
 
 // A source kept in the trash where it stands goes for good when its 30 days
-// end, or when a person deletes it from the trash for good: the trash's
+// end, or when a person deletes it from the trash for good: it takes the 30
+// days a deletion for good keeps (database_deletion_hold.go), then the trash's
 // retention deletes it with its pages. Its database lets it go first, in the
 // trash's own forms. One whose database keeps another source of its own
-// leaves it as a database of its own in the trash, due at once
+// leaves it as a database of its own in the trash, held
 // (notion_data_source_trash.go); one that was all its
 // database had takes the database with it — an inline database's block goes
-// to the trash of deleted blocks, due at once, and a full-page database's
+// to the trash of deleted blocks, held, and a full-page database's
 // page is deleted for good as a page from the trash is. The trash's runner
 // ends them a few a turn (block_trash_retention_runner.go); one whose page is
 // in the trash or that a legal hold keeps waits, and one that can't go now
-// waits for the runner's next turn.
+// waits for the runner's next turn — the store busy or unavailable ends the
+// turn, which comes back after the busy store's wait.
 
 const databaseSourcesTrashedInPlaceRetiredPerTurn = 4
 
@@ -51,6 +53,12 @@ func retireDatabaseSourcesTrashedInPlace(
 	`).WithContext(ctx).Execute(); err != nil {
 		return false, sql.NullInt64{}, err
 	}
+	// One whose page a legal hold keeps stays in the trash, as every
+	// database there (trashedDatabaseLegalHoldSQL).
+	legal, err := trashedDatabaseLegalHoldSQL(app, "[[container]].[[page_id]]", "[[container]].[[workspace_id]]")
+	if err != nil {
+		return false, sql.NullInt64{}, err
+	}
 	due := []databaseSourceTrashedInPlaceDue{}
 	if err := app.DB().NewQuery(`
 		SELECT [[kept]].[[data_source_id]], [[container]].[[id]] AS [[container_id]], [[container]].[[owner]],
@@ -60,7 +68,7 @@ func retireDatabaseSourcesTrashedInPlace(
 			ON [[container]].[[id]] = [[kept]].[[container_id]] AND [[container]].[[kind]] = 'source'
 		WHERE [[kept]].[[expires_at]] <= {:now}
 			AND ` + databaseSourceTrashedInPlaceSQL("[[kept]].[[data_source_id]]") + `
-			AND NOT ` + legalHoldRetainsPageSQL("[[container]].[[page_id]]", "[[container]].[[workspace_id]]") + `
+			AND NOT ` + legal + `
 		ORDER BY [[kept]].[[expires_at]], [[kept]].[[data_source_id]]
 	`).Bind(dbx.Params{"now": nowMillis}).WithContext(ctx).All(&due); err != nil {
 		return false, sql.NullInt64{}, err
@@ -76,6 +84,10 @@ func retireDatabaseSourcesTrashedInPlace(
 			if ctx.Err() != nil {
 				return false, sql.NullInt64{}, ctx.Err()
 			}
+			// A store busy or unavailable ends the turn, said as a wait, which comes again soon (block_trash_retention_runner.go).
+			if storePassing(err) {
+				return false, sql.NullInt64{}, err
+			}
 			logDurableJobDiagnostic(app, errorCodeJobRunnerFailed, newDiagnosticReference(), source.DataSourceID,
 				"data-source.trash-in-place", "retire", err)
 			continue
@@ -85,14 +97,14 @@ func retireDatabaseSourcesTrashedInPlace(
 		}
 	}
 	next := sql.NullInt64{}
-	err := app.DB().NewQuery(`
+	err = app.DB().NewQuery(`
 		SELECT MIN([[expires_at]]) FROM {{leafen_data_source_trash_in_place}} WHERE [[expires_at]] > {:now}
 	`).Bind(dbx.Params{"now": nowMillis}).WithContext(ctx).Row(&next)
 	return retired == databaseSourcesTrashedInPlaceRetiredPerTurn, next, err
 }
 
 // retireDatabaseSourceTrashedInPlace lets one source's database let it go,
-// due at once; false is one that waits.
+// held; false is one that waits.
 func retireDatabaseSourceTrashedInPlace(
 	ctx context.Context, app core.App, rooms workspaceRoomInvalidator, ygo *pocketBaseYgoPersistence,
 	due databaseSourceTrashedInPlaceDue,
@@ -125,13 +137,24 @@ func retireDatabaseSourceTrashedInPlace(
 	case len(others) > 0:
 		return true, detachDatabaseSourceTrashedInPlace(ctx, ygo, system, due)
 	case isFullPageDatabase(page):
-		if err := trashSourceDatabasePage(app, system, due.PageID); err != nil {
-			return false, err
-		}
 		// Its time in the trash is its source's, already over: it goes as a
-		// page deleted for good from the trash does.
-		hold, _, err := holdPageForPermanentDeletion(app, system, due.PageID,
-			"data-source-trash-retention:"+due.DataSourceID)
+		// page deleted for good from the trash does, its page's hold standing
+		// for one a person's deletion took of the source. Put in the trash and
+		// held in one commit: a page left in the trash unheld — the store busy
+		// between the two — would wait there as one in the trash, 30 days more.
+		hold := storedPageDeletionHold{}
+		err := app.RunInTransaction(func(txApp core.App) error {
+			if err := trashSourceDatabasePage(txApp, system, due.PageID); err != nil {
+				return err
+			}
+			if err := endPageDeletionHold(txApp, due.WorkspaceID, due.DataSourceID); err != nil {
+				return err
+			}
+			var err error
+			hold, _, err = holdPageForPermanentDeletion(txApp, system, due.PageID,
+				"data-source-trash-retention:"+due.DataSourceID)
+			return err
+		})
 		if err != nil {
 			return false, err
 		}
@@ -151,7 +174,7 @@ func retireDatabaseSourceTrashedInPlace(
 			Authorize:             systemPageBodyWrite(system, due.PageID),
 			BeforeApplyOperations: captureRecoverableBlockTrash(due.ContainerID, system.actorID()),
 			AfterApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {
-				return deleteTrashedDatabaseContainerForever(txApp, trashedDatabaseContainer{RootBlockID: due.ContainerID})
+				return holdRetiredSourceDatabase(txApp, due.ContainerID, due.DataSourceID, system.actorID())
 			},
 		},
 	)
@@ -190,8 +213,7 @@ func trashSourceDatabasePage(app core.App, system systemJobSubject, pageID strin
 }
 
 // detachDatabaseSourceTrashedInPlace takes the source out of its database,
-// which keeps its other sources, as a database of its own in the trash, due
-// at once.
+// which keeps its other sources, as a database of its own in the trash, held.
 func detachDatabaseSourceTrashedInPlace(
 	ctx context.Context, ygo *pocketBaseYgoPersistence, system systemJobSubject, due databaseSourceTrashedInPlaceDue,
 ) error {
@@ -245,7 +267,7 @@ func detachDatabaseSourceTrashedInPlace(
 				if err != nil {
 					return err
 				}
-				return deleteTrashedDatabaseContainerForever(txApp, trashedDatabaseContainer{RootBlockID: rootID})
+				return holdRetiredSourceDatabase(txApp, rootID, due.DataSourceID, system.actorID())
 			},
 		},
 	)

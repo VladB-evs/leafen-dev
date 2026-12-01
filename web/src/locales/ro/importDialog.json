@@ -1,6 +1,12 @@
 {
   "title": "Import",
   "close": "Închide importul",
+  "newPageQuestion": {
+    "title": "Îl imporți ca pagină nouă?",
+    "body": "Fișierele nu intră direct într-o pagină a bazei de date, așa că sunt importate ca pagină nouă.",
+    "yes": "Da, continuă",
+    "here": "Importă aici"
+  },
   "navAria": "Surse de import",
   "file": "Fișier",
   "notion": "Notion",
@@ -599,6 +605,10 @@
     "scanBlocks": "{{blocks}} blocuri",
     "scanContinues": "Poți închide această fereastră. Leafen continuă să citească Notion; deschide-o din nou ca să vezi ce se mută.",
     "scanFailed": "Citirea din Notion s-a oprit. Verifică conexiunea și pornește din nou.",
+    "stopScan": "Oprește scanarea",
+    "scanStopped": "Ați oprit scanarea.",
+    "scanStoppedLead": "Pentru a muta doar unele pagini sau baze de date, întoarceți-vă și selectați-le: căutarea le găsește oricât de adânc ar fi, iar scanarea le citește doar pe acelea.",
+    "scanStoppedAgent": "Spuneți agentului ce pagini sau baze de date să mute: acesta pornește din nou doar cu acelea, iar scanarea le citește doar pe ele.",
     "reading": "Se citește schița…",
     "draftTitle": "Import ca atare",
     "draftLead": "Totul este importat exact ca în Notion. Verifică ce se mută și unde ajunge.",
@@ -911,6 +921,7 @@
     "findMore": "Aplicații care se mută din alte instrumente",
     "findFirst": "Aplicații care se mută din instrumente precum Obsidian",
     "scanning": "Se citește pachetul {{name}}…",
+    "scanContinues": "Puteți închide această fereastră. Leafen continuă să citească pachetul {{name}}; redeschideți-o ca să vedeți ce se mută.",
     "scanFailed": "Citirea pachetului s-a oprit. Trimite-l din nou din aplicație.",
     "draftLead": "Mută totul așa cum a venit din {{name}}. Verifică ce se mută și unde ajunge.",
     "filesSkipped_one": "{{count}} fișier nu a putut fi mutat.",
@@ -921,6 +932,16 @@
     "phaseCopying_few": "se copiază {{count}} fișiere din {{name}}",
     "phaseCopying_other": "se copiază {{count}} fișiere din {{name}}",
     "phaseChangesLater": "Totul din ultima mutare încheiată ({{time}}) este aici; când citirea se termină, se modifică doar ce s-a schimbat în {{name}}.",
+    "phaseVerifying": "Se verifică față de {{name}}…",
+    "retryGoesOn": "Reîncercarea continuă de la acest pas, iar nimic dinaintea lui nu mai este citit din {{name}}.",
+    "canceledLead": "Ce s-a creat până acum nu apare în spațiul de lucru. Dacă importați din nou, {{name}} este recitit de la început, iar ce s-a mutat deja nu este creat a doua oară.",
+    "canceledAgainLead": "Ce au mutat rulările anterioare rămâne în spațiul de lucru. Paginile și blocurile pe care această rulare le-a asociat deja cu {{name}} rămân așa cum le-a modificat, iar paginile pe care le crea nu apar. Dacă importați din nou, {{name}} este recitit de la început, iar ce s-a mutat deja nu este creat a doua oară.",
+    "stages": {
+      "read": "citirea {{name}}",
+      "rerun": "plasarea și eliminarea blocurilor mutate sau șterse în {{name}}",
+      "verify": "verificarea față de {{name}}",
+      "finish": "finalizarea șabloanelor și a istoricului rândurilor"
+    },
     "failure": {
       "file": "Un fișier din {{name}} nu a putut fi copiat. Încearcă din nou; dacă eșuează în continuare, omite fișierul și trimite-l din nou din aplicație.",
       "people": "Potrivirea persoanelor din {{name}} cu membrii s-a oprit. Încearcă din nou din Setări → Import."

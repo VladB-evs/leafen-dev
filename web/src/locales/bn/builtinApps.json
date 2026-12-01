@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "ইমপোর্ট টুলবক্স",
-    "description": "অন্য টুলের স্পেস ও নোট মাইগ্রেশন পরিকল্পনা ও প্রতিবেদনের মাধ্যমে Leafen-এ স্থানান্তর করে: Confluence, Evernote, Logseq, SiYuan ও Markdown এক্সপোর্ট।",
+    "description": "অন্য টুল থেকে স্পেস ও নোট মাইগ্রেশনের পরিকল্পনা ও রিপোর্টের মাধ্যমে Leafen-এ স্থানান্তর করে: Confluence, Evernote, Logseq, SiYuan, Obsidian ভল্ট এবং Markdown এক্সপোর্ট।",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown টুল",
-          "description": "বিয়ার, জপলিন, ক্রাফট বা রোমের Markdown এক্সপোর্ট"
+          "description": "একটি Obsidian ভল্ট, বা Bear, Joplin, Craft বা Roam-এর Markdown এক্সপোর্ট"
         }
       }
     },

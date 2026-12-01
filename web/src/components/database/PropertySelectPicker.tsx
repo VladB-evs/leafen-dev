@@ -128,7 +128,7 @@ export function PropertySelectPicker({
     updateOptions(sortedOptions([...options, opt], optionSortOf(prop.config)));
     toggle(opt.id);
     setQ("");
-    setNewColor(newOptionColor());
+    setNewColor(newOptionColor([...options, opt]));
   }
   // The property's settings with these options, as they are saved.
   const optionsConfig = (next: SelectOption[], patch: Record<string, unknown> = {}) => prop.type === "status"

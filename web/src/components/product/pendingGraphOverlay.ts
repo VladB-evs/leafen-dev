@@ -3,6 +3,7 @@ import { editorDescendantIds, removeEditorBlocks } from "@/components/editor/edi
 import { rowAsShown } from "@/lib/rowPlaceKept";
 import { propertyAsShown } from "@/lib/propertyBase";
 import { withDeletedDatabaseSourcesMarked } from "@/lib/deletedDatabaseSources";
+import { withoutDeletedProperties } from "@/lib/databaseDeletedProperties";
 
 function upsert<Item extends { id: string }>(items: readonly Item[], item: Item): Item[] {
   const index = items.findIndex((candidate) => candidate.id === item.id);
@@ -185,7 +186,8 @@ function overlayOne(graph: ContentGraph, operation: GraphOperation, placing: Pla
     case "upsertProperty":
       return { ...graph, properties: upsert(graph.properties, propertyAsShown(operation.property)) };
     case "deleteProperty":
-      return { ...graph, properties: without(graph.properties, operation.propertyDeletion.id) };
+      // With the other of a Verification's pair, which its deletion takes along.
+      return { ...graph, properties: withoutDeletedProperties(graph.properties, [operation.propertyDeletion.id]) };
     case "upsertRow":
       return { ...graph, rows: upsertRow(graph.rows, operation.row) };
     case "deleteRow":

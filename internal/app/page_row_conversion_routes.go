@@ -105,6 +105,10 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPageIn(event *core.RequestEven
 	if !ok {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
+	// A database row's page goes into another database as its row moves (page_row_path_requests.go).
+	if answered, err := answeredOnItsRowRoute(event, itemIntoDatabase); answered {
+		return err
+	}
 	pageID := strings.TrimSpace(event.Request.PathValue("pageId"))
 	input := databaseRowPageFromPageInput{}
 	if pageID == "" || event.BindBody(&input) != nil {

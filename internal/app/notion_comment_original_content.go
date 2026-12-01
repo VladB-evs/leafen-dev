@@ -32,6 +32,8 @@ type notionCommentOriginals struct {
 	documents   map[string]*crdt.Doc
 	captions    map[string]*commentCaptionMarks
 	discussions map[string]bool
+	// names are the names discussions go out under (describe).
+	names map[string]string
 }
 
 // deleted is whether the discussion a comment is in lost what it was left

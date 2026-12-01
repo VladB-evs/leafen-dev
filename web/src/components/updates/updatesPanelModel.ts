@@ -1,12 +1,10 @@
 import type {
   CommentActorProfile,
-  NotificationActivityInput,
   NotificationInboxRecord,
 } from "@/commentWire.generated";
-import { pageHref } from "@/lib/navigation";
 import { LEAFEN_ANONYMOUS_USER_ID, LEAFEN_SYSTEM_USER_ID, personAvatarValue, personName } from "@/lib/peopleDirectory";
 import type { Page } from "@/types";
-import { outOfTrashIn, pageMapOf } from "@/lib/pageIndex";
+import { pageMapOf } from "@/lib/pageIndex";
 
 /**
  * What the inbox lists, as Notion's inbox filter's "상태": the personal
@@ -50,9 +48,6 @@ export function storeInboxFilter(userId: string, filter: InboxFilter) {
     // Without storage the filter lasts while the inbox is open.
   }
 }
-
-// How many of the most recently edited pages one sync of page edits names.
-const PAGE_EDIT_SYNC_LIMIT = 40;
 
 export type NotificationActivity = {
   at: number;
@@ -128,27 +123,6 @@ export function actorProfilesById(profiles: CommentActorProfile[]): Record<strin
     byId[userId] ??= { userId, displayName: personName(userId), avatar: personAvatarValue(userId), revision: 0 };
   }
   return byId;
-}
-
-/** Pages others edited, out of the trash and from under any page in it (outOfTrashIn), latest first. */
-export function buildPageEditActivityInputs(pages: Page[], userId: string) {
-  const outOfTrash = outOfTrashIn(pages);
-  return pages
-    .filter((page) => outOfTrash(page) && page.lastEditedBy !== userId)
-    .map((page) => ({ page, at: timestamp(page.updatedAt) }))
-    .filter(({ at, page }) => at > 0 && Boolean(page.lastEditedBy))
-    .sort((left, right) => right.at - left.at || right.page.id.localeCompare(left.page.id))
-    .slice(0, PAGE_EDIT_SYNC_LIMIT)
-    .map<NotificationActivityInput>(({ page, at }) => ({
-      activityKey: `page:${page.id}:${at}`,
-      kind: "page_edit",
-      pageId: page.id,
-      actorId: page.lastEditedBy,
-      title: page.title,
-      preview: "",
-      target: pageHref(page.id),
-      occurredAt: new Date(at).toISOString(),
-    }));
 }
 
 /**

@@ -1,5 +1,9 @@
 {
   "inlineDatabasePlaceholder": "Новая база данных",
   "sourcesAnd": " и ",
+  "sourcesMore_one": "{{names}} и ещё {{count}}",
+  "sourcesMore_few": "{{names}} и ещё {{count}}",
+  "sourcesMore_many": "{{names}} и ещё {{count}}",
+  "sourcesMore_other": "{{names}} и ещё {{count}}",
   "dashboardTitle": "Новый дашборд"
 }

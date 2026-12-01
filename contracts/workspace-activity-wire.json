@@ -248,6 +248,14 @@
           "goType": "[]workspaceActivityPermission",
           "tsType": "WorkspaceActivityPermission[]",
           "optional": true
+        },
+        {
+          "goName": "Times",
+          "jsonName": "times",
+          "goType": "[]int64",
+          "tsType": "number[]",
+          "optional": true,
+          "description": "When a database's own changes in the update were, in milliseconds, the last of each minute, oldest first: its own history lists a version at each, as a page's history lists a page's by the minute."
         }
       ]
     },

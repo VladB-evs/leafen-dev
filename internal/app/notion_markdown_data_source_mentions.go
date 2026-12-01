@@ -34,7 +34,9 @@ func notionMarkdownDataSource(span graphTextSpan) (string, bool) {
 // holding it. A mention of a data source in the trash is its database's as
 // any (seen 2026-11-13: Notion's keeps a data source mention of one in the
 // trash, written before it went there or after;
-// authorizeNotionDatabaseMentionTarget).
+// authorizeNotionDatabaseMentionTarget); one of a database deleted for good
+// from the trash, in its 30 days, by any form the trash kept it in, is none
+// (database_mention_held.go).
 func dataSourceDatabase(app core.App, workspaceID, dataSourceID string) (string, string, bool, error) {
 	found := []struct {
 		ID      string `db:"id"`
@@ -53,10 +55,12 @@ func dataSourceDatabase(app core.App, workspaceID, dataSourceID string) (string,
 		-- which keeps no statistics, reads the workspace's every container.
 		WHERE +[[container]].[[workspace_id]] = {:workspaceId} AND [[container]].[[kind]] = 'source'
 			AND [[membership]].[[source_container_id]] = '' AND [[membership]].[[data_source_id]] = {:dataSourceId}
+			AND NOT ` + dataSourceHeldSQL("{:dataSourceId}") + `
 		UNION ALL
 		SELECT [[deleted]].[[block_id]], [[deleted]].[[page_id]], 1 AS [[trashed]]
 		FROM {{leafen_deleted_databases}} AS [[deleted]], json_each([[deleted]].[[data_source_ids]]) AS [[member]]
 		WHERE [[deleted]].[[workspace_id]] = {:workspaceId} AND [[member]].[[value]] = {:dataSourceId}
+			AND NOT ` + dataSourceHeldSQL("{:dataSourceId}") + `
 		ORDER BY 3, 1
 		LIMIT 1
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "dataSourceId": dataSourceID}).All(&found); err != nil {

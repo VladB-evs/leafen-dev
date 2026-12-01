@@ -161,6 +161,11 @@ func primeRecordsRemembered(app core.App, collection string, ids []string) error
 		for _, record := range records {
 			memo[recordMemoKey{collection: collection, id: record.Id}] = accessMemoEntry{value: record}
 		}
+		// Whether each page is gone since is read for them together
+		// (page_life.go).
+		if collection == pagesCollection {
+			rememberPagesReadTogether(memo, records)
+		}
 	}
 	return nil
 }

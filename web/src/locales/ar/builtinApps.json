@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "أدوات الاستيراد",
-    "description": "ينقل المساحات والملاحظات من أدوات أخرى إلى Leafen عبر خطة الترحيل وتقريره: Confluence وEvernote وLogseq وSiYuan وعمليات تصدير Markdown.",
+    "description": "ينقل المساحات والملاحظات من أدوات أخرى إلى Leafen عبر خطة الترحيل وتقريره: Confluence وEvernote وLogseq وSiYuan ومخازن Obsidian وصادرات Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "أدوات Markdown",
-          "description": "تصدير Markdown من Bear أو Joplin أو Craft أو Roam"
+          "description": "خزنة Obsidian، أو تصدير Markdown من Bear أو Joplin أو Craft أو Roam"
         }
       }
     },

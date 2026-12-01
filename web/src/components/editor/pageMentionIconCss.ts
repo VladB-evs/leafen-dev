@@ -2,6 +2,8 @@ import { builtInIcon, nativeIconColorVars } from "@/components/page/nativeIcons"
 import { TRASH_MARK, TRASH_MARK_BACKGROUND, TRASH_MARK_COLOR } from "./trashMark";
 import { nativeIconMarkup } from "@/components/page/nativeIconDrawing";
 import type { Page } from "@/types";
+import { verifiedMentionRule } from "@/components/page/PageNameVerifiedMark";
+import { isPageVerified } from "@/lib/pageVerification";
 
 // The most pages whose icon shows beside their mentions; past it a mention
 // shows the plain page glyph.
@@ -14,7 +16,8 @@ const DATABASE_ICON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 const LINED_PAGE_ICON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M4.5 2.5h5l3 3v8h-8z'/%3E%3Cpath d='M9.5 2.5v3h3'/%3E%3Cpath d='M6.5 9h3.5M6.5 11h3.5' stroke-linecap='round'/%3E%3C/svg%3E")`;
 
 export type MentionIconPage = Pick<Page, "id" | "icon" | "iconType" | "inTrash" | "workspaceId">
-  & Partial<Pick<Page, "title" | "titleSpans" | "kind" | "hasContent" | "viewBlock" | "sourceTitles" | "untitledName">> & { notionIcon?: unknown };
+  & Partial<Pick<Page, "title" | "titleSpans" | "kind" | "hasContent" | "viewBlock" | "sourceTitles" | "untitledName"
+    | "verifiedAt" | "verificationExpiresAt">> & { notionIcon?: unknown };
 
 /** Text as a CSS string made only of escapes, so no icon can end its rule. */
 function cssString(value: string) {
@@ -85,9 +88,10 @@ function emojiIconRule(selector: string, emoji: string) {
 
 /**
  * The rules that draw each page's emoji or built-in icon before its
- * mentions. A mention is text in the page's body, so its icon comes from the
- * page it names and follows that page's icon rather than being stored in the
- * text.
+ * mentions, and a verified page's blue mark after them, as Notion's
+ * (PageNameVerifiedMark; a mention of a block of it is the block's). A
+ * mention is text in the page's body, so its icon comes from the page it
+ * names and follows that page's icon rather than being stored in the text.
  */
 export function pageMentionIconCss(pages: readonly MentionIconPage[], trashedLabel = "") {
   const rules: string[] = [];
@@ -97,6 +101,10 @@ export function pageMentionIconCss(pages: readonly MentionIconPage[], trashedLab
     if (page.inTrash) {
       if (trashedLabel) rules.push(trashedMentionRule(page.id, trashedLabel));
       continue;
+    }
+    if (isPageVerified(page)) {
+      rules.push(verifiedMentionRule(`:root :is(a[data-mention="page"], span[data-mention="page"][href])[data-page-id="${page.id}"][data-page-id]`
+        + ":not([data-mention-block-id])"));
     }
     if (page.iconType === "emoji" && page.icon) {
       rules.push(emojiIconRule(mentionSelector(page.id), page.icon));

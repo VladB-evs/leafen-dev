@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { onSignedOutResponse } from "@/lib/signedOutResponse";
-import { markSignedOutByServer } from "@/lib/signOutMarks";
+import { markEndedByServer, type SessionEndedBy } from "@/lib/signOutMarks";
 import { clearSessionIfCurrent, followSessionRenewals, followStoredSession, loadSession } from "@/lib/authSessionStore";
 import { api } from "@/api";
 import { authErrorCodes, type PasskeyCapability, type PasskeyLoginFinishInput } from "@/authWire.generated";
@@ -28,7 +28,7 @@ export function PasskeyBrowserPage({ initialSession }: { initialSession: Session
   const heldSession = useRef(session);
   heldSession.current = session;
   // The server ended the sign-in kept here, which the sign-in screen says, as the app's does (App.tsx).
-  const [ended, setEnded] = useState(false);
+  const [ended, setEnded] = useState<SessionEndedBy>(false);
   const [capability, setCapability] = useState<PasskeyCapability | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -50,11 +50,11 @@ export function PasskeyBrowserPage({ initialSession }: { initialSession: Session
     if (!managing || !session) return;
     return onSignedOutResponse((token) => { void (async () => {
       if (token !== session.token) return;
-      markSignedOutByServer(session);
+      const how = await markEndedByServer(session);
       await clearSessionIfCurrent(session, true);
       if (heldSession.current?.token !== session.token) return;
       const replacement = loadSession();
-      setEnded(!replacement);
+      setEnded(replacement ? false : how);
       setSession(replacement);
     })().catch(() => { if (heldSession.current?.token === session.token) { setEnded(true); setSession(null); } }); });
   }, [managing, session]);
@@ -103,10 +103,20 @@ export function PasskeyBrowserPage({ initialSession }: { initialSession: Session
   }} />;
   return <main className={styles.screen}><section ref={panel} className={styles.panel} aria-busy={busy}>
     <h1>Leafen</h1>
-    {managing && session ? <><p>{session.user.email || session.user.name}</p><AccountPasskeysSection session={session} /><button className={styles.secondary} disabled={busy} onClick={() => void done()}>{t("authGate:backToThisDevice")}</button></>
+    {managing && session ?
+      <>
+        <p>{session.user.email || session.user.name}</p>
+        <AccountPasskeysSection session={session} />
+        <button className={styles.secondary} disabled={busy} onClick={() => void done()}>{t("authGate:backToThisDevice")}</button>
+      </>
       : <><h2>{t("continueWithPasskey")}</h2><p>{t("passkeysDescription")}</p>
         {capacity ? <div className={styles.notice}><p>{t("authGate:sessionCapacityBody")}</p><button className={styles.primary} disabled={busy} onClick={() => void signIn(true)}>{t("authGate:replaceOldestSession")}</button></div>
-          : <button className={styles.primary} disabled={busy || !capability?.available || capability.origin !== window.location.origin || !browserPasskeysAvailable()} onClick={() => void signIn()}>{t("continueWithPasskey")}</button>}
+          : <button className={styles.primary}
+            disabled={busy || !capability?.available || capability.origin !== window.location.origin ||
+              !browserPasskeysAvailable()}
+            onClick={() => void signIn()}>
+          {t("continueWithPasskey")}
+          </button>}
         {capability && !capability.available ? <p>{t(passkeyUnavailableKey(capability))}</p> : null}
         {capability?.available && (capability.origin !== window.location.origin || !browserPasskeysAvailable()) ? <p>{t("passkeyDeviceUnsupported")}</p> : null}
         {busy ? <button className={styles.secondary} onClick={() => { abort.current?.abort(); setError(t("passkeyCancelled")); }}>{t("managedUsersCancel")}</button> : null}

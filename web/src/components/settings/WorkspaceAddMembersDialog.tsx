@@ -157,7 +157,9 @@ export function WorkspaceAddMembersDialog({
     const here = new Set([...members.map((member) => member.email.toLowerCase()), ...invitations.map((invitation) => invitation.email)]);
     // The one inviting is not offered, as Notion's (twice 2026-11-22: the owner's name and address found no one).
     const people: Suggestion[] = [
-      ...members.filter((member) => member.userId !== session.user.id).map((member) => ({ key: `member:${member.userId}`, label: withPersonDistinction(member.userId, member.displayName || member.email), email: member.email.toLowerCase(),
+      ...members.filter((member) => member.userId !== session.user.id).map((member) =>
+        ({ key: `member:${member.userId}`, label: withPersonDistinction(member.userId, member.displayName || member.email),
+          email: member.email.toLowerCase(),
         userId: member.userId, avatar: member.avatar, here: true })),
       ...invitations.map((invitation) => ({ key: `invitation:${invitation.email}`, label: invitation.email, email: invitation.email, here: true })),
       ...guests.filter((guest) => guest.email && !here.has(guest.email.toLowerCase())).map((guest) => ({

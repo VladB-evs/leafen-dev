@@ -64,7 +64,6 @@
     "defaultRequired": "Nafasi ya kazi lazima ibakie na angalau nafasi moja ya timu chaguo-msingi.",
     "conflict": "Nafasi ya timu ilibadilika katika kipindi hicho. Iangalie na ujaribu tena."
   },
-  "defaultMembers": "Kila mtu katika nafasi ya kazi yuko katika nafasi yake ya timu chaguo-msingi, kwa hivyo hakuna anayeweza kuondolewa kutoka humo.",
   "memberList": {
     "search": "Tafuta wanachama",
     "add": "Ongeza wanachama",
@@ -75,6 +74,15 @@
     "memberRole": "Mwanachama wa nafasi ya timu",
     "memberRoleDescription": "Hufungua kurasa za nafasi ya timu lakini hawezi kubadilisha mipangilio yake.",
     "remove": "Ondoa",
+    "removeDefault": "Wanachama hawawezi kuondolewa kutoka kwenye nafasi ya timu chaguo-msingi.",
+    "demoteOnlyOwner": "Mfanye mtu mwingine kuwa mmiliki kabla ya kujishusha hadi kuwa mwanachama.",
+    "pageRole": "Ufikiaji wa ukurasa",
+    "pageRoleTip": "Hubainisha kile mtu huyu anaweza kufanya kwenye kila ukurasa wa nafasi ya timu.",
+    "pageRoleMenu": "Ufikiaji wake wa ukurasa",
+    "pageRoleDefault": "Chaguo-msingi",
+    "pageRoleBelow": "Hakuna mwanachama anayeweza kupata ufikiaji mdogo kuliko wanachama wa nafasi ya timu. Punguza kwanza ufikiaji wa wanachama ili kutoa hii.",
+    "customRole": "Maalum",
+    "pageRoleQuestion": "Ungependa kubadilisha ufikiaji wa {{name}} kwenye kurasa za nafasi ya timu?",
     "removeQuestion": "Ungependa kumwondoa {{name}} kutoka {{teamspace}}?",
     "removeQuestionDetail": "Kurasa zilizo katika nafasi ya timu ambazo mipangilio yake ya kushiriki imetenganishwa hubaki na mipangilio yao wenyewe.",
     "dropOwnConfirm": "Acha kuwa mmiliki wa nafasi hii ya timu? Baada ya hapo hutaweza kuhariri mipangilio au ruhusa zake.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Ruhusu kila mwanachama wa nafasi ya kazi kuunda nafasi za timu?",
     "confirm": "Thibitisha"
   },
+  "pageRoleRaise": "Kuongeza ufikiaji wa wanachama kutaondoa ufikiaji tofauti wa wanachama wanaopitwa. Uendelee?",
   "roleRows": {
     "owner": "Wamiliki wa nafasi ya timu",
     "member": "Wanachama wa nafasi ya timu",

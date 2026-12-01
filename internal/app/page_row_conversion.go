@@ -257,8 +257,9 @@ type pageToDatabaseRowRequest struct {
 	ContainerPageID string
 	// First puts the row before the source's first row, as a block moved
 	// into the database is put; a page moved in goes after its last row,
-	// as in Notion (seen 2026-11-10).
-	First bool
+	// as in Notion (seen 2026-11-10). Imported is the page an import of the
+	// mover's made to be the row, judged by the database (authorizePageToBeRow).
+	First, Imported bool
 	// Position, when given, is the place among its rows the page takes back,
 	// as a cut row's paste taken back by ⌘Z (page_row_into_database_place.go).
 	Position string
@@ -273,8 +274,7 @@ type pageToDatabaseRowRequest struct {
 func (p *pocketBaseYgoPersistence) convertPageToDatabaseRow(
 	ctx context.Context, request pageToDatabaseRowRequest,
 ) (graphMutationReceipt, error) {
-	var page pageAuthorization
-	var container pageAuthorization
+	var page, container pageAuthorization
 	return p.applyContentGraphMutationContext(ctx, request.PrincipalID, request.ContainerPageID,
 		graphMutationInput{MutationID: request.MutationID},
 		contentGraphMutationHooks{
@@ -288,7 +288,7 @@ func (p *pocketBaseYgoPersistence) convertPageToDatabaseRow(
 				if converted, err := pageRecordConverted(txApp, request.PageID, request.DataSourceID, request.DataSourceID); err != nil || converted {
 					return container, err
 				}
-				if page, err = authorizePage(txApp, request.PrincipalID, request.PageID, permissionWorkspaceWrite); err != nil {
+				if page, err = authorizePageToBeRow(txApp, request, container); err != nil {
 					return pageAuthorization{}, err
 				}
 				return container, nil
@@ -465,23 +465,6 @@ func pageRecordConverted(app core.App, recordID, dataSourceID, parentID string) 
 		WHERE [[id]] = {:id} AND [[data_source_id]] = {:sourceId} AND [[parent_id]] = {:parentId}
 	`).Bind(dbx.Params{"id": recordID, "sourceId": dataSourceID, "parentId": parentID}).Row(&found)
 	return found == 1, err
-}
-
-// pageAncestryIncludes reports whether ancestorID is pageID or above it,
-// through database pages to the pages holding their databases.
-func pageAncestryIncludes(app core.App, pageID, ancestorID string) (bool, error) {
-	var found int
-	err := app.DB().NewQuery(`
-		WITH RECURSIVE [[chain]] ([[id]]) AS (
-			SELECT {:pageId}
-			UNION
-			SELECT ` + pageAncestryParentSQL("[[page]]") + `
-			FROM {{leafen_pages}} AS [[page]] JOIN [[chain]] ON [[page]].[[id]] = [[chain]].[[id]]
-			WHERE [[chain]].[[id]] != ''
-		)
-		SELECT COUNT(*) FROM [[chain]] WHERE [[id]] = {:ancestorId}
-	`).Bind(dbx.Params{"pageId": pageID, "ancestorId": ancestorID}).Row(&found)
-	return found > 0, err
 }
 
 func requireOneAffected(result sql.Result, err error) error {

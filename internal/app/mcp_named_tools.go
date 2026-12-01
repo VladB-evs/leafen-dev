@@ -80,8 +80,8 @@ func mcpRunNamedTool(ctx context.Context, next mcp.MethodHandler, call *mcp.Call
 	// (native_operation_lookup.go).
 	if err != nil && strings.Contains(err.Error(), "unknown tool") {
 		shaped := nativeOperationResult{Status: 404, Text: nativeOperationNotATool(tool)}
-		data, _ := json.Marshal(shaped)
-		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(data)}}, StructuredContent: shaped, IsError: true}, nil
+		data, _ := mcpFetchJSON(shaped)
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: data}}, StructuredContent: shaped, IsError: true}, nil
 	}
 	if err != nil {
 		return result, err

@@ -242,7 +242,9 @@ func mcpPageAddress(app core.App, authority mcpAuthority, pageID string) string 
 const mcpTemplateAddressParam = "tp"
 
 // mcpFetchJSON writes JSON as Notion's fetch text does: without escaping
-// <, > and &, object keys in order.
+// <, > and &, object keys in order. Every MCP answer's JSON text is written
+// by it — answers and refusals alike — so what an agent gave reads back as
+// it wrote it.
 func mcpFetchJSON(value any) (string, error) {
 	var buffer bytes.Buffer
 	encoder := json.NewEncoder(&buffer)

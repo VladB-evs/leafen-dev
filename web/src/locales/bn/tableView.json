@@ -148,6 +148,8 @@
   "selectAllRows": "সব সারি নির্বাচন করুন",
   "moveSelectedToTrash": "ট্র্যাশে সরান",
   "deletePropertyConfirm": "{{database}} থেকে এই প্রপার্টিটি মুছে ফেলবেন? এটি প্রতিটি ভিউ থেকে অদৃশ্য হয়ে যাবে।",
+  "deleteVerificationPairConfirm": "{{database}} থেকে এই প্রপার্টিটি মুছে ফেলবেন? এর জোড়া {{other}}ও সঙ্গে চলে যাবে।",
+  "deleteVerificationPairAction": "দুটোই মুছুন",
   "deleteRelatedPropertyBoth": "সম্পর্কিত প্রপার্টি মুছুন",
   "deleteRelatedPropertyBothDetail": "{{database}}-এর সংশ্লিষ্ট প্রপার্টিও মুছে যাবে।",
   "deleteRelatedPropertyOnly": "শুধু এই প্রপার্টি মুছুন",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "প্রতি ডেটাবেসে কেবল একটি আইডি প্রপার্টি রাখা যায়"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "উইকিতে ID প্রপার্টি রাখা যায় না"
   }
 }

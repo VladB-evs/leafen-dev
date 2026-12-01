@@ -155,7 +155,7 @@ var userKeyOwnRules = slices.Concat(
 		"POST /account/sessions/without-second-factor/revoke",
 		"POST /account/switcher-keys", "DELETE /account/switcher-keys/{keyId}",
 		"POST /auth/address-handoff/exchange", "POST /auth/app-sign-in/exchange", "POST /auth/device", "POST /auth/administrator-code",
-		"POST /auth/agent-sign-in", "POST /auth/agent-sign-in/poll", "POST /auth/agent-sign-in/cancel",
+		"POST /auth/agent-sign-in", "POST /auth/agent-sign-in/poll", "POST /auth/agent-sign-in/cancel", "POST /auth/agent-sign-in/confirm",
 		"POST /auth/invitation/join", "POST /auth/invitation/take", "POST /auth/login", "POST /auth/register",
 		"POST /auth/mfa/recovery", "POST /auth/mfa/totp",
 		"POST /auth/passkeys/app/exchange", "POST /auth/passkeys/begin", "POST /auth/passkeys/finish",

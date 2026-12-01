@@ -40,6 +40,10 @@ func startPageDuplication(event *core.RequestEvent) error {
 	if !ok {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
+	// A database row's copy beside it is its row's (page_row_path_requests.go).
+	if answered, err := answeredOnItsRowRoute(event, itemCopiedBeside); answered {
+		return err
+	}
 	sourcePageID := strings.TrimSpace(event.Request.PathValue("pageId"))
 	input := pageDuplicationInput{}
 	body, err := io.ReadAll(event.Request.Body)

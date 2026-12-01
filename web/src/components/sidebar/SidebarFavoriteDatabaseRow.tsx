@@ -327,7 +327,14 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
         data-favorite-database={depth === 0 ? database.containerId : undefined} data-tree-database={database.containerId}
         style={{ paddingInlineStart: rowIndent }} tabIndex={0} onMouseEnter={access.approach} onFocus={access.approach}
         onContextMenu={(event) => onRowContextMenu(event, setMenu)}
-        onClick={(event) => { if (renaming === null) { if (event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener"); else pushRoute(event.altKey ? inlineDatabasePeekHref(database.pageId, database.containerId, "side", openingViewId()) : href); } }}
+        onClick={(event) => {
+          if (renaming === null) {
+            if (event.metaKey ||
+              event.ctrlKey) window.open(href, "_blank",
+                "noopener"); else pushRoute(event.altKey ?
+                  inlineDatabasePeekHref(database.pageId, database.containerId, "side", openingViewId()) : href);
+          }
+        }}
         onKeyDown={(event) => onTreeRowKeyDown(event, {
           open: (newTab) => (newTab ? window.open(href, "_blank", "noopener") : pushRoute(href)),
           expanded, setExpanded, menu: () => moreRef.current?.click(),

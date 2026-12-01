@@ -97,12 +97,18 @@ func trashDatabaseProperty(app core.App, target databasePropertyTrashTarget, act
 		return err
 	}
 	// A property of the dependency pair takes the other with it and turns
-	// dependencies off (database_property_trash_pairs.go).
+	// dependencies off (database_property_trash_pairs.go); a Verification
+	// takes its Owner, and an Owner its Verification
+	// (database_verification_pair.go).
 	partner, err := databaseDependencyPartnerOn(app, target.DataSourceID, target.ID)
 	if err != nil {
 		return err
 	}
-	for _, propertyID := range []string{target.ID, partner} {
+	verificationPartner, err := verificationPartnerTaken(app, target, actorID)
+	if err != nil {
+		return err
+	}
+	for _, propertyID := range []string{target.ID, partner, verificationPartner} {
 		if propertyID == "" {
 			continue
 		}
@@ -127,6 +133,14 @@ func trashDatabaseProperty(app core.App, target databasePropertyTrashTarget, act
 // restoreDatabaseProperty brings a deleted property back, with the other of
 // its relation pair when the two were deleted together.
 func restoreDatabaseProperty(app core.App, target databasePropertyTrashTarget) error {
+	return restoreDatabasePropertyWith(app, target, false)
+}
+
+// restoreDatabasePropertyWith restores a deleted property; undoing its
+// deletion (together) brings back the other of its Verification and Owner
+// pair the deletion took along too, as restoring it alone from Deleted
+// properties doesn't (database_verification_pair.go).
+func restoreDatabasePropertyWith(app core.App, target databasePropertyTrashTarget, together bool) error {
 	if target.DeletedAt == 0 || target.Deleting != 0 {
 		return errDatabaseMutationConflict
 	}
@@ -137,6 +151,15 @@ func restoreDatabaseProperty(app core.App, target databasePropertyTrashTarget) e
 	restored := []databaseRelationPartner{{ID: target.ID, DataSourceID: target.DataSourceID, PageID: target.PageID}}
 	if paired {
 		restored = append(restored, partner)
+	}
+	if together {
+		other, err := verificationPartnerDeletedWith(app, target)
+		if err != nil {
+			return err
+		}
+		if other != "" {
+			restored = append(restored, databaseRelationPartner{ID: other, DataSourceID: target.DataSourceID, PageID: target.PageID})
+		}
 	}
 	for _, property := range restored {
 		if _, err := app.DB().NewQuery(`

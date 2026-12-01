@@ -116,6 +116,9 @@ type setupFacts struct {
 	// At the agents step, the question an agent asks before connecting
 	// itself (agent_connect_first_run.go).
 	AgentAsk string `json:"agentAsk,omitempty"`
+	// With it, where the server runs in a container, the line Claude Code
+	// runs outside it on the person's yes (setupClaudeCodeLine).
+	AgentClaudeCodeLine string `json:"agentClaudeCodeLine,omitempty"`
 	// While no administrator has the server open, the one-time code its log
 	// shows them and when it ends (administrator_sign_in_code.go).
 	AdministratorCode      string `json:"administratorCode,omitempty"`
@@ -381,22 +384,29 @@ func (keeper *setupKeeper) facts(app core.App, state setupState) setupFacts {
 	}
 	facts.Agents, facts.Window = setupAgentNames(app, owner), personWindowFor(app, owner, owner)
 	if facts.Configured && len(facts.Agents) == 0 && slices.Contains(facts.StepsLeft, "agents") {
-		facts.AgentAsk = setupAgentAsk(app, owner)
+		facts.AgentAsk, facts.AgentClaudeCodeLine = setupAgentAsk(app, owner), setupClaudeCodeLine(app, owner)
 	}
 	// dropped read: a status's words only; unread, the start isn't offered in it
 	if workspaces, err := userKeyPersonWorkspaces(app, owner); err == nil {
 		facts.StartOffered = agentStartOffered(app, workspaces)
 	}
+	// Notion's connections and moves alone: another tool's bundle moves
+	// through a connection of its own (notion_bundle_sources.go), which is
+	// not Notion's (bundle_source_words.go).
 	// dropped read: a command's status only; unread, it counts none.
-	_, _ = queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_notion_import_connections}} WHERE [[owner]] = {:owner} AND [[active]] = 1`).
+	_, _ = queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_notion_import_connections}} AS [[connection]]
+		WHERE [[connection]].[[owner]] = {:owner} AND [[connection]].[[active]] = 1 AND NOT EXISTS (SELECT 1
+			FROM {{leafen_bundle_import_sources}} AS [[bundle]] WHERE [[bundle]].[[connection_id]] = [[connection]].[[id]])`).
 		Bind(dbx.Params{"owner": owner}), &facts.NotionConnections)
 	migration := struct {
 		Status   string `db:"status"`
 		RunState string `db:"run_state"`
 	}{}
 	if app.DB().NewQuery(`
-		SELECT [[status]], [[run_state]] FROM {{leafen_notion_migrations}}
-		WHERE [[owner]] = {:owner} ORDER BY [[updated_at]] DESC LIMIT 1
+		SELECT [[migration]].[[status]], [[migration]].[[run_state]] FROM {{leafen_notion_migrations}} AS [[migration]]
+		WHERE [[migration]].[[owner]] = {:owner} AND NOT EXISTS (SELECT 1 FROM {{leafen_bundle_import_sources}} AS [[bundle]]
+			WHERE [[bundle]].[[connection_id]] = [[migration]].[[connection_id]])
+		ORDER BY [[migration]].[[updated_at]] DESC LIMIT 1
 	`).Bind(dbx.Params{"owner": owner}).One(&migration) == nil {
 		facts.NotionMigration = migration.Status
 		if migration.RunState != "" {

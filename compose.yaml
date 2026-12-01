@@ -9,14 +9,17 @@
 # "leafen-data" volume, and the backups written to /backups in the
 # "leafen-backups" volume beside it (docs/self-hosting.md, "Backup").
 # LEAFEN_IMAGE names another image or a release's tag
-# (ghcr.io/leafen-org/leafen:0.7.0), LEAFEN_PORT the port it is served on.
+# (ghcr.io/leafen-org/leafen:0.7.1), LEAFEN_PORT the port it is served on.
 # Write them in a .env file beside this one, one NAME=value a line: Compose
 # reads it each time, under sudo too, which drops what the shell set. After
 # `docker compose up -d`, `docker compose images` shows the image that runs,
 # and the log's "leafen: build" line its build and the data's schema.
-# The tag is latest by default so that `docker compose pull` brings each new
-# release with nothing to edit, and a NAS's container manager sees it; Leafen
-# keeps a copy of the data before an update changes how it is stored
+# The tag is latest by default, so that a new release needs nothing edited
+# and a NAS's container manager sees it, and Compose asks the registry for
+# the image each time it starts the service (pull_policy below): `docker
+# compose up -d` gives the current release, on a computer that kept an older
+# latest from an earlier install too; a release's tag stays on that release.
+# Leafen keeps a copy of the data before an update changes how it is stored
 # (docs/self-hosting.md, "Docker Compose").
 # To build the image from this source tree instead:
 #
@@ -25,6 +28,9 @@
 services:
   leafen:
     image: ${LEAFEN_IMAGE:-ghcr.io/leafen-org/leafen:latest}
+    # Compose's default keeps any copy of the tag it has, so a latest pulled
+    # for an earlier install would start an old release.
+    pull_policy: always
     restart: unless-stopped
     ports:
       - "${LEAFEN_PORT:-8090}:8090"

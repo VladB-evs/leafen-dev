@@ -22,14 +22,16 @@ import (
 // a block that shows it again (undo, paste or restore) takes it back out.
 // The trash lists them for those who may edit their page, restores one by
 // putting its block back at the end of its page, and deletes one forever
-// with its rows once no other database relates to it. Thirty days after a
-// deletion it is deleted forever the same way; those found without a block
+// with its rows once no other database relates to it, after the 30 days a
+// deletion for good keeps it (database_deletion_hold.go). Thirty days after a
+// deletion it takes those 30 days the same way; those found without a block
 // when the trash arrived wait for the person.
 
 const deletedDatabaseRetention = recoverableBlockTrashRetention
 
-// deletedDatabasesPurgedPerCall bounds the expired databases one call
-// deletes forever, so no request carries the whole backlog.
+// deletedDatabasesPurgedPerCall bounds the expired databases one call takes
+// into their 30 days (holdExpiredDeletedDatabases), so no request carries
+// the whole backlog; the next calls take the rest.
 const deletedDatabasesPurgedPerCall = 4
 
 var errDeletedDatabaseRelated = errors.New(errorCodeDeletedDatabaseRelated)
@@ -98,7 +100,7 @@ func recordDeletedDatabase(app core.App, blockID, actorID string) error {
 	}).Execute(); err != nil {
 		return err
 	}
-	return purgeExpiredDeletedDatabases(app, now.UnixMilli())
+	return holdExpiredDeletedDatabases(app, now.UnixMilli())
 }
 
 // reviveDeletedDatabases takes out of the trash the databases a block shows
@@ -159,16 +161,8 @@ func purgeDeletedDatabase(app core.App, stored storedDeletedDatabase) error {
 	if err := json.Unmarshal([]byte(stored.DataSourceIDs), &members); err != nil {
 		return err
 	}
-	var related int
-	if err := app.DB().NewQuery(`
-		SELECT COUNT(*) FROM {{leafen_database_relation_property_targets}}
-		WHERE [[target_source_id]] IN (SELECT [[value]] FROM json_each({:members}))
-			AND [[source_id]] NOT IN (SELECT [[value]] FROM json_each({:members}))
-	`).Bind(dbx.Params{"members": stored.DataSourceIDs}).Row(&related); err != nil {
+	if err := refuseRelatedDeletedDatabase(app, stored.DataSourceIDs); err != nil {
 		return err
-	}
-	if related > 0 {
-		return errDeletedDatabaseRelated
 	}
 	for _, sourceID := range members {
 		// A source a block shows again as its own was revived meanwhile; it
@@ -194,34 +188,16 @@ func purgeDeletedDatabase(app core.App, stored storedDeletedDatabase) error {
 	return dropDeletedDatabasePublicID(app, stored.WorkspaceID, stored.BlockID)
 }
 
-// purgeExpiredDeletedDatabases deletes forever a few databases whose time in
-// the trash is over; one another database relates to waits.
-func purgeExpiredDeletedDatabases(app core.App, now int64) error {
-	expired := []storedDeletedDatabase{}
-	if err := app.DB().NewQuery(`
-		SELECT [[block_id]],[[owner]],[[workspace_id]],[[page_id]],[[data_source_ids]],[[block_content]],[[title]],
-			[[deleted_at]],[[expires_at]]
-		FROM {{leafen_deleted_databases}} WHERE [[expires_at]] > 0 AND [[expires_at]] <= {:now}
-		ORDER BY [[expires_at]],[[block_id]] LIMIT {:limit}
-	`).Bind(dbx.Params{"now": now, "limit": deletedDatabasesPurgedPerCall}).All(&expired); err != nil {
-		return err
-	}
-	for _, stored := range expired {
-		if err := purgeDeletedDatabase(app, stored); err != nil && !errors.Is(err, errDeletedDatabaseRelated) {
-			return err
-		}
-	}
-	return nil
-}
-
 // loadDeletedDatabase reads one database of the workspace's trash for a
-// person who may edit its page.
+// person who may edit its page; one in its 30 days after a deletion for good
+// isn't there.
 func loadDeletedDatabase(app core.App, userID, workspaceID, blockID string) (storedDeletedDatabase, pageAuthorization, error) {
 	stored := storedDeletedDatabase{}
 	err := app.DB().NewQuery(`
 		SELECT [[block_id]],[[owner]],[[workspace_id]],[[page_id]],[[data_source_ids]],[[block_content]],[[title]],
 			[[deleted_at]],[[expires_at]]
 		FROM {{leafen_deleted_databases}} WHERE [[block_id]]={:blockId} AND [[workspace_id]]={:workspaceId}
+			AND NOT ` + deletionHeldSQL("[[block_id]]") + `
 	`).Bind(dbx.Params{"blockId": blockID, "workspaceId": workspaceID}).One(&stored)
 	if err != nil {
 		return stored, pageAuthorization{}, err
@@ -279,6 +255,7 @@ func deleteDeletedDatabaseForever(event *core.RequestEvent) error {
 		}
 		return event.NoContent(http.StatusNoContent)
 	}
+	// It goes into its 30 days (database_deletion_hold.go).
 	deletion := func(txApp core.App) error {
 		stored, _, err := loadDeletedDatabase(txApp, user.Id, workspaceID, blockID)
 		if errors.Is(err, sql.ErrNoRows) {
@@ -287,12 +264,12 @@ func deleteDeletedDatabaseForever(event *core.RequestEvent) error {
 				// A full-page database is in the trash as its page (deleted_database_page_trash.go).
 				return deletedDatabaseNotFound(txApp, user.Id, workspaceID, blockID, err)
 			}
-			return deleteTrashedDatabaseContainerForever(txApp, item)
+			return holdTrashedDatabase(txApp, item.RootBlockID, user.Id, "database-trash-delete:"+item.RootBlockID)
 		}
 		if err != nil {
 			return err
 		}
-		return purgeDeletedDatabase(txApp, stored)
+		return holdTrashedDatabase(txApp, stored.BlockID, user.Id, "database-trash-delete:"+stored.BlockID)
 	}
 	if err := rehearseBeforeAsking(event, deletion); err != nil {
 		return deletedDatabaseRouteError(event, err, "delete")

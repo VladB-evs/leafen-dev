@@ -1,5 +1,6 @@
 import type { DbProperty, DbView, FilterGroup, ViewFilter } from "@/lib/types";
 import { dateRangeFilterValue, resolveFilterValue as coreResolveFilterValue } from "@/shared/database/queryFilterPolicy";
+import { isRelativeDateFilterOperator, relativeFilterDay } from "@/shared/database/queryRelativeDate.mjs";
 import { relativeSprintIds } from "./databaseSprintContext";
 import {
   admitQuerySeedRequest,
@@ -74,6 +75,14 @@ function filterSeedValue(prop: DbProperty, filter: ViewFilter): unknown | typeof
   }
 
   if (prop.type === "date") {
+    // A span named from today — this week, the past week, the next month —
+    // gives a row made under it today, which each of them holds, as Notion's
+    // (seen 2026-12-01 in two tabs: this and past week, and next month, each
+    // gave the day of today, not the span's first); a day named so, "today"
+    // or "one week ago", gives that day as a date would.
+    const today = seedDateKey(new Date());
+    if (isRelativeDateFilterOperator(filter.operator)) return today || NO_FILTER_SEED;
+    const day = relativeFilterDay(filter.value, today) ?? filter.value;
     if (filter.operator === "is_between") {
       // A range's first day, or its last when it has only that.
       const range = dateRangeFilterValue(filter.value);
@@ -83,7 +92,7 @@ function filterSeedValue(prop: DbProperty, filter: ViewFilter): unknown | typeof
     if (filter.operator === "after" || filter.operator === "before") {
       // The day after or before, as Notion's (seen 2026-10-30: after
       // 10월 15일 gives 10월 16일).
-      const value = seedDateKey(filter.value);
+      const value = seedDateKey(day);
       return /^\d{4}-\d{2}-\d{2}$/u.test(value) ? shiftedDateKey(value, filter.operator === "after" ? 1 : -1) : NO_FILTER_SEED;
     }
     if (
@@ -93,7 +102,7 @@ function filterSeedValue(prop: DbProperty, filter: ViewFilter): unknown | typeof
     ) {
       return NO_FILTER_SEED;
     }
-    const value = seedDateKey(filter.value);
+    const value = seedDateKey(day);
     return value ? value : NO_FILTER_SEED;
   }
 

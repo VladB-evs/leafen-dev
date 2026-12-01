@@ -201,7 +201,10 @@ func keepNotionMigrationNoticeHeads(
 		return err
 	}
 	changed := int64(0)
+	// A bundle's move says its tool where Notion's says Notion (bundle_source_words.go).
+	tool := moveSourceTool(app, migrationID)
 	set := func(kind, title, preview string) error {
+		title, preview = moveSourceSentence(title, tool), moveSourceSentence(preview, tool)
 		query := `UPDATE {{leafen_notifications}} SET [[title]]={:title}, [[updated_at]]={:now}
 			WHERE [[id]]={:id} AND [[title]]<>{:title}`
 		params := dbx.Params{"id": appNoticeID("notion-migration-"+kind, migrationID, job.ID), "title": title, "now": now.UnixMilli()}

@@ -452,8 +452,8 @@ type notionCommentFileValue struct {
 
 // notionCommentObject is a comment as a connection reads it: a mention of a
 // page it can't reach reads "Untitled" (notionIdentityCloses); originals
-// reads whether its discussion lost what it was left on
-// (notion_comment_original_content.go), for every comment of one answer.
+// reads its discussion's name — the page's own for one on the page itself —
+// and whether it lost what it was left on (describe), for one answer.
 func notionCommentObject(
 	app core.App,
 	row storedComment,
@@ -525,13 +525,12 @@ func notionCommentObject(
 	}
 	response := notionComment{
 		Object: "comment", ID: publicID, Parent: parent,
-		DiscussionID: row.NotionDiscussionID,
-		CreatedTime:  row.CreatedAt, LastEditedTime: row.UpdatedAt,
+		CreatedTime: row.CreatedAt, LastEditedTime: row.UpdatedAt,
 		CreatedBy:   notionCommentUser{Object: "user", ID: publicAuthorID},
 		RichText:    richText,
 		DisplayName: notionCommentName{Type: displayType, ResolvedName: resolvedName},
 	}
-	if response.OriginalContentDeleted, err = originals.deleted(app, row); err != nil {
+	if err := originals.describe(app, row, &response); err != nil {
 		return notionComment{}, err
 	}
 	files, pending, err := notionCommentAttachmentsNow(app, row.WorkspaceID, body.AttachmentIDs)

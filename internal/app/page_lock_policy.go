@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net/http"
 	"strings"
-	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -15,8 +14,12 @@ import (
 // A locked page or database, as in Notion, keeps everyone's access but stops
 // changes made in the app: a page's content, title, icon and cover, and a
 // database's views and properties, while database rows stay editable. Anyone
-// who can edit may unlock it for everyone, or only for themselves; locking it
-// again, or unlocking it for everyone, ends every personal unlock. The
+// who can edit may unlock it for everyone, or only for themselves, which
+// lasts as long as the tab that did it (web lib/pageUnlockSession.ts): until
+// they lock it again for themselves, or a tab of theirs opens it without
+// holding it. A change of the lock for everyone leaves it standing, as
+// Notion's tab keeps its own unlock through another person's or session's
+// unlocking and locking it again, and through its own (seen 2026-11-30). The
 // public API and MCP edit by access alone, as Notion's API does (a locked
 // database there took a row's value with a new select option and a new
 // property, seen 2026-11-18) — but for a page's files, which the lock keeps
@@ -32,9 +35,12 @@ const (
 	pageLockIgnored
 )
 
+// pageLockStateResponse is a page's lock for the person asking; their own
+// unlock says when it was made (page_unlock_for_me.go).
 type pageLockStateResponse struct {
-	Locked        bool `json:"locked"`
-	UnlockedForMe bool `json:"unlockedForMe"`
+	Locked        bool  `json:"locked"`
+	UnlockedForMe bool  `json:"unlockedForMe"`
+	UnlockedAt    int64 `json:"unlockedAt,omitzero"`
 }
 
 // pageLockReadResponse is a page's lock as GET /pages/{id}/lock reads it,
@@ -43,11 +49,12 @@ type pageLockStateResponse struct {
 // (expectedAuthorityRevision), so that locking it is this read and that
 // change (page_metadata_row_page_paths.go).
 type pageLockReadResponse struct {
-	Locked            bool `json:"locked"`
-	UnlockedForMe     bool `json:"unlockedForMe"`
-	Cursor            int  `json:"cursor"`
-	DatabaseRow       bool `json:"databaseRow,omitzero"`
-	AuthorityRevision int  `json:"authorityRevision,omitzero"`
+	Locked            bool  `json:"locked"`
+	UnlockedForMe     bool  `json:"unlockedForMe"`
+	UnlockedAt        int64 `json:"unlockedAt,omitzero"`
+	Cursor            int   `json:"cursor"`
+	DatabaseRow       bool  `json:"databaseRow,omitzero"`
+	AuthorityRevision int   `json:"authorityRevision,omitzero"`
 }
 
 func pageUnlockedFor(app core.App, pageID string, principalID string) (bool, error) {
@@ -99,14 +106,6 @@ func pageLockedFor(app core.App, page *core.Record, principalID string) (bool, e
 	}
 	unlocked, err := pageUnlockedFor(app, page.Id, principalID)
 	return !unlocked, err
-}
-
-// clearPageLockUnlocks ends every personal unlock of a page when its lock
-// changes for everyone.
-func clearPageLockUnlocks(app core.App, pageID string) error {
-	_, err := app.DB().NewQuery(`DELETE FROM {{leafen_page_lock_unlocks}} WHERE [[page_id]] = {:pageId}`).
-		Bind(dbx.Params{"pageId": pageID}).Execute()
-	return err
 }
 
 // graphOperationsChangeLockedContent reports whether a content change
@@ -187,9 +186,22 @@ func registerPageLockRoutes(event *core.ServeEvent, rooms workspaceRoomInvalidat
 		return updatePageOrRowPageMetadata(request, rooms, ygo)
 	})
 	event.Router.GET(apiRoot+"/pages/{id}/lock", readPageLockState)
+	// A row's page, or a template's, unlocks for oneself by its page's id
+	// as on its row's own route (page_row_paths.go): a page's lock reads and
+	// changes by its page's id, a row's too (2026-11-30: an agent unlocking a
+	// row's page by its page's id heard the page wasn't there).
 	event.Router.PUT(apiRoot+"/pages/{id}/lock/me", func(request *core.RequestEvent) error {
+		if answered, err := answeredOnItsRowRoute(request, itsRowLockForMe(rooms)); answered {
+			return err
+		}
 		return changePageLockForMe(request, rooms)
 	})
+}
+
+// itsRowLockForMe is a row's own unlock for oneself, which takes the page's
+// request as it comes.
+func itsRowLockForMe(rooms workspaceRoomInvalidator) itsRowRoute {
+	return asItsRowRoute(func(event *core.RequestEvent) error { return setDatabaseRowPageLockForMe(event, rooms) })
 }
 
 func readPageLockState(event *core.RequestEvent) error {
@@ -209,7 +221,7 @@ func readPageLockState(event *core.RequestEvent) error {
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodePageMetadataUpdateFailed, "Couldn't read the page lock.", err)
 	}
-	read := pageLockReadResponse{Locked: state.Locked, UnlockedForMe: state.UnlockedForMe,
+	read := pageLockReadResponse{Locked: state.Locked, UnlockedForMe: state.UnlockedForMe, UnlockedAt: state.UnlockedAt,
 		Cursor: authorization.Page.GetInt("cursor"), DatabaseRow: isDatabaseRowPageRecord(authorization.Page)}
 	if read.DatabaseRow {
 		read.AuthorityRevision = rowPageAuthorityRevision(event.App, user.Id, pageID)
@@ -221,19 +233,20 @@ func pageLockState(app core.App, page *core.Record, principalID string) (pageLoc
 	if !page.GetBool("is_locked") {
 		return pageLockStateResponse{}, nil
 	}
-	unlocked, err := pageUnlockedFor(app, page.Id, principalID)
-	return pageLockStateResponse{Locked: true, UnlockedForMe: unlocked}, err
+	unlocked, at, err := pageUnlockForMe(app, page.Id, principalID)
+	return pageLockStateResponse{Locked: true, UnlockedForMe: unlocked, UnlockedAt: at}, err
 }
 
 // changePageLockForMe unlocks a locked page for the person asking, or locks
-// it for them again. Their open editors reconnect under the new state.
+// it for them again (page_unlock_for_me.go). Their open editors reconnect
+// under the new state.
 func changePageLockForMe(event *core.RequestEvent, rooms workspaceRoomInvalidator) error {
 	user, ok := authenticatedUser(event)
 	if !ok {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
 	pageID := strings.TrimSpace(event.Request.PathValue("id"))
-	unlocked, ok := bindPageLockForMe(event)
+	change, ok := bindPageLockForMe(event)
 	if !ok {
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput, pageLockForMeRefusal)
 	}
@@ -244,23 +257,8 @@ func changePageLockForMe(event *core.RequestEvent, rooms workspaceRoomInvalidato
 			return err
 		}
 		page := authorization.Page
-		if unlocked && page.GetBool("is_locked") {
-			if _, err := txApp.DB().NewQuery(`
-				INSERT INTO {{leafen_page_lock_unlocks}} ([[page_id]], [[principal_id]], [[workspace_id]], [[created_at]])
-				VALUES ({:pageId}, {:principalId}, {:workspaceId}, {:now})
-				ON CONFLICT ([[page_id]], [[principal_id]]) DO NOTHING
-			`).Bind(dbx.Params{
-				"pageId": page.Id, "principalId": user.Id,
-				"workspaceId": authorization.Workspace.WorkspaceID, "now": time.Now().UnixMilli(),
-			}).Execute(); err != nil {
-				return err
-			}
-		} else if !unlocked {
-			if _, err := txApp.DB().NewQuery(`
-				DELETE FROM {{leafen_page_lock_unlocks}} WHERE [[page_id]] = {:pageId} AND [[principal_id]] = {:principalId}
-			`).Bind(dbx.Params{"pageId": page.Id, "principalId": user.Id}).Execute(); err != nil {
-				return err
-			}
+		if err := writePageLockForMe(txApp, page.Id, user.Id, authorization.Workspace.WorkspaceID, change); err != nil {
+			return err
 		}
 		state, err = pageLockState(txApp, page, user.Id)
 		return err

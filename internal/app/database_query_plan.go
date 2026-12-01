@@ -18,6 +18,8 @@ type databaseQueryPlan struct {
 	// FloatingClock reads a date's time kept on no clock of its own: the
 	// reader's, else Location (database_query_reader_clock.go).
 	FloatingClock *time.Location
+	// WeekStart is the day "this week" starts on (database_query_week_start.go).
+	WeekStart time.Weekday
 }
 
 func canonicalDatabaseQueryRequest(
@@ -160,6 +162,7 @@ func compileDatabaseQueryPlan(
 	}
 	plan.Location = location
 	plan.FloatingClock = context.Mentions.floatingClock(location)
+	plan.WeekStart = context.Mentions.weekStartDay()
 	plan.ReferenceTime = time.Now().UTC()
 	if input.ReferenceTime != nil {
 		plan.ReferenceTime, err = time.Parse(time.RFC3339Nano, *input.ReferenceTime)

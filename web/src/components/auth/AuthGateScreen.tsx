@@ -27,7 +27,8 @@ import { suggestedNameIn } from "@/lib/suggestedNames";
 import { invitationLead, type InvitationDetails } from "./invitationLead";
 import { SignInLanguage } from "./SignInLanguage";
 import { LegalNotice } from "../LegalNotice";
-import { AuthBrand } from "./AuthBrand"; import { joinSentences, sentenceGap } from "@/lib/sentenceGap";
+import { AuthBrand } from "./AuthBrand";
+import { joinSentences, sentenceGap } from "@/lib/sentenceGap";
 
 export type { InvitationDetails } from "./invitationLead";
 
@@ -574,7 +575,8 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
 
         {errorInForm ? null : errorLine}{props.inWindow ? null : <LegalNotice place="panel" />}
       </section>
-      <SignInLanguage step={step} inWindow={props.inWindow} signedIn={props.signedIn} wall={Boolean(waitingIn)} onChosen={(before, after) => props.setNameForLanguage(suggestedNameIn(displayName, before, after))} />
+      <SignInLanguage step={step} inWindow={props.inWindow} signedIn={props.signedIn} wall={Boolean(waitingIn)}
+        onChosen={(before, after) => props.setNameForLanguage(suggestedNameIn(displayName, before, after))} />
     </Screen>
   );
 }

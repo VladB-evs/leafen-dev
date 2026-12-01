@@ -180,7 +180,7 @@ func (r *durableJobRunner) discoverNotionImportChunk(ctx context.Context, job st
 	if err != nil {
 		return err
 	}
-	results, err := notionProviderPageResults(children)
+	results, err := runPlan.pageResults(children, &payload)
 	if err != nil {
 		return err
 	}

@@ -383,7 +383,7 @@ export function DatabaseTemplateEditor({
     t("rowMenu:toast.couldntChangePageLock")),
     // Undone for oneself, it shows at the press (lockForMeShownFirst.ts).
     onLockForMe: (unlocked: boolean) => void changeLock(() => lockForMeShownFirstIn(setSnapshot, template.id, unlocked,
-      () => setDatabaseRowPageLockForMe(session, template.id, { unlocked })), t("rowMenu:toast.couldntChangeLockForMe")),
+      (input) => setDatabaseRowPageLockForMe(session, template.id, input)), t("rowMenu:toast.couldntChangeLockForMe")),
   } : undefined;
   const titleProperty = properties.find((property) => property.type === "title");
   // Its page keeps a workspace emoji by its ID beside its kind, as the server's databaseTemplateRowIcon gives it.

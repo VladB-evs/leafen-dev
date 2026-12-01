@@ -67,6 +67,8 @@ func notionImportFailureReason(code, source string) string {
 		return "Notion didn't let the connection read the chosen pages — share them with the integration again"
 	case errorCodeNotionImportFileCopyRequired, errorCodeNotionImportFilePermanent:
 		return "a file stored in Notion couldn't be copied"
+	case errorCodeNotionMigrationScanStopped:
+		return "it was stopped before it ended, so nothing is planned from it — a move started with the pages and databases wanted as its roots reads only those (leafen_notion_migration_sources' query finds them at any depth)"
 	case errorCodeNotionMigrationPlanConflict:
 		return "the plan changed while it ran — check the plan and run it again"
 	case errorCodeNotionMigrationPlanBlocked, errorCodeNotionMigrationInvalid:

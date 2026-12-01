@@ -39,8 +39,21 @@ func (r *durableJobRunner) settleReadyJob(ctx context.Context, jobID string, app
 		return ctx.Err()
 	}
 	reference := newDiagnosticReference()
-	// Page copies, block moves and wiki changes read their own kind and
-	// count a busy store among their attempts.
+	job, readErr := loadStoredJob(r.app, jobID, "")
+	if readErr != nil && !errors.Is(readErr, sql.ErrNoRows) {
+		return errors.Join(applyErr, readErr)
+	}
+	queued := readErr == nil && job.Status == durableJobStatusQueued
+	// Before any kind reads its own failure: page copies, block moves and
+	// wiki changes counted a busy store among their attempts, and the third
+	// undid the work — 1,001 lines moving into a database stopped with 256 of
+	// them rows and the rest lines while another program took the write lock
+	// three times for 15 s (NAS-class server).
+	if queued && sqliteOperationalErrorClass(applyErr) != sqliteOperationalNone {
+		return r.retryDurableJobAfterStore(job, reference, applyErr)
+	}
+	// Page copies, block moves and wiki changes read their own kind and count
+	// what else failed among their attempts.
 	if handled, recoveryErr := scheduleReversibleStructuralFailure(
 		r.app, jobID, reference, applyErr,
 	); handled {
@@ -53,14 +66,6 @@ func (r *durableJobRunner) settleReadyJob(ctx context.Context, jobID string, app
 			return errors.Join(applyErr, recoveryErr)
 		}
 		return nil
-	}
-	job, readErr := loadStoredJob(r.app, jobID, "")
-	if readErr != nil && !errors.Is(readErr, sql.ErrNoRows) {
-		return errors.Join(applyErr, readErr)
-	}
-	queued := readErr == nil && job.Status == durableJobStatusQueued
-	if queued && sqliteOperationalErrorClass(applyErr) != sqliteOperationalNone {
-		return r.retryDurableJobAfterStore(job, reference, applyErr)
 	}
 	// A handler that answers with an error didn't get its write: the job
 	// stays queued as it was, never failed in its place.

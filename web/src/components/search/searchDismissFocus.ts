@@ -25,8 +25,10 @@ function titleOfTextAt(focused: Element | null): HTMLElement | null {
  * press beside the window, one letter typed went in before the title's first
  * letter). Opened from anything else — the sidebar's "검색", whose button
  * Notion's Escape gives the focus back to — the focus goes back to it, as
- * the window's layer gives it (useOverlayLayer's restoreFocus). A result
- * opened, or another screen asked for, leaves the focus to that.
+ * the window's layer gives it (useOverlayLayer's restoreFocus); a result
+ * opened from it gives it back there too, as Notion's (seen 2026-12-01 in
+ * two tabs at two times: the sidebar's field ringed, the next Return opening
+ * search again with its words chosen).
  */
 export function useSearchDismissFocus(open: boolean, closeRef: RefObject<() => void>) {
   const title = useRef<HTMLElement | null>(null);
@@ -54,5 +56,9 @@ export function useSearchDismissFocus(open: boolean, closeRef: RefObject<() => v
     dismiss();
     return true;
   };
-  return { dismiss, dismissKey };
+  /** Return with no result lit — none listed yet while it searches — does nothing, the window and its list kept, so
+   *  the results coming in light their first row for the next Return (it closed the list, the results came in
+   *  unlit and Return then did nothing, 2026-12-01). */
+  const enterBeforeResults = (event: { preventDefault(): void }) => event.preventDefault();
+  return { dismiss, dismissKey, enterBeforeResults };
 }

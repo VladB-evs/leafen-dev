@@ -82,7 +82,9 @@ export function AutomationPropertyValueField({
     return <AutomationNumberField value={literal} label={label} onFormula={words.onFormula} onChange={updateLiteral} />;
   }
   if (property?.type === "number") {
-    return <input type="number" aria-label={label} placeholder={t("databaseView:value")} value={typeof literal === "number" ? literal : ""} onChange={(event) => updateLiteral(event.target.value === "" ? null : Number(event.target.value))} />;
+    return <input type="number" aria-label={label} placeholder={t("databaseView:value")}
+      value={typeof literal === "number" ? literal : ""}
+      onChange={(event) => updateLiteral(event.target.value === "" ? null : Number(event.target.value))} />;
   }
   // A date's value is Notion's list, from a field where a line holds it (AutomationDateValue).
   if (property?.type === "date") {

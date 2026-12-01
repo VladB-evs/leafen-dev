@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "가져오기 도구함",
-    "description": "다른 도구의 공간과 노트를 이사 계획·보고서와 함께 리펜으로 옮깁니다. Confluence·Evernote·Logseq·SiYuan·Markdown 내보내기.",
+    "description": "다른 도구의 공간과 노트를 이사 계획·보고서와 함께 리펜으로 옮깁니다. Confluence·Evernote·Logseq·SiYuan·Obsidian 볼트·Markdown 내보내기.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown 도구",
-          "description": "Bear·Joplin·Craft·Roam의 Markdown 내보내기 옮기기"
+          "description": "Obsidian 볼트나 Bear·Joplin·Craft·Roam의 Markdown 내보내기 옮기기"
         }
       }
     },

@@ -24,7 +24,9 @@ export type PinnedPropertyMenu = {
  * value, its middle under the value's, as Notion's (a side peek: the value's
  * box to 182.4, the field from 186.4, both their middles at 855).
  */
-export function usePinnedPropertyMenu(menu: PinnedPropertyMenu | undefined, properties: readonly GraphProperty[], row: Page, rowId: string) {
+export function usePinnedPropertyMenu(menu: PinnedPropertyMenu | undefined, properties: readonly GraphProperty[], row: Page, rowId: string,
+  /** A wiki's bar: the property list's menu, its showing and copying rows too, as Notion's (seen 2026-11-30 in two tabs). */
+  list = false) {
   const [open, setOpen] = useState<{ propertyId: string; anchor: PopoverRect } | null>(null);
   const [discussion, setDiscussion] = useState<{ propertyId: string; quote: string; left: number; top: number } | null>(null);
   useEffect(() => { setOpen(null); setDiscussion(null); }, [rowId]);
@@ -37,7 +39,8 @@ export function usePinnedPropertyMenu(menu: PinnedPropertyMenu | undefined, prop
     setOpen({ propertyId: property.id, anchor: { left, right, top, bottom } });
   };
   const comment = (property: GraphProperty) => {
-    const value = document.querySelector<HTMLElement>(`[data-row-pinned-property="${CSS.escape(property.id)}"] [data-property-value-box]`);
+    const id = CSS.escape(property.id);
+    const value = document.querySelector<HTMLElement>(`:is([data-row-pinned-property="${id}"], [data-row-wiki-property="${id}"]) [data-property-value-box]`);
     if (!value) return;
     const box = value.getBoundingClientRect();
     setDiscussion({ propertyId: property.id, quote: (value.innerText || "").replace(/\s+/gu, " ").trim().slice(0, 200),
@@ -47,7 +50,7 @@ export function usePinnedPropertyMenu(menu: PinnedPropertyMenu | undefined, prop
   const discussed = discussion ? properties.find((property) => property.id === discussion.propertyId) : undefined;
   const layer: ReactNode = <>
     {menu && open && menuProperty ? (
-      <RowPagePropertyMenu property={menuProperty} anchor={open.anchor} editing={menu.editing} pinned onCustomizeLayout={menu.onCustomizeLayout}
+      <RowPagePropertyMenu property={menuProperty} anchor={open.anchor} editing={menu.editing} pinned={!list} onCustomizeLayout={menu.onCustomizeLayout}
         onComment={commentable(menuProperty) ? () => comment(menuProperty) : undefined} onClose={() => setOpen(null)} />
     ) : null}
     {menu?.comments && discussion && discussed ? (

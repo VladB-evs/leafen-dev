@@ -6,14 +6,14 @@ import { pageHref } from "@/lib/navigation";
 import { usePageNames } from "@/lib/pageNames";
 import type { DbProperty, FilterOperator, RelativeDateFilterUnit, RelativeDateFilterValue, ViewFilter } from "@/lib/types";
 import { dateRangeFilterValue } from "@/shared/database/queryFilterPolicy";
-import { isRelativeFilterDay, RELATIVE_FILTER_DAYS, relativeDateFilterDays, relativeFilterDay } from "@/shared/database/queryRelativeDate.mjs";
+import { isRelativeFilterDay, RELATIVE_FILTER_DAYS, relativeFilterDay } from "@/shared/database/queryRelativeDate.mjs";
 import { SearchClearButton } from "@/components/PageActionSearch";
 import { PageIconGlyph } from "../page/PageIcon";
 import { PersonAvatar } from "../people/PersonAvatar";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetMenu, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
 import { PhoneSheetNoResults } from "../shell/PhoneSheetNoResults";
 import { dateKey } from "./dateUtils";
-import { DateFilterCalendar, useRangePick } from "./DateFilterEditor";
+import { DateFilterCalendar, relativeFilterSpan, useRangePick } from "./DateFilterEditor";
 import { relativeFilterDayText } from "./DateFilterDayChoice";
 import { DateTextInput } from "./DateTextInput";
 import { filterPeople, filterPickId, filterPickValue, pagePicks, relationFilterTarget, type FilterPick } from "./DatabaseFilterValueInput";
@@ -166,7 +166,7 @@ export function PhoneDateFilterValue({ filter, property, onChange }: {
   if (NO_VALUE_FILTERS.has(operator) && operator !== "relative_to_today") return null;
   if (operator === "relative_to_today") {
     const value = dateFilterRelativeValue(filter);
-    const days = relativeDateFilterDays("relative_to_today", today(), value);
+    const days = relativeFilterSpan(value);
     const write = (next: RelativeDateFilterValue) => onChange({ operator, value: next });
     const units = relativeDateUnitLabels(value);
     return (

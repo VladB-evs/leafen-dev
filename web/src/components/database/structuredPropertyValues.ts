@@ -63,6 +63,23 @@ export function placePropertySummary(value: unknown) {
   return place ? `${place.lat.toFixed(2)}, ${place.lon.toFixed(2)}` : "";
 }
 
+/**
+ * The Verification value that verifies a page from now until `end` (an
+ * instant), or indefinitely without one, by the one verifying it — what its
+ * cell writes and what a page its property verifies writes from its
+ * "인증됨" menu (rowPageVerificationValues.ts), the server then holding it to
+ * its rules (wiki_verification_values.go).
+ */
+export function verifiedPropertyValue(end: Date | string | null, verifierId?: string | null) {
+  return { state: "verified" as const, date: { start: new Date().toISOString(), end: end ? new Date(end).toISOString() : null },
+    ...(verifierId ? { verified_by: verifierId } : {}) };
+}
+
+/** The Verification value with its verification taken away: its cell reads empty, as Notion's (seen 2026-11-30). */
+export function unverifiedPropertyValue() {
+  return { state: "unverified" as const };
+}
+
 export function verificationPropertyValue(value: unknown): VerificationPropertyValue | null {
   const record = recordValue(value);
   if (!record || !["verified", "unverified", "expired"].includes(String(record.state))) {

@@ -39,7 +39,7 @@ import { usePublicRichtextLinks } from "./publicRichtext";
 import { richtextLinkHref } from "./richtextPageLinks";
 import { textLinkHref } from "./richtextUrlPolicy";
 import { recordCommittedNativeEditorCommand } from "./nativeEditorUndoOwner";
-import { nativeEditorStepsBegun } from "./nativeEditorUndoScopes";
+import { nativeEditorScopeUndoable, nativeEditorStepsBegun } from "./nativeEditorUndoScopes";
 import { listenForPageChoose, listenForPageGraphChange, listenForPageHistoryStep, listenForPageUndo } from "./pageUndo";
 import { listenForBodyStartPaste, listenForBodyStartSplit } from "./pageBodyStart";
 import { selectAfterHistoryStep } from "./editorBlockDuplicate";
@@ -288,6 +288,9 @@ function EditorBody({ adapter, loading, rootBlockId = null, embedded = false, on
       if (forward) controller.editor.commands.redo(); else controller.editor.commands.undo();
       const { session, workspaceId, pageId } = latest.current;
       return nativeEditorStepsBegun(`${workspaceId}/${pageId}/${session?.user.id ?? ""}`);
+    }, () => {
+      const { readOnly, session, workspaceId, pageId } = latest.current;
+      return !readOnly && Boolean(controller) && nativeEditorScopeUndoable(`${workspaceId}/${pageId}/${session?.user.id ?? ""}`);
     }) : undefined;
     const stopPageChanges = !nested ? listenForPageGraphChange(adapter.pageId,
       ({ before, after, operations }) => latest.current.localGraphChanged(before, after, operations)) : undefined;
@@ -302,7 +305,13 @@ function EditorBody({ adapter, loading, rootBlockId = null, embedded = false, on
       if (session) recordCommittedNativeEditorCommand(`${workspaceId}/${pageId}/${session.user.id}`, key, step);
     }) : undefined;
     return () => {
-      document.removeEventListener("pointerdown", pointed, true); document.removeEventListener("keydown", undo); document.removeEventListener("focusin", focused); stopPageUndo?.(); stopPageChanges?.(); stopPageChoose?.(); stopHistorySteps?.();
+      document.removeEventListener("pointerdown", pointed, true);
+      document.removeEventListener("keydown", undo);
+      document.removeEventListener("focusin", focused);
+      stopPageUndo?.();
+      stopPageChanges?.();
+      stopPageChoose?.();
+      stopHistorySteps?.();
     };
   }, [adapter.pageId, controller, nested, rootBlockId, setSelection]);
   // A new value draws every node view again: for a change to what they draw
@@ -355,7 +364,8 @@ export function Editor(props: EditorProps) {
   // shows no loading lines over it while the page holding it is still read
   // (one it moved to, drawn as it was: lib/inlineDatabaseMovedShown.ts).
   const drawnAlone = Boolean(body && props.onlyBlockId && inlineDatabaseDrawable(adapter.graph, props.onlyBlockId));
-  return <EditorSurface pageId={adapter.pageId} loading={loading && !drawnAlone} unavailable={props.unavailable} populated={adapter.graph.blocks.length > 0} starter={pageStarter} starterVisible={showPageStarter && !adapter.readOnly}
+  return <EditorSurface pageId={adapter.pageId} loading={loading && !drawnAlone} unavailable={props.unavailable}
+    populated={adapter.graph.blocks.length > 0} starter={pageStarter} starterVisible={showPageStarter && !adapter.readOnly}
     starterHint={Boolean(starterHint)}>
     {props.unavailable ? null : scopedBody}
   </EditorSurface>;

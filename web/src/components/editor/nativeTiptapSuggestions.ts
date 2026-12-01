@@ -407,7 +407,10 @@ export function createNativeTiptapSuggestions(options: {
       })];
     },
   });
-  return { extension, active, format, mention, slash, remove, lineBelow, deferProjection: () => active() && (!!composition || compositionPending || proposals > 0 || drawn.size > 0 || [...queues.values()].some(queue => queue.busy)),
+  return { extension, active, format, mention, slash, remove, lineBelow,
+    deferProjection: () =>
+      active() && (!!composition || compositionPending || proposals > 0 || drawn.size > 0 ||
+        [...queues.values()].some(queue => queue.busy)),
     syncMode() {
       if (active()) return;
       composition = null; ended = null; compositionPending = false; drafts.clear(); drawn.clear(); pickedLines.clear(); history.clear();

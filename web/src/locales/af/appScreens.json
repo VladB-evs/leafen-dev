@@ -360,6 +360,8 @@
     "unsaved": "Nog nie gestoor nie",
     "notSaved": "Kon nie stoor nie",
     "notSavedNotice": "Kon nie die lêer stoor nie. Probeer weer.",
+    "printFailed": "Kon nie druk nie. Probeer weer.",
+    "downloadFailed": "Kon nie die lêer aflaai nie. Probeer weer.",
     "savedAsHwpx": "Hierdie HWP kon nie in sy geheel teruggeskryf word nie, daarom is dit as HWPX gestoor.",
     "noEditor": "Die redigeerder kon nie hier begin nie, daarom word die dokument net om te lees gewys.",
     "touch": "Op 'n raakskerm word dit eers om te lees gewys.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — ENEX-uitvoer van notaboeke",
       "item2": "Logseq — 'n graf-lêergids as ZIP",
       "item3": "SiYuan — die datalêergids of 'n notaboek se .sy.zip-uitvoer",
-      "item4": "Markdown-gereedskap — Markdown-uitvoer van Bear, Joplin, Craft, Roam en ander"
+      "item4": "Markdown-gereedskap — 'n Obsidian-kluis, of Markdown-uitvoer van Bear, Joplin, Craft, Roam en ander"
     },
     "markdownPick": "Laai 'n Markdown-uitvoer (.zip) op",
-    "markdownLead": "Voer jou notas as Markdown uit (Bear: Voer notas uit › Markdown of TextBundle; Joplin: Voer uit › MD; Craft: Voer uit › Markdown; Roam: Voer alles uit › Markdown), zip die lêergids en kies dit.",
+    "markdownLead": "Vir 'n Obsidian-kluis, zip die kluisgids en kies dit. Van ander gereedskap af, voer jou notas as Markdown uit (Bear: Voer notas uit › Markdown of TextBundle; Joplin: Voer uit › MD; Craft: Voer uit › Markdown; Roam: Voer alles uit › Markdown), zip die gids en kies dit.",
     "markdownReading": "Notas word gelees… {{done}} van {{total}}",
     "markdownAgain": "Hierdie uitvoer is al vantevore hierheen geskuif: net wat sedertdien verander het, word ingevoer.",
     "noMarkdown": "Geen Markdown-notas (.md) in hierdie ZIP nie.",
@@ -604,6 +606,7 @@
     "notSaved": "Kon nie stoor nie",
     "notSavedNotice": "Kon nie die lêer stoor nie. Probeer weer.",
     "printFailed": "Kon nie druk nie",
+    "downloadFailed": "Kon nie aflaai nie",
     "openElsewhere": "Ander lêers word vanaf hul bladsye oopgemaak: hierdie venster redigeer die lêer wat jy hier oopgemaak het.",
     "exportElsewhere": "Ander formate kan nie hiervandaan uitgevoer word nie. Laai die lêer vanaf sy bladsy af, of druk dit om dit as 'n PDF te bewaar."
   },

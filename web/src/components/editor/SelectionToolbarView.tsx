@@ -15,7 +15,8 @@ import { type Dispatch, type MouseEvent as ReactMouseEvent, type PointerEvent as
   useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { BlockPageInAnchor } from "./BlockActionMenu";
-import { BlockIcon } from "./BlockIcon"; import { TurnRowTip } from "./TurnRowTip";
+import { BlockIcon } from "./BlockIcon";
+import { TurnRowTip } from "./TurnRowTip";
 import { blockTurnChoiceLabel } from "./blockItemLabels";
 import { blockTurnChoices, type BlockTurnChoice } from "./blockTurnInto";
 import { recentEditorColors } from "./colorMemory";
@@ -258,7 +259,9 @@ export function SelectionToolbarView(props: SelectionToolbarViewProps) {
   const [linkLeft, setLinkLeft] = useState(false);
   if (!linkOpen && linkLeft) setLinkLeft(false);
   const linkMenu = usePopoverPlacement(toolbarLinkMenuRef, linkOpen ? (size, viewport) => linkAtText
-    ? { anchor: { top: linkAtText.top, bottom: linkAtText.bottom, left: linkAtText.left, right: linkAtText.right, contextElement: selectionOwnerRef.current ?? undefined }, placement: "bottom", gap: 8, options: {} }
+    ? { anchor: { top: linkAtText.top, bottom: linkAtText.bottom, left: linkAtText.left, right: linkAtText.right,
+      contextElement: selectionOwnerRef.current ?? undefined },
+      placement: "bottom", gap: 8, options: {} }
     : placeAround(popoverRectOf(linkButtonRef.current ?? toolbarRef.current)!, size, viewport, { gap: 4, prefer: row ? "above" : undefined }) : null,
     [linkOpen, linkAtText, toolbarPlace], undefined, { kind: "menu", onEscape: () => {
       if (focusText && toolbarLinkMenuRef.current?.contains(document.activeElement)) setLinkLeft(true);

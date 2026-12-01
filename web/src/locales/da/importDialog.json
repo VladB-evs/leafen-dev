@@ -1,6 +1,12 @@
 {
   "title": "Importér",
   "close": "Luk import",
+  "newPageQuestion": {
+    "title": "Vil du importere det som ny side?",
+    "body": "Filer lægges ikke direkte ind på en databases side, så de kommer ind som en ny side.",
+    "yes": "Ja, fortsæt",
+    "here": "Importér her"
+  },
   "navAria": "Importkilder",
   "file": "Fil",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "blokke {{blocks}}",
     "scanContinues": "Du kan lukke dette vindue. Leafen fortsætter med at læse Notion; åbn det igen for at se, hvad der flyttes.",
     "scanFailed": "Læsningen af Notion stoppede. Kontrollér forbindelsen, og start igen.",
+    "stopScan": "Stop scanningen",
+    "scanStopped": "Du stoppede scanningen.",
+    "scanStoppedLead": "Hvis du kun vil flytte nogle få sider eller databaser, skal du gå tilbage og vælge dem: søgningen finder dem, uanset hvor dybt de ligger, og scanningen læser kun dem.",
+    "scanStoppedAgent": "Fortæl din agent, hvilke sider eller databaser der skal flyttes: den starter igen med kun dem, og scanningen læser kun dem.",
     "reading": "Læser udkastet…",
     "draftTitle": "Importér uændret",
     "draftLead": "Alt importeres som i Notion. Se, hvad der flyttes, og hvor det havner.",
@@ -802,6 +812,7 @@
     "findMore": "Apps, der flytter fra andre værktøjer",
     "findFirst": "Apps, der flytter fra værktøjer som Obsidian",
     "scanning": "Læser {{name}}-pakken …",
+    "scanContinues": "Du kan lukke dette vindue. Leafen fortsætter med at læse {{name}}-pakken; åbn det igen for at se, hvad der flyttes.",
     "scanFailed": "Læsningen af pakken stoppede. Send den igen fra appen.",
     "draftLead": "Flytter alt, som det kom fra {{name}}. Kontrollér, hvad der flyttes, og hvor det skal hen.",
     "filesSkipped_one": "{{count}} fil kunne ikke flyttes.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "kopierer {{count}} fil fra {{name}}",
     "phaseCopying_other": "kopierer {{count}} filer fra {{name}}",
     "phaseChangesLater": "Alt fra den senest afsluttede flytning ({{time}}) er her; når indlæsningen er slut, ændres kun det, der er ændret i {{name}}.",
+    "phaseVerifying": "Kontrollerer det mod {{name}} …",
+    "retryGoesOn": "Prøver du igen, fortsætter det fra dette trin, og intet før det læses fra {{name}} igen.",
+    "canceledLead": "Det, den har lavet indtil nu, vises ikke i arbejdsområdet. Importerer du igen, læses {{name}} forfra, og det, der allerede er flyttet, laves ikke to gange.",
+    "canceledAgainLead": "Det, som tidligere kørsler har flyttet, bliver i arbejdsområdet. Sider og blokke, som denne kørsel allerede har matchet med {{name}}, forbliver, som den ændrede dem, og de sider, den var ved at lave, vises ikke. Importerer du igen, læses {{name}} forfra, og det, der allerede er flyttet, laves ikke to gange.",
+    "stages": {
+      "read": "læser {{name}}",
+      "rerun": "placerer og fjerner blokke, der er flyttet eller slettet i {{name}}",
+      "verify": "kontrollerer det mod {{name}}",
+      "finish": "afslutter historik for skabeloner og rækker"
+    },
     "failure": {
       "file": "En fil fra {{name}} kunne ikke kopieres. Prøv igen; hvis det fortsat fejler, skal du udelade filen og sende den igen fra appen.",
       "people": "Matchningen af {{name}}s personer med medlemmer blev stoppet. Prøv igen fra Indstillinger → Import."

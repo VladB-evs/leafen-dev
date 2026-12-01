@@ -74,6 +74,10 @@
   "auditRequestLogRetentionUpdate": "Zmieniono okres przechowywania dziennika żądań (dni)",
   "auditRequestLogSuccessfulUpdate": "Zmieniono liczbę udanych żądań w dzienniku żądań",
   "auditReadLogUpdate": "Włączono lub wyłączono dziennik odczytów",
+  "auditBackupsUpdate": "Włączono lub wyłączono zaplanowane kopie zapasowe",
+  "auditBackupPlaceUpdate": "Zmiana miejsca backupu",
+  "auditBackupScheduleUpdate": "Zmiana harmonogramu kopii zapasowych (co · ile zachować)",
+  "auditBackupPasswordUpdate": "Ustawiono lub usunięto hasło kopii zapasowej",
   "auditSignInReturnUpdate": "Zmieniono URI przekierowania logowania",
   "auditGitInstall": "Instalacja git dla serwera Git",
   "auditDetailChange": "Zmieniono: {{value}}",
@@ -200,6 +204,7 @@
   "workspaceNameLeave": "Nowa nazwa nie została jeszcze zapisana. Zapisać ją?",
   "workspaceNameLeaveSave": "Tak",
   "workspaceNameLeaveDiscard": "Nie",
+  "workspaceUrlLeave": "Nowy adres URL przestrzeni roboczej nie został jeszcze zapisany. Zapisać go?",
   "workspaceNameHint_one": "Nazwa przestrzeni roboczej może mieć maksymalnie {{count}} znak",
   "workspaceNameHint_few": "Nazwa przestrzeni roboczej może mieć maksymalnie {{count}} znaki",
   "workspaceNameHint_many": "Nazwa przestrzeni roboczej może mieć maksymalnie {{count}} znaków",
@@ -1305,7 +1310,7 @@
   "requestsAppRowMore_many": "{{count}} lub więcej próśb o instalację aplikacji",
   "requestsAppRowMore_other": "{{count}} lub więcej próśb o instalację aplikacji",
   "requestsAppRowDescription": "Administratorzy serwera przeglądają je i instalują w Serwer → Aplikacje.",
-  "requestPage_view": "{{name}} poprosił(a) o dostęp do wyświetlania strony „{{page}}”",
+  "requestPage_view": "{{name}} prosi o dostęp do „{{page}}”",
   "requestPage_comment": "{{name}} poprosił(a) o dostęp do komentowania strony „{{page}}”",
   "requestPage_edit": "{{name}} poprosił(a) o dostęp do edycji strony „{{page}}”",
   "requestPage_full_access": "{{name}} poprosił(a) o pełny dostęp do strony „{{page}}”",
@@ -1704,6 +1709,11 @@
       "settings": {
         "update": "Zmiana ustawień przestrzeni roboczej"
       },
+      "invite_link": {
+        "enable": "Włączono link zaproszenia",
+        "disable": "Wyłączono link zaproszenia",
+        "reset": "Zastąpiono link zaproszenia nowym"
+      },
       "connection_policies": {
         "update": "Zmiana zasad połączeń"
       },
@@ -1786,6 +1796,7 @@
       "revoke": "Odwołano osobisty token dostępu"
     },
     "connection": {
+      "create": "Dodano połączenie",
       "disconnect": "Usunięto połączenie",
       "request": "Zmiana przez połączenie"
     },
@@ -2417,6 +2428,7 @@
   "memberLeaveWorkspaceDesc": "Usunięcie konta z tej przestrzeni roboczej odbiera dostęp do jej zawartości, w tym do własnych stron.",
   "memberLeaveConfirm": "Usunąć siebie z tej przestrzeni roboczej?",
   "memberLeaveDetail": "Utracisz dostęp do stron w przestrzeni roboczej. Strony udostępnione Ci bezpośrednio nadal będą dostępne — jako gość.",
+  "guestLeaveDetail": "Wszystkie udostępnione Ci strony tej przestrzeni roboczej przestaną być Ci udostępniane.",
   "memberLeaveManaged": "Twoja organizacja zarządza tym, kto należy do tej przestrzeni roboczej. Poproś administratora o usunięcie Cię.",
   "memberLeaveAction": "Usuń",
   "memberOwnerStays": "Przestrzeń robocza ma jednego właściciela, więc nie możesz jeszcze zrezygnować z roli ani jej opuścić.",

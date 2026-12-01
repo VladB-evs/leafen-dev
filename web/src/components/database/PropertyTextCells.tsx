@@ -15,8 +15,11 @@ import { RichTextCellShown } from "./RichTextCellShown";
 import { rowCellSpans } from "./richTextCellModel";
 import { readOnlyStop, useCellReadOnly } from "./cellReadOnly";
 import styles from "./databaseSheet";
+import { showFieldEnd } from "@/lib/fieldEnd";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { touchScreen } from "@/lib/screenKind";
 import { ownWords } from "@/lib/textDirection";
+import { ValueBoxLine } from "./ValueEditorBox";
 
 
 export function PropertyTextCell({
@@ -39,6 +42,7 @@ export function PropertyTextCell({
   const t = useCellText();
   const readOnly = useCellReadOnly();
   const cellComments = useContext(CellCommentsContext);
+  const boxLine = useContext(ValueBoxLine);
   const pending = cellComments?.pending;
   const initial = value == null ? "" : String(value);
   const [text, setText] = useState(initial);
@@ -103,11 +107,18 @@ export function PropertyTextCell({
     trailingCompositionValueRef.current = next;
   }
 
-  // Over its cell where it is, the table not scrolled to it (as the number editor).
+  // Over its cell where it is, the table not scrolled to it (as the number
+  // editor), showing its value's end with the caret there (showFieldEnd).
   useLayoutEffect(() => {
     if (!editing && !autoFocus) return;
-    inputRef.current?.focus({ preventScroll: true });
-    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    const openField = () => {
+      const input = inputRef.current;
+      if (!input || document.activeElement === input) return;
+      input.focus({ preventScroll: true });
+      showFieldEnd(input);
+    };
+    openField();
+    requestAnimationFrame(openField);
   }, [autoFocus, editing]);
 
   function finishEditing() {
@@ -140,10 +151,13 @@ export function PropertyTextCell({
     // As Notion's (seen 2026-11-03): the value itself is the link, in the
     // text's color over a faint line, and the rest of the box edits it; a
     // URL that holds no link is plain text (seen 2026-11-12, propertyLinks.ts).
+    // On a pinned line or a wiki bar its words are the value's, opening its
+    // box, its link one of its tools (ValueBoxLine).
+    const linked = link && !(boxLine && !readOnly && !touchScreen());
     return (
       <div className={`${styles.numberDisplay} ${styles.linkCell}`} onClick={edit}>
         <span className={styles.linkValue} data-url-short={short ? "" : undefined} title={short && !link ? initial : undefined} {...ownWords("ltr")}>
-          {link ? (
+          {link && linked ? (
             <a className={styles.linkText} href={link.href ?? undefined} target={prop.type === "url" ? "_blank" : undefined} rel="noreferrer noopener"
               tabIndex={readOnly ? -1 : undefined}
               title={short ? initial : undefined} onClick={(event) => event.stopPropagation()}>
@@ -192,8 +206,15 @@ export function PropertyTextCell({
         dataAttributes={prop.type === "title" ? { "data-table-title-input": "", ...ownWay }
           : isRowDetailText ? { "data-row-property-text": "true", ...ownWay } : ownWay}
         onChange={(change) => onInput(change.value, change.spans)}
-        onComment={cellComments?.canComment && prop.type === "rich_text" ? (at) => cellComments.start({ rowId: row.id, property: { id: prop.id, name: prop.name, type: prop.type, config: prop.config }, ...at }) : undefined}
-        onCommentMark={cellComments ? (commentIds, rect) => cellComments.open({ rowId: row.id, property: { id: prop.id, name: prop.name, type: prop.type, config: prop.config }, commentIds, rect }) : undefined}
+        onComment={cellComments?.canComment && prop.type === "rich_text" ?
+          (at) => cellComments.start({ rowId: row.id,
+            property: { id: prop.id, name: prop.name, type: prop.type, config: prop.config }, ...at }) :
+          undefined}
+        onCommentMark={cellComments ?
+          (commentIds, rect) =>
+            cellComments.open({ rowId: row.id, property: { id: prop.id, name: prop.name, type: prop.type, config: prop.config },
+              commentIds, rect }) :
+          undefined}
         commentPending={pending?.rowId === row.id && pending.propertyId === prop.id ? pending : null}
       />
     );

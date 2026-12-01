@@ -1,19 +1,25 @@
 /* A version's database table, read only, as Notion's version preview draws
    it (measured 2026-11-07): columns at the view's widths and an empty one on
-   to the preview's edge; a 36px head with a line under it and no lines
+   to the table's end; a 36px head with a line under it and no lines
    between its columns, each property's icon 9px in and its name 7px past it;
-   36px rows with a line under each cell and after it, none before the first.
-   An inline database's scrolls on past its row as Notion's
-   (--history-database-past, PageHistoryDatabaseRow.module.css). */
+   36px rows with a line under each cell and after it, none before the first;
+   12px under it, and an inline database's room under that
+   (--history-database-under, PageHistoryDatabaseRow.module.css). An inline
+   database's scrolls on past its row as Notion's
+   (--history-database-past, PageHistoryDatabaseRow.module.css), its empty
+   column ending with the row (Notion's rows end with its block, seen
+   2026-11-30 at 1440: a two-column table's last cell to 1322.5, the block's
+   end, its scroller to the preview's edge). */
 .scroll {
   max-width: calc(100% + var(--history-database-past, 0px));
-  margin-block: 0 12px;
+  margin-block: 0;
   margin-inline: 0 calc(-1 * var(--history-database-past, 0px));
+  padding-block: 0 calc(12px + var(--history-database-under, 0px));
   overflow-x: auto;
 }
 
 .table {
-  width: max(100%, var(--history-table-width, 0px));
+  width: max(calc(100% - var(--history-database-past, 0px)), var(--history-table-width, 0px));
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -70,6 +76,19 @@
 
 .table td:last-child {
   border-inline-end: 0;
+}
+
+/* A cell is one line high: a line of chips that runs past its width wraps
+   out of sight, as Notion's version preview keeps a table's cells (seen
+   2026-11-30: each 36px high, clipped). */
+.table td > :is([data-history-people], [data-history-options], [data-history-relation], [data-history-files]) {
+  max-height: 21px;
+  overflow: hidden;
+}
+
+/* A number at the cell's end, as the database's table sets it (numberCell). */
+.table td[data-history-number] {
+  text-align: end;
 }
 
 .title {

@@ -116,7 +116,7 @@ export function PropertySelectOptionsConfig({
     const option: SelectOption = {
       id: newId(),
       name: uniqueOptionName(newOptionName || t("propertyTypeConfig:defaultOptionName")),
-      color: group?.color || newOptionColor(),
+      color: group?.color || newOptionColor(options),
       ...(group ? { group: group.name } : {}),
     };
     const first = group ? options.findIndex((candidate) => statusGroupForOption(prop.config, candidate)?.id === group.id) : -1;

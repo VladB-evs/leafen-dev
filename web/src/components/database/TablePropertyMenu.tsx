@@ -1,5 +1,5 @@
 import { DatabaseFixedPropertiesContext, DatabaseTaskRolePropertiesContext } from "./untitledRowName";
-import { sprintManagedProperty } from "./databaseSprintContext";
+import { propertyTypeKept } from "./propertyTypeKept";
 import { SwitchMark } from "@/components/Switch";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, useContext } from "react";
 import { createPortal } from "react-dom";
@@ -315,8 +315,8 @@ export function TablePropertyMenu({
   const fixedType = title || property.type === "unique_id";
   const taskRole = useContext(DatabaseTaskRolePropertiesContext).has(property.id), fixed = useContext(DatabaseFixedPropertiesContext).has(property.id);
   // A locked rollup stays one, its menu without the row, as Notion's (seen 2026-11-04); so do a task database's own
-  // property and one its sprints manage.
-  const typeRow = !fixed && !fixedType && !taskRole && !sprintManagedProperty(property) && property.config.rollupLocked !== true;
+  // property, one its sprints manage and either of a Verification pair (propertyTypeKept).
+  const typeRow = !fixed && !fixedType && !taskRole && !propertyTypeKept(property) && property.config.rollupLocked !== true;
   const editable = !fixed && (property.type === "button" || propertyTypeHasConfig(property.type)
     || appEditors.editors.length > 0 || Boolean(appEditors.current));
   // The name and description go in one change, so neither undoes the other.
@@ -479,7 +479,7 @@ export function TablePropertyMenu({
           void confirmPropertyDeletion({
             property: { id: property.id, type: property.type, dataSourceId: dataSource.id, config: property.config },
             database: plainTitleOf(dataSource) || inlineDatabasePlaceholderTitle(),
-            relatedDatabase: (id) => pagesById?.[id]?.title,
+            relatedDatabase: (id) => pagesById?.[id]?.title, properties,
           }).then((confirmed) => { if (confirmed) onDelete(property.id); });
         } },
     ] : []),

@@ -13,8 +13,9 @@ import (
 // A deleted template waits in the trash as a page does, as Notion's (seen
 // 2026-10-30): the trash lists it under its database with the rows there,
 // its restore and permanent deletion are a row's (its id in a row's place),
-// and it goes by itself after the trash's 30 days. The template menu no
-// longer shows it.
+// and after the trash's 30 days, or deleted for good, it keeps the 30 days
+// a page deleted for good keeps (database_template_hold.go). The template
+// menu no longer shows it.
 
 // databaseTemplateTrashedAtSQL is when the template of state went to the
 // trash, in milliseconds: the expression the trash expiry index of deleted
@@ -40,6 +41,7 @@ func listDatabaseTemplateTrash(app core.App, workspaceID string, after timeIDCur
 		WHERE [[state]].[[workspace_id]] = {:workspaceId} AND [[state]].[[deleted_at]] != ''
 			AND ` + databaseTemplateTrashedAtSQL + ` > {:since}
 			AND ` + databaseSourceNotTrashedSQL("[[template]].[[data_source_id]]") + `
+			AND NOT ` + deletionHeldSQL("[[template]].[[id]]") + `
 			AND ({:afterId} = '' OR ` + databaseTemplateTrashedAtSQL + ` < {:afterAt}
 				OR (` + databaseTemplateTrashedAtSQL + ` = {:afterAt} AND [[template]].[[id]] > {:afterId}))
 		ORDER BY [[trashed_at]] DESC, [[row_id]]
@@ -52,8 +54,9 @@ func listDatabaseTemplateTrash(app core.App, workspaceID string, after timeIDCur
 }
 
 // changeDatabaseTemplateTrash restores a deleted template to its database's
-// menu, or deletes it for good — which, like deleting a page from the trash,
-// needs the workspace owner's authority.
+// menu, or deletes it for good into its 30 days (database_template_hold.go) —
+// which, like deleting a page from the trash, needs the workspace owner's
+// authority.
 func changeDatabaseTemplateTrash(
 	app core.App, principalID, templateID string, expectedRevision int, purge bool,
 ) (databaseRowPageActionResponse, error) {
@@ -76,8 +79,11 @@ func changeDatabaseTemplateTrash(
 		} else if err != nil {
 			return err
 		}
+		// One in its 30 days after a deletion for good is gone.
 		template, err := databaseToolbarTemplateForMutation(txApp, authority, templateID)
-		if err != nil {
+		if errors.Is(err, errDatabaseToolbarConfigNotFound) {
+			return errDatabaseRowPageNotFound
+		} else if err != nil {
 			return err
 		}
 		if template.DeletedAt == "" && purge {
@@ -104,8 +110,9 @@ func changeDatabaseTemplateTrash(
 		if _, err := authorizeWorkspace(txApp, principalID, authority.WorkspaceID, permissionWorkspaceOwner); err != nil {
 			return err
 		}
-		response.AuthorityRevision = expectedRevision
-		return deleteDatabaseTemplatesForGood(txApp, []string{templateID})
+		// Its 30 days are a page's, named as one's are (deleteDatabaseRowPageForever).
+		response.AuthorityRevision, response.JobID = expectedRevision, pageDeletionHoldFencePrefix+templateID
+		return holdDatabaseTemplate(txApp, templateID, principalID, authority.WorkspaceID, "template-trash-delete:"+templateID)
 	})
 	return response, err
 }
@@ -142,32 +149,16 @@ func deleteDatabaseTemplatesForGood(app core.App, templateIDs []string) error {
 	return wakeRowPageContentCleanup(app)
 }
 
-// deleteExpiredDatabaseTemplateTrashSlice deletes the templates whose time in
-// the trash ended, a legal hold on one keeping it.
-func deleteExpiredDatabaseTemplateTrashSlice(app core.App, now int64) (int64, error) {
-	ids := []string{}
-	if err := app.DB().NewQuery(`
-		SELECT [[state]].[[template_id]] FROM {{leafen_database_toolbar_template_state}} [[state]]
-		INDEXED BY [[idx_leafen_database_toolbar_template_state_trash_expiry]]
-		WHERE [[state]].[[deleted_at]] != '' AND ` + databaseTemplateTrashedAtSQL + ` <= {:before}
-			AND NOT ` + legalHoldRetainsPageSQL("[[state]].[[template_id]]", "[[state]].[[workspace_id]]") + `
-		ORDER BY ` + databaseTemplateTrashedAtSQL + `, [[state]].[[template_id]] LIMIT {:limit}
-	`).Bind(dbx.Params{
-		"before": now - databaseRowTrashRetention.Milliseconds(), "limit": databaseRowTrashPurgeSize,
-	}).Column(&ids); err != nil {
-		return 0, err
-	}
-	return int64(len(ids)), deleteDatabaseTemplatesForGood(app, ids)
-}
-
 // databaseTemplateTrashDueSQL is when the next deleted template's time in the
 // trash ends, in milliseconds: the first deleted template along the expiry
-// index that no legal hold keeps, a hold judged for each template up to it,
-// not for every deleted template (2026-11-18).
+// index not in its 30 days after a deletion for good already and that no
+// legal hold keeps, a hold judged for each template up to it, not for every
+// deleted template (2026-11-18).
 var databaseTemplateTrashDueSQL = `SELECT * FROM (
 	SELECT ` + databaseTemplateTrashedAtSQL + ` + ` + strconv.FormatInt(databaseRowTrashRetention.Milliseconds(), 10) + `
 	FROM {{leafen_database_toolbar_template_state}} [[state]]
 	INDEXED BY [[idx_leafen_database_toolbar_template_state_trash_expiry]]
 	WHERE [[state]].[[deleted_at]] != '' AND ` + databaseTemplateTrashedAtSQL + ` IS NOT NULL
+		AND NOT ` + deletionHeldSQL("[[state]].[[template_id]]") + `
 		AND NOT ` + legalHoldRetainsPageSQL("[[state]].[[template_id]]", "[[state]].[[workspace_id]]") + `
 	ORDER BY ` + databaseTemplateTrashedAtSQL + `, [[state]].[[template_id]] LIMIT 1)`

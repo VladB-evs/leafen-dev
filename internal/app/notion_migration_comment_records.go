@@ -15,15 +15,22 @@ import (
 // who wrote it in Notion and when, each kept in the migration's ledger so a
 // run again doesn't move it twice.
 
-// createNotionMigrationComments writes one page's Notion comments, each
-// discussion a thread in the order it was written. A comment the migration
-// moved before — by an earlier run, or this one before a restart — isn't
-// moved again, even if it was deleted in Leafen since; the ledger keeps each.
+// createNotionMigrationComments writes one page's or block's Notion comments,
+// each thread in the order it was written (which thread each goes in:
+// notion_migration_comment_threads.go). A comment the migration moved
+// before — by an earlier run, or this one before a restart — isn't moved
+// again, even if it was deleted in Leafen since; the ledger keeps each.
+// bundle is the connection of a tool's bundle the comments come from, empty
+// for Notion.
 func createNotionMigrationComments(
 	app core.App, job storedJob, migrationID, pageID, blockID string, row bool, comments []notionProviderComment, people func(string) string,
-	members map[string]string, fromBundle bool,
+	members map[string]string, bundle string,
 ) (int, error) {
 	sort.SliceStable(comments, func(i, j int) bool { return comments[i].CreatedTime < comments[j].CreatedTime })
+	comments, keys, err := notionMigrationCommentThreads(app, blockID, bundle, comments)
+	if err != nil {
+		return 0, err
+	}
 	moved, err := notionMigrationMovedComments(app, migrationID, comments)
 	if err != nil {
 		return 0, err
@@ -32,8 +39,9 @@ func createNotionMigrationComments(
 	location := personLocation(app, job.Owner)
 	resolver := &notionImportReferenceResolver{app: app, jobID: job.ID, resolved: map[string]string{}}
 	for _, comment := range comments {
-		root := !started[comment.DiscussionID]
-		started[comment.DiscussionID] = true
+		thread := keys[comment.ID]
+		root := !started[thread]
+		started[thread] = true
 		if native, done := moved[comment.ID]; done {
 			// A thread whose first comment is still in Leafen goes on under it.
 			if root {
@@ -43,7 +51,7 @@ func createNotionMigrationComments(
 					return created, err
 				}
 				if present > 0 {
-					threads[comment.DiscussionID] = native
+					threads[thread] = native
 				}
 			}
 			continue
@@ -51,7 +59,7 @@ func createNotionMigrationComments(
 		// A bundle's comment says who wrote it in its tool already, in its
 		// first line; the source's Leafen author is whoever imported it.
 		first := ""
-		if !fromBundle {
+		if bundle == "" {
 			first = notionMigrationCommentText(comment, people, "", location)
 		}
 		spans, err := notionMigrationCommentSpans(resolver, members, first, comment.RichText)
@@ -67,7 +75,7 @@ func createNotionMigrationComments(
 		}
 		digest := sha256.Sum256([]byte("notion-migration-comment\x00" + migrationID + "\x00" + comment.ID))
 		id := "notion-" + hex.EncodeToString(digest[:12])
-		input := commentCreateInput{ID: id, RequestID: id, Body: body, ParentID: threads[comment.DiscussionID]}
+		input := commentCreateInput{ID: id, RequestID: id, Body: body, ParentID: threads[thread]}
 		// A thread's first comment stands on its block; its replies follow it.
 		if input.ParentID == "" {
 			input.BlockID = blockID
@@ -107,8 +115,8 @@ func createNotionMigrationComments(
 		}).Execute(); err != nil {
 			return created, err
 		}
-		if threads[comment.DiscussionID] == "" {
-			threads[comment.DiscussionID] = id
+		if threads[thread] == "" {
+			threads[thread] = id
 		}
 		created++
 	}

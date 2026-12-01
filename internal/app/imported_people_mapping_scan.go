@@ -107,7 +107,9 @@ func scanImportedPeople(app core.App, principalID, workspaceID, rawCursor string
 				if len(result.People) == notionImportedPeopleItems {
 					break scanPhases
 				}
-				cursor = importedPeopleScanCursor{Version: importedPeopleScanCursorVersion, PrincipalID: principalID, WorkspaceID: workspaceID, Revision: revision, Phase: importedPeopleScanPhaseMentions, PeopleOnly: peopleOnly}
+				cursor = importedPeopleScanCursor{Version: importedPeopleScanCursorVersion, PrincipalID: principalID,
+					WorkspaceID: workspaceID, Revision: revision,
+					Phase: importedPeopleScanPhaseMentions, PeopleOnly: peopleOnly}
 			case importedPeopleScanPhaseMentions:
 				done, err := scanImportedPeopleMentions(txApp, &cursor, &result, access)
 				if err != nil {
@@ -122,7 +124,9 @@ func scanImportedPeople(app core.App, principalID, workspaceID, rawCursor string
 				if len(result.People) == notionImportedPeopleItems {
 					break scanPhases
 				}
-				cursor = importedPeopleScanCursor{Version: importedPeopleScanCursorVersion, PrincipalID: principalID, WorkspaceID: workspaceID, Revision: revision, Phase: importedPeopleScanPhaseMembers, PeopleOnly: peopleOnly}
+				cursor = importedPeopleScanCursor{Version: importedPeopleScanCursorVersion, PrincipalID: principalID,
+					WorkspaceID: workspaceID, Revision: revision,
+					Phase: importedPeopleScanPhaseMembers, PeopleOnly: peopleOnly}
 			default:
 				return errImportedPeopleCursorInvalid
 			}
@@ -381,7 +385,9 @@ func scanImportedPeopleMembers(app core.App, authorization workspaceAuthorizatio
 		rows = rows[:notionImportedPeopleMembers]
 	}
 	for _, row := range rows {
-		result.Members = append(result.Members, notionImportedPeopleMember{UserID: row.UserID, DisplayName: importedPeopleOptionalString(row.Name), Email: importedPeopleOptionalString(strings.ToLower(row.Email)), Role: row.Role})
+		result.Members = append(result.Members,
+			notionImportedPeopleMember{UserID: row.UserID, DisplayName: importedPeopleOptionalString(row.Name),
+				Email: importedPeopleOptionalString(strings.ToLower(row.Email)), Role: row.Role})
 	}
 	if result.HasMore {
 		cursor.MemberID = rows[len(rows)-1].UserID
@@ -436,7 +442,8 @@ func suggestImportedPeopleMembers(app core.App, authorization workspaceAuthoriza
 }
 
 func decodeImportedPeopleScanCursor(raw, principalID, workspaceID string, peopleOnly bool) (importedPeopleScanCursor, error) {
-	empty := importedPeopleScanCursor{Version: importedPeopleScanCursorVersion, PrincipalID: principalID, WorkspaceID: workspaceID, Revision: -1, Phase: importedPeopleScanPhaseValues, PeopleOnly: peopleOnly}
+	empty := importedPeopleScanCursor{Version: importedPeopleScanCursorVersion, PrincipalID: principalID,
+		WorkspaceID: workspaceID, Revision: -1, Phase: importedPeopleScanPhaseValues, PeopleOnly: peopleOnly}
 	if strings.TrimSpace(raw) == "" {
 		return empty, nil
 	}

@@ -153,6 +153,8 @@
   "selectAllRows": "Seleccionar todas las filas",
   "moveSelectedToTrash": "Mover a la papelera",
   "deletePropertyConfirm": "¿Eliminar esta propiedad de {{database}}? Desaparecerá de todas las vistas.",
+  "deleteVerificationPairConfirm": "¿Quieres eliminar esta propiedad de {{database}}? Su par, {{other}}, se va con ella.",
+  "deleteVerificationPairAction": "Eliminar ambas",
   "deleteRelatedPropertyBoth": "Eliminar la propiedad relacionada",
   "deleteRelatedPropertyBothDetail": "Su propiedad relacionada en {{database}} también se elimina.",
   "deleteRelatedPropertyOnly": "Eliminar solo esta propiedad",
@@ -215,5 +217,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Solo se permite una propiedad de ID por base de datos"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Las wikis no pueden tener una propiedad ID"
   }
 }

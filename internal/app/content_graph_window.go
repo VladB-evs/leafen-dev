@@ -366,7 +366,9 @@ func readContentGraphWindow(
 	if keys, read := window.from(graphWindowViews); read {
 		if err := window.read(graphWindowViews, graphReadKindView, fmt.Sprintf(`
 			SELECT [[view]].[[position]] AS [[k1]], [[view]].[[id]] AS [[k2]], '' AS [[k3]],
-				json_object('id', [[view]].[[id]], 'dataSourceId', [[view]].[[data_source_id]], 'containerId', NULLIF([[view]].[[container_id]], ''), 'type', [[view]].[[type]], 'name', [[view]].[[name]], 'position', [[view]].[[position]], 'config', json([[view]].[[config]])) AS [[payload]]
+				json_object('id', [[view]].[[id]], 'dataSourceId', [[view]].[[data_source_id]],
+					'containerId', NULLIF([[view]].[[container_id]], ''), 'type', [[view]].[[type]],
+					'name', [[view]].[[name]], 'position', [[view]].[[position]], 'config', json([[view]].[[config]])) AS [[payload]]
 			FROM {{leafen_database_views}} AS [[view]] WHERE [[view]].[[owner]] = {:owner} AND %[1]s AND (
 				[[view]].[[page_id]] = {:pageId} OR (
 					%[2]s AND [[view]].[[id]] IN (%[3]s)
@@ -382,7 +384,9 @@ func readContentGraphWindow(
 	if keys, read := window.from(graphWindowProperties); read {
 		if err := window.read(graphWindowProperties, graphReadKindProperty, fmt.Sprintf(`
 			SELECT [[property]].[[position]] AS [[k1]], [[property]].[[id]] AS [[k2]], '' AS [[k3]],
-				json_object('id', [[property]].[[id]], 'dataSourceId', [[property]].[[data_source_id]], 'type', [[property]].[[type]], 'name', [[property]].[[name]], 'position', [[property]].[[position]], 'config', json([[property]].[[config]])) AS [[payload]]
+				json_object('id', [[property]].[[id]], 'dataSourceId', [[property]].[[data_source_id]],
+					'type', [[property]].[[type]], 'name', [[property]].[[name]], 'position', [[property]].[[position]],
+					'config', json([[property]].[[config]])) AS [[payload]]
 			FROM {{leafen_database_properties}} AS [[property]] WHERE [[property]].[[owner]] = {:owner} AND %[1]s AND (
 				[[property]].[[page_id]] = {:pageId} OR (
 					%[2]s AND [[property]].[[data_source_id]] IN (%[3]s)

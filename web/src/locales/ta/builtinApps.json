@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "இறக்குமதி கருவிப்பெட்டி",
-    "description": "பிற கருவிகளின் இடங்களையும் குறிப்புகளையும் இடமாற்றத் திட்டம் மற்றும் அறிக்கையின் மூலம் Leafen-க்குள் நகர்த்துகிறது: Confluence, Evernote, Logseq, SiYuan மற்றும் Markdown ஏற்றுமதிகள்.",
+    "description": "பிற கருவிகளின் இடங்களையும் குறிப்புகளையும் இடம்பெயர்வின் திட்டம் மற்றும் அறிக்கை வழியாக Leafen-க்குள் நகர்த்துகிறது: Confluence, Evernote, Logseq, SiYuan, Obsidian வால்ட்கள் மற்றும் Markdown ஏற்றுமதிகள்.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown கருவிகள்",
-          "description": "பியர், ஜாப்ளின், கிராஃப்ட் அல்லது ரோமின் Markdown ஏற்றுமதி"
+          "description": "Obsidian வால்ட் அல்லது Bear, Joplin, Craft அல்லது Roam இன் Markdown ஏற்றுமதி"
         }
       }
     },

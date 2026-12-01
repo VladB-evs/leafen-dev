@@ -106,7 +106,13 @@ func planDatabaseRowPageNewOptionsOver(
 		for _, option := range added {
 			id, name, color := strings.TrimSpace(option.ID), strings.TrimSpace(option.Name), strings.TrimSpace(option.Color)
 			if color == "" {
+				// Sent without a color, a select's or multi-select's takes one
+				// its options don't have yet, as one a value names through
+				// the API does (databaseNewOptionColor); a status's is default.
 				color = "default"
+				if property.Type != graphValueTypeStatus {
+					color = databaseNewOptionColor(databaseConfigOptionColors(current))
+				}
 			}
 			if _, validColor := notionDatabaseRowPageOptionColors[color]; !validColor {
 				return nil, refuse(errDatabaseRowPageValuesInvalid, "options.%s: column %q: option %s has color %s, which isn't one — "+

@@ -16,6 +16,7 @@ import { focusOpener } from "@/lib/overlayLayer";
 import { sheetGivesFocusBackFor } from "../shell/sheetFocusReturn";
 import { liveCellField } from "./RichTextCellShown";
 import { CELL_CONTROL, keepCellChosen } from "./tableCellKeptChosen";
+import { showFieldEnd } from "@/lib/fieldEnd";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
 import { keepPhoneCellBoxInSight } from "./phoneCellBoxInSight";
 import { cellBoxIntoWindow } from "./cellBoxInWindow";
@@ -259,7 +260,7 @@ export function editChosenCell(cell: HTMLElement): boolean {
   const text = cellText(cell);
   if (text instanceof HTMLInputElement) {
     text.focus();
-    text.setSelectionRange(text.value.length, text.value.length);
+    showFieldEnd(text);
     return true;
   }
   if (text) {

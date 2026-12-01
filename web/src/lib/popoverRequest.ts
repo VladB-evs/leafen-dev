@@ -53,6 +53,7 @@ export type PlaceAroundOptions = PopoverOptions & { gap?: number; prefer?: "belo
   keepSide?: boolean };
 /** `prefer` is the side left to right: where the screen reads from the right, a popover beside its opener opens on the other. */
 export type PlaceBesideOptions = PopoverOptions & { gap?: number; prefer?: "right" | "left"; offsetTop?: number };
-export type PopoverRequest = { anchor: PopoverRect; placement: Placement; options: PopoverOptions; gap: number; offsetTop?: number; minHeight?: number; point?: boolean; alignFallback?: boolean; keepSide?: boolean;
+export type PopoverRequest = { anchor: PopoverRect; placement: Placement; options: PopoverOptions; gap: number;
+  offsetTop?: number; minHeight?: number; point?: boolean; alignFallback?: boolean; keepSide?: boolean;
   /** Placed by its top left, whichever way the screen reads (placeInWindow). */
   corner?: boolean };

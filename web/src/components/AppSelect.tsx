@@ -43,7 +43,8 @@ function optionsOf(children: ReactNode): NotionSelectOption[] {
  * pickers). It reads a native select's <option>s and hands its change
  * handler the same `target.value`, so a form moves to it by its tag alone.
  */
-export function AppSelect({ value, onChange, children, disabled, className, autoFocus, look = "field", placeholder, deselectable, menuWidth, menuHeight, menuAlign, menuGap, unmarked, plain, settingsList, search,
+export function AppSelect({ value, onChange, children, disabled, className, autoFocus, look = "field", placeholder, deselectable,
+  menuWidth, menuHeight, menuAlign, menuGap, unmarked, plain, settingsList, search,
   "aria-label": ariaLabel, "aria-invalid": invalid, "aria-describedby": describedBy, ...data }: {
   value: string | number | undefined;
   /** A field (the default), its value and a chevron in a dialog row, or that with a thin border in a settings row. */
@@ -101,9 +102,11 @@ export function AppSelect({ value, onChange, children, disabled, className, auto
       data-waiting-note={pending.note ?? data["data-waiting-note"]}>
       {touchSheet ? <SettingsTouchChoice ariaLabel={ariaLabel ?? ""} value={pending.shown} options={optionsOf(children)} disabled={disabled}
         placeholder={placeholder} search={search} buttonClassName={buttonClassName || undefined} describedBy={describedBy}
-        onChange={(next) => { pending.pick(next); onChange?.({ target: { value: next }, currentTarget: { value: next } }); }} /> : <NotionSelect ariaLabel={ariaLabel ?? ""} value={pending.shown} options={optionsOf(children)} disabled={disabled}
+        onChange={(next) => { pending.pick(next); onChange?.({ target: { value: next }, currentTarget: { value: next } }); }} /> :
+        <NotionSelect ariaLabel={ariaLabel ?? ""} value={pending.shown} options={optionsOf(children)} disabled={disabled}
         buttonClassName={buttonClassName || undefined} describedBy={describedBy} autoFocus={autoFocus} placeholder={placeholder}
-        deselectable={deselectable} unmarked={unmarked} plain={plain} settingsList={settingsList} search={search} onChange={(next) => { pending.pick(next); onChange?.({ target: { value: next }, currentTarget: { value: next } }); }}
+        deselectable={deselectable} unmarked={unmarked} plain={plain} settingsList={settingsList} search={search}
+        onChange={(next) => { pending.pick(next); onChange?.({ target: { value: next }, currentTarget: { value: next } }); }}
         {...(look === "setting" ? {
           settingsRow: true, menuAlign: menuAlign ?? "end",
           // Notion's settings lists are 4px under the button (its language list 0) and at most 70% of the window high.

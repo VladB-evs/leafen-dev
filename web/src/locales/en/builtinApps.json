@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Import Toolbox",
-    "description": "Moves spaces and notes from other tools into Leafen through the migration's plan and report: Confluence, Evernote, Logseq, SiYuan and Markdown exports.",
+    "description": "Moves spaces and notes from other tools into Leafen through the migration's plan and report: Confluence, Evernote, Logseq, SiYuan, Obsidian vaults and Markdown exports.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown tools",
-          "description": "Bear, Joplin, Craft or Roam's Markdown export"
+          "description": "An Obsidian vault, or Bear, Joplin, Craft or Roam's Markdown export"
         }
       }
     },

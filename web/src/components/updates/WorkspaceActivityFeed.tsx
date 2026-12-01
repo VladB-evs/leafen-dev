@@ -129,7 +129,10 @@ export function WorkspaceActivityFeed({ controller, pages, actorId, now, onOpen 
   // The server not there to ask is no failure to try again: it is read again once it answers.
   if (controller.unanswered) return <div className={styles.empty} role="status" data-read-unanswered><span>{unansweredReadText()}</span></div>;
   if (controller.failed) return <div className={styles.empty} role="alert" data-error><span>{t("updatesPanel:inbox.activity.failed")}</span><button type="button" onClick={controller.retry}>{t("updatesPanel:inbox.activity.retry")}</button></div>;
-  if (controller.loading && !controller.data.items.length) return <div className={styles.skeleton} aria-hidden="true">{[0,1,2,3].map((key) => <div key={key} className={styles.skeletonRow}><span/><span/></div>)}</div>;
+  if (controller.loading &&
+    !controller.data.items.length) return <div className={styles.skeleton} aria-hidden="true">
+    {[0,1,2,3].map((key) => <div key={key} className={styles.skeletonRow}><span/><span/></div>)}
+    </div>;
   if (!controller.data.items.length) return <div className={styles.empty} role="status"><MailIcon size="mark" aria-hidden="true"/><span>{t("updatesPanel:inbox.empty.workspace")}</span></div>;
   return <>
     <ul ref={list} className={styles.sectionList} data-workspace-activity-list style={virtualized ? { position: "relative", height: virtual.getTotalSize() } : undefined}>
@@ -208,7 +211,12 @@ export function WorkspaceActivityFeed({ controller, pages, actorId, now, onOpen 
               as it was). The face is the person's own, the reader's too: their
               picture or their name's letter, never one of the word the line calls them by. */}
           <div className={rowStyles.main}>
-            <span className={rowStyles.face}><span className={styles.lead} data-person="true" aria-hidden="true"><PersonAvatar userId={bot && !app ? null : item.actorId} avatar={bot && !app ? null : profile?.avatar} name={bot ? actor.who : self ? profile?.displayName : person} size={24} bot={bot}/></span></span>
+            <span className={rowStyles.face}>
+            <span className={styles.lead} data-person="true" aria-hidden="true">
+            <PersonAvatar userId={bot && !app ? null : item.actorId} avatar={bot && !app ? null : profile?.avatar}
+              name={bot ? actor.who : self ? profile?.displayName : person} size={24} bot={bot}/>
+            </span>
+            </span>
             <span className={rowStyles.body}>
               <span className={rowStyles.sentence}>{permission
                 ? <Trans t={t} i18nKey={`updatesPanel:inbox.sentences.${permissionLineSentence(item)}`}
@@ -221,7 +229,10 @@ export function WorkspaceActivityFeed({ controller, pages, actorId, now, onOpen 
                     target: <ActivityDatabasePart entityType={item.entityType} kind={item.kind} onOpen={follow}
                       href={item.entityType === "view" ? pageHref(databaseId, new URLSearchParams({ v: item.entityId })) : undefined}/> }}/>
                 : <Trans t={t} i18nKey={`updatesPanel:inbox.activity.actions.${sentence}`}
-                  values={{ name: actor.who, title, entity, previousName, object: entityObject }} components={{ actor: <ActivityActor parts={actor}/>, target: <ActivityTarget page={linePage} href={href} onOpen={follow}/> }}/>}</span>
+                  values={{ name: actor.who, title, entity, previousName, object: entityObject }}
+                  components={{ actor: <ActivityActor parts={actor}/>,
+                    target: <ActivityTarget page={linePage} href={href} onOpen={follow}/> }}/>}
+              </span>
               <span className={rowStyles.trail}>
                 <span>{activityTime(item.occurredAt, now, (key, options) => t(`updatesPanel:${key}`, options))}</span>
                 {item.location?.length ? <ActivityPlace place={item.location} untitled={untitledPlace} onOpen={(href) => onOpen(item, href)}/> : null}

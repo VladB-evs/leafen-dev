@@ -6,7 +6,7 @@ import { confirmAction, confirmChoice } from "@/components/ConfirmActionDialog";
 import { SidebarActionMenu, type SidebarMenuRow } from "@/components/sidebar/SidebarActionMenu";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckIcon, ChevronDown, DatabaseCylinderIcon, EyeSlashIcon, LayoutIcon, RectangleWidePlusIcon, SplitChevronDown, Trash, XMarkIcon } from "@/icons/leafen";
 import {
-  applyDatabasePageLayout, defaultDatabasePageLayout, pageLayoutPlacedProperties, resetDatabasePageLayout, useDatabasePageLayout,
+  applyDatabasePageLayout, defaultDatabasePageLayout, pageLayoutFailure, pageLayoutPlacedProperties, resetDatabasePageLayout, useDatabasePageLayout,
   type DatabasePageLayout, type PageLayoutModule, type PageLayoutTab,
 } from "@/lib/databasePageLayout";
 import { useSidebarLayout } from "@/components/shell/AppShell";
@@ -163,8 +163,8 @@ export function DatabasePageLayoutBuilder({ session, pageId, dataSourceId, title
       if (!phone) showDatabasePageTab(dataSourceId, layout.structure === "tabbed" && layout.tabs.some((tab) => tab.id === shownTab) ? shownTab : null);
       propertyDraft.deleteRemoved();
       onClose();
-    } catch {
-      notify(t("applyFailed"), "error");
+    } catch (error) {
+      notify(pageLayoutFailure(error, t("applyFailed")), "error");
     } finally {
       setBusy(false);
     }
@@ -178,8 +178,8 @@ export function DatabasePageLayoutBuilder({ session, pageId, dataSourceId, title
     try {
       await resetDatabasePageLayout(session, pageId, dataSourceId, saved.revision);
       onClose();
-    } catch {
-      notify(t("applyFailed"), "error");
+    } catch (error) {
+      notify(pageLayoutFailure(error, t("applyFailed")), "error");
     } finally {
       setBusy(false);
     }
@@ -189,7 +189,7 @@ export function DatabasePageLayoutBuilder({ session, pageId, dataSourceId, title
   const onNewProperty = addProperty ? (button: HTMLElement, pin: boolean) => { newPropertyButton.current = button; setNewProperty({ pin }); } : undefined;
   const newPropertyMenu = (phoneSheet: boolean) => newProperty && addProperty ? (
     <PageLayoutAddMenu createOnly phone={phoneSheet} button={newPropertyButton} label={t("newPropertyTitle")} candidates={[]} canCreate
-      onPick={() => undefined} onClose={() => setNewProperty(null)}
+      source={{ dataSourceId, properties: shownProperties }} onPick={() => undefined} onClose={() => setNewProperty(null)}
       onCreate={(type, name, icon) => {
         const id = addProperty(type, name, icon);
         if (newProperty.pin) setDraft((current) => current && pinProperty(current, id));
@@ -342,7 +342,8 @@ export function DatabasePageLayoutBuilder({ session, pageId, dataSourceId, title
     [dataSourceId, shownProperties]);
   const tabActions = layoutTabActions(draft, setDraft, (id) => setSelected(id ? `${TAB_SELECTION}${id}` : null));
   const canvas: PageLayoutCanvasShared = {
-    properties: relationLine ? [...shownProperties, lineProperty] : shownProperties, row, propertyValueContext, previewPages, viewer: { id: session.user.id, name: session.user.name }, session, databasePageId: pageId,
+    properties: relationLine ? [...shownProperties, lineProperty] : shownProperties, row, propertyValueContext, previewPages,
+    viewer: { id: session.user.id, name: session.user.name }, session, databasePageId: pageId,
     onDropModule: (moduleId, targetId, after) => setDraft((current) => current && dropModule(current, moduleId, targetId, after)),
     onAddTab: (button) => { tabButton.current = button ?? null; setTabMenu(true); },
     // A copy is chosen, its settings closed, as Notion's (seen 2026-11-12); a tab moves by its row in "N개 더 보기".

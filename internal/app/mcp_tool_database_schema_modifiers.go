@@ -91,8 +91,8 @@ func parseMCPDatabaseSchemaModifiers(body string, offset int, property *mcpDatab
 // write them (read 2026-11-26: names double-quoted, type options in single
 // quotes).
 var mcpDatabaseSchemaModifierForms = map[string]string{
-	graphValueTypeSelect:      "SELECT('High':red, 'Medium':yellow, 'Low'): options in single quotes, each with a color or not",
-	graphValueTypeMultiSelect: "MULTI_SELECT('Eng':blue, 'Design'): options in single quotes, each with a color or not",
+	graphValueTypeSelect:      "SELECT('High':red, 'Medium':yellow, 'Low'): options in single quotes, each with a color or, without one, default",
+	graphValueTypeMultiSelect: "MULTI_SELECT('Eng':blue, 'Design'): options in single quotes, each with a color or, without one, default",
 	graphValueTypeStatus: "STATUS('Backlog':gray:to_do, 'Building':blue:in_progress, 'Shipped':green:complete): " +
 		"options in single quotes, each with a color and a group (to_do, in_progress or complete) or not",
 	graphValueTypeNumber:   "NUMBER FORMAT 'dollar'",
@@ -135,6 +135,8 @@ func parseMCPDatabaseSchemaOptions(body string, offset int, property *mcpDatabas
 		}
 		names[name] = true
 		offset = skipMCPDatabaseSchemaSpace(body, next)
+		// One without a color is default, as ADD OPTION's is
+		// (parseMCPDataSourceOptionStatement).
 		color := "default"
 		if offset < len(body) && body[offset] == ':' {
 			offset = skipMCPDatabaseSchemaSpace(body, offset+1)

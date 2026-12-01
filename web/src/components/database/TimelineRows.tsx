@@ -1,6 +1,9 @@
 "use client";
 
-import { Fragment, memo, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  Fragment, memo, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent,
+  type ReactNode
+} from "react";
 import type { DbProperty, Page } from "@/lib/types";
 import { ChevronDown, ChevronRight, DragHandleIcon, Plus } from "../icons";
 import { AddHereTip, HandleTip, IconTipButton } from "../IconTipButton";
@@ -12,7 +15,6 @@ import { LOCAL_PROPERTY_CELL_TYPES, type PropertyCellEnvironment, type PropertyC
 import styles from "./databaseSheet";
 import { TimelineGroupAddLane, TimelineGroupLaneHeader, TimelineNewGroupLane, type TimelineGroupActions } from "./TimelineGroupLanes";
 import type { TimelineAddLane, TimelineGroupLane, TimelineLaneKind, TimelineSubitemAddLane, TimelineTableLane } from "./timelineLaneProjection";
-import { PropertyIcon } from "./PropertyIcon";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
 import { rowOpenModeOfClick } from "./rowOpenClick";
 import { ArchivedRowTitle } from "./DatabaseArchivedRowsMode";
@@ -20,9 +22,7 @@ import { PeekHalo } from "./PeekHalo";
 import { CardChoiceHalo, useChooseCard, useChooseCards } from "./cardSelection";
 import type { TimelineRowReorder } from "./useTimelineRowReorder";
 import { RowCommentCount } from "./RowCommentCount";
-import { inlineSign } from "@/lib/readingDirection";
-import { columnWidthAfterKey } from "./columnWidthKeys";
-import { timelineTableColumnWidth } from "./timelineTableModel";
+import { TimelineTableColumnHead } from "./TimelineTableColumnHead";
 import { sameOwnRowValues, useLiveWays } from "./memoizedViewItems";
 import { readsOtherRows } from "./otherRowsRead";
 import { holdMeasure } from "./heldStyleWrites";
@@ -130,58 +130,6 @@ function openKey(
 
 /** A shown column of the table panel; the title's (`title`) holds each row's name and fills what the others leave. */
 export type TimelineTableColumn = { property: DbProperty; title?: boolean; width: number; wrap: boolean };
-
-/** A table panel column's head, whose edge drags its width or takes its keys (columnWidthKeys). */
-function TimelineTableColumnHead({
-  column,
-  onResize,
-  t,
-}: {
-  column: TimelineTableColumn;
-  onResize?: (propertyId: string, width: number) => void;
-  t: CommonProps["t"];
-}) {
-  const [preview, setPreview] = useState<number | null>(null);
-  const dragged = useRef(column.width);
-  const width = preview ?? column.width;
-  function begin(event: ReactPointerEvent<HTMLSpanElement>) {
-    if (!onResize) return;
-    event.preventDefault();
-    const startX = event.clientX, sign = inlineSign(event.currentTarget);
-    dragged.current = column.width;
-    const move = (next: PointerEvent) => {
-      dragged.current = Math.max(60, Math.min(2000, column.width + (next.clientX - startX) * sign));
-      setPreview(dragged.current);
-    };
-    const finish = () => {
-      window.removeEventListener("pointermove", move);
-      setPreview(null);
-      if (dragged.current !== column.width) onResize(column.property.id, dragged.current);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", finish, { once: true });
-  }
-  return (
-    <span className={`${styles.timelineTableCell} ${styles.timelineTableColumnHead}`} style={{ width, position: "relative" }}
-      data-timeline-table-column={column.property.id}>
-      {/* Its property's icon before its name, as a table's head and the title's here (Notion's, seen 2026-11-12: "# 금액"). */}
-      <span className={styles.headGlyphIcon} aria-hidden="true"><PropertyIcon property={column.property} size="regular" /></span>
-      <span className={styles.timelineTableColumnName}>{column.property.name}</span>
-      {onResize && (
-        <span className={styles.timelineTableColumnResize} role="separator" aria-orientation="vertical" tabIndex={0}
-          aria-label={t("tableView:resizeColumnValue", { name: column.property.name, count: Math.round(width), width: Math.round(width) })}
-          data-timeline-table-resize={column.property.id}
-          onPointerDown={begin}
-          onKeyDown={(event) => {
-            const next = columnWidthAfterKey(event, column.width, timelineTableColumnWidth(column.property.type));
-            if (next === null) return;
-            event.preventDefault();
-            onResize(column.property.id, next);
-          }} />
-      )}
-    </span>
-  );
-}
 
 /** The table panel: each row's name and the table properties it shows. */
 export function TimelineTableRows({
@@ -339,7 +287,8 @@ export function TimelineTableRows({
           if (!item) return <div key={`gap:${lane}`} aria-hidden="true" className={kind === "gap" ? styles.timelineTableGroupGap : undefined} data-timeline-lane={lane} style={{ gridRow: lane + 1, height: 36 }} />;
           return <TimelineTableRow key={item.line ?? item.row.id} item={item} title={props.rowTitle(item.row)} expanded={props.expandedRows.has(item.row.id)}
             editingNew={props.newTableRowId === item.row.id} columns={steadyColumns} cellSnapshot={propertyCellEnvironment?.snapshot} cellWays={cellWays}
-            cellsReadOnly={cellsReadOnly} context={propertyValueContext} ways={rowWays} adds={Boolean(props.onAddBeside)} line={lineOf.get(item.line ?? item.row.id) ?? 0} openIn={openRowIn} closes={Boolean(onCloseRow)}
+            cellsReadOnly={cellsReadOnly} context={propertyValueContext} ways={rowWays} adds={Boolean(props.onAddBeside)}
+            line={lineOf.get(item.line ?? item.row.id) ?? 0} openIn={openRowIn} closes={Boolean(onCloseRow)}
             moves={Boolean(moving)} rowRef={moving?.row(item.line ?? item.row.id).ref} dragging={moving?.dragging === (item.line ?? item.row.id)} />;
         })}
         {onCreate && !grouped ? <button type="button" className={styles.timelineTableCreate} style={{ gridRow: lanes.kinds.length + 1 }}
@@ -424,7 +373,8 @@ function sameCellSnapshot(before: PropertyCellSnapshot | undefined, after: Prope
  * timeline drew every row of its table again for one row's value, twice
  * inside the press as its lanes were measured (2026-11-15, NAS + CPU ×2).
  */
-const TimelineTableRow = memo(function TimelineTableRow({ item, title, editingNew, columns, cellSnapshot, cellWays, cellsReadOnly, context, ways, adds, moves, rowRef, dragging, line, openIn, closes }: TimelineTableRowProps) {
+const TimelineTableRow = memo(function TimelineTableRow({ item, title, editingNew, columns, cellSnapshot, cellWays, cellsReadOnly,
+  context, ways, adds, moves, rowRef, dragging, line, openIn, closes }: TimelineTableRowProps) {
   return (
     // The row stands for its item among the view's chosen ones (cardSelection), its bar being the item: Shift and a
     // press on its name or a cell chooses it as on its bar, as a table's row (Notion's timeline table, seen 2026-11-24).

@@ -1,6 +1,12 @@
 {
   "title": "Importeren",
   "close": "Import sluiten",
+  "newPageQuestion": {
+    "title": "Als nieuwe pagina importeren?",
+    "body": "Bestanden gaan niet direct in een databasepagina, dus komen ze binnen als een nieuwe pagina.",
+    "yes": "Ja, doorgaan",
+    "here": "Hier importeren"
+  },
   "navAria": "Importbronnen",
   "file": "Bestand",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "blokken {{blocks}}",
     "scanContinues": "Je kunt dit venster sluiten. Leafen blijft Notion lezen; open het opnieuw om te zien wat er wordt verplaatst.",
     "scanFailed": "Het lezen van Notion is gestopt. Controleer de verbinding en start opnieuw.",
+    "stopScan": "Scan stoppen",
+    "scanStopped": "Je hebt de scan gestopt.",
+    "scanStoppedLead": "Wil je alleen bepaalde pagina's of databases verplaatsen, ga dan terug en kies ze: zoeken vindt ze hoe diep ze ook zitten, en de scan leest alleen die.",
+    "scanStoppedAgent": "Vertel je agent welke pagina's of databases verplaatst moeten worden: hij begint opnieuw met alleen die, en de scan leest alleen die.",
     "reading": "Concept lezen…",
     "draftTitle": "Importeren zoals het is",
     "draftLead": "Alles wordt geïmporteerd zoals het in Notion staat. Controleer wat er verplaatst wordt en waar het terechtkomt.",
@@ -802,6 +812,7 @@
     "findMore": "Apps die uit andere tools worden verplaatst",
     "findFirst": "Apps die uit tools zoals Obsidian worden verplaatst",
     "scanning": "De {{name}}-bundel lezen…",
+    "scanContinues": "Je kunt dit venster sluiten. Leafen blijft de bundel van {{name}} lezen; open het opnieuw om te zien wat er wordt verplaatst.",
     "scanFailed": "Kon de bundel niet lezen. Stuur hem opnieuw vanuit de app.",
     "draftLead": "Verplaatst alles zoals het uit {{name}} kwam. Controleer wat er wordt verplaatst en waar het naartoe gaat.",
     "filesSkipped_one": "{{count}} bestand kon niet worden verplaatst.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "{{count}} bestand uit {{name}} kopiëren",
     "phaseCopying_other": "{{count}} bestanden uit {{name}} kopiëren",
     "phaseChangesLater": "Alles van de laatst voltooide verplaatsing ({{time}}) is hier; zodra het lezen eindigt, wordt alleen bijgewerkt wat in {{name}} is gewijzigd.",
+    "phaseVerifying": "Vergelijken met {{name}}…",
+    "retryGoesOn": "Opnieuw proberen gaat verder vanaf deze stap, en niets daarvoor wordt opnieuw uit {{name}} gelezen.",
+    "canceledLead": "Wat er tot nu toe is gemaakt, verschijnt niet in de workspace. Opnieuw importeren leest {{name}} vanaf het begin opnieuw en maakt wat al is verplaatst niet dubbel.",
+    "canceledAgainLead": "Wat eerdere runs hebben verplaatst, blijft in de workspace staan. Pagina's en blokken die deze run al aan {{name}} heeft gekoppeld, blijven zoals ze zijn gewijzigd, en de pagina's die werden gemaakt, verschijnen niet. Opnieuw importeren leest {{name}} vanaf het begin opnieuw en maakt wat al is verplaatst niet dubbel.",
+    "stages": {
+      "read": "{{name}} lezen",
+      "rerun": "blokken plaatsen en verwijderen die in {{name}} zijn verplaatst of verwijderd",
+      "verify": "Vergelijken met {{name}}",
+      "finish": "Sjablonen en de geschiedenis van rijen afronden"
+    },
     "failure": {
       "file": "Kon een bestand van {{name}} niet kopiëren. Probeer het opnieuw; als het blijft mislukken, laat het bestand dan weg en stuur het opnieuw vanuit de app.",
       "people": "Het koppelen van de personen van {{name}} aan leden is gestopt. Probeer het opnieuw via Instellingen → Importeren."

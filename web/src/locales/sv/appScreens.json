@@ -360,6 +360,8 @@
     "unsaved": "Inte sparad än",
     "notSaved": "Det gick inte att spara",
     "notSavedNotice": "Det gick inte att spara filen. Försök igen.",
+    "printFailed": "Det gick inte att skriva ut. Försök igen.",
+    "downloadFailed": "Det gick inte att ladda ner filen. Försök igen.",
     "savedAsHwpx": "Det gick inte att skriva tillbaka hela HWP-filen, så den sparades som HWPX.",
     "noEditor": "Det gick inte att starta redigeraren här, så dokumentet visas endast för läsning.",
     "touch": "Visas först för läsning på en pekskärm.",
@@ -374,10 +376,10 @@
       "item1": "Evernote – anteckningsböckernas ENEX-exporter",
       "item2": "Logseq – en grafmapp, som ZIP",
       "item3": "SiYuan – datamappen eller en anteckningsboks .sy.zip-export",
-      "item4": "Markdown-verktyg – Markdown-exporter från Bear, Joplin, Craft, Roam med flera"
+      "item4": "Markdown-verktyg – ett Obsidian-valv, eller Markdown-exporter från Bear, Joplin, Craft, Roam med flera"
     },
     "markdownPick": "Ladda upp en Markdown-export (.zip)",
-    "markdownLead": "Exportera dina anteckningar som Markdown (Bear: Exportera anteckningar › Markdown eller TextBundle; Joplin: Exportera › MD; Craft: Exportera › Markdown; Roam: Exportera allt › Markdown), zippa mappen och välj den.",
+    "markdownLead": "För ett Obsidian-valv zippar du valvmappen och väljer den. Från andra verktyg exporterar du dina anteckningar som Markdown (Bear: Exportera › Markdown eller TextBundle; Joplin: Exportera › MD; Craft: Exportera › Markdown; Roam: Exportera allt › Markdown), zippar mappen och väljer den.",
     "markdownReading": "Läser anteckningarna … {{done}} av {{total}}",
     "markdownAgain": "Den här exporten har flyttats hit tidigare: bara det som har ändrats sedan dess tas med.",
     "noMarkdown": "Inga Markdown-anteckningar (.md) i den här ZIP-filen.",
@@ -604,6 +606,7 @@
     "notSaved": "Kunde inte spara",
     "notSavedNotice": "Det gick inte att spara filen. Försök igen.",
     "printFailed": "Kunde inte skriva ut",
+    "downloadFailed": "Kunde inte ladda ner",
     "openElsewhere": "Andra filer öppnas från sina sidor: det här fönstret redigerar filen du öppnade här.",
     "exportElsewhere": "Andra format kan inte exporteras härifrån. Ladda ner filen från dess sida eller skriv ut den för att spara den som PDF."
   },

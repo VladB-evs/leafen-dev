@@ -29,7 +29,7 @@ func databaseQueryDateFilter(actual, expected any, filter databaseQueryFilter, p
 		return left != ""
 	}
 	if _, ok := databaseQueryRelativeOperators[operator]; ok {
-		return databaseQueryRelativeDateMatches(left, operator, expected, plan.ReferenceTime, plan.Location)
+		return databaseQueryRelativeDateMatches(left, operator, expected, plan.ReferenceTime, plan.Location, plan.WeekStart)
 	}
 	if operator == "is_between" {
 		// "범위 내" takes both days; with one, it runs open on the other side.
@@ -234,14 +234,16 @@ var databaseQueryFixedRelativeDates = map[string]databaseQueryRelativeDateValue{
 }
 
 // databaseQueryRelativeDateMatches matches a day against a relative date, as
-// Notion's (seen 2026-10-01): "이번" is the calendar day, week (from Sunday),
-// month or year holding today; "지난 N" runs from N units before today to
-// today and "다음 N" from today to N units after, both ends included.
+// Notion's (seen 2026-10-01): "이번" is the calendar day, week (from the
+// reader's first day of one, weekStart: database_query_week_start.go), month
+// or year holding today; "지난 N" runs from N units before today to today and
+// "다음 N" from today to N units after, both ends included.
 func databaseQueryRelativeDateMatches(
 	actualDay, operator string,
 	expected any,
 	reference time.Time,
 	location *time.Location,
+	weekStart time.Weekday,
 ) bool {
 	if location == nil {
 		location = time.UTC
@@ -265,7 +267,7 @@ func databaseQueryRelativeDateMatches(
 	var start, end time.Time
 	switch value.Direction {
 	case "this":
-		start = databaseRelativeUnitStart(today, value.Unit)
+		start = databaseRelativeUnitStart(today, value.Unit, weekStart)
 		end = shiftDatabaseDateClamped(start, 1, value.Unit)
 	case "past":
 		start, end = shiftDatabaseDateClamped(today, -value.Count, value.Unit), today.AddDate(0, 0, 1)
@@ -295,10 +297,10 @@ func databaseQueryRelativeDateInput(value any) (databaseQueryRelativeDateValue, 
 	return result, validUnit && validDirection && result.Count > 0
 }
 
-func databaseRelativeUnitStart(value time.Time, unit string) time.Time {
+func databaseRelativeUnitStart(value time.Time, unit string, weekStart time.Weekday) time.Time {
 	switch unit {
 	case "week":
-		return value.AddDate(0, 0, -int(value.Weekday()))
+		return value.AddDate(0, 0, -((int(value.Weekday())-int(weekStart))+7)%7)
 	case "month":
 		return time.Date(value.Year(), value.Month(), 1, 0, 0, 0, 0, value.Location())
 	case "year":

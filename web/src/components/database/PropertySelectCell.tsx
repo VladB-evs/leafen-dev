@@ -34,7 +34,7 @@ export function PropertySelectCell({
   const readOnly = useCellReadOnly();
   const [open, setOpen] = useState(false);
   // The color a new option takes, shown on "생성" before it is made.
-  const [newColor, setNewColor] = useState<ColorName>(newOptionColor);
+  const [newColor, setNewColor] = useState<ColorName>(() => newOptionColor(prop.config?.options));
   const triggerRef = useRef<HTMLButtonElement>(null);
   const statusGroups = prop.type === "status" ? statusGroupColumns(prop.config) : [];
   const options =
@@ -60,7 +60,10 @@ export function PropertySelectCell({
   const status = prop.type === "status";
 
   function openMenu() {
-    if (!readOnly) setOpen(true);
+    if (readOnly) return;
+    // A new option's color is picked beside the options the property has as it opens.
+    setNewColor(newOptionColor(prop.config?.options));
+    setOpen(true);
   }
 
   // The picker opens on an empty search each time, as Notion's.

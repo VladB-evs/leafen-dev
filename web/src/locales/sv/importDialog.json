@@ -1,6 +1,12 @@
 {
   "title": "Importera",
   "close": "Stäng import",
+  "newPageQuestion": {
+    "title": "Ta in det som en ny sida?",
+    "body": "Filer hamnar inte direkt på en databassida, så de tas in som en ny sida.",
+    "yes": "Ja, fortsätt",
+    "here": "Importera här"
+  },
   "navAria": "Importkällor",
   "file": "Fil",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "block {{blocks}}",
     "scanContinues": "Du kan stänga det här fönstret. Leafen fortsätter läsa Notion. Öppna det igen för att se vad som flyttas.",
     "scanFailed": "Läsningen av Notion har stoppats. Kontrollera anslutningen och börja om.",
+    "stopScan": "Stoppa skanningen",
+    "scanStopped": "Du avbröt skanningen.",
+    "scanStoppedLead": "Om du bara vill flytta vissa sidor eller databaser går du tillbaka och väljer dem: sökningen hittar dem hur djupt de än ligger, och skanningen läser bara dem.",
+    "scanStoppedAgent": "Berätta för din agent vilka sidor eller databaser som ska flyttas: den börjar om med bara dem, och skanningen läser bara dem.",
     "reading": "Läser utkastet …",
     "draftTitle": "Importera som det är",
     "draftLead": "Allt importeras som det är i Notion. Kontrollera vad som flyttas och vart.",
@@ -802,6 +812,7 @@
     "findMore": "Appar som flyttar från andra verktyg",
     "findFirst": "Appar som flyttar från verktyg som Obsidian",
     "scanning": "Läser {{name}}-paketet …",
+    "scanContinues": "Du kan stänga det här fönstret. Leafen fortsätter att läsa paketet från {{name}}. Öppna det igen för att se vad som flyttas.",
     "scanFailed": "Inläsningen av paketet avbröts. Skicka det igen från appen.",
     "draftLead": "Flyttar allt precis som det kom från {{name}}. Kontrollera vad som flyttas och vart det hamnar.",
     "filesSkipped_one": "{{count}} fil kunde inte flyttas.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "kopierar {{count}} fil från {{name}}",
     "phaseCopying_other": "kopierar {{count}} filer från {{name}}",
     "phaseChangesLater": "Allt från den senaste avslutade flytten ({{time}}) finns här. När läsningen är klar ändras bara det som har ändrats i {{name}}.",
+    "phaseVerifying": "Kontrollerar det mot {{name}} …",
+    "retryGoesOn": "Ett nytt försök fortsätter från det här steget, och inget före det läses från {{name}} igen.",
+    "canceledLead": "Det som har skapats hittills visas inte i arbetsytan. Om du importerar igen läses {{name}} från början på nytt, och det som redan har flyttats skapas inte två gånger.",
+    "canceledAgainLead": "Det som tidigare körningar flyttade finns kvar i arbetsytan. Sidor och block som den här körningen redan har matchat mot {{name}} finns kvar så som den ändrade dem, och sidorna som den höll på att skapa visas inte. Om du importerar igen läses {{name}} från början på nytt, och det som redan har flyttats skapas inte två gånger.",
+    "stages": {
+      "read": "läser {{name}}",
+      "rerun": "placerar och tar bort blocken som flyttades eller raderades i {{name}}",
+      "verify": "kontrollerar mot {{name}}",
+      "finish": "slutför mallar och raders historik"
+    },
     "failure": {
       "file": "Det gick inte att kopiera en fil från {{name}}. Försök igen. Om det fortsätter att misslyckas kan du lämna filen utanför och skicka igen från appen.",
       "people": "Det gick inte att matcha {{name}}s personer mot medlemmar. Försök igen från Inställningar → Importera."

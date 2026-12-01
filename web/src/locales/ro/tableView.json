@@ -153,6 +153,8 @@
   "selectAllRows": "Selectați toate rândurile",
   "moveSelectedToTrash": "Mută în coșul de gunoi",
   "deletePropertyConfirm": "Ștergi această proprietate din {{database}}? Va dispărea din toate vizualizările.",
+  "deleteVerificationPairConfirm": "Ștergeți această proprietate din {{database}}? Perechea ei, {{other}}, dispare odată cu ea.",
+  "deleteVerificationPairAction": "Ștergeți ambele",
   "deleteRelatedPropertyBoth": "Șterge proprietatea asociată",
   "deleteRelatedPropertyBothDetail": "Se șterge și proprietatea asociată din {{database}}.",
   "deleteRelatedPropertyOnly": "Șterge doar această proprietate",
@@ -215,5 +217,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Fiecare bază de date poate avea o singură proprietate ID"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki-urile nu acceptă o proprietate ID"
   }
 }

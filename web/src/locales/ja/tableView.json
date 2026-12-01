@@ -143,6 +143,8 @@
   "selectAllRows": "すべての行を選択",
   "moveSelectedToTrash": "ごみ箱に移動",
   "deletePropertyConfirm": "{{database}}からこのプロパティを削除しますか？すべてのビューからも表示されなくなります。",
+  "deleteVerificationPairConfirm": "{{database}}からこのプロパティを削除しますか？ペアとなる{{other}}も一緒に削除されます。",
+  "deleteVerificationPairAction": "両方削除",
   "deleteRelatedPropertyBoth": "関連プロパティも削除",
   "deleteRelatedPropertyBothDetail": "{{database}}の関連プロパティも削除されます。",
   "deleteRelatedPropertyOnly": "このプロパティのみを削除",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "データベースごとにIDプロパティは1つだけ使用できます"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "WikiにはIDプロパティを追加できません"
   }
 }

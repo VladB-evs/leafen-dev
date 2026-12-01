@@ -349,6 +349,8 @@
     "unsaved": "Belum disimpan",
     "notSaved": "Tidak dapat menyimpan",
     "notSavedNotice": "Fail tidak dapat disimpan. Sila cuba lagi.",
+    "printFailed": "Tidak dapat mencetak. Cuba lagi.",
+    "downloadFailed": "Tidak dapat memuat turun fail. Cuba lagi.",
     "savedAsHwpx": "HWP ini tidak dapat ditulis semula sepenuhnya, jadi ia disimpan sebagai HWPX.",
     "noEditor": "Editor tidak dapat dimulakan di sini, jadi dokumen dipaparkan untuk dibaca.",
     "touch": "Dipaparkan untuk dibaca dahulu pada skrin sentuh.",
@@ -363,10 +365,10 @@
       "item1": "Evernote — eksport ENEX daripada buku nota",
       "item2": "Logseq — folder graf, sebagai ZIP",
       "item3": "SiYuan — folder data atau eksport .sy.zip daripada buku nota",
-      "item4": "Alat Markdown — eksport Markdown daripada Bear, Joplin, Craft, Roam dan lain-lain"
+      "item4": "Alat Markdown — vault Obsidian, atau eksport Markdown daripada Bear, Joplin, Craft, Roam dan lain-lain"
     },
     "markdownPick": "Muat naik eksport Markdown (.zip)",
-    "markdownLead": "Eksport nota anda sebagai Markdown (Bear: Export Notes › Markdown atau TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), zip folder itu dan pilih fail itu.",
+    "markdownLead": "Untuk vault Obsidian, mampatkan folder vault itu ke dalam ZIP dan pilihnya. Daripada alat lain, eksport nota anda sebagai Markdown (Bear: Eksport Nota › Markdown atau TextBundle; Joplin: Eksport › MD; Craft: Eksport › Markdown; Roam: Eksport Semua › Markdown), mampatkan folder itu ke dalam ZIP dan pilihnya.",
     "markdownReading": "Membaca nota… {{done}} daripada {{total}}",
     "markdownAgain": "Eksport ini pernah dipindahkan ke sini sebelum ini: hanya apa yang berubah sejak itu akan dimasukkan.",
     "noMarkdown": "Tiada nota Markdown (.md) dalam ZIP ini.",
@@ -582,6 +584,7 @@
     "notSaved": "Tidak dapat menyimpan",
     "notSavedNotice": "Tidak dapat menyimpan fail. Cuba lagi.",
     "printFailed": "Tidak dapat mencetak",
+    "downloadFailed": "Gagal muat turun",
     "openElsewhere": "Fail lain dibuka daripada halaman masing-masing: tetingkap ini mengedit fail yang anda buka di sini.",
     "exportElsewhere": "Format lain tidak dapat dieksport dari sini. Muat turun fail daripada halamannya, atau cetaknya untuk menyimpannya sebagai PDF."
   },

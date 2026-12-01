@@ -140,9 +140,12 @@ func notionImportProgressOfFor(ctx context.Context, app core.App, job storedJob,
 			progress.ExpectedPages, progress.ExpectedRows = expected.Pages, expected.Rows
 			if expected.Estimate != "" && json.Unmarshal([]byte(expected.Estimate), &run) == nil {
 				counted = run.Pages + run.Rows
-				// The estimate of a run before this one counts no time left.
+				// The estimate of a run before this one counts no time left;
+				// this run's counts what its plan brings, not all the scan read.
 				if run.StartedAt < job.Created {
 					run.EndsAt = 0
+				} else {
+					progress.ExpectedPages, progress.ExpectedRows = run.Pages, run.Rows
 				}
 			}
 			// A run again counts what it made new, changed and left as it was

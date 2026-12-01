@@ -118,6 +118,11 @@ export function useWeekStartDay(): 0 | 1 {
   return useDisplayPreferences().weekStartsOnMonday ? 1 : 0;
 }
 
+/** The same day, read outside a component: a query's "this week" (query.ts). */
+export function weekStartDay(): 0 | 1 {
+  return current.weekStartsOnMonday ? 1 : 0;
+}
+
 /** A Sunday-first list of the week's days, in the order the week starts. */
 export function weekOrder<T>(sundayFirst: readonly T[], weekStart: 0 | 1): T[] {
   return weekStart === 1 ? [...sundayFirst.slice(1), ...sundayFirst.slice(0, 1)] : [...sundayFirst];

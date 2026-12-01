@@ -60,16 +60,31 @@ func (mapping *PortMapping) Renew(ctx context.Context) error { return mapping.re
 func (mapping *PortMapping) Remove(ctx context.Context) error { return mapping.remove(ctx) }
 
 // Probe says which ways the router answers — NAT-PMP's public address
-// question and UPnP's gateway search — opening nothing (an agent setting up
-// an address reads it).
-func (mapper PortMapper) Probe(ctx context.Context) (natPMP bool, upnp bool) {
-	if _, err := mapper.natPMP(ctx, []byte{0, 0}, 12); err == nil {
+// question and UPnP's gateway search — and the outside address the router
+// says it has (NAT-PMP's answer, or UPnP's GetExternalIPAddress; "" when
+// neither says), opening nothing: an agent setting up an address reads it,
+// and an outside address unlike the public one shows a modem or the
+// carrier's shared address in front.
+func (mapper PortMapper) Probe(ctx context.Context) (natPMP bool, upnp bool, externalIP string) {
+	if reply, err := mapper.natPMP(ctx, []byte{0, 0}, 12); err == nil {
 		natPMP = true
+		externalIP = net.IP(reply[8:12]).String()
 	}
-	if _, _, err := mapper.discoverUPnP(ctx); err == nil {
+	if kind, control, err := mapper.discoverUPnP(ctx); err == nil {
 		upnp = true
+		if externalIP == "" {
+			externalIP = upnpExternalIP(ctx, kind, control)
+		}
 	}
-	return natPMP, upnp
+	return natPMP, upnp, externalIP
+}
+
+// LocalIPv4 is this computer's IPv4 address toward its network, "" with none.
+func LocalIPv4() string {
+	if local, err := localAddress(); err == nil && local != nil {
+		return local.String()
+	}
+	return ""
 }
 
 // Map asks the router to send an external TCP port to this computer's
@@ -292,6 +307,21 @@ func upnpCall(ctx context.Context, kind, control, action, arguments string) ([]b
 	return reply, nil
 }
 
+// upnpExternalIP is the outside address the gateway says it has, "" when it doesn't say.
+func upnpExternalIP(ctx context.Context, kind, control string) string {
+	reply, err := upnpCall(ctx, kind, control, "GetExternalIPAddress", "")
+	if err != nil {
+		return ""
+	}
+	found := struct {
+		Address string `xml:"Body>GetExternalIPAddressResponse>NewExternalIPAddress"`
+	}{}
+	if xml.Unmarshal(reply, &found) != nil || net.ParseIP(strings.TrimSpace(found.Address)) == nil {
+		return ""
+	}
+	return strings.TrimSpace(found.Address)
+}
+
 func xmlEscape(value string) string {
 	var buffer bytes.Buffer
 	_ = xml.EscapeText(&buffer, []byte(value))
@@ -318,16 +348,7 @@ func (mapper PortMapper) mapUPnP(ctx context.Context, internal, external int) (*
 	if err := add(ctx); err != nil {
 		return nil, err
 	}
-	externalIP := ""
-	if reply, err := upnpCall(ctx, kind, control, "GetExternalIPAddress", ""); err == nil {
-		found := struct {
-			Address string `xml:"Body>GetExternalIPAddressResponse>NewExternalIPAddress"`
-		}{}
-		if xml.Unmarshal(reply, &found) == nil {
-			externalIP = found.Address
-		}
-	}
-	return &PortMapping{Way: "upnp", ExternalIP: externalIP, ExternalPort: external, renew: add,
+	return &PortMapping{Way: "upnp", ExternalIP: upnpExternalIP(ctx, kind, control), ExternalPort: external, renew: add,
 		remove: func(ctx context.Context) error {
 			_, err := upnpCall(ctx, kind, control, "DeletePortMapping", fmt.Sprintf(
 				"<NewRemoteHost></NewRemoteHost><NewExternalPort>%d</NewExternalPort><NewProtocol>TCP</NewProtocol>", external))

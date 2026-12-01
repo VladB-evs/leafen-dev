@@ -158,6 +158,8 @@
   "selectAllRows": "Виділити всі рядки",
   "moveSelectedToTrash": "Перемістити до кошика",
   "deletePropertyConfirm": "Видалити цю властивість із {{database}}? Вона зникне з усіх подань.",
+  "deleteVerificationPairConfirm": "Видалити цю властивість із {{database}}? Її пара, {{other}}, зникне разом із нею.",
+  "deleteVerificationPairAction": "Видалити обидві",
   "deleteRelatedPropertyBoth": "Видалити пов’язану властивість",
   "deleteRelatedPropertyBothDetail": "Пов’язану властивість у {{database}} також буде видалено.",
   "deleteRelatedPropertyOnly": "Видалити лише цю властивість",
@@ -220,5 +222,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "У кожній базі даних може бути лише одна властивість ID."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "У вікі не можна додати властивість ID."
   }
 }

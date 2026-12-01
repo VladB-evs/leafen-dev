@@ -166,13 +166,9 @@ func pageHistoryChangesBetween(app core.App, pageID string, start, low, through 
 	if low > through {
 		return []pageHistoryChangeWire{}, nil
 	}
-	versions := []storedPageHistoryVersion{}
-	if err := app.DB().NewQuery(`
-		SELECT [[id]],[[page_id]],[[version_cursor]],[[actor_id]],[[source]],[[created_at]],[[connection_name]],[[connection_id]]
-		FROM {{leafen_page_history_versions}}
-		WHERE [[page_id]]={:pageId} AND [[version_cursor]]>={:low} AND [[version_cursor]]<={:through}
-		ORDER BY [[version_cursor]]
-	`).Bind(dbx.Params{"pageId": pageID, "low": low, "through": through}).All(&versions); err != nil {
+	// Each by its maker as the history names them (page_history_kept_actors.go).
+	versions, err := pageHistoryVersionsBetween(app, pageID, low, through)
+	if err != nil {
 		return nil, err
 	}
 	events, err := loadPageHistoryEvents(app, pageID, low-1, through)

@@ -11,8 +11,11 @@ import (
 // HTML asides since Markdown has none, and each database as a CSV file the
 // page links to.
 
+// runsMarkdown is a text's Markdown, a line break in it a plain line end, as
+// Notion's export writes one in a paragraph, a list item, a to-do or a quote
+// (seen 2026-11-30 and 2026-12-01 on three pages, never two spaces before it).
 func (renderer *workspaceExportRenderer) runsMarkdown(runs []workspaceExportTextRun) string {
-	return strings.ReplaceAll(workspaceExportRunsMarkdown(renderer.document.namedRuns(runs, renderer.linkUntitled()), renderer.link, renderer.page), "\n", "  \n")
+	return workspaceExportRunsMarkdown(renderer.document.namedRuns(runs, renderer.linkUntitled()), renderer.link, renderer.page)
 }
 
 func workspaceExportIndent(text, indent string) string {
@@ -65,6 +68,13 @@ func (renderer *workspaceExportRenderer) blocksMarkdown(blocks []*workspaceExpor
 
 func (renderer *workspaceExportRenderer) blockMarkdown(block *workspaceExportDocBlock, number int) string {
 	text := renderer.runsMarkdown(block.Runs)
+	switch block.Type {
+	case graphBlockTypeParagraph, graphBlockTypeBulletedListItem, graphBlockTypeNumberedListItem, graphBlockTypeToDo,
+		graphBlockTypeToggle, graphBlockTypeQuote, graphBlockTypeCallout:
+		// A line of the words that would start another block stays in them
+		// (workspace_export_markdown_word_lines.go).
+		text = workspaceExportMarkdownWordLines(text)
+	}
 	nested := func(indent string) string {
 		children := renderer.blocksMarkdown(renderer.children[block.ID], indent)
 		if children == "" {
@@ -100,8 +110,7 @@ func (renderer *workspaceExportRenderer) blockMarkdown(block *workspaceExportDoc
 		// Notion writes two spaces after the box (seen 2026-11-07).
 		return "- [" + mark + "]  " + text + nested("    ")
 	case graphBlockTypeQuote:
-		// and ends a quote with an empty quoted line.
-		return workspaceExportIndent(text+nested(""), "> ") + "\n> "
+		return renderer.quoteMarkdown(block, text)
 	case graphBlockTypeCallout:
 		icon := mapString(block.Content, "icon")
 		if icon == "" || strings.Contains(icon, "/") {
@@ -200,6 +209,23 @@ func (renderer *workspaceExportRenderer) linkedBefore(target string) bool {
 	return false
 }
 
+// quoteMarkdown is a quote as Notion's export writes it (seen 2026-11-30 and
+// 2026-12-01, three pages): its words after "> ", the lines its line breaks
+// start without it, then an empty quoted line; its blocks under a blank
+// quoted line, every line of them quoted, blank ones too, and an empty
+// quoted line after them.
+func (renderer *workspaceExportRenderer) quoteMarkdown(block *workspaceExportDocBlock, text string) string {
+	quote := "> " + text + "\n> "
+	if children := renderer.blocksMarkdown(renderer.children[block.ID], ""); children != "" {
+		lines := strings.Split(children, "\n")
+		for index, line := range lines {
+			lines[index] = "> " + line
+		}
+		quote += "\n> \n" + strings.Join(lines, "\n") + "\n> "
+	}
+	return quote
+}
+
 // toggleChildrenMarkdown is a toggle's children as Notion's export writes
 // them (seen 2026-11-11): a blank line after the toggle's own line, the
 // children, and a blank line after them, every line of it indented under the
@@ -243,7 +269,7 @@ func (renderer *workspaceExportRenderer) tableMarkdown(block *workspaceExportDoc
 		texts := make([]string, 0, len(cells))
 		for _, cell := range cells {
 			text := renderer.runsMarkdown(workspaceExportRunsFromSpans(cell, renderer.document.Language, renderer.document.exportLocation()))
-			texts = append(texts, strings.ReplaceAll(strings.ReplaceAll(text, "|", `\|`), "  \n", "<br>"))
+			texts = append(texts, strings.ReplaceAll(strings.ReplaceAll(text, "|", `\|`), "\n", "<br>"))
 		}
 		lines = append(lines, "| "+strings.Join(texts, " | ")+" |")
 		if len(lines) == 1 {
@@ -291,7 +317,8 @@ func (renderer *workspaceExportRenderer) rowMarkdown(row *workspaceExportDocRow)
 
 // markdownFile is a page's Markdown file: its icon and title as a heading,
 // the lines naming its properties, then its blocks, a blank line apart.
-// Notion's files end without a line end (seen 2026-11-07). Its heading is
+// Notion's files end without a line end (seen 2026-11-07) or a space after
+// it — a page ending in a quote ends in ">" (seen 2026-11-30 and 2026-12-01). Its heading is
 // its title without the spaces at its ends, the untitled name for none (seen
 // 2026-11-13: " 앞뒤 " heads "# 앞뒤", a title of spaces "# ").
 func (renderer *workspaceExportRenderer) markdownFile(icon, iconType, title string, properties []string, body []*workspaceExportDocBlock) string {
@@ -307,7 +334,7 @@ func (renderer *workspaceExportRenderer) markdownFile(icon, iconType, title stri
 	if text := renderer.blocksMarkdown(body, ""); text != "" {
 		parts = append(parts, text)
 	}
-	return strings.TrimRight(strings.Join(parts, "\n\n"), "\n")
+	return strings.TrimRight(strings.Join(parts, "\n\n"), " \n")
 }
 
 // rowPropertyLines name a database page's properties and values under its

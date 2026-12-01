@@ -8,11 +8,31 @@ import (
 
 // The page of an import into a database waits at the top of the importer's
 // private pages until it is the database's row (workspace_import_database_place.go).
-// Someone kept from making private pages (privateTopClosed) may have it wait
-// there, but never keeps it there: when it can't become the row — the
-// database gone, no longer theirs to add to, or refusing the page — it is
-// taken out and its file refused, as an import whose place is gone is. For
-// anyone else it stays a private page.
+// Someone kept from making private pages (privateTopClosed) — a guest who
+// may add rows to the database among them — may have it wait there, but
+// never keeps it there: when it can't become the row — the database gone, no
+// longer theirs to add to, or refusing the page — it is taken out and its
+// file refused, as an import whose place is gone is. For anyone else it stays
+// a private page.
+
+// authorizeWorkspaceImportWriter is the workspace an import is made in: for
+// one who may write in it, as every import is admitted and run; or, for an
+// import into a database (dataSourceID), for one who may add rows to it
+// (authorizeWorkspaceImportDataSourcePage), as its CSV merge admits them —
+// a guest the database's page is shared with to edit, judged so at each turn
+// while their import runs. One who may write in the workspace is judged as
+// before.
+func authorizeWorkspaceImportWriter(app core.App, ownerID, workspaceID, dataSourceID string) (workspaceAuthorization, error) {
+	authorization, err := authorizeWorkspace(app, ownerID, workspaceID, permissionWorkspaceWrite)
+	if dataSourceID == "" || !isPermissionDenied(err) {
+		return authorization, err
+	}
+	container, err := authorizeWorkspaceImportDataSourcePage(app, ownerID, workspaceID, dataSourceID)
+	if err != nil {
+		return workspaceAuthorization{}, err
+	}
+	return container.Workspace, nil
+}
 
 // refuseWorkspaceImportWaitingRow refuses a page to wait for, or to be
 // published waiting for, a database that can no longer take it, when its

@@ -64,7 +64,6 @@
     "defaultRequired": "Et arbeidsområde må beholde minst ett standard teamområde.",
     "conflict": "Teamområdet ble endret i mellomtiden. Kontroller det og prøv på nytt."
   },
-  "defaultMembers": "Alle i arbeidsområdet er med i standard teamområdet, så ingen kan fjernes fra det.",
   "memberList": {
     "search": "Søk etter medlemmer",
     "add": "Legg til medlemmer",
@@ -75,6 +74,15 @@
     "memberRole": "Teamområdemedlem",
     "memberRoleDescription": "Åpner teamområdets sider, men kan ikke endre innstillingene.",
     "remove": "Fjern",
+    "removeDefault": "Medlemmer kan ikke fjernes fra et standard teamområde.",
+    "demoteOnlyOwner": "Gi noen andre eierrollen før du nedgraderes til medlem",
+    "pageRole": "Sidetilgang",
+    "pageRoleTip": "Angir hva denne personen kan gjøre på alle sider i teamområdet.",
+    "pageRoleMenu": "Brukerens sidetilgang",
+    "pageRoleDefault": "Standard",
+    "pageRoleBelow": "Du kan ikke gi mindre tilgang enn teamområdets medlemmer har. Senk medlemmenes tilgang først for å gi denne.",
+    "customRole": "Egendefinert",
+    "pageRoleQuestion": "Vil du endre {{name}}s tilgang til teamområdets sider?",
     "removeQuestion": "Vil du fjerne {{name}} fra {{teamspace}}?",
     "removeQuestionDetail": "Sider i teamområdet der delingen er koblet fra, beholder sine egne innstillinger.",
     "dropOwnConfirm": "Vil du slutte å være eier av dette teamområdet? Etterpå kan du ikke redigere innstillingene eller tillatelsene.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Vil du at alle medlemmer av arbeidsområdet skal kunne opprette teamområder?",
     "confirm": "Bekreft"
   },
+  "pageRoleRaise": "Øker du medlemmenes tilgang, fjernes den separate tilgangen til medlemmer som havner under. Vil du fortsette?",
   "roleRows": {
     "owner": "Teamområdeeiere",
     "member": "Teamområdemedlemmer",

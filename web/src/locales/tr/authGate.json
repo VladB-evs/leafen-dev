@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Bu davetin çalışma alanı silindi.",
   "invitationMemberAddsStopped": "Bu sunucu şu anda çalışma alanlarının üye eklemesine izin vermediği için bu davet kullanılamıyor. Sunucu yöneticisine başvurun.",
   "sessionEnded": "Oturumunuzun süresi doldu veya oturumunuz kapatıldı. Kaldığınız yere dönmek için tekrar giriş yapın.",
+  "sessionEndedDataChanged": "Sunucunun verileri değişti: bir yedekten geri yüklendi veya başka bir sunucunun verileriyle değiştirildi ve girişiniz de sona erdi. Devam etmek için tekrar giriş yapın.",
   "passwordWait_one": "Çok fazla hatalı parola girildi. {{count}} dakika sonra tekrar deneyin veya oturum açmış bir cihazdaki kodla giriş yapın.",
   "passwordWait_other": "Çok fazla hatalı parola girildi. {{count}} dakika sonra tekrar deneyin veya oturum açmış bir cihazdaki kodla giriş yapın.",
   "passwordWaitReason": "Çok fazla hatalı parola girildiği için parolayla giriş bir süre duraklatıldı.",
@@ -123,6 +124,14 @@
     "notAllowed": "Bu çalışma alanına veya seçilen sayfalara uygulama bağlanamaz.",
     "approveFailed": "Bağlantıya izin verilemedi. Yeniden deneyin."
   },
+  "consentOrigin": {
+    "returnsTo": "İzin verdiğinizde <host>{{host}}</host> adresine geri döner.",
+    "returnsHere": "İzin verdiğinizde, bağlantıyı başlatan bilgisayardaki bir programa (<host>{{host}}</host>) geri döner.",
+    "selfNamed": "Bu ad, uygulamanın kendisine verdiği addır, bu yüzden doğrulanmamıştır.",
+    "trustAddress": "Bu adresi biliyorum ve ona güveniyorum",
+    "publishedBy": "Adı, <host>{{host}}</host> tarafından yayımlanan bilgilerle doğrulanır.",
+    "serverNamed": "Bu uygulamayı bu sunucunun yöneticisi ayarladı."
+  },
   "mcpConsent": {
     "loadFailed": "Bağlantı isteği yüklenemedi. MCP istemcinizden yeniden bağlanın.",
     "moreWorkspacesFailed": "Daha fazla çalışma alanı yüklenemedi. Yeniden deneyin.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Kodun süresi doldu.",
   "agentSignInDeclined": "Oturum açma ajan tarafından reddedildi.",
   "agentSignInNewCode": "Yeni kod alın",
+  "agentSignInNumberTitle": "Ajanınızdan gelen numarayı girin",
+  "agentSignInNumberBody": "Ajanınız bu girişi onayladı ve 6 haneli bir numara aldı. Bu numarayı buraya girdiğinizde bu tarayıcı giriş yapar.",
+  "agentSignInNumberBodyApp": "Ajanınız bu girişi onayladı ve 6 haneli bir numara aldı. Bu numarayı buraya girdiğinizde bu uygulama giriş yapar.",
+  "agentSignInNumberLabel": "Numara",
+  "agentSignInNumberWaiting_one": "{{count}} dakika içinde girin.",
+  "agentSignInNumberWaiting_other": "{{count}} dakika içinde girin.",
+  "agentSignInNumberWrong_one": "Bu, ajanınızın aldığı numara değil. {{count}} deneme hakkınız daha var.",
+  "agentSignInNumberWrong_other": "Bu, ajanınızın aldığı numara değil. {{count}} deneme hakkınız daha var.",
+  "agentSignInNumberEnded": "Yanlış numara beş kez girildi. Yeni bir kod alıp tekrar gönderin.",
   "deviceFirstHint": "Oturum açmış bir cihazda kod alın: kenar çubuğu → çalışma alanı adı → Cihaz ekle.",
   "administratorCodeHint": "Giriş yapmış cihazı ve bağlı ajanı olmayan bir yöneticiyseniz, sunucudan tek kullanımlık bir kod alın.",
   "serverLogCodeHow": "Nasıl yapılır",

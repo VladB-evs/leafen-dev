@@ -340,8 +340,8 @@ func (runner *fileTextRunner) run(ctx context.Context, done chan struct{}) {
 			if ctx.Err() != nil {
 				return
 			}
-			runner.app.Logger().Warn("leafen file text extraction failed", "error", err)
-			wait = fileTextFailureDelay
+			wait = runnerTurnNextWait(runner.app, "file-text.extract", err, fileTextFailureDelay,
+				func() { runner.app.Logger().Warn("leafen file text extraction failed", "error", err) })
 		} else if read == fileTextBatch {
 			wait = 0
 		}

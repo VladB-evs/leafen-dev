@@ -9,6 +9,17 @@
   width: calc(var(--history-database-row, 100% + 16px) - 16px);
 }
 
+/* An inline database's table keeps 15px of room under the 12px past its
+   last row, as Notion's preview keeps room for its table's scrollbar
+   (measured 2026-11-30 at 1440, dark: the database block 288 high round a
+   40px name line, a 221px table, 12 and 15; the line after it 27px under the
+   table, PageHistoryDatabaseTable.module.css), which a database tinted whole
+   leaves on the block's tint alone (PageHistoryChangeMarks.module.css). */
+.table {
+  --history-database-under: 15px;
+  --history-database-tail: calc(12px + var(--history-database-under));
+}
+
 .table[data-history-database-row] {
   --history-database-past: var(--history-database-side, 0px);
   width: calc(var(--history-database-row, 100% + 16px) - 8px);

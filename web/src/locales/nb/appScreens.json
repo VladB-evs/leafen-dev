@@ -360,6 +360,8 @@
     "unsaved": "Ikke lagret ennå",
     "notSaved": "Kunne ikke lagre",
     "notSavedNotice": "Kunne ikke lagre filen. Prøv på nytt.",
+    "printFailed": "Kunne ikke skrive ut. Prøv på nytt.",
+    "downloadFailed": "Kunne ikke laste ned filen. Prøv på nytt.",
     "savedAsHwpx": "Denne HWP-filen kunne ikke skrives tilbake i sin helhet, så den ble lagret som HWPX.",
     "noEditor": "Redigeringsprogrammet kunne ikke starte her, så dokumentet vises bare for lesing.",
     "touch": "Vises først for lesing på en berøringsskjerm.",
@@ -374,10 +376,10 @@
       "item1": "Evernote – ENEX-eksport fra notatbøker",
       "item2": "Logseq – en grafmappe som ZIP",
       "item3": "SiYuan – datamappen eller en notatboks .sy.zip-eksport",
-      "item4": "Markdown-verktøy – Markdown-eksport fra Bear, Joplin, Craft, Roam og andre"
+      "item4": "Markdown-verktøy – et Obsidian-hvelv, eller Markdown-eksport fra Bear, Joplin, Craft, Roam og andre"
     },
     "markdownPick": "Last opp en Markdown-eksport (.zip)",
-    "markdownLead": "Eksporter notatene dine som Markdown (Bear: Eksporter notater › Markdown eller TextBundle; Joplin: Eksporter › MD; Craft: Eksporter › Markdown; Roam: Eksporter alt › Markdown), pak mappen i en ZIP-fil og velg den.",
+    "markdownLead": "Har du et Obsidian-hvelv, pakker du hvelvmappen til en ZIP-fil og velger den. Fra andre verktøy eksporterer du notatene som Markdown (Bear: Export Notes › Markdown eller TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), pakker mappen til en ZIP-fil og velger den.",
     "markdownReading": "Leser notatene … {{done}} av {{total}}",
     "markdownAgain": "Denne eksporten er flyttet hit tidligere: bare det som er endret siden, blir med.",
     "noMarkdown": "Ingen Markdown-notater (.md) i denne ZIP-filen.",
@@ -604,6 +606,7 @@
     "notSaved": "Kunne ikke lagre",
     "notSavedNotice": "Kunne ikke lagre filen. Prøv på nytt.",
     "printFailed": "Kunne ikke skrive ut",
+    "downloadFailed": "Kunne ikke laste ned",
     "openElsewhere": "Andre filer åpnes fra sidene sine: dette vinduet redigerer filen du åpnet her.",
     "exportElsewhere": "Andre formater kan ikke eksporteres herfra. Last ned filen fra siden den ligger på, eller skriv den ut for å beholde den som PDF."
   },

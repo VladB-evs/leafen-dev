@@ -70,7 +70,8 @@ export interface DatabaseToolbarOperations {
   turnIntoDashboard?(view: GraphView, context: DatabaseToolbarOperationContext): Promise<void>;
   /** Turns a dashboard into the given layout, its widgets gone. */
   leaveDashboard?(dashboard: GraphView, next: GraphView, context: DatabaseToolbarOperationContext): Promise<void>;
-  commitProperties(properties: readonly GraphProperty[], context: DatabaseToolbarOperationContext): Promise<void>;
+  /** Saves properties; a new one made from the view with the view as it then shows it (`shownIn`). */
+  commitProperties(properties: readonly GraphProperty[], context: DatabaseToolbarOperationContext, shownIn?: GraphView): Promise<void>;
   /** Moves properties to the database's deleted properties, from where they can be restored. */
   deleteProperties?(propertyIds: readonly string[], context: DatabaseToolbarOperationContext): Promise<void>;
   /** Whether the server took the change, saying why it didn't itself. */
@@ -371,9 +372,9 @@ export function useDatabaseToolbarController(
       (context) => operations.leaveDashboard?.(dashboard, next, context) ?? Promise.resolve(),
       true,
     ),
-    commitProperties: (properties: readonly GraphProperty[]) => run(
+    commitProperties: (properties: readonly GraphProperty[], shownIn?: GraphView) => run(
       `properties:${snapshot.dataSource.id}`,
-      (context) => operations.commitProperties(properties, context),
+      (context) => operations.commitProperties(properties, context, shownIn),
       true,
     ),
     deleteProperty: (propertyId: string) => run(

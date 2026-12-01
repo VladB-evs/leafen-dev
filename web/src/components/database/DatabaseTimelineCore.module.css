@@ -146,7 +146,17 @@
    8px past the box's, and on a database's own page, where the days run on
    under the page's margin, as far past it (Notion's, seen 2026-11-11: the
    plus at 374 by days from 270, its words at 396; 8px in, in a page's text). */
-.timelineCreateRow { position: sticky; inset-inline-start: calc(var(--timeline-offset) + var(--timeline-bleed, 0px)); display: flex; align-items: center; gap: 6px; height: 36px; padding: 0; color: var(--text-secondary); font-size: 14px; }
+.timelineCreateRow {
+  position: sticky;
+  inset-inline-start: calc(var(--timeline-offset) + var(--timeline-bleed, 0px));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
 .timelineCreateRow:hover { color: var(--text-default); }
 /* Its table and dates run in the reading direction: where the screen reads
    from the right its days run from the right, earlier on the right, its

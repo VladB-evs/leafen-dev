@@ -64,7 +64,6 @@
     "defaultRequired": "Työtilassa on säilytettävä vähintään yksi oletustiimitila.",
     "conflict": "Tiimitila muuttui sillä välin. Tarkista se ja yritä uudelleen."
   },
-  "defaultMembers": "Kaikki työtilan jäsenet kuuluvat tähän oletustiimitilaan, joten siitä ei voi poistaa ketään.",
   "memberList": {
     "search": "Hae jäseniä",
     "add": "Lisää jäseniä",
@@ -75,6 +74,15 @@
     "memberRole": "Tiimitilan jäsen",
     "memberRoleDescription": "Voi avata tiimitilan sivuja, mutta ei voi muuttaa sen asetuksia.",
     "remove": "Poista",
+    "removeDefault": "Jäseniä ei voi poistaa oletustiimitilasta.",
+    "demoteOnlyOwner": "Tee jostakusta toisesta omistaja ennen kuin siirryt jäseneksi",
+    "pageRole": "Sivun käyttöoikeus",
+    "pageRoleTip": "Määrittää, mitä tämä henkilö voi tehdä tiimitilan jokaisella sivulla.",
+    "pageRoleMenu": "Tämän henkilön sivukäyttöoikeus",
+    "pageRoleDefault": "Oletus",
+    "pageRoleBelow": "Kukaan jäsen ei saa vähempää käyttöoikeutta kuin tiimitilan jäsenet. Madalla ensin jäsenten käyttöoikeuksia, jotta voit antaa tämän.",
+    "customRole": "Mukautettu",
+    "pageRoleQuestion": "Muutetaanko henkilön {{name}} käyttöoikeutta tiimitilan sivuihin?",
     "removeQuestion": "Poistetaanko {{name}} tilasta {{teamspace}}?",
     "removeQuestionDetail": "Tiimitilan sivut, joiden jakaminen on irrotettu, säilyttävät omat asetuksensa.",
     "dropOwnConfirm": "Lopetetaanko tämän tiimitilan omistajana toimiminen? Sen jälkeen et voi muokata tiimitilan asetuksia tai käyttöoikeuksia.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Sallitaanko tiimitilojen luominen kaikille työtilan jäsenille?",
     "confirm": "Vahvista"
   },
+  "pageRoleRaise": "Jäsenten käyttöoikeuden nostaminen poistaa niiden jäsenten erilliset käyttöoikeudet, joiden yli se menee. Jatketaanko?",
   "roleRows": {
     "owner": "Tiimitilan omistajat",
     "member": "Tiimitilan jäsenet",

@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Nafasi ya kazi ya mwaliko huu imefutwa.",
   "invitationMemberAddsStopped": "Seva hii hairuhusu nafasi za kazi kuongeza wanachama kwa sasa, kwa hivyo mwaliko huu hauwezi kutumika. Muulize msimamizi wa seva.",
   "sessionEnded": "Kuingia kwako kumepitwa na wakati au kumemalizwa. Ingia tena ili urudi ulipokuwa.",
+  "sessionEndedDataChanged": "Data ya seva ilibadilika: ilirejeshwa kutoka nakala rudufu au ikabadilishwa na ya seva nyingine, na kuingia kwako kukaisha pamoja nayo. Ingia tena ili uendelee.",
   "passwordWait_one": "Nenosiri limekosewa mara nyingi sana. Jaribu tena baada ya dakika {{count}}, au ingia kwa msimbo kutoka kifaa kilichoingia.",
   "passwordWait_other": "Nenosiri limekosewa mara nyingi sana. Jaribu tena baada ya dakika {{count}}, au ingia kwa msimbo kutoka kifaa kilichoingia.",
   "passwordWaitReason": "Nenosiri limekosewa mara nyingi sana, kwa hivyo kuingia kwa nenosiri kumesimamishwa kwa muda.",
@@ -123,6 +124,14 @@
     "notAllowed": "Programu haziwezi kuunganishwa na nafasi hii ya kazi au kurasa zilizochaguliwa.",
     "approveFailed": "Imeshindwa kuruhusu muunganisho. Jaribu tena."
   },
+  "consentOrigin": {
+    "returnsTo": "Unaporuhusu, inarudi kwenye <host>{{host}}</host>.",
+    "returnsHere": "Unaporuhusu, inarudi kwenye programu iliyo kwenye kompyuta iliyoanzisha muunganisho (<host>{{host}}</host>).",
+    "selfNamed": "Jina hili ni lile ambalo programu ilijipa yenyewe, kwa hivyo halijathibitishwa.",
+    "trustAddress": "Ninaifahamu anwani hii na ninaiamini",
+    "publishedBy": "Jina lake hukaguliwa kulingana na kile kinachochapishwa na <host>{{host}}</host>.",
+    "serverNamed": "Msimamizi wa seva hii alisanidi programu hii."
+  },
   "mcpConsent": {
     "loadFailed": "Imeshindwa kupakia ombi la muunganisho. Unganisha tena kutoka kwa mteja wako wa MCP.",
     "moreWorkspacesFailed": "Imeshindwa kupakia nafasi zaidi za kazi. Jaribu tena.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Muda wa msimbo umeisha.",
   "agentSignInDeclined": "Kuingia kumekataliwa katika wakala.",
   "agentSignInNewCode": "Pata msimbo mpya",
+  "agentSignInNumberTitle": "Weka nambari kutoka kwa wakala wako",
+  "agentSignInNumberBody": "Wakala wako ameidhinisha kuingia huku na amepata nambari ya tarakimu 6. Iweke hapa, na kivinjari hiki kitaingia.",
+  "agentSignInNumberBodyApp": "Wakala wako ameidhinisha kuingia huku na amepata nambari ya tarakimu 6. Iweke hapa, na programu hii itaingia.",
+  "agentSignInNumberLabel": "Nambari",
+  "agentSignInNumberWaiting_one": "Iweke ndani ya dakika {{count}}.",
+  "agentSignInNumberWaiting_other": "Iweke ndani ya dakika {{count}}.",
+  "agentSignInNumberWrong_one": "Hiyo si nambari ambayo wakala wako alipata. Umebakiza jaribio {{count}}.",
+  "agentSignInNumberWrong_other": "Hiyo si nambari ambayo wakala wako alipata. Umebakiza majaribio {{count}}.",
+  "agentSignInNumberEnded": "Nambari isiyo sahihi imeingizwa mara tano. Pata msimbo mpya na uitume tena.",
   "deviceFirstHint": "Pata msimbo kwenye kifaa kilichoingia: upau wa kando → jina la nafasi ya kazi → Ongeza kifaa.",
   "administratorCodeHint": "Ikiwa wewe ni msimamizi na hakuna kifaa kilichoingia wala wakala aliyeunganishwa, pata msimbo wa mara moja kutoka kwenye seva.",
   "serverLogCodeHow": "Onyesha jinsi",

@@ -111,7 +111,8 @@
         { "goName": "Values", "jsonName": "values", "goType": "map[string]pageHistoryRowValue", "tsType": "Record<string, { type: string; value: unknown; spans?: unknown[] }>" },
         { "goName": "Icon", "jsonName": "icon", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "IconType", "jsonName": "iconType", "goType": "string", "tsType": "string", "optional": true },
-        { "goName": "HasContent", "jsonName": "hasContent", "goType": "bool", "tsType": "boolean", "optional": true, "keepsZero": true }
+        { "goName": "HasContent", "jsonName": "hasContent", "goType": "bool", "tsType": "boolean", "optional": true, "keepsZero": true },
+        { "goName": "Returned", "jsonName": "returned", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {
@@ -129,7 +130,8 @@
         { "goName": "Linked", "jsonName": "linked", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Views", "jsonName": "views", "goType": "[]pageHistoryDatabaseViewWire", "tsType": "PageHistoryDatabaseView[]", "optional": true },
         { "goName": "DataSourceID", "jsonName": "dataSourceId", "goType": "string", "tsType": "string", "optional": true },
-        { "goName": "Sources", "jsonName": "sources", "goType": "[]pageHistoryDatabaseWire", "tsType": "PageHistoryDatabase[]", "optional": true }
+        { "goName": "Sources", "jsonName": "sources", "goType": "[]pageHistoryDatabaseWire", "tsType": "PageHistoryDatabase[]", "optional": true },
+        { "goName": "VersionTitle", "jsonName": "versionTitle", "goType": "string", "tsType": "string", "optional": true, "description": "An inline database's name as the version had it, where that differs from its name now (title), which its preview shows and compares." }
       ]
     },
     {
@@ -141,7 +143,7 @@
         { "goName": "Type", "jsonName": "type", "goType": "string", "tsType": "string" },
         { "goName": "PropertyWidths", "jsonName": "propertyWidths", "goType": "map[string]float64", "tsType": "Record<string, number>", "optional": true },
         { "goName": "DataSourceID", "jsonName": "dataSourceId", "goType": "string", "tsType": "string", "optional": true },
-        { "goName": "Display", "jsonName": "display", "goType": "map[string]any", "tsType": "Record<string, unknown>", "optional": true, "description": "How the view lays its rows out: the properties it shows and in what order, what it groups by, its cards' size and its columns' colors." }
+        { "goName": "Display", "jsonName": "display", "goType": "map[string]any", "tsType": "Record<string, unknown>", "optional": true, "description": "How the view lays its rows out: the properties it shows and in what order, what it groups by and its groups' order, the dates a calendar or a timeline places them by, its cards' size and its columns' colors, and the filters and sorts it keeps and orders them by." }
       ]
     },
     {
@@ -163,6 +165,7 @@
         { "goName": "Blocks", "jsonName": "blocks", "goType": "[]pageHistoryBlockWire", "tsType": "PageHistoryBlock[]" },
         { "goName": "Databases", "jsonName": "databases", "goType": "[]pageHistoryDatabaseWire", "tsType": "PageHistoryDatabase[]", "optional": true },
         { "goName": "RelationRowTitles", "jsonName": "relationRowTitles", "goType": "map[string]string", "tsType": "Record<string, string>", "optional": true },
+        { "goName": "RelationRowIcons", "jsonName": "relationRowIcons", "goType": "map[string]pageHistoryRelationRowIconWire", "tsType": "Record<string, PageHistoryRelationRowIcon>", "optional": true, "description": "How the icon of each row relationRowTitles names draws: its own, or a page's, empty while its body holds nothing." },
         { "goName": "NextCursor", "jsonName": "nextCursor", "goType": "*string", "tsType": "string | null" },
         { "goName": "HasMore", "jsonName": "hasMore", "goType": "bool", "tsType": "boolean" }
       ]
@@ -360,7 +363,18 @@
         { "goName": "PageID", "jsonName": "pageId", "goType": "string", "tsType": "string" },
         { "goName": "BlockID", "jsonName": "blockId", "goType": "string", "tsType": "string" },
         { "goName": "At", "jsonName": "at", "goType": "int64", "tsType": "number" },
-        { "goName": "Database", "jsonName": "database", "goType": "*pageHistoryDatabaseWire", "tsType": "PageHistoryDatabase", "optional": true }
+        { "goName": "Database", "jsonName": "database", "goType": "*pageHistoryDatabaseWire", "tsType": "PageHistoryDatabase", "optional": true },
+        { "goName": "RelationRowTitles", "jsonName": "relationRowTitles", "goType": "map[string]string", "tsType": "Record<string, string>", "optional": true },
+        { "goName": "RelationRowIcons", "jsonName": "relationRowIcons", "goType": "map[string]pageHistoryRelationRowIconWire", "tsType": "Record<string, PageHistoryRelationRowIcon>", "optional": true, "description": "How the icon of each row relationRowTitles names draws: its own, or a page's, empty while its body holds nothing." }
+      ]
+    },
+    {
+      "goName": "pageHistoryRelationRowIconWire",
+      "tsName": "PageHistoryRelationRowIcon",
+      "fields": [
+        { "goName": "Icon", "jsonName": "icon", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "IconType", "jsonName": "iconType", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "HasContent", "jsonName": "hasContent", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {

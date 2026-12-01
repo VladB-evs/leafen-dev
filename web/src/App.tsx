@@ -23,7 +23,7 @@ import { fetchRuntimeConfig, refreshRuntimeConfig } from "@/lib/runtimeConfigSer
 import { retryWhenServerMayAnswer } from "@/lib/serverReach";
 import { clearSessionIfCurrent, followSessionRenewals, followStoredSession, loadSession } from "@/lib/authSessionStore";
 import { rememberReauthReturnPath } from "@/lib/reauthReturnPath";
-import { markSignedOutByServer, signedOutByHand, signedOutByServer } from "@/lib/signOutMarks";
+import { markEndedByServer, signedOutByHand, signedOutByServer, type SessionEndedBy } from "@/lib/signOutMarks";
 import { resetDocumentChrome } from "@/lib/documentChrome";
 import { addingAccount, endAddingAccount, subscribeServerAccounts } from "@/lib/serverAccounts";
 import { isSignedOutResponse, onSignedOutResponse } from "@/lib/signedOutResponse";
@@ -73,7 +73,7 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
   // in another tab left this one saying "거의 다 됐습니다! …").
   const hadSession = useRef(false);
   if (session) hadSession.current = true;
-  const [sessionEnded, setSessionEnded] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState<SessionEndedBy>(false);
   // A members' form opened signed out: the sign-in screen shows at the
   // form's address, naming its workspace, and comes back to it (reauthReturnPath.ts).
   const [formSignIn, setFormSignIn] = useState(false);
@@ -150,7 +150,7 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
       replaceRoute("/");
     }
     // One the server ended, which another tab learned first, is said here too.
-    setSessionEnded(Boolean(session && !next && signedOutByServer(session)));
+    setSessionEnded(session && !next ? signedOutByServer(session) : false);
     setSession(next);
   }), []);
 
@@ -165,7 +165,9 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
     return onSignedOutResponse((token) => { void (async () => {
       if (token !== session.token) return;
       const byHand = signedOutByHand(session);
-      if (!byHand) { rememberReauthReturnPath(session.user.id); markSignedOutByServer(session); }
+      // One that ended with the server's data says so (lib/dataEpoch.ts).
+      if (!byHand) rememberReauthReturnPath(session.user.id);
+      const ended = byHand ? false : await markEndedByServer(session);
       await clearSessionIfCurrent(session, true);
       if (heldSession.current?.token !== session.token) return;
       // A sign-in held here instead goes on. None held, it ended whoever
@@ -182,7 +184,7 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
       }
       // Left at once with the product: a root it still showed would open home.
       if (byHand) replaceRoute("/");
-      setSessionEnded(!byHand);
+      setSessionEnded(ended);
       setSession(null);
     })().catch(() => {
       if (heldSession.current?.token !== session.token) return;

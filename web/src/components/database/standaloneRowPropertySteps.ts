@@ -1,6 +1,6 @@
 import type { GraphOperation, GraphProperty, GraphRowValue } from "@/contentGraph";
 import type { DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
-import { restoreDatabaseProperty } from "@/lib/databaseDeletedProperties";
+import { restoreDatabaseProperty, withoutDeletedProperties } from "@/lib/databaseDeletedProperties";
 import type { Session } from "@/types";
 import { notePageHistoryStep } from "../editor/pageUndo";
 import { noteRowPropertiesRedone } from "./rowPropertyRedo";
@@ -52,7 +52,7 @@ export function notePropertySteps({ session, rowId, holderPageId, operations, kn
     }
   });
   const restore = (ids: readonly string[]) => taken(async () => {
-    for (const id of ids) await restoreDatabaseProperty(session, holderPageId, id);
+    for (const id of ids) await restoreDatabaseProperty(session, holderPageId, id, true);
     await reload();
   });
   if (made.length) {
@@ -80,8 +80,7 @@ export function withPropertyChanges(snapshot: DatabaseRowPageSnapshot, operation
   let properties = snapshot.properties;
   for (const operation of operations) {
     if (operation.kind === "deleteProperty" && operation.propertyDeletion) {
-      const { id } = operation.propertyDeletion;
-      properties = properties.filter((property) => property.id !== id);
+      properties = withoutDeletedProperties(properties, [operation.propertyDeletion.id]);
     } else if (operation.kind === "upsertProperty" && operation.property.dataSourceId === snapshot.row.dataSourceId) {
       const { id, name, type, config, position } = operation.property;
       const changed = { ...properties.find((property) => property.id === id), id, name, type, config: config ?? {}, position };

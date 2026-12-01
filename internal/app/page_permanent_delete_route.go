@@ -43,7 +43,8 @@ func deletePagePermanently(
 			return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 		}
 		pageID := strings.TrimSpace(event.Request.PathValue("pageId"))
-		if answered, err := rowPageDeletedOnItsOwnPath(event, user.Id, pageID); answered {
+		// A database row's page goes for good as its row does (page_row_path_requests.go).
+		if answered, err := answeredOnItsRowRoute(event, itemDeletedForGood); answered {
 			return err
 		}
 		input := pagePermanentDeleteInput{}

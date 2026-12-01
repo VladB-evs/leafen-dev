@@ -1,7 +1,9 @@
 import { afterNextPaint } from "@/lib/afterPress";
 import { pageTitleJoin, rowTitleCaretAtEnd, rowTitleUndo } from "@/lib/inlineDatabaseRequests";
 import { databaseRedoCaret } from "./databaseRedoCaret";
-import { focusEditableNextFrame } from "./focus"; import { bodyUnseen } from "./pageBodyFrame"; import { showPastedBlocks } from "./pastedBlocksShown";
+import { focusEditableNextFrame } from "./focus";
+import { bodyUnseen } from "./pageBodyFrame";
+import { showPastedBlocks } from "./pastedBlocksShown";
 import { newId } from "@/lib/ids";
 import { linesTitleMade } from "./pageUndo";
 import { keepFreshDatabasesThroughStep } from "@/lib/freshDatabases";
@@ -339,11 +341,20 @@ export function createNativeTiptapController(
     // meanings, first as Tiptap's own come; copied words' text for other apps
     // from NativeTiptapCopiedWords.
     enableCoreExtensions: { keymap: false, clipboardTextSerializer: false },
-    extensions: [NativeTiptapEngineKeymap, TiptapReadOnlyMark, ...nativeTiptapExtensions(options.nodeViews, options.linkHref), NativeTiptapKeys, NativeTiptapWidgetSelection, AppleTouchPlainText, CompositionEndKey, NativeTiptapDomRead, NativeTiptapCaretScroll, NativeTiptapCodeColors, NativeTiptapCaretLine, NativeTiptapChosenAtoms, NativeTiptapCopyIndicator, NativeTiptapCommentPending, NativeTiptapLinkTarget, NativeTiptapEquationDraft, NativeTiptapQuoteHolder, NativeTiptapBlockRuns, NativeTiptapFieldKeys, NativeTiptapSyncedCopyBackspace.configure({ adapter: getAdapter, rootId }), NativeTiptapStructureKeys, NativeTiptapMergeKeys.configure({ pageId: () => initial.pageId, undo: () => { owner?.undo(false); },
+    extensions: [NativeTiptapEngineKeymap, TiptapReadOnlyMark, ...nativeTiptapExtensions(options.nodeViews, options.linkHref),
+      NativeTiptapKeys, NativeTiptapWidgetSelection, AppleTouchPlainText, CompositionEndKey, NativeTiptapDomRead,
+      NativeTiptapCaretScroll, NativeTiptapCodeColors, NativeTiptapCaretLine, NativeTiptapChosenAtoms, NativeTiptapCopyIndicator,
+      NativeTiptapCommentPending, NativeTiptapLinkTarget, NativeTiptapEquationDraft, NativeTiptapQuoteHolder,
+      NativeTiptapBlockRuns, NativeTiptapFieldKeys, NativeTiptapSyncedCopyBackspace.configure({ adapter: getAdapter, rootId }),
+      NativeTiptapStructureKeys,
+      NativeTiptapMergeKeys.configure({ pageId: () => initial.pageId, undo: () => { owner?.undo(false); },
         removeWith: (blockId, change) => heldRun(() => { change(); getAdapter().remove([blockId]); }), withNextUndo: step => owner?.withNext(step) }),
       NativeTiptapInputRules.configure({ enabled: () => !suggestions.active() }),
       NativeTiptapClipboard.configure({ ...(options.onPasteRefused ? { onRefused: options.onPasteRefused } : {}), onBlocksPasted: choosePasted, onDatabasesPasted: pasteDatabases }),
-      NativeTiptapCopiedWords.configure({ linesCopy: lines => copiedLines(getAdapter(), lines) }), access, suggestions.extension, nativeTiptapProductKeys({ adapter: getAdapter, selectBlocks: options.selectBlocks, chooseBlocks: options.chooseBlocks, choosePasted, run: heldRun, follow: (change, step) => canWrite() ? owner?.followOrRun(change, step) ?? null : null, rootId }),
+      NativeTiptapCopiedWords.configure({ linesCopy: lines => copiedLines(getAdapter(), lines) }), access, suggestions.extension,
+      nativeTiptapProductKeys({ adapter: getAdapter, selectBlocks: options.selectBlocks, chooseBlocks: options.chooseBlocks,
+        choosePasted, run: heldRun, follow: (change, step) => canWrite() ? owner?.followOrRun(change, step) ?? null : null,
+        rootId }),
       ...(binding ? [binding.extension] : []), ...(options.extensions ?? [])],
     content: "", editable: canInput(), injectCSS: false, enableInputRules: ["nativeTypedRules"], enablePasteRules: NATIVE_PASTE_RULES,
     editorProps: {

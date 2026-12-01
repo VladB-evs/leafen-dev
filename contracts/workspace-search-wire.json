@@ -270,7 +270,9 @@
         { "goName": "SourceTitles", "jsonName": "sourceTitles", "goType": "[]databaseSourceTitle", "tsType": "Array<string | { title: string; linked: true }>", "optional": true },
         { "goName": "InTrash", "jsonName": "inTrash", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "TrashedAt", "jsonName": "trashedAt", "goType": "string", "tsType": "string", "optional": true },
-        { "goName": "TrashedBy", "jsonName": "trashedBy", "goType": "string", "tsType": "string", "optional": true }
+        { "goName": "TrashedBy", "jsonName": "trashedBy", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "VerifiedAt", "jsonName": "verifiedAt", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "VerificationExpiresAt", "jsonName": "verificationExpiresAt", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {

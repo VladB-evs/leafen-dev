@@ -64,7 +64,6 @@
     "defaultRequired": "A workspace must keep at least one default teamspace.",
     "conflict": "The teamspace changed in the meantime. Check it and try again."
   },
-  "defaultMembers": "Everyone in the workspace is in its default teamspace, so no one can be removed from it.",
   "memberList": {
     "search": "Search members",
     "add": "Add members",
@@ -75,6 +74,15 @@
     "memberRole": "Teamspace member",
     "memberRoleDescription": "Opens the teamspace’s pages but can’t change its settings.",
     "remove": "Remove",
+    "removeDefault": "Members can’t be taken out of a default teamspace.",
+    "demoteOnlyOwner": "Make someone else an owner before you step down to member",
+    "pageRole": "Page access",
+    "pageRoleTip": "Sets what this person can do on every page of the teamspace.",
+    "pageRoleMenu": "Their page access",
+    "pageRoleDefault": "Default",
+    "pageRoleBelow": "No member gets less than the teamspace’s members do. Lower the members’ access first to give this.",
+    "customRole": "Custom",
+    "pageRoleQuestion": "Change {{name}}’s access to the teamspace’s pages?",
     "removeQuestion": "Remove {{name}} from {{teamspace}}?",
     "removeQuestionDetail": "Pages in the teamspace whose sharing is unlinked keep their own settings.",
     "dropOwnConfirm": "Stop being an owner of this teamspace? You won’t be able to edit its settings or permissions afterwards.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Let every workspace member create teamspaces?",
     "confirm": "Confirm"
   },
+  "pageRoleRaise": "Raising the members’ access takes away the separate access of members it passes. Go on?",
   "roleRows": {
     "owner": "Teamspace owners",
     "member": "Teamspace members",

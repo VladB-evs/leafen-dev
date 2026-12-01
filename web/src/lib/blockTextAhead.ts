@@ -1,16 +1,24 @@
 import type * as Y from "yjs";
-import { BLOCK_TEXT_ROOT_PREFIX } from "./blockTextEditing";
-import { yTextToRichText } from "./collaborationCrdtCodec";
+import { BLOCK_TEXT_ROOT_PREFIX, localEditorOrigin } from "./blockTextEditing";
+import { keptBlockTextComing } from "./blockTextKept";
+import { writeRichTextToYText, yTextToRichText } from "./collaborationCrdtCodec";
+import { applyTextOperationToSpans, createTextOperation } from "./textOperations";
 import type { TextSpan } from "./types";
 
 // The longest a line's text is shown ahead of its collaborative text: the
 // page's room out of reach meanwhile, the line shows what the room holds.
 const AHEAD_LIMIT_MS = 30_000;
 
-// By page document, the text each block's line shows while its own is empty;
-// `leaving` while the text the move takes is still in the line (showBlockTextAhead).
-type Ahead = { spans: TextSpan[]; leaving: boolean };
+// By page document, the text each block's line shows while its own is not
+// there (showBlockTextAhead): `shown`, the words it came back with, and
+// `spans`, those with what was typed into them since (`typed`); `leaving`
+// while the text the move takes is still in the line; `joins` once what was
+// typed may be written into the line's own text as it comes; `stop` lets go
+// of the line's text.
+type Ahead = { shown: TextSpan[]; spans: TextSpan[]; leaving: boolean; typed: boolean; joins: boolean; stop(): void };
 const ahead = new WeakMap<Y.Doc, Map<string, Ahead>>();
+
+const textOf = (document: Y.Doc, blockId: string) => document.getText(BLOCK_TEXT_ROOT_PREFIX + blockId);
 
 type TextReads = { spans: WeakMap<object, TextSpan[]>; changing: boolean };
 const reads = new WeakMap<Y.Doc, TextReads>();
@@ -48,17 +56,50 @@ function ownRichText(document: Y.Doc, text: Y.Text): TextSpan[] {
  * The text a block's line shows: its collaborative text, or, while that is
  * empty, the text shown ahead of it (showBlockTextAhead), which its own text
  * ends once it has come: emptied later, the line is empty. The text a move
- * takes, still in the line as it is shown ahead, is not one that came.
+ * takes, still in the line as it is shown ahead, is not one that came. What
+ * was typed into a line coming back shows till it is written into the line's
+ * own text (typeIntoTextAhead).
  */
 export function blockRichText(document: Y.Doc, blockId: string): TextSpan[] {
-  const own = ownRichText(document, document.getText(BLOCK_TEXT_ROOT_PREFIX + blockId));
-  const held = ahead.get(document);
-  const shown = held?.get(blockId);
+  const own = ownRichText(document, textOf(document, blockId));
+  const shown = ahead.get(document)?.get(blockId);
+  if (shown?.typed) return shown.spans;
   if (own.length) {
-    if (shown && !shown.leaving) held?.delete(blockId);
+    if (shown && !shown.leaving && shown.joins) end(document, blockId, shown);
     return own;
   }
   return shown?.spans ?? own;
+}
+
+/**
+ * What is typed into a line coming back (showBlockTextAhead) while its own
+ * text is not there: the words the line shows, nothing written yet, and
+ * written into its own text once that is back — the characters a move kept
+ * put back first (blockTextKept.ts) — as a change of its own at the place it
+ * was typed (joinTyped). Written into the text the move was taking away, or
+ * into the line while it stood empty, the line's words came back twice or the
+ * letter went before them, and so were saved (2026-11-30, NAS condition, CPU
+ * ×2: "two1two1X", "Xtwo1" after ⌘⇧P, ⌘Z and a letter at the line's end),
+ * where Notion's line takes the letter once, where it was typed (seen
+ * 2026-11-30 in two tabs: "oneX", read again the same). Whether the line took
+ * them so; once its own text is back and joined it takes what is typed itself.
+ */
+export function typeIntoTextAhead(document: Y.Doc, blockId: string, spans: TextSpan[]) {
+  const entry = ahead.get(document)?.get(blockId);
+  if (!entry) return false;
+  if (!entry.typed && !entry.leaving && entry.joins && textOf(document, blockId).length) {
+    end(document, blockId, entry);
+    return false;
+  }
+  entry.spans = spans;
+  entry.typed = true;
+  queueMicrotask(() => joinTyped(document, blockId, entry));
+  return true;
+}
+
+/** Whether a line shows text ahead of its own, which what is typed in it goes to (typeIntoTextAhead). */
+export function showsTextAhead(document: Y.Doc, blockId: string) {
+  return ahead.get(document)?.has(blockId) ?? false;
 }
 
 /** Each block's text as the page holds it now, for showBlockTextAhead later; empty lines left out. */
@@ -71,27 +112,69 @@ export function blockTextsNow(document: Y.Doc, blockIds: Iterable<string>): Map<
   return texts;
 }
 
+/** Ends a line's text shown ahead, letting go of its text. */
+function end(document: Y.Doc, blockId: string, entry: Ahead) {
+  const held = ahead.get(document);
+  if (held?.get(blockId) === entry) held.delete(blockId);
+  entry.stop();
+}
+
 /**
- * Follows a line's text that a move takes, till its next change: `settle(true)`
- * once the room took it away (the text shown ahead stays till the text that
- * comes back), `settle(false)` for any other change — the person's own, or the
- * room's that leaves words in it — which ends the text shown ahead. `current`
- * says whether that text is still the one shown; returns how to stop. Let go
- * of once: yjs says in the console when a listener no longer there is let go.
+ * Writes what was typed into a line coming back into its own text, once that
+ * is back — the characters kept for it put back first (keptBlockTextComing) —
+ * or, `now`, into what it holds then: the change typed, from the words it came
+ * back with to those shown, made on its own words at the place it was typed
+ * (applyTextOperationToSpans), as the editor's own typing, one ⌘Z of its own.
  */
-function followLeaving(text: Y.Text, current: () => boolean, settle: (gone: boolean) => void) {
+function joinTyped(document: Y.Doc, blockId: string, entry: Ahead, now = false) {
+  if (ahead.get(document)?.get(blockId) !== entry || !entry.typed) return;
+  const text = textOf(document, blockId);
+  if (!now) {
+    if (!entry.joins || entry.leaving || !text.length) return;
+    const coming = keptBlockTextComing(document, blockId);
+    if (coming) { void coming.then(() => joinTyped(document, blockId, entry)); return; }
+  }
+  end(document, blockId, entry);
+  const own = yTextToRichText(text) ?? [];
+  let next = entry.spans;
+  try {
+    const change = createTextOperation(entry.shown, entry.spans);
+    if (!change) next = own;
+    else if (own.length) next = applyTextOperationToSpans(own, change) ?? entry.spans;
+  } catch {
+    next = entry.spans;
+  }
+  if (next !== own) document.transact(() => writeRichTextToYText(text, next), localEditorOrigin);
+}
+
+/**
+ * Follows a line's text while it is shown ahead, till it ends. The text a move
+ * takes, still in the line: the room taking it away leaves the text shown
+ * ahead till the text that comes back; any other change of it — the room's
+ * that leaves words in it — is the line's own text, as is the text come back:
+ * shown as it is, or what was typed written into it (joinTyped). Let go of
+ * once: yjs says in the console when a listener no longer there is let go.
+ */
+function follow(document: Y.Doc, blockId: string, entry: Ahead) {
+  const text = textOf(document, blockId);
   let following = true;
-  const stop = () => {
+  entry.stop = () => {
     if (!following) return;
     following = false;
     text.unobserve(heard);
   };
   const heard = (event: Y.YTextEvent) => {
-    stop();
-    if (current()) settle(!event.transaction.local && text.length === 0);
+    if (ahead.get(document)?.get(blockId) !== entry) { entry.stop(); return; }
+    if (entry.leaving) {
+      entry.leaving = false;
+      if (!event.transaction.local && text.length === 0) return;
+    }
+    if (!text.length) return;
+    // After the change that brought it is over: the characters kept for it go back in after it (blockTextKept.ts).
+    if (entry.typed) queueMicrotask(() => joinTyped(document, blockId, entry));
+    else if (entry.joins) end(document, blockId, entry);
   };
   text.observe(heard);
-  return stop;
 }
 
 /**
@@ -101,7 +184,14 @@ function followLeaving(text: Y.Text, current: () => boolean, settle: (gone: bool
  * server moves a block's text with it, so drawn back before its text came,
  * the line stood empty some 300 ms on a NAS-class server). A line's own text
  * takes its place as it comes; the rest goes at the returned release, or
- * after AHEAD_LIMIT_MS. Only the screen shows it: nothing is written.
+ * after AHEAD_LIMIT_MS. Only the screen shows it: nothing is written but what
+ * is typed into a line meanwhile (typeIntoTextAhead), into its own text once
+ * that is back and, given `joinAfter`, no sooner than it settles — the step
+ * that brings the line back done (a step of the page's history taking a line
+ * made a page back to a line goes with nothing typed after it); released,
+ * into what the line holds then. `staying`, the lines' text never left with the
+ * move (lines made a database's rows, the row their own page): what is typed
+ * is held the same, its own text there all along.
  *
  * A line whose text the move takes is still here when the room hasn't told
  * this page yet that it left (a ⌘Z right after the move): that text is not
@@ -109,32 +199,43 @@ function followLeaving(text: Y.Text, current: () => boolean, settle: (gone: bool
  * room's taking it away, till the text that comes back (seen 2026-11-30:
  * a line drawn back with its words stood empty 0.3–0.9 s, NAS, CPU ×2, for
  * "/페이지 위치:" then ⌘Z at once in 18 of 28 tries and ⌘⇧P then ⌘Z in 4 of
- * 5). The person's own change of it meanwhile ends the text shown ahead, the
- * line showing what it holds.
+ * 5). Typed into meanwhile, it keeps what is typed too (typeIntoTextAhead).
  */
-export function showBlockTextAhead(document: Y.Doc, texts: ReadonlyMap<string, TextSpan[]>): () => void {
+export function showBlockTextAhead(document: Y.Doc, texts: ReadonlyMap<string, TextSpan[]>,
+  { joinAfter, staying = false }: { joinAfter?: Promise<unknown>; staying?: boolean } = {}): () => void {
   if (!texts.size) return () => undefined;
   const held = ahead.get(document) ?? new Map<string, Ahead>();
   ahead.set(document, held);
   const shown = new Map<string, Ahead>();
-  const stops: (() => void)[] = [];
   for (const [id, spans] of texts) {
-    const text = document.getText(BLOCK_TEXT_ROOT_PREFIX + id);
-    const entry: Ahead = { spans, leaving: text.length > 0 };
+    // Shown ahead already, by a step before this one: what was typed into it goes in now.
+    const before = held.get(id);
+    if (before?.typed) joinTyped(document, id, before, true);
+    else if (before) end(document, id, before);
+    const leaving = !staying && textOf(document, id).length > 0;
+    const entry: Ahead = { shown: spans, spans, leaving, typed: false, joins: !joinAfter, stop: () => undefined };
     held.set(id, entry);
     shown.set(id, entry);
-    if (entry.leaving) stops.push(followLeaving(text, () => held.get(id) === entry, (gone) => {
-      if (gone) entry.leaving = false;
-      else held.delete(id);
-    }));
+    follow(document, id, entry);
   }
+  void joinAfter?.then(() => {
+    for (const [id, entry] of shown) {
+      if (held.get(id) !== entry) continue;
+      entry.joins = true;
+      if (entry.typed) joinTyped(document, id, entry);
+      else if (!entry.leaving && textOf(document, id).length) end(document, id, entry);
+    }
+  });
   let released = false;
   const release = () => {
     if (released) return;
     released = true;
     window.clearTimeout(limit);
-    for (const stop of stops) stop();
-    for (const [id, entry] of shown) if (held.get(id) === entry) held.delete(id);
+    for (const [id, entry] of shown) {
+      if (held.get(id) !== entry) continue;
+      if (entry.typed) joinTyped(document, id, entry, true);
+      else end(document, id, entry);
+    }
   };
   const limit = window.setTimeout(release, AHEAD_LIMIT_MS);
   return release;

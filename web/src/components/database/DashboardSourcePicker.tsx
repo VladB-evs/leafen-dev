@@ -7,7 +7,7 @@ import { placeInWindow, popoverPlacementStyle, popoverRectOf, usePopoverPlacemen
 import { readsRightToLeft } from "@/lib/readingDirection";
 import { keepLayerKeys } from "@/lib/overlayLayer";
 import { DatabaseDataSourcesContext } from "./databaseDataSourcesContext";
-import { SourceList } from "./DatabaseStartPanel";
+import { SourceList } from "./StartPanelSourceList";
 import styles from "./DatabaseStartPanel.module.css";
 
 const PANEL_WIDTH = 290;

@@ -50,8 +50,8 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
   onReturn?: () => void;
   /** The account signed in here, whose sign-in a reset of its password ends. */
   signedInAs?: string;
-  // The server ended this browser's sign-in, which the sign-in screen says.
-  sessionEnded?: boolean;
+  // The server ended this browser's sign-in, which the sign-in screen says: "restored" when with its data (lib/signOutMarks.ts).
+  sessionEnded?: boolean | "restored";
   /** Another account signing in: the one signed in now stays (lib/serverAccounts.ts). */
   addingAccount?: boolean;
   /** Its window over the page, not a screen of its own (AddAccountWindow). */
@@ -66,7 +66,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
   // What the last try said that the fields don't decide: an account's
   // password wait, until another address is typed.
   const standing = useRef<AuthText | null>(null);
-  const [notice, setNotice] = useState<AuthText>(() => (sessionEnded ? authWords("authGate:sessionEnded") : ""));
+  const [notice, setNotice] = useState<AuthText>(() => (sessionEnded ? authWords(sessionEnded === "restored" ? "authGate:sessionEndedDataChanged" : "authGate:sessionEnded") : ""));
   // A reset link that can't be used any more offers a new one in place of its fields.
   const [resetLinkDead, setResetLinkDead] = useState(false);
   // The password was reset: the result signs in with it, the address filled,
@@ -574,7 +574,10 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       passkeyAvailable={Boolean(passkeyCapability?.available && (otherServer || (passkeyCapability.origin === window.location.origin && browserPasskeysAvailable())))}
       startPasskey={() => void passkeys.start()}
       passkeyRunning={passkeys.running}
-      passkeyReason={passkeyCapability && !passkeyCapability.available ? t(passkeyUnavailableKey(passkeyCapability)) : passkeyCapability && !otherServer && (passkeyCapability.origin !== window.location.origin || !browserPasskeysAvailable()) ? t("workspaceSettingsDialog:passkeyDeviceUnsupported") : ""}
+      passkeyReason={passkeyCapability && !passkeyCapability.available ? t(passkeyUnavailableKey(passkeyCapability)) :
+        passkeyCapability && !otherServer &&
+          (passkeyCapability.origin !== window.location.origin || !browserPasskeysAvailable()) ?
+          t("workspaceSettingsDialog:passkeyDeviceUnsupported") : ""}
       cancelPasskey={passkeys.cancel}
     />
     </>

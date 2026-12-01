@@ -63,7 +63,8 @@ export function placeSidebarPickerByRow(row: PopoverRect, size: PopoverSize, vie
  * themselves first (their picture and "비공개"), "검색…" for a page — over
  * the pages visited last, or a search's pages, each with where it sits.
  */
-export function SidebarPagePicker({ anchor, underRow = false, highlightFirst = true, opening, placeholder, rootLabel, rootIcon, pages, session, workspaceId, foundDatabase = "table", takesIn = false, onChoose, onClose }: {
+export function SidebarPagePicker({ anchor, underRow = false, highlightFirst = true, opening, placeholder, rootLabel, rootIcon,
+  pages, session, workspaceId, foundDatabase = "table", takesIn = false, onChoose, onClose }: {
   /** Where it opens; a menu row's (`underRow`) is that row's, the row its `contextElement` (popoverAnchorOf). */
   anchor: PopoverRect;
   /**

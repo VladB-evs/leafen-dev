@@ -1,0 +1,46 @@
+import { useTranslation } from "react-i18next";
+import type { PageLockForMe } from "@/components/RowMenu";
+import { useProductToast } from "@/lib/productToast";
+import type { Page } from "@/types";
+import { TopBarLock } from "./TopBarLock";
+
+/**
+ * A locked page's "잠금" in its peek's bar, after "⤢", as Notion's side and
+ * center peeks have it (seen 2026-11-30 in Chrome): the page's own top bar's
+ * — "잠금 해제" for the reader alone, "모든 사용자에 대해 잠금 해제", and
+ * "다시 잠금" once unlocked, the page bar's chip — on this tab's unlock of the
+ * page, which the peek and the page opened whole share (usePageLockState).
+ */
+export function PagePeekLock({ page, lock, canEdit, place, onUnlockForEveryone }: {
+  page: Page;
+  lock: PageLockForMe;
+  /** Whether the reader may change the page, and so unlock it. */
+  canEdit: boolean;
+  /** Where the page bar's chip stands in the peek's bar. */
+  place?: string;
+  /** Unlocks the page for everyone; false or a throw when it couldn't. */
+  onUnlockForEveryone?: () => Promise<unknown>;
+}) {
+  const { t } = useTranslation("rowMenu");
+  const { notify } = useProductToast();
+  const changeForMe = async (unlocked: boolean) => {
+    try {
+      await lock.change(unlocked);
+    } catch {
+      notify(t("rowMenu:toast.couldntChangeLockForMe"), "error");
+    }
+  };
+  const unlockForEveryone = async () => {
+    try {
+      if (await onUnlockForEveryone?.() === false) throw new Error("Page lock mutation failed.");
+    } catch {
+      notify(t("rowMenu:toast.couldntChangePageLock"), "error");
+    }
+  };
+  return (
+    <TopBarLock place={place} pageId={page.id} unlockedForMe={lock.unlockedForMe} lockedBy={page.lockedBy}
+      onUnlockForMe={canEdit ? () => void changeForMe(true) : undefined}
+      onLockAgain={() => void changeForMe(false)}
+      onUnlockForEveryone={canEdit && onUnlockForEveryone ? () => void unlockForEveryone() : undefined} />
+  );
+}

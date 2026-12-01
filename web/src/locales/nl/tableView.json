@@ -148,6 +148,8 @@
   "selectAllRows": "Alle rijen selecteren",
   "moveSelectedToTrash": "Verplaatsen naar prullenbak",
   "deletePropertyConfirm": "Deze eigenschap uit {{database}} verwijderen? Hij verdwijnt uit elke weergave.",
+  "deleteVerificationPairConfirm": "Deze eigenschap uit {{database}} verwijderen? De bijbehorende eigenschap {{other}} wordt ook verwijderd.",
+  "deleteVerificationPairAction": "Beide verwijderen",
   "deleteRelatedPropertyBoth": "Gerelateerde eigenschap verwijderen",
   "deleteRelatedPropertyBothDetail": "De gerelateerde eigenschap in {{database}} wordt ook verwijderd.",
   "deleteRelatedPropertyOnly": "Alleen deze eigenschap verwijderen",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Er is slechts één ID-eigenschap per database toegestaan"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Een wiki kan geen ID-eigenschap hebben"
   }
 }

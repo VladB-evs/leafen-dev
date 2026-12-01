@@ -123,14 +123,11 @@ var notionMigrationVerifyText = map[string]map[string]string{
 // the ones the check kept listed under it — a group none of whose
 // differences it kept is its line alone. A check from before it counted its
 // groups counts what it kept.
-func notionMigrationVerifyGroups(verify *notionMigrationVerify, language string, reasons map[string]string) []notionMigrationReportGroup {
+func notionMigrationVerifyGroups(verify *notionMigrationVerify, language, tool string, reasons map[string]string) []notionMigrationReportGroup {
 	if verify == nil {
 		return nil
 	}
-	text := notionMigrationVerifyText[language]
-	if text == nil {
-		text = notionMigrationVerifyText[accountLanguageEn]
-	}
+	text := notionMigrationVerifyWords(language, tool)
 	why := func(reason string) string {
 		said := []string{}
 		for _, code := range strings.Split(reason, ",") {
@@ -164,33 +161,59 @@ func notionMigrationVerifyGroups(verify *notionMigrationVerify, language string,
 	})
 }
 
-// renderNotionMigrationVerify writes the check's section of the report.
-func renderNotionMigrationVerify(verify *notionMigrationVerify, language string, reasons map[string]string, line func(string, ...any)) {
-	if verify == nil {
-		return
-	}
+// notionMigrationVerifyWords is the check's words in the person's language,
+// naming the move's source (bundle_source_words.go).
+func notionMigrationVerifyWords(language, tool string) map[string]string {
 	text := notionMigrationVerifyText[language]
 	if text == nil {
 		text = notionMigrationVerifyText[accountLanguageEn]
 	}
+	return moveSourceWords(text, tool)
+}
+
+// renderNotionMigrationVerify writes the check's section of the report,
+// against the move's source: Notion, or the tool a bundle came from. The
+// check compares rows, templates and views, and what it compared it counts
+// first; a move of pages alone gives it nothing to compare, and a line of
+// zeros and "Nothing differs." would say it compared the pages. So that
+// check says only what it couldn't compare, and with nothing of that either
+// the section is left out, as the report leaves out every line whose counts
+// are all zero (notionMigrationReportCountLines).
+func renderNotionMigrationVerify(verify *notionMigrationVerify, language string, reasons map[string]string, tool string, line func(string, ...any)) {
+	if verify == nil {
+		return
+	}
+	text := notionMigrationVerifyWords(language, tool)
+	// What Notion doesn't give a connection is Notion's alone: a bundle
+	// carries what its tool has, so nothing of it is left uncompared.
+	left := []string{}
+	for _, kind := range verify.Unchecked {
+		if tool != "" {
+			break
+		}
+		if format, known := text["left:"+kind.Kind]; known {
+			left = append(left, strings.Replace(format, "%d", strconv.Itoa(kind.Count), 1))
+		}
+	}
+	compared := verify.Rows+verify.Templates+verify.Views+verify.LinkedViews > 0 || verify.RemainingTotal > 0
+	if !compared && len(left) == 0 {
+		return
+	}
 	line("")
 	line("## %s", text["title"])
-	line("- "+text["checked"], verify.Rows, verify.Templates, verify.Views, verify.LinkedViews)
-	if verify.RemainingTotal == 0 {
+	switch {
+	case !compared:
+	case verify.RemainingTotal == 0:
+		line("- "+text["checked"], verify.Rows, verify.Templates, verify.Views, verify.LinkedViews)
 		line("- %s", text["same"])
-	} else {
+	default:
+		line("- "+text["checked"], verify.Rows, verify.Templates, verify.Views, verify.LinkedViews)
 		line("- "+text["differ"], verify.RemainingTotal)
-		writeNotionMigrationReportGroups(line, language, 1, notionMigrationVerifyGroups(verify, language, reasons))
+		writeNotionMigrationReportGroups(line, language, 1, notionMigrationVerifyGroups(verify, language, tool, reasons))
 		// Each group says how many more it has than it lists; a check from
 		// before it counted its groups says it once.
 		if more := verify.RemainingTotal - len(verify.Remaining); more > 0 && len(verify.RemainingGroups) == 0 {
 			line("\t- "+text["more"], more)
-		}
-	}
-	left := []string{}
-	for _, kind := range verify.Unchecked {
-		if format, known := text["left:"+kind.Kind]; known {
-			left = append(left, strings.Replace(format, "%d", strconv.Itoa(kind.Count), 1))
 		}
 	}
 	if len(left) > 0 {

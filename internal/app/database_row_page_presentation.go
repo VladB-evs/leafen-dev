@@ -31,6 +31,9 @@ func setDatabaseRowPagePresentation(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodeDatabaseRowPageInvalid, "Check the icon, cover and style details.")
 	}
 	response, err := updateDatabaseRowPagePresentationFromPage(event.App, user.Id, rowID, input)
+	if answered, answer := answerItemWriteRefusal(event, user.Id, rowID, err, "database-row-page"); answered {
+		return answer
+	}
 	switch {
 	case errors.Is(err, errDatabaseRowPageNotFound):
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseRowPageNotFound, "Database row not found.")

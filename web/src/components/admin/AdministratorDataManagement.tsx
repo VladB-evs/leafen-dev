@@ -258,7 +258,12 @@ function BackupFileSection({ session }: { session: Session }) {
             <span className={styles.settingEnd}>
               {job.canRetry ? <button type="button" className={styles.secondaryButton} onClick={() => void retryBackup()} disabled={Boolean(action)}>{t("backup.retry")}</button> : null}
               {job.canCancel ? <button type="button" className={styles.secondaryButton} onClick={() => void cancelBackup()} disabled={Boolean(action)}>{t("backup.cancel")}</button> : null}
-              {job.status === "completed" ? <button type="button" className={styles.secondaryButton} onClick={() => { if (downloadSettled()) void downloadBackup(); }} disabled={Boolean(action)}>{action === "download" ? t("backup.downloading") : t("backup.download")}</button> : null}
+              {job.status === "completed" ?
+                <button type="button" className={styles.secondaryButton}
+                  onClick={() => { if (downloadSettled()) void downloadBackup(); }} disabled={Boolean(action)}>
+                {action === "download" ? t("backup.downloading") : t("backup.download")}
+                </button> :
+                null}
             </span>
           </SettingRow>
         ) : null}

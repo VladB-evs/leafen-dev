@@ -1,6 +1,12 @@
 {
   "title": "İçe aktar",
   "close": "İçe aktarmayı kapat",
+  "newPageQuestion": {
+    "title": "Yeni sayfa olarak getirilsin mi?",
+    "body": "Dosyalar doğrudan bir veritabanının sayfasına girmez, bu yüzden yeni bir sayfa olarak gelir.",
+    "yes": "Evet, devam et",
+    "here": "Buraya içe aktar"
+  },
   "navAria": "İçe aktarma kaynakları",
   "file": "Dosya",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "{{blocks}} blok",
     "scanContinues": "Bu pencereyi kapatabilirsiniz. Leafen, Notion'u okumaya devam eder; nelerin taşınacağını görmek için yeniden açın.",
     "scanFailed": "Notion okuması durdu. Bağlantıyı kontrol edip yeniden başlatın.",
+    "stopScan": "Taramayı durdur",
+    "scanStopped": "Taramayı durdurdunuz.",
+    "scanStoppedLead": "Yalnızca bazı sayfaları veya veritabanlarını taşımak için geri dönüp bunları seçin: arama, ne kadar derinde olurlarsa olsunlar onları bulur ve tarama yalnızca seçilenleri okur.",
+    "scanStoppedAgent": "Ajanınıza hangi sayfaları veya veritabanlarını taşıyacağını söyleyin: yalnızca onlarla yeniden başlar ve tarama sadece onları okur.",
     "reading": "Taslak okunuyor…",
     "draftTitle": "Olduğu gibi içe aktar",
     "draftLead": "Her şey Notion'daki haliyle içe aktarılır. Neyin taşınacağını ve nereye gideceğini kontrol edin.",
@@ -802,6 +812,7 @@
     "findMore": "Diğer araçlardan taşıma yapan uygulamalar",
     "findFirst": "Obsidian gibi araçlardan taşıma yapan uygulamalar",
     "scanning": "{{name}} paketi okunuyor…",
+    "scanContinues": "Bu pencereyi kapatabilirsiniz. Leafen {{name}} paketini okumaya devam eder; nelerin taşınacağını görmek için yeniden açın.",
     "scanFailed": "Paket okuma işlemi durdu. Uygulamadan yeniden gönderin.",
     "draftLead": "{{name}} içinden gelen her şeyi olduğu gibi taşır. Neyin taşınıp nereye gideceğini kontrol edin.",
     "filesSkipped_one": "{{count}} dosya taşınamadı.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "{{name}} içinden {{count}} dosya kopyalanıyor",
     "phaseCopying_other": "{{name}} içinden {{count}} dosya kopyalanıyor",
     "phaseChangesLater": "Son tamamlanan taşımaya ({{time}}) kadarki her şey burada; okuma bitince yalnızca {{name}} içinde değişenler değişir.",
+    "phaseVerifying": "{{name}} ile karşılaştırılıyor…",
+    "retryGoesOn": "Yeniden deneme bu adımdan devam eder ve bundan önceki hiçbir şey {{name}} kaynağından yeniden okunmaz.",
+    "canceledLead": "Şimdiye kadar oluşturdukları çalışma alanında görünmez. Yeniden içe aktarma {{name}} kaynağını baştan okur ve zaten taşıdıklarını ikinci kez oluşturmaz.",
+    "canceledAgainLead": "Önceki çalıştırmaların taşıdıkları çalışma alanında kalır. Bu çalıştırmanın {{name}} ile eşleştirdiği sayfalar ve bloklar, değiştirdiği haliyle kalır ve oluşturmakta olduğu sayfalar görünmez. Yeniden içe aktarma {{name}} kaynağını baştan okur ve zaten taşıdıklarını ikinci kez oluşturmaz.",
+    "stages": {
+      "read": "{{name}} okunuyor",
+      "rerun": "{{name}} içinde taşınan veya silinen blokları yerleştirme ve kaldırma",
+      "verify": "{{name}} ile karşılaştırma",
+      "finish": "şablonları ve satır geçmişini tamamlama"
+    },
     "failure": {
       "file": "{{name}} içindeki bir dosya kopyalanamadı. Tekrar deneyin; sorun devam ederse dosyayı hariç tutup uygulamadan yeniden gönderin.",
       "people": "{{name}} kişilerinin üyelerle eşleştirilmesi durdu. Ayarlar → İçe Aktarma bölümünden tekrar deneyin."

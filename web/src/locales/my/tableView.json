@@ -143,6 +143,8 @@
   "selectAllRows": "အတန်းအားလုံး ရွေးရန်",
   "moveSelectedToTrash": "အမှိုက်ပုံးသို့ ရွှေ့ရန်",
   "deletePropertyConfirm": "{{database}} မှ ဤဂုဏ်သတ္တိကို ဖျက်မလား။ မြင်ကွင်းတိုင်းမှ ပျောက်သွားပါမည်။",
+  "deleteVerificationPairConfirm": "ဤဂုဏ်သတ္တိကို {{database}} မှ ဖျက်မည်လား။ ၎င်း၏ အတွဲဖြစ်သည့် {{other}} လည်း အတူ ပါသွားပါမည်။",
+  "deleteVerificationPairAction": "နှစ်ခုလုံး ဖျက်ပါ",
   "deleteRelatedPropertyBoth": "ဆက်စပ်ဂုဏ်သတ္တိကိုပါ ဖျက်ရန်",
   "deleteRelatedPropertyBothDetail": "{{database}} ရှိ ၎င်း၏ ဆက်စပ်ဂုဏ်သတ္တိကိုလည်း ဖျက်ပါမည်။",
   "deleteRelatedPropertyOnly": "ဤဂုဏ်သတ္တိကိုသာ ဖျက်ရန်",
@@ -205,5 +207,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "ဒေတာဘေ့စ်တစ်ခုလျှင် ID ဂုဏ်သတ္တိ တစ်ခုသာ ခွင့်ပြုထားသည်"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "ဝီကီများတွင် ID ဂုဏ်သတ္တိ မထည့်နိုင်ပါ"
   }
 }

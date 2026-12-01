@@ -193,7 +193,8 @@ func serveNotionDataSourceChange(
 				if err != nil {
 					return false, err
 				}
-				// The other of a dependency pair went with the first.
+				// The other of a dependency pair, or of a Verification and
+				// its Owner, went with the first.
 				if target.DeletedAt != 0 {
 					continue
 				}

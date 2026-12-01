@@ -79,6 +79,13 @@ func (converter *notionImportViewConverter) configuration(
 	if _, listed := settings["properties"]; !listed && slices.Contains(notionViewTitleOnlyTypes, viewType) {
 		settings["properties"] = converter.titleOnlyProperties()
 	}
+	// A board's or gallery's cards with no cover read show no preview, as
+	// Notion's API reads a view set to none by hand and one it made without
+	// a cover (seen 2026-11-30); null sets the view's own none
+	// (applyOfficialViewNull).
+	if _, given := settings["cover"]; !given && (viewType == graphViewTypeBoard || viewType == graphViewTypeGallery) {
+		settings["cover"] = nil
+	}
 	fields := make([]string, 0, len(settings))
 	for field := range settings {
 		fields = append(fields, field)
@@ -455,14 +462,16 @@ func (converter *notionImportViewConverter) group(value any, reasons notionImpor
 	return result, true
 }
 
-// cover reads a card preview: the page cover, the page's content or a
-// property.
+// cover reads a card preview: none, the page cover, a property or the
+// page's content, each as it reads — page_content the first picture in the
+// page's first blocks, else its first lines; page_content_first, a person's
+// "페이지 콘텐츠", the page's first block (notion_view_cover.go).
 func (converter *notionImportViewConverter) cover(value any, reasons notionImportViewReasons) (any, bool) {
 	cover, _ := value.(map[string]any)
 	switch coverType, _ := cover["type"].(string); coverType {
 	case "":
-		return nil, false
-	case "page_cover", "page_content":
+		return nil, value == nil
+	case "page_cover", "page_content", "page_content_first":
 		return map[string]any{"type": coverType}, true
 	case "property":
 		id, keep := converter.propertySetting(cover["property_id"], reasons, nil)

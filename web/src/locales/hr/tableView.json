@@ -153,6 +153,8 @@
   "selectAllRows": "Odaberi sve retke",
   "moveSelectedToTrash": "Premjesti u smeće",
   "deletePropertyConfirm": "Izbrisati ovo svojstvo iz {{database}}? Nestat će iz svih prikaza.",
+  "deleteVerificationPairConfirm": "Izbrisati ovo svojstvo iz {{database}}? Njegov par, {{other}}, briše se zajedno s njim.",
+  "deleteVerificationPairAction": "Izbriši oboje",
   "deleteRelatedPropertyBoth": "Izbriši povezano svojstvo",
   "deleteRelatedPropertyBothDetail": "Povezano svojstvo u {{database}} također se briše.",
   "deleteRelatedPropertyOnly": "Izbriši samo ovo svojstvo",
@@ -215,5 +217,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Po bazi podataka dopušteno je samo jedno svojstvo ID-a"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wikiji ne podržavaju svojstvo ID"
   }
 }

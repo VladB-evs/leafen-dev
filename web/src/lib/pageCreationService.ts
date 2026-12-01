@@ -2,6 +2,8 @@ import { api } from "@/api";
 import { createDurableJobMemory } from "@/lib/durableJobMemory";
 import { newId } from "@/lib/ids";
 import { tellParentEditedHere } from "@/lib/pageMadeHere";
+import { notePageMade } from "@/lib/pagesMadeAheadOfLists";
+import { startRefused } from "@/lib/startRefused";
 import type { NativePageCreation } from "@/lib/nativePageLaneEntries";
 import type { Page, Session } from "@/types";
 import type {
@@ -160,6 +162,7 @@ export function createPageCreationService(
       if (!dependencies.memory.remember(identity, { requestId })) {
         throw pageCreationError("Couldn't keep the page creation retry details.");
       }
+      // Refused by the server, it made nothing and its intent goes (startRefused.ts).
       const response = await dependencies.transport(session, {
         parentId: request.parentId,
         requestId,
@@ -167,7 +170,10 @@ export function createPageCreationService(
         title: request.title,
         workspaceId: request.workspaceId,
         ...(input.atEnd && !request.parentId ? { atEnd: true } : {}),
-      }, request.signal);
+      }, request.signal).catch((error: unknown) => {
+        if (startRefused(error)) dependencies.memory.clear(identity, requestId);
+        throw error;
+      });
       if (
         response.requestId === requestId
         && response.page.workspaceId === request.workspaceId
@@ -198,6 +204,8 @@ export function createNativePage(
   request: PageCreationRequest,
 ): Promise<Page> {
   return pageCreationService.create(session, request).then((page) => {
+    // A page list read begun before lists it only as it read it (pagesMadeAheadOfLists.ts).
+    notePageMade(page.id);
     tellParentEditedHere(session, page);
     return page;
   });

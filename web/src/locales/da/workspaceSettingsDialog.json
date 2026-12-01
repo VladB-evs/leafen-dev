@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Opbevaringsperiode for anmodningslog ændret (dage)",
   "auditRequestLogSuccessfulUpdate": "Vellykkede anmodninger i anmodningslog ændret",
   "auditReadLogUpdate": "Læselog slået til eller fra",
+  "auditBackupsUpdate": "Planlagte sikkerhedskopier slået til eller fra",
+  "auditBackupPlaceUpdate": "Backupsted ændret",
+  "auditBackupScheduleUpdate": "Backup-tidsplan ændret (hver · beholdt)",
+  "auditBackupPasswordUpdate": "Backupadgangskode indstillet eller fjernet",
   "auditSignInReturnUpdate": "Login-omdirigerings-URI ændret",
   "auditGitInstall": "git-installation for Git-serveren",
   "auditDetailChange": "Ændret: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Det nye navn er ikke gemt endnu. Vil du gemme det?",
   "workspaceNameLeaveSave": "Ja",
   "workspaceNameLeaveDiscard": "Nej",
+  "workspaceUrlLeave": "Den nye webadresse til arbejdsområdet er ikke gemt endnu. Vil du gemme den?",
   "workspaceNameHint_one": "Et arbejdsområdenavn kan højst have {{count}} tegn",
   "workspaceNameHint_other": "Et arbejdsområdenavn kan højst have {{count}} tegn",
   "workspaceIconHint": "Brug et billede eller en emoji. Det vises i sidemenuen og i notifikationer.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} eller flere anmodninger om at installere apps",
   "requestsAppRowMore_other": "{{count}} eller flere anmodninger om at installere apps",
   "requestsAppRowDescription": "Serverens administratorer gennemgår og installerer dem i Server → Apps.",
-  "requestPage_view": "{{name}} har anmodet om visningsadgang til “{{page}}”",
+  "requestPage_view": "{{name}} har anmodet om adgang til “{{page}}”",
   "requestPage_comment": "{{name}} har anmodet om kommentaradgang til “{{page}}”",
   "requestPage_edit": "{{name}} har anmodet om redigeringsadgang til “{{page}}”",
   "requestPage_full_access": "{{name}} har anmodet om fuld adgang til “{{page}}”",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Arbejdsområdeindstillinger ændret"
       },
+      "invite_link": {
+        "enable": "Invitationslink slået til",
+        "disable": "Invitationslink slået fra",
+        "reset": "Invitationslink erstattet med et nyt"
+      },
       "connection_policies": {
         "update": "Forbindelsespolitikker ændret"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Personligt adgangstoken tilbagekaldt"
     },
     "connection": {
+      "create": "Forbindelse tilføjet",
       "disconnect": "Forbindelse fjernet",
       "request": "Ændring via en forbindelse"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Fjerner du din konto fra dette arbejdsområde, mister du adgangen til dets indhold, også dine egne sider.",
   "memberLeaveConfirm": "Vil du fjerne dig selv fra dette arbejdsområde?",
   "memberLeaveDetail": "Du mister adgangen til arbejdsområdets sider. Sider, der er delt direkte med dig, forbliver delt, mens du er gæst.",
+  "guestLeaveDetail": "Alle sider i dette arbejdsområde, der er delt med dig, bliver ikke længere delt med dig.",
   "memberLeaveManaged": "Din organisation administrerer, hvem der er i dette arbejdsområde. Bed en administrator om at fjerne dig.",
   "memberLeaveAction": "Fjern",
   "memberOwnerStays": "Et arbejdsområde har én ejer, så du kan ikke træde tilbage eller forlade det endnu.",

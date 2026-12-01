@@ -10,8 +10,9 @@ import { roomAfterInCanvas } from "./PageLayoutCardPopover";
 import { PhoneSheet, PhoneSheetGroup } from "../shell/PhoneSheet";
 import { PropertyIcon } from "./PropertyIcon";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
-import { ROW_PAGE_ADD_PROPERTY_TYPES } from "./tableAddPropertyModel";
+import { newPropertySource, ROW_PAGE_ADD_PROPERTY_TYPES } from "./tableAddPropertyModel";
 import { NewPropertyMenu } from "./NewPropertyMenu";
+import { useNewPropertyTypeRule } from "./newPropertyTypeRule";
 import { propertyTypeFound, propertyTypeLabel } from "./propertyTypes";
 import styles from "./PageLayoutAddMenu.module.css";
 import phoneStyles from "./PhonePageLayoutBuilder.module.css";
@@ -55,7 +56,8 @@ const SLOT_ROOM = 12;
  * icon, then "유형" with its 🔍 ("유형 검색 중…") over the types in Notion's
  * order, as a database page's "속성 추가" is.
  */
-export function PageLayoutAddMenu({ button, slot, label, candidates, canCreate, canRelate = false, onPick, onCreate, onClose, phone = false, createOnly = false }: {
+export function PageLayoutAddMenu({ button, slot, label, candidates, canCreate, canRelate = false, onPick, onCreate, onClose, phone = false, createOnly = false,
+  source }: {
   button: RefObject<HTMLElement | null>;
   /** The blue slot the card will take, which a desktop's menu opens beside. */
   slot?: () => HTMLElement | null;
@@ -71,12 +73,17 @@ export function PageLayoutAddMenu({ button, slot, label, candidates, canCreate, 
   /** A phone's whole sheet of the same lists in white groups, as Notion's (seen 2026-10-24 at 375px). */
   phone?: boolean;
   createOnly?: boolean;
+  /** The data source and the properties the draft shows, whose Verification leaves it out of a new property's types (useNewPropertyTypeRule). */
+  source?: { dataSourceId: string; properties: readonly GraphProperty[] };
 }) {
   const { t } = useTranslation("pageLayout");
   const [query, setQuery] = useState("");
   const [name, setName] = useState("");
   const [typeQuery, setTypeQuery] = useState<string | null>(null);
-  const newTypes = NEW_TYPES.filter((type) => !typeQuery || propertyTypeFound(type, typeQuery));
+  const newSource = source ? newPropertySource(source.dataSourceId, source.properties) : undefined;
+  // The phone's sheet lists the types itself; a desktop's NewPropertyMenu follows the same rule.
+  const { leftOut } = useNewPropertyTypeRule(newSource, phone && createOnly);
+  const newTypes = NEW_TYPES.filter((type) => !leftOut.includes(type) && (!typeQuery || propertyTypeFound(type, typeQuery)));
   const typeHead = (className: string) => (
     <div className={className}>
       <span>{t("propertyType")}</span>
@@ -175,7 +182,7 @@ export function PageLayoutAddMenu({ button, slot, label, candidates, canCreate, 
     );
   }
   if (createOnly) {
-    return <NewPropertyMenu anchor={button} label={label} types={NEW_TYPES} onCreate={onCreate} onClose={onClose}
+    return <NewPropertyMenu anchor={button} label={label} types={NEW_TYPES} idSource={newSource} onCreate={onCreate} onClose={onClose}
       data={{ "data-layout-new-property": "" }} />;
   }
   // Each row's press, in the menu's order, for the mark the arrows move.

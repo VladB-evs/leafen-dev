@@ -15,6 +15,7 @@ import { DatabaseSprintRowContext } from "./databaseSprintContext";
 import { DatabaseViewTabs } from "./DatabaseViewTabs";
 import { viewPanelId } from "./viewPanel";
 import { useViewSwitchGivesNoFocusBack } from "./useViewSwitchGivesNoFocusBack";
+import { useViewSwitchOpensAtStart } from "./useViewSwitchOpensAtStart";
 import { viewToolsInTitleRow } from "./databaseViewModel";
 import { useDatabaseOwnPage } from "./databaseFullPageLink";
 import { viewDisplayName } from "./databaseViewShared";
@@ -110,6 +111,7 @@ export function DatabaseView({
 }) {
   const panelId = viewPanelId(snapshot.activeView.id);
   useViewSwitchGivesNoFocusBack(panelId);
+  useViewSwitchOpensAtStart(panelId);
   const archived = useDatabaseArchived();
   // On a phone an inline database with more views keeps its title on a row
   // of its own, "⌄" 4px after it, as Notion's (seen 2026-11-03 at 375px);

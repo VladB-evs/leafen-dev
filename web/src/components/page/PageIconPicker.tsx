@@ -210,7 +210,9 @@ export function PageIconPicker({
           <PageIconBuiltInPanel choice={iconChoice} query={query} onQuery={setQuery} onRemove={panelRemove} onClose={onClose} touchCard={Boolean(touchCard)} />
         ) : tab === "emoji" && onPick ? (
           <>
-            <EmojiCatalogPanel offerRandom={offerRandom} onShuffle={shuffle && ((emoji) => shuffle(emoji, "emoji"))} search={{ query, onQuery: setQuery, waits: touchCard || leavesFocus }} workspaceId={uploadTarget?.workspaceId} suggested={suggestedEmojis} onPick={onPick} onRemove={panelRemove} onClose={onClose}
+            <EmojiCatalogPanel offerRandom={offerRandom} onShuffle={shuffle && ((emoji) => shuffle(emoji, "emoji"))}
+              search={{ query, onQuery: setQuery, waits: touchCard || leavesFocus }} workspaceId={uploadTarget?.workspaceId}
+              suggested={suggestedEmojis} onPick={onPick} onRemove={panelRemove} onClose={onClose}
               custom={uploadTarget?.workspaceId && canUploadImageFile && (onPickCustomEmoji || onPickImage) ? {
                 workspaceId: uploadTarget.workspaceId,
                 refreshKey: catalogRefreshKey,

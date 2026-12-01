@@ -1,5 +1,11 @@
 {
   "inlineDatabasePlaceholder": "قاعدة بيانات جديدة",
   "sourcesAnd": " و",
+  "sourcesMore_zero": "{{names}} و{{count}} من المصادر الأخرى",
+  "sourcesMore_one": "{{names}} و{{count}} مصدر آخر",
+  "sourcesMore_two": "{{names}} و{{count}} من المصادر الأخرى",
+  "sourcesMore_few": "{{names}} و{{count}} من المصادر الأخرى",
+  "sourcesMore_many": "{{names}} و{{count}} من المصادر الأخرى",
+  "sourcesMore_other": "{{names}} و{{count}} من المصادر الأخرى",
   "dashboardTitle": "لوحة معلومات جديدة"
 }

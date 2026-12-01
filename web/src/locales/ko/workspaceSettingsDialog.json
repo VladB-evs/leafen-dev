@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "요청 기록 보관 기간 변경(일)",
   "auditRequestLogSuccessfulUpdate": "요청 기록의 성공한 요청 변경",
   "auditReadLogUpdate": "열람 기록 켜기·끄기 변경",
+  "auditBackupsUpdate": "예약 백업 켜기·끄기 변경",
+  "auditBackupPlaceUpdate": "백업 위치 변경",
+  "auditBackupScheduleUpdate": "백업 주기 변경(간격 · 보관 개수)",
+  "auditBackupPasswordUpdate": "백업 비밀번호 설정·해제",
   "auditSignInReturnUpdate": "로그인 리디렉션 URI 변경",
   "auditGitInstall": "Git 서버를 위한 git 설치",
   "auditDetailChange": "바뀜: {{value}}",
@@ -180,6 +184,7 @@
   "workspaceNameLeave": "바꾼 이름을 아직 저장하지 않았습니다. 저장할까요?",
   "workspaceNameLeaveSave": "예",
   "workspaceNameLeaveDiscard": "아니요",
+  "workspaceUrlLeave": "바꾼 워크스페이스 URL을 아직 저장하지 않았습니다. 저장할까요?",
   "workspaceNameHint_other": "워크스페이스 이름은 {{count}}자를 넘을 수 없습니다.",
   "workspaceIconHint": "이미지나 이모지를 쓰세요. 사이드바와 알림에 나타납니다.",
   "instanceAdminBadge": "서버 관리자",
@@ -1182,7 +1187,7 @@
   "requestsAppRow_other": "앱 설치 요청 {{count}}개",
   "requestsAppRowMore_other": "앱 설치 요청 {{count}}개 이상",
   "requestsAppRowDescription": "서버 관리자가 서버 → 앱에서 검토하고 설치합니다.",
-  "requestPage_view": "{{name}} 님이 “{{page}}” 읽기 허용을 요청했습니다.",
+  "requestPage_view": "{{name}} 님이 “{{page}}” 사용 권한을 요청했습니다.",
   "requestPage_comment": "{{name}} 님이 “{{page}}” 댓글 허용을 요청했습니다.",
   "requestPage_edit": "{{name}} 님이 “{{page}}” 편집 허용을 요청했습니다.",
   "requestPage_full_access": "{{name}} 님이 “{{page}}” 전체 허용을 요청했습니다.",
@@ -1569,6 +1574,11 @@
       "settings": {
         "update": "워크스페이스 설정 변경"
       },
+      "invite_link": {
+        "enable": "초대 링크 켬",
+        "disable": "초대 링크 끔",
+        "reset": "초대 링크를 새로 만듦"
+      },
       "connection_policies": {
         "update": "연결 정책 변경"
       },
@@ -1651,6 +1661,7 @@
       "revoke": "개인 액세스 토큰 철회됨"
     },
     "connection": {
+      "create": "연결 추가됨",
       "disconnect": "연결 해제됨",
       "request": "연결로 변경"
     },
@@ -2230,6 +2241,7 @@
   "memberLeaveWorkspaceDesc": "이 워크스페이스에서 계정을 제거하면 자체 페이지를 포함하여 워크스페이스의 콘텐츠에 대한 사용 권한을 잃게 됩니다.",
   "memberLeaveConfirm": "이 워크스페이스에서 나가시겠습니까?",
   "memberLeaveDetail": "워크스페이스의 페이지에 더 이상 액세스할 수 없습니다. 직접 공유된 페이지는 게스트로 남습니다.",
+  "guestLeaveDetail": "이 워크스페이스에서 공유받은 페이지를 모두 더 이상 볼 수 없게 됩니다.",
   "memberLeaveManaged": "조직이 이 워크스페이스의 멤버를 관리합니다. 관리자에게 제거를 요청하세요.",
   "memberLeaveAction": "제거",
   "memberOwnerStays": "워크스페이스의 소유자는 한 명이라 아직 역할을 바꾸거나 나갈 수 없습니다.",

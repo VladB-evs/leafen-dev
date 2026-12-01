@@ -119,15 +119,35 @@ func trashedDatabasesKeptByLegalHold(app core.App, workspaceID, readerID string)
 	return ids, nil
 }
 
+// trashedDatabaseLegalHoldSQL is, in SQL, whether an active hold keeps a
+// database in the trash on the page the expression names, in the workspace
+// the other names: every one, or none, as trashDatabaseHoldAll says, else
+// one whose page a hold covers. A deletion for good goes by it, and so do
+// its days in the trash ending, in every form the trash keeps a database:
+// one a hold keeps stays in the trash, as a page, a row and a template do.
+func trashedDatabaseLegalHoldSQL(app core.App, pageID, workspaceID string) (string, error) {
+	all, none, err := trashDatabaseHoldAll(app)
+	switch {
+	case err != nil:
+		return "", err
+	case all:
+		return "1", nil
+	case none:
+		return "0", nil
+	}
+	return legalHoldRetainsPageSQL(pageID, workspaceID), nil
+}
+
 // legalHoldKeepsTrashedDatabase is whether an active hold keeps the database
 // in the trash on this page from deletion for good.
 func legalHoldKeepsTrashedDatabase(app core.App, workspaceID, pageID string) (bool, error) {
-	all, none, err := trashDatabaseHoldAll(app)
-	if err != nil || none || all {
-		return all, err
+	kept, err := trashedDatabaseLegalHoldSQL(app, "{:pageId}", "{:workspaceId}")
+	if err != nil {
+		return false, err
 	}
-	held, err := heldTrashPages(app, workspaceID, []string{pageID})
-	return held[pageID], err
+	var held bool
+	err = app.DB().NewQuery(`SELECT ` + kept).Bind(dbx.Params{"pageId": pageID, "workspaceId": workspaceID}).Row(&held)
+	return held, err
 }
 
 // refuseHeldTrashedDatabase refuses deleting for good a database in the

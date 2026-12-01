@@ -36,11 +36,12 @@ func loadDatabaseRowPageGraphValues(
 func loadDatabaseRowPageWindowInTransaction(
 	app core.App, principalID string, rowID string, rawCursor string, limit int, firstBlock bool,
 ) (databaseRowPageSnapshot, error) {
-	return loadDatabaseRowPageWindowInTransactionFor(context.Background(), app, principalID, rowID, rawCursor, limit, firstBlock)
+	return loadDatabaseRowPageWindowInTransactionFor(context.Background(), app, principalID, rowID, rawCursor, limit, databaseRowPageBodyRead(firstBlock))
 }
 
 // loadDatabaseRowPageWindowInTransactionFor is the row page window for the
-// reader whose own request ctx carries, its untitled rows named in its language.
+// reader whose own request ctx carries, its untitled rows named in its
+// language; body names a card's read instead (databaseRowPageCardReads).
 func loadDatabaseRowPageWindowInTransactionFor(
 	ctx context.Context,
 	app core.App,
@@ -48,7 +49,7 @@ func loadDatabaseRowPageWindowInTransactionFor(
 	rowID string,
 	rawCursor string,
 	limit int,
-	firstBlock bool,
+	body string,
 ) (databaseRowPageSnapshot, error) {
 	// A page of a data source in the trash reads as a page in the trash.
 	authority, sourceInTrash, err := authorizeDatabaseRowPageRead(app, principalID, rowID)
@@ -87,18 +88,18 @@ func loadDatabaseRowPageWindowInTransactionFor(
 		}
 	}
 	load := loadDatabaseRowPageBodyWindow
-	if firstBlock {
+	if card := databaseRowPageCardReads[body]; card != nil {
 		load = func(app core.App, rowID, _ string, _ int) ([]storedDatabaseRowPageBodyBlock, error) {
-			return loadDatabaseRowPageFirstBlock(app, rowID)
+			return card(app, rowID)
 		}
 	}
-	body, err := load(app, rowID, cursor.SortKey, limit)
+	window, err := load(app, rowID, cursor.SortKey, limit)
 	if err != nil {
 		return databaseRowPageSnapshot{}, err
 	}
-	hasMore := !firstBlock && len(body) > limit
+	hasMore := body == "" && len(window) > limit
 	if hasMore {
-		body = body[:limit]
+		window = window[:limit]
 	}
 	// The body's text lives in its page's document; the read carries it
 	// where the row page's readers look for it.
@@ -106,8 +107,8 @@ func loadDatabaseRowPageWindowInTransactionFor(
 	if err != nil {
 		return databaseRowPageSnapshot{}, err
 	}
-	blocks := make([]databaseRowPageBodyBlockWire, 0, len(body))
-	for _, stored := range body {
+	blocks := make([]databaseRowPageBodyBlockWire, 0, len(window))
+	for _, stored := range window {
 		fields := map[string]any{}
 		if err := json.Unmarshal([]byte(stored.Content), &fields); err != nil {
 			return databaseRowPageSnapshot{}, fmt.Errorf("invalid row page block content: %s", stored.ID)
@@ -131,13 +132,13 @@ func loadDatabaseRowPageWindowInTransactionFor(
 		})
 	}
 	var nextCursor *string
-	if hasMore && len(body) > 0 {
+	if hasMore && len(window) > 0 {
 		encoded, err := encodeDatabaseRowPageCursor(databaseRowPageCursor{
 			PrincipalID: principalID, RowID: rowID,
 			ContainerSnapshotRevision: containerRevision,
 			AuthorityRevision:         authority.AuthorityRevision,
 			BodySnapshotRevision:      authority.BodySnapshotRevision,
-			SortKey:                   body[len(body)-1].SortKey, Limit: limit,
+			SortKey:                   window[len(window)-1].SortKey, Limit: limit,
 		})
 		if err != nil {
 			return databaseRowPageSnapshot{}, err
@@ -207,8 +208,9 @@ func loadDatabaseRowPageWindowInTransactionFor(
 			Position: authority.Position, Values: values,
 			Icon: authority.Icon, IconType: authority.IconType,
 			Cover: authority.Cover, CoverPosition: authority.CoverPosition, Favorite: favoriteCount == 1,
-			Font: databaseRowPageFont(authority.Font), SmallText: authority.SmallText, FullWidth: authority.FullWidth, TableOfContentsDisplay: normalizedPageTableOfContentsDisplay(&authority.TableOfContentsDisplay),
-			Locked: lock.Locked, UnlockedForMe: lock.UnlockedForMe, LockedBy: authority.LockedBy,
+			Font: databaseRowPageFont(authority.Font), SmallText: authority.SmallText, FullWidth: authority.FullWidth,
+			TableOfContentsDisplay: normalizedPageTableOfContentsDisplay(&authority.TableOfContentsDisplay),
+			Locked:                 lock.Locked, UnlockedForMe: lock.UnlockedForMe, UnlockedAt: lock.UnlockedAt, LockedBy: authority.LockedBy,
 			ArchivedAt: authority.ArchivedAt, ArchivedBy: authority.ArchivedBy,
 			TrashedAt: databaseRowTrashTime(authority.TrashedAt), TrashedBy: authority.TrashedBy, SourceInTrash: sourceInTrash,
 			CreatedAt: databaseRowPageTime(authority.CreatedAt), CreatedBy: authority.CreatedBy,
@@ -315,6 +317,9 @@ func loadDatabaseRowPageValues(
 		return nil, err
 	}
 	if err := hideTrashedRelationTargets(app, stored); err != nil {
+		return nil, err
+	}
+	if stored, err = withoutDeletedPropertyValues(app, stored); err != nil {
 		return nil, err
 	}
 	values := make(map[string]map[string]any, len(stored))

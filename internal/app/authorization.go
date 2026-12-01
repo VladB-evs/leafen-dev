@@ -366,57 +366,25 @@ func authorizePageSet(
 	return authorization, nil
 }
 
+// pagePermanentDeleteFenceActive says a deletion's fence — its 30 days, or a
+// job taking it away — is on the page or a page above it (page_life.go).
 func pagePermanentDeleteFenceActive(app core.App, pageID string) (bool, error) {
-	// Asked once a read scope: a database item's graph read asked it for
-	// reading, editing and suggesting (2026-10-17).
-	return remembered(app, permanentDeleteFenceMemoKey{pageID}, func() (bool, error) {
-		return readPagePermanentDeleteFence(app, pageID)
-	})
+	life, err := readPageLife(app, pageID)
+	return life.fenced(), err
 }
 
-type permanentDeleteFenceMemoKey struct{ pageID string }
-
-func readPagePermanentDeleteFence(app core.App, pageID string) (bool, error) {
-	var count int
-	err := app.DB().NewQuery(`
-		WITH RECURSIVE [[permanent_delete_ancestors]] ([[id]], [[parent_id]], [[deletion_job_id]]) AS (
-			SELECT [[page]].[[id]], ` + pageAncestryParentSQL("[[page]]") + `, [[page]].[[deletion_job_id]]
-			FROM {{leafen_pages}} [[page]] WHERE [[page]].[[id]] = {:pageId}
-			UNION
-			SELECT [[page]].[[id]], ` + pageAncestryParentSQL("[[page]]") + `, [[page]].[[deletion_job_id]]
-			FROM {{leafen_pages}} [[page]]
-			JOIN [[permanent_delete_ancestors]] [[ancestor]]
-				ON [[page]].[[id]] = [[ancestor]].[[parent_id]]
-			WHERE [[ancestor]].[[parent_id]] != ''
-		)
-		SELECT COUNT(*) FROM [[permanent_delete_ancestors]]
-		WHERE [[deletion_job_id]] != ''
-	`).Bind(dbx.Params{"pageId": pageID}).Row(&count)
-	return count > 0, err
-}
-
+// pagePermanentDeleteSetFenceActive says any of the pages is gone, as one
+// read sees them: a deletion's fence on it or above it, or its record gone
+// since the set was read (page_life.go).
 func pagePermanentDeleteSetFenceActive(app core.App, pageIDs []string) (bool, error) {
-	params := dbx.Params{}
-	placeholders := make([]string, 0, len(pageIDs))
-	for index, pageID := range pageIDs {
-		key := fmt.Sprintf("fencePage%d", index)
-		params[key] = pageID
-		placeholders = append(placeholders, "{:"+key+"}")
+	lives, err := readPageLives(app, pageIDs, false)
+	if err != nil {
+		return false, err
 	}
-	var count int
-	err := app.DB().NewQuery(`
-		WITH RECURSIVE [[permanent_delete_ancestors]] ([[id]], [[parent_id]], [[deletion_job_id]]) AS (
-			SELECT [[page]].[[id]], ` + pageAncestryParentSQL("[[page]]") + `, [[page]].[[deletion_job_id]]
-			FROM {{leafen_pages}} [[page]] WHERE [[page]].[[id]] IN (` + joinSQL(placeholders) + `)
-			UNION
-			SELECT [[page]].[[id]], ` + pageAncestryParentSQL("[[page]]") + `, [[page]].[[deletion_job_id]]
-			FROM {{leafen_pages}} [[page]]
-			JOIN [[permanent_delete_ancestors]] [[ancestor]]
-				ON [[page]].[[id]] = [[ancestor]].[[parent_id]]
-			WHERE [[ancestor]].[[parent_id]] != ''
-		)
-		SELECT COUNT(*) FROM [[permanent_delete_ancestors]]
-		WHERE [[deletion_job_id]] != ''
-	`).Bind(params).Row(&count)
-	return count > 0, err
+	for _, pageID := range pageIDs {
+		if lives[pageID].gone() {
+			return true, nil
+		}
+	}
+	return false, nil
 }

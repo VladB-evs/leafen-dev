@@ -136,7 +136,9 @@ func recordWorkspaceGraphActivities(app core.App, page *core.Record, version sto
 		if err != nil {
 			return err
 		}
-		return recordWorkspaceActivityOfVersion(app, page, version.ActorID, origin, "page", page.Id, "edit", workspaceActivityMetadata{OperationJobID: jobID, Name: name, LocationID: page.GetString("parent_id")}, version.CreatedAt, version.VersionCursor)
+		return recordWorkspaceActivityOfVersion(app, page, version.ActorID, origin, "page", page.Id, "edit",
+			workspaceActivityMetadata{OperationJobID: jobID, Name: name, LocationID: page.GetString("parent_id")},
+			version.CreatedAt, version.VersionCursor)
 	}
 	return nil
 }

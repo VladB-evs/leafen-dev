@@ -239,7 +239,10 @@ export function ConfirmCard(props: ConfirmActionRequest & ConfirmCardOptions & {
   return <ConfirmActionDialog {...props} />;
 }
 
-function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, danger, icon: ownIcon, discard, notes, wide, roomy, primary, compact, titleSm, accent, box, move, hint, large, choicesLabel, closeFirst, rememberKey, dangerChoices, emphasis, headline, staysOnEscape, tabKeepsAction, choices, actions, onAnswer, markers, busy, required }: ConfirmActionRequest & ConfirmCardOptions & {
+function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, danger, icon: ownIcon, discard, notes, wide, roomy,
+  primary, compact, titleSm, accent, box, move, hint, large, choicesLabel, closeFirst, rememberKey, dangerChoices, emphasis,
+  headline, staysOnEscape, tabKeepsAction, choices, actions, onAnswer, markers, busy,
+  required }: ConfirmActionRequest & ConfirmCardOptions & {
   choices?: readonly ConfirmChoice[];
   /** Actions in place of the one confirm, each answering its value. */
   actions?: readonly { value: string; label: ReactNode; danger?: boolean }[];
@@ -287,7 +290,12 @@ function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, dange
           event.preventDefault();
           actionRef.current?.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
         } : undefined}
-        data-confirm-action-dialog data-choices={choices ? "true" : undefined} data-notes={notes ? "true" : undefined} data-wide={wide ? "true" : undefined} data-roomy={roomy ? "true" : undefined} data-primary={primary ? "true" : undefined} data-compact={compact ? "true" : undefined} data-title-sm={titleSm ? "true" : undefined} data-accent={accent ? "true" : undefined} data-move={move ? "true" : undefined} data-large={large ? "true" : undefined} data-danger-choices={dangerChoices ? "true" : undefined} data-headline={headline ? "true" : undefined} data-discard={discard ? "true" : undefined} {...markers?.dialog}>
+        data-confirm-action-dialog data-choices={choices ? "true" : undefined} data-notes={notes ? "true" : undefined}
+        data-wide={wide ? "true" : undefined} data-roomy={roomy ? "true" : undefined} data-primary={primary ? "true" : undefined}
+        data-compact={compact ? "true" : undefined} data-title-sm={titleSm ? "true" : undefined}
+        data-accent={accent ? "true" : undefined} data-move={move ? "true" : undefined} data-large={large ? "true" : undefined}
+        data-danger-choices={dangerChoices ? "true" : undefined} data-headline={headline ? "true" : undefined}
+        data-discard={discard ? "true" : undefined} {...markers?.dialog}>
         {closes ? <button ref={closeRef} type="button" className={styles.close} aria-label={i18next.t("common:actions.close")} onClick={() => onAnswer(null)}>
           <X size="small" aria-hidden="true" /></button> : null}
         {icon ? <span className={styles.icon} aria-hidden="true">{icon}</span> : null}

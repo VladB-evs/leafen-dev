@@ -64,7 +64,6 @@
     "defaultRequired": "工作空間至少須保留一個預設團隊協作區。",
     "conflict": "團隊協作區在這段期間已有變更。請檢查後重新嘗試。"
   },
-  "defaultMembers": "工作空間中的每個人都屬於預設團隊協作區，因此無法從中移除任何人。",
   "memberList": {
     "search": "搜尋成員",
     "add": "新增成員",
@@ -75,6 +74,15 @@
     "memberRole": "團隊協作區成員",
     "memberRoleDescription": "可開啟團隊協作區頁面，但無法變更其設定。",
     "remove": "移除",
+    "removeDefault": "無法將成員移出預設團隊協作區。",
+    "demoteOnlyOwner": "請先將其他人設為擁有者，才能將自己降為成員。",
+    "pageRole": "頁面存取權限",
+    "pageRoleTip": "設定此人員在此團隊協作區每個頁面上可執行的動作。",
+    "pageRoleMenu": "對方的頁面存取權限",
+    "pageRoleDefault": "預設值",
+    "pageRoleBelow": "成員的權限不能低於團隊協作區成員的權限。如要授予此權限，請先降低團隊協作區成員的存取權限。",
+    "customRole": "自訂",
+    "pageRoleQuestion": "要變更 {{name}} 對此團隊協作區頁面的存取權限嗎？",
     "removeQuestion": "要將{{name}}從{{teamspace}}移除嗎？",
     "removeQuestionDetail": "團隊協作區內已中斷分享連結的頁面會維持各自的設定。",
     "dropOwnConfirm": "要不再擔任此團隊協作區的擁有者嗎？之後你將無法編輯其設定或權限。",
@@ -154,6 +162,7 @@
     "everyoneCreateTitle": "要讓所有工作空間成員都能建立團隊協作區嗎？",
     "confirm": "確認"
   },
+  "pageRoleRaise": "提高團隊協作區成員的存取權限後，原本另行設定且低於此權限的成員，其個別設定會被取消。要繼續嗎？",
   "roleRows": {
     "owner": "團隊協作區擁有者",
     "member": "團隊協作區成員",

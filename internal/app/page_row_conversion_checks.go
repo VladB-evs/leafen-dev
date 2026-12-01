@@ -97,8 +97,9 @@ func checkDatabaseRowToPagePlace(app core.App, request databaseRowToPageRequest,
 
 // checkPageToDatabaseRow admits a page into a database: a live page of the
 // database's workspace, from another place only for someone with full
-// access to it, into a database that takes added rows (database_added_rows.go)
-// outside the Trash and outside the page, holding no published site, and, in
+// access to it or as an import's own page (authorizePageToBeRow), into a
+// database that takes added rows (database_added_rows.go) outside the Trash
+// and outside the page, holding no published site, and, in
 // the app, not under a page locked for the mover, which keeps it (Notion's
 // offers it no "옮기기" until its parent is unlocked for the reader, seen
 // 2026-11-30 in Chrome; its API moves it all the same) — each refused for its
@@ -114,7 +115,7 @@ func checkPageToDatabaseRow(
 	if refusal := pageIntoDatabaseStateRefused(record); refusal != nil {
 		return refusal
 	}
-	if pagePlaceOf(record) != pagePlaceOf(container.Page) {
+	if pagePlaceOf(record) != pagePlaceOf(container.Page) && !request.Imported {
 		if _, err := authorizePageAccessRole(app, request.PrincipalID, record.Id, pageAccessRoleFullAccess); isPermissionDenied(err) {
 			return pageIntoDatabaseAccessRefused()
 		} else if err != nil {
@@ -147,4 +148,25 @@ func checkPageToDatabaseRow(
 		return pageIntoDatabaseLockedRefused(record)
 	}
 	return nil
+}
+
+// authorizePageToBeRow is the page a move into a database takes: one the
+// mover may change; or the page an import of theirs made to be the
+// database's row (Imported), judged by the database alone — so one who may
+// add rows to it but no page of the workspace, a guest, brings a file in as a
+// row (workspace_import_database_place.go). It must still be theirs, of the
+// database's workspace, and no row yet.
+func authorizePageToBeRow(app core.App, request pageToDatabaseRowRequest, container pageAuthorization) (pageAuthorization, error) {
+	if !request.Imported {
+		return authorizePage(app, request.PrincipalID, request.PageID, permissionWorkspaceWrite)
+	}
+	record, err := app.FindRecordById(pagesCollection, request.PageID)
+	if err != nil {
+		return pageAuthorization{}, refusedUnlessStorage(permissionDenied(), err)
+	}
+	if record.GetString("workspace") != container.Workspace.WorkspaceID || record.GetString("created_by") != request.PrincipalID ||
+		record.GetString("data_source_id") != "" {
+		return pageAuthorization{}, permissionDenied()
+	}
+	return pageAuthorization{Workspace: container.Workspace, Page: record}, nil
 }

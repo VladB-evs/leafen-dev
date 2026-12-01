@@ -360,6 +360,8 @@
     "unsaved": "Hindi pa naka-save",
     "notSaved": "Hindi ma-save",
     "notSavedNotice": "Hindi ma-save ang file. Subukang muli.",
+    "printFailed": "Hindi ma-print. Subukang muli.",
+    "downloadFailed": "Hindi ma-download ang file. Subukang muli.",
     "savedAsHwpx": "Hindi maisulat muli nang buo ang HWP na ito, kaya na-save ito bilang HWPX.",
     "noEditor": "Hindi makapagsimula ang editor dito, kaya ipinapakita ang dokumento para basahin.",
     "touch": "Ipinapakita muna para basahin sa touch screen.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — mga ENEX export ng notebook",
       "item2": "Logseq — isang graph folder, bilang ZIP",
       "item3": "SiYuan — ang data folder o ang .sy.zip export ng notebook",
-      "item4": "Mga Markdown tool — ang Markdown export ng Bear, Joplin, Craft, Roam at iba pa"
+      "item4": "Mga tool sa Markdown — isang Obsidian vault, o ang mga Markdown export ng Bear, Joplin, Craft, Roam at iba pa"
     },
     "markdownPick": "Mag-upload ng Markdown export (.zip)",
-    "markdownLead": "I-export ang mga note mo bilang Markdown (Bear: Export Notes › Markdown o TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), i-zip ang folder at piliin ito.",
+    "markdownLead": "Para sa isang Obsidian vault, i-zip ang vault folder at piliin ito. Mula sa iba pang tool, i-export ang mga note mo bilang Markdown (Bear: I-export ang mga Note › Markdown o TextBundle; Joplin: I-export › MD; Craft: I-export › Markdown; Roam: I-export Lahat › Markdown), i-zip ang folder at piliin ito.",
     "markdownReading": "Binabasa ang mga note… {{done}} ng {{total}}",
     "markdownAgain": "Naipasok na dati ang export na ito: ang mga nabago lang mula noon ang papasok.",
     "noMarkdown": "Walang Markdown note (.md) sa ZIP na ito.",
@@ -604,6 +606,7 @@
     "notSaved": "Hindi ma-save",
     "notSavedNotice": "Hindi ma-save ang file. Subukan muli.",
     "printFailed": "Hindi ma-print",
+    "downloadFailed": "Hindi ma-download",
     "openElsewhere": "Binubuksan ang ibang mga file mula sa kani-kanilang mga pahina: ang window na ito ang nag-e-edit ng file na binuksan mo rito.",
     "exportElsewhere": "Hindi ma-export ang iba pang mga format mula rito. I-download ang file mula sa pahina nito, o i-print ito para mapanatili itong PDF."
   },

@@ -18,12 +18,12 @@ func (r *durableJobRunner) getWorkspaceImport(event *core.RequestEvent) error {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
-	if _, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceWrite); isPermissionDenied(err) {
+	jobID := strings.TrimSpace(event.Request.PathValue("jobId"))
+	if err := authorizeWorkspaceImportJob(event.App, user.Id, workspaceID, jobID); isPermissionDenied(err) {
 		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You don't have permission to import.")
 	} else if err != nil {
 		return workspaceImportAPIError(event, err, "authorize-read")
 	}
-	jobID := strings.TrimSpace(event.Request.PathValue("jobId"))
 	response, err := r.workspaceImportResponse(jobID, user.Id, workspaceID, false)
 	if errors.Is(err, sql.ErrNoRows) {
 		message := "Import not found."
@@ -101,16 +101,16 @@ func (r *durableJobRunner) cancelWorkspaceImport(event *core.RequestEvent) error
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
-	if _, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceWrite); isPermissionDenied(err) {
+	jobID := strings.TrimSpace(event.Request.PathValue("jobId"))
+	if err := authorizeWorkspaceImportJob(event.App, user.Id, workspaceID, jobID); isPermissionDenied(err) {
 		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You don't have permission to import.")
 	} else if err != nil {
 		return workspaceImportAPIError(event, err, "authorize-cancel")
 	}
-	jobID := strings.TrimSpace(event.Request.PathValue("jobId"))
 	missing := false
 	unavailable := false
 	err := event.App.RunInTransaction(func(txApp core.App) error {
-		if _, authErr := authorizeWorkspace(txApp, user.Id, workspaceID, permissionWorkspaceWrite); authErr != nil {
+		if authErr := authorizeWorkspaceImportJob(txApp, user.Id, workspaceID, jobID); authErr != nil {
 			return authErr
 		}
 		job, loadErr := loadStoredJob(txApp, jobID, user.Id)
@@ -234,6 +234,37 @@ func (r *durableJobRunner) workspaceImportResponse(id, owner, workspaceID string
 			func(said string) bool { return said == "" }), " "),
 		UnreadCells: payload.CSVUnread,
 	}, nil
+}
+
+// authorizeWorkspaceImportJob lets a person follow or cancel an import of
+// theirs: one who may write in the workspace any of them; one who may not,
+// one into a database they may still add rows to, judged as it was admitted
+// (workspaceCSVMergeDestinationOf for a CSV merged, authorizeWorkspaceImportWriter
+// for a file or a batch of them) — a guest follows the rows they brought in.
+// Anything else is refused as it was, whether there is such a job or not.
+func authorizeWorkspaceImportJob(app core.App, userID, workspaceID, jobID string) error {
+	_, err := authorizeWorkspace(app, userID, workspaceID, permissionWorkspaceWrite)
+	if !isPermissionDenied(err) {
+		return err
+	}
+	job, loadErr := loadStoredJob(app, jobID, userID)
+	if errors.Is(loadErr, sql.ErrNoRows) || loadErr == nil && !ownedJobMatches(job, workspaceImportJobKind, workspaceID) {
+		return err
+	}
+	if loadErr != nil {
+		return loadErr
+	}
+	payload, decodeErr := decodeWorkspaceImportPayload(job)
+	if decodeErr != nil {
+		return decodeErr
+	}
+	switch {
+	case payload.MergeDataSourceID != "":
+		_, err = workspaceCSVMergeDestinationOf(app, userID, workspaceID, payload.MergeDataSourceID)
+	case payload.DataSourceID != "":
+		_, err = authorizeWorkspaceImportWriter(app, userID, workspaceID, payload.DataSourceID)
+	}
+	return err
 }
 
 func decodeWorkspaceImportPayload(job storedJob) (workspaceImportJobPayload, error) {

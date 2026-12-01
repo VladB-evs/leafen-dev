@@ -350,7 +350,8 @@ export function SearchFilterBar({ session, workspace, pages, pagesById, teamspac
           (button) => open("contentState", button))}
         {addable.length > 0 && chip("add", t("searchDialog:filters.add"), false, (button) => open("add", button))}
       </div>
-      {menu && <div {...picker.menuProps} ref={menuRef} className={menuStyles.filterMenu} data-search-filter-menu={menu.kind} style={{ left: menu.left, top: menu.foot + menuGap(menu.kind), zIndex: layer.zIndex }}
+      {menu && <div {...picker.menuProps} ref={menuRef} className={menuStyles.filterMenu} data-search-filter-menu={menu.kind}
+        style={{ left: menu.left, top: menu.foot + menuGap(menu.kind), zIndex: layer.zIndex }}
         onKeyDown={(event) => { picker.menuProps.onKeyDown(event); layer.onKeyDown(event); }}>
         {menuBody()}
       </div>}

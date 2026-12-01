@@ -1219,6 +1219,10 @@
    "contract": "block-move",
    "name": "startBlockMove"
   },
+  "POST /pages/{sourcePageId}/blocks/{blockId}/move/parts": {
+   "contract": "block-move",
+   "name": "sendBlockMovePart"
+  },
   "POST /share-links/join": {
    "contract": "public-mutation",
    "name": "joinShareLink"
@@ -5223,6 +5227,44 @@
      {
       "name": "placeParent",
       "type": "string"
+     },
+     {
+      "name": "arrivalChange",
+      "type": "string"
+     },
+     {
+      "name": "departureChange",
+      "type": "string"
+     },
+     {
+      "name": "followingBlockIds",
+      "type": "string[]"
+     },
+     {
+      "name": "dataSourceId",
+      "type": "string"
+     },
+     {
+      "name": "checkedPropertyId",
+      "type": "string"
+     },
+     {
+      "name": "parts",
+      "type": "number"
+     }
+    ],
+    "BlockMovePartInput": [
+     {
+      "name": "requestId",
+      "type": "string"
+     },
+     {
+      "name": "part",
+      "type": "number"
+     },
+     {
+      "name": "text",
+      "type": "string"
      }
     ],
     "BlockMoveProgress": [
@@ -6370,6 +6412,28 @@
      {
       "name": "asHeld",
       "type": "boolean"
+     },
+     {
+      "name": "inTurn",
+      "type": "GraphMutationTurn[]"
+     }
+    ],
+    "GraphMutationTurn": [
+     {
+      "name": "mutationId",
+      "type": "string"
+     },
+     {
+      "name": "operations",
+      "type": "GraphOperation[]"
+     },
+     {
+      "name": "words",
+      "type": "string"
+     },
+     {
+      "name": "typing",
+      "type": "string"
      }
     ],
     "GraphRowTemplateFill": [
@@ -6880,6 +6944,10 @@
      {
       "name": "sprintManaged",
       "type": "\"taskSprint\" | \"sprintTasks\" | \"sprintStatus\""
+     },
+     {
+      "name": "verificationPair",
+      "type": "string"
      },
      {
       "name": "publicOrder",
@@ -7565,6 +7633,10 @@
      {
       "name": "relatedProperty",
       "type": "\"delete\" | \"keep\""
+     },
+     {
+      "name": "together",
+      "type": "boolean"
      }
     ],
     "DatabasePropertyTrashResponse": [
@@ -7634,6 +7706,10 @@
      },
      {
       "name": "prefixTaken",
+      "type": "boolean"
+     },
+     {
+      "name": "wiki",
       "type": "boolean"
      }
     ],
@@ -8291,6 +8367,10 @@
       "type": "boolean"
      },
      {
+      "name": "unlockedAt",
+      "type": "number"
+     },
+     {
       "name": "archivedAt",
       "type": "string"
      },
@@ -8533,6 +8613,28 @@
      {
       "name": "redo",
       "type": "boolean"
+     },
+     {
+      "name": "inTurn",
+      "type": "DatabaseRowPageValuesTurn[]"
+     }
+    ],
+    "DatabaseRowPageValuesTurn": [
+     {
+      "name": "mutationId",
+      "type": "string"
+     },
+     {
+      "name": "values",
+      "type": "Record<string, DatabaseRowPageValue>"
+     },
+     {
+      "name": "expected",
+      "type": "Record<string, DatabaseRowPageValue>"
+     },
+     {
+      "name": "options",
+      "type": "Record<string, DatabaseRowPageNewOption[]>"
      }
     ],
     "DatabaseRowValuesBatchInput": [
@@ -8611,6 +8713,10 @@
      {
       "name": "unlocked",
       "type": "boolean"
+     },
+     {
+      "name": "unlockedAt",
+      "type": "number"
      }
     ],
     "DatabaseRowPageLockState": [
@@ -8621,6 +8727,10 @@
      {
       "name": "unlockedForMe",
       "type": "boolean"
+     },
+     {
+      "name": "unlockedAt",
+      "type": "number"
      }
     ],
     "DatabaseRowPagePresentationInput": [
@@ -12065,6 +12175,22 @@
      {
       "name": "name",
       "type": "string"
+     },
+     {
+      "name": "returnHost",
+      "type": "string"
+     },
+     {
+      "name": "returnsHere",
+      "type": "boolean"
+     },
+     {
+      "name": "verifiedDomain",
+      "type": "string"
+     },
+     {
+      "name": "confirmReturn",
+      "type": "boolean"
      }
     ],
     "MCPAuthorizationConsent": [
@@ -14036,6 +14162,10 @@
      {
       "name": "hasContent",
       "type": "boolean"
+     },
+     {
+      "name": "returned",
+      "type": "boolean"
      }
     ],
     "PageHistoryDatabase": [
@@ -14086,6 +14216,10 @@
      {
       "name": "sources",
       "type": "PageHistoryDatabase[]"
+     },
+     {
+      "name": "versionTitle",
+      "type": "string"
      }
     ],
     "PageHistoryDatabaseView": [
@@ -14174,6 +14308,10 @@
      {
       "name": "relationRowTitles",
       "type": "Record<string, string>"
+     },
+     {
+      "name": "relationRowIcons",
+      "type": "Record<string, PageHistoryRelationRowIcon>"
      },
      {
       "name": "nextCursor",
@@ -14571,6 +14709,28 @@
      {
       "name": "database",
       "type": "PageHistoryDatabase"
+     },
+     {
+      "name": "relationRowTitles",
+      "type": "Record<string, string>"
+     },
+     {
+      "name": "relationRowIcons",
+      "type": "Record<string, PageHistoryRelationRowIcon>"
+     }
+    ],
+    "PageHistoryRelationRowIcon": [
+     {
+      "name": "icon",
+      "type": "string"
+     },
+     {
+      "name": "iconType",
+      "type": "string"
+     },
+     {
+      "name": "hasContent",
+      "type": "boolean"
      }
     ],
     "PageBlockLastEdit": [
@@ -14773,6 +14933,10 @@
       "type": "boolean"
      },
      {
+      "name": "kind",
+      "type": "DeletedPageKind"
+     },
+     {
       "name": "deletedByName",
       "type": "string"
      },
@@ -14881,6 +15045,12 @@
     "TrashLineKind": [
      "page",
      "database_page",
+     "database"
+    ],
+    "DeletedPageKind": [
+     "page",
+     "row",
+     "template",
      "database"
     ]
    }
@@ -15351,6 +15521,10 @@
      {
       "name": "database",
       "type": "boolean"
+     },
+     {
+      "name": "teamspace",
+      "type": "boolean"
      }
     ],
     "PublicMutationInheritedWebLink": [
@@ -15454,7 +15628,7 @@
      },
      {
       "name": "action",
-      "type": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"web_role\""
+      "type": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"teamspace_person\" | \"web_role\""
      },
      {
       "name": "principalType",
@@ -16322,6 +16496,10 @@
       "type": "TeamspaceMemberRole"
      },
      {
+      "name": "pageRole",
+      "type": "TeamspacePageRole"
+     },
+     {
       "name": "revision",
       "type": "number"
      },
@@ -16678,6 +16856,10 @@
      {
       "name": "memberRole",
       "type": "TeamspaceMemberRole"
+     },
+     {
+      "name": "pageRole",
+      "type": "TeamspacePageRole"
      },
      {
       "name": "joinRequestId",
@@ -17358,6 +17540,10 @@
      {
       "name": "permissions",
       "type": "WorkspaceActivityPermission[]"
+     },
+     {
+      "name": "times",
+      "type": "number[]"
      }
     ],
     "WorkspaceActivityPlace": [

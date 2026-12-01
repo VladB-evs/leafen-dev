@@ -1,5 +1,7 @@
 {
   "inlineDatabasePlaceholder": "پایگاه داده جدید",
   "sourcesAnd": " و ",
+  "sourcesMore_one": "{{names}} و {{count}} مورد دیگر",
+  "sourcesMore_other": "{{names}} و {{count}} مورد دیگر",
   "dashboardTitle": "داشبورد جدید"
 }

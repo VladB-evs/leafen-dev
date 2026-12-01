@@ -74,6 +74,10 @@
   "auditRequestLogRetentionUpdate": "Změna doby uchovávání protokolu požadavků (dny)",
   "auditRequestLogSuccessfulUpdate": "Změna úspěšných požadavků v protokolu požadavků",
   "auditReadLogUpdate": "Zapnutí nebo vypnutí protokolu čtení",
+  "auditBackupsUpdate": "Zapnutí nebo vypnutí plánovaných záloh",
+  "auditBackupPlaceUpdate": "Změna umístění zálohy",
+  "auditBackupScheduleUpdate": "Změna plánu zálohování (interval · počet uchovaných)",
+  "auditBackupPasswordUpdate": "Heslo zálohy nastaveno nebo odebráno",
   "auditSignInReturnUpdate": "Změna URI přesměrování přihlášení",
   "auditGitInstall": "Instalace git pro server Git",
   "auditDetailChange": "Změněno: {{value}}",
@@ -200,6 +204,7 @@
   "workspaceNameLeave": "Nový název ještě není uložen. Uložit?",
   "workspaceNameLeaveSave": "Ano",
   "workspaceNameLeaveDiscard": "Ne",
+  "workspaceUrlLeave": "Nová URL pracovního prostoru ještě není uložená. Chcete ji uložit?",
   "workspaceNameHint_one": "Název pracovního prostoru může mít nejvýše {{count}} znak",
   "workspaceNameHint_few": "Název pracovního prostoru může mít nejvýše {{count}} znaky",
   "workspaceNameHint_many": "Název pracovního prostoru může mít nejvýše {{count}} znaku",
@@ -1305,7 +1310,7 @@
   "requestsAppRowMore_many": "{{count}} nebo více žádostí o instalaci aplikací",
   "requestsAppRowMore_other": "{{count}} nebo více žádostí o instalaci aplikací",
   "requestsAppRowDescription": "Správci serveru je zkontrolují a nainstalují v části Server → Aplikace.",
-  "requestPage_view": "{{name}} požádal/a o přístup k zobrazení stránky „{{page}}“",
+  "requestPage_view": "{{name}} požádal(a) o přístup ke stránce „{{page}}“",
   "requestPage_comment": "{{name}} požádal/a o přístup ke komentování stránky „{{page}}“",
   "requestPage_edit": "{{name}} požádal/a o přístup k úpravám stránky „{{page}}“",
   "requestPage_full_access": "{{name}} požádal/a o úplný přístup ke stránce „{{page}}“",
@@ -1704,6 +1709,11 @@
       "settings": {
         "update": "Nastavení pracovního prostoru změněno"
       },
+      "invite_link": {
+        "enable": "Ozvací odkaz zapnut",
+        "disable": "Ozvací odkaz vypnut",
+        "reset": "Ozvací odkaz nahrazen novým"
+      },
       "connection_policies": {
         "update": "Zásady připojení změněny"
       },
@@ -1786,6 +1796,7 @@
       "revoke": "Osobní přístupový token odvolán"
     },
     "connection": {
+      "create": "Připojení přidáno",
       "disconnect": "Připojení odebráno",
       "request": "Změna prostřednictvím připojení"
     },
@@ -2417,6 +2428,7 @@
   "memberLeaveWorkspaceDesc": "Odebráním účtu z tohoto pracovního prostoru ztratíte přístup k jeho obsahu, včetně vašich vlastních stránek.",
   "memberLeaveConfirm": "Odebrat se z tohoto pracovního prostoru?",
   "memberLeaveDetail": "Přijdete o přístup ke stránkám pracovního prostoru. Stránky sdílené přímo s vámi zůstanou nasdílené, a to jako host.",
+  "guestLeaveDetail": "Přestanete mít přístup ke všem stránkám tohoto pracovního prostoru, které s vámi byly sdílené.",
   "memberLeaveManaged": "O tom, kdo je v tomto pracovním prostoru, rozhoduje vaše organizace. Požádejte správce o odebrání.",
   "memberLeaveAction": "Odebrat",
   "memberOwnerStays": "Pracovní prostor má jednoho vlastníka, takže se zatím nemůžete vzdát role ani odejít.",

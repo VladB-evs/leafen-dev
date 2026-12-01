@@ -160,7 +160,7 @@ type MenusProps = {
    */
   wideSheets?: boolean;
   onOpenFilter?(): void;
-  onCommitProperties(properties: readonly GraphProperty[]): void;
+  onCommitProperties(properties: readonly GraphProperty[], shownIn?: GraphView): void;
   onConfigureTaskFeatures(configuration: DatabaseToolbarTaskFeatureWire, madeProperties?: readonly GraphProperty[]): Promise<boolean>;
   onCreateProperty?(type: GraphProperty["type"], name: string, config?: Record<string, unknown>): Promise<GraphProperty | null>;
   onUpdateView(view: GraphView): void;
@@ -290,7 +290,10 @@ export function DatabaseToolbarMenus({
         ? <PageIconGlyph page={{ icon: dataSource.icon, iconType: dataSource.iconType ?? "none" }} size={16} box={18} fallback="database" /> : undefined)}
       databaseName={dataSource.title.trim() || inlineDatabasePlaceholderTitle()} />
   ) : null;
-  if (openMenu === "automations") { const panel = automationPanel({ onClose, onBack: onBackToSettings, onSettings: onShowSettings, wideSheet: wideSheets }); return wideSheets ? <TouchSheetLayout>{panel}</TouchSheetLayout> : panel; }
+  if (openMenu === "automations") {
+    const panel = automationPanel({ onClose, onBack: onBackToSettings, onSettings: onShowSettings, wideSheet: wideSheets });
+    return wideSheets ? <TouchSheetLayout>{panel}</TouchSheetLayout> : panel;
+  }
 
   const dialogLabels: Record<SharedToolbarDialogMenu, string> = {
     layout: labels.layoutOptions,
@@ -309,7 +312,9 @@ export function DatabaseToolbarMenus({
   const dbProperties = propertyPickerOrder(properties.map(dbProperty));
   // Filters know what a rollup of the related values shows, to ask which of them (Notion's "최소 하나의 옵션 ⌄").
   // A dashboard's filters name its widgets' sources' properties too (dashboardFilterSources.ts).
-  const filterProperties = withRollupFilterTargets(dashboardSources ? propertyPickerOrder(dashboardFilterProperties(dashboardSources).map(dbProperty)) : dbProperties, filterSnapshot.propertiesByDatabase);
+  const filterProperties = withRollupFilterTargets(dashboardSources ?
+    propertyPickerOrder(dashboardFilterProperties(dashboardSources).map(dbProperty)) : dbProperties,
+    filterSnapshot.propertiesByDatabase);
   // A map, calendar or timeline without the property it places pages by makes one ("위치", "날짜"), as Notion's switch does,
   // and places by it. Each layout keeps its own cards and preview; the view keeps where its pages open (switchedLayoutConfig)
   // and what it has chosen (carryViewChoice), as Notion's. A view turns into a dashboard with itself as its first widget — a
@@ -372,7 +377,10 @@ export function DatabaseToolbarMenus({
       <NativeChoiceGrid items={openMenu === "newView" ? newViewLayoutTypes : layoutTypes} keyOf={type => type} textOf={type => labels.viewTypes[type]}
         checkedKey={activeView.type} disabledKeys={writable ? [activeView.type] : layoutTypes}
         onAction={type => void switchLayout(type)} listRef={layoutGridRef} autoFocus={false}
-        label={labels.databaseViewType} className={`${styles.layoutTypeGrid} ${openMenu === "newView" ? styles.layoutTypeGridNew : inPanel ? styles.layoutTypeGridScreen : ""}`} itemClassName={styles.layoutTypeButton}>
+        label={labels.databaseViewType}
+        className={`${styles.layoutTypeGrid} `
+          + `${openMenu === "newView" ? styles.layoutTypeGridNew : inPanel ? styles.layoutTypeGridScreen : ""}`}
+        itemClassName={styles.layoutTypeButton}>
         {type => <><ViewTypeIcon type={type} size="regular" /><span>{labels.viewTypes[type]}</span>
           {activeView.type === type && <CheckIcon size="small" className={styles.check} aria-hidden="true" />}</>}
       </NativeChoiceGrid>
@@ -499,7 +507,9 @@ export function DatabaseToolbarMenus({
     const settingsSheet = Boolean(phone) && (openMenu === "view" || openMenu === "newView");
     const docked = settingsDocked(openMenu, { ownPage, narrowNew: Boolean(narrowNew), viewType: activeView.type });
     const panel = (
-      <DatabaseViewSettingsPanel key={`${menuIdentity}:${openMenu}:${viewSettings.startProperty?.request ?? 0}`} newView={openMenu === "newView"} onDoneNewView={onDoneNewView} panelRef={menuRef} view={activeView} dataSource={dataSource}
+      <DatabaseViewSettingsPanel key={`${menuIdentity}:${openMenu}:${viewSettings.startProperty?.request ?? 0}`}
+        newView={openMenu === "newView"} onDoneNewView={onDoneNewView} panelRef={menuRef} view={activeView}
+        dataSource={dataSource}
         {...viewSettings} onAutomations={firstAutomation.onAutomations(viewSettings.onAutomations)}
         popoverStyle={docked ? undefined : menuStyle}
         dockRef={docked ? toolbarRef : undefined}

@@ -21,10 +21,11 @@ export type NotionImportStep = "connect" | "scope" | "apply";
 /**
  * How Notion's window was come to: by the link an agent gives for the token
  * ("agent": `import_screen`, `&via=agent`, and `leafen setup notion`), to put
- * a new token in for a run Notion stopped ("token"), or from Leafen's own
- * entries ("").
+ * a new token in for a run Notion stopped ("token"), back at the token's step
+ * by hand from Notion's token page opened in the same tab ("direct",
+ * notionTokenStepReturn.ts), or from Leafen's own entries ("").
  */
-export type NotionImportArrival = "" | "agent" | "token";
+export type NotionImportArrival = "" | "agent" | "token" | "direct";
 
 /** Whether an import job still goes: waiting its turn or running. */
 export function notionImportJobGoing(job: Pick<NativeNotionImportJob, "status">): boolean {

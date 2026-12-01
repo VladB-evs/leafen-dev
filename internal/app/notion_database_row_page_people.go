@@ -118,6 +118,10 @@ func notionDatabaseRowPagePeople(
 			}
 			continue
 		}
+		// A Notion person an import kept reads by their imported record's ID.
+		if validImportedPeopleSourceID(internalID) {
+			people = append(people, map[string]any{"object": "user", "id": internalID})
+		}
 		if !validNotionCompatibleInternalID(internalID) {
 			continue
 		}

@@ -3,6 +3,7 @@ import { api } from "@/api";
 import { LeafenApiError } from "@/apiTransport";
 import type { Bootstrap, Session } from "@/types";
 import { announceAccessChange, onWorkspaceChangeCheck } from "@/lib/workspaceChangeCheck";
+import { readPathsAgainThrough } from "@/lib/usePagePathsAbove";
 import { announceNoticeArrival } from "@/lib/noticeArrivals";
 import { announceServerSettingsChanged } from "@/lib/serverSettingsEvents";
 import { announceAccountPreferencesChanged } from "@/lib/accountPreferencesEvents";
@@ -174,6 +175,8 @@ export function useWorkspaceChangeFollow(
           if (!caughtUp) {
             if (result.reason === workspaceChangeReasons.contentChanged) void readNew();
             await latest.current.refresh();
+            // Read whole, the list says no change apart: every path read above a shown page is read again.
+            readPathsAgainThrough(null);
           }
           // Beyond content, what the person may do may have changed: the open page is read again,
           // and an open People list, whose members are who may.

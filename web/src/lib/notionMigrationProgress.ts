@@ -93,7 +93,7 @@ function notionMigrationRunStage(t: TFunction, job: NativeNotionImportJob, sourc
     return { stage: "making", phase: step, count: tally || null, left, bar: shared ?? { phase: "preparing", percent: 100 } };
   }
   if (job.stage === "verifying") {
-    return { stage: "finishing", phase: t("importDialog:migration.phaseVerifying"), count: tally || null, left,
+    return { stage: "finishing", phase: source ? t("importDialog:tools.phaseVerifying", { name: source }) : t("importDialog:migration.phaseVerifying"), count: tally || null, left,
       bar: shared ?? { phase: "preparing", percent: 100 } };
   }
   return { stage: "finishing", phase: t("importDialog:migration.phaseFinishing"), count: tally || null, left,

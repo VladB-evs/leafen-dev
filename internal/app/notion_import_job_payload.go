@@ -83,8 +83,10 @@ type notionImportJobPayload struct {
 	// started with (notion_migration_run.go).
 	MigrationID           string `json:"migrationId,omitempty"`
 	MigrationPlanRevision int    `json:"migrationPlanRevision,omitzero"`
-	// A run after the first (notion_migration_run_again.go).
+	// A run after the first (notion_migration_run_again.go), and what a first
+	// left in Notion, made there after its scan (notion_migration_after_scan.go).
 	notionMigrationRunAgain
+	notionMigrationAfterScanLeft
 	// A direct import's reading, looked at while it goes, and the time it
 	// stood with Leafen off (notion_import_reading_clock.go).
 	notionImportReadingClock

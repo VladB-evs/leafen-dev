@@ -7,6 +7,7 @@
  * the server reads it.
  */
 import { asciiDigitsText } from "./typedDigits";
+import { csvAmountsColumn, readCSVAmount } from "./csvAmounts";
 
 import { readCSVExportDateStart } from "./csvExportDates";
 
@@ -41,7 +42,8 @@ const DASH_DATE_TIME = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::
 const SLASH_YEAR_DATE_TIME = /^(\d{4})\/(\d{1,2})\/(\d{1,2})(?: (\d{1,2}):(\d{2})(?::(\d{2}))?)?$/u;
 const SLASH_DATE_TIME = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{2})(?::(\d{2}))?)?$/u;
 const FULL_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-const FULL_MONTH_DATE = /^([a-z]+) (\d{1,2}), (\d{4})$/iu;
+const FULL_MONTH_DATE = /^([a-z]+) (\d{1,2}),? (\d{4})$/iu;
+const DAY_SHORT_MONTH_DATE = /^(\d{1,2})([ -])([a-z]{3})\2(\d{4})$/iu;
 const DIGITS = /^\d+$/u;
 const KOREAN_DATE = /^(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/u;
 const YMD_DATE = /^(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})$/u;
@@ -186,6 +188,8 @@ const CURRENCY_NUMBER = /^([+-]?)(?:[A-Z]{0,3}\p{Sc}|[A-Z]{3}[ \u00a0])\s*([+-]?
 export function readCSVImportNumber(value: string): number | null {
   // Digits of any script first, so a currency of full-width digits ("₩１９，５００") reads as the server's does.
   let text = asciiDigitsText(value).trim();
+  const amount = readCSVAmount(text);
+  if (amount) return amount.number;
   const currency = CURRENCY_NUMBER.exec(text);
   if (currency) {
     if (currency[1] && currency[2]) return null;
@@ -206,8 +210,11 @@ function csvClock(hour?: string, minute?: string) {
  * slashes, or a month-first one with slashes (day-first when it can't be
  * month-first), each with or without a 24-hour time after a space — or after
  * a "T" — kept to the minute; a time written with its zone keeps it; a day
- * written as Notion's export writes it ("November 1, 2026"). An abbreviated
- * month, a Korean date, dots and a 12-hour time are not among them.
+ * written as Notion's export writes it ("November 1, 2026", or without the
+ * comma); a day before an abbreviated month, with spaces or dashes ("5 Jan
+ * 2027", "05-Jan-2027", seen 2026-12-01). A month spelled out after its day,
+ * an abbreviated one before it ("Jan 5, 2027"), a Korean date, dots and a
+ * 12-hour time are not among them.
  */
 export function readCSVDateTime(value: string): string | null {
   const raw = value.trim();
@@ -215,6 +222,11 @@ export function readCSVDateTime(value: string): string | null {
   if (named) {
     const month = FULL_MONTHS.indexOf(named[1].toLowerCase()) + 1;
     return month > 0 ? dayKey(Number(named[3]), month, Number(named[2])) : null;
+  }
+  const short = DAY_SHORT_MONTH_DATE.exec(raw);
+  if (short) {
+    const month = MONTHS.indexOf(short[3].toLowerCase()) + 1;
+    return month > 0 ? dayKey(Number(short[4]), month, Number(short[1])) : null;
   }
   let match = DASH_DATE_TIME.exec(raw) ?? SLASH_YEAR_DATE_TIME.exec(raw);
   let day: string | null = null;
@@ -303,7 +315,7 @@ function inferCSVColumnType(values: readonly string[]): CSVNewDatabaseType {
   if (filled.length === 0) return "rich_text";
   const every = (reads: (value: string) => boolean) => filled.every(reads);
   const half = (reads: (value: string) => boolean) => filled.filter(reads).length * 2 >= filled.length;
-  if (every((value) => NUMBER.test(value) || PERCENT.test(value))) return "number";
+  if (every((value) => NUMBER.test(value) || PERCENT.test(value)) || csvAmountsColumn(filled)) return "number";
   if (every((value) => readCSVCheckbox(value) !== null)) return "checkbox";
   if (half((value) => EMAIL.test(value))) return "email";
   if (half((value) => SCHEME_URL.test(value) || BARE_URL.test(value))) return "url";

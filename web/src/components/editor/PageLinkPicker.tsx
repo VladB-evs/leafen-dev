@@ -97,7 +97,7 @@ export function PageLinkPicker({
               {({ labelProps, placeProps }) => <>
               <span className={styles.pageLinkResultIcon}><PageIconGlyph page={page} size={18} /></span>
               <span className={styles.pageLinkResultText}>
-                <PickerPageTitle title={title} archived={isArchived} labelProps={labelProps} />
+                <PickerPageTitle title={title} archived={isArchived} page={page} labelProps={labelProps} />
                 {path.length ? <PlaceLine {...placeProps} className={styles.pageLinkResultPlace} place={path} /> : null}
               </span>
               </>}</NativePickerOption>

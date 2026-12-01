@@ -84,6 +84,10 @@
   "auditRequestLogRetentionUpdate": "تم تغيير مدة الاحتفاظ بسجل الطلبات (بالأيام)",
   "auditRequestLogSuccessfulUpdate": "تم تغيير إعداد الطلبات الناجحة في سجل الطلبات",
   "auditReadLogUpdate": "تم تشغيل سجل القراءة أو إيقافه",
+  "auditBackupsUpdate": "تم تشغيل النسخ الاحتياطي المجدول أو إيقافه",
+  "auditBackupPlaceUpdate": "تم تغيير مكان النسخ الاحتياطي",
+  "auditBackupScheduleUpdate": "تم تغيير جدول النسخ الاحتياطي (الفاصل · عدد المحفوظة)",
+  "auditBackupPasswordUpdate": "تم تعيين كلمة مرور النسخ الاحتياطي أو إزالتها",
   "auditSignInReturnUpdate": "تغيير عنوان URI لإعادة توجيه تسجيل الدخول",
   "auditGitInstall": "تثبيت git لخادم Git",
   "auditDetailChange": "تم التغيير: {{value}}",
@@ -214,6 +218,7 @@
   "workspaceNameLeave": "لم يتم حفظ الاسم الجديد بعد. هل تريد حفظه؟",
   "workspaceNameLeaveSave": "نعم",
   "workspaceNameLeaveDiscard": "لا",
+  "workspaceUrlLeave": "لم يتم حفظ عنوان URL الجديد لمساحة العمل بعد. هل تريد حفظه؟",
   "workspaceNameHint_zero": "يمكن أن يضم اسم مساحة العمل {{count}} من الأحرف على الأكثر",
   "workspaceNameHint_one": "يمكن أن يضم اسم مساحة العمل {{count}} حرف على الأكثر",
   "workspaceNameHint_two": "يمكن أن يضم اسم مساحة العمل {{count}} من الأحرف على الأكثر",
@@ -1391,7 +1396,7 @@
   "requestsAppRowMore_many": "{{count}} من الطلبات أو أكثر لتثبيت التطبيقات",
   "requestsAppRowMore_other": "{{count}} من الطلبات أو أكثر لتثبيت التطبيقات",
   "requestsAppRowDescription": "يراجعها مسؤولو الخادم ويثبّتونها في الخادم ← التطبيقات.",
-  "requestPage_view": "طلب {{name}} صلاحية عرض “{{page}}”",
+  "requestPage_view": "طلب {{name}} صلاحية الوصول إلى “{{page}}”",
   "requestPage_comment": "طلب {{name}} صلاحية التعليق على “{{page}}”",
   "requestPage_edit": "طلب {{name}} صلاحية تحرير “{{page}}”",
   "requestPage_full_access": "طلب {{name}} صلاحية الوصول الكامل إلى “{{page}}”",
@@ -1798,6 +1803,11 @@
       "settings": {
         "update": "تم تغيير إعدادات مساحة العمل"
       },
+      "invite_link": {
+        "enable": "تم تشغيل رابط الدعوة",
+        "disable": "تم إيقاف رابط الدعوة",
+        "reset": "تم استبدال رابط الدعوة بآخر جديد"
+      },
       "connection_policies": {
         "update": "تم تغيير سياسات عمليات الربط"
       },
@@ -1880,6 +1890,7 @@
       "revoke": "تم إلغاء الرمز المميز الشخصي للوصول"
     },
     "connection": {
+      "create": "تمت إضافة ربط",
       "disconnect": "تمت إزالة عملية الربط",
       "request": "تغيير عبر عملية ربط"
     },
@@ -2547,6 +2558,7 @@
   "memberLeaveWorkspaceDesc": "إزالة حسابك من مساحة العمل هذه تُلغي وصولك إلى محتواها، بما في ذلك صفحاتك الخاصة.",
   "memberLeaveConfirm": "هل تريد إزالة نفسك من مساحة العمل هذه؟",
   "memberLeaveDetail": "ستفقد إمكانية الوصول إلى صفحات مساحة العمل. ستبقى الصفحات التي تمت مشاركتها معك مباشرةً مشتركة، بصفتك ضيفاً.",
+  "guestLeaveDetail": "لن تعود أي صفحة من صفحات مساحة العمل هذه تمت مشاركتها معك متاحة لك.",
   "memberLeaveManaged": "تدير مؤسستك من يوجد في مساحة العمل هذه. اطلب من أحد المسؤولين إزالتك.",
   "memberLeaveAction": "إزالة",
   "memberOwnerStays": "لمساحة العمل مالك واحد، لذا لا يمكنك التنحّي أو المغادرة حالياً.",

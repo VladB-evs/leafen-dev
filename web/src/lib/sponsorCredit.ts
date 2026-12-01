@@ -4,8 +4,11 @@ import type { SponsorCredit } from "@/runtimeConfigWire.generated";
  * The server's sponsor list as the runtime settings carry it, each sponsor
  * with its share — kept for the home's sponsors row to come after release,
  * which no screen shows yet. Anything malformed
- * is dropped. The list is empty only where LEAFEN_SPONSOR_CREDIT=off, which
- * also takes away the workspace menu's GitHub line (sponsorThanksShown).
+ * is dropped. The list is empty where the server's one decision says no
+ * (the administrator's switch in Settings › Server › Updates, or
+ * LEAFEN_SPONSOR_CREDIT=off over it — sponsorCreditShown in
+ * sponsor_credit.go), which also takes away the workspace menu's GitHub line
+ * (sponsorThanksShown).
  */
 export function normalizeSponsorCredits(value: unknown): SponsorCredit[] {
   if (!Array.isArray(value)) return [];
@@ -48,7 +51,7 @@ function httpsUrl(value: unknown): string | null {
   }
 }
 
-/** Whether the server shows Leafen's thanks: off only with LEAFEN_SPONSOR_CREDIT=off (sponsor_credit.go). */
+/** Whether the server shows Leafen's thanks: off where the administrator's switch or LEAFEN_SPONSOR_CREDIT=off turned it off (sponsor_credit.go). */
 export function sponsorThanksShown(credits: readonly SponsorCredit[]): boolean {
   return credits.length > 0;
 }

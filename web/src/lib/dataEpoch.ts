@@ -213,3 +213,30 @@ export function checkServerDataEpochSoon(userId: string): void {
     if (epoch && dataEpochFor(userId) === expected && epoch !== expected) reportServerRestored(epoch);
   }).catch(() => undefined);
 }
+
+// A sign-in the server no longer takes may have ended with the server's data:
+// a restore, or another server's data brought in, keeps only the sign-ins
+// that data held. Then the sign-in screen says the server's data changed,
+// not only that the login ended, and signing in again brings the question
+// about this device's copies (ServerRestoredDialog), as for a sign-in the
+// restore kept. The server is asked briefly; unanswered, the login ended.
+const DATA_CHANGED_ASK_MS = 2_000;
+const dataChangedAsked = new Map<string, Promise<boolean>>();
+
+/** Whether the server's data is in another history than the copies this account keeps here. */
+export function serverDataChangedFor(userId: string): Promise<boolean> {
+  const kept = dataEpochFor(userId);
+  if (!kept) return Promise.resolve(false);
+  // The requests a sign-in's end refuses at once ask once.
+  const asking = dataChangedAsked.get(userId);
+  if (asking) return asking;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), DATA_CHANGED_ASK_MS);
+  const asked = readServerDataEpoch(controller.signal).then((epoch) => epoch !== null && epoch !== kept, () => false)
+    .finally(() => {
+      window.clearTimeout(timer);
+      dataChangedAsked.delete(userId);
+    });
+  dataChangedAsked.set(userId, asked);
+  return asked;
+}

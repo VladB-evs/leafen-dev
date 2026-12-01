@@ -62,17 +62,13 @@ func readTeamspaceManagementState(
 				principalCursor.Updated != directoryAuthority.PersonRevision) {
 			return errTeamspaceConflict
 		}
-		members := []storedTeamspaceMember{}
-		err = txApp.DB().NewQuery(`
-			SELECT [[id]],[[workspace_id]],[[teamspace_id]],[[principal_type]],[[principal_id]],
-				[[workspace_member_id]],[[role]],[[revision]],[[created_by]],[[created_at]],[[updated_at]]
-			FROM {{leafen_teamspace_members}} WHERE [[workspace_id]]={:workspaceId}
-				AND [[teamspace_id]]={:teamspaceId} AND [[deleted_at]]=0 AND [[id]]>{:afterId}
-			ORDER BY [[id]] LIMIT {:limit}
-		`).WithContext(ctx).Bind(dbx.Params{
-			"workspaceId": workspaceID, "teamspaceId": teamspaceID,
-			"afterId": memberCursor.ID, "limit": teamspaceManagementWindow + 1,
-		}).All(&members)
+		// A default teamspace lists everyone in it (readTeamspaceMemberWindow).
+		settings, err := loadTeamspaceSettings(txApp, authority)
+		if err != nil {
+			return err
+		}
+		members, err := readTeamspaceMemberWindow(ctx, txApp, workspaceID, teamspaceID,
+			settings.isDefault(teamspaceID), memberCursor.ID, teamspaceManagementWindow+1)
 		if err != nil {
 			return err
 		}

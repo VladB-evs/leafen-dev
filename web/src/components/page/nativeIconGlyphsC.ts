@@ -73,7 +73,9 @@ export const NATIVE_ICON_GLYPHS_C: Readonly<Record<string, NativeIconGlyph>> = {
   // Notion's cafe (read 2026-11-18), filled: a cup 10 wide from 3.125 to 12.5 with its foot corners and its handle Notion's
   // round 2.5, the handle's hole cut out, on a saucer across the box at 13.75 narrowing to the round edge's foot.
   cafe: {
-    fill: `M16.25 3.125H5V10${curve(back(roundQuarters(7.5, 10, 2.5)[2]))}H12.5${curve(back(roundQuarters(12.5, 10, 2.5)[1]))}H16.25${curve(back(roundQuarters(16.25, 7.5, 2.5)[1]))}V5.625${curve(back(roundQuarters(16.25, 5.625, 2.5)[0]))}Z`
+    fill: `M16.25 3.125H5V10${curve(back(roundQuarters(7.5, 10, 2.5)[2]))}H12.5`
+      + `${curve(back(roundQuarters(12.5, 10, 2.5)[1]))}H16.25${curve(back(roundQuarters(16.25, 7.5, 2.5)[1]))}V5.625`
+      + `${curve(back(roundQuarters(16.25, 5.625, 2.5)[0]))}Z`
       + "M16.875 7.5Q16.875 8.125 16.25 8.125H15V5H16.25Q16.875 5 16.875 5.625ZM1.25 13.75H18.75V15.625H16.41L16.09 17.5H3.91L3.59 15.625H1.25Z",
   },
   cake: { fill: `M10 .65c.75.9 1.15 1.6 1.15 2.25a1.15 1.15 0 0 1-2.3 0c0-.65.4-1.35 1.15-2.25Z${bar(9.6, 3.6, 0.8, 4.2)}`, stroke: "M4.7 10.9v-.55a2 2 0 0 1 2-2h6.6a2 2 0 0 1 2 2v.55ZM4.7 14.05h10.6v1.9H4.7Z" },
@@ -195,7 +197,9 @@ export const NATIVE_ICON_GLYPHS_C: Readonly<Record<string, NativeIconGlyph>> = {
   "chess-knight": { fill: `M6 15v-.25c.5-2 1.75-3.25 1.75-5L6.5 11 5 9.5l3.5-5 1-2 1 1.75c3 .25 5 2.75 5 6.25V15Z${chessBase}` },
   "chess-pawn": { fill: `M10 3a2 2 0 0 1 1.2 3.6c.9.5 1.3 1.3 1.3 2.2h-5c0-.9.4-1.7 1.3-2.2A2 2 0 0 1 10 3ZM8.25 9.5h3.5l1 5h-5.5Z${chessBase}` },
   "chess-queen": {
-    fill: `${polygon([[4, 7], [6.75, 11.5], [8, 5.75], [10, 11], [12, 5.75], [13.25, 11.5], [16, 7], [14.75, 14.25], [5.25, 14.25]])}${chessBase}${circle(4, 6.25, 1)}${circle(8, 5, 1)}${circle(12, 5, 1)}${circle(16, 6.25, 1)}`,
+    fill: `${polygon([[4, 7], [6.75, 11.5], [8, 5.75], [10, 11], [12, 5.75], [13.25, 11.5], [16, 7], [14.75, 14.25],
+      [5.25, 14.25]])}`
+      + `${chessBase}${circle(4, 6.25, 1)}${circle(8, 5, 1)}${circle(12, 5, 1)}${circle(16, 6.25, 1)}`,
   },
   "chess-rook": { fill: `M5.5 3h2v1.75H9V3h2v1.75h1.5V3h2v4L13 8.25 13.5 14h-7L7 8.25 5.5 7Z${chessBase}` },
   // Notion's chicken (read 2026-11-18), filled, in profile: its head and beak at the top right, its neck sloping down to its
@@ -254,7 +258,9 @@ export const NATIVE_ICON_GLYPHS_C: Readonly<Record<string, NativeIconGlyph>> = {
   "code-scan": {
     // Its corner marks and code on the square edge.
     stroke: `${rect(4.075, 4.075, 4, 4, 0.85)}${rect(11.925, 4.075, 4, 4, 0.85)}${rect(4.075, 11.925, 4, 4, 0.85)}`,
-    fill: `${bar(5.375, 5.375, 1.4, 1.4)}${bar(13.225, 5.375, 1.4, 1.4)}${bar(5.375, 13.225, 1.4, 1.4)}${bar(11.25, 11.25, 1.75, 1.75)}${bar(15.125, 15.125, 1.75, 1.75)}${bar(11.25, 15.375, 1.5, 1.5)}${bar(15.125, 11.25, 1.75, 1.75)}`,
+    fill: `${bar(5.375, 5.375, 1.4, 1.4)}${bar(13.225, 5.375, 1.4, 1.4)}${bar(5.375, 13.225, 1.4, 1.4)}`
+      + `${bar(11.25, 11.25, 1.75, 1.75)}${bar(15.125, 15.125, 1.75, 1.75)}${bar(11.25, 15.375, 1.5, 1.5)}`
+      + `${bar(15.125, 11.25, 1.75, 1.75)}`,
   },
   // Notion's coffee to go (read 2026-11-18), filled: a lid across 2.5..17.5 on 4.375..6.25 with its top 9.68 across from the round
   // edge's top, a cup narrowing to 8.125 across at its foot, and two bands cut across it under the lid and over the foot.

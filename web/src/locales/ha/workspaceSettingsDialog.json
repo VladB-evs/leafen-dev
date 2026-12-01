@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "An canza lokacin ajiyar log ɗin buƙatu (kwanaki)",
   "auditRequestLogSuccessfulUpdate": "An canza buƙatun da suka yi nasara a log ɗin buƙatu",
   "auditReadLogUpdate": "An kunna ko kashe log ɗin karatu",
+  "auditBackupsUpdate": "An kunna ko an kashe backups ɗin da aka tsara",
+  "auditBackupPlaceUpdate": "An canza wurin backup",
+  "auditBackupScheduleUpdate": "An canza jadawalin backup (kowane · adadin da aka ajiye)",
+  "auditBackupPasswordUpdate": "An saita ko an cire kalmar sirrin ajiya",
   "auditSignInReturnUpdate": "An canza URI na juyawa na shiga",
   "auditGitInstall": "Shigar da git don uwar garken Git",
   "auditDetailChange": "An canza: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Ba a ajiye sabon sunan ba tukuna. A ajiye shi?",
   "workspaceNameLeaveSave": "Ee",
   "workspaceNameLeaveDiscard": "A'a",
+  "workspaceUrlLeave": "Ba a adana sabon URL ɗin wurin aiki ba tukuna. A adana shi?",
   "workspaceNameHint_one": "Sunan wurin aiki ba zai wuce harafi {{count}} ba",
   "workspaceNameHint_other": "Sunan wurin aiki ba zai wuce haruffa {{count}} ba",
   "workspaceIconHint": "Yi amfani da hoto ko emoji. Yana nunawa a sandunan gefe da cikin sanarwa.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "Buƙatu {{count}} ko fiye na shigar da manhajoji",
   "requestsAppRowMore_other": "Buƙatu {{count}} ko fiye na shigar da manhajoji",
   "requestsAppRowDescription": "Masu kula da sabar suna duba su kuma shigar da su a Sabar → Manhajoji.",
-  "requestPage_view": "An nemi izinin gani daga {{name}} ga “{{page}}”",
+  "requestPage_view": "{{name}} ya nemi damar shiga “{{page}}”",
   "requestPage_comment": "An nemi izinin yin tsokaci daga {{name}} ga “{{page}}”",
   "requestPage_edit": "An nemi izinin gyara daga {{name}} ga “{{page}}”",
   "requestPage_full_access": "An nemi cikakken izini daga {{name}} ga “{{page}}”",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "An canja saitunan wurin aiki"
       },
+      "invite_link": {
+        "enable": "An kunna hanyar gayyata",
+        "disable": "An kashe hanyar gayyata",
+        "reset": "An sauya hanyar gayyata da sabuwa"
+      },
       "connection_policies": {
         "update": "An canja manufofin haɗi"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "An soke token ɗin shiga na kai"
     },
     "connection": {
+      "create": "An ƙara haɗi",
       "disconnect": "An cire haɗi",
       "request": "Canji ta hanyar haɗi"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Cire asusun ku daga wannan wurin aiki yana cire damar ku ga abubuwan da ke ciki, har da shafukanku.",
   "memberLeaveConfirm": "Ka cire kanka daga wannan wurin aiki?",
   "memberLeaveDetail": "Za ku rasa damar shiga shafukan wurin aiki. Shafukan da aka raba muku kai tsaye za su ci gaba da kasancewa a matsayin baƙo.",
+  "guestLeaveDetail": "Duk shafin wannan wurin aiki da aka raba maka ba za a ƙara raba shi da kai ba.",
   "memberLeaveManaged": "Ƙungiyarku ce ke sarrafa wanda ke cikin wannan wurin aiki. Ku nemi mai gudanarwa ya cire ku.",
   "memberLeaveAction": "Cire",
   "memberOwnerStays": "Wurin aiki yana da mai shi ɗaya, don haka ba za a iya sauka daga matsayi ko fita ba tukuna.",

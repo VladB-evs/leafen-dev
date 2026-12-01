@@ -1,6 +1,13 @@
 import type { GraphBlockType, GraphViewType } from "@/contentGraph";
 import {
-  ArrowBendUpRightIcon, AudioBlockIcon, BarChartIcon, BookmarkBlockIcon, BreadcrumbIcon, BulletedListBlockIcon, ButtonBlockIcon, CalloutBlockIcon, ChecklistIcon, ClockIcon, CodeIcon, ColumnsSplitIcon, Copy, CsvFileIcon, DataSourceLinkIcon, DividerBlockIcon, DonutChartIcon, FileText, HeadingFourIcon, HeadingOneIcon, HeadingThreeIcon, HeadingTwoIcon, HorizontalBarChartIcon, iconPixels, ImageBlockIcon, ImportIcon, InlineDatabaseIcon, type LeafenIconSize, LineChartIcon, LinkCaptureIcon, LinkIcon, MarkdownTextIcon, MathBlockIcon, MermaidIcon, NumberChartIcon, NumberedListIcon, OpenInNew, PageLinkIcon, PaperclipBlockIcon, PdfRowIcon, PersonCircleIcon, PresentIcon, QuoteIcon, ServerAppsIcon, ServiceIcon, SmileIcon, SquareRootIcon, SyncedBlockIcon, TableIcon, TableOfContentsIcon, TabsIcon, TextIcon, ToggleHeadingIcon, ToggleListIcon, Trash, VideoBlockIcon, ViewTypeMark, WordDocumentIcon, ZipFileIcon,
+  ArrowBendUpRightIcon, AudioBlockIcon, BarChartIcon, BookmarkBlockIcon, BreadcrumbIcon, BulletedListBlockIcon, ButtonBlockIcon,
+  CalloutBlockIcon, ChecklistIcon, ClockIcon, CodeIcon, ColumnsSplitIcon, Copy, CsvFileIcon, DataSourceLinkIcon, DividerBlockIcon,
+  DonutChartIcon, FileText, HeadingFourIcon, HeadingOneIcon, HeadingThreeIcon, HeadingTwoIcon, HorizontalBarChartIcon, iconPixels,
+  ImageBlockIcon, ImportIcon, InlineDatabaseIcon, type LeafenIconSize, LineChartIcon, LinkCaptureIcon, LinkIcon, MarkdownTextIcon,
+  MathBlockIcon, MermaidIcon, NumberChartIcon, NumberedListIcon, OpenInNew, PageLinkIcon, PaperclipBlockIcon, PdfRowIcon,
+  PersonCircleIcon, PresentIcon, QuoteIcon, ServerAppsIcon, ServiceIcon, SmileIcon, SquareRootIcon, SyncedBlockIcon, TableIcon,
+  TableOfContentsIcon, TabsIcon, TextIcon, ToggleHeadingIcon, ToggleListIcon, Trash, VideoBlockIcon, ViewTypeMark,
+  WordDocumentIcon, ZipFileIcon,
 } from "@/icons/leafen";
 import type { InlineSlashKind, SlashAction, SlashGroup } from "./blockDefinitions";
 import { embedService } from "./embedServices";

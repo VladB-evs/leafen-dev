@@ -139,7 +139,15 @@ can turn home screen apps off for the server. A review warns when an app's
 name passes for Leafen's or a built-in app's.
 
 The administrator approves the list Leafen derives from these fields. A new
-version whose list differs is not installed until it is approved again.
+version whose list differs is not installed until it is approved again, nor is
+one that changes what agents are given as the app's words: an action's
+description or input, or `agent`. Words only people read and the app's own
+screens are not approved: a new version that changes only its description or
+tags, an import card's description, a "/" line's `keywords`, or the screen a
+card or a cell editor opens reviews as the same: people who agreed to the app
+themselves aren't asked again, and an endpoint an administrator opened to
+anyone stays open. Every line of the list counts, a file editor, WebAssembly,
+scripts the screen makes and people's own account details among them.
 
 In each organization the administrator lets everyone use an app, or chosen
 groups and people. A group is named, not its people: whoever is in it now may
@@ -203,6 +211,8 @@ leafen.context;   // { locale, theme, screen, path, homeUrl, app: { slug, versio
 | `openLink(url)` | Opens an outside page in a new tab after Leafen asks the person; an address on the Leafen server itself (its `homeUrl`'s origin) opens without asking — one of Leafen's screens, such as `/apps#app-passwords`, in place, a settings address (such as `/admin/settings?section=tunnel`) in the settings window over the app, which stays as it was, anything else the server serves in a new tab |
 | `notice(message)` | A short message Leafen shows outside the frame |
 | `printDocument(pdf)` | Prints a PDF the app made (up to 96 MB) in Leafen's page — an app's frame can't open a print dialog — once the person has used the page |
+| `printPages(pages, {title?})` | Prints pages the app drew — each `{svg, width, height}`, an SVG document and its sheet's size in millimetres, up to 96 MB in all — in Leafen's page as `printDocument` does, each page an image on its own sheet: nothing in an SVG runs or loads from elsewhere, so its pictures and fonts go inside as `data:` addresses. `title` is the name the print window offers for a PDF |
+| `downloadFile(data, name, {contentType?})` | Hands the person a file the app made (up to 96 MB) as a download — an app's frame can't download — when called at the person's click or key in the app's frame; in Leafen's desktop app the person chooses where it goes, and `false` says they closed that window without saving |
 | `onTheme(listener)`, `onLocation(listener)` | Theme changes; back and forward within the app |
 
 A refused call rejects with a `LeafenError` whose `code` is Leafen's error code.

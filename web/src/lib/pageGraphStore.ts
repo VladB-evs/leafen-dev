@@ -24,6 +24,14 @@ export type PageGraphStore = {
    */
   drawn(): ContentGraph;
   set: Dispatch<SetStateAction<ContentGraph>>;
+  /**
+   * The page whose graph the store holds, as the page's reader last set it
+   * (forPage); null while none has. A change shown ahead on a page's graph
+   * stays on that page (holdingPageOf).
+   */
+  page(): string | null;
+  /** Sets the graph as `pageId`'s: the same setter for that page each time it is asked for. */
+  forPage(pageId: string | null): Dispatch<SetStateAction<ContentGraph>>;
   /** Hears each change; returns how to stop. */
   subscribe(listener: () => void): () => void;
   /** What a drawing of the graph drew (usePageGraph). */
@@ -41,6 +49,14 @@ export function createPageGraphStore(): PageGraphStore {
   let drawnGraph: ContentGraph | null = null;
   let drawings = 0;
   const listeners = new Set<() => void>(), drawnListeners = new Set<() => void>();
+  let page: string | null = null;
+  let pageSetter: { pageId: string | null; set: Dispatch<SetStateAction<ContentGraph>> } | null = null;
+  const set = (next: SetStateAction<ContentGraph>) => {
+    const kept = keepUnchangedGraph(graph, typeof next === "function" ? next(graph) : next);
+    if (kept === graph) return;
+    graph = kept;
+    for (const listener of [...listeners]) listener();
+  };
   return {
     get: () => graph,
     drawn: () => drawings > 0 && drawnGraph ? drawnGraph : graph,
@@ -49,11 +65,12 @@ export function createPageGraphStore(): PageGraphStore {
       drawings += 1;
       return () => { drawings -= 1; };
     },
-    set: (next) => {
-      const kept = keepUnchangedGraph(graph, typeof next === "function" ? next(graph) : next);
-      if (kept === graph) return;
-      graph = kept;
-      for (const listener of [...listeners]) listener();
+    set,
+    page: () => page,
+    // The page is the graph's before what hears the graph hears it.
+    forPage: (pageId) => {
+      if (pageSetter?.pageId !== pageId) pageSetter = { pageId, set: (next) => { page = pageId; set(next); } };
+      return pageSetter.set;
     },
     subscribe: (listener) => {
       listeners.add(listener);
@@ -65,6 +82,23 @@ export function createPageGraphStore(): PageGraphStore {
       return () => { drawnListeners.delete(listener); };
     },
   };
+}
+
+/**
+ * Whether the store still holds the page it holds now. Blocks shown on the
+ * open page's graph ahead of the server — a move's lines shown back at its
+ * ⌘Z, a page dropped in from the sidebar (holdRowsShown) — are that page's,
+ * and the next page's graph takes none of them: a ⌘Z of "/페이지 위치:" and at
+ * once a new page from the sidebar put the line shown back in the new page's
+ * graph as it was read, its editor still taken for the page left for a
+ * moment; the new page's first line was then made after it, which the server
+ * refused as content of another page, and every line after it with it
+ * (2026-11-30, NAS condition, CPU ×4, 3 of 6). One begun while the store's
+ * page is unknown goes on for whatever page it holds, as before.
+ */
+export function holdingPageOf(store: Pick<PageGraphStore, "page">): () => boolean {
+  const page = store.page();
+  return () => page === null || store.page() === page;
 }
 
 /** A store of the component's own, the same one for as long as it is drawn. */

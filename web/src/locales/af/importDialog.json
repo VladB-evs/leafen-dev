@@ -1,6 +1,12 @@
 {
   "title": "Invoer",
   "close": "Sluit invoer",
+  "newPageQuestion": {
+    "title": "Bring dit in as 'n nuwe bladsy?",
+    "body": "Lêers gaan nie direk in 'n databasis se bladsy nie, so hulle kom as 'n nuwe bladsy in.",
+    "yes": "Ja, gaan voort",
+    "here": "Voer hier in"
+  },
   "navAria": "Invoerbronne",
   "file": "Lêer",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "blokke {{blocks}}",
     "scanContinues": "Jy kan hierdie venster sluit. Leafen hou aan om Notion te lees; maak dit weer oop om te sien wat oorgeplaas word.",
     "scanFailed": "Lees van Notion het gestop. Kontroleer die verbinding en begin weer.",
+    "stopScan": "Stop die skandering",
+    "scanStopped": "Jy het die skandering gestop.",
+    "scanStoppedLead": "Om net sommige bladsye of databasisse te skuif, gaan terug en kies hulle: deur te soek vind jy hulle hoe diep hulle ook al is, en die skandering lees net dié.",
+    "scanStoppedAgent": "Sê vir jou agent watter bladsye of databasisse om te skuif: dit begin weer met net dié, en die skandering lees net hulle.",
     "reading": "Lees die konsep…",
     "draftTitle": "Invoer soos dit is",
     "draftLead": "Alles word geïmporteer soos dit in Notion is. Kyk wat skuif en waar dit heen gaan.",
@@ -802,6 +812,7 @@
     "findMore": "Programme wat van ander tools af skuif",
     "findFirst": "Programme wat van tools soos Obsidian af skuif",
     "scanning": "Lees die {{name}}-bondel…",
+    "scanContinues": "Jy kan hierdie venster sluit. Leafen hou aan om die {{name}}-bundel te lees; maak dit weer oop om te sien wat skuif.",
     "scanFailed": "Die lees van die bondel het gestop. Stuur dit weer uit die app.",
     "draftLead": "Skuif alles soos dit van {{name}} gekom het. Kontroleer wat skuif en waarheen dit gaan.",
     "filesSkipped_one": "{{count}} lêer kon nie geskuif word nie.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "kopieer {{count}} lêer vanaf {{name}}",
     "phaseCopying_other": "kopieer {{count}} lêers vanaf {{name}}",
     "phaseChangesLater": "Alles van die laaste voltooide oorplasing ({{time}}) is hier; sodra die lees klaar is, verander net wat in {{name}} verander het.",
+    "phaseVerifying": "Kontroleer dit teen {{name}}…",
+    "retryGoesOn": "As jy weer probeer, gaan dit vanaf hierdie stap voort, en niks voor dit word weer uit {{name}} gelees nie.",
+    "canceledLead": "Wat dit tot dusver gemaak het, wys nie in die werkruimte nie. As jy weer invoer, lees dit {{name}} weer van die begin af en skep nie weer wat dit al geskuif het nie.",
+    "canceledAgainLead": "Wat vroeëre lopies geskuif het, bly in die werkruimte. Bladsye en blokke wat hierdie lopie al by {{name}} laat pas het, bly soos dit hulle verander het, en die bladsye wat dit besig was om te maak, wys nie. As jy weer invoer, lees dit {{name}} weer van die begin af en skep nie weer wat dit al geskuif het nie.",
+    "stages": {
+      "read": "lees {{name}}",
+      "rerun": "plaas en verwyder die blokke wat in {{name}} geskuif of geskrap is",
+      "verify": "kontroleer dit teen {{name}}",
+      "finish": "rond sjablone en rye se geskiedenis af"
+    },
     "failure": {
       "file": "'n Lêer van {{name}} kon nie gekopieer word nie. Probeer weer; as dit aanhou misluk, laat die lêer uit en stuur dit weer uit die app.",
       "people": "Die koppeling van {{name}} se mense aan lede het gestop. Probeer weer vanaf Instellings → Invoer."

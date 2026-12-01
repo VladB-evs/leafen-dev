@@ -2,7 +2,9 @@ import { holdTypingAfterPress, stopWaitingToHold, takesTyping, waitingToHold } f
 import { type HeldKey, type HeldPiece, heldKey, playHeldTyping, playHeldTypingOnceReady, pressHeldKeys } from "./heldTypingPlayback";
 import { fullPageDatabasePage } from "./inlineDatabaseAddress";
 import { shutBehindModal } from "./modalFocus";
-import { touchScreen } from "./screenKind"; import { dropTapWhileOpening } from "./tapWhileOpening"; import { noteTitleFocusAsked } from "./titleFocusAsked";
+import { touchScreen } from "./screenKind";
+import { dropTapWhileOpening } from "./tapWhileOpening";
+import { noteTitleFocusAsked } from "./titleFocusAsked";
 
 let pending: { pageId: string; cancel: () => void } | null = null;
 

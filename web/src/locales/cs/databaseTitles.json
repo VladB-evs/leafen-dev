@@ -1,5 +1,9 @@
 {
   "inlineDatabasePlaceholder": "Nová databáze",
   "sourcesAnd": " a ",
+  "sourcesMore_one": "{{names}} a {{count}} další",
+  "sourcesMore_few": "{{names}} a {{count}} další",
+  "sourcesMore_many": "{{names}} a {{count}} dalšího",
+  "sourcesMore_other": "{{names}} a {{count}} dalších",
   "dashboardTitle": "Nový dashboard"
 }

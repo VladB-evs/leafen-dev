@@ -1,6 +1,12 @@
 {
   "title": "Importálás",
   "close": "Importálás bezárása",
+  "newPageQuestion": {
+    "title": "Új oldalként hozzuk be?",
+    "body": "A fájlok nem kerülnek közvetlenül az adatbázis oldalára, ezért új oldalként jönnek be.",
+    "yes": "Igen, folytatás",
+    "here": "Importálás ide"
+  },
   "navAria": "Importálási források",
   "file": "Fájl",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "{{blocks}} blokk",
     "scanContinues": "Bezárhatja ezt az ablakot. A Leafen tovább olvassa a Notiont; nyissa meg újra, hogy lássa, mi kerül át.",
     "scanFailed": "A Notion beolvasása leállt. Ellenőrizze a kapcsolatot, és indítsa újra.",
+    "stopScan": "Szkennelés leállítása",
+    "scanStopped": "Leállította a beolvasást.",
+    "scanStoppedLead": "Ha csak néhány oldalt vagy adatbázist szeretne átvinni, menjen vissza, és válassza ki őket: a keresés mélységtől függetlenül megtalálja őket, a beolvasás pedig csak azokat olvassa.",
+    "scanStoppedAgent": "Adja meg az ügynökének, mely oldalakat vagy adatbázisokat szeretne átvinni: csak azokkal indul újra, és a beolvasás is csak azokat olvassa.",
     "reading": "A vázlat olvasása…",
     "draftTitle": "Importálás úgy, ahogy van",
     "draftLead": "Minden úgy importálódik, ahogy a Notionban van. Ellenőrizze, mi kerül át és hova.",
@@ -802,6 +812,7 @@
     "findMore": "Más eszközökből áthelyezhető alkalmazások",
     "findFirst": "Az Obsidianhoz hasonló eszközökből áthelyezhető alkalmazások",
     "scanning": "A(z) {{name}} csomag beolvasása…",
+    "scanContinues": "Bezárhatja ezt az ablakot. A Leafen tovább olvassa a {{name}} csomagot; nyissa meg újra, hogy lássa, mi kerül át.",
     "scanFailed": "A csomag beolvasása leállt. Küldje újra az alkalmazásból.",
     "draftLead": "Minden úgy kerül át, ahogy a(z) {{name}} eszközből érkezett. Ellenőrizze, mi hova kerül.",
     "filesSkipped_one": "{{count}} fájlt nem sikerült áthelyezni.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "{{count}} fájl másolása innen: {{name}}",
     "phaseCopying_other": "{{count}} fájl másolása innen: {{name}}",
     "phaseChangesLater": "Minden megvan a legutóbb befejezett átmozgatásig ({{time}}); amikor az olvasás véget ér, csak az változik, ami a(z) {{name}} forrásban megváltozott.",
+    "phaseVerifying": "Összevetés a {{name}} forrással…",
+    "retryGoesOn": "Az újrapróbálás ettől a lépéstől folytatódik, és az ezt megelőzőket nem olvassa újra a {{name}} forrásból.",
+    "canceledLead": "Ami eddig elkészült, nem jelenik meg a munkaterületen. Az ismételt importálás elölről olvassa újra a {{name}} forrást, és nem hozza létre kétszer azt, amit már átvitt.",
+    "canceledAgainLead": "A korábbi futások által átvitt dolgok megmaradnak a munkaterületen. Azok az oldalak és blokkok, amelyeket ez a futás már a {{name}} forráshoz illesztett, úgy maradnak, ahogy megváltoztatta őket, a most készülő oldalak pedig nem jelennek meg. Az ismételt importálás elölről olvassa újra a {{name}} forrást, és nem készíti el kétszer, amit már átvitt.",
+    "stages": {
+      "read": "{{name}} olvasása",
+      "rerun": "A {{name}} forrásban átvitt vagy törölt blokkok elhelyezése és eltávolítása",
+      "verify": "Összevetés a {{name}} forrással",
+      "finish": "Sablonok és sorok előzményeinek befejezése"
+    },
     "failure": {
       "file": "Egy fájlt nem sikerült átmásolni a(z) {{name}} eszközből. Próbálja újra; ha továbbra sem sikerül, hagyja ki a fájlt, és küldje újra az alkalmazásból.",
       "people": "A(z) {{name}} személyeinek tagokhoz párosítása leállt. Próbálja újra a Beállítások → Importálás menüben."

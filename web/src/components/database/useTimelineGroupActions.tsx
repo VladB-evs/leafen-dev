@@ -26,7 +26,8 @@ export function timelineGroupAddKind(groupProperty: GraphProperty | undefined, c
  * "⋯" with the group menu, its "+" and "+ 새로 만들기" making a row in the
  * group, and "+ 신규 그룹" adding what its grouping takes (timelineGroupAddKind).
  */
-export function useTimelineGroupActions({ groupProperty, config, writable, groups, environment, rows, createInGroup, createInTable, updateConfig, commitProperty, commitRows, trashRows, openGroupSettings, loadMore, loadLimit }: {
+export function useTimelineGroupActions({ groupProperty, config, writable, groups, environment, rows, createInGroup,
+  createInTable, updateConfig, commitProperty, commitRows, trashRows, openGroupSettings, loadMore, loadLimit }: {
   groupProperty?: GraphProperty;
   config: Record<string, unknown>;
   /** The view's own settings may change. */
@@ -62,7 +63,7 @@ export function useTimelineGroupActions({ groupProperty, config, writable, group
     if (!commitProperty) return;
     const own = groupProperty.config as Record<string, unknown>;
     const options = Array.isArray(own.options) ? own.options : [];
-    const option = newNamedOption(value);
+    const option = newNamedOption(value, options);
     void commitProperty({ ...groupProperty, config: { ...own, options: [...options, option] } } as GraphProperty)
       .then(() => keepGroup(option.id));
   }

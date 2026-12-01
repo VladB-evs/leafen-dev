@@ -58,6 +58,30 @@ type blockMovePlacement struct {
 	// Ending marks a move whose every block has gone, which only ends
 	// (markBlockMoveEnding).
 	Ending bool `json:"ending,omitzero"`
+	// Waited marks a move that waited its turn behind another
+	// (takeBlockMoveTurn), whose blocks are found again as it begins.
+	Waited bool `json:"waited,omitzero"`
+	// Arrival is the change of its destination a move makes as it lands,
+	// Departure the change of the page it leaves made then too, Arrived once
+	// made (block_move_arrival.go).
+	Arrival   []graphOperation `json:"arrival,omitempty"`
+	Departure []graphOperation `json:"departure,omitempty"`
+	Arrived   bool             `json:"arrived,omitzero"`
+	// Roots are the blocks a move of several takes, in the order they land
+	// (block_move_roots.go).
+	Roots []string `json:"roots,omitempty"`
+	// Before is, for each of them leaving a link where it stood, the block
+	// before it there as it was taken, "" for none (blockMoveDepartureSpot).
+	Before map[string]string `json:"before,omitempty"`
+	// Rows is a move into a database's rows, RowsDone how many of its
+	// blocks are in (block_move_rows.go).
+	Rows     *blockMoveRows `json:"rows,omitempty"`
+	RowsDone int            `json:"rowsDone,omitzero"`
+	// BackStep is how far a way back out of a database's rows got, Bodies
+	// the moves taking blocks out of the pages made around them
+	// (block_move_rows_back.go).
+	BackStep int               `json:"backStep,omitzero"`
+	Bodies   map[string]string `json:"bodies,omitempty"`
 }
 
 func loadBlockMovePlacement(app core.App, jobID string) (blockMovePlacement, error) {

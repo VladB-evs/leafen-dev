@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Invitationens arbejdsområde er blevet slettet.",
   "invitationMemberAddsStopped": "Denne server tillader ikke, at arbejdsområder tilføjer medlemmer lige nu, så denne invitation kan ikke bruges. Kontakt serverens administrator.",
   "sessionEnded": "Dit login er udløbet eller blevet afsluttet. Log ind igen for at komme tilbage til der, hvor du var.",
+  "sessionEndedDataChanged": "Serverens data er ændret: de er gendannet fra en sikkerhedskopi eller erstattet af en anden servers, og dit login sluttede sammen med dem. Log ind igen for at fortsætte.",
   "passwordWait_one": "For mange forkerte adgangskoder. Prøv igen om {{count}} minut, eller log ind med en kode fra en enhed, hvor du er logget ind.",
   "passwordWait_other": "For mange forkerte adgangskoder. Prøv igen om {{count}} minutter, eller log ind med en kode fra en enhed, hvor du er logget ind.",
   "passwordWaitReason": "For mange forkerte adgangskoder, så login med adgangskode er sat på pause et stykke tid.",
@@ -123,6 +124,14 @@
     "notAllowed": "Apps kan ikke forbindes til dette arbejdsområde eller de valgte sider.",
     "approveFailed": "Kunne ikke tillade forbindelsen. Prøv igen."
   },
+  "consentOrigin": {
+    "returnsTo": "Når du tillader det, går det tilbage til <host>{{host}}</host>.",
+    "returnsHere": "Når du tillader det, går det tilbage til et program på den computer, der startede forbindelsen (<host>{{host}}</host>).",
+    "selfNamed": "Dette navn er det, appen selv har givet sig, så det er ikke verificeret.",
+    "trustAddress": "Jeg kender denne adresse og stoler på den",
+    "publishedBy": "Navnet er kontrolleret mod det, <host>{{host}}</host> offentliggør.",
+    "serverNamed": "Denne servers administrator har opsat denne app."
+  },
   "mcpConsent": {
     "loadFailed": "Kunne ikke indlæse anmodningen om forbindelse. Forbind igen fra din MCP-klient.",
     "moreWorkspacesFailed": "Kunne ikke indlæse flere arbejdsområder. Prøv igen.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Koden er udløbet.",
   "agentSignInDeclined": "Login blev afvist i agenten.",
   "agentSignInNewCode": "Få en ny kode",
+  "agentSignInNumberTitle": "Indtast nummeret fra din agent",
+  "agentSignInNumberBody": "Din agent godkendte dette login og fik et 6-cifret nummer. Indtast det her, så logger denne browser ind.",
+  "agentSignInNumberBodyApp": "Din agent godkendte dette login og fik et 6-cifret nummer. Indtast det her, så logger denne app ind.",
+  "agentSignInNumberLabel": "Nummer",
+  "agentSignInNumberWaiting_one": "Indtast det inden for {{count}} minut.",
+  "agentSignInNumberWaiting_other": "Indtast det inden for {{count}} minutter.",
+  "agentSignInNumberWrong_one": "Det er ikke det nummer, din agent fik. {{count}} forsøg mere.",
+  "agentSignInNumberWrong_other": "Det er ikke det nummer, din agent fik. {{count}} forsøg mere.",
+  "agentSignInNumberEnded": "Der er indtastet et forkert nummer fem gange. Hent en ny kode, og send den igen.",
   "deviceFirstHint": "Få en kode på en logget ind enhed: sidemenu → arbejdsområdets navn → Tilføj en enhed.",
   "administratorCodeHint": "Hvis du er administrator, og der hverken er logget en enhed ind eller forbundet en agent, kan du hente en engangskode fra serveren.",
   "serverLogCodeHow": "Vis hvordan",

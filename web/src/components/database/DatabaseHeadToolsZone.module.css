@@ -75,13 +75,14 @@
   opacity: 1;
   visibility: visible;
 }
-/* A page layout's line of tabs ends at the tools' first button, past its
-   box (--layout-strip-past), cutting "N개 더 보기" where the tabs as drawn
-   run past what they were reckoned by, as Notion's row page (seen
-   2026-11-30 at 1440, dpr 1); a tab's focus ring shows over and under it. */
+/* A page layout's line of tabs ends at its own box, where the tools' share
+   begins, cutting "N개 더 보기" where the tabs as drawn run past what they
+   were reckoned by, as Notion's row page and builder (seen 2026-11-30 at
+   1440, dpr 1: the line hides what runs past it, a row page's "»" standing
+   at its share's end beyond); a tab's focus ring shows over and under it. */
 .layoutTabStrip {
-  clip-path: inset(-8px calc(-1 * var(--layout-strip-past, 0px)) -8px -8px);
+  clip-path: inset(-8px 0 -8px -8px);
 }
 .layoutTabStrip:dir(rtl) {
-  clip-path: inset(-8px -8px -8px calc(-1 * var(--layout-strip-past, 0px)));
+  clip-path: inset(-8px -8px -8px 0);
 }

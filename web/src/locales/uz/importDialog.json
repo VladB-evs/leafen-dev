@@ -1,6 +1,12 @@
 {
   "title": "Import qilish",
   "close": "Importni yopish",
+  "newPageQuestion": {
+    "title": "Yangi sahifa sifatida olinsinmi?",
+    "body": "Fayllar ma’lumotlar bazasi sahifasiga to‘g‘ridan-to‘g‘ri tushmaydi, shuning uchun ular yangi sahifa sifatida qo‘shiladi.",
+    "yes": "Ha, davom etish",
+    "here": "Shu yerga import qilish"
+  },
   "navAria": "Import manbalari",
   "file": "Fayl",
   "notion": "Notion",
@@ -539,6 +545,10 @@
     "scanBlocks": "{{blocks}} blok",
     "scanContinues": "Bu oynani yopishingiz mumkin. Leafen Notion’ni o‘qishda davom etadi; nimalar ko‘chishini ko‘rish uchun uni qayta oching.",
     "scanFailed": "Notionni o‘qish to‘xtadi. Ulanishni tekshiring va qaytadan boshlang.",
+    "stopScan": "Skanerlashni to‘xtatish",
+    "scanStopped": "Siz skanerlashni to‘xtatdingiz.",
+    "scanStoppedLead": "Faqat ba'zi sahifalar yoki ma'lumotlar bazalarini ko‘chirish uchun orqaga qaytib ularni tanlang: qidiruv ularni qanchalik chuqurda bo‘lsa ham topadi, skanerlash esa faqat tanlanganlarini o‘qiydi.",
+    "scanStoppedAgent": "Agentingizga qaysi sahifalar yoki ma'lumotlar bazalarini ko‘chirishni ayting: u faqat shular bilan qaytadan boshlaydi, skanerlash esa faqat ularni o‘qiydi.",
     "reading": "Qoralama o‘qilmoqda…",
     "draftTitle": "Boricha import qilish",
     "draftLead": "Hammasi Notiondagi kabi import qilinadi. Nimalar ko‘chishi va qayerga joylashishini tekshiring.",
@@ -802,6 +812,7 @@
     "findMore": "Boshqa asboblardan ko'chiriladigan ilovalar",
     "findFirst": "Obsidian kabi asboblardan ko'chiriladigan ilovalar",
     "scanning": "{{name}} to'plami o'qilmoqda…",
+    "scanContinues": "Bu oynani yopishingiz mumkin. Leafen {{name}} to‘plamini o‘qishda davom etadi; nima ko‘chirilishini ko‘rish uchun uni qayta oching.",
     "scanFailed": "To'plamni o'qish to'xtadi. Uni ilovadan qayta yuboring.",
     "draftLead": "Hammasi {{name}}dan kelganidek ko'chiriladi. Nima ko'chirilishi va qayerga tushishini tekshiring.",
     "filesSkipped_one": "{{count}} ta faylni ko'chirib bo'lmadi.",
@@ -810,6 +821,16 @@
     "phaseCopying_one": "{{name}}dan {{count}} ta fayl nusxalanmoqda",
     "phaseCopying_other": "{{name}}dan {{count}} ta fayl nusxalanmoqda",
     "phaseChangesLater": "Oxirgi tugallangan ko‘chirishdagi ({{time}}) hamma narsa shu yerda; o‘qish tugagach, faqat {{name}} ichida o‘zgargan narsalar o‘zgaradi.",
+    "phaseVerifying": "{{name}} bilan solishtirilmoqda…",
+    "retryGoesOn": "Qayta urinish shu bosqichdan davom etadi va undan oldingi hech narsa {{name}}dan qayta o‘qilmaydi.",
+    "canceledLead": "Hozirgacha yaratilgan narsalar ish maydonida ko‘rinmaydi. Qayta import qilish {{name}}ni boshidan qayta o‘qiydi va allaqachon ko‘chirgan narsalarini ikki marta yaratmaydi.",
+    "canceledAgainLead": "Oldingi ishga tushirishlar ko‘chirgan narsalar ish maydonida qoladi. Ushbu ishga tushirish {{name}} bilan allaqachon moslashtirgan sahifalar va bloklar u o‘zgartirgan holatda qoladi, yaratilayotgan sahifalar esa ko‘rinmaydi. Qayta import qilish {{name}}ni boshidan qayta o‘qiydi va allaqachon ko‘chirilgan narsalarni ikki marta yaratmaydi.",
+    "stages": {
+      "read": "{{name}} o‘qish",
+      "rerun": "{{name}}da ko‘chirilgan yoki o‘chirilgan bloklarni qo‘yish va olib tashlash",
+      "verify": "{{name}} bilan solishtirish",
+      "finish": "shablonlar va qatorlar tarixini yakunlash"
+    },
     "failure": {
       "file": "{{name}}dan olingan faylni nusxalab bo'lmadi. Qayta urinib ko'ring; agar xatolik takrorlansa, faylni o'tkazib yuboring va uni ilovadan qayta yuboring.",
       "people": "{{name}}dagi odamlarni a'zolarga moslashtirish to'xtadi. Sozlamalar → Import bo'limidan qayta urinib ko'ring."

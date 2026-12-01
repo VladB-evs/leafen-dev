@@ -231,15 +231,27 @@ func databaseContainerTrashRootDue(
 	return rootID, err == nil, err
 }
 
+// databaseContainerTrashRetentionJob says whether a deletion job is the
+// retention deletion of a source database in the trash of blocks, by its own
+// record: the request the trash admitted it with names that database's
+// trash and the source it deletes, which only the trash makes (a person's
+// deletion of such a source is refused while it waits). expiresAt is when
+// its days in the trash end; a turn before then waits for them. It was told
+// by those days instead, so a turn before their end read it as no retention
+// and went on as a person's deletion of the source, in the name of whoever
+// sent its database to the trash (2026-11-30).
 func databaseContainerTrashRetentionJob(
-	app core.App, job storedDatabaseMutationDeletion, now int64,
-) (string, bool, error) {
+	app core.App, job storedDatabaseMutationDeletion,
+) (rootBlockID string, expiresAt int64, retention bool, err error) {
 	if job.TargetKind != databaseMutationTargetSource || job.Status != databaseMutationStatusPending {
-		return "", false, nil
+		return "", 0, false, nil
 	}
-	rootBlockID := ""
-	err := app.DB().NewQuery(`
-		SELECT [[trash]].[[root_block_id]]
+	found := struct {
+		RootBlockID string `db:"root_block_id"`
+		ExpiresAt   int64  `db:"expires_at"`
+	}{}
+	err = app.DB().NewQuery(`
+		SELECT [[trash]].[[root_block_id]], [[trash]].[[expires_at]]
 		FROM {{leafen_database_container_trash}} AS [[trash]]
 		JOIN {{leafen_block_trash_tombstones}} AS [[tombstone]]
 			ON [[tombstone]].[[root_block_id]] = [[trash]].[[root_block_id]]
@@ -248,7 +260,6 @@ func databaseContainerTrashRetentionJob(
 		JOIN {{leafen_database_container_sources}} AS [[membership]]
 			ON [[membership]].[[container_id]] = [[container]].[[id]]
 		WHERE [[trash]].[[kind]] = 'source'
-			AND [[trash]].[[expires_at]] <= {:now}
 			AND [[tombstone]].[[owner_id]] = {:owner}
 			AND [[tombstone]].[[workspace_id]] = {:workspaceId}
 			AND [[tombstone]].[[page_id]] = {:pageId}
@@ -258,15 +269,18 @@ func databaseContainerTrashRetentionJob(
 				'block-trash-retention:' || [[trash]].[[root_block_id]] || ':' || [[trash]].[[container_id]]
 					|| ':' || [[membership]].[[data_source_id]]
 			)
-		LIMIT 2
+		LIMIT 1
 	`).Bind(dbx.Params{
-		"now": now, "owner": job.OwnerID, "workspaceId": job.WorkspaceID,
+		"owner": job.OwnerID, "workspaceId": job.WorkspaceID,
 		"pageId": job.PageID, "dataSourceId": job.TargetID, "requestId": job.RequestID,
-	}).Row(&rootBlockID)
+	}).One(&found)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", false, nil
+		return "", 0, false, nil
 	}
-	return rootBlockID, err == nil, err
+	if err != nil {
+		return "", 0, false, err
+	}
+	return found.RootBlockID, found.ExpiresAt, true, nil
 }
 
 func completeDatabaseContainerTrashRetentionJob(
@@ -351,38 +365,43 @@ func databaseContainerIsTrashed(app core.App, containerID string) (bool, error) 
 	return exists == 1, err
 }
 
-// databaseSourceIsTrashed reports whether a data source is in the trash:
-// its own database in the trash, or kept in its database in the trash where
-// it stands (database_source_trash_in_place.go).
+// databaseSourceIsTrashed reports whether a data source is in the trash
+// itself (dataSourceInTrashSQL).
 func databaseSourceIsTrashed(app core.App, dataSourceID string) (bool, error) {
-	var exists int
-	err := app.DB().NewQuery(`
-		SELECT EXISTS(
-			SELECT 1
-			FROM {{leafen_database_containers}} AS [[container]]
-			JOIN {{leafen_database_container_sources}} AS [[membership]]
-				ON [[membership]].[[container_id]] = [[container]].[[id]]
-			JOIN {{leafen_database_container_trash}} AS [[trash]]
-				ON [[trash]].[[container_id]] = [[container]].[[id]] AND [[trash]].[[kind]] = 'source'
-			WHERE [[container]].[[kind]] = 'source' AND [[membership]].[[source_container_id]] = ''
-				AND [[membership]].[[data_source_id]] = {:dataSourceId}
-		) OR ` + databaseSourceTrashedInPlaceSQL("{:dataSourceId}") + `
-	`).Bind(dbx.Params{"dataSourceId": dataSourceID}).Row(&exists)
-	return exists == 1, err
+	var inTrash bool
+	err := app.DB().NewQuery(`SELECT ` + dataSourceInTrashSQL("{:dataSourceId}")).
+		Bind(dbx.Params{"dataSourceId": dataSourceID}).Row(&inTrash)
+	return inTrash, err
 }
 
-// databaseSourceNotTrashedSQL holds for a data source out of the trash; see
-// databaseSourceIsTrashed. Its expression is a bound value or a qualified
-// column: an unqualified [[id]] is ambiguous inside its subqueries, whose
-// tables all have one, and fails the query.
+// dataSourceInTrashSQL is the one rule of when a data source is in the trash
+// itself, in whichever way it went there: kept in its database's trash where
+// it stands (database_source_trash_in_place.go), with its database's block in
+// the trash of blocks, or with its database deleted from its page
+// (deleted_databases.go). Its pages are in the trash with it
+// (pageInTrashSQL), and every read of one asks their life (page_life.go).
+// Its expression is a bound value or a qualified column: an unqualified
+// [[id]] is ambiguous inside its subqueries, whose tables all have one, and
+// fails the query.
+func dataSourceInTrashSQL(dataSourceExpression string) string {
+	return `(` + databaseSourceTrashedInPlaceSQL(dataSourceExpression) + ` OR NOT ` +
+		databaseSourceShownSQL(dataSourceExpression) + ` OR ` + databaseSourceDeletedSQL(dataSourceExpression) + `)`
+}
+
+// databaseSourceNotTrashedSQL holds for a data source out of the trash
+// (dataSourceInTrashSQL). A database deleted from its page counted as out of
+// it here before (2026-11-30), so its items read, opened and took changes as
+// items out of the trash, while the pages under them, its fetch and the API
+// read them in it.
 func databaseSourceNotTrashedSQL(dataSourceExpression string) string {
-	return `(NOT ` + databaseSourceTrashedInPlaceSQL(dataSourceExpression) + ` AND ` +
-		databaseSourceShownSQL(dataSourceExpression) + `)`
+	return `(NOT ` + dataSourceInTrashSQL(dataSourceExpression) + `)`
 }
 
-// databaseSourceShownSQL holds for a data source whose own database is out
-// of the trash: out of the trash itself, or kept in its database in the
-// trash where it stands, which a page shows read-only.
+// databaseSourceShownSQL holds for a data source whose own database's block
+// is out of the trash of blocks: out of the trash itself, kept in its
+// database in the trash where it stands, which a page shows read-only, or of
+// a database deleted from its page, whose sources its page's graph still
+// carries, marked (content_graph_trashed_database.go).
 func databaseSourceShownSQL(dataSourceExpression string) string {
 	return `NOT EXISTS (
 		SELECT 1

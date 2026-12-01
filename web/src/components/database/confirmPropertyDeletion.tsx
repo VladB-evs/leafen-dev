@@ -1,6 +1,7 @@
 import { i18next } from "@/i18n";
 import { confirmAction, confirmChoice } from "@/components/ConfirmActionDialog";
 import { Trash } from "@/icons/leafen";
+import { verificationPartner } from "@/lib/databaseDeletedProperties";
 import { chooseRelatedPropertyDeletion } from "@/lib/relatedPropertyDeletion";
 import { inlineDatabasePlaceholderTitle } from "../editor/databaseTitles";
 
@@ -19,19 +20,28 @@ type DeletedProperty = {
  * 삭제", chosen first, or "이 속성만 삭제", which ends the two-way sync — each
  * a card naming that database, under a bin, "삭제하기" in solid red. True
  * once the person confirms; the choice goes with the deletion
- * (lib/relatedPropertyDeletion.ts).
+ * (lib/relatedPropertyDeletion.ts). A Verification or the Owner it names,
+ * a wiki's too, says the other goes with it and asks once for both, as
+ * Notion's (seen 2026-11-30 in two tabs at two times), in words of our own.
  */
-export async function confirmPropertyDeletion({ property, database, relatedDatabase }: {
+export async function confirmPropertyDeletion({ property, database, relatedDatabase, properties = [] }: {
   property: DeletedProperty;
   /** The database's own name. */
   database: string;
   /** The name of the database a relation points to, as the reader sees it. */
   relatedDatabase?: (dataSourceId: string) => string | undefined;
+  /** The database's properties, where the other of a Verification's pair is found by its mark. */
+  properties?: readonly { id: string; name: string; verificationPair?: string }[];
 }): Promise<boolean> {
   const t = i18next.t.bind(i18next);
   const target = typeof property.config?.relationDatabaseId === "string" ? property.config.relationDatabaseId : "";
   const twoWay = property.type === "relation" && typeof property.config?.relatedPropertyId === "string"
     && Boolean(property.config.relatedPropertyId) && Boolean(target) && target !== property.dataSourceId;
+  const partner = verificationPartner(properties, property.id);
+  if (partner) {
+    return confirmAction({ message: t("tableView:deleteVerificationPairConfirm", { database, other: partner.name }),
+      confirmLabel: t("tableView:deleteVerificationPairAction"), danger: true, roomy: true });
+  }
   const message = t("tableView:deletePropertyConfirm", { database });
   if (!twoWay) {
     return confirmAction({ message, confirmLabel: t("common:actions.delete"), danger: true, roomy: true });

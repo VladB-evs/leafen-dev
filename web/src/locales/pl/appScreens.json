@@ -382,6 +382,8 @@
     "unsaved": "Niezapisane",
     "notSaved": "Nie udało się zapisać",
     "notSavedNotice": "Nie udało się zapisać pliku. Spróbuj ponownie.",
+    "printFailed": "Nie udało się wydrukować. Spróbuj ponownie.",
+    "downloadFailed": "Nie udało się pobrać pliku. Spróbuj ponownie.",
     "savedAsHwpx": "Tego pliku HWP nie udało się zapisać w całości, więc został zapisany jako HWPX.",
     "noEditor": "Nie udało się uruchomić edytora, więc dokument jest wyświetlany tylko do czytania.",
     "touch": "Na ekranie dotykowym najpierw wyświetlany tylko do czytania.",
@@ -396,10 +398,10 @@
       "item1": "Evernote — eksporty ENEX notesów",
       "item2": "Logseq — folder grafu jako ZIP",
       "item3": "SiYuan — folder danych lub eksport .sy.zip notesu",
-      "item4": "Narzędzia Markdown — eksporty Markdown z Bear, Joplin, Craft, Roam i innych"
+      "item4": "Narzędzia Markdown — skarbiec Obsidian lub eksporty Markdown z Bear, Joplin, Craft, Roam i innych"
     },
     "markdownPick": "Prześlij eksport Markdown (.zip)",
-    "markdownLead": "Wyeksportuj notatki jako Markdown (Bear: Export Notes › Markdown lub TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), spakuj folder do ZIP i wybierz go.",
+    "markdownLead": "W przypadku skarbca Obsidian spakuj folder skarbca do ZIP i wybierz go. W innych narzędziach wyeksportuj notatki jako Markdown (Bear: Eksportuj notatki › Markdown lub TextBundle; Joplin: Eksportuj › MD; Craft: Eksportuj › Markdown; Roam: Eksportuj wszystko › Markdown), spakuj folder do ZIP i wybierz go.",
     "markdownReading": "Odczytywanie notatek… {{done}} z {{total}}",
     "markdownAgain": "Ten eksport był już tu przenoszony: wejdzie tylko to, co zmieniło się od tego czasu.",
     "noMarkdown": "W tym pliku ZIP nie ma notatek Markdown (.md).",
@@ -648,6 +650,7 @@
     "notSaved": "Błąd zapisu",
     "notSavedNotice": "Nie udało się zapisać pliku. Spróbuj ponownie.",
     "printFailed": "Błąd drukowania",
+    "downloadFailed": "Nie udało się pobrać",
     "openElsewhere": "Inne pliki otwiera się z ich stron: to okno edytuje tylko plik otwarty tutaj.",
     "exportElsewhere": "Nie można stąd eksportować do innych formatów. Pobierz plik z jego strony lub wydrukuj go, aby zachować go w formacie PDF."
   },

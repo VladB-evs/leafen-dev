@@ -148,6 +148,8 @@
   "selectAllRows": "සියලු පේළි තෝරන්න",
   "moveSelectedToTrash": "කුණු කූඩයට ගෙන යන්න",
   "deletePropertyConfirm": "{{database}} වෙතින් මෙම ගුණාංගය මකන්නද? එය සෑම දසුනකින්ම අතුරුදහන් වේ.",
+  "deleteVerificationPairConfirm": "{{database}} වෙතින් මෙම ගුණාංගය මකන්නද? එහි යුගලය වන {{other}} ද එය සමඟ ඉවත් වේ.",
+  "deleteVerificationPairAction": "දෙකම මකන්න",
   "deleteRelatedPropertyBoth": "සම්බන්ධිත ගුණාංගය මකන්න",
   "deleteRelatedPropertyBothDetail": "{{database}} හි එහි සම්බන්ධ ගුණාංගයද මකා දැමේ.",
   "deleteRelatedPropertyOnly": "මෙම ගුණාංගය පමණක් මකන්න",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "එක් දත්ත සමුදායකට අවසර ඇත්තේ ID ගුණාංගයක් එකකට පමණි"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "විකිවලට ID ගුණාංගයක් තැබිය නොහැක"
   }
 }

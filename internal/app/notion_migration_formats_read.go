@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -21,7 +22,7 @@ import (
 // template's full width, small text and font; each database's page layout
 // and the title its block keeps apart from its sources' names;
 // each view's groups as set by hand (their order, which are hidden, whether
-// empty ones hide, a board's column colors), its wrap, the order people put
+// empty ones hide, a board's column colors, their counts), its wrap, the order people put
 // its rows in, its own default template and its conditions on properties
 // people deleted; each form's title, description, questions (a checkbox's
 // label among them) and who may answer; and which blocks have comments, with
@@ -90,16 +91,18 @@ type notionMigrationDatabaseFormat struct {
 }
 
 // A view's groups in order with which are hidden (nil: Notion keeps none
-// set by hand), whether empty ones hide and a board's columns are colored,
-// whether it wraps (nil: never set), and its rows in the order people put
-// them (nil: none).
+// set by hand), whether empty ones hide, a board's columns are colored and
+// they show their counts, whether it wraps (nil: never set), and its rows in
+// the order people put them (nil: none).
 type notionMigrationViewFormat struct {
 	Database string                       `json:"database"`
 	Type     string                       `json:"type"`
 	Groups   []notionMigrationGroupFormat `json:"groups"`
-	// Whether its groups with no rows hide, and a board's columns are colored.
+	// Whether its groups with no rows hide, a board's columns are colored,
+	// and its groups show their counts (notion_migration_formats_group_counts.go).
 	HideEmpty *bool    `json:"hideEmpty"`
 	Colors    *bool    `json:"colors"`
+	Counts    *bool    `json:"counts"`
 	Wrap      *bool    `json:"wrap"`
 	Rows      []string `json:"rows"`
 	// DefaultTemplate is the template the view makes its new pages from, when
@@ -208,54 +211,27 @@ func storeNotionMigrationFormat(app core.App, migrationID, workspaceID, kind, no
 
 // notionMigrationFormatsReaderScript gives the reader for a migration with
 // its key (giveNotionMigrationFormatsKey: the same one until a reading comes
-// in with it), and the reader's row as kept.
+// in with it) whole, its start line (notion_migration_formats_reader_start.go),
+// and the reader's row as kept. Both hand in at leafenURL by the time the
+// key nears its end.
 func notionMigrationFormatsReaderScript(
 	app core.App, stored storedNotionMigration, leafenURL string,
-) (string, notionMigrationFormatsKey, notionMigrationFormatsReader, error) {
+) (string, string, notionMigrationFormatsKey, notionMigrationFormatsReader, error) {
 	roots := []notionImportRoot{}
 	if err := json.Unmarshal([]byte(stored.RootsJSON), &roots); err != nil {
-		return "", notionMigrationFormatsKey{}, notionMigrationFormatsReader{}, err
+		return "", "", notionMigrationFormatsKey{}, notionMigrationFormatsReader{}, err
 	}
 	given, reader, err := giveNotionMigrationFormatsKey(app, stored)
 	if err != nil {
-		return "", given, reader, err
+		return "", "", given, reader, err
 	}
-	encode := func(value any) string {
+	encode := func(value string) string {
 		encoded, _ := json.Marshal(value)
 		return string(encoded)
 	}
-	// It hands in what it has by the time its key nears its end, in the
-	// server's clock.
-	return notionMigrationFormatsReaderCode(encode(leafenURL), encode(given.Key), roots, given.Expires), given, reader, nil
-}
-
-// notionMigrationFormatsReaderCode is the reader with where it hands in and
-// its key as the JavaScript that gives them (a string, or a name its runner
-// binds, notion_migration_formats_reader_start.go), the roots it reads from,
-// and what it hands in by: its key's end, less a margin, in the server's
-// clock.
-func notionMigrationFormatsReaderCode(endpoint, key string, roots []notionImportRoot, expires time.Time) string {
-	// The agent copies it whole, so it goes without its heading comment.
-	code := notionMigrationFormatsReaderSource
-	if start := strings.Index(code, "(async () => {"); start >= 0 {
-		code = code[start:]
-	}
-	handIn := notionMigrationFormatsReaderHandIn
-	if start := strings.Index(handIn, "  const handIn"); start >= 0 {
-		handIn = handIn[start:]
-	}
-	code = strings.Replace(code, "  /* __HAND_IN__ */\n", handIn, 1)
-	encode := func(value any) string {
-		encoded, _ := json.Marshal(value)
-		return string(encoded)
-	}
-	until := expires.Add(-notionMigrationFormatsKeyMargin).UnixMilli()
-	return strings.NewReplacer(
-		"__ENDPOINT__", endpoint,
-		"__KEY__", key,
-		"__ROOTS__", encode(roots),
-		"__UNTIL__", encode(until),
-	).Replace(code)
+	until := notionMigrationFormatsUntil(given.Expires)
+	whole := notionMigrationFormatsReaderCode(encode(leafenURL), encode(given.Key), strconv.FormatInt(until, 10), roots)
+	return whole, notionMigrationFormatsReaderStart(given.Key, leafenURL, until, roots), given, reader, nil
 }
 
 // The route reads its own body (no body limit before it): a reading too big
@@ -411,7 +387,8 @@ func takeNotionMigrationFormats(
 type leafenMCPNotionMigrationFormatsOutput struct {
 	Reader string `json:"reader"`
 	// A line that runs `reader` in the Notion tab reader_page opened, taking
-	// it from that page (notion_migration_formats_reader_start.go).
+	// it from that tab's first address or from that page, when it is Leafen's
+	// by its hash (notion_migration_formats_reader_start.go).
 	ReaderStart string `json:"reader_start"`
 	// As the reading starts, its line for the person with the address of
 	// their live view (notion_migration_stage_lines.go).
@@ -435,11 +412,11 @@ func registerMCPNotionMigrationFormatsTool(server *mcp.Server, app core.App) {
 		Name: "leafen_notion_migration_formats", Title: "Read what Notion's API doesn't give",
 		Description: "Gives the reader that reads in the person's logged-in Notion what Notion's API doesn't give a connection — " +
 			"each page's, row's and template's full width, small text and font, each database's page layout, " +
-			"each view's groups as set by hand, its wrap, the order people put its rows in, its default template and its conditions on properties people deleted (Notion's API leaves those out of the view's filter), " +
+			"each view's groups as set by hand and their counts, its wrap, the order people put its rows in, its default template and its conditions on properties people deleted (Notion's API leaves those out of the view's filter), " +
 			"and each form's title, description, questions and who may answer — " +
 			"and hands it straight to Leafen, which matches it in the migration's run (at once when the run is done already, writing its report again). " +
-			"`reader_page` is Leafen's page for it: opened in a tab of your own, its button opens Notion where the person is logged in. In that Notion tab, `reader_start` — a line of a few hundred characters, to run with your browser tool's JavaScript — " +
-			"takes the reader from Leafen's page and runs it with its key, answering once it has handed in; `reader` is the same reader whole (about 27,000 characters, with its comments), for a person to read, or to run in a Notion tab opened otherwise. " +
+			"`reader_page` is Leafen's page for it: opened in a tab of your own, its button opens Notion where the person is logged in, in a new tab, or in that same tab in a browser that opens none. In that Notion tab, `reader_start` — a line of a few hundred characters, to run with your browser tool's JavaScript — " +
+			"takes the reader Leafen's page handed the tab and runs it with its key, only when it is Leafen's own, answering once it has handed in (if it says there is no reader or not Leafen's, nothing ran: open the tab with the button again); `reader` is the same reader whole (about 27,000 characters, with its comments), for a person to read, or to run in a Notion tab opened otherwise. " +
 			"It tells Leafen how far it is as it reads; the tab goes to Leafen and back. It reads settings, and which blocks have comments (and how many of their discussions are resolved) so the run asks only those, never page text, and what it reads doesn't pass through you. " +
 			"Then this tool's `read` says what Leafen got. Until a reading comes in, it gives the same `reader` and `reader_start` and doesn't stop the one reading.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input leafenMCPNotionMigrationScanInput) (*mcp.CallToolResult, leafenMCPNotionMigrationFormatsOutput, error) {
@@ -458,12 +435,12 @@ func registerMCPNotionMigrationFormatsTool(server *mcp.Server, app core.App) {
 		if err != nil {
 			return nil, leafenMCPNotionMigrationFormatsOutput{}, failedBecause(errMCPToolFailed, err)
 		}
-		script, given, reader, err := notionMigrationFormatsReaderScript(app, stored, endpoint)
+		script, start, given, reader, err := notionMigrationFormatsReaderScript(app, stored, endpoint)
 		if err != nil {
 			return nil, leafenMCPNotionMigrationFormatsOutput{}, failedBecause(errMCPToolFailed, err)
 		}
 		output := notionMigrationFormatsToolOutput(script, given, reader, personLocation(app, authority.owner()))
-		output.ReaderStart = notionMigrationFormatsReaderStart(given.Key)
+		output.ReaderStart = start
 		output.Link, output.ReaderPage = notionMigrationLiveLink(app, authority, workspace.WorkspaceID), endpoint+"/reading?h="+notionMigrationFormatsKeyHash(given.Key)
 		language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
 		if strings.Contains(output.Next, notionMigrationLiveWords) {

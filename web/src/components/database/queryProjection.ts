@@ -342,11 +342,24 @@ function orderViewProperties(
   props: DbProperty[],
   view: DbView,
   bounds: QueryBounds,
+  order = view.config?.propertyOrder,
 ): DbProperty[] {
   admitQueryProperties(props, { config: boundedQueryConfig(view.config, bounds) }, bounds);
-  return orderSharedViewProperties(props, view.config?.propertyOrder);
+  return orderSharedViewProperties(props, order);
 }
 
+/**
+ * The properties a view shows, in the view's one order (viewPropertyOrder.ts,
+ * as its "속성 표시 여부" panel lists them), its title where that order puts
+ * it: a list or a table brought from Notion shows the values listed before
+ * its title before it, as Notion's (seen 2026-11-30, a list "태그 · 메모 ·
+ * 이름" and a table "태그 · 이름 · 메모" moved in through the API), while a
+ * board's and a gallery's cards draw their title on top themselves, as
+ * Notion's do whatever the order. An older imported view that keeps no order
+ * of its own lists its shown properties in Notion's order, its title ahead of
+ * them. A timeline's bars show their title unless it was hidden
+ * (viewTitleFree).
+ */
 export function visibleViewProperties(
   props: DbProperty[],
   view: DbView,
@@ -360,25 +373,10 @@ export function visibleViewProperties(
       : undefined;
   const visible = view.config?.visibleProperties ?? legacyImportedGalleryAllowlist;
   const hidden = new Set(view.config?.hiddenProperties ?? []);
-  if (visible && isImportedNotionViewConfig(view)) {
-    const visibleIds = new Set(visible);
-    const byId = new Map(props.map((prop) => [prop.id, prop]));
-    const orderedVisible: DbProperty[] = [];
-    for (const id of visible) {
-      const prop = byId.get(id);
-      if (prop) orderedVisible.push(prop);
-    }
-    const seen = new Set(orderedVisible.map((prop) => prop.id));
-    for (const prop of orderViewProperties(props, view, bounds)) {
-      if ((prop.type === "title" || visibleIds.has(prop.id)) && !seen.has(prop.id)) {
-        orderedVisible.push(prop);
-        seen.add(prop.id);
-      }
-    }
-    return withTitlePropertyFirst(orderedVisible);
-  }
-  // A timeline's bars show their title unless it was hidden (viewTitleFree).
-  return orderViewProperties(props, view, bounds).filter((prop) => {
+  const importedOrder = visible && isImportedNotionViewConfig(view)
+    ? [...props.filter((prop) => prop.type === "title").map((prop) => prop.id), ...visible]
+    : undefined;
+  return orderViewProperties(props, view, bounds, view.config?.propertyOrder ?? importedOrder).filter((prop) => {
     if (prop.type === "title") return view.type !== "timeline" || !hidden.has(prop.id);
     return visible ? visible.includes(prop.id) : !hidden.has(prop.id);
   });
@@ -389,12 +387,6 @@ function isImportedNotionViewConfig(view: DbView) {
     typeof view.config?.notionViewId === "string" ||
     Array.isArray(view.config?.notionPropertySettings)
   );
-}
-
-function withTitlePropertyFirst(props: DbProperty[]): DbProperty[] {
-  const title = props.find((prop) => prop.type === "title");
-  if (!title || props[0]?.id === title.id) return props;
-  return [title, ...props.filter((prop) => prop.id !== title.id)];
 }
 
 export function asText(

@@ -9,8 +9,6 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-const blockMoveMaxBodyBytes = 4096
-
 var (
 	errBlockMoveInvalid         = &blockMoveFailure{code: errorCodeBlockMoveInvalid}
 	errBlockMoveNotFound        = &blockMoveFailure{code: errorCodeBlockMoveNotFound}
@@ -45,6 +43,15 @@ func startBlockMove(event *core.RequestEvent) error {
 		return blockMoveError(event, errBlockMoveInvalid, "bind")
 	}
 	input.RequestID = strings.TrimSpace(input.RequestID)
+	// A move too large for one request is the request its parts make (block_move_parts.go).
+	if input.Parts != 0 {
+		defer forgetBlockMoveParts(event.App, user.Id, input.RequestID)
+		whole, err := blockMoveInputOfParts(event.App, user.Id, sourcePageID, blockID, input)
+		if err != nil {
+			return blockMoveError(event, err, "parts")
+		}
+		input = whole
+	}
 	// The body's pages and blocks are taken by the IDs an address names, a
 	// UUID without its dashes as with them, as the path's are
 	// (native_api_id_aliases.go): an agent copying a block an <unknown> line
@@ -53,6 +60,9 @@ func startBlockMove(event *core.RequestEvent) error {
 	input.Operation = strings.TrimSpace(input.Operation)
 	input.PlaceAfter = nativeIDWithDashes(strings.TrimSpace(input.PlaceAfter))
 	input.PlaceParent = nativeIDWithDashes(strings.TrimSpace(input.PlaceParent))
+	if !normalizeBlockMoveFollowing(&input) {
+		return blockMoveError(event, errBlockMoveInvalid, "validate")
+	}
 	if sourcePageID == "" || blockID == "" || input.RequestID == "" ||
 		input.DestinationPageID == "" ||
 		len([]rune(input.RequestID)) > maxBlockMoveRequestIDRunes ||
@@ -62,13 +72,15 @@ func startBlockMove(event *core.RequestEvent) error {
 		len(input.PlaceAfter) > maxGraphIdentifierLength || len(input.PlaceParent) > maxGraphIdentifierLength {
 		return blockMoveError(event, errBlockMoveInvalid, "validate")
 	}
-	if err := refuseBlockLeavingPage(event.App, user.Id, blockID, sourcePageID, input.DestinationPageID, input.Operation); err != nil {
+	// Into a database's rows, a block goes as a page moved into it does (block_move_rows.go).
+	leaving := append([]string{blockID}, input.FollowingBlockIDs...)[:blockMoveLeavingChecks(input)]
+	if err := refuseBlocksLeavingPage(event.App, user.Id, leaving, sourcePageID, input.DestinationPageID, input.Operation); err != nil {
 		return blockMoveError(event, err, "full-access")
 	}
 	if err := refuseBlocksToReadOnlyPage(event.App, user.Id, input.DestinationPageID); err != nil {
 		return blockMoveError(event, err, "destination")
 	}
-	admission, err := admitBlockMove(event.App, user.Id, sourcePageID, blockID, input)
+	admission, err := admitBlockMoveOrRowsBack(event.App, user.Id, sourcePageID, blockID, input)
 	if err != nil {
 		return blockMoveError(event, err, "admit")
 	}
@@ -120,8 +132,14 @@ func blockMoveError(event *core.RequestEvent, err error, stage string) error {
 		return storageError
 	}
 	status, code, message, refused := blockMoveRefusal(err)
+	// Blocks refused by the database they go into as its rows say why, as a page moved into it does (block_move_rows.go).
+	requestError := &graphRequestError{}
 	switch {
 	case refused:
+	case errors.As(err, &requestError):
+		status, code, message = requestError.status, requestError.code, requestError.message
+	case refusedWithReason(err):
+		status, code, message = refusalAnswer(event, status, code, message, err)
 	case isPermissionDenied(err):
 		status, code, message = http.StatusNotFound,
 			errorCodeBlockMoveNotFound, "Block move or copy job not found."
@@ -151,6 +169,8 @@ func blockMoveRefusal(err error) (status int, code, message string, refused bool
 		return http.StatusConflict, errorCodeBlockMoveRequestIDReused, "This request ID was used for a different block operation.", true
 	case errors.Is(err, errBlockMoveConflict):
 		return http.StatusConflict, errorCodeBlockMoveConflict, "Blocks can't be moved or copied between these pages.", true
+	case errors.Is(err, errBlockMovePartsMissing):
+		return http.StatusConflict, errorCodeBlockMovePartsMissing, "Some of this move's parts are not here: send its parts again, then the move.", true
 	case errors.Is(err, errBlockMoveNeedsFullAccess):
 		return http.StatusForbidden, errorCodePermissionDenied, "Moving blocks to another page takes full access to the page they leave.", true
 	case errors.Is(err, errBlockMoveToReadOnlyPage):

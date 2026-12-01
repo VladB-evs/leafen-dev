@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "ארגז כלים לייבוא",
-    "description": "העברת מרחבים והערות מכלים אחרים אל Leafen דרך תוכנית המעבר והדוח שלה: Confluence, Evernote, Logseq, SiYuan וייצוא Markdown.",
+    "description": "מעביר מרחבים והערות מכלים אחרים אל Leafen דרך תוכנית המעבר והדוח שלה: Confluence, Evernote, Logseq, SiYuan, כספות Obsidian וייצואי Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "כלי Markdown",
-          "description": "ייצוא מרקדאון מבייר, ג'ופלין, קראפט או רואם"
+          "description": "כספת Obsidian, או ייצוא Markdown מ-Bear, Joplin, Craft או Roam"
         }
       }
     },

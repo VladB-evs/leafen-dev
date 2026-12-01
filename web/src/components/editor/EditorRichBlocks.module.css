@@ -78,13 +78,22 @@
 .blockRow[data-type="callout"] > .blockBody {
   --callout-icon-top: 7.5px;
 }
-.blockRow[data-type="callout"] > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > * > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"])) {
+.blockRow[data-type="callout"]
+  > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > *
+    > :global(.node-nativeBlock):first-child > * > .blockGroup
+    > .blockRow:is([data-type="heading_1"], [data-type="toggle_heading_1"])) {
   --callout-icon-top: 17px;
 }
-.blockRow[data-type="callout"] > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > * > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_2"], [data-type="toggle_heading_2"])) {
+.blockRow[data-type="callout"]
+  > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > *
+    > :global(.node-nativeBlock):first-child > * > .blockGroup
+    > .blockRow:is([data-type="heading_2"], [data-type="toggle_heading_2"])) {
   --callout-icon-top: 13px;
 }
-.blockRow[data-type="callout"] > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > * > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"])) {
+.blockRow[data-type="callout"]
+  > .blockBody:has(> * > * > :global(.node-nativeChildren) > .calloutChildren > * > *
+    > :global(.node-nativeBlock):first-child > * > .blockGroup
+    > .blockRow:is([data-type="heading_3"], [data-type="toggle_heading_3"])) {
   --callout-icon-top: 10.5px;
 }
 /* Each looks at its own icon and lines, not those of a callout inside it
@@ -99,11 +108,16 @@
 /* Its first line, beside its icon, shows no handle of its own; hovered, the
    callout's shows, as Notion's (seen 2026-11-05: here it covered the icon,
    whose press then chose the line instead of opening the icon picker). */
-.blockRow[data-type="callout"] > .blockBody > * > * > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren) > .calloutChildren > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow > .gutter {
+.blockRow[data-type="callout"] > .blockBody > * > *
+  > :global(.node-nativeWidget):has(> * > .callout[data-icon-only="true"]) ~ :global(.node-nativeChildren)
+  > .calloutChildren > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow > .gutter {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .blockRow[data-type="callout"] > .gutter:has(~ .blockBody > * > * > :global(.node-nativeWidget) > * > .callout[data-icon-only="true"]):has(~ .blockBody > * > * > :global(.node-nativeChildren) > .calloutChildren > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:hover) {
+  .blockRow[data-type="callout"]
+    > .gutter:has(~ .blockBody > * > * > :global(.node-nativeWidget) > *
+      > .callout[data-icon-only="true"]):has(~ .blockBody > * > * > :global(.node-nativeChildren) > .calloutChildren
+      > div > div > :global(.node-nativeBlock):first-child > * > .blockGroup > .blockRow:hover) {
     opacity: 1;
     pointer-events: auto;
   }

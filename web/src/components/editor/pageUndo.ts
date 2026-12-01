@@ -125,8 +125,29 @@ export function listenForPageChoose(pageId: string, listener: (ids: readonly str
   return () => document.removeEventListener(pageChooseEvent, heard);
 }
 
-/** Runs undo for the page's requests while listening: whether it took the step, or when the step it took began. */
-export function listenForPageUndo(pageId: string, undo: (forward: boolean) => boolean | Promise<void>) {
+const pageUndoHeldEvent = "leafen:page-undo-held";
+type PageUndoHeld = { pageId: string; held: boolean };
+
+/**
+ * Whether the page's history holds a step "실행 취소" would take back now. The
+ * page menu's "더 보기 › 실행 취소" is there only then, for whoever may edit
+ * the page — its owner, a member or a guest given edit — as Notion's (seen
+ * 2026-12-01 in Chrome at 1440, two tabs at different times each, on a
+ * database's "⋯": none on opening, there once a cell was typed in, gone once
+ * it had taken the letter back; never for a guest given view).
+ */
+export function pageHoldsUndo(pageId: string) {
+  const detail: PageUndoHeld = { pageId, held: false };
+  document.dispatchEvent(new CustomEvent<PageUndoHeld>(pageUndoHeldEvent, { detail }));
+  return detail.held;
+}
+
+/**
+ * Runs undo for the page's requests while listening: whether it took the
+ * step, or when the step it took began; `holds` says whether it has a step
+ * to take back (pageHoldsUndo).
+ */
+export function listenForPageUndo(pageId: string, undo: (forward: boolean) => boolean | Promise<void>, holds: () => boolean) {
   const listener = (event: Event) => {
     const detail = (event as CustomEvent<PageUndoDetail>).detail;
     if (!detail || detail.handled || detail.pageId !== pageId) return;
@@ -134,6 +155,11 @@ export function listenForPageUndo(pageId: string, undo: (forward: boolean) => bo
     detail.handled = taken !== false;
     if (taken instanceof Promise) detail.begun = taken;
   };
+  const asked = (event: Event) => {
+    const detail = (event as CustomEvent<PageUndoHeld>).detail;
+    if (detail && !detail.held && detail.pageId === pageId) detail.held = holds();
+  };
   document.addEventListener(pageUndoEvent, listener);
-  return () => document.removeEventListener(pageUndoEvent, listener);
+  document.addEventListener(pageUndoHeldEvent, asked);
+  return () => { document.removeEventListener(pageUndoEvent, listener); document.removeEventListener(pageUndoHeldEvent, asked); };
 }

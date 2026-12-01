@@ -111,6 +111,11 @@ func runDatabaseRowFollowerFanouts(ctx context.Context, app core.App, now time.T
 			continue
 		}
 		failures = append(failures, err)
+		// A store busy or unavailable is no attempt: this fanout and the rest
+		// stay as they were for the runner's turn after its wait (jobs_settle.go).
+		if storePassing(err) {
+			break
+		}
 		delay := min(time.Second<<min(fanout.Attempts, 10), databaseRowFanoutMaxRetryDelay)
 		if _, retryErr := app.DB().NewQuery(`
 			UPDATE {{leafen_database_row_notification_fanouts}}

@@ -9,7 +9,8 @@ import styles from "./ImportDialog.module.css";
 import { NotionAgentHandoff } from "./NotionAgentHandoffButton";
 import { NotionFailureLine } from "./NotionFailureLine";
 import own from "./NotionImportAgentFirst.module.css";
-import type { NotionImportController } from "./useNotionImportController";
+import { keepNotionTokenStepOnTheWayBack } from "./notionTokenStepReturn";
+import type { NotionImportArrival, NotionImportController } from "./useNotionImportController";
 
 /**
  * Where the Notion window's connection step stands, each with one thing to
@@ -26,11 +27,13 @@ import type { NotionImportController } from "./useNotionImportController";
  */
 export type NotionEntryPhase = "start" | "token" | "saved";
 
-export function NotionImportAgentFirst({ controller, phase, byAgent, session, workspaceId, tokenPageUrl, onHanded }: {
+export function NotionImportAgentFirst({ controller, phase, byAgent, tokenArrival, session, workspaceId, tokenPageUrl, onHanded }: {
   controller: NotionImportController;
   phase: NotionEntryPhase;
   /** The agent's way, not the person's by hand. */
   byAgent: boolean;
+  /** How the token's step was come to, which its way back from Notion's token page opens it by again. */
+  tokenArrival: Exclude<NotionImportArrival, "">;
   session: Session;
   workspaceId: string;
   /** Notion's page for making a connection's token, as the guide's first scene opens it. */
@@ -89,7 +92,9 @@ export function NotionImportAgentFirst({ controller, phase, byAgent, session, wo
       <div className={styles.notionForm} data-notion-steps>
         <div className={styles.tokenIntro}>
           <strong>{t("notionSteps.title")}</strong>
-          <a className={styles.tokenPageLink} href={tokenPageUrl} target="_blank" rel="noopener noreferrer" data-notion-token-page>
+          {/* Opened in this same tab by a browser that gives no new one, the way back opens this step again. */}
+          <a className={styles.tokenPageLink} href={tokenPageUrl} target="_blank" rel="noopener noreferrer" data-notion-token-page
+            onClick={() => keepNotionTokenStepOnTheWayBack(tokenArrival)}>
             {t("openTokenPage")}
           </a>
         </div>

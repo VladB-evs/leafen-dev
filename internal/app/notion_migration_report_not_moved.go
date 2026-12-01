@@ -35,7 +35,7 @@ func renderNotionMigrationReportNotMoved(
 		line("- "+text["toolLoss"], loss.What, loss.Count, cmpOr(loss.Why, "—"))
 	}
 	writeNotionMigrationReportGroups(line, language, 0, notionMigrationReportFileGroups(details, text))
-	missedComments, saidComments := notionMigrationReportCommentLines(language, text, report, origin.Tool, details.Resolved)
+	missedComments, saidComments := notionMigrationReportCommentLines(language, text, report, origin.Tool, details.Resolved, details.PageThreads)
 	for _, comment := range missedComments {
 		line("- %s", comment)
 	}
@@ -44,6 +44,9 @@ func renderNotionMigrationReportNotMoved(
 	}
 	if report.ChangedMeanwhile > 0 {
 		line("- "+text["changedMeanwhile"], report.ChangedMeanwhile)
+	}
+	if left := details.AfterScan; len(left) > 0 {
+		line("- "+text["afterScan"], len(left), notionMigrationAfterScanNames(left, text))
 	}
 	// What the list by page names, or a property the plan kept as text, is
 	// said there, once (2026-11-07); unreadable comments the run says itself.

@@ -13,7 +13,7 @@ import { createNativePageTextChains, type NativePageTextChains } from "./nativeP
 import { isPageBusyRefusal } from "./pageBusy";
 import { formattedOutboxEntry, keptOutboxEntry } from "./nativeOutboxEntryFormat";
 import { answerWaitMs } from "./serverAnswers";
-import { createKeepsOnTheirWay, createNativeLaneAnswers, keepUnansweredWith, type NativeLaneAnswers } from "./nativeLaneKeeping";
+import { createKeepsOnTheirWay, createNativeLaneAnswers, keepUnansweredWith, laneAnswerReached, type NativeLaneAnswers } from "./nativeLaneKeeping";
 import { createNativeLaneSending, MAX_LANE_STEPS } from "./nativeLaneSending";
 
 export { createNativeLaneAnswers, type NativeLaneAnswers } from "./nativeLaneKeeping";
@@ -220,7 +220,7 @@ export function createNativePageMutationOutbox<TResult>(options: {
   validateBounds(options.bounds);
   const texts = options.texts ?? createNativePageTextChains<TResult>();
   const answers = options.answers ?? createNativeLaneAnswers();
-  const keepsOnTheirWay = createKeepsOnTheirWay<NativePageMutationReceipt>();
+  const keepsOnTheirWay = createKeepsOnTheirWay<NativePageMutationReceipt>((receipt) => options.outbox.settle(receipt, "committed"));
   const sendGraph = options.sendGraph ?? (() => Promise.reject(new Error("Graph mutations have no transport.")));
   const sendMetadata = options.sendMetadata ?? (() => Promise.reject(new Error("Page settings changes have no transport.")));
   const sendPageCreation = options.sendPageCreation ?? (() => Promise.reject(new Error("Page creations have no transport.")));
@@ -280,7 +280,7 @@ export function createNativePageMutationOutbox<TResult>(options: {
   async function publishStep(target: string | null, signal?: AbortSignal, afterSeq: number | null = null, taken?: AbortSignal, targetGoing = false) {
     // A store another tab keeps past the wait leaves the entry, which the
     // server takes again by its mutation: what it answered still stands.
-    const settled = (receipt: NativePageMutationReceipt) => options.outbox.settle(receipt, "committed").catch(() => false);
+    const settled = (receipt: NativePageMutationReceipt) => keepsOnTheirWay.drop(receipt).catch(() => false);
     let committed = 0;
     let refused = 0;
     let unsettled = false;
@@ -328,7 +328,7 @@ export function createNativePageMutationOutbox<TResult>(options: {
         if (answered) {
           unsettled ||= !(await settled(item.receipt)) && !(ownTarget && targetGoing);
           if (ownTarget) {
-            reached = { result: answered.result, state: "committed" };
+            reached = laneAnswerReached(answered);
             break;
           }
           continue;
@@ -358,13 +358,11 @@ export function createNativePageMutationOutbox<TResult>(options: {
           }
           unsettled ||= !(await settled(item.receipt)) && !(ownTarget && targetGoing);
           if (entry.kind === "graph") graphLane({ kind: "answered", mutationId: entry.mutationId, pageId: entry.pageId, refused: true });
-          // The writer hears its own refusal as an error.
-          if (ownTarget) {
-            reached = { error, state: "rejected" };
-            break;
-          }
+          // The writer hears its own refusal as an error, and so does one here awaiting it (NativeLaneAnswers): none sends it again.
+          const awaited = answers.refuse(item.entry.entryKey, error);
+          if (ownTarget) { reached = { error, state: "rejected" }; break; }
           refused += 1;
-          tell({ error, kind: "rejected", pageId: entry.pageId, written: value });
+          if (!awaited) tell({ error, kind: "rejected", pageId: entry.pageId, written: value });
           continue;
         }
         answers.remember(item.entry.entryKey, result);
@@ -441,7 +439,7 @@ export function createNativePageMutationOutbox<TResult>(options: {
 
   // An outbox entry keeps its place when written again under its key; one a
   // turn answered before or while it was kept waits for nothing (keepUnansweredWith).
-  const keepUnanswered = keepUnansweredWith<NativePageMutationReceipt>(answers);
+  const keepUnanswered = keepUnansweredWith<NativePageMutationReceipt>(answers, keepsOnTheirWay.drop);
   // As validated: its words, typing, page kind and database start only where it has them.
   const keepGraphEntry = (validated: NativeGraphMutation) => keepInFormat(`native-graph:${validated.mutationId}`, {
     ...validated,
@@ -501,11 +499,11 @@ export function createNativePageMutationOutbox<TResult>(options: {
         // One unanswered within the wait stays kept, as any change just made,
         // and the page's next texts don't wait behind it.
         const went = await texts.send(validated, (text) => answeredInTime((bounded) => options.send(text, bounded)), true);
-        await options.outbox.settle(receipt, "committed");
+        await keepsOnTheirWay.drop(receipt);
         return went ? { result: went.result, state: "committed" } : { state: "superseded" };
       } catch (error) {
         if (waitsForServer(error)) return { error, state: "deferred" };
-        await options.outbox.settle(receipt, "committed").catch(() => false);
+        await keepsOnTheirWay.drop(receipt).catch(() => false);
         throw error;
       }
     },
@@ -536,9 +534,9 @@ export function createNativePageMutationOutbox<TResult>(options: {
      * has them on the device to send; admitAndSendGraph with the same
      * mutation later keeps them in the same place and sends them.
      */
-    async keepGraph(input: NativeGraphMutation): Promise<boolean> {
+    async keepGraph(input: NativeGraphMutation, writer = false): Promise<boolean> {
       const validated = validateGraphMutation(input, options.bounds);
-      return keepUnanswered(`native-graph:${validated.mutationId}`, () => keepGraphEntry(validated));
+      return keepUnanswered(`native-graph:${validated.mutationId}`, () => keepGraphEntry(validated), writer);
     },
 
     /**
@@ -554,9 +552,9 @@ export function createNativePageMutationOutbox<TResult>(options: {
     },
 
     /** Keeps a page's settings change as it is made, as keepGraph. */
-    async keepMetadata(input: NativeMetadataMutation): Promise<boolean> {
+    async keepMetadata(input: NativeMetadataMutation, writer = false): Promise<boolean> {
       const validated = validateMetadataMutation(input, options.bounds);
-      return keepUnanswered(`native-metadata:${validated.mutationId}`, () => keepMetadataEntry(validated));
+      return keepUnanswered(`native-metadata:${validated.mutationId}`, () => keepMetadataEntry(validated), writer);
     },
 
     /**
@@ -574,9 +572,9 @@ export function createNativePageMutationOutbox<TResult>(options: {
      * Keeps a page made here before it opens, so the changes made in it are
      * kept behind it; admitAndSendPageCreation then sends it in turn.
      */
-    async keepPageCreation(input: NativePageCreation): Promise<boolean> {
+    async keepPageCreation(input: NativePageCreation, writer = false): Promise<boolean> {
       const validated = validatePageCreation(input, options.bounds);
-      return keepUnanswered(`native-page-create:${validated.mutationId}`, () => keepPageCreationEntry(validated));
+      return keepUnanswered(`native-page-create:${validated.mutationId}`, () => keepPageCreationEntry(validated), writer);
     },
 
     /** Sends a page made here after every older change kept, as a structure change. */

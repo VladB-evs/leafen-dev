@@ -485,7 +485,8 @@ export function withCurrentMentionName<T extends { mention?: string; userId?: st
  * by the page it is published on (public_content_mentions.go); any other as
  * withCurrentMentionName reads it.
  */
-export function withCurrentPublishedMentionName<T extends { mention?: string; userId?: string; pageId?: string; blockId?: string; databaseId?: string; text?: string; unavailable?: boolean }>(span: T): T {
+export function withCurrentPublishedMentionName<T extends { mention?: string; userId?: string; pageId?: string; blockId?: string;
+  databaseId?: string; text?: string; unavailable?: boolean }>(span: T): T {
   return span.mention === "page" && span.blockId ? span : withCurrentMentionName(span);
 }
 

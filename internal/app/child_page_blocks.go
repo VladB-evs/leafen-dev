@@ -407,31 +407,15 @@ func (plan childPageBlockPlan) finish(
 	app core.App, actorID string, authorization pageAuthorization, doc *crdt.Doc, mutationID string,
 ) (childPageBlockJobs, error) {
 	jobs := childPageBlockJobs{wikiLinks: plan.wikiLinks}
-	for _, id := range plan.unmade {
-		move, err := restoreChildPageConversion(app, actorID, authorization.Page.Id, id, mutationID)
-		if err != nil {
-			return jobs, err
-		}
-		if move != "" {
-			jobs.moves = append(jobs.moves, move)
-		}
+	// Every page's trash before any body goes back to its line (restoreChildPageConversions).
+	returns, err := restoreChildPageConversions(app, actorID, authorization.Page.Id, plan.unmade, mutationID, func() error {
+		return plan.trashPages(app, actorID, authorization, mutationID)
+	})
+	if err != nil {
+		return jobs, err
 	}
-	for _, id := range plan.restore {
-		if err := setChildPageTrash(app, actorID, id, false, mutationID); err != nil {
-			return jobs, err
-		}
-	}
+	jobs.moves = append(jobs.moves, returns...)
 	ownerID, workspaceID := authorization.Workspace.OwnerID, authorization.Workspace.WorkspaceID
-	for _, trashed := range plan.trash {
-		if err := setChildPageTrash(app, actorID, trashed.pageID, true, mutationID); err != nil {
-			return jobs, err
-		}
-		if err := rememberChildPageBlockPlace(
-			app, trashed.pageID, workspaceID, authorization.Page.Id, trashed.containerID, trashed.afterID,
-		); err != nil {
-			return jobs, err
-		}
-	}
 	for _, copied := range plan.copies {
 		admitted, err := admitChildPageBlockCopy(app, actorID, authorization.Page.Id, copied.placeholderID, copied.pageID,
 			"page-block-copy:"+childPageBlockDigest(mutationID, copied.placeholderID), "")

@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Arbetsytan för den här inbjudan har raderats.",
   "invitationMemberAddsStopped": "Den här servern tillåter inte att arbetsytor lägger till medlemmar just nu, så den här inbjudan kan inte användas. Kontakta serverns administratör.",
   "sessionEnded": "Din inloggning har gått ut eller avslutats. Logga in igen för att komma tillbaka till där du var.",
+  "sessionEndedDataChanged": "Serverns data har ändrats: den återställdes från en säkerhetskopia eller ersattes av en annan servers, och din inloggning avslutades med den. Logga in igen för att fortsätta.",
   "passwordWait_one": "För många felaktiga lösenord. Försök igen om {{count}} minut, eller logga in med en kod från en inloggad enhet.",
   "passwordWait_other": "För många felaktiga lösenord. Försök igen om {{count}} minuter, eller logga in med en kod från en inloggad enhet.",
   "passwordWaitReason": "För många felaktiga lösenord, så inloggning med lösenord är pausad en stund.",
@@ -123,6 +124,14 @@
     "notAllowed": "Det går inte att ansluta appar till den här arbetsytan eller de valda sidorna.",
     "approveFailed": "Det gick inte att tillåta anslutningen. Försök igen."
   },
+  "consentOrigin": {
+    "returnsTo": "När du tillåter det går den tillbaka till <host>{{host}}</host>.",
+    "returnsHere": "När du tillåter det går den tillbaka till ett program på datorn som startade anslutningen (<host>{{host}}</host>).",
+    "selfNamed": "Namnet är det appen har gett sig själv och är därför inte verifierat.",
+    "trustAddress": "Jag känner till den här adressen och litar på den",
+    "publishedBy": "Namnet kontrolleras mot det som <host>{{host}}</host> publicerar.",
+    "serverNamed": "Administratören för den här servern har konfigurerat den här appen."
+  },
   "mcpConsent": {
     "loadFailed": "Det gick inte att läsa in anslutningsbegäran. Anslut igen från din MCP-klient.",
     "moreWorkspacesFailed": "Det gick inte att läsa in fler arbetsytor. Försök igen.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Koden har gått ut.",
   "agentSignInDeclined": "Inloggningen avvisades i agenten.",
   "agentSignInNewCode": "Få en ny kod",
+  "agentSignInNumberTitle": "Ange numret från din agent",
+  "agentSignInNumberBody": "Din agent godkände den här inloggningen och fick ett sexsiffrigt nummer. Ange det här så loggas den här webbläsaren in.",
+  "agentSignInNumberBodyApp": "Din agent godkände den här inloggningen och fick ett sexsiffrigt nummer. Ange det här så loggas den här appen in.",
+  "agentSignInNumberLabel": "Nummer",
+  "agentSignInNumberWaiting_one": "Ange det inom {{count}} minut.",
+  "agentSignInNumberWaiting_other": "Ange det inom {{count}} minuter.",
+  "agentSignInNumberWrong_one": "Det är inte numret som din agent fick. {{count}} försök kvar.",
+  "agentSignInNumberWrong_other": "Det är inte numret som din agent fick. {{count}} försök kvar.",
+  "agentSignInNumberEnded": "Ett fel nummer angavs fem gånger. Hämta en ny kod och skicka den igen.",
   "deviceFirstHint": "Hämta en kod på en inloggad enhet: sidofältet → arbetsytans namn → Lägg till en enhet.",
   "administratorCodeHint": "Om du är administratör och ingen enhet är inloggad och ingen agent är ansluten hämtar du en engångskod från servern.",
   "serverLogCodeHow": "Visa hur",

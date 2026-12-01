@@ -90,6 +90,9 @@ function sourcePathPage(source: RowPathSource, row: DatabaseRowPageRow, database
 /** The page's stored title and the spans spelling it, for its piece to draw their custom emoji. */
 type RowSpelledTitle = { title: string; titleSpans?: readonly TextSpan[] };
 
+/** The page's verification as read, none while it isn't (PageNameVerifiedMark). */
+type RowPathVerification = { verifiedAt?: string | null; verificationExpiresAt?: string | null } | null;
+
 /**
  * A database page drawn here as its path's piece, under the piece the
  * server named above it, else its source's piece while its database holds
@@ -97,10 +100,12 @@ type RowSpelledTitle = { title: string; titleSpans?: readonly TextSpan[] };
  * page holding its database; and its inline database's and source's
  * pieces. While the workspace's pages are here it names itself so for the
  * pages under it (pagePathPieces.ts rememberDrawnRowPiece), each time its
- * name, its mark or its place changes.
+ * name, its mark or its place changes — its verification too, once read
+ * (`verified`), for the mark after its name in their paths.
  */
-function useRowPathPiece({ database, pages, row, spelled, title, untitled, workspaceId }: {
-  database?: RowPathDatabase; pages?: readonly Page[]; row: DatabaseRowPageRow; spelled?: RowSpelledTitle; title: string; untitled?: string; workspaceId: string;
+function useRowPathPiece({ database, pages, row, spelled, title, untitled, verified, workspaceId }: {
+  database?: RowPathDatabase; pages?: readonly Page[]; row: DatabaseRowPageRow; spelled?: RowSpelledTitle; title: string; untitled?: string;
+  verified?: RowPathVerification; workspaceId: string;
 }) {
   const databasePage = useMemo(() => database ? databasePathPage(database, row, workspaceId) : null, [database, row, workspaceId]);
   const sourcePage = useMemo(() => database?.several && database.source && databasePage
@@ -116,12 +121,14 @@ function useRowPathPiece({ database, pages, row, spelled, title, untitled, works
   const spelledTitle = spelled?.titleSpans?.length && titleWithClosedMentions(spelled.title, spelled.titleSpans) === title
     ? JSON.stringify({ title: spelled.title, titleSpans: spelled.titleSpans }) : "";
   // While its title is blank — its field emptied as it is typed in too — it goes by its database's name for its untitled pages, as its title's place does (untitledRowPageName).
+  const verifiedAt = verified ? verified.verifiedAt ?? "" : undefined, verificationExpiresAt = verified?.verificationExpiresAt ?? "";
   const page = useMemo(() => ({
     ...rowPathPage(row, title, workspaceId),
     ...(spelledTitle ? JSON.parse(spelledTitle) as { title: string; titleSpans: TextSpan[] } : {}),
     ...(named ? { parentId: named } : overPage ? { parentId: overPage.id } : above ? { parentId: above } : {}),
     ...(untitled ? { untitledName: untitled } : {}),
-  }), [above, named, overPage, row, spelledTitle, title, untitled, workspaceId]);
+    ...(verifiedAt !== undefined ? { verifiedAt, verificationExpiresAt } : {}),
+  }), [above, named, overPage, row, spelledTitle, title, untitled, verifiedAt, verificationExpiresAt, workspaceId]);
   const listed = Boolean(pages), databaseHref = database?.href, sourceHref = database?.source?.href;
   useEffect(() => {
     if (!listed) return;
@@ -146,7 +153,8 @@ function subscribeServerAway(listener: () => void) {
  * path through it once it shows whole — opened so from a center peek, or
  * from the side peek it opens in (pagePeek.ts hrefOfPageMadeIn).
  */
-export function RowPathPiece(props: { database?: RowPathDatabase; row: DatabaseRowPageRow; spelled?: RowSpelledTitle; title: string; untitled?: string; workspaceId: string }) {
+export function RowPathPiece(props: { database?: RowPathDatabase; row: DatabaseRowPageRow; spelled?: RowSpelledTitle; title: string; untitled?: string;
+  verified?: RowPathVerification; workspaceId: string }) {
   const pages = useProductPages()?.pages;
   // The paths read meanwhile place it again.
   usePagePathsAbove(NO_PAGES);
@@ -175,7 +183,7 @@ export function RowPathPiece(props: { database?: RowPathDatabase; row: DatabaseR
  * page is among them nor the server names a piece above, it offers the way
  * back instead.
  */
-export function RowPagePath({ alone, currentOnly, database, fallback, onReturn, rename, row, spelled, title, trailing, untitled, workspaceId }: {
+export function RowPagePath({ alone, currentOnly, database, fallback, onReturn, rename, row, spelled, title, trailing, untitled, verified, workspaceId }: {
   /**
    * One of the page's own databases opened alone (RowPageDatabaseAlone):
    * the path's last piece, after the page, which then opens the page.
@@ -203,6 +211,8 @@ export function RowPagePath({ alone, currentOnly, database, fallback, onReturn, 
   trailing?: ReactNode;
   /** What the page is called while its title is blank (untitledRowPageName). */
   untitled?: string;
+  /** Its verification once read, which its piece carries for the paths of the pages under it (useRowPathPiece). */
+  verified?: RowPathVerification;
   workspaceId: string;
 }) {
   const productPages = useProductPages();
@@ -211,7 +221,7 @@ export function RowPagePath({ alone, currentOnly, database, fallback, onReturn, 
   // A page moved to another database or page reads its path again at once.
   const place = `${row.containerPageId}/${row.dataSourceId}/${row.subitemParentId ?? ""}`;
   usePagePathsAbove(pages ? [{ id: row.id, workspaceId, place }] : [], { fresh: true });
-  const { databasePage, named, page, sourcePage } = useRowPathPiece({ database, pages, row, spelled, title, untitled, workspaceId });
+  const { databasePage, named, page, sourcePage } = useRowPathPiece({ database, pages, row, spelled, title, untitled, verified, workspaceId });
   const alonePage = useMemo(() => alone ? {
     ...rowPathPage(row, alone.title, workspaceId), ...(alone.titleSpans ? { titleSpans: [...alone.titleSpans] } : {}),
     id: alone.blockId, parentId: row.id, kind: "database" as const, icon: alone.icon.icon, iconType: alone.icon.iconType,

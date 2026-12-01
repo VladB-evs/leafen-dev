@@ -360,6 +360,8 @@
     "unsaved": "Ei vielä tallennettu",
     "notSaved": "Tallennus epäonnistui",
     "notSavedNotice": "Tiedoston tallennus epäonnistui. Yritä uudelleen.",
+    "printFailed": "Tulostaminen epäonnistui. Yritä uudelleen.",
+    "downloadFailed": "Tiedoston lataaminen epäonnistui. Yritä uudelleen.",
     "savedAsHwpx": "Tätä HWP-tiedostoa ei voitu kirjoittaa takaisin kokonaisena, joten se tallennettiin HWPX-muodossa.",
     "noEditor": "Editoria ei voitu käynnistää tässä, joten asiakirja näytetään vain luettavaksi.",
     "touch": "Kosketusnäytöllä asiakirja näytetään ensin vain luettavaksi.",
@@ -374,10 +376,10 @@
       "item1": "Evernote – muistikirjojen ENEX-viennit",
       "item2": "Logseq – kaaviokansio ZIP-tiedostona",
       "item3": "SiYuan – data-kansio tai muistikirjan .sy.zip-vienti",
-      "item4": "Markdown-työkalut – Bearin, Joplinin, Craftin, Roamin ja muiden Markdown-viennit"
+      "item4": "Markdown-työkalut – Obsidian-holvi tai Bearin, Joplinin, Craftin, Roamin ja muiden Markdown-viennit"
     },
     "markdownPick": "Lataa Markdown-vienti (.zip)",
-    "markdownLead": "Vie muistiinpanosi Markdown-muodossa (Bear: Export Notes › Markdown or TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), pakkaa kansio ZIP-tiedostoksi ja valitse se.",
+    "markdownLead": "Jos kyseessä on Obsidian-holvi, pakkaa holvikansio ZIP-tiedostoksi ja valitse se. Muista työkaluista vie muistiinpanosi Markdownina (Bear: Vie muistiinpanot › Markdown tai TextBundle; Joplin: Vie › MD; Craft: Vie › Markdown; Roam: Vie kaikki › Markdown), pakkaa kansio ZIP-tiedostoksi ja valitse se.",
     "markdownReading": "Luetaan muistiinpanoja… {{done}}/{{total}}",
     "markdownAgain": "Tämä vienti on siirretty tänne aiemmin: vain sen jälkeen muuttunut tuodaan.",
     "noMarkdown": "Tässä ZIP-tiedostossa ei ole Markdown-muistiinpanoja (.md).",
@@ -604,6 +606,7 @@
     "notSaved": "Tallennus epäonnistui",
     "notSavedNotice": "Tiedoston tallennus epäonnistui. Yritä uudelleen.",
     "printFailed": "Tulostus epäonnistui",
+    "downloadFailed": "Ei voitu ladata",
     "openElsewhere": "Muut tiedostot avataan niiden omilta sivuilta: tämä ikkuna muokkaa vain täällä avaamaasi tiedostoa.",
     "exportElsewhere": "Muita muotoja ei voi viedä täältä. Lataa tiedosto sen sivulta tai tulosta se, niin saat sen talteen PDF-muodossa."
   },

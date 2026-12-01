@@ -124,7 +124,9 @@ func requestAccountEmail(event *core.RequestEvent) error {
 			return authEmailDeliveryAPIError(event, "Couldn't send the verification email.", err)
 		}
 	}
-	return event.JSON(http.StatusAccepted, accountEmailPending{Email: email, Nonce: claim.Nonce, ExpiresAt: time.UnixMilli(claim.ExpiresAt).UTC().Format(time.RFC3339Nano), CurrentEmail: claim.CurrentEmail})
+	return event.JSON(http.StatusAccepted,
+		accountEmailPending{Email: email, Nonce: claim.Nonce, ExpiresAt: time.UnixMilli(claim.ExpiresAt).UTC().
+			Format(time.RFC3339Nano), CurrentEmail: claim.CurrentEmail})
 }
 
 func confirmAccountEmail(event *core.RequestEvent) error {

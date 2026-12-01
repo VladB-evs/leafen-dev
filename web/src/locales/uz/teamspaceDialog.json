@@ -64,7 +64,6 @@
     "defaultRequired": "Ish maydonida kamida bitta standart jamoa maydoni qolishi kerak.",
     "conflict": "Jamoa maydoni shu orada o'zgarib ketdi. Tekshirib ko'ring va qayta urinib ko'ring."
   },
-  "defaultMembers": "Ish maydonidagi barcha odamlar uning standart jamoa maydoniga kiradi, shuning uchun hech kimni undan chiqarib bo'lmaydi.",
   "memberList": {
     "search": "A'zolarni qidirish",
     "add": "A'zolarni qo'shish",
@@ -75,6 +74,15 @@
     "memberRole": "Jamoa maydoni a'zosi",
     "memberRoleDescription": "Jamoa maydoni sahifalarini ochadi, lekin sozlamalarini o‘zgartira olmaydi.",
     "remove": "Chiqarish",
+    "removeDefault": "Standart jamoa maydonidan a’zolarni chiqarib bo‘lmaydi.",
+    "demoteOnlyOwner": "A’zolik darajasiga tushishdan oldin boshqa birovni egasi qilib tayinlang.",
+    "pageRole": "Sahifa ruxsati",
+    "pageRoleTip": "Bu odam jamoa maydonining har bir sahifasida nima qila olishini belgilaydi.",
+    "pageRoleMenu": "Uning sahifa ruxsati",
+    "pageRoleDefault": "Standart",
+    "pageRoleBelow": "Jamoa maydoni a’zolari oladigan darajadan kamroq ruxsat hech bir a’zoga berilmaydi. Buni berish uchun avval a’zolarning ruxsatini pasaytiring.",
+    "customRole": "Maxsus",
+    "pageRoleQuestion": "{{name}}ning jamoa maydoni sahifalariga ruxsatini o‘zgartirasizmi?",
     "removeQuestion": "{{name}}ni {{teamspace}}dan olib tashlaysizmi?",
     "removeQuestionDetail": "Jamoa maydonida ulashish sozlamalari uzilgan sahifalar o’z sozlamalarini saqlab qoladi.",
     "dropOwnConfirm": "Bu jamoa maydoni egaligidan voz kechasizmi? Shundan keyin uning sozlamalari yoki ruxsatlarini tahrirlay olmaysiz.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Har bir ish maydoni a'zosi jamoa maydonlarini yaratsinmi?",
     "confirm": "Tasdiqlash"
   },
+  "pageRoleRaise": "A’zolar ruxsatini oshirish, undan pastroqda alohida berilgan a’zolar ruxsatini olib tashlaydi. Davom etasizmi?",
   "roleRows": {
     "owner": "Jamoa maydoni egalari",
     "member": "Jamoa maydoni a'zolari",

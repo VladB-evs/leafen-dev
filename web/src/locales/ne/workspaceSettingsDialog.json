@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "अनुरोध लग भण्डारण अवधि परिवर्तन (दिन)",
   "auditRequestLogSuccessfulUpdate": "अनुरोध लगका सफल अनुरोध परिवर्तन",
   "auditReadLogUpdate": "हेराइ लग सक्रिय वा निष्क्रिय गरियो",
+  "auditBackupsUpdate": "अनुसूचित ब्याकअप सक्षम वा अक्षम गरियो",
+  "auditBackupPlaceUpdate": "ब्याकअप स्थान परिवर्तन भयो",
+  "auditBackupScheduleUpdate": "ब्याकअप अनुसूची परिवर्तन भयो (हरेक · राखिएको)",
+  "auditBackupPasswordUpdate": "ब्याकअप पासवर्ड सेट वा हटाइयो",
   "auditSignInReturnUpdate": "लगइन रिडाइरेक्ट URI परिवर्तन",
   "auditGitInstall": "Git सर्भरका लागि git स्थापना",
   "auditDetailChange": "परिवर्तन: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "नयाँ नाम अझै सुरक्षित गरिएको छैन। सुरक्षित गर्ने हो?",
   "workspaceNameLeaveSave": "हो",
   "workspaceNameLeaveDiscard": "होइन",
+  "workspaceUrlLeave": "नयाँ कार्यस्थान URL अझै सहेजिएको छैन। सहेज्ने हो?",
   "workspaceNameHint_one": "वर्कस्पेसको नाममा बढीमा {{count}} अक्षर हुन सक्छ।",
   "workspaceNameHint_other": "वर्कस्पेसको नाममा बढीमा {{count}} अक्षर हुन सक्छ।",
   "workspaceIconHint": "इमेज वा इमोजी प्रयोग गर्नुहोस्। यो साइडबार र सूचनाहरूमा देखिन्छ।",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} वा बढी एप इन्स्टल गर्ने अनुरोध",
   "requestsAppRowMore_other": "{{count}} वा बढी एप इन्स्टल गर्ने अनुरोध",
   "requestsAppRowDescription": "सर्भरका प्रशासकहरूले सर्भर → एप्समा ती अनुरोध समीक्षा गरी इन्स्टल गर्छन्।",
-  "requestPage_view": "{{name}} ले “{{page}}” मा हेर्ने पहुँचको अनुरोध गर्नुभयो",
+  "requestPage_view": "{{name}} ले “{{page}}” मा पहुँचको अनुरोध गर्नुभयो",
   "requestPage_comment": "{{name}} ले “{{page}}” मा टिप्पणी गर्ने पहुँचको अनुरोध गर्नुभयो",
   "requestPage_edit": "{{name}} ले “{{page}}” मा सम्पादन गर्ने पहुँचको अनुरोध गर्नुभयो",
   "requestPage_full_access": "{{name}} ले “{{page}}” मा पूर्ण पहुँचको अनुरोध गर्नुभयो",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "वर्कस्पेस सेटिङ परिवर्तन गरियो"
       },
+      "invite_link": {
+        "enable": "आमन्त्रण लिङ्क सक्रिय गरियो",
+        "disable": "आमन्त्रण लिङ्क निष्क्रिय गरियो",
+        "reset": "आमन्त्रण लिङ्क नयाँ लिङ्कले बदलियो"
+      },
       "connection_policies": {
         "update": "जडान नीतिहरू परिवर्तन गरियो"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "व्यक्तिगत पहुँच टोकन रद्द गरियो"
     },
     "connection": {
+      "create": "जडान थपियो",
       "disconnect": "जडान हटाइयो",
       "request": "जडानमार्फत परिवर्तन"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "यो वर्कस्पेसबाट तपाईंको खाता हटाउँदा तपाईंका आफ्नै पृष्ठहरूसमेत यसको सामग्रीमा पहुँच हट्छ।",
   "memberLeaveConfirm": "यो वर्कस्पेसबाट आफूलाई हटाउने हो?",
   "memberLeaveDetail": "तपाईंले वर्कस्पेसका पृष्ठहरूमा पहुँच गुमाउनुहुनेछ। तपाईंसँग सिधै साझा गरिएका पृष्ठहरू अतिथिको रूपमा साझा रहनेछन्।",
+  "guestLeaveDetail": "यस कार्यस्थानका तपाईंसँग साझा गरिएका हरेक पेज अब तपाईंसँग साझा हुने छैन।",
   "memberLeaveManaged": "तपाईंको संगठनले यो वर्कस्पेसमा को-को छ भन्ने व्यवस्थापन गर्छ। तपाईंलाई हटाउन प्रशासकलाई अनुरोध गर्नुहोस्।",
   "memberLeaveAction": "हटाउनुहोस्",
   "memberOwnerStays": "वर्कस्पेसमा एक जना मात्र मालिक हुन्छ, त्यसैले तपाईं अहिले आफ्नो भूमिका छोड्न वा वर्कस्पेसबाट बाहिरिन सक्नुहुन्न।",

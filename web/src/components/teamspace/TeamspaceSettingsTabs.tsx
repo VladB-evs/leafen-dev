@@ -10,6 +10,8 @@ import { defaultSecurityLock, securityKinds, teamspaceArchiveLock, teamspaceSecu
   type TeamspaceSecurity } from "./teamspaceDialogModel";
 import { teamspaceGlyph } from "./KeptIconGlyph";
 import { TeamspaceChoiceMenu, type TeamspaceChoice } from "./TeamspaceChoiceMenu";
+import { teamspacePageRoleRaiseDrops, teamspacePageRoleRaiseQuestion } from "./TeamspaceMemberPageRoleMenu";
+import { confirmAction } from "@/components/ConfirmActionDialog";
 import { TeamspaceOwnerGlyph } from "./TeamspaceOwnerGlyph";
 import { TeamspaceKindIcon } from "./TeamspaceSecurityIcon";
 import type { TeamspaceDialogController } from "./useTeamspaceDialog";
@@ -75,6 +77,12 @@ export function TeamspaceSettingsGeneral({ controller, workspaceName, leaveLock,
       .map((choice) => ({ ...choice, disabled: false })),
     ...(security === "open" ? [] : [{ value: "none" as const, label: t("pageRoles.none") }]),
   ];
+  // Raised past roles members have of their own, it asks first: those go (teamspace_member_page_roles.go).
+  async function raiseMemberRole(memberPageRole: TeamspacePageRole) {
+    if (teamspacePageRoleRaiseDrops(memberPageRole, controller.members.map((member) => member.pageRole))
+      && !await confirmAction(teamspacePageRoleRaiseQuestion())) return;
+    void controller.saveSelectedWith({ memberPageRole }, saved);
+  }
   const securityRow = <>
     <span className={styles.securityIcon}><TeamspaceKindIcon security={security} size="regular" /></span>
     <span className={styles.securityText}><span>{securityText(security).label}</span><span>{securityText(security).description}</span></span>
@@ -114,7 +122,7 @@ export function TeamspaceSettingsGeneral({ controller, workspaceName, leaveLock,
           <span>{t("roleRows.member")}</span>
           {canManageSelected ? <TeamspaceChoiceMenu value={selected.memberPageRole} choices={roleChoices} disabled={busy}
             className={styles.boxRole} label={t("roleRows.member")}
-            onChange={(memberPageRole) => void controller.saveSelectedWith({ memberPageRole }, saved)}
+            onChange={(memberPageRole) => void raiseMemberRole(memberPageRole)}
             data-teamspace-member-role={selected.memberPageRole} />
             : <span className={styles.boxRole}>{t(`pageRoles.${selected.memberPageRole}`)}</span>}
         </div>

@@ -214,6 +214,8 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/pages/{pageId}/wiki-mutations", userKeyScopeStructure, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/wiki-page", userKeyScopeStructure, userKeyPlacePageParam, "pageId").reaching("parentId"),
 	userKeyRoute("POST", "/pages/{sourcePageId}/blocks/{blockId}/move", userKeyScopeContent, userKeyPlacePageParam, "sourcePageId").reaching("destinationPageId"),
+	// A part of a move too large for one request, kept till the move names it (block_move_parts.go).
+	userKeyRoute("POST", "/pages/{sourcePageId}/blocks/{blockId}/move/parts", userKeyScopeContent, userKeyPlacePageParam, "sourcePageId"),
 	// Saving a file an app opened, a block's or a files property's, or keeping it as a copy when someone saved first
 	// (page_file_save.go, page_row_file_save.go).
 	userKeyRoute("PUT", "/pages/{pageId}/blocks/{blockId}/file", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
@@ -282,6 +284,7 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/workspaces/{workspaceId}/onboarding/notion-import", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/notion-migrations", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/notion-migrations/{migrationId}/scan", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),
+	userKeyRoute("POST", "/workspaces/{workspaceId}/notion-migrations/{migrationId}/scan/stop", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("PUT", "/workspaces/{workspaceId}/notion-migrations/{migrationId}/plan", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/notion-migrations/{migrationId}/run", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/owner-transfer", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").askedWhereItActs(),

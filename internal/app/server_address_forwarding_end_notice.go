@@ -45,7 +45,7 @@ func noticeForwardEnds(app core.App) {
 	chosen := chosenServerOrigin()
 	for index := range forwarding.Forwards {
 		forward := &forwarding.Forwards[index]
-		if forward.From == chosen || forward.EndNoticed {
+		if sameAddress(forward.From, chosen) || forward.EndNoticed {
 			continue
 		}
 		until := time.UnixMilli(forward.Until)

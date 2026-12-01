@@ -16,12 +16,14 @@ export function relativeDateFilterDays(
   operator: unknown,
   referenceDay: unknown,
   filterValue?: unknown,
+  weekStart?: 0 | 1,
 ): { start: string; end: string } | null;
 export function relativeDateFilterMatches(
   actualDay: unknown,
   operator: unknown,
   referenceDay: unknown,
   filterValue?: unknown,
+  weekStart?: 0 | 1,
 ): boolean;
 export type RelativeFilterDay =
   | "today" | "tomorrow" | "yesterday" | "one_week_ago" | "one_week_from_now" | "one_month_ago" | "one_month_from_now";

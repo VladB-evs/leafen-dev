@@ -39,11 +39,23 @@ func registerDatabasePropertyTrashRoutes(event *core.ServeEvent, ygo *pocketBase
 // takes its other side along or ends their sync
 // (database_property_trash_pairs.go); ending it makes this one one-way in
 // the same change, which the pair runner doesn't mirror, and restoring it
-// pairs the two again while its other side allows.
+// pairs the two again while its other side allows. A Verification or an
+// Owner of a pair takes the other along, a wiki's too
+// (database_verification_pair.go).
 func (p *pocketBaseYgoPersistence) changeDatabasePropertyTrash(
 	ctx context.Context,
 	principalID, pageID, propertyID, requestID, relatedProperty string,
 	trash bool,
+) (graphMutationReceipt, error) {
+	return p.changeDatabasePropertyTrashWith(ctx, principalID, pageID, propertyID, requestID, relatedProperty, trash, false)
+}
+
+// changeDatabasePropertyTrashWith is changeDatabasePropertyTrash where
+// undoing a deletion (together) brings back what it took along too.
+func (p *pocketBaseYgoPersistence) changeDatabasePropertyTrashWith(
+	ctx context.Context,
+	principalID, pageID, propertyID, requestID, relatedProperty string,
+	trash, together bool,
 ) (graphMutationReceipt, error) {
 	action := "restore"
 	if trash {
@@ -93,13 +105,8 @@ func (p *pocketBaseYgoPersistence) changeDatabasePropertyTrash(
 					operations, err := databaseRelationRepairOperation(txApp, target)
 					return contentGraphMutationPreparation{Operations: operations}, err
 				}
-				// A wiki's Owner and Verification properties stay with the wiki.
-				kept, err := wikiPropertyKept(txApp, target.ID)
-				if err == nil && kept {
-					err = errWikiPropertyKept
-				}
-				if err != nil || relatedProperty == "" || target.DeletedAt != 0 {
-					return contentGraphMutationPreparation{}, err
+				if relatedProperty == "" || target.DeletedAt != 0 {
+					return contentGraphMutationPreparation{}, nil
 				}
 				var property databaseRelationPairTargetProperty
 				var config map[string]any
@@ -112,7 +119,7 @@ func (p *pocketBaseYgoPersistence) changeDatabasePropertyTrash(
 			},
 			AfterApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {
 				if !trash {
-					return restoreDatabaseProperty(txApp, target)
+					return restoreDatabasePropertyWith(txApp, target, together)
 				}
 				if err := trashDatabaseProperty(txApp, target, principalID, now); err != nil || !paired {
 					return err
@@ -157,8 +164,8 @@ func (p *pocketBaseYgoPersistence) serveDatabasePropertyTrashChange(event *core.
 	if err != nil {
 		return apiErrorFrom(event, http.StatusBadRequest, errorCodeDatabaseDataSourceInvalid, "Check the property deletion details.", err)
 	}
-	receipt, err := p.changeDatabasePropertyTrash(event.Request.Context(), user.Id, pageID, propertyID,
-		input.RequestID, input.RelatedProperty, trash)
+	receipt, err := p.changeDatabasePropertyTrashWith(event.Request.Context(), user.Id, pageID, propertyID,
+		input.RequestID, input.RelatedProperty, trash, input.Together && !trash)
 	if err != nil {
 		return writeDatabasePropertyTrashError(event, err)
 	}

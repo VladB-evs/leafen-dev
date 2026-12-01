@@ -246,43 +246,132 @@ span.rowPropertyFieldValue {
   padding-block: calc((30px - 21px) / 2);
   line-height: 21px;
 }
-.rowPinnedValue .cellInput.rowTextCell,
-.rowPinnedValue .cellInput.rowTextCell > * {
+/* A text — written, read only, or a formula's or rollup's words — keeps one
+   line, cut short with "…" where its column ends, on a page's pinned line
+   and a wiki's bar alike (Notion's, measured 2026-11-30 in two tabs; it
+   wraps only in the box it is written in): over the wrapping the editor
+   sets on itself, made or still asleep as the page is first drawn, but
+   while it is being written in place (a touch screen's). */
+.rowPinnedValue [data-rich-cell-editor],
+.rowPinnedValue [data-rich-cell-editor] > *,
+.rowPinnedValue [data-row-property-typed-value] > .cardField {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A pinned value of several options or pages shows its first and "+ N" for
-   the rest — "+", a thin space, the count — 4 after it in the secondary text
-   color, its column as wide as those and its 12 (Notion's, seen 2026-11-14
-   at 1440 on a page and in the layout builder: "디자인 + 2" in an 83-wide
-   column, "둘째 행 + 1"). The ones after the first still count, unseen. */
-.rowPinnedValue :is(.chips, .relationChips),
-.rowPinnedValue [data-row-property-typed-value]:has(> .chip) {
+.rowPinnedValue [data-rich-cell-editor]:not(:focus) {
+  white-space: nowrap !important;
+}
+.rowPinnedValue .rollupValue:not(:has(> *)) {
+  display: block;
+  padding-block: calc((30px - 21px) / 2);
+  line-height: 21px;
+}
+/* A pinned value of several options, pages or people shows its first and
+   "+ N" for the rest — "+", a thin space, the count — 4 after it in the
+   secondary text color, its column as wide as those (Notion's, seen
+   2026-11-14 at 1440 on a page and in the layout builder: "디자인 + 2" in an
+   83-wide column, "둘째 행 + 1"; measured 2026-11-30 in two tabs on a page's
+   pinned line and a wiki's bar alike: "이름 + 1" for two owners, "Alpha + 6"
+   for seven tags, "T1 + 1"). The first gives way to the count, its name
+   ending in "…"; the ones after it still count, unseen. */
+.rowPinnedValue :is(.chips, .relationChips, .personChips, .peopleReadonly),
+.rowPinnedValue [data-row-property-typed-value]:is(:has(> .chip), :has(> .cardField > .personChip)) {
+  overflow: hidden;
   column-gap: 4px;
   counter-reset: pinned-more -1;
 }
-.rowPinnedValue [data-row-property-typed-value]:has(> .chip) {
+.rowPinnedValue [data-row-property-typed-value]:is(:has(> .chip), :has(> .cardField > .personChip)) {
   display: flex;
   align-items: center;
 }
-.rowPinnedValue :is(.chip, [data-row-relation-chip]) {
+.rowPinnedValue :is(.chip, [data-row-relation-chip], .personChip) {
+  min-width: 0;
   counter-increment: pinned-more;
 }
-.rowPinnedValue :is(.chip, [data-row-relation-chip]) ~ :is(.chip, [data-row-relation-chip]) {
+.rowPinnedValue .cardField:has(> .personChip) {
+  display: flex;
+  min-width: 0;
+}
+.rowPinnedValue :is(.chip, [data-row-relation-chip]) ~ :is(.chip, [data-row-relation-chip]),
+.rowPinnedValue .personChip ~ .personChip,
+.rowPinnedValue .cardField:has(> .personChip) ~ .cardField:has(> .personChip) {
   position: absolute;
   width: 0;
   height: 0;
   overflow: hidden;
   visibility: hidden;
 }
-.rowPinnedValue :is(.chips, .relationChips):has(> .valueMark > * + *)::after,
+.rowPinnedValue :is(.chips, .relationChips, .personChips):has(> .valueMark > * + *)::after,
 .rowPinnedValue .relationChips:has(> [data-row-relation-chip] ~ [data-row-relation-chip])::after,
-.rowPinnedValue [data-row-property-typed-value]:has(> .chip ~ .chip)::after {
+.rowPinnedValue .peopleReadonly:has(> .personChip ~ .personChip)::after,
+.rowPinnedValue [data-row-property-typed-value]:is(:has(> .chip ~ .chip), :has(> .cardField ~ .cardField > .personChip))::after {
   content: "+\2009" counter(pinned-more);
   flex: none;
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 16.8px;
   white-space: nowrap;
+}
+/* A list's "+" to change it, unseen but for the keyboard, keeps no room in
+   the line — on a page's pinned line and a wiki's bar alike — as Notion's
+   draws none (seen 2026-11-06: the value is pressed anywhere to change);
+   taking room, it stood between a first tag and its "+ N" (2026-11-30). */
+.rowPinnedValue .propertyCellEditTrigger {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 0;
+  transform: translateY(-50%);
+}
+/* A text-like value of a pinned line, a wiki's bar or its "⋯" list written in
+   a box of its own over it (ValueEditorBox), as Notion's (measured 2026-11-30
+   in two tabs): 1 out of the value's box, 8 9 in, at least 38 high, the
+   menus' ground and shadow, 6 round, its 14/21 words wrapping down; an empty
+   one shows no "비어 있음" in it, the caret alone. */
+.valueBox {
+  position: fixed;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 8px 9px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
+  color: var(--text-default);
+  font-size: 14px;
+  line-height: 21px;
+}
+.valueBox .cellInput.cellInput {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 21px;
+  padding: 0;
+  line-height: 21px;
+  overflow: visible;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.valueBox [data-row-property-empty] { display: none; }
+/* A value a page's property line shows as it stands — a reader's page, the
+   layout builder's preview of the page — runs on as an editable one's does:
+   options 8 apart, a line 6 under another, and the words of a formula, a
+   rollup, a number or a date wrapping on 21 lines, the first on its name's
+   line (Notion's builder preview, measured 2026-11-30 in two tabs: a
+   formula's two lines 1 over its name's top, its line 54 high). A pinned
+   line's keeps one line. */
+.rowTypedValue:not(.rowPinnedValue *):has(> .chip) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.rowTypedValue:not(.rowPinnedValue *) > .rowPropertyFieldValue {
+  display: block;
+  overflow: visible;
+  padding-block: calc((34px - 21px) / 2);
+  line-height: 21px;
+  text-overflow: clip;
+  white-space: pre-wrap;
+  word-break: break-word;
 }

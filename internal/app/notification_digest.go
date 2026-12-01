@@ -323,8 +323,10 @@ func sendNotificationDigest(
 	if outcome == smtpDeliverySettledFailure {
 		logNotificationEmailFailure(app, "digest-failed", sendErr)
 	}
-	// An uncertain delivery is not retried, so nobody gets a digest twice.
-	return rescheduleNotificationDigest(ctx, app, digest, outcome != smtpDeliverySettledFailure, now)
+	// An uncertain delivery is not retried, so nobody gets a digest twice; its write holds while the store is busy.
+	return holdSettleAfterSend(ctx, app, "notification.digest", now.Add(emailSettleHold), func() error {
+		return rescheduleNotificationDigest(ctx, app, digest, outcome != smtpDeliverySettledFailure, now)
+	})
 }
 
 type notificationDigestRunner struct {
@@ -391,7 +393,14 @@ func (runner *notificationDigestRunner) run(ctx context.Context, done chan struc
 			if ctx.Err() != nil {
 				return
 			}
-			logNotificationEmailFailure(runner.app, "digest-turn", err)
+			// A store busy or unavailable left the due digests due, and the
+			// turn comes back after its wait (runner_turn_wait.go), not in an hour.
+			if storePassing(err) {
+				wait = runnerTurnBusyDelay
+			}
+			if !logRunnerTurnWait(runner.app, "notification.digest", err) {
+				logNotificationEmailFailure(runner.app, "digest-turn", err)
+			}
 		} else if more {
 			wait = time.Second
 		}

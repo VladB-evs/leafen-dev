@@ -59,7 +59,9 @@ The inbox's header holds:
   **Unread**, **Archived** or **All workspace updates** (every change in the
   workspace, not only yours); **Type**: **Permissions**, **Discussions**,
   **Mentions**, **Automations & runs**, **Updates** and **Workspace**;
-- ⋯ — **Mark all as read**, **Archive all** and **Notification settings**.
+- ⋯ — **Mark all as read** and **Archive all** (not in **Archived** or
+  **All workspace updates**). What you hear about is set in
+  [Notification settings](#notification-settings).
 
 ### What you hear about
 

@@ -349,6 +349,8 @@
     "unsaved": "尚未儲存",
     "notSaved": "無法儲存",
     "notSavedNotice": "無法儲存檔案。請重新嘗試。",
+    "printFailed": "無法列印，請重新嘗試。",
+    "downloadFailed": "無法下載檔案，請重新嘗試。",
     "savedAsHwpx": "此 HWP 無法完整寫回，因此已儲存為 HWPX。",
     "noEditor": "編輯器無法在此處啟動，因此文件僅供閱讀。",
     "touch": "在觸控螢幕上會先以唯讀方式顯示。",
@@ -363,10 +365,10 @@
       "item1": "Evernote — 筆記本的 ENEX 匯出檔",
       "item2": "Logseq — 圖譜資料夾，ZIP 格式",
       "item3": "SiYuan — data 資料夾或筆記本的 .sy.zip 匯出檔",
-      "item4": "Markdown 工具 — Bear、Joplin、Craft、Roam 等工具的 Markdown 匯出檔"
+      "item4": "Markdown 工具 — Obsidian 儲存庫，或 Bear、Joplin、Craft、Roam 等工具的 Markdown 匯出檔"
     },
     "markdownPick": "上傳 Markdown 匯出檔 (.zip)",
-    "markdownLead": "將筆記匯出為 Markdown（Bear：匯出筆記 › Markdown 或 TextBundle；Joplin：匯出 › MD；Craft：匯出 › Markdown；Roam：全部匯出 › Markdown），再將資料夾壓縮成 ZIP 並選取該檔案。",
+    "markdownLead": "如為 Obsidian 儲存庫，請將儲存庫資料夾壓縮成 ZIP 後選擇該檔案。如使用其他工具，請先將筆記匯出為 Markdown（Bear：匯出筆記 › Markdown 或 TextBundle；Joplin：匯出 › MD；Craft：匯出 › Markdown；Roam：全部匯出 › Markdown），再將資料夾壓縮成 ZIP 後選擇該檔案。",
     "markdownReading": "正在讀取筆記… {{done}} / {{total}}",
     "markdownAgain": "這份匯出檔先前已移轉過：只會帶入之後變更的內容。",
     "noMarkdown": "此 ZIP 中沒有 Markdown 筆記 (.md)。",
@@ -582,6 +584,7 @@
     "notSaved": "無法儲存",
     "notSavedNotice": "無法儲存檔案，請重新嘗試。",
     "printFailed": "無法列印",
+    "downloadFailed": "無法下載",
     "openElsewhere": "其他檔案請從其所在頁面開啟；此視窗只會編輯你在這裡開啟的檔案。",
     "exportElsewhere": "無法從這裡匯出其他格式。請從檔案所在頁面下載，或列印成 PDF 留存。"
   },

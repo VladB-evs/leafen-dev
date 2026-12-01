@@ -148,6 +148,8 @@
   "selectAllRows": "ሁሉንም ረድፎች ምረጥ",
   "moveSelectedToTrash": "ወደ መጣያ አንቀሳቅስ",
   "deletePropertyConfirm": "ይህን ንብረት ከ{{database}} ውስጥ ይሰርዙ? ከሁሉም እይታዎች ይጠፋል።",
+  "deleteVerificationPairConfirm": "ይህን ንብረት ከ{{database}} ውስጥ ይሰርዙ? አጋማሹም {{other}} አብሮ ይሄዳል።",
+  "deleteVerificationPairAction": "ሁለቱንም ሰርዝ",
   "deleteRelatedPropertyBoth": "ተዛማጅ ንብረትን ሰርዝ",
   "deleteRelatedPropertyBothDetail": "በ{{database}} ውስጥ ያለው ተዛማጅ ንብረቱም አብሮ ይሰረዛል።",
   "deleteRelatedPropertyOnly": "ይህን ንብረት ብቻ ሰርዝ",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "በአንድ ዳታቤዝ አንድ የመለያ ንብረት ብቻ ይፈቀዳል"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "ዊኪዎች የID ንብረት አይቀበሉም።"
   }
 }

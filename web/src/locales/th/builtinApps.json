@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "กล่องเครื่องมือนำเข้า",
-    "description": "ย้ายพื้นที่และโน้ตจากเครื่องมืออื่นเข้ามาใน Leafen ผ่านแผนและรายงานการย้ายข้อมูล: Confluence, Evernote, Logseq, SiYuan และไฟล์ส่งออก Markdown",
+    "description": "ย้ายพื้นที่และโน้ตจากเครื่องมืออื่นเข้ามาใน Leafen ผ่านแผนและรายงานการย้ายข้อมูล: Confluence, Evernote, Logseq, SiYuan, vault ของ Obsidian และไฟล์ส่งออก Markdown",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "เครื่องมือ Markdown",
-          "description": "ไฟล์ Markdown ที่ส่งออกจาก Bear, Joplin, Craft หรือ Roam"
+          "description": "วอลต์ของ Obsidian หรือไฟล์ส่งออก Markdown ของ Bear, Joplin, Craft หรือ Roam"
         }
       }
     },

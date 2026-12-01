@@ -189,6 +189,28 @@ func addPropertyAccessTeamspaceHolders(app core.App, workspaceID, teamspaceID, p
 	if memberRole == teamspacePageRoleFullAccess {
 		list.add(DatabasePropertyAccessHolder{Kind: propertyAccessHolderTeamspaceMembers, ID: teamspaceID})
 	}
+	// Its members with full access of their own, on a page that follows the
+	// teamspace's sharing, by name before its owners, as Notion's (seen
+	// 2026-12-01 in its Business trial: a member given full access over the
+	// members' edit was named, then "팀스페이스 소유자").
+	if _, held, err := pageTeamspaceRoles(app, workspaceID, teamspaceID, pageID); err != nil {
+		return err
+	} else if !held && memberRole != teamspacePageRoleFullAccess {
+		people, err := loadTeamspaceRolePeople(context.Background(), app, workspaceID, teamspaceID, databasePropertyAccessHoldersMax+1)
+		if err != nil {
+			return err
+		}
+		for _, person := range people {
+			if person.PageRole != teamspacePageRoleFullAccess {
+				continue
+			}
+			holder := DatabasePropertyAccessHolder{Kind: propertyAccessHolderPerson, ID: person.PrincipalUser, Name: person.PrincipalLabel}
+			if person.PrincipalType == publicMutationPrincipalGroup {
+				holder = DatabasePropertyAccessHolder{Kind: propertyAccessHolderGroup, ID: person.PrincipalID, Name: person.PrincipalLabel}
+			}
+			list.add(holder)
+		}
+	}
 	if ownerRole == teamspacePageRoleFullAccess {
 		list.add(DatabasePropertyAccessHolder{Kind: propertyAccessHolderTeamspaceOwners, ID: teamspaceID})
 	}

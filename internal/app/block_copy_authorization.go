@@ -19,6 +19,9 @@ func blockMovePageFenceExceptOwnedCopy(app core.App, principalID, pageID, jobID 
 		return false, permissionDenied()
 	}
 	var other int
-	err = app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM {{leafen_block_move_jobs}} [[move]] WHERE [[move]].[[job_id]]!={:job} AND ` + blockMoveActiveFenceSQL("[[move]]") + ` AND ([[move]].[[source_page_id]]={:page} OR [[move]].[[destination_page_id]]={:page}))`).Bind(dbx.Params{"job": jobID, "page": pageID}).Row(&other)
+	err = app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM {{leafen_block_move_jobs}} [[move]] WHERE [[move]].[[job_id]]!={:job} AND ` +
+		blockMoveActiveFenceSQL("[[move]]") +
+		` AND ([[move]].[[source_page_id]]={:page} OR [[move]].[[destination_page_id]]={:page}))`).
+		Bind(dbx.Params{"job": jobID, "page": pageID}).Row(&other)
 	return other > 0, err
 }

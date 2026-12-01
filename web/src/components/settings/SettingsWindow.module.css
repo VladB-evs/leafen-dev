@@ -352,7 +352,15 @@
    28px line 10px in from the window's sides, its section a 14px gray button
    6px in, a faint slash 4px after it, the page's name 5px after that, and a
    line 9px under it 36px over the page. */
-.breadcrumb { display: flex; align-items: center; margin: -18px calc(10px - min(60px, 5vw)) 36px; padding-bottom: 9px; border-bottom: 1px solid var(--border-default); font-size: 14px; line-height: 20px; }
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  margin: -18px calc(10px - min(60px, 5vw)) 36px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 14px;
+  line-height: 20px;
+}
 .breadcrumb button { height: 28px; padding: 0 6px; border-radius: 6px; color: var(--text-secondary); }
 .breadcrumb button:hover { background: var(--bg-hover); }
 .breadcrumb > span[aria-hidden] { margin-block: 0; margin-inline: 4px 5px; color: var(--icon-tertiary); }

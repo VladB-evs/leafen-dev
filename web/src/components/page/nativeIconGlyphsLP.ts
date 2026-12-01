@@ -119,7 +119,8 @@ export const NATIVE_ICON_GLYPHS_LP: Readonly<Record<string, NativeIconGlyph>> = 
   "map-pin-alternate": { fill: `${pin}${circle(10, 8.25, 2)}` },
   // Notion's mathematics (read 2026-11-18): a plus, a minus, a cross and a division sign, each reaching 3.4375 from its middle
   // in a quarter of the box (5.9375 and 14.0625 across and down), the division's dots 1.09 round, 2.66 off its bar.
-  mathematics: { fill: `${plus(5.9375, 5.9375, 3.4375)}${minus(14.0625, 5.9375, 3.4375)}${cross(5.9375, 14.0625, 3.4375)}${minus(14.0625, 14.0625, 3.4375)}${circle(14.0625, 11.41, 1.09)}${circle(14.0625, 16.72, 1.09)}` },
+  mathematics: { fill: `${plus(5.9375, 5.9375, 3.4375)}${minus(14.0625, 5.9375, 3.4375)}${cross(5.9375, 14.0625, 3.4375)}`
+    + `${minus(14.0625, 14.0625, 3.4375)}${circle(14.0625, 11.41, 1.09)}${circle(14.0625, 16.72, 1.09)}` },
   meat: { stroke: "M11 3.5c3 0 5.5 2.5 5.5 5.5 0 3.5-3.5 5-6.5 4l-2.5 2.5a1.5 1.5 0 1 1-2-2 1.5 1.5 0 1 1-1-2L7 9c-1-3 .5-5.5 4-5.5Z" },
   medication: { stroke: "M5.5 3h9v3h-9ZM6.5 6h7v11h-7ZM8.5 11.5h3M10 10v3" },
   meeting: { fill: `${circle(2.3, 6, 1.65)}${circle(10, 6, 1.65)}${circle(17.7, 6, 1.65)}M0 15v-4.9a1.5 1.5 0 0 1 1.5-1.5h1.3c.5 0 .95.25 1.2.65l1.55 2.4h.85v1H5.1L3.95 11v4ZM20 15v-4.9a1.5 1.5 0 0 0-1.5-1.5h-1.3c-.5 0-.95.25-1.2.65l-1.55 2.4h-.85v1h1.3l1.15-1.65v4ZM8.2 11.85V9.6a1 1 0 0 1 1-1h1.6a1 1 0 0 1 1 1v2.25Z${bar(5, 13, 10, 2)}` },
@@ -226,7 +227,9 @@ export const NATIVE_ICON_GLYPHS_LP: Readonly<Record<string, NativeIconGlyph>> = 
   // a line wide up into two beams rising 0.25 a unit — the upper across both stems, the lower between them.
   "note-sixteenth-beamed": {
     stroke: "M6.5625 4V12.5M15.3125 6V14.6875",
-    fill: `${polygon([[5.625, 1.875], [16.25, 4.53], [16.25, 6.47], [5.625, 3.81]])}${polygon([[7.5, 6.04], [14.375, 7.76], [14.375, 9.69], [7.5, 7.97]])}${ellipse(4.6875, 13.4375, 2.8125, 2.5)}${ellipse(13.4375, 15.625, 2.8125, 2.5)}`,
+    fill: `${polygon([[5.625, 1.875], [16.25, 4.53], [16.25, 6.47], [5.625, 3.81]])}`
+      + `${polygon([[7.5, 6.04], [14.375, 7.76], [14.375, 9.69], [7.5, 7.97]])}${ellipse(4.6875, 13.4375, 2.8125, 2.5)}`
+      + `${ellipse(13.4375, 15.625, 2.8125, 2.5)}`,
   },
   "note-whole": { stroke: `${ellipse(10, 10, 5.25, 3.75)}M8.5 7.75c1 .75 2 2.75 3 4.5` },
   notification: { stroke: rect(3, 4.5, 12.5, 12.5, 2.5), fill: circle(15, 5, 2.5) },

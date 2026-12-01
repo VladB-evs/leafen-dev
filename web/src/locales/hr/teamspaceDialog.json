@@ -64,7 +64,6 @@
     "defaultRequired": "Radni prostor mora zadržati barem jedan zadani timski prostor.",
     "conflict": "Timski prostor se u međuvremenu promijenio. Provjerite ga i pokušajte ponovno."
   },
-  "defaultMembers": "Svi u radnom prostoru nalaze se u njegovom zadanom timskom prostoru pa se nitko ne može ukloniti iz njega.",
   "memberList": {
     "search": "Pretraži članove",
     "add": "Dodaj članove",
@@ -75,6 +74,15 @@
     "memberRole": "Član timskog prostora",
     "memberRoleDescription": "Otvara stranice timskog prostora, ali ne mijenja postavke.",
     "remove": "Ukloni",
+    "removeDefault": "Članovi se ne mogu ukloniti iz zadanog timskog prostora.",
+    "demoteOnlyOwner": "Prije nego što se spustite na člana, postavite nekoga drugog za vlasnika.",
+    "pageRole": "Pristup stranicama",
+    "pageRoleTip": "Određuje što ta osoba može raditi na svakoj stranici timskog prostora.",
+    "pageRoleMenu": "Pristup stranicama člana",
+    "pageRoleDefault": "Zadano",
+    "pageRoleBelow": "Nijedan član ne može imati manji pristup od članova timskog prostora. Da biste ovo dodijelili, prvo smanjite pristup članova.",
+    "customRole": "Prilagođeno",
+    "pageRoleQuestion": "Promijeniti pristup stranicama timskog prostora za {{name}}?",
     "removeQuestion": "Ukloniti {{name}} iz {{teamspace}}?",
     "removeQuestionDetail": "Stranice u timskom prostoru kojima je dijeljenje odvojeno zadržavaju vlastite postavke.",
     "dropOwnConfirm": "Želite li prestati biti vlasnik ovog timskog prostora? Nakon toga nećete moći uređivati njegove postavke ni dopuštenja.",
@@ -158,6 +166,7 @@
     "everyoneCreateTitle": "Dopustiti da svaki član radnog prostora stvara timske prostore?",
     "confirm": "Potvrdi"
   },
+  "pageRoleRaise": "Povećanjem pristupa članova ukida se zaseban pristup onih članova koje ono premaši. Nastaviti?",
   "roleRows": {
     "owner": "Vlasnici timskog prostora",
     "member": "Članovi timskog prostora",

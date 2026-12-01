@@ -109,7 +109,7 @@
   min-width: 0;
 }
 
-.text span:last-child:not(:first-child) {
+.text > span:last-child:not(:first-child) {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 16.8px;
@@ -129,4 +129,41 @@
 
 .menu [data-native-menu-item][data-danger="true"] {
   color: var(--menu-danger);
+}
+
+/* A row's tag after its name ("기본" by a teamspace's members' page role), as
+   the computer list's: 9px on a 9px line, 2px 6px in, 4px round, on the
+   palette's grey (TeamspaceMembers.module.css .pageRoleBadge). */
+.noted {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--c-bg-gray);
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 9px;
+  white-space: nowrap;
+}
+
+/* The touch window's line over a row set apart, as the computer menu's. */
+.separator {
+  height: 1px;
+  margin-block: 5px 6px;
+  background: var(--border-default);
+}
+
+/* What a row opening a further window has chosen there, at its end. */
+.value {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
 }

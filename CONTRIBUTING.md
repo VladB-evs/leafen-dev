@@ -126,8 +126,11 @@ Every contribution — code, documentation, translations — comes under the
 [Leafen Individual Contributor License Agreement](CLA.md), modelled on the
 Apache Software Foundation's. You keep the copyright in your work and give
 Leafen a license to it, including the right to release it under other terms
-than the AGPL: a commercial license Leafen gives a company in a contract, and
-Leafen's own app store editions under the stores' terms.
+than the AGPL, but only these: another open source license the Open Source
+Initiative has approved, a commercial license Leafen gives a company in a
+contract, and Leafen's own app store editions under the stores' terms. It
+never lets Leafen release your work only under a source-available or closed
+license.
 
 You sign it once, with your GitHub account: on your first pull request, the
 CLA Assistant check asks you to accept the agreement by posting as a comment

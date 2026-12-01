@@ -1,7 +1,8 @@
 import type { DatabaseContainerSource } from "@/lib/databaseContainerPicker";
 import { useDatabaseOwnPage } from "./databaseFullPageLink";
 import { keepDatabaseHeadInView } from "./databaseHeadInView";
-import { holdMeasure } from "./heldStyleWrites"; import { watchPageSize } from "../page/pageSizeWatch";
+import { holdMeasure } from "./heldStyleWrites";
+import { watchPageSize } from "../page/pageSizeWatch";
 import type { DatabaseDeletedPropertiesSurface } from "@/lib/databaseDeletedProperties";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useProductPages } from "@/components/product/productPagesContext";
@@ -310,7 +311,9 @@ export function DatabaseToolbar({
   // A widget's head, as Notion's dashboard (seen 2026-11-05, 2026-11-15): outside Edit mode its filter, sort, search and New; in Edit
   // mode its filter, sort and settings; never "전체 페이지로 열기"; Home's "내 작업" all five and New (seen 2026-11-24, two tabs).
   // A layout builder's data tab, as Notion's (seen 2026-11-12): its filter and sort alone, at its tabs' end.
-  const viewTools = widget === "home" ? { ...kindTools, automations: false } : widget ? { ...kindTools, automations: false, openFullPage: false, ...(widget === "view" ? { settings: false } : { search: false }) }
+  const viewTools = widget === "home" ? { ...kindTools, automations: false } :
+    widget ? { ...kindTools, automations: false, openFullPage: false,
+      ...(widget === "view" ? { settings: false } : { search: false }) }
     : builderTab ? { ...kindTools, search: false } : kindTools;
   const automationCount = useDatabaseAutomationCount(snapshot.dataSource.id, snapshot.dataSource.automationCount, automation?.service);
   const folded = minimized && Boolean(changeMinimized) && !phone && !form;
@@ -487,14 +490,18 @@ export function DatabaseToolbar({
             setPropertyStart((current) => ({ screen: "sprints", request: (current?.request ?? 0) + 1 }));
             if (!viewSettingsOpen) toggleMenu("view", trigger, "pointer");
           }} />
-        <DatabaseToolbarControls filterCount={activeFilterCount(snapshot) + quickFilterCount + (subitemFilter ? 1 : 0) + (tabFiltered ? 1 : 0)} filtersApplied={appliedFilterItems(snapshot.activeView.config).length > 0 || Boolean(subitemFilter) || tabFiltered}
+        <DatabaseToolbarControls filterCount={activeFilterCount(snapshot) + quickFilterCount + (subitemFilter ? 1 : 0) +
+          (tabFiltered ? 1 : 0)}
+          filtersApplied={appliedFilterItems(snapshot.activeView.config).length > 0 || Boolean(subitemFilter) || tabFiltered}
           openMenu={starterOpen || startPanelShown ? "view" : controller.openMenu} readOnly={!structureWritable} ownQuery={Boolean(onOwnQueryChange)} unsavedQuery={ownQueryChanged(snapshot.activeView, ownQuery)}
           unsavedFilters={Boolean(ownQuery) && !sameViewQuery(filterPart(snapshot.activeView.config), filterPart(ownQuery!.saved.config))}
           unsavedSorts={Boolean(ownQuery) && !sameViewQuery({ sorts: snapshot.activeView.config.sorts }, { sorts: ownQuery!.saved.config.sorts })}
           settingsWritable={snapshot.writable} readerSettings={readerSettings}
           search={search} searchOpen={searchOpen} searchRef={searchRef}
           sortCount={sorts.length} onSearchChange={onSearchChange}
-          onSearchOpenChange={setSearchOpen} onToggleMenu={toggleToolbarMenu} narrow={narrow} cramped={cramped} phone={phone} touch={touch} form={form} viewTools={viewTools} automations={Boolean(automation)} automated={automationCount > 0} trashCheck={{ pageId: snapshot.pageId, source: snapshot.dataSource }}
+          onSearchOpenChange={setSearchOpen} onToggleMenu={toggleToolbarMenu} narrow={narrow} cramped={cramped} phone={phone}
+          touch={touch} form={form} viewTools={viewTools} automations={Boolean(automation)} automated={automationCount > 0}
+          trashCheck={{ pageId: snapshot.pageId, source: snapshot.dataSource }}
           minimized={minimized} onMinimizedChange={changeMinimized} viewControlsSlotRef={viewControlsSlotRef} />
         {/* A form's "미리보기" and "양식 공유", a dashboard's "편집하기" / "완료", come after the settings; a phone's search, open, leaves no "+ ⌄" (DatabaseToolbarControls). */}
         {form || viewType === "dashboard" ? <div ref={formBarSlotRef} className={styles.dbToolbarGroup} data-form-toolbar-slot />
@@ -541,7 +548,7 @@ export function DatabaseToolbar({
             if (trigger && picked === true) focusPickedViewName(() => controller.menuRef.current);
           });
         }}
-        onCommitProperties={(properties) => void controller.actions.commitProperties(properties)}
+        onCommitProperties={(properties, shownIn) => void controller.actions.commitProperties(properties, structureWritable ? shownIn : undefined)}
         onConfigureTaskFeatures={(configuration, made) => controller.actions.configureTaskFeatures(configuration, made)}
         onCreateProperty={onCreateProperty}
         onUpdateView={(view) => structureWritable ? void controller.actions.updateView(view) : onOwnQueryChange?.(view)}

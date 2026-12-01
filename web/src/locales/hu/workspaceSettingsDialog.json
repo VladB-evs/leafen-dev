@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Kérésnapló megőrzési ideje módosult (nap)",
   "auditRequestLogSuccessfulUpdate": "Kérésnapló sikeres kérései módosultak",
   "auditReadLogUpdate": "Olvasási napló be- vagy kikapcsolva",
+  "auditBackupsUpdate": "Ütemezett biztonsági mentések be- vagy kikapcsolása",
+  "auditBackupPlaceUpdate": "Biztonsági mentés helye megváltozott",
+  "auditBackupScheduleUpdate": "Biztonsági mentés ütemezése megváltozott (gyakoriság · megtartás)",
+  "auditBackupPasswordUpdate": "Biztonsági mentés jelszava beállítva vagy eltávolítva",
   "auditSignInReturnUpdate": "Bejelentkezési átirányítási URI megváltozott",
   "auditGitInstall": "git telepítés a Git szerverhez",
   "auditDetailChange": "Módosítva: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Az új név még nincs mentve. Menti?",
   "workspaceNameLeaveSave": "Igen",
   "workspaceNameLeaveDiscard": "Nem",
+  "workspaceUrlLeave": "Az új munkaterület-URL még nincs mentve. Mentse el?",
   "workspaceNameHint_one": "A munkaterület neve legfeljebb {{count}} karakter lehet.",
   "workspaceNameHint_other": "A munkaterület neve legfeljebb {{count}} karakter lehet.",
   "workspaceIconHint": "Használjon képet vagy emojit; ez megjelenik az oldalsávon és az értesítésekben.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} vagy több alkalmazástelepítési kérés",
   "requestsAppRowMore_other": "{{count}} vagy több alkalmazástelepítési kérés",
   "requestsAppRowDescription": "A szerver rendszergazdái a Szerver → Alkalmazások menüben ellenőrzik és telepítik őket.",
-  "requestPage_view": "{{name}} megtekintési hozzáférést kért a(z) „{{page}}” oldalhoz",
+  "requestPage_view": "{{name}} hozzáférést kért a „{{page}}” oldalhoz",
   "requestPage_comment": "{{name}} megjegyzési hozzáférést kért a(z) „{{page}}” oldalhoz",
   "requestPage_edit": "{{name}} szerkesztési hozzáférést kért a(z) „{{page}}” oldalhoz",
   "requestPage_full_access": "{{name}} teljes hozzáférést kért a(z) „{{page}}” oldalhoz",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Munkaterület beállításai módosítva"
       },
+      "invite_link": {
+        "enable": "Meghívó link bekapcsolva",
+        "disable": "Meghívó link kikapcsolva",
+        "reset": "Meghívó link új linkre cserélve"
+      },
       "connection_policies": {
         "update": "Kapcsolati szabályzatok módosítva"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Személyes hozzáférési token visszavonva"
     },
     "connection": {
+      "create": "Kapcsolat hozzáadva",
       "disconnect": "Kapcsolat eltávolítva",
       "request": "Módosítás kapcsolaton keresztül"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "A fiók eltávolítása a munkaterületről megszünteti a hozzáférését a tartalmakhoz, beleértve a saját oldalait is.",
   "memberLeaveConfirm": "Eltávolítja magát ebből a munkaterületről?",
   "memberLeaveDetail": "Elveszíti a hozzáférést a munkaterület oldalaihoz. Az Önnel közvetlenül megosztott oldalak vendégként továbbra is megosztva maradnak.",
+  "guestLeaveDetail": "Ebben a munkaterületben minden Önnel megosztott oldalhoz többé nem fér hozzá.",
   "memberLeaveManaged": "A szervezete kezeli, hogy ki tagja ennek a munkaterületnek. Kérjen meg egy adminisztrátort, hogy távolítsa el Önt.",
   "memberLeaveAction": "Eltávolítás",
   "memberOwnerStays": "Egy munkaterületnek egyetlen tulajdonosa van, ezért még nem mondhat le a szerepéről, és nem is távozhat.",

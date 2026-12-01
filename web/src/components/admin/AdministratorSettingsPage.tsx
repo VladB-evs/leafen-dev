@@ -256,16 +256,25 @@ export function AdministratorSettingsContent({
             status={settings.updates}
             outwardOff={settings.outwardConnectionsOff}
             value={draft.updates ?? { enabled: settings.updates.enabled }}
+            sponsorStatus={settings.sponsorCredit}
+            sponsorValue={draft.sponsorCredit ?? { enabled: settings.sponsorCredit.enabled }}
             busy={busy}
             onChange={(change) => setDraft((current) => ({
               ...current,
               updates: { ...(current.updates ?? { enabled: settings.updates.enabled }), ...change },
             }))}
+            onSponsorChange={(change) => setDraft((current) => ({
+              ...current,
+              sponsorCredit: { ...(current.sponsorCredit ?? { enabled: settings.sponsorCredit.enabled }), ...change },
+            }))}
           />
           <AdministratorServerBuild key={session.user.id} session={session} />
         </>) : section === "map" ? (
           <AdministratorMapSettings
-            searchSettings={<AdministratorPlaceSearchSettings value={draft.placeSearch??placeSearchDraft(settings)} status={settings.placeSearch} busy={busy} onChange={change=>setDraft(current=>({...current,placeSearch:{...(current.placeSearch??placeSearchDraft(settings)),...change}}))}/>}
+            searchSettings={<AdministratorPlaceSearchSettings value={draft.placeSearch??placeSearchDraft(settings)}
+              status={settings.placeSearch} busy={busy}
+              onChange={change=>setDraft(current=>
+                ({...current,placeSearch:{...(current.placeSearch??placeSearchDraft(settings)),...change}}))}/>}
             value={draft.map ?? mapDraft(settings)}
             environmentDisabled={settings.map.environmentDisabled}
             outwardOff={settings.outwardConnectionsOff}
@@ -342,6 +351,7 @@ function settingsDraft(settings: AdministratorSettings): AdministratorSettingsIn
     map: mapDraft(settings),
     placeSearch:placeSearchDraft(settings),
     updates: { enabled: settings.updates.enabled },
+    sponsorCredit: { enabled: settings.sponsorCredit.enabled },
     switcherLists: { enabled: settings.switcherLists.enabled },
     readLog: { enabled: settings.readLog.enabled },
   };

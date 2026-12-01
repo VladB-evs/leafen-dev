@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -87,6 +88,18 @@ func logRunnerTurnError(app core.App, failureCode, operation string, err error) 
 // nothing, for a turn anything else stopped; the runner says that its own way.
 func logRunnerTurnWait(app core.App, operation string, err error) bool {
 	return runnerTurnWaited(app, operation, err, diagnosticSourcePosition(1))
+}
+
+// runnerTurnNextWait says what stopped a turn by the busy store's rule and is
+// how long the runner waits for its next one: a store only busy is a wait,
+// said as logRunnerTurnWait says it, that comes back after runnerTurnBusyDelay;
+// anything else the runner says with failed, and waits failureDelay.
+func runnerTurnNextWait(app core.App, operation string, err error, failureDelay time.Duration, failed func()) time.Duration {
+	if runnerTurnWaited(app, operation, err, diagnosticSourcePosition(1)) {
+		return runnerTurnBusyDelay
+	}
+	failed()
+	return failureDelay
 }
 
 // runnerTurnWaited is logRunnerTurnWait with the runner's place in its source.

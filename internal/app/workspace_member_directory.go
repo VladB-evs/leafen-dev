@@ -251,7 +251,8 @@ func loadWorkspaceMemberDirectoryCurrentMember(
 		FROM {{leafen_workspaces}} [[workspace]] JOIN {{users}} [[user]] ON [[user]].[[id]]=[[workspace]].[[workspace_owner]] WHERE [[workspace]].[[id]]={:workspaceId}
 		UNION ALL
 		SELECT [[user]].[[id]], [[membership]].[[workspace_id]], [[membership]].[[user_id]],
-		COALESCE(NULLIF(trim([[user]].[[name]]),''),[[user]].[[email]]), [[user]].[[email]], NULLIF([[user]].[[profile_avatar]],''), [[membership]].[[role]], [[membership]].[[created]], [[membership]].[[updated]]
+		COALESCE(NULLIF(trim([[user]].[[name]]),''),[[user]].[[email]]), [[user]].[[email]],
+		NULLIF([[user]].[[profile_avatar]],''), [[membership]].[[role]], [[membership]].[[created]], [[membership]].[[updated]]
 		FROM {{leafen_workspace_memberships}} [[membership]] JOIN {{users}} [[user]] ON [[user]].[[id]]=[[membership]].[[user_id]]
 		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]]=[[membership]].[[workspace_id]]
 		WHERE [[membership]].[[workspace_id]]={:workspaceId} AND [[membership]].[[user_id]] != [[workspace]].[[workspace_owner]]

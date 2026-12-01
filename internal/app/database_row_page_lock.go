@@ -53,6 +53,9 @@ func setDatabaseRowPageLock(event *core.RequestEvent, rooms workspaceRoomInvalid
 	}
 	storeRoomTypingBeforeLock(event, rowID, true)
 	response, err := updateDatabaseRowPageLock(event.App, user.Id, rowID, input)
+	if answered, answer := answerItemWriteRefusal(event, user.Id, rowID, err, "database-row-lock"); answered {
+		return answer
+	}
 	if err != nil {
 		return databaseRowPageLockError(event, err, "lock")
 	}
@@ -61,7 +64,7 @@ func setDatabaseRowPageLock(event *core.RequestEvent, rooms workspaceRoomInvalid
 }
 
 // updateDatabaseRowPageLock locks a database page for everyone or unlocks
-// it, ending everyone's own unlocks.
+// it; everyone's own unlocks stay (page_lock_policy.go).
 func updateDatabaseRowPageLock(
 	app core.App, principalID, rowID string, input databaseRowPageLockInput,
 ) (databaseRowPageActionResponse, error) {
@@ -95,7 +98,7 @@ func updateDatabaseRowPageLock(
 }
 
 // setDatabaseRowPageLocked locks a database page for everyone or unlocks it,
-// ending everyone's own unlocks; the lock names who set it (page_lock_schema.go),
+// leaving everyone's own unlocks as they are; the lock names who set it (page_lock_schema.go),
 // its updates list the change (page_lock_records.go) and its history keeps
 // it as a version of its own, as a page's (page_history_page_lock.go).
 func setDatabaseRowPageLocked(app core.App, rowID string, locked bool, actorID string) error {
@@ -118,9 +121,6 @@ func setDatabaseRowPageLocked(app core.App, rowID string, locked bool, actorID s
 			[[is_locked]] = {:locked}
 		WHERE [[id]]={:rowId}
 	`).Bind(dbx.Params{"locked": locked, "actor": actorID, "rowId": rowID}).Execute(); err != nil {
-		return err
-	}
-	if err := clearPageLockUnlocks(app, rowID); err != nil {
 		return err
 	}
 	if was != locked {
@@ -162,7 +162,7 @@ func setDatabaseRowPageLockForMe(event *core.RequestEvent, rooms workspaceRoomIn
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
 	rowID := strings.TrimSpace(event.Request.PathValue("rowId"))
-	unlocked, ok := bindPageLockForMe(event)
+	change, ok := bindPageLockForMe(event)
 	if rowID == "" || !ok {
 		return apiError(event, http.StatusBadRequest, errorCodeDatabaseRowPageInvalid, pageLockForMeRefusal)
 	}
@@ -172,26 +172,16 @@ func setDatabaseRowPageLockForMe(event *core.RequestEvent, rooms workspaceRoomIn
 		if err != nil {
 			return err
 		}
-		if unlocked && authority.Locked {
-			if _, err := txApp.DB().NewQuery(`
-				INSERT INTO {{leafen_page_lock_unlocks}} ([[page_id]], [[principal_id]], [[workspace_id]], [[created_at]])
-				VALUES ({:rowId}, {:principalId}, {:workspaceId}, {:now})
-				ON CONFLICT ([[page_id]], [[principal_id]]) DO NOTHING
-			`).Bind(dbx.Params{
-				"rowId": rowID, "principalId": user.Id, "workspaceId": authority.WorkspaceID, "now": time.Now().UnixMilli(),
-			}).Execute(); err != nil {
-				return err
-			}
-		} else if !unlocked {
-			if _, err := txApp.DB().NewQuery(`
-				DELETE FROM {{leafen_page_lock_unlocks}} WHERE [[page_id]]={:rowId} AND [[principal_id]]={:principalId}
-			`).Bind(dbx.Params{"rowId": rowID, "principalId": user.Id}).Execute(); err != nil {
-				return err
-			}
+		// As a page's (page_unlock_for_me.go).
+		if err := writePageLockForMe(txApp, rowID, user.Id, authority.WorkspaceID, change); err != nil {
+			return err
 		}
 		state, err = databaseRowPageLockStateFor(txApp, authority, user.Id)
 		return err
 	})
+	if answered, answer := answerItemWriteRefusal(event, user.Id, rowID, err, "database-row-lock"); answered {
+		return answer
+	}
 	if err != nil {
 		return databaseRowPageLockError(event, err, "lock-for-me")
 	}
@@ -203,8 +193,8 @@ func databaseRowPageLockStateFor(app core.App, authority databaseRowPageAuthorit
 	if !authority.Locked {
 		return databaseRowPageLockState{}, nil
 	}
-	unlocked, err := pageUnlockedFor(app, authority.RowID, principalID)
-	return databaseRowPageLockState{Locked: true, UnlockedForMe: unlocked}, err
+	unlocked, at, err := pageUnlockForMe(app, authority.RowID, principalID)
+	return databaseRowPageLockState{Locked: true, UnlockedForMe: unlocked, UnlockedAt: at}, err
 }
 
 // databaseRowPageLockedFor reports whether a database page's lock stops the

@@ -1,6 +1,12 @@
 {
   "title": "Impor",
   "close": "Tutup impor",
+  "newPageQuestion": {
+    "title": "Bawa masuk sebagai halaman baru?",
+    "body": "File tidak langsung masuk ke halaman database, jadi akan masuk sebagai halaman baru.",
+    "yes": "Ya, lanjutkan",
+    "here": "Impor di sini"
+  },
   "navAria": "Sumber impor",
   "file": "File",
   "notion": "Notion",
@@ -479,6 +485,10 @@
     "scanBlocks": "{{blocks}} blok",
     "scanContinues": "Anda dapat menutup jendela ini. Leafen terus membaca Notion; buka lagi untuk melihat apa yang akan dipindahkan.",
     "scanFailed": "Pembacaan Notion berhenti. Periksa koneksi dan mulai lagi.",
+    "stopScan": "Hentikan pemindaian",
+    "scanStopped": "Anda menghentikan pemindaian.",
+    "scanStoppedLead": "Untuk memindahkan hanya sebagian halaman atau database, kembali dan pilih yang diinginkan: pencarian menemukannya seberapa pun dalamnya, dan pemindaian hanya membaca yang dipilih.",
+    "scanStoppedAgent": "Beri tahu agen Anda halaman atau database mana yang akan dipindahkan: agen memulai lagi hanya dengan itu, dan pemindaian hanya membaca itu.",
     "reading": "Membaca draf...",
     "draftTitle": "Impor apa adanya",
     "draftLead": "Semuanya diimpor apa adanya dari Notion. Periksa apa yang dipindahkan dan ke mana tujuannya.",
@@ -693,12 +703,23 @@
     "findMore": "Aplikasi yang dipindahkan dari alat lain",
     "findFirst": "Aplikasi yang dipindahkan dari alat seperti Obsidian",
     "scanning": "Membaca bundel {{name}}…",
+    "scanContinues": "Anda dapat menutup jendela ini. Leafen terus membaca bundel {{name}}; buka lagi untuk melihat apa yang dipindahkan.",
     "scanFailed": "Pembacaan bundel berhenti. Kirim ulang dari aplikasi.",
     "draftLead": "Memindahkan semuanya apa adanya dari {{name}}. Periksa apa yang dipindahkan dan ke mana tujuannya.",
     "filesSkipped_other": "{{count}} file tidak dapat dipindahkan.",
     "phaseReading": "Membaca {{name}}…",
     "phaseCopying_other": "menyalin {{count}} file dari {{name}}",
     "phaseChangesLater": "Semua dari pemindahan terakhir yang selesai ({{time}}) sudah ada di sini; setelah pembacaan selesai, hanya yang berubah di {{name}} yang diubah.",
+    "phaseVerifying": "Mencocokkannya dengan {{name}}…",
+    "retryGoesOn": "Coba lagi akan melanjutkan dari langkah ini, dan bagian sebelumnya tidak dibaca lagi dari {{name}}.",
+    "canceledLead": "Yang sudah dibuat sejauh ini tidak muncul di ruang kerja. Mengimpor lagi akan membaca {{name}} lagi dari awal dan tidak membuat ulang apa yang sudah dipindahkan.",
+    "canceledAgainLead": "Apa yang dipindahkan oleh proses sebelumnya tetap ada di ruang kerja. Halaman dan blok yang sudah dicocokkan proses ini dengan {{name}} tetap sebagaimana diubahnya, dan halaman yang sedang dibuat tidak ditampilkan. Mengimpor lagi akan membaca {{name}} lagi dari awal dan tidak membuat ulang apa yang sudah dipindahkan.",
+    "stages": {
+      "read": "membaca {{name}}",
+      "rerun": "menempatkan dan menghapus blok yang dipindahkan atau dihapus di {{name}}",
+      "verify": "mencocokkannya dengan {{name}}",
+      "finish": "menyelesaikan templat dan riwayat baris"
+    },
     "failure": {
       "file": "File dari {{name}} tidak dapat disalin. Coba lagi; jika masih gagal, lewati file tersebut dan kirim ulang dari aplikasi.",
       "people": "Pencocokan orang dari {{name}} dengan anggota terhenti. Coba lagi dari Pengaturan → Impor."

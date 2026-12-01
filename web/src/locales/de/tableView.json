@@ -148,6 +148,8 @@
   "selectAllRows": "Alle Zeilen auswählen",
   "moveSelectedToTrash": "In den Papierkorb verschieben",
   "deletePropertyConfirm": "Möchtest du diese Eigenschaft aus {{database}} löschen? Sie verschwindet dann aus allen Ansichten.",
+  "deleteVerificationPairConfirm": "Diese Eigenschaft aus {{database}} löschen? {{other}} als Gegenstück wird mit gelöscht.",
+  "deleteVerificationPairAction": "Beide löschen",
   "deleteRelatedPropertyBoth": "Verknüpfte Eigenschaft löschen",
   "deleteRelatedPropertyBothDetail": "Die zugehörige Eigenschaft in {{database}} wird ebenfalls gelöscht.",
   "deleteRelatedPropertyOnly": "Nur diese Eigenschaft löschen",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Pro Datenbank ist nur eine ID-Eigenschaft erlaubt"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Ein Wiki kann keine ID-Eigenschaft haben"
   }
 }

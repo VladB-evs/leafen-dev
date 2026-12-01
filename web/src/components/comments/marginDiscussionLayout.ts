@@ -60,6 +60,27 @@ export function marginDiscussionsFit(pageWidth: number, textWidth: number) {
   return pageWidth - (textWidth + 2 * MARGIN_COLUMN_INSET) - MARGIN_COLUMN_ROOM >= MARGIN_MIN_LEFT;
 }
 
+/** A page's column of text with its pads, as wide as it stands at the usual width (PageView .doc --content-max). */
+const DOC_COLUMN = 912;
+
+/**
+ * Whether a page's document (`doc`, in its page's scroll box) has room for
+ * its discussions beside its text at the text's own width, as its page is
+ * now, and the page's scrollbar. As Notion's, the room counts the page's
+ * scrollbar too (seen 2026-10-29). A full-width page has room for them from
+ * the same width as a page of the usual width (Notion's, seen 2026-11-12:
+ * from 1150px of page), whatever its end gives up to them. `width` is the
+ * page's, when it is not as it is now.
+ */
+export function docMarginRoom(doc: HTMLElement, page: HTMLElement, width = page.clientWidth) {
+  const style = getComputedStyle(doc);
+  const widest = parseFloat(style.maxWidth);
+  const text = Number.isFinite(widest) ? widest - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    : DOC_COLUMN - 2 * parseFloat(style.paddingInlineStart);
+  const scrollbar = scrollbarWidth(page);
+  return { fits: marginDiscussionsFit(width + scrollbar, text), scrollbar };
+}
+
 export type MarginCard = { id: string; anchorTop: number; height: number };
 /** A stretch of the page a wide table or board fills across the cards' column. */
 export type MarginObstacle = { top: number; bottom: number };

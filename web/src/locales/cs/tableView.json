@@ -158,6 +158,8 @@
   "selectAllRows": "Vybrat všechny řádky",
   "moveSelectedToTrash": "Přesunout do koše",
   "deletePropertyConfirm": "Smazat tuto vlastnost z databáze {{database}}? Zmizí ze všech zobrazení.",
+  "deleteVerificationPairConfirm": "Smazat tuto vlastnost z databáze {{database}}? S ní se smaže i její protějšek {{other}}.",
+  "deleteVerificationPairAction": "Smazat obě",
   "deleteRelatedPropertyBoth": "Odstranit související vlastnost",
   "deleteRelatedPropertyBothDetail": "Související vlastnost v databázi {{database}} se smaže také.",
   "deleteRelatedPropertyOnly": "Odstranit pouze tuto vlastnost",
@@ -220,5 +222,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "V každé databázi je povolena pouze jedna vlastnost ID"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki nepodporují vlastnost ID"
   }
 }

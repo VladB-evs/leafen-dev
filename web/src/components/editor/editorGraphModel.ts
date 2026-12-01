@@ -5,7 +5,7 @@ import { databaseViewBlock } from "@/lib/nativeDataSourceManagement";
 import type {
   ContentGraph, GraphBlock, GraphBlockType, GraphDatabaseContainer, GraphOperation, GraphViewType,
 } from "@/contentGraph";
-import { editorBlockChildren, editorBlockChildrenNow, editorDescendantIds, newBlockPlace, siblingPlace } from "./editorBlockIndex";
+import { editorBlockChildren, editorBlockChildrenNow, editorBlockNeighbors, editorDescendantIds, newBlockPlace, siblingPlace } from "./editorBlockIndex";
 
 export { editorBlockChildren, editorBlockNeighbors, editorDescendantIds } from "./editorBlockIndex";
 export { duplicateEditorBlocks, editorSelectionRoots } from "./editorBlockCopies";
@@ -22,6 +22,36 @@ export function insertEditorBlock(
     id: newId(), parentId: after?.parentId ?? null, afterId, position: "", type, content,
   });
   return { ...placed, operations: [{ kind: "upsertBlock", block: placed.block }] as GraphOperation[] };
+}
+
+/**
+ * New blocks, each right after the block it names, in one change, as
+ * insertEditorBlock puts one: placed between that block and the one after it
+ * by the page as it stands, read once — one by one, the page's index of its
+ * blocks was made again for each (the links of 1,001 lines made pages). One
+ * with no room there goes as insertEditorBlock puts it. `blocks` are in the
+ * order asked.
+ */
+export function insertEditorBlocksAfter(
+  graph: ContentGraph, items: readonly { afterId: string; type: GraphBlockType; content: Record<string, unknown> }[],
+) {
+  const byId = new Map(graph.blocks.map((block) => [block.id, block]));
+  const placed: GraphBlock[] = [], crowded: number[] = [], taken = new Set<string>();
+  items.forEach((item, index) => {
+    const after = byId.get(item.afterId);
+    const position = after && !taken.has(item.afterId) ? newBlockPlace(after, editorBlockNeighbors(graph, after).next) : null;
+    taken.add(item.afterId);
+    if (after && position !== null) {
+      placed[index] = { id: newId(), parentId: after.parentId ?? null, afterId: item.afterId, position, type: item.type, content: item.content };
+    } else crowded.push(index);
+  });
+  let next: ContentGraph = { ...graph, blocks: [...graph.blocks, ...placed.filter(Boolean)] };
+  for (const index of crowded) {
+    const made = insertEditorBlock(next, items[index]!.afterId, items[index]!.type, items[index]!.content);
+    next = made.graph;
+    placed[index] = made.block;
+  }
+  return { graph: next, blocks: placed, operations: placed.map((block): GraphOperation => ({ kind: "upsertBlock", block })) };
 }
 
 // placeNewEditorBlock puts a new block after the block it names in its

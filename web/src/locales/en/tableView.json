@@ -148,6 +148,8 @@
   "selectAllRows": "Select all rows",
   "moveSelectedToTrash": "Move to Trash",
   "deletePropertyConfirm": "Delete this property from {{database}}? It will disappear from every view.",
+  "deleteVerificationPairConfirm": "Delete this property from {{database}}? Its pair, {{other}}, goes with it.",
+  "deleteVerificationPairAction": "Delete both",
   "deleteRelatedPropertyBoth": "Delete related property",
   "deleteRelatedPropertyBothDetail": "Its related property in {{database}} is deleted as well.",
   "deleteRelatedPropertyOnly": "Delete only this property",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Only one ID property is allowed per database"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wikis don’t take an ID property"
   }
 }

@@ -505,7 +505,17 @@
    pale blue band when added, struck and faded under "삭제됨" when deleted. */
 /* Each line a link the line's width, its words 2px past the sentence's and 16px from the end (Notion's, seen 2026-11-16). */
 .activityChanges:not(:empty) { display: flex; flex-direction: column; align-items: stretch; padding-inline: 54px 16px; }
-.activityChange { display: block; margin-inline: -54px -16px; padding-inline: 54px 16px; padding-bottom: 3px; color: var(--c-accent-blue); font-size: 14px; line-height: 21px; text-decoration: none; overflow-wrap: anywhere; }
+.activityChange {
+  display: block;
+  margin-inline: -54px -16px;
+  padding-inline: 54px 16px;
+  padding-bottom: 3px;
+  color: var(--c-accent-blue);
+  font-size: 14px;
+  line-height: 21px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
 /* A line's band 29px, its words 4px in above and below, 32px apart, as the page's updates tab and Notion's (seen 2026-11-13); its own breaks kept as that tab keeps them. */
 .activityChangeText { display: block; padding-block: 4px; white-space: pre-wrap; }
 .activityChangeText > svg { margin-inline-end: 4px; vertical-align: -2px; }

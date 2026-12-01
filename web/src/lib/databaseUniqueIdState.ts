@@ -97,23 +97,26 @@ export function useSuggestedIdPrefix(dataSourceId: string, propertyId: string, t
   return ask && suggested?.from === key ? suggested.prefix : null;
 }
 
-/** A data source a new property is added to, and whether it shows an ID property. */
-export type UniqueIdSource = { dataSourceId: string; has: boolean };
+/** Why a data source's new property can't be an ID: it has one already, or it is a wiki's. */
+export type UniqueIdDimmed = "one" | "wiki" | null;
 
 /**
- * Whether a data source has an ID property already, so that a new one can't
- * be added, as Notion's "+" dims "ID" (seen 2026-11-11): one the app shows
- * says so at once, one in Deleted properties once the server answers.
+ * Whether a new property of a data source can't be an ID, and why, as
+ * Notion's type lists dim "ID": where the database has one (seen
+ * 2026-11-11), one the app shows saying so at once, one in Deleted
+ * properties once the server answers; and in a wiki, which takes none (seen
+ * 2026-11-30), once the server answers.
  */
-export function useDataSourceHasUniqueId(dataSourceId: string | undefined, shown: boolean, open: boolean) {
-  const [deleted, setDeleted] = useState<{ source: string; has: boolean } | null>(null);
+export function useUniqueIdDimmed(dataSourceId: string | undefined, shown: boolean, open: boolean): UniqueIdDimmed {
+  const [asked, setAsked] = useState<{ source: string; has: boolean; wiki: boolean } | null>(null);
   useEffect(() => {
     if (!open || shown || !dataSourceId) return;
     const controller = new AbortController();
     void readDatabaseUniqueIdState(dataSourceId, {}, controller.signal).then((state) => {
-      if (!controller.signal.aborted && state) setDeleted({ source: dataSourceId, has: state.otherUniqueId });
+      if (!controller.signal.aborted && state) setAsked({ source: dataSourceId, has: state.otherUniqueId, wiki: state.wiki });
     });
     return () => controller.abort();
   }, [dataSourceId, open, shown]);
-  return shown || (deleted !== null && deleted.source === dataSourceId && deleted.has);
+  const answer = asked !== null && asked.source === dataSourceId ? asked : null;
+  return answer?.wiki ? "wiki" : shown || answer?.has ? "one" : null;
 }

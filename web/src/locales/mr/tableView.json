@@ -148,6 +148,8 @@
   "selectAllRows": "सर्व पंक्ती निवडा",
   "moveSelectedToTrash": "कचऱ्यात हलवा",
   "deletePropertyConfirm": "{{database}} मधून ही प्रॉपर्टी हटवायची? ती प्रत्येक दृश्यातून दिसेनाशी होईल.",
+  "deleteVerificationPairConfirm": "{{database}} मधून ही प्रॉपर्टी हटवायची? त्याची जोडी असलेली {{other}} सुद्धा त्यासोबत जाईल.",
+  "deleteVerificationPairAction": "दोन्ही हटवा",
   "deleteRelatedPropertyBoth": "संबंधित गुणधर्म हटवा",
   "deleteRelatedPropertyBothDetail": "{{database}} मधील त्याची संबंधित प्रॉपर्टीही हटवली जाईल.",
   "deleteRelatedPropertyOnly": "फक्त हा गुणधर्म हटवा",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "प्रत्येक डेटाबेसमध्ये एकच ID गुणधर्म ठेवता येतो"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "विकीमध्ये ID प्रॉपर्टी ठेवता येत नाही."
   }
 }

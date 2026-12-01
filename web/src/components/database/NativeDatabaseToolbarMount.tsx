@@ -256,7 +256,9 @@ export function NativeDatabaseToolbarMount({
   const snapshot = useMemo<DatabaseToolbarSnapshot>(() => ({
     snapshotIdentity,
     contextIdentity,
-    menuIdentity: `${session?.user.id ?? "anonymous"}:${workspaceId}:${menuViewToken}`, settingsIdentity: `${session?.user.id ?? "anonymous"}:${workspaceId}:${contextPageId ?? pageId}:${blockId ?? dataSourcesSurface?.databaseId ?? source.id}`,
+    menuIdentity: `${session?.user.id ?? "anonymous"}:${workspaceId}:${menuViewToken}`,
+    settingsIdentity: `${session?.user.id ?? "anonymous"}:${workspaceId}:${contextPageId ?? pageId}:`
+      + `${blockId ?? dataSourcesSurface?.databaseId ?? source.id}`,
     requestGeneration: generation.current.value,
     workspaceId,
     pageId,
@@ -270,7 +272,9 @@ export function NativeDatabaseToolbarMount({
     taskConfiguration: configuration?.taskFeatures ?? emptyTaskConfiguration,
     writable: Boolean(session && service && tableAdapter && !readOnly),
     templatePropertyCells,
-  }), [activeView, blockId, configuration, contextIdentity, contextPageId, dataSourcesSurface?.databaseId, filterSnapshot, menuViewToken, pageId, properties, readOnly, rows, service, session, snapshotIdentity, source, tableAdapter, templatePropertyCells, templates, views, workspaceId]);
+  }), [activeView, blockId, configuration, contextIdentity, contextPageId, dataSourcesSurface?.databaseId, filterSnapshot,
+    menuViewToken, pageId, properties, readOnly, rows, service, session, snapshotIdentity, source, tableAdapter,
+    templatePropertyCells, templates, views, workspaceId]);
   const currentSnapshot = useRef(snapshot);
   currentSnapshot.current = snapshot;
   const shownRows = useRef(rows);
@@ -368,8 +372,8 @@ export function NativeDatabaseToolbarMount({
           await dashboardTurns.current.leave?.(dashboard, { ...next, config });
         },
       } : {}),
-      async commitProperties(next, context) {
-        await tableAdapter?.commitProperties(next, graphCurrent(context), undefined, currentSnapshot.current.activeView.id);
+      async commitProperties(next, context, shownIn) {
+        await tableAdapter?.commitProperties(next, graphCurrent(context), shownIn, currentSnapshot.current.activeView.id);
       },
       async deleteProperties(propertyIds, context) {
         await tableAdapter?.deleteProperties(propertyIds, graphCurrent(context));

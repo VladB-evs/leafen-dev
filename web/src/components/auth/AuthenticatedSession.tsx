@@ -39,7 +39,7 @@ export function AuthenticatedSession({ session, onSession }: {
     // A database start the server makes goes by its own route (databaseStartKept.ts), loaded when one is sent;
     // so do rows going to the trash or out of it (rowTrashKept.ts), a row's values written by its page's route (rowValuesKept.ts) and a row's page moved (rowMoveKept.ts),
     // each taken at once when its module is loaded already (keptChangeRoutes.ts).
-    sendGraph: ({ mutationId, operations, pageId, words, typing, pageKind, replacesPage, start, rowTemplates, rowTrash, rowValues, rowMove }, signal) => start
+    sendGraph: ({ mutationId, operations, pageId, words, typing, pageKind, replacesPage, start, rowTemplates, rowTrash, rowValues, rowMove, inTurn }, signal) => start
       ? (keptChangeRoutes.start?.(session, { mutationId, pageId, start }, signal)
         ?? import("@/lib/databaseStartKept").then(({ sendKeptDatabaseStart }) => sendKeptDatabaseStart(session, { mutationId, pageId, start }, signal)))
       : rowTrash ? (keptChangeRoutes.rowTrash?.(session, { mutationId, rowTrash }, signal)
@@ -49,7 +49,8 @@ export function AuthenticatedSession({ session, onSession }: {
       : rowMove ? (keptChangeRoutes.rowMove?.(session, { mutationId, rowMove }, signal)
         ?? import("@/lib/rowMoveKept").then(({ sendKeptRowMove }) => sendKeptRowMove(session, { mutationId, rowMove }, signal)))
       : sendContentGraphChangeNow(session, pageId, { mutationId, operations: operations as GraphOperation[], ...(pageKind ? { pageKind } : {}),
-        ...(pageKind && replacesPage ? { replacesPage } : {}), ...blockChangeTextOf({ words, typing }), ...(rowTemplates ? { rowTemplates } : {}) }, signal),
+        ...(pageKind && replacesPage ? { replacesPage } : {}), ...blockChangeTextOf({ words, typing }), ...(rowTemplates ? { rowTemplates } : {}),
+        ...(inTurn ? { inTurn } : {}) }, signal),
     sendMetadata: (input, signal) => sendKeptPageMetadata(session, input, signal),
     sendPageCreation: (input, signal) => sendPageCreationHere(session, input, signal),
     userId: session.user.id, waitsForServer: graphWriteWaitsForServer,

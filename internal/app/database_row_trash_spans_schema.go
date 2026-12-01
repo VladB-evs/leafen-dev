@@ -12,3 +12,11 @@ func databaseRowAwayAtSQL(rowColumn string) string {
 	return `EXISTS (SELECT 1 FROM {{leafen_database_row_trash_spans}} AS [[stay]]
 		WHERE [[stay]].[[row_id]] = ` + rowColumn + ` AND [[stay]].[[trashed_at]] <= {:at} AND [[stay]].[[restored_at]] > {:at})`
 }
+
+// databaseRowBackByAtSQL holds for a row that had come back from trash by
+// {:at}: a row a version shows that the one before it didn't, back from
+// trash rather than new.
+func databaseRowBackByAtSQL(rowColumn string) string {
+	return `EXISTS (SELECT 1 FROM {{leafen_database_row_trash_spans}} AS [[back]]
+		WHERE [[back]].[[row_id]] = ` + rowColumn + ` AND [[back]].[[restored_at]] <= {:at})`
+}

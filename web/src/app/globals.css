@@ -648,7 +648,9 @@ body {
    the soft ground in every screen (index.html, .bar-ground). It is drawn
    before the script that marks the body a phone's (screenKind.ts), so it
    asks the screen by the same queries itself. */
-@media (hover: none) and (pointer: coarse) and (max-width: 599px), (hover: none) and (pointer: coarse) and (max-device-width: 599px), (hover: none) and (pointer: coarse) and (max-device-height: 599px) {
+@media (hover: none) and (pointer: coarse) and (max-width: 599px),
+  (hover: none) and (pointer: coarse) and (max-device-width: 599px),
+  (hover: none) and (pointer: coarse) and (max-device-height: 599px) {
   html body { background: var(--bg-soft); }
 }
 /* The skip link's target takes focus to move on from, not to be shown as chosen. */

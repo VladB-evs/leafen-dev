@@ -18,7 +18,9 @@ func decodeWorkspaceSearchCursor(raw, principalID, workspaceID, queryHash string
 	if strings.TrimSpace(raw) == "" {
 		return cursor, nil
 	}
-	if err := decodeSearchCursor(raw, &cursor); err != nil || cursor.PrincipalID != principalID || cursor.WorkspaceID != workspaceID || cursor.QueryHash != queryHash || cursor.PageID == "" || !workspaceSearchScoreValid(cursor.Score, bestMatch) || cursor.Row < 0 {
+	if err := decodeSearchCursor(raw, &cursor); err != nil || cursor.PrincipalID != principalID ||
+		cursor.WorkspaceID != workspaceID || cursor.QueryHash != queryHash || cursor.PageID == "" ||
+		!workspaceSearchScoreValid(cursor.Score, bestMatch) || cursor.Row < 0 {
 		return workspaceSearchCursor{}, permissionDenied()
 	}
 	return cursor, nil

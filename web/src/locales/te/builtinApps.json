@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "దిగుమతి సాధనాలు",
-    "description": "ఇతర సాధనాల నుండి స్పేస్‌లు మరియు నోట్‌లను మైగ్రేషన్ ప్రణాళిక, నివేదిక ద్వారా Leafen లోకి తరలిస్తుంది: Confluence, Evernote, Logseq, SiYuan మరియు Markdown ఎగుమతులు.",
+    "description": "ఇతర సాధనాల నుండి స్పేస్‌లు మరియు నోట్‌లను మైగ్రేషన్ ప్లాన్ మరియు రిపోర్ట్ ద్వారా Leafen లోకి తరలిస్తుంది: Confluence, Evernote, Logseq, SiYuan, Obsidian వాల్ట్‌లు మరియు Markdown ఎగుమతులు.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown సాధనాలు",
-          "description": "బేర్, జాప్లిన్, క్రాఫ్ట్ లేదా రోమ్ యొక్క Markdown ఎగుమతి"
+          "description": "Obsidian వాల్ట్, లేదా Bear, Joplin, Craft, Roam యొక్క Markdown ఎగుమతి"
         }
       }
     },

@@ -59,6 +59,10 @@
   "auditRequestLogRetentionUpdate": "リクエストログの保持期間の変更（日）",
   "auditRequestLogSuccessfulUpdate": "リクエストログの成功したリクエストの変更",
   "auditReadLogUpdate": "閲覧ログのオン・オフ変更",
+  "auditBackupsUpdate": "スケジュールバックアップのオン・オフ",
+  "auditBackupPlaceUpdate": "バックアップ場所の変更",
+  "auditBackupScheduleUpdate": "バックアップスケジュールの変更（間隔・保持数）",
+  "auditBackupPasswordUpdate": "バックアップパスワードの設定・解除",
   "auditSignInReturnUpdate": "ログインリダイレクトURIの変更",
   "auditGitInstall": "Gitサーバーのgitインストール",
   "auditDetailChange": "変更：{{value}}",
@@ -179,6 +183,7 @@
   "workspaceNameLeave": "新しい名前はまだ保存されていません。保存しますか？",
   "workspaceNameLeaveSave": "はい",
   "workspaceNameLeaveDiscard": "いいえ",
+  "workspaceUrlLeave": "新しいワークスペースURLはまだ保存されていません。保存しますか？",
   "workspaceNameHint_other": "ワークスペース名は{{count}}文字までです。",
   "workspaceIconHint": "画像または絵文字を使用します。サイドバーと通知に表示されます。",
   "instanceAdminBadge": "サーバー管理者",
@@ -1176,7 +1181,7 @@
   "requestsAppRow_other": "{{count}}件のアプリインストールリクエスト",
   "requestsAppRowMore_other": "{{count}}件以上のアプリのインストールリクエスト",
   "requestsAppRowDescription": "サーバーの管理者が「サーバー」→「アプリ」で確認してインストールします。",
-  "requestPage_view": "{{name}}が「{{page}}」の閲覧権限をリクエストしました",
+  "requestPage_view": "{{name}}が「{{page}}」へのアクセスをリクエストしました",
   "requestPage_comment": "{{name}}が「{{page}}」のコメント権限をリクエストしました",
   "requestPage_edit": "{{name}}が「{{page}}」の編集権限をリクエストしました",
   "requestPage_full_access": "{{name}}が「{{page}}」のフルアクセス権限をリクエストしました",
@@ -1563,6 +1568,11 @@
       "settings": {
         "update": "ワークスペースの設定を変更しました"
       },
+      "invite_link": {
+        "enable": "招待リンクをオンにしました",
+        "disable": "招待リンクをオフにしました",
+        "reset": "招待リンクを新しいものに置き換えました"
+      },
       "connection_policies": {
         "update": "コネクトのポリシーを変更しました"
       },
@@ -1645,6 +1655,7 @@
       "revoke": "個人用アクセストークンが取り消されました"
     },
     "connection": {
+      "create": "コネクションを追加",
       "disconnect": "コネクトを削除",
       "request": "コネクト経由の変更"
     },
@@ -2222,6 +2233,7 @@
   "memberLeaveWorkspaceDesc": "このワークスペースからアカウントを削除すると、自分のページを含め、そのコンテンツへのアクセス権がなくなります。",
   "memberLeaveConfirm": "このワークスペースから退出しますか？",
   "memberLeaveDetail": "ワークスペースのページへのアクセス権を失います。あなたに直接共有されているページは、ゲストとして引き続き共有されます。",
+  "guestLeaveDetail": "このワークスペースであなたと共有されているページは、すべて共有されなくなります。",
   "memberLeaveManaged": "このワークスペースのメンバーは所属組織によって管理されています。削除するには管理者に依頼してください。",
   "memberLeaveAction": "削除",
   "memberOwnerStays": "ワークスペースのオーナーは1人だけなので、まだ役割を変更したり退出したりできません。",

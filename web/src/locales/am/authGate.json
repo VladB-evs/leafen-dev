@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "የዚህ ግብዣ የስራ ቦታ ተሰርዟል።",
   "invitationMemberAddsStopped": "ይህ አገልጋይ አሁን የስራ ቦታዎች አባላትን እንዲጨምሩ አይፈቅድም፣ ስለዚህ ይህ ግብዣ ጥቅም ላይ መዋል አይችልም። የአገልጋዩን አስተዳዳሪ ይጠይቁ።",
   "sessionEnded": "መግቢያዎ ጊዜው አልፏል ወይም ተቋርጧል። ወደነበሩበት ቦታ ለመመለስ እንደገና ይግቡ።",
+  "sessionEndedDataChanged": "የአገልጋዩ ውሂብ ተቀይሯል፦ ከምትኬ ተመልሷል ወይም በሌላ አገልጋይ ውሂብ ተተክቷል፣ መግቢያዎም ከእሱ ጋር አብቅቷል። ለመቀጠል እንደገና ይግቡ።",
   "passwordWait_one": "ብዙ የተሳሳቱ የይለፍ ቃላት። በ{{count}} ደቂቃ ውስጥ እንደገና ይሞክሩ፣ ወይም ከገባበት መሣሪያ በኮድ ይግቡ።",
   "passwordWait_other": "ብዙ የተሳሳቱ የይለፍ ቃላት። በ{{count}} ደቂቃ ውስጥ እንደገና ይሞክሩ፣ ወይም ከገባበት መሣሪያ በኮድ ይግቡ።",
   "passwordWaitReason": "ብዙ የተሳሳቱ የይለፍ ቃላት ስለነበሩ በይለፍ ቃል መግባት ለጊዜው ተቋርጧል።",
@@ -123,6 +124,14 @@
     "notAllowed": "መተግበሪያዎች ከዚህ የስራ ቦታ ወይም ከተመረጡት ገጾች ጋር ሊገናኙ አይችሉም።",
     "approveFailed": "ግንኙነቱን መፍቀድ አልተቻለም። እንደገና ይሞክሩ።"
   },
+  "consentOrigin": {
+    "returnsTo": "ሲፈቅዱት፣ ወደ <host>{{host}}</host> ይመለሳል።",
+    "returnsHere": "ሲፈቅዱት፣ ግንኙነቱን የጀመረው በኮምፒውተሩ ላይ ወዳለው ፕሮግራም (<host>{{host}}</host>) ይመለሳል።",
+    "selfNamed": "ይህ ስም መተግበሪያው ለራሱ የሰጠው ስለሆነ ያልተረጋገጠ ነው።",
+    "trustAddress": "ይህን አድራሻ አውቀዋለሁ እና እተማመንበታለሁ",
+    "publishedBy": "ስሙ <host>{{host}}</host> ከሚያትምው ጋር ተረጋግጧል።",
+    "serverNamed": "ይህን መተግበሪያ የዚህ አገልጋይ አስተዳዳሪ አዘጋጅቷል።"
+  },
   "mcpConsent": {
     "loadFailed": "የግንኙነት ጥያቄውን መጫን አልተቻለም። ከMCP ደንበኛዎ እንደገና ይገናኙ።",
     "moreWorkspacesFailed": "ተጨማሪ የስራ ቦታዎችን መጫን አልተቻለም። እንደገና ይሞክሩ።",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "የኮዱ ጊዜ አልቋል።",
   "agentSignInDeclined": "መግቢያው በኤጀንቱ ውስጥ ተከልክሏል።",
   "agentSignInNewCode": "አዲስ ኮድ ያግኙ",
+  "agentSignInNumberTitle": "ከኤጀንትዎ የመጣውን ቁጥር ያስገቡ",
+  "agentSignInNumberBody": "ኤጀንትዎ ይህን መግቢያ አጽድቆ 6 አሃዝ ያለው ቁጥር አግኝቷል። እዚህ ያስገቡት፤ ይህ አሳሽ ይገባል።",
+  "agentSignInNumberBodyApp": "ኤጀንትዎ ይህን መግቢያ አጽድቆ 6 አሃዝ ያለው ቁጥር አግኝቷል። እዚህ ያስገቡት፤ ይህ መተግበሪያ ይገባል።",
+  "agentSignInNumberLabel": "ቁጥር",
+  "agentSignInNumberWaiting_one": "በ{{count}} ደቂቃ ውስጥ ያስገቡት።",
+  "agentSignInNumberWaiting_other": "በ{{count}} ደቂቃ ውስጥ ያስገቡት።",
+  "agentSignInNumberWrong_one": "ያ ኤጀንትዎ ያገኘው ቁጥር አይደለም። {{count}} ተጨማሪ ሙከራ ይቀራል።",
+  "agentSignInNumberWrong_other": "ያ ኤጀንትዎ ያገኘው ቁጥር አይደለም። {{count}} ተጨማሪ ሙከራዎች ይቀራሉ።",
+  "agentSignInNumberEnded": "አምስት ጊዜ የተሳሳተ ቁጥር ገብቷል። አዲስ ኮድ ያግኙ እና እንደገና ይላኩት።",
   "deviceFirstHint": "በገባ መሣሪያ ላይ ኮድ ያግኙ፦ ጎን አሞሌ → የሥራ ቦታ ስም → መሣሪያ አክል።",
   "administratorCodeHint": "የገባ መሣሪያም የሌለዎት፣ ኤጀንትም ያልተገናኘዎት አስተዳዳሪ ከሆኑ፣ ከሰርቨሩ የአንድ ጊዜ ኮድ ያግኙ።",
   "serverLogCodeHow": "እንዴት እንደሆነ ያሳዩ",

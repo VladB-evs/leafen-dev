@@ -1,4 +1,4 @@
-import { restoreDatabaseProperty } from "@/lib/databaseDeletedProperties";
+import { restoreDatabaseProperty, withoutDeletedProperties } from "@/lib/databaseDeletedProperties";
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { i18next } from "@/i18n";
 import { useEffect, useMemo, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
@@ -11,7 +11,7 @@ import type { GraphOperationChange } from "@/lib/nativeGraphAuthority";
 import { sayGraphChangeRefusal } from "@/lib/graphChangeRefusal";
 import { changesShowOtherSources, collectAuthenticatedContentGraph as collectGraph, collectContentGraphChanges, withChangedRows } from "@/lib/authenticatedContentGraph";
 import { createNativeContentGraphWriteCoordinator } from "@/lib/nativeContentGraphWriteCoordinator";
-import { sendContentGraphChange } from "@/lib/contentGraphSend";
+import { sendRemadeWhenRefused } from "@/lib/blockChangeRemade";
 import { advanceGraphRevision, readBehindShown, readNotBehind } from "@/lib/graphRevision";
 import { keptDatabaseStartRefusal } from "@/lib/databaseStartRefusal";
 import type { NativeGraphMutationOutbox } from "@/lib/nativePageMutationBrowser";
@@ -122,11 +122,11 @@ export function useContentGraphWrites({
     // or sent on by the outbox.
     // Written on the page holding them (`holder`: a linked database's on its source's), shown on `pageId`.
     const propertySteps = (pageId: string, generation: number) => {
-      // Gone from the screen at once, as a property deleted from its menu is.
+      // Gone from the screen at once, as a property deleted from its menu is, with the other of a Verification's pair.
       // A two-way relation goes again as it went, with or without its other side.
       const deleteProperties = (ids: readonly string[], related: RelatedChoices = {}, holder = pageId) => {
         if (isCurrentPage(pageId, generation)) {
-          setGraph((current) => ({ ...current, properties: current.properties.filter((property) => !ids.includes(property.id)) }));
+          setGraph((current) => ({ ...current, properties: withoutDeletedProperties(current.properties, ids) }));
         }
         return coordinator.commit(holder, ids.map((id) => ({
           kind: "deleteProperty", propertyDeletion: related[id] ? { id, relatedProperty: related[id] } : { id },
@@ -136,7 +136,7 @@ export function useContentGraphWrites({
       // by the property again, as one ⌘Z gave back both in Notion (seen
       // 2026-11-08); `shown` are the views on it before it went.
       const restoreProperties = async (ids: readonly string[], shown: readonly GraphView[] = [], holder = pageId) => {
-        for (const id of ids) await restoreDatabaseProperty(session, holder, id);
+        for (const id of ids) await restoreDatabaseProperty(session, holder, id, true);
         const now = isCurrentPage(pageId, generation) ? await rereadGraph(pageId) : null;
         const again = now ? viewsShownAgain(shown, now.views) : [];
         if (!now || !again.length) return true;
@@ -356,9 +356,9 @@ export function useContentGraphWrites({
       keep: mutationOutbox ? (pageId, mutationId, operations, text) => (
         mutationOutbox.keepGraph({ mutationId, operations, pageId, ...text }).catch(() => undefined)
       ) : undefined,
-      // A change is kept in the outbox first and goes out after every older
-      // one; when the server can't be reached it waits there, on screen.
-      write: (pageId, mutationId, operations, signal, text) => sendContentGraphChange(session, pageId, operations, { mutationId, signal, ...text }),
+      // A change is kept in the outbox first and goes out after every older one, waiting there for a server out of
+      // reach, on screen; refused for naming what the page doesn't hold, it is made again once (blockChangeRemade.ts).
+      write: sendRemadeWhenRefused(session, (pageId) => scopeRef.current.pageId === pageId ? graphRef.current : null),
     });
     // A kept change the server refused once it could be reached: say so (a lock's
     // refusal with what it let go: useLockRefusedKeptNotice) and show what the server holds; one of
@@ -469,7 +469,7 @@ export function useContentGraphWrites({
         const { deleteProperties } = propertySteps(pages.views, generation);
         const taking = graphViewStepCommand(step, whole.operations, pages, {
           graph: () => graphRef.current, setGraph,
-          restoreProperty: (holder, id) => restoreDatabaseProperty(session, holder, id),
+          restoreProperty: (holder, id) => restoreDatabaseProperty(session, holder, id, true),
           commitViews: (writes) => coordinator.commit(pages.views, writes),
           deleteProperties: (ids, holder) => deleteProperties(ids, {}, holder),
           reread: async () => { if (isCurrentPage(pages.views, generation)) await rereadGraph(pages.views); },

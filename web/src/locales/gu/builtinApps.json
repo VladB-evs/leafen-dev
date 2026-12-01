@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "આયાત સાધનપેટી",
-    "description": "અન્ય સાધનોના સ્પેસ અને નોંધોને માઇગ્રેશનની યોજના અને રિપોર્ટ દ્વારા Leafen માં ખસેડે છે: કોન્ફ્લુએન્સ, એવરનોટ, લોગસેક, સિયુઆન અને માર્કડાઉન એક્સપોર્ટ.",
+    "description": "માઇગ્રેશનની યોજના અને રિપોર્ટ દ્વારા બીજાં સાધનોના સ્પેસ અને નોંધ Leafenમાં ખસેડે છે: Confluence, Evernote, Logseq, SiYuan, Obsidian વૉલ્ટ અને Markdown એક્સપોર્ટ.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown સાધનો",
-          "description": "બેર, જોપ્લિન, ક્રાફ્ટ અથવા રોમનું માર્કડાઉન એક્સપોર્ટ"
+          "description": "Obsidian વૉલ્ટ, અથવા Bear, Joplin, Craft કે Roamનું Markdown એક્સપોર્ટ"
         }
       }
     },

@@ -4,11 +4,13 @@ Thank you for your interest in contributing to Leafen. This agreement says what
 you give Leafen when you contribute, so that Leafen can keep releasing your
 work: under the GNU Affero General Public License, version 3 (AGPL-3.0-only);
 under the Apache License, version 2.0, for the parts of Leafen licensed so (see
-NOTICE); and under other terms — a commercial license Leafen gives a company in
-a contract, and the terms of an app store for Leafen's own store editions. You
-keep the copyright in your contributions; this agreement is a license, not a
-transfer of ownership. It is modelled on the Apache Software Foundation's
-Individual Contributor License Agreement.
+NOTICE); under another open source license the Open Source Initiative has
+approved; and under two other terms — a commercial license Leafen gives a
+company in a contract, and the terms of an app store for Leafen's own store
+editions. It does not let Leafen release your work only under terms that are
+not open source (section 2). You keep the copyright in your contributions;
+this agreement is a license, not a transfer of ownership. It is modelled on
+the Apache Software Foundation's Individual Contributor License Agreement.
 
 You accept this agreement for your present and future Contributions to Leafen.
 In return, Leafen accepts your Contributions under its terms.
@@ -42,10 +44,18 @@ to reproduce, prepare derivative works of, publicly display, publicly perform,
 sublicense and distribute Your Contributions and such derivative works.
 
 This license includes the right to license and distribute Your Contributions,
-and works that include them, under any terms Leafen chooses, including terms
-other than the license the Work was under when You submitted them: among them a
-commercial license Leafen gives in a contract, and the terms of an app store
-through which Leafen releases its own editions of the Work.
+and works that include them, under terms other than the license the Work was
+under when You submitted them, but only under these three:
+
+- a license the Open Source Initiative has approved as an open source license;
+- a commercial license Leafen gives in a contract; and
+- the terms of an app store through which Leafen releases its own editions of
+  the Work.
+
+Leafen will not release Your Contributions to the public only under terms
+other than such an open source license, such as a license that shows the
+source but limits its use (the Business Source License or the Server Side
+Public License, for example) or a closed license.
 
 ## 3. Grant of patent license
 

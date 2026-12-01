@@ -251,7 +251,7 @@ func installAppPackage(app core.App, packageHash, acceptHash, actorID string, ac
 		if err != nil {
 			return err
 		}
-		return recordAppAudit(tx, result, action, actorID, map[string]any{"version": manifest.Version, "packageHash": packageHash})
+		return recordAppInstallChange(tx, result, manifest, action, actorID)
 	})
 	if err == nil {
 		mcpAppsChanged()

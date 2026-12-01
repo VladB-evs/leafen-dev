@@ -148,6 +148,8 @@
   "selectAllRows": "Barcha qatorlarni tanlash",
   "moveSelectedToTrash": "Savatga ko'chirish",
   "deletePropertyConfirm": "Bu xususiyat {{database}}dan o‘chirilsinmi? U barcha ko‘rinishlardan yo‘qoladi.",
+  "deleteVerificationPairConfirm": "Bu xususiyat {{database}}dan o‘chirilsinmi? Uning jufti {{other}} ham birga o‘chadi.",
+  "deleteVerificationPairAction": "Ikkisini o‘chirish",
   "deleteRelatedPropertyBoth": "Bog‘langan xususiyatni ham o‘chirish",
   "deleteRelatedPropertyBothDetail": "{{database}}dagi bog‘langan xususiyati ham o‘chiriladi.",
   "deleteRelatedPropertyOnly": "Faqat shu xususiyatni o‘chirish",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Har bir maʼlumotlar bazasida faqat bitta ID xususiyati bo‘lishi mumkin"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Vikilarda ID xususiyati bo‘lmaydi."
   }
 }

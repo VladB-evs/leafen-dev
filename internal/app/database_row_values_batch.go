@@ -55,9 +55,41 @@ func writeDatabaseRowValuesBatch(ygo *pocketBaseYgoPersistence) func(*core.Reque
 		if reason != "" || pageID == "" {
 			return apiError(event, http.StatusBadRequest, errorCodeDatabaseRowPageInvalid, refusalMessage("Check the database rows' values.", reason))
 		}
+		// Known by what it asks, wherever its rows sit when it comes again (database_row_values_request_hash.go).
+		requestHash, err := databaseRowValuesRequestHash("rows", input.Rows)
+		if err != nil {
+			return databaseRowPageValuesError(event, err)
+		}
+		changeID := "database-row-values:" + pageID + ":" + strings.TrimSpace(input.MutationID)
+		// The change it becomes, its rows where they sit now.
+		prepare := func(txApp core.App) (contentGraphMutationPreparation, error) {
+			operations := make([]graphOperation, 0, len(input.Rows))
+			for index, row := range input.Rows {
+				current, _, err := databaseRowPageMutationAuthorization(txApp, user.Id, row.RowID, permissionWorkspaceWrite)
+				if err == nil && current.ContainerPageID != pageID {
+					err = errDatabaseRowPageNotFound
+				}
+				if err != nil {
+					return contentGraphMutationPreparation{}, databaseRowValuesBatchRowRefusal(err, index, row.RowID)
+				}
+				values, err := planDatabaseRowPageValues(txApp, current, row.Values, true)
+				if err != nil {
+					return contentGraphMutationPreparation{}, databaseRowValuesBatchRowRefusal(err, index, row.RowID)
+				}
+				operations = append(operations, graphOperation{
+					Kind: graphOperationKindUpsertRow,
+					Row: &graphDatabaseRow{
+						ID: current.RowID, DataSourceID: current.DataSourceID,
+						SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
+						Position:        current.Position, Values: values,
+					},
+				})
+			}
+			return contentGraphMutationPreparation{Operations: operations}, nil
+		}
 		receipt, err := ygo.applyContentGraphMutationContext(
 			event.Request.Context(), user.Id, pageID,
-			graphMutationInput{MutationID: "database-row-values:" + pageID + ":" + strings.TrimSpace(input.MutationID)},
+			graphMutationInput{MutationID: changeID},
 			contentGraphMutationHooks{
 				// A locked database page keeps its values.
 				EnforcePageLock: true,
@@ -71,30 +103,13 @@ func writeDatabaseRowValuesBatch(ygo *pocketBaseYgoPersistence) func(*core.Reque
 					}
 					return page, err
 				},
+				ResolveRequestHash: func(txApp core.App, page pageAuthorization, _ *crdt.Doc) (string, error) {
+					return databaseRowValuesKnownHash(txApp, page, changeID, requestHash, func() (contentGraphMutationPreparation, error) {
+						return prepare(txApp)
+					})
+				},
 				Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
-					operations := make([]graphOperation, 0, len(input.Rows))
-					for index, row := range input.Rows {
-						current, _, err := databaseRowPageMutationAuthorization(txApp, user.Id, row.RowID, permissionWorkspaceWrite)
-						if err == nil && current.ContainerPageID != pageID {
-							err = errDatabaseRowPageNotFound
-						}
-						if err != nil {
-							return contentGraphMutationPreparation{}, databaseRowValuesBatchRowRefusal(err, index, row.RowID)
-						}
-						values, err := planDatabaseRowPageValues(txApp, current, row.Values, true)
-						if err != nil {
-							return contentGraphMutationPreparation{}, databaseRowValuesBatchRowRefusal(err, index, row.RowID)
-						}
-						operations = append(operations, graphOperation{
-							Kind: graphOperationKindUpsertRow,
-							Row: &graphDatabaseRow{
-								ID: current.RowID, DataSourceID: current.DataSourceID,
-								SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
-								Position:        current.Position, Values: values,
-							},
-						})
-					}
-					return contentGraphMutationPreparation{Operations: operations}, nil
+					return prepare(txApp)
 				},
 			},
 		)

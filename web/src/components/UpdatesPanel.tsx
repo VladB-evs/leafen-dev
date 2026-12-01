@@ -128,7 +128,7 @@ export function UpdatesPanel({
   const [pageMenu, setPageMenu] = useState<{ anchor: HTMLElement; pageId: string } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const weekStart = useWeekStartDay();
-  const controller = useUpdatesPanelController({ pages, session, state, workspaceId });
+  const controller = useUpdatesPanelController({ session, state, workspaceId });
   const workspaceActivity = useWorkspaceActivityController({ enabled: state === "workspace", pages, session, workspaceId });
   const activities = useMemo(
     () => notificationActivities(controller.snapshot.items, pages, session.user.id),

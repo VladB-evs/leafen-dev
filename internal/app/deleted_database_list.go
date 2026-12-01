@@ -57,7 +57,7 @@ func listDeletedDatabases(event *core.RequestEvent) error {
 	if _, err := authorizeWorkspaceReader(event.App, user.Id, workspaceID); err != nil {
 		return deletedDatabaseRouteError(event, err, "list-workspace")
 	}
-	if err := purgeExpiredDeletedDatabases(event.App, time.Now().UTC().UnixMilli()); err != nil {
+	if err := holdExpiredDeletedDatabases(event.App, time.Now().UTC().UnixMilli()); err != nil {
 		return deletedDatabaseRouteError(event, err, "purge")
 	}
 	items, next, err := readDeletedDatabaseWindow(event.App, user.Id, workspaceID, event.Request.URL.Query().Get("cursor"))
@@ -87,7 +87,7 @@ func readDeletedDatabaseWindow(app core.App, userID, workspaceID, raw string) ([
 		SELECT [[block_id]],[[owner]],[[workspace_id]],[[page_id]],[[data_source_ids]],[[block_content]],[[title]],
 			[[deleted_at]],[[expires_at]]
 		FROM {{leafen_deleted_databases}} INDEXED BY [[idx_leafen_deleted_databases_workspace]]
-		WHERE [[workspace_id]]={:workspaceId} ` + keyset + `
+		WHERE [[workspace_id]]={:workspaceId} AND NOT ` + deletionHeldSQL("[[block_id]]") + ` ` + keyset + `
 		ORDER BY [[deleted_at]] DESC,[[block_id]] LIMIT {:limit}
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "at": after.At, "id": after.ID, "limit": deletedDatabaseListWindow}).All(&stored); err != nil {
 		return nil, "", err

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { activeDateLocale } from "@/lib/i18n";
 import type { DbProperty, FilterOperator, RelativeDateFilterValue, ViewFilter } from "@/lib/types";
 import { dateRangeFilterValue } from "@/shared/database/queryFilterPolicy";
+import { weekStartDay } from "@/lib/displayPreferences";
 import { isRelativeFilterDay, relativeDateFilterDays, relativeFilterDay } from "@/shared/database/queryRelativeDate.mjs";
 import { DateFilterDayChoice, relativeFilterDayText } from "./DateFilterDayChoice";
 import { DateTextInput } from "./DateTextInput";
@@ -64,6 +65,11 @@ function today() {
   return dateKey(new Date());
 }
 
+/** The days a value named from today spans, its week from the reader's first day of one, for its calendar. */
+export function relativeFilterSpan(value: RelativeDateFilterValue) {
+  return relativeDateFilterDays("relative_to_today", today(), value, weekStartDay());
+}
+
 function dayOf(key: string | undefined) { return key ? parseDate(key) : null; }
 
 /** A day as a pill writes it: "10월 7일", with its year when not this year's. */
@@ -119,7 +125,7 @@ export function DateFilterValue({ filter, property, onChange }: {
   if (NO_VALUE_FILTERS.has(operator) && operator !== "relative_to_today") return null;
   if (operator === "relative_to_today") {
     const value = dateFilterRelativeValue(filter);
-    const days = relativeDateFilterDays("relative_to_today", today(), value);
+    const days = relativeFilterSpan(value);
     return (
       <div className={styles.value} data-date-filter-value="relative">
         <RelativeDateFilterValueInput label={property.name} value={value}

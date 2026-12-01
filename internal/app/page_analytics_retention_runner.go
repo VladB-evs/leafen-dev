@@ -77,21 +77,24 @@ func (runner *pageAnalyticsRetentionRunner) run(ctx context.Context, done chan s
 			if ctx.Err() != nil {
 				return
 			}
-			code := errorCodePageAnalyticsFailed
-			causeCode := errorCodePageAnalyticsFailed
-			operation := "page_analytics.retention"
-			if selection, ok := persistentWriteStorageErrorSelection(
-				err, persistentPageAnalyticsRetention,
-			); ok {
-				code = selection.Code
-				causeCode = selection.CauseCode
-				operation = selection.Operation
-			}
-			logDurableJobDiagnosticWithCause(
-				runner.app, code, newDiagnosticReference(), "",
-				operation, "runner-turn", causeCode, err,
-			)
-			wait = pageAnalyticsRetentionFailureDelay
+			// A store only busy is a wait, the sweep kept where it was
+			// (runner_turn_wait.go); anything else is said in its own words.
+			wait = runnerTurnNextWait(runner.app, "page_analytics.retention", err, pageAnalyticsRetentionFailureDelay, func() {
+				code := errorCodePageAnalyticsFailed
+				causeCode := errorCodePageAnalyticsFailed
+				operation := "page_analytics.retention"
+				if selection, ok := persistentWriteStorageErrorSelection(
+					err, persistentPageAnalyticsRetention,
+				); ok {
+					code = selection.Code
+					causeCode = selection.CauseCode
+					operation = selection.Operation
+				}
+				logDurableJobDiagnosticWithCause(
+					runner.app, code, newDiagnosticReference(), "",
+					operation, "runner-turn", causeCode, err,
+				)
+			})
 		} else if turn.HasMore {
 			wait = pageAnalyticsRetentionTurnDelay
 		} else if turn.NextDue > 0 {

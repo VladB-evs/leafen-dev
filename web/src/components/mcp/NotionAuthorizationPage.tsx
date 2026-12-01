@@ -10,6 +10,7 @@ import { approveNotionOAuthRequest, readNotionOAuthRequest, type NotionOAuthRequ
 import type { Page, Session, Workspace } from "../../types";
 import styles from "./MCPAuthorizationPage.module.css";
 import tree from "./NotionAuthorizationPage.module.css";
+import { ConsentReturnPlace } from "./ConsentReturnPlace";
 import { AppSelect } from "@/components/AppSelect";
 
 type Requested = { clientId: string; redirectUri: string; state: string };
@@ -185,6 +186,7 @@ export function NotionAuthorizationPage({ authorizationRequest, session }: { aut
             <p className={styles.permissionNote} data-notion-consent-chosen={chosen.length}>
               {chosen.length ? t("notionConsent.chosen", { count: chosen.length }) : t("notionConsent.noneChosen")}
             </p>
+            <ConsentReturnPlace host={request.returnHost} here={request.returnsHere} name="server" />
             <div className={styles.actions}>
               <button className={styles.deny} type="button" onClick={cancel} disabled={busy}>{t("notionConsent.cancel")}</button>
               <button className={styles.allow} type="button" onClick={() => void allow()} disabled={busy || !workspaceId}>

@@ -8,8 +8,13 @@
  * changed in the workspace, read the room's storage state or the page's
  * comments again, and catches up on the page with one read of what changed
  * since it showed it rather than the whole page (2026-11-13: one lock pressed
- * sent 12 to 19 requests; Notion's sends one). Locking for everyone ends every
- * personal unlock, so the lock isn't read back either.
+ * sent 12 to 19 requests; Notion's sends one). Locking for everyone leaves
+ * every personal unlock as it was, this tab's own known here. But a change of
+ * the lock made elsewhere in that same moment — "다시 잠금" from another
+ * session ending this tab's unlock — closed the same room, unseen beside this
+ * tab's own, and the room's return reads the person's lock once
+ * (onOwnLockFlipBack, usePageLockState.ts): a tab whose own unlock press met
+ * one ended elsewhere stayed unlocked (2026-12-01, four runs of five).
  */
 
 // Long enough for the change to reach the server and the room to open again.
@@ -31,9 +36,22 @@ export function ownLockFlip(pageId: string): boolean {
   return false;
 }
 
-/** Whether this tab changed the page's lock a moment ago; the room that opened again under it ends the note. */
+const backListeners = new Map<string, Set<() => void>>();
+
+/** Whether this tab changed the page's lock a moment ago; the room that opened again under it ends the note, and says so. */
 export function takeOwnLockFlip(pageId: string): boolean {
   const own = ownLockFlip(pageId);
   flips.delete(pageId);
+  if (own) for (const listener of [...(backListeners.get(pageId) ?? [])]) listener();
   return own;
+}
+
+/** Follows the page's room back from this tab's own lock change (takeOwnLockFlip). */
+export function onOwnLockFlipBack(pageId: string, listener: () => void): () => void {
+  const listeners = backListeners.get(pageId) ?? new Set<() => void>();
+  backListeners.set(pageId, listeners.add(listener));
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size && backListeners.get(pageId) === listeners) backListeners.delete(pageId);
+  };
 }

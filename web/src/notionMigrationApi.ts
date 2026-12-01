@@ -11,8 +11,8 @@ import type { Session } from "./types";
 
 /**
  * A design-first Notion migration's endpoints: start one from a Notion
- * connection and its roots, scan it a step at a time, read and save its
- * plan, and run it.
+ * connection and its roots, scan it a step at a time or stop its scan,
+ * read and save its plan, and run it.
  */
 export function createNotionMigrationApi() {
   const path = (workspaceId: string, rest = "") => `/workspaces/${encodeURIComponent(workspaceId)}/notion-migrations${rest}`;
@@ -36,6 +36,9 @@ export function createNotionMigrationApi() {
       request<NativeNotionMigration>(one(workspaceId, migrationId), { signal: options.signal }, session),
     scanNotionMigration: (session: Session, workspaceId: string, migrationId: string, options: { signal?: AbortSignal } = {}) =>
       request<NativeNotionMigration>(one(workspaceId, migrationId, "/scan"), { method: "POST", body: "{}", signal: options.signal }, session),
+    /** Stops a scan going on; nothing is planned from it. */
+    stopNotionMigrationScan: (session: Session, workspaceId: string, migrationId: string) =>
+      request<NativeNotionMigration>(one(workspaceId, migrationId, "/scan/stop"), { method: "POST", body: "{}" }, session),
     /** A window of one kind of the scan's findings from the cursor on. */
     notionMigrationScanItems: (session: Session, workspaceId: string, migrationId: string,
       kind: "pages" | "databases" | "issues" | "people", cursor = "", options: { signal?: AbortSignal } = {}) =>

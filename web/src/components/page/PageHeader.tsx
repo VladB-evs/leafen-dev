@@ -16,7 +16,10 @@ import { chordLetter, matchesKeyboardShortcut, primaryModifier } from "@/lib/key
 import { nextCover } from "@/lib/covers";
 import { useEmptyPageTitleCaret } from "@/lib/emptyPageTitleCaret";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
-import { type BodyFocus, consumePageTitleFocus, enterBodyFromTitle, PAGE_TITLE_FOCUS_EVENT, scrollPastPageOptionsOnPhone, typeHeldTypingIntoTitle, waitForHeldComposition, whenPageTitleCanTakeFocus } from "@/lib/pageTitleFocus";
+import {
+  type BodyFocus, consumePageTitleFocus, enterBodyFromTitle, PAGE_TITLE_FOCUS_EVENT, scrollPastPageOptionsOnPhone,
+  typeHeldTypingIntoTitle, waitForHeldComposition, whenPageTitleCanTakeFocus
+} from "@/lib/pageTitleFocus";
 import { useOptionalProductToast } from "@/lib/productToast";
 import type { TextSpan } from "@/lib/types";
 import type { Page } from "@/types";
@@ -40,7 +43,8 @@ import { PageIconPicker } from "./PageIconPicker";
 import { AnchoredIconPicker, usePageIconPickerAnchor } from "./AnchoredEmojiPicker";
 import { hasExplicitPageIcon, isPagePictureIcon, PageIconGlyph } from "./PageIcon";
 import type { PagePresentationChange } from "./pagePresentation";
-import { PageRenamePopover } from "./PageRenamePopover"; import { pageTitleKept } from "@/lib/typedDraftSender";
+import { PageRenamePopover } from "./PageRenamePopover";
+import { pageTitleKept } from "@/lib/typedDraftSender";
 import { onPageRenameRequest } from "./pageRenameRequest";
 import styles from "./PageHeader.module.css";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
@@ -75,7 +79,6 @@ function PageHeaderBody({
   onStartComment,
   backlinks,
   verifyControl,
-  verifiedBadge,
   databaseDescription,
   commentsHostId,
   titlePlaceholder,
@@ -100,8 +103,6 @@ function PageHeaderBody({
   backlinks?: ReactNode;
   /** The "Verify" among the header's hover controls. */
   verifyControl?: ReactNode;
-  /** A verified page's "Verified" above its title. */
-  verifiedBadge?: ReactNode;
   /** A full-page database's description: its control after "Verify" and its field under the title. */
   databaseDescription?: DatabaseDescriptionParts;
   /** The id of the place under the title where the page's discussion shows. */
@@ -496,7 +497,9 @@ function PageHeaderBody({
           Notion's phone's — PageHeader.module.css). A page the person can't edit — locked, or theirs only to comment on —
           keeps the comment entry above its title, and a locked one its verification, as Notion's locked page does
           (seen 2026-10-08, 2026-11-14 and 2026-11-16), a locked database its description's showing (useDatabaseDescription); the icon and cover ones go. */}
-      {(backlinks || (readOnly ? Boolean(onOpenComments || verifyControl || databaseDescription?.control) : (!hasIcon || !page.cover || onOpenComments || verifyControl || databaseDescription?.control))) && (
+      {(backlinks || (readOnly ? Boolean(onOpenComments || verifyControl || databaseDescription?.control) :
+        (!hasIcon || !page.cover || onOpenComments || verifyControl || databaseDescription?.control))) &&
+        (
         <div
           className={styles.controls}
           role="toolbar"
@@ -578,7 +581,6 @@ function PageHeaderBody({
         </div>
       )}
 
-      {verifiedBadge}
       <div className={styles.titleRow}>
         {databaseHead && icon}
         <h1

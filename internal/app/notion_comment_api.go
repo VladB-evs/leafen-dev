@@ -68,13 +68,14 @@ func serveNotionCommentList(event *core.RequestEvent) error {
 }
 
 // listNotionCommentRows lists a page's or a block's open comments in the
-// order they were written, from the one a start_cursor names: a block's are
-// those on it and, as Notion's list, the whole of each thread whose words
-// run on into it (comment_quote_blocks_schema.go); a discussion that lost
-// what it was left on is listed with the page's
-// (notionCommentOriginals.placed). next is the comment after the page, which
-// next_cursor names (notionListPage); blockGone is whether the block listed
-// is deleted.
+// order they were written, from the one a start_cursor names: a page's own
+// discussion's, all of them while one of its threads is open
+// (notionCommentListedSQL); a block's, those on it and, as Notion's list,
+// the whole of each thread whose words run on into it
+// (comment_quote_blocks_schema.go); a discussion that lost what it was left
+// on is listed with the page's (notionCommentOriginals.placed). next is the
+// comment after the page, which next_cursor names (notionListPage);
+// blockGone is whether the block listed is deleted.
 func listNotionCommentRows(
 	app core.App,
 	target notionCommentTarget,
@@ -136,11 +137,10 @@ func listNotionCommentRowsAfter(
 			[[created_at]],[[updated_at]],[[edited_at]]
 		FROM {{leafen_comments}} INDEXED BY [[idx_leafen_comments_target_order]]
 		WHERE [[workspace_id]]={:workspaceId} AND [[target_kind]]={:targetKind}
-			AND [[target_id]]={:targetId}
-			AND [[block_id]]={:blockId} AND [[resolved]]=0
+			AND [[target_id]]={:targetId} AND [[block_id]]={:blockId}
 			AND ({:afterCreated}='' OR [[created_at]]>{:afterCreated}
 				OR ([[created_at]]={:afterCreated} AND [[id]]` + notionCursorComparison(including) + `{:afterId}))
-			AND ` + notionCommentOpenSQL + `
+			AND ` + notionCommentListedSQL(target.BlockID == "") + `
 		UNION ALL
 		SELECT [[thread]].[[id]],[[thread]].[[workspace_id]],[[thread]].[[page_id]],
 			[[thread]].[[target_kind]],[[thread]].[[target_id]],

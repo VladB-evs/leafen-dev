@@ -15,10 +15,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-var (
-	errNotificationSyncInvalid       = errors.New("notification activity sync request is invalid")
-	errNotificationSyncTargetChanged = errors.New("notification activity sync target changed")
-)
+var errNotificationSyncInvalid = errors.New("notification activity sync request is invalid")
 
 const (
 	notificationSyncTitleRunes   = 500
@@ -74,9 +71,11 @@ func syncNotificationActivities(
 		if err != nil {
 			return err
 		}
-		if len(visible) != len(pageIDs) {
-			return errNotificationSyncTargetChanged
-		}
+		// What a tab names comes from its own list, which can lag behind
+		// what others did since: a page the reader can no longer open, or a
+		// block that changed since, is left out and the rest go in, never
+		// the whole batch refused for one of them.
+		activities = notificationActivitiesOnVisiblePages(activities, visible)
 		pages, err := loadNotificationActivityPages(ctx, txApp, workspaceID, activities)
 		if err != nil {
 			return err
@@ -95,10 +94,9 @@ func syncNotificationActivities(
 			projection, ok := notificationActivityProjection(
 				workspaceID, principalID, activity, pages, blocks, references, now,
 			)
-			if !ok {
-				return errNotificationSyncTargetChanged
+			if ok {
+				projections = append(projections, projection)
 			}
-			projections = append(projections, projection)
 		}
 		projections = newestNotificationActivityProjections(projections)
 		if _, err := upsertProductNotifications(ctx, txApp, projections, now); err != nil {
@@ -190,6 +188,25 @@ func notificationActivityPageIDs(activities []normalizedNotificationActivity) []
 		}
 	}
 	return ids
+}
+
+// notificationActivitiesOnVisiblePages keeps the activities whose page, and
+// the page they name, the reader may open.
+func notificationActivitiesOnVisiblePages(
+	activities []normalizedNotificationActivity,
+	visible map[string]struct{},
+) []normalizedNotificationActivity {
+	kept := activities[:0:0]
+	for _, activity := range activities {
+		if _, ok := visible[activity.PageID]; !ok {
+			continue
+		}
+		if _, ok := visible[activity.TargetPageID]; activity.TargetPageID != "" && !ok {
+			continue
+		}
+		kept = append(kept, activity)
+	}
+	return kept
 }
 
 func notificationActivityBindings(
@@ -337,9 +354,15 @@ func notificationActivityProjection(
 	canonicalTarget := "/p/" + url.PathEscape(activity.PageID)
 	canonicalKey := ""
 	if activity.Kind == "page_edit" {
+		// A page edited again since the tab read it names its latest edit,
+		// when and by whom the page itself says; none once the reader made it.
 		occurredAt, ok := notificationActivityPageMillis(page.UpdatedAt)
-		if !ok || occurredAt != activity.OccurredAtMillis {
+		if !ok || occurredAt < activity.OccurredAtMillis || actorID == principalID {
 			return productNotificationProjection{}, false
+		}
+		if occurredAt > activity.OccurredAtMillis {
+			activity.OccurredAtMillis, activity.ActorID = occurredAt, actorID
+			activity.ActivityKey = notificationActivityCanonicalKey(activity, occurredAt)
 		}
 		canonicalKey = notificationActivityCanonicalKey(activity, occurredAt)
 	} else {
@@ -356,8 +379,12 @@ func notificationActivityProjection(
 		canonicalTarget += "#block-" + url.PathEscape(activity.BlockID)
 		canonicalKey = notificationActivityCanonicalKey(activity, block.UpdatedAt)
 	}
-	if actorID == "" || actorID != activity.ActorID || canonicalKey != activity.ActivityKey ||
-		canonicalTarget != activity.Target {
+	// Where the notice leads is the server's own address for the page, as
+	// every notice it makes names one; the tab's is not compared with it:
+	// the tab writes a full-page database's address as its database's ID,
+	// Notion's one address (2026-12-01: every opening of the inbox of a
+	// workspace with a database someone else edited was refused with 409).
+	if actorID == "" || actorID != activity.ActorID || canonicalKey != activity.ActivityKey {
 		return productNotificationProjection{}, false
 	}
 	// An untitled page stays so, named in each reader's language where shown.

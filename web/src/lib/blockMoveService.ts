@@ -1,6 +1,8 @@
 import { api } from "@/api";
+import type { GraphOperation } from "@/contentGraph";
 import {
   blockMoveBounds,
+  blockMoveErrorCodes,
   blockMoveOperationValues,
   blockMoveStatuses,
   type BlockMoveInput,
@@ -12,6 +14,7 @@ import { waitForDurableJob } from "@/lib/durableJobPolling";
 import { newId } from "@/lib/ids";
 import { holdingHere } from "@/lib/pageBusy";
 import { pageTextStored } from "@/lib/pageTextStored";
+import { startRefused } from "@/lib/startRefused";
 import type { Session } from "@/types";
 
 type RememberedBlockMoveIntent = {
@@ -62,6 +65,27 @@ export type BlockMoveRequest = {
   // A copy goes right after this block, under its parent, while it stands there; at the page's end otherwise.
   placeAfter?: string;
   placeParent?: string;
+  /**
+   * The change of the page it goes to that the move makes as it lands, its
+   * last step on the server (block_move_arrival.go): where it stands there, a
+   * line made a page taken back as that line again, its link gone.
+   */
+  arrivalChange?: GraphOperation[];
+  /**
+   * The change of the page it leaves, made with its arrival change
+   * (block_move_departure.go): a line made a page there leaves its link here.
+   */
+  departureChange?: GraphOperation[];
+  /** Blocks of the same page that go with it, after it in this order, as one move: all of them or none. */
+  followingBlockIds?: readonly string[];
+  /**
+   * Into a database as its rows: its data source, the page holding it the
+   * destination (block_move_rows.go); the checkbox a to-do's check makes when it has none.
+   */
+  dataSourceId?: string;
+  checkedPropertyId?: string;
+  /** Once the server has taken the move in: it goes on there whatever this tab does. */
+  onAccepted?: () => void;
   onProgress?: (progress: BlockMoveResponse) => void;
   signal?: AbortSignal;
   sourcePageId: string;
@@ -170,10 +194,67 @@ const blockMoveIntentMemory: BlockMoveIntentMemory = {
   },
 };
 
+const utf8 = new TextEncoder();
+const bytesOf = (value: string) => utf8.encode(value).length;
+
+/**
+ * A request's text in parts that each go as a request (move/parts): cut
+ * where a part, written as a request's string, fits; never between the two
+ * halves of a character outside the basic plane.
+ */
+export function blockMoveRequestParts(
+  text: string,
+  // What a part's text may take of a request (blockMoveBounds.bodyBytes), its request ID and part number the rest.
+  partBytes = blockMoveBounds.bodyBytes - 4_096,
+): string[] {
+  const parts: string[] = [];
+  for (let start = 0; start < text.length;) {
+    let end = Math.min(text.length, start + Math.max(1, partBytes));
+    for (;;) {
+      const code = text.charCodeAt(end - 1);
+      if (end < text.length && end - start > 1 && code >= 0xd800 && code <= 0xdbff) end -= 1;
+      const bytes = end - start <= 1 ? 0 : bytesOf(JSON.stringify(text.slice(start, end)));
+      if (bytes <= partBytes) break;
+      // Cut again by how much it was over, a little more.
+      end = start + Math.max(1, Math.floor((end - start) * (partBytes / bytes) * 0.98));
+    }
+    parts.push(text.slice(start, end));
+    start = end;
+  }
+  return parts;
+}
+
+/**
+ * Starts a move of any size as one move: a request larger than the server
+ * takes in one (blockMoveBounds.bodyBytes) — the blocks of a long page chosen
+ * whole, lines made pages with their words — goes as its text in parts, and
+ * then the move naming them (block_move_parts.go), which is the request they
+ * make: all its blocks or, refused, none, and nothing at all if the tab is
+ * left before it goes. Sent whole, a move of 1,000 blocks or more, or past
+ * 1 MiB, was refused with no reason said. Parts the server no longer has are sent once more.
+ */
+async function startBlockMoveInParts(session: Session, sourcePageId: string, blockId: string, input: BlockMoveInput, signal: AbortSignal) {
+  const text = JSON.stringify(input);
+  if (bytesOf(text) <= blockMoveBounds.bodyBytes) return api.startBlockMove(session, sourcePageId, blockId, input, signal);
+  const parts = blockMoveRequestParts(text);
+  const named: BlockMoveInput = { requestId: input.requestId, destinationPageId: "", operation: input.operation, withoutContent: false,
+    placeAfter: "", placeParent: "", arrivalChange: "", departureChange: "", followingBlockIds: [], dataSourceId: "", checkedPropertyId: "",
+    parts: parts.length };
+  for (let round = 0; ; round += 1) {
+    for (const [part, partText] of parts.entries()) {
+      await api.sendBlockMovePart(session, sourcePageId, blockId, { requestId: input.requestId, part, text: partText }, signal);
+    }
+    try {
+      return await api.startBlockMove(session, sourcePageId, blockId, named, signal);
+    } catch (error) {
+      const missing = typeof error === "object" && error !== null && "code" in error && error.code === blockMoveErrorCodes.partsMissing;
+      if (!missing || round > 0) throw error;
+    }
+  }
+}
+
 const defaultTransport: BlockMoveTransport = {
-  start: (session, sourcePageId, blockId, input, signal) => (
-    api.startBlockMove(session, sourcePageId, blockId, input, signal)
-  ),
+  start: startBlockMoveInParts,
   read: (session, jobId, signal) => api.readBlockMove(session, jobId, signal),
 };
 
@@ -273,18 +354,28 @@ export function createBlockMoveService(
         }
       }
       aborted(controller.signal);
+      // Refused by the server, the start began nothing and its intent goes: the block may go elsewhere or another way,
+      // and the same move again is sent again and says the same (startRefused.ts).
       const initial = await dependencies.transport.start(
         session,
         request.sourcePageId,
         request.blockId,
         { destinationPageId: request.destinationPageId, operation, requestId, withoutContent,
-          placeAfter: request.placeAfter ?? "", placeParent: request.placeParent ?? "" },
+          placeAfter: request.placeAfter ?? "", placeParent: request.placeParent ?? "",
+          arrivalChange: request.arrivalChange?.length ? JSON.stringify(request.arrivalChange) : "",
+          departureChange: request.departureChange?.length ? JSON.stringify(request.departureChange) : "",
+          followingBlockIds: [...request.followingBlockIds ?? []], dataSourceId: request.dataSourceId ?? "",
+          checkedPropertyId: request.checkedPropertyId ?? "", parts: 0 },
         controller.signal,
-      );
+      ).catch((error: unknown) => {
+        if (startRefused(error)) dependencies.memory.clear(identity, requestId);
+        throw error;
+      });
       aborted(controller.signal);
       if (!exactResponse(initial, request, operation)) {
         throw blockMoveError("LEAFEN_BLOCK_MOVE_RESPONSE_INVALID", "The block move response does not match the request.");
       }
+      request.onAccepted?.();
       const terminal = await dependencies.waitForJob({
         initial,
         isSameJob: (next) => exactResponse(next, request, operation, initial.jobId),
@@ -337,16 +428,29 @@ export function createBlockMoveService(
 
 export type BlockMoveService = ReturnType<typeof createBlockMoveService>;
 
-/** Moves blocks to another page one after another, so they keep their order there. */
+/**
+ * Moves blocks to another page, or last on their own, in their order, as one
+ * move on the server: all of them or, refused, none (block_move_roots.go). One
+ * move a block, the tab left before the last was taken in left only the first
+ * there (2026-11-30, NAS-class server: two lines, the tab closed 0.3 s after
+ * the press, three of three); Notion's two lines went together (seen twice).
+ */
 export async function moveBlocksInOrder(service: BlockMoveService, request: {
   blockIds: readonly string[];
   destinationPageId: string;
   sourcePageId: string;
   signal?: AbortSignal;
+  /** What each block's move makes as it lands, here and there. */
+  landing?: (blockId: string) => Pick<BlockMoveRequest, "arrivalChange" | "departureChange">;
+  /** Once the server has taken them in. */
+  accepted?: () => void;
 }) {
-  for (const blockId of request.blockIds) {
-    await service.move({
-      blockId, destinationPageId: request.destinationPageId, sourcePageId: request.sourcePageId, signal: request.signal,
-    });
-  }
+  const [blockId, ...followingBlockIds] = request.blockIds;
+  if (!blockId) return;
+  const landings = request.blockIds.map((id) => request.landing?.(id));
+  await service.move({
+    blockId, followingBlockIds, destinationPageId: request.destinationPageId, sourcePageId: request.sourcePageId, signal: request.signal,
+    arrivalChange: landings.flatMap((landing) => landing?.arrivalChange ?? []),
+    departureChange: landings.flatMap((landing) => landing?.departureChange ?? []), onAccepted: request.accepted,
+  });
 }

@@ -53,16 +53,26 @@ export type SettingsWindowState = {
   importPlace?: ImportDestination;
   /** Import opens at this source, as a new workspace's "리펜에서" asks. */
   importSource?: ImportSource;
-  /** Notion's window was asked for by an agent (its `import_screen` link, `leafen setup notion`): it opens at the token. */
-  importArrival?: "agent";
+  /**
+   * Notion's window was asked for by an agent (its `import_screen` link, `leafen setup notion`): it opens at the token;
+   * or it comes back at the token's step from Notion's token page, the way it was come to (notionTokenStepReturn.ts).
+   */
+  importArrival?: "agent" | "token" | "direct";
 };
 
 /** What the signed-in person may see; null while it is still being read. */
 export type SettingsAccess = {
-  /** A workspace the person is a member of, not a guest. */
+  /** A workspace the person is in, a member or a guest (`guest`). */
   workspace: boolean;
   /** A restricted member, who has no "연결", agents or developer settings, as Notion's "제한된 멤버" (seen 2026-11-05). */
   restricted?: boolean;
+  /**
+   * A guest of the workspace, whose workspace items are 일반 and 가져오기
+   * alone, as Notion's guest's (seen 2026-12-01 in Chrome, two tabs at
+   * different times): 가져오기 brings files into a database shared with them
+   * to edit, and 일반 is where they leave the workspace.
+   */
+  guest?: boolean;
   canManage: boolean;
   canUseImports: boolean;
   canViewEnterprise: boolean | null;
@@ -95,7 +105,9 @@ export function settingsGroups(access: SettingsAccess): SettingsGroup[] {
     id: "account",
     sections: ["account", "preferences", "notifications", "servers"],
   }];
-  if (access.workspace) {
+  if (access.workspace && access.guest) {
+    groups.push({ id: "workspace", sections: ["general", ...(access.canUseImports ? ["import" as const] : [])] });
+  } else if (access.workspace) {
     groups.push({
       id: "workspace",
       sections: [
@@ -172,10 +184,33 @@ function namedIn(names: Record<string, SettingsSection>, name: string): Settings
   return Object.hasOwn(names, name) ? names[name] : undefined;
 }
 
-/** The section an address's name stands for: the window's own name for it, or a name the former consoles gave it. */
+// A server section's item, as Settings › Server names it in English, where
+// that isn't the part of its own name after "server-": what a person reading
+// the window writes in an address (2026-12-01: "?section=backups" opened 일반).
+const SERVER_ITEM_NAMES: Record<string, ServerSettingsSection> = {
+  backups: "server-data", "email-delivery": "server-email", "sign-up-and-login": "server-providers",
+  "access-from-outside": "server-tunnel", "audit-log": "server-audit", "standby-server": "server-standby",
+  "restore-and-move": "server-restore",
+};
+
+/**
+ * The server section an address's name stands for: its own name
+ * (server-data), the part after "server-" as the product's notices and guides
+ * write it (apps, tunnel, users, providers …), or its item's name (backups).
+ */
+function serverAddressSection(name: string): ServerSettingsSection | undefined {
+  return SERVER_SETTINGS_SECTIONS.find((section) => section === name || section === `server-${name}`)
+    ?? (Object.hasOwn(SERVER_ITEM_NAMES, name) ? SERVER_ITEM_NAMES[name] : undefined);
+}
+
+/**
+ * The section an address's name stands for: the window's own name for it, a
+ * name the former consoles gave it, or a server section's (serverAddressSection)
+ * — a workspace's or the account's first, so "general" is the workspace's.
+ */
 function addressSection(name: string): SettingsSection | undefined {
   return namedIn(WORKSPACE_ADDRESS_SECTIONS, name) ?? namedIn(ACCOUNT_ADDRESS_SECTIONS, name)
-    ?? (SETTINGS_SECTIONS.has(name) ? name as SettingsSection : undefined);
+    ?? (SETTINGS_SECTIONS.has(name) ? name as SettingsSection : undefined) ?? serverAddressSection(name);
 }
 
 /**
@@ -197,7 +232,7 @@ export function legacySettingsAddress(pathname: string, search: string): {
     // A notice opens the server section it names (an app's the apps, the
     // address certificate alert remote access, a sign-in return change the
     // sign-in providers); the console's own address, the mail settings.
-    const named = SERVER_SETTINGS_SECTIONS.find((section) => section === `server-${requested}` || section === requested);
+    const named = serverAddressSection(requested);
     // One that names the workspace's or the account's opens that, not the mail settings.
     const other = named ? undefined : addressSection(requested);
     if (other) return { state: { section: other, ...settingsPart(params) }, returnTo: returnAddress(params.get("from")) };
@@ -214,9 +249,11 @@ export function legacySettingsAddress(pathname: string, search: string): {
     const named = /^\/settings\/([a-z-]+)\/?$/u.exec(pathname)?.[1];
     const section = addressSection(named ?? requested) ?? "general";
     // The people's address shows the people; its form opens only when asked
-    // for. The import's opens Notion's window when asked (`leafen setup notion`).
-    const importSource = section === "import" && params.get("source") === "notion"
-      ? { importSource: "notion" as const, ...(params.get("via") === "agent" ? { importArrival: "agent" as const } : {}) } : {};
+    // for. The import's opens Notion's window when asked (`leafen setup notion`),
+    // and at the token's step again on the way back from Notion's token page.
+    const via = params.get("via");
+    const importArrival = via === "agent" || via === "token" || via === "direct" ? { importArrival: via } : {};
+    const importSource = section === "import" && params.get("source") === "notion" ? { importSource: "notion" as const, ...importArrival } : {};
     return { state: { section, invite: section === "people" && params.has("invite"), ...importSource, ...settingsPart(params) },
       returnTo: returnAddress(params.get("from")) };
   }

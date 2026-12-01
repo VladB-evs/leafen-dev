@@ -74,6 +74,10 @@
   "auditRequestLogRetentionUpdate": "Sprememba hrambe dnevnika zahtev (dni)",
   "auditRequestLogSuccessfulUpdate": "Sprememba beleženja uspešnih zahtev v dnevniku",
   "auditReadLogUpdate": "Dnevnik branja vklopljen ali izklopljen",
+  "auditBackupsUpdate": "Vklop ali izklop načrtovanih varnostnih kopij",
+  "auditBackupPlaceUpdate": "Sprememba mesta varnostne kopije",
+  "auditBackupScheduleUpdate": "Sprememba urnika varnostnih kopij (pogostost · hramba)",
+  "auditBackupPasswordUpdate": "Geslo za varnostno kopijo nastavljeno ali odstranjeno",
   "auditSignInReturnUpdate": "Sprememba URI za preusmeritev prijave",
   "auditGitInstall": "namestitev git za strežnik Git",
   "auditDetailChange": "Spremenjeno: {{value}}",
@@ -200,6 +204,7 @@
   "workspaceNameLeave": "Novo ime še ni shranjeno. Ali ga želite shraniti?",
   "workspaceNameLeaveSave": "Da",
   "workspaceNameLeaveDiscard": "Ne",
+  "workspaceUrlLeave": "Novi URL delovnega prostora še ni shranjen. Ali ga želite shraniti?",
   "workspaceNameHint_one": "Ime delovnega prostora ima lahko največ {{count}} znak",
   "workspaceNameHint_two": "Ime delovnega prostora ima lahko največ {{count}} znaka",
   "workspaceNameHint_few": "Ime delovnega prostora ima lahko največ {{count}} znake",
@@ -1305,7 +1310,7 @@
   "requestsAppRowMore_few": "{{count}} ali več zahtev za namestitev aplikacij",
   "requestsAppRowMore_other": "{{count}} ali več zahtev za namestitev aplikacij",
   "requestsAppRowDescription": "Skrbniki strežnika jih pregledajo in namestijo v razdelku Strežnik → Aplikacije.",
-  "requestPage_view": "{{name}} prosi za dostop za ogled do „{{page}}“",
+  "requestPage_view": "{{name}} prosi za dostop do »{{page}}«",
   "requestPage_comment": "{{name}} prosi za dostop za komentiranje do „{{page}}“",
   "requestPage_edit": "{{name}} prosi za dostop za urejanje do „{{page}}“",
   "requestPage_full_access": "{{name}} prosi za polni dostop do „{{page}}“",
@@ -1704,6 +1709,11 @@
       "settings": {
         "update": "Nastavitve delovnega prostora spremenjene"
       },
+      "invite_link": {
+        "enable": "Povezava za povabilo vklopljena",
+        "disable": "Povezava za povabilo izklopljena",
+        "reset": "Povezava za povabilo zamenjana z novo"
+      },
       "connection_policies": {
         "update": "Pravila povezav spremenjena"
       },
@@ -1786,6 +1796,7 @@
       "revoke": "Osebni žeton za dostop preklican"
     },
     "connection": {
+      "create": "Povezava dodana",
       "disconnect": "Povezava odstranjena",
       "request": "Sprememba prek povezave"
     },
@@ -2417,6 +2428,7 @@
   "memberLeaveWorkspaceDesc": "Če odstranite svoj račun iz tega delovnega prostora, izgubite dostop do njegove vsebine, tudi do svojih strani.",
   "memberLeaveConfirm": "Ali želite zapustiti ta delovni prostor?",
   "memberLeaveDetail": "Izgubili boste dostop do strani v delovnem prostoru. Strani, ki so bile neposredno deljene z vami, ostanejo deljene, do njih pa boste še vedno dostopali kot gost.",
+  "guestLeaveDetail": "Vse strani v tem delovnem prostoru, ki so bile deljene z vami, vam ne bodo več dostopne.",
   "memberLeaveManaged": "Vaša organizacija upravlja, kdo je v tem delovnem prostoru. Za odstranitev prosite skrbnika.",
   "memberLeaveAction": "Odstrani",
   "memberOwnerStays": "Delovni prostor ima samo enega lastnika, zato še ne morete odstopiti ali ga zapustiti.",

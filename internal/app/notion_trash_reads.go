@@ -319,8 +319,7 @@ func authorizeRowPageInTrashedSource(
 		Trashed bool   `db:"trashed"`
 	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[page_id]], NOT ` + databaseSourceNotTrashedSQL("{:sourceId}") + ` OR ` +
-		databaseSourceDeletedSQL("{:sourceId}") + ` AS [[trashed]]
+		SELECT [[page_id]], ` + dataSourceInTrashSQL("{:sourceId}") + ` AS [[trashed]]
 		FROM {{leafen_data_sources}}
 		WHERE [[id]]={:sourceId} AND [[owner]]={:owner} AND [[workspace_id]]={:workspaceId}
 	`).Bind(dbx.Params{

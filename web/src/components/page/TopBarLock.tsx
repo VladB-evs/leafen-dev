@@ -13,7 +13,10 @@ import { usePhoneLockBand } from "./phoneLockBandStore";
 const MENU_LAYER = 130;
 
 export type TopBarLockProps = {
+  /** A look of its own in place of the page bar's chip (a phone's band). */
   className?: string;
+  /** Where the page bar's chip stands in another bar, its look kept (a peek's bar). */
+  place?: string;
   /** The page it is the lock of: on a phone its band under the bar draws it (PhoneLockBand). */
   pageId?: string;
   /** Who locked the page, by ID. */
@@ -34,7 +37,7 @@ export type TopBarLockProps = {
  * under the bar instead (PhoneLockBand).
  */
 
-export function TopBarLock({ className, pageId, ...lock }: TopBarLockProps) {
+export function TopBarLock({ className, place: placing, pageId, ...lock }: TopBarLockProps) {
   const { lockedBy, onLockAgain, onUnlockForEveryone, onUnlockForMe, unlockedForMe } = lock;
   const banded = usePhoneLockBand(pageId, lock);
   const { t } = useTranslation("topBar");
@@ -52,9 +55,10 @@ export function TopBarLock({ className, pageId, ...lock }: TopBarLockProps) {
   }, []);
 
   if (banded) return null;
+  const chip = className ?? (placing ? `${styles.lockPill} ${placing}` : styles.lockPill);
   if (unlockedForMe) {
     return (
-      <button type="button" className={className ?? styles.lockPill} data-page-lock-again disabled={!onLockAgain}
+      <button type="button" className={chip} data-page-lock-again disabled={!onLockAgain}
         onClick={onLockAgain}>
         <UnlockIcon size="small" weight="fill" aria-hidden="true" />
         <span>{t("lockAgain")}</span>
@@ -71,7 +75,7 @@ export function TopBarLock({ className, pageId, ...lock }: TopBarLockProps) {
   const tip = locker ? t("lockedTip", { name: locker }) : unlockable ? t("lockedTipUnlock") : undefined;
   return (
     <>
-      <button ref={triggerRef} type="button" className={className ?? styles.lockPill} data-page-lock-status
+      <button ref={triggerRef} type="button" className={chip} data-page-lock-status
         aria-haspopup="menu" aria-expanded={open} disabled={!unlockable}
         data-icon-tip={open ? undefined : tip} data-tip-keys={locker && unlockable && !open ? t("lockedTipUnlock") : undefined}
         onClick={() => setOpen((value) => !value)}>

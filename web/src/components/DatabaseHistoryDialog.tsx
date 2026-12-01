@@ -24,6 +24,7 @@ import { workspaceActivityBounds, type WorkspaceActivityActorProfile, type Works
 import { untitledDatabaseSourcesName } from "./editor/databaseTitles";
 import { PageHistoryChangeNav } from "./PageHistoryChangeNav";
 import { PageHistoryDatabasePage } from "./PageHistoryDatabasePage";
+import { PageHistoryRelationRows, pageHistoryRelationRows, type HistoryRelationRows } from "./pageHistoryRelationRows";
 import { severalSources } from "./PageHistoryInlineDatabase";
 import { PageHistoryVersionList } from "./PageHistoryVersionList";
 import { PageHistoryTouch, usePageHistoryTouchTimes } from "./PageHistoryTouch";
@@ -70,7 +71,7 @@ export function DatabaseHistoryDialog({ database, session, initialId, onClose }:
   const [loading, setLoading] = useState(true);
   const [grouping, setGrouping] = useState<PageHistoryGrouping>("minute");
   const [selectedId, setSelectedId] = useState(initialId ?? "");
-  const [preview, setPreview] = useState<{ at: number; database: PageHistoryDatabase | null } | null>(null);
+  const [preview, setPreview] = useState<{ at: number; database: PageHistoryDatabase | null; rows: HistoryRelationRows } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [timelineOpen, setTimelineOpen] = useState(true);
   // A touch screen's is the page history's touch "기록" (PageHistoryTouch), with nothing to restore.
@@ -107,12 +108,28 @@ export function DatabaseHistoryDialog({ database, session, initialId, onClose }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sourceIds, database.workspaceId, session]);
 
-  // Each update is a version of the database at its time, by whoever made it.
-  const versions = useMemo(() => items.map((item): PageHistoryVersion => ({
-    id: item.id, pageId: database.pageId, versionCursor: 0, revision: 0, actorId: item.actorId,
-    source: item.entityType, createdAt: Date.parse(item.occurredAt), connectionName: item.through ?? "",
-    ...(item.integrationsOnly ? { connectionKind: "integration" as const, connectionName: (item.integrations ?? []).join(", ") } : {}),
-  })).sort((left, right) => right.createdAt - left.createdAt), [database.pageId, items]);
+  // Each update is a version of the database at each minute its changes
+  // were in, its last change's of that minute, by whoever made it, as a
+  // page's history lists a page's: an update spans ten minutes, and a row
+  // edited at 6:01, 6:02 and 6:03 was one version at 6:03 (its times,
+  // workspace_activity_times.go). Its last is the update's own, which its
+  // "버전 보기" opens at.
+  const [versions, itemOf] = useMemo(() => {
+    const byVersion = new Map<string, WorkspaceActivityRecord>();
+    const listed = items.flatMap((item) => {
+      const times = item.times?.length ? item.times : [Date.parse(item.occurredAt)];
+      return times.map((createdAt, index): PageHistoryVersion => {
+        const id = index === times.length - 1 ? item.id : `${item.id}@${createdAt}`;
+        byVersion.set(id, item);
+        return {
+          id, pageId: database.pageId, versionCursor: 0, revision: 0, actorId: item.actorId,
+          source: item.entityType, createdAt, connectionName: item.through ?? "",
+          ...(item.integrationsOnly ? { connectionKind: "integration" as const, connectionName: (item.integrations ?? []).join(", ") } : {}),
+        };
+      });
+    });
+    return [listed.sort((left, right) => right.createdAt - left.createdAt), byVersion] as const;
+  }, [database.pageId, items]);
   const groups = useMemo(() => groupPageHistoryVersions(versions, grouping === "bookmark" ? "minute" : grouping), [grouping, versions]);
   const selectedGroup = groups.find((group) => group.versionIds.includes(selectedId)) ?? (selectedId ? undefined : groups[0]);
   const at = selectedGroup?.version.createdAt ?? 0;
@@ -122,7 +139,7 @@ export function DatabaseHistoryDialog({ database, session, initialId, onClose }:
     const controller = new AbortController();
     setPreview(null);
     readPageHistoryDatabaseAt(session, database.pageId, database.blockId, at, controller.signal).then(
-      (result) => setPreview({ at, database: result.database ?? null }),
+      (result) => setPreview({ at, database: result.database ?? null, rows: pageHistoryRelationRows(result) }),
       (caught) => { if (!controller.signal.aborted) setError(userErrorText(caught, t("updatesPanel:versions.loadFailed"))); },
     );
     return () => controller.abort();
@@ -136,10 +153,9 @@ export function DatabaseHistoryDialog({ database, session, initialId, onClose }:
     const makers = new Map<string, string>();
     if (!table || !selectedGroup) return [undefined, makers] as const;
     const changes = new Map<string, "added" | "changed">();
-    const byId = new Map(items.map((item) => [item.id, item]));
     for (const version of [...versions].reverse()) {
-      const item = byId.get(version.id);
-      if (!item || !selectedGroup.versionIds.includes(item.id) || item.entityType !== "page") continue;
+      const item = itemOf.get(version.id);
+      if (!item || !selectedGroup.versionIds.includes(version.id) || item.entityType !== "page") continue;
       const author = pageHistoryAuthorOf(version);
       if (author && (item.action === "create" || changes.get(item.entityId) !== "added")) makers.set(item.entityId, pageHistoryAuthorKey(author));
       changes.set(item.entityId, item.action === "create" || changes.get(item.entityId) === "added" ? "added" : "changed");
@@ -149,7 +165,7 @@ export function DatabaseHistoryDialog({ database, session, initialId, onClose }:
     return [new Map([[table.blockId, marked(table.rows)], ...(table.sources ?? [])
       .filter((source) => source.dataSourceId !== table.dataSourceId && !source.linked)
       .map((source) => [pageHistoryTableKey(table.blockId, source.dataSourceId ?? ""), marked(source.rows)] as const)]), makers] as const;
-  }, [items, preview?.database, selectedGroup, versions]);
+  }, [itemOf, preview?.database, selectedGroup, versions]);
 
   // Focus enters at the timeline's "타임라인 닫기", as the page's history window (PageHistoryDialog) and Notion's.
   const { zIndex } = useOverlayLayer(true, {
@@ -183,11 +199,14 @@ export function DatabaseHistoryDialog({ database, session, initialId, onClose }:
   const table = shown ? (
     <article className={`${previewStyles.historyPreviewDocument} ${fontStyles.font}`} data-history-full-page-database="true">
       <h1 data-history-untitled={ownName || !severalSources(shown) ? undefined : "true"}>{heading || untitledPageDisplayTitle({ kind: "database" })}</h1>
-      <PageHistoryDatabasePage database={shown} rowChanges={rowChanges} workspaceId={database.workspaceId}
-        colorOf={(marked) => {
-          const key = (marked && "row" in marked && rowMakers.get(marked.row)) || (latest && pageHistoryAuthorKey(latest));
-          return key ? pagePresenceColor(key) : undefined;
-        }} />
+      {/* Its relations name their rows, with their icons, as the server read them for this reader, as a page's version does. */}
+      <PageHistoryRelationRows.Provider value={preview?.rows ?? pageHistoryRelationRows(null)}>
+        <PageHistoryDatabasePage database={shown} rowChanges={rowChanges} workspaceId={database.workspaceId}
+          colorOf={(marked) => {
+            const key = (marked && "row" in marked && rowMakers.get(marked.row)) || (latest && pageHistoryAuthorKey(latest));
+            return key ? pagePresenceColor(key) : undefined;
+          }} />
+      </PageHistoryRelationRows.Provider>
     </article>
   ) : null;
   if (touch) {

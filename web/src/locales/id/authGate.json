@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Ruang kerja untuk undangan ini telah dihapus.",
   "invitationMemberAddsStopped": "Server ini tidak mengizinkan ruang kerja menambahkan anggota saat ini, sehingga undangan ini tidak dapat digunakan. Hubungi administrator server.",
   "sessionEnded": "Login Anda telah kedaluwarsa atau diakhiri. Masuk lagi untuk kembali ke tempat Anda sebelumnya.",
+  "sessionEndedDataChanged": "Data server berubah: data dipulihkan dari cadangan atau diganti dengan data server lain, dan login Anda ikut berakhir. Masuk lagi untuk melanjutkan.",
   "passwordWait_other": "Terlalu banyak kata sandi yang salah. Coba lagi dalam {{count}} menit, atau masuk dengan kode dari perangkat yang sudah login.",
   "passwordWaitReason": "Terlalu banyak kata sandi yang salah, sehingga login dengan kata sandi dijeda untuk sementara.",
   "invitationJoinLimited": "Terlalu banyak akun yang dibuat dari sini melalui undangan.",
@@ -121,6 +122,14 @@
     "notAllowed": "Aplikasi tidak dapat dihubungkan ke ruang kerja ini atau halaman yang dipilih.",
     "approveFailed": "Tidak dapat mengizinkan koneksi. Coba lagi."
   },
+  "consentOrigin": {
+    "returnsTo": "Saat Anda mengizinkannya, aplikasi akan kembali ke <host>{{host}}</host>.",
+    "returnsHere": "Saat Anda mengizinkannya, aplikasi akan kembali ke program di komputer yang memulai koneksi (<host>{{host}}</host>).",
+    "selfNamed": "Nama ini diberikan sendiri oleh aplikasi, jadi tidak terverifikasi.",
+    "trustAddress": "Saya mengetahui alamat ini dan memercayainya",
+    "publishedBy": "Nama aplikasi ini dicocokkan dengan apa yang dipublikasikan oleh <host>{{host}}</host>.",
+    "serverNamed": "Aplikasi ini disiapkan oleh administrator server ini."
+  },
   "mcpConsent": {
     "loadFailed": "Tidak dapat memuat permintaan koneksi. Hubungkan lagi dari klien MCP Anda.",
     "moreWorkspacesFailed": "Tidak dapat memuat lebih banyak ruang kerja. Coba lagi.",
@@ -203,6 +212,13 @@
   "agentSignInExpired": "Kode sudah kedaluwarsa.",
   "agentSignInDeclined": "Login ditolak di agent.",
   "agentSignInNewCode": "Dapatkan kode baru",
+  "agentSignInNumberTitle": "Masukkan nomor dari agen Anda",
+  "agentSignInNumberBody": "Agen Anda menyetujui login ini dan menerima nomor 6 digit. Masukkan nomor itu di sini, dan browser ini akan masuk.",
+  "agentSignInNumberBodyApp": "Agen Anda menyetujui login ini dan menerima nomor 6 digit. Masukkan nomor itu di sini, dan aplikasi ini akan masuk.",
+  "agentSignInNumberLabel": "Nomor",
+  "agentSignInNumberWaiting_other": "Masukkan nomor itu dalam {{count}} menit.",
+  "agentSignInNumberWrong_other": "Itu bukan nomor yang diterima agen Anda. {{count}} percobaan lagi.",
+  "agentSignInNumberEnded": "Nomor yang salah dimasukkan lima kali. Dapatkan kode baru dan kirim lagi.",
   "deviceFirstHint": "Dapatkan kode di perangkat yang sudah masuk: bilah sisi → nama ruang kerja → Tambahkan perangkat.",
   "administratorCodeHint": "Jika Anda administrator dan tidak ada perangkat yang masuk serta tidak ada agent yang terhubung, dapatkan kode sekali pakai dari server.",
   "serverLogCodeHow": "Tunjukkan caranya",

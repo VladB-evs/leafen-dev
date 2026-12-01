@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { GraphDataSource, GraphProperty, GraphView } from "@/contentGraph";
+import { createGraphProperty, type GraphDataSource, type GraphProperty, type GraphView } from "@/contentGraph";
 import { ChevronRight, PaintBrushIcon, Plus, RestoreIcon, Trash, X } from "@/icons/leafen";
 import { confirmAction } from "../ConfirmActionDialog";
 import { SearchClearButton } from "../PageActionSearch";
@@ -23,9 +23,11 @@ import { DatabaseTimelineVisibilityTabs } from "./DatabaseTimelineVisibilityTabs
 import { DatabasePropertyEditPanel } from "./DatabasePropertyEditPanel";
 import { DatabaseTaskSettingsHeader } from "./DatabaseTaskSettingsHeader";
 import { orderViewProperties } from "./viewPropertyOrder";
+import { viewShowingMadeProperty } from "./viewPropertyMade";
 import styles from "./databaseSheet";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
 import { DatabaseNewPropertyScreen, type NewPropertyChoice } from "./DatabaseNewPropertyScreen";
+import { newPropertySource } from "./tableAddPropertyModel";
 import { DatabaseDataSourcesContext, surfaceDataSourceName } from "./databaseDataSourcesContext";
 import { PhoneSettingsListContext } from "./PropertySettingRow";
 
@@ -37,7 +39,11 @@ type PropertiesMenuProps = {
   snapshotIdentity: string;
   view: GraphView;
   writable: boolean;
-  onCommitProperties(properties: readonly GraphProperty[]): void;
+  /**
+   * Saves properties; a new one made from this view with the view as it then
+   * shows it (`shownIn`), as a property made from a table's column is.
+   */
+  onCommitProperties(properties: readonly GraphProperty[], shownIn?: GraphView): void;
   onCreateProperty?(type: GraphProperty["type"], name: string, config?: Record<string, unknown>): Promise<GraphProperty | null>;
   onUpdateView(view: GraphView): void;
   searchRelationDatabases?: (query: string, signal: AbortSignal) => Promise<RelationDatabaseOption[]>;
@@ -119,24 +125,38 @@ export function DatabasePropertiesMenu({
   const newRef = useRef<HTMLButtonElement>(null);
   const typesRef = useRef<HTMLDivElement>(null);
   const typeChoice = useTablePropertyTypeChoice(undefined,
-    { dataSourceId: dataSource.id, has: properties.some((property) => property.type === "unique_id") }, typesOpen);
+    newPropertySource(dataSource.id, properties), typesOpen);
   const typesPlace = usePopoverPlacement(typesRef, typesOpen ? (size, viewport) => placeBesideRow(newRef.current, size, viewport) : null,
     [typesOpen], undefined, { kind: "submenu", onEscape: () => setTypesOpen(false), onOutsidePress: () => setTypesOpen(false),
       inside: () => [newRef.current] });
-  async function chooseType(type: PropertyType | null) {
+  // A property made here is made from the view whose settings these are: it
+  // comes last in that view and shows there (viewShowingMadeProperty), and
+  // the database's other tables that set what they show leave it out, as
+  // one made from a table's column (Notion's, seen 2026-11-30). A timeline's
+  // table panel leaves its view as it is (not seen in Notion).
+  const shownWhereMade = (made: GraphProperty) => mode === "timelineTable" ? undefined : viewShowingMadeProperty(view, properties, made);
+  function make(type: PropertyType, name: string, config?: Record<string, unknown>) {
+    const { property } = createGraphProperty([...properties], dataSource.id, type, name, config);
+    onCommitProperties([property], shownWhereMade(property));
+    return property;
+  }
+  // A relation, made by its own screen (relationDialog), takes its place in the view once made.
+  function placeMadeRelation(made: GraphProperty) {
+    const shown = shownWhereMade(made);
+    if (shown) onUpdateView(shown);
+  }
+  function chooseType(type: PropertyType | null) {
     setTypesOpen(false);
     if (!type || !onCreateProperty) return;
     if (type === "relation") { setRelationOpen({ anchor: newRef.current }); return; }
-    const made = await onCreateProperty(type, localizedPropertyTypeLabel(type));
-    if (made) setDetailId(made.id);
+    setDetailId(make(type, localizedPropertyTypeLabel(type)).id);
   }
   // From the panel's screen: named as typed or for its type, with the icon picked and its type's settings.
-  async function makeNew({ type, name, icon }: NewPropertyChoice) {
+  function makeNew({ type, name, icon }: NewPropertyChoice) {
     if (!onCreateProperty) return;
     if (type === "relation") { setRelationOpen({ anchor: screenRef.current, name }); return; }
-    const made = await onCreateProperty(type, name.trim() || localizedPropertyTypeLabel(type),
+    const made = make(type, name.trim() || localizedPropertyTypeLabel(type),
       { ...(configForType(type, undefined, dataSource.id) ?? {}), ...(icon ? { icon } : {}) });
-    if (!made) return;
     setNewOpen(false);
     setMadeFromNew(true);
     setDetailId(made.id);
@@ -250,6 +270,7 @@ export function DatabasePropertiesMenu({
       onCancel={() => setRelationOpen(null)}
       onCreated={(property) => {
         setRelationOpen(null);
+        placeMadeRelation(property);
         if (newOpen) { setNewOpen(false); setMadeFromNew(true); }
         setDetailId(property.id);
       }} />
@@ -271,8 +292,8 @@ export function DatabasePropertiesMenu({
   if (newOpen && onCreateProperty) {
     return (
       <div ref={screenRef} className={styles.sourcePropertiesMenu} data-property-edit="new" data-new-property-screen>
-        <DatabaseNewPropertyScreen onMake={(choice) => void makeNew(choice)}
-          idSource={{ dataSourceId: dataSource.id, has: properties.some((property) => property.type === "unique_id") }} />
+        <DatabaseNewPropertyScreen onMake={makeNew}
+          idSource={newPropertySource(dataSource.id, properties)} />
         {relationOpen ? relationDialog(relationOpen) : null}
       </div>
     );
@@ -374,7 +395,7 @@ export function DatabasePropertiesMenu({
       {typesOpen && typeof document !== "undefined" ? createPortal(
         <div ref={typesRef} className={tableStyles.menu} role="dialog" aria-label={t("rowProperties:newPropertyType")}
           data-new-source-property-types style={popoverPlacementStyle(typesPlace)}>
-          <TablePropertyTypeList choice={typeChoice} onFinish={(type) => void chooseType(type)} />
+          <TablePropertyTypeList choice={typeChoice} onFinish={chooseType} />
         </div>,
         document.body,
       ) : null}

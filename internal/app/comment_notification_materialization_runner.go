@@ -113,6 +113,11 @@ func (runner *commentNotificationMaterializationRunner) run(ctx context.Context,
 			logRunnerTurnError(runner.app, errorCodeCommentNotificationMaterializationFailed, "notification.materialization.continue", err)
 		}
 		wait := commentNotificationMaterializationTurnWait(turn, now)
+		// A turn the store stopped left its events due as they were, and
+		// comes back after the busy store's wait, not at once.
+		if err != nil && storePassing(err) {
+			wait = runnerTurnBusyDelay
+		}
 		var timer *time.Timer
 		var timerC <-chan time.Time
 		if wait >= 0 {
@@ -181,7 +186,9 @@ func (runner *commentNotificationMaterializationRunner) runTurn(
 			turn.Deliveries += deliveries
 			if deliveryErr != nil {
 				turnErrors = append(turnErrors, deliveryErr)
-				logCommentNotificationDeliveryFailure(runner.app, event.ID, deliveryErr)
+				if !logRunnerTurnWait(runner.app, "notification.delivery.continue", deliveryErr) {
+					logCommentNotificationDeliveryFailure(runner.app, event.ID, deliveryErr)
+				}
 			}
 			continue
 		}
@@ -203,6 +210,11 @@ func (runner *commentNotificationMaterializationRunner) runTurn(
 			return turn, errors.Join(append(turnErrors, ctx.Err())...)
 		}
 		turnErrors = append(turnErrors, err)
+		// A store busy or unavailable is no attempt: the event stays as it
+		// was for the turn that comes back after the wait (jobs_settle.go).
+		if storePassing(err) {
+			continue
+		}
 		if scheduleErr := runner.scheduleRetry(ctx, event, now); scheduleErr != nil {
 			turnErrors = append(turnErrors, scheduleErr)
 		}

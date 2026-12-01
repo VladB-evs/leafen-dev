@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next";
 import type { OrganizationSettingsAuditEvent, OrganizationSettingsMember } from "@/organizationWire.generated";
 import type { AccountHistoryPolicy, OrganizationAuditEvent, ViewDisplayPolicy } from "@/organizationAuditWire.generated";
 import {
-  organizationAuditActor, organizationAuditKindLabel, organizationAuditLabel, organizationAuditSubject, organizationAuditTargetName,
-  withoutRepeatedKeyCalls,
+  organizationAuditActor, organizationAuditKindLabel, organizationAuditKinds, organizationAuditLabel, organizationAuditSubject,
+  organizationAuditTargetName, withoutRepeatedKeyCalls,
 } from "./organizationAuditModel";
 import { AppDateField } from "@/components/database/ScheduleFieldPickers";
 import { SettingsSwitchRow } from "./SettingsSwitchRow";
@@ -73,7 +73,8 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
   // the records — never as no matching records; an export's or policy's word is `message`.
   const [readFailed, setReadFailed] = useState<{ text: string; cursor: string }>({ text: "", cursor: "" });
   const [readTurn, setReadTurn] = useState(0);
-  const [kinds, setKinds] = useState<Map<string, string>>(new Map());
+  // Every kind the log names, then any other kind its records bring (organizationAuditKinds).
+  const [kinds, setKinds] = useState<Map<string, string>>(() => new Map(organizationAuditKinds(t("auditEvents", { returnObjects: true }), t)));
   const [policy, setPolicy] = useState<AccountHistoryPolicy | null>(null);
   const [display, setDisplay] = useState<ViewDisplayPolicy | null>(null);
   const filterNow = useRef(filter);
@@ -96,7 +97,7 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
     sectionRef.current?.scrollIntoView({ block: "start" });
   }, [busy]);
 
-  // Each kind of event seen once, by its name, for the filter.
+  // A kind the catalog doesn't name yet, seen once, by its name, for the filter.
   const remember = (list: OrganizationAuditEvent[]) => setKinds((current) => {
     const next = new Map(current);
     for (const event of list) if (!next.has(event.action)) next.set(event.action, organizationAuditKindLabel(settingsEvent(event), t));

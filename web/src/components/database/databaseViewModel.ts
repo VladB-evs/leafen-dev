@@ -69,7 +69,7 @@ export function visibleDatabaseViewTabs<View extends DatabaseViewTab>(
   views: readonly View[],
   activeId: string,
   availableWidth: number,
-  /** The rooms kept past the tabs; a number, 80 kept every way and that much more for "N more" (a layout builder's tabs). */
+  /** The rooms kept past the tabs; a number, 80 kept every way and that much more for "N more". */
   reserve: ViewTabRoom | number = 0,
   shows: DatabaseViewTabShows = "both",
   /** A tab's width as reckoned, where it can be. */

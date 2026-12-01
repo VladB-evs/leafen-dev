@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePagesWithEditTimes } from "@/lib/pageEditedHere";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/api";
 import {
   commentBounds,
@@ -12,8 +11,8 @@ import { onNoticeArrival, onUnreadCountChange } from "@/lib/noticeArrivals";
 import { holdOwnWrite, readAfterOwnWrites } from "@/lib/ownWritesInFlight";
 import { isServerUnreachable } from "@/lib/serverReach";
 import { useReadAgainWhenAnswered } from "@/lib/unansweredRead";
-import type { Page, Session } from "@/types";
-import { buildPageEditActivityInputs, type InboxState } from "./updatesPanelModel";
+import type { Session } from "@/types";
+import type { InboxState } from "./updatesPanelModel";
 
 type NotificationReadClient = Pick<
   typeof api,
@@ -77,12 +76,10 @@ function announceReadChange(allRead: boolean) {
 }
 
 export function useUpdatesPanelController({
-  pages,
   session,
   state,
   workspaceId,
 }: {
-  pages: Page[];
   session: Session;
   state: InboxState;
   workspaceId: string;
@@ -105,14 +102,11 @@ export function useUpdatesPanelController({
   const mutationQueueRef = useRef<Promise<void>>(Promise.resolve());
   snapshotRef.current = snapshot;
 
-  // Each page's last edit as last known, one made here after the list's (lib/pageEditedHere.ts).
-  const edited = usePagesWithEditTimes(pages);
-  const pageActivityInputs = useMemo(
-    () => buildPageEditActivityInputs(edited, session.user.id),
-    [edited, session.user.id],
-  );
-  const pageActivityKey = JSON.stringify(pageActivityInputs);
-
+  // The inbox lists what is meant for the person (notification_person_inbox.go): someone
+  // else's edit of a page they don't follow is the workspace's activity, which its own
+  // journal reader lists, never a line of the inbox — as Notion's (seen 2026-12-01, two
+  // tabs: a guest's 수신함 had no line for a page another person edited, its "모든
+  // 워크스페이스 업데이트" had it) — so opening the inbox sends no page edits to keep.
   useEffect(() => {
     const generation = generationRef.current + 1;
     generationRef.current = generation;
@@ -129,22 +123,6 @@ export function useUpdatesPanelController({
     }
 
     void (async () => {
-      if (pageActivityInputs.length > 0) {
-        try {
-          await api.syncNotificationActivities(
-            session,
-            workspaceId,
-            { activities: pageActivityInputs },
-            controller.signal,
-          );
-        } catch (error) {
-          if (controller.signal.aborted) return;
-          // A page can advance between bootstrap and sync validation. The
-          // authoritative Inbox read remains useful and must still publish.
-          void error;
-        }
-      }
-      if (generationRef.current !== generation || controller.signal.aborted) return;
       try {
         const result = await readInbox(session, workspaceId, state, controller.signal);
         if (generationRef.current !== generation || controller.signal.aborted) return;
@@ -174,10 +152,7 @@ export function useUpdatesPanelController({
       generationRef.current += 1;
       controller.abort();
     };
-    // The serialized page input is the bounded remote-work identity. A new
-    // array with identical data must not restart the lifecycle.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageActivityKey, readTurn, session, state, workspaceId]);
+  }, [readTurn, session, state, workspaceId]);
 
   const reconcile = useCallback(async (generation: number) => {
     try {

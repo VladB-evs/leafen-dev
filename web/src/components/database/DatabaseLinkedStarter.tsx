@@ -145,7 +145,11 @@ export function DatabaseLinkedStarter({ session, view, sourceTitle, toolbarRef, 
       disabled={busy} onChange={event => setQuery(event.target.value)} data-linked-starter-search /> : null}
     <button type="button" className={styles.choice} disabled={busy} data-linked-starter-new-table onClick={makeNew}><Plus size="regular" aria-hidden="true" />{newLabel}</button>
     {matching.length ? <p className={styles.group}>{t("databaseView:starterSourceViews", { source: sourceTitle || labels.untitled })}</p> : null}
-    {shown.map(saved => <button key={saved.id} type="button" className={styles.choice} disabled={busy || loading} onClick={() => pick(saved)}><span className={styles.viewIcon}><ViewIcon view={saved} size="regular" /></span>{viewDisplayName(saved)}</button>)}
+    {shown.map(saved => <button key={saved.id} type="button" className={styles.choice} disabled={busy || loading}
+      onClick={() => pick(saved)}>
+      <span className={styles.viewIcon}><ViewIcon view={saved} size="regular" /></span>
+      {viewDisplayName(saved)}
+    </button>)}
     {shown.length < matching.length ? <button type="button" className={styles.more} disabled={busy} onClick={() => setAllShown(true)}>{t("databaseView:starterMoreViews", { count: matching.length - shown.length })}</button> : null}
     {loading ? <p role="status">{t("editor:starter.loading")}</p> : null}
     {failed ? <p role="alert">{t("editor:starter.loadFailed")} <button type="button" onClick={() => void load(retryCursor.current)}>{t("editor:starter.retry")}</button></p> : null}

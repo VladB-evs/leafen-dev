@@ -264,9 +264,13 @@ func loadGraphProjectionWithAllReferenceCaches(
 		case graphOperationKindUpsertDataSource:
 			projection.sources[operation.DataSource.ID] = graphEntityReference{ID: operation.DataSource.ID, Owner: owner, PageID: pageID}
 		case graphOperationKindUpsertView:
-			projection.views[operation.View.ID] = graphEntityReference{ID: operation.View.ID, Owner: owner, PageID: pageID, DataSourceID: operation.View.DataSourceID, ContainerID: operation.View.ContainerID, Type: operation.View.Type, Config: string(operation.View.Config)}
+			projection.views[operation.View.ID] = graphEntityReference{ID: operation.View.ID, Owner: owner,
+				PageID: pageID, DataSourceID: operation.View.DataSourceID, ContainerID: operation.View.ContainerID,
+				Type: operation.View.Type, Config: string(operation.View.Config)}
 		case graphOperationKindUpsertProperty:
-			projection.properties[operation.Property.ID] = graphEntityReference{ID: operation.Property.ID, Owner: owner, PageID: pageID, DataSourceID: operation.Property.DataSourceID, Type: operation.Property.Type, Config: string(operation.Property.Config)}
+			projection.properties[operation.Property.ID] = graphEntityReference{ID: operation.Property.ID, Owner: owner,
+				PageID: pageID, DataSourceID: operation.Property.DataSourceID, Type: operation.Property.Type,
+				Config: string(operation.Property.Config)}
 		case graphOperationKindUpsertRow:
 			parentID := ""
 			if operation.Row.SubitemParentID != nil {

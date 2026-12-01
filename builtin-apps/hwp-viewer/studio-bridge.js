@@ -23,10 +23,17 @@
 // through: a hidden textarea, or on an iPad a contentEditable box, both named
 // "문서 편집 입력".
 //
-// One change of Leafen's is in the studio's own assets/index.js: a host's
-// notifySaved with a new file name (an HWP saved as HWPX, a copy kept) also
-// refreshes the status line, which kept the old name until the file was
-// opened again. Carry it over when the studio is updated.
+// Leafen's changes in the studio's own code: a host's notifySaved with a new
+// file name (an HWP saved as HWPX, a copy kept) also refreshes the status
+// line, which kept the old name until the file was opened again; and where
+// this bridge offers window.leafenHost (below), the studio's print, print
+// preview, downloads and Save go through it (its embed profile, which the
+// app opens it in, keeps them then), and "save as" downloads under the name
+// just chosen without asking it again; its alert, confirm and prompt, which
+// the browser drops in such a frame, show as dialogs of its own
+// (studio-dialogs.ts). build-rhwp.mjs makes them in
+// the studio's source before building it, and stops when that source no
+// longer holds what they change.
 (() => {
   if (window.parent === window) return;
   let left = null;
@@ -35,10 +42,14 @@
     if (event.source !== window.parent || event.data?.leafenStudio !== "focus") return;
     event.stopImmediatePropagation();
     const now = document.activeElement;
-    // With nothing typed in yet, the field the studio types through takes it.
-    const typed = left?.isConnected ? left : document.querySelector('[aria-label="문서 편집 입력"]');
-    if ((!now || now === document.body) && typed) typed.focus({ preventScroll: true });
+    if (!now || now === document.body) typedAgain();
   }, true);
+  // What had the focus goes on taking the keys; with nothing typed in yet,
+  // the field the studio types through.
+  const typedAgain = () => {
+    const typed = left?.isConnected ? left : document.querySelector('[aria-label="문서 편집 입력"]');
+    typed?.focus({ preventScroll: true });
+  };
   const tell = (edit, escape = false) => {
     try { window.parent.postMessage({ leafenStudio: "input", edit, escape }, "*"); } catch { /* the app looks again before long */ }
   };
@@ -57,4 +68,53 @@
     again.leafenAgain = true;
     window.dispatchEvent(again);
   }, true);
+  // Such a frame opens no window or print dialog and downloads nothing, and
+  // the studio's print page there (print.html) has an origin of its own it
+  // can't reach: the studio's print, its print preview, its downloads and its
+  // Save ask this bridge instead (window.leafenHost, build-rhwp.mjs's change
+  // to the studio), which hands them to the app — the pages to print and the
+  // file to download go on to Leafen, and Save is the app's, as the file is
+  // the page's.
+  const hand = (data) => {
+    try { window.parent.postMessage(data, "*"); } catch { /* nothing to hand it to */ }
+  };
+  // Each page the studio laid out to print: its drawing and its sheet's size
+  // in millimetres, as the studio's print style gives it (else the
+  // drawing's own size, at 96 pixels an inch).
+  const pagesOf = (printed) => {
+    const sizes = new Map();
+    for (const [, name, width, height] of (printed.head.textContent ?? "").matchAll(/\.([\w-]+) \{ page: [^;]+; width: ([\d.]+)mm; height: ([\d.]+)mm; \}/gu)) {
+      sizes.set(name, [Number(width), Number(height)]);
+    }
+    const mm = (px) => Math.round((parseFloat(px) * 25.4 / 96) * 1000) / 1000;
+    return [...printed.querySelectorAll(".page")].flatMap((sheet) => {
+      const svg = sheet.querySelector("svg");
+      if (!svg) return [];
+      const [width, height] = [...sheet.classList].map((name) => sizes.get(name)).find(Boolean)
+        ?? [mm(svg.getAttribute("width")), mm(svg.getAttribute("height"))];
+      return [{ svg: new XMLSerializer().serializeToString(svg), width, height }];
+    });
+  };
+  // Where the studio lays its pages out to print, for its print and its PDF
+  // alike: a document of its own with no window (a frame here would have an
+  // origin of its own too), whose print hands the pages to the app under the
+  // name the studio gives a PDF (its page's title while it prints). The print
+  // window Leafen opens shows them before they print, so it is the studio's
+  // print preview too.
+  const printSurface = () => {
+    const printed = document.implementation.createHTMLDocument("");
+    // It is never drawn, so it has no fonts to wait for: its own would wait for good.
+    Object.defineProperty(printed, "fonts", { value: { ready: Promise.resolve() } });
+    const view = {
+      requestAnimationFrame: (callback) => window.requestAnimationFrame(callback),
+      print: () => hand({ leafenStudio: "print", title: document.title, pages: pagesOf(printed) }),
+      close: () => undefined,
+    };
+    return { frame: null, window: view, document: printed, dispose: () => undefined, close: () => undefined };
+  };
+  window.leafenHost = {
+    printSurface,
+    download: (blob, name) => hand({ leafenStudio: "download", blob, name: String(name ?? "") }),
+    save: () => hand({ leafenStudio: "save" }),
+  };
 })();

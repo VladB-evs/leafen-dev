@@ -35,9 +35,56 @@
 .listField:not(:global([data-phone="true"]) *) {
   min-width: 20px;
   max-width: max(150px, var(--list-value-share, 8cqi));
+  gap: 4px 6px;
 }
 .listField:is([data-value-type="date"], [data-value-type="created_time"], [data-value-type="last_edited_time"]):not(:global([data-phone="true"]) *) {
   min-width: 100px;
+}
+/* A value's pills or pages sit 6px apart on one line, cut at its end, and
+   one of several keeps 100px, as Notion's list (seen 2026-11-30 at 1960 dpr 2
+   in two tabs at two times: each value 8px in on each side, its pills or
+   pages a row 4px 6px apart, unwrapped, "Alpha · Beta · Gamma" 13px pills at
+   1474–1524, 1530–1574, 1580–1642; two related pages 6px apart however long,
+   the second cut at the value's end; three options' or two pages' value 100px
+   at least, one option's 20px like a select's). */
+.listField:is([data-value-type="multi_select"], [data-value-type="relation"]):not(:global([data-phone="true"]) *) {
+  overflow: hidden;
+}
+/* Its pills keep their own widths, never narrowing with one another: each is
+   at most the value's room, its name ending in "…" past it, and those after
+   it are cut at the value's end with none, as Notion's list (seen 2026-12-01
+   at 1280 dpr 2 in two tabs at two times: three long tags 300, 287 and 159
+   wide in a value of 678, 339 or 226 alike, before the title or after it; in
+   226 the first takes its 210 and ends in "…", the others cut away). */
+.listField[data-value-type="multi_select"]:not(:global([data-phone="true"]) *) > .chip {
+  flex: none;
+}
+/* A rollup showing options as they are draws its pills so too, cut at its
+   end, and after the title has no room of its own: it runs on as wide as its
+   pills and the row cuts it at its end, as Notion's list (seen 2026-12-01 at
+   894 dpr 2 in two tabs at two times: three long tags 774 wide and five 1246
+   in a 686 row, max-width none; a text rollup or a count keeps the room of
+   any value). Before the title Notion leaves it as wide too, pushing the
+   title out of the row; Leafen keeps it to its part of the row (above), so
+   the title stays in the row to be read and pressed. */
+.listField[data-value-type="rollup"]:has(> [data-rollup-option]):not(:global([data-phone="true"]) *) {
+  overflow: hidden;
+}
+.listField[data-value-type="rollup"]:not(:global([data-phone="true"]) *) > [data-rollup-option] {
+  flex: none;
+}
+.listMeta .listField[data-value-type="rollup"]:has(> [data-rollup-option]):not(:global([data-phone="true"]) *) {
+  max-width: none;
+}
+.listField:is(:has(> .chip ~ .chip), :has(.relationChip ~ .relationChip)):not(:global([data-phone="true"]) *) {
+  min-width: 100px;
+}
+.listField:not(:global([data-phone="true"]) *) .relationChips {
+  flex-wrap: nowrap;
+  gap: 4px 6px;
+}
+.listField:not(:global([data-phone="true"]) *) .relationChip {
+  flex: none;
 }
 .listField:is([data-value-type="person"], [data-value-type="created_by"], [data-value-type="last_edited_by"]):not(:global([data-phone="true"]) *) {
   max-width: max(350px, var(--list-value-share, 8cqi));
@@ -89,4 +136,17 @@
 }
 .listFilesSlot .listField:not(:global([data-phone="true"]) *) {
   max-width: max(150px, var(--list-value-part, 8%));
+}
+/* What the view lists before its title shares the row less the title's 120px
+   among them, each value at most its even part of that, whatever its kind,
+   as Notion's list (seen 2026-11-30 at 1440 dpr 1 in two tabs, a 962 row:
+   one before the title 838 wide at most, two 419 each, three 279.33 each —
+   calc((100% - 120px) / N) of the row, a text, a multi-select and a person
+   alike). Notion resolves a files value's part on its own slot instead, so a
+   short file shows as a 20px sliver and two long values push the title past
+   the row's end; Leafen gives a files value its part of the row too, its
+   name read and pressed whole. */
+.listLead .listField:not(:global([data-phone="true"]) *),
+.listLead .listFilesSlot .listField:not(:global([data-phone="true"]) *) {
+  max-width: calc((100cqi - 120px) / var(--list-lead-count, 1));
 }

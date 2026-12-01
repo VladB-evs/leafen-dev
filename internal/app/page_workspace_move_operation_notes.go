@@ -23,7 +23,9 @@ func init() {
 			"as Notion's move to another workspace does. To move the page itself there on this server instead, keeping its IDs and " +
 			"addresses, use POST /pages/{pageId}/workspace-move. The copy takes the databases on the pages it copies; a linked view of a " +
 			"database it doesn't take stays on the copy, its views kept, and waits there for a data source, as Notion's copy leaves it. " +
-			"A guest's copy stays in the workspace that shares the page: destinationWorkspaceId is refused them.",
+			"A guest's copy stays in the workspace that shares the page: destinationWorkspaceId is refused them. " +
+			"A database row's page copied beside it (no destination, or its own database named) is its database's copy of the row, " +
+			"done at once as POST /database-rows/{rowId}/page/duplicate makes it: targetRootPageId and rowId name the copy.",
 	} {
 		nativeOperationNotes[nativeOperationShape(id)] = note
 	}

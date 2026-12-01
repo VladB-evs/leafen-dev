@@ -9,7 +9,8 @@ import {
   type WorkspaceSearchContentState,
 } from "@/lib/pageArchive";
 import { isPageVerified } from "@/lib/pageVerification";
-import { pageHref } from "@/lib/navigation"; import { openSearchedPage, openUnlistedItem } from "./searchPeopleHits";
+import { pageHref } from "@/lib/navigation";
+import { openSearchedPage, openUnlistedItem } from "./searchPeopleHits";
 import { useKeptTeamspaces } from "@/lib/workspaceTeamspaces";
 import { pushRoute, replaceRoute } from "@/lib/router";
 import { openPressedPastPaint } from "@/lib/openPastPaint";
@@ -130,7 +131,7 @@ export function SearchDialog({
     kind: "dialog", ref: dialogRef, modalOwned: () => [dialogRef.current?.parentElement], restoreFocus: true, onEscape: () => dismiss(),
     initialFocus: inputRef, typesOnPhone: true,
   });
-  const { dismiss, dismissKey } = useSearchDismissFocus(open, closeRef);
+  const { dismiss, dismissKey, enterBeforeResults } = useSearchDismissFocus(open, closeRef);
   const dialogId = useId();
   const [query, setQuery] = useState("");
   // The server's last answer, for these words and filters or earlier ones (searchAnswers.ts).
@@ -320,14 +321,13 @@ export function SearchDialog({
     openedResult.current = false;
     setSearchingForNewTab(false);
     onClose();
-    setQuery("");
-    setAnswer(null);
-    setReadKey(null);
+    // Its words stay for the next search, as Notion's keep in its tab; a search for a new tab (⌘T) starts with none.
+    if (forNewTab) setQuery("");
+    setAnswer(null); setReadKey(null);
     // As Notion's, the filters start over each search unless kept.
     const next = kept.onClose({ filters, contentState });
-    setFilters(next.filters);
-    setContentState(next.contentState);
-  }, [contentState, filters, kept, onClose, reportSearch]));
+    setFilters(next.filters); setContentState(next.contentState);
+  }, [contentState, filters, forNewTab, kept, onClose, reportSearch]));
 
   const rememberSearch = useCallback((value: string) => {
     setRecentSearches((current) => rememberRecentSearch(current, value));
@@ -440,10 +440,11 @@ export function SearchDialog({
 
   const applyRecentSearch = useCallback((value: string) => { setQuery(value); focusOpenedField(() => inputRef.current); }, []);
 
+  // Opened again with the last search's words, it has them chosen for the next key to write over, as Notion's (seen 2026-12-01, two tabs).
   useEffect(() => {
     if (!open) return;
     setRecentSearches(readRecentSearches());
-    blocks.current.clear();
+    blocks.current.clear(); inputRef.current?.select();
   }, [open]);
 
   // The server's answer replaces what stands for this search once it comes;
@@ -546,7 +547,7 @@ export function SearchDialog({
     else if (choice.recent) applyRecentSearch(choice.recent);
   }
   const picker = useNativeAutocomplete({ items: choices, query, onQuery: setQuery, inputRef, listRef: resultsRef, popoverRef: dialogRef, label: t("searchDialog:quickFind"), open, commitTab: false,
-    keyOf: choice => choice.key, textOf: choice => choice.label, onPick: choose, wrap: "stop" });
+    keyOf: choice => choice.key, textOf: choice => choice.label, onPick: choose, wrap: "stop", onEnterNone: enterBeforeResults });
   const focusedHit = choices.find(choice => choice.key === picker.activeKey)?.hit ?? null;
   const newPageFocused = newPageRow && picker.activeKey === NEW_PAGE_CHOICE;
   // A chosen result found by its body has its block asked once the keys rest on it, as its highlights are.

@@ -52,11 +52,13 @@ func (p *pocketBaseYgoPersistence) advanceDatabaseMutationDeletion(
 			if err != nil || current.Status != databaseMutationStatusPending || current.Revision != job.Revision {
 				return false, err
 			}
-			retentionRoot, retentionJob, err := databaseContainerTrashRetentionJob(
-				txApp, current, createdAt,
-			)
+			retentionRoot, retentionEnds, retentionJob, err := databaseContainerTrashRetentionJob(txApp, current)
 			if err != nil {
 				return false, err
+			}
+			// One run before its days in the trash end waits for them.
+			if retentionJob && retentionEnds > createdAt {
+				return false, waitTrashedSourceDatabaseRetention(txApp, retentionRoot, retentionEnds, createdAt)
 			}
 			retentionRootBlockID = retentionRoot
 			// A trashed database's retention, and a deletion the system
@@ -70,6 +72,14 @@ func (p *pocketBaseYgoPersistence) advanceDatabaseMutationDeletion(
 			authorization, err := subject.authorizePageBody(txApp, current.PageID, permissionWorkspaceWrite)
 			if err != nil || authorization.Workspace.OwnerID != current.OwnerID {
 				return false, refusedUnlessStorage(errDatabaseMutationConflict, err)
+			}
+			// Its days in the trash end in the 30 days a deletion for good
+			// keeps: it waits them out, or takes them now
+			// (database_container_trash_hold.go).
+			if retentionJob {
+				if waits, err := trashedSourceDatabaseRetentionWaits(txApp, retentionRoot, authorizationActorID, createdAt); err != nil || waits {
+					return false, err
+				}
 			}
 			// The data source a property or source deletion changes, read
 			// before its last turn takes the property away.

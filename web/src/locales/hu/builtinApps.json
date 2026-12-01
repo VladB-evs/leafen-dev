@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Importáló eszköztár",
-    "description": "Más eszközök munkaterületeit és jegyzeteit viszi át a Leafenbe a migráció terve és jelentése mentén: Confluence-, Evernote-, Logseq-, SiYuan- és Markdown-exportok.",
+    "description": "Más eszközök tereit és jegyzeteit viszi át a Leafenbe a migrációs terv és jelentés segítségével: Confluence, Evernote, Logseq, SiYuan, Obsidian-tárolók és Markdown-exportok.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown-eszközök",
-          "description": "A Bear, Joplin, Craft vagy Roam Markdown-exportja"
+          "description": "Obsidian-tároló, illetve a Bear, Joplin, Craft vagy Roam Markdown-exportja."
         }
       }
     },

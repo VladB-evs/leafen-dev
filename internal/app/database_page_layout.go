@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -179,67 +178,6 @@ func readDatabasePageLayout(event *core.RequestEvent) error {
 	})
 	if err != nil {
 		return databasePageLayoutError(event, err, "read")
-	}
-	return event.JSON(http.StatusOK, response)
-}
-
-func writeDatabasePageLayout(event *core.RequestEvent, reset bool) error {
-	user, ok := authenticatedUser(event)
-	if !ok {
-		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
-	}
-	pageID, dataSourceID := databasePageLayoutTarget(event)
-	input := databasePageLayoutInput{}
-	if err := event.BindBody(&input); err != nil {
-		return databasePageLayoutError(event, bodyRefusal(errDatabasePageLayoutInvalid, "page layout change", err), "input")
-	}
-	if input.ExpectedRevision == nil || *input.ExpectedRevision < 0 {
-		return databasePageLayoutError(event, refuse(errDatabasePageLayoutInvalid, "expectedRevision is the layout's revision as GET reads it, 0 or more"), "input")
-	}
-	if !reset && len(input.Layout) == 0 {
-		return databasePageLayoutError(event, refuse(errDatabasePageLayoutInvalid, "layout is empty: send the whole layout, or DELETE to go back to the default"), "input")
-	}
-	var response databasePageLayoutResponse
-	err := event.App.RunInTransaction(func(txApp core.App) error {
-		workspaceID, err := authorizeDatabasePageLayout(txApp, user.Id, pageID, dataSourceID, pageAccessRoleEdit)
-		if err != nil {
-			return err
-		}
-		current, err := loadDatabasePageLayout(txApp, dataSourceID)
-		if err != nil {
-			return err
-		}
-		if current.Revision != *input.ExpectedRevision {
-			return errDatabasePageLayoutConflict
-		}
-		now := time.Now().UTC().UnixMilli()
-		if reset {
-			if _, err := txApp.DB().NewQuery(`DELETE FROM {{leafen_database_page_layouts}} WHERE [[data_source_id]] = {:dataSourceId}`).
-				Bind(dbx.Params{"dataSourceId": dataSourceID}).Execute(); err != nil {
-				return err
-			}
-			response = databasePageLayoutResponse{DataSourceID: dataSourceID}
-			return nil
-		}
-		layout, err := parseDatabasePageLayout(txApp, input.Layout, pageID, dataSourceID, workspaceID)
-		if err != nil {
-			return err
-		}
-		encoded, err := json.Marshal(layout)
-		if err != nil {
-			return err
-		}
-		revision := current.Revision + 1
-		if err := storeDatabasePageLayout(txApp, dataSourceID, workspaceID, encoded, revision, user.Id, now); err != nil {
-			return err
-		}
-		response = databasePageLayoutResponse{
-			DataSourceID: dataSourceID, Revision: revision, Layout: &layout, UpdatedBy: user.Id, UpdatedAt: now,
-		}
-		return nil
-	})
-	if err != nil {
-		return databasePageLayoutError(event, err, "write")
 	}
 	return event.JSON(http.StatusOK, response)
 }

@@ -14,7 +14,16 @@
    as Notion's drawer (seen 2026-11-14 in iPhone Safari 402). */
 .sidebar[data-phone="true"] .wsNameStack:has(+ .wsOffline) { flex: 0 1 auto; }
 .sidebar[data-phone="true"] .wsOffline { margin-inline-start: -2px; }
-.sidebar[data-phone="true"] .wsAccount { display: block; overflow: hidden; color: var(--text-secondary); font-size: 11px; font-weight: 400; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar[data-phone="true"] .wsAccount {
+  display: block;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .sidebar[data-phone="true"] .workspaceMenu { top: calc(100% + 4px); bottom: auto; max-width: calc(var(--phone-drawer-width, 87vw) - 20px); }
 .sidebar[data-phone="true"] .scroll { padding: 10px 0 20px; --tree-level-indent: 18px; --tree-leading-extra: 31px; }
 .sidebar[data-phone="true"] .section { margin: 0 0 12px; }

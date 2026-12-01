@@ -20,7 +20,8 @@ const RETURN_WAIT_MS = 5_000;
 // elsewhere and taken back there isn't put back a second time from here.
 const LEAVE_WITHIN_MS = 120_000;
 
-type Kept = { stop(): void; back: Promise<void> };
+// `away` while the characters it was kept for have all left and nothing has put them back yet.
+type Kept = { stop(): void; back: Promise<void>; away(): boolean };
 
 // By page document, each block's text being kept.
 const keeping = new WeakMap<Y.Doc, Map<string, Kept>>();
@@ -76,7 +77,19 @@ function keepText(text: Y.Text): Kept {
   // After the change that brought it is over, so its undo holds that change too.
   const heard = () => queueMicrotask(returned);
   text.observe(heard);
-  return { stop, back };
+  return { stop, back, away: () => holding && typed.every((item) => item.deleted) };
+}
+
+/**
+ * The kept text of a block that has left with a move and is to be put back
+ * (keepBlockTexts): settles once it is back, or let go of; null when none is
+ * on its way — what is typed into the line meanwhile is written after it
+ * (blockTextAhead.ts typeIntoTextAhead), or the text, changed, stayed as the
+ * server wrote it, and the undo of the typing before the move found nothing.
+ */
+export function keptBlockTextComing(document: Y.Doc, blockId: string): Promise<void> | null {
+  const kept = keeping.get(document)?.get(blockId);
+  return kept?.away() ? kept.back : null;
 }
 
 /**

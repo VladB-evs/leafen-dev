@@ -45,16 +45,17 @@ own, so sponsorship is a direct way to keep its development going.
   largest monthly amount first: company logos, names and each sponsor's
   one-line message. The top ten companies also appear in a quiet row at the
   very bottom of Home, with a way to see them all. Both arrive in an early
-  update after the first release, and a server's operator can turn them off
-  (`LEAFEN_SPONSOR_CREDIT=off`), for a company's own workspace that names no
-  one else.
+  update after the first release, and a server's administrator can turn them
+  off (Settings → Server → Updates → Sponsor credit, or
+  `LEAFEN_SPONSOR_CREDIT=off` for the whole deployment), for a company's own
+  workspace that names no one else.
 - Everyone is also listed on this page, past the first hundred too. Private
   sponsorships are listed only if you ask.
 - Nothing else in the app carries sponsors: no loading screen, no menus. The
   app's one ask is the workspace menu's "⭐ Support Leafen on GitHub" line,
   which opens the repository page in a new tab; once you press it, it doesn't
-  show for you again, on any of your devices. `LEAFEN_SPONSOR_CREDIT=off`
-  takes it away too.
+  show for you again, on any of your devices. The same switch takes it away
+  too.
 - Your listing links to your GitHub profile rather than straight to a
   website, so readers stay safe. Your GitHub account's name and picture are
   used as your name and logo.

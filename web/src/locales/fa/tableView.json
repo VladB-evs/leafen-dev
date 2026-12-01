@@ -148,6 +148,8 @@
   "selectAllRows": "انتخاب همه ردیف‌ها",
   "moveSelectedToTrash": "انتقال به سطل زباله",
   "deletePropertyConfirm": "این ویژگی از {{database}} حذف شود؟ از همه نماها ناپدید می‌شود.",
+  "deleteVerificationPairConfirm": "این ویژگی از {{database}} حذف شود؟ ویژگی جفت آن، {{other}}، هم با آن از بین می‌رود.",
+  "deleteVerificationPairAction": "حذف هر دو",
   "deleteRelatedPropertyBoth": "حذف ویژگی مرتبط",
   "deleteRelatedPropertyBothDetail": "ویژگی مرتبط آن در {{database}} هم حذف می‌شود.",
   "deleteRelatedPropertyOnly": "حذف فقط این ویژگی",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "در هر پایگاه داده فقط یک ویژگی شناسه مجاز است"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "ویکی‌ها ویژگی ID نمی‌پذیرند"
   }
 }

@@ -64,7 +64,6 @@
     "defaultRequired": "Pracovní prostor musí mít alespoň jeden výchozí týmový prostor.",
     "conflict": "Týmový prostor se mezitím změnil. Zkontrolujte ho a zkuste to znovu."
   },
-  "defaultMembers": "Všichni v pracovním prostoru jsou ve výchozím týmovém prostoru, takže z něj nelze nikoho odebrat.",
   "memberList": {
     "search": "Hledat členy",
     "add": "Přidat členy",
@@ -75,6 +74,15 @@
     "memberRole": "Člen týmového prostoru",
     "memberRoleDescription": "Otevírá stránky týmového prostoru, ale nemůže měnit jeho nastavení.",
     "remove": "Odebrat",
+    "removeDefault": "Členy nelze odebrat z výchozího týmového prostoru.",
+    "demoteOnlyOwner": "Než se snížíte na člena, jmenujte někoho jiného vlastníkem",
+    "pageRole": "Přístup k stránkám",
+    "pageRoleTip": "Určuje, co tato osoba může dělat na každé stránce týmového prostoru.",
+    "pageRoleMenu": "Přístup osoby k stránkám",
+    "pageRoleDefault": "Výchozí",
+    "pageRoleBelow": "Žádný člen nemůže mít nižší přístup než členové týmového prostoru. Chcete-li tento přístup udělit, nejprve snižte přístup členů.",
+    "customRole": "Vlastní",
+    "pageRoleQuestion": "Změnit přístup uživatele {{name}} k stránkám týmového prostoru?",
     "removeQuestion": "Odebrat {{name}} z {{teamspace}}?",
     "removeQuestionDetail": "Stránky v týmovém prostoru, jejichž sdílení je odpojené, si ponechají vlastní nastavení.",
     "dropOwnConfirm": "Přestat být vlastníkem tohoto týmového prostoru? Potom už nebudete moci upravovat jeho nastavení ani oprávnění.",
@@ -160,6 +168,7 @@
     "everyoneCreateTitle": "Povolit vytvářet týmové prostory všem členům pracovního prostoru?",
     "confirm": "Potvrdit"
   },
+  "pageRoleRaise": "Zvýšení přístupu členů odebere samostatný přístup členům, jejichž úroveň přesáhne. Pokračovat?",
   "roleRows": {
     "owner": "Vlastníci týmového prostoru",
     "member": "Členové týmového prostoru",

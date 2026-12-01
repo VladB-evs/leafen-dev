@@ -64,7 +64,6 @@
     "defaultRequired": "İş sahəsi ən azı bir standart komanda sahəsini saxlamalıdır.",
     "conflict": "Komanda sahəsi bu arada dəyişdi. Yoxlayın və yenidən cəhd edin."
   },
-  "defaultMembers": "İş sahəsindəki hər kəs standart komanda sahəsində olduğu üçün heç kim oradan çıxarıla bilməz.",
   "memberList": {
     "search": "Üzvləri axtar",
     "add": "Üzvlər əlavə et",
@@ -75,6 +74,15 @@
     "memberRole": "Komanda sahəsi üzvü",
     "memberRoleDescription": "Komanda sahəsinin səhifələrini aça bilir, lakin ayarlarını dəyişə bilməz.",
     "remove": "Çıxar",
+    "removeDefault": "Üzvləri standart komanda sahəsindən çıxarmaq olmaz.",
+    "demoteOnlyOwner": "Üzvlüyə enməzdən əvvəl başqasını sahib təyin edin.",
+    "pageRole": "Səhifə icazəsi",
+    "pageRoleTip": "Bu şəxsin komanda sahəsinin hər səhifəsində nə edə biləcəyini təyin edir.",
+    "pageRoleMenu": "Onun səhifə icazəsi",
+    "pageRoleDefault": "Standart",
+    "pageRoleBelow": "Heç bir üzv komanda sahəsi üzvlərinin aldığından az icazə ala bilməz. Bunu vermək üçün əvvəlcə üzvlərin icazəsini aşağı salın.",
+    "customRole": "Fərdi",
+    "pageRoleQuestion": "{{name}} istifadəçisinin komanda sahəsinin səhifələrinə icazəsi dəyişdirilsin?",
     "removeQuestion": "{{name}} {{teamspace}} komanda sahəsindən çıxarılsın?",
     "removeQuestionDetail": "Komanda sahəsindəki paylaşımı ayrılmış səhifələr öz parametrlərini saxlayır.",
     "dropOwnConfirm": "Bu komanda sahəsinin sahibi olmağı dayandırmaq istəyirsiniz? Bundan sonra onun parametrlərini və ya icazələrini redaktə edə bilməyəcəksiniz.",
@@ -156,6 +164,7 @@
     "everyoneCreateTitle": "Komanda sahələrini hər iş sahəsi üzvü yarada bilsin?",
     "confirm": "Təsdiqlə"
   },
+  "pageRoleRaise": "Üzvlərin icazəsini yüksəltmək, bu səviyyədən aşağı ayrıca verilmiş üzv icazələrini ləğv edir. Davam edilsin?",
   "roleRows": {
     "owner": "Komanda sahəsi sahibləri",
     "member": "Komanda sahəsi üzvləri",

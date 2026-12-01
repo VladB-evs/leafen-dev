@@ -25,6 +25,7 @@ func normalizeTeamspaceMutation(input *teamspaceMutationInput) {
 	input.PrincipalType = strings.TrimSpace(input.PrincipalType)
 	input.PrincipalID = strings.TrimSpace(input.PrincipalID)
 	input.MemberRole = strings.TrimSpace(input.MemberRole)
+	input.PageRole = strings.TrimSpace(input.PageRole)
 	input.JoinRequestID = strings.TrimSpace(input.JoinRequestID)
 	input.JoinResponse = strings.TrimSpace(input.JoinResponse)
 	input.InviteToken = strings.TrimSpace(input.InviteToken)

@@ -14,8 +14,15 @@ function rowOnTheWire(operation: GraphOperation): GraphOperation {
   return { ...operation, row };
 }
 
-/** A content change as it goes to the server: its rows without their icons, covers and styles. */
+const rowsOnTheWire = (operations: GraphOperation[]) => operations.some((operation) => operation.kind === "upsertRow")
+  ? operations.map(rowOnTheWire) : operations;
+
+/**
+ * A content change as it goes to the server: its rows without their icons,
+ * covers and styles, and so those of the changes it takes in turn, each as
+ * it would go alone.
+ */
 export function graphMutationOnTheWire(input: GraphMutationInput): GraphMutationInput {
-  if (!input.operations.some((operation) => operation.kind === "upsertRow")) return input;
-  return { ...input, operations: input.operations.map(rowOnTheWire) };
+  const inTurn = input.inTurn?.map((change) => ({ ...change, operations: rowsOnTheWire(change.operations) }));
+  return { ...input, operations: rowsOnTheWire(input.operations), ...(inTurn ? { inTurn } : {}) };
 }

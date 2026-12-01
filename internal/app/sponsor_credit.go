@@ -11,17 +11,24 @@ import (
 // The trusted sponsor list (or the one bundled with the release), each
 // sponsor by name, logo and one-line slogan, with its share and Leafen's own
 // slot among them, handed on in the runtime settings for the home's sponsors
-// row to come after release; no screen shows it now (the in-app credit —
-// the loading screen's line, the workspace
-// menu's row, the sign-in draw and the administrator switch — was taken
-// out). A list's sponsors stand for 45 days from its issue: after that only
-// Leafen's slot stays, so a company that stopped sponsoring doesn't stay on
-// a server that no longer updates. A sponsor's link goes through Leafen's
-// site, which sends it on to the sponsor, so a sponsor's site that turns bad
-// is switched off at once on every server. LEAFEN_SPONSOR_CREDIT=off, the one
-// switch, empties the list, and with it takes away the workspace menu's
-// GitHub line (web/src/lib/sponsorCredit.ts) — for a partner whose company
-// workspace shows no one else's name.
+// row to come; no screen shows the list now (the in-app credit — the
+// loading screen's line, the workspace menu's row and the sign-in draw —
+// was taken out). A list's sponsors stand for 45 days from its issue: after
+// that only Leafen's slot stays, so a company that stopped sponsoring
+// doesn't stay on a server that no longer updates. A sponsor's link goes
+// through Leafen's site, which sends it on to the sponsor, so a sponsor's
+// site that turns bad is switched off at once on every server.
+//
+// Whether this server shows Leafen's thanks at all is one decision,
+// sponsorCreditShown: the administrator's switch in Settings › Server ›
+// Updates (the server settings' sponsor_credit_enabled, on by default, so
+// a desktop app's owner can turn it off too), overridden by
+// LEAFEN_SPONSOR_CREDIT=off for the whole deployment, which the switch then
+// shows as off and locked. Off, the runtime settings carry no sponsors, and
+// with that the workspace menu's GitHub line goes for everyone
+// (web/src/lib/sponsorCredit.ts) — for a company's own workspace that names
+// no one else. The administrators' settings, read on the web, through the
+// API or by an agent's call, carry the same decision.
 
 const (
 	sponsorCreditEnv = "LEAFEN_SPONSOR_CREDIT"
@@ -35,10 +42,28 @@ func sponsorCreditDisabledByEnvironment() bool {
 	return strings.EqualFold(strings.TrimSpace(os.Getenv(sponsorCreditEnv)), "off")
 }
 
+// sponsorCreditShown is the one decision every place that draws or returns
+// the credit follows. Settings that can't be read show none, so a credit an
+// administrator turned off doesn't come back on a failed read.
+func sponsorCreditShown(settings storedAdministratorSettings, loaded bool) bool {
+	return loaded && settings.SponsorCreditEnabled && !sponsorCreditDisabledByEnvironment()
+}
+
+// projectAdministratorSponsorCreditSettings gives the switch as saved and
+// whether the deployment's setting overrides it, as the daily check's does:
+// shown is enabled and not environmentDisabled. The saved value stays the
+// administrator's while the override holds, so a save of the page then
+// doesn't turn it off for good.
+func projectAdministratorSponsorCreditSettings(settings storedAdministratorSettings) administratorSponsorCreditSettings {
+	return administratorSponsorCreditSettings{
+		Enabled: settings.SponsorCreditEnabled, EnvironmentDisabled: sponsorCreditDisabledByEnvironment(),
+	}
+}
+
 // publicRuntimeSponsorCredits lists the sponsors with each one's share; the
-// shares add up to one. Empty only with LEAFEN_SPONSOR_CREDIT=off.
-func publicRuntimeSponsorCredits(app core.App) []publicRuntimeSponsorCredit {
-	if sponsorCreditDisabledByEnvironment() {
+// shares add up to one. Empty where sponsorCreditShown says no.
+func publicRuntimeSponsorCredits(app core.App, settings storedAdministratorSettings, loaded bool) []publicRuntimeSponsorCredit {
+	if !sponsorCreditShown(settings, loaded) {
 		return []publicRuntimeSponsorCredit{}
 	}
 	return sponsorCreditsOf(currentSponsorList(app), time.Now())

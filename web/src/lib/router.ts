@@ -6,7 +6,7 @@ import { openPastPaint, openPressedPastPaint } from "./openPastPaint";
 import { forwardFromQuickSearch } from "./quickSearchWindow";
 import { holdLeavingPage } from "./pageLeftAfterPaint";
 import { closeWindowsForLink, opensSettingsOver } from "./productWindows";
-import { pagePathForOldPath } from "./pageAddressForms";
+import { appAddressForm } from "./pageAddressForms";
 
 export const ROUTE_CHANGE_EVENT = "leafen:routechange";
 
@@ -93,11 +93,11 @@ export function homeRouteRedirectForPath(pathname: string): "/" | null {
   return pathname === "/p" || pathname === "/p/" ? "/" : null;
 }
 
-/** An old page address opens as the app's own, its query and fragment kept. */
+/** An old page address, or one naming its IDs as Notion's does, opens as the app's own (appAddressForm), the rest of it kept. */
 export function forwardOldPageAddress() {
   if (typeof window === "undefined") return;
-  const path = pagePathForOldPath(window.location.pathname);
-  if (path) window.history.replaceState(window.history.state, "", `${path}${window.location.search}${window.location.hash}`);
+  const url = appAddressForm(new URL(window.location.href));
+  if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 const SEGMENT_ROUTES: ReadonlyArray<{
@@ -349,7 +349,7 @@ function navigate(href: string, replace = false, inPress = false) {
     return;
   }
 
-  nextUrl.pathname = pagePathForOldPath(nextUrl.pathname) ?? nextUrl.pathname;
+  appAddressForm(nextUrl);
   const nextPath = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
   const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 

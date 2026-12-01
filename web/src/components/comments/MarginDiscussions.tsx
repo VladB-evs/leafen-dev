@@ -20,7 +20,7 @@ import { useRestingCardReaction } from "./restingCardReaction";
 import { focusReplyBox } from "./replyRowCaret";
 import { onOwnSuggestion } from "@/lib/ownSuggestionEvents";
 import { flashBlock } from "@/lib/blockFlash";
-import { marginDiscussionsFit, marginObstacles, scrollbarWidth, stackMarginCards, type MarginObstacle } from "./marginDiscussionLayout";
+import { docMarginRoom, marginObstacles, stackMarginCards, type MarginObstacle } from "./marginDiscussionLayout";
 import { useCommentsPanelController } from "./useCommentsPanelController";
 import { usePointedCommentThreads } from "./pointedCommentThreads";
 import styles from "./MarginDiscussions.module.css";
@@ -30,8 +30,6 @@ import { keysFocusHolder } from "@/lib/lastPress";
 keysFocusHolder(styles.collapsed, { part: styles.restOpen });
 
 const COLLAPSED_HEIGHT = 74;
-/** A page's column of text with its pads, as wide as it stands at the usual width (PageView .doc --content-max). */
-const DOC_COLUMN = 912;
 const DRAFT_CARD = "draft";
 /** A discussion on a database page's value stands 8px under its property's line (Notion's, seen 2026-11-12). */
 const PROPERTY_DROP = 8;
@@ -117,7 +115,8 @@ export function MarginDiscussions({ pageId, rowId, session, workspaceId, canEdit
   const keepCaret = useRef(false);
   // The caret a card pressed open asks for its reply field, until it has it.
   const pressedReply = useRef<(() => void) | null>(null);
-  const shown = fit && (threads.length > 0 || reactions.length > 0 || composing !== null);
+  const waiting = threads.length > 0 || reactions.length > 0 || draft !== null;
+  const shown = fit && waiting;
 
   // Whether the page has room beside its text at the text's own width, as
   // the page's width changes. The column sits in the page's document. As
@@ -131,17 +130,9 @@ export function MarginDiscussions({ pageId, rowId, session, workspaceId, canEdit
     // Measured, then written once the page's other measures are done too (pageSizeWatch).
     function measure(write: (change: () => void) => void = holdStyleWrite) {
       if (!element || !page) return;
-      const style = getComputedStyle(element);
-      // A full-width page has room for them from the same width as a page of
-      // the usual width (Notion's, seen 2026-11-12: from 1150px of page),
-      // whatever its end gives up to them.
-      const widest = parseFloat(style.maxWidth);
-      const text = Number.isFinite(widest) ? widest - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-        : DOC_COLUMN - 2 * parseFloat(style.paddingInlineStart);
-      const scrollbar = scrollbarWidth(page);
-      const width = page.clientWidth;
+      const { fits, scrollbar } = docMarginRoom(element, page);
       write(() => element.style.setProperty("--page-scrollbar", `${scrollbar}px`));
-      setFit(marginDiscussionsFit(width + scrollbar, text));
+      setFit(fits);
     }
     measure((change) => change());
     return watchPageSize(page, measure);
@@ -356,7 +347,8 @@ export function MarginDiscussions({ pageId, rowId, session, workspaceId, canEdit
   };
   const restingReaction = useRestingCardReaction(controller, openCard, openPressed);
 
-  if (!shown) return <div ref={column} className={styles.column} hidden />;
+  // With nothing shown for want of room, it says it has discussions to show (docStartGlide.ts).
+  if (!shown) return <div ref={column} className={styles.column} hidden data-margin-discussions-waiting={!fit && waiting ? "true" : undefined} />;
   // A block's reaction chips stand before its cards, as Notion's.
   const tops = stackMarginCards([...reactions.map((thread) => thread.id), ...threads.map((thread) => thread.id), ...(composing ? [DRAFT_CARD] : [])]
     .filter((id) => anchors.has(id)).map((id) => ({

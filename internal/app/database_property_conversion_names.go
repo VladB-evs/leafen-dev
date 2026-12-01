@@ -7,12 +7,20 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// databasePropertyConversionNamesIn are the names a conversion writes its
-// values by, and the first read of them the database failed: a conversion
-// sends that up rather than write a cell from a name it never read.
-func databasePropertyConversionNamesIn(app core.App) (databasePropertyConversionNames, func() error) {
+// databasePropertyConversionNamesIn are the names a conversion by actorID
+// writes its values by, with that person's time zone, and the first read of
+// them the database failed: a conversion sends that up rather than write a
+// cell from a name it never read.
+func databasePropertyConversionNamesIn(app core.App, actorID string) (databasePropertyConversionNames, func() error) {
 	failure := &databaseNamesFailure{}
+	zone, zoneRead := "", false
 	return databasePropertyConversionNames{
+		Zone: func() string {
+			if !zoneRead {
+				zone, zoneRead = loadAccountTimeZone(app, actorID), true
+			}
+			return zone
+		},
 		Person: databasePropertyConversionPersonName(app, failure),
 		Page:   func(id string) string { return databaseRowPageTitle(app, id) },
 		Rows: func(dataSourceID string) []databasePropertyConversionRow {

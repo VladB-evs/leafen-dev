@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "တင်သွင်းကိရိယာပုံး",
-    "description": "Confluence၊ Evernote၊ Logseq၊ SiYuan နှင့် Markdown တင်ပို့ချက်များမှ အခြားကိရိယာများ၏ နေရာများနှင့် မှတ်စုများကို ရွှေ့ပြောင်းရေး အစီအစဉ်နှင့် အစီရင်ခံစာမှတစ်ဆင့် Leafen သို့ ရွှေ့ပေးသည်။",
+    "description": "အခြားကိရိယာများမှ နေရာများနှင့် မှတ်စုများကို ရွှေ့ပြောင်းမှု အစီအစဉ်နှင့် အစီရင်ခံစာမှတစ်ဆင့် Leafen သို့ ရွှေ့ပြောင်းပေးပါသည် — Confluence၊ Evernote၊ Logseq၊ SiYuan၊ Obsidian ဗော့ဒ်များနှင့် Markdown ထုတ်ယူမှုများ။",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown ကိရိယာများ",
-          "description": "Bear၊ Joplin၊ Craft သို့မဟုတ် Roam ၏ Markdown ထုတ်ယူမှု"
+          "description": "Obsidian vault တစ်ခု၊ သို့မဟုတ် Bear၊ Joplin၊ Craft သို့မဟုတ် Roam ၏ Markdown ထုတ်ယူမှု"
         }
       }
     },

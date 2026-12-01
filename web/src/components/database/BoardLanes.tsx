@@ -107,7 +107,10 @@ export function BoardLanes<Row extends { id: string }>({ columns, lanes, laneKey
 
 /** A sub-group's name as its head shows it: a status's mark or option, an option's chip, no value's words, or its value's. */
 function laneName<Row>(lane: BoardBucket<Row>, person = false) {
-  if (person) return <span className={styles.boardValueGroup}><PersonAvatar className={styles.personAvatar} userId={lane.key} name={lane.label} size={20} /><span className={styles.boardColName}>{lane.label}</span></span>;
+  if (person) return <span className={styles.boardValueGroup}>
+    <PersonAvatar className={styles.personAvatar} userId={lane.key} name={lane.label} size={20} />
+    <span className={styles.boardColName}>{lane.label}</span>
+  </span>;
   return statusGroupTitle(lane, lane.label) ?? (lane.color ? <span className={styles.chip} style={chipStyle(lane.color)}><span className={styles.chipText}>{lane.label}</span></span>
     : lane.key === "__none" ? <span className={styles.boardNoGroup}>{lane.label}</span>
     : <span className={styles.boardValueGroup}><GroupPageGlyph page={lane.page} pixels={18} />{lane.label}</span>);

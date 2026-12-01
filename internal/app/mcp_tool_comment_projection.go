@@ -2,7 +2,6 @@ package app
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/url"
 	"sort"
 	"strings"
@@ -34,6 +33,8 @@ func notionMCPDiscussions(
 	input notionMCPGetCommentsInput,
 	window *mcpDiscussionWindow,
 ) ([]notionMCPDiscussion, string, error) {
+	threads := groupMCPPageThreads(records)
+	records = threads.records
 	wantedRoot := ""
 	if strings.TrimSpace(input.DiscussionID) != "" {
 		root, found, err := resolveMCPDiscussionRoot(app, authority, target.PageID, input.DiscussionID, records)
@@ -51,14 +52,15 @@ func notionMCPDiscussions(
 		}
 		return input.IncludeResolved || !root.Resolved
 	}
-	discussions, places, err := mcpPageDiscussions(app, authority, target, records, wanted, true, wantedRoot != "", window)
+	discussions, places, err := mcpPageDiscussions(app, authority, target, threads, wanted, true, wantedRoot != "", window)
 	if err != nil || wantedRoot != "" {
 		return discussions, "", err
 	}
 	return discussions, mcpCommentsLeftOut(app, target, records, wanted, places), nil
 }
 
-// mcpPageDiscussions are a page's discussions whose first comment wanted
+// mcpPageDiscussions are a page's discussions — its own one of the threads
+// left on it (mcp_page_discussion_threads.go) — whose first comment wanted
 // keeps, in the order above, as their reader reads them: get-comments
 // (listed) or fetch (newMCPCommentReader); one asked for by its ID, or those
 // a list names (mcp_discussion_places.go), and where they stand. Of them,
@@ -67,10 +69,11 @@ func mcpPageDiscussions(
 	app core.App,
 	authority mcpAuthority,
 	target mcpCommentTargetAuthorization,
-	records []commentRecord,
+	threads mcpPageThreads,
 	wanted func(commentRecord) bool, listed, asked bool,
 	window *mcpDiscussionWindow,
 ) ([]notionMCPDiscussion, mcpDiscussionPlaces, error) {
+	records := threads.records
 	// Each comment's files, for its counts, and its reactions, as the app shows them.
 	if err := attachMCPCommentParts(app, records); err != nil {
 		return nil, mcpDiscussionPlaces{}, failedBecause(errMCPToolFailed, err)
@@ -140,16 +143,24 @@ func mcpPageDiscussions(
 		// naming the first for every one led a person who linked a reply to
 		// another comment.
 		page := mcpPageURL(authority, target.PageID) + "#comment-"
-		for _, record := range thread {
-			comment, err := reader.comment(record)
-			if err != nil {
-				return nil, mcpDiscussionPlaces{}, failedBecause(errMCPToolFailed, err)
-			}
-			comment.URL = page + url.PathEscape(record.ID)
-			discussion.Comments = append(discussion.Comments, comment)
-		}
 		mcpSuggestionDiscussion(&discussion, root)
-		if takes, err := window.takes(discussion, len(result)); err != nil || !takes {
+		built := func(index int) (notionMCPComment, error) {
+			comment, err := reader.comment(thread[index])
+			if err != nil {
+				return notionMCPComment{}, failedBecause(errMCPToolFailed, err)
+			}
+			comment.URL = page + url.PathEscape(thread[index].ID)
+			if answered := threads.answers[thread[index].ID]; answered != "" {
+				comment.ReplyTo = mcpCommentID(app, thread[index].WorkspaceID, answered)
+			}
+			// A suggested edit's first comment of no words reads as its suggestion.
+			alone := notionMCPDiscussion{Comments: []notionMCPComment{comment}}
+			if index == 0 {
+				mcpSuggestionDiscussion(&alone, root)
+			}
+			return alone.Comments[0], nil
+		}
+		if takes, err := window.fill(&discussion, thread, built, len(result)); err != nil || !takes {
 			return result, places, err
 		}
 		result = append(result, discussion)
@@ -447,47 +458,4 @@ func mcpCommentColor(value string) string {
 		return "default"
 	}
 	return value
-}
-
-// mcpDiscussionElement writes a discussion with its first shown comments:
-// get-comments' (listing) counts all its comments and names each author's
-// email, the reader's own comments and each comment's files' download
-// addresses (attachment-urls, space-separated); fetch's doesn't. Both count
-// each comment's attached files, its pictures apart, as Notion's do (seen
-// 2026-11-11: file-attached-count, image-attached-count).
-func mcpDiscussionElement(discussion notionMCPDiscussion, shown int, listing bool) []string {
-	shown = min(shown, len(discussion.Comments))
-	counts := fmt.Sprintf(`comment-count="%d"`, shown)
-	if listing {
-		counts += fmt.Sprintf(` total-comment-count="%d"`, len(discussion.Comments))
-	}
-	where := mcpDiscussionWhere(discussion)
-	if discussion.Kind != "" {
-		where += ` kind="` + discussion.Kind + `"`
-	}
-	if discussion.State != "" {
-		where += ` state="` + discussion.State + `"`
-	}
-	lines := []string{fmt.Sprintf(`<discussion id="%s" %s resolved="%t" type="comment" %s>`,
-		mcpFetchAttribute(discussion.DiscussionID), counts, discussion.Resolved, where)}
-	for _, comment := range discussion.Comments[:shown] {
-		user, mine := comment.UserURL, ""
-		if listing && comment.Email != "" {
-			user += "/" + comment.Email
-		}
-		if listing && comment.ByYou {
-			mine = ` by-you="true"`
-		}
-		if comment.Files > 0 {
-			mine += fmt.Sprintf(` file-attached-count="%d"`, comment.Files)
-		}
-		if comment.Images > 0 {
-			mine += fmt.Sprintf(` image-attached-count="%d"`, comment.Images)
-		}
-		mine += mcpCommentListingAttributes(comment, listing)
-		lines = append(lines, fmt.Sprintf(`<comment id="%s" url="%s" user-url="%s" datetime="%s"%s>%s</comment>`,
-			mcpFetchAttribute(comment.ID), mcpFetchAttribute(comment.URL), mcpFetchAttribute(user),
-			mcpFetchAttribute(comment.CreatedTime), mine, comment.Body))
-	}
-	return append(lines, "</discussion>")
 }

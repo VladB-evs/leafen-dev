@@ -118,6 +118,12 @@
   margin-top: 15px;
 }
 
+/* Its "›" after it, on that line too, centred on the value's 24px. */
+.rowText + .rowValue + .rowMore {
+  align-self: flex-start;
+  margin-top: 18px;
+}
+
 /* "›", drawn at 18px, in the icons' second grey, as Notion's "작업" sheets on
    both phones (seen 2026-11-11: rgb(142,139,134), in dark rgb(173,169,163));
    a database's settings and filters (PhoneSheet's tone) in their third grey,

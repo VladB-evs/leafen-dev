@@ -4,19 +4,21 @@ import { loadSession } from "@/lib/authSessionStore";
 import { useWeekStartDay } from "@/lib/displayPreferences";
 import { calendarCells, calendarShowsToday, type CalendarLayout } from "./calendarViewModel";
 import { useDatabaseOwnPage } from "./databaseFullPageLink";
+import { useCalendarScrolledWeek } from "./useCalendarScrolledWeek";
 
 /**
  * On its database's own page a month runs on below its last week into the
  * weeks after it, as Notion's (seen 2026-11-15 at 1440, the month 2026-11:
  * 27 weeks from 11/1's to 5/2's, the other months' days in the faint
- * outside colour with "12월 1일", "1월 1일" on their first days, the head
- * still "2026년 11월", and more weeks as the page nears their end — 3,719px
- * of page grown to 17,813 by its foot). Inline, a month is its own weeks.
+ * outside colour with "12월 1일", "1월 1일" on their first days, and more
+ * weeks as the page nears their end — 3,719px of page grown to 17,813 by its
+ * foot); its head names the month of the week scrolled to
+ * (useCalendarScrolledWeek). Inline, a month is its own weeks.
  */
 const FIRST_WEEKS = 27;
 const MORE_WEEKS = 26;
 
-/** The days a calendar shows, and whether it is on its database's own page. */
+/** The days a calendar shows, whether it is on its database's own page, and the week it has scrolled to there. */
 export function useCalendarCells(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1, gridRef: RefObject<HTMLElement | null>) {
   const ownPage = useDatabaseOwnPage();
   const running = ownPage && layout === "month";
@@ -56,7 +58,8 @@ export function useCalendarCells(anchor: Date, layout: CalendarLayout, weekStart
     watched.current = { scroller, run, stop: () => scroller.removeEventListener("scroll", near) };
   });
   useEffect(() => () => watched.current?.stop(), []);
-  return { cells, ownPage };
+  const scrolled = useCalendarScrolledWeek(gridRef, running, cells);
+  return { cells, ownPage, scrolled };
 }
 
 const KEPT_KEY = "leafen:calendar-shown";

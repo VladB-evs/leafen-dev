@@ -2,7 +2,6 @@ package app
 
 import (
 	"encoding/json"
-	"errors"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -131,7 +130,11 @@ func redactPageHistorySnapshot(app core.App, readerID, pageID string, response *
 			database.Rows = rows
 		}
 	}
-	if response.RelationRowTitles, err = pageHistoryRelationRowTitles(app, readerID, response); err != nil {
+	// Its relations without the rows no one sees now (page_history_relation_targets.go).
+	if err := hidePageHistoryRelationTargetsOutOfSight(app, response); err != nil {
+		return err
+	}
+	if response.RelationRowTitles, response.RelationRowIcons, err = pageHistoryRelationRows(app, readerID, response); err != nil {
 		return err
 	}
 	if err := redactPageHistoryPropertyValues(app, readerID, pageID, response); err != nil {
@@ -180,57 +183,6 @@ func redactPageHistoryPropertyValues(app core.App, readerID, pageID string, resp
 		database.Properties = kept
 	}
 	return nil
-}
-
-// pageHistoryRelationRowTitles names the rows a version's relations point at
-// for its reader, those they can open; a version shows them by name, as a cell
-// does, never by their ids.
-func pageHistoryRelationRowTitles(
-	app core.App, readerID string, response *pageHistorySnapshotResponse,
-) (map[string]string, error) {
-	const limit = 500
-	titles := map[string]string{}
-	name := func(values map[string]pageHistoryRowValue) error {
-		for _, value := range values {
-			if value.Type != graphValueTypeRelation {
-				continue
-			}
-			ids := []string{}
-			if json.Unmarshal(value.Value, &ids) != nil {
-				continue
-			}
-			for _, id := range ids {
-				if _, known := titles[id]; known || len(titles) >= limit {
-					continue
-				}
-				row, err := loadDatabaseRowPageAuthority(app, id)
-				if errors.Is(err, errDatabaseRowPageNotFound) {
-					continue
-				}
-				if err != nil {
-					return err
-				}
-				if _, err := authorizeDatabaseRowPageRecord(app, readerID, row, pageAccessRoleView); isPermissionDenied(err) {
-					continue
-				} else if err != nil {
-					return err
-				}
-				titles[id] = databaseRowPageTitle(app, id)
-			}
-		}
-		return nil
-	}
-	if err := name(response.Values); err != nil {
-		return nil, err
-	}
-	for _, database := range response.databaseTables() {
-		for _, row := range database.Rows {
-			if err := name(row.Values); err != nil {
-				return nil, err
-			}
-		}
-	}
-	return titles, nil
 }
 
 // redactPageHistoryChanges leaves out the lines naming a value the reader

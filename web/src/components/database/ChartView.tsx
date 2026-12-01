@@ -221,7 +221,11 @@ export function ChartView({
   const drawChart = (height: number, width: number | undefined, opens: typeof onOpen) => chartType === "donut"
     ? <DonutChart categories={categories} settings={settings} height={height} width={width} centerValue={donutCenterText} ariaLabel={ariaLabel} onOpen={opens} />
     : data && chartType !== "number" ? <ChartCartesian data={data} kind={chartType} settings={settings} height={height} width={width} formatTick={(value) => formatValue(value, numberFormat, barDecimals)}
-      formatCategoryTick={(value) => { const property = percentPresentationProperty(groupProp, props, snapshot.propertiesByDatabaseId); const number = numberDisplayForProperty({ config: { ...property.config } }); return formatNumberValue(value, number.format, number.decimals); }}
+      formatCategoryTick={(value) => {
+        const property = percentPresentationProperty(groupProp, props, snapshot.propertiesByDatabaseId);
+        const number = numberDisplayForProperty({ config: { ...property.config } });
+        return formatNumberValue(value, number.format, number.decimals);
+      }}
       {...valueAxis} axisNames={{ x: groupProp.name || t(`${CHART_NS}:untitledProperty`), y: valueName }}
       ariaLabel={ariaLabel} lineTheme={typeof view.config?.chartColorTheme === "string" ? view.config.chartColorTheme : "auto"} onOpen={opens} />
     : null;

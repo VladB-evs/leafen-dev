@@ -27,6 +27,21 @@ func nextGraphMutationCursor(txApp core.App, ownerID string, pageID string) (int
 	return lastCursor + 1, nil
 }
 
+// storedGraphMutationRequestHash is the request hash a page's receipt under
+// a mutation ID holds, and whether it holds one.
+func storedGraphMutationRequestHash(txApp core.App, ownerID, pageID, mutationID string) (string, bool, error) {
+	var hashes []string
+	err := txApp.DB().NewQuery(`
+		SELECT [[request_hash]] FROM {{leafen_graph_mutations}}
+		WHERE [[owner]] = {:owner} AND [[page_id]] = {:pageId} AND [[mutation_id]] = {:mutationId}
+		LIMIT 1
+	`).Bind(dbx.Params{"owner": ownerID, "pageId": pageID, "mutationId": mutationID}).Column(&hashes)
+	if err != nil || len(hashes) == 0 {
+		return "", false, err
+	}
+	return hashes[0], true, nil
+}
+
 // storeGraphMutationReceipt keeps a change's receipt under its mutation ID
 // and request: its counts, what it told the writer, the date command it can
 // undo and what it alone changed in its page's graph

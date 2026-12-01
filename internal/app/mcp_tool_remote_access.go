@@ -19,12 +19,14 @@ import (
 // administrator may use it.
 
 type leafenMCPRemoteAccessInput struct {
-	Action string `json:"action,omitempty" jsonschema:"status (the default) to see how remote access stands; tailscale to give the server a free public address with the person's own Tailscale account (answers where they log in and allow it); set_address, once you and the person have made an https address reach this server, to make it the server's address (with certificate and key when the server should take HTTPS itself) — the server checks it."`
+	Action string `json:"action,omitempty" jsonschema:"status (the default) to see how remote access stands; tailscale to give the server a free public address with the person's own Tailscale account (answers where they log in and allow it); own_domain for what is left to open an https address of the person's own domain with the certificate the server gets itself — its DNS record and the router's port forward — with the values this server measured (its public and local addresses, the port, whether the router is behind a modem or the carrier's shared address) and what to keep; set_address, once you and the person have made an https address reach this server, to make it the server's address (with automatic_certificate, or certificate and key, when the server should take HTTPS itself) — the server checks it."`
 	// For set_address.
 	Address     string `json:"address,omitempty" jsonschema:"For set_address: the https address, such as https://wiki.example.com."`
 	Certificate string `json:"certificate,omitempty" jsonschema:"For set_address: the address's certificate chain (PEM) when the server takes HTTPS itself; leave it out when your proxy does."`
 	Key         string `json:"key,omitempty" jsonschema:"For set_address: the certificate's private key (PEM)."`
-	Port        int    `json:"port,omitzero" jsonschema:"For set_address with a certificate: the port the server takes HTTPS on, 443 by default."`
+	Port        int    `json:"port,omitzero" jsonschema:"For set_address with a certificate or automatic_certificate: the port the server takes HTTPS on, 443 by default (in a container, for automatic_certificate, the server's own published port)."`
+	// For set_address: the certificate the server gets and renews itself.
+	AutomaticCertificate bool `json:"automatic_certificate,omitzero" jsonschema:"For set_address: true to have the server get and renew the address's certificate itself from Let's Encrypt (ACME, its TLS-ALPN challenge on the HTTPS port) and take HTTPS on port, with no certificate files: the name's DNS record must point at this server's public address and outside port 443 reach the port addressForwardPort names — the router's port forwarding and DNS stay yours and the person's; the server changes neither. Leave it out behind your own proxy."`
 }
 
 type leafenMCPRemoteAccessOutput struct {
@@ -45,7 +47,15 @@ type leafenMCPRemoteAccessOutput struct {
 	TailscaleLogin   string              `json:"tailscaleLogin,omitempty"`
 	TailscaleAllow   string              `json:"tailscaleAllow,omitempty"`
 	TailscaleAddress string              `json:"tailscaleAddress,omitempty"`
-	Instructions     string              `json:"instructions"`
+	// Your own address: how its certificate comes ("automatic", "own" or
+	// none), the port of this computer outside port 443 goes to for it, and
+	// a port it needed that another program holds.
+	AddressCertificate string           `json:"addressCertificate,omitempty"`
+	AddressForwardPort int              `json:"addressForwardPort,omitzero"`
+	AddressPortHeld    *addressPortHeld `json:"addressPortHeld,omitempty"`
+	// own_domain: the values the DNS record and the port forward take.
+	OwnDomain    *ownDomainFacts `json:"ownDomain,omitempty"`
+	Instructions string          `json:"instructions"`
 }
 
 func registerMCPRemoteAccessTool(server *mcp.Server, app core.App) {
@@ -81,12 +91,16 @@ func leafenMCPRemoteAccess(ctx context.Context, app core.App, input leafenMCPRem
 	if input.Action == "set_address" {
 		return leafenMCPSetAddress(ctx, app, input)
 	}
+	if input.Action == "own_domain" {
+		return leafenMCPOwnDomain(ctx, app, input)
+	}
 	status := serverTunnelOf(app).status(settings)
 	if status.Mode == serverTunnelTailscale {
 		return nil, tailscaleMCPOutput(status), nil
 	}
 	output := leafenMCPRemoteAccessOutput{Mode: status.Mode, State: status.State, Stage: status.Stage, Address: status.URL, AddressCheck: status.AddressCheck,
 		ReachedFrom: status.ReachedFrom, Failure: status.Failure, FailureKind: status.FailureKind, Since: status.Since,
+		AddressCertificate: status.AddressCertificate, AddressForwardPort: status.AddressForwardPort, AddressPortHeld: status.AddressPortHeld,
 		Instructions: "Remote access is set in " + mcpScreen(mcpCallScreenLanguage(ctx, app), "settings", "server", "serverRemoteAccess") + "."}
 	if down := remoteAccessDownLine(status); down != "" {
 		output.Instructions = down + " " + output.Instructions
@@ -97,6 +111,7 @@ func leafenMCPRemoteAccess(ctx context.Context, app core.App, input leafenMCPRem
 	if status.Mode == serverTunnelQuick && status.URL != "" {
 		output.Instructions = quickTunnelAddressNote + " " + output.Instructions
 	}
+	output.Instructions = withOwnDomainDiagnosis(ctx, app, status, settings, output.Instructions)
 	// The address agents anywhere are given, as the screens show it.
 	published := configuredPublicOrigin()
 	if published == "" {
@@ -206,33 +221,85 @@ func tailscaleMCPOutput(status serverTunnelStatus) leafenMCPRemoteAccessOutput {
 
 // leafenMCPSetAddress makes an https address the server's own — the last
 // step an agent takes with the person when Tailscale can't be used — and
-// answers what the server found there.
+// answers what the server found there; with the certificate the server gets
+// itself, once it has it or why it hasn't yet.
 func leafenMCPSetAddress(ctx context.Context, app core.App, input leafenMCPRemoteAccessInput) (*mcp.CallToolResult, leafenMCPRemoteAccessOutput, error) {
-	settings, err := setOwnAddress(app, input.Address, input.Certificate, input.Key, input.Port)
-	if err != nil {
-		return nil, leafenMCPRemoteAccessOutput{Instructions: "The address wasn't set: " + err.Error()}, nil
-	}
 	tunnel := serverTunnelOf(app)
+	settings, err := setOwnAddress(app, input.Address, ownAddressHTTPS{Automatic: input.AutomaticCertificate,
+		CertificatePEM: input.Certificate, KeyPEM: input.Key, Port: input.Port})
+	if err != nil {
+		output := leafenMCPRemoteAccessOutput{Instructions: "The address wasn't set: " + err.Error() + "."}
+		if taken, ok := portTakenOf(err); ok {
+			tunnel.notePortHeld(taken.Port, taken.Program)
+			output.AddressPortHeld = &addressPortHeld{Port: taken.Port, Program: taken.Program}
+			output.Instructions += " Nothing was changed; ask the person before stopping that program."
+		}
+		return nil, output, nil
+	}
 	_ = tunnel.apply(settings)
 	status := tunnel.status(settings)
-	for wait := 0; wait < 30 && status.AddressCheck == nil; wait++ {
+	// The certificate the server gets itself takes up to a minute or so.
+	waits := 30
+	if input.AutomaticCertificate {
+		waits = 150
+	}
+	for wait := 0; wait < waits && ownAddressUnsettled(status, input.AutomaticCertificate); wait++ {
 		select {
 		case <-ctx.Done():
-			wait = 30
+			wait = waits
 		case <-time.After(300 * time.Millisecond):
 		}
 		status = tunnel.status(settings)
 	}
-	output := leafenMCPRemoteAccessOutput{Mode: status.Mode, State: status.State, Address: settings.Address, AddressCheck: status.AddressCheck,
+	output := leafenMCPRemoteAccessOutput{Mode: status.Mode, State: status.State, Stage: status.Stage, Address: settings.Address,
+		AddressCheck: status.AddressCheck, Failure: status.Failure, FailureKind: status.FailureKind,
+		AddressCertificate: status.AddressCertificate, AddressForwardPort: status.AddressForwardPort, AddressPortHeld: status.AddressPortHeld,
 		Instructions: "The address is the server's now; it opens from outside, as on their phone (Leafen shows a QR). Left to do: that to the person."}
-	if status.Failure != "" {
+	switch {
+	case status.FailureKind == tunnelFailurePortTaken:
+		output.Instructions = "The address is set, but the server didn't take its port: " + status.Failure + " It stays down until that is done."
+	case status.FailureKind == tunnelFailureCertificate:
+		output.Instructions = "The address is set, but the server hasn't got its certificate yet: " + status.Failure
+	case status.Failure != "":
 		output.Instructions = "The address is set, but the server couldn't take HTTPS: " + status.Failure
-	} else if status.AddressCheck != nil && status.AddressCheck.Problem != "" {
+	case status.Stage == tunnelStageCertificate || status.State == serverTunnelStateStarting:
+		output.Instructions = "The address is set, and the server is getting its certificate from " + acmeIssuerShown() + ". " +
+			"Call this tool with status in a few seconds, or read GET /admin/tunnel through leafen_call with wait_seconds."
+	case status.AddressCheck != nil && status.AddressCheck.Problem != "":
 		output.Instructions = "The address is set, but the server's check found a problem (" + status.AddressCheck.Problem +
 			"): see addressCheck, fix it with the person, and set it again."
 	}
+	output.Instructions = withOwnDomainDiagnosis(ctx, app, status, settings, output.Instructions)
 	output.Instructions = withClaudeConnectorPortNote(output.Instructions, settings.Address)
 	return nil, output, nil
+}
+
+// withOwnDomainDiagnosis adds to an answer about an address whose
+// certificate the server gets itself what its check says is still wrong
+// with the DNS record or the port forward (server_address_own_domain.go).
+func withOwnDomainDiagnosis(ctx context.Context, app core.App, status serverTunnelStatus, settings serverTunnelSettings, instructions string) string {
+	failed := status.FailureKind == tunnelFailureCertificate
+	if status.AddressCertificate != "automatic" || status.AddressCheck == nil || !failed && status.AddressCheck.Problem == "" {
+		return instructions
+	}
+	tunnel := serverTunnelOf(app)
+	facts := ownDomainFactsOf(tunnel, measureServerReach(ctx, tunnel, false), settings)
+	if diagnosis := ownDomainDiagnosis(status.AddressCheck, facts, failed); diagnosis != "" {
+		return instructions + " " + diagnosis
+	}
+	return instructions
+}
+
+// ownAddressUnsettled says whether set_address still waits: for the address's
+// check, and with the certificate the server gets itself, for it to open or fail.
+func ownAddressUnsettled(status serverTunnelStatus, automatic bool) bool {
+	if status.Failure != "" {
+		return false
+	}
+	if automatic && status.State != serverTunnelStateOn {
+		return true
+	}
+	return status.AddressCheck == nil
 }
 
 // remoteAccessDownLine is what an agent is told while the chosen way doesn't
@@ -246,6 +313,8 @@ func remoteAccessDownLine(status serverTunnelStatus) string {
 	switch {
 	case status.FailureKind == tunnelFailureOffline && status.State == serverTunnelStateStarting:
 		return "Remote access waits" + since + " for this computer's network to start: " + status.Failure
+	case status.FailureKind == tunnelFailureCertificateRenewal:
+		return "The address is open, but its certificate couldn't be renewed yet: " + status.Failure
 	case status.State != serverTunnelStateRetrying:
 		return ""
 	}
@@ -254,8 +323,11 @@ func remoteAccessDownLine(status serverTunnelStatus) string {
 		line += "."
 	}
 	switch status.FailureKind {
-	case tunnelFailureToken, tunnelFailureCertificateElsewhere, tunnelFailureOutwardOff, tunnelFailureNoTailscale:
+	case tunnelFailureToken, tunnelFailureCertificateElsewhere, tunnelFailureOutwardOff, tunnelFailureNoTailscale, tunnelFailurePortTaken:
 		return line + " It stays down until that is done."
+	case tunnelFailureCertificate:
+		// Its words say what to look at and when it is asked again.
+		return line
 	case tunnelFailureOffline:
 		return line + " Nothing needs doing; if it lasts, the server's own network or internet connection is what to look at."
 	}

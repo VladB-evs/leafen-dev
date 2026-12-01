@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"fmt"
 	"slices"
 	"time"
 
@@ -17,7 +18,11 @@ import (
 // A block that leaves its page keeps its sources' records, which come back
 // with it as they were. The trash lists them with the other databases in it
 // (deleted_database_containers.go), and their 30 days end as a source's that
-// left its database (database_source_trash_in_place_retention.go).
+// left its database (database_source_trash_in_place_retention.go). Each
+// record keeps who sent the source there, the write's own person, which the
+// banner of a page in the trash with it names, as Notion's names whoever
+// sent its source there, not the page's last editor (page_ancestry.go); one
+// recorded before it kept that, or by a write that names no one, keeps none.
 
 // databaseSourcesTrashedInPlace reads the sources a database's record keeps in
 // the trash where they stand, in the order they went.
@@ -32,10 +37,11 @@ func databaseSourcesTrashedInPlace(app core.App, containerID string) ([]string, 
 }
 
 // reconcileDatabaseSourceTrashInPlace keeps the record of the database's own
-// sources its block keeps in the trash where they stand, and returns them as
-// the record had them before and as the block has them now.
+// sources its block keeps in the trash where they stand, a new one sent
+// there by actorID, and returns them as the record had them before and as
+// the block has them now.
 func reconcileDatabaseSourceTrashInPlace(
-	app core.App, owner, workspaceID, pageID, containerID string, content databaseContainerBlockContent,
+	app core.App, owner, workspaceID, pageID, containerID, actorID string, content databaseContainerBlockContent,
 ) ([]string, []string, error) {
 	before, err := databaseSourcesTrashedInPlace(app, containerID)
 	if err != nil {
@@ -65,19 +71,30 @@ func reconcileDatabaseSourceTrashInPlace(
 	}
 	now := time.Now().UTC()
 	for _, id := range after {
-		// One the record has keeps the time it went; its database's
-		// place is the block's now.
+		// One the record has keeps the time it went and who sent it; its
+		// database's place is the block's now.
 		if _, err := app.DB().NewQuery(`
 			INSERT INTO {{leafen_data_source_trash_in_place}}
-				([[data_source_id]],[[container_id]],[[owner]],[[workspace_id]],[[page_id]],[[deleted_at]],[[expires_at]])
-			VALUES ({:id},{:containerId},{:owner},{:workspaceId},{:pageId},{:deletedAt},{:expiresAt})
+				([[data_source_id]],[[container_id]],[[owner]],[[workspace_id]],[[page_id]],[[deleted_at]],[[expires_at]],
+				 [[deleted_by]])
+			VALUES ({:id},{:containerId},{:owner},{:workspaceId},{:pageId},{:deletedAt},{:expiresAt},{:deletedBy})
 			ON CONFLICT ([[data_source_id]]) DO UPDATE SET [[container_id]] = excluded.[[container_id]],
 				[[owner]] = excluded.[[owner]], [[workspace_id]] = excluded.[[workspace_id]],
 				[[page_id]] = excluded.[[page_id]]
 		`).Bind(dbx.Params{
 			"id": id, "containerId": containerID, "owner": owner, "workspaceId": workspaceID, "pageId": pageID,
 			"deletedAt": now.UnixMilli(), "expiresAt": now.Add(recoverableBlockTrashRetention).UnixMilli(),
+			"deletedBy": actorID,
 		}).Execute(); err != nil {
+			return nil, nil, err
+		}
+	}
+	// Its items, and the pages under them, go to the trash with it or come
+	// back: the page holding the database is a change of the page list, as
+	// for a database's block sent to the trash, and screens read again the
+	// paths through it (database_row_trash_page_list.go).
+	if !slices.Equal(before, after) {
+		if err := notePageListChange(app, pageID); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -101,6 +118,7 @@ func databaseSourcesTrashedInPlaceListSQL() string {
 		ON [[kept_container]].[[id]] = [[kept]].[[container_id]] AND [[kept_container]].[[kind]] = 'source'
 	WHERE +[[kept_container]].[[workspace_id]] = {:workspaceId} AND [[kept]].[[expires_at]] > {:now}
 		AND ({:rootBlockId} = '' OR [[kept]].[[data_source_id]] = {:rootBlockId})
+		AND NOT ` + deletionHeldSQL("[[kept]].[[data_source_id]]") + `
 		AND ` + databaseSourceTrashedInPlaceSQL("[[kept]].[[data_source_id]]")
 }
 
@@ -137,4 +155,27 @@ func databaseKeepsOnlySourcesTrashedInPlace(app core.App, containerID string) (b
 		)
 	`).Bind(dbx.Params{"id": containerID}).Row(&kept)
 	return kept == 1, err
+}
+
+// ensureDataSourceTrashInPlaceBy adds who sent each source there; a record
+// already kept names no one.
+func ensureDataSourceTrashInPlaceBy(app core.App) error {
+	if _, err := app.DB().NewQuery(`ALTER TABLE {{leafen_data_source_trash_in_place}}
+		ADD COLUMN [[deleted_by]] TEXT NOT NULL DEFAULT ''`).Execute(); err != nil {
+		return err
+	}
+	return validateDataSourceTrashInPlaceBy(app)
+}
+
+// validateDataSourceTrashInPlaceBy is its check: the column is there.
+func validateDataSourceTrashInPlaceBy(app core.App) error {
+	var columns int
+	if err := app.DB().NewQuery(`SELECT COUNT(*) FROM pragma_table_info('leafen_data_source_trash_in_place')
+		WHERE [[name]] = 'deleted_by' AND [[notnull]] = 1`).Row(&columns); err != nil {
+		return err
+	}
+	if columns != 1 {
+		return fmt.Errorf("data sources in the trash where they stand: no deleted_by")
+	}
+	return nil
 }

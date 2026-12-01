@@ -253,6 +253,11 @@ func mcpDatabasePropertyParts(authority mcpAuthority, property storedNotionDatab
 	case graphValueTypePerson, graphValueTypeRelation:
 		ids := []string{}
 		decode(&ids)
+		// A person value holds a Notion person a move kept by name as their
+		// imported record, read by its ID (peopleInValue): user://notion-user:…
+		if nativeType == graphValueTypePerson && property.Value.Valid {
+			ids = peopleInValue([]byte(property.Value.String))
+		}
 		// A person that defaults to the creator reads as the row's creator
 		// while it names no one.
 		if len(ids) == 0 && row.CreatedBy != "" && databasePersonDefaultsToCreator(nativeType, property.Config) {

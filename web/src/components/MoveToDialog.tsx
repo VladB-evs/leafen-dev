@@ -508,7 +508,10 @@ export function MoveToDialog({
     const shown = optimisticPageMetadata(movingPage, change, session.user.id);
     const sending = keepAndSendPageMetadata(session, productPages?.mutationOutbox, movingPage, change);
     const rest = showRest(parentId, place, shown);
-    finishMove(operation, shown, destination.type === "page" ? { label: destination.label, pageId: destination.id, teamspaceId: destination.page.teamspaceId } : { label: destination.label, pageId: "", top: true, teamspaceId: destination.place.teamspaceId },
+    finishMove(operation, shown,
+      destination.type === "page" ?
+        { label: destination.label, pageId: destination.id, teamspaceId: destination.page.teamspaceId } :
+        { label: destination.label, pageId: "", top: true, teamspaceId: destination.place.teamspaceId },
       sending.catch(() => movingPage));
     let result: Awaited<typeof sending>;
     try {
@@ -528,7 +531,9 @@ export function MoveToDialog({
     } catch (error) {
       onStatus?.(moveFailure(error, t("moveToDialog:toast.moveFailed")), "error");
     }
-  }, [alsoPageIds, chooseDatabase, close, copyTo, copying, finishMove, localPagesById, moveRow, movingPage, onPageChange, onStatus, pageId, productPages, row, searchablePagesById, session, showRest, sourceParentLocked, store, t, toast, workspaceId]);
+  }, [alsoPageIds, chooseDatabase, close, copyTo, copying, finishMove, localPagesById, moveRow, movingPage, onPageChange,
+    onStatus, pageId, productPages, row, searchablePagesById, session, showRest, sourceParentLocked, store, t, toast,
+    workspaceId]);
 
   // A modal layer: Escape closes it once nothing opened over it (the
   // workspace menu) takes the key.

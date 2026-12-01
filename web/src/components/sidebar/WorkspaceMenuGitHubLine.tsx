@@ -12,7 +12,8 @@ import styles from "./WorkspaceMenuGitHubLine.module.css";
  * before the menu opens so the row is there when it does — until they press
  * it once, on any device (the account keeps it with their display
  * preferences, read as the app starts), and never where the server's
- * LEAFEN_SPONSOR_CREDIT=off (sponsorThanksShown).
+ * sponsor credit is off — the administrator's switch, or
+ * LEAFEN_SPONSOR_CREDIT=off over it (sponsorThanksShown).
  */
 export function useGitHubLineShown(): boolean {
   const config = useRuntimeConfig();

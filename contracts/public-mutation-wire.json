@@ -304,7 +304,8 @@
         { "goName": "Role", "jsonName": "role", "goType": "string", "tsType": "PublicMutationRole" },
         { "goName": "Count", "jsonName": "count", "goType": "int", "tsType": "number" },
         { "goName": "People", "jsonName": "people", "goType": "[]publicMutationInheritedPerson", "tsType": "PublicMutationInheritedPerson[]" },
-        { "goName": "Database", "jsonName": "database", "goType": "bool", "tsType": "boolean", "optional": true }
+        { "goName": "Database", "jsonName": "database", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "Teamspace", "jsonName": "teamspace", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {
@@ -363,7 +364,7 @@
       "tsName": "PublicMutationShareInheritanceInput",
       "fields": [
         { "goName": "ExpectedRevision", "jsonName": "expectedRevision", "goType": "int", "tsType": "number" },
-        { "goName": "Action", "jsonName": "action", "goType": "string", "tsType": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"web_role\"" },
+        { "goName": "Action", "jsonName": "action", "goType": "string", "tsType": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"teamspace_person\" | \"web_role\"" },
         { "goName": "PrincipalType", "jsonName": "principalType", "goType": "string", "tsType": "PublicMutationPrincipalType", "optional": true },
         { "goName": "PrincipalID", "jsonName": "principalId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Role", "jsonName": "role", "goType": "string", "tsType": "PublicMutationRole | \"none\" | \"\"", "optional": true },

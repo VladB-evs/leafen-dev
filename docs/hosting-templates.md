@@ -21,7 +21,7 @@ moves its volume too, which takes a while and stops the service meanwhile
 
 | Item | Value |
 | --- | --- |
-| Image | the official Leafen image (published at release) |
+| Image | the official Leafen image, `ghcr.io/leafen-org/leafen:latest`, fetched as published each time the service is deployed, as `compose.yaml` has Compose do (`pull_policy: always`): never a copy kept from an earlier deployment |
 | Port | `8090` (HTTP; the platform's proxy adds HTTPS) |
 | Command | the image's default: `serve --http=0.0.0.0:8090 --dir=/data` |
 | Data | a persistent volume at `/data` — everything Leafen keeps is there |
@@ -67,8 +67,8 @@ variable is changed, the links Leafen makes still name the old address; its
 screens and the administrators' inbox say so.
 
 Nothing else is required. Leafen's thanks in the app (the workspace menu's GitHub line, and the sponsor list and the row at
-the bottom of Home that come in an early update after the first release) stay on by default; a host may set
-`LEAFEN_SPONSOR_CREDIT=off`.
+the bottom of Home that come in an early update after the first release) stay on by default; the server's administrator
+turns them off in Settings → Server → Updates, and a host may set `LEAFEN_SPONSOR_CREDIT=off` to keep them off.
 
 ## The first administrator on each platform
 

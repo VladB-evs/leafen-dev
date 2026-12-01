@@ -74,12 +74,8 @@
 .numberDisplay:hover {
   background: var(--bg-hover);
 }
-/* A number's digits are all as wide, lining, as Notion's cells (seen 2026-11-06:
-   "lining-nums tabular-nums", ₩123,456,789,012,345,680 wrapping its last 0 at 200px). */
-.numberDisplay,
-.cellInput[data-number] {
-  font-variant-numeric: lining-nums tabular-nums;
-}
+/* Its digits are the table's where it stands in one (DatabaseTableChrome's
+   .tableScroll), the font's own anywhere else. */
 .titleCell,
 .titleValue {
   display: inline-flex;
@@ -443,8 +439,8 @@ span.cardCheckbox[data-checked="true"],
 :global(:is([data-table-cell], [data-timeline-table-cell])) .rollupValue[data-number] {
   text-align: end;
 }
-/* Shown without editing — a read-only table, a locked row, a layout
-   builder's preview — it stands there too (Notion's builder, seen 2026-11-12). */
+/* Shown without editing — a read-only table, a locked row's number, formula or rollup (PropValue
+   marks each), a layout builder's preview — it stands there too (Notion's, seen 2026-11-12 and 11-30). */
 :global([data-table-cell] [data-table-typed-value]:has([data-number-text], [data-number-display])),
 :global([data-table-cell] [data-table-typed-value] > span:has(> [data-number-text], > [data-number-display])) {
   flex: 1 1 auto;

@@ -73,11 +73,12 @@ const notionConnectionsListedNext = "Call again with connection_id to list what 
 // sign-in first (an agent's own browser had stopped there, and the token
 // went through the conversation): the agent signs
 // it in by approving its code — in a browser it works in, after asking once,
-// pressing "Log in with AI" there itself; in
-// another, with the sentence the person sends it (agentOutsideStepsRule).
+// pressing "Log in with AI" there itself and typing the number the approval
+// answers; in another, with the sentence the person sends it and the number
+// they enter there (agentOutsideStepsRule).
 const notionImportScreenSignIn = "(if it shows Leafen's login: in a browser you work in, one question to them first, then \"Log in with AI\" " +
-	"pressed there by you and its code approved with leafen_sign_in_requests — only the code on a Leafen screen you opened with their yes; " +
-	"elsewhere they press it and send you the sentence it shows) "
+	"pressed there by you, its code approved with leafen_sign_in_requests and the number it answers typed there — only the code on a " +
+	"Leafen screen you opened with their yes; elsewhere they press it, send you the sentence it shows and enter there the number you show them) "
 
 // notionImportScreenInstead is the way of a person who'd rather not paste
 // the token into the conversation: screen_instead, said to them first, then

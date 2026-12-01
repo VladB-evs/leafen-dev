@@ -1,7 +1,10 @@
 import { SwitchMark } from "@/components/Switch";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AlignLeftIcon, ArrowLeft, ArrowsDownUpIcon, ArrowsLeftRight, BulletedListIcon, CalendarIcon, CheckIcon, ChevronDown, ChevronRight, ChevronUpDown, ClockIcon, Copy, DatabaseCylinderIcon, DotsHorizontal, HashIcon, MoreAppsIcon, SyncIcon, Trash, X } from "@/icons/leafen";
+import {
+  AlignLeftIcon, ArrowLeft, ArrowsDownUpIcon, ArrowsLeftRight, BulletedListIcon, CalendarIcon, CheckIcon, ChevronDown,
+  ChevronRight, ChevronUpDown, ClockIcon, Copy, DatabaseCylinderIcon, DotsHorizontal, HashIcon, MoreAppsIcon, SyncIcon, Trash, X
+} from "@/icons/leafen";
 import type { GraphProperty } from "@/contentGraph";
 import { FileUploadMark, FORM_FILE_LIMIT } from "@/components/forms/FormFileField";
 import { formQuestionLabel, formQuestionMostFixed, formQuestionMostSelections, formQuestionTakesCondition } from "@/lib/formViewModel";
@@ -337,7 +340,11 @@ export function FormQuestionCard({
             <button type="button" className={styles.questionOption} aria-haspopup="dialog" data-form-question-option="property" onClick={() => setPropertyOpen(true)}>
               <DatabaseCylinderIcon aria-hidden="true" /><span className={styles.questionOptionName}>{t("formView:linkedProperty")}</span><ChevronRight size="small" aria-hidden="true" />
             </button>
-          ) : <div className={styles.questionFact}><DatabaseCylinderIcon aria-hidden="true" /><span className={styles.questionOptionName}>{t("formView:linkedProperty")}</span><span className={styles.questionOptionValue}>{property.name}</span></div>}
+          ) : <div className={styles.questionFact}>
+            <DatabaseCylinderIcon aria-hidden="true" />
+            <span className={styles.questionOptionName}>{t("formView:linkedProperty")}</span>
+            <span className={styles.questionOptionValue}>{property.name}</span>
+          </div>}
           {toggle(<SyncIcon aria-hidden="true" />, t("formView:syncPropertyName"), question.syncWithPropertyName,
             (on) => onChange({ syncWithPropertyName: on, label: on && !question.ownLabel ? property.name : label }), "sync")}
           <div className={formStyles.questionMenuDivider} />

@@ -13,6 +13,10 @@ const causeKeys: Record<string, string> = {
   LEAFEN_PAGE_NOT_FOUND: "deleted",
 };
 
+// The steps whose names say where the run reads from.
+type ToolStage = "read" | "rerun" | "verify" | "finish";
+const toolStages = new Set<string>(["read", "rerun", "verify", "finish"] satisfies ToolStage[]);
+
 /**
  * A stopped migration run as its card, its 완료됨 row and its window say it,
  * in the words of the report's first line and the inbox notice: the step it
@@ -35,18 +39,21 @@ export function NotionMigrationStopLines({ compact = false, job, migration, sour
   const stop = migration.runReport.failure;
   const cause = stop && stop.code === "LEAFEN_JOB_RUNNER_FAILED" ? causeKeys[stop.causeCode] : undefined;
   const text = cause ? t(`migration.failure.${cause}`) : failure.text;
+  // Another tool's run names that tool where Notion's names Notion.
+  const stage = stop ? (source && toolStages.has(stop.stage) ? t(`tools.stages.${stop.stage as ToolStage}`, { name: source })
+    : t(`migration.stages.${stop.stage}`)) : "";
   const target = stop && stop.targetId && (stop.targetKind === "page" || stop.targetKind === "row") ? stop.targetId : "";
   return (
     <>
       {stop ? (
         <Line role="alert" data-import-notion-migration-stopped-stage={stop.stage}>
-          {t("migration.stoppedAt", { stage: t(`migration.stages.${stop.stage}`) })}
+          {t("migration.stoppedAt", { stage })}
           {target ? <> <a href={pageHref(target)} data-import-notion-migration-stopped-target>{t("migration.openStopped")}</a></> : null}
         </Line>
       ) : null}
       <Line role={stop ? undefined : "alert"} data-notion-migration-failure={job.errorCode || undefined}>{text}</Line>
       {failure.reference ? <small data-import-failure-reference>{failure.reference}</small> : null}
-      {stop?.retrySafe ? <Line data-import-notion-migration-resume>{t("migration.retryGoesOn")}</Line> : null}
+      {stop?.retrySafe ? <Line data-import-notion-migration-resume>{source ? t("tools.retryGoesOn", { name: source }) : t("migration.retryGoesOn")}</Line> : null}
     </>
   );
 }

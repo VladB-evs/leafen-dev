@@ -411,6 +411,11 @@ func deferManagedUserDeletion(r *leafen.DurableJobRunner, ctx context.Context, j
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	// A store busy or unavailable is the job runner's to try again, never counted (jobs_settle.go): counted among
+	// the attempts, a busy store could end an administrator's deletion of an account failed.
+	if leafen.StorePassing(cause) {
+		return cause
+	}
 	now := leafen.DurableJobClockNow(r.Clock())
 	attempt := job.Attempt + 1
 	status, notBefore := leafen.DurableJobStatusQueued, now.Add(time.Duration(attempt)*time.Minute).UnixMilli()

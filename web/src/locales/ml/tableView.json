@@ -148,6 +148,8 @@
   "selectAllRows": "എല്ലാ വരികളും തിരഞ്ഞെടുക്കുക",
   "moveSelectedToTrash": "ട്രാഷിലേക്ക് നീക്കുക",
   "deletePropertyConfirm": "{{database}} എന്നതിൽ നിന്ന് ഈ പ്രോപ്പർട്ടി ഇല്ലാതാക്കണോ? എല്ലാ വ്യൂവുകളിൽ നിന്നും ഇത് അപ്രത്യക്ഷമാകും.",
+  "deleteVerificationPairConfirm": "{{database}} എന്നതിൽ നിന്ന് ഈ പ്രോപ്പർട്ടി ഇല്ലാതാക്കണോ? അതിന്റെ ജോടിയായ {{other}} ഉം ഒപ്പം പോകും.",
+  "deleteVerificationPairAction": "രണ്ടും ഇല്ലാതാക്കുക",
   "deleteRelatedPropertyBoth": "ബന്ധപ്പെട്ട പ്രോപ്പർട്ടിയും ഇല്ലാതാക്കുക",
   "deleteRelatedPropertyBothDetail": "{{database}} എന്നതിലെ ഇതിന്റെ ബന്ധപ്പെട്ട പ്രോപ്പർട്ടിയും ഇല്ലാതാക്കും.",
   "deleteRelatedPropertyOnly": "ഈ പ്രോപ്പർട്ടി മാത്രം ഇല്ലാതാക്കുക",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "ഓരോ ഡാറ്റാബേസിലും ഒരു ID പ്രോപ്പർട്ടി മാത്രമേ ഉണ്ടാകാവൂ"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "വിക്കികളിൽ ID പ്രോപ്പർട്ടി ചേർക്കാനാകില്ല."
   }
 }

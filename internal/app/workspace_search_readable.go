@@ -227,9 +227,16 @@ func loadWorkspaceSearchRowSources(app core.App, ids []string) (map[string]datab
 		RowID string `db:"row_id"`
 		databaseRowSearchSource
 	}{}
+	// An item a deletion fences — deleted for good, in its 30 days — isn't
+	// read through its database: its own page's decision refuses it, as
+	// every road by its page's id does (authorizeRowPageRecord).
 	if err := app.DB().NewQuery(`
-		SELECT [[row_id]], [[owner]], [[workspace_id]], [[container_page_id]], [[data_source_id]]
-		FROM {{leafen_database_row_pages}} WHERE [[row_id]] IN (SELECT [[value]] FROM json_each({:ids}))
+		SELECT [[row_page]].[[row_id]], [[row_page]].[[owner]], [[row_page]].[[workspace_id]],
+			[[row_page]].[[container_page_id]], [[row_page]].[[data_source_id]]
+		FROM {{leafen_database_row_pages}} AS [[row_page]]
+		WHERE [[row_page]].[[row_id]] IN (SELECT [[value]] FROM json_each({:ids}))
+			AND NOT EXISTS (SELECT 1 FROM {{leafen_pages}} AS [[fenced]]
+				WHERE [[fenced]].[[id]] = [[row_page]].[[row_id]] AND [[fenced]].[[deletion_job_id]] != '')
 	`).Bind(dbx.Params{"ids": string(encoded)}).All(&rows); err != nil {
 		return nil, err
 	}

@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "ඉල්ලීම් ලොග් රඳවා ගැනීම වෙනස් විය (දින)",
   "auditRequestLogSuccessfulUpdate": "ඉල්ලීම් ලොගයේ සාර්ථක ඉල්ලීම් වෙනස් විය",
   "auditReadLogUpdate": "කියවීම් ලොගය සක්‍රීය හෝ අක්‍රීය කරන ලදී",
+  "auditBackupsUpdate": "නියමිත උපස්ථ ක්‍රියාත්මක හෝ අක්‍රිය කරන ලදී",
+  "auditBackupPlaceUpdate": "උපස්ථ ස්ථානය වෙනස් කරන ලදී",
+  "auditBackupScheduleUpdate": "උපස්ථ කාලසටහන වෙනස් කරන ලදී (සෑම · තබා ගන්නා ගණන)",
+  "auditBackupPasswordUpdate": "උපස්ථ පිටපත් මුරපදය සකසා හෝ ඉවත් කර ඇත",
   "auditSignInReturnUpdate": "පිවිසුම් යළි-යොමු URI වෙනස් විය",
   "auditGitInstall": "Git සේවාදායකය සඳහා git ස්ථාපනය",
   "auditDetailChange": "වෙනස්: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "නව නාමය තවම සුරැකී නැත. එය සුරකින්නද?",
   "workspaceNameLeaveSave": "ඔව්",
   "workspaceNameLeaveDiscard": "නැත",
+  "workspaceUrlLeave": "නව වැඩ අවකාශ URL එක තවම සුරැකී නැත. එය සුරකින්නද?",
   "workspaceNameHint_one": "වැඩබිම් නාමයකට උපරිම අකුරු {{count}}ක් තිබිය හැක",
   "workspaceNameHint_other": "වැඩබිම් නාමයකට උපරිම අකුරු {{count}}ක් තිබිය හැක",
   "workspaceIconHint": "රූපයක් හෝ ඉමෝජියක් භාවිත කරන්න. එය පැති තීරුවේ සහ දැනුම්දීම්වල පෙනේ.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "යෙදුම් ස්ථාපනය කිරීමට ඉල්ලීම් {{count}}ක් හෝ වැඩි ගණනක්",
   "requestsAppRowMore_other": "යෙදුම් ස්ථාපනය කිරීමට ඉල්ලීම් {{count}}ක් හෝ වැඩි ගණනක්",
   "requestsAppRowDescription": "සේවාදායකයේ පරිපාලකයින් ඒවා සමාලෝචනය කර සේවාදායකය → යෙදුම් තුළ ස්ථාපනය කරයි.",
-  "requestPage_view": "{{name}} “{{page}}” සඳහා බැලීමේ ප්‍රවේශය ඉල්ලා ඇත",
+  "requestPage_view": "{{name}} විසින් “{{page}}” සඳහා ප්‍රවේශය ඉල්ලා ඇත",
   "requestPage_comment": "{{name}} “{{page}}” සඳහා අදහස් දැක්වීමේ ප්‍රවේශය ඉල්ලා ඇත",
   "requestPage_edit": "{{name}} “{{page}}” සඳහා සංස්කරණ ප්‍රවේශය ඉල්ලා ඇත",
   "requestPage_full_access": "{{name}} “{{page}}” සඳහා සම්පූර්ණ ප්‍රවේශය ඉල්ලා ඇත",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "වැඩබිම් සැකසුම් වෙනස් කරන ලදී"
       },
+      "invite_link": {
+        "enable": "ආරාධනා සබැඳිය සක්‍රීය කර ඇත",
+        "disable": "ආරාධනා සබැඳිය අක්‍රීය කර ඇත",
+        "reset": "ආරාධනා සබැඳිය නව එකකින් ප්‍රතිස්ථාපනය කර ඇත"
+      },
       "connection_policies": {
         "update": "සම්බන්ධතා ප්‍රතිපත්ති වෙනස් කරන ලදී"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "පුද්ගලික ප්‍රවේශ ටෝකනය අවලංගු කරන ලදී"
     },
     "connection": {
+      "create": "සම්බන්ධතාව එකතු කර ඇත",
       "disconnect": "සම්බන්ධතාවය ඉවත් කරන ලදී",
       "request": "සම්බන්ධතාවයක් හරහා වෙනස් කිරීම"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "මෙම වැඩබිමෙන් ඔබේ ගිණුම ඉවත් කිරීමෙන්, ඔබේම පිටු ඇතුළුව එහි අන්තර්ගතයට ඔබට ඇති ප්‍රවේශය ඉවත් වේ.",
   "memberLeaveConfirm": "ඔබ මෙම වැඩ අවකාශයෙන් ඉවත් වන්නද?",
   "memberLeaveDetail": "ඔබට වැඩ අවකාශයේ පිටු වෙත ප්‍රවේශය අහිමි වනු ඇත. ඔබ සමඟ සෘජුවම බෙදාගත් පිටු අමුත්තෙකු ලෙස බෙදාගත් ආකාරයෙන්ම පවතී.",
+  "guestLeaveDetail": "මෙම වැඩ අවකාශයේ ඔබ සමඟ බෙදාගෙන ඇති සෑම පිටුවක්ම තවදුරටත් ඔබ සමඟ බෙදා නොගැනේ.",
   "memberLeaveManaged": "ඔබගේ සංවිධානය මෙම වැඩ අවකාශයේ සිටින පුද්ගලයින් කළමනාකරණය කරයි. ඔබව ඉවත් කරන ලෙස පරිපාලකයෙකුට කියන්න.",
   "memberLeaveAction": "ඉවත් කරන්න",
   "memberOwnerStays": "වැඩබිමකට හිමිකරුවෙකු පමණක් සිටී, එබැවින් ඔබට තවම තනතුරෙන් ඉවත් වීමට හෝ වැඩබිමෙන් ඉවත් වීමට නොහැක.",

@@ -148,6 +148,8 @@
   "selectAllRows": "Bütün sətirləri seç",
   "moveSelectedToTrash": "Zibil qutusuna köçür",
   "deletePropertyConfirm": "Bu xüsusiyyət {{database}} verilənlər bazasından silinsin? O, bütün görünüşlərdən yox olacaq.",
+  "deleteVerificationPairConfirm": "Bu xassəni {{database}} bazasından silmək istəyirsiniz? Onun cütü olan {{other}} da silinəcək.",
+  "deleteVerificationPairAction": "İkisini də sil",
   "deleteRelatedPropertyBoth": "Əlaqəli xüsusiyyəti də sil",
   "deleteRelatedPropertyBothDetail": "{{database}} verilənlər bazasındakı əlaqəli xüsusiyyət də silinir.",
   "deleteRelatedPropertyOnly": "Yalnız bu xüsusiyyəti sil",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Hər verilənlər bazasında yalnız bir ID xüsusiyyətinə icazə verilir."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Vikilərdə ID xassəsi ola bilməz."
   }
 }

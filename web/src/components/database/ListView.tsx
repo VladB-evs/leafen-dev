@@ -14,7 +14,8 @@ import {
 import { useTranslation } from "react-i18next";
 import type { GraphDataSource, GraphProperty, GraphRow, GraphView } from "../../contentGraph";
 import { useDataFindSource } from "@/lib/useDataFindSource";
-import { holdTypingForField, holdTypingWhileRowOpens, newRowOpensItsPage, requestPageTitleFocus } from "@/lib/pageTitleFocus"; import { newRowSeedsShow } from "./newViewRow";
+import { holdTypingForField, holdTypingWhileRowOpens, newRowOpensItsPage, requestPageTitleFocus } from "@/lib/pageTitleFocus";
+import { newRowSeedsShow } from "./newViewRow";
 import { useKeyedRefs } from "@/lib/useKeyedRefs";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { useWindowedRows, windowGapStyle } from "@/lib/useWindowedRows";
@@ -174,9 +175,15 @@ export function ListView({
   const ownValue = useContext(DatabaseOwnValueContext);
   const [expandedRows, setExpandedRows] = useState<Set<string>>(() => new Set());
   // A row shown for a sub-item the filter keeps opens onto it, as Notion's (seen 2026-10-11).
-  useEffect(() => { const faded = snapshot.fadedRowIds; if (faded?.size && subitemFilterScope(snapshot.view.config) !== "parents") setExpandedRows((current) => new Set([...current, ...faded])); }, [snapshot.fadedRowIds, snapshot.view.config]);
+  useEffect(() => {
+    const faded = snapshot.fadedRowIds;
+    if (faded?.size && subitemFilterScope(snapshot.view.config) !== "parents") setExpandedRows((current) =>
+      new Set([...current, ...faded]));
+  },
+    [snapshot.fadedRowIds, snapshot.view.config]);
   const [createBusy, setCreateBusy] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useCollapsedGroups(snapshot.view.id), groupLoads = useListGroupLoads(snapshot.view, operations.madeRowIds, operations.setCardLoadLimit), cutGroup = groupLoads.cut;
+  const [collapsedGroups, setCollapsedGroups] = useCollapsedGroups(snapshot.view.id),
+    groupLoads = useListGroupLoads(snapshot.view, operations.madeRowIds, operations.setCardLoadLimit), cutGroup = groupLoads.cut;
   const [groupMenu, setGroupMenu] = useState<ViewGroupMenuAt | null>(null);
   // A row just made here, its title edited in place as Notion's list does.
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
@@ -285,7 +292,7 @@ export function ListView({
       viewGroupAddedKey(addKind, name), addKind === "person" ? (groups ?? []).map((group) => group.key) : undefined), operationContext("view-group-kept"), true);
     const config = groupProperty.config as Record<string, unknown>;
     const options = Array.isArray(config.options) ? config.options : [];
-    const option = newNamedOption(name);
+    const option = newNamedOption(name, options);
     void operations.commitProperty?.({ ...groupProperty, config: { ...config, options: [...options, option] } } as GraphProperty, operationContext(`property:${groupProperty.id}`))
       .then(() => keepGroup(option.id));
   }
@@ -473,7 +480,10 @@ export function ListView({
   const rowReorder = useDragReorder(`list-row:${view.id}`, (sourceId, targetId, side, carried) => {
     const moved = drag.moved(carried, targetId), context = operationContext(`row-order:${drag.rowOf(sourceId)}`);
     selection.chooseMany(moved.landed); // The rows dropped are chosen, each by its line where it lands, as Notion's (seen 2026-11-12, several 2026-11-24).
-    void operations.moveRows?.(moved.rowIds, moved.targetId, side, context, groupMoveValues(groupProperty, moved.rowIds, moved.to, moved.groupOf, snapshot.view.config as Record<string, unknown>, snapshot.rows)).catch((error) => operations.onError(error, context));
+    void operations.moveRows?.(moved.rowIds, moved.targetId, side, context,
+      groupMoveValues(groupProperty, moved.rowIds, moved.to, moved.groupOf, snapshot.view.config as Record<string, unknown>,
+        snapshot.rows)).catch((error) =>
+      operations.onError(error, context));
   }, { band: true, next: (sourceId) => drag.next(sourceId), carry: (sourceId) => drag.carry(sourceId) });
   const measureRow = useRef(windowedRows.measure); measureRow.current = windowedRows.measure;
   const rowElement = useKeyedRefs<string>((id, element) => { measureRow.current?.(element); return rowReorder.elementRef(id)(element); });
@@ -537,7 +547,8 @@ export function ListView({
       {/* A page's own empty list ("내 작업"'s) stands for the filters' "no results" too, but not for a search's. */}
       {ownEmpty ? emptyRows!(adds ? () => void createRow() : undefined) : null}
       {ownEmpty ? null : noResults ? <DatabaseNoResults searching={query.searching} onEditFilters={operations.openFilterSettings}
-        onClearSearch={operations.clearSearch} onAddRow={adds ? () => void createRow(null, newRowOpensItsPage()) : undefined} /> : viewNothingToAdd((groups ?? hierarchy.items).length, query.queried, readOnly)}
+        onClearSearch={operations.clearSearch} onAddRow={adds ? () => void createRow(null, newRowOpensItsPage()) : undefined} /> :
+        viewNothingToAdd((groups ?? hierarchy.items).length, query.queried, readOnly)}
       <div ref={listRef} data-list-rows
         onFocus={(event) => setFocusedRowId((event.target as Element).closest("[data-list-row-id]")?.getAttribute("data-list-row-id") ?? null)}
         onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusedRowId(null); }}>
@@ -552,7 +563,10 @@ export function ListView({
                 <GroupHeadContent group={group} collapsed={collapsedGroups.has(group.key)}
                   onToggle={() => setCollapsedGroups((current) => { const next = new Set(current); if (next.has(group.key)) next.delete(group.key); else next.add(group.key); return next; })}
                   count={snapshot.view.config?.showGroupCounts === true ? topRows.length : undefined}
-                  onMenu={readOnly || !operations.updateViewConfig ? undefined : (element, naming) => setGroupMenu({ group: { ...group, rows: group.rows.map((row) => ({ row: graphRowsById.get(row.id) ?? { id: row.id, values: {} } })) },
+                  onMenu={readOnly || !operations.updateViewConfig ? undefined :
+                    (element, naming) =>
+                      setGroupMenu({ group: { ...group,
+                        rows: group.rows.map((row) => ({ row: graphRowsById.get(row.id) ?? { id: row.id, values: {} } })) },
                     position: popoverAnchorOf(element), returnTo: element, naming })}
                   onAdd={!adds || viewingArchived ? undefined : () => void createRow(null, false, { key: group.key, beforeRowId: topRows[0]?.id })} />
               </div>
@@ -593,7 +607,9 @@ export function ListView({
             parentTitle={parent?.__structuralPlaceholder ? t("tableView:restrictedParent") : parent ? rowTitle(parent) : ""}
             tint={row.__structuralPlaceholder === true ? undefined : rowColor(row)?.color}
             dropSide={reorderRow?.["data-drop-side"]} dragging={reorderRow?.["data-dragging"]}
-            faded={snapshot.fadedRowIds?.has(row.id) === true} editNow={editingRowId === row.id || editingRowId === line} editCaret={editingRowId === row.id || editingRowId === line ? editCaret.current : undefined} added={addedRowId === row.id}
+            faded={snapshot.fadedRowIds?.has(row.id) === true} editNow={editingRowId === row.id || editingRowId === line}
+            editCaret={editingRowId === row.id || editingRowId === line ? editCaret.current : undefined}
+            added={addedRowId === row.id}
             locked={rowValuesLocked(graphRowsById.get(row.id))} frame={rowFrame} context={propertyValueContext} ways={rowWays}
             line={line} rowRef={rowElement(line)} />;
         })}
@@ -605,7 +621,12 @@ export function ListView({
       {operations.loadMoreCards ? <CardsLoadMore placement="view" {...operations.loadMoreCards} /> : null}
       {operations.rowContextMenu}
       {groupMenu && groupProperty ? <ViewGroupOptions at={groupMenu} property={groupProperty} config={snapshot.view.config as Record<string, unknown>}
-        structureLocked={readOnly} onClose={() => setGroupMenu(null)} people={operations.commitRows ? { environment: snapshot.propertyCellEnvironment, has: (id) => (groups ?? []).some((group) => group.key === viewGroupAddedKey("person", id)), write: (rows) => void operations.commitRows?.(rows, operationContext("group-person")) } : undefined}
+        structureLocked={readOnly} onClose={() => setGroupMenu(null)}
+        people={operations.commitRows ?
+          { environment: snapshot.propertyCellEnvironment,
+            has: (id) => (groups ?? []).some((group) => group.key === viewGroupAddedKey("person", id)),
+            write: (rows) => void operations.commitRows?.(rows, operationContext("group-person")) } :
+          undefined}
         onConfig={(next) => void operations.updateViewConfig?.(next, operationContext("view-group-options"), true)}
         onProperty={(next) => void operations.commitProperty?.(next, operationContext(`property:${next.id}`))}
         onTrash={operations.trashRows ? (ids) => void operations.trashRows?.(ids) : undefined}

@@ -1,7 +1,13 @@
 import type { ProductStatusSink } from "@/lib/productStatus";
-import { pageLookup } from "@/lib/pageArchive"; import { parentLockHolds } from "@/components/moveRefusedDestinations"; import { lockedForMeHere } from "@/lib/pageUnlockSession";
-import { pageTrashRoot } from "@/lib/pageTrash"; import { barOffersShare, shareAsksEdit } from "@/lib/pageReaderChrome"; import { pageChangeLanded, sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
-import { Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"; import { takeHandedRing } from "@/lib/overlayKinds"; import { focusAsByKeys } from "@/lib/lastPress";
+import { pageLookup } from "@/lib/pageArchive";
+import { parentLockHolds } from "@/components/moveRefusedDestinations";
+import { lockedForMeHere } from "@/lib/pageUnlockSession";
+import { usePageTrashRoot } from "@/lib/pageTrash";
+import { barOffersShare, shareAsksEdit } from "@/lib/pageReaderChrome";
+import { pageChangeLanded, sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { takeHandedRing } from "@/lib/overlayKinds";
+import { focusAsByKeys } from "@/lib/lastPress";
 import { lazyScreen } from "@/lib/lazyScreen";
 import { useTranslation } from "react-i18next";
 import { pushRoute } from "@/lib/router";
@@ -31,7 +37,7 @@ import { SuggestingPill } from "./SuggestingPill";
 import { TopBarOffline } from "./TopBarOffline";
 import type { PagePresentationChange } from "./pagePresentation";
 import { movePopoverAnchorOf } from "../movePopoverPlacement";
-import { TopBarBreadcrumbs, type TopBarTrailingCrumb } from "./TopBarBreadcrumbs";
+import { TopBarBreadcrumbs, TopBarPath, type TopBarTrailingCrumb } from "./TopBarBreadcrumbs";
 import { requestPageRename } from "./pageRenameRequest";
 import { TopBarLock } from "./TopBarLock";
 import { useOpenedAloneDatabaseLock } from "@/components/database/openedAloneDatabaseLock";
@@ -82,7 +88,7 @@ export function TopBar({
   databasePage,
   exportDatabase,
   inlineDatabase,
-  trailingCrumb,
+  trailingCrumb, verifiedMark,
   crumbs,
   screenActions,
   onTrashChange,
@@ -128,6 +134,8 @@ export function TopBar({
   inlineDatabase?: string;
   /** A piece after the page in its path: an inline database opened alone. */
   trailingCrumb?: TopBarTrailingCrumb;
+  /** The page's "인증됨", right after its path, as Notion's (PageVerifiedBadge). */
+  verifiedMark?: ReactNode;
   /** The path a screen that isn't a page shows in place of its title. */
   crumbs?: ReactNode;
   /** The actions a screen that isn't a page shows on the bar's right, as People's link and "…". */
@@ -201,8 +209,10 @@ export function TopBar({
   // Cmd/Ctrl+Shift+P with no block selected moves the page; with a row's
   // peek open, or its own page shown, its row (RowPeekAddTo). Not in the trash (as the page view reads it), nor locked
   // for the reader — the page, or the database opened alone — whose menu has no 옮기기, as Notion's (seen 2026-11-14), nor under a page locked for them (parentLockHolds).
-  const inTrash = useMemo(() => Boolean(page && pageTrashRoot(page, pageLookup(pages ?? [page]))), [page, pages]);
-  const canMove = Boolean(page && session && onPageChange && !inTrash && canEdit) && !(databaseAlone ? aloneLock?.lock.locked && !aloneLock.lock.unlockedForMe : (page?.isLocked && !lockForMe?.unlockedForMe) || (page && parentLockHolds(page, pageLookup(pages ?? [page]))));
+  const inTrash = Boolean(usePageTrashRoot(page, pages ?? (page ? [page] : undefined)));
+  const canMove = Boolean(page && session && onPageChange && !inTrash && canEdit) &&
+    !(databaseAlone ? aloneLock?.lock.locked && !aloneLock.lock.unlockedForMe :
+      (page?.isLocked && !lockForMe?.unlockedForMe) || (page && parentLockHolds(page, pageLookup(pages ?? [page]))));
   useEffect(() => {
     if (!canMove) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -267,9 +277,7 @@ export function TopBar({
     window.requestAnimationFrame(() => { const trigger = menuTriggerRef.current; if (trigger && takeHandedRing()) focusAsByKeys(trigger, { preventScroll: true }); else trigger?.focus(); });
   }
 
-  function closeShare() {
-    setShareOpen(false);
-  }
+  function closeShare() { setShareOpen(false); }
 
   async function changeLockForMe(unlocked: boolean) {
     if (!lockForMe) return;
@@ -289,10 +297,7 @@ export function TopBar({
     }
   }
 
-  function closeTransientSurfaces() {
-    setMenuOpen(false);
-    setShareOpen(false);
-  }
+  function closeTransientSurfaces() { setMenuOpen(false); setShareOpen(false); }
 
   const notifyLinkCopied = usePageLinkCopyNotice(session, page?.id, () => {
     setShareTab("share");
@@ -336,7 +341,7 @@ export function TopBar({
   return (
     <header className={styles.topbar} data-phone={phone ? "true" : undefined} data-topbar-bar>
       <TopBarSidebarToggle />
-      <div className={styles.left} data-topbar-path>
+      <TopBarPath className={styles.left}>
         {pathPage && session && !phone ? (
           <TopBarTeamspaceCrumb page={pathPage} pages={pages ?? [pathPage]} session={session} onOpen={() => {
             setMenuOpen(false);
@@ -355,6 +360,7 @@ export function TopBar({
           {/* A published page's bar draws its title's custom emoji, as a member's path (TitleWithCustomEmoji). */}
           <TitleWithCustomEmoji text={pageTitle} named={{ title, titleSpans }} />
         </TopBarTitleCrumb>}
+        {page ? verifiedMark : null}
         {page && canMove && !phone && !page.parentId && !page.teamspaceId && onlyReader === true ? (
           <TopBarPrivatePlace onMove={(from) => {
             setMenuOpen(false);
@@ -373,7 +379,7 @@ export function TopBar({
           <TopBarLock unlockedForMe={aloneLock.lock.unlockedForMe} onLockAgain={aloneLock.lock.relock}
             onUnlockForMe={aloneLock.lock.unlockForMe} onUnlockForEveryone={aloneLock.lock.unlockForEveryone} />
         ) : null}
-      </div>
+      </TopBarPath>
       <div className={styles.right} data-mobile={mobile ? "true" : undefined} data-topbar-action-rail>
         <TopBarOffline active={!standalone && !phone} />
         {page ? null : screenActions}
@@ -383,7 +389,9 @@ export function TopBar({
         {!standalone && page && session ? (
           <>
             {suggesting?.active ? <SuggestingPill onStop={() => suggesting.onChange(false)} /> : null}
-            {copyPercent !== null ? <PageCopyPercent percent={copyPercent} /> : barEditedTimeShown(docked) && !suggesting?.active ? <PageEditedTime page={page} session={session} canEdit={canEdit} onOpenUpdates={() => {
+            {copyPercent !== null ? <PageCopyPercent percent={copyPercent} /> :
+              barEditedTimeShown(docked) && !suggesting?.active ?
+                <PageEditedTime page={page} session={session} canEdit={canEdit} onOpenUpdates={() => {
               setShareOpen(false);
               if (onOpenUpdatesPanel) onOpenUpdatesPanel();
               else setMenuOpen("updates");
@@ -432,11 +440,10 @@ export function TopBar({
                 canRequestEdit={asksEdit}
                 onClose={closeShare}
                 // "게시"'s "복원" for a page in the trash itself, as the page's menu restores it.
-                onRestore={page.inTrash && onTrashChange ? () => onTrashChange(page, false, new AbortController().signal).catch(() => false as const).then((restored) => {
-                  if (restored === false) onStatus?.(t("rowMenu:toast.couldntRestorePage"), "error");
-                  else if (typeof restored === "object") onPageChange?.(restored);
-                  return restored !== false;
-                }) : undefined}
+                onRestore={page.inTrash && onTrashChange ? () => onTrashChange(page, false, new AbortController().signal).then(pageChangeLanded).then((restored) => {
+                  if (typeof restored === "object") onPageChange?.(restored);
+                  return true;
+                }, (error: unknown) => { sayPageChangeFailure(notify, error, t("rowMenu:toast.couldntRestorePage")); return false; }) : undefined}
               />
             ) : null}
             {sidePanelOpen ? null : <button

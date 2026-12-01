@@ -6,16 +6,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-const (
-	workspaceCSVMergeTargetsLimit     = 25
-	workspaceCSVMergeTargetsScanLimit = 100
-	workspaceCSVMergeTargetsMaxQuery  = 128
-)
+const workspaceCSVMergeTargetsMaxQuery = 128
 
 func registerWorkspaceCSVMergeRoutes(event *core.ServeEvent, jobs *durableJobRunner) {
 	event.Router.GET(apiRoot+workspaceCSVMergeTargetsListPath, listWorkspaceCSVMergeTargets)
@@ -29,8 +24,11 @@ func registerWorkspaceCSVMergeRoutes(event *core.ServeEvent, jobs *durableJobRun
 // listWorkspaceCSVMergeTargets are the databases a CSV's rows can join, and
 // a file window's files: the workspace's databases the user may add rows to
 // (database_added_rows.go — People never), most recently changed first, by
-// title or on one page. Databases a CSV import made have no database block,
-// so they are listed from their sources.
+// title or on one page — a guest's alike, those shared with them to edit, by
+// the one judgment each is admitted by (admitWorkspaceImportTarget), as
+// Notion's guest's file windows list them, read on past the databases they
+// may not add rows to (readWorkspaceCSVMergeTargets). Databases a CSV
+// import made have no database block, so they are listed from their sources.
 func listWorkspaceCSVMergeTargets(event *core.RequestEvent) error {
 	user, ok := authenticatedUser(event)
 	if !ok {
@@ -45,60 +43,18 @@ func listWorkspaceCSVMergeTargets(event *core.RequestEvent) error {
 		len(pageID) > maxGraphIdentifierLength || !cursorOK {
 		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceImportInvalid, "Check the database search.")
 	}
-	workspace, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceRead)
+	workspace, err := authorizeWorkspaceReader(event.App, user.Id, workspaceID)
 	if isPermissionDenied(err) {
 		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You don't have permission to import.")
 	}
 	if err != nil {
 		return workspaceImportAPIError(event, err, "csv-merge-targets")
 	}
-	candidates := []struct {
-		ID        string `db:"id"`
-		PageID    string `db:"page_id"`
-		Title     string `db:"title"`
-		PageTitle string `db:"page_title"`
-		Updated   int64  `db:"updated"`
-	}{}
-	if err := event.App.DB().NewQuery(`
-		SELECT [[source]].[[id]], [[source]].[[page_id]], [[source]].[[title]], [[source]].[[updated]],
-			[[page]].[[title]] AS [[page_title]]
-		FROM {{leafen_data_sources}} AS [[source]]
-		JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[source]].[[page_id]]
-		WHERE [[source]].[[owner]] = {:owner} AND [[source]].[[workspace_id]] = {:workspaceId}
-			AND [[page]].[[in_trash]] = FALSE AND [[page]].[[notion_import_staging]] = FALSE
-			AND ` + databaseSourceTakesAddedRowsSQL("[[source]].[[id]]") + `
-			AND ({:pageId} = '' OR [[source]].[[page_id]] = {:pageId})
-			AND ({:query} = '' OR instr(lower([[source]].[[title]]), lower({:query})) > 0)
-			AND ({:afterId} = '' OR [[source]].[[updated]] < {:afterUpdated}
-				OR ([[source]].[[updated]] = {:afterUpdated} AND [[source]].[[id]] < {:afterId}))
-			AND NOT EXISTS (
-				SELECT 1 FROM {{leafen_database_container_sources}} AS [[membership]]
-				JOIN {{leafen_database_container_trash}} AS [[trash]]
-					ON [[trash]].[[container_id]] = [[membership]].[[container_id]]
-				WHERE [[membership]].[[data_source_id]] = [[source]].[[id]]
-					AND [[membership]].[[source_container_id]] = ''
-			)
-		ORDER BY [[source]].[[updated]] DESC, [[source]].[[id]] DESC LIMIT {:limit}
-	`).Bind(dbx.Params{
-		"owner": workspace.OwnerID, "workspaceId": workspaceID, "pageId": pageID, "query": query,
-		"afterUpdated": afterUpdated, "afterId": afterID, "limit": workspaceCSVMergeTargetsScanLimit + 1,
-	}).All(&candidates); err != nil {
+	list, err := readWorkspaceCSVMergeTargets(event.App, user.Id, workspace, csvMergeTargetsAsked{
+		query: query, pageID: pageID, afterUpdated: afterUpdated, afterID: afterID,
+	})
+	if err != nil {
 		return workspaceImportAPIError(event, err, "csv-merge-targets")
-	}
-	list := workspaceCSVMergeTargetList{Items: []workspaceCSVMergeTargetSummary{}}
-	for index, candidate := range candidates {
-		if index == workspaceCSVMergeTargetsScanLimit || len(list.Items) == workspaceCSVMergeTargetsLimit {
-			list.NextCursor = strconv.FormatInt(candidates[index-1].Updated, 10) + ":" + candidates[index-1].ID
-			break
-		}
-		// A database under a page in the trash takes no rows (workspace_import_target_gone.go).
-		// dropped read: a listing only; unread, the database isn't offered this time
-		if _, err := admitWorkspaceImportTarget(event.App, user.Id, workspaceID, candidate.PageID); err != nil {
-			continue
-		}
-		list.Items = append(list.Items, workspaceCSVMergeTargetSummary{
-			DataSourceID: candidate.ID, PageID: candidate.PageID, Title: candidate.Title, PageTitle: candidate.PageTitle,
-		})
 	}
 	return event.JSON(http.StatusOK, list)
 }

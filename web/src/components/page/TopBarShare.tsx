@@ -429,7 +429,9 @@ function ShareWindow({
             {tab === "publish" && state?.site?.published ? <span className={styles.shareTabDot} aria-hidden="true" /> : null}</Tab>)}
         </TabList></TopBarShareHead>
         <TabPanel id="share">
-          <TopBarShareAccessPanel state={state} currentUser={session.user} disabled={controlsDisabled} busy={busy} visible={Boolean(placement)} policyRefused={policyRefused} loading={loading} inTrash={state?.inTrash === true && !restoring}
+          <TopBarShareAccessPanel state={state} currentUser={session.user} disabled={controlsDisabled} busy={busy}
+            visible={Boolean(placement)} policyRefused={policyRefused} loading={loading}
+            inTrash={state?.inTrash === true && !restoring}
             dialogRef={dialogRef} {...invite.panel} onMore={() => void loadMorePrincipalOptions()} onPermission={updatePermission}
             onRemove={permission => void removePermission(permission)}
             onGeneralAccess={updateGeneralAccess} writeNote={{ at: errorAt, text: errorCode }} onWorkspaceRole={role => void changeAt<unknown>("general", () =>
@@ -447,7 +449,7 @@ function ShareWindow({
               pageId={page.id} disabled={controlsDisabled} onCountChange={pageRules.countChanged} /> : null}
             onCopy={() => void (webLink ? copyLink("web", webLink) : copyLink("page", (pageUrl ?? absolutePageUrl(page.id))))}
             editRequest={canRequestEdit ? <TopBarEditRequest page={page} session={session} onStatus={onStatus} className={access.readStripRequest} /> : null}
-            pageTitle={pageTitle(page, untitled)} onInheritedChange={(person, role) => void changeInherited(person, role)}
+            pageTitle={pageTitle(page, untitled)} onInheritedChange={(person, role, teamspace) => void changeInherited(person, role, teamspace)}
             onTeamspaceRole={(group, role) => void changeTeamspaceRole(group, role)}
             pageIcon={pageId => { const above = pages.find(candidate => candidate.id === pageId);
               return <PageIconGlyph page={{ icon: above?.icon ?? "", iconType: above?.iconType ?? "none", kind: above?.kind,

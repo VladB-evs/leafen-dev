@@ -69,6 +69,10 @@
   "auditRequestLogRetentionUpdate": "Promjena roka čuvanja zapisa zahtjeva (dani)",
   "auditRequestLogSuccessfulUpdate": "Promjena uspješnih zahtjeva u zapisu zahtjeva",
   "auditReadLogUpdate": "Evidencija čitanja uključena ili isključena",
+  "auditBackupsUpdate": "Uključivanje ili isključivanje zakazanih sigurnosnih kopija",
+  "auditBackupPlaceUpdate": "Promjena lokacije kopije",
+  "auditBackupScheduleUpdate": "Promjena rasporeda kopija (svakih · zadržano)",
+  "auditBackupPasswordUpdate": "Lozinka sigurnosne kopije postavljena ili uklonjena",
   "auditSignInReturnUpdate": "Promijenjen URI za preusmjeravanje prijave",
   "auditGitInstall": "Instalacija git za Git poslužitelj",
   "auditDetailChange": "Promijenjeno: {{value}}",
@@ -193,6 +197,7 @@
   "workspaceNameLeave": "Novo ime još nije spremljeno. Želite li ga spremiti?",
   "workspaceNameLeaveSave": "Da",
   "workspaceNameLeaveDiscard": "Ne",
+  "workspaceUrlLeave": "Novi URL radnog prostora još nije spremljen. Želite li ga spremiti?",
   "workspaceNameHint_one": "Naziv radnog prostora može imati najviše {{count}} znak.",
   "workspaceNameHint_few": "Naziv radnog prostora može imati najviše {{count}} znaka.",
   "workspaceNameHint_other": "Naziv radnog prostora može imati najviše {{count}} znakova.",
@@ -1262,7 +1267,7 @@
   "requestsAppRowMore_few": "{{count}} ili više zahtjeva za instalaciju aplikacija",
   "requestsAppRowMore_other": "{{count}} ili više zahtjeva za instalaciju aplikacija",
   "requestsAppRowDescription": "Administratori poslužitelja pregledavaju ih i instaliraju u odjeljku Poslužitelj → Aplikacije.",
-  "requestPage_view": "{{name}} traži pristup za pregled stranice „{{page}}“",
+  "requestPage_view": "{{name}} traži pristup stranici „{{page}}“",
   "requestPage_comment": "{{name}} traži pristup za komentiranje stranice „{{page}}“",
   "requestPage_edit": "{{name}} traži pristup za uređivanje stranice „{{page}}“",
   "requestPage_full_access": "{{name}} traži puni pristup stranici „{{page}}“",
@@ -1657,6 +1662,11 @@
       "settings": {
         "update": "Postavke radnog prostora promijenjene"
       },
+      "invite_link": {
+        "enable": "Poveznica za poziv uključena",
+        "disable": "Poveznica za poziv isključena",
+        "reset": "Poveznica za poziv zamijenjena novom"
+      },
       "connection_policies": {
         "update": "Pravila povezivanja promijenjena"
       },
@@ -1739,6 +1749,7 @@
       "revoke": "Osobni pristupni token opozvan"
     },
     "connection": {
+      "create": "Veza dodana",
       "disconnect": "Veza uklonjena",
       "request": "Promjena putem veze"
     },
@@ -2352,6 +2363,7 @@
   "memberLeaveWorkspaceDesc": "Uklanjanjem računa iz ovog radnog prostora gubite pristup njegovom sadržaju, uključujući vlastite stranice.",
   "memberLeaveConfirm": "Želite li se ukloniti iz ovog radnog prostora?",
   "memberLeaveDetail": "Izgubit ćete pristup stranicama radnog prostora. Stranice koje su s vama izravno podijeljene ostat će podijeljene, s pristupom gosta.",
+  "guestLeaveDetail": "Sve stranice ovog radnog prostora koje su podijeljene s vama više neće biti podijeljene s vama.",
   "memberLeaveManaged": "Vaša organizacija upravlja time tko je u ovom radnom prostoru. Zatražite od administratora da vas ukloni.",
   "memberLeaveAction": "Ukloni",
   "memberOwnerStays": "Radni prostor ima samo jednog vlasnika pa još ne možete odstupiti ni otići.",

@@ -14,8 +14,9 @@ import (
 // "휴지통으로 이동", the API, or an undone wiki — rather than by its block
 // leaving its page. They list beside the deleted databases, restore through
 // the data source's own restore — where the database was, or at its page's
-// end when that place is gone — and are deleted forever by bringing their
-// retention deletion forward. A source its database keeps in the trash where
+// end when that place is gone — and are deleted forever, once the 30 days a
+// deletion for good keeps are over (database_deletion_hold.go), by bringing
+// their retention deletion forward. A source its database keeps in the trash where
 // it stands lists the same way, named by its own ID, as Notion's trash lists
 // it (seen 2026-11-11: the source's name and the page holding its database,
 // with restore and delete) while it is one named source of several
@@ -75,6 +76,7 @@ func listTrashedDatabaseContainers(app core.App, workspaceID, rootBlockID string
 			WHERE [[trash]].[[kind]] = 'source' AND [[trash]].[[container_id]] = [[trash]].[[root_block_id]]
 				AND [[tombstone]].[[workspace_id]] = {:workspaceId} AND [[tombstone]].[[expires_at]] > {:now}
 				AND ({:rootBlockId} = '' OR [[trash]].[[root_block_id]] = {:rootBlockId})
+				AND NOT ` + deletionHeldSQL("[[trash]].[[root_block_id]]") + `
 			UNION ALL` + databaseSourcesTrashedInPlaceListSQL() + `
 			UNION ALL` + databasesInTrashedPagesListSQL() + `
 		) AS [[listed]]
@@ -121,13 +123,16 @@ func restoreTrashedDatabaseContainer(
 
 // deleteTrashedDatabaseContainerForever makes the database's retention
 // deletion due now, which deletes it with its rows and takes it out of the
-// trash.
+// trash: its 30 days after a deletion for good are over, which its trash
+// marks (database_container_trash_hold.go).
 func deleteTrashedDatabaseContainerForever(app core.App, item trashedDatabaseContainer) error {
 	if item.InPlace {
 		return deleteDatabaseSourceTrashedInPlaceForever(app, item.DataSourceID)
 	}
 	now := time.Now().UTC().UnixMilli()
 	for _, statement := range []string{
+		`UPDATE {{leafen_database_container_trash}} SET [[hold_ended_at]] = {:now}
+			WHERE [[root_block_id]] = {:rootBlockId} AND [[hold_ended_at]] = 0`,
 		`UPDATE {{leafen_block_trash_tombstones}} SET [[expires_at]] = {:now}
 			WHERE [[root_block_id]] = {:rootBlockId} AND [[expires_at]] > {:now}`,
 		`UPDATE {{leafen_database_container_trash}} SET [[expires_at]] = {:now}

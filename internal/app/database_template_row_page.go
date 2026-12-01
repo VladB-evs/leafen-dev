@@ -63,15 +63,22 @@ func authorizeDatabaseTemplatePage(
 }
 
 // authorizeDatabaseRowOrTemplatePage reads a row page, or else a template
-// opened as one.
+// opened as one; one under a page in the trash takes no change of its lock or
+// look (refuseItemUnderTrash).
 func authorizeDatabaseRowOrTemplatePage(
 	app core.App, principalID, pageID string, requirement permissionRequirement,
 ) (databaseRowPageAuthority, error) {
 	authority, err := authorizeDatabaseRowPage(app, principalID, pageID, requirement)
-	if !errors.Is(err, errDatabaseRowPageNotFound) {
-		return authority, err
+	if errors.Is(err, errDatabaseRowPageNotFound) {
+		authority, err = authorizeDatabaseTemplatePage(app, principalID, pageID, pageAccessRoleForWorkspaceRequirement(requirement))
 	}
-	return authorizeDatabaseTemplatePage(app, principalID, pageID, pageAccessRoleForWorkspaceRequirement(requirement))
+	if err == nil && requirement != permissionWorkspaceRead {
+		err = refuseItemUnderTrash(app, authority)
+	}
+	if err != nil {
+		return databaseRowPageAuthority{}, err
+	}
+	return authority, nil
 }
 
 // databaseTemplatePageTitle is a template's name as the lists of pages

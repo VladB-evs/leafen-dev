@@ -290,5 +290,18 @@
 }
 .questionFilesButton { composes: fileUpload from "../forms/FormSurface.module.css"; }
 
-.questionMostCustom { box-sizing: border-box; width: calc(100% - 8px); height: 28px; margin: 4px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: transparent; color: var(--text-default); font: inherit; font-size: 14px; outline: none; }
+.questionMostCustom {
+  box-sizing: border-box;
+  width: calc(100% - 8px);
+  height: 28px;
+  margin: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-default);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
 .questionMostCustom:focus { border-color: var(--focus); box-shadow: var(--name-field-ring-focus-out); }

@@ -181,10 +181,12 @@ func sendDueWorkspaceInvitationEmails(ctx context.Context, app core.App, now tim
 		outcome, sendErr := sendConfiguredSMTP(settings, password, row.Email, message)
 		switch outcome {
 		case smtpDeliveryAccepted:
-			turnErrors = append(turnErrors, settle(row, "sent", "", row.Attempts+1, 0))
+			turnErrors = append(turnErrors, holdSettleAfterSend(ctx, app, "workspace-invitation.send", now.Add(emailSettleHold),
+				func() error { return settle(row, "sent", "", row.Attempts+1, 0) }))
 		case smtpDeliveryUncertain:
 			logNotificationEmailFailure(app, "workspace-invite-delivery-uncertain", sendErr)
-			turnErrors = append(turnErrors, settle(row, "failed", "delivery_uncertain", row.Attempts+1, 0))
+			turnErrors = append(turnErrors, holdSettleAfterSend(ctx, app, "workspace-invitation.send", now.Add(emailSettleHold),
+				func() error { return settle(row, "failed", "delivery_uncertain", row.Attempts+1, 0) }))
 		default:
 			logNotificationEmailFailure(app, "workspace-invite-delivery-failed", sendErr)
 			turnErrors = append(turnErrors, retry(row, "delivery_failed"))

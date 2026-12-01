@@ -1,0 +1,64 @@
+package app
+
+import (
+	"database/sql"
+	"errors"
+
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// Kinds of connection a "connection.create" line names, as the person who
+// made it would: an agent's key, a Notion integration's token kept for
+// moving a Notion workspace in, and an app let into the workspace through
+// Leafen's Notion-compatible API (its own internal connection, or one it
+// signed in with).
+const (
+	connectionAddedKindAgent        = "agent"
+	connectionAddedKindNotionImport = "notion_import"
+	connectionAddedKindNotionAPI    = "notion_api"
+)
+
+// recordConnectionAddedAudit keeps, in the audit log of each workspace's
+// organization, that actorID connected something to it — an agent's key, a
+// Notion integration's token, an app through the Notion-compatible API —
+// named as the connection is (never its key or token), as Notion's audit
+// log keeps a connection added to a workspace and
+// Leafen's keeps one removed ("connection.disconnect"). It writes in the
+// transaction that adds the connection, so one isn't kept without the other.
+func recordConnectionAddedAudit(
+	app core.App, workspaceIDs []string, actorID, connectionID, kind, name string, at int64,
+) error {
+	for _, workspaceID := range workspaceIDs {
+		organizationID := ""
+		err := app.DB().NewQuery(`SELECT [[organization]] FROM {{leafen_workspaces}} WHERE [[id]] = {:workspaceId}`).
+			Bind(dbx.Params{"workspaceId": workspaceID}).Row(&organizationID)
+		if errors.Is(err, sql.ErrNoRows) || err == nil && organizationID == "" {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if err := insertOrganizationAuditEvent(app, organizationAuditEvent{
+			ID:             organizationAuditID(organizationID, "connection.create", connectionID+"\x00"+workspaceID),
+			OrganizationID: organizationID, WorkspaceID: workspaceID, ActorID: actorID,
+			Action: "connection.create", TargetType: "connection", TargetID: connectionID,
+			Metadata: map[string]any{"kind": kind, "name": name}, OccurredAt: at,
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// recordAgentConnectionAddedAudit is recordConnectionAddedAudit for a
+// person's agent connection, named by the name its agent gave.
+func recordAgentConnectionAddedAudit(app core.App, connectionID, ownerID string, workspaceIDs []string, at int64) error {
+	name := ""
+	err := app.DB().NewQuery(`SELECT [[client_name]] FROM {{leafen_mcp_connections}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": connectionID}).Row(&name)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	return recordConnectionAddedAudit(app, workspaceIDs, ownerID, connectionID, connectionAddedKindAgent, name, at)
+}

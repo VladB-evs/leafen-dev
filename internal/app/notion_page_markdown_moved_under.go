@@ -3,33 +3,104 @@ package app
 import (
 	"context"
 	"errors"
+	"sync"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // pageMarkdownMovedAttempts is how many times a body change that names no
-// version its writer read is planned on the page as it is then.
+// version its writer read is planned on the page as it is then, when a
+// writer that doesn't wait for the page's turn — a person's edit, a block
+// written on its own — saved between its read and its write.
 const pageMarkdownMovedAttempts = 5
 
 // replacePageMarkdown writes a change of a page's body, read and planned on
-// the body as it is when read (replacePageMarkdownAsRead). One that names no
-// version its writer read (BaseVersion, BasePageCursor, BaseGraphRevision) is
-// the writer's change to the page as it is: another change saved between its
-// read and its write — agents adding to one log page at once — has it read
-// and planned again, rather than refused as a page changed since it was read,
-// which its writer never read; Notion takes each such append. A change named
-// on a version keeps to it. 2026-11-29: three appends sent at once kept one.
+// the body as it is when read (replacePageMarkdownAsRead). Changes of one
+// page's body by its Markdown take the page's turn (takePageMarkdownTurn), so
+// each is read, planned and written before the next is read: agents adding
+// to one log page at once each find the page as the one before left it, and
+// every append is kept however many come at once, as Notion takes each
+// (2026-11-29: three appends sent at once kept one; 2026-12-01: under load
+// six sent at once kept five, when each was planned again at most five
+// times). One that names no version its writer read (BaseVersion,
+// BasePageCursor, BaseGraphRevision) is the writer's change to the page as it
+// is: another writer's change saved between its read and its write has it
+// read and planned again, rather than refused as a page changed since it was
+// read, which its writer never read. A change named on a version keeps to it.
 func (p *pocketBaseYgoPersistence) replacePageMarkdown(
 	ctx context.Context,
 	app core.App,
 	request pageMarkdownReplacement,
 ) (pageMarkdownReplaced, error) {
+	leave, err := takePageMarkdownTurn(ctx, app, request)
+	if err != nil {
+		return pageMarkdownReplaced{}, err
+	}
+	defer leave()
+	ctx = context.WithValue(ctx, pageMarkdownTurnHeld{}, true)
 	asWritten := request.BaseVersion == nil && request.BasePageCursor == nil && request.BaseGraphRevision == nil
 	for attempt := 1; ; attempt++ {
 		result, err := p.replacePageMarkdownAsRead(ctx, app, request)
 		if !asWritten || attempt >= pageMarkdownMovedAttempts || !pageMarkdownMovedUnder(err) || ctx.Err() != nil {
 			return result, err
 		}
+	}
+}
+
+// pageMarkdownTurnHeld marks a change made inside a page's turn — a synced
+// block's original its Markdown writes on another page — which takes no turn
+// of its own, so that two pages whose references write each other's
+// originals never wait on each other.
+type pageMarkdownTurnHeld struct{}
+
+// pageMarkdownTurns holds, by page, the turn its body changes wait for, while
+// one waits or writes.
+var pageMarkdownTurns = struct {
+	sync.Mutex
+	pages map[string]*pageMarkdownTurn
+}{pages: map[string]*pageMarkdownTurn{}}
+
+type pageMarkdownTurn struct {
+	held    chan struct{}
+	waiting int
+}
+
+// takePageMarkdownTurn waits for the turn of the page a body change writes,
+// in the order they come, and gives what ends it; one whose page isn't found
+// or allowed, or made inside another's turn, takes none and goes on to say so
+// as it would. A change whose request ends while it waits is not made.
+func takePageMarkdownTurn(ctx context.Context, app core.App, request pageMarkdownReplacement) (func(), error) {
+	if held, _ := ctx.Value(pageMarkdownTurnHeld{}).(bool); held || request.Authorize == nil {
+		return func() {}, nil
+	}
+	current, err := request.Authorize(app)
+	// dropped read: unread, the change takes no turn; its own read refuses or fails as itself
+	if err != nil || current.Page == nil {
+		return func() {}, nil
+	}
+	pageID := current.Page.Id
+	pageMarkdownTurns.Lock()
+	turn := pageMarkdownTurns.pages[pageID]
+	if turn == nil {
+		turn = &pageMarkdownTurn{held: make(chan struct{}, 1)}
+		pageMarkdownTurns.pages[pageID] = turn
+	}
+	turn.waiting++
+	pageMarkdownTurns.Unlock()
+	leave := func() {
+		pageMarkdownTurns.Lock()
+		turn.waiting--
+		if turn.waiting == 0 {
+			delete(pageMarkdownTurns.pages, pageID)
+		}
+		pageMarkdownTurns.Unlock()
+	}
+	select {
+	case turn.held <- struct{}{}:
+		return func() { <-turn.held; leave() }, nil
+	case <-ctx.Done():
+		leave()
+		return nil, ctx.Err()
 	}
 }
 

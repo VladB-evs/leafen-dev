@@ -186,11 +186,14 @@ func recordWorkspaceMovedBlock(app core.App, job storedBlockMoveJob, blockID, ki
 		Kind     string `db:"type"`
 		SourceID string `db:"data_source_id"`
 	}{}
-	if err = app.DB().NewQuery(`SELECT [[id]],[[name]],[[type]],[[data_source_id]] FROM {{leafen_database_views}} WHERE [[page_id]]={:page} AND [[container_id]]={:block}`).Bind(dbx.Params{"page": page.Id, "block": blockID}).All(&views); err != nil {
+	if err = app.DB().NewQuery(`SELECT [[id]],[[name]],[[type]],[[data_source_id]] FROM {{leafen_database_views}}` +
+		` WHERE [[page_id]]={:page} AND [[container_id]]={:block}`).Bind(dbx.Params{"page": page.Id, "block": blockID}).All(&views); err != nil {
 		return err
 	}
 	for _, view := range views {
-		if err = recordWorkspaceActivity(app, page, job.ActorID, "move:"+job.ID, "view", view.ID, "move", workspaceActivityMetadata{Name: view.Name, Kind: view.Kind, SourceID: view.SourceID, LocationID: page.Id, OperationJobID: job.ID}, at); err != nil {
+		if err = recordWorkspaceActivity(app, page, job.ActorID, "move:"+job.ID, "view", view.ID, "move",
+			workspaceActivityMetadata{Name: view.Name, Kind: view.Kind, SourceID: view.SourceID, LocationID: page.Id,
+				OperationJobID: job.ID}, at); err != nil {
 			return err
 		}
 	}

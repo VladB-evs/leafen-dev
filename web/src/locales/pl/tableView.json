@@ -158,6 +158,8 @@
   "selectAllRows": "Zaznacz wszystkie wiersze",
   "moveSelectedToTrash": "Przenieś do kosza",
   "deletePropertyConfirm": "Usunąć tę właściwość z {{database}}? Zniknie ze wszystkich widoków.",
+  "deleteVerificationPairConfirm": "Usunąć tę właściwość z {{database}}? Jej para, {{other}}, zostanie usunięta razem z nią.",
+  "deleteVerificationPairAction": "Usuń obie",
   "deleteRelatedPropertyBoth": "Usuń powiązaną właściwość",
   "deleteRelatedPropertyBothDetail": "Powiązana właściwość w {{database}} też zostanie usunięta.",
   "deleteRelatedPropertyOnly": "Usuń tylko tę właściwość",
@@ -220,5 +222,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Każda baza danych może mieć tylko jedną właściwość ID."
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki nie obsługują właściwości ID"
   }
 }

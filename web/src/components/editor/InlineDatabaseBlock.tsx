@@ -212,7 +212,9 @@ export function InlineDatabaseBlock({ block, props }: { block: GraphBlock; props
   const start = starting && adapter.database.startPanel && adapter.session && !readOnly
     ? <Suspense fallback={null}><DatabaseStartPanel session={adapter.session} workspaceId={adapter.workspaceId} pageId={adapter.pageId}
       pageTitle={titleSource.title} blockId={block.id} dataSourceId={starting.dataSourceId ?? (waitsOnLinked ? "" : source.id)} viewId={activeView.id} addedSource={Boolean(starting.dataSourceId)}
-      link={Boolean(starting.link) && linkPending} existing={existing} relink={Boolean(starting.relink)} sources={Boolean(starting.sources)} onBlank={linkPending ? keepOwnSource : (name) => { if (name) viewAdapter.changeTitle(source, name); }}
+      link={Boolean(starting.link) && linkPending} existing={existing} relink={Boolean(starting.relink)}
+      sources={Boolean(starting.sources)}
+      onBlank={linkPending ? keepOwnSource : (name) => { if (name) viewAdapter.changeTitle(source, name); }}
       actions={adapter.database.startPanel} docked={adapter.fixedBody} chart={activeView.type === "chart"} slash={Boolean(starting.slash)} onClose={() => setStarting(null)} /></Suspense> : null;
   if (linkPending) {
     // Opened alone (its own page, a side peek) it offers the sources each
@@ -247,7 +249,9 @@ export function InlineDatabaseBlock({ block, props }: { block: GraphBlock; props
   }
   return <>{start}<DatabaseCommentAccessContext.Provider value={adapter.database.canComment ?? !readOnly}><Suspense fallback={<div data-inline-database-loading aria-busy="true" contentEditable={false}
     style={{ minHeight: 120 }} />}><InlineDatabase block={block} source={source} titleSource={titleSource} dataSources={adapter.graph.dataSources}
-    filterGraph={graphReadBy(adapter.graph, [...memberIds, ...views.map((view) => view.dataSourceId), ...dashboardWidgets.map((view) => view.dataSourceId)])} views={views} dashboardWidgets={dashboardWidgets} activeView={activeView} properties={properties} rows={rows}
+    filterGraph={graphReadBy(adapter.graph,
+      [...memberIds, ...views.map((view) => view.dataSourceId), ...dashboardWidgets.map((view) => view.dataSourceId)])}
+    views={views} dashboardWidgets={dashboardWidgets} activeView={activeView} properties={properties} rows={rows}
     boardAdapter={adapter.database.boardAdapter} databaseViewAdapter={adapter.database.databaseViewAdapter}
     tableAdapter={adapter.database.tableAdapter} timelineAdapter={adapter.database.timelineAdapter}
     pageId={adapter.pageId} workspaceId={adapter.workspaceId} session={adapter.session}

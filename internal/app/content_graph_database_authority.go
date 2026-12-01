@@ -73,6 +73,11 @@ func applyDatabaseGraphMutationWithOptions(
 	if !hasDatabaseGraphOperations(operations) {
 		return nil
 	}
+	// A property made in a wiki starts as a wiki's do (wiki_property_visibility.go).
+	operations, err := withWikiNewPropertyVisibility(app, owner, operations)
+	if err != nil {
+		return err
+	}
 	kept := false
 	for index, operation := range operations {
 		if operation.Kind == graphOperationKindUpsertProperty && operation.Property != nil {

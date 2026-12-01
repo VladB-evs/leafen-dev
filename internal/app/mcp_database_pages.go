@@ -41,8 +41,8 @@ func mcpNotionIdentity(authority mcpAuthority, workspaceID string) notionOAuthBe
 type mcpPageVerification struct {
 	Status     string
 	ExpiryDays *int
-	// ExpiresOn is the last day it stays verified (YYYY-MM-DD), as the
-	// screen's "날짜 선택" picks it (mcpVerificationEnd).
+	// ExpiresOn is the day it expires on (YYYY-MM-DD), as the screen's
+	// "날짜 선택" picks it (mcpVerificationEnd).
 	ExpiresOn string
 }
 
@@ -57,29 +57,31 @@ func (verification mcpPageVerification) given() bool {
 		verification.Status == "unverified" && verification.ExpiryDays == nil
 }
 
-// mcpVerificationEnd is when a verification made now ends: days from now,
-// as the screen's "7일 동안" and the rest; to the end of a day in the
-// person's time zone (the server's without one), as its "날짜 선택"
-// (PropertyComputedCells.tsx), which takes tomorrow or a later day; or never.
+// mcpVerificationEnd is when a verification made now ends, by the rule the
+// screen's every verification follows (web/src/lib/verificationEnd.ts): as
+// the day it expires on begins in the person's time zone (the server's
+// without one) — so many days from today, as the screen's "7일 동안" and the
+// rest, or a day named, as its "날짜 선택", which takes tomorrow or a later
+// day; or never.
 func mcpVerificationEnd(app core.App, principalID string, verification mcpPageVerification, now time.Time) (*time.Time, error) {
-	switch {
-	case verification.ExpiryDays != nil:
-		end := now.UTC().AddDate(0, 0, *verification.ExpiryDays)
-		return &end, nil
-	case verification.ExpiresOn != "":
-		location := personLocation(app, principalID)
-		day, err := time.ParseInLocation(time.DateOnly, verification.ExpiresOn, location)
-		if err != nil {
-			return nil, mcpInvalid("verification_expires_on is a day, YYYY-MM-DD")
-		}
-		today := now.In(location)
-		if !day.After(time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, location)) {
-			return nil, mcpInvalid("verification_expires_on is tomorrow or a later day, as the screen's 날짜 선택 takes")
-		}
-		end := time.Date(day.Year(), day.Month(), day.Day(), 23, 59, 59, 0, location).UTC()
+	if verification.ExpiryDays == nil && verification.ExpiresOn == "" {
+		return nil, nil
+	}
+	location := personLocation(app, principalID)
+	today := now.In(location)
+	if verification.ExpiryDays != nil {
+		end := time.Date(today.Year(), today.Month(), today.Day()+*verification.ExpiryDays, 0, 0, 0, 0, location).UTC()
 		return &end, nil
 	}
-	return nil, nil
+	day, err := time.ParseInLocation(time.DateOnly, verification.ExpiresOn, location)
+	if err != nil {
+		return nil, mcpInvalid("verification_expires_on is a day, YYYY-MM-DD")
+	}
+	if !day.After(time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, location)) {
+		return nil, mcpInvalid("verification_expires_on is tomorrow or a later day, as the screen's 날짜 선택 takes")
+	}
+	end := day.UTC()
+	return &end, nil
 }
 
 // mcpVerificationProperty is the Public API's verification value for a

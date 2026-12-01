@@ -30,7 +30,7 @@ const (
 type notionMCPUpdateDataSourceInput struct {
 	DataSourceID string `json:"data_source_id" jsonschema:"collection:// data source URL or bare Leafen data source ID"`
 	Title        string `json:"title,omitempty" jsonschema:"Optional non-empty replacement data source title"`
-	Statements   string `json:"statements,omitempty" jsonschema:"Optional semicolon-separated statements with quoted names: ADD COLUMN \"Name\" <type> (a column as CREATE TABLE writes one: names in double quotes, a type's options and other text in single quotes, as ADD COLUMN \"Priority\" SELECT('High':red, 'Medium':yellow, 'Low')); DROP COLUMN \"Name\" (to Deleted properties); RENAME COLUMN \"Old\" TO \"New\"; ALTER COLUMN \"Name\" SET <type> to change its type or options. For SELECT, MULTI_SELECT and STATUS, SET lists the options to keep: one no page holds may be left out, and leaving out one pages hold is refused, naming it and how many pages hold it. ALTER COLUMN \"Name\" ADD OPTION 'New':blue adds one option without the others (a status's 'New':blue:in_progress), and ALTER COLUMN \"Name\" DROP OPTION 'Old' deletes one, clearing it from its pages. Existing options keep their id and can be recolored. STATUS options keep their group when the group is omitted"`
+	Statements   string `json:"statements,omitempty" jsonschema:"Optional semicolon-separated statements with quoted names: ADD COLUMN \"Name\" <type> (a column as CREATE TABLE writes one: names in double quotes, a type's options and other text in single quotes, as ADD COLUMN \"Priority\" SELECT('High':red, 'Medium':yellow, 'Low')); DROP COLUMN \"Name\" (to Deleted properties); RENAME COLUMN \"Old\" TO \"New\"; ALTER COLUMN \"Name\" SET <type> to change its type or options. For SELECT, MULTI_SELECT and STATUS, SET lists the options to keep: one no page holds may be left out, and leaving out one pages hold is refused, naming it and how many pages hold it. ALTER COLUMN \"Name\" ADD OPTION 'New':blue adds one option without the others (a status's 'New':blue:in_progress; an option written without a color is default), and ALTER COLUMN \"Name\" DROP OPTION 'Old' deletes one, clearing it from its pages. Existing options keep their id and can be recolored. STATUS options keep their group when the group is omitted"`
 	// PageLayout is Notion's page_layout (mcp_data_source_page_layout.go).
 	PageLayout *notionMCPPageLayout `json:"page_layout,omitempty" jsonschema:"Not with statements, which go in a call before it. Replaces the layout every page in the data source uses: pinned properties under the title, the property group's order, sections and each property's visibility, a sidebar, the relations group and a content tab. Fetch the data source first for its current layout (<page-layout>), then edit it; refer to properties by name. Example: {\"main\":[{\"type\":\"title\",\"pinnedProperties\":[\"Status\"]},{\"type\":\"properties\",\"properties\":[{\"property\":\"Notes\",\"visibility\":\"hide_if_empty\"}]},{\"type\":\"discussions\"},{\"type\":\"editor\"}],\"sidebar\":[{\"type\":\"property\",\"property\":\"Owner\"}]}"`
 	// IsInline turns the database holding it (mcp_data_source_inline.go).
@@ -237,15 +237,10 @@ func applyMCPDataSourceStatements(
 					if err != nil {
 						return err
 					}
-					// The other of a dependency pair went with the first.
+					// The other of a dependency pair, or of a Verification
+					// and its Owner, went with the first.
 					if target.DeletedAt != 0 {
 						continue
-					}
-					if kept, err := wikiPropertyKept(txApp, target.ID); err != nil || kept {
-						if err == nil {
-							err = errWikiPropertyKept
-						}
-						return err
 					}
 					if err := trashDatabaseProperty(txApp, target, authority.PrincipalID, time.Now().UTC()); err != nil {
 						return err

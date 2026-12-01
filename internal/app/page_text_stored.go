@@ -15,7 +15,12 @@ import (
 // over the page's socket (2026-11-05: a line moved a second after typing it
 // lost the words, and one a second after clearing its words brought them back).
 // The client names what its copy of the page holds; this answers once the stored
-// text holds all of it.
+// text holds all of it. What the page's open room took and hasn't stored yet —
+// it gathers typing for 2–10 s before it stores it — it stores at once, as a
+// change of the page's blocks does (storeRoomTypingAhead): left to the room, a
+// line put in another page right after it was typed waited 1.5–2 s for its
+// words to be stored before it went (2026-11-30, NAS-class server), where the
+// change that made it a page there first had stored them with it.
 const (
 	pageTextStoredPath    = "/pages/{id}/text-stored"
 	pageTextStoredWait    = 15 * time.Second
@@ -65,12 +70,16 @@ func waitForPageTextStored(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput, "Check the page's state.")
 	}
 	deadline := time.Now().Add(pageTextStoredWait)
-	for poll := 50 * time.Millisecond; ; poll = min(poll*2, pageTextStoredMaxPoll) {
+	for poll, first := 50*time.Millisecond, true; ; poll, first = min(poll*2, pageTextStoredMaxPoll), false {
 		document, _, err := loadYgoDoc(event.App, pageID)
 		if err != nil {
 			return writeGraphError(event, err, "read", errorCodeGraphReadFailed, "Could not read the page.")
 		}
 		stored := storedTextHolds(document, held)
+		if !stored && first {
+			storeRoomTypingAhead(event.Request.Context(), event.App, pageID)
+			continue
+		}
 		if stored || time.Now().After(deadline) {
 			event.Response.Header().Set("Cache-Control", "no-store")
 			return event.JSON(http.StatusOK, map[string]bool{"stored": stored})

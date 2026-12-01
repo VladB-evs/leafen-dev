@@ -82,6 +82,7 @@ func queryNotionDeletedDatabase(app core.App, condition, workspaceID, id string)
 	err := app.DB().NewQuery(notionDeletedDatabaseSelectSQL + `
 		WHERE ` + condition + ` AND [[deleted]].[[workspace_id]] = {:workspaceId}
 			AND ([[deleted]].[[expires_at]] = 0 OR [[deleted]].[[expires_at]] > {:now})
+			AND NOT ` + deletionHeldSQL("[[deleted]].[[block_id]]") + `
 		ORDER BY [[deleted]].[[deleted_at]] DESC, [[deleted]].[[block_id]] LIMIT 1
 	`).Bind(dbx.Params{"id": id, "workspaceId": workspaceID, "now": time.Now().UTC().UnixMilli()}).All(&found)
 	if err != nil || len(found) == 0 {

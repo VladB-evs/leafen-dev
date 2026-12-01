@@ -3,7 +3,7 @@ import type { GraphProperty } from "@/contentGraph";
 import { CheckIcon } from "@/icons/leafen";
 import type { PropertyType } from "@/lib/types";
 import { NativeMenuItem, useNativeMenu, useOpenedFromKeyboard } from "@/lib/nativeMenu";
-import { editablePropertyTypes } from "./propertyTypes";
+import { editablePropertyTypes, type PropertyTypeChoiceRow } from "./propertyTypes";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
 import { PropertyTypeHeadedList, type TypeListNameKeys } from "./PropertyTypeHeadedList";
 import styles from "./databaseSheet";
@@ -23,7 +23,7 @@ export function PropertyTypeMenu(props: {
   /** The property whose type changes, its type marked; none for a property not made yet. */
   property?: GraphProperty;
   /** The types listed in place of those the property can change to (a new property's). */
-  choices?: readonly { type: PropertyType; label: string; disabled?: boolean }[];
+  choices?: readonly PropertyTypeChoiceRow[];
   label: string; onChoose(type: PropertyType): void;
   /** A leading row back to where the list was opened from. */
   back?: { label: string; icon: ReactNode; className: string; iconClassName: string; run(): void };
@@ -43,7 +43,7 @@ export function PropertyTypeMenu(props: {
 
 function PropertyTypeChoiceMenu({ property, choices, label, onChoose, back, className, focusOnOpen = true, litOnOpen = true, attributes }: {
   property?: GraphProperty;
-  choices?: readonly { type: PropertyType; label: string; disabled?: boolean }[];
+  choices?: readonly PropertyTypeChoiceRow[];
   label: string; onChoose(type: PropertyType): void;
   back?: { label: string; icon: ReactNode; className: string; iconClassName: string; run(): void };
   className?: string; focusOnOpen?: boolean; attributes?: Record<string, string>; litOnOpen?: boolean;

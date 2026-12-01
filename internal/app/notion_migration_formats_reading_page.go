@@ -23,8 +23,12 @@ import (
 // on to its own server (notion_migration_formats_progress.go). The agent
 // opens the page and presses its one button; the person does nothing more.
 // The page is opened by the reader key's hash, as the progress is told. It
-// also hands that tab the reader, without its key, when the agent's start
-// line there asks for it (notion_migration_formats_reader_start.go).
+// also hands that tab the reader, without its key, for the agent's start
+// line there (notion_migration_formats_reader_start.go): packed into the
+// address Notion opens at, and when the line asks for it. A browser that
+// opens Notion in this same tab, or blocks a new one, leaves the address
+// alone; the reading then tells how far it is by an image, which an https
+// Leafen takes, and comes in at the end as anywhere.
 
 const notionMigrationFormatsReadingPath = notionMigrationFormatsPath + "/reading"
 
@@ -77,8 +81,9 @@ func notionMigrationFormatsReadingRoute(event *core.RequestEvent) error {
 	}
 	body := `<p>` + html.EscapeString(words[3]) + `</p>`
 	if live {
-		// The reader goes as data, not run here: its key comes with the start line.
-		reader, _ := json.Marshal(notionMigrationFormatsPageReader(roots, time.UnixMilli(found.Expires)))
+		// The reader goes as data, not run here: its key, where it hands in
+		// and when it stops come with the start line.
+		reader, _ := json.Marshal(notionMigrationFormatsPageReader(roots))
 		body = `<p>` + html.EscapeString(words[0]) + `</p><p><button id="open" type="button">` + html.EscapeString(words[1]) +
 			`</button></p><p id="read" role="status"></p><script type="application/json" id="reader">` + string(reader) + `</script>` +
 			`<script nonce="` + nonce + `" data-notion="` + encode(notion) + `" data-progress="` + encode(notionMigrationFormatsProgressPath) +
@@ -92,19 +97,29 @@ func notionMigrationFormatsReadingRoute(event *core.RequestEvent) error {
 		`@media (prefers-color-scheme:dark){body{color:#d4d4d4;background:#191919}}</style></head><body>`+body+`</body></html>`)
 }
 
-// notionMigrationFormatsReadingScript opens Notion from the page's button,
-// hands that tab the reader when its start line asks — with where it hands
-// in, this page's own server — and hands on what the reader in that tab
-// tells it — the same address an image would carry — to this server, from
-// Notion's own addresses alone, answering so that the reader knows the page
-// that opened it is this one.
+// notionMigrationFormatsReadingScript opens Notion from the page's button —
+// in this same tab when the browser gives no new one —, with the reader
+// packed in the address's '#' part, hands that tab the reader too when its
+// start line asks, and hands on what the reader in that tab tells it — the
+// same address an image would carry — to this server, from Notion's own
+// addresses alone, answering so that the reader knows the page that opened
+// it is this one.
 const notionMigrationFormatsReadingScript = `(() => {
   const script = document.currentScript, notion = JSON.parse(script.dataset.notion), progress = JSON.parse(script.dataset.progress);
   const said = JSON.parse(script.dataset.said), read = document.getElementById("read");
-  const endpoint = JSON.stringify(location.origin + location.pathname.replace(/\/reading$/, ""));
-  const reader = JSON.parse(document.getElementById("reader").textContent).split("__ENDPOINT__").join(endpoint);
-  let tab = null;
-  document.getElementById("open").addEventListener("click", () => { tab = window.open(notion, "leafen-notion-reading"); });
+  const reader = JSON.parse(document.getElementById("reader").textContent);
+  let tab = null, address = notion;
+  // Packed as the page loads, so the button opens Notion at once.
+  (async () => {
+    const bytes = new Uint8Array(await new Response(new Blob([reader]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    let binary = "";
+    for (let at = 0; at < bytes.length; at += 32768) binary += String.fromCharCode.apply(null, bytes.subarray(at, at + 32768));
+    address = notion + "#` + notionMigrationFormatsReaderPart + `=" + btoa(binary);
+  })().catch(() => {}); // Without CompressionStream the start line asks this page.
+  document.getElementById("open").addEventListener("click", () => {
+    tab = window.open(address, "leafen-notion-reading");
+    if (!tab) location.assign(address);
+  });
   window.addEventListener("message", (event) => {
     if (!tab || event.source !== tab || !/^https:\/\/([a-z0-9-]+\.)*(notion\.so|notion\.com)$/.test(event.origin)) return;
     if (event.data && event.data.leafenReaderPlease) return tab.postMessage({ leafenReader: reader }, event.origin);

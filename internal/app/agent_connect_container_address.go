@@ -93,3 +93,21 @@ func agentConnectReachAt(app core.App, plan agentConnectPlan) agentEntryReach {
 	}
 	return agentEntryReachFor(addresses, plan.OwnerID)
 }
+
+// placeAgentConnection gives the plan the address its outputs name (given:
+// --url, as agentConnectAddress takes it) and the reach an entry held
+// already is checked against there, as `leafen connect` and the first run's
+// line for Claude Code (setupClaudeCodeLine) both have it, and says the line
+// on what that address reaches when it is the network's.
+func placeAgentConnection(app core.App, plan *agentConnectPlan, given string) (string, error) {
+	origin, reaches, err := agentConnectAddress(app, given)
+	if err != nil {
+		return "", err
+	}
+	plan.Origin = origin
+	if strings.TrimSpace(given) != "" {
+		plan.URL = plan.Origin
+	}
+	plan.Reach = agentConnectReachAt(app, *plan)
+	return reaches, nil
+}

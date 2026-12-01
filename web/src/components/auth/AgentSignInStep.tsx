@@ -1,32 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy } from "@/icons/leafen";
-import { type AgentSignInStart, agentSignInApi, isAgentSignInWait } from "@/lib/agentSignInApi";
+import { type AgentSignInNumberAnswer, type AgentSignInStart, type AgentSignInWait, agentSignInApi, isAgentSignInWait } from "@/lib/agentSignInApi";
 import { authErrorLine, sayAuthLine, type AuthText } from "@/lib/authErrorPresentation";
 import { copyText } from "@/lib/copyText";
 import { thisWindowKey } from "@/lib/thisWindowWords";
 import type { Session } from "@/types";
 import styles from "../AuthGate.module.css";
 import agent from "./AgentSignInStep.module.css";
+import { AgentSignInNumber } from "./AgentSignInNumber";
 import { isSessionCapacity } from "./authGateRounds";
 import { errorField } from "@/lib/errorField";
 import { unitsLeft } from "@/lib/serverClock";
 
-type Phase = "asking" | "waiting" | "declined" | "expired" | "capacity" | "failed";
+// "number": approved, waiting for the number the agent got; "ended": a wrong number the fifth time.
+type Phase = "asking" | "waiting" | "number" | "declined" | "expired" | "ended" | "capacity" | "failed";
 
 // How long "복사했습니다" stays on the button.
 const COPIED_FOR = 2_000;
 // A poll the server didn't answer is tried again, more slowly.
 const LONGEST_WAIT = 15_000;
+// What an ended request says, by why it ended.
+const OVER_LINE = {
+  declined: "authGate:agentSignInDeclined",
+  expired: "authGate:agentSignInExpired",
+  ended: "authGate:agentSignInNumberEnded",
+} as const;
 
 /**
  * "AI로 로그인", once "에이전트로 로그인": a short code for the person
  * to give an agent already connected to Leafen, in the sentence to send it;
- * the agent shows them this browser — or Leafen's own app — and approves it,
- * and the one that asked signs in. The code lasts five minutes and is used
- * once: run out or declined, a new one is a press away; leaving the step gives the
- * request up. The person usually waits in the agent's window, so a hidden tab
- * goes on asking, and asks at once as it comes back.
+ * the agent shows them this browser — or Leafen's own app — and approves it.
+ * The approval alone signs nothing in: it gives the agent a six-digit
+ * number, and the one that asked signs in once that number is entered here
+ * (AgentSignInNumber) — by the agent where it opened this screen itself,
+ * else by the person it shows the number to. The code lasts five minutes and
+ * is used once, and so does the number from the approval; five wrong numbers
+ * end the request: run out, declined or ended, a new code is a press away;
+ * leaving the step gives the request up. The person usually waits in the
+ * agent's window, so a hidden tab goes on asking, and asks at once as it
+ * comes back.
  *
  * The step says it plainly (a "아래 문장을 복사" naming a sentence the screen
  * didn't show had left people lost): "AI로 로그인", one line, the
@@ -45,35 +58,43 @@ export function AgentSignInStep({ busy, onSession, back }: {
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const pending = useRef<string>("");
+  const [numberUntil, setNumberUntil] = useState(0);
+  const [wrongTries, setWrongTries] = useState(0);
+  const [sending, setSending] = useState(false);
+  // The number sent when the account was at its sign-in limit, sent again to replace its oldest sign-in.
+  const numberHeld = useRef("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const round = useRef(0);
   // The page's way in, read as the answer comes: the step asks once as it opens.
   const signIn = useRef(onSession);
   signIn.current = onSession;
 
-  const poll = useCallback(async (token: string, at: number, replaceOldestSession = false, wait = 0) => {
+  // A wait the server answered: still waiting, approved (the number goes in
+  // next, and the asking goes on in case the request ends meanwhile), or over.
+  const settle = useCallback((answer: AgentSignInWait | AgentSignInNumberAnswer) => {
+    if (answer.status === "approved") {
+      if (answer.expiresAt) setNumberUntil(answer.expiresAt);
+      setPhase((was) => (was === "capacity" ? was : "number"));
+      return true;
+    }
+    if (answer.status === "pending" || answer.status === "wrong") return true;
+    pending.current = "";
+    setPhase(answer.status);
+    return false;
+  }, []);
+
+  const poll = useCallback(async (token: string, at: number, wait = 0) => {
     clearTimeout(timer.current);
     const again = (after: number) => {
-      timer.current = setTimeout(() => void poll(token, at, false, after), after);
+      timer.current = setTimeout(() => void poll(token, at, after), after);
     };
     try {
-      const answer = await agentSignInApi.poll(token, replaceOldestSession);
+      const answer = await agentSignInApi.poll(token);
       if (round.current !== at) return;
       setNow(Date.now());
-      if (!isAgentSignInWait(answer)) {
-        pending.current = "";
-        signIn.current(answer);
-        return;
-      }
-      if (answer.status === "pending") return again(2_000);
-      pending.current = "";
-      setPhase(answer.status);
+      if (settle(answer)) again(2_000);
     } catch (caught) {
       if (round.current !== at) return;
-      if (isSessionCapacity(caught)) {
-        setPhase("capacity");
-        return;
-      }
       if (errorField(caught, "status")) {
         // Used or unknown: the code can't be taken any more.
         pending.current = "";
@@ -82,7 +103,45 @@ export function AgentSignInStep({ busy, onSession, back }: {
       }
       again(Math.min(LONGEST_WAIT, (wait || 2_000) * 2));
     }
-  }, []);
+  }, [settle]);
+
+  // The number, sent from this screen alone: the right one signs it in.
+  const confirm = useCallback(async (typed: string, replaceOldestSession = false) => {
+    const token = pending.current;
+    if (!token) return;
+    const at = round.current;
+    setSending(true);
+    try {
+      const answer = await agentSignInApi.confirm(token, typed, replaceOldestSession);
+      if (round.current !== at) return;
+      setNow(Date.now());
+      if (!isAgentSignInWait(answer)) {
+        clearTimeout(timer.current);
+        pending.current = "";
+        signIn.current(answer);
+        return;
+      }
+      setWrongTries(answer.status === "wrong" ? answer.triesLeft ?? 0 : 0);
+      if (!settle(answer)) clearTimeout(timer.current);
+    } catch (caught) {
+      if (round.current !== at) return;
+      if (isSessionCapacity(caught)) {
+        numberHeld.current = typed;
+        setPhase("capacity");
+        return;
+      }
+      if (errorField(caught, "status")) {
+        clearTimeout(timer.current);
+        pending.current = "";
+        setPhase("expired");
+        return;
+      }
+      setPhase("failed");
+      setError(authErrorLine(caught, "auth.deviceCode"));
+    } finally {
+      if (round.current === at) setSending(false);
+    }
+  }, [settle]);
 
   const ask = useCallback(async () => {
     const at = ++round.current;
@@ -92,6 +151,9 @@ export function AgentSignInStep({ busy, onSession, back }: {
     setPhase("asking");
     setError("");
     setCopied(false);
+    setWrongTries(0);
+    setNumberUntil(0);
+    numberHeld.current = "";
     try {
       const started = await agentSignInApi.ask();
       if (round.current !== at) return;
@@ -132,12 +194,14 @@ export function AgentSignInStep({ busy, onSession, back }: {
   const sentence = start ? t("authGate:agentSignInSentence", { code: start.code }) : "";
   // What is left on the server's clock: the five-minute code reads 5, never 6 (lib/serverClock.ts).
   const minutes = start ? Math.max(1, unitsLeft(start.expiresAt, 60_000, now)) : 0;
-  const over = phase === "declined" || phase === "expired" || phase === "failed";
+  const over = phase === "declined" || phase === "expired" || phase === "ended" || phase === "failed";
+  const numberMinutes = numberUntil ? Math.max(1, unitsLeft(numberUntil, 60_000, now)) : minutes;
   const shown = start && !over ? start.code : "";
   // The sentence as it is sent, its code drawn whole: a marker stands for it.
   const [before, after = ""] = t("authGate:agentSignInSentence", { code: "\u0001" }).split("\u0001");
-  return (
-    <div className={styles.form} data-auth-agent-sign-in-step={phase}>
+  // The code to send, while it is the step's: not once its number goes in, nor at the account's limit after it.
+  const sentenceBox = phase === "number" || phase === "capacity" ? null : (
+    <>
       <div className={styles.notice}>
         <strong>{t("authGate:agentSignInTitle")}</strong>
         {/* "이 브라우저가" or, in Leafen's own app window, "이 앱이" (thisWindowWords.ts). */}
@@ -146,7 +210,7 @@ export function AgentSignInStep({ busy, onSession, back }: {
       <div className={agent.sentence} data-agent-sign-in-code={shown || "none"}>
         <p className={agent.words}>{before}<span className={agent.code}>{shown || "···-···-···"}</span>{after}</p>
         {/* Drawn with its code, it takes the focus then: Enter copies. */}
-        {shown && phase !== "capacity" ? (
+        {shown ? (
           <button className={`${styles.secondary} ${styles.withIcon} ${agent.copy}`} type="button" disabled={busy} autoFocus
             onClick={() => void copyText(sentence).then((done) => setCopied(done))} data-agent-sign-in-copy>
             <Copy size="small" aria-hidden="true" />
@@ -158,25 +222,34 @@ export function AgentSignInStep({ busy, onSession, back }: {
           </button>
         ) : null}
       </div>
+    </>
+  );
+  return (
+    <div className={styles.form} data-auth-agent-sign-in-step={phase}>
+      {phase === "number" ? (
+        // A wrong number starts the field over, empty and focused.
+        <AgentSignInNumber key={wrongTries} busy={busy || sending} minutes={numberMinutes} wrongTries={wrongTries}
+          submit={(typed) => void confirm(typed)} />
+      ) : sentenceBox}
       {phase === "capacity" ? (
         <div className={styles.notice} data-auth-agent-capacity>
           <strong>{t("authGate:sessionCapacityTitle")}</strong>
           <p>{t("authGate:sessionCapacityBody")}</p>
           <button className={styles.primary} type="button" disabled={busy}
-            onClick={() => { if (start) void poll(start.token, round.current, true); }}>
+            onClick={() => void confirm(numberHeld.current, true)}>
             {t("authGate:replaceOldestSession")}
           </button>
         </div>
       ) : over ? (
         <>
           <p className={`${styles.error} ${styles.centered}`} role="alert">
-            {phase === "failed" ? sayAuthLine(error) : t(phase === "declined" ? "authGate:agentSignInDeclined" : "authGate:agentSignInExpired")}
+            {phase === "failed" ? sayAuthLine(error) : t(OVER_LINE[phase as keyof typeof OVER_LINE])}
           </p>
           <button className={styles.primary} type="button" disabled={busy} onClick={() => void ask()} autoFocus data-agent-sign-in-again>
             {t("authGate:agentSignInNewCode")}
           </button>
         </>
-      ) : (
+      ) : phase === "number" ? null : (
         <p className={`${styles.fieldHelp} ${styles.centered}`} role="status" aria-live="polite">
           {start ? t("authGate:agentSignInWaiting", { count: minutes }) : t("authGate:agentSignInAsking")}
         </p>

@@ -81,7 +81,8 @@ func pageStateAdmitsHeld(app core.App, page *core.Record, minimum pageAccessRole
 		}
 		return fence(app, page.Id)
 	}
-	if deleting, err := fenced(fences.Deleting, pagePermanentDeleteFenceActive); err != nil || deleting {
+	// Gone, by its life read after its record (page_life.go).
+	if gone, err := pageGoneToAccess(app, page, fences.Deleting); err != nil || gone {
 		return nil, "", cmp.Or(err, permissionDenied())
 	}
 	if minimum >= pageAccessRoleEdit {

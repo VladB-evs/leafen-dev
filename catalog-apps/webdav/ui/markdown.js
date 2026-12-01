@@ -1,12 +1,15 @@
 // A line of Markdown as Leafen's runs: what every Markdown tool reads alike
-// — code, bold, italics, strikes, web links and addresses, escapes — and,
+// — code, bold, italics, strikes, web links and addresses, and a backslash
+// before any ASCII punctuation mark as that mark, as CommonMark reads it
+// (Leafen's own Markdown export escapes a line's "-", "1.", "---", "```",
+// "<aside>" or ">" that way where it would start another block) — and,
 // through `patterns` and `handle`, what a tool reads its own way: its links
 // between notes, embeds, highlights, references and tags.
 
 const COMMON = [
   ["code", /^`([^`]+)`/u], ["image", /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/u], ["link", /^\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/u],
   ["autolink", /^<(https?:\/\/[^>]+)>/u], ["url", /^https?:\/\/[^\s<>)\]]+/u], ["bold", /^(\*\*|__)(?=\S)([\s\S]+?\S)\1/u],
-  ["strike", /^~~(?=\S)([\s\S]+?\S)~~/u], ["italic", /^([*_])(?=\S)([\s\S]+?\S)\1/u], ["escape", /^\\([\\`*_{}[\]()#+\-.!|=~$^])/u],
+  ["strike", /^~~(?=\S)([\s\S]+?\S)~~/u], ["italic", /^([*_])(?=\S)([\s\S]+?\S)\1/u], ["escape", /^\\([!"#$%&'()*+,\-.\/:;<=>?@[\\\]^_`{|}~])/u],
 ];
 
 /**

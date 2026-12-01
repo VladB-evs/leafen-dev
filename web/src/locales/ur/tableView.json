@@ -148,6 +148,8 @@
   "selectAllRows": "تمام قطاریں منتخب کریں",
   "moveSelectedToTrash": "ردی کی ٹوکری میں منتقل کریں",
   "deletePropertyConfirm": "{{database}} سے یہ پراپرٹی حذف کریں؟ یہ ہر ویو سے غائب ہو جائے گی۔",
+  "deleteVerificationPairConfirm": "کیا یہ خاصیت {{database}} سے حذف کریں؟ اس کی جوڑی دار {{other}} بھی ساتھ چلی جائے گی۔",
+  "deleteVerificationPairAction": "دونوں حذف کریں",
   "deleteRelatedPropertyBoth": "متعلقہ پراپرٹی بھی حذف کریں",
   "deleteRelatedPropertyBothDetail": "{{database}} میں اس کی متعلقہ پراپرٹی بھی حذف ہو جائے گی۔",
   "deleteRelatedPropertyOnly": "صرف یہ پراپرٹی حذف کریں",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "ہر ڈیٹا بیس میں صرف ایک ID پراپرٹی کی اجازت ہے"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "ویکی میں ID خاصیت نہیں رکھی جا سکتی۔"
   }
 }

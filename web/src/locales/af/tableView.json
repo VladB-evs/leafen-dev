@@ -148,6 +148,8 @@
   "selectAllRows": "Kies alle rye",
   "moveSelectedToTrash": "Skuif na asblik",
   "deletePropertyConfirm": "Verwyder hierdie eienskap uit {{database}}? Dit sal uit elke aansig verdwyn.",
+  "deleteVerificationPairConfirm": "Verwyder hierdie eienskap uit {{database}}? Die gepaarde eienskap {{other}} gaan saam daarmee.",
+  "deleteVerificationPairAction": "Verwyder albei",
   "deleteRelatedPropertyBoth": "Verwyder verwante eienskap",
   "deleteRelatedPropertyBothDetail": "Sy verwante eienskap in {{database}} word ook verwyder.",
   "deleteRelatedPropertyOnly": "Verwyder net dié eienskap",
@@ -210,5 +212,8 @@
   },
   "dimmedTypeTips": {
     "unique_id": "Slegs een ID-eienskap word per databasis toegelaat"
+  },
+  "wikiDimmedTypeTips": {
+    "unique_id": "Wiki's aanvaar nie 'n ID-eienskap nie."
   }
 }

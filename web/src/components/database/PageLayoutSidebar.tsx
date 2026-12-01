@@ -14,6 +14,8 @@ import {
   addSection, dropGroupItem, dropPinned, moduleLocation, moveModuleTo, pinProperty, propertyGroupItems, removeSection, renameSection, unpinProperty,
 } from "./pageLayoutModel";
 import { usePageLayoutDrag } from "./usePageLayoutDrag";
+import { canHideWhenEmpty } from "./rowPropertiesModel";
+import type { DbProperty } from "@/lib/types";
 import { TAB_SELECTION, type PageLayoutSelection } from "./PageLayoutCanvas";
 import { removeLayoutTab, removeLayoutTabs } from "./pageLayoutTabOrder";
 import styles from "./DatabasePageLayoutBuilder.module.css";
@@ -241,12 +243,16 @@ export function PageLayoutSidebar({ layout, properties, selected, editing, onLay
           };
           const label = (value: Visibility) => t(value === "always" ? "rowProperties:visibilityAlways"
             : value === "whenEmpty" ? "rowProperties:visibilityWhenEmpty" : "rowProperties:visibilityHidden");
+          // "비어있을 때 숨기기" only where it can be empty, as a page's own menu (canHideWhenEmpty).
+          const presented = (property: GraphProperty) => ({ ...property, databaseId: property.dataSourceId }) as unknown as DbProperty;
+          const choices = (["always", "whenEmpty", "hidden"] as const)
+            .filter((value) => value !== "whenEmpty" || canHideWhenEmpty(presented(visibility), properties.map(presented)));
           // On a phone a half sheet over the group's, its head empty and no tick, as Notion's (seen 2026-10-25 at 375px).
           return phone ? (
             <PhoneSheet title="" label={t("rowProperties:propertyVisibility")} size="half" onClose={() => setVisibilityFor(null)}
               data={{ "data-layout-visibility-sheet": "" }}>
               <PhoneSheetGroup>
-                {(["always", "whenEmpty", "hidden"] as const).map((value) => (
+                {choices.map((value) => (
                   <PhoneSheetRow key={value} label={label(value)} more={false} onPress={() => choose(value)} data={{ "data-visibility": value }}
                     icon={value === "always" ? <EyeIcon size="wide" aria-hidden="true" /> : value === "whenEmpty"
                       ? <EyeSlashIcon size="wide" weight="regular" aria-hidden="true" /> : <EyeClosedIcon size="wide" aria-hidden="true" />} />
@@ -255,7 +261,7 @@ export function PageLayoutSidebar({ layout, properties, selected, editing, onLay
             </PhoneSheet>
           ) : createPortal(
             <SidebarActionMenu button={visibilityButton} label={t("rowProperties:propertyVisibility")} width={200} backdropLabel={t("close")}
-              close={() => setVisibilityFor(null)} rows={(["always", "whenEmpty", "hidden"] as const).map((value) => ({
+              close={() => setVisibilityFor(null)} rows={choices.map((value) => ({
                 key: value, checked: visibilityOf(visibility) === value, label: label(value), run: () => choose(value),
               }))} />, document.body);
         })() : null}

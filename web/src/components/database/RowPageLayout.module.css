@@ -60,17 +60,17 @@
   width: max-content;
 }
 
+/* How wide each grows is its own (wikiBarWidth); a text of three or fewer
+   takes the line's rest, cut short, the line as wide as the column (Notion's,
+   measured 2026-11-30 in two tabs: 533 beside 83 and 84 in a 716 line). */
 .pinnedProperty {
   display: flex;
   flex: none;
   flex-direction: column;
   min-width: 80px;
-  max-width: 350px;
 }
-/* Beside a text value or more than three of them, each grows to 200; a text
-   one of three or fewer takes its whole line (Notion's, seen 2026-11-14). */
-.pinnedProperty[data-width="narrow"] { max-width: 200px; }
-.pinnedProperty[data-width="line"] { max-width: none; }
+.pinnedProperty[data-width="line"] { flex: 0 1 auto; }
+.pinned:has(> [data-width="line"]) { width: auto; }
 
 .pinnedLabel {
   display: flex;

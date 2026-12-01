@@ -1,4 +1,5 @@
 import type { ContentGraph, GraphBlock } from "@/contentGraph";
+import type { Page } from "@/types";
 import { showPageAhead } from "@/lib/pagesShownAhead";
 import type { EditorMoveContext } from "./editorRuntimeTypes";
 import { isPageBlock } from "./pageBlock";
@@ -41,14 +42,17 @@ export type PagesCarriedAhead = {
  * which the server answers as it holds them, moved or refused. Null when
  * they carry none or the list can't be shown here.
  */
-export function showPagesCarriedAhead(context: EditorMoveContext, pageIds: readonly string[], toPageId: string): PagesCarriedAhead | null {
+export function showPagesCarriedAhead(context: EditorMoveContext, pageIds: readonly string[], toPageId: string,
+  made: readonly Page[] = []): PagesCarriedAhead | null {
   if (!pageIds.length || !context.showPagesAhead) return null;
   let release = () => {};
   const until = new Promise<void>((resolve) => { release = resolve; });
   const to = context.pages.find((page) => page.id === toPageId);
   const last = context.pages.reduce((most, page) => page.parentId === toPageId ? Math.max(most, page.position) : most, 0);
+  // Those the move makes (`made`) are listed so till the server lists them (pagesShownAhead.ts).
   pageIds.forEach((pageId, index) => showPageAhead(pageId, {
     parentId: toPageId, position: last + 1 + index, ...(to ? { teamspaceId: to.teamspaceId } : {}), inTrash: false,
+    ...made.filter(({ id }) => id === pageId).map((page) => ({ page })).at(0),
   }, until));
   context.showPagesAhead();
   let ended = false;

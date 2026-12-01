@@ -1,6 +1,12 @@
 {
   "title": "导入",
   "close": "关闭导入",
+  "newPageQuestion": {
+    "title": "是否作为新页面导入？",
+    "body": "文件无法直接放入数据库页面，因此会作为新页面导入。",
+    "yes": "是，继续",
+    "here": "在此处导入"
+  },
   "navAria": "导入来源",
   "file": "文件",
   "notion": "Notion",
@@ -479,6 +485,10 @@
     "scanBlocks": "{{blocks}} 个区块",
     "scanContinues": "你可以关闭此窗口。Leafen 会继续读取 Notion；再次打开即可查看将要移动的内容。",
     "scanFailed": "读取 Notion 已停止。请检查连接并重新开始。",
+    "stopScan": "停止扫描",
+    "scanStopped": "你已停止扫描。",
+    "scanStoppedLead": "如果只想移动部分页面或数据库，请返回并选择它们：搜索可以找到任意层级的页面或数据库，扫描也只读取选中的内容。",
+    "scanStoppedAgent": "告诉你的代理要移动哪些页面或数据库：它会只带着这些重新开始，扫描也只读取这些。",
     "reading": "正在读取草稿…",
     "draftTitle": "按原样导入",
     "draftLead": "所有内容都将按 Notion 中的原样导入。请查看要移动的内容及其去向。",
@@ -693,12 +703,23 @@
     "findMore": "从其他工具移动的应用",
     "findFirst": "从 Obsidian 等工具迁移的应用",
     "scanning": "正在读取 {{name}} 数据包…",
+    "scanContinues": "你可以关闭此窗口。Leafen 会继续读取 {{name}} 数据包；再次打开即可查看要移动的内容。",
     "scanFailed": "读取数据包已中断。请在应用中重新发送。",
     "draftLead": "按 {{name}} 中的原样移动所有内容。请检查要移动的内容及其去向。",
     "filesSkipped_other": "{{count}} 个文件无法移动。",
     "phaseReading": "正在读取 {{name}}…",
     "phaseCopying_other": "正在从 {{name}} 复制 {{count}} 个文件",
     "phaseChangesLater": "上次完成的移动（{{time}}）中的内容都在这里；读取结束后，只会更改 {{name}} 中发生变化的内容。",
+    "phaseVerifying": "正在与 {{name}} 核对…",
+    "retryGoesOn": "重试会从这一步继续，之前的步骤不会再次从 {{name}} 读取。",
+    "canceledLead": "到目前为止创建的内容不会显示在工作空间中。再次导入会从头重新读取 {{name}}，并且不会重复创建已经移动的内容。",
+    "canceledAgainLead": "之前运行移动的内容会留在工作空间中。本次运行已与 {{name}} 匹配的页面和区块会保持它所做的更改，而它正在创建的页面不会显示。再次导入会从头重新读取 {{name}}，并且不会重复创建已经移动的内容。",
+    "stages": {
+      "read": "正在读取 {{name}}",
+      "rerun": "正在放置并移除 {{name}} 中已移动或删除的区块",
+      "verify": "正在与 {{name}} 核对",
+      "finish": "正在完成模板和各行历史记录"
+    },
     "failure": {
       "file": "无法复制来自 {{name}} 的文件。请重试；如果仍然失败，请排除该文件，然后从应用中重新发送。",
       "people": "将 {{name}} 的人员匹配到成员的操作已停止。请在设置 → 导入中再试一次。"

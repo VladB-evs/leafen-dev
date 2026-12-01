@@ -7,10 +7,12 @@
  * 2336 every such copy, in a row of boxes or a pseudo-element, a value
  * written inline or chosen by an attribute, stayed at the value first
  * drawn). Blink follows the parent (Chrome 157, the same page); its user
- * agent names Chrome, iOS's Chrome (CriOS) does not.
+ * agent names Chrome, a headless one's HeadlessChrome, iOS's Chrome (CriOS)
+ * not (headless, taken for WebKit, styled a whole table again each time a
+ * side peek's motion moved it).
  */
 const keepsInheritedCopies = typeof navigator !== "undefined" && /AppleWebKit\//u.test(navigator.userAgent)
-  && !/\b(?:Chrome|Chromium|Edg)\//u.test(navigator.userAgent);
+  && !/(?:Chrome|Chromium|Edg)\//u.test(navigator.userAgent);
 
 let turn = 0;
 

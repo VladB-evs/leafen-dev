@@ -166,22 +166,34 @@ export function createWorkspaceImportApi(request: JsonRequest) {
       { method: workspaceImportOperations.markdownAppend.method, body: JSON.stringify(input), signal },
       session,
     ),
-    /** The databases a CSV's rows can join, by title or on one page. */
-    csvMergeTargets: (
+    /**
+     * The databases a CSV's rows can join, by title or on one page. The
+     * server reads on past those the reader may not add rows to for a while
+     * (workspace_import_csv_merge_targets_read.go); an answer that found none
+     * yet but goes on is read on from where it stopped, so a list is never
+     * empty while there are more.
+     */
+    csvMergeTargets: async (
       session: Session,
       workspaceId: string,
       options: { query?: string; pageId?: string; cursor?: string; signal?: AbortSignal } = {},
     ) => {
-      const query = new URLSearchParams();
-      if (options.query) query.set("q", options.query);
-      if (options.pageId) query.set("pageId", options.pageId);
-      if (options.cursor) query.set("cursor", options.cursor);
       const path = workspaceImportOperations.csvMergeTargets.path.replace("{workspaceId}", encodeURIComponent(workspaceId));
-      return request<WorkspaceCSVMergeTargetList>(
-        `${path}${query.size ? `?${query}` : ""}`,
-        { method: workspaceImportOperations.csvMergeTargets.method, signal: options.signal },
-        session,
-      );
+      let cursor = options.cursor;
+      for (;;) {
+        const query = new URLSearchParams();
+        if (options.query) query.set("q", options.query);
+        if (options.pageId) query.set("pageId", options.pageId);
+        if (cursor) query.set("cursor", cursor);
+        const answer = await request<WorkspaceCSVMergeTargetList>(
+          `${path}${query.size ? `?${query}` : ""}`,
+          { method: workspaceImportOperations.csvMergeTargets.method, signal: options.signal },
+          session,
+        );
+        if (answer.items.length || !answer.nextCursor || answer.nextCursor === cursor) return answer;
+        options.signal?.throwIfAborted();
+        cursor = answer.nextCursor;
+      }
     },
     /** A database's properties a CSV's columns can fill, in their order. */
     csvMergeTarget: (

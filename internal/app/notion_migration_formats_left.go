@@ -17,8 +17,8 @@ import (
 // that came from Notion (the same; notionMigrationReportRowsSQL — a row made
 // in Leafen has no Notion look to match), each database template the run made (the same,
 // notion_migration_formats_left_templates.go), each database's page layout
-// and the title its block keeps of its own, each board's columns as set by hand (their order, hiding and colors), each
-// other view's groups as set by hand, each table's wrap, each form's title,
+// and the title its block keeps of its own, each board's columns as set by hand (their order, hiding, colors and counts), each
+// other view's groups as set by hand and their counts, each table's wrap, each form's title,
 // description, questions and who may answer, a form's checkbox labels, which
 // Leafen's form has no place for, each view's own default template (a view
 // of a database with templates, until a reading says it has none), and each
@@ -43,7 +43,7 @@ var notionMigrationFormatSettings = map[string][]string{
 	"database": {"page_layout", "own_title"},
 	"board":    {"group_order", "hidden_groups", "column_colors", "group_counts"},
 	// A view other than a board that groups its rows.
-	"groups":                        {"group_order", "hidden_groups"},
+	"groups":                        {"group_order", "hidden_groups", "group_counts"},
 	"wrap":                          {"wrap"},
 	"form":                          {"questions"},
 	notionMigrationViewTemplateLeft: {"default_template"},

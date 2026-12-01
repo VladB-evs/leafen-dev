@@ -9,12 +9,17 @@ import "strings"
 // "c", "```" is a to-do of code "c", not a to-do "```\nc" and empty code, and
 // "- a ```", "c", "```" an item "a" and code "c". A list item opening with a
 // fence that nothing in it closes is its words: "- ```", "c" is an item
-// "```\nc", where CommonMark reads code to the item's end. A fence opening a
-// block's words, closed, is code, as CommonMark reads it.
+// "```\nc", where CommonMark reads code to the item's end. So is a fence
+// nothing closes right under a paragraph's or a quote's words, in the quote
+// or under it unquoted (seen 2026-12-01 in two imports: "a", "```b" is a
+// paragraph "a\n```b" and "> a", "```b", "> " a quote "a\n```b", where
+// CommonMark reads code to the end of the page). A fence opening a block's
+// words, or under words with a line closing it, is code, as CommonMark reads
+// it.
 
 // workspaceImportMarkdownCodeSpanLines writes a line closing a run left open
 // four spaces further in, so it goes on the block's words, and escapes the
-// fence of a list item's code that nothing closes.
+// fence of code nothing closes in a list item's words or under words.
 func workspaceImportMarkdownCodeSpanLines(markdown string) string {
 	lines := strings.Split(markdown, "\n")
 	open := ""
@@ -47,7 +52,7 @@ func workspaceImportMarkdownCodeSpanLines(markdown string) string {
 			switch {
 			case closed:
 				index = end
-			case item:
+			case item || workspaceImportMarkdownUnderWords(lines, index):
 				lines[index] = prefix + body[:at] + `\` + body[at:]
 				open = workspaceImportMarkdownOpenRun(words[1:], "")
 			default:
@@ -127,4 +132,33 @@ func workspaceImportMarkdownOpenRun(words, open string) string {
 		return ""
 	}
 	return open
+}
+
+// workspaceImportMarkdownUnderWords tells a line right under a paragraph's or
+// a quote's words: the lines above it, back to a blank line, a heading or a
+// fence, are words, none of them a list item, a table, a rule or HTML, nor
+// indented code. A quoted line is under its quote's words only.
+func workspaceImportMarkdownUnderWords(lines []string, index int) bool {
+	prefix := workspaceImportMarkdownQuotePrefix(lines[index])
+	first := index
+	for above := index - 1; above >= 0; above-- {
+		marks := workspaceImportMarkdownQuotePrefix(lines[above])
+		body := lines[above][len(marks):]
+		trimmed := strings.TrimLeft(body, " \t")
+		if trimmed == "" || prefix != "" && marks != prefix {
+			break
+		}
+		if workspaceImportMarkdownListMarker.MatchString(body) || workspaceImportMarkdownOwnBlock.MatchString(body) {
+			return false
+		}
+		if workspaceImportMarkdownFence(trimmed) != "" || workspaceImportMarkdownHeadingOrQuote.MatchString(body) {
+			break
+		}
+		first = above
+	}
+	if first == index {
+		return false
+	}
+	body := lines[first][len(workspaceImportMarkdownQuotePrefix(lines[first])):]
+	return len(body)-len(strings.TrimLeft(body, " ")) <= 3
 }

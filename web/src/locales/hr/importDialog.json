@@ -1,6 +1,12 @@
 {
   "title": "Uvoz",
   "close": "Zatvori uvoz",
+  "newPageQuestion": {
+    "title": "Uvesti kao novu stranicu?",
+    "body": "Datoteke ne idu izravno na stranicu baze podataka, pa se uvoze kao nova stranica.",
+    "yes": "Da, nastavi",
+    "here": "Uvezi ovdje"
+  },
   "navAria": "Izvori uvoza",
   "file": "Datoteka",
   "notion": "Notion",
@@ -599,6 +605,10 @@
     "scanBlocks": "blokova: {{blocks}}",
     "scanContinues": "Možete zatvoriti ovaj prozor. Leafen nastavlja čitati Notion; otvorite ga ponovno da vidite što se prenosi.",
     "scanFailed": "Čitanje Notiona je zaustavljeno. Provjerite vezu i pokrenite ga ponovno.",
+    "stopScan": "Prekini skeniranje",
+    "scanStopped": "Zaustavili ste skeniranje.",
+    "scanStoppedLead": "Da biste premjestili samo neke stranice ili baze podataka, vratite se i odaberite ih: pretraživanje ih pronalazi koliko god duboko bile, a skeniranje čita samo njih.",
+    "scanStoppedAgent": "Recite svom agentu koje stranice ili baze podataka premjestiti: on ponovno kreće samo s njima, a skeniranje čita samo njih.",
     "reading": "Čitanje skice…",
     "draftTitle": "Uvoz kako jest",
     "draftLead": "Sve se uvozi onako kako je u Notionu. Provjerite što se prenosi i kamo ide.",
@@ -911,6 +921,7 @@
     "findMore": "Aplikacije za premještanje iz drugih alata",
     "findFirst": "Aplikacije za premještanje iz alata kao što je Obsidian",
     "scanning": "Čitanje paketa {{name}}…",
+    "scanContinues": "Možete zatvoriti ovaj prozor. Leafen nastavlja čitati {{name}} paket; otvorite ga ponovno da vidite što se premješta.",
     "scanFailed": "Čitanje paketa je prekinuto. Pošaljite ga ponovno iz aplikacije.",
     "draftLead": "Premješta sve kako je došlo iz {{name}}. Provjerite što se premješta i kamo ide.",
     "filesSkipped_one": "Nije premještena {{count}} datoteka.",
@@ -921,6 +932,16 @@
     "phaseCopying_few": "kopiranje {{count}} datoteke iz {{name}}",
     "phaseCopying_other": "kopiranje {{count}} datoteka iz {{name}}",
     "phaseChangesLater": "Sve iz posljednjeg dovršenog prijenosa ({{time}}) je ovdje; kad čitanje završi, mijenja se samo ono što se promijenilo u {{name}}.",
+    "phaseVerifying": "Provjerava se u odnosu na {{name}}…",
+    "retryGoesOn": "Ponovni pokušaj nastavlja se od ovog koraka, a ništa prije njega više se ne čita iz {{name}}.",
+    "canceledLead": "Ono što je dosad stvoreno ne prikazuje se u radnom prostoru. Ponovni uvoz ponovno čita {{name}} od početka i ne stvara dvaput ono što je već premješteno.",
+    "canceledAgainLead": "Ono što su prethodna pokretanja premjestila ostaje u radnom prostoru. Stranice i blokovi koje je ovo pokretanje već povezalo s {{name}} ostaju onakvi kakvima ih je promijenilo, a stranice koje je stvaralo ne prikazuju se. Ponovni uvoz ponovno čita {{name}} od početka i ne stvara dvaput ono što je već premješteno.",
+    "stages": {
+      "read": "čitanje {{name}}",
+      "rerun": "postavljanje i uklanjanje blokova premještenih ili izbrisanih u {{name}}",
+      "verify": "provjera prema {{name}}",
+      "finish": "dovršavanje predložaka i povijesti redaka"
+    },
     "failure": {
       "file": "Datoteku iz {{name}} nije bilo moguće kopirati. Pokušajte ponovno; ako i dalje ne uspijeva, izostavite datoteku i pošaljite ponovno iz aplikacije.",
       "people": "Uparivanje osoba iz {{name}} s članovima je prekinuto. Pokušajte ponovno u Postavkama → Uvoz."

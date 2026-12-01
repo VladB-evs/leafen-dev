@@ -349,6 +349,8 @@
     "unsaved": "Chưa lưu",
     "notSaved": "Không thể lưu",
     "notSavedNotice": "Không thể lưu tệp. Hãy thử lại.",
+    "printFailed": "Không thể in. Vui lòng thử lại.",
+    "downloadFailed": "Không thể tải tệp xuống. Vui lòng thử lại.",
     "savedAsHwpx": "Không thể ghi lại toàn bộ tệp HWP này, nên tệp đã được lưu dưới dạng HWPX.",
     "noEditor": "Không thể khởi động trình chỉnh sửa tại đây, nên tài liệu được hiển thị để đọc.",
     "touch": "Được hiển thị để đọc trước trên màn hình cảm ứng.",
@@ -363,10 +365,10 @@
       "item1": "Evernote — bản xuất ENEX của sổ ghi chép",
       "item2": "Logseq — thư mục graph, dưới dạng ZIP",
       "item3": "SiYuan — thư mục data hoặc bản xuất .sy.zip của sổ ghi chép",
-      "item4": "Công cụ Markdown — bản xuất Markdown của Bear, Joplin, Craft, Roam và các công cụ khác"
+      "item4": "Công cụ Markdown — kho lưu trữ Obsidian, hoặc bản xuất Markdown của Bear, Joplin, Craft, Roam và các công cụ khác"
     },
     "markdownPick": "Tải lên bản xuất Markdown (.zip)",
-    "markdownLead": "Xuất ghi chú của bạn dưới dạng Markdown (Bear: Xuất ghi chú › Markdown hoặc TextBundle; Joplin: Xuất › MD; Craft: Xuất › Markdown; Roam: Xuất tất cả › Markdown), nén thư mục thành ZIP rồi chọn tệp đó.",
+    "markdownLead": "Đối với kho lưu trữ Obsidian, hãy nén thư mục kho lưu trữ thành tệp ZIP rồi chọn tệp đó. Với các công cụ khác, hãy xuất ghi chú của bạn dưới dạng Markdown (Bear: Xuất ghi chú › Markdown hoặc TextBundle; Joplin: Xuất › MD; Craft: Xuất › Markdown; Roam: Xuất tất cả › Markdown), nén thư mục lại rồi chọn tệp đó.",
     "markdownReading": "Đang đọc ghi chú… {{done}} trên {{total}}",
     "markdownAgain": "Bản xuất này đã được chuyển đến đây trước đó: chỉ những gì thay đổi kể từ đó mới được nhập.",
     "noMarkdown": "Không có ghi chú Markdown (.md) nào trong tệp ZIP này.",
@@ -582,6 +584,7 @@
     "notSaved": "Không thể lưu",
     "notSavedNotice": "Không thể lưu tệp. Hãy thử lại.",
     "printFailed": "Không thể in",
+    "downloadFailed": "Không thể tải xuống",
     "openElsewhere": "Các tệp khác được mở từ trang của chúng: cửa sổ này chỉnh sửa tệp bạn đã mở tại đây.",
     "exportElsewhere": "Không thể xuất các định dạng khác từ đây. Hãy tải tệp xuống từ trang chứa tệp hoặc in tệp để giữ dưới dạng PDF."
   },

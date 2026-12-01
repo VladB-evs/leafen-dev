@@ -71,6 +71,7 @@ type leafenMCPNotionMigrationStartInput struct {
 type leafenMCPNotionMigrationScanInput struct {
 	WorkspaceID string `json:"workspace_id,omitempty" jsonschema:"Workspace of the migration; left out, the one holding migration_id of those this connection reaches"`
 	MigrationID string `json:"migration_id" jsonschema:"The migration leafen_notion_migration_start made"`
+	Stop        bool   `json:"stop,omitzero" jsonschema:"Only when the person asked to stop the scan: it ends, nothing is planned from it, and a move started with the pages and databases they want as roots reads only those"`
 }
 
 type leafenMCPNotionMigrationOutput struct {
@@ -119,7 +120,8 @@ func registerMCPNotionMigrationTools(server *mcp.Server, app core.App, readOnly 
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "leafen_notion_migration_scan", Title: "Scan a Notion migration's structure",
 		Description: "Reads the migration's Notion structure to the end however large: the page tree with block counts, each database's properties with the Leafen type each becomes, row counts (capped), three sample rows and whether Notion gives its views, and what cannot move. " +
-			"Leafen reads on by itself once asked; each call answers within about 25 seconds, at once when the scan ends, with how far it is. Call again while status is scanning, then read what it found with leafen_notion_migration_items. Bodies are counted, not returned.",
+			"Leafen reads on by itself once asked; each call answers within about 25 seconds, at once when the scan ends, with how far it is. Call again while status is scanning, then read what it found with leafen_notion_migration_items. Bodies are counted, not returned. " +
+			"stop true stops it, as Leafen's import screen can.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input leafenMCPNotionMigrationScanInput) (*mcp.CallToolResult, leafenMCPNotionMigrationOutput, error) {
 		return scanMCPNotionMigration(ctx, app, input)
 	})
@@ -390,7 +392,8 @@ func listMCPNotionMigrationSources(
 		reason := notionProviderFailureReason(err, client.admission.askedToWaitSince(connection.ID, started))
 		return nil, leafenMCPNotionMigrationSourcesOutput{}, fmt.Errorf("%w: %s", errMCPToolFailed, reason)
 	}
-	next := "These are what the connection reaches at the top, the pages the person gave it in Notion: leafen_notion_migration_start takes all of them, and the one confirmation later names what moves; a query finds a page or database the person named deeper down."
+	next := "These are what the connection reaches at the top, the pages the person gave it in Notion: leafen_notion_migration_start takes all of them, and the one confirmation later names what moves. " +
+		"When the person named only some pages or databases, those are the roots instead, which a query finds at any depth: the scan reads only them, and the page above them doesn't come, nor its body."
 	if strings.TrimSpace(input.Query) != "" || input.Cursor != "" {
 		next = "These match the query at any depth. Start leafen_notion_migration_start with the ones the person named."
 	}
@@ -425,7 +428,7 @@ func startMCPNotionMigration(
 	link := notionMigrationLiveLink(app, authority, workspace.WorkspaceID)
 	language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
 	next := notionMigrationWithStageLine(notionMigrationStartedNext, language, notionMigrationStatusStage(migration, nil))
-	return nil, leafenMCPNotionMigrationOutput{Migration: migration, Link: link, Next: notionMigrationNamesLink(next, link),
+	return nil, leafenMCPNotionMigrationOutput{Migration: notionMigrationAnswered(migration), Link: link, Next: notionMigrationNamesLink(next, link),
 		StageLine: notionMigrationStageLineIn(language, migration, nil, link, 0)}, nil
 }
 
@@ -437,11 +440,16 @@ func scanMCPNotionMigration(
 		return nil, leafenMCPNotionMigrationOutput{}, err
 	}
 	// It reads on on the server and answers within longJobCallMost
-	// (notion_migration_scan_on.go).
-	migration, err := scanNotionMigrationOn(ctx, app, authority.owner(), workspace.WorkspaceID, input.MigrationID,
-		func(connectionID, token string) notionProviderClient {
-			return notionSourceClient(app, connectionID, token)
-		})
+	// (notion_migration_scan_on.go), or stops (notion_migration_scan_stop.go).
+	var migration notionMigration
+	if input.Stop {
+		migration, err = stopNotionMigrationScan(app, authority.owner(), workspace.WorkspaceID, input.MigrationID)
+	} else {
+		migration, err = scanNotionMigrationOn(ctx, app, authority.owner(), workspace.WorkspaceID, input.MigrationID,
+			func(connectionID, token string) notionProviderClient {
+				return notionSourceClient(app, connectionID, token)
+			})
+	}
 	if err != nil {
 		return nil, leafenMCPNotionMigrationOutput{}, mcpInvalid("the scan didn't go on: check migration_id, and that its Notion connection still works (leafen_notion_migration_sources)")
 	}

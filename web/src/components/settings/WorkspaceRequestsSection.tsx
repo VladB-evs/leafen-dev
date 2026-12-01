@@ -21,6 +21,9 @@ import { useAccessRevision } from "@/lib/workspaceChangeCheck";
 import { listedPageNameKind } from "../../lib/pageTitle";
 import { usePageNames } from "@/lib/pageNames";
 import { useProductPages } from "@/components/product/productPagesContext";
+import { TopBarSharePermissionPicker } from "@/components/page/TopBarSharePermissionPicker";
+import { accessRequestApprovalRole } from "@/lib/accessRequestApproval";
+import type { PublicMutationRole } from "@/publicMutationWire.generated";
 
 type RequestsTab = "all" | "controls";
 
@@ -140,12 +143,17 @@ export function WorkspaceRequestsSection({ session, workspace, controls, onOpenA
     if (workspaceId === workspace.id) void load();
   }), [load, workspace.id]);
 
+  // A page's request approves with the role its row shows, as its inbox row does (accessRequestApprovalRole).
+  const [roles, setRoles] = useState<Record<string, PublicMutationRole>>({});
+  const approvalRole = (request: AccessRequest) => roles[request.id] ?? accessRequestApprovalRole(request);
+
   async function decide(request: AccessRequest, approve: boolean) {
     if (busy) return;
     setBusy(request.id);
     setError("");
     try {
-      await api.decideAccessRequest(session, request.id, approve);
+      await api.decideAccessRequest(session, request.id, approve,
+        approve && request.kind === "page" ? approvalRole(request) : undefined);
     } catch (failure) {
       if (!(failure instanceof LeafenApiError && failure.code === accessRequestErrorCodes.decided)) {
         setError(settingsErrorMessage(failure, t("requestDecideFailed")));
@@ -182,6 +190,12 @@ export function WorkspaceRequestsSection({ session, workspace, controls, onOpenA
         <span className={styles.badge}>{t("requestMine")}</span>
       ) : (
         <span className={styles.actions}>
+          {request.kind === "page" ? (
+            <span data-access-request-role={approvalRole(request)}>
+              <TopBarSharePermissionPicker value={approvalRole(request)} disabled={Boolean(busy)}
+                onChange={(next) => { if (next !== "none") setRoles((current) => ({ ...current, [request.id]: next })); }} />
+            </span>
+          ) : null}
           <button type="button" className={settingsStyles.primaryButton} disabled={Boolean(busy)}
             data-request-approve onClick={() => void decide(request, true)}>{t("requestApprove")}</button>
           <button type="button" className={settingsStyles.secondaryButton} disabled={Boolean(busy)}

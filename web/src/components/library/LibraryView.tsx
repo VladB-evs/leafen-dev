@@ -73,7 +73,8 @@ import { lastLibraryView, rememberLibraryView } from "./libraryViewOrder";
 import panelStyles from "./LibraryPanel.module.css";
 import styles from "./LibraryView.module.css";
 import { pageMapOf } from "@/lib/pageIndex";
-import { afterNextPaint } from "@/lib/afterPress"; import { addFailedNotice } from "@/components/sidebar/addFailedNotice";
+import { afterNextPaint } from "@/lib/afterPress";
+import { addFailedNotice } from "@/components/sidebar/addFailedNotice";
 
 /** The view "보기 편집" opened, whose settings open once it is drawn (each view is its own route). */
 let settingsCarried: LibraryViewId | null = null;

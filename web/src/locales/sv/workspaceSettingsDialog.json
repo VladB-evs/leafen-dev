@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "Kvarhållande av begärandelogg ändrat (dagar)",
   "auditRequestLogSuccessfulUpdate": "Lyckade begäranden i begärandeloggen har ändrats",
   "auditReadLogUpdate": "Läslogg aktiverad eller inaktiverad",
+  "auditBackupsUpdate": "Schemalagda säkerhetskopior har slagits på eller av",
+  "auditBackupPlaceUpdate": "Säkerhetskopieringsplatsen har ändrats",
+  "auditBackupScheduleUpdate": "Säkerhetskopieringsschemat har ändrats (intervall · antal som sparas)",
+  "auditBackupPasswordUpdate": "Säkerhetskopieringens lösenord har angetts eller tagits bort",
   "auditSignInReturnUpdate": "Inloggningens omdirigerings-URI ändrad",
   "auditGitInstall": "git-installation för Git-servern",
   "auditDetailChange": "Ändrat: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "Det nya namnet har inte sparats än. Vill du spara det?",
   "workspaceNameLeaveSave": "Ja",
   "workspaceNameLeaveDiscard": "Nej",
+  "workspaceUrlLeave": "Den nya webbadressen för arbetsytan har inte sparats än. Vill du spara den?",
   "workspaceNameHint_one": "Ett arbetsytenamn får innehålla högst {{count}} tecken.",
   "workspaceNameHint_other": "Ett arbetsytenamn får innehålla högst {{count}} tecken.",
   "workspaceIconHint": "Använd en bild eller en emoji. Den visas i sidofältet och i aviseringar.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} eller fler begäranden om att installera appar",
   "requestsAppRowMore_other": "{{count}} eller fler begäranden om att installera appar",
   "requestsAppRowDescription": "Serverns administratörer granskar och installerar dem i Server → Appar.",
-  "requestPage_view": "{{name}} begärde visningsåtkomst till ”{{page}}”",
+  "requestPage_view": "{{name}} begärde åtkomst till ”{{page}}”",
   "requestPage_comment": "{{name}} begärde kommentarsåtkomst till ”{{page}}”",
   "requestPage_edit": "{{name}} begärde redigeringsåtkomst till ”{{page}}”",
   "requestPage_full_access": "{{name}} begärde full åtkomst till ”{{page}}”",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "Arbetsytans inställningar har ändrats"
       },
+      "invite_link": {
+        "enable": "Inbjudningslänken har slagits på",
+        "disable": "Inbjudningslänken har slagits av",
+        "reset": "Inbjudningslänken har ersatts med en ny"
+      },
       "connection_policies": {
         "update": "Anslutningspolicyer har ändrats"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "Personlig åtkomsttoken har återkallats"
     },
     "connection": {
+      "create": "Anslutningen har lagts till",
       "disconnect": "Anslutning borttagen",
       "request": "Ändring via en anslutning"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "Tar du bort ditt konto från den här arbetsytan förlorar du åtkomsten till dess innehåll, även dina egna sidor.",
   "memberLeaveConfirm": "Vill du lämna den här arbetsytan?",
   "memberLeaveDetail": "Du förlorar åtkomsten till arbetsytans sidor. Sidor som delas direkt med dig förblir delade, som gäst.",
+  "guestLeaveDetail": "Alla sidor i den här arbetsytan som har delats med dig kommer inte längre att delas med dig.",
   "memberLeaveManaged": "Din organisation hanterar vilka som är med i den här arbetsytan. Be en administratör att ta bort dig.",
   "memberLeaveAction": "Ta bort",
   "memberOwnerStays": "En arbetsyta har en ägare, så du kan inte avgå eller lämna den ännu.",

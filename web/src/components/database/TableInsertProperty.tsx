@@ -1,5 +1,5 @@
 import type { PropertyType } from "@/lib/types";
-import type { UniqueIdSource } from "@/lib/databaseUniqueIdState";
+import type { NewPropertySource } from "./tableAddPropertyModel";
 import { TableNewPropertyBox } from "./TableAddProperty";
 
 // A column menu's "insert left" and "insert right", as Notion's (seen
@@ -17,7 +17,7 @@ export function TableInsertProperty({ anchor, omit, idSource, onAdd, onClose }: 
   /** The column's edge the new one goes at, the header's top and what opened it. */
   anchor: { left: number; top: number; trigger: HTMLElement };
   omit?: readonly PropertyType[];
-  idSource?: UniqueIdSource;
+  idSource?: NewPropertySource;
   onAdd(type: PropertyType, typedName: string, icon?: string): void;
   onClose(): void;
 }) {

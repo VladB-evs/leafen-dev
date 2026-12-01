@@ -163,7 +163,7 @@ func notionViewScopeProperties(app core.App, dataSourceID, pageID string) ([]not
 		options, groups := notionViewPropertyOptions(nativeType, row.Config)
 		rolledType, rolledOptions := notionViewRolledType(app, nativeType, row.Config)
 		properties = append(properties, notionViewProperty{
-			ID: row.ID, Name: row.Name, NativeType: nativeType,
+			ID: row.ID, Name: row.Name, NativeType: nativeType, VerificationOwner: databaseViewRawConfigOwner(nativeType, row.Config),
 			OfficialType: notionDatabaseRowPageOfficialPropertyType(nativeType),
 			RolledType:   rolledType, RolledOptions: rolledOptions,
 			RollupResult: notionViewRollupResult(nativeType, row.Config),

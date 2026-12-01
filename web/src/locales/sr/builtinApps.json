@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Алатница за увоз",
-    "description": "Премешта просторе и белешке из других алата у Leafen кроз план и извештај миграције: Конфлуенс, Еверноут, Логсек, Сијуан и Markdown извоз.",
+    "description": "Премешта просторе и белешке из других алата у Leafen кроз план и извештај миграције: Confluence, Evernote, Logseq, SiYuan, Obsidian трезори и Markdown извоз.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Markdown алати",
-          "description": "Markdown извоз из апликација Бер, Џоплин, Крафт или Роум"
+          "description": "Obsidian трезор или Markdown извоз из Bear, Joplin, Craft или Roam"
         }
       }
     },

@@ -1,7 +1,6 @@
 package app
 
 import (
-	"encoding/json"
 	"strconv"
 	"strings"
 )
@@ -85,8 +84,9 @@ func applyNotionMarkdownUpdates(
 	}
 	lines := make([]string, len(missed))
 	for at, index := range missed {
-		quoted, _ := json.Marshal(updates[index].OldString)
-		lines[at] = "- index " + strconv.Itoa(index) + ": " + string(quoted)
+		// Quoted as the answer's JSON is written, its <, > and & as given.
+		quoted, _ := mcpFetchJSON(updates[index].OldString)
+		lines[at] = "- index " + strconv.Itoa(index) + ": " + quoted
 	}
 	return "", nil, pageMarkdownMatchError{
 		message: "Nothing in the page matches " + strconv.Itoa(len(missed)) + " content updates:\n" + strings.Join(lines, "\n") +

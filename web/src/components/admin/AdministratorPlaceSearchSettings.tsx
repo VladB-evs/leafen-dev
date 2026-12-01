@@ -26,9 +26,23 @@ export function AdministratorPlaceSearchSettings({value,status,busy,onChange}:{
      </AppSelect>
     </SettingRow>
     {value.provider?<>
-     <SettingField title={t("placeSearch.endpoint")} description={t("placeSearch.manual")}><input type="password" autoComplete="off" value={value.endpoint} disabled={disabled} placeholder={status.configured?t("placeSearch.keepStored"):""} onChange={event=>onChange({endpoint:event.target.value})}/></SettingField>
-     {value.provider==="kakao"||value.provider==="naver"?<SettingField title={t("placeSearch.apiKey")}><input type="password" autoComplete="new-password" value={value.apiKey} disabled={disabled} placeholder={status.configured?t("placeSearch.keepStored"):""} onChange={event=>onChange({apiKey:event.target.value})}/></SettingField>:null}
-     {value.provider==="naver"?<SettingField title={t("placeSearch.apiKeyId")}><input type="password" autoComplete="off" value={value.apiKeyId} disabled={disabled} placeholder={status.configured?t("placeSearch.keepStored"):""} onChange={event=>onChange({apiKeyId:event.target.value})}/></SettingField>:null}
+     <SettingField title={t("placeSearch.endpoint")} description={t("placeSearch.manual")}>
+     <input type="password" autoComplete="off" value={value.endpoint} disabled={disabled}
+       placeholder={status.configured?t("placeSearch.keepStored"):""} onChange={event=>onChange({endpoint:event.target.value})}/>
+     </SettingField>
+     {value.provider==="kakao"||value.provider==="naver"?
+       <SettingField title={t("placeSearch.apiKey")}>
+       <input type="password" autoComplete="new-password" value={value.apiKey} disabled={disabled}
+         placeholder={status.configured?t("placeSearch.keepStored"):""} onChange={event=>onChange({apiKey:event.target.value})}/>
+       </SettingField>:
+       null}
+     {value.provider==="naver"?
+       <SettingField title={t("placeSearch.apiKeyId")}>
+       <input type="password" autoComplete="off" value={value.apiKeyId} disabled={disabled}
+         placeholder={status.configured?t("placeSearch.keepStored"):""}
+         onChange={event=>onChange({apiKeyId:event.target.value})}/>
+       </SettingField>:
+       null}
     </>:null}
    </>:null}
    {status.configured&&!fixed?<SettingSwitch title={t("placeSearch.clear")} on={value.clearConfig} disabled={disabled}

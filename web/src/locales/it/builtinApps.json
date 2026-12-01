@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Strumenti di importazione",
-    "description": "Sposta spazi e appunti da altri strumenti in Leafen con il piano e il report della migrazione: esportazioni Confluence, Evernote, Logseq, SiYuan e Markdown.",
+    "description": "Sposta spazi e note da altri strumenti in Leafen tramite il piano e il report della migrazione: Confluence, Evernote, Logseq, SiYuan, vault Obsidian ed esportazioni Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Strumenti Markdown",
-          "description": "Esportazione Markdown da Bear, Joplin, Craft o Roam"
+          "description": "Un vault Obsidian o l’esportazione Markdown di Bear, Joplin, Craft o Roam"
         }
       }
     },

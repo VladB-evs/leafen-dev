@@ -89,7 +89,11 @@ function PreviewBlock({ block, number, workspaceId, card }: { block: PreviewLine
       return line(styles.listItem, <><span className={styles.marker} aria-hidden="true">
         {block.type === "numbered_list_item" ? `${number}.` : ["•", "◦", "▪"][block.depth % 3]}</span><span>{text}</span></>);
     case "to_do":
-      return line(styles.todo, <><span className={styles.box} data-checked={block.checked === true} aria-hidden="true" /><span className={styles.todoText} data-checked={block.checked === true}>{text}</span></>);
+      return line(styles.todo,
+        <>
+          <span className={styles.box} data-checked={block.checked === true} aria-hidden="true" />
+          <span className={styles.todoText} data-checked={block.checked === true}>{text}</span>
+        </>);
     case "toggle":
       return line(styles.toggle, <><span className={styles.caret} aria-hidden="true">
         <svg viewBox="0 0 10 10" width="10" height="10"><path d="M3 1.5 7.5 5 3 8.5Z" fill="currentColor" /></svg>

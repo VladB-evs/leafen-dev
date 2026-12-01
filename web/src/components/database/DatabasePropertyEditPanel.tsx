@@ -160,7 +160,7 @@ export function DatabasePropertyEditPanel({ property, editing, focusName = false
         void confirmPropertyDeletion({
           property: { id: property.id, type: property.type, dataSourceId: dataSource.id, config: property.config },
           database: plainTitleOf(dataSource) || inlineDatabasePlaceholderTitle(),
-          relatedDatabase: (id) => dataSources.find((source) => source.id === id)?.title ?? pagesById?.[id]?.title,
+          relatedDatabase: (id) => dataSources.find((source) => source.id === id)?.title ?? pagesById?.[id]?.title, properties,
         }).then((confirmed) => { if (!confirmed) return; onDeleteProperty(propertyId); onClose(); });
       } : undefined} />
   );

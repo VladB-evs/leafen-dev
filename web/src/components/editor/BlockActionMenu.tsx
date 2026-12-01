@@ -141,7 +141,8 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
   const languageRef = useRef<HTMLButtonElement>(null), languageMenuRef = useRef<HTMLDivElement>(null);
   const languages = useNativeSubmenu({ triggerKey: "language", rootTrigger: picker.rootTrigger, parentMenuRef: menuRef, submenuRef: languageMenuRef, triggerRef: languageRef });
   const submenus = { turn, color, direction: textDirection, more, duplicate: duplicates, align: alignMenu, openWith, listFormat: listFormats, language: languages };
-  const triggerRefs = { turn: turnRef, color: colorRef, direction: directionRef, more: moreRef, duplicate: duplicateRef, align: alignRef, openWith: openWithRef, listFormat: listFormatRef, language: languageRef };
+  const triggerRefs = { turn: turnRef, color: colorRef, direction: directionRef, more: moreRef, duplicate: duplicateRef,
+    align: alignRef, openWith: openWithRef, listFormat: listFormatRef, language: languageRef };
   // A submenu its row's press opened takes the keys at its first row, unringed till a key moves; the keys' opening
   // rings it at once (Notion's, seen 2026-11-11: "전환" pressed, "텍스트" only greyed).
   const [pressedOpen, setPressedOpen] = useState<BlockSubmenu | null>(null);

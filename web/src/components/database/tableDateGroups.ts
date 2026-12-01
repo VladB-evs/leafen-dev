@@ -1,6 +1,6 @@
 import { i18next } from "@/i18n";
 import { differenceInCalendarDays } from "@/lib/calendarDay";
-import { activeDateLocale } from "@/lib/i18n";
+import { activeDateLocale, isKoreanLocale } from "@/lib/i18n";
 import { addDays, dateKey, shiftDateValueBy, shownDate } from "./dateUtils";
 import type { TableDateGrouping, TableGroupDescriptor } from "./tableGrouping";
 
@@ -14,6 +14,27 @@ function formatDay(date: Date, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat(activeDateLocale(), options).format(date);
 }
 
+/**
+ * A week by its first and last days, its month and year written once where
+ * the two share them and with no commas: "2026년 11월 22일 ~ 28일",
+ * "2026년 11월 29일 ~ 12월 5일", "2026년 12월 27일 ~ 2027년 1월 2일";
+ * "Nov 22 – 28 2026", "Nov 29 – Dec 5 2026", "Dec 27 2026 – Jan 2 2027"
+ * (Notion's group names and chart axis, seen 2026-11-12 and twice
+ * 2026-11-30 in Chrome). Korean puts one space each side of "~" whether the
+ * browser's range puts them there or not (Chrome writes "29일~12월 5일"
+ * across two months).
+ */
+export function weekRangeLabel(first: Date, last: Date) {
+  const range = new Intl.DateTimeFormat(activeDateLocale(), { year: "numeric", month: "short", day: "numeric" })
+    .formatRange(first, last).replace(/,/gu, "");
+  return isKoreanLocale() ? range.replace(/\s*~\s*/u, " ~ ") : range;
+}
+
+/** A month by its short name and year, "2026년 11월", "Nov 2026" (Notion's group names, as its chart axis). */
+function monthLabel(start: Date) {
+  return formatDay(start, { year: "numeric", month: "short" });
+}
+
 /** The group a day falls in by a view's date grouping: by how far it is from today ("2026년 9월" past the thirtieth day either way), or by its day, week, month or year. */
 export function dateGroup(date: Date, grouping: TableDateGrouping, startDayOfWeek: number, today: Date): TableGroupDescriptor {
   if (grouping === "relative") {
@@ -21,7 +42,7 @@ export function dateGroup(date: Date, grouping: TableDateGrouping, startDayOfWee
     if (Math.abs(days) > 30) {
       const start = new Date(date.getFullYear(), date.getMonth(), 1);
       const month = start.getFullYear() * 12 + start.getMonth();
-      return { key: `relative:month:${start.getFullYear()}-${start.getMonth()}`, label: formatDay(start, { year: "numeric", month: "long" }),
+      return { key: `relative:month:${start.getFullYear()}-${start.getMonth()}`, label: monthLabel(start),
         rank: days < 0 ? -1_000_000 + month : 1_000_000 + month };
     }
     const [key, , , rank] = RELATIVE.find(([, from, to]) => days >= from && days <= to)!;
@@ -35,15 +56,16 @@ export function dateGroup(date: Date, grouping: TableDateGrouping, startDayOfWee
     start.setDate(date.getDate() - ((date.getDay() - startDayOfWeek + 7) % 7));
     const end = new Date(start);
     end.setDate(start.getDate() + 6);
-    const format = new Intl.DateTimeFormat(activeDateLocale(), { year: "numeric", month: "short", day: "numeric" });
-    return { key: `week:${start.toDateString()}`, label: format.formatRange(start, end), rank: start.getTime() };
+    return { key: `week:${start.toDateString()}`, label: weekRangeLabel(start, end), rank: start.getTime() };
   }
   if (grouping === "month") {
     const start = new Date(date.getFullYear(), date.getMonth(), 1);
-    return { key: `month:${start.getFullYear()}-${start.getMonth()}`, label: formatDay(start, { year: "numeric", month: "long" }), rank: start.getTime() };
+    return { key: `month:${start.getFullYear()}-${start.getMonth()}`, label: monthLabel(start), rank: start.getTime() };
   }
+  // A year by its number alone, "2026", in every language (Notion's, seen
+  // twice 2026-11-30 in Chrome on a Korean screen, as its chart axis).
   const start = new Date(date.getFullYear(), 0, 1);
-  return { key: `year:${start.getFullYear()}`, label: formatDay(start, { year: "numeric" }), rank: start.getTime() };
+  return { key: `year:${start.getFullYear()}`, label: String(start.getFullYear()), rank: start.getTime() };
 }
 
 /** The first and last day a date group (dateGroup's key) holds, today being `today`; null for another key. */

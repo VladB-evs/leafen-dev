@@ -298,7 +298,14 @@ function FavoriteRowPage({ page, template, href, link, person, session, sharedFa
       {renameAt ? (
         <PageRenamePopover page={page} title={page.title} titleSpans={page.titleSpans} untitled={pageNames.title({ ...page, title: "" })} at={renameAt}
           kept={titleKept} onTitleChange={rename} onTitleShown={showName}
-          onClose={() => { if (renamePressed.current) focusRowAfterRename(rowRef.current); setRenameAt(null); renameSteps.current?.close(); renameSteps.current = null; rowShowing.current?.end(); rowShowing.current = null; }} />
+          onClose={() => {
+            if (renamePressed.current) focusRowAfterRename(rowRef.current);
+            setRenameAt(null);
+            renameSteps.current?.close();
+            renameSteps.current = null;
+            rowShowing.current?.end();
+            rowShowing.current = null;
+          }} />
       ) : null}
       {expanded ? (
         <div role="group" aria-label={t("pageTreeItem:subpages", { title })}>

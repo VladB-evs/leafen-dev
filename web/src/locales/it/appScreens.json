@@ -371,6 +371,8 @@
     "unsaved": "Non ancora salvato",
     "notSaved": "Impossibile salvare",
     "notSavedNotice": "Impossibile salvare il file. Riprova.",
+    "printFailed": "Impossibile stampare. Riprova.",
+    "downloadFailed": "Impossibile scaricare il file. Riprova.",
     "savedAsHwpx": "Non è stato possibile riscrivere questo HWP per intero, quindi è stato salvato come HWPX.",
     "noEditor": "Non è stato possibile avviare l'editor qui, quindi il documento viene mostrato in sola lettura.",
     "touch": "Su uno schermo touch viene inizialmente mostrato in sola lettura.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — esportazioni ENEX dei taccuini",
       "item2": "Logseq — una cartella del grafo, in formato ZIP",
       "item3": "SiYuan — la cartella data o l'esportazione .sy.zip di un taccuino",
-      "item4": "Strumenti Markdown — esportazioni Markdown di Bear, Joplin, Craft, Roam e altri"
+      "item4": "Strumenti Markdown — un vault Obsidian, oppure le esportazioni Markdown di Bear, Joplin, Craft, Roam e altri"
     },
     "markdownPick": "Carica un'esportazione Markdown (.zip)",
-    "markdownLead": "Esporta le note in Markdown (Bear: Esporta note › Markdown o TextBundle; Joplin: Esporta › MD; Craft: Esporta › Markdown; Roam: Esporta tutto › Markdown), comprimi la cartella in un file ZIP e selezionala.",
+    "markdownLead": "Per un vault Obsidian, comprimi la cartella del vault in un file ZIP e selezionala. Per gli altri strumenti, esporta le note in Markdown (Bear: Esporta note › Markdown o TextBundle; Joplin: Esporta › MD; Craft: Esporta › Markdown; Roam: Esporta tutto › Markdown), comprimi la cartella in un file ZIP e selezionala.",
     "markdownReading": "Lettura delle note in corso… {{done}} di {{total}}",
     "markdownAgain": "Questa esportazione è già stata spostata qui in precedenza: viene importato solo ciò che è cambiato da allora.",
     "noMarkdown": "Nessuna nota Markdown (.md) in questo ZIP.",
@@ -626,6 +628,7 @@
     "notSaved": "Impossibile salvare",
     "notSavedNotice": "Impossibile salvare il file. Riprova.",
     "printFailed": "Impossibile stampare",
+    "downloadFailed": "Impossibile scaricare",
     "openElsewhere": "Gli altri file si aprono dalle loro pagine: questa finestra modifica solo il file aperto qui.",
     "exportElsewhere": "Non è possibile esportare altri formati da qui. Scarica il file dalla sua pagina oppure stampalo per conservarlo in PDF."
   },

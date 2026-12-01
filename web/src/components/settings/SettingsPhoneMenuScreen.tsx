@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow } from "@/components/shell/PhoneSheet";
 import type { SidebarMenuRow } from "@/components/sidebar/SidebarActionMenu";
 import { CheckIcon } from "@/icons/leafen";
+import styles from "./WorkspaceMemberRoleMenu.module.css";
 
 /**
  * A settings menu on a phone, in the shape of the members' role choice
@@ -13,6 +14,8 @@ import { CheckIcon } from "@/icons/leafen";
  * menus take this one's shape rather than a menu under the button. It
  * takes the computer menu's rows (SidebarActionMenu); a row set apart there
  * starts a group of its own, and a row closes the screen before it runs.
+ * A row that opens a further screen (`next`) ends in "›" and shows what is
+ * chosen there, not a tick; a row's `note` is a small grey tag after its name.
  */
 export function SettingsPhoneMenuScreen({ title, label, rows, current, close, data }: {
   title: string;
@@ -37,9 +40,10 @@ export function SettingsPhoneMenuScreen({ title, label, rows, current, close, da
           {group.map((row) => {
             const ticked = row.checked === true || (current !== undefined && row.key === current);
             return (
-              <PhoneSheetRow key={row.key} more={false} label={row.label} icon={row.icon} description={row.description}
+              <PhoneSheetRow key={row.key} more={Boolean(row.next)} icon={row.icon} description={row.description}
+                label={row.note ? <span className={styles.noted}>{row.label}<span className={styles.note}>{row.note}</span></span> : row.label}
                 danger={row.danger} disabled={row.disabled || !row.run} data={row.data as Record<`data-${string}`, string> | undefined}
-                value={ticked ? <CheckIcon size="regular" aria-hidden="true" /> : row.value}
+                value={ticked && !row.next ? <CheckIcon size="regular" aria-hidden="true" /> : row.value}
                 onPress={() => { close(); row.run?.(); }} />
             );
           })}

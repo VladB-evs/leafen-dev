@@ -6,7 +6,7 @@ Leafen itself is.
 
 | Part | Where | What it is |
 |---|---|---|
-| Screen module | `dist/index.js` (source `src/index.ts`) | The channel from an app's screen to Leafen |
+| Screen module | `dist/index.js` (source `src/index.ts`, its types in `src/types.ts`) | The channel from an app's screen to Leafen |
 | Manifest types | `dist/manifest.d.ts` (source `src/manifest.ts`) | The shape of `leafen-app.json` in TypeScript |
 | Manifest schema | `schema/leafen-app.schema.json` | JSON Schema of `leafen-app.json` |
 | Go worker helper | `go/leafen` (module `leafen.org/leafen/sdk/app/go`) | Inputs, outputs and Leafen's host functions for a Go worker |

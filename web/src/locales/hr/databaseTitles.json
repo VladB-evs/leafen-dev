@@ -1,5 +1,8 @@
 {
   "inlineDatabasePlaceholder": "Nova baza podataka",
   "sourcesAnd": " i ",
+  "sourcesMore_one": "{{names}} i još {{count}}",
+  "sourcesMore_few": "{{names}} i još {{count}}",
+  "sourcesMore_other": "{{names}} i još {{count}}",
   "dashboardTitle": "Nova nadzorna ploča"
 }

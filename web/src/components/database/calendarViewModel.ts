@@ -38,6 +38,15 @@ export function calendarShownMonth(anchor: Date, weekStart: 0 | 1): Date {
   return new Date(end.getFullYear(), end.getMonth(), 1);
 }
 
+/**
+ * The month a week's days are told is shown: the shown month where the week
+ * holds one of its days, else a mark no day matches (all its days outside),
+ * so a week far from it is not drawn again as the head's month changes.
+ */
+export function weekShownMonth(days: readonly Date[], shownMonth: string | null) {
+  return shownMonth === null || days.some((day) => `${day.getFullYear()}-${day.getMonth()}` === shownMonth) ? shownMonth : "";
+}
+
 /** Where ‹ and › take a calendar: a week on, or the 1st of the month before or after the one it shows. */
 export function calendarAnchorMoved(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1, delta: number) {
   return layout === "week" ? civilDays(anchor, delta * 7) : civilMonths(calendarShownMonth(anchor, weekStart), delta);

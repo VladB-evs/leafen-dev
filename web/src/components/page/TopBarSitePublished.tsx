@@ -89,7 +89,8 @@ function SiteAddressPath({ prefix, page, disabled, addressError, onSave, onEditi
  * and "소셜 미디어로 공유 ›"; then "게시 취소", which asks nothing, and
  * "사이트 보기", side by side in halves.
  */
-export function TopBarSitePublished({ siteLink, copied, busy, disabled, allowIndexing, allowDuplicate, addressError, onAddressChange, onCopy, onStyle, onIndexing, onDuplicateChange, onEmbed, onSocial, onManage, onUnpublish }: {
+export function TopBarSitePublished({ siteLink, copied, busy, disabled, allowIndexing, allowDuplicate, addressError,
+  onAddressChange, onCopy, onStyle, onIndexing, onDuplicateChange, onEmbed, onSocial, onManage, onUnpublish }: {
   siteLink: string;
   /** Why the path typed in the address row didn't take: another site has it, or any other refusal. */
   addressError: string;

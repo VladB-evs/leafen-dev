@@ -53,7 +53,8 @@ export type ChartAxisNames = { x: string; y: string };
  * drawn. A group hovered anywhere in its slot has the slot banded and its tip
  * over it; clicked, its rows open (Notion's, seen 2026-11-11).
  */
-export function ChartCartesian({ data, kind, settings, height, width: fixedWidth, formatTick, formatCategoryTick = String, includeZero, counts = false, wholeSteps = false, percentFormat = false, axisNames, ariaLabel, lineTheme, onOpen }: {
+export function ChartCartesian({ data, kind, settings, height, width: fixedWidth, formatTick, formatCategoryTick = String,
+  includeZero, counts = false, wholeSteps = false, percentFormat = false, axisNames, ariaLabel, lineTheme, onOpen }: {
   data: ChartData;
   kind: "bar" | "horizontal_bar" | "line";
   settings: ChartSettings;

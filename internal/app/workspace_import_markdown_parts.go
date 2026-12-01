@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/yuin/goldmark/text"
@@ -116,6 +117,7 @@ var (
 	workspaceImportMarkdownListMarker     = regexp.MustCompile(`^ {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)`)
 	workspaceImportMarkdownQuoteMarker    = regexp.MustCompile(`^ {0,3}>[ \t]?`)
 	workspaceImportMarkdownOwnBlock       = regexp.MustCompile(`^ {0,3}(?:\||<|(?:-[ \t]*){3,}$|(?:\*[ \t]*){3,}$|(?:_[ \t]*){3,}$)`)
+	workspaceImportMarkdownNumberedItem   = regexp.MustCompile(`^( {0,3}\d{1,9})[.)][ \t]+\S`)
 )
 
 // workspaceImportMarkdownParagraphLines keeps a line that starts with "#" or
@@ -126,18 +128,38 @@ var (
 // 2026-11-13: "> a" then "> # b" is a quote "a" and "# b"). A list item
 // opening with a heading, a quote, code or a rule has no such line of words
 // (2026-11-13: the second line of "- > a" as "> b" became words of the
-// quote, and a "#" line of code in "- ```" was escaped).
+// quote, and a "#" line of code in "- ```" was escaped). A line of words
+// right under a quote's words goes on them, as CommonMark's lazy line does
+// and as Notion's export writes a quote's line breaks ("> a", "b", then the
+// "> " that ends it; seen 2026-11-30 and 2026-12-01): a quoted line under it
+// is still the quote's, so that "> " ends the quote instead of becoming a
+// ">" in its words. A "#" line right under a quote's words goes on them too,
+// as under a paragraph's (seen 2026-12-01 in two imports: "> a", "# b", "> "
+// is a quote "a\n# b"); a list item or a rule there starts its own block, as
+// it does under a paragraph. A numbered item right under a paragraph's words,
+// or a quote's in the quote, starts a list whatever its first number (seen
+// 2026-12-01 in two imports: "a", "2. b" is a paragraph "a" and a numbered
+// item "b", and "> a", "> 2. b" a quote "a" holding one), where CommonMark
+// starts one there only at 1: a blank line goes before it. A line whose words
+// begin with another marker ("2026. 12. 1. 회의", a date) stays a line of
+// the words, as CommonMark reads it, unless its first number is 1: as lists
+// nested in one another it would keep only "회의", as Leafen numbers a list's
+// items from 1 and so loses "2026" and "12" (Notion's import makes the nested
+// lists, its numbers lost the same way). Right under a quote's words and
+// unquoted, where the import starts a list at any marker, its first marker
+// is escaped so the line goes on the quote's words.
 func workspaceImportMarkdownParagraphLines(markdown string) string {
 	lines := strings.Split(markdown, "\n")
-	fence, fenceAt, inParagraph := "", 0, false
-	quoteFence, inQuote := "", false
+	fence, fenceAt, inParagraph, itemWords := "", 0, false, false
+	quoteFence, inQuote, quoteItem := "", false, false
 	for index, line := range lines {
 		trimmed := strings.TrimLeft(line, " ")
 		lead := len(line) - len(trimmed)
 		indented := lead > 3
 		quoted := !indented && strings.HasPrefix(trimmed, ">")
+		lazy := inQuote && !quoted
 		if !quoted {
-			quoteFence, inQuote = "", false
+			quoteFence, inQuote, quoteItem = "", false, false
 		}
 		if fence != "" {
 			if lead <= fenceAt+3 && strings.HasPrefix(trimmed, fence) && strings.Trim(trimmed, fence[:1]) == "" {
@@ -155,8 +177,9 @@ func workspaceImportMarkdownParagraphLines(markdown string) string {
 			fence, fenceAt, inParagraph = workspaceImportMarkdownFence(trimmed), lead, false
 		case strings.TrimSpace(line) == "":
 			inParagraph = false
-		case inParagraph && workspaceImportMarkdownHeadingOrQuote.MatchString(line):
+		case (inParagraph || lazy) && !(quoted && inQuote) && workspaceImportMarkdownHeadingOrQuote.MatchString(line):
 			lines[index] = line[:lead] + "\\" + trimmed
+			inQuote = lazy
 		case quoted:
 			inParagraph = false
 			words := line
@@ -171,15 +194,37 @@ func workspaceImportMarkdownParagraphLines(markdown string) string {
 			case inQuote && workspaceImportMarkdownHeadingOrQuote.MatchString(words):
 				lines[index] = line[:len(line)-len(text)] + "\\" + text
 			default:
+				switch dated := workspaceImportMarkdownNumberedWords(words); {
+				case inQuote && !quoteItem && dated:
+					// It stays a line of the quote's words.
+				case inQuote && !quoteItem && workspaceImportMarkdownNumberedItem.MatchString(words):
+					lines[index] = strings.TrimRight(line[:len(line)-len(words)], " \t") + "\n" + line
+					quoteItem = true
+				default:
+					quoteItem = workspaceImportMarkdownListMarker.MatchString(words)
+				}
 				quoteFence, inQuote = workspaceImportMarkdownLineWords(words)
 			}
+		case lazy && workspaceImportMarkdownNumberedWords(line):
+			marker := workspaceImportMarkdownNumberedItem.FindStringSubmatch(line)
+			lines[index] = marker[1] + "\\" + line[len(marker[1]):]
+			inParagraph, inQuote = true, true
+		case inParagraph && !itemWords && workspaceImportMarkdownNumberedWords(line):
+			// It stays a line of the paragraph's words.
 		case workspaceImportMarkdownListMarker.MatchString(line):
+			if inParagraph && !itemWords && workspaceImportMarkdownNumberedItem.MatchString(line) {
+				lines[index] = "\n" + line
+			}
 			fence, inParagraph = workspaceImportMarkdownLineWords(line)
-			fenceAt = len(line) - len(workspaceImportMarkdownItemWords(line))
+			fenceAt, itemWords = len(line)-len(workspaceImportMarkdownItemWords(line)), true
 		case workspaceImportMarkdownHeadingOrQuote.MatchString(line), workspaceImportMarkdownOwnBlock.MatchString(line):
 			inParagraph = false
 		case !indented:
-			inParagraph = true
+			itemWords = itemWords && inParagraph
+			inParagraph, inQuote = true, lazy
+		default:
+			// An indented line goes on the words above it.
+			inQuote = lazy
 		}
 	}
 	return strings.Join(lines, "\n")
@@ -259,4 +304,16 @@ func workspaceImportMarkdownParts(markdown string) ([]string, string) {
 		parts = append(parts, markdown[start:])
 	}
 	return parts, strings.Join(definitions, "\n")
+}
+
+// workspaceImportMarkdownNumberedWords tells a numbered line, its first number
+// not 1, whose words begin with another list marker ("2026. 12. 1. 회의").
+func workspaceImportMarkdownNumberedWords(line string) bool {
+	marker := workspaceImportMarkdownNumberedItem.FindStringSubmatch(line)
+	if marker == nil {
+		return false
+	}
+	number, err := strconv.Atoi(strings.TrimSpace(marker[1]))
+	words := strings.TrimLeft(line[len(marker[1])+1:], " \t")
+	return err == nil && number != 1 && workspaceImportMarkdownListMarker.MatchString(words)
 }

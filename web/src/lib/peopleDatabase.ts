@@ -39,7 +39,9 @@ export async function readPeopleDatabase(session: Session, workspaceId: string, 
     if (Array.isArray(next.items)) items.push(...next.items);
   }
   return {
-    pageId: answer.pageId, updatedAt: answer.updatedAt ?? "", lastEditedBy: answer.lastEditedBy ?? "", favorite: answer.favorite === true, favoriteRevision: answer.favoriteRevision ?? 0, dataSourceId: answer.dataSourceId, propertyIds: answer.propertyIds, editable: answer.editable === true,
+    pageId: answer.pageId, updatedAt: answer.updatedAt ?? "", lastEditedBy: answer.lastEditedBy ?? "",
+    favorite: answer.favorite === true, favoriteRevision: answer.favoriteRevision ?? 0, dataSourceId: answer.dataSourceId,
+    propertyIds: answer.propertyIds, editable: answer.editable === true,
     graph: materializeContentGraph(items),
   };
 }

@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "विनंती लॉगचा जतन कालावधी बदलला (दिवस)",
   "auditRequestLogSuccessfulUpdate": "विनंती लॉगमधील यशस्वी विनंत्या बदलल्या",
   "auditReadLogUpdate": "वाचन लॉग सुरू किंवा बंद केला",
+  "auditBackupsUpdate": "नियोजित बॅकअप सुरू किंवा बंद केले",
+  "auditBackupPlaceUpdate": "बॅकअप स्थान बदलले",
+  "auditBackupScheduleUpdate": "बॅकअप वेळापत्रक बदलले (प्रत्येक · राखले)",
+  "auditBackupPasswordUpdate": "बॅकअप पासवर्ड सेट किंवा काढला",
   "auditSignInReturnUpdate": "लॉग इन रीडायरेक्ट URI बदलला",
   "auditGitInstall": "Git सर्व्हरसाठी git इंस्टॉल",
   "auditDetailChange": "बदलले: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "नवीन नाव अद्याप जतन केलेले नाही. ते जतन करायचे?",
   "workspaceNameLeaveSave": "हो",
   "workspaceNameLeaveDiscard": "नाही",
+  "workspaceUrlLeave": "नवीन वर्कस्पेस URL अजून जतन केलेला नाही. जतन करायचा?",
   "workspaceNameHint_one": "वर्कस्पेसचे नाव जास्तीत जास्त {{count}} वर्णाचे असू शकते.",
   "workspaceNameHint_other": "वर्कस्पेसचे नाव जास्तीत जास्त {{count}} वर्णांचे असू शकते.",
   "workspaceIconHint": "प्रतिमा किंवा इमोजी वापरा. ती साइडबार आणि सूचनांमध्ये दिसते.",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "{{count}} किंवा अधिक अॅप स्थापित करण्याच्या विनंत्या",
   "requestsAppRowMore_other": "{{count}} किंवा अधिक अॅप स्थापित करण्याच्या विनंत्या",
   "requestsAppRowDescription": "सर्व्हरचे प्रशासक त्यांचे पुनरावलोकन करतात आणि सर्व्हर → अॅप्समध्ये ते स्थापित करतात.",
-  "requestPage_view": "{{name}} यांनी “{{page}}” वर पाहण्याचा प्रवेश मागितला",
+  "requestPage_view": "{{name}} ने “{{page}}” साठी प्रवेशाची विनंती केली",
   "requestPage_comment": "{{name}} यांनी “{{page}}” वर टिप्पणीचा प्रवेश मागितला",
   "requestPage_edit": "{{name}} यांनी “{{page}}” वर संपादनाचा प्रवेश मागितला",
   "requestPage_full_access": "{{name}} यांनी “{{page}}” वर पूर्ण प्रवेश मागितला",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "वर्कस्पेस सेटिंग्ज बदलल्या"
       },
+      "invite_link": {
+        "enable": "आमंत्रण लिंक सुरू केली",
+        "disable": "आमंत्रण लिंक बंद केली",
+        "reset": "आमंत्रण लिंक नवीन लिंकने बदलली"
+      },
       "connection_policies": {
         "update": "कनेक्शन धोरणे बदलली"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "वैयक्तिक प्रवेश टोकन रद्द केले"
     },
     "connection": {
+      "create": "कनेक्शन जोडले",
       "disconnect": "कनेक्शन काढले",
       "request": "कनेक्शनद्वारे बदल"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "या वर्कस्पेसमधून तुमचे खाते काढल्यास, तुमची स्वतःची पृष्ठेही समाविष्ट असलेल्या त्याच्या सामग्रीत तुमचा प्रवेश काढला जाईल.",
   "memberLeaveConfirm": "स्वतःला या वर्कस्पेसमधून काढायचे आहे का?",
   "memberLeaveDetail": "वर्कस्पेसच्या पृष्ठांचा तुमचा प्रवेश संपेल. तुमच्याशी थेट शेअर केलेली पृष्ठे अतिथी म्हणून शेअर राहतील.",
+  "guestLeaveDetail": "या वर्कस्पेसचे तुमच्यासोबत शेअर केलेले प्रत्येक पृष्ठ यापुढे तुमच्यासोबत शेअर केलेले राहणार नाही.",
   "memberLeaveManaged": "तुमची संस्था या वर्कस्पेसमध्ये कोण आहे हे व्यवस्थापित करते. तुम्हाला काढण्यासाठी प्रशासकाला सांगा.",
   "memberLeaveAction": "काढा",
   "memberOwnerStays": "वर्कस्पेसला एकच मालक असतो, त्यामुळे तुम्ही आत्ता मालकपद सोडू किंवा वर्कस्पेस सोडू शकत नाही.",

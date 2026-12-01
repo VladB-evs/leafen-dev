@@ -200,7 +200,9 @@ export function RichTextCellEditor(props: {
   const invitePage = linkSession ? props.lineRules ? props.inviteOn ?? fieldPages?.pageId
     : props.commentMention ? props.pageId : undefined : undefined;
   const menus = useFieldMenus({ field: () => coreRef.current, core, snapshot: mentionSnapshot, lineRules: props.lineRules,
-    commentMention: props.commentMention, pageId: props.pageId, anchor: props.propertyId ? cellAnchor(props.propertyId) : undefined, invitePage, session: linkSession, place: props.commentMention ? "comment" : "cell",
+    commentMention: props.commentMention, pageId: props.pageId,
+    anchor: props.propertyId ? cellAnchor(props.propertyId) : undefined, invitePage, session: linkSession,
+    place: props.commentMention ? "comment" : "cell",
     renderMentionMenu: props.renderMentionMenu });
   const menusRef = useRef(menus); menusRef.current = menus;
   const updated = () => menusRef.current.updated();

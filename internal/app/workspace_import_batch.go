@@ -82,13 +82,19 @@ func workspaceImportBatchRefusal(event *core.RequestEvent, err error, stage stri
 }
 
 func (r *durableJobRunner) createWorkspaceImportBatch(event *core.RequestEvent) error {
-	user, workspaceID, ok, err := authorizeWorkspaceArchiveUpload(event, "batch-authorize")
+	user, workspaceID, denied, ok, err := workspaceImportBatchOpener(event)
 	if !ok {
 		return err
 	}
 	input := workspaceImportBatchInput{}
-	if err := event.BindBody(&input); err != nil {
-		return workspaceImportBodyRefused(event, "batch import request", err)
+	bindErr := event.BindBody(&input)
+	if denied {
+		if ok, err := admitWorkspaceImportBatchIntoDatabase(event, user.Id, workspaceID, bindErr, input.DataSourceID); !ok {
+			return err
+		}
+	}
+	if bindErr != nil {
+		return workspaceImportBodyRefused(event, "batch import request", bindErr)
 	}
 	input.RequestID = strings.TrimSpace(input.RequestID)
 	input.Title = strings.TrimSpace(input.Title)
@@ -109,7 +115,7 @@ func (r *durableJobRunner) createWorkspaceImportBatch(event *core.RequestEvent) 
 	requestHash := workspaceImportBatchRequestHash(workspaceID, input)
 	jobID, duplicate, reused := "", false, false
 	err = event.App.RunInTransaction(func(txApp core.App) error {
-		if _, err := authorizeWorkspaceImportAdmission(txApp, user.Id, workspaceID, "", false); err != nil {
+		if _, err := authorizeWorkspaceImportAdmission(txApp, user.Id, workspaceID, "", false, input.DataSourceID); err != nil {
 			return err
 		}
 		// A place held for a while takes the batch's files once that is done (workspace_import_held.go).
@@ -284,7 +290,7 @@ func validWorkspaceImportBatchItemInput(item workspaceImportBatchItemInput) bool
 // with each item's page ID and how far it got: an item already said stays as
 // it is.
 func (r *durableJobRunner) declareWorkspaceImportBatchItems(event *core.RequestEvent) error {
-	user, workspaceID, ok, err := authorizeWorkspaceArchiveUpload(event, "batch-items-authorize")
+	user, workspaceID, ok, err := authorizeWorkspaceImportBatchPerson(event, "batch-items-authorize")
 	if !ok {
 		return err
 	}
@@ -388,7 +394,7 @@ func readWorkspaceImportBatchItems(app core.App, jobID string, after, limit int,
 // listWorkspaceImportBatchItems reads what the batch brought, a window at a
 // time, past the position it is asked after.
 func (r *durableJobRunner) listWorkspaceImportBatchItems(event *core.RequestEvent) error {
-	user, workspaceID, ok, err := authorizeWorkspaceArchiveUpload(event, "batch-list-authorize")
+	user, workspaceID, ok, err := authorizeWorkspaceImportBatchPerson(event, "batch-list-authorize")
 	if !ok {
 		return err
 	}
@@ -449,7 +455,7 @@ func (r *durableJobRunner) beginWorkspaceImportBatch(txApp core.App, job storedJ
 // startWorkspaceImportBatch begins a batch that has nothing more to send: the
 // same files chosen again with all of them already here.
 func (r *durableJobRunner) startWorkspaceImportBatch(event *core.RequestEvent) error {
-	user, workspaceID, ok, err := authorizeWorkspaceArchiveUpload(event, "batch-start-authorize")
+	user, workspaceID, ok, err := authorizeWorkspaceImportBatchPerson(event, "batch-start-authorize")
 	if !ok {
 		return err
 	}

@@ -235,6 +235,13 @@
           "goType": "string",
           "tsType": "\"delete\" | \"keep\"",
           "optional": true
+        },
+        {
+          "goName": "Together",
+          "jsonName": "together",
+          "goType": "bool",
+          "tsType": "boolean",
+          "optional": true
         }
       ]
     },
@@ -355,6 +362,12 @@
         {
           "goName": "PrefixTaken",
           "jsonName": "prefixTaken",
+          "goType": "bool",
+          "tsType": "boolean"
+        },
+        {
+          "goName": "Wiki",
+          "jsonName": "wiki",
           "goType": "bool",
           "tsType": "boolean"
         }

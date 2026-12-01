@@ -3,7 +3,7 @@ import { request } from "@/apiTransport";
 import { useProductPagesSelect } from "@/components/product/productPagesStore";
 import type { Page, Session } from "@/types";
 import { keepRowPageReads, readKeptRowPage } from "./keptRowPage";
-import { forgetPagePath, knownPathAboveId, pagePathsVersion, pathLeavesOwnPages, rememberPagePaths, subscribePagePaths, type PagePathPieceWire } from "./pagePathPieces";
+import { forgetPagePath, knownPathAboveId, pagePathsVersion, pathLeavesOwnPages, pathPassesThrough, rememberPagePaths, subscribePagePaths, type PagePathPieceWire } from "./pagePathPieces";
 import { isServerUnreachable, readUntilServerAnswers } from "./serverReach";
 import { pageNotYetMadeNow } from "./pagesNotYetMade";
 
@@ -22,6 +22,40 @@ const keptPaths = new Map<string, string>();
 const awaiting = new Set<string>();
 /** The pages made here whose path reads wait for the server to make them, till each answers. */
 const waitingForMaking = new Set<string>();
+/** The pages whose paths are read again where they are drawn next, as the page list followed a change on them (readPathsAgainThrough). */
+const readAgain = new Set<string>();
+let readAgainTurn = 0;
+const readAgainListeners = new Set<() => void>();
+const followReadAgain = (listener: () => void) => {
+  readAgainListeners.add(listener);
+  return () => { readAgainListeners.delete(listener); };
+};
+const readAgainTurnNow = () => readAgainTurn;
+
+/**
+ * Takes the changes the page list followed from other screens: the paths read
+ * here that pass through a changed page (pathPassesThrough) are read again
+ * where they are drawn, at once, as the list draws its own pages anew — every
+ * path read, when the list was read whole (`changed` null). A page under a
+ * database item kept the banner it opened with when the item went to the
+ * trash or came back elsewhere, the list holding no items (2026-11-30); the
+ * server tells such a move as a change of the pages under the item
+ * (database_row_trash_page_list.go), as of the page holding a database whose
+ * source moved.
+ */
+export function readPathsAgainThrough(changed: readonly string[] | null) {
+  const through = changed ? new Set(changed) : null;
+  if (through && !through.size) return;
+  let marked = false;
+  for (const id of readAt.keys()) {
+    if (through && !pathPassesThrough(id, through)) continue;
+    readAgain.add(id);
+    marked = true;
+  }
+  if (!marked) return;
+  readAgainTurn += 1;
+  for (const listener of readAgainListeners) listener();
+}
 
 /**
  * Keeps the path of a page opened here with the page's copy
@@ -109,6 +143,11 @@ async function readPagePaths(session: Session, workspaceId: string, pageIds: rea
         waitingForMaking.delete(id);
         readAt.set(id, Date.now());
       }
+      // One the list followed a change on while it was read is read again.
+      if (batch.some((id) => readAgain.has(id))) {
+        readAgainTurn += 1;
+        queueMicrotask(() => { for (const listener of readAgainListeners) listener(); });
+      }
       // A path waiting on this read draws what it gave, else what the reader's own pages give.
       rememberPagePaths(workspaceId, read);
     }
@@ -158,6 +197,7 @@ export function usePagePathsAbove(
   // The session alone of the product pages: a page list read again draws nothing here (productPagesStore.tsx).
   const session = useProductPagesSelect((productPages) => productPages?.session);
   const version = useSyncExternalStore(subscribePagePaths, pagePathsVersion, pagePathsVersion);
+  const againTurn = useSyncExternalStore(followReadAgain, readAgainTurnNow, readAgainTurnNow);
   const fresh = Boolean(options.fresh);
   const key = JSON.stringify(pages.map(({ id, workspaceId, place }) => [workspaceId, id, place ?? null]));
   useEffect(() => {
@@ -170,11 +210,12 @@ export function usePagePathsAbove(
       if (place !== null) askedAt.set(id, place);
       if (moved) forgetPagePath(id);
       const read = readAt.get(id);
-      if (!moved && knownPathAboveId(id) !== undefined && (!fresh || (read !== undefined && Date.now() - read < FRESH_FOR_MS))) continue;
+      const again = readAgain.delete(id);
+      if (!moved && !again && knownPathAboveId(id) !== undefined && (!fresh || (read !== undefined && Date.now() - read < FRESH_FOR_MS))) continue;
       wanted.set(workspaceId, [...(wanted.get(workspaceId) ?? []), id]);
     }
     for (const [workspaceId, ids] of wanted) void readPagePaths(session, workspaceId, ids, fresh);
-  }, [fresh, key, session]);
+  }, [againTurn, fresh, key, session]);
   return version;
 }
 

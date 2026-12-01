@@ -94,7 +94,9 @@ function PasskeyManager({ keys, canPrompt, onClose }: {
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [removeID, setRemoveID] = useState<string | null>(null);
-  const { zIndex } = useOverlayLayer(true, { kind: "dialog", ref: dialogRef, modalOwned: () => [dialogRef.current?.parentElement], onEscape: () => { if (!keys.busy) removeID ? setRemoveID(null) : onClose(); } });
+  const { zIndex } = useOverlayLayer(true,
+    { kind: "dialog", ref: dialogRef, modalOwned: () => [dialogRef.current?.parentElement],
+      onEscape: () => { if (!keys.busy) removeID ? setRemoveID(null) : onClose(); } });
   useEffect(() => { closeRef.current?.focus(); }, [removeID]);
   const date = (value: string) => displayDateTime(value);
   return createPortal(<div className={dialogStyles.backdrop} style={{ zIndex }} onMouseDown={(event) => { if (event.target === event.currentTarget && !keys.busy) onClose(); }}>

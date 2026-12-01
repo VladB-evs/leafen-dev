@@ -20,5 +20,7 @@ export function RowPageShareMenu({ session, page, containerPageId, anchorRef, in
   invite?: string;
 }) {
   const id = useId();
-  return <TopBarShare key={invite} id={id} anchorRef={anchorRef} page={page} pages={[page]} canRequestEdit={false} initialInvite={invite} pageUrl={serverUrl(pageHref(containerPageId,new URLSearchParams({p:page.id,pm:"f"})))} session={session} onClose={onClose} />;
+  return <TopBarShare key={invite} id={id} anchorRef={anchorRef} page={page} pages={[page]} canRequestEdit={false}
+    initialInvite={invite} pageUrl={serverUrl(pageHref(containerPageId,new URLSearchParams({p:page.id,pm:"f"})))}
+    session={session} onClose={onClose} />;
 }

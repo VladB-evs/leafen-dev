@@ -98,6 +98,11 @@ func graphReadItemsWithRowValues(app core.App, owner string, stored []storedGrap
 	if err := hideTrashedRelationTargets(app, storedValues); err != nil {
 		return nil, err
 	}
+	// A property in Deleted properties gives its values back once restored
+	// (database_property_trash_values.go).
+	if storedValues, err = withoutDeletedPropertyValues(app, storedValues); err != nil {
+		return nil, err
+	}
 	for _, storedValue := range storedValues {
 		var value any
 		if err := json.Unmarshal([]byte(storedValue.Value), &value); err != nil {

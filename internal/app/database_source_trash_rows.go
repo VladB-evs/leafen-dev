@@ -1,6 +1,8 @@
 package app
 
 import (
+	"cmp"
+	"database/sql"
 	"errors"
 	"slices"
 	"strings"
@@ -25,30 +27,32 @@ import (
 // before its source lists with the source's.
 
 // trashedDataSourcesCTE names, for a WITH clause, a workspace's data sources
-// in the trash as [[trashed_source]], each with when it went there and how
-// many sources its database holds (an untitled one is called after that,
-// databaseTitles.ts); a source in two of them lists twice. A page sent to
+// in the trash as [[trashed_source]], each with when it went there, how many
+// sources its database holds (an untitled one is called after that,
+// databaseTitles.ts) and who sent it there (” where the trash kept no name);
+// a source in two of them lists twice. A page sent to
 // the trash takes the databases in it, and in the pages under it, there with
 // it, as Notion's trash then lists their pages (seen 2026-11-12: "K row 1 ·
 // … / K one" beside "K one", a full-page database sent there; "P inline row
 // 1 · … / P inline", "P full row 1 · … / P full" and "P sub inline row 1 ·
 // … / P sub inline" beside "W674 P page", the page holding them).
 func trashedDataSourcesCTE() string {
-	return trashedPageTreeCTE() + `, [[trashed_source]]([[data_source_id]], [[deleted_at]], [[source_count]]) AS (
+	return trashedPageTreeCTE() + `, [[trashed_source]]([[data_source_id]], [[deleted_at]], [[source_count]], [[deleted_by]]) AS (
 		SELECT [[kept]].[[data_source_id]], [[kept]].[[deleted_at]], (
 			SELECT COUNT(*) FROM {{leafen_database_container_sources}} AS [[kept_sibling]]
 			WHERE [[kept_sibling]].[[container_id]] = [[kept]].[[container_id]] AND [[kept_sibling]].[[source_container_id]] = ''
-		)
+		), [[kept]].[[deleted_by]]
 		FROM {{leafen_data_source_trash_in_place}} AS [[kept]]
 		JOIN {{leafen_database_containers}} AS [[kept_container]]
 			ON [[kept_container]].[[id]] = [[kept]].[[container_id]] AND [[kept_container]].[[kind]] = 'source'
 		WHERE [[kept_container]].[[workspace_id]] = {:workspaceId} AND [[kept]].[[expires_at]] > {:now}
+			AND NOT ` + deletionHeldSQL("[[kept]].[[data_source_id]]") + `
 			AND ` + databaseSourceTrashedInPlaceSQL("[[kept]].[[data_source_id]]") + `
 		UNION ALL
 		SELECT [[membership]].[[data_source_id]], [[tombstone]].[[deleted_at]], (
 			SELECT COUNT(*) FROM {{leafen_database_container_sources}} AS [[trash_sibling]]
 			WHERE [[trash_sibling]].[[container_id]] = [[trash]].[[container_id]] AND [[trash_sibling]].[[source_container_id]] = ''
-		)
+		), [[tombstone]].[[deleted_by]]
 		FROM {{leafen_database_container_trash}} AS [[trash]]
 		JOIN {{leafen_block_trash_tombstones}} AS [[tombstone]]
 			ON [[tombstone]].[[root_block_id]] = [[trash]].[[root_block_id]]
@@ -56,10 +60,13 @@ func trashedDataSourcesCTE() string {
 			ON [[membership]].[[container_id]] = [[trash]].[[container_id]] AND [[membership]].[[source_container_id]] = ''
 		WHERE [[trash]].[[kind]] = 'source' AND [[trash]].[[container_id]] = [[trash]].[[root_block_id]]
 			AND [[tombstone]].[[workspace_id]] = {:workspaceId} AND [[tombstone]].[[expires_at]] > {:now}
+			AND NOT ` + deletionHeldSQL("[[trash]].[[root_block_id]]") + `
 		UNION ALL
-		SELECT [[listed]].[[value]], [[deleted]].[[deleted_at]], json_array_length([[deleted]].[[data_source_ids]])
+		SELECT [[listed]].[[value]], [[deleted]].[[deleted_at]], json_array_length([[deleted]].[[data_source_ids]]),
+			[[deleted]].[[deleted_by]]
 		FROM {{leafen_deleted_databases}} AS [[deleted]], json_each([[deleted]].[[data_source_ids]]) AS [[listed]]
 		WHERE [[deleted]].[[workspace_id]] = {:workspaceId} AND [[deleted]].[[expires_at]] > {:now}
+			AND NOT ` + deletionHeldSQL("[[deleted]].[[block_id]]") + `
 		UNION ALL
 		SELECT [[tree_source]].[[id]], [[trashed_tree]].[[deleted_at]], COALESCE((
 			SELECT COUNT(*) FROM {{leafen_database_container_sources}} AS [[tree_sibling]]
@@ -67,16 +74,18 @@ func trashedDataSourcesCTE() string {
 				SELECT [[tree_own]].[[container_id]] FROM {{leafen_database_container_sources}} AS [[tree_own]]
 				WHERE [[tree_own]].[[data_source_id]] = [[tree_source]].[[id]] AND [[tree_own]].[[source_container_id]] = ''
 				LIMIT 1)
-		), 0)
+		), 0), [[trashed_tree]].[[deleted_by]]
 		FROM [[trashed_tree]]
 		JOIN {{leafen_data_sources}} AS [[tree_source]] ON [[tree_source]].[[page_id]] = [[trashed_tree]].[[id]]
 		)`
 }
 
-// trashedSource is a data source in the trash, with where its rows are kept.
+// trashedSource is a data source in the trash, with where its rows are kept
+// and who sent it there.
 type trashedSource struct {
 	DataSourceID string `db:"data_source_id"`
 	DeletedAt    int64  `db:"deleted_at"`
+	DeletedBy    string `db:"deleted_by"`
 	SourceCount  int    `db:"source_count"`
 	Owner        string `db:"owner"`
 	PageID       string `db:"page_id"`
@@ -93,7 +102,7 @@ func listTrashedSourceRows(app core.App, workspaceID string, after timeIDCursor,
 	if err := app.DB().NewQuery(`
 		WITH ` + trashedDataSourcesCTE() + `
 		SELECT [[source]].[[id]] AS [[data_source_id]], MAX([[trashed_source]].[[deleted_at]]) AS [[deleted_at]],
-			MAX([[trashed_source]].[[source_count]]) AS [[source_count]],
+			MAX([[trashed_source]].[[source_count]]) AS [[source_count]], ` + trashedSourceLatestBySQL("[[source]].[[id]]") + ` AS [[deleted_by]],
 			[[source]].[[owner]], [[source]].[[page_id]], [[source]].[[title]]
 		FROM [[trashed_source]]
 		JOIN {{leafen_data_sources}} AS [[source]] ON [[source]].[[id]] = [[trashed_source]].[[data_source_id]]
@@ -136,14 +145,16 @@ func listTrashedSourceRows(app core.App, workspaceID string, after timeIDCursor,
 // readTrashedSourceRows reads up to limit pages of a data source in the
 // trash after the row afterID, in their IDs' order, where its database keeps
 // them (idx_leafen_database_row_pages_container), each with its own last
-// edit, where the trash places it.
+// edit, where the trash places it, sent there by whoever sent its source
+// (pageTrashedByOrSourceSQL), or by its last editor where the trash kept no
+// name.
 func readTrashedSourceRows(
 	app core.App, workspaceID string, source trashedSource, afterID string, limit int,
 ) ([]storedDatabaseRowTrash, error) {
 	rows := []storedDatabaseRowTrash{}
 	err := app.DB().NewQuery(`
 		SELECT [[row_page]].[[row_id]], [[row_page]].[[container_page_id]] AS [[page_id]], [[row_page]].[[data_source_id]],
-			{:deletedAt} AS [[trashed_at]], [[row_record]].[[last_edited_by]] AS [[trashed_by]],
+			{:deletedAt} AS [[trashed_at]], COALESCE(NULLIF({:deletedBy}, ''), [[row_record]].[[last_edited_by]]) AS [[trashed_by]],
 			[[row_record]].[[icon]], [[row_record]].[[icon_type]], [[row_page]].[[authority_revision]],
 			COALESCE((
 				SELECT [[value]].[[value]] FROM {{leafen_database_row_values}} AS [[value]]
@@ -172,8 +183,9 @@ func readTrashedSourceRows(
 		LIMIT {:limit}
 	`).Bind(dbx.Params{
 		"owner": source.Owner, "workspaceId": workspaceID, "pageId": source.PageID, "sourceId": source.DataSourceID,
-		"afterId": afterID, "deletedAt": source.DeletedAt, "sourceTitle": source.Title, "sourceCount": source.SourceCount,
-		"limit": limit,
+		"afterId": afterID, "deletedAt": source.DeletedAt, "deletedBy": source.DeletedBy, "sourceTitle": source.Title,
+		"sourceCount": source.SourceCount,
+		"limit":       limit,
 	}).All(&rows)
 	return rows, err
 }
@@ -192,44 +204,43 @@ func trashedSourceRowAuthority(
 func trashedSourceRowAuthorityAt(
 	app core.App, principalID, rowID string, requirement permissionRequirement,
 ) (databaseRowPageAuthority, int64, error) {
-	authority, _, sentAt, err := trashedSourceRowContainer(app, principalID, rowID, requirement)
-	return authority, sentAt, err
+	authority, sent, err := trashedSourceRowAuthoritySent(app, principalID, rowID, requirement)
+	return authority, sent.At, err
 }
 
-// trashedSourceRowContainer is trashedSourceRowAuthorityAt with the page
+// trashedSourceRowAuthoritySent is trashedSourceRowAuthority with when its
+// source went to the trash and who sent it.
+func trashedSourceRowAuthoritySent(
+	app core.App, principalID, rowID string, requirement permissionRequirement,
+) (databaseRowPageAuthority, trashedSourceSent, error) {
+	authority, _, sent, err := trashedSourceRowContainer(app, principalID, rowID, requirement)
+	return authority, sent, err
+}
+
+// trashedSourceRowContainer is trashedSourceRowAuthoritySent with the page
 // holding its database, which answers for it.
 func trashedSourceRowContainer(
 	app core.App, principalID, rowID string, requirement permissionRequirement,
-) (databaseRowPageAuthority, pageAuthorization, int64, error) {
+) (databaseRowPageAuthority, pageAuthorization, trashedSourceSent, error) {
 	authority, err := readDatabaseRowPageAuthorityWhere(app, rowID, "TRUE")
 	if err != nil {
-		return databaseRowPageAuthority{}, pageAuthorization{}, 0, err
+		return databaseRowPageAuthority{}, pageAuthorization{}, trashedSourceSent{}, err
 	}
-	var sentAt int64
-	if err := app.DB().NewQuery(`
-		WITH ` + trashedDataSourcesCTE() + `
-		SELECT COALESCE(MAX([[deleted_at]]), 0) FROM [[trashed_source]] WHERE [[data_source_id]] = {:sourceId}
-	`).Bind(dbx.Params{
-		"workspaceId": authority.WorkspaceID, "now": time.Now().UTC().UnixMilli(), "sourceId": authority.DataSourceID,
-	}).Row(&sentAt); err != nil {
-		return databaseRowPageAuthority{}, pageAuthorization{}, 0, err
-	}
-	if sentAt == 0 {
-		return databaseRowPageAuthority{}, pageAuthorization{}, 0, errDatabaseRowPageNotFound
-	}
-	// The page itself sits in the trash with its source (page_ancestry.go),
-	// so the page holding its database answers for it.
-	container, err := authorizePageBody(app, principalID, authority.ContainerPageID, requirement)
-	if isPermissionDenied(err) {
-		return databaseRowPageAuthority{}, pageAuthorization{}, 0, errDatabaseRowPageNotFound
-	}
+	container, sent, err := trashedSourceContainer(app, principalID, rowID, trashedSourcePlace{
+		OwnerID: authority.OwnerID, WorkspaceID: authority.WorkspaceID,
+		DataSourceID: authority.DataSourceID, ContainerPageID: authority.ContainerPageID,
+	}, requirement)
 	if err != nil {
-		return databaseRowPageAuthority{}, pageAuthorization{}, 0, err
+		return databaseRowPageAuthority{}, pageAuthorization{}, trashedSourceSent{}, err
 	}
-	if container.Workspace.OwnerID != authority.OwnerID || container.Workspace.WorkspaceID != authority.WorkspaceID {
-		return databaseRowPageAuthority{}, pageAuthorization{}, 0, errDatabaseRowPageNotFound
-	}
-	return authority, container, sentAt, nil
+	return authority, container, sent, nil
+}
+
+// trashedSourceLatestBySQL is who sent the data source the expression names
+// to the trash the last time [[trashed_source]] lists, ” for no name.
+func trashedSourceLatestBySQL(source string) string {
+	return `COALESCE((SELECT [[latest_sent]].[[deleted_by]] FROM [[trashed_source]] AS [[latest_sent]]
+		WHERE [[latest_sent]].[[data_source_id]] = ` + source + ` ORDER BY [[latest_sent]].[[deleted_at]] DESC LIMIT 1), '')`
 }
 
 // authorizeDatabaseRowPageRead authorizes reading a row's or a template's
@@ -246,9 +257,28 @@ func authorizeDatabaseRowPageRead(app core.App, principalID, rowID string) (data
 // authorizeTrashedSourceRowPageRecord authorizes reading the page of a data
 // source in the trash as a page, which a row's own page authority leaves out
 // with its source (databaseRowPageContainer): through the page holding its
-// database, as authorizeDatabaseRowPageRead does.
+// database, as authorizeDatabaseRowPageRead does. It reads where the row
+// sits from the row itself, not its authority, which leaves out a row in its
+// 30 days after a deletion for good: every other road refuses such a row by
+// its fence first, and the workspace owner's list of them judges it here as
+// it judges a row of a source out of the trash (personReadsListedPage).
 func authorizeTrashedSourceRowPageRecord(app core.App, principalID string, rowPage *core.Record) (pageAuthorization, error) {
-	_, container, _, err := trashedSourceRowContainer(app, principalID, rowPage.Id, permissionWorkspaceRead)
+	place := trashedSourcePlace{}
+	err := app.DB().NewQuery(`
+		SELECT [[owner]], [[workspace_id]], [[data_source_id]], [[page_id]] FROM {{leafen_database_rows}}
+		WHERE [[id]] = {:rowId} AND [[owner]] = {:ownerId} AND [[workspace_id]] = {:workspaceId}
+			AND [[data_source_id]] = {:sourceId}
+	`).Bind(dbx.Params{
+		"rowId": rowPage.Id, "ownerId": rowPage.GetString("owner"), "workspaceId": rowPage.GetString("workspace"),
+		"sourceId": rowPage.GetString("data_source_id"),
+	}).One(&place)
+	if errors.Is(err, sql.ErrNoRows) {
+		return pageAuthorization{}, permissionDenied()
+	}
+	if err != nil {
+		return pageAuthorization{}, err
+	}
+	container, _, err := trashedSourceContainer(app, principalID, rowPage.Id, place, permissionWorkspaceRead)
 	if errors.Is(err, errDatabaseRowPageNotFound) {
 		return pageAuthorization{}, permissionDenied()
 	}
@@ -256,43 +286,6 @@ func authorizeTrashedSourceRowPageRecord(app core.App, principalID string, rowPa
 		return pageAuthorization{}, err
 	}
 	return pageAuthorization{Workspace: container.Workspace, Page: rowPage, AccessRole: container.AccessRole}, nil
-}
-
-// readTrashedSourceRowPage reads, for its own page, a page whose data source
-// is in the trash, which the row's own read leaves out (in place, with its
-// database's block, or with its database deleted) or reads as out of the
-// trash (with its database's page, or a page above it, in the trash): as a
-// page in the trash since its source went there, by whoever last edited it,
-// as Notion opens it from its trash (seen 2026-11-12: "H one row 1" under "…
-// / H one", its band "…님이 이 페이지를 6분 전에 휴지통으로 이동했습니다." with
-// 페이지 복원 and 영구 삭제하기; "P full row 1" under "… / P full", a page
-// holding its database in the trash). Any other page keeps what its own read
-// found.
-func readTrashedSourceRowPage(
-	app core.App, principalID, rowID string, found databaseRowPageAuthority, readErr error,
-) (databaseRowPageAuthority, bool, error) {
-	if readErr == nil {
-		if found.Template {
-			return found, false, nil
-		}
-		if trashed, err := pageInTrashPath(app, found.ContainerPageID); err != nil || !trashed {
-			return found, false, err
-		}
-	} else if !errors.Is(readErr, errDatabaseRowPageNotFound) {
-		return found, false, readErr
-	}
-	authority, sentAt, err := trashedSourceRowAuthorityAt(app, principalID, rowID, permissionWorkspaceRead)
-	if errors.Is(err, errDatabaseRowPageNotFound) {
-		return found, false, readErr
-	}
-	if err != nil {
-		return databaseRowPageAuthority{}, false, err
-	}
-	// One sent there before its source keeps when and by whom.
-	if authority.TrashedAt == 0 {
-		authority.TrashedAt, authority.TrashedBy = sentAt, authority.LastEditedBy
-	}
-	return authority, true, nil
 }
 
 // restoreTrashedSourceRow takes the page of a data source in the trash out of
@@ -319,50 +312,50 @@ func (p *pocketBaseYgoPersistence) restoreTrashedSourceRow(
 }
 
 // deleteTrashedSourceRowForever deletes the page of a data source in the
-// trash for good, as a row deleted from its database is, unless a legal hold
-// keeps it. Like deleting a page from the trash, it needs the workspace
-// owner's authority.
+// trash for good as every deletion for good goes: out of everyone's sight at
+// once, for 30 days in the workspace owner's list of deleted pages, where it
+// can be brought back or deleted at once, and only then away, with the pages
+// under it (page_deletion_hold.go). It went at once before, by a database
+// deletion job, and never showed in that list (2026-11-30), where a row
+// deleted for good from the trash, or a page, keeps its 30 days. A row whose
+// own trash event holds it keeps that event's 30 days, as from the row trash;
+// one in the trash only with its source becomes a trash event of its own,
+// since its source went there, so its 30 days hold it alone and, brought
+// back, it is in the trash on its own. Like deleting a page from the trash, it
+// needs the workspace owner's authority, and a legal hold refuses it.
 func deleteTrashedSourceRowForever(
 	app core.App, userID, rowID string, input databaseRowPageActionInput,
 ) (databaseRowPageActionResponse, error) {
-	response := databaseRowPageActionResponse{RowID: rowID}
+	response := databaseRowPageActionResponse{RowID: rowID, Status: databaseRowPageDeletionCompleted}
 	err := app.RunInTransaction(func(txApp core.App) error {
-		authority, err := trashedSourceRowAuthority(txApp, userID, rowID, permissionWorkspaceOwner)
+		authority, sent, err := trashedSourceRowAuthoritySent(txApp, userID, rowID, permissionWorkspaceOwner)
 		if err != nil {
 			return err
 		}
 		if authority.AuthorityRevision != input.ExpectedAuthorityRevision {
 			return errDatabaseRowPageConflict
 		}
-		organizationID, err := loadLegalHoldWorkspaceOrganization(txApp, authority.WorkspaceID)
-		if err != nil {
-			return err
+		root := authority.TrashRootID
+		if authority.TrashedAt == 0 || root == "" {
+			root = rowID
+			if _, err := txApp.DB().NewQuery(`
+				INSERT INTO {{leafen_database_row_trash}}
+					([[row_id]], [[owner]], [[workspace_id]], [[root_row_id]],
+					 [[trashed_by]], [[trashed_at]], [[expires_at]], [[deleting]])
+				SELECT [[id]], [[owner]], [[workspace_id]], [[id]], {:trashedBy}, {:trashedAt}, {:expiresAt}, 0
+				FROM {{leafen_database_rows}} WHERE [[id]] = {:rowId}
+			`).Bind(dbx.Params{
+				"rowId": rowID, "trashedBy": cmp.Or(sent.By, authority.LastEditedBy), "trashedAt": sent.At,
+				"expiresAt": sent.At + databaseRowTrashRetention.Milliseconds(),
+			}).Execute(); err != nil {
+				return err
+			}
 		}
-		if err := assertNoActiveLegalHoldForPermanentDelete(txApp, organizationID, legalHoldDeletionTarget{
-			WorkspaceID: authority.WorkspaceID, PageIDs: []string{rowID},
-		}); err != nil {
-			return err
-		}
-		requestID := "trashed-source-row-delete:" + rowID + ":" + input.RequestID
-		admission, err := admitDatabaseMutationDeletionInTransaction(txApp, userID, authority.ContainerPageID, databaseMutationInput{
-			RequestID: requestID, MutationID: requestID, TargetKind: databaseMutationTargetRow, TargetID: rowID,
-		})
-		if errors.Is(err, errDatabaseMutationNotFound) {
-			return errDatabaseRowPageNotFound
-		}
-		if err != nil {
-			return err
-		}
+		// Its 30 days are a row's, named as one's are (deleteDatabaseRowPageForever).
 		response.ContainerPageID, response.AuthorityRevision = authority.ContainerPageID, authority.AuthorityRevision
-		response.Duplicate, response.JobID, response.Status = admission.Duplicate, admission.Job.ID, databaseRowPageDeletionPending
-		if admission.Job.Status == databaseMutationStatusCompleted {
-			response.Status = databaseRowPageDeletionCompleted
-		}
-		return nil
+		response.JobID = pageDeletionHoldFencePrefix + root
+		return holdDatabaseRowTrashEvent(txApp, root, userID, authority.WorkspaceID, "trashed-source-row-delete:"+root)
 	})
-	if err == nil {
-		notifyDatabaseMutationDeletionAfterCommit(app)
-	}
 	return response, err
 }
 

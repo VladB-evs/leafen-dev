@@ -1,5 +1,8 @@
 {
   "inlineDatabasePlaceholder": "מאגר ידע חדש",
   "sourcesAnd": " וגם ",
+  "sourcesMore_one": "{{names}} ועוד {{count}}",
+  "sourcesMore_two": "{{names}} ועוד {{count}}",
+  "sourcesMore_other": "{{names}} ועוד {{count}}",
   "dashboardTitle": "לוח בקרה חדש"
 }

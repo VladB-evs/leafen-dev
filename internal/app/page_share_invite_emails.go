@@ -180,10 +180,12 @@ func sendDuePageInviteEmails(ctx context.Context, app core.App, now time.Time) e
 		outcome, sendErr := sendConfiguredSMTP(settings, password, row.RecipientEmail, message)
 		switch outcome {
 		case smtpDeliveryAccepted:
-			turnErrors = append(turnErrors, settle(row, "sent", "", row.Attempts+1, 0))
+			turnErrors = append(turnErrors, holdSettleAfterSend(ctx, app, "page-invite.send", now.Add(emailSettleHold),
+				func() error { return settle(row, "sent", "", row.Attempts+1, 0) }))
 		case smtpDeliveryUncertain:
 			logNotificationEmailFailure(app, "invite-delivery-uncertain", sendErr)
-			turnErrors = append(turnErrors, settle(row, "failed", "delivery_uncertain", row.Attempts+1, 0))
+			turnErrors = append(turnErrors, holdSettleAfterSend(ctx, app, "page-invite.send", now.Add(emailSettleHold),
+				func() error { return settle(row, "failed", "delivery_uncertain", row.Attempts+1, 0) }))
 		default:
 			logNotificationEmailFailure(app, "invite-delivery-failed", sendErr)
 			turnErrors = append(turnErrors, retry(row, "delivery_failed"))

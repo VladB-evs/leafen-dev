@@ -286,7 +286,40 @@ func appPermissionName(name map[string]string) string {
 	return name[languages[0]]
 }
 
+// appPermissionsHash fingerprints what an administrator approves: every
+// line of the review's list, from the list itself (appPermissions, which the
+// review window reads), the manifest parts behind them, and the words agents
+// are given as the app's own — an action's description and input, the
+// agent's instructions, prompts and resources — so an update that brings a
+// line the window marks new, or changes any of those, asks again. Words only
+// people read on Leafen's screens are not approvals, nor are the app's own
+// screens: its description and tags, an import card's description, a "/"
+// line's search words, the screen a card or a cell editor opens and its
+// height change with an update as its screens do, and such an update reviews
+// as the same (2026-12-01: rewording the Import Toolbox's Markdown card asked
+// for its approval again, while an update adding only a file editor, scripts
+// it makes or a person's account details reviewed as the same).
 func appPermissionsHash(manifest appManifest) string {
+	return appPermissionsFingerprint(manifest, appFingerprintNow)
+}
+
+// appFingerprintGeneration is how a Leafen took the fingerprint: as now, or
+// as earlier versions did, which approvals kept from then are still read by
+// (appApprovedVersion).
+type appFingerprintGeneration int
+
+const (
+	appFingerprintNow appFingerprintGeneration = iota
+	// Without the list's own lines, the surfaces narrowed to what the list says of them.
+	appFingerprintNarrowed
+	// Without the list's own lines, the surfaces whole.
+	appFingerprintWhole
+)
+
+var appFingerprintGenerations = []appFingerprintGeneration{appFingerprintNow, appFingerprintNarrowed, appFingerprintWhole}
+
+// appPermissionsFingerprint is appPermissionsHash as a generation took it.
+func appPermissionsFingerprint(manifest appManifest, generation appFingerprintGeneration) string {
 	actions := make([]map[string]any, 0, len(manifest.Actions))
 	for _, action := range manifest.Actions {
 		approvedAction := map[string]any{
@@ -317,19 +350,69 @@ func appPermissionsHash(manifest appManifest) string {
 	if len(manifest.Endpoints) > 0 {
 		approved["endpoints"] = manifest.Endpoints
 	}
-	if len(manifest.SlashItems) > 0 {
-		approved["slashItems"] = manifest.SlashItems
-	}
 	if len(manifest.MenuActions) > 0 {
 		approved["menuActions"] = manifest.MenuActions
 	}
-	if len(manifest.PropertyEditors) > 0 {
-		approved["propertyEditors"] = manifest.PropertyEditors
+	if generation == appFingerprintWhole {
+		if len(manifest.SlashItems) > 0 {
+			approved["slashItems"] = manifest.SlashItems
+		}
+		if len(manifest.PropertyEditors) > 0 {
+			approved["propertyEditors"] = manifest.PropertyEditors
+		}
+		if len(manifest.Surfaces.ImportSources) > 0 {
+			approved["importSources"] = manifest.Surfaces.ImportSources
+		}
+	} else {
+		// Each line by what the list says of it, under its key.
+		if len(manifest.SlashItems) > 0 {
+			items := make([]map[string]any, 0, len(manifest.SlashItems))
+			for _, item := range manifest.SlashItems {
+				items = append(items, map[string]any{"key": item.Key, "name": item.Name, "action": item.Action, "block": item.Block})
+			}
+			approved["slashItems"] = items
+		}
+		if len(manifest.PropertyEditors) > 0 {
+			editors := make([]map[string]any, 0, len(manifest.PropertyEditors))
+			for _, editor := range manifest.PropertyEditors {
+				editors = append(editors, map[string]any{"key": editor.Key, "name": editor.Name, "types": editor.Types})
+			}
+			approved["propertyEditors"] = editors
+		}
+		if len(manifest.Surfaces.ImportSources) > 0 {
+			sources := make([]map[string]any, 0, len(manifest.Surfaces.ImportSources))
+			for _, source := range manifest.Surfaces.ImportSources {
+				sources = append(sources, map[string]any{"key": source.Key, "name": source.Name})
+			}
+			approved["importSources"] = sources
+		}
 	}
-	if len(manifest.Surfaces.ImportSources) > 0 {
-		approved["importSources"] = manifest.Surfaces.ImportSources
+	if generation == appFingerprintNow {
+		approved["lines"] = appPermissionLinesApproved(manifest)
 	}
 	encoded, _ := json.Marshal(approved)
 	digest := sha256.Sum256(encoded)
 	return hex.EncodeToString(digest[:])
+}
+
+// appPermissionLinesApproved is the review's list as the window tells its
+// lines apart (permissionKey: kind and detail), with their risk and types,
+// in one order: a line's names are words the reader's language picks, and
+// the order the manifest gives them in is no approval.
+func appPermissionLinesApproved(manifest appManifest) []map[string]any {
+	lines := appPermissions(manifest)
+	sort.SliceStable(lines, func(left, right int) bool {
+		if lines[left].Kind != lines[right].Kind {
+			return lines[left].Kind < lines[right].Kind
+		}
+		if lines[left].Detail != lines[right].Detail {
+			return lines[left].Detail < lines[right].Detail
+		}
+		return lines[left].Risk < lines[right].Risk
+	})
+	approved := make([]map[string]any, 0, len(lines))
+	for _, line := range lines {
+		approved = append(approved, map[string]any{"kind": line.Kind, "detail": line.Detail, "risk": line.Risk, "types": line.Types})
+	}
+	return approved
 }

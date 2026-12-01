@@ -49,6 +49,25 @@ export function optimisticPageMetadata(page: Page, change: NativePageMetadataCha
 }
 
 /**
+ * The page as `shown` once a change it showed (`optimistic`, made over
+ * `baseline`) is refused: each value the change set goes back where it still
+ * shows, and one written over it since — by a later change, or a read of
+ * another's — stays.
+ */
+export function withRefusedPageChangeTakenBack(shown: Page, baseline: Page, optimistic: Page): Page {
+  const same = (one: unknown, other: unknown) => one === other || JSON.stringify(one) === JSON.stringify(other);
+  const back: Record<string, unknown> = { ...shown };
+  let changed = false;
+  for (const key of new Set([...Object.keys(baseline), ...Object.keys(optimistic)]) as Set<keyof Page>) {
+    if (same(baseline[key], optimistic[key]) || !same(shown[key], optimistic[key])) continue;
+    if (baseline[key] === undefined) delete back[key];
+    else back[key] = baseline[key];
+    changed = true;
+  }
+  return changed ? back as Page : shown;
+}
+
+/**
  * What a kept page-settings change needs of the page it was made on to be
  * sent later; a wiki's page names its wiki's database, whose page it goes as
  * (sendKeptPageMetadata).

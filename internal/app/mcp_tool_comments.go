@@ -24,6 +24,8 @@ type notionMCPGetCommentsInput struct {
 	DiscussionID     string `json:"discussion_id,omitempty" jsonschema:"Specific discussion ID or discussion:// URL"`
 	// StartCursor goes on where the last answer stopped (mcp_tool_comments_window.go).
 	StartCursor string `json:"start_cursor,omitempty" jsonschema:"The next_cursor the last answer gave, to list the discussions after those it wrote"`
+	// Cursor reads on into a discussion's older comments (mcpDiscussionWindow.fill).
+	Cursor string `json:"cursor,omitempty" jsonschema:"A discussion's next-cursor from the last answer, with that discussion_id, for its older comments"`
 }
 
 type notionMCPCreateCommentInput struct {
@@ -44,6 +46,9 @@ type notionMCPCreateCommentInput struct {
 type notionMCPComment struct {
 	ID          string
 	CreatedTime string
+	// ReplyTo is the comment it answers, in a page's own discussion
+	// (mcp_page_discussion_threads.go).
+	ReplyTo string
 	// URL opens its discussion at it; UserURL names its author as user://ID, with
 	// their email where the reader's directory gives it.
 	URL, UserURL, Email string
@@ -71,6 +76,11 @@ type notionMCPDiscussion struct {
 	// (mcp_suggestion_discussions.go).
 	Kind, State string
 	Comments    []notionMCPComment
+	// Total counts all its comments, of which Comments are those an answer
+	// shows, and NextCursor names the oldest of them when older ones are
+	// left out (mcpDiscussionWindow.fill).
+	Total      int
+	NextCursor string
 }
 
 // notionMCPGetCommentsOutput is get-comments' answer, as Notion's (seen
@@ -117,7 +127,7 @@ func registerMCPCommentTools(
 ) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-get-comments", Title: "Get Leafen comments",
-		Description: "List a page's discussions — on the page, on its blocks and on words in them — as Notion's get-comments writes them: <discussions> in the page's order, each comment with its address, its author (user://), its time, whether you wrote it (by-you), its reactions (reactions, and reacted-by-you for yours) and its text as inline Markdown. include_resolved adds resolved ones; discussion_id names one. An answer holds as many discussions as fit, shown-count of total-count; next_cursor, when more follow, goes on as start_cursor; left_out says which of the page's discussions it leaves out — resolved ones, ones on words since taken out — and how to read them.",
+		Description: "List a page's discussions — on the page, on its blocks and on words in them — as Notion's get-comments writes them: <discussions> in the page's order, each comment with its address, its author (user://), its time, whether you wrote it (by-you), its reactions (reactions, and reacted-by-you for yours) and its text as inline Markdown. The comments left on the page itself make one discussion, open while any of its threads is, each reply naming the comment it answers (reply-to-comment-id). include_resolved adds resolved ones; discussion_id names one. An answer holds as many discussions as fit, shown-count of total-count; next_cursor, when more follow, goes on as start_cursor; a discussion too long for the answer shows its newest comments, and its next-cursor, given as cursor with its discussion_id, reads the older ones; left_out says which of the page's discussions it leaves out — resolved ones, ones on words since taken out — and how to read them.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPGetCommentsInput) (*mcp.CallToolResult, notionMCPGetCommentsOutput, error) {
 		result, output, err := getMCPComments(ctx, app, input)
@@ -125,7 +135,7 @@ func registerMCPCommentTools(
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-create-comment", Title: "Create Leafen comment",
-		Description: "Add a comment, as Notion's create-comment does: given the page alone, to the page's open discussion (a new one when it has none); with selection_with_ellipsis — looked for in the page as notion-fetch writes it, else among its words —, on the words it names within one block, or on the block where the match starts when it runs past that block; with discussion_id or reply_to_comment_id (a comment's id from notion-get-comments), as a reply in that discussion, wherever it is, with no page_id needed. markdown is inline Notion-flavored Markdown, read as a page's text is: marks, links, $math$, <mention url=\"…\" /> and <date start=\"…\" />; a file made by notion-create-file-upload or notion-create-attachment is attached by its suggested_markdown on a line of its own, at most three. rich_text takes text, equations and mentions of users, pages, databases, dates and custom emoji.",
+		Description: "Add a comment, as Notion's create-comment does: given the page alone, as a thread of its own in the page's discussion, as the page's comment box starts one; with selection_with_ellipsis — looked for in the page as notion-fetch writes it, else among its words —, on the words it names within one block, or on the block where the match starts when it runs past that block; with discussion_id or reply_to_comment_id (a comment's id from notion-get-comments), as a reply in that discussion — the page's own discussion takes it as a new thread — or to that comment, wherever it is, with no page_id needed. markdown is inline Notion-flavored Markdown, read as a page's text is: marks, links, $math$, <mention url=\"…\" /> and <date start=\"…\" />; a file made by notion-create-file-upload or notion-create-attachment is attached by its suggested_markdown on a line of its own, at most three. rich_text takes text, equations and mentions of users, pages, databases, dates and custom emoji.",
 	}, func(ctx context.Context, request *mcp.CallToolRequest, input notionMCPCreateCommentInput) (*mcp.CallToolResult, notionMCPCreateCommentOutput, error) {
 		result, output, err := createMCPComment(ctx, request, app, input)
 		return result, output, mcpNamedRefusal(ctx, app, err, mcpPage(input.PageID))
@@ -278,10 +288,12 @@ func getMCPComments(
 	if err != nil {
 		return nil, notionMCPGetCommentsOutput{}, mcpCommentError(err)
 	}
-	// One discussion asked for by its ID is written from the start.
+	// One discussion asked for by its ID is written from the start, or from a cursor into it.
 	window := &mcpDiscussionWindow{after: strings.TrimSpace(input.StartCursor)}
 	if strings.TrimSpace(input.DiscussionID) != "" {
-		window.after = ""
+		window.after, window.before = "", mcpCommentInternalID(app, input.Cursor)
+	} else if strings.TrimSpace(input.Cursor) != "" {
+		return nil, notionMCPGetCommentsOutput{}, mcpInvalid("cursor goes with the discussion_id whose next-cursor it is")
 	}
 	discussions, leftOut, err := notionMCPDiscussions(app, authority, target, records, input, window)
 	if err != nil {
@@ -319,13 +331,15 @@ func createMCPComment(
 		return nil, notionMCPCreateCommentOutput{}, mcpInvalid("page_id names the page to comment on; a reply names its discussion_id or reply_to_comment_id instead")
 	}
 	var target mcpCommentTargetAuthorization
-	replyTo, replyKind := replyInput, "comment"
+	replyTo, replyKind, ownThread := replyInput, "comment", false
 	if discussionInput != "" {
 		replyTo, replyKind = discussionInput, "discussion"
 		// dropped read: reads an id only; unread, it goes on as written and is told as not found
 		if _, _, id, err := parseMCPDiscussionID(app, authority, discussionInput); err == nil {
 			replyTo = id
 		}
+		// A page's own discussion takes it as a thread of its own (comment_page_discussion.go).
+		ownThread = mcpNamesPageDiscussion(app, authority, discussionInput)
 	}
 	if replyTo != "" {
 		target, err = authorizeMCPReplyTarget(app, authority, replyTo, replyKind)
@@ -349,6 +363,9 @@ func createMCPComment(
 			return nil, notionMCPCreateCommentOutput{}, mcpReplyTargetMissing(replyTo, replyKind)
 		}
 		blockID, parentID = root.BlockID, root.ID
+		if ownThread {
+			parentID = ""
+		}
 	case selection != "":
 		// As given: spaces before or after its words count.
 		blockID, quote, quoteRange, err = findMCPCommentSelectionBlockForTarget(
@@ -358,16 +375,8 @@ func createMCPComment(
 		if err != nil {
 			return nil, notionMCPCreateCommentOutput{}, mcpCommentError(err)
 		}
-	default:
-		// The page's open discussion takes it, as Notion's does.
-		root, found, err := mcpTargetOpenPageDiscussion(app, authority, target.Authorization.Target)
-		if err != nil {
-			return nil, notionMCPCreateCommentOutput{}, mcpCommentError(err)
-		}
-		if found {
-			parentID = root.ID
-		}
 	}
+	// Given the page alone, it starts a discussion of its own (mcp_tool_comment_place.go).
 	said := &mcpMarkdownSaid{}
 	body, err := mcpCommentBody(
 		app, authority, target.Authorization.Page,

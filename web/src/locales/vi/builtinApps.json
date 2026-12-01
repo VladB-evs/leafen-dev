@@ -47,7 +47,7 @@
   },
   "import-toolbox": {
     "name": "Hộp công cụ nhập",
-    "description": "Chuyển không gian và ghi chú từ các công cụ khác vào Leafen thông qua kế hoạch và báo cáo chuyển đổi: bản xuất Confluence, Evernote, Logseq, SiYuan và Markdown.",
+    "description": "Di chuyển không gian và ghi chú từ các công cụ khác vào Leafen thông qua kế hoạch và báo cáo chuyển đổi: Confluence, Evernote, Logseq, SiYuan, kho lưu trữ Obsidian và bản xuất Markdown.",
     "surfaces": {
       "importSources": {
         "confluence": {
@@ -68,7 +68,7 @@
         },
         "markdown": {
           "name": "Công cụ Markdown",
-          "description": "Bản xuất Markdown của Bear, Joplin, Craft hoặc Roam"
+          "description": "Kho lưu trữ Obsidian, hoặc bản xuất Markdown của Bear, Joplin, Craft hoặc Roam"
         }
       }
     },

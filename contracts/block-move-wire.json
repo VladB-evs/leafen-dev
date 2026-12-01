@@ -3,17 +3,20 @@
   "name": "block-move",
   "operations": [
     { "goName": "blockMoveStart", "tsName": "startBlockMove", "method": "POST", "path": "/pages/{sourcePageId}/blocks/{blockId}/move" },
-    { "goName": "blockMoveRead", "tsName": "readBlockMove", "method": "GET", "path": "/block-moves/{jobId}" }
+    { "goName": "blockMoveRead", "tsName": "readBlockMove", "method": "GET", "path": "/block-moves/{jobId}" },
+    { "goName": "blockMovePartSend", "tsName": "sendBlockMovePart", "method": "POST", "path": "/pages/{sourcePageId}/blocks/{blockId}/move/parts" }
   ],
   "bounds": [
     { "goName": "maxBlockMoveRequestIDRunes", "tsName": "requestIdRunes", "value": 255 },
-    { "goName": "maxBlockMoveItemsPerTurn", "tsName": "itemsPerTurn", "value": 32 }
+    { "goName": "maxBlockMoveItemsPerTurn", "tsName": "itemsPerTurn", "value": 32 },
+    { "goName": "blockMoveMaxBodyBytes", "tsName": "bodyBytes", "value": 1048576 }
   ],
   "errorCodes": [
     { "goName": "errorCodeBlockMoveInvalid", "tsName": "invalid", "value": "LEAFEN_BLOCK_MOVE_INVALID" },
     { "goName": "errorCodeBlockMoveNotFound", "tsName": "notFound", "value": "LEAFEN_BLOCK_MOVE_NOT_FOUND" },
     { "goName": "errorCodeBlockMoveRequestIDReused", "tsName": "requestIdReused", "value": "LEAFEN_BLOCK_MOVE_REQUEST_ID_REUSED" },
     { "goName": "errorCodeBlockMoveConflict", "tsName": "conflict", "value": "LEAFEN_BLOCK_MOVE_CONFLICT" },
+    { "goName": "errorCodeBlockMovePartsMissing", "tsName": "partsMissing", "value": "LEAFEN_BLOCK_MOVE_PARTS_MISSING" },
     { "goName": "errorCodeBlockMoveStorageUnavailable", "tsName": "storageUnavailable", "value": "LEAFEN_BLOCK_MOVE_STORAGE_UNAVAILABLE" },
     { "goName": "errorCodeBlockMoveDatabaseBusy", "tsName": "databaseBusy", "value": "LEAFEN_BLOCK_MOVE_DATABASE_BUSY" },
     { "goName": "errorCodeBlockMoveUnavailable", "tsName": "unavailable", "value": "LEAFEN_BLOCK_MOVE_UNAVAILABLE" },
@@ -59,7 +62,22 @@
         { "goName": "Operation", "jsonName": "operation", "goType": "string", "tsType": "BlockMoveOperation" },
         { "goName": "WithoutContent", "jsonName": "withoutContent", "goType": "bool", "tsType": "boolean" },
         { "goName": "PlaceAfter", "jsonName": "placeAfter", "goType": "string", "tsType": "string" },
-        { "goName": "PlaceParent", "jsonName": "placeParent", "goType": "string", "tsType": "string" }
+        { "goName": "PlaceParent", "jsonName": "placeParent", "goType": "string", "tsType": "string" },
+        { "goName": "ArrivalChange", "jsonName": "arrivalChange", "goType": "string", "tsType": "string" },
+        { "goName": "DepartureChange", "jsonName": "departureChange", "goType": "string", "tsType": "string" },
+        { "goName": "FollowingBlockIDs", "jsonName": "followingBlockIds", "goType": "[]string", "tsType": "string[]" },
+        { "goName": "DataSourceID", "jsonName": "dataSourceId", "goType": "string", "tsType": "string" },
+        { "goName": "CheckedPropertyID", "jsonName": "checkedPropertyId", "goType": "string", "tsType": "string" },
+        { "goName": "Parts", "jsonName": "parts", "goType": "int", "tsType": "number" }
+      ]
+    },
+    {
+      "goName": "blockMovePartInput",
+      "tsName": "BlockMovePartInput",
+      "fields": [
+        { "goName": "RequestID", "jsonName": "requestId", "goType": "string", "tsType": "string" },
+        { "goName": "Part", "jsonName": "part", "goType": "int", "tsType": "number" },
+        { "goName": "Text", "jsonName": "text", "goType": "string", "tsType": "string" }
       ]
     },
     {

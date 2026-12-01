@@ -12,7 +12,8 @@ import (
 )
 
 // A workspace's owner takes guests out of it, as Notion's 설정 → 사람 →
-// 게스트 "워크스페이스에서 제거" does (seen 2026-11-09): every page of the
+// 게스트 "워크스페이스에서 제거" does (seen 2026-11-09), and a guest
+// themselves (authorizeWorkspaceGuestRemoval): every page of the
 // workspace shared with them stops being shared — by their account, by an
 // address they proved, or by the address itself, pages in the trash too, so
 // a restored page doesn't bring them back — and the visits of theirs waiting
@@ -51,7 +52,7 @@ func removeWorkspaceGuests(event *core.RequestEvent) error {
 	}
 	response := workspaceGuestRemoveResponse{WorkspaceID: workspaceID}
 	change := func(txApp core.App) error {
-		authorization, err := authorizeWorkspace(txApp, user.Id, workspaceID, permissionWorkspaceOwner)
+		authorization, err := authorizeWorkspaceGuestRemoval(txApp, user.Id, workspaceID, keys)
 		if err != nil {
 			return err
 		}
@@ -79,6 +80,19 @@ func removeWorkspaceGuests(event *core.RequestEvent) error {
 	}
 	event.Response.Header().Set("Cache-Control", "no-store")
 	return event.JSON(http.StatusOK, response)
+}
+
+// authorizeWorkspaceGuestRemoval admits the workspace's owners to take any
+// of its guests out, and a guest to take themselves out: their 설정 › 일반 ›
+// "워크스페이스 나가기", which Notion's guest has as its member does (seen
+// 2026-12-01 in Chrome, two tabs at different times). A member asking for
+// themselves takes nothing (withdrawWorkspaceGuests): they leave as members do.
+func authorizeWorkspaceGuestRemoval(app core.App, actorID, workspaceID string, keys []string) (workspaceAuthorization, error) {
+	authorization, err := authorizeWorkspace(app, actorID, workspaceID, permissionWorkspaceOwner)
+	if !isPermissionDenied(err) || len(keys) != 1 || keys[0] != actorID {
+		return authorization, err
+	}
+	return authorizeWorkspaceReader(app, actorID, workspaceID)
 }
 
 // normalizedWorkspaceGuestKeys are the guests asked for, each once, as the

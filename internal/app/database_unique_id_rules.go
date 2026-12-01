@@ -24,14 +24,26 @@ import (
 // (guardDatabaseUniqueIDProperties); the app's menus and prefix editor ask
 // first (serveDatabaseUniqueIDState) and the public API also refuses
 // turning a property into an ID or an ID into another type
-// (notion_unique_id_prefix.go). Copies, imports and the system's rewrites
-// keep what they copy.
+// (notion_unique_id_prefix.go). A wiki takes no ID property, as Notion's
+// (seen 2026-11-30: its API refuses one, its type lists dim "ID" saying so,
+// and a database can't become a wiki). Copies, imports and the system's
+// rewrites keep what they copy.
 
 const (
 	uniqueIDSingleMessage  = "A data source has at most one unique ID property."
 	uniqueIDUnsavedMessage = "Unsaved transactions: More than one ID property per database is currently not supported."
 	uniqueIDManyMessage    = "More than one ID property per database is currently not supported."
+	uniqueIDWikiMessage    = "A wiki takes no ID property."
 )
+
+// dataSourceIsWiki tells a wiki's data source.
+func dataSourceIsWiki(app core.App, dataSourceID string) (bool, error) {
+	wiki := false
+	err := app.DB().NewQuery(`
+		SELECT EXISTS (SELECT 1 FROM {{leafen_data_sources}} WHERE [[id]] = {:sourceId} AND [[wiki]] = 1)
+	`).Bind(dbx.Params{"sourceId": dataSourceID}).Row(&wiki)
+	return wiki, err
+}
 
 // uniqueIDPrefixInUse is the answer to a prefix another data source of the
 // workspace has, as Notion's API refuses it, in Leafen's words.
@@ -199,7 +211,7 @@ func guardDatabaseSchemaOperations(app core.App, workspaceID, pageID string, ope
 }
 
 // guardDatabaseUniqueIDProperties refuses a person's change that gives a
-// data source a second ID property, or an ID property a prefix Notion
+// wiki an ID property, a data source a second one, or an ID property a prefix Notion
 // refuses (notion_unique_id_prefix.go) or another data source of the
 // workspace has; the prefix is asked about first, as Notion's API answers.
 // A prefix one in the trash has is taken from it.
@@ -252,6 +264,12 @@ func guardDatabaseUniqueIDProperties(app core.App, workspaceID string, operation
 		}
 	}
 	for dataSourceID, made := range added {
+		if wiki, err := dataSourceIsWiki(app, dataSourceID); err != nil || wiki {
+			if err == nil {
+				err = graphInputError(errorCodeGraphChangeInvalid, uniqueIDWikiMessage)
+			}
+			return err
+		}
 		except := map[string]struct{}{}
 		for _, id := range made {
 			except[id] = struct{}{}
@@ -275,8 +293,9 @@ func guardDatabaseUniqueIDProperties(app core.App, workspaceID string, operation
 
 // serveDatabaseUniqueIDState tells the app's menus and prefix editor what a
 // data source's ID property may be: whether it has an ID property other
-// than the one named (in use or in Deleted properties), and whether the
-// prefix asked about is another data source's in the workspace.
+// than the one named (in use or in Deleted properties), whether the prefix
+// asked about is another data source's in the workspace, and whether it is
+// a wiki's, which takes none.
 func serveDatabaseUniqueIDState(event *core.RequestEvent) error {
 	user, ok := authenticatedUser(event)
 	if !ok {
@@ -311,6 +330,10 @@ func serveDatabaseUniqueIDState(event *core.RequestEvent) error {
 	if err != nil {
 		return writeDatabasePropertyTrashError(event, err)
 	}
+	wiki, err := dataSourceIsWiki(event.App, dataSourceID)
+	if err != nil {
+		return writeDatabasePropertyTrashError(event, err)
+	}
 	event.Response.Header().Set("Cache-Control", "no-store")
-	return event.JSON(http.StatusOK, databaseUniqueIDStateResponse{OtherUniqueID: live+deleted > 0, PrefixTaken: taken})
+	return event.JSON(http.StatusOK, databaseUniqueIDStateResponse{OtherUniqueID: live+deleted > 0, PrefixTaken: taken, Wiki: wiki})
 }

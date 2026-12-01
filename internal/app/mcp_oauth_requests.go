@@ -179,7 +179,7 @@ func readMCPOAuthConsent(event *core.RequestEvent) error {
 		integration := registered && registration.ActsAs == appActsAsIntegration
 		response = mcpOAuthConsentResponse{
 			Integration: integration,
-			ID:          request.ID, Client: mcpOAuthConsentClient{ID: client.ID, Name: client.ClientName},
+			ID:          request.ID, Client: mcpOAuthConsentClientOf(client, request.RedirectURI),
 			Resource: request.Resource, Scopes: []string{request.Scope}, Workspaces: []workspaceResponse{},
 			ExpiresAt: request.ExpiresAt, MembershipSnapshot: membershipSnapshot,
 		}

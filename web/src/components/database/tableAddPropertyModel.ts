@@ -22,6 +22,32 @@ export const ROW_PAGE_ADD_PROPERTY_TYPES: readonly PropertyType[] = [
   "unique_id", "verification",
 ];
 
+/**
+ * A data source a new property is added to, and the kinds it takes one of
+ * that it shows already: an ID property (`has`), a Verification, and the
+ * Owner of a Verification pair out of Deleted properties while the
+ * Verification is there (`verificationOwner`).
+ */
+export type NewPropertySource = { dataSourceId: string; has: boolean; verification: boolean; verificationOwner: boolean };
+
+/** The data source's new-property facts from the properties it shows (none in Deleted properties), its own alone. */
+export function newPropertySource(
+  dataSourceId: string, properties: readonly { type: string; dataSourceId?: string; verificationPair?: string }[],
+): NewPropertySource {
+  const own = properties.filter((property) => !property.dataSourceId || property.dataSourceId === dataSourceId);
+  return {
+    dataSourceId,
+    has: own.some((property) => property.type === "unique_id"),
+    verification: own.some((property) => property.type === "verification"),
+    verificationOwner: own.some((property) => property.type !== "verification" && Boolean(property.verificationPair)),
+  };
+}
+
+/** What a list drawn from the source shows differently by, for a memo's key. */
+export function newPropertySourceKey(source: NewPropertySource | undefined) {
+  return source ? `${source.dataSourceId}:${source.has}:${source.verification}:${source.verificationOwner}` : "";
+}
+
 // newTablePropertyName is the new property's name: the one typed, else its
 // type's, told apart from a name its source has already (taken) with " 1",
 // " 2" …, as Notion names a second "Number" "Number 1" (seen 2026-11-14 from

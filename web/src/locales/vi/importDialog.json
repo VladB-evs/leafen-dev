@@ -1,6 +1,12 @@
 {
   "title": "Nhập",
   "close": "Đóng cửa sổ nhập",
+  "newPageQuestion": {
+    "title": "Nhập thành trang mới?",
+    "body": "Tệp không vào thẳng trang của cơ sở dữ liệu mà được nhập thành một trang mới.",
+    "yes": "Có, tiếp tục",
+    "here": "Nhập ở đây"
+  },
   "navAria": "Nguồn nhập",
   "file": "Tệp",
   "notion": "Notion",
@@ -479,6 +485,10 @@
     "scanBlocks": "thành phần nội dung {{blocks}}",
     "scanContinues": "Bạn có thể đóng cửa sổ này. Leafen vẫn tiếp tục đọc Notion; hãy mở lại để xem những gì sẽ được chuyển.",
     "scanFailed": "Quá trình đọc Notion đã dừng. Hãy kiểm tra kết nối và bắt đầu lại.",
+    "stopScan": "Dừng quét",
+    "scanStopped": "Bạn đã dừng quá trình quét.",
+    "scanStoppedLead": "Để chỉ chuyển một số trang hoặc cơ sở dữ liệu, hãy quay lại và chọn chúng: tìm kiếm sẽ tìm thấy chúng dù ở sâu đến đâu, và quá trình quét chỉ đọc những mục đó.",
+    "scanStoppedAgent": "Cho trợ lý biết những trang hoặc cơ sở dữ liệu cần chuyển: trợ lý sẽ bắt đầu lại chỉ với những mục đó, và quá trình quét chỉ đọc chúng.",
     "reading": "Đang đọc bản nháp…",
     "draftTitle": "Nhập nguyên trạng",
     "draftLead": "Mọi thứ được nhập đúng như trong Notion. Kiểm tra những gì sẽ di chuyển và đi đâu.",
@@ -693,12 +703,23 @@
     "findMore": "Các ứng dụng chuyển từ công cụ khác",
     "findFirst": "Các ứng dụng chuyển từ công cụ như Obsidian",
     "scanning": "Đang đọc gói {{name}}…",
+    "scanContinues": "Bạn có thể đóng cửa sổ này. Leafen tiếp tục đọc gói {{name}}; hãy mở lại để xem những gì sẽ được chuyển.",
     "scanFailed": "Quá trình đọc gói đã dừng. Hãy gửi lại từ ứng dụng.",
     "draftLead": "Chuyển mọi thứ đúng như từ {{name}}. Kiểm tra nội dung và vị trí được chuyển.",
     "filesSkipped_other": "Không thể chuyển {{count}} tệp.",
     "phaseReading": "Đang đọc {{name}}…",
     "phaseCopying_other": "đang sao chép {{count}} tệp từ {{name}}",
     "phaseChangesLater": "Mọi thứ từ lần chuyển hoàn tất gần nhất ({{time}}) đều đã có ở đây; khi đọc xong, chỉ những gì thay đổi trong {{name}} mới thay đổi.",
+    "phaseVerifying": "Đang đối chiếu với {{name}}…",
+    "retryGoesOn": "Thử lại sẽ tiếp tục từ bước này, và không có gì trước đó được đọc lại từ {{name}}.",
+    "canceledLead": "Những gì đã tạo cho đến nay không hiển thị trong không gian làm việc. Nhập lại sẽ đọc lại {{name}} từ đầu và không tạo lại lần hai những gì đã chuyển.",
+    "canceledAgainLead": "Những gì các lần chạy trước đã chuyển vẫn ở trong không gian làm việc. Các trang và thành phần nội dung mà lần chạy này đã khớp với {{name}} vẫn giữ nguyên như nó đã thay đổi, và những trang đang được tạo sẽ không hiển thị. Nhập lại sẽ đọc lại {{name}} từ đầu và không tạo lại lần hai những gì đã chuyển.",
+    "stages": {
+      "read": "đang đọc {{name}}",
+      "rerun": "đặt lại và xóa các thành phần nội dung đã được di chuyển hoặc xóa trong {{name}}",
+      "verify": "đối chiếu với {{name}}",
+      "finish": "hoàn tất mẫu và lịch sử của các hàng"
+    },
     "failure": {
       "file": "Không thể sao chép một tệp từ {{name}}. Hãy thử lại; nếu vẫn lỗi, hãy bỏ tệp đó ra và gửi lại từ ứng dụng.",
       "people": "Việc ghép người từ {{name}} với thành viên đã dừng. Hãy thử lại từ Cài đặt → Nhập."

@@ -114,7 +114,9 @@
    blocks in: a table on 517.5–1201.5 and 547.5–1195.5 under a head ending at
    1165.5 and 1159.5, its toolbar 8px further in, its title cut that much
    sooner); a column's keeps its own. */
-.blockGroup[data-block-type="inline_database"]:not([data-depth="0"], .column *) > .blockRow .inlineDatabase[data-contained="true"]:not(:global(:is([data-database-page="true"], [data-phone="true"])) *) :global([data-database-chrome]) {
+.blockGroup[data-block-type="inline_database"]:not([data-depth="0"], .column *) > .blockRow
+  .inlineDatabase[data-contained="true"]:not(:global(:is([data-database-page="true"], [data-phone="true"])) *)
+  :global([data-database-chrome]) {
   margin-inline-end: 36px;
 }
 .inlineDatabaseHeader {

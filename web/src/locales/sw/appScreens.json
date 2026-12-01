@@ -360,6 +360,8 @@
     "unsaved": "Bado haijahifadhiwa",
     "notSaved": "Imeshindwa kuhifadhi",
     "notSavedNotice": "Imeshindwa kuhifadhi faili. Jaribu tena.",
+    "printFailed": "Imeshindwa kuchapisha. Jaribu tena.",
+    "downloadFailed": "Imeshindwa kupakua faili. Jaribu tena.",
     "savedAsHwpx": "HWP hii haikuweza kuandikwa yote tena, kwa hiyo imehifadhiwa kama HWPX.",
     "noEditor": "Kihariri hakikuweza kuanza hapa, kwa hiyo hati inaonyeshwa ili kusomwa.",
     "touch": "Inaonyeshwa kusomwa kwanza kwenye skrini ya kugusa.",
@@ -374,10 +376,10 @@
       "item1": "Evernote — hamisho za ENEX za madaftari",
       "item2": "Logseq — folda ya grafu, kama ZIP",
       "item3": "SiYuan — folda ya data au hamisho la .sy.zip la daftari",
-      "item4": "Zana za Markdown — hamisho za Markdown za Bear, Joplin, Craft, Roam na nyinginezo"
+      "item4": "Zana za Markdown — hifadhi ya Obsidian, au matoleo ya Markdown ya Bear, Joplin, Craft, Roam na ya wengine"
     },
     "markdownPick": "Pakia hamisho la Markdown (.zip)",
-    "markdownLead": "Hamisha maelezo yako kama Markdown (Bear: Hamisha Maelezo › Markdown au TextBundle; Joplin: Hamisha › MD; Craft: Hamisha › Markdown; Roam: Hamisha Yote › Markdown), zip folda na uichague.",
+    "markdownLead": "Kwa hifadhi ya Obsidian, funga folda ya hifadhi kuwa ZIP na uichague. Kutoka zana nyingine, hamisha noti zako kama Markdown (Bear: Hamisha Noti › Markdown au TextBundle; Joplin: Hamisha › MD; Craft: Hamisha › Markdown; Roam: Hamisha Zote › Markdown), funga folda kuwa ZIP na uichague.",
     "markdownReading": "Inasoma maelezo… {{done}} kati ya {{total}}",
     "markdownAgain": "Hamisho hili lilihamishwa hapa awali: ni yale yaliyobadilika tu tangu wakati huo yanayoingia.",
     "noMarkdown": "Hakuna maelezo ya Markdown (.md) kwenye ZIP hii.",
@@ -604,6 +606,7 @@
     "notSaved": "Imeshindwa kuhifadhi",
     "notSavedNotice": "Imeshindwa kuhifadhi faili. Jaribu tena.",
     "printFailed": "Imeshindwa kuchapisha",
+    "downloadFailed": "Imeshindwa kupakua",
     "openElsewhere": "Faili nyingine hufunguliwa kutoka kurasa zake: dirisha hili huhariri faili uliyofungua hapa.",
     "exportElsewhere": "Fomati zingine haziwezi kuhamishwa kutoka hapa. Pakua faili kutoka ukurasa wake, au ichapishe ili uihifadhi kama PDF."
   },

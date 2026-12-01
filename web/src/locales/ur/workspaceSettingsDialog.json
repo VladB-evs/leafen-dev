@@ -64,6 +64,10 @@
   "auditRequestLogRetentionUpdate": "درخواست لاگ محفوظ رکھنے کی مدت تبدیل (دن)",
   "auditRequestLogSuccessfulUpdate": "درخواست لاگ میں کامیاب درخواستوں کی تبدیلی",
   "auditReadLogUpdate": "پڑھنے کا لاگ آن یا آف کیا گیا",
+  "auditBackupsUpdate": "شیڈول شدہ بیک اپ چالو یا بند کرنا",
+  "auditBackupPlaceUpdate": "بیک اپ کی جگہ تبدیل",
+  "auditBackupScheduleUpdate": "بیک اپ شیڈول تبدیل (ہر · محفوظ)",
+  "auditBackupPasswordUpdate": "بیک اپ پاس ورڈ مقرر یا ہٹایا گیا",
   "auditSignInReturnUpdate": "لاگ ان ری ڈائریکٹ URI تبدیل ہوا",
   "auditGitInstall": "Git سرور کے لیے git انسٹال",
   "auditDetailChange": "تبدیل: {{value}}",
@@ -186,6 +190,7 @@
   "workspaceNameLeave": "نیا نام ابھی محفوظ نہیں ہوا۔ کیا اسے محفوظ کریں؟",
   "workspaceNameLeaveSave": "ہاں",
   "workspaceNameLeaveDiscard": "نہیں",
+  "workspaceUrlLeave": "ورک اسپیس کا نیا URL ابھی محفوظ نہیں ہوا۔ اسے محفوظ کریں؟",
   "workspaceNameHint_one": "ورک اسپیس کے نام میں زیادہ سے زیادہ {{count}} حرف ہو سکتا ہے",
   "workspaceNameHint_other": "ورک اسپیس کے نام میں زیادہ سے زیادہ {{count}} حروف ہو سکتے ہیں",
   "workspaceIconHint": "تصویر یا ایموجی استعمال کریں۔ یہ سائیڈبار اور اطلاعات میں نظر آتی ہے۔",
@@ -1219,7 +1224,7 @@
   "requestsAppRowMore_one": "ایپس انسٹال کرنے کی {{count}} یا اس سے زیادہ درخواست",
   "requestsAppRowMore_other": "ایپس انسٹال کرنے کی {{count}} یا اس سے زیادہ درخواستیں",
   "requestsAppRowDescription": "سرور کے منتظمین سرور ← ایپس میں ان کا جائزہ لے کر انہیں انسٹال کرتے ہیں۔",
-  "requestPage_view": "{{name}} نے “{{page}}” تک دیکھنے کی رسائی کی درخواست کی",
+  "requestPage_view": "{{name}} نے “{{page}}” تک رسائی کی درخواست کی",
   "requestPage_comment": "{{name}} نے “{{page}}” تک تبصرے کی رسائی کی درخواست کی",
   "requestPage_edit": "{{name}} نے “{{page}}” تک ترمیم کی رسائی کی درخواست کی",
   "requestPage_full_access": "{{name}} نے “{{page}}” تک مکمل رسائی کی درخواست کی",
@@ -1610,6 +1615,11 @@
       "settings": {
         "update": "ورک اسپیس کی ترتیبات تبدیل کی گئیں"
       },
+      "invite_link": {
+        "enable": "دعوتی لنک آن کر دیا گیا",
+        "disable": "دعوتی لنک آف کر دیا گیا",
+        "reset": "دعوتی لنک کو نئے لنک سے بدل دیا گیا"
+      },
       "connection_policies": {
         "update": "کنکشن پالیسیاں تبدیل کی گئیں"
       },
@@ -1692,6 +1702,7 @@
       "revoke": "ذاتی رسائی ٹوکن منسوخ کیا گیا"
     },
     "connection": {
+      "create": "کنکشن شامل کیا گیا",
       "disconnect": "کنکشن ہٹایا گیا",
       "request": "کنکشن کے ذریعے تبدیلی"
     },
@@ -2287,6 +2298,7 @@
   "memberLeaveWorkspaceDesc": "اس ورک اسپیس سے اپنا اکاؤنٹ ہٹانے سے آپ کی اس کے مواد تک رسائی ختم ہو جائے گی، آپ کے اپنے صفحات سمیت۔",
   "memberLeaveConfirm": "کیا آپ خود کو اس ورک اسپیس سے ہٹانا چاہتے ہیں؟",
   "memberLeaveDetail": "آپ ورک اسپیس کے صفحات تک رسائی کھو دیں گے۔ آپ کے ساتھ براہ راست شیئر کیے گئے صفحات بطور مہمان شیئر ہی رہیں گے۔",
+  "guestLeaveDetail": "اس ورک اسپیس کا ہر وہ صفحہ جو آپ کے ساتھ شیئر کیا گیا ہے، اب آپ کے ساتھ شیئر نہیں رہے گا۔",
   "memberLeaveManaged": "آپ کی تنظیم اس بات کا انتظام کرتی ہے کہ اس ورک اسپیس میں کون شامل ہے۔ اپنے ایڈمنسٹریٹر سے آپ کو ہٹانے کو کہیں۔",
   "memberLeaveAction": "ہٹائیں",
   "memberOwnerStays": "ایک ورک اسپیس کا صرف ایک مالک ہوتا ہے، اس لیے آپ ابھی سبکدوش نہیں ہو سکتے اور نہ ہی ورک اسپیس چھوڑ سکتے ہیں۔",

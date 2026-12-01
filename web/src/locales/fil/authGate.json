@@ -29,6 +29,7 @@
   "invitationWorkspaceDeleted": "Na-delete na ang workspace ng imbitasyong ito.",
   "invitationMemberAddsStopped": "Hindi pinapayagan ng server na ito ang mga workspace na magdagdag ng miyembro sa ngayon, kaya hindi magagamit ang imbitasyong ito. Kausapin ang administrator ng server.",
   "sessionEnded": "Nag-expire o tinapos ang login mo. Mag-log in ulit para makabalik ka sa dati mong lugar.",
+  "sessionEndedDataChanged": "Nagbago ang data ng server: naibalik ito mula sa isang backup o pinalitan ng data ng ibang server, at natapos na rin ang pag-log in mo dahil dito. Mag-log in muli para magpatuloy.",
   "passwordWait_one": "Masyadong maraming maling password. Subukan ulit sa {{count}} minuto, o mag-log in gamit ang code mula sa naka-log in na device.",
   "passwordWait_other": "Masyadong maraming maling password. Subukan ulit sa {{count}} minuto, o mag-log in gamit ang code mula sa naka-log in na device.",
   "passwordWaitReason": "Masyadong maraming maling password, kaya pansamantalang naka-pause ang password login.",
@@ -123,6 +124,14 @@
     "notAllowed": "Hindi maaaring ikonekta ang mga app sa workspace na ito o sa mga napiling pahina.",
     "approveFailed": "Hindi napayagan ang koneksyon. Subukan muli."
   },
+  "consentOrigin": {
+    "returnsTo": "Kapag pinayagan mo ito, babalik ito sa <host>{{host}}</host>.",
+    "returnsHere": "Kapag pinayagan mo ito, babalik ito sa isang program sa computer na nagsimula ng koneksyon (<host>{{host}}</host>).",
+    "selfNamed": "Ang pangalang ito ay ibinigay ng app sa sarili nito, kaya hindi ito na-verify.",
+    "trustAddress": "Alam ko ang address na ito at pinagkakatiwalaan ko ito",
+    "publishedBy": "Ang pangalan nito ay sinusuri kumpara sa inilalathala ng <host>{{host}}</host>.",
+    "serverNamed": "Ang administrator ng server na ito ang nag-set up ng app na ito."
+  },
   "mcpConsent": {
     "loadFailed": "Hindi na-load ang kahilingan sa koneksyon. Kumonekta muli mula sa MCP client mo.",
     "moreWorkspacesFailed": "Hindi na-load ang higit pang workspace. Subukan muli.",
@@ -207,6 +216,15 @@
   "agentSignInExpired": "Nag-expire na ang code.",
   "agentSignInDeclined": "Tinanggihan ang pag-log in sa agent.",
   "agentSignInNewCode": "Kumuha ng bagong code",
+  "agentSignInNumberTitle": "Ilagay ang numero mula sa agent mo",
+  "agentSignInNumberBody": "Inaprubahan ng agent mo ang login na ito at nakakuha ito ng 6-digit na numero. Ilagay ito dito, at magla-log in ang browser na ito.",
+  "agentSignInNumberBodyApp": "Inaprubahan ng agent mo ang login na ito at nakakuha ito ng 6-digit na numero. Ilagay ito dito, at magla-log in ang app na ito.",
+  "agentSignInNumberLabel": "Numero",
+  "agentSignInNumberWaiting_one": "Ilagay ito sa loob ng {{count}} minuto.",
+  "agentSignInNumberWaiting_other": "Ilagay ito sa loob ng {{count}} minuto.",
+  "agentSignInNumberWrong_one": "Hindi iyon ang numerong nakuha ng agent mo. {{count}} pang subok.",
+  "agentSignInNumberWrong_other": "Hindi iyon ang numerong nakuha ng agent mo. {{count}} pang subok.",
+  "agentSignInNumberEnded": "Maling numero ang naipasok nang limang beses. Kumuha ng bagong code at ipadala ito muli.",
   "deviceFirstHint": "Kumuha ng code sa device na naka-log in: sidebar → pangalan ng workspace → Magdagdag ng device.",
   "administratorCodeHint": "Kung administrator ka at walang naka-log in na device at walang konektadong agent, kumuha ng one-time code mula sa server.",
   "serverLogCodeHow": "Ipakita kung paano",

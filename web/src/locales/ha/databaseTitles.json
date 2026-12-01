@@ -1,5 +1,7 @@
 {
   "inlineDatabasePlaceholder": "Sabon rumbun bayanai",
   "sourcesAnd": " da ",
+  "sourcesMore_one": "{{names}} da ƙari {{count}}",
+  "sourcesMore_other": "{{names}} da ƙari {{count}}",
   "dashboardTitle": "Sabon dashboard"
 }

@@ -371,6 +371,8 @@
     "unsaved": "Још није сачувано",
     "notSaved": "Није сачувано",
     "notSavedNotice": "Датотеку није могуће сачувати. Покушајте поново.",
+    "printFailed": "Штампање није успело. Покушајте поново.",
+    "downloadFailed": "Преузимање датотеке није успело. Покушајте поново.",
     "savedAsHwpx": "Овај HWP није било могуће сачувати у целини, па је сачуван као HWPX.",
     "noEditor": "Уређивач овде није могао да се покрене, па се документ приказује само за читање.",
     "touch": "На екрану осетљивом на додир прво се приказује само за читање.",
@@ -385,10 +387,10 @@
       "item1": "Evernote — ENEX извози бележница",
       "item2": "Logseq — фасцикла графа, као ZIP",
       "item3": "SiYuan — фасцикла са подацима или извоз бележнице .sy.zip",
-      "item4": "Markdown алати — Markdown извози програма Bear, Joplin, Craft, Roam и осталих"
+      "item4": "Markdown алати — Obsidian трезор или Markdown извоз из Bear, Joplin, Craft, Roam и других"
     },
     "markdownPick": "Отпремите Markdown извоз (.zip)",
-    "markdownLead": "Извезите белешке као Markdown (Bear: Export Notes › Markdown or TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), запакујте фасциклу у ZIP и изаберите је.",
+    "markdownLead": "За Obsidian трезор архивирајте фасциклу трезора у ZIP и изаберите је. Из других алата извезите белешке као Markdown (Bear: Export Notes › Markdown или TextBundle; Joplin: Export › MD; Craft: Export › Markdown; Roam: Export All › Markdown), архивирајте фасциклу у ZIP и изаберите је.",
     "markdownReading": "Читање бележница… {{done}} од {{total}}",
     "markdownAgain": "Овај извоз је већ раније премештен овде: улази само оно што се од тада променило.",
     "noMarkdown": "У овом ZIP-у нема Markdown белешки (.md).",
@@ -626,6 +628,7 @@
     "notSaved": "Није сачувано",
     "notSavedNotice": "Датотеку није могуће сачувати. Покушајте поново.",
     "printFailed": "Штампање није успело",
+    "downloadFailed": "Преузимање није успело",
     "openElsewhere": "Друге датотеке отварају се са њихових страница: овај прозор уређује само датотеку коју сте овде отворили.",
     "exportElsewhere": "Други формати не могу се извести одавде. Преузмите датотеку са њене странице или је одштампајте да бисте је сачували као PDF."
   },

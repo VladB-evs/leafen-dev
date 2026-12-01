@@ -74,6 +74,8 @@ export interface QueryAdapters {
   referenceTime?: Date;
   /** Durable calendar-day snapshot restored from a paged continuation. */
   referenceDay?: string;
+  /** The day the reader's weeks start on, which "this week" reads: 1 Monday, else Sunday. */
+  weekStart?: 0 | 1;
 }
 
 /**

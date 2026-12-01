@@ -13,16 +13,16 @@ import (
 // at GET /pages/{rowId}, so its metadata change goes there too: the icon,
 // cover and style a row's page takes go through its own path
 // (database_row_page_presentation.go), with the row's current revision, as
-// the screen's page head sets them. Its lock, archive, trash and place go on
-// to its row's own routes when the change sends the row's revision
-// (page_metadata_row_page_paths.go); its title and other values have their
-// own route. A change that sends them as they already are passes, as the
+// the screen's page head sets them. Its title, lock, archive, trash and place
+// go on to its row's own routes when the change sends the row's revision
+// (page_metadata_row_page_paths.go); its other values have their own route.
+// A change that sends them as they already are passes, as the
 // screen sends title, parent and trash with every change and no revision,
 // and one that changes them otherwise is refused with the way that does.
 
 const rowPageMetadataRefusal = "A database row's page takes here its icon, cover and style, and with its row's revision " +
-	"(expectedAuthorityRevision, as GET /pages/{id} reads it: authorityRevision) its lock, archive, trash, restore and move, one at a time. " +
-	"Change its title and other values with POST /database-rows/{rowId}/page/values, and a wiki's page's place with POST /pages/{pageId}/wiki-page."
+	"(expectedAuthorityRevision, as GET /pages/{id} reads it: authorityRevision) its title, lock, archive, trash, restore and move, one at a time. " +
+	"Change its other values with POST /database-rows/{rowId}/page/values, and a wiki's page's place with POST /pages/{pageId}/wiki-page."
 
 // updatePageOrRowPageMetadata answers PATCH /pages/{id}/metadata: a
 // database row's page here, any other page as pages are
@@ -101,6 +101,9 @@ func updateRowPageMetadata(event *core.RequestEvent, rooms workspaceRoomInvalida
 		_, err = updateDatabaseRowPagePresentationFromPage(txApp, userID, pageID, look)
 		return err
 	})
+	if answered, answer := answerItemWriteRefusal(event, userID, pageID, err, "page-metadata"); answered {
+		return true, answer
+	}
 	switch {
 	case errors.Is(err, errDatabaseRowPageNotFound) || isPermissionDenied(err):
 		return true, answerPageMetadataMissing(event, userID, pageID)

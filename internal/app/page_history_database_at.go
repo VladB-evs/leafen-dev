@@ -71,7 +71,8 @@ func readPageHistoryDatabaseAt(event *core.RequestEvent) error {
 		}
 		pageHistoryAsRead(txApp, user.Id, &version)
 		if len(version.Databases) == 1 {
-			response.Database = &version.Databases[0]
+			// With the rows its relations name, by name, as a page's version gives them.
+			response.Database, response.RelationRowTitles, response.RelationRowIcons = &version.Databases[0], version.RelationRowTitles, version.RelationRowIcons
 		}
 		return nil
 	})

@@ -54,7 +54,7 @@ func mcpPageTrashState(app core.App, page *pageResponse) error {
 		TrashedAt string `db:"trashed_at"`
 	}{}
 	if err := app.DB().NewQuery(`
-		SELECT ` + pageInTrashSQL("[[page]]") + ` AS [[in_trash]], COALESCE(` + pageTrashedAtSQL("[[page]]") + `, '') AS [[trashed_at]]
+		SELECT ` + pageInTrashSQL("[[page]]") + ` AS [[in_trash]], ` + pageTrashedAtOrSourceSQL("[[page]]") + ` AS [[trashed_at]]
 		FROM {{leafen_pages}} AS [[page]] WHERE [[page]].[[id]] = {:id}
 	`).Bind(dbx.Params{"id": page.ID}).One(&state); err != nil {
 		return err
