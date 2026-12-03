@@ -24,6 +24,15 @@ import (
 // says whether its words were stored (wordsStored): those of a change
 // already made are not, and its writer sends them through the room.
 //
+// Words adding a term the organization's DLP policy blocks to a block's
+// text are held back, not refused with the change: the change goes through
+// — a line split by Enter keeps its new line — its words and the typing
+// before it stay unstored, and the receipt says so, so its writer sends them
+// through the page's room, which refuses them, and the page keeps them on
+// screen, unsent, until the term is taken out (web lib/dlpHeldText.ts).
+// Refused with the change, the new line was lost, and what was typed on it
+// came after the line above once the page opened again (2026-12-02).
+//
 // The text the editor wrote before the change, which waited for the block
 // changes before it, goes with it apart, as "typing": stored first in the
 // change's transaction, before the change does anything, as the typing it
@@ -53,22 +62,35 @@ func takeGraphMutationText(input *graphMutationInput) (words, typing []byte, err
 // storeGraphMutationTyping stores the typing a change carries from before it,
 // first in the change's transaction, as the words are (storeGraphMutationWords)
 // but as typing in the page's history; once committed, the page's open room
-// takes it, ahead of the change's words.
+// takes it, ahead of the change's words. Typing the DLP policy holds back
+// sets held, and the words after it are held back with it.
 func storeGraphMutationTyping(
-	ctx context.Context, app core.App, principalID string, authorization pageAuthorization, typing []byte,
+	ctx context.Context, app core.App, principalID string, authorization pageAuthorization, typing []byte, held *bool,
 ) (ygoTextStored, error) {
+	*held = false
 	if len(typing) == 0 {
 		return ygoTextStored{}, nil
 	}
 	stored := ygoTextStored{}
 	if err := asTypingBeforeBlockChange(app, func() (err error) {
-		stored, err = storeGraphMutationWords(ctx, app, principalID, authorization, typing)
+		stored, err = storeGraphMutationWords(ctx, app, principalID, authorization, typing, held)
 		return err
 	}); err != nil {
 		return ygoTextStored{}, err
 	}
-	publishStoredYgoUpdateAfterCommit(app, authorization.Page.Id, typing)
+	if !*held {
+		publishStoredYgoUpdateAfterCommit(app, authorization.Page.Id, typing)
+	}
 	return stored, nil
+}
+
+// wordsUnlessHeld is the words the page's open room takes once the change
+// is committed: none held back.
+func wordsUnlessHeld(words []byte, held bool) []byte {
+	if held {
+		return nil
+	}
+	return words
 }
 
 // and is what storing other after stored changed, as one.
@@ -109,11 +131,12 @@ func decodeGraphMutationWords(raw string) ([]byte, error) {
 // storeGraphMutationWords stores the words a change carries in its
 // transaction, as the page's socket would have, for someone whose socket
 // takes their writes: a page they may change, outside the trash, not locked
-// to them.
+// to them. Words the DLP policy refuses, or that follow typing it held back,
+// are held back (held), not stored.
 func storeGraphMutationWords(
-	ctx context.Context, app core.App, principalID string, authorization pageAuthorization, words []byte,
+	ctx context.Context, app core.App, principalID string, authorization pageAuthorization, words []byte, held *bool,
 ) (ygoTextStored, error) {
-	if len(words) == 0 {
+	if len(words) == 0 || *held {
 		return ygoTextStored{}, nil
 	}
 	pageID := authorization.Page.Id
@@ -125,7 +148,8 @@ func storeGraphMutationWords(
 		return ygoTextStored{}, err
 	}
 	if refused {
-		return ygoTextStored{}, errDLPPolicyBlocked
+		*held = true
+		return ygoTextStored{}, nil
 	}
 	if ctx == nil {
 		ctx = context.Background()

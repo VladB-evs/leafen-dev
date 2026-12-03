@@ -6,6 +6,7 @@ import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { statusGroupTitle } from "./StatusGroupLabel";
 import { cappedCount } from "@/lib/countCap";
 import styles from "./databaseSheet";
+import { ownWords } from "@/lib/textDirection";
 
 export type GroupHeadGroup = {
   key: string; label?: string; color?: string; checkbox?: boolean; page?: GroupPage; sprintPlace?: string;
@@ -84,5 +85,5 @@ export function GroupHeadContent({ group, collapsed, count, onToggle, onMenu, on
 /** A group's name as its head shows it: a status's mark or option, an option's chip, or its words. */
 function groupNameChip(group: GroupHeadGroup, groupName: string) {
   return statusGroupTitle(group, groupName) ?? <span className={styles.tableGroupLabel} data-table-group-chip={group.color ? "true" : undefined}
-    style={group.color ? chipStyle(group.color) : undefined}>{groupName}</span>;
+    style={group.color ? chipStyle(group.color) : undefined} {...ownWords()}>{groupName}</span>;
 }

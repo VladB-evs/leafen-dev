@@ -228,7 +228,7 @@ func writeMCPCreatedBody(
 	}
 	_, written, err := updateMCPPage(ctx, app, mcpUpdatePageInput{
 		PageID: pageID, Command: "replace_content", NewString: content,
-		CreatedBody: true, PreserveInternalLinks: definition.PreserveInternalLinks != nil && *definition.PreserveInternalLinks,
+		CreatedBody: true, PreserveInternalLinks: definition.PreserveInternalLinks != nil && *definition.PreserveInternalLinks, PageOnly: true,
 	})
 	// The database items it moved in say they left their databases after
 	// what reading its Markdown said.

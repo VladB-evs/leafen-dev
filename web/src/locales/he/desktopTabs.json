@@ -22,8 +22,11 @@
     "ungroup": "ביטול קיבוץ",
     "closeGroup": "סגירת הקבוצה",
     "changeIcon": "שינוי הסמל",
+    "changeColor": "שינוי צבע",
     "name": "שם הקבוצה",
     "namePlaceholder": "מתן שם לקבוצה זו",
+    "tabs": "כרטיסיות",
+    "tabsInGroup": "כרטיסיות בקבוצה הזו",
     "colors": {
       "default": "ברירת מחדל",
       "gray": "אפור",

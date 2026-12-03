@@ -56,6 +56,7 @@
     "searchPages": "Hae sivuja"
   },
   "retention": "Sivut poistetaan automaattisesti, kun ne ovat olleet roskakorissa 30 päivää",
+  "retentionHeld": "— mutta ei sivuja, joita aktiivinen säilyttämismääräys suojaa; ne pysyvät, kunnes määräys vapautetaan.",
   "phone": {
     "nothingToShow": "Ei näytettäviä tuloksia",
     "searchClear": "Tyhjennä haku",

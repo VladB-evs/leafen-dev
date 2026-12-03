@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> redigerade <page>{{title}}</page>",
       "wikiExpired": "Wikiverifieringen har gått ut för <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> skickade ett meddelande",
+      "automationPaused": "<name>{{title}}</name> stoppades efter ett fel",
       "agentReconnect": "Leafens offentliga adress har ändrats till <page>{{title}}</page>: återanslut dina agenter",
       "quickAddressChanged": "Leafens tillfälliga offentliga adress har ändrats till <page>{{title}}</page>: det som öppnades eller skickades på den gamla når den inte längre",
       "addressMoveSoon": "Leafens gamla offentliga adress slutar snart att vidarebefordra: flytta anslutningarna som fortfarande använder den till <page>{{title}}</page>",

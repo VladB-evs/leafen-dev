@@ -4,19 +4,19 @@ import { isSignedOutResponse } from "@/lib/signedOutResponse";
 import { graphWireErrorCodes } from "@/contentGraphWire.generated";
 import { databaseDataSourceErrorCodes } from "@/databaseDataSourceWire.generated";
 import { enterpriseDLPErrorCodes } from "@/enterpriseDLPWire.generated";
-import { enterpriseSAMLErrorCodes } from "@/enterpriseSAMLWire.generated";
 import { fileLifecycleErrorCodes } from "@/fileLifecycleWire.generated";
 import { fileTransferErrorCodes } from "@/fileTransferWire.generated";
 import { formErrorCodes } from "@/formWire.generated";
 import { organizationErrorCodes } from "@/organizationWire.generated";
 import { workspaceExportErrorCodes } from "@/workspaceExportWire.generated";
 import { workspaceImportErrorCodes } from "@/workspaceImportWire.generated";
-import { workspaceMembershipErrorCodes } from "@/workspaceMembershipWire.generated";
 import { isDiagnosticReference, messageWithDiagnosticReference } from "@/lib/diagnosticTrace";
+import { dlpRuleRefusal } from "@/lib/dlpRuleRefusal";
 import type { TFunction } from "i18next";
 import { productErrorText, productErrorWords, productErrorsIn } from "@/lib/productErrorText";
 import { limitWithWait } from "@/lib/retryWait";
-import { settingsNoAnswerText } from "@/lib/settingsErrors";
+import { LocalizedError, settingsNoAnswerText } from "@/lib/settingsErrors";
+import { readerWordsPresentation } from "@/lib/productErrorReaderWords";
 import {
   PRODUCT_ERROR_CONTEXTS,
   type ProductErrorContext as ProductErrorContextKey,
@@ -32,6 +32,7 @@ import {
 import { moveRefusalClass, type MoveRefusalClass } from "@/lib/productErrorMoveMeaning";
 import { optionRefusalClass, type OptionRefusalClass } from "@/lib/productErrorOptionMeaning";
 import { heldRefusalClass, type HeldRefusalClass } from "@/lib/productErrorHeldMeaning";
+import { samlRefusalClass, type SAMLRefusalClass } from "@/lib/productErrorSAMLClass";
 import { meaningFor } from "@/lib/productErrorClassMeaning";
 import { isPageBusyRefusal } from "@/lib/pageBusy";
 import { ADDRESS_NOT_LEAFEN_CODE } from "@/lib/addressNotLeafen";
@@ -66,12 +67,11 @@ export type FailureClass =
   | "conflict"
   | "current-password-invalid"
   | "property-in-use"
-  | "server-restored"
   // An operation holds the page for a while (lib/pageBusy.ts): it takes edits again once done.
   | "page-busy"
   // In the trash or locked (productErrorHeldMeaning.ts): a page or a
   // database item restored, a page or a database unlocked, takes it.
-  | MoveRefusalClass | OptionRefusalClass | HeldRefusalClass
+  | MoveRefusalClass | OptionRefusalClass | HeldRefusalClass | SAMLRefusalClass
   | "content-graph-database-busy"
   | "content-graph-structure-recovered"
   | "content-graph-change-too-large"
@@ -114,12 +114,9 @@ export type FailureClass =
   | "provider-unavailable"
   | "rate-limited"
   | "resource-unavailable"
-  | "saml-account-creation-off"
-  | "saml-dependency-unavailable"
-  | "saml-identity-denied"
-  | "saml-response-invalid"
   | "server-moved"
   | "server-paused"
+  | "server-standby"
   | "service-failure"
   | "source-changed"
   | "transport-unavailable"
@@ -131,17 +128,11 @@ export type FailureClass =
   | "workspace-import-page-in-trash"
   | "workspace-import-page-deleted"
   | "workspace-import-file-refused"
+  | "workspace-move-too-large"
   | "workspace-export-storage-unavailable"
   | "unknown";
 
 export type { ProductErrorRecovery } from "@/lib/productErrorStorageMeaning";
-
-const SAML_RESPONSE_ERROR_CODES: ReadonlySet<string> = new Set([
-  enterpriseSAMLErrorCodes.responseInvalid, enterpriseSAMLErrorCodes.requestMismatch,
-  enterpriseSAMLErrorCodes.weakAlgorithm, enterpriseSAMLErrorCodes.responseTooLarge,
-  enterpriseSAMLErrorCodes.xmlTooComplex, enterpriseSAMLErrorCodes.attributesTooLarge,
-  enterpriseSAMLErrorCodes.assertionCardinalityInvalid, enterpriseSAMLErrorCodes.assertionReplayed,
-]);
 
 const PROVIDER_ERROR_CODES = new Set<string>([
   authErrorCodes.providerNotFound,
@@ -197,13 +188,15 @@ function failureClass(
     return "workspace-export-storage-unavailable";
   }
   if (code === workspaceImportErrorCodes.targetNotFresh) return "workspace-import-target-not-fresh";
+  if (code === "LEAFEN_WORKSPACE_MOVE_TOO_LARGE") return "workspace-move-too-large";
   // The page an import adds to went to the trash or was deleted for good
   // (the server's workspace_import_target_gone.go).
   if (contextKey.startsWith("workspaceImport.") && code === "LEAFEN_PAGE_IN_TRASH") return "workspace-import-page-in-trash";
   if (contextKey.startsWith("workspaceImport.") && code === "LEAFEN_PAGE_NOT_FOUND") return "workspace-import-page-deleted";
   // A page in the trash or under one, or a database item itself, takes no
-  // change until it is restored, a locked one until it is unlocked
-  // (productErrorHeldMeaning.ts): said so, not as a conflict to reload.
+  // change until it is restored, a locked one until it is unlocked, a server
+  // restored since this device's copies none of the device's until they are
+  // taken anew (productErrorHeldMeaning.ts): said so, not as a conflict to reload.
   const held = heldRefusalClass(code);
   if (held) return held;
   // A file an import can't read is the file's to fix, not the service's.
@@ -248,9 +241,8 @@ function failureClass(
   if (code === authErrorCodes.emailVerificationRequired) return "email-not-verified";
   if (code === authErrorCodes.registrationFailed) return "registration-failed";
   if (code === authErrorCodes.deviceCodeInvalid) return "device-code-invalid";
-  if (code === enterpriseSAMLErrorCodes.required && (contextKey.startsWith("auth.") || contextKey.startsWith("accountSecurity."))) {
-    return "organization-sso-required";
-  }
+  const saml = samlRefusalClass(code, contextKey);
+  if (saml) return saml;
   if (code === authErrorCodes.deviceSignInRestricted) return "organization-password-two-step";
   if (code === administratorErrorCodes.setupCodeInvalid || code === administratorErrorCodes.setupCodeRequired) return code === administratorErrorCodes.setupCodeRequired ? "setup-code-required" : "setup-code-invalid";
   if (code === authErrorCodes.mfaRecoveryCodeInvalid) return "recovery-code-invalid";
@@ -263,6 +255,7 @@ function failureClass(
   if (code === "LEAFEN_MEMORY_SENSOR_UNAVAILABLE") return "resource-unavailable";
   if (code === administratorErrorCodes.serverMoved) return "server-moved";
   if (code === administratorErrorCodes.serverPaused) return "server-paused";
+  if (code === administratorErrorCodes.serverStandby) return "server-standby";
   if (code === enterpriseDLPErrorCodes.databaseBusy
     && contextKey === "enterpriseDlp.policyUpdate") {
     return "dlp-database-busy";
@@ -301,13 +294,6 @@ function failureClass(
     && contextKey === "file.upload") {
     return "file-resumable-required";
   }
-  if (code === enterpriseSAMLErrorCodes.identityDenied) return "saml-identity-denied";
-  if (code === enterpriseSAMLErrorCodes.accountCreationOff) return "saml-account-creation-off";
-  if (SAML_RESPONSE_ERROR_CODES.has(code)) return "saml-response-invalid";
-  if (code === enterpriseSAMLErrorCodes.unavailable
-    && contextKey === "enterpriseSaml.domainVerification") {
-    return "saml-dependency-unavailable";
-  }
   if (PROVIDER_ERROR_CODES.has(code)) return "provider-unavailable";
   if (code === authErrorCodes.emailDeliveryFailed) return "email-delivery";
   if (EXPIRED_AUTH_CODES.has(code)) return "expired-auth";
@@ -324,7 +310,6 @@ function failureClass(
   // A 423 is parted by its code in one place (isPageBusyRefusal): any other is a lock's.
   if (isPageBusyRefusal({ code, status })) return "page-busy";
   if (status === 423) return "page-locked";
-  if (code === workspaceMembershipErrorCodes.dataEpochChanged) return "server-restored";
   if (status === 409) return "conflict";
   if (status !== null && status >= 500) return "service-failure";
   return "unknown";
@@ -343,6 +328,7 @@ const CORRECTABLE = new Set<FailureClass>([
   "workspace-import-page-in-trash", "workspace-import-page-deleted", "page-in-trash", "database-item-in-trash", "server-disk-low", "address-not-leafen",
   "invalid-credentials", "current-password-invalid", "mfa-code-invalid", "recovery-code-invalid", "expired-auth", "account-deactivated", "sign-in-request-ended", "email-not-verified",
   "device-code-invalid", "setup-code-invalid", "setup-code-required", "organization-sso-required", "organization-password-two-step", "auth-session-capacity",
+  "saml-provider-not-found", "saml-configuration-invalid",
 ]);
 
 function correctable(classification: FailureClass, contextKey: ProductErrorContext) {
@@ -360,6 +346,8 @@ function presentationWithReference(
   reference: string,
   recovery: ProductErrorRecovery = {},
 ): ProductErrorPresentation {
+  // Words written for the reader (LocalizedError) are said as written (productErrorReaderWords.ts).
+  if (error instanceof LocalizedError) return readerWordsPresentation(error.message, contextKey, reference);
   const identity = errorIdentity(error);
   const spec = PRODUCT_ERROR_CONTEXTS[contextKey];
   // The settings say a request the server didn't answer one way in every
@@ -406,6 +394,8 @@ export function productErrorPresentation(
   contextKey: ProductErrorContext,
   recovery: ProductErrorRecovery = {},
 ): ProductErrorPresentation {
+  // Words written for the reader are foreseen: nothing is logged, as userErrorText logs none.
+  if (error instanceof LocalizedError) return readerWordsPresentation(error.message, contextKey, "");
   const spec = PRODUCT_ERROR_CONTEXTS[contextKey];
   const identity = errorIdentity(error);
   const reference = logProductError(spec.level, spec.logOperation, error, {
@@ -457,10 +447,11 @@ export function productErrorKnownCause(code: string, contextKey: ProductErrorCon
 }
 
 // Refusals whose reason a person acts on: where a screen names its own
-// failure, it says these instead (a move's, 2026-11-10).
+// failure, it says these instead (a move's, 2026-11-10), a restored server's too.
 const REFUSAL_REASONS = new Set<FailureClass>([
   "row-move-denied", "page-locked", "page-busy", "database-locked", "database-locked-not-unlockable", "denied",
   "page-in-trash", "database-item-in-trash", "other-workspace", "destination-read-only", "option-name-comma", "option-name-taken", "options-in-use",
+  "server-restored",
 ]);
 
 /** Why the server refused, as its screens say it, or "" when it named no reason to act on. */
@@ -480,10 +471,7 @@ export function productLockRefusalReason(error: unknown): string {
   return LOCK_REFUSALS.has(failureClass(code, status, "contentGraph.update")) ? productRefusalReason(error, "contentGraph.update") : "";
 }
 
-export function productErrorMessage(
-  error: unknown,
-  contextKey: ProductErrorContext,
-): string {
-  const { message } = productErrorPresentation(error, contextKey);
-  return message;
+// A DLP refusal that names its rule, or the line of a term, says that (lib/dlpRuleRefusal.ts).
+export function productErrorMessage(error: unknown, contextKey: ProductErrorContext): string {
+  return dlpRuleRefusal(error) ?? productErrorPresentation(error, contextKey).message;
 }

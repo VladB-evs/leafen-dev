@@ -60,6 +60,7 @@
     "searchPages": "Rechercher des pages"
   },
   "retention": "Les pages sont supprimées automatiquement après 30 jours dans la corbeille.",
+  "retentionHeld": "— mais pas les pages protégées par une rétention légale active, qui restent jusqu’à sa levée.",
   "phone": {
     "nothingToShow": "Aucun résultat à afficher",
     "searchClear": "Effacer la recherche",

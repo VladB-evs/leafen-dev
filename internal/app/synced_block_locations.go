@@ -23,7 +23,7 @@ type syncedBlockLocation struct {
 	PageID  string `json:"pageId" db:"page_id"`
 	// InTrash marks an original that is a page's body while the page is in
 	// the trash (synced_block_page_original.go).
-	InTrash bool `json:"inTrash,omitempty" db:"-"`
+	InTrash bool `json:"inTrash,omitzero" db:"-"`
 }
 
 type syncedBlockLocations struct {

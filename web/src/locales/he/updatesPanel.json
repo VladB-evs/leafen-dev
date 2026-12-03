@@ -277,6 +277,7 @@
       "pageEdit": "<name>{{name}}</name> ערך/ה את הדף <page>{{title}}</page>",
       "wikiExpired": "תוקף האימות של ה-Wiki פג עבור <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> שלח/ה הודעה",
+      "automationPaused": "<name>{{title}}</name> נעצר לאחר שגיאה",
       "agentReconnect": "הכתובת הציבורית של Leafen השתנתה ל-<page>{{title}}</page>: יש לחבר מחדש את הסוכנים שלכם",
       "quickAddressChanged": "הכתובת הציבורית הזמנית של Leafen השתנתה ל<page>{{title}}</page>: מה שנפתח או נשלח בכתובת הישנה כבר אינו מגיע אליה",
       "addressMoveSoon": "הכתובת הציבורית הישנה של Leafen תפסיק להעביר בקרוב: יש להעביר את החיבורים שעדיין משתמשים בה אל <page>{{title}}</page>",

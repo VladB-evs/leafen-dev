@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Yuvarlaqlaşdırma 12 onluq yerlə dayanır, ona görə {{precision}} işləməyəcək.",
     "toNumberList": "Siyahını toNumber() funksiyasına vermək olmur; bir element üçün first() və ya at(), hər biri üçün map() istifadə edin.",
     "durationUnit": "“{{unit}}” {{name}}() funksiyasının tanıdığı vaxt vahidi deyil.",
+    "workdayCalendar": "“{{calendar}}” {{name}}() funksiyasının tanıdığı təqvim deyil. Leafen-də olanlar: {{calendars}}.",
     "numberFormat": "Etibarsız ədəd formatı: “{{format}}”.",
     "unsafePattern": "Müntəzəm ifadələr artıq təkrarlanan qrupu yenidən təkrarlaya bilməz, məsələn (a+)+.",
     "libraryCall": "{{name}}() icra oluna bilmədi."
@@ -183,8 +184,8 @@
     "now": "Hazırkı tarix və vaxt.",
     "today": "Bugünkü tarix, günün vaxtı olmadan.",
     "parseDate": "ISO 8601 formatında yazılmış tarixi (məsələn, 2022-01-01) oxuyur.",
-    "nextWorkday": "Tarix iş günüdürsə həmin tarix, əks halda növbəti iş günü — həftə sonu və rəsmi bayram günləri (Koreyanın və ya təqvim kodunun) nəzərə alınmadan.",
-    "addWorkdays": "İş günlərinin sayı qədər sürüşdürülmüş tarix, həftə sonları və rəsmi bayram günləri (Koreyanın və ya təqvim kodunun) nəzərə alınmadan.",
+    "nextWorkday": "Tarix iş günüdürsə onu, deyilsə göstərilən təqvimin (“KR”, Cənubi Koreyanın, hazırda Leafen-də olan yeganə təqvim) həftə sonlarını və rəsmi bayramlarını keçərək növbəti iş gününü qaytarır. Təqvim göstərilmədikdə iş sahəsinin təqvimi istifadə olunur: sahibi Seul saat qurşağındadırsa Cənubi Koreyanın təqvimi, əks halda yalnız həftə sonları.",
+    "addWorkdays": "Tarixi verilən iş günü sayı qədər irəli aparır və göstərilən təqvimin (“KR”, Cənubi Koreyanın, hazırda Leafen-də olan yeganə təqvim) həftə sonlarını və rəsmi bayramlarını keçir. Təqvim göstərilmədikdə iş sahəsinin təqvimi istifadə olunur: sahibi Seul saat qurşağındadırsa Cənubi Koreyanın təqvimi, əks halda yalnız həftə sonları.",
     "formatDate": "Tarixi verilən formatda mətn kimi yazır, saat qurşağı göstərilibsə, digər saat qurşağında yazır. Formatda “YYYY” il, “MM” ay, “DD” gün, “HH” saat və “mm” dəqiqədir.",
     "dateAdd": "Tarixə num vahid əlavə edir. unit aşağıdakılardan biridir: “years”, “quarters”, “months”, “weeks”, “days”, “hours” və “minutes”.",
     "dateSubtract": "Tarixdən num vahid çıxılır. unit aşağıdakılardan biridir: “years”, “quarters”, “months”, “weeks”, “days”, “hours” və “minutes”.",

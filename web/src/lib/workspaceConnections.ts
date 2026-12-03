@@ -7,7 +7,7 @@ export type WorkspaceConnection = {
   name: string;
   installedBy: { id: string; name: string };
   createdAt: number;
-  /** The pages chosen when it was added; 0 means every page its person reaches. */
+  /** The pages it reaches: those chosen for it and those it made; 0 reaches none. */
   pages: number;
   canDisconnect: boolean;
 };

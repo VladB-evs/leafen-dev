@@ -79,7 +79,9 @@
   "edit": {
     "aria": "Upravit komentář",
     "cancel": "Zrušit úpravu komentáře",
-    "save": "Aktualizovat komentář"
+    "save": "Aktualizovat komentář",
+    "discardConfirm": "Zahodit změny v tomto komentáři?",
+    "discard": "Zahodit"
   },
   "delete": {
     "commentConfirm": "Smazat tento komentář?"
@@ -96,10 +98,7 @@
     "underline": "Podtržené: „{{text}}“",
     "strikethrough": "Přeškrtnuté: „{{text}}“",
     "code": "Kód: „{{text}}“",
-    "format": "Formát: „{{text}}“",
-    "accepted": "Přijato",
-    "rejected": "Odmítnuto",
-    "withdrawn": "Staženo"
+    "format": "Formát: „{{text}}“"
   },
   "errors": {
     "notAllowed": "V diskuzi nemůžete provést tuto změnu.",
@@ -174,6 +173,7 @@
     "limit_other": "Komentář pojme až {{count}} souborů",
     "limitOk": "OK",
     "file": "Soubor",
+    "image": "Obrázek",
     "delete": "Smazat",
     "viewOriginal": "Zobrazit originál",
     "downloadItem": "Stáhnout",
@@ -188,6 +188,7 @@
     "label": "Diskuze vedle stránky",
     "open": "Otevřít diskusi: {{author}}",
     "more": "Zobrazit více",
+    "unfold": "Rozbalit",
     "moreReplies_one": "Zobrazit {{count}} odpověď",
     "moreReplies_few": "Zobrazit {{count}} odpovědi",
     "moreReplies_many": "Zobrazit {{count}} odpovědi",
@@ -200,7 +201,9 @@
   "draft": {
     "unfinished": "Dokončit koncept komentáře?",
     "unfinishedDetail": "Nový komentář nahradí rozepsaný koncept, který se smaže.",
-    "back": "Zpět ke konceptu"
+    "back": "Zpět ke konceptu",
+    "commentingEnded": "K této stránce už nelze přidávat komentáře",
+    "copyWords": "Kopírovat napsaný text"
   },
   "property": {
     "title": "Komentáře k {{name}}"

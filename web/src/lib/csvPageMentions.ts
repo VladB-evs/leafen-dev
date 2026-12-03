@@ -1,5 +1,5 @@
 import { readCSVRecords } from "./csvImportModel";
-import { titleFromFileName } from "./pageMarkdownImportModel";
+import { exportedFileTitle, titleFromFileName } from "./pageMarkdownImportModel";
 
 /**
  * An export's CSV writes a page a cell mentions as its name and its file's
@@ -35,14 +35,17 @@ function cellMentions(cell: string, pageAt?: (path: string) => string | undefine
   return found;
 }
 
-/** A title cell as an export names its row's page: each mention "@" and the name. */
+/**
+ * A title cell as an export names its row's page: each mention "@" and the
+ * name, in the words a file's name keeps (exportedFileTitle).
+ */
 export function csvTitleAsPageName(cell: string) {
   let named = "", at = 0;
   for (const mention of cellMentions(cell)) {
     named += `${cell.slice(at, mention.start)}@${mention.name}`;
     at = mention.end;
   }
-  return (named + cell.slice(at)).trim();
+  return exportedFileTitle(named + cell.slice(at));
 }
 
 function quoted(value: string) {

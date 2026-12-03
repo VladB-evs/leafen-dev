@@ -68,7 +68,7 @@ type addressForward struct {
 	Port  int    `json:"port,omitzero"`
 	// Since is when the address changed; LastSeen the last request at the
 	// old address, and Seen what made such requests.
-	Since    int64    `json:"since,omitempty"`
+	Since    int64    `json:"since,omitzero"`
 	LastSeen int64    `json:"lastSeen,omitzero"`
 	Seen     []string `json:"seen,omitempty"`
 	// SignedOut says, on the remote access screen, that the earlier

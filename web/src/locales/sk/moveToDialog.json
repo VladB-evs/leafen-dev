@@ -32,7 +32,7 @@
     "moveFailed": "Nepodarilo sa presunúť stránku",
     "copied": "{{title}} duplikovaná do {{workspace}}",
     "copyFailed": "Nepodarilo sa duplikovať stránku",
-    "copyBlockedByOrganization": "Vaša organizácia nepovoľuje duplikovať stránky do iných pracovných priestorov",
+    "copyBlockedByOrganization": "Bezpečnostné nastavenia tohto pracovného priestoru bránia presunu alebo duplikovaniu jeho stránok do iných pracovných priestorov",
     "movedCountTo_one": "Presunutá {{count}} stránka do {{place}}",
     "movedCountTo_few": "Presunuté {{count}} stránky do {{place}}",
     "movedCountTo_many": "Presunuté {{count}} stránky do {{place}}",
@@ -43,6 +43,10 @@
   },
   "privateConfirm": "Nastaviť túto stránku ako súkromnú?",
   "privateConfirmDetail": "Túto stránku budete môcť otvoriť iba vy.",
+  "intoTeamspaceConfirm": "Presunúť túto stránku do tímového priestoru {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Vlastné zdieľanie stránky ustúpi prístupu členov tímového priestoru {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Presunúť",
+  "intoTeamspaceFallback": "tento tímový priestor",
   "tree": {
     "expand": "Rozbaliť",
     "collapse": "Zbaliť",
@@ -97,6 +101,10 @@
     "across_few": "{{count}} zmienky a odkazy medzi touto stránkou a stránkami, ktoré tu zostanú, sa otvoria len pre ľudí, ktorí majú prístup do oboch pracovných priestorov.",
     "across_many": "{{count}} zmienok a odkazov medzi touto stránkou a stránkami, ktoré tu zostanú, sa otvorí len pre ľudí, ktorí majú prístup do oboch pracovných priestorov.",
     "across_other": "{{count}} zmienok a odkazov medzi touto stránkou a stránkami, ktoré tu zostanú, sa otvorí len pre ľudí, ktorí majú prístup do oboch pracovných priestorov.",
+    "acrossSynced_one": "{{count}} synchronizovaný blok, ktorého originál a kópia skončia v rôznych pracovných priestoroch, zobrazuje svoj obsah len ľuďom, ktorí môžu otvoriť oba.",
+    "acrossSynced_few": "{{count}} synchronizované bloky, ktorých originál a kópia skončia v rôznych pracovných priestoroch, zobrazujú svoj obsah len ľuďom, ktorí môžu otvoriť oba.",
+    "acrossSynced_many": "{{count}} synchronizovaného bloku, ktorého originál a kópia skončia v rôznych pracovných priestoroch, zobrazuje svoj obsah len ľuďom, ktorí môžu otvoriť oba.",
+    "acrossSynced_other": "{{count}} synchronizovaných blokov, ktorých originál a kópia skončia v rôznych pracovných priestoroch, zobrazuje svoj obsah len ľuďom, ktorí môžu otvoriť oba.",
     "cutLinkedViews_one": "{{count}} prepojená databáza, ktorá zobrazuje databázu z iného pracovného priestoru, stratí zdroj údajov.",
     "cutLinkedViews_few": "{{count}} prepojené databázy, ktoré zobrazujú databázu z iného pracovného priestoru, stratia zdroj údajov.",
     "cutLinkedViews_many": "{{count}} prepojených databáz, ktoré zobrazujú databázu z iného pracovného priestoru, stratí zdroj údajov.",
@@ -110,7 +118,8 @@
   },
   "workspace": {
     "label": "Pracovný priestor: {{name}}",
-    "menuLabel": "Pracovné priestory"
+    "menuLabel": "Pracovné priestory",
+    "pagesStayIn": "Bezpečnostné nastavenia tohto pracovného priestoru bránia presunu alebo duplikovaniu jeho stránok do iných pracovných priestorov."
   },
   "privateConfirmAction": "Presunúť do súkromia"
 }

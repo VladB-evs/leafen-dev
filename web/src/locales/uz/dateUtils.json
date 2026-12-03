@@ -4,6 +4,6 @@
     "yesterday": "Kecha",
     "tomorrow": "Ertaga",
     "nextWeekday": "Keyingi {{weekday}}",
-    "lastWeekday": "O'tgan {{weekday}}"
+    "lastWeekday": "O‘tgan {{weekday}}"
   }
 }

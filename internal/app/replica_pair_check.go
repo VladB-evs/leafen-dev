@@ -104,54 +104,54 @@ func (answer replicaPairAnswer) signedWith(secret, nonce string) string {
 	return replicaPairMAC(secret, "leafen-pair-answer", nonce, answer.Holder, answer.Role, strconv.FormatBool(answer.Serving))
 }
 
-// ensureReplicaPairSecret is a primary's pair secret, made the first time
-// it gives a connection code.
 // rotateReplicaJoinToken makes a primary's join token anew for a new
 // connection code: the codes made before it no longer join.
 func rotateReplicaJoinToken(dataDir string) (string, error) {
-	holder, err := loadReplicaHolder(dataDir)
+	token, err := randomHex(32)
 	if err != nil {
 		return "", err
 	}
-	if holder.JoinToken, err = randomHex(32); err != nil {
-		return "", err
-	}
-	return holder.JoinToken, saveReplicaHolder(dataDir, holder)
+	holder, err := updateReplicaHolder(dataDir, func(holder *replicaHolder) error {
+		holder.JoinToken = token
+		return nil
+	})
+	return holder.JoinToken, err
 }
 
 // replicaJoinTokenNow is the token a joining standby's mark must carry now;
-// while the primary's file can't be read, one no code carries, so none joins.
+// while the primary's mark can't be read it is "", and none joins.
 func replicaJoinTokenNow(dataDir string) string {
 	holder, err := loadReplicaHolder(dataDir)
 	if err != nil {
-		closed, _ := randomHex(32)
-		return "closed:" + closed
+		return ""
 	}
 	return holder.JoinToken
 }
 
 // replicaJoinProofValid says whether a joining standby's mark carries the
-// primary's newest code: any, while the primary has made none since this
-// rule came (its codes before carry no token).
+// primary's newest code. A primary with no join token has no code open, so
+// none joins: a token gone missing never opens joining to any code.
 func replicaJoinProofValid(joinToken string, probe replicaPairProbe) bool {
 	if joinToken == "" {
-		return true
+		return false
 	}
 	return probe.Proof != "" && hmac.Equal([]byte(probe.Proof), []byte(replicaPairMAC(joinToken, "leafen-pair-join", probe.Nonce)))
 }
 
+// ensureReplicaPairSecret is a primary's pair secret, made the first time
+// it gives a connection code.
 func ensureReplicaPairSecret(dataDir string) (string, error) {
-	holder, err := loadReplicaHolder(dataDir)
+	made, err := randomHex(32)
 	if err != nil {
 		return "", err
 	}
-	if holder.PairSecret != "" {
-		return holder.PairSecret, nil
-	}
-	if holder.PairSecret, err = randomHex(32); err != nil {
-		return "", err
-	}
-	return holder.PairSecret, saveReplicaHolder(dataDir, holder)
+	holder, err := updateReplicaHolder(dataDir, func(holder *replicaHolder) error {
+		if holder.PairSecret == "" {
+			holder.PairSecret = made
+		}
+		return nil
+	})
+	return holder.PairSecret, err
 }
 
 // replicaPairServingClaim signs what a check says of its asker: "1" when a
@@ -219,9 +219,10 @@ func replicaPairCheckTimeoutFor(origin string) time.Duration {
 }
 
 // replicaPairRecheckDue is whether the screen's direct check is to be asked:
-// never yet, or unanswered a while ago.
+// never yet, or unanswered or with no address to ask a while ago — a
+// secret or an address may come later, and the screen follows.
 func replicaPairRecheckDue(direct string, asked, now time.Time) bool {
-	return direct == "" || (direct == replicaDirectUnreachable && now.Sub(asked) >= replicaPairRecheckEvery)
+	return direct == "" || ((direct == replicaDirectUnreachable || direct == replicaDirectNone) && now.Sub(asked) >= replicaPairRecheckEvery)
 }
 
 // checkReplicaPair asks the other server of the pair directly; holder, if
@@ -297,7 +298,12 @@ func (session *replicationSession) pairSecretNow() string {
 
 func (runner *replicationRunner) askStandbyWith(ctx context.Context, secret string) bool {
 	standby, _, _ := runner.lease.snapshot(time.Now())
-	if standby == nil || standby.Origin == "" || secret == "" {
+	// Never at this server's own public address (replica_pair_reach.go).
+	var candidates []string
+	if standby != nil {
+		candidates = pairCandidates(standby.Origin, standby.Reach, configuredPublicOrigin())
+	}
+	if len(candidates) == 0 || secret == "" {
 		runner.noteDirect(replicaDirectNone)
 		return false
 	}
@@ -305,29 +311,32 @@ func (runner *replicationRunner) askStandbyWith(ctx context.Context, secret stri
 	if readReplicaFence(runner.app.DataDir()) == nil && !replicationPaused(runner.app) {
 		serving = "1"
 	}
-	answer, err := checkReplicaPair(ctx, standby.Origin, secret, standby.Holder, serving)
+	answer, at, err := askPair(ctx, candidates, runner.lease.standbyAddress(standby), secret, standby.Holder, serving)
 	if err != nil || answer.Role != replicaPairRoleStandby {
 		runner.noteDirect(replicaDirectUnreachable)
 		return false
 	}
+	runner.lease.noteReached(at)
 	runner.noteDirect(replicaDirectReached)
 	return true
 }
 
 // askPrimary is a standby asking its primary directly: it answers whether
 // the primary still takes changes, and so must not be taken over.
+// Its public address may be this server's own too (replica_pair_reach.go):
+// the answer must still be its primary's.
 func (session *standbySession) askPrimary(ctx context.Context, fallbackOrigin string) bool {
-	origin := firstNonEmpty(session.primary.Origin, fallbackOrigin)
-	if origin == "" || session.pairSecret == "" {
+	candidates := pairCandidates(firstNonEmpty(session.primary.Origin, fallbackOrigin), session.primary.Reach, "")
+	if len(candidates) == 0 || session.pairSecret == "" {
 		session.direct = replicaDirectNone
 		return false
 	}
-	answer, err := checkReplicaPair(ctx, origin, session.pairSecret, session.primary.Holder, "")
+	answer, at, err := askPair(ctx, candidates, session.primaryAt, session.pairSecret, session.primary.Holder, "")
 	if err != nil {
 		session.direct = replicaDirectUnreachable
 		return false
 	}
-	session.direct = replicaDirectReached
+	session.direct, session.primaryAt = replicaDirectReached, at
 	return answer.Role == replicaPairRolePrimary && answer.Serving
 }
 

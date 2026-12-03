@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Bruger logget ud på én enhed",
   "auditLoginAttempt": "Loginforsøg",
   "auditSettingsUpdate": "Indstillingsændring",
+  "auditSwitcherListsUpdate": "Andre serveres kontolister slået til eller fra",
+  "auditStandbyTakeover": "Standbyserveren overtog rollen som primær",
+  "auditAdministratorAgentConnection": "Agent forbundet med administratorrettigheder",
+  "auditAdministratorChange": "Serverændring",
+  "auditChangeOutsideAccess": "Ekstern adgang ændret",
+  "auditChangeApps": "Apppolitik eller app ændret",
+  "auditChangeReplication": "Kontinuerlig replikering ændret",
+  "auditChangeStandbyCode": "Forbindelseskode til standbyserver oprettet",
+  "auditChangeStandbyPaired": "Standbyserver tilføjet",
+  "auditChangeStandbyUnpaired": "Standbyserver fjernet",
+  "auditChangeStandbyAuto": "Automatisk overtagelse ændret",
+  "auditChangeStandbyTakeoverByHand": "Standbyserver gjort til primær manuelt",
+  "auditChangeBackupRun": "Backup kørt manuelt",
+  "auditChangeBackupProtection": "Backupbeskyttelse ændret",
+  "auditChangeRestore": "Gendannet fra en sikkerhedskopi",
+  "auditChangeWorkspaceContent": "Arbejdsområdets indhold ændret af en administrator",
   "auditSignupPolicyRef": "Tilmeldingspolitik {{policy}}",
   "changePassphrase": "Skift adgangsfrase",
   "changePasswordButton": "Skift adgangskode",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Kunne ikke indlæse revisionsloggen",
   "errLoadMembers": "Kunne ikke indlæse medlemmer",
   "errLoadOrganization": "Kunne ikke indlæse organisationen",
+  "errChangeOrganization": "Kunne ikke ændre organisationens indstillinger",
   "errLoadStorageReport": "Kunne ikke indlæse lagerpladsrapporten",
   "errLoadWorkspaces": "Kunne ikke indlæse arbejdsområderne",
   "errRevokeMcpConnection": "Kunne ikke tilbagekalde MCP-forbindelsen",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Administrer gendannelseskoder",
   "manualKeyLabel": "Manuel indtastningsnøgle",
   "manualTokenCreated": "Nøglen er oprettet. Du kan se den igen i Udviklerværktøjer → MCP-tokens.",
-  "manualTokensDesc": "Selvlavede nøgler, hver et MCP-token: til et program uden OAuth eller for at binde en agent til ét arbejdsområde og de værktøjer og sider, der er valgt på dens side.",
+  "manualTokensDesc": "Nøgler, du opretter manuelt, er hver en MCP-token: til et program uden OAuth eller for at holde en agent til ét arbejdsområde og de værktøjer og sider, der er valgt på dens side. En nøgle, du opretter, står under Tilsluttede agenter ovenfor; “Åbn dens side” i dens “…”-menu fører dertil.",
   "manualTokensTitle": "Nøgler, du opretter",
   "mcpServerUrlDesc": "Tilføj denne adresse til MCP-klienter som ChatGPT, Claude og Cursor. En klient, der selv åbner standard-login (OAuth), beder om Leafen-login og dit samtykke i browseren.",
   "mcpServerUrlTitle": "MCP-serverens webadresse",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Det er kun organisationsejeren eller en IT-administrator, der kan ændre disse indstillinger.",
   "orgUsageTitle": "Organisationens forbrug",
   "organizationAdminTitle": "Organisationsadmin",
+  "organizationNameField": "Organisationens navn",
+  "organizationNameHint": "Det navn, som organisationens personer, apps og revisionslog læser. Fra starten er det ejerens navn.",
+  "organizationNameOwnerOnly": "Kun organisationens ejer kan ændre dens navn.",
+  "organizationNameLeave": "Vil du gemme det organisationsnavn, du har skrevet?",
+  "organizationYourRole": "Din rolle",
   "organizationFallback": "Organisation",
   "ownerTransferFailed": "Kunne ikke overføre arbejdsområdeejer",
   "passphraseChangedNotice": "Adgangssætningen til den lokale lås er ændret",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Skriv for at søge...",
   "searchWorkspacesPlaceholder": "Søg i arbejdsområder",
   "serverAuditTitle": "Serverrevisionslog",
+  "serverAuditOrganizationPointer": "Ændringer i arbejdsområdets medlemmer og ejerskab findes i organisationens revisionslog",
+  "serverAuditOrganizationReaders": "Organisationens ejer og dens complianceadministratorer læser den, og hver arbejdsområdeejer læser sit arbejdsområdes registreringer der.",
+  "serverAuditOrganizationOpen": "Åbn organisations revisionslog",
   "serverWorkspacesTitle": "Serverarbejdsområder",
   "serverWorkspacesSubtitle": "Alle arbejdsområder på denne server.",
   "setupInProgress": "Opsætning i gang",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Kontrol af følsomme ord",
   "enterpriseBlock": "Bloker lagring ved match",
   "enterpriseSensitiveTerms": "Følsomme ord",
-  "enterpriseSensitiveTermsHelp": "Ét ord pr. linje",
+  "enterpriseSensitiveTermsHelp": "Ét på hver linje. Hvert udtryk findes som skrevet, bortset fra store og små bogstaver; mønstre som regulære udtryk læses ikke.",
   "enterprise_blockPublicSharing": "Bloker offentlig deling på nettet",
   "enterprise_blockExternalSharing": "Bloker ekstern deling",
   "enterprise_blockFileDownloads": "Bloker download af filer",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Opret eksport af beviser",
   "enterpriseDiscoveryExported_one": "Eksporterede {{count}} bevispost",
   "enterpriseDiscoveryExported_other": "Eksporterede {{count}} bevisposter",
+  "enterpriseDiscoveryVersions": "Hver sides tidligere ordlyd fra dens versionshistorik følger med, sammen med hvornår og af hvem.",
+  "enterpriseDiscoveryEmpty": "Intet matchede søgningen, så der blev ikke gemt nogen fil.",
   "enterpriseLegalTitle": "Juridiske berostillelser",
   "enterpriseHoldStatusReleased": "Frigivet",
   "enterpriseHoldScopeOtherWorkspace": "Et arbejdsområde",
@@ -491,6 +518,7 @@
   "enterprisePages": "Valgte sider",
   "enterpriseScopeSearch": "Søg efter navn",
   "enterpriseScopeNone": "Ingen resultater",
+  "enterpriseScopePagesElsewhere": "Denne organisations sider vises her, mens et af dens arbejdsområder er åbent.",
   "enterpriseScopePeopleLoadFailed": "Kunne ikke indlæse personer",
   "enterpriseScopeRemove": "Fjern {{name}}",
   "enterpriseCreateHold": "Opret lagringspligt",
@@ -590,9 +618,14 @@
     "outHelp": "På den modtagende server skal du oprette et nyt arbejdsområde og starte det med “Flyt fra en anden server” for at få en kode. Indsæt derefter koden her. Den server skal have denne version eller nyere.",
     "codeLabel": "Kode fra den anden server",
     "check": "Kontrollér koden",
-    "pairsHelp": "Match hver person her med en konto på {{address}}. Det, de har skrevet, og deres kommentarer følger derefter med over til den konto. Personer, der ikke matches, forbliver kun et navn og kan matches senere i Indstillinger → Personer → Importerede personer.",
+    "pairsHelp": "Knyt hver person her til en konto på {{address}}. Vedkommendes tekster, kommentarer og private sider følger derefter med over til den konto. Personer, der ikke knyttes til, forbliver blot et navn og kan knyttes til senere i Indstillinger → Personer → Importerede personer.",
     "notPaired": "Ikke matchet",
-    "stays": "Fra starten af flytningen kan ingen ændre dette arbejdsområde her. Sider, som kun andre kan læse, bliver her.",
+    "stays": "Når flytningen er startet, kan ingen ændre dette arbejdsområde her.",
+    "goPages_one": "{{pages}} privat side, som du ikke kan åbne, flyttes til vedkommendes konto på den nye server: {{people}}.",
+    "goPages_other": "{{pages}} private sider, som du ikke kan åbne, flyttes til deres ejeres konti på den nye server: {{people}}.",
+    "staysPages_one": "{{pages}} privat side fra en person, der ikke blev knyttet til, bliver her, hvor vedkommende stadig kan åbne den: {{people}}.",
+    "staysPages_other": "{{pages}} private sider fra personer, der ikke blev knyttet til, bliver her, hvor de stadig kan åbne dem: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Flyt arbejdsområdet",
     "cancel": "Annuller",
     "failed": "Flytningen stoppede, og arbejdsområdet tager igen imod ændringer som før. Hvis du vil prøve igen, skal du indsætte den samme kode igen. Hvis den ikke accepteres, skal du oprette en ny på den anden server.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} importerer det …"
     },
     "moved": "Dette arbejdsområde er flyttet til {{address}}. Det tager ikke længere imod ændringer her.",
-    "pagesLeft": "Sider, som kun andre kan læse, blev ikke flyttet og bliver her.",
+    "pagesLeft": "Private sider fra personer, der ikke blev knyttet til, blev ikke flyttet og bliver her.",
     "notCarried": "Personer, der matches med en konto der, beholder deres medlemskab og deres adgang til delte sider. Andre står der, så de kan inviteres, og offentlige links og hjemmesider kommer slukket og kan slås til igen på den nye adresse.",
     "movedPeopleTitle_one": "{{count}} person blev ikke matchet med en konto her",
     "movedPeopleTitle_other": "{{count}} personer blev ikke matchet med en konto her",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Ingen forbindelser endnu",
   "connectionAddedBy": "Tilføjet af {{name}} den {{date}}",
   "connectionUnknownPerson": "Ukendt",
-  "connectionAllPages": "Alle sider",
+  "connectionNoPages": "Ingen sideadgang",
   "connectionSomePages_one": "{{count}} side",
   "connectionSomePages_other": "{{count}} sider",
   "connectionInstalled": "Installeret",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Du kan tilføje en adgangsnøgle mere (op til {{limit}}).",
   "passkeyUnavailable": "Adgangsnøgler virker kun på en https-adresse.",
   "passkeyUnavailableNoAddress": "Denne server har endnu ikke sin egen adresse, så den kan ikke gemme adgangsnøgler. De virker, når den har en fast adresse.",
-  "passkeyUnavailableTemporaryAddress": "Denne adresse ændrer sig, hver gang Leafen genstarter, så den kan ikke gemme adgangsnøgler. De virker, når serveren har en fast adresse.",
-  "passkeyUnavailableIPAddress": "Denne servers adresse er et tal som 127.0.0.1, som ikke kan gemme adgangsnøgler. De virker på en navngivet adresse: localhost eller en https-adresse.",
+  "passkeyUnavailableTemporaryAddress": "Denne servers offentlige adresse er en midlertidig adresse, der ændrer sig, hver gang Leafen genstarter, så den kan ikke have adgangsnøgler. De virker, når serveren har en fast adresse.",
+  "passkeyUnavailableIPAddress": "Denne servers offentlige adresse er et tal som 127.0.0.1, og den kan ikke have adgangsnøgler. De virker, når dens offentlige adresse er et navn: localhost eller en https-adresse.",
   "passkeySSO": "Din organisation kræver SSO. Log ind med SSO.",
   "passkeyDeviceUnsupported": "Åbn serverens sikre offentlige adresse i en browser, der understøtter adgangsnøgler.",
   "continueWithPasskey": "Fortsæt med adgangsnøgle",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Kunne ikke gemme delingssikkerhedsindstillingerne",
   "auditConnectionRequest": "Ændring via {{connection}}",
   "auditKeyRequest": "Ændring via en nøgle",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Lukket",
+    "workspace": "Arbejdsområdets medlemmer med linket",
+    "web": "Enhver med linket"
+  },
   "auditCallTarget": {
     "page": "Side",
     "block": "Blok",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Annuller invitation",
   "invitationCancelFailed": "Kunne ikke annullere invitationen",
   "auditUnknownPerson": "Ukendt person",
+  "auditShareEveryone": "Alle i {{workspace}}",
   "auditRoles": {
     "view": "Kan se",
     "comment": "Kan kommentere",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Virksomhedskonto",
       "passkey_signin": "Adgangsnøgle",
       "device_code": "Loginkode",
+      "agent_sign_in": "Godkendt af en agent",
       "invitation_join": "Tilmeldt via invitation",
       "setup": "Serveropsætning",
       "other": "Anden måde"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Årsag: {{reason}}",
     "masked": "Noget, du ikke kan åbne",
-    "by": "Af {{name}}"
+    "by": "Af {{name}}",
+    "administratorCodeAsked": "En loginside på serverens netværk bad om administratorens engangskode"
   },
   "signInHistory": {
     "title": "Loginhistorik",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Eksportområdet er ikke gyldigt. Kontrollér datoerne og filtrene, og eksportér igen.",
   "auditExportNotSaved": "Kunne ikke gemme revisionslogfilen på denne enhed. Eksportér den igen.",
   "auditLoadFailed": "Kunne ikke indlæse revisionsloggen",
+  "auditWorkspaceScope": "Kun dette arbejdsområdes registreringer. Resten af organisationens revisionslog læses af organisationens ejer og dens complianceadministratorer.",
   "auditLoading": "Indlæser …",
   "auditMore": "Flere",
   "auditScopedView": "Personer med fuld adgang til et teamområde eller en side kan i en persons historik se, hvad den person har gjort der.",
@@ -1534,7 +1577,8 @@
       "member_role": "Medlemsrolle opdateret",
       "owner_transfer": "Ejerskabet er overført",
       "admin_role_add": "Administratorrolle blev tildelt",
-      "admin_role_remove": "Administratorrolle fjernet"
+      "admin_role_remove": "Administratorrolle fjernet",
+      "rename": "Organisation omdøbt"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Arbejdsområdets ejerskab overført"
+      "transfer": "Arbejdsområdets ejerskab overført",
+      "add": "Arbejdsområdeejer tilføjet",
+      "remove": "Arbejdsområdeejer gjort til medlem"
     },
     "workspace_guest": {
       "remove": "Gæst fjernet"
@@ -1820,7 +1866,11 @@
         "record": "Agentchattens arbejde registreret"
       },
       "command": "Agenten kørte en kommando",
-      "approval": "Agentgodkendelse besvaret"
+      "approval": "Agentgodkendelse besvaret",
+      "connection": {
+        "request_allowed": "Agentforbindelse tilladt",
+        "request_declined": "Agentforbindelse afvist"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Egenskabsadgang ændret"
+      },
+      "form": {
+        "audience_changed": "Formularadgang ændret"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} dage tilbage",
   "nameInviteFailed": "Kunne ikke behandle invitationen efter navn",
   "signInPolicyTitle": "Login",
-  "signInPolicyDescription": "Medlemmer logger ind med deres registrerede enheder og tilføjer flere med en QR-kode eller en kode. Hvis du i stedet kræver adgangskode og tofaktorgodkendelse, bliver enheder, der er tilføjet med en kode, logget ud; ejere og gæster påvirkes ikke. Hvis du kun vil bruge single sign-on, skal du kræve det under SAML SSO.",
+  "signInPolicyDescription": "Medlemmer logger ind med deres registrerede enheder og tilføjer flere med en QR-kode eller en kode. Hvis du i stedet kræver en adgangskode og totrinsverifikation, bliver ingen logget ud: et medlem på en enhed, der er tilføjet med en kode, eller som ikke har totrinsverifikation, opsætter det manglende, før vedkommende fortsætter. Ejere og gæster er ikke berørt. Hvis du kun vil bruge single sign-on, skal du kræve det under SAML SSO.",
   "signInPolicyPasswordTwoStep": "Kræv en adgangskode og totrinsverifikation",
+  "signInPolicyMembersAhead_one": "Når det er slået til, opsætter {{count}} medlem en adgangskode eller totrinsverifikation næste gang, vedkommende bruger Leafen.",
+  "signInPolicyMembersAhead_other": "Når det er slået til, opsætter {{count}} medlemmer en adgangskode eller totrinsverifikation næste gang, de bruger Leafen.",
+  "signInPolicyMembersToSetUp_one": "{{count}} medlem skal stadig opsætte en adgangskode eller totrinsverifikation næste gang, vedkommende bruger Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} medlemmer skal stadig opsætte en adgangskode eller totrinsverifikation næste gang, de bruger Leafen.",
   "signInPolicyFailed": "Kunne ikke behandle loginindstillingen",
   "agents": {
     "meta": "Forbind AI-agenter som Claude Code og Codex til Leafen, så de kan læse dit arbejde her og gemme det, der betyder noget.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (uden for Docker-netværket; den rigtige adresse er skjult)",
       "placeUnknown": "en ukendt adresse",
-      "effect": "Det optræder som dig og kan gøre alt, du kan i Leafen, i alle dine arbejdsområder. Det forbliver forbundet, indtil du afbryder forbindelsen i Leafens “{{screen}}”.",
+      "effect": "Det virker som dig og kan gøre alt, hvad du kan i Leafen, i alle dine arbejdsområder. Det forbliver forbundet til {{date}}, medmindre du afbryder det tidligere i Leafens \"{{screen}}\".",
       "own": "Tillad det kun, hvis du selv startede denne forbindelse på din anden computer."
     },
     "connectorHint": "Tilføj en forbindelse med denne adresse i Claude (Tilpas → Forbindelser → Tilføj → Tilføj tilpasset forbindelse) eller ChatGPT (Plugins → + → Tilføj tilpasset MCP-server), og log derefter ind på Leafen, når den beder om det.",
@@ -1982,7 +2039,7 @@
     "copyText": "Kopiér tekst",
     "pasteHint": "Kopiér teksten, og indsæt den i en agent som Claude Code eller Codex: den opretter selv forbindelsen.",
     "keyLine": "Nøglen, som en agent får: mine egne tilladelser · indtil {{date}} (forbindelser i chat-apps fornyer sig selv, mens de er i brug)",
-    "narrowLineGuest": "Som gæst her når din agent kun de sider, der er delt med dig, og gør der, hvad du har lov til. Vil du afbryde forbindelsen, skal du bede agenten om det.",
+    "narrowLineGuest": "Som gæst her når din agent kun de sider, der er delt med dig, og gør der, hvad du må. Indstillinger → Funktioner → Agenter viser den under Forbundne agenter, hvor du afbryder den.",
     "narrowLine": "Som standard når en agent alt, hvad du når. Vil du give en agent mindre, skal du i stedet gøre den til et MCP-token (Indstillinger → Funktioner → Agenter → MCP-adresse og nøgler → Opret nøgle): ét arbejdsområde med de sider og værktøjer, du vælger på dens side.",
     "workspacesLegend": "Arbejdsområder, der skal forbindes",
     "defaultWorkspaceLine": "Standardarbejdsområde: hvor agenten arbejder, når den ikke angiver noget arbejdsområde",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Du har nået grænsen for agentforbindelser ({{count}} forbindelse på tværs af alle arbejdsområder). Afbryd en forbindelse, du ikke længere bruger, før du tilslutter en ny.",
     "capacityFull_other": "Du har nået grænsen for agentforbindelser ({{count}} forbindelser på tværs af alle arbejdsområder). Afbryd en forbindelse, du ikke længere bruger, før du tilslutter en ny.",
     "move": "Flytning til en ny server: lav en sikkerhedskopi, gendan den på den nye server, og opret derefter forbindelse til dine agenter igen her.",
-    "advanced": "MCP-adresse og nøgler"
+    "advanced": "MCP-adresse og nøgler",
+    "openPage": "Åbn dens side",
+    "openPageNewKey": "Omdøb nøglen, vælg de værktøjer, den bruger, og de sider, den når, og se nøglen igen senere."
   },
   "accountSubtitle": "Administrer din profil, dine loginoplysninger og dine enheder",
   "generalSubtitle": "Administrer dit arbejdsområdes navn, domæner og meget mere",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Virker én gang, og der er {{count}} minutter tilbage. Der vises en ny, før den udløber. Færdig afslutter denne kode.",
   "addDeviceQRAlt": "QR-kode til at logge ind på en anden enhed",
   "addDeviceRetrying": "Kunne ikke oprette en kode. Den vises her automatisk, når serveren svarer.",
+  "addDeviceAddressGone": "Denne adresse når ikke længere Leafen, så der kan ikke laves nogen kode her. Indtast den nye adresse, en administrator giver dig, i bjælken øverst: denne enhed fortsætter der, logget ind, og laver koden der.",
   "addDeviceJoined": "Den nye enhed er logget ind. Hvis du logger ud på denne enhed, bliver den nye ikke logget ud. For at logge den ud skal du vælge “Log ud” ved siden af den i Indstillinger → Konto → Enheder.",
   "openInBrowser": "Åbn i browser",
   "openInBrowserDesc": "Åbner Leafen på denne computer i din browser her, logget ind på denne konto som en ny enhed.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Alle sider i dette arbejdsområde, der er delt med dig, bliver ikke længere delt med dig.",
   "memberLeaveManaged": "Din organisation administrerer, hvem der er i dette arbejdsområde. Bed en administrator om at fjerne dig.",
   "memberLeaveAction": "Fjern",
-  "memberOwnerStays": "Et arbejdsområde har én ejer, så du kan ikke træde tilbage eller forlade det endnu.",
-  "memberOwnerStaysDetail": "Gør først et andet medlem til ejer. Derefter bliver du medlem.",
+  "memberOwnerStays": "Du er den eneste ejer af arbejdsområdet, så du kan endnu ikke træde tilbage eller forlade det.",
+  "memberOwnerStaysDetail": "Gør først et andet medlem til ejer. Derefter kan du blive medlem eller forlade arbejdsområdet.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Vil du gøre {{name}} til ejer af arbejdsområdet?",
-  "memberOwnerConfirmDetail": "Et arbejdsområde har én ejer, så du bliver medlem.",
   "memberRemoveConfirm": "Vil du fjerne {{name}} som medlem af dette arbejdsområde?",
   "memberRemoveConfirmDetail": "De mister adgangen til arbejdsområdets sider. Sider, der er delt direkte med dem, forbliver delt, mens de er gæst.",
   "tokenRevokeConfirm": "Vil du tilbagekalde tokenet {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Tilbagekald nu",
       "revokeNowNote": "Når du opdaterer, holder det nuværende API-token op med at virke med det samme. Alle API-anmodninger fra denne forbindelse afvises, indtil den bruger det nye token.",
       "tokenOnce": "Dette token kan ikke vises igen. Opdater det for at se et nyt.",
+      "tokenExpires": "Slutter {{date}}, da organisationen for dette arbejdsområde sætter en levetid på nøgler. Opdater den da for at få en ny.",
       "capabilities": "Kapaciteter",
       "capabilitiesDescription": "Angiv, hvad en anmodning med denne forbindelses API-token må gøre",
       "contentGroup": "Indholdsfunktioner",
@@ -2548,7 +2607,8 @@
         "subscribed": "Begivenheder, du abonnerer på",
         "subscribedNote": "Begivenheder af disse typer sendes til webhook-URL'en.",
         "events": "Vælg de begivenheder, du vil lytte til",
-        "allEvents": "Begivenheder ({{count}})",
+        "allEvents_one": "Begivenheder ({{count}})",
+        "allEvents_other": "Begivenheder ({{count}})",
         "groupCount_one": "{{count}} begivenhed",
         "groupCount_other": "{{count}} begivenheder",
         "groupChosen_one": "{{chosen}}/{{count}} begivenhed",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} tilføjet",
   "enterpriseSensitiveTermsNone": "Ingen ord tilføjet",
   "enterpriseSensitiveTermsEdit": "Rediger følsomme ord",
-  "enterprise_blockPublicSharingDescription": "Sider kan ikke udgives på internettet.",
+  "enterpriseSensitiveTermsView": "Se følsomme termer",
+  "enterprise_blockPublicSharingDescription": "Sider og formularer kan ikke udgives på internettet, og det, der allerede er udgivet, går offline.",
   "enterprise_blockExternalSharingDescription": "Sider kan ikke deles med personer uden for organisationen.",
   "enterprise_blockFileDownloadsDescription": "Filer på sider kan ikke downloades.",
   "enterprise_blockExportsDescription": "Sider og arbejdsområder kan ikke eksporteres.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Overdrag først de arbejdsområder, vedkommende ejer.",
   "organizationGroupsRow": "Organisationsgrupper",
   "organizationGroupsDescription": "Grupperer personer på tværs af organisationen. Grupper, som en identitetsudbyder sender via SCIM, vises også her.",
+  "organizationGroupsSharing": "Sider deles med et arbejdsområdes egne grupper (dets Indstillinger → Personer → Grupper), ikke med disse.",
   "organizationGroupScim": "Denne gruppe administreres af en identitetsudbyder via SCIM. Skift navn og medlemmer der.",
   "adminRoleColumn": "Rolle",
   "adminRoleHoldersColumn": "Indehavere",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Tilføj nye konti her",
   "enterpriseLinkedNewAccountsGone": "Det arbejdsområde, som nye konti tilmelder sig, blev slettet. Personer, der logger ind for første gang, kan ikke komme ind i et arbejdsområde, før de bliver inviteret. Vælg i tabellen nedenfor, hvor nye konti skal tilmelde sig.",
   "organizationSubtitle": "Administrer organisationens medlemmer, grupper, administratorroller og dataopbevaring",
+  "organizationWorkspaceAuditSubtitle": "Se, hvem der gjorde hvad i dette arbejdsområde, i revisionsloggen",
+  "organizationMembersSearchDescription": "Se organisationens personer og deres roller, og deaktiver eller fjern dem.",
   "auditSettingOn": "Til",
   "auditSettingOff": "Fra",
   "auditSettingChanged": "ændret",

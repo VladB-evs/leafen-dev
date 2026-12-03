@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> редактира <page>{{title}}</page>",
       "wikiExpired": "Уики проверката изтече за <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> изпрати съобщение",
+      "automationPaused": "<name>{{title}}</name> спря след грешка",
       "agentReconnect": "Публичният адрес на Leafen се промени на <page>{{title}}</page>: свържете отново агентите си",
       "quickAddressChanged": "Временният публичен адрес на Leafen се промени на <page>{{title}}</page>: отвореното или изпратеното на стария адрес вече не достига до Leafen",
       "addressMoveSoon": "Старият публичен адрес на Leafen скоро ще спре да препраща: преместете връзките, които още го използват, в <page>{{title}}</page>",

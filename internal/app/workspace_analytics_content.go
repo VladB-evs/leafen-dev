@@ -34,9 +34,9 @@ type workspaceAnalyticsPage struct {
 	// ViewBlock is a full-page database that is a view block, called
 	// "제목 없음" with no title, and SourceTitles an untitled one's sources
 	// while it has several, as the app names it (page_name_kind.go).
-	ViewBlock        bool                  `json:"viewBlock,omitempty"`
+	ViewBlock        bool                  `json:"viewBlock,omitzero"`
 	SourceTitles     []databaseSourceTitle `json:"sourceTitles,omitempty"`
-	IsWiki           bool                  `json:"isWiki,omitempty"`
+	IsWiki           bool                  `json:"isWiki,omitzero"`
 	WikiDataSourceID string                `json:"wikiDataSourceId,omitempty"`
 	HasContent       *bool                 `json:"hasContent,omitempty"`
 	TeamspaceID      string                `json:"teamspaceId"`
@@ -127,7 +127,7 @@ func loadWorkspaceAnalyticsContent(
 		)
 		SELECT [[page]].[[id]], '' AS [[container_page_id]], [[page]].[[title]], [[page]].[[icon]],
 			[[page]].[[icon_type]], [[page]].[[kind]], `+pageHasContentSQL+` AS [[has_content]],
-			[[page]].[[teamspace_id]], [[page]].[[created]], [[page]].[[created_by]],
+			[[page]].[[teamspace_id]], [[page]].[[created]], `+keptCreatedBySQL("[[page]].[[id]]", "[[page]]")+` AS [[created_by]],
 			[[page]].[[updated]], COALESCE([[views]].[[views]], 0) AS [[views]],
 			COALESCE([[viewers]].[[viewers]], 0) AS [[unique_viewers]]
 		FROM {{leafen_pages}} [[page]]
@@ -155,7 +155,7 @@ func loadWorkspaceAnalyticsContent(
 			[[row_record]].[[icon]], [[row_record]].[[icon_type]], '' AS [[kind]], -1 AS [[has_content]],
 			COALESCE([[container]].[[teamspace_id]], '') AS [[teamspace_id]],
 			strftime('%Y-%m-%d %H:%M:%fZ', [[item]].[[created]] / 1000.0, 'unixepoch') AS [[created]],
-			[[row_record]].[[created_by]],
+			`+keptCreatedBySQL("[[item]].[[row_id]]", "[[row_record]]")+` AS [[created_by]],
 			strftime('%Y-%m-%d %H:%M:%fZ', [[item]].[[updated]] / 1000.0, 'unixepoch') AS [[updated]],
 			[[viewed]].[[views]],
 			(SELECT COUNT(DISTINCT [[viewer]].[[viewer_key]]) FROM {{leafen_row_page_analytics_unique_viewers}} [[viewer]]

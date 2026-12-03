@@ -105,6 +105,7 @@
     "appMenu": "Menyu ya Programu",
     "inbox": "Kikasha",
     "compose": "Mpya",
+    "newPage": "Ukurasa mpya",
     "untitledGroup": "Kikundi bila jina",
     "groupHead_one": "{{name}}, kichupo {{count}}",
     "groupHead_other": "{{name}}, vichupo {{count}}",

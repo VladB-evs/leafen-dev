@@ -6,6 +6,7 @@ import type { GraphBlock } from "@/contentGraph";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { matchesKeyboardShortcut, type KeyboardShortcutEventLike, type KeyboardShortcutId } from "@/lib/keyboardShortcuts";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /** Runs the database menu's row whose keys were pressed while the menu is open, as Notion's ⌘⇧↵ and ⌘⇧R do. */
 export function runDatabaseMenuShortcut(database: BlockMenuDatabase | undefined, event: KeyboardShortcutEventLike & { preventDefault(): void }) {
@@ -173,7 +174,7 @@ export function useBlockDatabaseMenu(adapter: NativeEditorGraphAdapter, block: G
         // Listed at once by the name it goes by (inlineDatabaseShownName), one of several unnamed by its sources'.
         const opened = inlineDatabaseFullPage(adapter.graph, block.id);
         void setFavorite!({ containerId: block.id, pageId: adapter.pageId, workspaceId: adapter.workspaceId, title: opened ? inlineDatabaseShownName(opened).title : "" }, true)
-          .catch(() => notify(t("rowMenu:toast.couldntUpdateFavorites"), "error"));
+          .catch((error: unknown) => notify(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateFavorites"), "error"));
       } },
     // Switched on, it stays open, now as a locked database's (Notion's, seen 2026-11-05).
     editable && !locked && !viewBlock && lockRow("lockDatabase", "lock database"),

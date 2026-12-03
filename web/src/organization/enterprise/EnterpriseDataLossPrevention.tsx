@@ -21,10 +21,13 @@ const BLOCKS = ["blockPublicSharing", "blockExternalSharing", "blockFileDownload
 
 /**
  * "데이터 유출 방지": a switch for the whole, then what it does while on. Each
- * row saves at once, and what shows is what was saved.
+ * row saves at once, and what shows is what was saved. A compliance admin
+ * sees the rules as they are, unchangeable (readOnly): a refusal names its
+ * rule, and whoever looks into one finds which.
  */
-export function EnterpriseDataLossPrevention({ policy, busy, result, runAction, service }: {
+export function EnterpriseDataLossPrevention({ policy, busy, result, runAction, service, readOnly = false }: {
   policy: DLPPolicy;
+  readOnly?: boolean;
   busy: string;
   result: EnterpriseActionResult;
   runAction: EnterpriseActionRunner;
@@ -39,7 +42,7 @@ export function EnterpriseDataLossPrevention({ policy, busy, result, runAction, 
     if (next) setDlp(next);
     return Boolean(next);
   };
-  const saving = busy === "dlp";
+  const saving = busy === "dlp" || readOnly;
   return (
     <section className={styles.section} role="region" aria-label={t("enterpriseDlpTitle")} data-enterprise-dlp>
       <div className={styles.sectionTitle}>{t("enterpriseDlpTitle")}</div>
@@ -65,9 +68,9 @@ export function EnterpriseDataLossPrevention({ policy, busy, result, runAction, 
               ? t("enterpriseSensitiveTermsCount", { count: dlp.sensitiveTerms.length })
               : t("enterpriseSensitiveTermsNone")}</span>
           </div>
-          <button type="button" className={local.rowButton} disabled={saving} data-dlp-terms-edit
+          <button type="button" className={local.rowButton} disabled={busy === "dlp"} data-dlp-terms-edit
             onClick={() => setEditingTerms(true)}>
-            {t("enterpriseSensitiveTermsEdit")}
+            {t(readOnly ? "enterpriseSensitiveTermsView" : "enterpriseSensitiveTermsEdit")}
           </button>
         </div>
         {BLOCKS.map((key) => (
@@ -78,16 +81,17 @@ export function EnterpriseDataLossPrevention({ policy, busy, result, runAction, 
       </> : null}
       <EnterpriseActionFeedback result={editingTerms ? { ...result, action: "" } : result} actions={["dlp"]} />
       {editingTerms ? (
-        <TermsDialog terms={dlp.sensitiveTerms} busy={saving} result={result}
+        <TermsDialog terms={dlp.sensitiveTerms} busy={saving} readOnly={readOnly} result={result}
           onSave={(sensitiveTerms) => save({ sensitiveTerms })} onClose={() => setEditingTerms(false)} />
       ) : null}
     </section>
   );
 }
 
-function TermsDialog({ terms, busy, result, onSave, onClose }: {
+function TermsDialog({ terms, busy, readOnly, result, onSave, onClose }: {
   terms: readonly string[];
   busy: boolean;
+  readOnly: boolean;
   result: EnterpriseActionResult;
   onSave(terms: string[]): Promise<boolean>;
   onClose(): void;
@@ -100,17 +104,20 @@ function TermsDialog({ terms, busy, result, onSave, onClose }: {
     if (await onSave(enterpriseSplitLines(draft))) onClose();
   };
   return (
-    <SettingsFormDialog title={t("enterpriseSensitiveTermsEdit")} busy={busy} initialFocus={fieldRef} onClose={onClose}>
+    <SettingsFormDialog title={t(readOnly ? "enterpriseSensitiveTermsView" : "enterpriseSensitiveTermsEdit")} busy={busy && !readOnly}
+      initialFocus={fieldRef} onClose={onClose}>
       <form className={dialogs.dialogBody} onSubmit={(event) => void submit(event)} data-dlp-terms-dialog>
         <p className={dialogs.dialogNote}>{t("enterpriseSensitiveTermsHelp")}</p>
         <label className={local.dialogField}>
           {t("enterpriseSensitiveTerms")}
-          <textarea ref={fieldRef} rows={6} value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <textarea ref={fieldRef} rows={6} value={draft} readOnly={readOnly} onChange={(event) => setDraft(event.target.value)} />
         </label>
         <EnterpriseActionFeedback result={result} actions={["dlp"]} />
         <div className={dialogs.dialogActions}>
-          <button type="button" className={dialogs.cancel} disabled={busy} onClick={onClose}>{t("common:actions.cancel")}</button>
-          <button type="submit" className={dialogs.primary} disabled={busy}>{t("enterpriseSaveSso")}</button>
+          {readOnly ? <button type="button" className={dialogs.primary} onClick={onClose}>{t("common:actions.close")}</button> : <>
+            <button type="button" className={dialogs.cancel} disabled={busy} onClick={onClose}>{t("common:actions.cancel")}</button>
+            <button type="submit" className={dialogs.primary} disabled={busy}>{t("enterpriseSaveSso")}</button>
+          </>}
         </div>
       </form>
     </SettingsFormDialog>

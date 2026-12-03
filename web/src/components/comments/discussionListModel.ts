@@ -31,7 +31,22 @@ export function filterChanged(filter: DiscussionFilter, from: DiscussionFilter) 
     .some((key) => key === "people" ? filter.people.length > 0 : filter[key] !== from[key]);
 }
 
+/**
+ * Whether a discussion is a suggestion withdrawn — its words all taken back,
+ * or all taken by another one accepted (page_suggestion_emptied.go) — which
+ * is in no list, resolved ones included, as Notion's leaves a page's lists
+ * (seen 2026-12-03 in Chrome: a paragraph's suggestion emptied by another's
+ * acceptance, on two pages in two tabs at different times, and one whose own
+ * words were taken back, once, were gone from the bar's "토론" and from
+ * "모든 토론" with every filter on).
+ */
+export function discussionWithdrawn(root: NativeComment) {
+  return suggestionFacts(root)?.state === "withdrawn";
+}
+
+/** Whether a discussion is listed under a filter. */
 export function discussionShown(root: NativeComment, replies: readonly NativeComment[], filter: DiscussionFilter) {
+  if (discussionWithdrawn(root)) return false;
   if (suggestionFacts(root) ? !filter.suggestions : !filter.comments) return false;
   if (root.resolved ? !filter.resolved : root.unread ? !filter.unread : !filter.read) return false;
   return filter.people.length === 0 || [root, ...replies].some((comment) => filter.people.includes(comment.authorId));

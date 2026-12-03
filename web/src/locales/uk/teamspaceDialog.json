@@ -113,6 +113,8 @@
   "sidebarAddMembers": "Додати учасників",
   "sidebarSettings": "Налаштування командного простору",
   "sidebarJoin": "Приєднатися до командного простору",
+  "sidebarRequest": "Попросити приєднатися до командного простору",
+  "sidebarRequested": "Запит надіслано",
   "sidebarViewMembers": "Переглянути учасників",
   "sidebarJoinAsMember": "Приєднатися як учасник",
   "sidebarJoinAsOwner": "Приєднатися як власник",

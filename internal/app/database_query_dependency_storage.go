@@ -113,8 +113,8 @@ func loadDatabaseQueryRowsByIDReach(
 		SELECT [[row]].[[id]], [[row]].[[position]], [[row]].[[subitem_parent_id]], [[row]].[[subitem_child_count]],
 			COALESCE([[page]].[[created]], [[row]].[[created]]) AS [[created]],
 			COALESCE([[page]].[[updated]], [[row]].[[updated]]) AS [[updated]],
-			COALESCE([[row_record]].[[created_by]], '') AS [[created_by]],
-			COALESCE([[row_record]].[[last_edited_by]], '') AS [[last_edited_by]]
+			` + databaseRowKeptCreatedBySQL + ` AS [[created_by]],
+			` + databaseRowKeptLastEditedBySQL + ` AS [[last_edited_by]]
 		FROM {{leafen_database_rows}} AS [[row]]
 		LEFT JOIN {{leafen_database_row_pages}} AS [[page]] ON [[page]].[[row_id]] = [[row]].[[id]]
 		LEFT JOIN {{leafen_pages}} AS [[row_record]] ON [[row_record]].[[id]] = [[row]].[[id]]
@@ -182,8 +182,8 @@ func loadDatabaseQueryRowHeadersByID(
 		SELECT [[row]].[[id]], [[row]].[[position]], [[row]].[[subitem_parent_id]], [[row]].[[subitem_child_count]],
 			COALESCE([[page]].[[created]], [[row]].[[created]]) AS [[created]],
 			COALESCE([[page]].[[updated]], [[row]].[[updated]]) AS [[updated]],
-			COALESCE([[row_record]].[[created_by]], '') AS [[created_by]],
-			COALESCE([[row_record]].[[last_edited_by]], '') AS [[last_edited_by]]
+			` + databaseRowKeptCreatedBySQL + ` AS [[created_by]],
+			` + databaseRowKeptLastEditedBySQL + ` AS [[last_edited_by]]
 		FROM {{leafen_database_rows}} AS [[row]]
 		LEFT JOIN {{leafen_database_row_pages}} AS [[page]] ON [[page]].[[row_id]] = [[row]].[[id]]
 		LEFT JOIN {{leafen_pages}} AS [[row_record]] ON [[row_record]].[[id]] = [[row]].[[id]]

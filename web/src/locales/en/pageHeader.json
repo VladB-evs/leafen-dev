@@ -6,6 +6,8 @@
   "addPageCover": "Add cover",
   "addPageComment": "Add comment",
   "addVerification": "Add verification",
+  "changeCover": "Change cover",
+  "showPath": "Show path",
   "changeIcon": "Change page icon",
   "openAll": "Open all",
   "pageOptions": "Page options",
@@ -16,6 +18,7 @@
   "untitled": "New page",
   "verify": {
     "title": "Verify page",
+    "again": "Verify again",
     "indefinitely": "Indefinitely",
     "forDays_one": "For {{count}} day",
     "forDays_other": "For {{count}} days",

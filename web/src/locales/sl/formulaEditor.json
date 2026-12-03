@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Zaokroževanje se ustavi pri 12 decimalnih mestih, zato {{precision}} ne deluje.",
     "toNumberList": "Seznama ni mogoče dati v toNumber(); za posamezni element uporabite first() ali at(), za vse pa map().",
     "durationUnit": "{{name}}() ne pozna časovne enote »{{unit}}«.",
+    "workdayCalendar": "»{{calendar}}« ni koledar, ki ga {{name}}() pozna. Leafen ima: {{calendars}}.",
     "numberFormat": "Neveljavna oblika števila „{{format}}“.",
     "unsafePattern": "Regularni izrazi ne morejo ponavljati skupine, ki se že ponavlja, kot na primer (a+)+.",
     "libraryCall": "Funkcije {{name}}() ni bilo mogoče izvesti."
@@ -183,8 +184,8 @@
     "now": "Trenutni datum in čas.",
     "today": "Današnji datum, brez časa.",
     "parseDate": "Prebere datum, zapisan v obliki ISO 8601, na primer 2022-01-01.",
-    "nextWorkday": "Datum, če je delovni dan, sicer naslednji delovni dan; izpusti vikende in praznike (korejske ali iz kode koledarja).",
-    "addWorkdays": "Datum, premaknjen za določeno število delovnih dni, pri čemer se preskočijo vikendi in prazniki (korejski ali iz kode koledarja).",
+    "nextWorkday": "Datum, če je delovni dan, sicer naslednji delovni dan, pri čemer preskoči vikende in državne praznike navedenega koledarja (»KR«, južnokorejski, edini, ki ga Leafen za zdaj ima). Brez navedenega koledarja se uporabi koledar delovnega prostora: južnokorejski, če je njegov lastnik v časovnem pasu Seula, sicer samo vikendi.",
+    "addWorkdays": "Datum, premaknjen za določeno število delovnih dni, pri čemer se preskočijo vikendi in državni prazniki navedenega koledarja (»KR«, južnokorejski, edini, ki ga Leafen za zdaj ima). Brez navedenega koledarja se uporabi koledar delovnega prostora: južnokorejski, če je njegov lastnik v časovnem pasu Seula, sicer samo vikendi.",
     "formatDate": "Datum zapiše kot besedilo v podani obliki in v drugem časovnem pasu, če je naveden. V obliki je »YYYY« leto, »MM« mesec, »DD« dan, »HH« ura in »mm« minuta.",
     "dateAdd": "Datum, ki mu je dodanih num enot. unit je ena od vrednosti »years«, »quarters«, »months«, »weeks«, »days«, »hours« in »minutes«.",
     "dateSubtract": "Datum, ki mu je odvzetih num enot. unit je ena od vrednosti »years«, »quarters«, »months«, »weeks«, »days«, »hours« in »minutes«.",

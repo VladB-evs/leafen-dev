@@ -54,16 +54,19 @@ func authorizeDatabaseRowPageGrant(
 }
 
 type storedDatabaseRowPagePermission struct {
-	ID          string `db:"id"`
-	PrincipalID string `db:"principal_id"`
-	Role        string `db:"role"`
-	CreatedBy   string `db:"created_by"`
-	CreatedAt   int64  `db:"created_at"`
+	ID            string `db:"id"`
+	PrincipalType string `db:"principal_type"`
+	PrincipalID   string `db:"principal_id"`
+	Role          string `db:"role"`
+	CreatedBy     string `db:"created_by"`
+	CreatedAt     int64  `db:"created_at"`
 }
 
 // loadDatabaseRowPagePermissions reads a row page's shares, and the people
 // it could be shared with, a window of each from its cursor on; someone who
-// cannot manage them reads none.
+// cannot manage them reads none. A share by email, as the share window
+// invites a guest, is listed by its address, named as the account that
+// holds the address, as the share window lists it.
 func loadDatabaseRowPagePermissions(app core.App, principalID, rowID, cursor, optionsCursor string) (databaseRowPagePermissionsResponse, error) {
 	after, err := decodeTimeIDCursor(cursor)
 	if err != nil {
@@ -90,9 +93,9 @@ func loadDatabaseRowPagePermissions(app core.App, principalID, rowID, cursor, op
 	response.CanManage = true
 	rows := []storedDatabaseRowPagePermission{}
 	if err := app.DB().NewQuery(`
-		SELECT [[id]], [[principal_id]], [[role]], [[created_by]], [[created_at]]
+		SELECT [[id]], [[principal_type]], [[principal_id]], [[role]], [[created_by]], [[created_at]]
 		FROM {{leafen_page_permissions}}
-		WHERE [[workspace_id]]={:workspaceId} AND [[page_id]]={:rowId} AND [[principal_type]]='user'
+		WHERE [[workspace_id]]={:workspaceId} AND [[page_id]]={:rowId} AND [[principal_type]] IN ('user','email')
 			AND ({:afterId}='' OR [[created_at]]>{:afterAt} OR ([[created_at]]={:afterAt} AND [[id]]>{:afterId}))
 		ORDER BY [[created_at]], [[id]]
 		LIMIT {:limit}
@@ -127,8 +130,16 @@ func loadDatabaseRowPagePermissions(app core.App, principalID, rowID, cursor, op
 	}
 	for _, row := range rows {
 		label, email := row.PrincipalID, ""
-		// dropped read: names only; unread, the person goes by their id
-		if user, err := app.FindRecordById("users", row.PrincipalID); err == nil {
+		var user *core.Record
+		if row.PrincipalType == publicMutationPrincipalEmail {
+			email = row.PrincipalID
+			// dropped read: names only; unread, the share goes by its address
+			user, _ = findAccountByEmail(app, row.PrincipalID)
+		} else {
+			// dropped read: names only; unread, the person goes by their id
+			user, _ = app.FindRecordById("users", row.PrincipalID)
+		}
+		if user != nil {
 			label, email = user.GetString("name"), user.Email()
 			if strings.TrimSpace(label) == "" {
 				label = email

@@ -22,6 +22,7 @@ import { requestTableCellChoice } from "./useSimpleTableCellSelection";
 import { selectionStopsBefore } from "./nativeTiptapWidgetSelection";
 import { spanBlockSelection } from "./blockSelectionKeyboard";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { pastedFiles } from "@/lib/pastedFiles";
 
 /** The line's words ⌘A chose, while they stay the selection. */
 const lineChosenKey = new PluginKey<{ from: number; to: number } | null>("nativeLineChosen");
@@ -341,8 +342,8 @@ export function nativeTiptapProductKeys(options: {
           const created = adapter.insertAfter(blockId, "synced_block", { syncedBlockId: synced.blockId, syncedPageId: synced.pageId });
           return created ? [created.id] : [];
         }, true);
-        const files = Array.from(data.files ?? []);
-        if (files.length && (!data.types.includes("text/html") || !data.getData("text/plain").trim())) {
+        const files = pastedFiles(data);
+        if (files.length) {
           return insert(() => insertEditorFiles(adapter, blockId, files, "pasted", options.follow));
         }
         return false;

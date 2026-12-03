@@ -73,6 +73,8 @@
       "inProgress": "Käynnissä"
     },
     "workspaceName": "Käyttäjän {{name}} tila",
+    "organizationName": "{{name}}n organisaatio",
+    "organizationUnnamed": "Henkilökohtainen organisaatio",
     "welcomePage": {
       "title": "Aloittaminen",
       "intro": "Tervetuloa Leafeniin! Tämä sivu on sinun, ja voit pitää sen, muokata sitä tai poistaa sen.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Syötä vähintään {{count}} merkkiä.",
     "check": "Tarkista antamasi tiedot."
   },
+  "serverAddressUnreadable": "Tuo ei ole osoite. Syötä osoite tai kutsulinkki sellaisena kuin sait sen.",
   "dontAskAgain": "Älä kysy uudelleen",
   "listNames": {
     "two": "{{first}} ja {{second}}",

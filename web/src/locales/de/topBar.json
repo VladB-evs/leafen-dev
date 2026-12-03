@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} zu Favoriten hinzufügen",
   "canComment": "Kann kommentieren",
   "canEdit": "Kann bearbeiten",
   "canView": "Kann anzeigen",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Offline-Nutzung deaktiviert.",
   "openSidebar": "Seitenleiste öffnen",
   "moreActions": "Weitere Aktionen für {{pageTitle}}",
-  "openComments_one": "{{count}} Kommentar zu {{pageTitle}} öffnen",
-  "openComments_other": "{{count}} Kommentare zu {{pageTitle}} öffnen",
-  "organizationPeople": "Personen in der Organisation",
   "publish": "Veröffentlichen",
-  "removeFavorite": "{{pageTitle}} aus Favoriten entfernen",
   "removeAccess": "Entfernen",
   "share": "Teilen",
   "shareDialog": "{{pageTitle}} teilen",
-  "sharePage": "{{pageTitle}} teilen",
   "member": "Mitglied",
   "toast": {
     "couldntCopyLink": "Link konnte nicht kopiert werden",
     "couldntUpdateFavorites": "Favoriten konnten nicht aktualisiert werden",
-    "removedFromAccessList": "Aus der Zugriffsliste entfernt",
     "sharedWith": "Geteilt mit {{name}}",
     "inviteSentTo": "Einladung verschickt an {{name}}",
     "sharedWithMore_one": "Geteilt mit {{name}} und {{count}} weiteren Person",
@@ -117,6 +110,10 @@
     "view": "Website anzeigen",
     "settings": "Website-Einstellungen"
   },
+  "siteReach": {
+    "loopback": "Nur der Computer, auf dem Leafen läuft, öffnet diesen Server, daher kann ihn noch niemand sonst sehen.",
+    "home": "Nur das eigene Netzwerk öffnet diesen Server, daher kann ihn noch niemand außerhalb davon sehen."
+  },
   "webLinkBanner": {
     "text": "Im Web geteilt: Wer den Link hat, kann diese Seite anzeigen.",
     "editorsTip": "Die Namen von Bearbeiter/-innen können allen angezeigt werden, die diese Seite sehen können."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Besitzer/-innen von {{name}}",
   "anyoneOnWeb": "Alle im Web mit dem Link",
   "generalAccessMenu": "Allgemeinen Zugriff ändern",
+  "generalOffTeamspace": "{{name}} ist ein offener Teamspace, daher öffnet jeder im Workspace diese Seite. Die Teamspace-Einstellungen können das ändern.",
+  "generalOffPeople": "Die Regel der Personendatenbank erlaubt allen Workspace-Mitgliedern, dies zu lesen. Hier kann sie nicht deaktiviert werden.",
+  "generalOffAbove": "Eine übergeordnete Seite ist für alle im Workspace geöffnet, daher kann dies hier nicht deaktiviert werden.",
+  "generalOffWorkspace": "Gäste können nicht mit allen im Workspace teilen.",
+  "generalOffWeb": "Teilen im Web ist in den Sicherheitseinstellungen deaktiviert.",
   "teamspaceMembers": "Mitglieder von {{name}}",
   "teamspacePeople_one": "Teamspace · {{count}} Person",
   "teamspacePeople_other": "Teamspace · {{count}} Personen",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Teamspace-Einstellungen und Mitglieder…",
   "teamspaceJoin": "Beitreten",
   "teamspaceRequest": "Anfordern",
+  "teamspaceRequested": "Angefragt",
   "ownerAccessVia": "über <b>Besitzer/-innen von {{name}}</b>",
+  "ownerKeepsFullAccess": "Nur du hast Vollzugriff auf diese Seite. Gib jemand anderem Vollzugriff, bevor du deinen eigenen herabsetzt oder entfernst.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Eigenen Zugriff auf diese Seite herabsetzen?",
+  "lowerOwnAccess": "Herabsetzen",
+  "removeOwnAccessTitle": "Eigenen Zugriff auf diese Seite entfernen?",
+  "removeOwnAccess": "Entfernen",
+  "everyoneAccessVia": "über <b>Alle in {{name}}</b>",
+  "teamspaceAccessVia": "über <b>Teamspace {{name}}</b>",
   "personAccess": "Benutzerzugriff",
   "unlinkConfirmTitle": "Zugriff ändern und der Freigabe der übergeordneten Seite nicht mehr folgen?",
   "unlinkConfirmDetail": "Diese Seite übernimmt die Freigabeeinstellungen der übergeordneten Seite nicht mehr und behält ihre eigenen. Ein Admin kann die Einstellungen der übergeordneten Seite später noch wiederherstellen.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Nicht geteilt mit",
   "alreadyShared": "Bereits geteilt mit",
   "inviteTypeEmail": "Zum Einladen E-Mail-Adresse eingeben",
+  "inviteNoAddress": "Person ohne E-Mail",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "„{{name}}“ ist keine gültige E-Mail-Adresse.",
   "inviteInvalidEmails_one": "Ungültige E-Mail-Adressen: „{{name}}“ und {{count}} weitere",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Zurück",
-  "goForward": "Weiter"
+  "goForward": "Weiter",
+  "linkedClosed": {
+    "title": "Einige verknüpfte Seiten werden nicht angezeigt",
+    "body": "{{names}} kann nicht auf einige verknüpfte Seiten oder Datenbanken auf dieser Seite zugreifen. Diese Seite wird bereits geteilt. Wenn du Zugriff gewährst, können alle Personen, die du gerade eingeladen hast, die unten aufgeführten Elemente lesen.",
+    "listHead": "Du kannst Lesezugriff gewähren:",
+    "allow": "Lesezugriff gewähren",
+    "ok": "OK",
+    "refused": "Einige Elemente konnten ihnen nicht geöffnet werden."
+  },
+  "shareOffline": {
+    "title": "Keine Verbindung zum Server",
+    "body": "Freigabe und Veröffentlichung lassen sich ändern, sobald du wieder verbunden bist."
+  }
 }

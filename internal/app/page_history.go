@@ -220,24 +220,14 @@ func pageHistoryActorProfiles(app core.App, actorIDs []string) ([]pageHistoryAct
 	if err != nil {
 		return nil, err
 	}
+	// A moved workspace's people who have no account here yet go by the
+	// names it brought, a Notion move's kept people by the names Notion gave
+	// them, as everywhere (readCanonicalActorProfiles).
 	profiles := make([]pageHistoryActorProfile, 0, len(canonicalProfiles))
-	known := map[string]bool{}
 	for _, profile := range canonicalProfiles {
-		known[profile.UserID] = true
 		profiles = append(profiles, pageHistoryActorProfile(profile))
 	}
-	// A moved workspace's people who have no account here yet go by the
-	// names it brought (workspace_move_history_people.go).
-	standIns, err := workspaceMovedPeopleProfiles(app, actorIDs, known)
-	if err != nil {
-		return nil, err
-	}
-	// A Notion move's kept people by the names Notion gave them (page_history_kept_actors.go).
-	kept, err := notionKeptActorProfiles(app, actorIDs, known)
-	if err != nil {
-		return nil, err
-	}
-	return append(append(profiles, standIns...), kept...), nil
+	return profiles, nil
 }
 
 func readPageHistorySnapshot(event *core.RequestEvent) error {

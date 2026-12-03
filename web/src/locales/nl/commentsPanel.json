@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Opmerking bewerken",
     "cancel": "Bewerken van opmerking annuleren",
-    "save": "Opmerking bijwerken"
+    "save": "Opmerking bijwerken",
+    "discardConfirm": "Je wijzigingen aan deze opmerking verwijderen?",
+    "discard": "Verwijderen"
   },
   "delete": {
     "commentConfirm": "Deze opmerking verwijderen?"
@@ -94,10 +96,7 @@
     "underline": "Onderstrepen: “{{text}}”",
     "strikethrough": "Doorstrepen: “{{text}}”",
     "code": "Code: “{{text}}”",
-    "format": "Opmaak: “{{text}}”",
-    "accepted": "Geaccepteerd",
-    "rejected": "Afgewezen",
-    "withdrawn": "Ingetrokken"
+    "format": "Opmaak: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Je kunt deze wijziging niet in de discussie aanbrengen.",
@@ -170,6 +169,7 @@
     "limit_other": "Een opmerking kan maximaal {{count}} bestanden bevatten",
     "limitOk": "OK",
     "file": "Bestand",
+    "image": "Afbeelding",
     "delete": "Verwijderen",
     "viewOriginal": "Origineel weergeven",
     "downloadItem": "Downloaden",
@@ -182,6 +182,7 @@
     "label": "Discussies naast de pagina",
     "open": "Discussie van {{author}} openen",
     "more": "Meer weergeven",
+    "unfold": "Uitbreiden",
     "moreReplies_one": "{{count}} antwoord weergeven",
     "moreReplies_other": "{{count}} antwoorden weergeven"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Je conceptopmerking afronden?",
     "unfinishedDetail": "Een nieuwe opmerking vervangt het concept dat je aan het schrijven was; dat wordt verwijderd.",
-    "back": "Terug naar concept"
+    "back": "Terug naar concept",
+    "commentingEnded": "Je kunt geen opmerkingen meer plaatsen op deze pagina",
+    "copyWords": "Kopiëren wat je hebt geschreven"
   },
   "property": {
     "title": "Opmerkingen bij {{name}}"

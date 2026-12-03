@@ -1,11 +1,11 @@
 {
   "empty": {
-    "title": "Sana xususiyati yo'q",
-    "description": "Vaqt chizig'i sahifalarni sana bo'yicha joylashtiradi, shuning uchun unga sana xususiyati kerak.",
-    "add": "Bu vaqt chizig'ini ko'rsatish uchun ma'lumotlar bazasiga <add>sana xususiyatini qo'shing</add>."
+    "title": "Sana xususiyati yo‘q",
+    "description": "Vaqt chizig‘i sahifalarni sana bo‘yicha joylashtiradi, shuning uchun unga sana xususiyati kerak.",
+    "add": "Bu vaqt chizig‘ini ko‘rsatish uchun ma’lumotlar bazasiga <add>sana xususiyatini qo‘shing</add>."
   },
   "zoom": {
-    "ariaLabel": "Vaqt chizig'i masshtabi",
+    "ariaLabel": "Vaqt chizig‘i masshtabi",
     "hours": "Soatlar",
     "day": "Kun",
     "week": "Hafta",

@@ -10,14 +10,18 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The people of a workspace's organization whom its owner can add back by
-// name: those with no address they proved, whom adding by email can't
-// reach — someone a name invitation brought in and who was removed. Notion
-// has no account without an email; Leafen's name invitations make them.
-// Only the owner, who adds members, reads it, and only while the server lets
-// existing accounts be added; an app's account, a member already here and
-// anyone outside the organization aren't offered. Two of the same name are
-// told apart by when they joined.
+// The people with an account on this server whom a workspace's owner can add
+// by name, as Notion's "멤버 추가하기" finds people by name: the people of the
+// workspace's organization, and the people the owner already shares another
+// workspace with on this server — whom they see in that workspace's People
+// anyway (accountColleaguesSQL; 2026-12-02: a new workspace, its own
+// organization, found none of the owner's colleagues, and an account with no
+// address, made by a name invitation, could reach it only by a new link). An
+// address proven or not, the person is found by their name and added by their
+// account. Only the owner, who adds members, reads it, and only while the
+// server lets existing accounts be added; an app's account, a member already
+// here, a guest, and anyone else on the server aren't offered. Two of the same name are told apart by
+// when they joined.
 
 type storedWorkspaceMemberCandidate struct {
 	UserID      string  `db:"id"`
@@ -63,15 +67,15 @@ func readWorkspaceMemberCandidates(event *core.RequestEvent) error {
 	err = event.App.DB().NewQuery(`
 		SELECT [[user]].[[id]], trim([[user]].[[name]]) AS [[display_name]],
 			NULLIF([[user]].[[profile_avatar]],'') AS [[avatar]], [[user]].[[created]] AS [[joined]]
-		FROM {{leafen_organization_memberships}} [[organization_member]]
-		JOIN {{users}} [[user]] ON [[user]].[[id]] = [[organization_member]].[[user]]
-		WHERE [[organization_member]].[[organization]] = {:organization} AND [[organization_member]].[[status]] = 'active'
-			AND [[user]].[[id]] != {:owner} AND trim([[user]].[[name]]) != ''
+		FROM {{users}} [[user]]
+		WHERE [[user]].[[id]] != {:owner} AND [[user]].[[id]] != {:actor} AND trim([[user]].[[name]]) != ''
 			AND lower(trim([[user]].[[name]])) LIKE {:pattern} ESCAPE '\'
+			AND (EXISTS (SELECT 1 FROM {{leafen_organization_memberships}} [[organization_member]]
+					WHERE [[organization_member]].[[organization]] = {:organization} AND [[organization_member]].[[user]] = [[user]].[[id]]
+						AND [[organization_member]].[[status]] = 'active')
+				OR [[user]].[[id]] IN (` + accountColleaguesSQL(event.App, "{:actor}") + `))
 			AND NOT EXISTS (SELECT 1 FROM {{leafen_workspace_memberships}} [[member]]
 				WHERE [[member]].[[workspace_id]] = {:workspaceId} AND [[member]].[[user_id]] = [[user]].[[id]])
-			AND NOT EXISTS (SELECT 1 FROM {{leafen_account_emails}} [[address]]
-				WHERE [[address]].[[user_id]] = [[user]].[[id]] AND ` + provenAccountEmailSQL("[[address]].") + `)
 			AND NOT EXISTS (SELECT 1 FROM {{leafen_integration_accounts}} [[app_account]] WHERE [[app_account]].[[user_id]] = [[user]].[[id]])
 			AND EXISTS (SELECT 1 FROM {{leafen_administrator_account_states}} [[account]]
 				WHERE [[account]].[[user_id]] = [[user]].[[id]] AND [[account]].[[status]] = {:active})
@@ -80,6 +84,7 @@ func readWorkspaceMemberCandidates(event *core.RequestEvent) error {
 	`).Bind(dbx.Params{
 		"organization": authorization.Organization.OrganizationID,
 		"owner":        authorization.WorkspaceOwnerID,
+		"actor":        user.Id,
 		"workspaceId":  workspaceID,
 		"pattern":      pattern,
 		"active":       administratorAccountStatusActive,

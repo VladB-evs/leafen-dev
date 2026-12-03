@@ -54,6 +54,9 @@ type notionImportJobPayload struct {
 	DatabaseViewPosition    int      `json:"databaseViewPosition,omitzero"`
 	DatabaseViewPrimary     bool     `json:"databaseViewPrimary,omitzero"`
 	DatabaseViewManualOrder bool     `json:"databaseViewManualOrder,omitzero"`
+	// Whether Notion hides the database's title, its views showing their
+	// tabs alone, as the data source version says (notion_import_title_hidden.go).
+	DatabaseTitleHidden bool `json:"databaseTitleHidden,omitzero"`
 	// The data sources whose first tab the import has staged.
 	DatabaseViewSourcesSeen []string `json:"databaseViewSourcesSeen,omitempty"`
 	PendingFileIDs          []string `json:"pendingFileIds"`
@@ -94,11 +97,15 @@ type notionImportJobPayload struct {
 	// (notion_migration_restructure.go).
 	Restructuring    bool `json:"restructuring,omitzero"`
 	RestructureIndex int  `json:"restructureIndex,omitzero"`
-	// Last, each page and then each row takes its Notion times and people
-	// (notion_import_page_stamps.go, notion_import_row_stamps.go).
-	StampingRows    bool   `json:"stampingRows,omitzero"`
-	PageStampCursor string `json:"pageStampCursor,omitempty"`
-	StampCursor     string `json:"stampCursor,omitempty"`
+	// Last, each page and then each row takes its Notion times and people,
+	// then each database and data source its times, and then each block
+	// (notion_import_page_stamps.go, notion_import_row_stamps.go,
+	// notion_import_database_stamps.go, notion_import_block_stamps.go).
+	StampingRows        bool   `json:"stampingRows,omitzero"`
+	PageStampCursor     string `json:"pageStampCursor,omitempty"`
+	StampCursor         string `json:"stampCursor,omitempty"`
+	DatabaseStampCursor string `json:"databaseStampCursor,omitempty"`
+	BlockStampCursor    string `json:"blockStampCursor,omitempty"`
 	// A row the report named became a template in that last step, so the
 	// report written before it is written again at the end
 	// (repointNotionMigrationIssuesToTemplate).

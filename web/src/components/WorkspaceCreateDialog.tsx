@@ -17,6 +17,7 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { useClosedForLink } from "@/lib/productWindows";
 import { X } from "./icons";
 import styles from "./WorkspaceCreateDialog.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 export type WorkspaceCreateChoice = "blank" | "notion" | "leafen" | "move";
 
@@ -94,7 +95,7 @@ export function WorkspaceCreateDialog({
     } catch (err) {
       // A server that doesn't add members says so whatever is typed.
       const disabled = err instanceof LeafenApiError && err.code === "LEAFEN_WORKSPACE_MEMBER_ADD_DISABLED";
-      setError(disabled ? t("workspaceCreateDialog:join.disabled") : t("workspaceCreateDialog:join.failed"), { stands: disabled });
+      setError(disabled ? t("workspaceCreateDialog:join.disabled") : heldRefusalReason(err) || t("workspaceCreateDialog:join.failed"), { stands: disabled });
       work(false);
       setJoining(null);
     }

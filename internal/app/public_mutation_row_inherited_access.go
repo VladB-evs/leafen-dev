@@ -131,11 +131,16 @@ func populatePublicMutationRowInheritedAccess(
 		if wiki, err := databaseRowInWiki(app, authorization.Page); err != nil || wiki {
 			return err
 		}
-		state.ShareUnlink.ParentTitle, state.ShareUnlink.ParentDatabase = database, true
-		return nil
+		unlink := state.ShareUnlink
+		unlink.ParentTitle, unlink.ParentDatabase = database, true
+		unlink.ParentBlockID, unlink.ParentViewID, err = databaseRowSharePlace(app, authorization.Page)
+		return err
 	}
 	ids, err := loadPageAccessAncestorIDs(app, authorization.Page.GetString("workspace"), authorization.Page.Id)
 	if err != nil || len(ids) < 2 {
+		return err
+	}
+	if err := populatePublicMutationRowShareDiffers(ctx, app, authorization.Page, state, ids[1:], database); err != nil {
 		return err
 	}
 	owner := state.AccessOwner.PrincipalID
@@ -231,6 +236,40 @@ func databaseRowShareTitle(app core.App, rowPage *core.Record) (string, error) {
 		return "", nil
 	}
 	return title, err
+}
+
+// databaseRowSharePlace is where a database item's share window opens its
+// database, named in its bands as the page above it: as the database's
+// piece in the item's path opens it (pagePathDatabasePiece) — an inline one
+// alone at its block, at its first view; a full-page one at its page, no
+// block — since Notion's band opens the database whole, at a view, where its
+// path's name does, not the page holding it (seen 2026-12-03 in Chrome: an
+// item raised above its database, and one unlinked from it, its name and
+// "기본값 보기" alike). None for a database it can't find.
+func databaseRowSharePlace(app core.App, rowPage *core.Record) (blockID, viewID string, err error) {
+	source, err := loadMCPDataSourceLocationToRead(app, rowPage.GetString("data_source_id"))
+	var containerID string
+	if err == nil {
+		containerID, err = loadDatabaseSQLSourceContainerID(app, source)
+	}
+	if err == nil {
+		err = app.DB().NewQuery(`SELECT [[block_id]] FROM {{leafen_database_containers}} WHERE [[id]]={:id}`).
+			Bind(dbx.Params{"id": containerID}).Row(&blockID)
+	}
+	var holder *core.Record
+	if err == nil {
+		holder, err = app.FindRecordById(pagesCollection, source.PageID)
+	}
+	if errors.Is(err, errMCPScopeDenied) || errors.Is(err, sql.ErrNoRows) {
+		return "", "", nil
+	}
+	if err != nil {
+		return "", "", err
+	}
+	if isFullPageDatabase(holder) {
+		blockID = ""
+	}
+	return blockID, pagePathView(app, containerID, ""), nil
 }
 
 // announceRowShareChange records a change on the page holding a database

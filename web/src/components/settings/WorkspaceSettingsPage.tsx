@@ -18,7 +18,7 @@ import { WorkspaceOrganizationSettings } from "./WorkspaceOrganizationSettings";
 import { WorkspaceUsageReport } from "./WorkspaceUsageReport";
 import { WorkspaceTeamspacesSection } from "./WorkspaceTeamspacesSection";
 import { WorkspaceSharingSecurity } from "./WorkspaceSharingSecurity";
-import { requestAuditLogFocus } from "./WorkspaceOrganizationAudit";
+import { requestAuditLogFocus, WorkspaceOrganizationAudit } from "./WorkspaceOrganizationAudit";
 import { WorkspaceRequestsSection } from "./WorkspaceRequestsSection";
 import { WorkspaceServerAdministratorLog } from "./WorkspaceServerAdministratorLog";
 import { useWorkspaceEnterpriseSettings } from "./useWorkspaceEnterpriseSettings";
@@ -27,7 +27,7 @@ import { styles } from "./workspaceSettingsOverviewStyles";
 import { ListNotice } from "./SettingsRowNotice";
 import { WorkspaceDeletedPages } from "./WorkspaceDeletedPages";
 import { canManageWorkspace } from "./workspaceSettingsPageModel";
-import type { SettingsSection } from "./settingsWindowModel";
+import type { OrganizationParts, SettingsSection } from "./settingsWindowModel";
 
 // The workspace's sections of the settings window: what the person may see
 // of them, read once the window is open, and each section's content.
@@ -60,22 +60,36 @@ export function useWorkspaceSettingsAccess({
     active: section === "organization" || section === "identity" || section === "sharing-security",
     view: section,
     errorFallback: t("errLoadOrganization"),
+    changeFallback: t("errChangeOrganization"),
     session,
     workspace,
   });
+  const capabilities = organizationSettings.organization?.capabilities;
+  const workspaceOwner = canManageWorkspace(workspace);
+  // The person reads the organization's settings by an admin role only with
+  // something of them to show: an IT admin's role covers none of its parts
+  // (2026-11-05: the item opened on a bare title). A workspace's owner always
+  // has its lines of the audit log (WorkspaceOrganizationAudit).
+  const organizationAdmin = organizationSettings.canReadSettings && Boolean(capabilities?.canManagePeople
+    || capabilities?.canManageRoles || capabilities?.canViewAuditLog || capabilities?.canViewAnalytics);
+  // What 조직 shows, as WorkspaceOrganizationSettings draws it; its line and its search follow it.
+  const organizationParts: OrganizationParts | null = organizationSettings.organization ? {
+    admin: organizationAdmin, name: organizationSettings.canReadSettings, owner: Boolean(capabilities?.canManageRoles),
+    people: Boolean(capabilities?.canManagePeople), roles: Boolean(capabilities?.canManageRoles && organizationModule()?.AdminRoles),
+    audit: capabilities?.canViewAuditLog ? "organization" : workspaceOwner ? "workspace" : null, analytics: Boolean(capabilities?.canViewAnalytics),
+  } : null;
   return {
-    canManage: canManageWorkspace(workspace),
+    canManage: workspaceOwner,
     canViewEnterprise: enterprise.organization ? enterprise.canViewEnterprise : null,
-    enterpriseItems: { security: enterprise.areas.security, identity: enterprise.areas.identity },
-    // Only with something of it to show: an IT admin's role covers none of its
-    // parts (2026-11-05: the item opened on a bare title).
-    canReadOrganization: organizationSettings.organization
-      ? organizationSettings.canReadSettings && Boolean(
-        organizationSettings.organization.capabilities?.canManagePeople
-        || organizationSettings.organization.capabilities?.canManageRoles
-        || organizationSettings.organization.capabilities?.canViewAuditLog
-        || organizationSettings.organization.capabilities?.canViewAnalytics)
-      : null,
+    enterpriseItems: { security: enterprise.areas.security, identity: enterprise.areas.identity,
+      owner: enterprise.organization?.capabilities?.canManageRoles === true, organization: enterprise.organization?.name ?? "" },
+    canReadOrganization: organizationParts ? workspaceOwner || organizationAdmin : null,
+    organizationParts,
+    // 사용량's organization rows, as WorkspaceUsageReport reads them.
+    organizationBilling: capabilities?.canManageBilling === true,
+    // Whether the person reads the organization's audit log from here — all
+    // of it, or as the workspace's owner its lines; null while that is read.
+    organizationAudit: organizationParts ? organizationParts.audit !== null : null,
     enterprise,
     organizationSettings,
   };
@@ -209,9 +223,14 @@ export function WorkspaceSettingsContent({
         <WorkspaceOrganizationSettings
           snapshot={organizationSettings.snapshot}
           userId={session.user.id}
+          workspaceId={workspace.id}
+          workspaceOwner={canManage}
           mutating={organizationSettings.mutating}
           mutate={organizationSettings.mutate}
         />
+      ) : canManage && organizationSettings.organization && workspace.organizationId ? (
+        // A workspace's owner who doesn't administer its organization reads its lines of the audit log alone.
+        <WorkspaceOrganizationAudit organizationId={workspace.organizationId} workspaceId={workspace.id} />
       ) : notice(t("loadingOrganization"), true);
   } else if (enterpriseSection) {
     // Which workspaces require their guests to use 2-step verification is the

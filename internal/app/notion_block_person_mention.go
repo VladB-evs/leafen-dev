@@ -1,6 +1,36 @@
 package app
 
-import "strings"
+import (
+	"strings"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"github.com/reearth/ygo/crdt"
+)
+
+// A mention of someone a move kept, matched to no one here yet — a Notion
+// person a migration kept by name (notion-user:<their Notion ID>), or a
+// person a workspace move from another Leafen server brought as a stand-in
+// (leafen-user:<their ID>) — reads by the ID it keeps them by, as a person
+// value holding them does (notion_people_value_held.go): the public API's
+// rich text gives {"object": "user", "id": …} with the words the mention
+// shows, and page Markdown and an agent's fetch its user:// address with
+// their name, which notion-get-users answers for a Notion person. Beside
+// the ID the mention keeps what the move knew of them (notionUser,
+// leafenUser) for matching them later, which stays once they are matched
+// and is no formatting. (2026-12-01: the API read a paragraph holding such
+// a mention as unsupported, before matching and after, and an agent's fetch
+// read it as an unknown block.)
+
+const (
+	notionKeptNotionPersonKey = "notionUser"
+	notionKeptLeafenPersonKey = "leafenUser"
+)
+
+// notionKeptPersonMentionName is the name a mention of someone a move kept
+// shows: its words without their "@".
+func notionKeptPersonMentionName(words string) string {
+	return strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(words), "@"))
+}
 
 // personMention checks and names a person mention a write makes: a person
 // of the workspace by "@" and their name; a bot of the workspace's
@@ -77,4 +107,74 @@ func (preparation *notionMentionPreparation) personMention(span *graphTextSpan) 
 	}
 	span.Text = notionPersonMentionWords(name, span.UserID)
 	return nil
+}
+
+// notionBlockPersonMention reads a person mention as Notion's API reads one;
+// false for one the official form can't hold.
+func notionBlockPersonMention(
+	app core.App,
+	authorization notionBlockAuthorization,
+	attributes crdt.Attributes,
+	content string,
+) (map[string]any, bool, error) {
+	userID, userOK := attributes["userId"].(string)
+	if !userOK || userID == "" || notionRichTextAttributeActive(attributes["pageId"]) ||
+		notionRichTextAttributeActive(attributes["databaseId"]) ||
+		notionRichTextAttributeActive(attributes["customEmojiId"]) ||
+		notionRichTextAttributeActive(attributes["date"]) ||
+		notionRichTextAttributeActive(attributes["dateEnd"]) ||
+		notionRichTextAttributeActive(attributes["dateTimeZone"]) ||
+		notionLinkMentionPreviewActive(attributes) {
+		return nil, false, nil
+	}
+	// Someone a move kept reads by the ID it keeps them by, with the words
+	// it shows, as the editor draws it.
+	if validImportedPeopleSourceID(userID) {
+		return map[string]any{"type": "user", "user": map[string]any{"object": "user", "id": userID}}, true, nil
+	}
+	// A connection's bot, or the reading token's own, reads as Notion's
+	// mention of one (seen 2026-11-10); another token's bot reads by its
+	// ID alone, as its people values do; one page Markdown kept
+	// as no one's (notionUnknownPersonMention) reads as such.
+	if bot, found := notionMentionBotFor(app, authorization.Identity, authorization.Page.Workspace.WorkspaceID, userID); found &&
+		!notionUnknownPersonMention(userID, content) {
+		var name any
+		if bot.Name != "" {
+			name = bot.Name
+		}
+		return map[string]any{
+			"type": "user", "user": map[string]any{
+				"object": "user", "id": bot.ID, "name": name, "avatar_url": nil, "type": "bot", "bot": map[string]any{},
+			},
+			notionMentionPlainTextKey: "@" + bot.Name,
+		}, true, nil
+	}
+	// Someone who has left stays mentioned, by the ID alone.
+	user, inWorkspace, err := loadNotionMentionUser(
+		app, authorization.Page.Workspace.WorkspaceID, userID,
+	)
+	if err != nil { // dropped read: a projection only; unread, the mention reads as one the reader can't open
+		return nil, false, nil
+	}
+	publicID, err := notionCompatibleUserID(userID)
+	// One kept by an ID no person here has, which Markdown keeps
+	// (notion_markdown_person_mentions.go), reads by that ID.
+	if _, isUUID := normalizeNotionUUIDRequest(userID); err != nil && isUUID {
+		publicID, err = strings.TrimSpace(userID), nil
+	}
+	if err != nil {
+		return nil, false, nil
+	}
+	// The person reads as a person value does (notionPersonObject).
+	emailed := notionIdentityEmailed(app, authorization.Identity)
+	person, err := notionPersonObject(authorization.Identity, emailed, user, inWorkspace, publicID)
+	if err != nil {
+		return nil, false, nil
+	}
+	mention := map[string]any{"type": "user", "user": person}
+	// It reads with the person's name now (person_mention_names.go).
+	if name := strings.TrimSpace(user.Name); name != "" {
+		mention[notionMentionPlainTextKey] = "@" + name
+	}
+	return mention, true, nil
 }

@@ -289,8 +289,12 @@ func holdDatabaseRowTrashEvent(app core.App, rootRowID, actorID, workspaceID, re
 }
 
 // endDeletionHoldAndDelete ends a page's or a row's 30 days and deletes it,
-// its 30 days' fence giving way in the same step to its deletion job's.
-func endDeletionHoldAndDelete(txApp core.App, workspaceID, pageID string, subject pageAccessSubject, requestID string) (storedPagePermanentDeleteJob, error) {
+// its 30 days' fence giving way in the same step to its deletion job's; a
+// page's tree's legal holds read before the transaction
+// (judgeHeldPageTreeHoldsBefore).
+func endDeletionHoldAndDelete(
+	txApp core.App, workspaceID, pageID string, subject pageAccessSubject, requestID string, judgement pageTreeHoldJudgement,
+) (storedPagePermanentDeleteJob, error) {
 	row, err := heldRowTrashEvent(txApp, pageID)
 	if err != nil {
 		return storedPagePermanentDeleteJob{}, err
@@ -304,7 +308,7 @@ func endDeletionHoldAndDelete(txApp core.App, workspaceID, pageID string, subjec
 	if err := endPageDeletionHold(txApp, workspaceID, pageID); err != nil {
 		return storedPagePermanentDeleteJob{}, err
 	}
-	admission, err := admitPagePermanentDelete(txApp, subject, pageID, requestID)
+	admission, err := admitJudgedPagePermanentDelete(txApp, subject, pageID, requestID, judgement)
 	return admission.Job, err
 }
 
@@ -328,17 +332,20 @@ func releaseDuePageDeletionHold(app core.App, now int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	err = app.RunInTransaction(func(txApp core.App) error {
-		workspace, err := txApp.FindRecordById(workspacesCollection, due.WorkspaceID)
-		if err != nil {
+	judgement, err := judgeHeldPageTreeHoldsBefore(app, due.WorkspaceID, due.PageID)
+	if err == nil {
+		err = app.RunInTransaction(func(txApp core.App) error {
+			workspace, err := txApp.FindRecordById(workspacesCollection, due.WorkspaceID)
+			if err != nil {
+				return err
+			}
+			_, err = endDeletionHoldAndDelete(
+				txApp, due.WorkspaceID, due.PageID, systemJobSubjectFor(workspace),
+				pageTrashRetentionRequestPrefix+due.PageID+":kept:"+strconv.FormatInt(now, 10), judgement,
+			)
 			return err
-		}
-		_, err = endDeletionHoldAndDelete(
-			txApp, due.WorkspaceID, due.PageID, systemJobSubjectFor(workspace),
-			pageTrashRetentionRequestPrefix+due.PageID+":kept:"+strconv.FormatInt(now, 10),
-		)
-		return err
-	})
+		})
+	}
 	_, pageErr := app.FindRecordById(pagesCollection, due.PageID)
 	if errors.Is(err, sql.ErrNoRows) || isPermissionDenied(err) && errors.Is(pageErr, sql.ErrNoRows) {
 		// Its page, database or workspace went first: nothing is left to keep.
@@ -440,6 +447,14 @@ func purgeDeletedPage(rooms workspaceRoomInvalidator) func(*core.RequestEvent) e
 			return pagePermanentDeleteError(event, errPagePermanentDeleteInvalid, "deleted-page-purge-validate")
 		}
 		job := storedPagePermanentDeleteJob{}
+		// The legal holds of the page's tree are read before the purge's
+		// write, for a page the owner may purge (page_permanent_delete_legal_holds.go).
+		judgement := pageTreeHoldJudgement{}
+		if _, err := deletedPageRequest(event.App, user.Id, workspaceID, pageID); err == nil {
+			if judgement, err = judgeHeldPageTreeHoldsBefore(event.App, workspaceID, pageID); err != nil {
+				return pagePermanentDeleteError(event, err, "deleted-page-purge-holds")
+			}
+		}
 		purge := func(txApp core.App) error {
 			if _, err := deletedPageRequest(txApp, user.Id, workspaceID, pageID); err != nil {
 				return err
@@ -448,7 +463,7 @@ func purgeDeletedPage(rooms workspaceRoomInvalidator) func(*core.RequestEvent) e
 				return err
 			}
 			var err error
-			job, err = endDeletionHoldAndDelete(txApp, workspaceID, pageID, personAccessSubject(user.Id), input.RequestID)
+			job, err = endDeletionHoldAndDelete(txApp, workspaceID, pageID, personAccessSubject(user.Id), input.RequestID, judgement)
 			return err
 		}
 		// A key's call asks its person only for a purge that would happen

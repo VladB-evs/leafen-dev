@@ -3,7 +3,7 @@ import type { FormulaViewer } from "./formulaLocales";
 import { FormulaDate, type FormulaValue } from "./formulaSyntax";
 import { finiteNumber, toText } from "./formulaValues";
 import { FormulaRunError } from "./formulaRunError";
-import { BUSINESS_CALENDARS } from "../../shared/businessCalendar.generated";
+import { BUSINESS_CALENDARS, workdayCalendar } from "./formulaWorkdays";
 
 // Formula dates are read in the viewer's time zone: a day without a time is
 // that calendar day, a time without a zone is a wall-clock time there, and
@@ -303,18 +303,19 @@ function placeWall(moment: FormulaMoment, wall: Wall, timeZone: string): Formula
   return { ...momentAt(instant, timeZone, moment.hasTime), own };
 }
 
-// workday moves a date to a working day of a calendar — Leafen's, beside
-// Notion's functions; the server counts the same (databaseFormulaEnvironment
-// .workday): the next one for nextWorkday, a count of them on for
-// addWorkdays, on the clock the date keeps, its time of day as it was. A
-// calendar Leafen hasn't, or a count of more than ten years, gives no date.
+// workday moves a date to a working day of the calendar it names, else its
+// workspace's (formulaWorkdays.ts) — Leafen's, beside Notion's functions; the server counts the same
+// (databaseFormulaEnvironment.workday): the next one for nextWorkday, a count of them on for
+// addWorkdays, on the clock the date keeps, its time of day as it was. A calendar Leafen hasn't
+// fails the formula, named as dateUnit's unknown unit is; a count of more than ten years gives no date.
 function workday(value: FormulaValue | undefined, countValue: FormulaValue | undefined, calendarValue: FormulaValue | undefined,
   adding: boolean, timeZone: string) {
   const moment = parseFormulaDate(value, timeZone);
   if (!moment) return "";
   const code = calendarValue === undefined || calendarValue === null ? "" : toText(calendarValue).trim().toUpperCase();
-  const calendar = BUSINESS_CALENDARS[code || "KR"];
-  if (!calendar) return "";
+  const calendar = workdayCalendar(code);
+  if (!calendar) throw new FormulaRunError("workdayCalendar",
+    { name: adding ? "addWorkdays" : "nextWorkday", calendar: code, calendars: Object.keys(BUSINESS_CALENDARS).join(", ") });
   const pad = (part: number) => String(part).padStart(2, "0");
   const working = (wall: Wall) => !calendar.weekend.includes(weekday(wall))
     && !calendar.holidays[`${wall.year}-${pad(wall.month)}-${pad(wall.day)}`];

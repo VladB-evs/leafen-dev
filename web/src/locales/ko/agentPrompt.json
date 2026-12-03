@@ -23,5 +23,5 @@
   "startInChat": "그다음 어떻게 시작할지 물어 주세요: 내 Notion 워크스페이스를 여기로 옮기기 — 그 질문 안에서 옮기기가 어떻게 진행되는지 이 말 그대로 알려 주고: “{{firstWords}}” — \"노션에서 리펜으로 옮겨줘\"라고 하면 Notion 연결도 이 대화에서 해 준다고 알려 주세요 — 또는 빈 워크스페이스에서 시작하기. 제가 옮기기를 선택하면 옮기기 안내(leafen_notion_migration_guide)를 읽고 leafen_notion_migration_sources를 불러 안내를 따르세요.",
   "notionMove": "Notion에서 옮기면서 구조를 바꾸고 싶으면 당신에게 말하면 된다고도 알려 주세요.",
   "connectedOnly": "그다음 연결됐고 이 대화에서 리펜을 쓸 수 있다고 저에게 한 문장으로 알려 주세요. 어떻게 시작할지 묻거나 무언가를 옮겨 오자고 권하지 말고, 제가 부탁하는 일을 도와주세요.",
-  "thisComputer": "이 컴퓨터의 리펜 프로그램으로 리펜에 스스로 연결하세요. 실행할 명령: {{command}} — 그다음은 프로그램의 안내를 따르세요. 프로그램 위치: Mac 앱은 {{mac}}, Windows 앱은 그 폴더의 {{windows}}, Docker는 {{docker}}, 소스에서는 {{source}}(--dir=<데이터 폴더>를 붙여서)."
+  "thisComputer": "이 컴퓨터의 리펜 프로그램으로 리펜에 스스로 연결하세요. 실행할 명령: {{command}} — 그다음은 프로그램의 안내를 따르세요. 프로그램: Mac 앱은 {{mac}}, Windows 앱은 Microsoft Store에서 설치했으면 어느 폴더에서나 {{windows}}, zip으로 받았으면 그 폴더에서 .\\{{windows}}(터미널이 기다리지 않는 {{windows}}.exe는 아님), Docker는 {{docker}}, 소스에서는 {{source}}(--dir=<데이터 폴더>를 붙여서)."
 }

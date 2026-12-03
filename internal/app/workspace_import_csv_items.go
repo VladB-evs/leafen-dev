@@ -41,7 +41,7 @@ func buildWorkspaceImportCSVItems(
 		propertyIDs[index] = security.RandomString(15)
 		columns[index] = &workspaceCSVMergeColumn{property: workspaceCSVMergeProperty{
 			ID: propertyIDs[index], Type: types[index], Config: "{}",
-		}, clock: reading.importerClock()}
+		}, clock: reading.importerClock(), decimalComma: reading.decimalCommas()}
 		// A date column reads its days of two numbers in one order
 		// (workspace_import_csv_day_order.go).
 		if types[index] == graphValueTypeDate {
@@ -63,7 +63,7 @@ func buildWorkspaceImportCSVItems(
 			var spans []graphTextSpan
 			switch {
 			case types[column] == graphValueTypeNumber && formats[column] == "percent":
-				parsed, ok = workspaceImportCSVPercentValue(value)
+				parsed, ok = workspaceImportCSVPercentValue(value, reading.decimalCommas())
 			case types[column] == graphValueTypeFiles:
 				parsed, ok = workspaceImportCSVFilesValue(value)
 			case types[column] == graphValueTypeURL && chosen:
@@ -209,7 +209,8 @@ func buildWorkspaceImportCSVItems(
 // workspaceImportCSVRowIDs gives each row its ID. An export brought back
 // (Notion's Markdown & CSV, and Leafen's) has a page for each of a database's
 // rows beside its CSV, whose body is the row's: the row of each page's title,
-// in order, takes the ID the batch gave that page. A page no row has the
+// in order, takes the ID the batch gave that page, its title as the page's
+// file names it when no page has it as it is. A page no row has the
 // title of is an untitled row's, its file named "Untitled" in the export's
 // language ("제목 없음", seen 2026-10-09), or else becomes a row of its own,
 // so no page's body is lost.
@@ -231,6 +232,13 @@ func workspaceImportCSVRowIDs(types []string, rows [][]string, reserved []worksp
 		title := ""
 		if titleColumn >= 0 && titleColumn < len(cells) {
 			title = workspaceImportCSVTitleName(cells[titleColumn])
+		}
+		// Its page's file may name it only as a file's name can
+		// (workspaceImportExportFileTitle).
+		if len(waiting[title]) == 0 {
+			if named := workspaceImportExportFileTitle(title); len(waiting[named]) > 0 {
+				title = named
+			}
 		}
 		if pages := waiting[title]; len(pages) > 0 {
 			ids[index], waiting[title] = pages[0], pages[1:]
@@ -272,7 +280,7 @@ func workspaceImportCSVValue(valueType, value string, clock *time.Location, dayF
 		parsed = graphTextWithin(value, maxGraphTextCharacters)
 	case graphValueTypeNumber:
 		var ok bool
-		parsed, ok = parseWorkspaceImportCSVNumber(value)
+		parsed, ok = parseWorkspaceImportCSVNumber(value, false)
 		if !ok {
 			return nil, false
 		}

@@ -167,6 +167,7 @@
         { "goName": "authAuditMethodSAMLSignin", "tsName": "samlSignin", "value": "saml_signin" },
         { "goName": "authAuditMethodPasskeySignin", "tsName": "passkeySignin", "value": "passkey_signin" },
         { "goName": "authAuditMethodDeviceCode", "tsName": "deviceCode", "value": "device_code" },
+        { "goName": "authAuditMethodAgentSignIn", "tsName": "agentSignIn", "value": "agent_sign_in" },
         { "goName": "authAuditMethodInvitationJoin", "tsName": "invitationJoin", "value": "invitation_join" },
         { "goName": "authAuditMethodSetup", "tsName": "setup", "value": "setup" }
       ]
@@ -840,7 +841,8 @@
         { "goName": "Administrator", "jsonName": "administrator", "goType": "bool", "tsType": "boolean" },
         { "goName": "PasswordSet", "jsonName": "passwordSet", "goType": "bool", "tsType": "boolean" },
         { "goName": "WayBack", "jsonName": "wayBack", "goType": "bool", "tsType": "boolean" },
-        { "goName": "TwoStepRequired", "jsonName": "twoStepRequired", "goType": "bool", "tsType": "boolean", "optional": true }
+        { "goName": "TwoStepRequired", "jsonName": "twoStepRequired", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "TwoStepConfirmRequired", "jsonName": "twoStepConfirmRequired", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {

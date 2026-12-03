@@ -16,6 +16,7 @@ import { usePopoverAppear } from "@/lib/popoverAppear";
 import { trapModalTab } from "@/lib/modalFocus";
 import { CoverCredit } from "./CoverCredit";
 import { PageCoverPicker } from "./PageCoverPicker";
+import { usePageHeadOptionsInSheet } from "./PageHeadSheetPickers";
 import { coverImage, type PagePresentationChange } from "./pagePresentation";
 import { coverDownloadable, downloadPageCover } from "./pageCoverDownload";
 import { coverGradientImage } from "./coverGradient";
@@ -72,6 +73,8 @@ export function PageCover({
     onOutsidePress: () => closeCoverMenu(),
     inside: () => [changeButtonRef.current], returnFocusRef: changeButtonRef,
     canRestoreFocus: () => !presentationPending });
+  // A phone changes it from the page's "…" sheet: a tap on it shows nothing (usePageHeadOptionsInSheet).
+  const inSheet = usePageHeadOptionsInSheet(), ownActions = !readOnly && !inSheet;
   // A cover spans the window.
   const resolvedCoverUrl = useWorkspaceFileUrl(page.cover, ["data:image/"], { width: filePreviewWidth(window.innerWidth) });
 
@@ -226,7 +229,7 @@ export function PageCover({
       data-menu-open={menuOpen ? "true" : undefined}
       data-presentation-pending={presentationPending ? "true" : undefined}
       data-repositioning={repositioning ? "true" : undefined}
-      tabIndex={repositioning || !readOnly ? 0 : undefined}
+      tabIndex={repositioning || ownActions ? 0 : undefined}
       role={repositioning ? "slider" : "group"}
       aria-label={repositioning
         ? t("pageCover:aria.coverVerticalPosition")
@@ -255,7 +258,7 @@ export function PageCover({
           aria-disabled={presentationPending}
         />
       )}
-      {!readOnly && !repositioning && (
+      {ownActions && !repositioning && (
         <div ref={actionsRef} className={styles.actions}>
           <button
             ref={changeButtonRef}

@@ -5,7 +5,7 @@
   "editedHoursAgo": "{{hours}} soat oldin tahrirlandi",
   "editedDaysAgo": "{{days}} kun oldin tahrirlandi",
   "editedOn": "{{date}} tahrirlandi",
-  "noEditsYet": "Hali tahrirlar yoʻq",
+  "noEditsYet": "Hali tahrirlar yo‘q",
   "todayAt": "Bugun {{time}}da",
   "yesterdayAt": "Kecha {{time}}da",
   "dateAt": "{{date}}, {{time}}da",

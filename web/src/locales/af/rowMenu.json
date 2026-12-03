@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "’n Gas sonder volle toegang kan nie die inhoud van hierdie bladsy kopieer nie.",
     "export": "’n Gas sonder volle toegang kan nie hierdie bladsy uitvoer nie.",
+    "copyContentsOff": "Uitvoer is deur jou organisasie of hierdie bladsy se spanruimte afgeskakel, so die inhoud daarvan kan ook nie gekopieer word nie.",
+    "exportsOff": "Uitvoer is deur jou organisasie of hierdie bladsy se teamruimte afgeskakel.",
     "move": "Om hierdie bladsy te skuif, is volle toegang daartoe nodig.",
+    "moveAbove": "Om hierdie bladsy te skuif, is redigeertoegang tot die bladsy daarbo nodig.",
     "trash": "Om hierdie bladsy na die asblik te skuif, vereis redigeertoegang tot die bladsy hierbo."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Bladsyinhoud gekopieer",
     "couldntCopyContents": "Kon nie bladsyinhoud kopieer nie",
     "nothingToCopy": "Daar is niks op hierdie bladsy om te kopieer nie",
-    "alreadyDuplicatingPage": "Hierdie bladsy word reeds gedupliseer. Die afskrif verskyn in die sybalk wanneer dit klaar is."
+    "alreadyDuplicatingPage": "Hierdie bladsy word reeds gedupliseer. Die afskrif verskyn in die sybalk wanneer dit klaar is.",
+    "couldntConvertToTeamspace": "Kon nie die bladsy in ’n spanruimte omskep nie"
   },
   "notify": {
     "label": "Stel my in kennis",
@@ -214,5 +218,12 @@
     "customize": "Pas bladsy aan",
     "updates": "Bladsy-opdaterings",
     "pageLocked": "Bladsy gesluit"
+  },
+  "convert": {
+    "teamspace": "Spanruimte",
+    "teamspaceNote": "’n Ruimte met sy eie lede en toegang",
+    "wiki": "Wiki",
+    "question": "Maak hierdie bladsy ’n spanruimte?",
+    "detail": "Die bladsy, sy subbladsye en die lede met wie dit gedeel word, skuif na ’n nuwe spanruimte."
   }
 }

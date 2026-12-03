@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Alle med full tilgang",
   "fullAccess": "Full tilgang",
   "fullAccessTip": "Denne egenskapen følger databasen: full tilgang der gir full tilgang her",
+  "fullAccessStays": "Full tilgang til databasen holder denne egenskapen synlig og redigerbar for {{who}}. For å skjule den for dem, senk den tilgangen i databasens deling.",
   "holderWorkspace": "Alle medlemmer av arbeidsområdet",
   "holderTeamspaceMembers": "Teamområdemedlemmer",
   "holderTeamspaceOwners": "Teamområdeeiere",

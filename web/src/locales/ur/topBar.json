@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} کو پسندیدہ میں شامل کریں",
   "canComment": "تبصرہ کر سکتے ہیں",
   "canEdit": "ترمیم کر سکتے ہیں",
   "canView": "دیکھ سکتے ہیں",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "آف لائن استعمال بند کر دیا گیا۔",
   "openSidebar": "سائیڈ بار کھولیں",
   "moreActions": "{{pageTitle}} کے لیے مزید کارروائیاں",
-  "openComments_one": "{{pageTitle}} کے لیے {{count}} تبصرہ کھولیں",
-  "openComments_other": "{{pageTitle}} کے لیے {{count}} تبصرے کھولیں",
-  "organizationPeople": "تنظیم کے افراد",
   "publish": "شائع کریں",
-  "removeFavorite": "{{pageTitle}} کو پسندیدہ سے ہٹائیں",
   "removeAccess": "ہٹائیں",
   "share": "شیئر کریں",
   "shareDialog": "{{pageTitle}} شیئر کریں",
-  "sharePage": "{{pageTitle}} شیئر کریں",
   "member": "ممبر",
   "toast": {
     "couldntCopyLink": "لنک کاپی نہیں ہو سکا",
     "couldntUpdateFavorites": "پسندیدہ اپ ڈیٹ نہیں ہو سکے",
-    "removedFromAccessList": "رسائی فہرست سے ہٹا دیا گیا",
     "sharedWith": "{{name}} کے ساتھ شیئر کیا گیا",
     "inviteSentTo": "{{name}} کو دعوت نامہ بھیجا گیا",
     "sharedWithMore_one": "{{name}} اور {{count}} دیگر شخص کے ساتھ شیئر کیا گیا",
@@ -117,6 +110,10 @@
     "view": "سائٹ دیکھیں",
     "settings": "سائٹ کی ترتیبات"
   },
+  "siteReach": {
+    "loopback": "یہ سرور صرف اسی کمپیوٹر سے کھلتا ہے جس پر Leafen چل رہا ہے، اس لیے کوئی اور ابھی اسے نہیں دیکھ سکتا۔",
+    "home": "یہ سرور صرف اپنے ہی نیٹ ورک سے کھلتا ہے، اس لیے اس سے باہر کوئی ابھی اسے نہیں دیکھ سکتا۔"
+  },
   "webLinkBanner": {
     "text": "ویب پر شیئر کیا گیا: جس کے پاس لنک ہو، وہ یہ صفحہ دیکھ سکتا ہے۔",
     "editorsTip": "ایڈیٹرز کے نام ہر اس شخص کو نظر آ سکتے ہیں جو یہ صفحہ دیکھ سکتا ہے۔"
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}} کے مالکان",
   "anyoneOnWeb": "لنک کے ساتھ ویب پر کوئی بھی",
   "generalAccessMenu": "عام رسائی تبدیل کریں",
+  "generalOffTeamspace": "{{name}} ایک کھلا ٹیم اسپیس ہے، اس لیے ورک اسپیس میں ہر کوئی یہ صفحہ کھولتا ہے۔ ٹیم اسپیس کی ترتیبات اسے تبدیل کر سکتی ہیں۔",
+  "generalOffPeople": "People ڈیٹا بیس کا قاعدہ ورک اسپیس کے ہر ممبر کو یہ پڑھنے دیتا ہے۔ اسے یہاں سے بند نہیں کیا جا سکتا۔",
+  "generalOffAbove": "اوپر موجود ایک صفحہ ورک اسپیس میں ہر ایک کے لیے کھلا ہے، اس لیے اسے یہاں سے بند نہیں کیا جا سکتا۔",
+  "generalOffWorkspace": "مہمان ورک اسپیس میں ہر ایک کے ساتھ شیئر نہیں کر سکتے۔",
+  "generalOffWeb": "سیکیورٹی ترتیبات میں ویب پر شیئرنگ بند ہے۔",
   "teamspaceMembers": "{{name}} کے ممبران",
   "teamspacePeople_one": "ٹیم اسپیس · {{count}} شخص",
   "teamspacePeople_other": "ٹیم اسپیس · {{count}} افراد",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "ٹیم اسپیس کی ترتیبات اور ممبران…",
   "teamspaceJoin": "شامل ہوں",
   "teamspaceRequest": "درخواست کریں",
+  "teamspaceRequested": "درخواست بھیجی",
   "ownerAccessVia": "<b>{{name}} کے مالکان</b> کے ذریعے",
+  "ownerKeepsFullAccess": "اس صفحے تک مکمل رسائی صرف آپ کے پاس ہے۔ اپنی رسائی کم کرنے یا ہٹانے سے پہلے کسی اور کو مکمل رسائی دیں۔",
+  "ownerKeepsFullAccessOk": "ٹھیک ہے",
+  "lowerOwnAccessTitle": "اس صفحے تک اپنی رسائی کم کریں؟",
+  "lowerOwnAccess": "کم کریں",
+  "removeOwnAccessTitle": "اس صفحے تک اپنی رسائی ہٹائیں؟",
+  "removeOwnAccess": "ہٹائیں",
+  "everyoneAccessVia": "<b>{{name}} میں ہر کوئی</b> کے ذریعے",
+  "teamspaceAccessVia": "<b>{{name}} ٹیم اسپیس</b> کے ذریعے",
   "personAccess": "صارف رسائی",
   "unlinkConfirmTitle": "کیا رسائی تبدیل کر کے پیرنٹ صفحے کی شیئرنگ کی پیروی بند کر دی جائے؟",
   "unlinkConfirmDetail": "یہ صفحہ اپنے پیرنٹ کی شیئرنگ ترتیبات کی پیروی بند کر دے گا اور اپنی ترتیبات برقرار رکھے گا۔ ایڈمن بعد میں پیرنٹ کی ترتیبات بحال کر سکتا ہے۔",
@@ -246,6 +257,7 @@
   "notSharedYet": "ان کے ساتھ شیئر نہیں کیا",
   "alreadyShared": "پہلے سے شیئر کردہ",
   "inviteTypeEmail": "دعوت دینے کے لیے ای میل لکھتے رہیں",
+  "inviteNoAddress": "بغیر ای میل والا شخص",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” ایک درست ای میل نہیں ہے",
   "inviteInvalidEmails_one": "غلط ای میل پتے: “{{name}}” اور {{count}} دیگر",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "ٹھیک ہے"
   },
   "goBack": "واپس",
-  "goForward": "آگے"
+  "goForward": "آگے",
+  "linkedClosed": {
+    "title": "کچھ لنک شدہ صفحات نظر نہیں آئیں گے",
+    "body": "{{names}} اس صفحے سے لنک شدہ کچھ صفحات یا ڈیٹابیس نہیں کھول سکتے۔ صفحہ پہلے ہی شیئر ہے۔ رسائی کی اجازت دینے سے آپ کے ابھی مدعو کیے گئے تمام افراد نیچے دیے گئے آئٹمز پڑھ سکیں گے۔",
+    "listHead": "وہ آئٹمز جنہیں پڑھنے کی رسائی دی جا سکتی ہے",
+    "allow": "پڑھنے کی رسائی دیں",
+    "ok": "ٹھیک ہے",
+    "refused": "کچھ آئٹمز ان کے لیے نہیں کھولے جا سکے۔"
+  },
+  "shareOffline": {
+    "title": "سرور سے کنکشن نہیں",
+    "body": "دوبارہ جڑنے پر آپ شیئرنگ اور پبلشنگ تبدیل کر سکتے ہیں۔"
+  }
 }

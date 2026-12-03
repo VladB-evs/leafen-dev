@@ -163,7 +163,7 @@ on the server ([Self-hosting](../self-hosting.md#logging-in-on-another-device)).
 | Name | Asked once; changed in Settings › Account | The only thing the first run needs. |
 | Language | The browser's language until you choose; 58 languages | Settings › Preferences › Language. |
 | Workspace name | `<your name>’s Space`, up to 65 characters | Changed in Settings › General. |
-| Welcome page | **Getting Started**, private, in your language | Only in a workspace that starts empty. |
+| Welcome page | **Getting Started**, private, in your language | Only in a workspace that starts empty. A workspace you make later shares it with everyone in it. |
 | Device code | 12 digits, works once, 10 minutes | From **Add a device**; an account holds up to 5 at once, a sixth ending the oldest. |
 | Invitation by email | 7 days | Settings › People shows it with **Copy link** and **Cancel invitation**. |
 | Invitation by name | One person, once, 7 days | Settings › People › **Add members** › **Invite by name**. |

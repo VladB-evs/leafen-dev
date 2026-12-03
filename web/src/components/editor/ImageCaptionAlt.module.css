@@ -12,6 +12,12 @@
   background: var(--border-subtle);
   color: var(--text-secondary);
   user-select: none;
+  transition: opacity 300ms ease-in, visibility 300ms ease-in;
+}
+/* Gone once the caption has words, as Notion's (opacity 0, hidden, the same 300ms ease-in either way). */
+.place[data-written] {
+  opacity: 0;
+  visibility: hidden;
 }
 /* Its word: 12px, weight 500, 0.2px apart, on an 18px line 4px and 6px in — 26 high, about 34 wide. */
 .button {

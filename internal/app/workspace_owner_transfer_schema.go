@@ -35,8 +35,8 @@ func loadWorkspacePermissionOwner(app core.App, workspaceID string) (string, err
 	return ownerID, err
 }
 
-// workspaceOwnerIs is whether a person owns a workspace; a workspace no
-// longer there has no owner.
+// workspaceOwnerIs is whether a person owns a workspace — the owner it names,
+// or a member owning it beside them; a workspace no longer there has no owner.
 func workspaceOwnerIs(app core.App, workspaceID, principalID string) (bool, error) {
 	workspace, err := findRecordRemembered(app, workspacesCollection, workspaceID)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -45,5 +45,8 @@ func workspaceOwnerIs(app core.App, workspaceID, principalID string) (bool, erro
 	if err != nil {
 		return false, err
 	}
-	return workspacePermissionOwnerID(workspace) == principalID, nil
+	if workspacePermissionOwnerID(workspace) == principalID {
+		return true, nil
+	}
+	return workspaceMemberOwns(app, workspaceID, principalID)
 }

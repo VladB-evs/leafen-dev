@@ -41,7 +41,7 @@ export function PageUpdatesSidePanel({ page, pages, session, canEdit, database, 
   const pagesById = pagesByIdOf(pages);
   // A row page's, and a page's under one, path the server names (Notion's).
   usePathsAboveShown([page], pagesById);
-  const pathLinks = pagePathLinks(page.parentId, pagesById);
+  const pathLinks = pagePathLinks(page.parentId, pagesById, session.user.id);
   // A wiki's page is its database: its own updates are listed with the page's (PageUpdatesSource), its pages' titles named as its title property is.
   const wikiSourceId = page.isWiki && page.wikiRootId === page.id && !database ? page.wikiDataSourceId ?? "" : "";
   const titleOf = useCallback((graph: ContentGraph) => wikiSourceId

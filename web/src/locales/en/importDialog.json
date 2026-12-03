@@ -390,10 +390,19 @@
       "uploading": "Uploading",
       "accepting": "Submitting"
     },
-    "needsEmptyTitle": "A Leafen file comes into an empty workspace",
-    "needsEmptyBody": "This workspace already has pages. Create a new workspace and the file comes straight into it.",
-    "needsEmptyBodyChoose": "This workspace already has pages. Create a new workspace, then choose the file there.",
-    "newWorkspace": "Create a new workspace"
+    "intoWorkspaceTitle": "Bring it in under a page here",
+    "intoWorkspaceBody": "This workspace already has pages, so {{name}} comes in as a move: choose the page it goes under and check what moves, and it comes with its relations and files. To restore it whole as a workspace of its own, create a new workspace.",
+    "intoWorkspaceBodyChoose": "This workspace already has pages, so a Leafen file comes in as a move, under a page you choose, with its relations and files. To restore one whole as a workspace of its own, create a new workspace.",
+    "intoWorkspace": "Bring it in",
+    "moveTitle": "Bring in a Leafen file",
+    "moveRefused": "Couldn’t read the Leafen file. Export it from Leafen again and try once more.",
+    "moveRefusedWhy": "Couldn’t read the Leafen file — {{detail}}. Export it from Leafen again and try once more.",
+    "moveEarlierFailed": "Couldn’t load what was imported from Leafen files before",
+    "newWorkspace": "Create a new workspace",
+    "sourceName": "Leafen file",
+    "moveScanFailed": "Reading the Leafen file stopped. Export it from Leafen again and try once more.",
+    "moveFileFailed": "A file inside the Leafen file couldn’t be copied. Try again; if it keeps failing, export it from Leafen again and bring that in.",
+    "moveAgain": "To import again, export the same pages from Leafen again and choose that file on the Leafen card in Import."
   },
   "csvWindow": {
     "location": "Import location",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "“{{column}}” has dates written day first and others month first. Each is read the one way it fits, and those that fit both are read {{order}}.",
     "dayFirst": "day first",
     "monthFirst": "month first",
-    "dayOrderHint": "A date format of Day/Month/Year or Month/Day/Year reads them in that order."
+    "dayOrderHint": "A date format of Day/Month/Year or Month/Day/Year reads them in that order.",
+    "numbersUnread_one": "{{count}} cell in “{{column}}” doesn’t read as a number, so it’ll be left empty.",
+    "numbersUnread_other": "{{count}} cells in “{{column}}” don’t read as numbers, so they’ll be left empty."
   },
   "tabs": {
     "browse": "Discover",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Couldn’t import the bundle — {{detail}}. Fix it in the app and create it again.",
     "chooseRoot": "Select the top page to move",
     "again": "Importing again from the new bundle",
-    "againLead": "Runs the last plan again: what’s new comes in, what changed in the tool is updated, and what you changed in Leafen stays.",
+    "againLead": "Runs the last plan again: what’s new comes in, what changed in {{name}} is updated, and what you changed in this workspace stays.",
     "earlier": "You’ve moved from this tool into this workspace before. Moving the same content again continues that import; anything else is moved separately.",
     "earlierFailed": "Couldn’t load what was moved from this tool before",
     "staging": {

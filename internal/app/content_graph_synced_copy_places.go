@@ -40,6 +40,10 @@ func validateStructuralGraphPlaces(
 	if err := nameSyncedPageOriginals(app, owner, pageID, operations); err != nil {
 		return err
 	}
+	// A copy shows an original of its own workspace (synced_copy_workspace.go).
+	if err := refuseSyncedCopiesAcrossWorkspaces(app, pageID, operations); err != nil {
+		return err
+	}
 	return refuseBlocksUnderSyncedCopies(app, owner, pageID, projection, operations)
 }
 

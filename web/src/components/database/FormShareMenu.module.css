@@ -1,0 +1,7 @@
+/* "양식 공유"'s word that the organization keeps publishing off, as the page's share window's (TopBarShare.module.css shareSecurityNote). */
+.publishingOff {
+  margin: 2px 8px 6px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.4;
+}

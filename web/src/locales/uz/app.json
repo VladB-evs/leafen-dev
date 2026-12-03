@@ -10,60 +10,89 @@
     "available": "Leafen {{version}} chiqdi. Uni Microsoft Store’dan yangilang yoki yangi zip faylini yuklab oling.",
     "securityAvailable": "Xavfsizlik yangilanishi — Leafen {{version}} — chiqdi. Uni Microsoft Store’dan yangilang yoki yangi zip faylini yuklab oling.",
     "openDownload": "Yuklab olish sahifasini ochish",
+    "securityOut": "Leafen {{version}} xavfsizlik yangilanishi chiqdi. Uni yuklab oling, so‘ng qo‘llash uchun ilovani qayta ishga tushiring.",
+    "fetch": "Hozir yuklab olish",
+    "fetching": "Yuklanmoqda…",
+    "securityOff": "Leafen {{version}} xavfsizlik yangilanishi chiqdi. Bu ilova uchun yangilash o‘chirilgan.",
+    "openSettings": "Yangilanish sozlamalarini ochish",
+    "storeSecurity": "Leafen {{version}} xavfsizlik yangilanishi chiqdi. U {{store}}ga yetib borgach, do‘kon bu ilovani yangilaydi.",
+    "openStore": "{{store}}ni ochish",
     "rolledBack": "Leafen {{version}} ishga tushmadi, shuning uchun ilova oldingi versiyaga va yangilanishdan oldingi ma’lumotlarga qaytarildi.",
     "dismiss": "Yopish"
   },
   "serverKeyChanged": {
     "title": "Bu serverning kaliti o‘zgardi",
-    "body": "{{host}} bu ilova eslab qolgan serverdan boshqacha server sifatida javob berdi. Kimdir ulanishingizni o'qish uchun uning manzilini soxtalashtirgan bo'lishi mumkin. Yangi serverga faqat uning administratori uni zaxira nusxasisiz qayta o'rnatganiga ishonchingiz komil bo'lsagina ishoning.",
-    "unvouched": "{{host}} server tasdiqlamagan sertifikat bilan javob berdi. Kimdir ulanishingizni o'qish uchun uning manzilini soxtalashtirgan bo'lishi mumkin. Davom etishdan oldin uning administratoridan so'rang.",
-    "back": "Ushbu qurilmaning Leafen'iga qaytish",
+    "body": "{{host}} bu ilova eslab qolgan serverdan boshqacha server sifatida javob berdi. Kimdir ulanishingizni o‘qish uchun uning manzilini soxtalashtirgan bo‘lishi mumkin. Yangi serverga faqat uning administratori uni zaxira nusxasisiz qayta o‘rnatganiga ishonchingiz komil bo‘lsagina ishoning.",
+    "unvouched": "{{host}} server tasdiqlamagan sertifikat bilan javob berdi. Kimdir ulanishingizni o‘qish uchun uning manzilini soxtalashtirgan bo‘lishi mumkin. Davom etishdan oldin uning administratoridan so‘rang.",
+    "back": "Ushbu qurilmaning Leafen’iga qaytish",
     "accept": "Yangi kalitni qabul qilish"
   },
   "serverMoved": {
-    "addressNotLeafen": "Bu manzil hozir Leafen’ga yetib bormaydi: uning oʻrniga boshqa narsa javob berdi. Manzilni tekshiring yoki administratordan Leafen manzili oʻzgarganini soʻrang.",
-    "addressNotLeafenQuick": "Bu vaqtinchalik manzil endi Leafen’ga yetib bormaydi: u har safar Leafen qayta ishga tushganda oʻzgaradi. Yangi manzilni administratordan soʻrang.",
-    "text": "Bu serverning ma'lumotlari boshqa serverga ko'chirildi. Bu yerda qilingan o'zgarishlar saqlanmaydi.",
-    "textNoAddress": "Bu serverning ma'lumotlari boshqa serverga ko'chirildi. Bu yerda qilingan o'zgarishlar saqlanmaydi. Ma'lumotlarni qabul qilib olgan server manzilida Leafen'ni oching.",
+    "addressNotLeafen": "Bu manzil hozir Leafen’ga yetib bormaydi: uning o‘rniga boshqa narsa javob berdi. Agar Leafen’ning manzili o‘zgargan bo‘lsa, ushbu varaqdagi o‘zgarishlar va kirishni saqlab, o‘sha yerda davom etish uchun yangi manzilni shu yerga kiriting.",
+    "addressNotLeafenQuick": "Bu vaqtinchalik manzil endi Leafen’ga yetib bormaydi: u har safar Leafen qayta ishga tushganda o‘zgaradi. Ushbu varaqdagi o‘zgarishlar va kirishni saqlab, o‘sha yerda davom etish uchun administrator bergan yangi manzilni kiriting.",
+    "carry": {
+      "label": "Yangi manzil",
+      "go": "Yangi manzilda davom etish",
+      "checking": "{{host}} shu server ekanligi tekshirilmoqda…",
+      "sending": "Ushbu varaqdagi o‘zgarishlar {{host}} manziliga yuborilmoqda…",
+      "opening": "Ushbu sahifa {{host}} manzilida ochilmoqda…",
+      "failure": {
+        "notLeafen": "{{host}} manzilida Leafen javob bermayapti. Manzilni tekshiring.",
+        "plain": "Bu yerda Leafen faqat xavfsiz manzilga (https://) ulanadi, shuning uchun {{host}} manziliga yeta olmaydi. Serverning https manzilini kiriting.",
+        "otherServer": "{{host}} boshqa Leafen serveri. Shu serverning yangi manzilini kiriting.",
+        "unproven": "{{host}} bu server ekanligini tasdiqlamadi, shuning uchun bu varaq u yerga hech narsa yubormadi. Manzilni administrator bilan tekshiring.",
+        "unsent": "Ushbu varaqdagi o‘zgarishlarning bir qismi hali {{host}} manziliga yetib bormadi. Qayta urinib ko‘ring; shu vaqtgacha ular ushbu varaqda qoladi.",
+        "failed": "{{host}} manzilida ushbu sahifani ochib bo‘lmadi. Qayta urinib ko‘ring."
+      }
+    },
+    "text": "Bu serverning ma’lumotlari boshqa serverga ko‘chirildi. Bu yerda qilingan o‘zgarishlar saqlanmaydi.",
+    "textNoAddress": "Bu serverning ma’lumotlari boshqa serverga ko‘chirildi. Bu yerda qilingan o‘zgarishlar saqlanmaydi. Ma’lumotlarni qabul qilib olgan server manzilida Leafen’ni oching.",
     "open": "Yangi serverni ochish",
-    "paused": "Bu server hozir zaxira joylashuviga ula olmayapti va uning zaxira serveri boshqaruvni o'z qo'liga olishi mumkin, shuning uchun u ulanguncha o'zgarishlarni qabul qilmaydi.",
-    "standby": "Bu zaxira server: u boshqa serverga ergashadi va boshqaruvni o'z qo'liga olganda uning o'z ma'lumotlari almashtiriladi.",
-    "standbyOf": "Bu {{address}} serverining zaxira serveri: boshqaruvni o'z qo'liga olganda uning o'z ma'lumotlari almashtiriladi.",
-    "tookOver": "Bu server javob bermayapti va uning zaxira serveri {{address}} boshqaruvni o'z qo'liga oldi.",
+    "paused": "Bu server hozir zaxira joylashuviga ula olmayapti va uning zaxira serveri boshqaruvni o‘z qo‘liga olishi mumkin, shuning uchun u ulanguncha o‘zgarishlarni qabul qilmaydi.",
+    "standby": "Bu zaxira server: u boshqa serverga ergashadi va unda o‘zgartirish kiritib bo‘lmaydi, chunki u ishni o‘z zimmasiga olganda ma’lumotlari, jumladan hisoblar va administratorlar ham almashtiriladi.",
+    "standbyOf": "Bu {{address}} serverining zaxira serveri: unda o‘zgartirish kiritib bo‘lmaydi, chunki u ishni o‘z zimmasiga olganda ma’lumotlari, jumladan hisoblar va administratorlar o‘sha serverning ma’lumotlari bilan almashtiriladi.",
+    "openPrimary": "Asosiy serverni ochish",
+    "tookOver": "Bu server javob bermayapti va uning zaxira serveri {{address}} boshqaruvni o‘z qo‘liga oldi.",
     "openPair": "U yerda davom etish",
-    "workspace": "Bu ish maydoni boshqa serverga ko'chdi va bu yerda endi o'zgarishlarni qabul qilmaydi.",
-    "workspaceSending": "Bu ish maydoni boshqa serverga ko'chirilmoqda va bu yerda o'zgarishlarni qabul qilmaydi."
+    "workspace": "Bu ish maydoni boshqa serverga ko‘chdi va bu yerda endi o‘zgarishlarni qabul qilmaydi.",
+    "workspaceSending": "Bu ish maydoni boshqa serverga ko‘chirilmoqda va bu yerda o‘zgarishlarni qabul qilmaydi."
   },
   "properAddress": {
-    "offer": "Endi bu serverning doimiy manzili bor: {{address}}. Bu manzil bu yerda hali ham ishlaydi; undan istalgan joyda foydalanish uchun o'sha manzilda davom eting.",
+    "offer": "Endi bu serverning doimiy manzili bor: {{address}}. Bu manzil bu yerda hali ham ishlaydi; undan istalgan joyda foydalanish uchun o‘sha manzilda davom eting.",
     "goOn": "Doimiy manzilda davom etish",
     "temporaryOffer": "Bu serverda endi vaqtinchalik manzil bor: {{address}}. Leafen har safar qayta ishga tushganda u o‘zgaradi, bu manzil esa bu yerda ishlashda davom etadi; hozircha istalgan joydan foydalanish uchun o‘sha manzilda davom eting.",
     "temporaryGoOn": "Vaqtinchalik manzilda davom etish",
     "dismiss": "Yopish",
-    "failed": "Tizimga kirishni o'tkazib bo'lmadi. Qayta urinib ko'ring yoki u yerda kod orqali kiring."
+    "failed": "Tizimga kirishni o‘tkazib bo‘lmadi. Qayta urinib ko‘ring yoki u yerda kod orqali kiring."
   },
   "addressHandoff": {
-    "carried": "Leafen {{host}} manziliga ko'chdi; bu qurilma tizimga kirgan holda qoldi.",
+    "carried": "Leafen {{host}} manziliga ko‘chdi; bu qurilma tizimga kirgan holda qoldi.",
     "notifications": "Bildirishnomalarni yana yoqish",
     "passkey": "Bu manzil uchun passkey yaratish",
     "dismiss": "Yopish"
   },
   "openInApp": {
-    "lead": "Agar sizda Leafen ilovasi bo'lsa, bu sahifani unda ochishingiz mumkin.",
+    "lead": "Agar sizda Leafen ilovasi bo‘lsa, bu sahifani unda ochishingiz mumkin.",
     "open": "Ilovada ochish",
-    "homeScreen": "Bildirishnomalarni olish uchun Leafenni Bosh ekranga qo'shing: Safari'da Ulashish → Bosh ekranga qo'shish. Bosh ekrandagi Leafen o'zining alohida kirishini saqlaydi, shuning uchun u kod bilan tizimga kiradi.",
-    "homeScreenCode": "Bosh ekrandagi Leafenda “Kod bilan kirish” bo'limiga {{code}} ni kiriting. U 10 daqiqa ichida bir marta ishlaydi.",
-    "showCode": "Kirish kodini ko'rsatish",
+    "homeScreen": "Bildirishnomalarni olish uchun Leafenni Bosh ekranga qo‘shing: Safari’da Ulashish → Bosh ekranga qo‘shish. Bosh ekrandagi Leafen o‘zining alohida kirishini saqlaydi, shuning uchun u kod bilan tizimga kiradi.",
+    "homeScreenCode": "Bosh ekrandagi Leafenda “Kod bilan kirish” bo‘limiga {{code}} ni kiriting. U 10 daqiqa ichida bir marta ishlaydi.",
+    "showCode": "Kirish kodini ko‘rsatish",
     "dismiss": "Yopish",
-    "addToHome": "Bosh ekranga qo'shish"
+    "addToHome": "Bosh ekranga qo‘shish"
   },
   "localReach": {
-    "unreached": "Havolalar {{address}} asosida yaratiladi, ammo bu manzil endi bu serverga yetib bormaydi: administrator serverning boshlangʻich manzilini (LEAFEN_PUBLIC_URL) oʻzgartirmaguncha ular ochilmaydi.",
-    "fixAddress": "Manzilni oʻzgartirish",
-    "loopbackOnly": "Bu manzilni faqat shu kompyuter ocha oladi.",
-    "homeOnly": "Bu manzilni faqat bir xil tarmoqdagi qurilmalar ocha oladi.",
+    "unreached": "Havolalar {{address}} asosida yaratiladi, ammo bu manzil endi bu serverga yetib bormaydi: administrator serverning boshlang‘ich manzilini (LEAFEN_PUBLIC_URL) o‘zgartirmaguncha ular ochilmaydi.",
+    "fixAddress": "Manzilni o‘zgartirish",
+    "loopbackOnly": "Bu manzil faqat shu kompyuterda ochiladi: boshqa odamlar va boshqa qurilmalar uni ocha olmaydi.",
+    "loopbackServerOnly": "Bu manzil faqat Leafen ishlayotgan kompyuterda ochiladi: boshqa odamlar va boshqa qurilmalar, shu jumladan bu qurilma ham, uni ocha olmaydi.",
+    "homeOnly": "Bu manzil faqat bir xil tarmoqdagi (bir xil ofis yoki uy Wi‑Fi) qurilmalarda ochiladi: tashqaridagi odamlar uni ocha olmaydi.",
+    "publishLoopback": "Bu server hozircha faqat Leafen ishlayotgan kompyuterda ochiladi: e’lon qilinsa ham, saytni boshqa hech kim ko‘ra olmaydi.",
+    "publishHome": "Bu server hozircha faqat o‘z tarmog‘ida (bir xil ofis yoki uy) ochiladi: e’lon qilinsa ham, saytni undan tashqaridagi hech kim ko‘ra olmaydi.",
+    "formLoopback": "Bu server hozircha faqat Leafen ishlayotgan kompyuterda ochiladi: boshqa hech kim bu formani uning havolasi orqali ocha olmaydi.",
+    "formHome": "Bu server hozircha faqat o‘z tarmog‘ida (bir xil ofis yoki uy) ochiladi: undan tashqaridagi hech kim bu formani uning havolasi orqali ocha olmaydi.",
+    "askAdministrator": "Server administratoridan tashqi kirishni yoqishni so‘rang.",
     "turnOn": "Tashqi kirishni yoqish",
-    "keepAddress": "Oʻzgarmas manzil belgilash"
+    "keepAddress": "O‘zgarmas manzil belgilash"
   },
   "startupRecovery": {
     "slowTitle": "Leafen odatdagidan sekinroq ishga tushmoqda",
@@ -94,6 +123,6 @@
     "openFolder": "Ma’lumotlar papkasini ochish",
     "copyFailed": "Tafsilotlarni nusxalab bo‘lmadi",
     "saveFailed": "Logni saqlab bo‘lmadi",
-    "openFailed": "Ma'lumotlar papkasini ochib bo'lmadi"
+    "openFailed": "Ma’lumotlar papkasini ochib bo‘lmadi"
   }
 }

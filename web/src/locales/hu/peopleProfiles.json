@@ -1,5 +1,5 @@
 {
-  "selfName": "{{name}} (Ön)",
+  "selfName": "{{name}} (te)",
   "restricted": "Korlátozott",
   "localTime": "{{time}} helyi idő",
   "email": "E-mail",
@@ -16,7 +16,7 @@
   "about": "Bemutatkozás",
   "membershipType": "Tagsági típus",
   "personProperty": "Személy",
-  "selfMark": "(Ön)",
+  "selfMark": "(te)",
   "deactivatedStatus": "Deaktiválva",
   "empty": "Üres",
   "collaborators": "Legfőbb együttműködők",

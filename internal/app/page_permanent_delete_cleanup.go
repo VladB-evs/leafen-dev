@@ -71,15 +71,16 @@ var pagePermanentDeleteCleanupAuthorityKeys = map[string]struct{}{
 func advancePagePermanentDeleteStep(
 	app core.App,
 	job storedPagePermanentDeleteJob,
+	turn pagePermanentDeleteTurnReads,
 ) error {
 	if err := validatePagePermanentDeleteResidueInventory(); err != nil {
 		return err
 	}
 	switch job.Phase {
 	case pagePermanentDeletePhaseDiscovering:
-		return advancePagePermanentDeleteDiscovery(app, job)
+		return advancePagePermanentDeleteDiscovery(app, job, turn.findings, turn.first)
 	case pagePermanentDeletePhaseAuthorizing:
-		return advancePagePermanentDeleteAuthorization(app, job)
+		return advancePagePermanentDeleteAuthorization(app, job, turn.judgements)
 	case pagePermanentDeletePhaseCleaning:
 		return advancePagePermanentDeleteChildren(app, job)
 	case pagePermanentDeletePhasePublishing:
@@ -91,9 +92,15 @@ func advancePagePermanentDeleteStep(
 	}
 }
 
+// advancePagePermanentDeleteDiscovery finds the next page under a page the
+// deletion takes — its sub-pages include those of the database pages that go
+// with it — as read before the turn (page_permanent_delete_findings.go); the
+// turn's first step may walk what wasn't.
 func advancePagePermanentDeleteDiscovery(
 	app core.App,
 	job storedPagePermanentDeleteJob,
+	findings pagePermanentDeleteFindings,
+	mayWalk bool,
 ) error {
 	item, err := loadNextPagePermanentDeleteItem(app, job.ID, "[[discovered]] = 0", "[[depth]], [[page_id]]")
 	if errors.Is(err, sql.ErrNoRows) {
@@ -104,32 +111,12 @@ func advancePagePermanentDeleteDiscovery(
 	if err != nil {
 		return err
 	}
-	child := struct {
-		ID            string `db:"id"`
-		Owner         string `db:"owner"`
-		DeletionJobID string `db:"deletion_job_id"`
-	}{}
-	// A page's sub-pages include those of the database pages in its
-	// databases, which go with it. The parents are one list, so each is
-	// looked up by key, and the rows by their page (+ keeps the workspace
-	// out): "parent_id = page OR parent_id IN (its rows)" left SQLite no key,
-	// and each step read the workspace's pages from the cursor on and every
-	// row of the workspace (2026-11-18).
-	err = app.DB().NewQuery(`
-		SELECT [[id]], [[owner]], [[deletion_job_id]] FROM {{leafen_pages}}
-		WHERE [[parent_id]] IN (
-				SELECT {:parentId}
-				UNION ALL
-				SELECT [[row]].[[id]] FROM {{leafen_database_rows}} AS [[row]]
-				WHERE [[row]].[[page_id]] = {:parentId} AND +[[row]].[[workspace_id]] = {:workspaceId})
-			AND +[[workspace]] = {:workspaceId} AND +[[data_source_id]] = '' AND +[[id]] > {:cursor}
-		ORDER BY [[id]] LIMIT 1
-	`).Bind(dbx.Params{
-		"workspaceId": job.WorkspaceID, "parentId": item.PageID,
-		"cursor": item.DiscoveryCursor,
-	}).One(&child)
+	child, found, err := nextPagePermanentDeleteChild(app, job, item, findings, mayWalk)
+	if err != nil {
+		return err
+	}
 	now := time.Now().UTC().UnixMilli()
-	if errors.Is(err, sql.ErrNoRows) {
+	if !found {
 		_, err = app.DB().NewQuery(`
 			UPDATE {{leafen_page_permanent_delete_items}}
 			SET [[discovered]] = 1, [[updated_at]] = {:now}
@@ -139,9 +126,6 @@ func advancePagePermanentDeleteDiscovery(
 			return err
 		}
 		return touchPagePermanentDeleteJob(app, job.ID, job.Phase, job.Status)
-	}
-	if err != nil {
-		return err
 	}
 	if pageDeletionHoldFence(child.DeletionJobID) {
 		// A sub-page deleted before the page it was under goes with it.
@@ -174,6 +158,7 @@ func advancePagePermanentDeleteDiscovery(
 func advancePagePermanentDeleteAuthorization(
 	app core.App,
 	job storedPagePermanentDeleteJob,
+	judgements databasePageHoldJudgements,
 ) error {
 	item, err := loadNextPagePermanentDeleteItem(app, job.ID, "[[authorized]] = 0", "[[depth]], [[page_id]]")
 	if errors.Is(err, sql.ErrNoRows) {
@@ -201,6 +186,9 @@ func advancePagePermanentDeleteAuthorization(
 			CustodianUserIDs: []string{item.CustodianID},
 		},
 	); err != nil {
+		return err
+	}
+	if err := assertNoLegalHoldOnJudgedDatabasePages(app, judgements, job, item.PageID); err != nil {
 		return err
 	}
 	_, err = app.DB().NewQuery(`

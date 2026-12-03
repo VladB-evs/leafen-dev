@@ -6,6 +6,8 @@
   "addPageCover": "إضافة غلاف",
   "addPageComment": "إضافة تعليق",
   "addVerification": "إضافة التحقق",
+  "changeCover": "تغيير الغلاف",
+  "showPath": "إظهار المسار",
   "changeIcon": "تغيير أيقونة الصفحة",
   "openAll": "فتح الكل",
   "pageOptions": "خيارات الصفحة",
@@ -20,6 +22,7 @@
   "untitled": "صفحة جديدة",
   "verify": {
     "title": "التحقق من الصفحة",
+    "again": "التحقق مجدداً",
     "indefinitely": "إلى أجل غير مسمى",
     "forDays_zero": "لمدة {{count}} من الأيام",
     "forDays_one": "لمدة {{count}} يوم",

@@ -164,6 +164,7 @@
     "failedAt": "{{host}} (Lỗi {{status}})",
     "back": "Quay lại",
     "next": "Tiếp theo",
+    "share": "Chia sẻ",
     "place_other": "{{position}}/{{count}}"
   },
   "media": {

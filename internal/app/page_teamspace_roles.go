@@ -29,6 +29,9 @@ type storedPageTeamspaceRoles struct {
 	PageID     string `db:"page_id"`
 	OwnerRole  string `db:"owner_role"`
 	MemberRole string `db:"member_role"`
+	// OpenRole is everyone else's in the workspace, "" for the teamspace's
+	// (page_teamspace_open_role.go).
+	OpenRole string `db:"open_role"`
 }
 
 // pageTeamspaceRoles reads the roles a teamspace's owners and members have on
@@ -53,7 +56,7 @@ func pageTeamspaceRoles(app core.App, workspaceID, teamspaceID, pageID string) (
 	}
 	roles := storedPageTeamspaceRoles{}
 	err = app.DB().NewQuery(`
-		SELECT [[page_id]],[[owner_role]],[[member_role]] FROM {{leafen_page_teamspace_roles}}
+		SELECT [[page_id]],[[owner_role]],[[member_role]],[[open_role]] FROM {{leafen_page_teamspace_roles}}
 		WHERE [[page_id]]={:pageId} AND [[workspace_id]]={:workspaceId} AND [[teamspace_id]]={:teamspaceId}
 	`).Bind(dbx.Params{"pageId": ids[len(ids)-1], "workspaceId": workspaceID, "teamspaceId": teamspaceID}).One(&roles)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -93,6 +96,11 @@ func pageTeamspaceChangeUnlinks(app core.App, workspaceID string, page *core.Rec
 // errPageTeamspaceRoleSame is a teamspace group given the role it has.
 var errPageTeamspaceRoleSame = publicMutationRefused("role is the group's role on the page already")
 
+// errPageTeamspaceEveryoneOut is everyone outside the teamspace taken off a
+// page they don't reach: the teamspace isn't open, or the page took them off.
+var errPageTeamspaceEveryoneOut = publicMutationRefused("everyone outside the teamspace has no access to the page already: " +
+	"only an open teamspace lets them in")
+
 func setPageTeamspaceRole(
 	app core.App, authorization pageAuthorization, input publicMutationShareInheritanceInput, now time.Time,
 ) error {
@@ -119,12 +127,28 @@ func setPageTeamspaceRole(
 	if err != nil {
 		return err
 	}
-	if input.PrincipalID == pageTeamspaceGroupOwner {
+	current, _, err := pageTeamspaceRoles(app, workspaceID, teamspaceID, pageID)
+	if err != nil {
+		return err
+	}
+	openRole := current.OpenRole
+	switch input.PrincipalID {
+	case pageTeamspaceGroupEveryone:
+		// Only the access an open teamspace gives goes (page_teamspace_open_role.go).
+		outside, err := pageTeamspaceOutsideRole(app, workspaceID, teamspace, pageID)
+		if err != nil {
+			return err
+		}
+		if outside == teamspacePageRoleNone {
+			return errPageTeamspaceEveryoneOut
+		}
+		openRole = input.Role
+	case pageTeamspaceGroupOwner:
 		if ownerRole == input.Role {
 			return errPageTeamspaceRoleSame
 		}
 		ownerRole = input.Role
-	} else {
+	default:
 		if memberRole == input.Role {
 			return errPageTeamspaceRoleSame
 		}
@@ -152,27 +176,28 @@ func setPageTeamspaceRole(
 	}
 	_, err = app.DB().NewQuery(`
 		INSERT INTO {{leafen_page_teamspace_roles}}
-			([[page_id]],[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],[[updated_by]],[[updated_at]])
-		VALUES ({:pageId},{:workspaceId},{:teamspaceId},{:ownerRole},{:memberRole},{:actorId},{:now})
+			([[page_id]],[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],[[open_role]],[[updated_by]],[[updated_at]])
+		VALUES ({:pageId},{:workspaceId},{:teamspaceId},{:ownerRole},{:memberRole},{:openRole},{:actorId},{:now})
 		ON CONFLICT ([[page_id]]) DO UPDATE SET
-			[[teamspace_id]]=excluded.[[teamspace_id]],[[owner_role]]=excluded.[[owner_role]],
-			[[member_role]]=excluded.[[member_role]],[[updated_by]]=excluded.[[updated_by]],[[updated_at]]=excluded.[[updated_at]]
+			[[teamspace_id]]=excluded.[[teamspace_id]],[[owner_role]]=excluded.[[owner_role]],[[member_role]]=excluded.[[member_role]],
+			[[open_role]]=excluded.[[open_role]],[[updated_by]]=excluded.[[updated_by]],[[updated_at]]=excluded.[[updated_at]]
 	`).Bind(dbx.Params{
 		"pageId": pageID, "workspaceId": workspaceID, "teamspaceId": teamspaceID,
-		"ownerRole": ownerRole, "memberRole": memberRole,
+		"ownerRole": ownerRole, "memberRole": memberRole, "openRole": openRole,
 		"actorId": authorization.Workspace.PrincipalID, "now": now.UnixMilli(),
 	}).Execute()
 	return err
 }
 
 // copyPageTeamspaceRoles gives a page being unlinked the teamspace roles of
-// the page that held its sharing, so nothing changes for anyone.
+// the page that held its sharing — a private page's, its owner's role
+// (page_private_owner_role.go) — so nothing changes for anyone.
 func copyPageTeamspaceRoles(app core.App, authorization pageAuthorization, holderID string, now time.Time) error {
 	workspaceID, pageID := authorization.Workspace.WorkspaceID, authorization.Page.Id
 	_, err := app.DB().NewQuery(`
 		INSERT INTO {{leafen_page_teamspace_roles}}
-			([[page_id]],[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],[[updated_by]],[[updated_at]])
-		SELECT {:pageId},[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],{:actorId},{:now}
+			([[page_id]],[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],[[open_role]],[[private_owner_id]],[[updated_by]],[[updated_at]])
+		SELECT {:pageId},[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],[[open_role]],[[private_owner_id]],{:actorId},{:now}
 		FROM {{leafen_page_teamspace_roles}}
 		WHERE [[page_id]]={:holderId} AND [[workspace_id]]={:workspaceId} AND [[teamspace_id]]={:teamspaceId}
 		ON CONFLICT ([[page_id]]) DO NOTHING
@@ -238,6 +263,17 @@ func pageTeamspaceRelinkChanges(
 	if memberRole != parentMemberRole {
 		changes = append(changes, publicMutationTeamspaceRelinkChange{
 			Group: pageTeamspaceGroupMember, FromRole: memberRole, ToRole: parentMemberRole,
+		})
+	}
+	outside, err := pageTeamspaceOutsideRole(app, workspaceID, teamspace, authorization.Page.Id)
+	if err != nil {
+		return nil, err
+	}
+	if parentOutside, err := pageTeamspaceOutsideRole(app, workspaceID, teamspace, parentID); err != nil {
+		return nil, err
+	} else if outside != parentOutside {
+		changes = append(changes, publicMutationTeamspaceRelinkChange{
+			Group: pageTeamspaceGroupEveryone, FromRole: outside, ToRole: parentOutside,
 		})
 	}
 	return changes, nil

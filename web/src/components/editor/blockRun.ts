@@ -40,8 +40,16 @@ export function linkOnlyLine(spans: readonly TextSpan[]) {
   return address !== "";
 }
 
-/** A block's run by its kind, a line's by the words it holds (read only for a line). */
-export function blockRunOf(type: string, spans: () => readonly TextSpan[] | null): BlockRun | undefined {
+/**
+ * A block's run by its kind, a line's by the words it holds (read only for a
+ * line). A sub-page its reader may not open isn't drawn (the server marks it
+ * pageLinkUnavailable) and runs with nothing: the page blocks beside it stand
+ * on their own, as Notion's, whose hidden block ends the run (seen
+ * 2026-12-03 for a guest: a page block beside it, or two on either side of
+ * it, each stood 40 high, not 35).
+ */
+export function blockRunOf(type: string, spans: () => readonly TextSpan[] | null, content?: Readonly<Record<string, unknown>> | null): BlockRun | undefined {
+  if (type === "child_page" && content?.pageLinkUnavailable === true) return undefined;
   if (LIST_RUN.has(type)) return "list";
   if (PAGE_RUN.has(type)) return "page";
   if (type === "button") return "button";
@@ -51,7 +59,7 @@ export function blockRunOf(type: string, spans: () => readonly TextSpan[] | null
 }
 
 /** A block's run, a line's read from the words it holds now. */
-export function blockRun(type: string, words: Fragment | null): BlockRun | undefined {
+export function blockRun(type: string, words: Fragment | null, content?: Readonly<Record<string, unknown>> | null): BlockRun | undefined {
   return blockRunOf(type, () => {
     if (!words?.size) return null;
     try {
@@ -59,5 +67,5 @@ export function blockRun(type: string, words: Fragment | null): BlockRun | undef
     } catch {
       return null;
     }
-  });
+  }, content);
 }

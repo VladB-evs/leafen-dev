@@ -189,17 +189,25 @@ func mutateManualOrganizationGroup(
 		if name == "" || len([]rune(name)) > organizationSettingsGroupNameRunes {
 			return nil, "", errOrganizationGroupName
 		}
-		result, err := app.DB().NewQuery(`UPDATE {{leafen_organization_groups}}
-			SET [[name]]={:name}, [[normalized_name]]={:normalizedName}, [[updated_at]]={:now}
+		var current string
+		if err := app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_organization_groups}}
 			WHERE [[id]]={:id} AND [[organization_id]]={:organizationId}`).Bind(dbx.Params{
-			"name": name, "normalizedName": strings.ToLower(name), "now": now,
 			"id": groupID, "organizationId": organizationID,
-		}).Execute()
-		if err != nil {
-			return nil, "", errors.Join(errors.New(errorCodeOrganizationSettingsGroupConflict), err)
-		}
-		if changed, _ := result.RowsAffected(); changed != 1 {
+		}).Row(&current); errors.Is(err, sql.ErrNoRows) {
 			return nil, "", errOrganizationGroupMissing
+		} else if err != nil {
+			return nil, "", err
+		}
+		// Its own name again is no change (organization_settings_unchanged.go).
+		if current != name {
+			if _, err := app.DB().NewQuery(`UPDATE {{leafen_organization_groups}}
+				SET [[name]]={:name}, [[normalized_name]]={:normalizedName}, [[updated_at]]={:now}
+				WHERE [[id]]={:id} AND [[organization_id]]={:organizationId}`).Bind(dbx.Params{
+				"name": name, "normalizedName": strings.ToLower(name), "now": now,
+				"id": groupID, "organizationId": organizationID,
+			}).Execute(); err != nil {
+				return nil, "", errors.Join(errors.New(errorCodeOrganizationSettingsGroupConflict), err)
+			}
 		}
 	case organizationSettingsActionGroupDelete:
 		result, err := app.DB().Delete(organizationGroupsTable,

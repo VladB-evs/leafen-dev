@@ -6,6 +6,8 @@
   "addPageCover": "Cover hinzufügen",
   "addPageComment": "Kommentar hinzufügen",
   "addVerification": "Verifizierung hinzufügen",
+  "changeCover": "Cover ändern",
+  "showPath": "Pfad anzeigen",
   "changeIcon": "Seiten-Icon ändern",
   "openAll": "Alle öffnen",
   "pageOptions": "Seitenoptionen",
@@ -16,6 +18,7 @@
   "untitled": "Neue Seite",
   "verify": {
     "title": "Seite verifizieren",
+    "again": "Erneut verifizieren",
     "indefinitely": "Unbegrenzt",
     "forDays_one": "Für {{count}} Tag",
     "forDays_other": "Für {{count}} Tage",

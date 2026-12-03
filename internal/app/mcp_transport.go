@@ -150,13 +150,16 @@ func newMCPHTTPHandler(app core.App, surface mcpToolSurface) http.Handler {
 		mcpAppListServers.Store(server)
 	}
 	writes := newMCPWriteServers(app, surface, server)
+	// A server that takes no changes of its own still answers calls that only read (server_changes_elsewhere.go).
+	keepMCPReadOnlyTools(surface, writes.readOnly)
 	streamable := mcp.NewStreamableHTTPHandler(
 		func(request *http.Request) *mcp.Server {
 			return mcpServerForRequest(request, server, writes)
 		},
 		// The SDK's DNS rebinding guard is kept in newMCPAuthenticatedHandler,
 		// which also knows the server's own public address.
-		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, DisableLocalhostProtection: true},
+		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, DisableLocalhostProtection: true,
+			MaxRequestBodyBytes: mcpRequestBodyBytes(surface)},
 	)
 	return newMCPAuthenticatedHandler(app, mcpEventStreamsKeptAlive(streamable))
 }
@@ -196,7 +199,7 @@ func newMCPAuthenticatedHandler(app core.App, next http.Handler) http.Handler {
 			if metadataURL, metadataErr := mcpProtectedResourceMetadataURL(request); metadataErr == nil {
 				response.Header().Set("WWW-Authenticate", `Bearer resource_metadata="`+metadataURL+`", scope="mcp"`)
 			}
-			writeMCPHTTPError(response, http.StatusUnauthorized, errorCodeMCPUnauthorized)
+			writeMCPUnauthorized(app, response, request)
 			return
 		}
 		ctx := context.WithValue(request.Context(), mcpAuthorityContextKey{}, authority)
@@ -461,13 +464,8 @@ func writeMCPHTTPErrorWithReference(
 ) {
 	response.Header().Set("Content-Type", "application/json")
 	response.WriteHeader(status)
+	// One no key admits says why where it is refused (writeMCPUnauthorized).
 	message := code
-	if code == errorCodeMCPUnauthorized {
-		// What an agent tells the person, whose connection this was.
-		message += ": this key or login no longer works. To connect again without the person opening Leafen, POST " + apiRoot +
-			mcpDeviceConnectionPath + " on this server with {\"name\": \"<your program's name>\"} and do what it says; or ask them to connect " +
-			"you in Leafen: " + mcpScreen("", "connectAgent") + " in the workspace menu, or " + mcpScreen("", "settings", "features", "agents") + "."
-	}
 	errorBody := map[string]any{"code": -32001, "message": message}
 	if reference != "" {
 		errorBody["data"] = map[string]string{"reference": reference}

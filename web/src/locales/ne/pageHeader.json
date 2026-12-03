@@ -6,6 +6,8 @@
   "addPageCover": "कभर थप्नुहोस्",
   "addPageComment": "टिप्पणी थप्नुहोस्",
   "addVerification": "प्रमाणीकरण थप्नुहोस्",
+  "changeCover": "कभर बदल्नुहोस्",
+  "showPath": "पथ देखाउनुहोस्",
   "changeIcon": "पृष्ठ आइकन बदल्नुहोस्",
   "openAll": "सबै खोल्नुहोस्",
   "pageOptions": "पृष्ठ विकल्प",
@@ -16,6 +18,7 @@
   "untitled": "नयाँ पृष्ठ",
   "verify": {
     "title": "पृष्ठ प्रमाणित गर्नुहोस्",
+    "again": "पुनः प्रमाणित गर्नुहोस्",
     "indefinitely": "अनिश्चितकालसम्म",
     "forDays_one": "{{count}} दिनसम्म",
     "forDays_other": "{{count}} दिनसम्म",

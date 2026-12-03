@@ -7,6 +7,7 @@ import { teamspaceSectionKey, type SidebarShowAllKey } from "./sidebarLayoutMode
 import { PageTreeItem } from "./PageTreeItem";
 import { TeamspaceHeadAdd } from "./SidebarTeamspaceHead";
 import { styles } from "./sidebarStyles";
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * A teamspace as a section of its own ("섹션 추가 › 팀스페이스 ›", Notion's,
@@ -52,7 +53,7 @@ export function SidebarOneTeamspaceSection({
       <div className={styles.sectionLabel}>
         <button type="button" className={`${styles.sectionToggle} ${styles.privateSectionToggle}`}
           aria-expanded={!collapsed} aria-controls={treeId} onClick={onToggle}>
-          <span className={styles.sectionTitle}>{teamspace.name}</span>
+          <span className={styles.sectionTitle} {...ownWords()}>{teamspace.name}</span>
           <SidebarChevronDown className={styles.sectionChevron} size="micro" aria-hidden="true" />
         </button>
         <div className={styles.sectionActions} data-section-actions={sectionKey}>

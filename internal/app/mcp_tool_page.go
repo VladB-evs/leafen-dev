@@ -105,10 +105,10 @@ type mcpUpdatePageInput struct {
 	Icon, Cover *string
 	// TemplateID is apply_template's (mcp_database_pages.go).
 	TemplateID string
-	// CreatedBody is a body notion-create-pages gives a page it made, whose
-	// links become mentions unless PreserveInternalLinks keeps them
-	// (mcpCreatedBodyInput).
-	CreatedBody, PreserveInternalLinks bool
+	// CreatedBody is a body notion-create-pages gives a page it made, whose links become
+	// mentions unless PreserveInternalLinks keeps them (mcpCreatedBodyInput); PageOnly is a
+	// write whose answer names the page alone, as notion-update-page's: its body isn't read back.
+	CreatedBody, PreserveInternalLinks, PageOnly bool
 }
 
 // notionMCPPageOutput is notion-update-page's answer, as Notion's (seen
@@ -139,7 +139,7 @@ func registerMCPPageTools(
 ) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-fetch", Title: "Fetch Leafen content",
-		Description: "Fetch one page, database or block by ID or address, collection:// data source, or view:// saved view from the fixed Notion-compatible connection scope. The answer names what was read in metadata.type and wraps it in text as Notion's fetch does: a page's ancestors, properties (a database page's as SQLite values, followed by its data source's SQLite table), icon and Markdown content, and with include_discussions its open discussions; a database's data sources and views; a data source's configurable state and SQLite table; a view's configuration; a block's words and the blocks it holds; a page's or a block's answer opens with the time of its last edit, which changes only when it does. " +
+		Description: "Fetch one page, database or block by ID or address, a collection:// data source or a view:// saved view. The answer names what was read in metadata.type and wraps it in text as Notion's fetch does: a page's ancestors, properties (a database page's as SQLite values, followed by its data source's SQLite table), icon and Markdown content, and with include_discussions its open discussions; a database's data sources and views; a data source's configurable state and SQLite table; a view's configuration; a block's words and the blocks it holds; a page's or a block's answer opens with the time of its last edit, which changes only when it does. " +
 			"Pages use Leafen page Markdown; pass " + notionPageMarkdownSpecURI + " as id to read its specification. " +
 			"Uploaded files are named by stable notion-file-block:// addresses: keep them as written when editing or copying Markdown; notion-get-file-download-urls, or include_file_urls (a references map), gives their download addresses.",
 		Annotations: readOnly,
@@ -156,7 +156,7 @@ func registerMCPPageTools(
 	updateAnnotations := &mcp.ToolAnnotations{IdempotentHint: true}
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-update-page", Title: "Update Leafen page",
-		Description: notionPageMarkdownSpecRule + " Apply one durable Notion-compatible page update through the native page service. " +
+		Description: notionPageMarkdownSpecRule + " Apply one update to a page. " +
 			"The content is kept as given: a first-level heading on its first line stays a heading (only notion-create-pages reads one as the title). " +
 			"A body too long to write in the call comes from an uploaded .md file: new_str_file_upload_id. " + notionPageGrowingRecordRule,
 		Annotations: updateAnnotations,
@@ -383,7 +383,7 @@ func updateMCPPage(
 		Uploads:      mcpMarkdownUploads(authority),
 		// A base_cursor is the version fetch gave (mcp_page_version.go), which the page must still be at.
 		RequestHash: requestHash, BaseVersion: input.BaseCursor,
-		SkipUnchanged: input.BaseCursor == nil, Authorize: authorize,
+		SkipUnchanged: input.BaseCursor == nil, AfterUnread: input.PageOnly, Authorize: authorize,
 		SyncedOriginal: func(_ core.App, pageID string) (string, func(core.App) (pageAuthorization, error), error) {
 			return pageID, authorizeWrite(pageID), nil
 		},
@@ -403,7 +403,7 @@ func updateMCPPage(
 		}
 	}
 	page, err := mcpPageResponse(app, pageID)
-	if err == nil {
+	if err == nil && !input.PageOnly {
 		page.Cursor, err = mcpWrittenPageCursor(app, pageID, result)
 	}
 	if err != nil {
@@ -448,7 +448,7 @@ func mcpPageMarkdownError(err error) error {
 			// A state the change waits on, not a page changed meanwhile (mcp_refused_failure.go).
 			return mcpGraphReason(errMCPToolInvalid, err)
 		case requestError.status == http.StatusConflict:
-			return errMCPCursorConflict
+			return mcpPageKeptMoving(err) // people changing it now say so (notion_page_markdown_moved_under.go)
 		case requestError.code == errorCodeGraphReferenceInvalid:
 			// A file or mention the Markdown names that isn't there.
 			return fmt.Errorf("%w: %s", errMCPToolInvalid, requestError.message)

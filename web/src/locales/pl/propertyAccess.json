@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Wszyscy z pełnym dostępem",
   "fullAccess": "Pełny dostęp",
   "fullAccessTip": "Ta właściwość dziedziczy ustawienia bazy danych: pełny dostęp w bazie oznacza pełny dostęp tutaj.",
+  "fullAccessStays": "Pełny dostęp do bazy danych sprawia, że ta właściwość pozostaje widoczna i edytowalna dla {{who}}. Aby ją ukryć, obniż ten poziom dostępu w udostępnianiu bazy danych.",
   "holderWorkspace": "Wszyscy członkowie przestrzeni roboczej",
   "holderTeamspaceMembers": "Członkowie przestrzeni zespołu",
   "holderTeamspaceOwners": "Właściciele przestrzeni zespołu",

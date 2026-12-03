@@ -78,7 +78,13 @@ type mcpAuthority struct {
 	// what the tools its page leaves on need for an MCP token
 	// (connection_person_rights.go) — held to what its workspaces'
 	// organizations allow keys.
-	Scope              userKeyScope
+	Scope userKeyScope
+	// keyScope is its scope before its organizations' key policies hold
+	// it, and workspaceCaps what each workspace's organization lets keys
+	// do: a call held to one workspace is held to that one's alone
+	// (mcp_tool_scope_held.go).
+	keyScope           userKeyScope
+	workspaceCaps      map[string]userKeyScope
 	Created            int64
 	ScopedWorkspaces   []mcpGovernanceWorkspace
 	ApprovedWorkspaces []mcpGovernanceWorkspace
@@ -382,16 +388,18 @@ func authenticateMCPRequest(app core.App, request *http.Request) (mcpAuthority, 
 	if !known {
 		return mcpAuthority{}, false, nil
 	}
-	// What the organizations of its workspaces allow keys holds it too.
-	capped, err := userKeyPolicyCap(app, approvedIDs)
+	// What the organizations of its workspaces allow keys holds it too: the
+	// strictest of them, but in a call held to one workspace (heldFor).
+	caps, capped, err := mcpWorkspaceKeyCaps(app, approvedIDs)
 	if err != nil {
 		return mcpAuthority{}, false, err
 	}
+	keyScope := scope
 	scope = min(scope, capped)
 	noteMCPConnectionUse(app, connections[0].ID, connections[0].LastUsedAt)
 	noteMCPConnectionReach(app, connections[0].ID, connections[0].ReachedVia, mcpReachedVia(request))
 	return mcpAuthority{
-		Scope: scope, Created: connections[0].Created,
+		Scope: scope, keyScope: keyScope, workspaceCaps: caps, Created: connections[0].Created,
 		ConnectionID: connections[0].ID, CredentialHash: connections[0].TokenHash,
 		CredentialExpiresAt: connections[0].TokenExpiresAt, Resource: resource,
 		// An agent's connection works as its person.

@@ -32,13 +32,13 @@ type setupRestoreAgentBegun struct {
 type setupRestoreAgentScreen struct {
 	Active    bool                    `json:"active"`
 	Ended     string                  `json:"ended,omitempty"`
-	ExpiresAt int64                   `json:"expiresAt,omitempty"`
+	ExpiresAt int64                   `json:"expiresAt,omitzero"`
 	Outside   *setupRestoreOutside    `json:"outside,omitempty"`
 	Place     *setupRestoreAgentPlace `json:"place,omitempty"`
 	Found     *setupRestoreAgentFound `json:"found,omitempty"`
 	Typed     setupRestoreAgentTyped  `json:"typed"`
 	AgentSeen bool                    `json:"agentSeen,omitzero"`
-	Running   bool                    `json:"running,omitempty"`
+	Running   bool                    `json:"running,omitzero"`
 	Failure   string                  `json:"failure,omitempty"`
 	Restart   string                  `json:"restart,omitempty"`
 	// How far the agent's restore has got, while it goes (backup_progress.go).

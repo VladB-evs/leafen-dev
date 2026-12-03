@@ -52,7 +52,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -270,6 +270,19 @@ function infoPlist() {
   // The languages the window speaks, so the items macOS adds to the menu bar
   // itself (AutoFill, dictation, emoji, Close All) speak the system's one too.
   const languages = catalogLanguages()
+  // Plain http the window may reach: what macOS lets an app reach in plain by
+  // itself — an IP address, a one-word name, a .local name — and a name under
+  // localhost, which is this computer as it is to a browser (2026-12-02: a
+  // server at http://<name>.localhost was "no Leafen server answered" in the
+  // app while 127.0.0.1 and the browser reached it; the system's App Transport
+  // Security refused the name). Any other name stays https, which the window
+  // says before it asks (web/src/lib/plainAddress.ts).
+  const macTransportSecurity = `  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+    <key>NSExceptionDomains</key>
+    <dict><key>localhost</key><dict><key>NSIncludesSubdomains</key><true/><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict></dict>
+  </dict>`
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -280,6 +293,7 @@ ${entries.map(([key, value]) => `  <key>${key}</key><string>${value}</string>`).
   <array>${languages.map((language) => `<string>${language}</string>`).join('')}</array>
   <key>CFBundleURLTypes</key>
   <array><dict><key>CFBundleURLName</key><string>${appId}.links</string><key>CFBundleURLSchemes</key><array><string>leafen</string></array></dict></array>
+${macTransportSecurity}
 </dict>
 </plist>
 `
@@ -413,10 +427,14 @@ function windowsPackage(folder, file) {
   const packageVersion = process.env.LEAFEN_MSIX_VERSION || `${numbers.join('.')}.0`
   const packageNumbers = packageVersion.split('.')
   if (packageNumbers.length !== 4 || packageNumbers.some((each) => !/^\d{1,5}$/u.test(each) || Number(each) > 65535) || Number(packageNumbers[3]) !== 0) fail(`an MSIX version (LEAFEN_MSIX_VERSION) is four numbers up to 65535, the last 0, which the store keeps for itself: not ${packageVersion}`)
-  const values = { ...identity, version: packageNumbers.map(Number).join('.'), architecture: goarch === 'amd64' ? 'x64' : 'arm64', program: executable }
+  // The console program goes in as an .exe of its own, which the manifest's
+  // alias names leafen-desktop: a package's programs run only by an alias.
+  const consoleExecutable = `${programName}-console.exe`
+  const values = { ...identity, version: packageNumbers.map(Number).join('.'), architecture: goarch === 'amd64' ? 'x64' : 'arm64', program: executable, console: consoleExecutable }
   const source = join(product, 'desktop', 'build', 'windows')
   const layout = join(work, 'msix')
   cpSync(folder, layout, { recursive: true })
+  renameSync(join(layout, `${programName}.com`), join(layout, consoleExecutable))
   mkdirSync(join(layout, 'Assets'))
   for (const icon of ['Square44x44Logo.png', 'Square150x150Logo.png', 'StoreLogo.png']) copyFileSync(join(source, icon), join(layout, 'Assets', icon))
   const escape = (text) => text.replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;').replace(/"/gu, '&quot;')

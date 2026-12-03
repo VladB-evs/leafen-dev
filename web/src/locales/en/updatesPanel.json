@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> edited <page>{{title}}</page>",
       "wikiExpired": "Wiki verification expired for <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> sent a message",
+      "automationPaused": "<name>{{title}}</name> stopped after an error",
       "agentReconnect": "Leafen’s public address changed to <page>{{title}}</page>: reconnect your agents",
       "quickAddressChanged": "Leafen’s temporary public address changed to <page>{{title}}</page>: what was opened or sent at the old one no longer reaches it",
       "addressMoveSoon": "Leafen’s old public address stops forwarding soon: move the connections still using it to <page>{{title}}</page>",

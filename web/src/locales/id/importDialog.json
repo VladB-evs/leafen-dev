@@ -336,10 +336,19 @@
       "uploading": "Mengunggah",
       "accepting": "Mengirim"
     },
-    "needsEmptyTitle": "File Leafen masuk ke ruang kerja kosong",
-    "needsEmptyBody": "Ruang kerja ini sudah memiliki halaman. Buat ruang kerja baru dan file akan langsung masuk ke sana.",
-    "needsEmptyBodyChoose": "Ruang kerja ini sudah memiliki halaman. Buat ruang kerja baru, lalu pilih file di sana.",
-    "newWorkspace": "Buat ruang kerja baru"
+    "intoWorkspaceTitle": "Bawa masuk ke bawah halaman di sini",
+    "intoWorkspaceBody": "Ruang kerja ini sudah memiliki halaman, jadi {{name}} masuk sebagai pemindahan: pilih halaman tempat ia diletakkan dan periksa apa yang dipindahkan, dan relasi serta filenya ikut terbawa. Untuk memulihkannya utuh sebagai ruang kerja tersendiri, buat ruang kerja baru.",
+    "intoWorkspaceBodyChoose": "Ruang kerja ini sudah memiliki halaman, jadi file Leafen masuk sebagai pemindahan, di bawah halaman yang Anda pilih, beserta relasi dan filenya. Untuk memulihkan satu keseluruhan sebagai ruang kerja tersendiri, buat ruang kerja baru.",
+    "intoWorkspace": "Bawa masuk",
+    "moveTitle": "Bawa masuk file Leafen",
+    "moveRefused": "Tidak dapat membaca file Leafen. Ekspor ulang dari Leafen lalu coba sekali lagi.",
+    "moveRefusedWhy": "Tidak dapat membaca file Leafen — {{detail}}. Ekspor ulang dari Leafen lalu coba sekali lagi.",
+    "moveEarlierFailed": "Tidak dapat memuat yang diimpor dari file Leafen sebelumnya",
+    "newWorkspace": "Buat ruang kerja baru",
+    "sourceName": "File Leafen",
+    "moveScanFailed": "Pembacaan file Leafen berhenti. Ekspor ulang dari Leafen lalu coba sekali lagi.",
+    "moveFileFailed": "File di dalam file Leafen tidak dapat disalin. Coba lagi; jika terus gagal, ekspor ulang dari Leafen lalu bawa masuk.",
+    "moveAgain": "Untuk mengimpor lagi, ekspor ulang halaman yang sama dari Leafen dan pilih file itu di kartu Leafen pada Impor."
   },
   "csvWindow": {
     "location": "Impor lokasi",
@@ -380,7 +389,8 @@
     "dayOrderMixed": "Di “{{column}}”, sebagian tanggal ditulis hari dulu dan sebagian bulan dulu. Setiap tanggal dibaca dengan cara yang sesuai, dan yang cocok untuk keduanya dibaca dengan urutan {{order}}.",
     "dayFirst": "hari/bulan",
     "monthFirst": "bulan/hari",
-    "dayOrderHint": "Format tanggal Hari/Bulan/Tahun atau Bulan/Hari/Tahun membacanya dengan urutan tersebut."
+    "dayOrderHint": "Format tanggal Hari/Bulan/Tahun atau Bulan/Hari/Tahun membacanya dengan urutan tersebut.",
+    "numbersUnread_other": "{{count}} sel di “{{column}}” tidak terbaca sebagai angka, jadi akan dibiarkan kosong."
   },
   "tabs": {
     "browse": "Temukan",
@@ -690,7 +700,7 @@
     "bundleRefusedWhy": "Tidak dapat mengimpor bundel — {{detail}}. Perbaiki di aplikasi lalu buat lagi.",
     "chooseRoot": "Pilih halaman teratas yang akan dipindahkan",
     "again": "Mengimpor lagi dari bundel baru",
-    "againLead": "Menjalankan kembali rencana terakhir: yang baru akan masuk, yang berubah di alat akan diperbarui, dan yang Anda ubah di Leafen tetap dipertahankan.",
+    "againLead": "Menjalankan rencana terakhir lagi: yang baru akan masuk, yang berubah di {{name}} diperbarui, dan yang Anda ubah di ruang kerja ini tetap dipertahankan.",
     "earlier": "Anda pernah memindahkan konten dari alat ini ke ruang kerja ini. Memindahkan konten yang sama lagi akan melanjutkan impor tersebut; konten lainnya dipindahkan secara terpisah.",
     "earlierFailed": "Tidak dapat memuat apa yang sebelumnya dipindahkan dari alat ini",
     "staging": {

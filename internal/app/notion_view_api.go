@@ -266,24 +266,8 @@ func notionViewFilterScopeFor(app core.App, location notionViewLocation) (notion
 	if scope.ids, err = loadNotionPropertyIDs(app, location.DataSourceID); err != nil {
 		return notionViewFilterScope{}, err
 	}
-	// A person is named with or without the ID's dashes, as Notion's filter
-	// takes them; a bot (notion_people_value_bots.go) and an invitee
-	// (people_value_invitees.go) by their own IDs, as a people value keeps them.
-	scope.userToNative = func(publicID string) (string, bool) {
-		publicID, _ = normalizeNotionUUIDRequest(publicID)
-		if notionBotUserIDShape(publicID) || peopleValueInviteeIDShape(publicID) {
-			return publicID, true
-		}
-		id, err := resolveNotionCompatibleUserID(publicID)
-		return id, err == nil
-	}
-	scope.userToPublic = func(nativeID string) string {
-		if notionBotUserIDShape(nativeID) || peopleValueInviteeIDShape(nativeID) {
-			return nativeID
-		}
-		id, _ := notionCompatibleUserID(nativeID)
-		return id
-	}
+	// A person is named as the API names them elsewhere (notion_public_kept_person_ids.go).
+	scope.userToNative, scope.userToPublic = notionFilterPersonInternalID, notionFilterPersonPublicID
 	scope.rowToNative = func(publicID string) (string, bool) {
 		identity, err := resolveNotionObjectIdentity(app, notionObjectIdentityRowPage, publicID)
 		return identity.InternalID, err == nil && identity.Workspace == location.WorkspaceID

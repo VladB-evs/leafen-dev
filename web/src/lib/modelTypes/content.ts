@@ -114,6 +114,11 @@ export interface TextSpan {
   suggestion?: "insert" | "delete" | "format";
   suggestionId?: string;
   suggestionBefore?: string;
+  /**
+   * Words suggested away that other open suggestions, replacements typed
+   * over them, suggest away too: their thread ids, space-separated.
+   */
+  suggestionAlso?: string;
   /** A published page's mention of a page or database the visitor cannot open. */
   unavailable?: boolean;
   /** A published page's page mention: the icon of the page it names, as the visitor reads it. */
@@ -153,7 +158,7 @@ function everyTextSpanField<const T extends readonly TextSpanField[]>(
 export const TEXT_SPAN_FIELDS = everyTextSpanField([
   "bold", "italic", "underline", "strikethrough", "code", "color", "background", "link", "commentId", "mention", "pageId",
   "blockId", "databaseId", "customEmojiId", "date", "dateStartUnset", "dateEnd", "dateTimeZone", "dateReminder", "dateFormat", "dateTimeFormat", "userId",
-  "iconUrl", "provider", "description", "imageUrl", "equation", "emptyPiece", "template", "automation", "automationType", "suggestion", "suggestionId", "suggestionBefore", "unavailable",
+  "iconUrl", "provider", "description", "imageUrl", "equation", "emptyPiece", "template", "automation", "automationType", "suggestion", "suggestionId", "suggestionBefore", "suggestionAlso", "unavailable",
   "mentionIcon", "mentionIconType", "mentionHasContent", "mentionPageId", "mentionPageKind", "mentionViewBlock", "mentionSourceTitles",
   "customEmojiPublic",
 ]);

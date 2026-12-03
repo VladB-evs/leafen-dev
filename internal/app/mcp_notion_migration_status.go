@@ -23,8 +23,8 @@ type leafenMCPNotionMigrationStatusOutput struct {
 	// the desktop app a leafen: link to its window (person_links.go).
 	Link      string `json:"link,omitempty"`
 	PagesLink string `json:"pages_link,omitempty"`
-	// The line for the person as the stage starts, with link's address in it
-	// (notion_migration_stage_lines.go).
+	// Where the move is now, in the person's words with link's address in it,
+	// for when they ask (notion_migration_stage_lines.go).
 	StageLine  string `json:"stage_line,omitempty"`
 	ReportLink string `json:"report_link,omitempty"`
 	// The migration and its run's import, short unless the call asks for
@@ -129,7 +129,11 @@ func leafenMCPNotionMigrationStatusOf(
 	app core.App, authority mcpAuthority, migration notionMigration, listing mcpAnswerListing, detail, steps bool,
 ) leafenMCPNotionMigrationStatusOutput {
 	ownerID := authority.owner()
-	language, _ := serverTextLanguage(app, ownerID, nil) // dropped read: words only; unread, they take the default language
+	// The person's language, and Korean or English for the server's words
+	// (serverTextLanguage): the stage's line goes by the first
+	// (notion_migration_person_lines.go).
+	person := personLanguageCode(app, ownerID, nil)
+	language := textLanguageOfCode(person)
 	output := leafenMCPNotionMigrationStatusOutput{Migration: notionMigrationStatusFieldsIn(notionMigrationAnswered(migration), detail, language)}
 	var left []leafenMCPNotionFormatLeft
 	var job *notionImportJob
@@ -161,11 +165,14 @@ func leafenMCPNotionMigrationStatusOf(
 			app, authority, migration, *job, detail || !notionMigrationStageGoes(output.Stage))
 	}
 	output.Next = notionMigrationNamesLink(notionMigrationFlowNext(app, ownerID, migration, job, steps), output.Link)
+	// While the run goes, a short answer's stage_line says where the move is
+	// without the time left, which the import window and the stage notices
+	// say (notionImportGoingFields); detail gives it.
 	minutes := 0
-	if job != nil && job.Progress != nil {
+	if job != nil && job.Progress != nil && (detail || !notionMigrationStageGoes(output.Stage)) {
 		minutes = job.Progress.MinutesLeft
 	}
-	output.StageLine = notionMigrationStageLineIn(language, migration, job, output.Link, minutes)
+	output.StageLine = notionMigrationStageLineIn(person, migration, job, output.Link, minutes)
 	if migration.RunState == notionMigrationRunDone {
 		text := notionImportNotWholeText(language, migration.Source)
 		output.CheckGroups = notionMigrationReportGroupsSaid(notionMigrationVerifyGroups(migration.RunReport.Verify, language, migration.Source, text))

@@ -223,6 +223,7 @@ func updateScheduledBackup(event *core.RequestEvent) error {
 	}
 	wanted := storedScheduledBackup{Target: input.Target, Folder: input.Folder, WebDAVURL: input.WebDAVURL,
 		S3Endpoint: input.S3Endpoint, S3Bucket: input.S3Bucket}
+	// What can't be saved is named, with what it takes (scheduled_backup_input_check.go).
 	if input.IntervalHours < 1 || input.IntervalHours > maxScheduledBackupIntervalHours ||
 		input.Keep < 1 || input.Keep > maxScheduledBackupKeep || len(input.Folder) > maxScheduledBackupFolderLength ||
 		(input.Target != scheduledBackupTargetFolder && input.Target != scheduledBackupTargetWebDAV &&
@@ -235,7 +236,7 @@ func updateScheduledBackup(event *core.RequestEvent) error {
 		len(input.WebDAVPassword) > maxScheduledBackupPasswordLength || (input.WebDAVPassword != "" && input.ClearWebDAVPassword) ||
 		(input.Enabled && !wanted.targetSet()) || (input.Password != "" && input.ClearPassword) ||
 		len(input.Password) > maxScheduledBackupPasswordLength {
-		return apiError(event, http.StatusBadRequest, errorCodeScheduledBackupInputInvalid, "The backup schedule is not valid.")
+		return refuseScheduledBackupInput(event, input, wanted)
 	}
 	// A password given here wraps the backups' key as the protection's own
 	// route does (scheduled_backup_protection_settings.go).
@@ -362,7 +363,10 @@ func runScheduledBackupNow(event *core.RequestEvent) error {
 	if !current.Enabled || !current.targetSet() {
 		return apiError(event, http.StatusConflict, errorCodeScheduledBackupInputInvalid, "Turn on backups first.")
 	}
-	if running := runningBackupProgress(event.App, backupProgressStoreKey).snapshot(); running != nil && running.Kind == backupProgressKindBackup {
+	running := runningBackupProgress(event.App, backupProgressStoreKey).snapshot()
+	if running != nil && running.Kind == backupProgressKindBackup {
+		// Nothing more started: the audit log keeps no backup run by hand.
+		administratorRequestChangedNothing(event)
 		return event.JSON(http.StatusOK, administratorScheduledBackupResult{Schedule: projectScheduledBackupWithRestore(event.App, current),
 			AlreadyRunning: true})
 	}
@@ -372,7 +376,11 @@ func runScheduledBackupNow(event *core.RequestEvent) error {
 	}
 	notifyScheduledBackupRunner(event.App)
 	current.RunRequested = true
-	return event.JSON(http.StatusAccepted, administratorScheduledBackupResult{Schedule: projectScheduledBackupWithRestore(event.App, current)})
+	// Asked for, it starts — after a restore under way, which it waits for:
+	// the answer says which, as turning backups on does (2026-12-02: it said
+	// backupStarted false, and a backup was made at once).
+	return event.JSON(http.StatusAccepted, administratorScheduledBackupResult{Schedule: projectScheduledBackupWithRestore(event.App, current),
+		BackupStarted: running == nil})
 }
 
 func projectScheduledBackup(stored storedScheduledBackup) administratorScheduledBackup {

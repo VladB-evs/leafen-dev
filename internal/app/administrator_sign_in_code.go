@@ -32,6 +32,9 @@ const (
 	administratorSignInCodeStoreKey = "leafen.administratorSignInCode"
 	administratorSignInCodePath     = apiRoot + "/auth/administrator-code"
 	accountAuditDeviceCodeServerLog = "device-code-server-log"
+	// administratorCodeAskedReason names, on a login line, a login page's ask
+	// that made the code.
+	administratorCodeAskedReason = "administrator_code_asked"
 )
 
 type administratorSignInCode struct {
@@ -93,9 +96,16 @@ func (a *ygoRoomAuthorization) personOnline(userID string) bool {
 // still away, or "" with none; asked to show one, it makes a new code and
 // prints it where none is live. A code is live until used or out of time.
 func (shown *administratorSignInCode) current(app core.App, show bool) (string, int64, error) {
+	code, expiresAt, _, err := shown.currentMade(app, show)
+	return code, expiresAt, err
+}
+
+// currentMade is current, also naming the administrator a code it made
+// just now is for; "" when it made none.
+func (shown *administratorSignInCode) currentMade(app core.App, show bool) (string, int64, string, error) {
 	ownerID, err := administratorAway(app)
 	if err != nil || ownerID == "" {
-		return "", 0, err
+		return "", 0, "", err
 	}
 	shown.mu.Lock()
 	defer shown.mu.Unlock()
@@ -104,34 +114,34 @@ func (shown *administratorSignInCode) current(app core.App, show bool) (string, 
 		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_account_device_codes}}
 			WHERE [[id]] = {:id} AND [[used_at]] = 0 AND [[expires_at]] > {:now}`).
 			Bind(dbx.Params{"id": shown.id, "now": time.Now().UTC().UnixMilli()}).Row(&live); err != nil {
-			return "", 0, err
+			return "", 0, "", err
 		}
 		if live == 1 {
-			return shown.code, shown.expiresAt, nil
+			return shown.code, shown.expiresAt, "", nil
 		}
 	}
 	shown.id, shown.ownerID, shown.code, shown.expiresAt = "", "", "", 0
 	if !show {
-		return "", 0, nil
+		return "", 0, "", nil
 	}
 	user, err := app.FindRecordById("users", ownerID)
 	if err != nil {
-		return "", 0, err
+		return "", 0, "", err
 	}
 	issued, err := issueServerOwnDeviceCode(app, ownerID, accountAuditDeviceCodeServerLog)
 	if errors.Is(err, errSAMLRequired) || errors.Is(err, errDeviceSignInRestricted) || errors.Is(err, errDeviceOwnerAccountClosed) ||
 		errors.Is(err, sql.ErrNoRows) {
-		return "", 0, nil
+		return "", 0, "", nil
 	}
 	if err != nil {
-		return "", 0, err
+		return "", 0, "", err
 	}
 	shown.id, shown.ownerID, shown.code, shown.expiresAt = issued.ID, ownerID, issued.Code, issued.ExpiresAt
 	// Standard output, as the setup link: the console and the container's log, not the server's stored log.
 	fmt.Printf("\nNo administrator of this Leafen has it open on a device now. A one-time code logs one device in to %s, "+
 		"for ten minutes, once: %s\nOn the login page, choose \"Log in with a code\" and type it. `leafen setup status` shows it too.\n",
 		accountLabel(user), issued.Code)
-	return issued.Code, issued.ExpiresAt, nil
+	return issued.Code, issued.ExpiresAt, ownerID, nil
 }
 
 func registerAdministratorSignInCodeRoute(event *core.ServeEvent) {
@@ -159,9 +169,22 @@ func askAdministratorSignInCode(event *core.RequestEvent) error {
 		state.asks.byAddress.refund(address)
 		return deviceCodeAPIError(event, errDeviceCodeLimited)
 	}
-	code, _, err := state.current(event.App, true)
+	code, _, madeFor, err := state.currentMade(event.App, true)
 	if err != nil {
 		event.App.Logger().Warn("leafen administrator sign-in code not shown", "error", err)
+	}
+	// A code made at a login page's ask goes in the administrator's login
+	// history and the server audit log with the address and browser that
+	// asked: any signed-out login page on the server's network asks, so the
+	// code's line alone read as the administrator's own doing.
+	if madeFor != "" {
+		if _, auditErr := recordAuthAttempt(event.App, authAuditAttempt{
+			OwnerID: madeFor, Method: authAuditMethodDeviceCode, Phase: authAuditPhaseRequest,
+			Outcome: authAuditOutcomeSuccess, ReasonCode: administratorCodeAskedReason,
+			Metadata: browserSessionMetadataFromEvent(event),
+		}); auditErr != nil {
+			event.App.Logger().Warn("leafen administrator sign-in code ask not recorded", "error", auditErr)
+		}
 	}
 	return event.JSON(http.StatusOK, map[string]bool{"shown": code != ""})
 }

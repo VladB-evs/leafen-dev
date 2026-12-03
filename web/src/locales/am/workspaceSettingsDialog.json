@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "ተጠቃሚ በአንድ መሣሪያ ላይ ወጥቷል",
   "auditLoginAttempt": "የመግቢያ ሙከራ",
   "auditSettingsUpdate": "የቅንብሮች ለውጥ",
+  "auditSwitcherListsUpdate": "የሌሎች ሰርቨሮች የመለያ ዝርዝሮች ማብራት ወይም ማጥፋት",
+  "auditStandbyTakeover": "የመጠባበቂያ ሰርቨር እንደ ዋና ሰርቨር ተረክቧል",
+  "auditAdministratorAgentConnection": "ኤጀንት በአስተዳዳሪ መብቶች ተገናኝቷል",
+  "auditAdministratorChange": "የሰርቨር ለውጥ",
+  "auditChangeOutsideAccess": "የውጭ መዳረሻ ተቀይሯል",
+  "auditChangeApps": "የመተግበሪያ ፖሊሲ ወይም አንድ መተግበሪያ ተቀይሯል",
+  "auditChangeReplication": "ቀጣይ ማባዛት ተቀይሯል",
+  "auditChangeStandbyCode": "የመጠባበቂያ አገልጋይ ግንኙነት ኮድ ተፈጠረ",
+  "auditChangeStandbyPaired": "የመጠባበቂያ አገልጋይ ተጨምሯል",
+  "auditChangeStandbyUnpaired": "የመጠባበቂያ አገልጋይ ተወግዷል",
+  "auditChangeStandbyAuto": "ራስ-ሰር መተካት ተቀይሯል",
+  "auditChangeStandbyTakeoverByHand": "የመጠባበቂያ አገልጋይ በእጅ ዋና ሆነ",
+  "auditChangeBackupRun": "ምትኬ በእጅ ተከናወነ",
+  "auditChangeBackupProtection": "የምትኬ ጥበቃ ተቀይሯል",
+  "auditChangeRestore": "ከምትኬ ተመልሷል",
+  "auditChangeWorkspaceContent": "የስራ ቦታ ይዘት በአስተዳዳሪ ተቀይሯል",
   "auditSignupPolicyRef": "የምዝገባ ፖሊሲ {{policy}}",
   "changePassphrase": "የይለፍ ሐረግ ይቀይሩ",
   "changePasswordButton": "የይለፍ ቃል ይቀይሩ",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "የኦዲት መዝገቡን መጫን አልተቻለም",
   "errLoadMembers": "አባላትን መጫን አልተቻለም",
   "errLoadOrganization": "ድርጅቱን መጫን አልተቻለም",
+  "errChangeOrganization": "የድርጅቱን ቅንብሮች መቀየር አልተቻለም",
   "errLoadStorageReport": "የማከማቻ ሪፖርቱን መጫን አልተቻለም",
   "errLoadWorkspaces": "የስራ ቦታዎቹን መጫን አልተቻለም",
   "errRevokeMcpConnection": "የMCP ግንኙነትን መሻር አልተቻለም",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "የመልሶ ማግኛ ኮዶችን ያስተዳድሩ",
   "manualKeyLabel": "የእጅ ማስገቢያ ቁልፍ",
   "manualTokenCreated": "ቁልፍ ተፈጥሯል። በገንቢ መሳሪያዎች → MCP ቶከኖች ውስጥ እንደገና ማየት ይችላሉ።",
-  "manualTokensDesc": "በእጅ የተሠሩ ቁልፎች፣ እያንዳንዱ የMCP ቶከን ነው፦ OAuth ለሌለው ፕሮግራም፣ ወይም ኤጀንትን በአንድ የሥራ ቦታና በገጹ ላይ በተመረጡት መሣሪያዎችና ገጾች ለመገደብ።",
+  "manualTokensDesc": "በእጅ የሚሠሩ ቁልፎች፣ እያንዳንዱ የMCP ቶከን ነው፦ OAuth ለሌለው ፕሮግራም፣ ወይም ኤጀንትን በአንድ የስራ ቦታ እና በገጹ ላይ በተመረጡት መሳሪያዎችና ገጾች ለመገደብ። የሚፈጥሩት ቁልፍ ከላይ ባለው “የተገናኙ ኤጀንቶች” ውስጥ ይዘረዘራል፤ በ“…” ምናሌው ውስጥ “ገጹን ክፈት” ወደዚያ ይመራል።",
   "manualTokensTitle": "የራስዎ ቁልፎች",
   "mcpServerUrlDesc": "ይህን አድራሻ እንደ ChatGPT፣ Claude፣ Cursor ባሉ የMCP ደንበኞች ውስጥ ያክሉ። መደበኛውን መግቢያ (OAuth) በራሱ የሚከፍት ደንበኛ በአሳሹ ላይ የLeafen መግቢያና ፈቃድዎን ይጠይቃል።",
   "mcpServerUrlTitle": "MCP አገልጋይ URL",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "የድርጅቱ ባለቤት ወይም የአይቲ አስተዳዳሪ ብቻ እነዚህን ቅንብሮች መለወጥ ይችላሉ።",
   "orgUsageTitle": "የድርጅት አጠቃቀም",
   "organizationAdminTitle": "የድርጅት አስተዳዳሪ",
+  "organizationNameField": "የድርጅት ስም",
+  "organizationNameHint": "የድርጅቱ ሰዎች፣ መተግበሪያዎች እና የኦዲት መዝገብ የሚያነቡት ስም። መጀመሪያ የባለቤቱ ስም ይሆናል።",
+  "organizationNameOwnerOnly": "የድርጅቱን ስም የሚቀይረው የድርጅቱ ባለቤት ብቻ ነው።",
+  "organizationNameLeave": "የተየቡትን የድርጅት ስም ማስቀመጥ ይፈልጋሉ?",
+  "organizationYourRole": "ሚናዎ",
   "organizationFallback": "ድርጅት",
   "ownerTransferFailed": "የሥራ ቦታ ባለቤትነትን ማስተላለፍ አልተቻለም",
   "passphraseChangedNotice": "የአካባቢ መቆለፊያ የይለፍ ሐረግ ተቀይሯል",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "ለመፈለግ ተይብ…",
   "searchWorkspacesPlaceholder": "የስራ ቦታዎችን ፈልግ",
   "serverAuditTitle": "የአገልጋይ ኦዲት መዝገብ",
+  "serverAuditOrganizationPointer": "የስራ ቦታ አባልነትና የባለቤትነት ለውጦች በድርጅቱ የኦዲት መዝገብ ውስጥ ናቸው",
+  "serverAuditOrganizationReaders": "የድርጅቱ ባለቤትና የተገዢነት አስተዳዳሪዎቹ ያነቡታል፣ እንዲሁም የእያንዳንዱ የስራ ቦታ ባለቤት የዚያን የስራ ቦታ መዝገቦች እዚያ ያነባል።",
+  "serverAuditOrganizationOpen": "የድርጅቱን የኦዲት መዝገብ ክፈቱ",
   "serverWorkspacesTitle": "የአገልጋይ የስራ ቦታዎች",
   "serverWorkspacesSubtitle": "በዚህ አገልጋይ ላይ ያሉት ሁሉም የስራ ቦታዎች።",
   "setupInProgress": "ማዋቀር በሂደት ላይ",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "የስሱ ቃላት ፍተሻ",
   "enterpriseBlock": "ተመሳሳይ ይዘት እንዳይቀመጥ አግድ",
   "enterpriseSensitiveTerms": "ስሱ ቃላት",
-  "enterpriseSensitiveTermsHelp": "በየመስመሩ አንድ",
+  "enterpriseSensitiveTermsHelp": "በእያንዳንዱ መስመር አንድ። እያንዳንዱ እንደተጻፈው ይገኛል፣ የፊደል ልዩነት ሳይቆጠር፤ እንደ መደበኛ አገላለጽ ያሉ ንድፎች አይነበቡም።",
   "enterprise_blockPublicSharing": "ይፋዊ የድር መጋራትን አግድ",
   "enterprise_blockExternalSharing": "የውጭ መጋራትን አግድ",
   "enterprise_blockFileDownloads": "የፋይል ማውረድን አግድ",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "የማስረጃ ወደ ውጭ መላክ ይፍጠሩ",
   "enterpriseDiscoveryExported_one": "{{count}} የፍለጋ ንጥል ተልኳል",
   "enterpriseDiscoveryExported_other": "{{count}} የፍለጋ ንጥሎች ተልከዋል",
+  "enterpriseDiscoveryVersions": "የእያንዳንዱ ገጽ የቀድሞ አጻጻፍ ከስሪት ታሪኩ ጋር፣ መቼና በማን እንደተጻፈ ጭምር ይካተታል።",
+  "enterpriseDiscoveryEmpty": "ከፍለጋው ጋር የሚዛመድ ምንም ስላልነበረ ፋይል አልተቀመጠም።",
   "enterpriseLegalTitle": "ሕጋዊ ማቆያዎች",
   "enterpriseHoldStatusReleased": "ተለቋል",
   "enterpriseHoldScopeOtherWorkspace": "አንድ የስራ ቦታ",
@@ -491,6 +518,7 @@
   "enterprisePages": "የተመረጡ ገጾች",
   "enterpriseScopeSearch": "በስም ፈልግ",
   "enterpriseScopeNone": "ውጤት የለም",
+  "enterpriseScopePagesElsewhere": "የዚህ ድርጅት ገጾች ከድርጅቱ የስራ ቦታዎች አንዱ ክፍት ሆኖ ሳለ እዚህ ይታያሉ።",
   "enterpriseScopePeopleLoadFailed": "ሰዎችን መጫን አልተቻለም።",
   "enterpriseScopeRemove": "{{name}}ን አስወግድ",
   "enterpriseCreateHold": "ህጋዊ ማቆያ ይፍጠሩ",
@@ -590,9 +618,14 @@
     "outHelp": "በሚቀበለው አገልጋይ ላይ አዲስ የስራ ቦታ ፈጥረው በ“ከሌላ አገልጋይ ማዛወር” ይጀምሩት፤ ኮድ ያገኛሉ። ከዚያ ኮዱን እዚህ ይለጥፉ። ያ አገልጋይ ይህ ስሪት ወይም ከዚያ አዲስ ስሪት ሊኖረው ይገባል።",
     "codeLabel": "የሌላው አገልጋይ ኮድ",
     "check": "ኮዱን ያረጋግጡ",
-    "pairsHelp": "እዚህ ያለውን እያንዳንዱን ሰው በ{{address}} ላይ ካለ መለያ ጋር ያዛምዱ። የጻፉትና አስተያየቶቻቸው ወደዚያ መለያ ይተላለፋሉ። ያልተዛመደ ማንኛውም ሰው በስም ብቻ ይቆያል፣ በኋላም በቅንብሮች → ሰዎች → የገቡ ሰዎች ውስጥ ሊዛመድ ይችላል።",
+    "pairsHelp": "እዚህ ያለውን ሰው ሁሉ በ{{address}} ላይ ካለ መለያ ጋር ያገናኙ። ከዚያ ጽሑፋቸው፣ አስተያየቶቻቸውና የግል ገጾቻቸው ወደዚያ መለያ ይተላለፋሉ። ያልተገናኘ ማንኛውም ሰው በስም ይቆያል፣ በኋላም በቅንብሮች → ሰዎች → የገቡ ሰዎች ውስጥ ማገናኘት ይቻላል።",
     "notPaired": "ያልተገናኘ",
-    "stays": "ከማዛወር መጀመሪያ ጀምሮ እዚህ ማንም ይህን የስራ ቦታ መለወጥ አይችልም። ሌላ ሰው ብቻ ማንበብ የሚችላቸው ገጾች እዚህ ይቆያሉ።",
+    "stays": "ከማዛወሩ መጀመሪያ ጀምሮ ማንም እዚህ ይህን የስራ ቦታ መቀየር አይችልም።",
+    "goPages_one": "እርስዎ ማይከፍቱት {{pages}} የግል ገጽ በአዲሱ አገልጋይ ላይ ወደሚገኘው የባለቤቱ መለያ ይተላለፋል፦ {{people}}።",
+    "goPages_other": "እርስዎ ማይከፍቱአቸው {{pages}} የግል ገጾች በአዲሱ አገልጋይ ላይ ወደሚገኙት የባለቤቶቻቸው መለያዎች ይተላለፋሉ፦ {{people}}።",
+    "staysPages_one": "ያልተገናኘ ሰው {{pages}} የግል ገጽ እዚህ ይቆያል፣ እሱም አሁንም ሊከፍተው ይችላል፦ {{people}}።",
+    "staysPages_other": "ያልተገናኙ ሰዎች {{pages}} የግል ገጾች እዚህ ይቆያሉ፣ እነሱም አሁንም ሊከፍቱአቸው ይችላሉ፦ {{people}}።",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "የስራ ቦታውን ያንቀሳቅሱ",
     "cancel": "ይቅር",
     "failed": "ማዛወሩ ቆመ፤ የስራ ቦታው እንደበፊቱ ለውጦችን እንደገና ይቀበላል። እንደገና ለመሞከር ተመሳሳዩን ኮድ እንደገና ይለጥፉ። ካልተቀበለው፣ በሌላው አገልጋይ ላይ አዲስ ኮድ ይፍጠሩ።",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} እያስገባው ነው…"
     },
     "moved": "ይህ የስራ ቦታ ወደ {{address}} ተዛውሯል። እዚህ ከእንግዲህ ለውጦችን አይቀበልም።",
-    "pagesLeft": "ሌሎች ሰዎች ብቻ ማንበብ የሚችሏቸው ገጾች አልተዛወሩም፤ እዚህ ይቆያሉ።",
+    "pagesLeft": "ያልተገናኙ ሰዎች የግል ገጾች አልተዛወሩም፣ እዚህ ይቆያሉ።",
     "notCarried": "በዚያ ካለ መለያ ጋር የተገናኙ ሰዎች አባልነታቸውንና የገጽ ማጋራታቸውን ይይዛሉ። ሌሎቹ እዚያ ለመጋበዝ ተዘርዝረዋል፤ ይፋዊ አገናኞችና ጣቢያዎች ግን ተጥፈው ይደርሳሉ፤ በአዲሱ አድራሻ እንደገና ማብራት ይችላሉ።",
     "movedPeopleTitle_one": "{{count}} ሰው እዚህ ካለ መለያ ጋር አልተዛመደም",
     "movedPeopleTitle_other": "{{count}} ሰዎች እዚህ ካለ መለያ ጋር አልተዛመዱም",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "እስካሁን ምንም ግንኙነት የለም",
   "connectionAddedBy": "በ{{name}} በ{{date}} ተጨምሯል",
   "connectionUnknownPerson": "ያልታወቀ",
-  "connectionAllPages": "ሁሉም ገጾች",
+  "connectionNoPages": "የገጽ መዳረሻ የለም",
   "connectionSomePages_one": "{{count}} ገጽ",
   "connectionSomePages_other": "{{count}} ገጾች",
   "connectionInstalled": "ተጭኗል",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "አንድ ተጨማሪ ፓስኪ ማከል ይችላሉ (እስከ {{limit}} ድረስ)።",
   "passkeyUnavailable": "ፓስኪዎች የሚሠሩት በhttps አድራሻ ላይ ብቻ ነው።",
   "passkeyUnavailableNoAddress": "ይህ ሰርቨር እስካሁን የራሱ አድራሻ የለውም፣ ስለዚህ ፓስኪዎችን ማስቀመጥ አይችልም። ቋሚ አድራሻ ሲኖረው ይሠራሉ።",
-  "passkeyUnavailableTemporaryAddress": "ይህ አድራሻ Leafen እንደገና በሚጀምርበት ጊዜ ሁሉ ይቀያየራል፣ ስለዚህ ፓስኪዎችን ማስቀመጥ አይችልም። ሰርቨሩ ቋሚ አድራሻ ሲኖረው ይሠራሉ።",
-  "passkeyUnavailableIPAddress": "የዚህ ሰርቨር አድራሻ እንደ 127.0.0.1 ያለ ቁጥር ነው፣ እሱም ፓስኪዎችን ማስቀመጥ አይችልም። በስም በተጠራ አድራሻ ይሠራሉ፦ localhost ወይም የhttps አድራሻ።",
+  "passkeyUnavailableTemporaryAddress": "የዚህ ሰርቨር ሕዝባዊ አድራሻ Leafen እንደገና በሚጀምር ቁጥር የሚቀየር ጊዜያዊ አድራሻ ነው፣ ስለዚህ ፓስኪዎችን ማስቀመጥ አይችልም። ሰርቨሩ ቋሚ አድራሻ ሲኖረው ይሰራሉ።",
+  "passkeyUnavailableIPAddress": "የዚህ ሰርቨር ሕዝባዊ አድራሻ እንደ 127.0.0.1 ያለ ቁጥር ነው፣ ፓስኪዎችን ማስቀመጥ አይችልም። ሕዝባዊ አድራሻው ስም ያለው ሲሆን ይሰራሉ፦ localhost ወይም https አድራሻ።",
   "passkeySSO": "ድርጅትዎ SSO ይፈልጋል። በSSO ይግቡ።",
   "passkeyDeviceUnsupported": "የሰርቨሩን ደህንነቱ የተጠበቀ ይፋዊ አድራሻ ፓስኪዎችን በሚደግፍ አሳሽ ውስጥ ይክፈቱ።",
   "continueWithPasskey": "በፓስኪ ይቀጥሉ",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "የማጋሪያ ደህንነት ቅንብሮችን ማስቀመጥ አልተቻለም።",
   "auditConnectionRequest": "በ{{connection}} በኩል ለውጥ",
   "auditKeyRequest": "በቁልፍ በኩል ለውጥ",
+  "auditThrough": "{{person}} በ{{connection}} በኩል",
+  "auditFormAudience": {
+    "none": "ተዘግቷል",
+    "workspace": "አገናኙ ያላቸው የስራ ቦታ አባላት",
+    "web": "አገናኙ ያለው ማንኛውም ሰው"
+  },
   "auditCallTarget": {
     "page": "ገጽ",
     "block": "ብሎክ",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "ግብዣ ይሰርዙ",
   "invitationCancelFailed": "ግብዣውን መሰረዝ አልተቻለም",
   "auditUnknownPerson": "ያልታወቀ ሰው",
+  "auditShareEveryone": "በ{{workspace}} ያሉ ሁሉም",
   "auditRoles": {
     "view": "ማየት ይችላል",
     "comment": "አስተያየት መስጠት ይችላል",
@@ -1451,6 +1491,7 @@
       "saml_signin": "የኩባንያ መለያ",
       "passkey_signin": "ፓስኬይ",
       "device_code": "የመግባት ኮድ",
+      "agent_sign_in": "በኤጀንት የተፈቀደ",
       "invitation_join": "በግብዣ መቀላቀል",
       "setup": "የአገልጋይ ማዋቀር",
       "other": "ሌላ መንገድ"
@@ -1465,7 +1506,8 @@
     },
     "reason": "ምክንያት: {{reason}}",
     "masked": "ሊከፈት የማይችል ነገር",
-    "by": "በ{{name}}"
+    "by": "በ{{name}}",
+    "administratorCodeAsked": "በሰርቨሩ አውታረ መረብ ላይ ያለ የመግቢያ ገጽ የአስተዳዳሪውን የአንድ ጊዜ ኮድ ጠይቋል"
   },
   "signInHistory": {
     "title": "የመግባት ታሪክ",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "የማስወጣት ክልሉ ትክክል አይደለም። ቀኖቹን እና ማጣሪያዎቹን ያረጋግጡ፣ ከዚያ እንደገና ወደ ውጭ ይላኩ።",
   "auditExportNotSaved": "የኦዲት መዝገብ ፋይሉን በዚህ መሣሪያ ላይ ማስቀመጥ አልተቻለም። እንደገና ወደ ውጭ ይላኩት።",
   "auditLoadFailed": "የኦዲት መዝገቡን መጫን አልተቻለም",
+  "auditWorkspaceScope": "የዚህ የስራ ቦታ መዝገቦች ብቻ። የድርጅቱ ባለቤትና የተገዢነት አስተዳዳሪዎቹ የተቀረውን የድርጅቱን የኦዲት መዝገብ ያነባሉ።",
   "auditLoading": "በመጫን ላይ…",
   "auditMore": "ተጨማሪ",
   "auditScopedView": "የቡድን ቦታ ወይም የገጽ ሙሉ ፈቃድ ያላቸው ሰዎች በአንድ ሰው ታሪክ ውስጥ ያ ሰው እዚያ ያደረገውን ሊያዩ ይችላሉ።",
@@ -1534,7 +1577,8 @@
       "member_role": "የአባል ሚና ተዘምኗል",
       "owner_transfer": "ባለቤትነት ተላልፏል",
       "admin_role_add": "የአስተዳዳሪ ሚና ተመድቧል",
-      "admin_role_remove": "የአስተዳዳሪ ሚና ተወግዷል"
+      "admin_role_remove": "የአስተዳዳሪ ሚና ተወግዷል",
+      "rename": "የድርጅት ስም ተቀየረ"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "የስራ ቦታ ባለቤትነት ተላልፏል"
+      "transfer": "የስራ ቦታ ባለቤትነት ተላልፏል",
+      "add": "የስራ ቦታ ባለቤት ተጨምሯል",
+      "remove": "የወርክስፔስ ባለቤት ወደ አባልነት ተቀየረ"
     },
     "workspace_guest": {
       "remove": "እንግዳ ተወግዷል"
@@ -1820,7 +1866,11 @@
         "record": "የኤጀንት ቻት ሥራ ተመዝግቧል"
       },
       "command": "ኤጀንት ትዕዛዝ አስፈጽሟል",
-      "approval": "የኤጀንት ማጽደቅ ምላሽ ተሰጥቷል"
+      "approval": "የኤጀንት ማጽደቅ ምላሽ ተሰጥቷል",
+      "connection": {
+        "request_allowed": "የኤጀንት ግንኙነት ተፈቅዷል",
+        "request_declined": "የኤጀንት ግንኙነት ውድቅ ተደርጓል"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "የንብረት መዳረሻ ተቀይሯል"
+      },
+      "form": {
+        "audience_changed": "የቅጽ መዳረሻ ተቀይሯል"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} ቀናት ቀርተዋል",
   "nameInviteFailed": "በስም የተላከውን ግብዣ ማስተናገድ አልተቻለም።",
   "signInPolicyTitle": "መግባት",
-  "signInPolicyDescription": "አባላት በተመዘገቡባቸው መሣሪያዎች ይገባሉ፤ ተጨማሪ መሣሪያዎችንም በQR ኮድ ወይም በኮድ ይጨምራሉ። በምትኩ የይለፍ ቃልና የሁለት ደረጃ ማረጋገጫ ካስፈለጉ፣ በኮድ የተጨመሩ መሣሪያዎች ይወጣሉ፤ ባለቤቶችና እንግዶች አይጎዱም። ነጠላ መግባት (SSO) ብቻ እንዲሆን ከፈለጉ፣ በSAML SSO ስር ይጠይቁት።",
+  "signInPolicyDescription": "አባላት በተመዘገቡ መሣሪያዎቻቸው ይገባሉ፣ ተጨማሪ መሣሪያዎችንም በQR ኮድ ወይም በኮድ ይጨምራሉ። በምትኩ የይለፍ ቃልና ባለሁለት ደረጃ ማረጋገጫ ከጠየቁ፣ ማንም ከመለያ አይወጣም፦ በኮድ የተጨመረ መሣሪያ ያለው ወይም ባለሁለት ደረጃ ማረጋገጫ የሌለው አባል የጎደለውን አሟልቶ ይቀጥላል። ባለቤቶችና እንግዶች አይጎዱም። ለነጠላ መግቢያ ብቻ ከሆነ፣ በSAML SSO ስር ይጠይቁት።",
   "signInPolicyPasswordTwoStep": "የይለፍ ቃል እና የሁለት-ደረጃ ማረጋገጫ መጠየቅ",
+  "signInPolicyMembersAhead_one": "ሲበራ፣ {{count}} አባል Leafenን በሚጠቀምበት ቀጣይ ጊዜ የይለፍ ቃል ወይም ባለሁለት ደረጃ ማረጋገጫ ያዘጋጃል።",
+  "signInPolicyMembersAhead_other": "ሲበራ፣ {{count}} አባላት Leafenን በሚጠቀሙበት ቀጣይ ጊዜ የይለፍ ቃል ወይም ባለሁለት ደረጃ ማረጋገጫ ያዘጋጃሉ።",
+  "signInPolicyMembersToSetUp_one": "{{count}} አባል አሁንም Leafenን በሚጠቀምበት ቀጣይ ጊዜ የይለፍ ቃል ወይም ባለሁለት ደረጃ ማረጋገጫ ያዘጋጃል።",
+  "signInPolicyMembersToSetUp_other": "{{count}} አባላት አሁንም Leafenን በሚጠቀሙበት ቀጣይ ጊዜ የይለፍ ቃል ወይም ባለሁለት ደረጃ ማረጋገጫ ያዘጋጃሉ።",
   "signInPolicyFailed": "የመግባት ቅንብሩን ማካሄድ አልተቻለም",
   "agents": {
     "meta": "እንደ Claude Code እና Codex ያሉ የAI ኤጀንቶችን ከLeafen ጋር ያገናኙ፤ በዚህ ያለውን ስራዎን እንዲያነቡና አስፈላጊውን እንዲያስቀምጡ።",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (ከDocker ኔትወርክ ባሻገር፤ እውነተኛው አድራሻ ተደብቋል)",
       "placeUnknown": "የማይታወቅ አድራሻ",
-      "effect": "በእርስዎ ስም ይሰራል፣ እና በLeafen ውስጥ ማድረግ የሚችሉትን ሁሉ በሁሉም የስራ ቦታዎችዎ ማድረግ ይችላል። በLeafen “{{screen}}” ውስጥ ግንኙነቱን እስኪያቋርጡ ድረስ ተገናኝቶ ይቆያል።",
+      "effect": "በእርስዎ ስም ይሰራል፣ በLeafen ውስጥ እርስዎ ማድረግ የሚችሉትን ሁሉ በሁሉም የስራ ቦታዎችዎ ማድረግ ይችላል። እርስዎ በLeafen “{{screen}}” ውስጥ ቀድመው ካላቋረጡት በስተቀር እስከ {{date}} ተገናኝቶ ይቆያል።",
       "own": "ይህን ግንኙነት በሌላ ኮምፒውተርዎ ላይ እርስዎ በራስዎ ከጀመሩት ብቻ ይፍቀዱት።"
     },
     "connectorHint": "በClaude (ማበጀት → አገናኞች → ጨምር → ብጁ አገናኝ ጨምር) ወይም በChatGPT (ፕላጊኖች → + → ብጁ MCP አገልጋይ ጨምር) በዚህ አድራሻ አገናኝ ይጨምሩ፣ ከዚያ Leafen ሲጠይቅ ይግቡ።",
@@ -1982,7 +2039,7 @@
     "copyText": "ጽሑፍ ይቅዱ",
     "pasteHint": "ጽሑፉን ይቅዱ እና እንደ Claude Code ወይም Codex ባለ ኤጀንት ውስጥ ይለጥፉ፤ ኤጀንቱ ራሱን ያገናኛል።",
     "keyLine": "ኤጀንት የሚያገኘው ቁልፍ፡ የራሴ ፈቃዶች · እስከ {{date}} (የውይይት መተግበሪያ አገናኞች በሚጠቀሙበት ጊዜ ራሳቸውን ያድሳሉ)",
-    "narrowLineGuest": "እዚህ እንግዳ ስለሆኑ፣ ኤጀንትዎ ከእርስዎ ጋር የተጋሩ ገጾችን ብቻ ያገኛል፣ እና እዚያ እርስዎ የሚችሉትን ያደርጋል። ግንኙነቱን ለማቋረጥ፣ ኤጀንቱን እንዲያቋርጥ ይጠይቁት።",
+    "narrowLineGuest": "እዚህ እንግዳ ስለሆኑ፣ ኤጀንትዎ የሚደርሰው እርስዎ ጋር የተጋሩ ገጾች ላይ ብቻ ነው፣ እዚያም እርስዎ የሚችሉትን ያደርጋል። ቅንብሮች → ባህሪያት → ኤጀንቶች በ“የተገናኙ ኤጀንቶች” ስር ይዘረዝረዋል፤ እዚያም ያቋርጡታል።",
     "narrowLine": "በነባሪ ኤጀንት እርስዎ የሚደርሱበትን ሁሉ ይደርሳል። ያነሰ ለመስጠት፣ በምትኩ MCP ቶከን ይፍጠሩ (ቅንብሮች → ባህሪያት → ኤጀንቶች → MCP አድራሻ እና ቁልፎች → ቁልፍ ይፍጠሩ)፦ አንድ የሥራ ቦታ ብቻ፣ በገጹ ላይ የመረጡት ገጾችና መሳሪያዎች ይኖሩታል።",
     "workspacesLegend": "የሚገናኙ የስራ ቦታዎች",
     "defaultWorkspaceLine": "ነባሪ የስራ ቦታ፦ ኤጀንቱ የስራ ቦታ ሳይጠቅስ የሚሰራበት",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "የኤጀንት ግንኙነት ገደብ ላይ ደርሰዋል (በሁሉም የሥራ ቦታዎች {{count}} ግንኙነት)። ሌላ ከመገናኘትዎ በፊት የማትጠቀሙበትን አንዱን ይቋረጡ።",
     "capacityFull_other": "የኤጀንት ግንኙነት ገደብ ላይ ደርሰዋል (በሁሉም የሥራ ቦታዎች {{count}} ግንኙነቶች)። ሌላ ከመገናኘትዎ በፊት የማትጠቀሙበትን አንዱን ይቋረጡ።",
     "move": "ወደ አዲስ አገልጋይ ማዛወር፦ ምትኬ ያዙ፣ በአዲሱ አገልጋይ ላይ ወደነበረበት ይመልሱ፣ ከዚያ ኤጀንቶችዎን እዚህ እንደገና ያገናኙ።",
-    "advanced": "የMCP አድራሻ እና ቁልፎች"
+    "advanced": "የMCP አድራሻ እና ቁልፎች",
+    "openPage": "ገጹን ይክፈቱ",
+    "openPageNewKey": "ቁልፉን እንደገና ይሰይሙ፣ የሚጠቀምባቸውን መሣሪያዎችና የሚደርስባቸውን ገጾች ይምረጡ፣ ቁልፉንም በኋላ እንደገና ይመልከቱ።"
   },
   "accountSubtitle": "መገለጫዎን፣ የመግቢያ መረጃዎን እና መሳሪያዎችዎን ያስተዳድሩ",
   "generalSubtitle": "የስራ ቦታዎን ስም፣ ጎራዎችን እና ሌሎች ነገሮችን ያስተዳድሩ",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "ለ{{count}} ተጨማሪ ደቂቃዎች ብቻ አንድ ጊዜ ይሰራል። ከማለቁ በፊት አዲስ ኮድ ይታያል። «ተከናውኗል» ይህን ኮድ እንዳይሰራ ያደርጋል።",
   "addDeviceQRAlt": "ሌላ መሣሪያ ላይ ለመግባት QR ኮድ",
   "addDeviceRetrying": "ኮድ መስራት አልተቻለም። አገልጋዩ ምላሽ ሲሰጥ በራሱ እዚህ ይታያል።",
+  "addDeviceAddressGone": "ይህ አድራሻ ከእንግዲህ Leafen ላይ አይደርስም፣ ስለዚህ እዚህ ኮድ ማዘጋጀት አይቻልም። አስተዳዳሪው የሚሰጥዎትን አዲስ አድራሻ ከላይ ባለው ሰሌዳ ያስገቡ፦ ይህ መሣሪያ እዚያ ከመለያ ገብቶ ይቀጥላል እና ኮዱን እዚያ ያዘጋጃል።",
   "addDeviceJoined": "አዲሱ መሣሪያ ገብቷል። በዚህ መሣሪያ ላይ መውጣት አዲሱን አያስወጣም። እሱን ለማስወጣት በቅንብሮች → መለያ → መሣሪያዎች ውስጥ ከጎኑ “ውጣ” የሚለውን ይምረጡ።",
   "openInBrowser": "በአሳሽ ይክፈቱ",
   "openInBrowserDesc": "የዚህን ኮምፒውተር Leafen በአሳሽዎ ውስጥ እዚህ ይከፍታል፤ በዚህ መለያ እንደ አዲስ መሣሪያ ገብቶ።",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "በዚህ የስራ ቦታ ውስጥ ከእርስዎ ጋር የተጋሩ ገጾች ሁሉ ከእንግዲህ ከእርስዎ ጋር አይጋሩም።",
   "memberLeaveManaged": "ድርጅትዎ በዚህ ሥራ ቦታ ውስጥ ማን እንደሚገኝ ያስተዳድራል። እርስዎን እንዲያስወግድ አስተዳዳሪን ይጠይቁ።",
   "memberLeaveAction": "አስወግድ",
-  "memberOwnerStays": "የሥራ ቦታ አንድ ባለቤት ብቻ ስላለው አሁን ሚናዎን መቀየር ወይም መውጣት አይችሉም።",
-  "memberOwnerStaysDetail": "መጀመሪያ ሌላ አባልን ባለቤት ያድርጉ። ከዚያ እርስዎ አባል ይሆናሉ።",
+  "memberOwnerStays": "የዚህ ወርክስፔስ ብቸኛ ባለቤት እርስዎ ነዎት፣ ስለዚህ ገና ሚናዎን መቀየር ወይም መውጣት አይችሉም።",
+  "memberOwnerStaysDetail": "መጀመሪያ ሌላ አባልን ባለቤት ያድርጉ፤ ከዚያ በኋላ አባል መሆን ወይም መውጣት ይችላሉ።",
   "memberOwnerStaysOk": "እሺ",
-  "memberOwnerConfirm": "{{name}}ን የሥራ ቦታ ባለቤት ማድረግ ይፈልጋሉ?",
-  "memberOwnerConfirmDetail": "የሥራ ቦታ አንድ ባለቤት ብቻ ስላለው እርስዎ አባል ይሆናሉ።",
   "memberRemoveConfirm": "{{name}}ን ከዚህ የስራ ቦታ አባልነት ማስወገድ ይፈልጋሉ?",
   "memberRemoveConfirmDetail": "የሥራ ቦታው ገጾች መዳረሻቸውን ያጣሉ። በቀጥታ የተጋሩላቸው ገጾች ግን እንደ እንግዳ መጋራታቸውን ይቀጥላሉ።",
   "tokenRevokeConfirm": "{{name}} የተባለውን ቶከን መሻር ይፈልጋሉ?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "አሁን ሻር",
       "revokeNowNote": "ማደስ የአሁኑን API ቶክን ወዲያውኑ ያቆማል። አዲሱን ቶክን እስኪጠቀም ድረስ የዚህ ግንኙነት API ጥያቄዎች በሙሉ ውድቅ ይደረጋሉ።",
       "tokenOnce": "ይህ ቶክን በድጋሚ ሊታይ አይችልም። እንዲታይ አድስ።",
+      "tokenExpires": "በ{{date}} ያበቃል፣ ምክንያቱም የዚህ የስራ ቦታ ድርጅት ለቁልፎች የህይወት ጊዜ ወስኗል። ከዚያ ለሌላ ጊዜ ያድሱት።",
       "capabilities": "ችሎታዎች",
       "capabilitiesDescription": "በዚህ ግንኙነት የAPI ቶከን የሚላክ ጥያቄ ምን ማድረግ እንደሚችል ይወስኑ",
       "contentGroup": "የይዘት ችሎታዎች",
@@ -2548,7 +2607,8 @@
         "subscribed": "የተመዘገቡ ክስተቶች",
         "subscribedNote": "እነዚህ ዓይነት ክስተቶች ወደ ዌብሁክ URL ይላካሉ።",
         "events": "የሚያዳምጧቸውን ክስተቶች ይምረጡ",
-        "allEvents": "ክስተቶች ({{count}})",
+        "allEvents_one": "ክስተት ({{count}})",
+        "allEvents_other": "ክስተቶች ({{count}})",
         "groupCount_one": "{{count}} ክስተት",
         "groupCount_other": "{{count}} ክስተቶች",
         "groupChosen_one": "{{chosen}}/{{count}} ክስተት",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} ተጨምሯል",
   "enterpriseSensitiveTermsNone": "የተጨመሩ ቃላት የሉም",
   "enterpriseSensitiveTermsEdit": "ስሱ ቃላትን አርትዕ",
-  "enterprise_blockPublicSharingDescription": "ገጾች ወደ ድረ-ገጽ ሊታተሙ አይችሉም።",
+  "enterpriseSensitiveTermsView": "ሚስጥራዊ ቃላትን ይመልከቱ",
+  "enterprise_blockPublicSharingDescription": "ገጾችና ቅጾች ወደ ድረ-ገጽ ሊታተሙ አይችሉም፤ የታተመውም ከመስመር ውጭ ይሆናል።",
   "enterprise_blockExternalSharingDescription": "ገጾች ከድርጅቱ ውጭ ካሉ ሰዎች ጋር ሊጋሩ አይችሉም።",
   "enterprise_blockFileDownloadsDescription": "በገጾች ላይ ያሉ ፋይሎች ሊወርዱ አይችሉም።",
   "enterprise_blockExportsDescription": "ገጾች እና የሥራ ቦታዎች ወደ ውጭ ሊላኩ አይችሉም።",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "ባለቤት የሆኑበትን የስራ ቦታ በመጀመሪያ ያስተላልፉ።",
   "organizationGroupsRow": "የድርጅት ቡድኖች",
   "organizationGroupsDescription": "በድርጅቱ ውስጥ ሰዎችን ያሰባስባል። የማንነት አቅራቢ በSCIM የሚልካቸው ቡድኖችም እዚህ ይታያሉ።",
+  "organizationGroupsSharing": "ገጾች የሚጋሩት ከእነዚህ ጋር ሳይሆን ከስራ ቦታው የራሱ ቡድኖች (በቅንብሮች → ሰዎች → ቡድኖች) ጋር ነው።",
   "organizationGroupScim": "የማንነት አቅራቢ ይህን ቡድን በSCIM ያስተዳድራል። ስሙን እና አባላቱን እዚያ ይቀይሩ።",
   "adminRoleColumn": "ሚና",
   "adminRoleHoldersColumn": "የሚይዙት",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "አዲስ መለያዎችን እዚህ ያክሉ",
   "enterpriseLinkedNewAccountsGone": "አዳዲስ መለያዎች የሚቀላቀሉበት የስራ ቦታ ተሰርዟል። ለመጀመሪያ ጊዜ የሚገቡ ሰዎች እስኪጋበዙ ድረስ ወደ የስራ ቦታ መግባት አይችሉም። አዳዲስ መለያዎች የሚቀላቀሉበትን የስራ ቦታ ከታች ባለው ሰንጠረዥ ይምረጡ።",
   "organizationSubtitle": "የድርጅቱን አባላት፣ ቡድኖች፣ የአስተዳዳሪ ሚናዎች እና የመረጃ ማቆያ ያስተዳድሩ",
+  "organizationWorkspaceAuditSubtitle": "በዚህ ወርክስፔስ ውስጥ ማን ምን እንደሠራ ከኦዲት መዝገቡ ይመልከቱ",
+  "organizationMembersSearchDescription": "የድርጅቱን ሰዎችና ሚናዎች ይመልከቱ፣ አቦዝኗቸው ወይም ከድርጅቱ አስወግዷቸው።",
   "auditSettingOn": "በርቷል",
   "auditSettingOff": "ጠፍቷል",
   "auditSettingChanged": "ተቀይሯል",

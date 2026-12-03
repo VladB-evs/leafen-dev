@@ -26,6 +26,14 @@
   "exported": "Export downloaded",
   "printing": "Print dialog opened",
   "failed": "Couldn’t export this page. Try again.",
+  "failure": {
+    "changed": "This page or a file in it changed while it was being exported. Try again.",
+    "storage": "The server couldn’t read a file of this page, so it wasn’t exported. Let your server’s administrator know.",
+    "busy": "The server was busy with other work, so the page wasn’t exported. Try again in a moment.",
+    "permission": "You don’t have access to export this page or a page inside it.",
+    "save": "The file was made, but this browser couldn’t save it. Check its free space and try again.",
+    "reference": "Error reference: {{reference}}"
+  },
   "linkOutside": "A linked database or relation on this page points to a database outside it, so this page can’t be exported as a Leafen archive on its own. Use Export workspace archive to take it with its source.",
   "turnedOff": "Exports are turned off by your organization or this page’s teamspace. Ask a workspace admin if you need one.",
   "includeDatabases": "Database views",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "You can export once you’re connected to the server again."
 }

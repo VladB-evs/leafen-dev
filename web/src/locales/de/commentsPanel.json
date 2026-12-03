@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Kommentar bearbeiten",
     "cancel": "Bearbeiten des Kommentars abbrechen",
-    "save": "Kommentar aktualisieren"
+    "save": "Kommentar aktualisieren",
+    "discardConfirm": "Änderungen an diesem Kommentar verwerfen?",
+    "discard": "Verwerfen"
   },
   "delete": {
     "commentConfirm": "Diesen Kommentar löschen?"
@@ -94,10 +96,7 @@
     "underline": "Unterstreichen: „{{text}}“",
     "strikethrough": "Durchstreichen: „{{text}}“",
     "code": "Code: „{{text}}“",
-    "format": "Formatieren: „{{text}}“",
-    "accepted": "Akzeptiert",
-    "rejected": "Abgelehnt",
-    "withdrawn": "Zurückgezogen"
+    "format": "Formatieren: „{{text}}“"
   },
   "errors": {
     "notAllowed": "Du kannst diese Änderung an der Diskussion nicht vornehmen.",
@@ -170,6 +169,7 @@
     "limit_other": "Ein Kommentar kann bis zu {{count}} Dateien enthalten.",
     "limitOk": "OK",
     "file": "Datei",
+    "image": "Bild",
     "delete": "Löschen",
     "viewOriginal": "Original anzeigen",
     "downloadItem": "Herunterladen",
@@ -182,6 +182,7 @@
     "label": "Diskussionen neben der Seite",
     "open": "Diskussion von {{author}} öffnen",
     "more": "Mehr anzeigen",
+    "unfold": "Erweitern",
     "moreReplies_one": "{{count}} Antwort anzeigen",
     "moreReplies_other": "{{count}} Antworten anzeigen"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Kommentarentwurf fertigstellen?",
     "unfinishedDetail": "Ein neuer Kommentar ersetzt deinen laufenden Entwurf, der dabei gelöscht wird.",
-    "back": "Zurück zum Entwurf"
+    "back": "Zurück zum Entwurf",
+    "commentingEnded": "Du kannst diese Seite nicht mehr kommentieren.",
+    "copyWords": "Geschriebenes kopieren"
   },
   "property": {
     "title": "Kommentare zu {{name}}"

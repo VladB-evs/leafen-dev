@@ -186,7 +186,6 @@
     "resourceWorkspace": "Spazio di lavoro",
     "resourceOrganization": "Organizzazione",
     "chooseOwner": "Seleziona un nuovo proprietario",
-    "ownsOrganization": "è già proprietario di un'organizzazione",
     "moreResources": "Mostra altre risorse possedute",
     "transferAndDelete": "Trasferisci ed elimina l'account",
     "retryCleanup": "Riprova pulizia",
@@ -204,7 +203,8 @@
     "firstLinkExpired": "Il link per {{email}} è scaduto dopo 7 giorni. Reimposta la password per crearne uno nuovo.",
     "confirmResetLinkDetail": "L'utente viene disconnesso da ogni browser e app, le sue connessioni AI terminano e la password smette di funzionare. Ottieni un link da consegnargli per sceglierne una nuova.",
     "passwordResetLink": "Hai chiuso tutti gli accessi e le connessioni AI di {{name}} e creato un link per scegliere una nuova password.",
-    "twoStepTurnedOff": "Hai disattivato l'autenticazione a due fattori per {{name}}. Se questo server invia email, l'utente riceve un'email di avviso."
+    "twoStepTurnedOff": "Hai disattivato l'autenticazione a due fattori per {{name}}. Se questo server invia email, l'utente riceve un'email di avviso.",
+    "deviceCodeRestricted": "La loro organizzazione chiede alle proprie persone di accedere con password e verifica in due passaggi, non con un codice dispositivo. Accedono con email, password e codice di verifica in due passaggi; se non hanno una password, reimpostala per inviare loro un link con cui sceglierne una."
   },
   "backup": {
     "title": "File di backup",
@@ -294,6 +294,7 @@
     "meta": "La versione di questo server e il controllo di nuove versioni.",
     "currentTitle": "Versione attuale",
     "securityBand": "È disponibile l'aggiornamento di sicurezza {{version}}. Aggiorna questo server.",
+    "securityBandApp": "È disponibile l'aggiornamento di sicurezza {{version}}. Aggiorna l'app Leafen sul computer che esegue questo server.",
     "securityBandOpen": "Vedi l'aggiornamento",
     "checkOutwardOff": "Disattivato finché le connessioni esterne di questo server sono disattivate (Accesso dall'esterno), quindi vengono usate solo le informazioni incluse nella release."
   },
@@ -346,7 +347,7 @@
     "save": "Salva",
     "saving": "Salvataggio in corso…",
     "saved": "Pianificazione del backup salvata",
-    "runNow": "Esegui il backup ora",
+    "runNow": "Esegui ora il backup nel luogo di backup",
     "running": "Backup in corso…",
     "requested": "Backup avviato",
     "done": "Backup completato",
@@ -535,7 +536,7 @@
   },
   "readLog": {
     "title": "Registro di lettura",
-    "meta": "Il server registra ogni pagina, voce e file che fornisce — chi ha letto cosa, quando e come — per chi ha accesso completo e per gli amministratori della conformità dell'organizzazione. Se disattivato, non viene registrato altro; ciò che è già stato registrato resta.",
+    "meta": "Il server registra ogni pagina, elemento e file che fornisce — chi ha letto cosa, quando e come — per chi ha l’accesso completo e per gli amministratori della conformità dell’organizzazione, che lo aprono da ⋯ → Altro → Registro delle letture di una pagina. Se è disattivato, non viene registrato altro; ciò che è già stato registrato resta.",
     "keep": "Registra le letture"
   },
   "restore": {
@@ -678,6 +679,7 @@
       "permissionsTitle": "Cosa può fare questa app",
       "noPermissions": "Non accede ai dati delle persone né agli indirizzi esterni",
       "unreviewedWarning": "Mi fido di chi ha creato questa app (nessun catalogo di app l'ha esaminata).",
+      "acknowledgeFirst": "Per installarla, seleziona “Considero attendibile chi ha creato questa app” qui sotto.",
       "install": "Installa",
       "update": "Aggiorna",
       "permissionsAdded": "Cosa può fare in più",
@@ -1311,6 +1313,7 @@
     "setByStart": "L'indirizzo di questo server è definito dalle sue impostazioni di avvio (LEAFEN_PUBLIC_URL). Per usarne un altro, rimuovilo dalle impostazioni di avvio e riavvia il server.",
     "off": "Disattivato",
     "offDescription": "Raggiungibile solo da questo computer o da questa rete.",
+    "offThisComputer": "Raggiungibile solo su questo computer.",
     "offReached": "Leafen non apre da solo nessuna via d'accesso, ma questo server è stato aperto dall'esterno all'indirizzo {{origin}}: un proxy o l'inoltro di porta di un router davanti a esso lo serve.",
     "offRailway": "Indirizzo di Railway",
     "offRailwayDescription": "Railway tiene questo server aperto verso l'esterno. Leafen non apre alcuna via propria, quindi non c'è nient'altro da configurare.",
@@ -1318,7 +1321,7 @@
     "quick": "Provalo per un po', senza account",
     "quickDescription": "Un tunnel rapido Cloudflare che si apre in pochi secondi senza account. Il suo indirizzo cambia a ogni avvio.",
     "quickLimits": "Gestisce fino a 200 richieste contemporaneamente, senza garanzie.",
-    "token": "Continua a usare — il tuo tunnel Cloudflare",
+    "token": "Il tuo tunnel Cloudflare",
     "tokenDescription": "Inserisci il token di un tunnel che hai creato in Cloudflare e l'indirizzo servito dalla sua rotta. Si riconnette automaticamente all'avvio del server.",
     "tokenField": "Token del tunnel",
     "tokenPlaceholder": "Token di Cloudflare",
@@ -1534,15 +1537,16 @@
     "takeOverConfirm": "Subentra",
     "takeOverQuestion": "Subentrare ora come principale?",
     "cancel": "Annulla",
-    "takeOverWarning": "Questo server subentra dalla replica e si riavvia come principale. Se il vecchio principale è ancora in esecuzione, smette di accettare modifiche.",
+    "takeOverWarning": "Questo server subentra alla replica e si riavvia come principale: i suoi dati, account e amministratori compresi, vengono sostituiti da quelli del principale. Se il vecchio principale è ancora in esecuzione, smette di accettare modifiche.",
     "leave": "Interrompi lo standby",
     "help": "Per aggiornare la coppia con una pausa di pochi istanti: aggiorna prima questo standby, subentra, poi aggiorna il vecchio principale e aggiungilo come nuovo standby.",
     "joinTitle": "Diventa un server di standby",
     "joinLabel": "Codice di connessione del server principale",
     "join": "Diventa un server di standby",
-    "joinHelp": "I dati di questo server vengono sostituiti da quelli del server principale quando questo prende il controllo.",
+    "joinHelp": "Una volta aggiunto, questo server non accetta modifiche proprie. Quando subentra, i suoi dati, account e amministratori compresi, vengono sostituiti da quelli del principale: accedi con un account del principale.",
     "tookOver": "Ha preso il controllo da {{address}} alle {{time}}",
     "tookOverPrimary": "Ha preso il controllo dal server principale alle {{time}}",
+    "outsideReconnecting": "Riconnessione dell'indirizzo pubblico a questo server in corso… di solito richiede circa due minuti. Nel frattempo, apri questo server al suo indirizzo sulla rete.",
     "codeInvalid": "Impossibile usare questo codice di connessione. Creane uno nuovo sul server principale e incollalo.",
     "notFresh": "Questo server replica i propri dati. Disattiva prima questa funzione.",
     "versionOlder": "Questo server è meno recente del server principale. Aggiornalo prima.",
@@ -1574,6 +1578,9 @@
     "tailscaleFact": "Le connessioni passano attraverso Tailscale ma vengono decifrate su questo server.",
     "domain": "Usa il mio dominio",
     "domainBody": "Un indirizzo che hai già, un tunnel Cloudflare tuo o il port forwarding.",
+    "domainDescription": "Un indirizzo https di un tuo dominio che il tuo reverse proxy, il port forwarding o il tunnel Cloudflare porta a questo server. Leafen lo usa ovunque.",
+    "tunnelToken": "Passa da un tuo tunnel Cloudflare?",
+    "tunnelTokenBody": "Incolla il token che Cloudflare ha fornito per quel tunnel: Leafen avvia il tunnel su questo computer e lo ricollega ogni volta che il server si avvia.",
     "domainRecommended": "Consigliato per server aziendali e domestici",
     "directHint": "Per un server aziendale, o per uno che ha già un accesso dall'esterno (port forwarding o un dominio tuo), si consiglia <way>Usa il mio dominio</way>.",
     "quick": "Provalo per un po', senza account",
@@ -1621,7 +1628,8 @@
       "unreachable": "Verificato: a questo indirizzo nulla risponde ancora in HTTPS. Controlla il proxy, il port forwarding o il firewall.",
       "name": "Verificato: il certificato che risponde a questo indirizzo è per un altro nome.",
       "expired": "Verificato: il certificato che risponde a questo indirizzo è scaduto.",
-      "untrusted": "Verificato: questo computer non considera attendibile l'emittente del certificato, e anche i dispositivi che non lo considerano attendibile lo rifiutano."
+      "untrusted": "Verificato: questo computer non considera attendibile l'emittente del certificato, e anche i dispositivi che non lo considerano attendibile lo rifiutano.",
+      "elsewhere": "Controllo completato: a questo indirizzo risponde qualcosa di diverso da questo Leafen. Verifica che il tuo proxy, il port forwarding o il tunnel Cloudflare portino qui; Leafen ricontrolla da solo."
     },
     "prompt": {
       "yes": "Sì",
@@ -1687,6 +1695,7 @@
     "skipCost": "Se salti questo passaggio, i telefoni e le app AI su Internet non possono entrare. Puoi attivarlo più tardi nelle Impostazioni.",
     "skipCostNetwork": "Se salti questo passaggio, possono accedere solo i dispositivi sulla stessa rete, non i telefoni che si trovano altrove o le app di AI su internet. Puoi attivarlo più tardi nelle Impostazioni.",
     "domainChecking": "Controllo di {{address}} in corso…",
+    "tunnelStarting": "Connessione del tuo tunnel Cloudflare per {{address}} in corso…",
     "tailscaleChoice": "Crea un indirizzo con Tailscale",
     "otherWays": "Altri modi",
     "details": "Dettagli"

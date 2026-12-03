@@ -74,8 +74,8 @@
 }
 
 /* As Notion's (seen 2026-10-10 at 1280px: 600px cards, centered), at least 40 in from each side of a narrower
-   room (seen 2026-11-06: 413 of an inline form's 493, grid "40px [content] 40px"): its database's box, or on
-   its own page the page 96 in from each edge (--form-page-start, --form-page-width: FormBuilderColumn). */
+   room (seen 2026-11-06: 413 of an inline form's 493, grid "40px [content] 40px"): its database's block in a page's
+   text, or on its own page the page 96 in from each edge (--form-page-start, --form-page-width: FormBuilderColumn). */
 .builderColumn {
   --form-room: var(--form-page-width, 100%);
   display: flex; flex-direction: column; gap: 24px;

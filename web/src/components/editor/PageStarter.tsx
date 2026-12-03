@@ -20,6 +20,22 @@ const STARTER_SETTLES_MS = 400;
  * 2026-10-31 at 900, 700 and 450px tall, with a cover and without); how far
  * an empty page reaches under it is the editor's (EditorCanvas). Without a
  * scroller it stays in the flow. */
+const STARTER_FOOT = 254;
+
+/**
+ * How far a page discussion under the title pushes the starter down from the
+ * foot, as Notion's does (seen 2026-12-03 in Chrome 1440 at 723 and 823 tall,
+ * with a cover and without, a comment with two to four replies): while the
+ * discussion is no taller than a comment with two one-line replies the
+ * starter keeps its place over the foot, over the discussion's end if it
+ * reaches there; once it is taller, the starter goes down by the
+ * discussion's height, whatever the head above it, and so stays under it.
+ * Notion's discussion of a comment and two replies runs 160 tall, and 167
+ * less than the box that holds it here; the push is that height and 87.
+ */
+const DISCUSSION_KEEPS_FOOT = 336;
+const discussionPush = (held: number) => held > DISCUSSION_KEEPS_FOOT ? held - 167 + 87 : 0;
+
 function usePinnedToScrollerFoot(ref: RefObject<HTMLDivElement | null>, visible: boolean) {
   useLayoutEffect(() => {
     const starter = ref.current;
@@ -48,14 +64,17 @@ function usePinnedToScrollerFoot(ref: RefObject<HTMLDivElement | null>, visible:
       held = now;
       frame = window.requestAnimationFrame(settle);
     });
+    // The page's discussion under its title, drawn in the head above the editor (PageHeader).
+    const discussion = foot.querySelector<HTMLElement>("[data-page-comments-inline-host]");
     const place = () => {
       const top = surface.getBoundingClientRect().top - foot.getBoundingClientRect().top + foot.scrollTop;
-      starter.style.top = `${foot.clientHeight - 254 - top}px`;
+      const push = discussionPush(discussion?.getBoundingClientRect().height ?? 0);
+      starter.style.top = `${foot.clientHeight - STARTER_FOOT + push - top}px`;
       starter.dataset.pinned = "true";
     };
     place();
     const observer = new ResizeObserver(place);
-    for (const element of [foot, surface, surface.parentElement]) if (element) observer.observe(element);
+    for (const element of [foot, surface, surface.parentElement, discussion]) if (element) observer.observe(element);
     return () => {
       observer.disconnect();
       window.cancelAnimationFrame(frame);

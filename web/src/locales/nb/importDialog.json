@@ -390,10 +390,19 @@
       "uploading": "Laster opp",
       "accepting": "Sender inn"
     },
-    "needsEmptyTitle": "En Leafen-fil importeres til et tomt arbeidsområde",
-    "needsEmptyBody": "Dette arbeidsområdet har allerede sider. Opprett et nytt arbeidsområde, så havner filen rett der.",
-    "needsEmptyBodyChoose": "Dette arbeidsområdet har allerede sider. Opprett et nytt arbeidsområde, og velg filen der.",
-    "newWorkspace": "Opprett et nytt arbeidsområde"
+    "intoWorkspaceTitle": "Ta det inn under en side her",
+    "intoWorkspaceBody": "Dette arbeidsområdet har allerede sider, så {{name}} kommer inn som en flytting: velg siden det skal ligge under, og kontroller hva som flyttes – det tar med seg relasjoner og filer. Vil du gjenopprette det helt som et eget arbeidsområde, oppretter du et nytt arbeidsområde.",
+    "intoWorkspaceBodyChoose": "Dette arbeidsområdet har allerede sider, så en Leafen-fil kommer inn som en flytting, under en side du velger, med relasjoner og filer. Vil du gjenopprette den helt som et eget arbeidsområde, oppretter du et nytt arbeidsområde.",
+    "intoWorkspace": "Ta det inn",
+    "moveTitle": "Ta inn en Leafen-fil",
+    "moveRefused": "Kunne ikke lese Leafen-filen. Eksporter den på nytt fra Leafen og prøv igjen.",
+    "moveRefusedWhy": "Kunne ikke lese Leafen-filen – {{detail}}. Eksporter den på nytt fra Leafen og prøv igjen.",
+    "moveEarlierFailed": "Kunne ikke laste inn det som ble importert fra Leafen-filer tidligere",
+    "newWorkspace": "Opprett et nytt arbeidsområde",
+    "sourceName": "Leafen-fil",
+    "moveScanFailed": "Lesingen av Leafen-filen stoppet. Eksporter den på nytt fra Leafen og prøv igjen.",
+    "moveFileFailed": "En fil inne i Leafen-filen kunne ikke kopieres. Prøv på nytt. Hvis det fortsatt ikke går, eksporterer du den på nytt fra Leafen og tar den inn.",
+    "moveAgain": "For å importere på nytt, eksporterer du de samme sidene på nytt fra Leafen og velger den filen på Leafen-kortet i Importer."
   },
   "csvWindow": {
     "location": "Importer sted",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "«{{column}}» har datoer som er skrevet med dag først og andre med måned først. Hver dato leses den ene måten den passer, og de som passer begge, leses med {{order}}.",
     "dayFirst": "dag først",
     "monthFirst": "måned først",
-    "dayOrderHint": "Med et datoformat som dag/måned/år eller måned/dag/år leses datoene i den rekkefølgen."
+    "dayOrderHint": "Med et datoformat som dag/måned/år eller måned/dag/år leses datoene i den rekkefølgen.",
+    "numbersUnread_one": "{{count}} celle i «{{column}}» leses ikke som et tall, så den blir stående tom.",
+    "numbersUnread_other": "{{count}} celler i «{{column}}» leses ikke som tall, så de blir stående tomme."
   },
   "tabs": {
     "browse": "Oppdag",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Kunne ikke importere pakken – {{detail}}. Rett feilen i appen og opprett pakken på nytt.",
     "chooseRoot": "Velg den øverste siden som skal flyttes",
     "again": "Importerer på nytt fra den nye pakken",
-    "againLead": "Kjører den forrige planen på nytt: det som er nytt, tas inn, det som er endret i verktøyet, oppdateres, og det du har endret i Leafen, beholdes.",
+    "againLead": "Kjører den forrige planen på nytt: det nye tas inn, det som er endret i {{name}}, oppdateres, og det du har endret i dette arbeidsområdet, beholdes.",
     "earlier": "Du har flyttet fra dette verktøyet til dette arbeidsområdet før. Hvis du flytter det samme innholdet igjen, fortsetter du den importen; alt annet flyttes separat.",
     "earlierFailed": "Kunne ikke laste inn det som tidligere ble flyttet fra dette verktøyet",
     "staging": {

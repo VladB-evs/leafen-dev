@@ -167,6 +167,7 @@
     "dlp": "Regulile de date ale organizației tale au blocat o acțiune. Modifică acțiunea, apoi reactiveaz-o.",
     "delivery": "O notificare, un e-mail sau un webhook nu a putut fi trimis după mai multe încercări. Verifică destinația, apoi reactiveaz-o.",
     "webhooks_off": "Webhook-urile din automatizări sunt dezactivate în setările acestui spațiu de lucru. Activează-le, apoi reactiveaz-o.",
+    "email_off": "Acest server nu trimite încă e-mailuri. Un administrator configurează e-mailul serverului din Setări → Server → Livrare e-mail sau eliminați pasul de e-mail; apoi activați din nou automatizarea.",
     "unknown": "S-a oprit după o eroare. Deschide-o și verifică, apoi reactiveaz-o."
   },
   "automationSaveFailed": "Nu s-a putut salva automatizarea",
@@ -186,6 +187,9 @@
   "cancelLabelForAction": "Eticheta de anulare pentru acțiunea {{number}}",
   "connectionForAction": "Conexiune pentru acțiunea {{number}}",
   "emailForAction": "E-mail pentru acțiunea {{number}}",
+  "emailToLabel": "Către",
+  "emailSubjectLabel": "Subiect",
+  "emailServerOff": "Acest server nu trimite încă e-mailuri. Un administrator configurează e-mailul serverului din Setări → Server → Livrare e-mail înainte ca acest pas să poată trimite e-mailuri.",
   "falseValue": "nebifat",
   "filterForAction": "Filtru pentru acțiunea {{number}}",
   "latitudeForAction": "Latitudine pentru acțiunea {{number}}",
@@ -831,6 +835,7 @@
   "loadMoreCards": "Încarcă mai multe",
   "dateFilter": {
     "datePartFor": "Data pentru {{name}} după care se filtrează",
+    "partsTitle": "Opțiuni dată",
     "parts": {
       "start": "Data de început",
       "end": "Data de sfârșit"

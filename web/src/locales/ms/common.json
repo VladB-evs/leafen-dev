@@ -73,6 +73,8 @@
       "inProgress": "Sedang berjalan"
     },
     "workspaceName": "Ruang {{name}}",
+    "organizationName": "Organisasi {{name}}",
+    "organizationUnnamed": "Organisasi Peribadi",
     "welcomePage": {
       "title": "Bermula",
       "intro": "Selamat datang ke Leafen! Halaman ini milik anda untuk disimpan, diubah atau dipadam.",
@@ -403,6 +405,7 @@
     "tooShort_other": "Masukkan sekurang-kurangnya {{count}} aksara.",
     "check": "Semak apa yang anda masukkan."
   },
+  "serverAddressUnreadable": "Itu bukan alamat. Masukkan alamat atau pautan jemputan seperti yang anda terima.",
   "dontAskAgain": "Jangan tanya lagi",
   "listNames": {
     "two": "{{first}} dan {{second}}",

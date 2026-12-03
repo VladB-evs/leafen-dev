@@ -41,6 +41,7 @@ import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { unansweredReadText } from "@/lib/unansweredRead";
 import { heldDatabaseKey, useTrashLegalHolds } from "@/lib/trashLegalHolds";
 import { errorField } from "@/lib/errorField";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 function pageTitle(page: Page) {
   return pageNamesNow.title(page);
@@ -125,9 +126,11 @@ export function TrashView({
   );
   const deletedDatabases = useDeletedDatabases(session, workspaceId);
   // A page a legal hold keeps says so on its delete before the press.
-  const held = useTrashLegalHolds(session, workspaceId, canPermanentlyDelete);
-  const refusedWhy = (key: string, database = false) => !canPermanentlyDelete ? t("trashView:deleteForeverNotAllowed")
-    : held.has(key) ? t(database ? "trashView:confirm.legalHoldErrorDatabase" : "trashView:confirm.legalHoldError") : undefined;
+  // The hold first: it keeps the page from everyone, its owners too (a compliance admin is told of it).
+  const held = useTrashLegalHolds(session, workspaceId, true);
+  const refusedWhy = (key: string, database = false) => held.has(key)
+    ? t(database ? "trashView:confirm.legalHoldErrorDatabase" : "trashView:confirm.legalHoldError")
+    : !canPermanentlyDelete ? t("trashView:deleteForeverNotAllowed") : undefined;
   const [actionBusy, setActionBusy] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -220,8 +223,8 @@ export function TrashView({
     onClose();
     try {
       await onDatabaseRestored?.(await restoreDeletedDatabase(session, workspaceId, item.blockId), item);
-    } catch {
-      onStatus(t("trashView:toast.couldntRestore"), "error");
+    } catch (error) {
+      onStatus(heldRefusalReason(error) || t("trashView:toast.couldntRestore"), "error");
     }
   }
 
@@ -464,8 +467,10 @@ export function TrashView({
             );
           })}
         </div>
-        {/* Pages go for good 30 days after they went into the trash. */}
-        <div className={trashStyles.retention} data-trash-retention><span>{t("trashView:retention")}</span></div>
+        {/* Pages go for good 30 days after they went into the trash, but for what a legal hold keeps. */}
+        <div className={trashStyles.retention} data-trash-retention>
+          <span>{t("trashView:retention")}{held.size > 0 ? ` ${t("trashView:retentionHeld")}` : ""}</span>
+        </div>
       </div>
     </>
   );

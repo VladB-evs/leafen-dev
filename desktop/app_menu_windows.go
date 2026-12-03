@@ -121,6 +121,17 @@ func (t *windowTabs) stripSaidHere(frame *tabFrame, said stripMessage) {
 	case "maximize":
 		// A double press on the title bar, as Windows' own.
 		frame.window.ToggleMaximise()
+	case "resize":
+		// The strip's top edge sizes the window from its top while the
+		// press begun there is still down. One let go already — a quick
+		// press, or the one that closed the app's menu, which Windows hands
+		// on once the menu's own loop is over — left the window's top
+		// following the pointer till the next press (the Windows VM at
+		// 200%, 2026-12-03: the page seemed to scroll with the pointer).
+		if primaryButtonDown() {
+			w32.ReleaseCapture()
+			w32.PostMessage(hwnd, w32.WM_NCLBUTTONDOWN, w32.HTTOP, 0)
+		}
 	case "systemmenu":
 		scale := dpiScale(hwnd)
 		x, y := w32.ClientToScreen(hwnd, int(float64(said.X)*scale), int(float64(said.Y)*scale))
@@ -136,6 +147,16 @@ func (t *windowTabs) stripSaidHere(frame *tabFrame, said stripMessage) {
 			w32.PostMessage(hwnd, w32.WM_SYSCOMMAND, command, 0)
 		}
 	}
+}
+
+// primaryButtonDown says whether the mouse's primary button is down now,
+// the right one where the person swapped them.
+func primaryButtonDown() bool {
+	button := w32.VK_LBUTTON
+	if w32.GetSystemMetrics(w32.SM_SWAPBUTTON) != 0 {
+		button = w32.VK_RBUTTON
+	}
+	return w32.GetAsyncKeyState(button)&0x8000 != 0
 }
 
 // appMenuTop is where the app's menu's top stands in the window: on the
@@ -217,16 +238,16 @@ func appMenuEntries(frame *tabFrame, words shellWords) []menuEntry {
 		menuEntry{label: say("menu.app.exitWithoutSavingTabs"), keys: "Ctrl+Shift+Q", do: tabsQuitWithoutSaving},
 		menuEntry{label: say("menu.app.exit"), do: func() { go application.Get().Quit() }})
 	edit := []menuEntry{
-		{label: say("menu.edit.undo"), keys: "Ctrl+Z", do: keys(w32.VK_CONTROL, 'Z')},
-		{label: say("menu.edit.redo"), keys: "Ctrl+Shift+Z", do: keys(w32.VK_CONTROL, w32.VK_SHIFT, 'Z')},
+		{label: say("menu.edit.undo"), keys: "Ctrl+Z", presses: true, do: keys(w32.VK_CONTROL, 'Z')},
+		{label: say("menu.edit.redo"), keys: "Ctrl+Shift+Z", presses: true, do: keys(w32.VK_CONTROL, w32.VK_SHIFT, 'Z')},
 		{separator: true},
-		{label: say("menu.edit.cut"), keys: "Ctrl+X", do: keys(w32.VK_CONTROL, 'X')},
-		{label: say("menu.edit.copy"), keys: "Ctrl+C", do: keys(w32.VK_CONTROL, 'C')},
+		{label: say("menu.edit.cut"), keys: "Ctrl+X", presses: true, do: keys(w32.VK_CONTROL, 'X')},
+		{label: say("menu.edit.copy"), keys: "Ctrl+C", presses: true, do: keys(w32.VK_CONTROL, 'C')},
 		{label: say("menu.edit.copyPageLink"), keys: "Ctrl+L", do: emit(copyPageLinkEvent)},
 		{label: say("menu.edit.copyPageName"), keys: "Ctrl+Alt+L", do: emit(copyPageNameEvent)},
-		{label: say("menu.edit.paste"), keys: "Ctrl+V", do: keys(w32.VK_CONTROL, 'V')},
+		{label: say("menu.edit.paste"), keys: "Ctrl+V", presses: true, do: keys(w32.VK_CONTROL, 'V')},
 		{separator: true},
-		{label: say("menu.edit.selectAll"), keys: "Ctrl+A", do: keys(w32.VK_CONTROL, 'A')},
+		{label: say("menu.edit.selectAll"), keys: "Ctrl+A", presses: true, do: keys(w32.VK_CONTROL, 'A')},
 	}
 	view := []menuEntry{
 		{label: say("menu.view.reload"), keys: "Ctrl+R", do: func() { tabsReload(false) }},

@@ -28,8 +28,9 @@ type pageBlockMaker struct {
 // its row (created_by, created), with the connection its first version in
 // the page's history names when that version is the maker's own edit — a
 // history starting anew (a later baseline) made nothing. A row that names
-// no maker takes that version's.
-func pageBlockFirstMade(app core.App, pageID string, ids []string) (pageBlockMaker, error) {
+// no maker takes that version's; one a move brought from a person it kept by
+// name names that person (importedBlockAuthorsOf).
+func pageBlockFirstMade(app core.App, pageID string, ids []string, kept map[string]importedBlockAuthors) (pageBlockMaker, error) {
 	if len(ids) == 0 {
 		return pageBlockMaker{}, nil
 	}
@@ -55,6 +56,9 @@ func pageBlockFirstMade(app core.App, pageID string, ids []string) (pageBlockMak
 			return pageBlockMaker{}, nil
 		}
 		return pageBlockMaker{}, err
+	}
+	if standIn := kept[row.ID].Created; standIn != "" {
+		return pageBlockMaker{ActorID: standIn, At: row.Created}, nil
 	}
 	first := struct {
 		ActorID      string `db:"actor_id"`

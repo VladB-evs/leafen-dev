@@ -13,7 +13,7 @@ export function chartDrawnAxisId(view: GraphView, properties: readonly DbPropert
   const groupable = properties.filter(isChartGroupableProperty);
   const own = groupable.find((property) => property.id === view.config.chartGroupBy);
   const recovered = recoveredNotionChartConfig(view as unknown as DbView, properties).groupById;
-  return (own ?? groupable.find((property) => property.id === recovered) ?? chartFirstAxis(groupable)?.property ?? groupable[0])?.id;
+  return (own ?? groupable.find((property) => property.id === recovered) ?? chartFirstAxis(groupable)?.property)?.id;
 }
 
 /**

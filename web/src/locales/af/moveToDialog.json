@@ -32,7 +32,7 @@
     "moveFailed": "Kon nie bladsy skuif nie",
     "copied": "{{title}} na {{workspace}} gedupliseer",
     "copyFailed": "Kon nie die bladsy dupliseer nie",
-    "copyBlockedByOrganization": "Jou organisasie laat nie toe dat bladsye na ander werkruimtes gedupliseer word nie",
+    "copyBlockedByOrganization": "Hierdie werkruimte se sekuriteitsinstellings verhoed dat sy bladsye na ander werkruimtes geskuif of gedupliseer word",
     "movedCountTo_one": "Het {{count}} bladsy na {{place}} geskuif",
     "movedCountTo_other": "Het {{count}} bladsye na {{place}} geskuif",
     "movedTo": "Het {{title}} na {{place}} geskuif",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Maak hierdie bladsy privaat?",
   "privateConfirmDetail": "Net jy sal hierdie bladsy kan oopmaak.",
+  "intoTeamspaceConfirm": "Skuif hierdie bladsy na {{teamspace}} toe?",
+  "intoTeamspaceConfirmDetail": "Die bladsy se eie deling maak plek vir die toegang wat {{teamspace}} se lede het.",
+  "intoTeamspaceConfirmAction": "Skuif",
+  "intoTeamspaceFallback": "hierdie spanruimte",
   "tree": {
     "expand": "Uitvou",
     "collapse": "Invou",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "{{count}} van ander mense se gunstelinge word verwyder.",
     "across_one": "{{count}} vermelding of skakel tussen dit en bladsye wat hier bly, open net vir mense wat albei werkruimtes kan oopmaak.",
     "across_other": "{{count}} vermeldings en skakels tussen dit en bladsye wat hier bly, open net vir mense wat albei werkruimtes kan oopmaak.",
+    "acrossSynced_one": "{{count}} gesinkroniseerde blok waarvan die oorspronklike en die kopie in verskillende werkruimtes beland, wys sy inhoud net aan mense wat albei kan oopmaak.",
+    "acrossSynced_other": "{{count}} gesinkroniseerde blokke waarvan die oorspronklike en die kopie in verskillende werkruimtes beland, wys hul inhoud net aan mense wat albei kan oopmaak.",
     "cutLinkedViews_one": "{{count}} gekoppelde databasis wat 'n databasis oor die twee werkruimtes wys, verloor sy databron.",
     "cutLinkedViews_other": "{{count}} gekoppelde databasisse wat 'n databasis oor die twee werkruimtes wys, verloor hul databron.",
     "sharedFiles_one": "{{count}} lêer wat ander bladsye ook gebruik, bly in hierdie werkruimte.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Werkruimte: {{name}}",
-    "menuLabel": "Werkruimtes"
+    "menuLabel": "Werkruimtes",
+    "pagesStayIn": "Hierdie werkruimte se sekuriteitsinstellings verhoed dat sy bladsye na ander werkruimtes geskuif of gedupliseer word."
   },
   "privateConfirmAction": "Skuif na privaat"
 }

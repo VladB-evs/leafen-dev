@@ -73,6 +73,8 @@
       "inProgress": "У току"
     },
     "workspaceName": "Радни простор {{name}}",
+    "organizationName": "Организација {{name}}",
+    "organizationUnnamed": "Лична организација",
     "welcomePage": {
       "title": "Први кораци",
       "intro": "Добро дошли у Leafen! Ова страница је ваша: можете је задржати, изменити или избрисати.",
@@ -417,6 +419,7 @@
     "tooShort_other": "Унесите најмање {{count}} знакова.",
     "check": "Проверите шта сте унели."
   },
+  "serverAddressUnreadable": "То није адреса. Унесите адресу или везу за позивницу онако како сте је добили.",
   "dontAskAgain": "Не питај поново",
   "listNames": {
     "two": "{{first}} и {{second}}",

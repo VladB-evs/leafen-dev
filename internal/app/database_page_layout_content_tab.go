@@ -10,7 +10,7 @@ type databasePageLayoutContentTab struct {
 	Name        string `json:"name,omitempty"`
 	Icon        string `json:"icon,omitempty"`
 	Description string `json:"description,omitempty"`
-	Position    int    `json:"position,omitempty"`
+	Position    int    `json:"position,omitzero"`
 }
 
 // kept says why a layout's content tab can't be kept beside its tabs (how

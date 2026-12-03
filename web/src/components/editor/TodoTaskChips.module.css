@@ -14,8 +14,15 @@
    lines run the text's whole width). A hidden add button keeps its room,
    8px of room before the buttons then, so the box is as wide with the
    pointer on it as without — 62px with both add buttons, 38px and the date
-   with the date alone, Notion's at rest and under the pointer alike. */
+   with the date alone, Notion's at rest and under the pointer alike. It
+   stands over its text, whose box (EditorText .editable, positioned) runs
+   under it: else a pointer's press there went to the text, its caret at the
+   line's end and no window opened. Notion's box is the same, positioned and
+   raised one (measured 2026-12-02 at 1440: position relative, z-index 1; its
+   room before the buttons its own too, a press there choosing the block). */
 .chips {
+  position: relative;
+  z-index: 1;
   float: inline-end;
   display: flex;
   /* The text keeps half the line; a long date ends in "…". */

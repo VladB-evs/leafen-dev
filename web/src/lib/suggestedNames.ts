@@ -8,6 +8,14 @@ import { i18next } from "@/i18n";
 // stands empty under its own placeholder rather than hold an English name on
 // a Japanese screen, a name the person would only have to clear (2026-11-25).
 // The person changes it any time.
+//
+// A suggestion — this one, the device's user name in the app, the name an
+// inviter wrote — stands in the empty name field as its placeholder and is
+// the name sent when the person types none: one press still goes on. It is
+// not the field's value: a value kept chosen to be typed over had the typed
+// name added after it wherever the choice didn't hold — Safari's first press,
+// a phone, an input method's first letter, a dictated or pasted name
+// ("กระต่ายอบอุ่นNatthida", "해진윤해진").
 
 type NameLists = { first: readonly string[]; second: readonly string[] };
 

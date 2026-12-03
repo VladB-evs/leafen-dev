@@ -29,7 +29,8 @@ func workspaceImportArchiveAfterApply(
 				item.Operation.Block.ParentID == nil {
 				hasBodyOrder = true
 			}
-			if item.PropertyDeletedAt != nil || item.WikiSource != nil || item.TaskSettings != nil {
+			if item.PropertyDeletedAt != nil || item.WikiSource != nil || item.TaskSettings != nil ||
+				item.SourceTimes != nil || len(item.DatabaseTimes) > 0 || len(item.BlockAuthors) > 0 {
 				hasItemState = true
 			}
 		}
@@ -105,6 +106,23 @@ func workspaceImportArchiveAfterApply(
 					return err
 				}
 			}
+			// When a data source, and the database a block places, were made
+			// and last changed (workspace_import_archive_database_times.go).
+			if item.Operation != nil && item.Operation.DataSource != nil {
+				if err := keepWorkspaceImportDataSourceTimes(
+					txApp, job.WorkspaceID, item.Operation.DataSource.ID, item.SourceTimes,
+				); err != nil {
+					return err
+				}
+			}
+			if err := keepWorkspaceImportDatabaseTimes(txApp, job.WorkspaceID, item.DatabaseTimes); err != nil {
+				return err
+			}
+			// Then who made and last changed a moved block
+			// (workspace_import_archive_block_people.go).
+			if err := keepWorkspaceImportBlockAuthors(txApp, job.WorkspaceID, item.BlockAuthors); err != nil {
+				return err
+			}
 			if item.RowPresentation == nil {
 				continue
 			}
@@ -157,6 +175,11 @@ func workspaceImportArchiveAfterApply(
 				if changed, _ := moved.RowsAffected(); changed != 1 {
 					return workspaceImportInputError()
 				}
+			}
+			// Who made and last changed it, and when, last of all
+			// (workspace_import_archive_row_stamps.go).
+			if err := applyWorkspaceImportRowStamps(txApp, job.WorkspaceID, presentation.RowID, presentation.Stamps); err != nil {
+				return err
 			}
 		}
 		return nil

@@ -85,8 +85,9 @@ func authorizeOrganizationContext(
 	if err != nil {
 		return organizationAuthorization{}, err
 	}
+	// A member refused for their role is told so (organization_role_refusal.go).
 	if !authorization.allows(requirement) {
-		return organizationAuthorization{}, permissionDenied()
+		return organizationAuthorization{}, organizationRefusalOf(authorization, requirement)
 	}
 	return authorization, nil
 }
@@ -216,7 +217,7 @@ func validateOrganizationMembership(
 		AdminRoles:     effectiveOrganizationAdminRoles(row.Role, assigned),
 	}
 	if !authorization.allows(requirement) {
-		return organizationAuthorization{}, permissionDenied()
+		return organizationAuthorization{}, organizationRefusalOf(authorization, requirement)
 	}
 	return authorization, nil
 }

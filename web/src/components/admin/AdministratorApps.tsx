@@ -195,15 +195,13 @@ export function AdministratorApps({ session, appInstall, appRow, currentTenancy 
     if (fileRef.current) fileRef.current.value = "";
   }
 
-  async function install(acceptDataRemovals: boolean, everyone: readonly string[], personCredentials?: boolean) {
+  async function install(acceptDataRemovals: boolean, grants: readonly AppGrant[], personCredentials?: boolean) {
     if (!review) return;
     setBusy(true);
     try {
       let installed = await installAppPackage(session, review, acceptDataRemovals, personCredentials);
-      if (!review.installed && everyone.length) {
-        installed = await setInstalledAppGrants(session, installed.installId,
-          everyone.map((tenancyKey) => ({ tenancyKey, everyone: true, userIds: [] })));
-      }
+      // Who may use it, chosen in the review, from its first moment (AppPackageReviewDialog.tsx).
+      if (!review.installed && grants.length) installed = await setInstalledAppGrants(session, installed.installId, [...grants]);
       replace(installed);
       announceAppsChanged();
       setReview(null);
@@ -226,7 +224,7 @@ export function AdministratorApps({ session, appInstall, appRow, currentTenancy 
       reviewOpener.current = null;
       const row = `[data-app-install="${CSS.escape(installed.appId)}"]`;
       window.requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>(!review.installed && !everyone.length ? `${row} [data-app-grant]` : `${row} button:not(:disabled)`)?.focus();
+        document.querySelector<HTMLElement>(!review.installed && !grants.length ? `${row} [data-app-grant]` : `${row} button:not(:disabled)`)?.focus();
         if (setUp) setSecretsFor(installed);
       });
       const approving = approvingRef.current;
@@ -504,9 +502,9 @@ export function AdministratorApps({ session, appInstall, appRow, currentTenancy 
         </div>
       </div>
       {choosing ? (
-        <AppGrantPeopleDialog session={session} install={choosing.install} tenancy={choosing.tenancy}
-          name={appText(choosing.install.name, i18n.language)} onClose={() => setChoosing(null)}
-          onSaved={(saved) => { replace(saved); announceAppsChanged(); setChoosing(null); }} />
+        <AppGrantPeopleDialog session={session} current={choosing.install.grants.find((grant) => grant.tenancyKey === choosing.tenancy.key)} tenancy={choosing.tenancy}
+          name={appText(choosing.install.name, i18n.language)} onClose={() => setChoosing(null)} onSave={async (grant) => {
+            replace(await setInstalledAppGrants(session, choosing.install.installId, [grant])); announceAppsChanged(); setChoosing(null); }} />
       ) : null}
       {removal ? (
         <AppRemovalDialog session={session} name={appText(removal.install.name, i18n.language)} preview={removal.preview} busy={busy}
@@ -539,9 +537,9 @@ export function AdministratorApps({ session, appInstall, appRow, currentTenancy 
           onClose={() => setSecretsFor(null)} />
       ) : null}
       {review || packages.reading ? (
-        <AppPackageReviewDialog review={review} reading={packages.reading} tenancies={tenancies} currentTenancy={currentTenancy} busy={busy}
+        <AppPackageReviewDialog session={session} review={review} reading={packages.reading} tenancies={tenancies} currentTenancy={currentTenancy} busy={busy}
           inTrash={Boolean(review) && installs.some((install) => install.appId === review?.appId && Boolean(install.removedAt))} error={reviewError}
-          onInstall={(acceptDataRemovals, everyone, personCredentials) => void install(acceptDataRemovals, everyone, personCredentials)}
+          onInstall={(acceptDataRemovals, grants, personCredentials) => void install(acceptDataRemovals, grants, personCredentials)}
           // Another file is chosen from the file window; a catalog's app is read again.
           onReadAgain={packages.reading?.source === "file" ? () => { packages.stop(); fileRef.current?.click(); } : packages.again}
           returnFocusRef={reviewOpener} onClose={() => { approvingRef.current = null; packages.stop(); setReview(null); }} />

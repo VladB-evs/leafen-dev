@@ -8,17 +8,19 @@ import { replaceSelectedBlocks } from "./blockClipboard";
 import { blockAnchorId } from "./blockHandleModel";
 import { blockItemText } from "./blockItemLabels";
 import { choosePageBlocks } from "./pageUndo";
-import { pasteSyncedCopy } from "./pastedSyncedCopy";
+import { pasteSyncedCopy, syncsHere } from "./pastedSyncedCopy";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import type { SlashMenuAnchor } from "./SlashMenu";
 import type { PastedBlocksMenuRequest } from "./textBlockClipboardModel";
 import styles from "./editorStyles.generated.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * What blocks pasted from another page can be instead, as Notion's (seen
  * 2026-11-05): kept as pasted, a synced copy of them, their original page
  * becoming the synced block's original there, or a link to where they came
- * from.
+ * from. Blocks from another workspace's page are no synced copy there
+ * (syncsHere).
  */
 export function PastedBlocksMenu({ adapter, request, anchor, onClose, run = change => change() }: {
   adapter: NativeEditorGraphAdapter;
@@ -51,15 +53,18 @@ export function PastedBlocksMenu({ adapter, request, anchor, onClose, run = chan
 
   async function pasteAndSync() {
     onClose(false);
-    const made = await pasteSyncedCopy(adapter, source, blockIds, pasted, run).catch(() => "failed" as const);
-    if (made === "failed") toast?.notify(blockItemText("pastedBlocks.syncFailed"), "error");
+    let held = "";
+    const made = await pasteSyncedCopy(adapter, source, blockIds, pasted, run)
+      .catch((error: unknown) => { held = heldRefusalReason(error); return "failed" as const; });
+    if (made === "failed") toast?.notify(held || blockItemText("pastedBlocks.syncFailed"), "error");
     // The blocks stay as pasted, and the words say why and when it can be tried again.
     if (made === "unreachable") toast?.notify(blockItemText("pastedBlocks.syncUnreachable"), "error");
   }
 
+  const syncs = syncsHere(adapter, source.workspaceId);
   const actions = [
     { id: "paste", label: blockItemText("pastedBlocks.paste"), choose: () => onClose(true) },
-    { id: "sync", label: blockItemText("pastedBlocks.pasteAndSync"), choose: () => void pasteAndSync() },
+    ...syncs ? [{ id: "sync", label: blockItemText("pastedBlocks.pasteAndSync"), choose: () => void pasteAndSync() }] : [],
     { id: "link", label: blockItemText("pastedBlocks.pageLink"), choose: pageLink },
   ];
   const picker = useNativeMenu({ items: actions, open: true, menuRef, label: blockItemText("pastedBlocks.options"),

@@ -3,6 +3,8 @@
   "invalidTitle": "Tätä kutsulinkkiä ei voi avata",
   "invalidBody": "Linkki poistettiin käytöstä tai korvattiin uudella. Pyydä uutta linkkiä työtilan omistajalta.",
   "failed": "Kutsun tarkistaminen epäonnistui. Yritä uudelleen hetken kuluttua.",
+  "joinFailed": "Liittyminen epäonnistui. Yritä hetken kuluttua uudelleen.",
+  "requestFailed": "Pyynnön lähettäminen epäonnistui. Yritä hetken kuluttua uudelleen.",
   "title": "Liity työtilaan {{name}}",
   "teamspaceTitle": "Liity tiimitilaan {{name}}",
   "teamspaceBody": "Liity, niin näet sen sivut sivuvalikossasi",

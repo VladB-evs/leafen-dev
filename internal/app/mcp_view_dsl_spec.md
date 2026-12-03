@@ -106,7 +106,9 @@ same string sets.
 ## Beside configure
 
 - `show_data_source_title: false` on notion-create-view or notion-update-view
-  hides the data source's title above the view (fetch's `showDataSourceTitle`).
+  hides the data source's title above the database's tabs (fetch's
+  `showDataSourceTitle`): one setting of the database, which every tab of it
+  takes, and a new view left without it takes its database's.
 - `position` on notion-create-view with database_id puts the new tab
   `{"type": "start"}`, `{"type": "end"}` or
   `{"type": "after_view", "view_id": "view://…"}`; fetching the database lists

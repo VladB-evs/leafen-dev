@@ -18,10 +18,14 @@ func serveNotionCommentRetrieve(event *core.RequestEvent, publicCommentID string
 	if err != nil || !ok {
 		return err
 	}
+	originals := &notionCommentOriginals{}
 	response, err := notionCommentObject(
 		event.App, row, newNotionBlockFileCapabilityIssuer(event.Request, target.Identity), target.Identity,
-		&notionCommentOriginals{},
+		originals,
 	)
+	if err == nil {
+		err = originals.withholdJoinedWords(event.App, row, &response)
+	}
 	if err != nil {
 		return notionCommentAPIError(event, err)
 	}

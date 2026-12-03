@@ -92,8 +92,10 @@
     "label_one": "Views by day, {{count}} in all",
     "label_other": "Views by day, {{count}} in all",
     "on": "On {{date}}",
-    "total": "Total views {{count}}",
-    "unique": "Unique views {{count}}"
+    "total_one": "Total views {{count}}",
+    "total_other": "Total views {{count}}",
+    "unique_one": "Unique views {{count}}",
+    "unique_other": "Unique views {{count}}"
   },
   "viewers": "Viewers",
   "organizationShowsEveryone": "Your organization shows everyone who viewed",

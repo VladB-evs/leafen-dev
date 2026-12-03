@@ -23,7 +23,9 @@ on a server is for its administrators, as the
 Open **Apps**: the four squares at the foot of the sidebar (tip **Library,
 Trash, more…**) → **Apps**.
 An administrator installs them with **Install**, and the people they choose
-can use them at once. These come with Leafen:
+can use them at once: everyone in the organization, or the people and groups
+chosen with **Select people** in the install window, before the app is
+installed. These come with Leafen:
 
 | App | What it does |
 | --- | --- |

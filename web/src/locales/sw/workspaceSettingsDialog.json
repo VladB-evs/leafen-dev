@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Mtumiaji alitoka kwenye kifaa kimoja",
   "auditLoginAttempt": "Jaribio la kuingia",
   "auditSettingsUpdate": "Mabadiliko ya mipangilio",
+  "auditSwitcherListsUpdate": "Orodha za akaunti za seva nyingine zimewashwa au kuzimwa",
+  "auditStandbyTakeover": "Seva ya akiba ilichukua nafasi ya seva msingi",
+  "auditAdministratorAgentConnection": "Wakala ameunganishwa na haki za msimamizi",
+  "auditAdministratorChange": "Mabadiliko ya seva",
+  "auditChangeOutsideAccess": "Ufikiaji wa nje umebadilika",
+  "auditChangeApps": "Sera ya programu au programu imebadilika",
+  "auditChangeReplication": "Urudufishaji endelevu umebadilika",
+  "auditChangeStandbyCode": "Msimbo wa kuunganisha seva ya akiba umetengenezwa",
+  "auditChangeStandbyPaired": "Seva ya akiba imeongezwa",
+  "auditChangeStandbyUnpaired": "Seva ya akiba imeondolewa",
+  "auditChangeStandbyAuto": "Ubadilishaji wa kiotomatiki umebadilika",
+  "auditChangeStandbyTakeoverByHand": "Seva ya akiba imefanywa kuwa ya msingi kwa mkono",
+  "auditChangeBackupRun": "Hifadhi nakala imeendeshwa kwa mkono",
+  "auditChangeBackupProtection": "Ulinzi wa hifadhi nakala umebadilika",
+  "auditChangeRestore": "Imerejeshwa kutoka hifadhi nakala",
+  "auditChangeWorkspaceContent": "Maudhui ya nafasi ya kazi yamebadilishwa na msimamizi",
   "auditSignupPolicyRef": "Sera ya usajili {{policy}}",
   "changePassphrase": "Badilisha kifungu cha siri",
   "changePasswordButton": "Badilisha nenosiri",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Imeshindwa kupakia logi ya ukaguzi",
   "errLoadMembers": "Imeshindwa kupakia wanachama",
   "errLoadOrganization": "Imeshindwa kupakia shirika",
+  "errChangeOrganization": "Imeshindwa kubadilisha mipangilio ya shirika",
   "errLoadStorageReport": "Imeshindwa kupakia ripoti ya hifadhi",
   "errLoadWorkspaces": "Imeshindwa kupakia nafasi za kazi",
   "errRevokeMcpConnection": "Imeshindwa kubatilisha muunganisho wa MCP",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Dhibiti misimbo ya urejeshaji",
   "manualKeyLabel": "Ufunguo wa kuingiza kwa mkono",
   "manualTokenCreated": "Ufunguo umeundwa. Unaweza kuuona tena katika Zana za msanidi programu → Tokeni za MCP.",
-  "manualTokensDesc": "Funguo zinazoundwa kwa mkono, kila moja ikiwa tokeni ya MCP: kwa programu isiyo na OAuth, au kumweka wakala kwenye nafasi moja ya kazi na zana na kurasa zilizochaguliwa kwenye ukurasa wake.",
+  "manualTokensDesc": "Funguo zinazotengenezwa kwa mkono, kila moja ni tokeni ya MCP: kwa programu isiyo na OAuth, au kumfunga wakala kwenye nafasi moja ya kazi na zana na kurasa zilizochaguliwa kwenye ukurasa wake. Funguo unayotengeneza huorodheshwa kwenye Mawakala walioonganishwa hapo juu; “Fungua ukurasa wake” kwenye menyu yake ya “…” hukupeleka hapo.",
   "manualTokensTitle": "Funguo unazounda",
   "mcpServerUrlDesc": "Ongeza anwani hii kwa programu za MCP kama ChatGPT, Claude na Cursor. Programu inayofungua kuingia kwa kawaida (OAuth) yenyewe huomba kuingia kwa Leafen na idhini yako kwenye kivinjari.",
   "mcpServerUrlTitle": "URL ya seva ya MCP",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Mmiliki wa shirika au msimamizi wa IT pekee ndio wanaoweza kubadilisha mipangilio hii.",
   "orgUsageTitle": "Matumizi ya shirika",
   "organizationAdminTitle": "Msimamizi wa shirika",
+  "organizationNameField": "Jina la shirika",
+  "organizationNameHint": "Jina ambalo watu wake, programu zake na kumbukumbu yake ya ukaguzi hulisoma. Huanza kama la mmiliki wake.",
+  "organizationNameOwnerOnly": "Mmiliki wa shirika pekee ndiye anayebadilisha jina lake.",
+  "organizationNameLeave": "Je, ungependa kuhifadhi jina la shirika uliyoandika?",
+  "organizationYourRole": "Jukumu lako",
   "organizationFallback": "Shirika",
   "ownerTransferFailed": "Imeshindwa kuhamisha mmiliki wa nafasi ya kazi",
   "passphraseChangedNotice": "Kifungu cha siri cha kufuli ya data kimebadilishwa",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Andika ili kutafuta…",
   "searchWorkspacesPlaceholder": "Tafuta nafasi za kazi",
   "serverAuditTitle": "Kumbukumbu ya ukaguzi wa seva",
+  "serverAuditOrganizationPointer": "Mabadiliko ya wanachama na umiliki wa nafasi ya kazi yamo katika kumbukumbu ya ukaguzi ya shirika",
+  "serverAuditOrganizationReaders": "Mmiliki wa shirika na wasimamizi wake wa uzingatiaji huiusoma, na mmiliki wa kila nafasi ya kazi husoma kumbukumbu za nafasi hiyo hapo.",
+  "serverAuditOrganizationOpen": "Fungua kumbukumbu ya ukaguzi ya shirika",
   "serverWorkspacesTitle": "Nafasi za kazi za seva",
   "serverWorkspacesSubtitle": "Kila nafasi ya kazi kwenye seva hii.",
   "setupInProgress": "Usanidi unaendelea",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Ukaguzi wa maneno nyeti",
   "enterpriseBlock": "Zuia kuhifadhi inapolingana",
   "enterpriseSensitiveTerms": "Maneno nyeti",
-  "enterpriseSensitiveTermsHelp": "Neno moja kwa kila mstari",
+  "enterpriseSensitiveTermsHelp": "Kimoja kwa kila mstari. Kila kimoja hutafutwa kama kilivyoandikwa, bila kujali herufi kubwa au ndogo; mifumo kama regular expressions haisomwi.",
   "enterprise_blockPublicSharing": "Zuia kushiriki kwa umma kwenye wavuti",
   "enterprise_blockExternalSharing": "Zuia kushiriki kwa nje",
   "enterprise_blockFileDownloads": "Zuia upakuaji wa faili",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Unda hamisho la ushahidi",
   "enterpriseDiscoveryExported_one": "Kipengee {{count}} cha ugunduzi kimehamishwa",
   "enterpriseDiscoveryExported_other": "Vipengee {{count}} vya ugunduzi vimehamishwa",
+  "enterpriseDiscoveryVersions": "Maneno ya awali ya kila ukurasa kutoka historia ya matoleo yake huja pamoja, yakiwa na ni lini na ni nani aliyeyaandika.",
+  "enterpriseDiscoveryEmpty": "Hakuna kilicholingana na utafutaji, kwa hivyo hakuna faili iliyohifadhiwa.",
   "enterpriseLegalTitle": "Hifadhi za kisheria",
   "enterpriseHoldStatusReleased": "Imeachiliwa",
   "enterpriseHoldScopeOtherWorkspace": "Nafasi ya kazi",
@@ -491,6 +518,7 @@
   "enterprisePages": "Kurasa zilizochaguliwa",
   "enterpriseScopeSearch": "Tafuta kwa jina",
   "enterpriseScopeNone": "Hakuna matokeo",
+  "enterpriseScopePagesElsewhere": "Kurasa za shirika hili huonekana hapa wakati mojawapo ya nafasi zake za kazi imefunguliwa.",
   "enterpriseScopePeopleLoadFailed": "Imeshindwa kupakia watu",
   "enterpriseScopeRemove": "Ondoa {{name}}",
   "enterpriseCreateHold": "Unda zuio la kisheria",
@@ -590,9 +618,14 @@
     "outHelp": "Kwenye seva inayopokea, tengeneza nafasi mpya ya kazi na uianzishe kwa “Hamisha kutoka seva nyingine” ili upate msimbo, kisha ubandike hapa. Seva hiyo inahitaji toleo hili au jipya zaidi.",
     "codeLabel": "Msimbo kutoka seva nyingine",
     "check": "Hakiki msimbo",
-    "pairsHelp": "Oanisha kila mtu hapa na akaunti kwenye {{address}}. Maandishi na maoni yake yatakwenda kwenye akaunti hiyo. Yeyote ambaye hakuoanishwa atabaki kama jina tu, na anaweza kuoanishwa baadaye katika Mipangilio → Watu → Watu walioingizwa.",
+    "pairsHelp": "Oanisha kila mtu hapa na akaunti kwenye {{address}}. Maandishi yake, maoni na kurasa za faragha kisha huhamishiwa akaunti hiyo. Yeyote ambaye hakuoanishwa hubaki kama jina, na anaweza kuoanishwa baadaye kwenye Mipangilio → Watu → Watu walioingizwa.",
     "notPaired": "Haijaoanishwa",
-    "stays": "Kuanzia mwanzo wa uhamishaji hakuna anayeweza kubadilisha nafasi hii ya kazi hapa. Kurasa ambazo mtu mwingine pekee anaweza kuzisoma zinabaki hapa.",
+    "stays": "Kuanzia mwanzo wa uhamishaji, hakuna mtu anayeweza kubadilisha nafasi hii ya kazi hapa.",
+    "goPages_one": "Ukurasa {{pages}} wa faragha ambao huwezi kuufungua huhamishiwa kwenye akaunti ya mtu aliyehusika kwenye seva mpya: {{people}}.",
+    "goPages_other": "Kurasa {{pages}} za faragha ambazo huwezi kuzifungua huhamishiwa kwenye akaunti za watu waliohusika kwenye seva mpya: {{people}}.",
+    "staysPages_one": "Ukurasa {{pages}} wa faragha wa mtu ambaye hakuoanishwa hubaki hapa, ambapo bado anaweza kuufungua: {{people}}.",
+    "staysPages_other": "Kurasa {{pages}} za faragha za watu ambao hawakuoanishwa hubaki hapa, ambapo bado wanaweza kuzifungua: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Hamisha nafasi ya kazi",
     "cancel": "Ghairi",
     "failed": "Uhamishaji umesimama, na nafasi ya kazi inakubali mabadiliko tena kama awali. Ili kujaribu tena, bandika msimbo ule ule. Ikiwa hautakubaliwa, tengeneza mpya kwenye seva nyingine.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} inaingiza…"
     },
     "moved": "Nafasi hii ya kazi imehamia {{address}}. Haikubali tena mabadiliko hapa.",
-    "pagesLeft": "Kurasa ambazo watu wengine pekee wanaweza kuzisoma hazikuhamishwa na zinabaki hapa.",
+    "pagesLeft": "Kurasa za faragha za watu ambao hawakulinganishwa hazikuhamishwa na zinabaki hapa.",
     "notCarried": "Watu walioanishwa na akaunti huko wanabaki na uanachama wao na mgao wa kurasa. Wengine wameorodheshwa huko ili waalikwe, na viungo vya umma na tovuti zinawasili zimezimwa, ili kuziwasha tena kwenye anwani mpya.",
     "movedPeopleTitle_one": "Mtu {{count}} hakuoanishwa na akaunti hapa",
     "movedPeopleTitle_other": "Watu {{count}} hawakuoanishwa na akaunti hapa",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Bado hakuna miunganisho",
   "connectionAddedBy": "Imeongezwa na {{name}} tarehe {{date}}",
   "connectionUnknownPerson": "Hajulikani",
-  "connectionAllPages": "Kurasa zote",
+  "connectionNoPages": "Hakuna ufikiaji wa kurasa",
   "connectionSomePages_one": "Ukurasa {{count}}",
   "connectionSomePages_other": "Kurasa {{count}}",
   "connectionInstalled": "Imesakinishwa",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Unaweza kuongeza passkey moja zaidi (hadi {{limit}}).",
   "passkeyUnavailable": "Passkey hufanya kazi tu kwenye anwani ya https.",
   "passkeyUnavailableNoAddress": "Seva hii haina anwani yake bado, kwa hivyo haiwezi kuhifadhi passkey. Zitafanya kazi mara tu itakapokuwa na anwani isiyobadilika.",
-  "passkeyUnavailableTemporaryAddress": "Anwani hii hubadilika kila Leafen inapoanza upya, kwa hivyo haiwezi kuhifadhi passkey. Zitafanya kazi mara tu seva itakapokuwa na anwani isiyobadilika.",
-  "passkeyUnavailableIPAddress": "Anwani ya seva hii ni namba kama 127.0.0.1, ambayo haiwezi kuhifadhi passkey. Zitafanya kazi kwenye anwani yenye jina: localhost au anwani ya https.",
+  "passkeyUnavailableTemporaryAddress": "Anwani ya umma ya seva hii ni ya muda na hubadilika kila Leafen inapoanzishwa upya, kwa hiyo haiwezi kuhifadhi passkey. Zinafanya kazi seva inapokuwa na anwani ya kudumu.",
+  "passkeyUnavailableIPAddress": "Anwani ya umma ya seva hii ni nambari kama 127.0.0.1, ambayo haiwezi kuhifadhi passkey. Zinafanya kazi anwani yake ya umma inapokuwa yenye jina: localhost au anwani ya https.",
   "passkeySSO": "Shirika lako linahitaji SSO. Ingia kwa SSO.",
   "passkeyDeviceUnsupported": "Fungua anwani salama ya umma ya seva kwenye kivinjari kinachoauni passkey.",
   "continueWithPasskey": "Endelea kwa passkey",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Imeshindwa kuhifadhi mipangilio ya usalama wa kushiriki",
   "auditConnectionRequest": "Mabadiliko kupitia {{connection}}",
   "auditKeyRequest": "Mabadiliko kupitia ufunguo",
+  "auditThrough": "{{person}} kupitia {{connection}}",
+  "auditFormAudience": {
+    "none": "Imefungwa",
+    "workspace": "Wanachama wa nafasi ya kazi walio na kiungo",
+    "web": "Mtu yeyote aliye na kiungo"
+  },
   "auditCallTarget": {
     "page": "Ukurasa",
     "block": "Kizuizi",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Ghairi mwaliko",
   "invitationCancelFailed": "Imeshindwa kughairi mwaliko",
   "auditUnknownPerson": "Mtu asiyejulikana",
+  "auditShareEveryone": "Kila mtu katika {{workspace}}",
   "auditRoles": {
     "view": "Ruhusa ya kuona",
     "comment": "Ruhusa ya kutoa maoni",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Akaunti ya kampuni",
       "passkey_signin": "Passkey",
       "device_code": "Msimbo wa kuingia",
+      "agent_sign_in": "Imeidhinishwa na wakala",
       "invitation_join": "Kujiunga kwa mwaliko",
       "setup": "Usanidi wa seva",
       "other": "Njia nyingine"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Sababu: {{reason}}",
     "masked": "Kitu ambacho huwezi kufungua",
-    "by": "Na {{name}}"
+    "by": "Na {{name}}",
+    "administratorCodeAsked": "Ukurasa wa kuingia kwenye mtandao wa seva uliomba msimbo wa mara moja wa msimamizi"
   },
   "signInHistory": {
     "title": "Historia ya kuingia",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Masafa ya uhamishaji si sahihi. Angalia tarehe na vichujio, kisha uhamishe tena.",
   "auditExportNotSaved": "Imeshindikana kuhifadhi faili ya logi ya ukaguzi kwenye kifaa hiki. Ihamishe tena.",
   "auditLoadFailed": "Imeshindwa kupakia logi ya ukaguzi",
+  "auditWorkspaceScope": "Kumbukumbu za nafasi hii ya kazi pekee. Mmiliki wa shirika na wasimamizi wake wa uzingatiaji husoma kumbukumbu nyingine za ukaguzi za shirika.",
   "auditLoading": "Inapakia…",
   "auditMore": "Zaidi",
   "auditScopedView": "Watu walio na ufikiaji kamili wa nafasi ya timu au ukurasa wanaweza kuona, katika historia ya mtu, kile mtu huyo alichofanya hapo.",
@@ -1534,7 +1577,8 @@
       "member_role": "Jukumu la mwanachama limesasishwa",
       "owner_transfer": "Umiliki umehamishwa",
       "admin_role_add": "Jukumu la msimamizi limegawiwa",
-      "admin_role_remove": "Jukumu la msimamizi limeondolewa"
+      "admin_role_remove": "Jukumu la msimamizi limeondolewa",
+      "rename": "Jina la shirika limebadilishwa"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Umiliki wa nafasi ya kazi umehamishwa"
+      "transfer": "Umiliki wa nafasi ya kazi umehamishwa",
+      "add": "Mmiliki wa nafasi ya kazi ameongezwa",
+      "remove": "Mmiliki wa nafasi ya kazi amefanywa kuwa mwanachama"
     },
     "workspace_guest": {
       "remove": "Mgeni ameondolewa"
@@ -1820,7 +1866,11 @@
         "record": "Kazi ya gumzo la wakala imerekodiwa"
       },
       "command": "Wakala ameendesha amri",
-      "approval": "Idhini ya wakala imejibiwa"
+      "approval": "Idhini ya wakala imejibiwa",
+      "connection": {
+        "request_allowed": "Muunganisho wa wakala umeruhusiwa",
+        "request_declined": "Muunganisho wa wakala umekataliwa"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Ufikiaji wa sifa umebadilishwa"
+      },
+      "form": {
+        "audience_changed": "Ufikiaji wa fomu umebadilishwa"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "Siku {{count}} zilizobaki",
   "nameInviteFailed": "Imeshindwa kuchakata mwaliko kwa jina",
   "signInPolicyTitle": "Kuingia",
-  "signInPolicyDescription": "Wanachama huingia kwa vifaa vyao vilivyosajiliwa na kuongeza vifaa vingine kwa msimbo wa QR au msimbo. Ukihitaji nywila na uthibitishaji wa hatua mbili badala yake, vifaa vilivyoongezwa kwa msimbo hutolewa; wamiliki na wageni hawaathiriki. Kwa kuingia kwa akaunti moja (SSO) pekee, ihitaji chini ya SAML SSO.",
+  "signInPolicyDescription": "Wanachama huingia kwa vifaa vyao vilivyosajiliwa na huongeza vingine kwa msimbo wa QR au msimbo. Ukihitaji nenosiri na uthibitishaji wa hatua mbili badala yake, hakuna anayetolewa kwenye akaunti: mwanachama anayetumia kifaa kilichoongezwa kwa msimbo, au asiye na uthibitishaji wa hatua mbili, hukamilisha kinachokosekana kabla ya kuendelea. Wamiliki na wageni hawaathiriwi. Kwa single sign-on (SSO) pekee, iweke kama sharti chini ya SAML SSO.",
   "signInPolicyPasswordTwoStep": "Hitaji nenosiri na uthibitishaji wa hatua 2",
+  "signInPolicyMembersAhead_one": "Ikiwashwa, mwanachama {{count}} ataweka nenosiri au uthibitishaji wa hatua mbili mara ijayo atakapotumia Leafen.",
+  "signInPolicyMembersAhead_other": "Ikiwashwa, wanachama {{count}} wataweka nenosiri au uthibitishaji wa hatua mbili mara ijayo watakapotumia Leafen.",
+  "signInPolicyMembersToSetUp_one": "Bado mwanachama {{count}} anapaswa kuweka nenosiri au uthibitishaji wa hatua mbili mara ijayo atakapotumia Leafen.",
+  "signInPolicyMembersToSetUp_other": "Bado wanachama {{count}} wanapaswa kuweka nenosiri au uthibitishaji wa hatua mbili mara ijayo watakapotumia Leafen.",
   "signInPolicyFailed": "Imeshindwa kuchakata mpangilio wa kuingia",
   "agents": {
     "meta": "Unganisha mawakala wa AI kama Claude Code na Codex kwenye Leafen, ili waweze kusoma kazi yako hapa na kuhifadhi yaliyo muhimu.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (nje ya mtandao wa Docker; anwani halisi imefichwa)",
       "placeUnknown": "anwani isiyojulikana",
-      "effect": "Hufanya kazi kama wewe, na inaweza kufanya kila kitu unachoweza kufanya katika Leafen, katika nafasi zako zote za kazi. Hukaa imeunganishwa hadi utakapoikata kwenye “{{screen}}” ya Leafen.",
+      "effect": "Hufanya kazi kama wewe, na inaweza kufanya kila kitu unachoweza kufanya ndani ya Leafen, katika nafasi zako zote za kazi. Hubaki imeunganishwa hadi {{date}}, isipokuwa ukikata muunganisho wake mapema katika “{{screen}}” ya Leafen.",
       "own": "Ruhusu tu ikiwa umeanzisha muunganisho huu mwenyewe kwenye kompyuta yako nyingine."
     },
     "connectorHint": "Ongeza kiunganishi kwa anwani hii katika Claude (Binafsisha → Viunganishi → Ongeza → Ongeza kiunganishi maalum) au ChatGPT (Programu jalizi → + → Ongeza seva maalum ya MCP), kisha ingia kwenye Leafen inapokuuliza.",
@@ -1982,7 +2039,7 @@
     "copyText": "Nakili maandishi",
     "pasteHint": "Nakili maandishi na ubandike kwenye wakala kama Claude Code au Codex: atajiunganisha mwenyewe.",
     "keyLine": "Ufunguo ambao wakala anapata: ruhusa zangu mwenyewe · hadi {{date}} (viunganishi vya programu za gumzo hujisasisha vinapotumika)",
-    "narrowLineGuest": "Kama mgeni hapa, wakala wako hufikia tu kurasa zilizoshirikiwa na wewe, na hufanya huko kile unachoweza. Ili kukata muunganisho wake, mwombe afanye hivyo.",
+    "narrowLineGuest": "Kwa kuwa wewe ni mgeni hapa, wakala wako anafikia tu kurasa zilizoshirikiwa nawe, na hufanya hapo kile unachoruhusiwa. Mipangilio → Vipengele → Mawakala humorodhesha chini ya Mawakala waliounganishwa, ambako unaweza kukata muunganisho wake.",
     "narrowLine": "Kwa chaguo-msingi wakala hufikia kila unachofikia. Ili kumpa uwezo mdogo, ifanye kuwa tokeni ya MCP badala yake (Mipangilio → Vipengele → Wakala → Anwani na funguo za MCP → Tengeneza ufunguo): nafasi moja ya kazi, ikiwa na kurasa na zana unazochagua kwenye ukurasa wake.",
     "workspacesLegend": "Nafasi za kazi za kuunganisha",
     "defaultWorkspaceLine": "Nafasi ya kazi chaguomsingi: mahali ambapo wakala hufanya kazi asipotaja nafasi yoyote ya kazi",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Umefikia kikomo cha muunganisho wa wakala (muunganisho {{count}} katika nafasi zote za kazi). Kata muunganisho mmoja usiotumika tena kabla ya kuunganisha mwingine.",
     "capacityFull_other": "Umefikia kikomo cha muunganisho wa wakala (miunganisho {{count}} katika nafasi zote za kazi). Kata muunganisho mmoja usiotumika tena kabla ya kuunganisha mwingine.",
     "move": "Kuhamia seva mpya: fanya nakala rudufu, irejeshe kwenye seva mpya, kisha unganisha tena mawakala wako hapa.",
-    "advanced": "Anwani na funguo za MCP"
+    "advanced": "Anwani na funguo za MCP",
+    "openPage": "Fungua ukurasa wake",
+    "openPageNewKey": "Badilisha jina la ufunguo, chagua zana unazotumia na kurasa unazofikia, na uone ufunguo tena baadaye."
   },
   "accountSubtitle": "Dhibiti wasifu wako, taarifa za kuingia, na vifaa vyako",
   "generalSubtitle": "Dhibiti jina la nafasi yako ya kazi, vikoa, na zaidi",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Hutumika mara moja, kwa dakika {{count}} zaidi. Mpya huonekana kabla haujaisha. \"Tayari\" huhitimisha msimbo huu.",
   "addDeviceQRAlt": "Msimbo wa QR wa kuingia kwenye kifaa kingine",
   "addDeviceRetrying": "Imeshindwa kuunda msimbo. Utaonekana hapa wenyewe mara seva itakapojibu.",
+  "addDeviceAddressGone": "Anwani hii haifikii Leafen tena, kwa hiyo hakuna msimbo unaoweza kutengenezwa hapa. Weka anwani mpya ambayo msimamizi atakupa kwenye ukanda wa juu: kifaa hiki kitaendelea hapo kikiwa kimeingia na kutengeneza msimbo hapo.",
   "addDeviceJoined": "Kifaa kipya kimeingia. Kutoka kwenye kifaa hiki hakutakutoa kifaa kipya. Ili kukitoa, chagua “Toka” karibu nacho katika Mipangilio → Akaunti → Vifaa.",
   "openInBrowser": "Fungua kwenye kivinjari",
   "openInBrowserDesc": "Hufungua Leafen ya kompyuta hii kwenye kivinjari chako hapa, ikiwa imeingia kwenye akaunti hii kama kifaa kipya.",
@@ -2286,7 +2346,7 @@
   "memberPhoneRequestSend": "Omba",
   "memberPhoneLevel": "Kiwango cha ruhusa",
   "memberPhoneRestrictedTag": "Imezuiwa",
-  "memberRoleOwner": "Mmiliki wa nafasi ya kazi",
+  "memberRoleOwner": "Mmiliki",
   "memberRoleOwnerDescription": "Hubadilisha mipangilio na huwaalika wanachama",
   "memberRoleMember": "Mwanachama",
   "memberRoleMemberDescription": "Mipangilio na mialiko ni kwa wamiliki pekee",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Kila ukurasa wa nafasi hii ya kazi ulioshirikiwa nawe hautashirikiwa nawe tena.",
   "memberLeaveManaged": "Shirika lako linasimamia nani yuko katika nafasi hii ya kazi. Omba msimamizi akuondoe.",
   "memberLeaveAction": "Ondoa",
-  "memberOwnerStays": "Nafasi ya kazi ina mmiliki mmoja, kwa hivyo huwezi kuachia wadhifa au kuondoka bado.",
-  "memberOwnerStaysDetail": "Kwanza mfanye mwanachama mwingine kuwa mmiliki. Utakuwa mwanachama.",
+  "memberOwnerStays": "Wewe ndiye mmiliki pekee wa nafasi hii ya kazi, kwa hiyo bado hauwezi kuachia wadhikazi au kuondoka.",
+  "memberOwnerStaysDetail": "Fanya mwanachama mwingine kuwa mmiliki kwanza; kisha unaweza kuwa mwanachama au kuondoka.",
   "memberOwnerStaysOk": "Sawa",
-  "memberOwnerConfirm": "Umfanye {{name}} kuwa mmiliki wa nafasi ya kazi?",
-  "memberOwnerConfirmDetail": "Nafasi ya kazi ina mmiliki mmoja, kwa hivyo utakuwa mwanachama.",
   "memberRemoveConfirm": "Ungependa kumwondoa {{name}} kama mwanachama wa nafasi hii ya kazi?",
   "memberRemoveConfirmDetail": "Atapoteza ufikiaji wa kurasa za nafasi ya kazi. Kurasa zilizoshirikiwa naye moja kwa moja zitabaki zimeshirikiwa, kama mgeni.",
   "tokenRevokeConfirm": "Ungependa kubatilisha tokeni {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Batilisha sasa",
       "revokeNowNote": "Kusasisha kunasitisha tokeni ya API ya sasa papo hapo. Kila ombi la API la muunganisho huu linakataliwa hadi litumie tokeni mpya.",
       "tokenOnce": "Tokeni hii haiwezi kuonyeshwa tena. Isasishe ili uone mpya.",
+      "tokenExpires": "Inaisha tarehe {{date}}, kwa kuwa shirika la nafasi hii ya kazi huweka funguo kwa muda maalum. Sasisha token wakati huo ili upate nyingine.",
       "capabilities": "Uwezo",
       "capabilitiesDescription": "Weka kile ombi linalotumwa kwa tokeni ya API ya muunganisho huu linaweza kufanya",
       "contentGroup": "Uwezo wa maudhui",
@@ -2548,7 +2607,8 @@
         "subscribed": "Matukio yaliyosajiliwa",
         "subscribedNote": "Matukio ya aina hizi hutumwa kwenye URL ya webhook.",
         "events": "Chagua matukio ya kusikiliza",
-        "allEvents": "Matukio ({{count}})",
+        "allEvents_one": "Tukio ({{count}})",
+        "allEvents_other": "Matukio ({{count}})",
         "groupCount_one": "Tukio {{count}}",
         "groupCount_other": "Matukio {{count}}",
         "groupChosen_one": "Tukio {{chosen}}/{{count}}",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} yameongezwa",
   "enterpriseSensitiveTermsNone": "Hakuna maneno yaliyoongezwa",
   "enterpriseSensitiveTermsEdit": "Hariri maneno nyeti",
-  "enterprise_blockPublicSharingDescription": "Kurasa haziwezi kuchapishwa kwenye wavuti.",
+  "enterpriseSensitiveTermsView": "Tazama istilahi nyeti",
+  "enterprise_blockPublicSharingDescription": "Kurasa na fomu haziwezi kuchapishwa kwenye wavuti, na zile zilizochapishwa huondolewa mtandaoni.",
   "enterprise_blockExternalSharingDescription": "Kurasa haziwezi kushirikiwa na watu walio nje ya shirika.",
   "enterprise_blockFileDownloadsDescription": "Faili zilizo kwenye kurasa haziwezi kupakuliwa.",
   "enterprise_blockExportsDescription": "Kurasa na nafasi za kazi haziwezi kuhamishwa nje.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Kwanza hamisha nafasi ya kazi anayomiliki.",
   "organizationGroupsRow": "Vikundi vya shirika",
   "organizationGroupsDescription": "Huvikusanya watu kote shirikani. Vikundi vinavyotumwa na mtoa huduma wa utambulisho kupitia SCIM huonekana hapa pia.",
+  "organizationGroupsSharing": "Kurasa hushirikiwa na vikundi vya nafasi ya kazi yenyewe (Mipangilio → Watu → Vikundi), si na hivi.",
   "organizationGroupScim": "Mtoa huduma wa utambulisho husimamia kikundi hiki kupitia SCIM. Badilisha jina na wanachama wake huko.",
   "adminRoleColumn": "Jukumu",
   "adminRoleHoldersColumn": "Inashikiliwa na",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Ongeza akaunti mpya hapa",
   "enterpriseLinkedNewAccountsGone": "Nafasi ya kazi ambayo akaunti mpya hujiunga nayo imefutwa. Watu wanaoingia kwa mara ya kwanza hawawezi kuingia katika nafasi ya kazi hadi waalikwe. Chagua mahali akaunti mpya hujiunga katika jedwali lililo hapa chini.",
   "organizationSubtitle": "Dhibiti wanachama wa shirika, vikundi, majukumu ya msimamizi na uhifadhi wa data",
+  "organizationWorkspaceAuditSubtitle": "Ona nani alifanya nini katika nafasi hii ya kazi kwenye logi ya ukaguzi",
+  "organizationMembersSearchDescription": "Ona watu wa shirika na majukumu yao, kisha uwazime au uwaondoe.",
   "auditSettingOn": "Imewashwa",
   "auditSettingOff": "Imezimwa",
   "auditSettingChanged": "Imebadilishwa",

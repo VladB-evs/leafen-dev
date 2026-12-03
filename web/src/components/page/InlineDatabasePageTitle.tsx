@@ -5,12 +5,14 @@ import { PhotoIcon, SmileyIcon } from "@/icons/leafen";
 import type { DataSourceIcon as DatabaseIcon } from "@/lib/nativeDatabaseViewProductAdapter";
 import type { WorkspaceFileTarget } from "@/lib/storage";
 import type { TextSpan } from "@/lib/types";
+import { nextCover } from "@/lib/covers";
 import { inlineDatabasePlaceholderTitle } from "../editor/databaseTitles";
 import type { DatabaseDescriptionParts } from "./DatabaseDescription";
 import headerStyles from "./PageHeader.module.css";
 import { randomPageIcon } from "./PageHeader";
 import { hasExplicitPageIcon, PageIcon } from "./PageIcon";
 import { PageIconPicker } from "./PageIconPicker";
+import { usePageHeadSheet } from "./PageHeadSheetPickers";
 import { PageRenamePopover } from "./PageRenamePopover";
 import { onPageRenameRequest } from "./pageRenameRequest";
 import { DatabaseTitleField, DatabaseTitleText } from "../database/DatabaseTitleField";
@@ -26,7 +28,7 @@ import styles from "./InlineDatabasePageTitle.module.css";
  * The top bar's last piece renames it from the rename popover (seen 2026-10-27).
  */
 export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown", placeholder: givenPlaceholder, readOnly,
-  onTitleChange, onIconChange, uploadTarget, onAddCover, description, verifyControl, verificationNote }: {
+  onTitleChange, onIconChange, uploadTarget, cover, description, verifyControl, verificationNote }: {
   title: string;
   /** The name's formatting, which it shows and edits, as Notion's (seen 2026-11-07). */
   titleSpans?: readonly TextSpan[];
@@ -45,8 +47,8 @@ export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown
   onTitleChange: (title: string, spans?: TextSpan[]) => void;
   onIconChange?: (icon: DatabaseIcon) => void;
   uploadTarget?: WorkspaceFileTarget;
-  /** "커버 추가", while the database has no cover. */
-  onAddCover?: () => void;
+  /** Its cover, which "커버 추가" gives it while it has none. */
+  cover?: { current: string; onChange(change: { cover: string; coverPosition: number }): unknown };
   description?: DatabaseDescriptionParts;
   /** "인증 추가", as a page's header has it. */
   verifyControl?: ReactNode;
@@ -78,6 +80,15 @@ export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown
     setPickerOpen(true);
   }
 
+  const onAddCover = !readOnly && cover && !cover.current ? () => void cover.onChange({ cover: nextCover(""), coverPosition: 50 }) : undefined;
+  // A phone's options are rows of the page's "…" sheet, as a page's and a full-page database's (usePageHeadSheet).
+  const sheet = usePageHeadSheet(pageId, {
+    icon: editableIcon && uploadTarget ? { current: icon, uploadTarget, onChange: editableIcon } : undefined,
+    cover: !readOnly && cover && uploadTarget ? { current: cover.current, uploadTarget, onChange: cover.onChange } : undefined,
+    description: description?.sheet,
+  });
+  const rowOptions = !sheet.inSheet;
+
   const picker = pickerOpen && editableIcon ? (
     <PageIconPicker
       pageIcon current={icon}
@@ -93,10 +104,11 @@ export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown
   ) : null;
 
   return (
-    <div className={styles.title} data-inline-database-page-title data-nameless={nameShown ? undefined : "true"}>
-      {(editableIcon && !hasIcon) || (!readOnly && onAddCover) || description?.control || verifyControl ? (
+    <div className={styles.title} data-inline-database-page-title data-nameless={nameShown ? undefined : "true"}
+      data-options-in-sheet={sheet.inSheet ? "true" : undefined}>
+      {rowOptions && ((editableIcon && !hasIcon) || onAddCover || description?.control || verifyControl) ? (
         <div className={styles.controls} role="toolbar" aria-label={t("pageOptions")} data-inline-database-page-controls>
-          {editableIcon && !hasIcon ? (
+          {rowOptions && editableIcon && !hasIcon ? (
             <div className={styles.addIconWrap}>
               <button ref={iconButtonRef} type="button" className={headerStyles.ctrlBtn} aria-haspopup="dialog"
                 aria-expanded={pickerOpen} data-inline-database-add-icon onClick={addIcon}>
@@ -106,7 +118,7 @@ export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown
               {picker}
             </div>
           ) : null}
-          {!readOnly && onAddCover ? (
+          {rowOptions && onAddCover ? (
             <button type="button" className={headerStyles.ctrlBtn} aria-label={t("addPageCover")}
               data-inline-database-add-cover onClick={onAddCover}>
               <PhotoIcon size="tiny" weight="fill" aria-hidden="true" />
@@ -115,9 +127,10 @@ export function InlineDatabasePageTitle({ title, titleSpans, icon, name = "shown
           ) : null}
           {/* Verification before the description, as Notion's (seen 2026-10-01). */}
           {verifyControl}
-          {description?.control}
+          {rowOptions && description?.control}
         </div>
       ) : null}
+      {sheet.pickers}
       {verificationNote}
       <div className={styles.row}>
         {hasIcon ? (

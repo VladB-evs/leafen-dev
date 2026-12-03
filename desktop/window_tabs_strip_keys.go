@@ -21,14 +21,18 @@ import "encoding/json"
 // (twice each); but a close that took the page shown as the menu opened, to
 // the page shown now, its own focus back (Notion's tab keeps its page's; a
 // letter typed went into its page, twice). The thing takes them ringed for an Escape, an Enter or a menu key
-// (the page's keyboard ring), and for a pick by a press unringed, the ring
-// showing at the next key pressed (Notion's tab bar rings by the browser's
-// focus-visible; measured 2026-11-24 in its Windows app with a letter after:
-// the link, pinning, unpinning, a copy, into and out of a group, closes and
-// reopening, by a press — no ring, the letter going nowhere and ringing it;
-// by Enter, a ring at once; a key in the menu before a press, no ring). The
-// strip keeps the ring till it is pressed or the keys leave it
-// (tab_strip_ring.js).
+// (the page's keyboard ring), and for a pick by a press or a press outside
+// the menu unringed, the ring showing at the next key pressed (Notion's tab
+// bar rings by the browser's focus-visible; measured 2026-11-24 in its
+// Windows app with a letter after: the link, pinning, unpinning, a copy,
+// into and out of a group, closes and reopening, by a press — no ring, the
+// letter going nowhere and ringing it; by Enter, a ring at once; a key in
+// the menu before a press, no ring; and 2026-12-03: a tab's menu closed by
+// a press on the tab bar's forward button, the history menu by one on the
+// page — no ring on the tab or the back button). A tab's menu closed by a
+// press on the strip's bar leaves the keys to that press, which gives them
+// to the shown page (tab_strip_press.js). The strip keeps the ring till it
+// is pressed or the keys leave it (tab_strip_ring.js).
 
 // stripRing is what takes the keys on the strip: a tab, a group's head or
 // the "back" or "forward" button; quiet, unringed till a key is pressed.
@@ -50,6 +54,9 @@ type stripKeys int
 const (
 	// keysToOpener: what the menu opened from takes them, ringed.
 	keysToOpener stripKeys = iota
+	// keysQuietToOpener: what the menu opened from takes them unringed, a
+	// key pressed then ringing it (a press outside the menu closed it).
+	keysQuietToOpener
 	// keysToPage: the shown page takes them (a press there, or the strip's
 	// window going behind).
 	keysToPage
@@ -139,12 +146,50 @@ func ringAfterPick(frame *tabFrame, menu *stripMenu, pick string, first *appTab,
 	}
 }
 
-// historyClosed takes that the shown page's history menu closed: its button
-// takes the keys, ringed.
-func (t *windowTabs) historyClosed(frame *tabFrame, forward bool) {
-	button := "back"
-	if forward {
-		button = "forward"
+// closedKeys is where the keys go as a menu of the strip closes for why
+// (its "menu-closed"): to what it opened from for an Escape or an Enter in
+// a group's name, ringed, and unringed for a press outside it that does
+// nothing more ("outside"); where a press on the strip's bar that goes on
+// gives them ("pressed"); to the page for its window going behind ("blur").
+func closedKeys(why string) stripKeys {
+	switch why {
+	case "blur":
+		return keysToPage
+	case "outside":
+		return keysQuietToOpener
+	case "pressed":
+		return keysStay
 	}
-	ringStrip(frame, stripRing{Button: button})
+	return keysToOpener
+}
+
+// closingRing is what takes the keys on the strip as its menu closes, the
+// keys going where keys says, and whether anything there does.
+func closingRing(frame *tabFrame, menu *stripMenu, keys stripKeys) (stripRing, bool) {
+	if keys != keysToOpener && keys != keysQuietToOpener {
+		return stripRing{}, false
+	}
+	ring := openerRing(frame, menu)
+	ring.Quiet = keys == keysQuietToOpener
+	return ring, true
+}
+
+// historyClosed takes that the shown page's history menu closed: its button
+// takes the keys (historyRing).
+func (t *windowTabs) historyClosed(frame *tabFrame, forward, keys bool) {
+	ringStrip(frame, historyRing(forward, keys))
+}
+
+// historyRing is the history menu's button, ringed when a key closed the
+// menu (keys) and quiet for a press.
+func historyRing(forward, keys bool) stripRing {
+	return stripRing{Button: historyWay(forward), Quiet: !keys}
+}
+
+// historyWay names the history menu's button: "back" or "forward".
+func historyWay(forward bool) string {
+	if forward {
+		return "forward"
+	}
+	return "back"
 }

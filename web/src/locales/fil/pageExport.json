@@ -26,6 +26,14 @@
   "exported": "Na-download ang export",
   "printing": "Nabuksan ang dialog ng pag-print",
   "failed": "Hindi na-export ang pahinang ito. Subukan muli.",
+  "failure": {
+    "changed": "May nagbago sa page na ito o sa isang file nito habang ini-export. Subukan ulit.",
+    "storage": "Hindi mabasa ng server ang isang file ng page na ito, kaya hindi ito na-export. Ipaalam sa administrator ng server mo.",
+    "busy": "Abala ang server sa ibang gawain, kaya hindi na-export ang page. Subukan ulit maya-maya.",
+    "permission": "Wala kang access para i-export ang page na ito o ang isang page sa loob nito.",
+    "save": "Nagawa ang file, pero hindi ito ma-save ng browser na ito. Tingnan ang libreng espasyo nito at subukan ulit.",
+    "reference": "Reference ng error: {{reference}}"
+  },
   "linkOutside": "Ang naka-link na database o relation sa pahinang ito ay tumuturo sa isang database sa labas nito, kaya hindi mai-export ang pahinang ito nang mag-isa bilang Leafen archive. Gamitin ang pag-export ng workspace archive para maisama ito kasama ng pinagmulan nito.",
   "turnedOff": "Naka-off ang mga export ng organisasyon mo o ng teamspace ng pahinang ito. Magtanong sa admin ng workspace kung kailangan mo ng export.",
   "includeDatabases": "Mga view ng database",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Maaari kang mag-export kapag nakakonekta ka na muli sa server."
 }

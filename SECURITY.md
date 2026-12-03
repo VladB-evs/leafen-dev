@@ -41,7 +41,7 @@ tests that degrade a server others depend on.
 
 ## What happens next
 
-Leafen is made and maintained by one person, with Claude, so these are
+Leafen is made and maintained by one person, so these are
 targets rather than guarantees:
 
 1. We acknowledge the report within 7 days.

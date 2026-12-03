@@ -154,3 +154,43 @@ func personIDsAsAny(people []string) []any {
 	}
 	return ids
 }
+
+// automationNoticeItemsNow names, under an automation's message in the app's
+// inbox, the database item it ran for, as it is called now (itemTitle), its
+// own title keeping the sender's name. Notion's inbox names no item there
+// unless the message mentions it; Leafen does, as with many rows each notice
+// reads the same and none said which row it came from. A notice whose page
+// is no database item (a run for none, People) names none.
+func automationNoticeItemsNow(app core.App, items []notificationInboxRecord) {
+	wanted := map[string][]int{}
+	ids := []any{}
+	for index, item := range items {
+		if !strings.HasPrefix(item.ActivityKey, automationNotificationActivityPrefix) || item.PageID == "" ||
+			notificationItemOf(item.Target) != item.PageID {
+			continue
+		}
+		if _, seen := wanted[item.PageID]; !seen {
+			ids = append(ids, item.PageID)
+		}
+		wanted[item.PageID] = append(wanted[item.PageID], index)
+	}
+	if len(ids) == 0 {
+		return
+	}
+	rows := []struct {
+		ID    string         `db:"id"`
+		Title sql.NullString `db:"title"`
+	}{}
+	// dropped read: words of a notice only; unread, the line names no item
+	if app.DB().Select("row.id", "value.value AS title").From("leafen_database_rows row").
+		LeftJoin("leafen_database_row_values value", dbx.NewExp("[[value.row_id]] = [[row.id]] AND [[value.type]] = 'title'")).
+		Where(dbx.In("row.id", ids...)).All(&rows) != nil {
+		return
+	}
+	for _, row := range rows {
+		title := databaseRowTitleText(row.Title.String)
+		for _, index := range wanted[row.ID] {
+			items[index].ItemID, items[index].ItemTitle = row.ID, title
+		}
+	}
+}

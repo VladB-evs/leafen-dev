@@ -47,6 +47,7 @@ type pageMutationResponse struct {
 
 func registerProductSchema(pb *pocketbase.PocketBase) {
 	registerPageStyleMetadataHooks(pb)
+	registerComposedTextHooks(pb)
 	registerPersonRenameHooks(pb)
 	registerMigrationAnswerHandOver(pb)
 	registerSharedServerPort(pb)
@@ -90,6 +91,7 @@ func registerProductRoutes(
 	event.Router.GET(apiRoot+"/pages/{id}/database-leftovers", readDatabasePageLeftovers)
 	registerPageLinkTargetRoutes(event)
 	registerPageCopyMentionRoutes(event)
+	registerPageShareLinkedClosedRoutes(event)
 	event.Router.PATCH(apiRoot+"/pages/{id}", updatePage)
 	event.Router.POST(apiRoot+pageDuplicationStartPath, startPageDuplication).
 		Bind(apis.BodyLimit(pageDuplicationMaxBodyBytes))

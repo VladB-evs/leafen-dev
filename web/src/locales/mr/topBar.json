@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} आवडतेमध्ये जोडा",
   "canComment": "टिप्पणी करू शकता",
   "canEdit": "संपादित करू शकता",
   "canView": "पाहू शकता",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "ऑफलाइन वापर बंद केला.",
   "openSidebar": "साइडबार उघडा",
   "moreActions": "{{pageTitle}} साठी अधिक क्रिया",
-  "openComments_one": "{{pageTitle}} साठी {{count}} टिप्पणी उघडा",
-  "openComments_other": "{{pageTitle}} साठी {{count}} टिप्पण्या उघडा",
-  "organizationPeople": "संस्थेतील व्यक्ती",
   "publish": "प्रकाशित करा",
-  "removeFavorite": "{{pageTitle}} आवडत्यांमधून काढा",
   "removeAccess": "काढा",
   "share": "शेअर करा",
   "shareDialog": "{{pageTitle}} शेअर करा",
-  "sharePage": "{{pageTitle}} शेअर करा",
   "member": "सदस्य",
   "toast": {
     "couldntCopyLink": "लिंक कॉपी करता आली नाही",
     "couldntUpdateFavorites": "आवडते अपडेट करता आले नाहीत",
-    "removedFromAccessList": "प्रवेश यादीतून काढले",
     "sharedWith": "{{name}} यांच्यासोबत शेअर केले",
     "inviteSentTo": "{{name}} यांना आमंत्रण पाठवले",
     "sharedWithMore_one": "{{name}} आणि आणखी {{count}} व्यक्तीसोबत शेअर केले",
@@ -117,6 +110,10 @@
     "view": "साइट पहा",
     "settings": "साइट सेटिंग्ज"
   },
+  "siteReach": {
+    "loopback": "फक्त ज्या संगणकावर Leafen चालतो त्या संगणकावरूनच हा सर्व्हर उघडतो, त्यामुळे इतर कोणीही तो अजून पाहू शकत नाही.",
+    "home": "फक्त त्याच्या स्वतःच्या नेटवर्कमधूनच हा सर्व्हर उघडतो, त्यामुळे त्याबाहेरील कोणीही तो अजून पाहू शकत नाही."
+  },
   "webLinkBanner": {
     "text": "वेबवर शेअर केलेले: ज्यांच्याकडे लिंक आहे ते हे पृष्ठ पाहू शकतात.",
     "editorsTip": "हे पृष्ठ पाहू शकणाऱ्या कोणालाही संपादकांची नावे दिसू शकतात."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}}चे मालक",
   "anyoneOnWeb": "वेबवर लिंक असलेले कोणीही",
   "generalAccessMenu": "सामान्य प्रवेश बदला",
+  "generalOffTeamspace": "{{name}} हे खुले टीमस्पेस आहे, त्यामुळे वर्कस्पेसमधील प्रत्येकजण हे पृष्ठ उघडतो. टीमस्पेसच्या सेटिंग्जमधून ते बदलता येते.",
+  "generalOffPeople": "People डेटाबेसच्या नियमामुळे वर्कस्पेसमधील प्रत्येक सदस्य हे वाचू शकतो. ते येथे बंद करता येत नाही.",
+  "generalOffAbove": "वरचे पृष्ठ वर्कस्पेसमधील प्रत्येकासाठी खुले आहे, त्यामुळे ते येथे बंद करता येत नाही.",
+  "generalOffWorkspace": "गेस्ट वर्कस्पेसमधील प्रत्येकासोबत शेअर करू शकत नाहीत.",
+  "generalOffWeb": "सुरक्षा सेटिंग्जमध्ये वेबवर शेअरिंग बंद आहे.",
   "teamspaceMembers": "{{name}}चे सदस्य",
   "teamspacePeople_one": "टीमस्पेस · {{count}} व्यक्ती",
   "teamspacePeople_other": "टीमस्पेस · {{count}} व्यक्ती",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "टीमस्पेस सेटिंग्ज आणि सदस्य...",
   "teamspaceJoin": "सामील व्हा",
   "teamspaceRequest": "विनंती करा",
+  "teamspaceRequested": "विनंती केली",
   "ownerAccessVia": "<b>{{name}} चे मालक</b> द्वारे",
+  "ownerKeepsFullAccess": "या पृष्ठावर पूर्ण प्रवेश फक्त तुमच्याकडे आहे. तुमचा स्वतःचा प्रवेश कमी करण्यापूर्वी किंवा काढण्यापूर्वी दुसऱ्या कोणाला तरी पूर्ण प्रवेश द्या.",
+  "ownerKeepsFullAccessOk": "ठीक आहे",
+  "lowerOwnAccessTitle": "या पृष्ठावर तुमचा स्वतःचा प्रवेश कमी करायचा?",
+  "lowerOwnAccess": "कमी करा",
+  "removeOwnAccessTitle": "या पृष्ठावरून तुमचा स्वतःचा प्रवेश काढायचा?",
+  "removeOwnAccess": "काढा",
+  "everyoneAccessVia": "<b>{{name}} मधील प्रत्येकजण</b> द्वारे",
+  "teamspaceAccessVia": "<b>{{name}} टीमस्पेस</b> द्वारे",
   "personAccess": "वापरकर्ता प्रवेश",
   "unlinkConfirmTitle": "प्रवेश बदलून पालक पृष्ठाच्या शेअरिंगचे अनुसरण थांबवायचे?",
   "unlinkConfirmDetail": "हे पृष्ठ पालक पृष्ठाच्या शेअर सेटिंग्जचे अनुसरण थांबवून स्वतःच्या सेटिंग्ज ठेवेल. प्रशासक नंतर पालक पृष्ठाच्या सेटिंग्ज पुन्हा लागू करू शकतो.",
@@ -246,6 +257,7 @@
   "notSharedYet": "शेअर न केलेले",
   "alreadyShared": "आधीच शेअर केलेले",
   "inviteTypeEmail": "आमंत्रित करण्यासाठी ईमेल टाइप करत राहा",
+  "inviteNoAddress": "ईमेल नसलेली व्यक्ती",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” हा वैध ईमेल नाही",
   "inviteInvalidEmails_one": "वैध नसलेले ईमेल पत्ते: “{{name}}” आणि आणखी {{count}}",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "ठीक आहे"
   },
   "goBack": "मागे",
-  "goForward": "पुढे"
+  "goForward": "पुढे",
+  "linkedClosed": {
+    "title": "काही लिंक केलेली पृष्ठे दिसणार नाहीत",
+    "body": "{{names}} या पृष्ठाने लिंक केलेली काही पृष्ठे किंवा डेटाबेस उघडू शकत नाहीत. पृष्ठ आधीच शेअर केलेले आहे. प्रवेश दिल्यास तुम्ही नुकतेच आमंत्रित केलेल्या सर्वांना खालील आयटम वाचता येतील.",
+    "listHead": "तुम्ही यांना वाचन प्रवेश देऊ शकता",
+    "allow": "वाचन प्रवेश द्या",
+    "ok": "ठीक आहे",
+    "refused": "काही आयटम त्यांच्यासाठी उघडता आले नाहीत."
+  },
+  "shareOffline": {
+    "title": "सर्व्हरशी कनेक्शन नाही",
+    "body": "पुन्हा कनेक्ट झाल्यावर शेअरिंग आणि प्रकाशनात बदल होऊ शकतो."
+  }
 }

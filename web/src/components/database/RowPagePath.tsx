@@ -252,7 +252,7 @@ export function RowPagePath({ alone, currentOnly, database, fallback, onReturn, 
     const alonePiece = { ...page, parentId: "" };
     return (
       <div className={topBarStyles.left} data-row-page-path data-path-alone>
-        <TopBarBreadcrumbs page={alonePiece} pages={[alonePiece]} known onRenameCurrent={rename ? setRenameAt : undefined} />
+        <TopBarBreadcrumbs page={alonePiece} pages={[alonePiece]} known currentOnly={currentOnly} onRenameCurrent={rename ? setRenameAt : undefined} />
         {rename && renameAt ? (
           <PageRenamePopover page={page} title={rename.title} titleSpans={rename.titleSpans} untitled={untitledPageDisplayTitle(page)} at={renameAt}
             onTitleChange={rename.onTitleChange} onPresentationChange={rename.onPresentationChange} onClose={() => setRenameAt(null)} />

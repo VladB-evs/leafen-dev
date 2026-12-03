@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> <page>{{title}}</page> бетін өңдеді",
       "wikiExpired": "<page>{{title}}</page> үшін Wiki тексеру мерзімі бітті",
       "automation": "<name>{{title}}</name> хабарлама жіберді",
+      "automationPaused": "<name>{{title}}</name> қате салдарынан тоқтады",
       "agentReconnect": "Leafen жария мекенжайы <page>{{title}}</page> болып өзгерді: агенттеріңізді қайта қосыңыз",
       "quickAddressChanged": "Leafen-нің уақытша жария мекенжайы <page>{{title}}</page> болып өзгерді: ескі мекенжайдан ашылған немесе жіберілген нәрселер енді оған жетпейді",
       "addressMoveSoon": "Leafen-нің ескі жария мекенжайы жақында басқаға бағыттауды тоқтатады: оны әлі пайдаланып жатқан қосылымдарды <page>{{title}}</page> бетіне көшіріңіз.",

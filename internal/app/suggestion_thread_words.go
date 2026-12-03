@@ -90,6 +90,9 @@ func suggestionThreadWords(language string, facts suggestionThreadFacts) string 
 	parts := []string{}
 	text := facts.Text
 	switch {
+	case facts.Kind == textSuggestionReplace && text == "":
+		// A replacement whose new words are still to come (page_suggestion_cell_kept.go) reads as a deletion of its old ones.
+		parts = append(parts, said("Delete: “%s”", "삭제: “%s”", facts.Replaced))
 	case facts.Kind == textSuggestionReplace:
 		parts = append(parts, said("Replace: “%s”", "바꾸기: “%s”", facts.Replaced), said("with: “%s”", "바꾼 내용:: “%s”", text))
 	case len(facts.Removed) > 0:

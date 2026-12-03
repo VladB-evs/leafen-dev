@@ -254,41 +254,38 @@ func (environment *databaseFormulaEnvironment) dateAdd(value, amountValue, unitV
 	return moment.value(), nil
 }
 
-// workday moves a date to a working day of a calendar
-// (business_calendar.go) — Leafen's, beside Notion's functions: the next one
-// for nextWorkday, a count of them on for addWorkdays — on the clock the
-// date keeps, its time of day as it was. A calendar Leafen hasn't, or a count
-// of more than ten years, gives no date.
-func (environment *databaseFormulaEnvironment) workday(value, countValue, calendarValue any, adding bool) any {
+// workday moves a date to a working day of the calendar it names, else its
+// workspace's (business_calendar.go) — Leafen's, beside Notion's functions:
+// the next one for nextWorkday, a count of them on for addWorkdays — on the
+// clock the date keeps, its time of day as it was. A calendar Leafen hasn't
+// fails the formula, as an unknown unit fails dateAdd (the editor names it);
+// a count of more than ten years gives no date.
+func (environment *databaseFormulaEnvironment) workday(value, countValue, calendarValue any, adding bool) (any, error) {
 	moment, ok := environment.momentOf(value)
 	if !ok {
-		return ""
+		return "", nil
 	}
-	code := ""
-	if calendarValue != nil {
-		code = databaseFormulaText(calendarValue)
-	}
-	calendar, found := businessCalendarNamed(code)
-	if !found {
-		return ""
+	calendar, err := environment.workdayCalendar(databaseFormulaText(calendarValue))
+	if err != nil {
+		return nil, err
 	}
 	at := moment.clock()
 	day := time.Date(at.Year(), at.Month(), at.Day(), 0, 0, 0, 0, time.UTC)
 	moved := day
 	if adding {
 		if countValue == nil || countValue == "" {
-			return ""
+			return "", nil
 		}
 		count := math.Trunc(databaseFormulaFiniteNumber(countValue))
 		if math.Abs(count) > 3660 {
-			return ""
+			return "", nil
 		}
 		moved = calendar.addWorkdays(day, int(count))
 	} else {
 		moved = calendar.nextWorkday(day)
 	}
 	moment.at = at.AddDate(0, 0, int(moved.Sub(day)/(24*time.Hour))).In(environment.location)
-	return moment.value()
+	return moment.value(), nil
 }
 
 // databaseFormulaWallMilliseconds is a time's wall clock read as UTC, so
@@ -408,9 +405,11 @@ func (environment *databaseFormulaEnvironment) dateFunction(name string, values 
 		result, err := environment.dateBetween(argument(0), argument(1), argument(2))
 		return result, true, err
 	case "nextWorkday":
-		return environment.workday(argument(0), nil, argument(1), false), true, nil
+		result, err := environment.workday(argument(0), nil, argument(1), false)
+		return result, true, err
 	case "addWorkdays":
-		return environment.workday(argument(0), argument(1), argument(2), true), true, nil
+		result, err := environment.workday(argument(0), argument(1), argument(2), true)
+		return result, true, err
 	case "dateRange":
 		return environment.dateRange(argument(0), argument(1)), true, nil
 	case "dateStart":

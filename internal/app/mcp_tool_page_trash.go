@@ -75,7 +75,10 @@ func trashMCPPage(ctx context.Context, app core.App, workspaceID, pageID string,
 	case pageMetadataPageMissing:
 		return nil, mcpPageMutationOutput{}, errMCPPageMissing
 	case pageMetadataParentConflict:
-		if refusal := pageParentConflictReason(app, authority.PrincipalID, pageID, input, pageLockEnforced); refusal != nil {
+		// Sent to the trash from under a page one may not edit (pageAboveClosedTo), it stays.
+		if refusal := pageParentConflictReason(app, authority.PrincipalID, pageID, input, pageLockEnforced); refusal != nil && inTrash {
+			return nil, mcpPageMutationOutput{}, mcpInvalid("the page can't go to the trash: %s", refusal.reason)
+		} else if refusal != nil {
 			return nil, mcpPageMutationOutput{}, mcpInvalid("the page can't be put back where it was: %s", refusal.reason)
 		}
 		return nil, mcpPageMutationOutput{}, mcpInvalid("the page can't be put back where it was: move it with notion-move-pages")

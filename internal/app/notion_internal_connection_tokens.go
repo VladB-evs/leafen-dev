@@ -66,6 +66,17 @@ func renewInternalConnectionToken(event *core.RequestEvent) error {
 	if asked, askErr := askBeforeActing(event); asked {
 		return askErr
 	}
+	now := time.Now().UTC().UnixMilli()
+	// The new token lives as long as the one it replaces did, from now, within
+	// what the organization holds keys to now: one that didn't end gets those days.
+	expiresAt := int64(0)
+	if stored.ExpiresAt > stored.TokenMadeAt {
+		expiresAt = now + stored.ExpiresAt - stored.TokenMadeAt
+	}
+	expiresAt, err = notionTokenHeldExpiry(event.App, stored.WorkspaceID, now, expiresAt)
+	if err != nil {
+		return internalConnectionError(event, err, "token-expiry")
+	}
 	secret, err := newInternalConnectionSecret()
 	if err != nil {
 		return internalConnectionError(event, err, "token-secret")
@@ -74,7 +85,6 @@ func renewInternalConnectionToken(event *core.RequestEvent) error {
 	if err != nil {
 		return internalConnectionError(event, err, "token-seal")
 	}
-	now := time.Now().UTC().UnixMilli()
 	until := int64(0)
 	if input.RevokeOld == "later" {
 		until = now + internalConnectionRevokeLaterMillis
@@ -83,17 +93,33 @@ func renewInternalConnectionToken(event *core.RequestEvent) error {
 	// an earlier refresh stops now.
 	if _, err := event.App.DB().NewQuery(`UPDATE {{leafen_notion_internal_connections}}
 		SET [[previous_token_hash]] = CASE WHEN {:until} > 0 THEN [[token_hash]] ELSE '' END, [[previous_token_until]] = {:until},
-			[[token_hash]] = {:hash}, [[token_hint]] = {:hint}, [[token_sealed]] = {:sealed}, [[token_made_at]] = {:now}, [[updated_at]] = {:now}
+			[[token_hash]] = {:hash}, [[token_hint]] = {:hint}, [[token_sealed]] = {:sealed}, [[token_made_at]] = {:now},
+			[[expires_at]] = {:expires}, [[updated_at]] = {:now}
 		WHERE [[id]] = {:id}`).Bind(dbx.Params{
 		"hash": notionPersonalAccessTokenHash(secret), "hint": internalConnectionTokenHint(secret), "sealed": sealed,
-		"now": now, "until": until, "id": stored.ID,
+		"now": now, "until": until, "expires": expiresAt, "id": stored.ID,
 	}).Execute(); err != nil {
 		return internalConnectionError(event, err, "token")
 	}
 	response := internalConnectionResponseOf(stored)
 	response.TokenHint, response.Secret = internalConnectionTokenHint(secret), secret
-	response.TokenMadeAt, response.PreviousUntil = now, until
+	response.TokenMadeAt, response.PreviousUntil, response.ExpiresAt = now, until, expiresAt
 	return event.JSON(http.StatusOK, response)
+}
+
+// internalConnectionExpiry is when a new connection's token made at made
+// ends: the lifetime asked for ("": none), within what the workspace's
+// organization holds keys to (organization_key_policy_tokens.go).
+func internalConnectionExpiry(app core.App, workspaceID string, made int64, lifetime string) (int64, error) {
+	expiresAt := int64(0)
+	if lifetime != "" {
+		grow, known := personalAccessTokenLifetimes[lifetime]
+		if !known {
+			return 0, refuse(errInternalConnectionInvalid, "expiresIn is 7d, 30d, 90d, 180d or 1y, or left out, not %q", lifetime)
+		}
+		expiresAt = grow(time.UnixMilli(made)).UnixMilli()
+	}
+	return notionTokenHeldExpiry(app, workspaceID, made, expiresAt)
 }
 
 // revealInternalConnectionToken shows the token to one of its owners, as
@@ -167,14 +193,20 @@ func resolveNotionInternalConnectionBearer(event *core.RequestEvent, rawToken st
 		return notionOAuthBearerIdentity{}, false, nil
 	}
 	stored := storedInternalConnection{}
+	now := time.Now().UTC().UnixMilli()
 	// The token it had before a refresh works until its date.
-	err := event.App.DB().NewQuery(`SELECT [[id]], [[workspace_id]], [[creator_id]], [[grant_id]] FROM {{leafen_notion_internal_connections}}
+	err := event.App.DB().NewQuery(`SELECT [[id]], [[workspace_id]], [[creator_id]], [[grant_id]], [[token_made_at]], [[expires_at]]
+		FROM {{leafen_notion_internal_connections}}
 		WHERE [[token_hash]] = {:hash} OR ` + partialIndexKey(`[[previous_token_hash]]`, ` = {:hash}`) + ` AND [[previous_token_until]] > {:now}
-		LIMIT 1`).Bind(dbx.Params{"hash": notionPersonalAccessTokenHash(rawToken), "now": time.Now().UTC().UnixMilli()}).One(&stored)
-	if errors.Is(err, sql.ErrNoRows) {
+		LIMIT 1`).Bind(dbx.Params{"hash": notionPersonalAccessTokenHash(rawToken), "now": now}).One(&stored)
+	if errors.Is(err, sql.ErrNoRows) || err == nil && stored.ExpiresAt > 0 && stored.ExpiresAt <= now {
 		return notionOAuthBearerIdentity{}, false, nil
 	}
 	if err != nil {
+		return notionOAuthBearerIdentity{}, false, err
+	}
+	// Its organization's key policy holds it as every key there.
+	if refused, err := notionTokenPolicyRefuses(event, stored.WorkspaceID, stored.TokenMadeAt, stored.ExpiresAt); err != nil || refused {
 		return notionOAuthBearerIdentity{}, false, err
 	}
 	grant, found, err := findNotionOAuthGrantByID(event.App, stored.GrantID)
@@ -198,6 +230,27 @@ func resolveNotionInternalConnectionBearer(event *core.RequestEvent, rawToken st
 		PrincipalID: grant.OwnerID, ClientID: grant.ClientID, GrantID: grant.ID, GrantGeneration: grant.CredentialGeneration,
 		WorkspaceID: grant.WorkspaceID, Scopes: strings.Fields(grant.Scope), ResourceIDs: resources, PageScoped: true,
 	}, true, nil
+}
+
+// internalConnectionTokenHeld says whether an API token connection's token,
+// for the grant, still stands: not ended, nor refused by its organization's
+// key policy — its webhooks are sent while it does, as its token is taken.
+// A grant that is no internal connection's stands.
+func internalConnectionTokenHeld(app core.App, grant storedNotionOAuthGrant) bool {
+	if !strings.HasPrefix(grant.ClientID, internalConnectionClientPrefix) {
+		return true
+	}
+	stored := storedInternalConnection{}
+	// dropped read: unread, the connection isn't sent this event — never one it may not see
+	if err := app.DB().NewQuery(`SELECT [[workspace_id]], [[token_made_at]], [[expires_at]] FROM {{leafen_notion_internal_connections}}
+		WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": strings.TrimPrefix(grant.ClientID, internalConnectionClientPrefix)}).One(&stored); err != nil {
+		return false
+	}
+	if stored.ExpiresAt > 0 && stored.ExpiresAt <= time.Now().UTC().UnixMilli() {
+		return false
+	}
+	denial, err := organizationKeyDenialOf(app, []string{stored.WorkspaceID}, stored.TokenMadeAt, stored.ExpiresAt)
+	return err == nil && denial == "" // dropped read: as above
 }
 
 // resolveNotionStaticTokenBearer reads a personal access token, or else an

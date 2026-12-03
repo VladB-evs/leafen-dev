@@ -67,15 +67,16 @@ func recordConnectionAuthorship(
 	return err
 }
 
-// connectionAuthorIDs reads an object's public authors: its person's
-// Notion-compatible IDs, or the bot of the connection that made it and, while
-// mark is still the one its last edit left, of the connection that edited it.
+// connectionAuthorIDs reads an object's public authors: its person's public
+// ID (notionPublicPersonID), or the bot of the connection that made it and,
+// while mark is still the one its last edit left, of the connection that
+// edited it.
 func connectionAuthorIDs(app core.App, kind, objectID, mark, createdBy, lastEditedBy string) (string, string, error) {
-	created, err := notionCompatibleUserID(createdBy)
+	created, err := notionPublicPersonID(createdBy)
 	if err != nil {
 		return "", "", err
 	}
-	edited, err := notionCompatibleUserID(lastEditedBy)
+	edited, err := notionPublicPersonID(lastEditedBy)
 	if err != nil {
 		return "", "", err
 	}
@@ -123,11 +124,15 @@ func notionBlockEditMark(updated int64) string {
 	return strconv.FormatInt(updated, 10)
 }
 
-// notionPageAuthorIDs reads a page's public authors; its edit mark is its
-// stored "updated", the time its last_edited_time shows.
+// notionPageAuthorIDs reads a page's public authors, its kept people by the
+// rule (notionPageKeptAuthors); its edit mark is its stored "updated", the
+// time its last_edited_time shows.
 func notionPageAuthorIDs(app core.App, page *core.Record) (string, string, error) {
-	return connectionAuthorIDs(app, connectionAuthoredPage, page.Id, page.GetString("updated"),
-		page.GetString("created_by"), page.GetString("last_edited_by"))
+	createdBy, lastEditedBy, err := notionPageKeptAuthors(app, page)
+	if err != nil {
+		return "", "", err
+	}
+	return connectionAuthorIDs(app, connectionAuthoredPage, page.Id, page.GetString("updated"), createdBy, lastEditedBy)
 }
 
 type connectionAuthorContextKey struct{}

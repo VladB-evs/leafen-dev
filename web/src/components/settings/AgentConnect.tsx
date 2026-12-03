@@ -14,12 +14,15 @@ import { agentServerLatinName } from "@/lib/agentEntryNames";
 import { agentConnectThisComputerText } from "@/lib/agentConnectThisComputer";
 import { claudeConnectorBlockingPort } from "@/lib/claudeConnector";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
+import { isServerUnreachable, readUntilServerAnswers, retryWhenServerMayAnswer } from "@/lib/serverReach";
+import { isUncertainWrite } from "@/lib/uncertainWrites";
 import type { Session } from "@/types";
 import { styles } from "./workspaceSettingsOverviewStyles";
 import agentStyles from "./AgentConnect.module.css";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { AppSelect } from "@/components/AppSelect";
-import { PERSONAL_ACCESS_TOKEN_LIFETIMES, type PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
+import type { PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
+import { keyLifetimeOffered, keyLifetimesWithin, useHeldKeyDays } from "@/lib/heldKeyDays";
 import { KEY_LIFETIME_KEYS, keyLifetimeEnd } from "./KeyLifetimeRow";
 import { QuickAddressNote } from "../remoteAccess/QuickAddressNote";
 
@@ -55,7 +58,11 @@ export function AgentConnect({
    * own head says what to do, so the copy button stands alone.
    */
   firstRun?: boolean;
-  /** A text with a new one-time code is out: an agent may connect with it now. */
+  /**
+   * A text with a new one-time code is out, or an agent was allowed by its
+   * code below: an agent may connect now, which the screen waits for
+   * (2026-12-02: an agent allowed here stayed out of the list until reopened).
+   */
   onCodeMade?: () => void;
   /** Agents that connected since a text was made here, said at once. */
   connectedNow?: string[];
@@ -91,35 +98,85 @@ export function AgentConnect({
   // Whether the agent asks how to start, as the server judged it with the
   // last code (agent_start_offer.go); until one is made, the first run's yes.
   const [offerStart, setOfferStart] = useState(firstRun);
-  // How long the key an agent trades the text's code for lives, said beside
-  // what it may do; another choice makes
-  // a new text.
-  const [lifetime, setLifetime] = useState<PersonalAccessTokenLifetime>("1y");
+  // How long the key an agent trades the text's code for — or the one an
+  // agent allowed by its code below gets — lives, said beside what it may do;
+  // another choice makes a new text. Where an organization of the person's
+  // workspaces holds keys to fewer days, only the lifetimes within them are
+  // offered, the longest unless chosen (2026-12-02: "1년" showed where keys
+  // end in 30 days).
+  const [chosenLifetime, setLifetime] = useState<PersonalAccessTokenLifetime>("1y");
+  const heldDays = useHeldKeyDays(session);
+  const lifetime = keyLifetimeOffered(chosenLifetime, heldDays);
+  const keyEnds = keyLifetimeEnd(lifetime, heldDays);
+  // Whether the person may turn the outside address on — the server's
+  // administrator may —, which the text says too (2026-11-07: a member's
+  // text sent them to a button only the administrator has). Asked as the
+  // screen opens and, where the server didn't answer, again once it may and
+  // by a text made meanwhile, so a text made once it is back doesn't send
+  // the administrator to someone else.
+  const mayChoose = useRef<Promise<boolean | null>>(Promise.resolve(null));
+  const [mayChooseAddress, setMayChooseAddress] = useState(false);
+  function askMayChoose(): Promise<boolean> {
+    const asked = apiRequest("/admin/tunnel", { method: "GET" }, session).then(() => true, (failure: unknown) => {
+      if (isServerUnreachable(failure)) throw failure;
+      return false;
+    });
+    mayChoose.current = asked.catch(() => null);
+    return asked;
+  }
+  useEffect(() => {
+    if (!address.outside) return readUntilServerAnswers(askMayChoose, setMayChooseAddress);
+    mayChoose.current = Promise.resolve(false);
+    setMayChooseAddress(false);
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- askMayChoose reads the session it renders with
+  }, [address.outside, session]);
   // The agent connection a text's code makes works as its person, with
   // everything they may, in all their workspaces
   // (internal/app/connection_person_rights.go): nothing to choose here.
   // A text made for one address is made again when the address changes.
+  // A text made before the organization's days were read is made again within them.
+  const madeWithin = useRef(heldDays);
+  useEffect(() => {
+    if (madeWithin.current === heldDays) return;
+    madeWithin.current = heldDays;
+    const remake = firstRun || Boolean(prompt);
+    setPrompt("");
+    if (remake) void makePrompt(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the organization's days remake the text
+  }, [heldDays]);
   const madeFor = useRef(address.origin);
   useEffect(() => {
     if (madeFor.current === address.origin) return;
     madeFor.current = address.origin;
     const remake = firstRun || Boolean(prompt);
     setPrompt("");
-    if (remake) void makePrompt();
+    if (remake) void makePrompt(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only an address change remakes the text
   }, [address.origin]);
   const [making, setMaking] = useState(false);
   const [error, setError] = useState("");
   const copyNotice = useCopyNotice();
   const [choosingAddress, setChoosingAddress] = useState(false);
-  // The outside address is the server administrator's to turn on.
-  const [mayChooseAddress, setMayChooseAddress] = useState(false);
   const request = useRef<AbortController | null>(null);
   // The text being made, which a press of "Copy text" meanwhile waits for
   // rather than making a second code.
   const pending = useRef<Promise<string> | null>(null);
+  // A text made with no press of the person's — as the first run's step
+  // opens, or again for a new address or the organization's days — that the
+  // server couldn't be reached for says nothing here, as nothing was asked
+  // of it, and is made again once the server may answer (2026-12-03: the
+  // step opened offline said the code's outcome wasn't known and kept saying
+  // so after the server was back). A press hears how its text went, the one
+  // it waits for too.
+  const said = useRef(true);
+  const waitingToMake = useRef<(() => void) | null>(null);
+  const makeLatest = useRef<(pressed: boolean) => Promise<string>>(() => Promise.resolve(""));
 
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => {
+    request.current?.abort();
+    waitingToMake.current?.();
+  }, []);
   // A text whose code is spent — an agent connected since it was made, or its
   // ten minutes ran out — is let go: the box no longer shows a code the server
   // refuses, and "Copy text" makes a new one (2026-11-07).
@@ -134,25 +191,16 @@ export function AgentConnect({
     setPrompt("");
     setError("");
     setOfferStart(firstRun);
-    if (firstRun) void makePrompt();
+    if (firstRun) void makePrompt(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new workspace takes a new text
   }, [workspaceId]);
-  // The text an agent is given says the same: who turns the address on (2026-11-07:
-  // a member's text sent them to a button only the administrator has).
-  const mayChoose = useMemo(() => address.outside ? Promise.resolve(false)
-    : apiRequest("/admin/tunnel", { method: "GET" }, session).then(() => true, () => false), [address.outside, session]);
-  useEffect(() => {
-    let current = true;
-    void mayChoose.then((may) => { if (current) setMayChooseAddress(may); });
-    return () => { current = false; };
-  }, [mayChoose]);
   // What the guide shows the agent getting before a text is made here: one
   // made the same way, with a stand-in for the code.
   const shownPrompt = useMemo(() => prompt || agentConnectionPrompt({
     localOrigin: serverOrigin(), publicOrigin: address.outside ? address.origin : "", code: "lcc_…",
     expiresAt: Date.now() + CODE_LIFETIME_MS, canTurnOnPublic: address.outside ? undefined : mayChooseAddress,
-    keyEnds: keyLifetimeEnd(lifetime), offerStart,
-  }), [prompt, address, mayChooseAddress, lifetime, offerStart]);
+    keyEnds, offerStart,
+  }), [prompt, address, mayChooseAddress, keyEnds, offerStart]);
 
   // A copy button keeps its label and a toast says it copied (lib/copyNotice;
   // 2026-10-16: "명령 복사" copied and said nothing).
@@ -161,8 +209,11 @@ export function AgentConnect({
     await copyNotice(value);
   }
 
-  function makePrompt(): Promise<string> {
+  function makePrompt(pressed = true): Promise<string> {
     request.current?.abort();
+    waitingToMake.current?.();
+    waitingToMake.current = null;
+    said.current = pressed;
     const controller = new AbortController();
     request.current = controller;
     setMaking(true);
@@ -170,10 +221,10 @@ export function AgentConnect({
     setPrompt("");
     const made = (async () => {
       try {
+        const may = address.outside ? undefined : (await mayChoose.current) ?? await askMayChoose().catch(() => undefined);
         const { text, offerStart: offered } = await makeAgentConnection(session, {
-          workspaceId, clientName: t("agents.otherClientName"), expiresIn: lifetime,
-          publicAddress: address.outside ? address.origin : "", signal: controller.signal,
-          canTurnOnPublic: address.outside ? undefined : await mayChoose,
+          workspaceId, clientName: t("agents.otherClientName"), expiresIn: lifetime, keyEnds,
+          publicAddress: address.outside ? address.origin : "", signal: controller.signal, canTurnOnPublic: may,
         });
         if (controller.signal.aborted) return "";
         setOfferStart(offered);
@@ -181,7 +232,10 @@ export function AgentConnect({
         onCodeMade?.();
         return text;
       } catch (makeError) {
-        if (!controller.signal.aborted) setError(agentRefusalText(makeError, t, "agents.codeFailed"));
+        if (controller.signal.aborted) return "";
+        if (!said.current && (isServerUnreachable(makeError) || isUncertainWrite(makeError))) {
+          waitingToMake.current = retryWhenServerMayAnswer(() => void makeLatest.current(false));
+        } else setError(agentRefusalText(makeError, t, "agents.codeFailed"));
         return "";
       } finally {
         if (request.current === controller) setMaking(false);
@@ -191,6 +245,7 @@ export function AgentConnect({
     void made.finally(() => { if (pending.current === made) pending.current = null; });
     return made;
   }
+  makeLatest.current = makePrompt;
 
   // "Copy text" copies the text made, or makes it first. Safari lets a click
   // copy only what it starts copying during the click, so a text still being
@@ -200,6 +255,7 @@ export function AgentConnect({
       await copy(prompt);
       return;
     }
+    said.current = true;
     const making = pending.current ?? makePrompt();
     let writing: Promise<void> | undefined;
     if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
@@ -281,13 +337,13 @@ export function AgentConnect({
       {/* What the key may do and until when, in one line, its end chosen at its end. */}
       <div className={styles.securityRow} data-agent-key-line={lifetime}>
         <div className={styles.securityInstruction}>
-          <span>{t("agents.keyLine", { date: keyLifetimeEnd(lifetime) })}</span>
+          <span>{t("agents.keyLine", { date: keyEnds })}</span>
           {/* The way to give an agent less, where it is made: the usual way reaches all its person reaches. */}
           <span data-agent-narrow-line>{t(guest ? "agents.narrowLineGuest" : "agents.narrowLine")}</span>
         </div>
         <AppSelect look="value" plain="ticked" menuWidth={180} menuGap={8} menuAlign="end" aria-label={t("personalAccessTokenExpiryLabel")}
           value={lifetime} onChange={(event) => { setLifetime(event.target.value as PersonalAccessTokenLifetime); setPrompt(""); }}>
-          {PERSONAL_ACCESS_TOKEN_LIFETIMES.map((value) => <option key={value} value={value}>{t(KEY_LIFETIME_KEYS[value])}</option>)}
+          {keyLifetimesWithin(heldDays).map((value) => <option key={value} value={value}>{t(KEY_LIFETIME_KEYS[value])}</option>)}
         </AppSelect>
       </div>
       {connectedNow.length ? (
@@ -325,7 +381,7 @@ export function AgentConnect({
             {t("agents.copyPrompt")}
           </button>
         </div>}
-        <AgentAllowByCode session={session} />
+        <AgentAllowByCode session={session} lifetime={lifetime} keyEnds={keyEnds} onAllowed={onCodeMade} />
         {address.outside ? (
           <div className={styles.securityRow} data-agent-connector>
             <div className={styles.securityInstruction}>

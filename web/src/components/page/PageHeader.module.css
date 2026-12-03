@@ -8,7 +8,7 @@
    over its buttons and 12px under, the 28px title 16px over the first block
    (seen 2026-10-31 on a phone; 2026-11-12/13 on an iPad at 834 and 1210,
    the page's margins a desktop's), its row ending at the words' end. */
-:global(:is([data-phone="true"], [data-touch="true"])) .header[data-has-cover="false"][data-has-icon="false"] { padding-top: 16px; }
+:global(:is([data-phone="true"], [data-touch="true"])) .header[data-has-cover="false"][data-has-icon="false"] { padding-top: var(--head-top, 16px); }
 :global(:is([data-phone="true"], [data-touch="true"])) .header { margin-bottom: 16px; --page-title-inset: 2px; }
 :global(:is([data-phone="true"], [data-touch="true"])) .header .title { font-size: 28px; line-height: 1.2; text-wrap: wrap; }
 :global(:is([data-phone="true"], [data-touch="true"])) .header .controls { opacity: 1; pointer-events: auto; min-height: 24px; margin-bottom: 12px; margin-inline-end: 0; }
@@ -317,33 +317,33 @@
 :global([data-page-search-root][data-has-cover="false"]) .header[data-has-icon="true"] {
   padding-top: 84px;
 }
-/* A phone's head is Notion's phone's (seen 2026-11-10, iPhone Safari 402pt):
+/* A touch head with its row is Notion's phone web's (seen 2026-11-10, iPhone Safari 402pt):
    without a cover the option row heads it, its buttons 16 down and 12 over
    the icon, the icon 8 over the title (buttons 16, icon 56, title 142);
    under its 200px cover the row follows the cover, or the icon that rises 42
    over the cover and stands 8 over the row, its buttons 16 down and 5 over
    the title (title 49 under a bare cover, 93 under one with an icon). A head
-   without the row keeps those places. */
-:global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-cover="false"][data-has-icon="true"] {
-  display: flex;
-  flex-direction: column;
-  padding-top: 16px;
+   without the row keeps those places, but a phone's, which has none — its options are rows of the page's
+   "…" sheet (usePageHeadSheet) — stands as Notion's Android app's does (seen 2026-12-02 on the Galaxy A90 at
+   411, a guest's from the page's top under the guest band; 2026-12-03 a member's from the top bar, the same
+   places): the title's words 8 under it, an icon's 78 box 2 under it and 8
+   over the title's line (its emoji fitted to the box: lib/emojiFit.ts), a bare cover's words 16 under the
+   cover, an icon rising 42 over one; a full-page database's name 36 under it. */
+:global([data-phone="true"]) .header[data-options-in-sheet="true"]:not([data-database-head="true"]):not(:has(> .controls:not(:empty))) {
+  --head-top: 2px; --head-icon-top: 2px; --head-cover-top: 10px; --head-icon-gap: 6px;
 }
-:global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-cover="false"][data-has-icon="true"] > .controls {
-  order: -1;
-  padding-top: 0;
-}
-:global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-cover="false"][data-has-icon="true"]:not(:has(> .controls:not(:empty))) {
-  padding-top: 56px;
-}
+:global([data-phone="true"]) .header[data-options-in-sheet="true"][data-database-head="true"]:not(:has(> .controls:not(:empty))) { --head-top: 30px; }
+:global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-cover="false"][data-has-icon="true"] { display: flex; flex-direction: column; padding-top: 16px; }
+:global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-cover="false"][data-has-icon="true"] > .controls { order: -1; padding-top: 0; }
+:global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-cover="false"][data-has-icon="true"]:not(:has(> .controls:not(:empty))) { padding-top: var(--head-icon-top, 56px); }
 :global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-icon="true"] .iconWrap {
-  margin-bottom: 6px;
+  margin-bottom: var(--head-icon-gap, 6px);
 }
 :global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"]):not([data-database-head="true"])[data-has-cover="true"][data-has-icon="false"] {
   padding-top: 16px;
 }
 :global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"]):not([data-database-head="true"])[data-has-cover="true"][data-has-icon="false"]:not(:has(> .controls:not(:empty))) {
-  padding-top: 49px;
+  padding-top: var(--head-cover-top, 49px);
 }
 :global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"]):not([data-database-head="true"])[data-has-cover="true"] > .controls {
   margin-bottom: 5px;
@@ -352,7 +352,7 @@
   padding-top: 16px;
 }
 :global(:is([data-phone="true"], [data-touch="true"])) .header:not([data-compact="true"])[data-has-cover="true"][data-has-icon="true"]:not(:has(> .controls:not(:empty))) .iconWrap {
-  margin-bottom: 55px;
+  margin-bottom: var(--head-icon-gap, 55px);
 }
 /* A database's page opened full stands where a page does, as Notion's (seen
    2026-10-17: its options and title at the page's 124 and 156), its options'

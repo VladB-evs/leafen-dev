@@ -22,8 +22,11 @@
     "ungroup": "Gruppierung aufheben",
     "closeGroup": "Gruppe schließen",
     "changeIcon": "Icon ändern",
+    "changeColor": "Farbe ändern",
     "name": "Gruppenname",
     "namePlaceholder": "Diese Gruppe benennen",
+    "tabs": "Tabs",
+    "tabsInGroup": "Tabs in dieser Gruppe",
     "colors": {
       "default": "Standard",
       "gray": "Grau",

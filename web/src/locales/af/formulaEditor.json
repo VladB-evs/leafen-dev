@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Afrunding stop by 12 desimale plekke, so {{precision}} sal nie werk nie.",
     "toNumberList": "’n Lys kan nie in toNumber() ingaan nie; gebruik first() of at() vir een item, of map() vir elke item.",
     "durationUnit": "“{{unit}}” is nie ’n tydeenheid wat {{name}}() ken nie.",
+    "workdayCalendar": "“{{calendar}}” is nie ’n kalender wat {{name}}() ken nie. Leafen het: {{calendars}}.",
     "numberFormat": "Ongeldige getalformaat “{{format}}”.",
     "unsafePattern": "Reguliere uitdrukkings kan nie ’n groep herhaal wat reeds herhaal nie, soos (a+)+.",
     "libraryCall": "{{name}}() kon nie uitgevoer word nie."
@@ -183,8 +184,8 @@
     "now": "Die huidige datum en tyd.",
     "today": "Vandag se datum, sonder 'n tyd.",
     "parseDate": "Lees 'n datum wat in ISO 8601-formaat geskryf is, soos 2022-01-01.",
-    "nextWorkday": "Die datum as dit 'n werksdag is, anders die volgende werksdag; naweke en openbare vakansiedae (Korea se vakansiedae of 'n kalender se kode) word oorgeslaan.",
-    "addWorkdays": "'n Datum wat met 'n aantal werksdae verskuif word, terwyl naweke en openbare vakansiedae (Korea se vakansiedae of 'n kalender se kode) oorgeslaan word.",
+    "nextWorkday": "Die datum as dit ’n werksdag is, anders die volgende een; naweke en die openbare vakansiedae van die genoemde kalender (“KR”, Suid-Korea se kalender, die enigste een wat Leafen tans het) word oorgeslaan. Sonder ’n kalender word dié van die werkruimte gebruik: Suid-Korea se kalender wanneer die eienaar daarvan in Seoel se tydsone is, anders net naweke.",
+    "addWorkdays": "’n Datum wat met ’n aantal werksdae verskuif word; naweke en die openbare vakansiedae van die genoemde kalender (“KR”, Suid-Korea se kalender, die enigste een wat Leafen tans het) word oorgeslaan. Sonder ’n kalender word dié van die werkruimte gebruik: Suid-Korea se kalender wanneer die eienaar daarvan in Seoel se tydsone is, anders net naweke.",
     "formatDate": "Skryf die datum as teks in die gegewe formaat, en in 'n ander tydsone as een genoem word. In die formaat is “YYYY” die jaar, “MM” die maand, “DD” die dag, “HH” die uur en “mm” die minuut.",
     "dateAdd": "Die datum met num eenhede bygevoeg. unit is een van “years”, “quarters”, “months”, “weeks”, “days”, “hours” en “minutes”.",
     "dateSubtract": "Die datum met num eenhede verminder. unit is een van “years”, “quarters”, “months”, “weeks”, “days”, “hours” en “minutes”.",

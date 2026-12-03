@@ -24,10 +24,14 @@ func mcpSelectionMarkdownSpans(marked string, marks *notionMarkdownBlockMarks) (
 // blockAtPlace is the block a selection from start to end in the Markdown
 // starts in: within the innermost block whose lines hold its start, when
 // that block's words aren't placed in the Markdown (a medium, a column, a
-// table's row), the block whose words the selection goes on into and ends
-// in — as Notion highlights a column's paragraph a selection from the
-// column's <column> takes in (seen 2026-11-22) — or else that block; any
-// other start as blockAt finds it.
+// table's row), the block whose words the selection starts in or goes on
+// into, and ends in — as Notion highlights a column's paragraph a selection
+// from the column's <column> takes in (seen 2026-11-22), and a table row's
+// cell whose words a selection starts within (a cell's own block,
+// mcp_tool_comment_selection_cells.go) — or else that block; any other
+// start as blockAt finds it. Before, a selection starting inside a cell's
+// words, not at their start, read as the row's: no suggested edit, and a
+// comment with no words marked.
 func (markdown mcpSelectionMarkdown) blockAtPlace(start, end int) mcpSelectionMarkdownBlock {
 	inner := -1
 	for index, span := range markdown.spans {
@@ -45,12 +49,13 @@ func (markdown mcpSelectionMarkdown) blockAtPlace(start, end int) mcpSelectionMa
 				continue
 			}
 			for _, words := range markdown.blocks {
-				if words.shown && words.at >= start && words.at < end && words.at < holder.end {
-					if end <= words.end() {
-						return words
-					}
-					break
+				if !words.shown || words.at < 0 || words.at >= end || words.at >= holder.end || words.at < start && words.end() <= start {
+					continue
 				}
+				if end <= words.end() {
+					return words
+				}
+				break
 			}
 			return block
 		}

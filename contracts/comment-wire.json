@@ -229,6 +229,8 @@
         { "goName": "Picked", "jsonName": "picked", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Stay", "jsonName": "stay", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "BlockIDs", "jsonName": "blockIds", "goType": "[]string", "tsType": "string[]", "optional": true },
+        { "goName": "Field", "jsonName": "field", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "Pasted", "jsonName": "pasted", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "ExpectedText", "jsonName": "expectedText", "goType": "string", "tsType": "string" }
       ]
     },
@@ -344,7 +346,8 @@
         { "goName": "ActorConnection", "jsonName": "actorConnection", "goType": "*notificationActorConnection", "tsType": "NotificationActorConnection", "optional": true },
         { "goName": "PageKind", "jsonName": "pageKind", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "ViewBlock", "jsonName": "viewBlock", "goType": "bool", "tsType": "boolean", "optional": true },
-        { "goName": "SourceTitles", "jsonName": "sourceTitles", "goType": "[]databaseSourceTitle", "tsType": "Array<string | { title: string; linked: true }>", "optional": true }
+        { "goName": "SourceTitles", "jsonName": "sourceTitles", "goType": "[]databaseSourceTitle", "tsType": "Array<string | { title: string; linked: true }>", "optional": true },
+        { "goName": "ItemTitle", "jsonName": "itemTitle", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {

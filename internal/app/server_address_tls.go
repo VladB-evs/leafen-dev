@@ -50,7 +50,8 @@ type serverAddressCheck struct {
 	Trusted   bool     `json:"trusted"`
 	// Problem names what's wrong first: "dns" (the name doesn't resolve),
 	// "unreachable", "name" (the certificate is for another name),
-	// "expired", "untrusted" (this computer doesn't trust its issuer).
+	// "expired", "untrusted" (this computer doesn't trust its issuer),
+	// "elsewhere" (something other than this server answers there).
 	Problem string `json:"problem,omitempty"`
 }
 
@@ -358,8 +359,12 @@ func ownAddressProxy(local *url.URL) http.Handler {
 }
 
 // checkOwnAddress looks at the address from here: whether its name
-// resolves, and the certificate that answers on its port.
-func checkOwnAddress(ctx context.Context, address string) serverAddressCheck {
+// resolves, the certificate that answers on its port, and — given this
+// server's data epoch — whether it is this server that answers there. A
+// certificate alone isn't the address working: Cloudflare's edge holds one
+// for a name whose tunnel isn't connected and answers it with its own error
+// (2026-12-02: an own domain read "checked" while it answered 530).
+func checkOwnAddress(ctx context.Context, address, epoch string) serverAddressCheck {
 	check := serverAddressCheck{Address: address, CheckedAt: time.Now().UnixMilli()}
 	parsed, err := url.Parse(address)
 	if err != nil || parsed.Hostname() == "" {
@@ -406,15 +411,22 @@ func checkOwnAddress(ctx context.Context, address string) serverAddressCheck {
 		check.Problem = "expired"
 	case !check.Trusted:
 		check.Problem = "untrusted"
+	case epoch != "":
+		// Its own error page, another program behind the proxy, a sign-in in
+		// front of it: whatever answers isn't this server. Nothing answering
+		// the request at all is left unsaid, as the certificate came.
+		if reaches, known := addressAnswersAs(ctx, address, epoch); known && !reaches {
+			check.Problem = "elsewhere"
+		}
 	}
 	return check
 }
 
 // checkAddressSoon checks the own address a moment after it applies, for
-// the screen and the agent's tool, and again while its name doesn't resolve
-// or it doesn't answer — a server started before its network was there finds
-// it once the network is (server_tunnel_retry.go) — until it does or another
-// address applies.
+// the screen and the agent's tool, and again while its name doesn't resolve,
+// it doesn't answer or another answers — a server started before its network
+// was there finds it once the network is (server_tunnel_retry.go), a tunnel
+// connected later once it is — until it does or another address applies.
 func (tunnel *serverTunnel) checkAddressSoon(address string) {
 	tunnel.mu.Lock()
 	tunnel.addressCheckRound++
@@ -427,16 +439,26 @@ func (tunnel *serverTunnel) checkAddressSoon(address string) {
 			if ended {
 				return
 			}
-			check := checkOwnAddress(ctx, address)
+			epoch := ""
+			if tunnel.app != nil {
+				epoch = currentDataEpoch(tunnel.app)
+			}
+			check := checkOwnAddress(ctx, address, epoch)
 			tunnel.mu.Lock()
 			current := tunnel.addressCheckRound == round
+			turned := current && (tunnel.addressCheck == nil || tunnel.addressCheck.Problem != check.Problem)
 			if current {
 				tunnel.addressCheck = &check
 			}
 			tunnel.mu.Unlock()
-			// A name that doesn't resolve or an address that doesn't answer
-			// may be the network's; what answered stands.
-			if !current || check.Problem != "dns" && check.Problem != "unreachable" {
+			// An administrator's open remote access says what it found (server_settings_follow.go).
+			if turned {
+				noteServerSettingsChangedSoon(tunnel.app)
+			}
+			// A name that doesn't resolve, an address that doesn't answer or
+			// answers as another may be the network's, or a tunnel or proxy
+			// still being set up; what answered as this server stands.
+			if !current || check.Problem != "dns" && check.Problem != "unreachable" && check.Problem != "elsewhere" {
 				return
 			}
 			if wait = min(max(wait*2, tunnelRetryFirst), tunnelRetryMost); cameBack {
@@ -461,11 +483,13 @@ func (tunnel *serverTunnel) ownAddressTLSPort(settings serverTunnelSettings) int
 	return addressTLSPort(tunnel.app, settings.Address)
 }
 
-// addressCheckOf is the check of the address the settings name, none while
-// another address's check is all there is (the screen may read a setting
-// the server hasn't applied yet).
+// addressCheckOf is the check of the address the settings name — the
+// administrator's own, or their own Cloudflare tunnel's once it connects —
+// none while another address's check is all there is (the screen may read a
+// setting the server hasn't applied yet).
 func (tunnel *serverTunnel) addressCheckOf(settings serverTunnelSettings) *serverAddressCheck {
-	if settings.Mode != serverTunnelOwnAddress || tunnel.addressCheck == nil || tunnel.addressCheck.Address != settings.Address {
+	if settings.Mode != serverTunnelOwnAddress && settings.Mode != serverTunnelToken ||
+		tunnel.addressCheck == nil || tunnel.addressCheck.Address != settings.Address {
 		return nil
 	}
 	return tunnel.addressCheck

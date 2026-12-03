@@ -80,9 +80,14 @@ export function NativeTiptapLinkPill() {
     const inCode = (link: HTMLAnchorElement) => {
       try { return editor.state.doc.resolve(editor.view.posAtDOM(link, 0)).parent.type.spec.code === true; } catch { return false; }
     };
+    // A file's download link (a file block's "다운로드") is no address to
+    // open: it saves the file by its own press, and opened here too it was a
+    // second, blank tab of the page beside the download (2026-12-03, a
+    // published page's file block; an outside file's link opened the file
+    // in a tab rather than saving it).
     const linkOf = (target: EventTarget | null) => {
       const link = target instanceof Element
-        && !target.closest("[data-mention], [data-page-card], [data-image-link], [data-image-link-label]")
+        && !target.closest("[data-mention], [data-page-card], [data-image-link], [data-image-link-label], a[download]")
         ? target.closest<HTMLAnchorElement>("a[href]") : null;
       return link && !inCode(link) ? link : null;
     };

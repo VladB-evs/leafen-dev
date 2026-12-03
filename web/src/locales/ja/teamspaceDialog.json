@@ -110,6 +110,8 @@
   "sidebarAddMembers": "メンバーを追加",
   "sidebarSettings": "チームスペース設定",
   "sidebarJoin": "チームスペースに参加",
+  "sidebarRequest": "チームスペースへの参加をリクエスト",
+  "sidebarRequested": "参加リクエスト済み",
   "sidebarViewMembers": "メンバーを表示",
   "sidebarJoinAsMember": "メンバーとして参加",
   "sidebarJoinAsOwner": "オーナーとして参加",

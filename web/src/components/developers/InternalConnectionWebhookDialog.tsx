@@ -10,6 +10,7 @@ import {
   type InternalConnection, type InternalConnectionWebhook, type InternalConnectionWebhooks,
 } from "@/lib/internalConnections";
 import { useOverlayLayer } from "@/lib/overlayLayer";
+import { usePromiseKeptOnReadAgain } from "@/lib/readAgainPromise";
 import { settingsErrorMessage, writeUncertainMark } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
 import own from "./InternalConnectionWebhooks.module.css";
@@ -48,6 +49,8 @@ export function InternalConnectionWebhookDialog({ session, workspaceId, connecti
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A new one the list read again didn't hold wasn't made: the window stays, its promise kept.
+  usePromiseKeptOnReadAgain(error, () => setError(""));
   const { zIndex } = useOverlayLayer(true, {
     kind: "dialog", ref: dialogRef, modalOwned: () => [overlayRef.current], onEscape: () => { if (!busy) onClose(); }, initialFocus: urlRef,
   });

@@ -215,17 +215,17 @@ func describeMCPAction(app core.App, current func(path string) map[string]any, p
 
 // mcpActionNamer names what the person reaches, once each.
 type mcpActionNamer struct {
-	app      core.App
-	personID string
-	language string
-	admin    bool
-	names    map[string]string
+	app                 core.App
+	personID            string
+	language, operation string
+	admin               bool
+	names               map[string]string
 }
 
 // Its reads only word an approval and fail closed: a read that failed leaves
 // the id unnamed, as one the person doesn't reach — it names nothing more.
 func newMCPActionNamer(app core.App, personID, operation, language string) *mcpActionNamer {
-	namer := &mcpActionNamer{app: app, personID: personID, language: language, names: map[string]string{}}
+	namer := &mcpActionNamer{app: app, personID: personID, language: language, operation: operation, names: map[string]string{}}
 	if _, path, _ := strings.Cut(operation, " "); strings.HasPrefix(path, "/admin/") {
 		namer.admin, _ = isAdministrator(app, personID) // dropped read: fails closed, as the namer's reads do
 	}
@@ -325,7 +325,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 				JOIN {{leafen_workspace_memberships}} [[me]] ON [[me]].[[workspace_id]] = [[them]].[[workspace_id]]
 				WHERE [[them]].[[user_id]] = {:id} AND [[me]].[[user_id]] = {:person}`).
 				Bind(dbx.Params{"id": id, "person": person}), &shared)
-			if shared == 0 && !namer.admin && !namer.sharesOrganization(id) {
+			if shared == 0 && !namer.admin && !namer.sharesOrganization(id) && !namer.addsMember(values) {
 				return "", false
 			}
 			var name, email string

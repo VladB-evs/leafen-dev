@@ -186,7 +186,6 @@
     "resourceWorkspace": "Espace de travail",
     "resourceOrganization": "Organisation",
     "chooseOwner": "Sélectionner un nouveau propriétaire",
-    "ownsOrganization": "possède déjà une organisation",
     "moreResources": "Afficher plus de ressources possédées",
     "transferAndDelete": "Transférer et supprimer le compte",
     "retryCleanup": "Réessayer le nettoyage",
@@ -204,7 +203,8 @@
     "firstLinkExpired": "Le lien pour {{email}} a expiré au bout de 7 jours. Réinitialisez le mot de passe pour en créer un nouveau.",
     "confirmResetLinkDetail": "La personne est déconnectée de tous les navigateurs et applications, ses connexions IA prennent fin et son mot de passe ne fonctionne plus. Vous recevez un lien à lui transmettre pour qu’elle choisisse un nouveau mot de passe.",
     "passwordResetLink": "Toutes les sessions et connexions IA de {{name}} ont été fermées et un lien pour choisir un nouveau mot de passe a été créé.",
-    "twoStepTurnedOff": "La vérification en 2 étapes a été désactivée pour {{name}}. Si ce serveur envoie des e-mails, la personne reçoit un e-mail pour l’en informer."
+    "twoStepTurnedOff": "La vérification en 2 étapes a été désactivée pour {{name}}. Si ce serveur envoie des e-mails, la personne reçoit un e-mail pour l’en informer.",
+    "deviceCodeRestricted": "L’organisation de cette personne demande à ses membres de se connecter avec un mot de passe et une vérification en deux étapes, et non avec un code d’appareil. Elle se connecte avec son adresse e-mail, son mot de passe et son code en deux étapes ; si elle n’a pas de mot de passe, réinitialisez-le pour lui envoyer un lien lui permettant d’en choisir un."
   },
   "backup": {
     "title": "Fichier de sauvegarde",
@@ -294,6 +294,7 @@
     "meta": "La version de ce serveur et la vérification des nouvelles versions.",
     "currentTitle": "Version actuelle",
     "securityBand": "La mise à jour de sécurité {{version}} est disponible. Mettez à jour ce serveur.",
+    "securityBandApp": "La mise à jour de sécurité {{version}} est disponible. Mettez à jour l’application Leafen sur l’ordinateur qui exécute ce serveur.",
     "securityBandOpen": "Voir la mise à jour",
     "checkOutwardOff": "Désactivé tant que les connexions extérieures de ce serveur sont désactivées (accès depuis l’extérieur) : seules les informations fournies avec la version sont utilisées."
   },
@@ -346,7 +347,7 @@
     "save": "Enregistrer",
     "saving": "Enregistrement en cours",
     "saved": "Planification des sauvegardes enregistrée",
-    "runNow": "Sauvegarder maintenant",
+    "runNow": "Sauvegarder maintenant dans l’emplacement de sauvegarde",
     "running": "Sauvegarde en cours…",
     "requested": "Sauvegarde lancée",
     "done": "La sauvegarde est terminée",
@@ -535,7 +536,7 @@
   },
   "readLog": {
     "title": "Journal des lectures",
-    "meta": "Le serveur enregistre chaque page, chaque élément et chaque fichier qu’il fournit — qui a lu quoi, quand et comment — à l’intention des personnes disposant d’un accès complet et des administrateur·rices de conformité de l’organisation. Désactivé, plus rien n’est enregistré ; ce qui l’a déjà été reste.",
+    "meta": "Le serveur enregistre chaque page, chaque élément et chaque fichier qu’il fournit — qui a lu quoi, quand et comment — à l’intention des personnes disposant d’un accès complet et des administrateurs de conformité de l’organisation, qui l’ouvrent depuis le ⋯ → Plus → Journal de lecture d’une page. Une fois désactivé, plus rien n’est enregistré ; ce qui l’a déjà été est conservé.",
     "keep": "Enregistrer les lectures"
   },
   "restore": {
@@ -678,6 +679,7 @@
       "permissionsTitle": "Ce que cette application peut faire",
       "noPermissions": "Elle n’accède pas aux données des personnes ni aux adresses externes",
       "unreviewedWarning": "Je fais confiance à l’éditeur de cette application (aucun catalogue d’applications ne l’a vérifiée).",
+      "acknowledgeFirst": "Pour l’installer, cochez « Je fais confiance à l’auteur de cette application » ci-dessous.",
       "install": "Installer",
       "update": "Mettre à jour",
       "permissionsAdded": "Ce qu’elle peut faire de plus",
@@ -1311,6 +1313,7 @@
     "setByStart": "Les paramètres de démarrage de ce serveur définissent son adresse (LEAFEN_PUBLIC_URL). Pour en utiliser une autre, retirez-la des paramètres de démarrage et redémarrez le serveur.",
     "off": "Désactivé",
     "offDescription": "Accessible uniquement depuis cet ordinateur ou ce réseau.",
+    "offThisComputer": "Accessible uniquement sur cet ordinateur.",
     "offReached": "Leafen n’ouvre aucun accès par lui-même, mais ce serveur a été ouvert depuis l’extérieur à l’adresse {{origin}} : un proxy ou une redirection de port du routeur devant lui le rend accessible.",
     "offRailway": "Adresse Railway",
     "offRailwayDescription": "Railway garde ce serveur ouvert vers l’extérieur. Leafen n’ouvre aucune voie de son côté, il n’y a donc rien de plus à configurer.",
@@ -1318,7 +1321,7 @@
     "quick": "Essayer un moment, sans compte",
     "quickDescription": "Un tunnel rapide Cloudflare qui s’ouvre en quelques secondes, sans compte. Son adresse change à chaque démarrage.",
     "quickLimits": "Il accepte jusqu’à 200 requêtes à la fois, sans garantie.",
-    "token": "Continuer — votre propre tunnel Cloudflare",
+    "token": "Votre propre tunnel Cloudflare",
     "tokenDescription": "Saisissez le jeton d’un tunnel que vous avez créé dans Cloudflare et l’adresse que sert sa route. Il se reconnecte automatiquement au démarrage du serveur.",
     "tokenField": "Jeton du tunnel",
     "tokenPlaceholder": "Jeton Cloudflare",
@@ -1534,15 +1537,16 @@
     "takeOverConfirm": "Prendre le relais",
     "takeOverQuestion": "Prendre le relais en tant que serveur principal maintenant ?",
     "cancel": "Annuler",
-    "takeOverWarning": "Ce serveur prend le relais à partir de la réplique et redémarre en tant que serveur principal. Si l’ancien serveur principal tourne encore, il cesse d’accepter les modifications.",
+    "takeOverWarning": "Ce serveur prend le relais du réplica et redémarre en tant que serveur principal : ses propres données, comptes et administrateurs compris, sont remplacés par ceux du serveur principal. Si l’ancien serveur principal tourne encore, il cesse d’accepter les modifications.",
     "leave": "Ne plus être serveur de secours",
     "help": "Pour mettre à jour la paire en ne s’arrêtant qu’un instant : mettez d’abord à jour ce serveur de secours, prenez le relais, puis mettez à jour l’ancien serveur principal et ajoutez-le comme nouveau serveur de secours.",
     "joinTitle": "Devenir serveur de secours",
     "joinLabel": "Code de connexion du serveur principal",
     "join": "Devenir serveur de secours",
-    "joinHelp": "Les données propres à ce serveur sont remplacées par celles du serveur principal lorsque celui-ci prend le relais.",
+    "joinHelp": "Une fois rattaché, ce serveur n’accepte aucune modification de son côté. Lorsqu’il prend le relais, ses données, comptes et administrateurs compris, sont remplacés par ceux du serveur principal : connectez-vous ensuite avec un compte du serveur principal.",
     "tookOver": "A pris le relais depuis {{address}} à {{time}}",
     "tookOverPrimary": "A pris le relais du serveur principal à {{time}}",
+    "outsideReconnecting": "Reconnexion de l’adresse publique à ce serveur… cela prend généralement deux minutes environ. En attendant, ouvrez ce serveur à son adresse sur le réseau.",
     "codeInvalid": "Impossible d’utiliser ce code de connexion. Créez-en un nouveau sur le serveur principal et collez-le.",
     "notFresh": "Ce serveur réplique ses propres données. Désactivez d’abord cette réplication.",
     "versionOlder": "Ce serveur est plus ancien que le serveur principal. Mettez-le d’abord à jour.",
@@ -1574,6 +1578,9 @@
     "tailscaleFact": "Les connexions passent par Tailscale mais sont déchiffrées sur ce serveur.",
     "domain": "Utiliser mon propre domaine",
     "domainBody": "Une adresse que vous possédez déjà, votre propre tunnel Cloudflare ou une redirection de port.",
+    "domainDescription": "Une adresse https de votre propre domaine que votre proxy inverse, votre redirection de ports ou votre tunnel Cloudflare achemine vers ce serveur. Leafen l’utilise partout.",
+    "tunnelToken": "Passe par votre propre tunnel Cloudflare ?",
+    "tunnelTokenBody": "Collez le jeton que Cloudflare a fourni pour ce tunnel : Leafen exécute le tunnel sur cet ordinateur et le reconnecte à chaque démarrage du serveur.",
     "domainRecommended": "Recommandé pour serveurs pro et domestiques",
     "directHint": "Pour un serveur d’entreprise, ou un serveur déjà accessible de l’extérieur (redirection de port ou votre propre domaine), la méthode <way>Utiliser mon propre domaine</way> est recommandée.",
     "quick": "Essayer un moment, sans compte",
@@ -1621,7 +1628,8 @@
       "unreachable": "Vérifié : rien ne répond encore en HTTPS à cette adresse. Vérifiez le proxy, la redirection de port ou le pare-feu.",
       "name": "Vérifié : le certificat qui répond à cette adresse est destiné à un autre nom.",
       "expired": "Vérifié : le certificat qui répond à cette adresse a expiré.",
-      "untrusted": "Vérifié : cet ordinateur ne fait pas confiance à l’émetteur du certificat, et les appareils qui ne lui font pas confiance le refusent aussi."
+      "untrusted": "Vérifié : cet ordinateur ne fait pas confiance à l’émetteur du certificat, et les appareils qui ne lui font pas confiance le refusent aussi.",
+      "elsewhere": "Vérifié : ce n’est pas ce Leafen qui répond à cette adresse. Vérifiez que votre proxy, votre redirection de ports ou votre tunnel Cloudflare mène bien ici ; Leafen vérifie de nouveau tout seul."
     },
     "prompt": {
       "yes": "Oui",
@@ -1687,6 +1695,7 @@
     "skipCost": "Si vous ignorez cette étape, les téléphones et les applications d’IA sur Internet ne pourront pas entrer. Vous pourrez l’activer plus tard dans les paramètres.",
     "skipCostNetwork": "Si vous passez cette étape, seuls les appareils du même réseau pourront accéder à Leafen, pas les téléphones ailleurs ni les applis d’IA sur Internet. Vous pourrez l’activer plus tard dans les Paramètres.",
     "domainChecking": "Vérification de {{address}} en cours",
+    "tunnelStarting": "Connexion de votre tunnel Cloudflare pour {{address}}…",
     "tailscaleChoice": "Créer une adresse avec Tailscale",
     "otherWays": "Autres façons",
     "details": "Détails"

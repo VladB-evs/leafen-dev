@@ -6,6 +6,8 @@
   "addPageCover": "Lisää kansi",
   "addPageComment": "Lisää kommentti",
   "addVerification": "Lisää vahvistus",
+  "changeCover": "Muuta kantta",
+  "showPath": "Näytä polku",
   "changeIcon": "Vaihda sivun kuvake",
   "openAll": "Avaa kaikki",
   "pageOptions": "Sivun vaihtoehdot",
@@ -16,6 +18,7 @@
   "untitled": "Uusi sivu",
   "verify": {
     "title": "Vahvista sivu",
+    "again": "Vahvista uudelleen",
     "indefinitely": "Ikuisesti",
     "forDays_one": "{{count}} päivän ajan",
     "forDays_other": "{{count}} päivän ajan",

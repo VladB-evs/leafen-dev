@@ -3,9 +3,9 @@ import { databaseRowPageErrorCodes } from "@/databaseRowPageWire.generated";
 import type { ProductErrorMeaning } from "@/lib/productErrorMeaningCatalog";
 import { productErrorText } from "@/lib/productErrorText";
 
-// Why a move was refused, said by its reason: a database's page goes to
-// another page only for someone with full access to it who edits where it
-// goes (2026-10-31); nothing moves into, or links to, another workspace — a
+// Why a move was refused, said by its reason: a page goes into a database,
+// and a database's page out of it or into another, only for someone with
+// full access to it who edits where it goes; nothing moves into, or links to, another workspace — a
 // row into its database, a page under its page, a relation, a linked view —
 // but a whole page, by Move to's workspace choice (2026-11-26, the server's
 // LEAFEN_OTHER_WORKSPACE, other_workspace_refusal.go); nothing goes to a page,

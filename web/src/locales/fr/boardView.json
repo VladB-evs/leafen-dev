@@ -16,7 +16,7 @@
   "noValue": "Sans « {{groupName}} »",
   "openRow": "Ouvrir {{title}}",
   "groupMoved": "{{groupName}} déplacé à la position {{position}}",
-  "cardMovedToGroup": "{{title}} déplacé(e) dans {{groupName}}",
+  "cardMovedToGroup": "{{title}} déplacé·e dans {{groupName}}",
   "restoreGroupFailed": "Impossible de restaurer le groupe",
   "restoredGroup": "Groupe restauré",
   "undo": "Annuler",

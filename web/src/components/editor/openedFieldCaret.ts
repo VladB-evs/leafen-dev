@@ -57,10 +57,10 @@ export function focusOpenedField(target: () => HTMLElement | null | undefined,
 // it takes the focus; the page left where it is without `scroll`. A control
 // the press opened on instead (a window's tab) takes the held keys at once
 // (playHeldTypingAtControl).
-function landInField(land: CaretLanding, field: HTMLElement | null, select: boolean, scroll = true) {
+function landInField(land: CaretLanding, field: HTMLElement | null, select: boolean, scroll = true, start = false) {
   if (!field?.isConnected) { land(null); return; }
   if (field.isContentEditable || fieldAsleep(field)) {
-    land(field.contains(document.activeElement) && !holdingTyping() ? "kept" : { field, position: select ? "select" : "end", scroll });
+    land(field.contains(document.activeElement) && !holdingTyping() ? "kept" : { field, position: select ? "select" : start ? "start" : "end", scroll });
     return;
   }
   placeOwn(field, select, scroll);
@@ -107,15 +107,16 @@ export function askCaretForNewComment() {
 
 /**
  * A new comment's box is drawn in `box`: its field takes the caret asked for
- * and what was held is typed there — kept where it is when the field took
- * the caret on its own and what was held is in. With none asked, `otherwise`.
+ * — at its words' end, or before them with `start` — and what was held is
+ * typed there, kept where it is when the field took the caret on its own and
+ * what was held is in. With none asked, `otherwise`.
  */
-export function giveNewCommentCaret(box: HTMLElement | null, otherwise: () => void) {
+export function giveNewCommentCaret(box: HTMLElement | null, otherwise: () => void, { start = false }: { start?: boolean } = {}) {
   const land = asked;
   if (!land) { otherwise(); return; }
   asked = null;
   // The new comment's own box (CommentComposer), not a thread's reply box beside it.
   const field = box?.querySelector<HTMLElement>("[data-comments-composer] [data-comment-field]") ?? null;
   if (!field) { land(null); otherwise(); return; }
-  landInField(land, field, false);
+  landInField(land, field, false, true, start);
 }

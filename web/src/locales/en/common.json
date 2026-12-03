@@ -73,6 +73,8 @@
       "inProgress": "In progress"
     },
     "workspaceName": "{{name}}’s Space",
+    "organizationName": "{{name}}’s Organization",
+    "organizationUnnamed": "Personal Organization",
     "welcomePage": {
       "title": "Getting Started",
       "intro": "Welcome to Leafen! This page is yours to keep, change or delete.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Enter at least {{count}} characters.",
     "check": "Check what you entered."
   },
+  "serverAddressUnreadable": "That isn’t an address. Enter the address or invite link as you were given it.",
   "dontAskAgain": "Don’t ask again",
   "listNames": {
     "two": "{{first}} and {{second}}",

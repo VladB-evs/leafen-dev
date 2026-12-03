@@ -58,7 +58,7 @@ export function otherMentionServer(named: string | null, href: string | null): s
 }
 
 /** The fields of a span naming the comment and suggested-edit threads on its words. */
-export const THREAD_FIELDS: ReadonlySet<string> = new Set(["commentId", "suggestion", "suggestionId", "suggestionBefore"]);
+export const THREAD_FIELDS: ReadonlySet<string> = new Set(["commentId", "suggestion", "suggestionId", "suggestionBefore", "suggestionAlso"]);
 
 /**
  * Words as a paste brings them, wherever they were copied — this page,
@@ -103,7 +103,7 @@ export function copiedWords(spans: readonly TextSpan[], asBlocks: boolean): Text
       continue;
     }
     if (asBlocks && span.suggestion === "insert") continue;
-    const { suggestion, suggestionId: _thread, suggestionBefore, ...kept } = span;
+    const { suggestion, suggestionId: _thread, suggestionBefore, suggestionAlso: _shared, ...kept } = span;
     const fields = kept as Record<string, unknown>;
     if (suggestion === "format") {
       for (const [mark, value] of Object.entries(formattingBefore(suggestionBefore))) {
@@ -145,7 +145,7 @@ function otherServerLink(link: string, server: string | null) {
 // names, a comment's thread, a suggested edit's, and what a published page
 // read of them for its visitor.
 const SERVER_FIELDS = ["pageId", "blockId", "databaseId", "customEmojiId", "userId", "commentId", "suggestion", "suggestionId",
-  "suggestionBefore", "unavailable", "mentionIcon", "mentionIconType", "mentionHasContent", "mentionPageId", "mentionPageKind",
+  "suggestionBefore", "suggestionAlso", "unavailable", "mentionIcon", "mentionIconType", "mentionHasContent", "mentionPageId", "mentionPageKind",
   "mentionViewBlock", "mentionSourceTitles", "customEmojiPublic"] as const;
 const SERVER_MENTIONS = new Set(["page", "database", "person", "custom_emoji"]);
 

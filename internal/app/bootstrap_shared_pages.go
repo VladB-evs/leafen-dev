@@ -69,7 +69,9 @@ var bootstrapShareRootsSQL = `
 
 // bootstrapSharedWalkSQL names, as shared_pages, the pages a person opens
 // only through shares. The walk down from a shared page stops at a page unlinked from its
-// parent's sharing; that page opens by its own shares, as a root.
+// parent's sharing; that page opens by its own shares, as a root. It goes
+// down through a wiki's places as well as through parents
+// (bootstrap_shared_wiki_step.go).
 var bootstrapSharedWalkSQL = `
 		WITH RECURSIVE` + bootstrapShareRootsSQL + `,
 		[[shared_pages]] ([[id]], [[workspace]]) AS (` + bootstrapSharedBaseSQL + `
@@ -81,6 +83,7 @@ var bootstrapSharedWalkSQL = `
 				ON [[child]].[[workspace]] = [[shared_pages]].[[workspace]]
 				AND [[child]].[[parent_id]] = [[shared_pages]].[[id]]
 			WHERE ` + bootstrapSharedStepSQL("[[child]]") + `
+			UNION` + bootstrapSharedWikiStepsSQL + `
 		)`
 
 // bootstrapSharedBaseSQL selects, after bootstrapShareRootsSQL, the pages
@@ -93,13 +96,18 @@ var bootstrapSharedBaseSQL = `
 			WHERE ` + bootstrapSidebarKindSQL("[[root_page]]") + `
 			UNION
 			-- A guest waiting to be a member keeps private pages meanwhile
-			-- (pending_guest_private_pages.go).
+			-- (pending_guest_private_pages.go), but one their own access was
+			-- taken off, which as a top page holds its own sharing
+			-- (page_private_owner_role.go).
 			SELECT [[own_root]].[[id]], [[own_root]].[[workspace]]
 			FROM [[reader_workspaces]]
 			JOIN {{leafen_workspaces}} [[own_workspace]] ON [[own_workspace]].[[id]] = [[reader_workspaces]].[[id]]
 			JOIN {{leafen_pages}} [[own_root]] ON [[own_root]].[[workspace]] = [[reader_workspaces]].[[id]]
 			WHERE [[own_root]].[[parent_id]] = '' AND [[own_root]].[[teamspace_id]] = ''
 				AND [[own_root]].[[private_owner_id]] = {:principalId}
+				AND NOT EXISTS (SELECT 1 FROM {{leafen_page_teamspace_roles}} [[own_role]]
+					WHERE [[own_role]].[[page_id]] = [[own_root]].[[id]] AND [[own_role]].[[teamspace_id]] = ''
+						AND [[own_role]].[[private_owner_id]] = {:principalId} AND [[own_role]].[[owner_role]] = 'none')
 				AND ` + bootstrapSidebarKindSQL("[[own_root]]") + `
 				AND [[own_workspace]].[[workspace_owner]] != {:principalId}
 				AND NOT EXISTS (SELECT 1 FROM {{leafen_workspace_memberships}} [[own_member]]
@@ -276,7 +284,8 @@ func loadBootstrapGuestWorkspaceWindow(
 		WITH` + bootstrapShareRootsSQL + `
 		SELECT [[workspace]].[[id]], [[workspace]].[[organization]], [[workspace]].[[name]],
 			[[workspace]].[[icon]], [[workspace]].[[domain]], [[settings]].[[revision]] AS [[settings_revision]],
-			[[workspace]].[[workspace_owner]] AS [[owner]], {:guestRole} AS [[role]], [[workspace]].[[created]]
+			[[workspace]].[[workspace_owner]] AS [[owner]], {:guestRole} AS [[role]], [[workspace]].[[created]],
+			` + bootstrapOwnerTimeZoneSQL + `
 		FROM (` + bootstrapGuestWorkspaceIDsSQL + `) [[guest]]
 		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[guest]].[[id]]
 		JOIN {{leafen_workspace_settings_state}} [[settings]] ON [[settings]].[[workspace_id]] = [[workspace]].[[id]]
@@ -324,6 +333,47 @@ func sharedPrivatePageIDs(app core.App, rows []storedBootstrapPage) ([]string, e
 		ORDER BY [[page_id]]
 	`).Bind(params).Column(&ids)
 	return ids, err
+}
+
+// appendBootstrapSharedPageIDs names, of a window of the pages the shared
+// walk reaches, those shared with the person, and of those the ones everyone
+// in the workspace opens (workspaceWidePageIDs): every read of the walk —
+// the list, its changes and an agent's whole read — marks them here. A page
+// the person keeps privately is theirs, not shared with them
+// (pending_guest_private_pages.go). One only a database's page-level rule
+// gives them, a wiki's page naming them in its Reviewer property, say, opens
+// for them and search finds it, but it names no shared page, as the database
+// pages a rule gives are left out of the shared pages
+// (bootstrap_shared_database_pages.go): the walk still carries it, so a
+// favorite of it, a link to it and the pages under it read as before.
+// Notion's wiki offers no page-level rule (its share window's advanced part
+// has none, and a database doesn't turn into a wiki — seen 2026-12-02 in a
+// Business workspace, in two tabs), nor does Leafen's wiki share window, nor
+// its API now (database_page_rules_wiki.go), but a rule given before reaches
+// a wiki's pages all the same.
+func appendBootstrapSharedPageIDs(app core.App, principalID string, response *bootstrapResponse, rows []storedBootstrapPage) error {
+	owned, err := privatelyOwnedPageIDs(app, principalID, rows)
+	if err != nil {
+		return err
+	}
+	ruled, err := databaseRuleOnlyPageIDs(app, principalID, rows)
+	if err != nil {
+		return err
+	}
+	wide, err := workspaceWidePageIDs(app, principalID, rows)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		if owned[row.ID] || ruled[row.ID] {
+			continue
+		}
+		response.SharedPageIDs = append(response.SharedPageIDs, row.ID)
+		if wide[row.ID] {
+			response.WorkspaceWidePageIDs = append(response.WorkspaceWidePageIDs, row.ID)
+		}
+	}
+	return nil
 }
 
 // workspaceWidePageIDs are the rows opened to everyone in the workspace and

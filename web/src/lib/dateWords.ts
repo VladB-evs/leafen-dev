@@ -67,6 +67,37 @@ export function twelveHourTime(hour: number, minute: number): string {
   return format("time12", { hour: "numeric", minute: "2-digit", hourCycle: "h12" }).format(clock(hour, minute));
 }
 
+// Where Notion's "12시간" time format puts a time, by language (its date menu's
+// table, read 2026-12-02): the day period first in Korean, Japanese and
+// Chinese ("A h:mm"), after the time in its other languages ("h:mm A"). A
+// language Notion lacks takes its own 12-hour order (twelveHourTime), and so
+// do German, French and Hebrew: Notion shows them no time format at all, and
+// here the row stays, its 12 hours on the 12-hour clock as it says.
+const TWELVE_HOUR_PERIOD_FIRST = new Set(["ko", "ja", "zh-Hans", "zh-Hant"]);
+const TWELVE_HOUR_PERIOD_AFTER = new Set(["en", "da", "fi", "nb", "nl", "sv", "es", "pt-BR", "vi", "th", "id", "ar", "it", "pl"]);
+
+/** Whether the language's short time (shortTime) counts 24 hours: "17:00" in Japanese, German or Portuguese. */
+export function shortTimeCounts24Hours(): boolean {
+  const cycle = format("time", { hour: "numeric", minute: "2-digit" }).resolvedOptions().hourCycle;
+  return cycle === "h23" || cycle === "h24";
+}
+
+/**
+ * A time in a date's chosen "12시간" time format, as Notion writes it in the
+ * language: "오후 5:00", "午後 5:00", "5:00 PM", "5:00 PM" in Portuguese; in
+ * German "5:00 PM" too, the language's own 12-hour clock.
+ */
+export function chosenTwelveHourTime(hour: number, minute: number): string {
+  const language = i18next.resolvedLanguage ?? i18next.language;
+  const first = TWELVE_HOUR_PERIOD_FIRST.has(language);
+  if (!first && !TWELVE_HOUR_PERIOD_AFTER.has(language)) return twelveHourTime(hour, minute);
+  const parts = format("time12", { hour: "numeric", minute: "2-digit", hourCycle: "h12" }).formatToParts(clock(hour, minute));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((each) => each.type === type)?.value ?? "";
+  const time = `${part("hour")}:${part("minute")}`, period = part("dayPeriod");
+  if (!period) return time;
+  return first ? `${period} ${time}` : `${time} ${period}`;
+}
+
 /**
  * A day as Notion's date editor writes it in its field: "Nov 1, 2026" in
  * English and the language's numeric date elsewhere, "2026. 11. 1.",
@@ -213,36 +244,74 @@ export function nearestYear(month: number, day: number, today = new Date()): num
 
 /**
  * A day typed in a date field, as Notion's reads one past its format's own
- * shape (seen 2026-11-29 in each format): a day named from today ("내일"); else
- * as readTypedDay reads it in the format's `order`, or as the language writes
- * one where that order makes no day ("11/20" in a day/month/year field), a day
- * without its year in the year nearest today (nearestYear). Undefined for text
- * that isn't a day so written; null for one the calendar hasn't.
+ * shape (seen 2026-11-29 in each format): a day named by a word or its
+ * beginning ("내일", "y", "mon"; typedDayName); else as readTypedDay reads it
+ * in the format's `order`, or as the language writes one where that order
+ * makes no day ("11/20" in a day/month/year field), a day without its year in
+ * the year nearest today (nearestYear). Undefined for text that isn't a day so
+ * written; null for one the calendar hasn't.
  */
 export function readFieldDay(text: string, order?: DayOrder, today = new Date()): [number, number, number] | null | undefined {
-  const fromToday = relativeTypedDay(text);
-  if (fromToday !== undefined) {
-    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + fromToday);
-    return [day.getFullYear(), day.getMonth() + 1, day.getDate()];
-  }
+  const named = typedDayName(text, today);
+  if (named) return named;
   const near = (month: number, day: number) => nearestYear(month, day, today), day = readTypedDay(text, order, near);
   const real = (found: [number, number, number]) => new Date(found[0], found[1] - 1, found[2]).getDate() === found[2] && found[1] >= 1 && found[1] <= 12;
   return day && order && !real(day) ? readTypedDay(text, undefined, near) ?? null : day;
 }
 
 /**
- * A day typed as its name from today in the language or in English ("내일",
- * "tomorrow"; Notion's field takes "내일", seen 2026-11-29): how many days from
- * today, or undefined for other text.
+ * A day typed as a word naming it, or the word's beginning, in the language or
+ * in English, as Notion's date fields read one (seen 2026-12-03 in Chrome in
+ * two or three tabs at different times, in a date filter's day and range
+ * fields and a date property's day, today a Thursday, December 3; "내일"
+ * 2026-11-29): today's, tomorrow's or yesterday's name, today's first ("y",
+ * "t", "tom", "어", "내" — "t" and "to" today); else a weekday's, Sunday first,
+ * the nearest such day within three either way and a week on for today's own
+ * ("mon" and "월" November 30, "w" December 2, "th" December 10, "sun" and
+ * "일" December 6; "s" read once as Sunday and once as Saturday); else a
+ * month's, the first of it this month or after ("dec" December 1, "nov" and
+ * "jan" the next year's, "ma" March). Words alone: text with a digit is not
+ * one. Undefined for other text.
  */
-export function relativeTypedDay(text: string): number | undefined {
+function typedDayName(text: string, today: Date): [number, number, number] | undefined {
   const typed = plainWord(text);
+  if (!typed || /\p{N}/u.test(typed)) return undefined;
+  const at = (year: number, month: number, day: number): [number, number, number] => {
+    const date = new Date(year, month, day);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()];
+  };
   for (const locale of new Set([activeDateLocale(), "en"])) {
-    const names = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-    const days = [-1, 0, 1].find((each) => plainWord(names.format(each, "day")) === typed);
-    if (days !== undefined) return days;
+    const names = dayNamesIn(locale), found = (list: string[]) => list.findIndex((name) => name.startsWith(typed));
+    const fromToday = found(names.fromToday);
+    if (fromToday >= 0) return at(today.getFullYear(), today.getMonth(), today.getDate() + DAYS_FROM_TODAY[fromToday]);
+    const weekday = found(names.weekdays);
+    if (weekday >= 0) {
+      const ahead = (weekday - today.getDay() + 7) % 7;
+      return at(today.getFullYear(), today.getMonth(), today.getDate() + (ahead === 0 ? 7 : ahead > 3 ? ahead - 7 : ahead));
+    }
+    const month = found(names.months);
+    if (month >= 0) return at(today.getFullYear() + (month < today.getMonth() ? 1 : 0), month, 1);
   }
   return undefined;
+}
+
+// Today's, tomorrow's and yesterday's names, in that order.
+const DAYS_FROM_TODAY = [0, 1, -1];
+const dayNamesByLocale = new Map<string, { fromToday: string[]; weekdays: string[]; months: string[] }>();
+function dayNamesIn(locale: string) {
+  let names = dayNamesByLocale.get(locale);
+  if (!names) {
+    const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }), month = new Intl.DateTimeFormat(locale, { month: "long" });
+    names = {
+      fromToday: DAYS_FROM_TODAY.map((days) => plainWord(relative.format(days, "day"))),
+      // 2000-01-02 was a Sunday.
+      weekdays: Array.from({ length: 7 }, (_, index) => plainWord(weekday.format(new Date(2000, 0, 2 + index)))),
+      months: Array.from({ length: 12 }, (_, index) => plainWord(month.format(new Date(2000, index, 15)))),
+    };
+    dayNamesByLocale.set(locale, names);
+  }
+  return names;
 }
 
 /**

@@ -111,6 +111,7 @@
   "noJoinedTeamspaces": "לא הצטרפתם למרחבי צוות",
   "noTeamspacesToJoin": "אין מרחבי צוות שאפשר להצטרף אליהם",
   "moreTeamspaceSettings": "הצטרפות, צפייה בחברים או שכפול {{name}}",
+  "moreClosedTeamspaceSettings": "בקשת הצטרפות, הצגת חברים או שכפול {{name}}",
   "editView": "עריכת תצוגה",
   "hideSidebarSection": "הסתרת קטע בסרגל הצד",
   "showSidebarSection": "הצגת קטע בסרגל הצד",

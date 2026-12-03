@@ -55,6 +55,9 @@ func readDeletedPages(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodePagePermanentDeleteInvalid, "Give the nextCursor of the last list, or none to start.")
 	}
 	rows, next, err := readDeletedPageLines(event.App, user.Id, workspaceID, after)
+	if err == nil {
+		err = markDeletedPagesKeptBelow(event.App, workspaceID, rows)
+	}
 	if err != nil {
 		return pagePermanentDeleteError(event, errors.Join(errPagePermanentDeleteUnavailable, err), "deleted-pages")
 	}

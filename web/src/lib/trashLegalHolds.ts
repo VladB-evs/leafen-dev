@@ -11,9 +11,9 @@ export function heldDatabaseKey(blockId: string) {
 
 /**
  * The pages in a workspace's trash that an active legal hold keeps from
- * deletion for good, read for whoever may delete forever (the workspace's
- * owners) as the trash or a trashed page's band opens, so they say it before
- * the press. Empty until the server answers, or when it can't — the deletion
+ * deletion for good, read as the trash or a trashed page's band opens, so
+ * they say it before the press: the server tells the workspace's owners and
+ * the organization's legal hold managers, and answers anyone else none. Empty until the server answers, or when it can't — the deletion
  * itself still refuses then. `again` reads anew when it changes. The held
  * databases in the trash are among them by heldDatabaseKey.
  */

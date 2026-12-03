@@ -74,16 +74,42 @@ func (background *Background) showTray(wanted trayWanted) {
 // search while that is on; else, on Windows, the app's window back (Notion's
 // handleActivate), and on a Mac the menu — the icon there is up only to say
 // the computer serves, as Notion's shows its menu while it shows a meeting.
+// On Windows the icon is the way back to an app kept in the background, so
+// with none of its windows open the press brings them back first, as the
+// Dock icon does on a Mac (reopenWindows): kept running with command search
+// on — both so from the start — the press showed only the search's small
+// window, and the app's own seemed gone (2026-12-02).
 // No handler leaves the press to the menu (Wails opens it then); the icon's
 // right press opens the menu either way.
 func (background *Background) trayPress(wanted trayWanted) func() {
 	switch {
+	case wanted.commandSearch && runtime.GOOS == "windows":
+		return func() {
+			if !appWindowOpen() {
+				reopenWindows()
+				return
+			}
+			commandSearchPressed(true)
+		}
 	case wanted.commandSearch:
 		return func() { commandSearchPressed(true) }
 	case runtime.GOOS == "windows":
 		return background.Open
 	}
 	return nil
+}
+
+// appWindowOpen says whether one of the app's windows is open, shown or
+// minimized, rather than all hidden in the background.
+func appWindowOpen() bool {
+	return application.InvokeSyncWithResult(func() bool {
+		for _, frame := range desktopTabs.frames {
+			if frame.window != nil && frame.adopted && windowOpen(frame.window) {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 // trayMenu is the icon's menu for what it is there for, in Notion's order:

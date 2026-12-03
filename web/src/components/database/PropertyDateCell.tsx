@@ -11,7 +11,7 @@ import {
   parseTimeDraft, shownDate, storedTimeZone, writtenDate, writtenOffset
 } from "./dateUtils";
 import { rememberTimeZone, wallNow, wallNowAtOffset } from "./dateTimeZones";
-import { DATE_FORMATS, DateChoiceRow, DateDraftInput, DateSwitchRow, DateZoneRow, TIME_FORMATS } from "./PropertyDateEditorOptions";
+import { DATE_FORMATS, DateChoiceRow, DateDraftInput, DateSwitchRow, DateZoneRow, TIME_FORMATS, shownTimeFormat } from "./PropertyDateEditorOptions";
 import { pickInRange, rangeCalendarMarks, shownCalendarDays, type DateRangeEnd } from "./dateRangeCalendar";
 import { useSingleWrite } from "./useSingleWrite";
 import { refusedText } from "./DateDraftTip";
@@ -432,9 +432,9 @@ export function PropertyDateCell({
               <DateSwitchRow label={t("propertyCell:includeTime")} checked={includeTime} onChange={setTimeEnabled} />
               {includeTime ? (
                 <>
-                  <DateChoiceRow label={t("propertyCell:timeFormat.label")} selected={timeFormat || "12"}
+                  <DateChoiceRow label={t("propertyCell:timeFormat.label")} selected={shownTimeFormat(timeFormat)}
                     choices={TIME_FORMATS.map((format) => ({ value: format, label: t(`propertyCell:timeFormat.${format}`) }))}
-                    disabled={!onPropertyConfig} data={{ "data-time-format": timeFormat || "12" }}
+                    disabled={!onPropertyConfig} data={{ "data-time-format": shownTimeFormat(timeFormat) }}
                     onChoose={(next) => chooseFormats({ timeFormat: next })} />
                   <DateZoneRow zone={ownZone || localTimeZone()} offset={ownOffset} current={localTimeZone()}
                     disabled={emptyTemplate} onChoose={commitZone} />

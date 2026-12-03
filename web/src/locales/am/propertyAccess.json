@@ -14,6 +14,7 @@
   "fullAccessEveryone": "ሙሉ መዳረሻ ያላቸው ሁሉም",
   "fullAccess": "ሙሉ መዳረሻ",
   "fullAccessTip": "ይህ ንብረት ዳታቤዙን ይከተላል፦ እዚያ ሙሉ መዳረሻ ማለት እዚህም ሙሉ መዳረሻ ማለት ነው።",
+  "fullAccessStays": "ወደ ዳታቤዙ ሙሉ መዳረሻ ይህን ንብረት ለ{{who}} እንዲታይና እንዲስተካከል ያደርጋል። ከእነሱ ለመደበቅ በዳታቤዙ ማጋራት ውስጥ ያንን መዳረሻ ይቀንሱ።",
   "holderWorkspace": "ሁሉም የስራ ቦታ አባላት",
   "holderTeamspaceMembers": "የቡድን ቦታ አባላት",
   "holderTeamspaceOwners": "የቡድን ቦታ ባለቤቶች",

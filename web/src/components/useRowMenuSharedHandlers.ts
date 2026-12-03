@@ -15,6 +15,8 @@ import { createWikiService, type WikiPageSummary } from "@/wikiApi";
 import { type MovePopoverAnchor, movePopoverAnchorOf } from "./movePopoverPlacement";
 import { parentLockHolds } from "./moveRefusedDestinations";
 import { confirmWikiUndo } from "./wikiUndoConfirm";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
+import { usePageTeamspaceConversion } from "./usePageTeamspaceConversion";
 
 /** RowMenu's run of a change that keeps the menu busy until it is done. */
 export type RowMenuRunOperation = <T>(operation: (signal: AbortSignal) => Promise<T>, options?: {
@@ -57,8 +59,10 @@ const wikiPageAfter = (current: Page, result: WikiChange): Page => ({
 /**
  * The handlers every variant of a page's menu shares (its full menu, a
  * sidebar row's short one, a phone's sheets): copying its link and its
- * contents, moving it, opening it in a new tab, renaming it and turning it
- * into a wiki or back. RowMenu keeps the busy and close handling they run in.
+ * contents, moving it, opening it in a new tab, renaming it, turning it
+ * into a wiki or back, and into a teamspace of its own for an owner of its
+ * teamspace (usePageTeamspaceConversion). RowMenu keeps the busy and close
+ * handling they run in.
  */
 export function useRowMenuSharedHandlers({ page, pages, session, anchor, menuRef, hangsFrom, close, notify, runOperation, runPastMenu, onPageChange, onRename }: {
   page: Page;
@@ -128,8 +132,8 @@ export function useRowMenuSharedHandlers({ page, pages, session, anchor, menuRef
                   .undo(wikiSummaryFromPage(changed), new AbortController().signal);
                 await onPageChange(wikiPageAfter(changed, undone));
                 announceWikiChange(page.id);
-              } catch {
-                notify(t("topBar:wikiUpdateFailed"), "error");
+              } catch (error) {
+                notify(heldRefusalReason(error) || t("topBar:wikiUpdateFailed"), "error");
               }
             },
           });
@@ -165,5 +169,7 @@ export function useRowMenuSharedHandlers({ page, pages, session, anchor, menuRef
   const held = parentLockHolds(page, (id) => pages.find((listed) => listed.id === id));
   const rename = onRename && !held ? () => { close(); onRename(); } : undefined;
   const wiki = onPageChange && (!page.wikiRootId || (page.isWiki && page.wikiRootId === page.id)) ? () => void toggleWiki() : undefined;
-  return { copyLink, copyContents, openMove: held ? undefined : openMove, moveOpen, setMoveOpen, moveAnchor, openInNewTab, rename, wiki };
+  const toTeamspace = usePageTeamspaceConversion({ page, session, close, hangsFrom, notify, onPageChange });
+  return { copyLink, copyContents, openMove: held ? undefined : openMove, moveOpen, setMoveOpen, moveAnchor, openInNewTab, rename, wiki,
+    toTeamspace: held ? undefined : toTeamspace };
 }

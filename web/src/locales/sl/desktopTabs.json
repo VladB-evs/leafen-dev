@@ -22,8 +22,11 @@
     "ungroup": "Razdruži",
     "closeGroup": "Zapri skupino",
     "changeIcon": "Spremeni ikono",
+    "changeColor": "Spremeni barvo",
     "name": "Ime skupine",
     "namePlaceholder": "Poimenuj to skupino",
+    "tabs": "Zavihki",
+    "tabsInGroup": "Zavihki v tej skupini",
     "colors": {
       "default": "Privzeto",
       "gray": "Siva",

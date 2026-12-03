@@ -220,6 +220,8 @@ func saveOutwardConnections(event *core.RequestEvent) error {
 		if err != nil {
 			return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the outside connections setting.", err)
 		}
+	} else {
+		administratorRequestChangedNothing(event)
 	}
 	outwardConnectionsTurnedOff.Store(!input.Enabled)
 	if input.Enabled && !current {

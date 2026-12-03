@@ -2,7 +2,7 @@
   "title": "Áthelyezés ide",
   "private": {
     "label": "Privát",
-    "path": "Ezeket az oldalakat csak Ön láthatja"
+    "path": "Ezeket az oldalakat csak te láthatod"
   },
   "teamspace": {
     "path": "Csapattér"
@@ -32,7 +32,7 @@
     "moveFailed": "Nem sikerült áthelyezni az oldalt",
     "copied": "{{title}} duplikálva ide: {{workspace}}",
     "copyFailed": "Az oldal duplikálása nem sikerült",
-    "copyBlockedByOrganization": "Az Ön szervezete nem engedélyezi az oldalak duplikálását más munkaterületekre",
+    "copyBlockedByOrganization": "A munkaterület biztonsági beállításai miatt az oldalai nem helyezhetők át és nem másolhatók más munkaterületekre",
     "movedCountTo_one": "{{count}} oldal áthelyezve ide: {{place}}",
     "movedCountTo_other": "{{count}} oldal áthelyezve ide: {{place}}",
     "movedTo": "{{title}} áthelyezve ide: {{place}}",
@@ -40,7 +40,11 @@
     "undo": "Visszavonás"
   },
   "privateConfirm": "Legyen ez az oldal privát?",
-  "privateConfirmDetail": "Ezt az oldalt Önön kívül senki nem tudja megnyitni.",
+  "privateConfirmDetail": "Ezt az oldalt rajtad kívül senki nem tudja megnyitni.",
+  "intoTeamspaceConfirm": "Áthelyezi ezt az oldalt ide: {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "A saját megosztása helyett a hozzáférés {{teamspace}} tagjaihoz igazodik.",
+  "intoTeamspaceConfirmAction": "Áthelyezés",
+  "intoTeamspaceFallback": "ez a csapatmunkaterület",
   "tree": {
     "expand": "Kibontás",
     "collapse": "Összecsukás",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "Mások kedvencei közül {{count}} törlődik.",
     "across_one": "{{count}} említés vagy link közte és az itt maradó oldalak között csak azoknak nyílik meg, akik mindkét munkaterületet meg tudják nyitni.",
     "across_other": "{{count}} említés és link közte és az itt maradó oldalak között csak azoknak nyílnak meg, akik mindkét munkaterületet meg tudják nyitni.",
+    "acrossSynced_one": "{{count}} szinkronblokk, amelynek eredeti példánya és másolata különböző munkaterületekre kerül, csak azoknak mutatja a tartalmát, akik mindkettőt meg tudják nyitni.",
+    "acrossSynced_other": "{{count}} szinkronblokk, amelynek eredeti példánya és másolata különböző munkaterületekre kerül, csak azoknak mutatja a tartalmát, akik mindkettőt meg tudják nyitni.",
     "cutLinkedViews_one": "{{count}} kapcsolt adatbázis, amely egy adatbázist a két munkaterület között jelenít meg, elveszíti az adatforrását.",
     "cutLinkedViews_other": "{{count}} kapcsolt adatbázis, amely egy adatbázist a két munkaterület között jelenít meg, elveszíti az adatforrását.",
     "sharedFiles_one": "{{count}} fájl, amelyet más oldalak is használnak, ebben a munkaterületben marad.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Munkaterület: {{name}}",
-    "menuLabel": "Munkaterületek"
+    "menuLabel": "Munkaterületek",
+    "pagesStayIn": "A munkaterület biztonsági beállításai miatt az oldalai nem helyezhetők át és nem másolhatók más munkaterületekre."
   },
   "privateConfirmAction": "Áthelyezés privátba"
 }

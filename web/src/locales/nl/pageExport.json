@@ -26,6 +26,14 @@
   "exported": "Export gedownload",
   "printing": "Afdrukvenster geopend",
   "failed": "Kan deze pagina niet exporteren. Probeer het opnieuw.",
+  "failure": {
+    "changed": "Deze pagina of een bestand erin is gewijzigd terwijl deze werd geëxporteerd. Probeer het opnieuw.",
+    "storage": "De server kon een bestand van deze pagina niet lezen, dus deze is niet geëxporteerd. Laat het de beheerder van je server weten.",
+    "busy": "De server was bezet met ander werk, dus de pagina is niet geëxporteerd. Probeer het over een moment opnieuw.",
+    "permission": "Je hebt geen toegang om deze pagina of een pagina erin te exporteren.",
+    "save": "Het bestand is gemaakt, maar deze browser kon het niet opslaan. Controleer de vrije ruimte en probeer het opnieuw.",
+    "reference": "Foutreferentie: {{reference}}"
+  },
   "linkOutside": "Een gekoppelde database of relatie op deze pagina verwijst naar een database buiten deze pagina, dus deze pagina kan niet op zichzelf als Leafen-archief worden geëxporteerd. Gebruik 'Workspace-archief exporteren' om de pagina samen met de bron te exporteren.",
   "turnedOff": "Exporteren is uitgeschakeld door je organisatie of de teamspace van deze pagina. Vraag een workspacebeheerder als je een export nodig hebt.",
   "includeDatabases": "Databaseweergaven",
@@ -39,5 +47,6 @@
     "Letter": "Brief",
     "Legal": "Juridisch",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Je kunt exporteren zodra je weer verbinding hebt met de server."
 }

@@ -168,7 +168,7 @@ func updateMCPDatabasePage(
 	now := time.Now()
 	sent := mcpSentReferences{}
 	return sent.pageError(writeNotionDatabaseRowPageValues(
-		ctx, persistence, identity, row.Authority, "mcp-row-update:"+newDiagnosticReference(),
+		ctx, persistence, identity, row.Authority, "mcp-row-update:"+newDiagnosticReference(), true,
 		func(txApp core.App, current notionDatabaseRowPageAuthorization) (notionRequestProperties, error) {
 			if input.Verification.given() {
 				values, err := mcpVerificationProperty(txApp, current, input.Verification, now)

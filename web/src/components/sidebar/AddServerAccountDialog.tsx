@@ -4,11 +4,11 @@ import { carryLanguageToAddedAccount } from "@/i18n";
 import { loadSession } from "@/lib/authSessionStore";
 import { isPackagedClient } from "@/lib/packagedClient";
 import { knownProfileAt } from "@/lib/addressChangeFollow";
-import { addServerProfile, profileAt, reachedAt } from "@/lib/profileRegistry";
+import { activeProfileId, addServerProfile, profileAt, reachedAt } from "@/lib/profileRegistry";
 import { openProfile } from "@/lib/profileSwitch";
 import { beginAddingAccount, endAddingAccount } from "@/lib/serverAccounts";
 import { startServerConnect } from "@/lib/switcherLists";
-import { answeringServer, typedServerAddress } from "@/lib/typedServerAddress";
+import { answeringServer, typedServerAddress, UNREADABLE_SERVER_ADDRESS } from "@/lib/typedServerAddress";
 import { isActiveServerOrigin, serverIdentity } from "@/lib/serverOrigin";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { useClosedForLink } from "@/lib/productWindows";
@@ -18,12 +18,16 @@ import { styles } from "./sidebarStyles";
  * "Add account": an account on another Leafen server, signed in on that
  * server itself. The server's address — read as the first install
  * reads one, so it needs no scheme — is checked, kept in the menu, and opened
- * for its sign-in (an invite link at its page); a page a server serves asks
+ * for its sign-in (an invite link at its page — its invitation the way in, the
+ * person landing where it leads once they allow it); a page a server serves asks
  * there to list that account's workspaces here (lib/switcherLists.ts). The
  * address of a server an account here is signed in on already — the one open
  * now or another in the menu — signs in another account on it, as that
  * server's own "계정 추가하기" does, and never just opens the account there
  * (2026-11-29: a known server's address opened its account with no sign-in).
+ * A link of this very server — an invitation to another of its workspaces —
+ * opens here, where the account signed in takes it if it is theirs
+ * (takeSignupInvitation.ts; 2026-12-02: the app had no other place to open one).
  */
 export function AddServerAccountDialog({ onClose, returnFocusRef }: { onClose: () => void; returnFocusRef?: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation("sidebar");
@@ -42,12 +46,18 @@ export function AddServerAccountDialog({ onClose, returnFocusRef }: { onClose: (
     event.preventDefault();
     const { origins, path } = typedServerAddress(address);
     if (origins.length === 0) {
-      setError(t("profiles.invalidAddress"));
+      setError(t(UNREADABLE_SERVER_ADDRESS));
       return;
     }
-    // This very server, at any address it answers at or forwards from: another account on it.
+    // This very server, at any address it answers at or forwards from: its link opens here, else another account on it.
     if (origins.some((origin) => origin === serverIdentity() || isActiveServerOrigin(origin))) {
       onClose();
+      if (path && !path.startsWith("/setup")) {
+        endAddingAccount();
+        if (isPackagedClient()) openProfile(activeProfileId(), "", path);
+        else window.location.assign(path);
+        return;
+      }
       beginAddingAccount();
       return;
     }
@@ -97,7 +107,7 @@ export function AddServerAccountDialog({ onClose, returnFocusRef }: { onClose: (
     // opens that server's setup with its code, as opening it would: a server
     // not set up has no sign-in to take one (2026-11-07: its code was left out).
     if (!isPackagedClient() && signedIn && !path.startsWith("/setup")) {
-      await startServerConnect(signedIn, origin);
+      await startServerConnect(signedIn, origin, path);
       return;
     }
     openProfile(profile.id, "", path);

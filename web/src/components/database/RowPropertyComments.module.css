@@ -1,15 +1,39 @@
 /* A database page's property discussion under its line, as Notion's (seen
-   2026-10-01: about 480px wide, 6px under the line, a menu's shadow). */
+   2026-10-01: about 480px wide, 6px under the line, a menu's shadow).
+   Its threads stand as Notion's in this window (seen 2026-12-03 in Chrome at
+   1440, dpr 1, two tabs at different times, opened from a table cell's
+   "💬 1" and a side peek line's): each comment's face 14px in from the
+   window's start, its words, its buttons and the reply box's send ending
+   16px short of its end — rows 16px in on either side of a box pulled 2px
+   past the window's start — the first comment's head 14px under the top, the
+   reply row's face 16px under the words before it and the reply box 12px
+   over the foot. With the thread card's own 6px and 7px round it, that is
+   8px over it, 7px before it, 9px after it and 6px under it. */
 .popover {
   position: fixed;
   z-index: 60;
   width: min(480px, calc(100vw - 2 * var(--popover-edge)));
   max-height: min(420px, calc(100vh - 2 * var(--popover-edge)));
   overflow-y: auto;
-  padding: 14px 14px 2px;
+  padding-block: 8px 6px;
+  padding-inline: 7px 9px;
   border-radius: var(--radius-menu);
   background: var(--bg-elevated);
   box-shadow: var(--shadow-menu);
+  /* A comment's buttons end at the words' end, 4px over its face: the
+     thread's in its card's 7px, a reply's at the reply's own end. */
+  --comment-pill-right: 7px;
+}
+.popover [data-comment-replies] {
+  --comment-pill-top: -4px;
+  --comment-pill-right: 0px;
+}
+.popover [data-comment-id] > :has(+ [data-comment-reply-box]) {
+  margin-block-start: 8px;
+}
+.popover [data-comment-id] > [data-comment-reply-box] {
+  margin-block-start: 4.5px;
+  margin-inline-end: -4px;
 }
 
 /* A new discussion's field alone is a window of its own, as Notion's (seen
@@ -27,24 +51,19 @@
   border-block-end: 0;
 }
 
-/* "댓글 N개" at the end of the property's line: its icon and count. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  min-height: 24px;
-  margin-top: 3px;
-  padding: 0 6px;
-  border-radius: 6px;
-  color: var(--text-secondary);
-  font-size: 14px;
+/* "💬 N" stands 4px past its line's end, 6px under its top, as a block's marks
+   past its text (Notion's, seen 2026-12-03 in Chrome at 933 on a page opened
+   whole and in a side peek at 1440, dpr 2: 40×24 at the line's end + 4, its
+   top + 6); on a phone it ends its line (DatabaseRowPage .rowProperty). */
+.chipPlace {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: calc(100% + 4px);
+  display: flex;
 }
-.chip:hover,
-.chip:focus-visible,
-.chip[aria-expanded="true"] {
-  background: var(--bg-hover);
-  outline: none;
+:global([data-phone="true"]) .chipPlace {
+  position: static;
+  margin-top: 3px;
 }
 
 /* A thread's quote of the value: its property's 14px icon and name in the
@@ -64,4 +83,51 @@
 }
 .quoteProperty > .quotePropertyName:first-child {
   margin-inline-start: 0;
+}
+
+/* A row's own discussions, opened by its comment count: its page's under its
+   properties in a window, as Notion's (seen 2026-12-03 in Chrome at 1440,
+   dpr 1, two tabs at different times): "토론" 13px/500 in the secondary
+   colour on an 18px line, 12px under the top and 16px in; each comment's
+   face 14px in and 12px under the head, 8px over and under it, the comments
+   right under one another; the field for a new one 12px under the last and
+   12px over the foot. */
+.popover[data-row-discussions] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+/* Its head stays as the comments and the field under them scroll. */
+.rowHead {
+  flex: none;
+}
+.popover .rowDiscussion {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: 4px 8px;
+  padding-inline: 14px 16px;
+}
+.popover .rowDiscussion [data-comment-thread] > [data-comment-id],
+.popover .rowDiscussion [data-comment-thread] > [data-thread-step] > [data-comment-id] {
+  --comment-pad-top: 8px;
+  padding-block: 8px;
+}
+.popover .rowDiscussion [data-comment-thread] + [data-comment-thread] {
+  margin-block-start: 0;
+}
+.popover .rowDiscussion [data-comments-composer] {
+  margin-block-start: 12px;
+  margin-inline-end: -2px;
+  padding-block: 0 4px;
+  padding-inline: 0;
+  border-block-end: 0;
+}
+.rowHead {
+  padding: 12px 16px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
 }

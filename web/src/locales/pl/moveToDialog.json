@@ -32,7 +32,7 @@
     "moveFailed": "Nie udało się przenieść strony",
     "copied": "Zduplikowano {{title}} do {{workspace}}",
     "copyFailed": "Nie udało się zduplikować strony",
-    "copyBlockedByOrganization": "Twoja organizacja nie zezwala na duplikowanie stron do innych przestrzeni roboczych",
+    "copyBlockedByOrganization": "Ustawienia zabezpieczeń tego obszaru roboczego blokują przenoszenie i duplikowanie jego stron do innych obszarów roboczych",
     "movedCountTo_one": "Przeniesiono {{count}} stronę do {{place}}",
     "movedCountTo_few": "Przeniesiono {{count}} strony do {{place}}",
     "movedCountTo_many": "Przeniesiono {{count}} stron do {{place}}",
@@ -43,6 +43,10 @@
   },
   "privateConfirm": "Ustawić tę stronę jako prywatną?",
   "privateConfirmDetail": "Nikt poza Tobą nie będzie mógł otworzyć tej strony.",
+  "intoTeamspaceConfirm": "Przenieść tę stronę do {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Ustawienia udostępniania tej strony zostaną zastąpione dostępem członków {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Przenieś",
+  "intoTeamspaceFallback": "tej przestrzeni zespołu",
   "tree": {
     "expand": "Rozwiń",
     "collapse": "Zwiń",
@@ -97,6 +101,10 @@
     "across_few": "{{count}} wzmianki lub linki między nią a stronami, które tu pozostają, otwierają się tylko dla osób, które mogą otworzyć obie przestrzenie robocze.",
     "across_many": "{{count}} wzmianek lub linków między nią a stronami, które tu pozostają, otwiera się tylko dla osób, które mogą otworzyć obie przestrzenie robocze.",
     "across_other": "{{count}} wzmianek lub linków między nią a stronami, które tu pozostają, otwiera się tylko dla osób, które mogą otworzyć obie przestrzenie robocze.",
+    "acrossSynced_one": "{{count}} blok synchronizowany, którego oryginał i kopia znajdą się w różnych obszarach roboczych, pokazuje swoją zawartość tylko osobom, które mogą otworzyć oba.",
+    "acrossSynced_few": "{{count}} bloki synchronizowane, których oryginał i kopia znajdą się w różnych obszarach roboczych, pokazują swoją zawartość tylko osobom, które mogą otworzyć oba.",
+    "acrossSynced_many": "{{count}} bloków synchronizowanych, których oryginał i kopia znajdą się w różnych obszarach roboczych, pokazuje swoją zawartość tylko osobom, które mogą otworzyć oba.",
+    "acrossSynced_other": "{{count}} bloków synchronizowanych, których oryginał i kopia znajdą się w różnych obszarach roboczych, pokazuje swoją zawartość tylko osobom, które mogą otworzyć oba.",
     "cutLinkedViews_one": "{{count}} połączona baza danych pokazująca bazę danych w obu przestrzeniach roboczych traci źródło danych.",
     "cutLinkedViews_few": "{{count}} połączone bazy danych pokazujące bazę danych w obu przestrzeniach roboczych tracą źródło danych.",
     "cutLinkedViews_many": "{{count}} połączonych baz danych pokazujących bazę danych w obu przestrzeniach roboczych traci źródło danych.",
@@ -110,7 +118,8 @@
   },
   "workspace": {
     "label": "Obszar roboczy: {{name}}",
-    "menuLabel": "Przestrzenie robocze"
+    "menuLabel": "Przestrzenie robocze",
+    "pagesStayIn": "Ustawienia zabezpieczeń tego obszaru roboczego blokują przenoszenie i duplikowanie jego stron do innych obszarów roboczych."
   },
   "privateConfirmAction": "Przenieś do prywatnych"
 }

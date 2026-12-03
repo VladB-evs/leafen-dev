@@ -53,22 +53,8 @@ func readReaderBootstrapPages(ctx context.Context, app core.App, principalID str
 			if err := appendBootstrapPages(txApp, principalID, &response, rows); err != nil {
 				return err
 			}
-			// A page the person keeps privately is theirs, not shared with them.
-			owned, err := privatelyOwnedPageIDs(txApp, principalID, rows)
-			if err != nil {
+			if err := appendBootstrapSharedPageIDs(txApp, principalID, &response, rows); err != nil {
 				return err
-			}
-			wide, err := workspaceWidePageIDs(txApp, principalID, rows)
-			if err != nil {
-				return err
-			}
-			for _, row := range rows {
-				if !owned[row.ID] {
-					response.SharedPageIDs = append(response.SharedPageIDs, row.ID)
-					if wide[row.ID] {
-						response.WorkspaceWidePageIDs = append(response.WorkspaceWidePageIDs, row.ID)
-					}
-				}
 			}
 			cursor.SharedDone = done || len(rows) == 0
 			if len(rows) > 0 {

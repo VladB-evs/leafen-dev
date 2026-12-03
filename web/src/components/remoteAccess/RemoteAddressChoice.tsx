@@ -24,16 +24,21 @@ import styles from "./RemoteAddressChoice.module.css";
 import { useOutsideOpener } from "@/lib/outsideOpener";
 import { useNetworkCheck } from "./networkCheck";
 import { followTunnel, tellTunnel } from "./tunnelAcrossTabs";
+import { RemoteAddressDomainForm, RemoteAddressDomainWait } from "./RemoteAddressDomainStep";
 import { TunnelFailureDetails } from "./TunnelFailureDetails";
+import { tunnelFailureLine } from "./tunnelFailureLine";
 import { displayDateTime } from "@/lib/displayDate";
 import { QuickAddressNote } from "./QuickAddressNote";
 import { sameNetworkOrigin } from "@/lib/sameNetworkOrigin";
+import { FirstRunLater } from "@/components/firstSetup/FirstRunLater";
 
 type TunnelStatus = {
   mode: string;
   state: "off" | "starting" | "on" | "retrying";
   url?: string;
   failure?: string;
+  /** What kind of failure it is (internal/app/server_tunnel_failure.go), which the screen's line says. */
+  failureKind?: string;
   tailscaleLogin?: string;
   tailscaleAllow?: string;
   tailscaleAddress?: string;
@@ -41,12 +46,19 @@ type TunnelStatus = {
   /** The address is open, its name not in the public DNS yet. */
   tailscalePublishing?: boolean;
   address?: string;
+  /** What the server found at the address: its own, or its own Cloudflare tunnel's once it connects. */
   addressCheck?: { resolves?: string[]; names?: string[]; notAfter?: number; trusted: boolean; problem?: string };
+  /** Where a tunnel's route sends requests on this server. */
+  door?: string;
   /** The address the start settings give (LEAFEN_PUBLIC_URL), which links use. */
   configured?: string; configuredInUse?: boolean;
 };
 
-type Step = "checking" | "choose" | "own" | "domain" | "domainCheck" | "tailscale" | "quick" | "done" | "configured";
+type Step = "checking" | "choose" | "own" | "domain" | "domainCheck" | "ownTunnel" | "tailscale" | "quick" | "done" | "configured";
+
+/** The address's check found it isn't this server answering there (its own, or its own tunnel's). */
+const addressBrokenIn = (status: TunnelStatus | null) =>
+  (status?.mode === "address" || status?.mode === "token") && Boolean(status.addressCheck?.problem);
 
 /**
  * Choosing the server's outside address once, when something first needs
@@ -93,6 +105,8 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
   // A domain of the administrator's own, and the step "뒤로" goes back to
   // from it, from Tailscale or from a quick try.
   const [domain, setDomain] = useState("");
+  // A Cloudflare tunnel of one's own that brings the domain here: its token, never shown back.
+  const [token, setToken] = useState("");
   const [from, setFrom] = useState<Step>("choose");
   // "다른 방법" stays open coming back from a way opened in it.
   const [otherWays, setOtherWays] = useState(false);
@@ -144,8 +158,9 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
   // While Tailscale or a quick tunnel opens, the screen follows it, a little
   // more often. One of the person's tabs asks for all of them, in sight or for
   // a while behind (followTunnel; 2026-11-13: every tab asked every three seconds).
-  const following = step === "own" || step === "domainCheck" || step === "choose" ? 3000
-    : step === "tailscale" || step === "quick" ? 2000 : 0;
+  // A saved address its check found broken is followed too, so it says when it comes right.
+  const following = step === "own" || step === "domainCheck" || step === "choose" || step === "done" && addressBrokenIn(status) ? 3000
+    : step === "tailscale" || step === "quick" || step === "ownTunnel" ? 2000 : 0;
   const stepNow = useRef(step);
   stepNow.current = step;
   useEffect(() => {
@@ -154,9 +169,17 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
       (value) => {
         const next = value as TunnelStatus;
         const at = stepNow.current;
-        if (!alive.current || (at !== "own" && at !== "domainCheck" && at !== "choose" && at !== "tailscale" && at !== "quick")) return;
+        if (!alive.current || (at !== "own" && at !== "domainCheck" && at !== "choose" && at !== "tailscale" && at !== "quick"
+          && at !== "ownTunnel" && at !== "done")) return;
         setStatus(next);
-        if (at === "tailscale" || at === "quick") {
+        if (at === "done") return;
+        // A tunnel of one's own is done once connected and its address checked (server_address_tls.go).
+        if (at === "ownTunnel") {
+          if (next.state === "on" && next.url && next.addressCheck) {
+            setStep("done");
+            void refreshRuntimeConfig();
+          }
+        } else if (at === "tailscale" || at === "quick") {
           if (next.state === "on" && next.url) {
             setStep("done");
             void refreshRuntimeConfig();
@@ -180,18 +203,23 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
   async function applyDomain() {
     setBusy(true);
     setError("");
+    const tunnel = token.trim();
     try {
-      const next = await request<TunnelStatus>("/admin/tunnel", { method: "PUT", body: JSON.stringify({ mode: "address", address: domain.trim() }) }, session);
+      const next = await request<TunnelStatus>("/admin/tunnel", { method: "PUT", body: JSON.stringify(tunnel
+        ? { mode: "token", token: tunnel, address: domain.trim() } : { mode: "address", address: domain.trim() }) }, session);
       tellTunnel(session.user.id, next);
       setStatus(next);
-      if (next.addressCheck) {
+      setToken("");
+      if (tunnel) {
+        setStep("ownTunnel");
+      } else if (next.addressCheck) {
         setStep("done");
         void refreshRuntimeConfig();
       } else {
         setStep("domainCheck");
       }
     } catch (failure) {
-      setError(tunnelChangeMessage(failure, t, "address"));
+      setError(tunnelChangeMessage(failure, t, tunnel ? "token" : "address"));
     } finally {
       setBusy(false);
     }
@@ -249,7 +277,7 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
   const doneAddress = status?.mode === "address" ? status.address ?? "" : status?.url ?? "";
   // The phone that scans it joins this account there (account_device_codes.go).
   // A saved address that does not answer yet is not offered as open: no "has a public address" title, no QR.
-  const addressBroken = status?.mode === "address" && Boolean(status.addressCheck?.problem);
+  const addressBroken = addressBrokenIn(status);
   const { code: phoneCode } = useDeviceCode(session, step === "done" && Boolean(doneAddress) && !addressBroken);
   const addressPicture = useQRCode(step === "done" && doneAddress && phoneCode
     ? `${doneAddress.replace(/\/+$/u, "")}/device/${phoneCode.code}` : "");
@@ -333,12 +361,12 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
           </details>
           {/* Doing it is the way, "나중에" a small one that says what waiting costs —
               in the first run's step and Settings' dialog alike. */}
-          <div className={styles.screenLater}>
+          <FirstRunLater screen={screen} className={styles.screenLater}>
             <button type="button" className={styles.laterLink} disabled={busy} data-remote-choice="later" onClick={() => onClose()}>
               {t("serverConsole:remoteChoice.later")}
             </button>
             <p className={styles.fact} data-first-run-skip-cost={screen || undefined}>{t(network ? "serverConsole:remoteChoice.skipCostNetwork" : "serverConsole:remoteChoice.skipCost")}</p>
-          </div>
+          </FirstRunLater>
         </div>
       ) : null}
       {step === "tailscale" ? (
@@ -383,36 +411,23 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
         <div className={styles.guide} data-remote-tailscale-guide><TailscaleAddressGuide look={screen ? "screen" : "dialog"} /></div>
       ) : null}
       {step === "domain" ? (
-        <form className={styles.progress} data-remote-domain onSubmit={(event) => { event.preventDefault(); void applyDomain(); }}>
-          <p>{t("serverConsole:tunnel.ownAddressDescription")}</p>
-          <label className={styles.field}>
-            <span>{t("serverConsole:tunnel.addressField")}</span>
-            <input type="url" value={domain} disabled={busy} placeholder="https://wiki.example.com" required data-remote-domain-field
-              onChange={(event) => { setDomain(event.target.value); setError(""); }}
-              {...(error ? { "aria-invalid": true as const, "aria-describedby": "remote-address-error" } : {})} />
-          </label>
-          <p className={styles.fact}>{t("serverConsole:tunnel.ownAddressFact")}</p>
-          <div className={styles.handoff}>
-            {/* Empty, the field's own refusal says what is missing (the setup forms' rule), not a silent button. */}
-            <button type="submit" className={styles.openButton} disabled={busy} data-remote-domain-apply>
-              {t("serverConsole:tunnel.turnOn")}
-            </button>
-            <button type="button" className={styles.laterLink} disabled={busy} onClick={() => setStep(from)}>{t("common:actions.back")}</button>
-          </div>
-        </form>
+        <RemoteAddressDomainForm domain={domain} token={token} door={status?.door} busy={busy} error={error}
+          onDomain={(value) => { setDomain(value); setError(""); }} onToken={(value) => { setToken(value); setError(""); }}
+          onApply={() => void applyDomain()} onBack={() => setStep(from)} />
       ) : null}
-      {step === "domainCheck" ? (
-        <div className={styles.progress} role="status" data-remote-domain-check>
-          <p>{t("serverConsole:remoteChoice.domainChecking", { address: status?.address ?? domain.trim() })}</p>
-          {waiting(t("serverConsole:remoteChoice.domainChecking", { address: status?.address ?? domain.trim() }))}
-          {leaveButtons("domain")}
-        </div>
+      {step === "domainCheck" || step === "ownTunnel" ? (
+        <RemoteAddressDomainWait address={status?.address ?? domain.trim()} tunnel={step === "ownTunnel" && status?.state !== "on"}
+          failure={status?.failure} failureKind={status?.failureKind} bar={waiting}>{leaveButtons("domain")}</RemoteAddressDomainWait>
       ) : null}
       {step === "quick" ? (
         <div className={styles.progress} role="status" data-remote-quick>
           <p>{t("serverConsole:remoteChoice.quickStarting")}</p>
           {waiting(t("serverConsole:remoteChoice.quickStarting"))}
-          {status?.failure ? <p className={styles.note} data-remote-quick-failing>{t("serverConsole:remoteChoice.quickFailing")}</p> : null}
+          {/* Why it hasn't opened, as Settings › Server › Access from outside says it, the tunnel's own words folded
+              (2026-12-02: a program that couldn't be fetched read only as "keeps trying"); not opened yet, the way back. */}
+          {status?.failure ? <><p className={styles.note} data-remote-quick-failing={status.failureKind || "unknown"}>
+            {status.failureKind && status.failureKind !== "stopped" ? tunnelFailureLine(t, status.failureKind) : t("serverConsole:remoteChoice.quickFailing")}</p>
+          <TunnelFailureDetails failure={status.failure} /></> : null}
           {leaveButtons(from)}
         </div>
       ) : null}
@@ -427,7 +442,7 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
       {step === "done" && doneAddress ? (
         <div className={styles.progress} data-remote-done>
           <code className={styles.address} data-remote-address>{doneAddress}</code>
-          {status?.mode === "address" && status.addressCheck ? (
+          {(status?.mode === "address" || status?.mode === "token") && status.addressCheck ? (
             <p className={styles.note} data-remote-address-check={status.addressCheck.problem || "ok"}>
               {status.addressCheck.problem ? t(`serverConsole:remoteChoice.check.${status.addressCheck.problem}`)
                 : t("serverConsole:remoteChoice.check.ok", { names: (status.addressCheck.names ?? []).join(", "),
@@ -442,6 +457,9 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
           ) : null}
           <QuickAddressNote address={doneAddress} className={styles.note} block />
           <button type="button" className={styles.openButton} onClick={close}>{t("serverConsole:remoteChoice.finish")}</button>
+          {/* Not this server answering there: back to the address and its tunnel's token, kept as saved meanwhile. */}
+          {addressBroken ? <button type="button" className={styles.laterLink} data-remote-done-back onClick={() => setStep("domain")}>
+            {t("common:actions.back")}</button> : null}
           {/* How a Tailscale address is named is for whoever wants it, folded. */}
           {status?.mode === "tailscale" ? (
             <details className={styles.more} data-remote-more>
@@ -454,7 +472,8 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
       {error ? <p id="remote-address-error" className={styles.error} role="alert">{error}</p> : null}
     </>
   );
-  if (screen) return <FirstRunScreen step="address" name={title} view={step}><div className={styles.screenBody} data-remote-address-choice={step}>{body}</div></FirstRunScreen>;
+  // Escape on the first run's step closes it as it closes the dialog, with the address that came up.
+  if (screen) return <FirstRunScreen step="address" name={title} view={step} onLater={close}><div className={styles.screenBody} data-remote-address-choice={step}>{body}</div></FirstRunScreen>;
   const dialog = (
     <div ref={overlayRef} className={styles.overlay} style={{ zIndex }} data-remote-address-choice={step}>
       <button type="button" className={styles.backdrop} onClick={close} tabIndex={-1} aria-label={t("common:actions.close")} />

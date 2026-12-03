@@ -26,6 +26,7 @@ var organizationDiscoveryEntities = []string{
 	organizationDiscoveryEntityBlocks,
 	organizationDiscoveryEntityComments,
 	organizationDiscoveryEntityFiles,
+	organizationDiscoveryEntityVersions,
 }
 
 type discoveryItem struct {
@@ -178,6 +179,8 @@ func readOrganizationDiscoveryCandidates(
 		return readOrganizationDiscoveryComments(app, payload, workspace)
 	case organizationDiscoveryEntityFiles:
 		return readOrganizationDiscoveryFiles(app, payload, workspace)
+	case organizationDiscoveryEntityVersions:
+		return readOrganizationDiscoveryVersions(app, payload, workspace)
 	default:
 		return nil, 0, "", errOrganizationDiscoveryUnavailable
 	}

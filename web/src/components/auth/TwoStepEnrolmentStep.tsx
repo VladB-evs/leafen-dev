@@ -13,15 +13,18 @@ import own from "./TwoStepEnrolmentStep.module.css";
 import { LeafenBrand } from "./LanguageStep";
 
 /**
- * The sign-in step an organization asking its members for 2-step
- * verification gives a member without it, right after a password's sign-in
- * and before the workspace opens (internal/app/account_two_step_enrolment.go):
+ * The sign-in step an organization asking its members for a password and
+ * 2-step verification gives a member's sign-in that hasn't gone through it,
+ * before the workspace opens (internal/app/account_two_step_enrolment.go):
  * the authenticator's QR code (its key for an app that can't scan), the
  * code it shows, then the recovery codes to keep, as Settings › Account
- * turns it on. The code counts this sign-in as gone through it.
+ * turns it on. The code counts this sign-in as gone through it. Where it is
+ * on already (`confirm`) — a device joined with a code — the step asks only
+ * the authenticator's code for this sign-in.
  */
-export function TwoStepEnrolmentStep({ session, onDone, onSignOut }: {
+export function TwoStepEnrolmentStep({ session, confirm = false, onDone, onSignOut }: {
   session: Session;
+  confirm?: boolean;
   onDone(): void;
   onSignOut(): void;
 }) {
@@ -32,10 +35,11 @@ export function TwoStepEnrolmentStep({ session, onDone, onSignOut }: {
   const [qrFailed, setQRFailed] = useState(false);
   const [code, setCode] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(!confirm);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (confirm) return undefined;
     let live = true;
     void api.enrollAccountTOTP(session).then(async (next) => {
       if (!live) return;
@@ -54,9 +58,26 @@ export function TwoStepEnrolmentStep({ session, onDone, onSignOut }: {
       setBusy(false);
     });
     return () => { live = false; };
-  }, [session]);
+  }, [confirm, session]);
 
-  async function confirm(event: FormEvent<HTMLFormElement>) {
+  async function confirmSignIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (code.length !== 6) {
+      setError(t("authGate:enterVerificationCode"));
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await api.confirmSessionSecondFactor(session, code);
+      onDone();
+    } catch (caught) {
+      setError(productErrorMessage(caught, "accountSecurity.mfa"));
+      setBusy(false);
+    }
+  }
+
+  async function turnOn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!enrollment || code.length !== 6) {
       setError(t("authGate:enterVerificationCode"));
@@ -96,8 +117,22 @@ export function TwoStepEnrolmentStep({ session, onDone, onSignOut }: {
             </div>
             <button type="button" className={styles.primary} onClick={onDone} autoFocus={fieldFocusOnOpen()}>{t("authGate:twoStepContinue")}</button>
           </div>
+        ) : confirm ? (
+          <form className={styles.form} onSubmit={(event) => void confirmSignIn(event)} data-two-step-confirm>
+            <div className={styles.notice}>
+              <strong>{t("authGate:twoStepConfirmTitle")}</strong>
+              <p>{t("authGate:twoStepConfirmBody")}</p>
+            </div>
+            <label className={styles.label} htmlFor="two-step-enrolment-code">{t("authGate:verificationCodeLabel")}</label>
+            <input id="two-step-enrolment-code" className={styles.input} value={code} placeholder="123456" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+              onChange={(event) => setCode(event.target.value.replace(/\D/gu, "").slice(0, 6))} disabled={busy} required
+              autoFocus={fieldFocusOnOpen()} aria-invalid={error ? true : undefined} aria-describedby={error ? "two-step-enrolment-error" : undefined} />
+            <button className={styles.primary} type="submit" disabled={busy}>{t("authGate:twoStepConfirmCta")}</button>
+            {error ? <p id="two-step-enrolment-error" className={styles.error} role="alert" aria-live="assertive">{error}</p> : null}
+            <button className={styles.linkButton} type="button" onClick={onSignOut} disabled={busy}>{t("authGate:signOutInstead")}</button>
+          </form>
         ) : (
-          <form className={styles.form} onSubmit={(event) => void confirm(event)}>
+          <form className={styles.form} onSubmit={(event) => void turnOn(event)}>
             <div className={styles.notice}>
               <strong>{t("authGate:twoStepRequiredTitle")}</strong>
               <p>{t("authGate:twoStepRequiredBody")}</p>

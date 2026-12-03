@@ -24,12 +24,16 @@ import (
 // notionHeldMentions is whom a page's text mentions — its blocks' text,
 // captions and table cells, its title, a database page's values — by the ID
 // each mention keeps, with its words; read the first time a write's mention
-// names no one its writer may name.
+// names no one its writer may name and the page's stored text may hold
+// (mayHold).
 type notionHeldMentions struct {
 	app             core.App
 	ownerID, pageID string
 	read            bool
 	held            map[string]notionHeldMention
+	// stored is where the page keeps that text, as bytes with ASCII
+	// letters in lower case.
+	stored [][]byte
 }
 
 type notionHeldMention struct{ userID, words string }
@@ -46,12 +50,6 @@ func (held *notionHeldMentions) mention(written string) (string, string, bool, e
 	if held == nil || held.pageID == "" {
 		return "", "", false, nil
 	}
-	if !held.read {
-		if err := held.load(); err != nil {
-			return "", "", false, err
-		}
-		held.read = true
-	}
 	written = strings.TrimSpace(written)
 	candidates := []string{written, strings.ToLower(written)}
 	if normalized, isUUID := normalizeNotionUUIDRequest(written); isUUID {
@@ -62,6 +60,15 @@ func (held *notionHeldMentions) mention(written string) (string, string, bool, e
 	}
 	if public, err := notionCompatibleUserID(written); err == nil {
 		candidates = append(candidates, public)
+	}
+	if !held.read {
+		if may, err := held.mayHold(candidates); err != nil || !may {
+			return "", "", false, err
+		}
+		if err := held.load(); err != nil {
+			return "", "", false, err
+		}
+		held.read = true
 	}
 	for _, candidate := range candidates {
 		if mention, found := held.held[candidate]; found {
@@ -89,6 +96,56 @@ func (held *notionHeldMentions) add(spans []graphTextSpan) {
 			}
 		}
 	}
+}
+
+// mayHold says whether the page's stored text may mention someone by one of
+// candidates, where load reads them: whether its title, its values, its
+// blocks' content or its text document hold one's bytes, its ASCII letters
+// in either case and a UUID dashed or not, as add keeps them. Only then is
+// the text read whole (load); a candidate it can't tell of so is read.
+func (held *notionHeldMentions) mayHold(candidates []string) (bool, error) {
+	needles := [][]byte{}
+	for _, candidate := range candidates {
+		lowered := strings.ToLower(candidate)
+		for _, character := range []byte(lowered) {
+			if character >= 0x80 {
+				return true, nil
+			}
+		}
+		if lowered != "" {
+			needles = append(needles, []byte(lowered))
+		}
+		if normalized, isUUID := normalizeNotionUUIDRequest(lowered); isUUID {
+			dashed := strings.ToLower(normalized)
+			needles = append(needles, []byte(dashed), []byte(strings.ReplaceAll(dashed, "-", "")))
+		}
+	}
+	if held.stored == nil {
+		text := ""
+		if err := held.app.DB().NewQuery(`
+			SELECT COALESCE((SELECT [[title_spans]] FROM {{` + pagesCollection + `}} WHERE [[id]] = {:pageId}), '')
+				|| char(10) || COALESCE((SELECT group_concat([[spans]], char(10)) FROM {{leafen_database_row_values}}
+					WHERE [[row_id]] = {:pageId} AND [[spans]] != ''), '')
+				|| char(10) || COALESCE((SELECT group_concat([[content]], char(10)) FROM {{leafen_blocks}}
+					WHERE [[owner]] = {:ownerId} AND [[page_id]] = {:pageId}), '')
+		`).Bind(dbx.Params{"ownerId": held.ownerID, "pageId": held.pageID}).Row(&text); err != nil {
+			return false, err
+		}
+		parts, err := pageTextDocumentBytes(held.app, held.pageID, true)
+		if err != nil {
+			return false, err
+		}
+		held.stored = [][]byte{asciiLower([]byte(text))}
+		for _, part := range parts {
+			held.stored = append(held.stored, asciiLower(part))
+		}
+	}
+	for _, needle := range needles {
+		if partsHold(held.stored, needle) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func (held *notionHeldMentions) load() error {

@@ -46,19 +46,9 @@ func validateAdministratorAccountCleanupSuccessor(
 		`).Bind(dbx.Params{
 			"resourceId": selection.ResourceID, "targetId": targetUserID,
 		}).Row(&eligible)
+		// A successor may own organizations already: a person owns several.
 		if err != nil || eligible != 1 {
 			return errors.Join(errAdministratorAccountTransferInvalid, err)
-		}
-		// One person owns at most one organization, so a successor who owns
-		// one already is refused here, before anything is moved or signed out.
-		var owned int
-		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organizations}} WHERE [[owner]]={:successorId}`).Bind(dbx.Params{
-			"successorId": selection.SuccessorUserID,
-		}).Row(&owned); err != nil {
-			return err
-		}
-		if owned != 0 {
-			return errAdministratorAccountTransferInvalid
 		}
 	default:
 		return errAdministratorAccountTransferInvalid

@@ -8,6 +8,7 @@ import { editorBlockChildren, editorDescendantIds, editorSelectionRoots, moveEdi
 import { syncedBlockKeepingOut, syncedBlockSource } from "./syncedBlockModel";
 import { syncedCopyCrossingNow, syncedCopyEnterable, syncedCopyLeavable, type SyncedCopyCrossing } from "./syncedCopyPlaces";
 import { drawnBlocks, type DrawnBlock } from "./blockOccurrences";
+import { keepsItsBlocks } from "./outdentBoundary";
 
 /**
  * Blocks in reading order, without the children of collapsed toggles; an
@@ -61,7 +62,9 @@ export function outdentSelectedBlocks(
   for (const root of selectedRootsInOrder(adapter.graph, selection, rootId)) {
     const current = adapter.graph.blocks.find((block) => block.id === root.id) ?? root;
     const parent = current.parentId ? adapter.graph.blocks.find((block) => block.id === current.parentId) : undefined;
-    if (!parent || parent.id === rootId) continue;
+    // A column's or a tab's blocks stay in it, as a line's ⇧Tab keeps them (keepsItsBlocks).
+    const holder = parent?.parentId ? adapter.graph.blocks.find((block) => block.id === parent.parentId) : undefined;
+    if (!parent || parent.id === rootId || keepsItsBlocks(parent.type, holder?.type)) continue;
     const after = afterByParent.get(parent.id) ?? parent.id;
     adapter.move(current.id, parent.parentId, after);
     afterByParent.set(parent.id, current.id);
@@ -180,6 +183,8 @@ function stepPlace(
   if (shown?.type === "synced_block" && syncedBlockSource(shown, copies.pageId, graph.blocks).blockId === parent.id) {
     return { ...beside(shown), outOfCopy: true };
   }
+  // A tab's blocks stand as a page's do: from its top or bottom they go no further, a tab of their own (keepsItsBlocks).
+  if (parent.parentId && byId(parent.parentId)?.type === "tab") return null;
   if (parent.type !== "column") return beside(parent);
   const columns = editorBlockChildren(graph, parent.parentId);
   const next = columns[columns.findIndex(({ id }) => id === parent.id) + (up ? -1 : 1)];

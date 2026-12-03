@@ -1,5 +1,4 @@
 {
-  "addFavorite": "افزودن {{pageTitle}} به علاقه‌مندی‌ها",
   "canComment": "اجازه اظهار نظر",
   "canEdit": "اجازه ویرایش",
   "canView": "اجازه مشاهده",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "استفاده آفلاین غیرفعال شد.",
   "openSidebar": "باز کردن نوار کناری",
   "moreActions": "اقدامات بیشتر برای {{pageTitle}}",
-  "openComments_one": "باز کردن {{count}} نظر برای {{pageTitle}}",
-  "openComments_other": "باز کردن {{count}} نظر برای {{pageTitle}}",
-  "organizationPeople": "کاربران سازمان",
   "publish": "انتشار",
-  "removeFavorite": "حذف {{pageTitle}} از موارد دلخواه",
   "removeAccess": "حذف",
   "share": "اشتراک‌گذاری",
   "shareDialog": "اشتراک‌گذاری {{pageTitle}}",
-  "sharePage": "اشتراک‌گذاری {{pageTitle}}",
   "member": "عضو",
   "toast": {
     "couldntCopyLink": "پیوند کپی نشد",
     "couldntUpdateFavorites": "موارد دلخواه به‌روزرسانی نشد",
-    "removedFromAccessList": "از فهرست دسترسی حذف شد",
     "sharedWith": "با {{name}} به اشتراک گذاشته شد",
     "inviteSentTo": "دعوت برای {{name}} ارسال شد",
     "sharedWithMore_one": "با {{name}} و {{count}} نفر دیگر به اشتراک گذاشته شد",
@@ -117,6 +110,10 @@
     "view": "مشاهده سایت",
     "settings": "تنظیمات سایت"
   },
+  "siteReach": {
+    "loopback": "این سرور فقط از رایانهای که Leafen روی آن اجرا میشود باز میشود، بنابراین هنوز کس دیگری نمیتواند آن را ببیند.",
+    "home": "این سرور فقط از شبکه خودش باز میشود، بنابراین هنوز کسی بیرون از آن نمیتواند آن را ببیند."
+  },
   "webLinkBanner": {
     "text": "در وب به اشتراک گذاشته شده است: هر کس پیوند را داشته باشد می‌تواند این صفحه را ببیند.",
     "editorsTip": "نام ویرایشگران ممکن است برای هر کسی که این صفحه را می‌بیند نمایش داده شود."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "مالکان {{name}}",
   "anyoneOnWeb": "هر کسی در وب با پیوند",
   "generalAccessMenu": "تغییر دسترسی عمومی",
+  "generalOffTeamspace": "{{name}} یک تیماسپیس باز است، بنابراین همه در فضای کاری این صفحه را باز میکنند. تنظیمات آن میتواند این را تغییر دهد.",
+  "generalOffPeople": "قاعده پایگاهداده افراد میگذارد هر عضو فضای کاری این را بخواند. اینجا نمیتوان آن را خاموش کرد.",
+  "generalOffAbove": "یک صفحه بالاتر برای همه در فضای کاری باز است، بنابراین اینجا نمیتوان آن را خاموش کرد.",
+  "generalOffWorkspace": "مهمانها نمیتوانند با همه در فضای کاری به اشتراک بگذارند.",
+  "generalOffWeb": "اشتراکگذاری در وب در تنظیمات امنیتی خاموش شده است.",
   "teamspaceMembers": "اعضای {{name}}",
   "teamspacePeople_one": "فضای تیمی · {{count}} نفر",
   "teamspacePeople_other": "فضای تیمی · {{count}} نفر",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "تنظیمات و اعضای فضای تیمی…",
   "teamspaceJoin": "پیوستن",
   "teamspaceRequest": "درخواست",
+  "teamspaceRequested": "درخواست شد",
   "ownerAccessVia": "از طریق <b>مالکان {{name}}</b>",
+  "ownerKeepsFullAccess": "تنها شما دسترسی کامل به این صفحه دارید. پیش از کاهش یا حذف دسترسی خود، به کس دیگری دسترسی کامل بدهید.",
+  "ownerKeepsFullAccessOk": "تأیید",
+  "lowerOwnAccessTitle": "دسترسی خود به این صفحه را کاهش می‌دهید؟",
+  "lowerOwnAccess": "کاهش",
+  "removeOwnAccessTitle": "دسترسی خود به این صفحه را حذف می‌کنید؟",
+  "removeOwnAccess": "حذف",
+  "everyoneAccessVia": "از طریق <b>همه افراد {{name}}</b>",
+  "teamspaceAccessVia": "از طریق <b>تیماسپیس {{name}}</b>",
   "personAccess": "دسترسی کاربر",
   "unlinkConfirmTitle": "تغییر دسترسی و توقف پیروی از اشتراک‌گذاری صفحه والد؟",
   "unlinkConfirmDetail": "این صفحه دیگر از تنظیمات اشتراک‌گذاری والد خود پیروی نمی‌کند و تنظیمات خودش را حفظ می‌کند. مدیر می‌تواند بعداً تنظیمات والد را بازگرداند.",
@@ -246,6 +257,7 @@
   "notSharedYet": "به اشتراک گذاشته نشده با",
   "alreadyShared": "قبلاً به اشتراک گذاشته شده با",
   "inviteTypeEmail": "برای دعوت، به تایپ ایمیل ادامه دهید",
+  "inviteNoAddress": "کسی بدون ایمیل",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "«{{name}}» ایمیل معتبری نیست",
   "inviteInvalidEmails_one": "ایمیل‌های نامعتبر: «{{name}}» و {{count}} مورد دیگر",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "تأیید"
   },
   "goBack": "بازگشت",
-  "goForward": "جلو"
+  "goForward": "جلو",
+  "linkedClosed": {
+    "title": "برخی از صفحه‌های پیوندشده نمایش داده نمی‌شوند",
+    "body": "برخی از صفحه‌ها یا پایگاه‌داده‌هایی که این صفحه به آن‌ها پیوند دارد برای {{names}} باز نمی‌شوند. این صفحه از قبل به اشتراک گذاشته شده است. با دادن دسترسی، همهٔ افرادی که همین حالا دعوت کردید می‌توانند موارد زیر را بخوانند.",
+    "listHead": "می‌توانید به این موارد دسترسی خواندن بدهید",
+    "allow": "دادن دسترسی خواندن",
+    "ok": "تأیید",
+    "refused": "برخی موارد برای آن‌ها باز نشد."
+  },
+  "shareOffline": {
+    "title": "اتصالی به سرور نیست",
+    "body": "پس از اتصال دوباره می‌توانید اشتراک‌گذاری و انتشار را تغییر دهید."
+  }
 }

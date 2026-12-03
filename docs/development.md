@@ -315,7 +315,7 @@ and the disk image people download (`dmg`). Windows gets the program folder
 zipped (`zip`), which people download; it is not in the update list, as
 Windows updates only through the Microsoft Store. The package is a release build
 (`leafen_release`) of web/package.json's version; `--development` packages a
-development build (version `0.7.1-dev`) instead, which starts without the
+development build (version `0.7.2-dev`) instead, which starts without the
 production keys, to try the steps.
 
 The server inside says which commit it was built from and what changed since
@@ -374,7 +374,10 @@ warns when a downloaded copy opens.
 
 On Windows targets, `--msix` also writes the Microsoft Store's package
 (`msix`): the same program with full trust, with
-`desktop/build/windows/AppxManifest.xml` and the icons beside it. The store
+`desktop/build/windows/AppxManifest.xml` and the icons beside it. Its console
+program goes in as `leafen-desktop-console.exe`, which the manifest's alias
+names `leafen-desktop`: Windows runs no program inside a package by its path,
+so a terminal and an agent run the app's commands by that name. The store
 signs it, so it carries no signature of ours. The packer is `makemsix` from
 Microsoft's open-source [msix-packaging](https://github.com/microsoft/msix-packaging),
 built once with pack support (CMake and Ninja; a few minutes):
@@ -472,14 +475,14 @@ To check a release image, with cosign 3 (from 0.2.1; earlier images aren't
 signed), on the GitHub Container Registry, which holds the signature:
 
 ```sh
-cosign verify ghcr.io/leafen-org/leafen:0.7.1 --certificate-identity https://github.com/leafen-org/leafen/.github/workflows/release-image.yml@refs/tags/v0.7.1 --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/leafen-org/leafen:0.7.2 --certificate-identity https://github.com/leafen-org/leafen/.github/workflows/release-image.yml@refs/tags/v0.7.2 --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 An image pulled from Docker Hub is checked there by its digest:
-`docker buildx imagetools inspect docker.io/leafenorg/leafen:0.7.1` shows it,
+`docker buildx imagetools inspect docker.io/leafenorg/leafen:0.7.2` shows it,
 and `cosign verify ghcr.io/leafen-org/leafen@<that digest>` with the same two
 options checks it. `--certificate-github-workflow-sha <commit>` also checks
-the commit the tag names. `docker buildx imagetools inspect ghcr.io/leafen-org/leafen:0.7.1
+the commit the tag names. `docker buildx imagetools inspect ghcr.io/leafen-org/leafen:0.7.2
 --format '{{json .Provenance}}'` shows the provenance, and `--format '{{json
 .SBOM}}'` the SBOM.
 
@@ -525,5 +528,5 @@ registry of your own and run it from there:
 ```sh
 docker run -d --name registry -p 127.0.0.1:5000:5000 registry:2
 scripts/publish-image.sh --development --image 127.0.0.1:5000/leafen
-LEAFEN_IMAGE=127.0.0.1:5000/leafen:0.7.1-dev docker compose up -d
+LEAFEN_IMAGE=127.0.0.1:5000/leafen:0.7.2-dev docker compose up -d
 ```

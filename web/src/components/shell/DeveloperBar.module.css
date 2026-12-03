@@ -21,6 +21,15 @@
   scrollbar-width: none;
 }
 
+/* Under a modal window as under the windows over it (modalFocus.ts marks the
+   body): one drawn lower than the bar — a first run's full-window step, a
+   peek over the middle — covers it with its shade, and the bar takes no
+   press meant for the window (2026-12-02: over both, its IDs copied where a
+   press on the shade closed the peek). */
+:global(body[data-modal-open]) .bar {
+  z-index: auto;
+}
+
 :root[data-theme="dark"] .bar {
   background: var(--bg-sidebar);
 }

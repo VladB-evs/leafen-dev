@@ -9,6 +9,7 @@ import type { Session } from "@/types";
 import { AuthGate } from "./AuthGate";
 import styles from "../AuthGate.module.css";
 import { pageMarkSource } from "@/lib/pageMark";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * The server's "register this app" page (internal/app/app_sign_in.go), which
@@ -70,8 +71,8 @@ export function AppSignInBrowserPage({ initialSession }: { initialSession: Sessi
       const answer = await api.registerAppByBrowser(session, { appReturn: entry.get("app_return") ?? "", appChallenge: entry.get("app_challenge") ?? "" });
       setDone("registered");
       window.location.assign(answer.returnUrl);
-    } catch {
-      setError(t("appSignIn.failed"));
+    } catch (error) {
+      setError(heldRefusalReason(error) || t("appSignIn.failed"));
       setBusy(false);
     }
   }

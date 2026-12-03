@@ -47,9 +47,12 @@ func serveNotionCommentList(event *core.RequestEvent) error {
 			return notionCommentAPIError(event, err)
 		}
 		// A deleted block's list gives its comments without their words,
-		// as Notion's does (seen 2026-11-11).
+		// as Notion's does (seen 2026-11-11), and so does a list of those a
+		// line join took away (withholdJoinedWords).
 		if blockGone {
 			projected.RichText = []map[string]any{}
+		} else if err := originals.withholdJoinedWords(event.App, row, &projected); err != nil {
+			return notionCommentAPIError(event, err)
 		}
 		results = append(results, projected)
 	}

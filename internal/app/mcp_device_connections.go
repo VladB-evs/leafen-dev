@@ -91,10 +91,13 @@ type mcpDeviceConnection struct {
 	Scope       string `db:"scope"`
 	// The connection it gave, once used.
 	ConnectionID string `db:"connection_id"`
+	// The days its person chose for the key as they allowed it; 0 for the
+	// default life (mcp_token_lifetime.go).
+	KeyDays int `db:"key_days"`
 }
 
 const mcpDeviceConnectionColumns = `[[id]], [[client_name]], [[request_ip]], [[status]], [[created_at]], [[expires_at]], [[polled_at]],
-	[[owner_id]], [[workspace_ids]], [[scope]], [[connection_id]]`
+	[[owner_id]], [[workspace_ids]], [[scope]], [[connection_id]], [[key_days]]`
 
 type mcpDeviceConnectionAskInput struct {
 	Name       string `json:"name" form:"name"`
@@ -130,7 +133,12 @@ func askMCPDeviceConnection(event *core.RequestEvent) error {
 		event.Response.Header().Set("Retry-After", fmt.Sprint(int(wait.Seconds())+1))
 		return oauthProtocolError(event, http.StatusTooManyRequests, "slow_down", "Too many requests to connect came from here. Wait a while and ask again.")
 	}
-	origin, err := outwardServerOrigin(event.Request)
+	// The agent polls where it asked, as its key's answer names that address
+	// (connectAllowedMCPDevice): one that asked on this computer isn't sent to
+	// a quick tunnel whose name the network may not know yet (2026-12-02: an
+	// agent asking at 127.0.0.1 was told to poll a tunnel made a moment
+	// before, and its first polls found no such host).
+	origin, err := publicServerOrigin(event.Request)
 	if err != nil {
 		return oauthProtocolErrorFrom(event, http.StatusInternalServerError, "server_error", errorCodeMCPDeviceConnectionFailed,
 			"Couldn't take the request to connect.", err)
@@ -296,8 +304,10 @@ func connectAllowedMCPDevice(event *core.RequestEvent, stored mcpDeviceConnectio
 		return oauthProtocolErrorFrom(event, http.StatusInternalServerError, "server_error", errorCodeMCPDeviceConnectionFailed,
 			"Couldn't create the MCP connection.", err)
 	}
-	// An agent connection, for all its person's workspaces (connection_person_rights.go).
-	connection := mcpConnectionInput{RequestID: "device:" + stored.ID, ClientName: stored.ClientName}
+	// An agent connection, for all its person's workspaces (connection_person_rights.go),
+	// whose key lives as long as its person chose as they allowed it.
+	connection := mcpConnectionInput{RequestID: "device:" + stored.ID, ClientName: stored.ClientName,
+		ExpiresIn: mcpTokenLifetimeOfDays(stored.KeyDays)}
 	var response mcpDeviceConnectionToken
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		now := time.Now().UnixMilli()

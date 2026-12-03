@@ -1,8 +1,8 @@
 {
   "empty": {
-    "title": "Sana xususiyati yo'q",
-    "description": "Kalendar koʻrinishi biror narsani koʻrsatishi uchun sana xususiyati kerak.",
-    "add": "Maʼlumotlar bazasiga <add>sana xususiyatini qoʻshing</add>, shunda kalendar koʻrinishi maʼlumotlarni koʻrsata oladi."
+    "title": "Sana xususiyati yo‘q",
+    "description": "Kalendar ko‘rinishi biror narsani ko‘rsatishi uchun sana xususiyati kerak.",
+    "add": "Ma’lumotlar bazasiga <add>sana xususiyatini qo‘shing</add>, shunda kalendar ko‘rinishi ma’lumotlarni ko‘rsata oladi."
   },
   "toolbar": {
     "today": "Bugun",

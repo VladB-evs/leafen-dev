@@ -8,6 +8,7 @@ import { DateSwitchRow } from "./PropertyDateEditorOptions";
 import editorStyles from "./PropertyDateEditor.module.css";
 import styles from "./PropertyDateDeadline.module.css";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /** The mark of a date that is a deadline not to miss, beside its text in the cell. */
 export function DeadlineFlag() {
@@ -44,7 +45,7 @@ export function PropertyDateDeadline({ deadline, disabled, rowId, propertyId, va
   const [draft, setDraft] = useState(shownDays(deadline));
   const [notices, setNotices] = useState<DeadlineNotice[] | null>(null);
   const [busy, setBusy] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   useEffect(() => setDraft(shownDays(deadline)), [deadline]);
   useEffect(() => {
     setNotices(null);
@@ -71,12 +72,12 @@ export function PropertyDateDeadline({ deadline, disabled, rowId, propertyId, va
 
   async function acknowledge(noticeId: string) {
     setBusy(noticeId);
-    setFailed(false);
+    setFailed("");
     try {
       const updated = await acknowledgeDeadlineNotice(noticeId);
       setNotices((current) => current?.map((notice) => notice.id === updated.id ? updated : notice) ?? null);
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(heldRefusalReason(error) || t("deadline.acknowledgeFailed"));
     }
     setBusy("");
   }
@@ -128,7 +129,7 @@ export function PropertyDateDeadline({ deadline, disabled, rowId, propertyId, va
               ) : null}
             </li>
           ))}
-          {failed ? <li className={styles.acknowledgement} role="alert" data-error>{t("deadline.acknowledgeFailed")}</li> : null}
+          {failed ? <li className={styles.acknowledgement} role="alert" data-error>{failed}</li> : null}
         </ul>
       ) : null}
     </>

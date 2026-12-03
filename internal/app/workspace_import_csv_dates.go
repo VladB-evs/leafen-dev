@@ -336,7 +336,15 @@ type workspaceImportCSVReading struct {
 	firstLine      int
 	clock          *time.Location
 	screenDayFirst bool
-	dayOrders      *[]workspaceImportCSVDayOrderNote
+	// decimalComma is an importer who writes a decimal comma
+	// (workspace_import_csv_numbers.go).
+	decimalComma bool
+	dayOrders    *[]workspaceImportCSVDayOrderNote
+}
+
+// decimalCommas is whether the importer writes a decimal comma.
+func (reading *workspaceImportCSVReading) decimalCommas() bool {
+	return reading != nil && reading.decimalComma
 }
 
 // importerClock is the clock a time without one is read on; none keeps it as written.

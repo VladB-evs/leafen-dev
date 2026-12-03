@@ -5,7 +5,10 @@
 // neither waits for nor gives its console (2026-11-19: `setup status` said
 // nothing in PowerShell); this one is a console program that runs it with
 // the terminal's input and output, waits, and ends with its exit code.
-// Without a command it starts the app and ends at once.
+// Without a command it starts the app and ends at once. In the Microsoft
+// Store's package it is leafen-desktop-console.exe, which the package's
+// alias names leafen-desktop (build/windows/AppxManifest.xml): it runs the
+// program beside it all the same.
 package main
 
 import (
@@ -25,7 +28,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	program := strings.TrimSuffix(self, filepath.Ext(self)) + ".exe"
+	program := strings.TrimSuffix(strings.TrimSuffix(self, filepath.Ext(self)), "-console") + ".exe"
 	command := exec.Command(program, os.Args[1:]...)
 	if len(os.Args) < 2 {
 		if err := command.Start(); err != nil {

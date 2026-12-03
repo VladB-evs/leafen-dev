@@ -167,6 +167,7 @@
     "dlp": "Les règles de données de votre organisation ont bloqué une action. Modifiez l’action, puis réactivez-la.",
     "delivery": "Une notification, un e-mail ou un webhook n’a pas pu être envoyé après plusieurs tentatives. Vérifiez sa destination, puis réactivez-la.",
     "webhooks_off": "Les webhooks des automatisations sont désactivés dans les paramètres de cet espace de travail. Activez-les, puis réactivez cette automatisation.",
+    "email_off": "Ce serveur n’envoie pas encore d’e-mails. Un administrateur doit configurer son courrier dans Paramètres → Serveur → Envoi des e-mails, ou bien supprimer l’étape d’e-mail ; réactivez ensuite cette automatisation.",
     "unknown": "Elle s’est arrêtée après une erreur. Ouvrez-la pour vérifier, puis réactivez-la."
   },
   "automationSaveFailed": "Impossible d’enregistrer l’automatisation",
@@ -186,6 +187,9 @@
   "cancelLabelForAction": "Libellé d’annulation de l’action {{number}}",
   "connectionForAction": "Connexion de l’action {{number}}",
   "emailForAction": "E-mail de l’action {{number}}",
+  "emailToLabel": "À",
+  "emailSubjectLabel": "Objet",
+  "emailServerOff": "Ce serveur n’envoie pas encore d’e-mails. Un administrateur doit configurer son courrier dans Paramètres → Serveur → Envoi des e-mails pour que cette étape puisse envoyer.",
   "falseValue": "non cochée",
   "filterForAction": "Filtre de l’action {{number}}",
   "latitudeForAction": "Latitude de l’action {{number}}",
@@ -831,6 +835,7 @@
   "loadMoreCards": "Charger plus",
   "dateFilter": {
     "datePartFor": "Date de {{name}} à filtrer",
+    "partsTitle": "Options de date",
     "parts": {
       "start": "Date de début",
       "end": "Date de fin"

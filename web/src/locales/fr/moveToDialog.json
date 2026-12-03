@@ -32,7 +32,7 @@
     "moveFailed": "Impossible de déplacer la page",
     "copied": "{{title}} dupliqué dans {{workspace}}",
     "copyFailed": "Impossible de dupliquer la page",
-    "copyBlockedByOrganization": "Votre organisation n’autorise pas la duplication de pages dans d’autres espaces de travail",
+    "copyBlockedByOrganization": "Les paramètres de sécurité de cet espace de travail empêchent ses pages d’être déplacées ou dupliquées vers d’autres espaces de travail.",
     "movedCountTo_one": "{{count}} page déplacée vers {{place}}",
     "movedCountTo_many": "{{count}} pages déplacées vers {{place}}",
     "movedCountTo_other": "{{count}} pages déplacées vers {{place}}",
@@ -42,6 +42,10 @@
   },
   "privateConfirm": "Rendre cette page privée ?",
   "privateConfirmDetail": "Personne d’autre que vous ne pourra ouvrir cette page.",
+  "intoTeamspaceConfirm": "Déplacer cette page dans {{teamspace}} ?",
+  "intoTeamspaceConfirmDetail": "Son partage propre laisse place aux accès des membres de {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Déplacer",
+  "intoTeamspaceFallback": "cet espace d’équipe",
   "tree": {
     "expand": "Agrandir",
     "collapse": "Réduire",
@@ -88,6 +92,9 @@
     "across_one": "{{count}} mention ou lien entre elle et les pages qui restent ici ne s’ouvre que pour les personnes qui peuvent ouvrir les deux espaces de travail.",
     "across_many": "{{count}} mentions et liens entre elle et les pages qui restent ici ne s’ouvrent que pour les personnes qui peuvent ouvrir les deux espaces de travail.",
     "across_other": "{{count}} mentions et liens entre elle et les pages qui restent ici ne s’ouvrent que pour les personnes qui peuvent ouvrir les deux espaces de travail.",
+    "acrossSynced_one": "{{count}} bloc synchronisé dont l’original et la copie se retrouvent dans des espaces de travail différents ne montre son contenu qu’aux personnes qui peuvent ouvrir les deux.",
+    "acrossSynced_many": "{{count}} blocs synchronisés dont l’original et la copie se retrouvent dans des espaces de travail différents ne montrent leur contenu qu’aux personnes qui peuvent ouvrir les deux.",
+    "acrossSynced_other": "{{count}} blocs synchronisés dont l’original et la copie se retrouvent dans des espaces de travail différents ne montrent leur contenu qu’aux personnes qui peuvent ouvrir les deux.",
     "cutLinkedViews_one": "{{count}} base de données liée qui affiche une base de données entre les deux espaces de travail perd sa source de données.",
     "cutLinkedViews_many": "{{count}} bases de données liées qui affichent une base de données entre les deux espaces de travail perdent leur source de données.",
     "cutLinkedViews_other": "{{count}} bases de données liées qui affichent une base de données entre les deux espaces de travail perdent leur source de données.",
@@ -99,7 +106,8 @@
   },
   "workspace": {
     "label": "Espace de travail : {{name}}",
-    "menuLabel": "Espaces de travail"
+    "menuLabel": "Espaces de travail",
+    "pagesStayIn": "Les paramètres de sécurité de cet espace de travail empêchent ses pages d’être déplacées ou dupliquées vers d’autres espaces de travail."
   },
   "privateConfirmAction": "Déplacer vers les pages privées"
 }

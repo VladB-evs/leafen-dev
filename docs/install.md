@@ -156,9 +156,10 @@ so a person who looks sees where things stand.
 ### The first run by commands
 
 `leafen` below is the program you installed: for the desktop app,
-`/Applications/Leafen.app/Contents/MacOS/leafen-desktop` on a Mac and
-`.\leafen-desktop` in its folder on Windows (without `.exe`, so the terminal
-waits for it and shows what it says), which work on the app's own data; for
+`/Applications/Leafen.app/Contents/MacOS/leafen-desktop` on a Mac and, on
+Windows, `.\leafen-desktop` in the zip's folder (without `.exe`, so the
+terminal waits for it and shows what it says) or `leafen-desktop` from any
+folder for the app from the Microsoft Store, which work on the app's own data; for
 Docker, `docker compose exec leafen leafen` (a container started with
 `docker run` instead: `docker exec <container> leafen`); from source,
 `./dist/leafen --dir=<its data folder>` (`.\dist\leafen.exe` on Windows).

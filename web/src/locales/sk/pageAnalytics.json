@@ -100,8 +100,14 @@
     "label_many": "Denné zobrazenia, celkovo {{count}}",
     "label_other": "Denné zobrazenia, celkovo {{count}}",
     "on": "Dňa {{date}}",
-    "total": "Celkové zobrazenia {{count}}",
-    "unique": "Jedinečné zobrazenia {{count}}"
+    "total_one": "Celkové zobrazenie {{count}}",
+    "total_few": "Celkové zobrazenia {{count}}",
+    "total_many": "Celkové zobrazenia {{count}}",
+    "total_other": "Celkové zobrazenia {{count}}",
+    "unique_one": "Unikátne zobrazenie {{count}}",
+    "unique_few": "Unikátne zobrazenia {{count}}",
+    "unique_many": "Unikátne zobrazenia {{count}}",
+    "unique_other": "Unikátne zobrazenia {{count}}"
   },
   "viewers": "Návštevníci",
   "organizationShowsEveryone": "Vaša organizácia zobrazuje všetkých, ktorí si stránku prezreli.",

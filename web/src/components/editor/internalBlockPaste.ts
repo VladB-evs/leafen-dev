@@ -14,6 +14,7 @@ import {
 } from "./markdownPasteBudget";
 import type { PastedBlock } from "./markdownPasteTypes";
 import { otherServerBlock, pastedContent, type OtherServerCopy } from "./otherServerBlocks";
+import { broughtFileOf } from "./pastedFileCopies";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -78,7 +79,13 @@ type FinalizeFrame = {
   children: PastedBlock[];
 };
 
-function normalizeInternalBlocks(values: unknown[], context: MarkdownPasteContext, from: OtherServerCopy | null) {
+/** The workspace of this server a copy of Leafen blocks was made in, when it says so. */
+function copyWorkspace(payload: Record<string, unknown>): string | null {
+  const source = isRecord(payload.source) ? payload.source : null;
+  return source && validId(source.workspaceId) ? source.workspaceId : null;
+}
+
+function normalizeInternalBlocks(values: unknown[], context: MarkdownPasteContext, from: OtherServerCopy | null, workspace: string | null) {
   const roots: PastedBlock[] = [];
   const stack: Array<ProcessFrame | FinalizeFrame> = [];
   for (let index = values.length - 1; index >= 0; index--) {
@@ -103,6 +110,9 @@ function normalizeInternalBlocks(values: unknown[], context: MarkdownPasteContex
     // one, their words come with no comment or suggested-edit thread.
     const block = from ? otherServerBlock(copied, validId(value.id) ? value.id : null, from)
       : copied.content ? { ...copied, content: pastedContent(copied.content as Record<string, unknown>) as BlockContent } : copied;
+    // A file it names in its workspace comes with it into another (pastedFileCopies.ts).
+    const brings = !from && workspace ? broughtFileOf(block.type, block.content as Record<string, unknown> | undefined, workspace) : null;
+    if (brings) block.brings = brings;
     admitPastedBlock(block, frame.depth, context);
     frame.target.push(block);
     if (!Array.isArray(value.children)) continue;
@@ -139,7 +149,7 @@ export function parseInternalPastedBlocks(
     const from = otherServerCopy(payload);
     // A page's link copied on another server pastes as its address, as one copied from another app.
     if (from && payload.pageLink === true) return [];
-    return normalizeInternalBlocks(payload.blocks, context, from);
+    return normalizeInternalBlocks(payload.blocks, context, from, from ? null : copyWorkspace(payload));
   } catch (error) {
     if (error instanceof RangeError) throw error;
     return [];
@@ -159,8 +169,11 @@ export function internalPasteIsLine(data: DataTransfer, bounds: MarkdownPasteBou
   }
 }
 
-/** The page and blocks of this server a paste of Leafen blocks was copied from, when it says so. */
-export type InternalPasteSource = { pageId: string; blockIds: string[] };
+/**
+ * The page and blocks of this server a paste of Leafen blocks was copied from, when it says so, and the
+ * workspace that page is in (a copy made before it said so names none).
+ */
+export type InternalPasteSource = { pageId: string; blockIds: string[]; workspaceId?: string };
 
 export function internalPasteSource(data: DataTransfer, bounds: MarkdownPasteBounds): InternalPasteSource | null {
   const context = createMarkdownPasteContext(bounds);
@@ -171,9 +184,9 @@ export function internalPasteSource(data: DataTransfer, bounds: MarkdownPasteBou
     if (!isRecord(payload) || !matchesInternalClipboardGeneration(payload, data, context) || !isRecord(payload.source)) return null;
     // Blocks of another server's page have nothing here to sync with or link to.
     if (otherServerCopy(payload)) return null;
-    const { pageId, blockIds } = payload.source;
+    const { pageId, blockIds, workspaceId } = payload.source;
     if (!validId(pageId) || !Array.isArray(blockIds) || blockIds.length === 0 || blockIds.length > bounds.maxBlocks || !blockIds.every(validId)) return null;
-    return { pageId, blockIds };
+    return { pageId, blockIds, ...validId(workspaceId) ? { workspaceId } : {} };
   } catch {
     return null;
   }

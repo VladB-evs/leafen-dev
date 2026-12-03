@@ -1,0 +1,15 @@
+/* At the top inline end of the full-window screen, where the top bar's
+   "오프라인" sits under it: the screen's panel is in the middle, so it covers
+   none of the step's buttons, at a phone's width too. */
+.mark {
+  position: fixed;
+  inset-block-start: 10px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  display: flex;
+}
+
+/* The bar's room before its next item: nothing comes after it here. */
+.mark > * {
+  margin-inline-end: 0;
+}

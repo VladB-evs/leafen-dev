@@ -258,8 +258,16 @@ func serveAddressHandoffPage(writer http.ResponseWriter, request *http.Request, 
 		`const answer=await fetch("` + apiRoot + addressHandoffIssuePath + `",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({pushEndpoint})});` +
 		`if(answer.ok){const {pass}=await answer.json();localStorage.removeItem("leafen:v2:session");` +
 		`const rest=location.hash.slice(1);go=to+"#` + addressHandoffFragment + `="+encodeURIComponent(pass)+(rest?"&then="+encodeURIComponent(rest):"");}}}catch{}` +
-		`location.replace(go);})();</script></body></html>`))
+		addressHandoffDeviceValuesScript + `location.replace(go);})();</script></body></html>`))
 }
+
+// addressHandoffDeviceValuesScript adds to the new address's fragment how
+// this browser shows the app — the values the app names in
+// leafen:device-carried, which the new address keeps (browserStorage.ts
+// takeCarriedDeviceValues): another address's storage can't read them here.
+const addressHandoffDeviceValuesScript = `try{const names=JSON.parse(localStorage.getItem("leafen:device-carried")||"[]");` +
+	`const device={};for(const name of names){const value=localStorage.getItem(name);if(value!==null)device[name]=value;}` +
+	`if(Object.keys(device).length)go+=(go.includes("#")?"&":"#")+"leafen-device="+encodeURIComponent(JSON.stringify(device));}catch{}`
 
 // addressHandoffWords says where the server went, in the browser's language
 // where the page has it: nothing here reads the app's catalogs, and the moment

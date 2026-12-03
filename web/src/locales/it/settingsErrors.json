@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "I membri dell'organizzazione devono usare un dominio email verificato dell'organizzazione.",
     "workspaceUrlInUse": "Questo URL dello spazio di lavoro è già in uso.",
     "mcpConnectionsFull": "Hai raggiunto il limite di connessioni degli agenti. Disconnetti quella che non usi più in Impostazioni → Funzionalità → Agenti, quindi riprova.",
+    "automationEmailOff": "Questo server non invia ancora email, quindi il passaggio email non può essere eseguito. Un amministratore configura la posta del server in Impostazioni → Server → Consegna email, oppure rimuovi il passaggio email; poi attiva l'automazione.",
     "mcpConnectionHttpsRequired": "L'indirizzo di questo server non è HTTPS, quindi gli agenti non possono collegarsi. Attiva un indirizzo pubblico oppure apri Leafen al suo indirizzo localhost e collegati da lì.",
     "mcpConnectionCodesFull": "Troppi codici di connessione non sono ancora stati usati. I codici scadono dopo 10 minuti, quindi riprova tra poco.",
     "invitationsFull": "Ci sono troppi inviti in sospeso. Annullane prima alcuni.",
     "dlpPolicyBlocked": "La politica di prevenzione della perdita di dati della tua organizzazione blocca questa operazione.",
+    "dlpTermInLine": "La politica di prevenzione della perdita di dati della tua organizzazione blocca un termine sensibile nella riga che inizia con “{{line}}”. Rimuovi il termine da quella riga e riprova, oppure chiedi a un amministratore dell'organizzazione quali termini blocca.",
+    "dlpRuleBlocks": "La politica di prevenzione della perdita di dati della tua organizzazione blocca questa operazione: “{{rule}}”. Un amministratore dell'organizzazione può modificarla.",
+    "dlpTooMuchToCheck": "La politica di prevenzione della perdita di dati della tua organizzazione non può controllare così tanto in una volta, quindi lo blocca. Prova in parti più piccole.",
     "organizationStorageLimitExceeded": "Il limite di archiviazione della tua organizzazione è stato raggiunto, quindi non è stato possibile caricare il file. Chiedi a un amministratore dell'organizzazione di aumentare il limite o di liberare spazio eliminando dei file.",
     "appVersionRevoked": "Un catalogo di app ha revocato questa versione, quindi non è stata installata. Carica un'altra versione.",
     "appInTrash": "Questa app è nel cestino, quindi non è stata aggiornata. Ripristinala dall'elenco delle app, poi aggiornala.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Lo spazio di lavoro collegato deve essere uno degli spazi di lavoro dell'organizzazione.",
     "samlRequiredPerson": "L'organizzazione di questa persona consente solo il single sign-on (SSO). Questa persona deve accedere con il proprio account aziendale.",
     "permissionDenied": "Il tuo accesso qui non consente questa modifica. Chiedi a chi può modificarla di concederti l'accesso.",
-    "notionMigrationMovedBefore": "Questo contenuto è già stato spostato in questo spazio di lavoro, o è in fase di spostamento, quindi una nuova importazione duplicherebbe ogni pagina. Per importare solo ciò che è cambiato in Notion, premi «Importa di nuovo le modifiche» sullo spostamento precedente."
+    "notionMigrationMovedBefore": "Questo contenuto è già stato spostato in questo spazio di lavoro, o è in fase di spostamento, quindi una nuova importazione duplicherebbe ogni pagina. Per importare solo ciò che è cambiato in Notion, premi «Importa di nuovo le modifiche» sullo spostamento precedente.",
+    "deviceSignInRestricted": "La tua organizzazione richiede di accedere con email, password e codice in due passaggi, non con un codice dispositivo: accedi in questo modo sul nuovo dispositivo."
   }
 }

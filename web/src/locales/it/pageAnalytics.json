@@ -96,8 +96,12 @@
     "label_many": "Visualizzazioni per giorno, {{count}} in totale",
     "label_other": "Visualizzazioni per giorno, {{count}} in totale",
     "on": "Il {{date}}",
-    "total": "Visualizzazioni totali {{count}}",
-    "unique": "Visualizzazioni uniche {{count}}"
+    "total_one": "{{count}} visualizzazione in totale",
+    "total_many": "{{count}} visualizzazioni in totale",
+    "total_other": "{{count}} visualizzazioni in totale",
+    "unique_one": "{{count}} visualizzazione unica",
+    "unique_many": "{{count}} visualizzazioni uniche",
+    "unique_other": "{{count}} visualizzazioni uniche"
   },
   "viewers": "Visualizzatori",
   "organizationShowsEveryone": "La tua organizzazione mostra tutti coloro che hanno visualizzato",

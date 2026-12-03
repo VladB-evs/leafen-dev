@@ -9,6 +9,7 @@ import { putPageBackShown } from "@/components/useDatabasePageMove";
 import { i18next } from "@/i18n";
 import { graphPositionBetween } from "@/lib/graphPosition";
 import { newId } from "@/lib/ids";
+import { parentChain } from "@/lib/parentChain";
 import { moveRefusalWords } from "@/lib/moveRefusalWords";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
 import { placesById, replaceItems } from "@/lib/rowsReplaced";
@@ -29,13 +30,16 @@ import { viewKeepsOwnRowOrder, viewRowOrderPlacing } from "./viewRowOrder";
 /**
  * The page a sidebar drag carries, where this database may take it as a row:
  * a page, not the one holding the database or one above it, nor already one
- * of its rows, which the reader may move.
+ * of its rows, which the reader may move in (`movesIn`: its full access, and
+ * leave to take it out of the page it is in, as the server asks of every
+ * move of a page, into a database of its own place too).
  */
-export function sidebarRowPage(products: ProductPages | null, snapshot: DatabaseViewSnapshot, pageId: string, canEdit: (id: string) => boolean): Page | null {
+export function sidebarRowPage(products: ProductPages | null, snapshot: DatabaseViewSnapshot, pageId: string, movesIn: (id: string) => boolean): Page | null {
   const page = products?.pages.find((candidate) => candidate.id === pageId);
-  if (!products?.session || !page || snapshot.readOnly || page.kind === "database" || lockedForMeHere(page) || !canEdit(pageId)) return null;
+  if (!products?.session || !page || snapshot.readOnly || page.kind === "database" || lockedForMeHere(page) || !movesIn(pageId)) return null;
   for (const from of [snapshot.holderPageId, snapshot.dataSource.pageId]) {
-    for (let at = from; at; at = products.pages.find((candidate) => candidate.id === at)?.parentId ?? "") if (at === pageId) return null;
+    const climb = parentChain<string>();
+    for (let at = from; at && climb(at); at = products.pages.find((candidate) => candidate.id === at)?.parentId ?? "") if (at === pageId) return null;
   }
   return snapshot.rows.some((row) => row.id === pageId) ? null : page;
 }

@@ -32,7 +32,7 @@
     "moveFailed": "Hindi mailipat ang pahina",
     "copied": "Na-duplicate ang {{title}} sa {{workspace}}",
     "copyFailed": "Hindi ma-duplicate ang pahina",
-    "copyBlockedByOrganization": "Hindi pinapayagan ng organisasyon mo na i-duplicate ang mga pahina sa ibang workspace",
+    "copyBlockedByOrganization": "Pinipigilan ng mga setting ng seguridad ng workspace na ito ang mga page nito na mailipat o ma-duplicate sa ibang workspace",
     "movedCountTo_one": "Inilipat ang {{count}} pahina sa {{place}}",
     "movedCountTo_other": "Inilipat ang {{count}} pahina sa {{place}}",
     "movedTo": "Inilipat ang {{title}} sa {{place}}",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Gawing pribado ang pahinang ito?",
   "privateConfirmDetail": "Walang ibang makakabukas ng pahinang ito kundi ikaw.",
+  "intoTeamspaceConfirm": "Ililipat ba ang page na ito sa {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Mapapalitan ang sariling pagbabahagi nito ng access ng mga miyembro ng {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Ilipat",
+  "intoTeamspaceFallback": "teamspace na ito",
   "tree": {
     "expand": "Palawakin",
     "collapse": "Itiklop",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "{{count}} sa mga paborito ng ibang tao ang aalisin.",
     "across_one": "{{count}} mention o link sa pagitan nito at ng mga page na mananatili rito ay magbubukas lamang para sa mga taong makakapagbukas ng dalawang workspace.",
     "across_other": "{{count}} mention at link sa pagitan nito at ng mga page na mananatili rito ay magbubukas lamang para sa mga taong makakapagbukas ng dalawang workspace.",
+    "acrossSynced_one": "Ang {{count}} synced block na ang orihinal at kopya ay napupunta sa magkaibang workspace ay ipinapakita lamang ang nilalaman nito sa mga taong kayang buksan ang dalawa.",
+    "acrossSynced_other": "Ang {{count}} na synced block na ang orihinal at kopya ay napupunta sa magkaibang workspace ay ipinapakita lamang ang nilalaman ng mga ito sa mga taong kayang buksan ang dalawa.",
     "cutLinkedViews_one": "{{count}} naka-link na database na nagpapakita ng database sa dalawang workspace ang mawawalan ng data source.",
     "cutLinkedViews_other": "{{count}} naka-link na database na nagpapakita ng database sa dalawang workspace ang mawawalan ng data source.",
     "sharedFiles_one": "{{count}} file na ginagamit din ng ibang page ay mananatili sa workspace na ito.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Workspace: {{name}}",
-    "menuLabel": "Mga workspace"
+    "menuLabel": "Mga workspace",
+    "pagesStayIn": "Pinipigilan ng mga setting ng seguridad ng workspace na ito ang mga page nito na mailipat o ma-duplicate sa ibang workspace."
   },
   "privateConfirmAction": "Ilipat sa Pribado"
 }

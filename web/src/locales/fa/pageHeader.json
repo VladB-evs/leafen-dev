@@ -6,6 +6,8 @@
   "addPageCover": "افزودن کاور",
   "addPageComment": "افزودن نظر",
   "addVerification": "افزودن تأیید",
+  "changeCover": "تغییر کاور",
+  "showPath": "نمایش مسیر",
   "changeIcon": "تغییر آیکون صفحه",
   "openAll": "باز کردن همه",
   "pageOptions": "گزینه‌های صفحه",
@@ -16,6 +18,7 @@
   "untitled": "صفحه جدید",
   "verify": {
     "title": "تأیید صفحه",
+    "again": "تأیید مجدد",
     "indefinitely": "نامحدود",
     "forDays_one": "برای {{count}} روز",
     "forDays_other": "برای {{count}} روز",

@@ -26,6 +26,14 @@
   "exported": "Ekspor diunduh",
   "printing": "Dialog cetak dibuka",
   "failed": "Tidak dapat mengekspor halaman ini. Coba lagi.",
+  "failure": {
+    "changed": "Halaman ini atau file di dalamnya berubah saat sedang diekspor. Coba lagi.",
+    "storage": "Server tidak dapat membaca file halaman ini, sehingga halaman tidak diekspor. Beri tahu administrator server Anda.",
+    "busy": "Server sedang sibuk dengan pekerjaan lain, sehingga halaman tidak diekspor. Coba lagi sebentar lagi.",
+    "permission": "Anda tidak memiliki akses untuk mengekspor halaman ini atau halaman di dalamnya.",
+    "save": "File sudah dibuat, tetapi browser ini tidak dapat menyimpannya. Periksa ruang penyimpanan yang tersedia dan coba lagi.",
+    "reference": "Referensi kesalahan: {{reference}}"
+  },
   "linkOutside": "Database tertaut atau relasi di halaman ini mengarah ke database di luarnya, sehingga halaman ini tidak dapat diekspor sebagai arsip Leafen sendiri. Gunakan Ekspor arsip ruang kerja untuk menyertakannya bersama sumbernya.",
   "turnedOff": "Ekspor dinonaktifkan oleh organisasi Anda atau ruang tim halaman ini. Hubungi admin ruang kerja jika Anda memerlukannya.",
   "includeDatabases": "Tampilan database",
@@ -39,5 +47,6 @@
     "Letter": "Surat",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Anda dapat mengekspor setelah terhubung kembali ke server."
 }

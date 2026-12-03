@@ -111,6 +111,7 @@
   "noJoinedTeamspaces": "Sem espaços de equipa associados",
   "noTeamspacesToJoin": "Sem espaços de equipa para aderir",
   "moreTeamspaceSettings": "Aderir, ver membros ou duplicar {{name}}",
+  "moreClosedTeamspaceSettings": "Pedir adesão, ver membros ou duplicar {{name}}",
   "editView": "Editar vista",
   "hideSidebarSection": "Ocultar secção na barra lateral",
   "showSidebarSection": "Mostrar secção na barra lateral",

@@ -12,26 +12,34 @@
     "everything": "Hammasi",
     "noFiles": "Fayl va rasmlarsiz"
   },
-  "includeSubpages": "Quyi sahifalarni qoʻshish",
-  "includePrivatePages": "Shaxsiy sahifalarni qoʻshish",
+  "includeSubpages": "Quyi sahifalarni qo‘shish",
+  "includePrivatePages": "Shaxsiy sahifalarni qo‘shish",
   "createFolders": "Quyi sahifalar uchun jild yaratish",
   "includeComments": "Izohlarni eksport qilish",
   "pageFormat": "Sahifa formati",
   "scale": "Masshtab foizi",
   "pdfNote": "Chop etish oynasi ochiladi. Fayl sifatida saqlash uchun “PDF sifatida saqlash”ni tanlang.",
-  "archiveNote": "Bu sahifa va uning quyi sahifalarining fayllari bilan birga yoʻqotishsiz nusxasi — Leafen uni yana import qilishi mumkin.",
+  "archiveNote": "Bu sahifa va uning quyi sahifalarining fayllari bilan birga yo‘qotishsiz nusxasi — Leafen uni yana import qilishi mumkin.",
   "cancel": "Bekor qilish",
   "export": "Eksport qilish",
   "exporting": "Eksport qilinmoqda…",
   "exported": "Eksport yuklab olindi",
   "printing": "Chop etish oynasi ochildi",
-  "failed": "Bu sahifani eksport qilib boʻlmadi. Qayta urinib koʻring.",
-  "linkOutside": "Bu sahifadagi bogʻlangan maʼlumotlar bazasi yoki bogʻlanish undan tashqaridagi maʼlumotlar bazasiga ishora qiladi, shuning uchun bu sahifani yakka oʻzida Leafen arxivi sifatida eksport qilib boʻlmaydi. Uni manbasi bilan birga olish uchun ish maydoni arxivi eksportidan foydalaning.",
-  "turnedOff": "Eksport tashkilotingiz yoki bu sahifaning jamoa maydoni tomonidan oʻchirib qoʻyilgan. Agar kerak boʻlsa, ish maydoni administratoridan soʻrang.",
-  "includeDatabases": "Maʼlumotlar bazasi koʻrinishlari",
+  "failed": "Bu sahifani eksport qilib bo‘lmadi. Qayta urinib ko‘ring.",
+  "failure": {
+    "changed": "Bu sahifa yoki undagi fayl eksport qilinayotganda o‘zgardi. Qayta urinib ko‘ring.",
+    "storage": "Server bu sahifadagi faylni o‘qiy olmadi, shuning uchun u eksport qilinmadi. Server administratoringizga xabar bering.",
+    "busy": "Server boshqa ishlar bilan band edi, shuning uchun sahifa eksport qilinmadi. Bir ozdan so‘ng qayta urinib ko‘ring.",
+    "permission": "Bu sahifani yoki uning ichidagi sahifani eksport qilishga ruxsatingiz yo‘q.",
+    "save": "Fayl yaratildi, lekin bu brauzer uni saqlay olmadi. Bo‘sh disk joyini tekshirib, qayta urinib ko‘ring.",
+    "reference": "Xato ma’lumotnomasi: {{reference}}"
+  },
+  "linkOutside": "Bu sahifadagi bog‘langan ma’lumotlar bazasi yoki bog‘lanish undan tashqaridagi ma’lumotlar bazasiga ishora qiladi, shuning uchun bu sahifani yakka o‘zida Leafen arxivi sifatida eksport qilib bo‘lmaydi. Uni manbasi bilan birga olish uchun ish maydoni arxivi eksportidan foydalaning.",
+  "turnedOff": "Eksport tashkilotingiz yoki bu sahifaning jamoa maydoni tomonidan o‘chirib qo‘yilgan. Agar kerak bo‘lsa, ish maydoni administratoridan so‘rang.",
+  "includeDatabases": "Ma’lumotlar bazasi ko‘rinishlari",
   "databaseView": {
-    "current": "Joriy ko'rinish",
-    "default": "Standart ko'rinish"
+    "current": "Joriy ko‘rinish",
+    "default": "Standart ko‘rinish"
   },
   "paper": {
     "A4": "A4",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Serverga qayta ulanganingizda eksport qilishingiz mumkin."
 }

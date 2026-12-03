@@ -208,7 +208,7 @@ func graphTextAttributes(span graphTextSpan) crdt.Attributes {
 		"pageId": nil, "blockId": nil, "databaseId": nil, "customEmojiId": nil,
 		"date": nil, "dateStartUnset": nil, "dateEnd": nil, "dateTimeZone": nil, "dateReminder": nil, "dateFormat": nil, "dateTimeFormat": nil,
 		"userId": nil, "iconUrl": nil, "provider": nil, "description": nil, "imageUrl": nil, "equation": nil, "template": nil,
-		"suggestion": nil, "suggestionId": nil, "suggestionBefore": nil, graphTextPieceKey: nil,
+		"suggestion": nil, "suggestionId": nil, "suggestionBefore": nil, textSuggestionAlso: nil, graphTextPieceKey: nil,
 	}
 	if span.Bold {
 		attributes["bold"] = true
@@ -292,14 +292,12 @@ func graphTextAttributes(span graphTextSpan) crdt.Attributes {
 	if span.Template != "" {
 		attributes["template"] = span.Template
 	}
-	if span.Suggestion != "" {
-		attributes["suggestion"] = span.Suggestion
-	}
-	if span.SuggestionID != "" {
-		attributes["suggestionId"] = span.SuggestionID
-	}
-	if span.SuggestionBefore != "" {
-		attributes["suggestionBefore"] = span.SuggestionBefore
+	suggested := map[string]string{"suggestion": span.Suggestion, "suggestionId": span.SuggestionID,
+		"suggestionBefore": span.SuggestionBefore, textSuggestionAlso: span.SuggestionAlso}
+	for key, value := range suggested {
+		if value != "" {
+			attributes[key] = value
+		}
 	}
 	return attributes
 }
@@ -311,7 +309,7 @@ func applyContentGraphTextUpdates(
 	lifted map[string]struct{},
 	deletedBlockIDs []string,
 	pieces []graphTextUpdate,
-	replaceExisting bool,
+	replacing graphTextReplacing,
 	sourceTextCopies ...map[string]string,
 ) (string, error) {
 	if len(updates) == 0 && len(deletedBlockIDs) == 0 && len(pieces) == 0 {
@@ -343,7 +341,7 @@ func applyContentGraphTextUpdates(
 	}
 	updates = withoutLiftedTextOverWords(document, updates, lifted)
 	for _, update := range updates {
-		if !replaceExisting && document.GetText(ygoBlockTextRootPrefix+update.BlockID).Len() != 0 {
+		if replacing == graphTextIntoEmpty && document.GetText(ygoBlockTextRootPrefix+update.BlockID).Len() != 0 {
 			return "", graphConflictError(errorCodeGraphTextTargetConflict, "The text block already changed.")
 		}
 	}
@@ -379,17 +377,10 @@ func applyContentGraphTextUpdates(
 		unchanged()
 		return "", nil
 	}
-	// A copied block's text is read before the change: reading a text takes
-	// the document's lock, which Transact holds for its callback
-	// (YText.ToDelta), so a read inside it waits on itself for good.
-	copiedDeltas := map[string][]crdt.Delta{}
-	if len(sourceTextCopies) == 1 {
-		for _, update := range effectiveUpdates {
-			if source := sourceTextCopies[0][update.BlockID]; source != "" {
-				copiedDeltas[update.BlockID] = document.GetText(ygoBlockTextRootPrefix + source).ToDelta()
-			}
-		}
-	}
+	// A copied block's text, what the page's text holds of the kept people the change
+	// mentions (graph_text_kept_people.go) and its open suggestions (graph_text_suggestions_kept.go), are read before it.
+	copiedDeltas, suggestions := graphTextCopiedDeltas(document, effectiveUpdates, sourceTextCopies), graphTextOpenSuggestionsOf(document, effectiveUpdates, replacing)
+	keptPeople := graphTextKeptPeople(app, document, pageID, effectiveUpdates, effectiveDeletedBlockIDs)
 	var details crdt.UpdateDetails
 	unsubscribe := document.OnUpdateDetails(func(value crdt.UpdateDetails) { details = value })
 	document.Transact(func(transaction *crdt.Transaction) {
@@ -401,14 +392,14 @@ func applyContentGraphTextUpdates(
 		}
 		for _, update := range effectiveUpdates {
 			text := transaction.GetText(ygoBlockTextRootPrefix + update.BlockID)
-			if replaceExisting && text.Len() > 0 {
+			if replacing != graphTextIntoEmpty && text.Len() > 0 {
 				text.Delete(transaction, 0, text.Len())
 			}
 			if delta, copied := copiedDeltas[update.BlockID]; copied {
 				text.ApplyDelta(transaction, delta)
 				continue
 			}
-			insertGraphTextSpans(transaction, text, update.Spans)
+			suggestions.insert(transaction, text, update, keptPeople)
 		}
 		graphTextPutEmptyPieces(transaction, emptyPieces)
 		graphTextApplyPieceFormats(transaction, pieceFormats)

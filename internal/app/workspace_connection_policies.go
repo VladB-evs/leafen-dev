@@ -171,6 +171,10 @@ func changeWorkspaceConnectionPolicies(event *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
+		before, err := json.Marshal(policies)
+		if err != nil {
+			return err
+		}
 		if input.PersonalAccessTokens != nil {
 			policies.PersonalAccessTokens = *input.PersonalAccessTokens
 		}
@@ -209,6 +213,11 @@ func changeWorkspaceConnectionPolicies(event *core.RequestEvent) error {
 		}
 		allowlist, err := json.Marshal(policies.CustomMCPAllowlist)
 		if err != nil {
+			return err
+		}
+		// The policies it has already are no change: nothing written and no line, as an organization
+		// settings change that leaves its settings as they are (organization_settings_unchanged.go).
+		if after, err := json.Marshal(policies); err != nil || string(after) == string(before) {
 			return err
 		}
 		now := time.Now().UTC().UnixMilli()

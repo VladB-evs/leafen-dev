@@ -6,6 +6,7 @@ import { pushRoute } from "@/lib/router";
 import { joinShareLink, rememberShareLinkJoin } from "@/lib/shareLinkJoin";
 import type { Session } from "@/types";
 import styles from "./SharedPageLinkAccess.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * Over a page read through a web link that lets the organization's people
@@ -31,7 +32,7 @@ export function SharedPageLinkAccess({ token, pageId, role, session }: {
       const joined = await joinShareLink(session, { token, pageId });
       pushRoute(pageHref(joined.pageId));
     } catch (failure) {
-      setError(failure instanceof LeafenApiError && failure.status === 403 ? t("linkAccess.notInOrganization") : t("linkAccess.failed"));
+      setError(failure instanceof LeafenApiError && failure.status === 403 ? t("linkAccess.notInOrganization") : heldRefusalReason(failure) || t("linkAccess.failed"));
       setBusy(false);
     }
   }

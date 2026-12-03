@@ -19,6 +19,32 @@ import (
 // response, …)). A value whose type the source doesn't name (a map, a
 // struct written in place) gives none.
 
+// Every answer's record is described by its Go fields, as a body's record
+// is (records.go), with the records they hold, once for all operations, in
+// answersTarget, so leafen_operations detail=full says what comes back for
+// every answer — a type of the server's own, such as a token's answer with
+// its secret, and a contract's the operation catalog doesn't hold (an
+// account's, an administrator's) (2026-12-02: an agent told its answer had
+// no token looked there for the answer's fields and found its name alone).
+// Where a contract the catalog holds has the answer, its words come first
+// (internal/app, native_operation_answer.go).
+
+// answersTarget is where the answers' records are written.
+const answersTarget = "internal/app/native_operation_answers.generated.json"
+
+// answerRecords are every answer's record and the records its fields hold,
+// by their Go names.
+func (code source) answerRecords(inputs map[string]input) map[string][]field {
+	records := map[string][]field{}
+	for _, found := range inputs {
+		name := strings.TrimSuffix(strings.TrimPrefix(found.Answer, "[]"), "[]")
+		if name != "" && name != answerNone && code.structs[name] != nil {
+			code.addRecord(records, name)
+		}
+	}
+	return records
+}
+
 // answerDepth is how many functions deep an answer is followed.
 const answerDepth = 3
 

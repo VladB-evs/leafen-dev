@@ -4,6 +4,7 @@ import { fileOpening, type FileDocumentApp } from "@/components/apps/fileOpenRul
 import type { GraphBlock } from "../../contentGraph";
 import type { Session } from "../../types";
 import { formatFileSize } from "../database/files";
+import { touchScreen } from "@/lib/screenKind";
 import { blockItemText } from "./blockItemLabels";
 import { useBlockFileActions } from "./useBlockFileActions";
 import styles from "./editorStyles.generated.module.css";
@@ -21,6 +22,19 @@ type ManagedFileBlockProps = {
   pageId?: string;
   workspaceId?: string;
 };
+
+/**
+ * Whether a file's own actions on its row or player (open, download, replace)
+ * are left to its block's menu: an editor's, and a signed-in reader's on a
+ * computer, whose handle opens a menu with the download and the original — as
+ * Notion's guests have no buttons on a file's row or over an audio player
+ * (seen 2026-12-03 in two tabs, one who may comment and one who may only read).
+ * A published page's visitor, who has no menu, and a reader on a touch screen,
+ * who has no handle to press, keep them on the row.
+ */
+export function fileActionsInMenu(readOnly: boolean | undefined, session: unknown) {
+  return !readOnly || (Boolean(session) && !touchScreen());
+}
 
 export function ManagedFileBlock({ block, session, readOnly = false, onReplace, documentApp, onPreview, pageId, workspaceId }: ManagedFileBlockProps) {
   const fileName = String(block.content.name ?? blockItemText("file.label"));
@@ -56,7 +70,7 @@ export function ManagedFileBlock({ block, session, readOnly = false, onReplace, 
         {onReplace && !readOnly ? <button type="button" aria-label={blockItemText("file.replaceNamed", { fileName })}
           data-editor-file-action onClick={onReplace}>{blockItemText("common.replace")}</button> : null}
         {actions.available ? <a href="#" download aria-label={blockItemText("file.downloadNamed", { fileName })}
-          data-editor-file-action={readOnly ? undefined : "true"}
+          data-editor-file-action={fileActionsInMenu(readOnly, session) ? "true" : undefined}
           onClick={event => { event.preventDefault(); actions.download(); }}>{blockItemText("common.download")}</a>
           : <span data-public-file-unavailable>{blockItemText("file.downloadUnavailable")}</span>}
       </span>

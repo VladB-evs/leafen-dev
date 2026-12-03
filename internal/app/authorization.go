@@ -63,6 +63,8 @@ type pageAuthorization struct {
 type storedPermissionRole struct {
 	Role       string `db:"role"`
 	Restricted bool   `db:"restricted"`
+	// Owner is a member who owns the workspace beside the owner it names (workspace_owner_members.go).
+	Owner bool `db:"owner"`
 }
 
 type storedWorkspaceSetAuthorization struct {
@@ -71,6 +73,7 @@ type storedWorkspaceSetAuthorization struct {
 	OwnerID          string `db:"owner_id"`
 	WorkspaceOwnerID string `db:"workspace_owner_id"`
 	Role             string `db:"role"`
+	Owner            bool   `db:"owner"`
 }
 
 type storedPageSetAuthorization struct {
@@ -175,13 +178,11 @@ func decideWorkspaceAccess(
 		authorization.Role = workspaceRoleOwner
 		return authorization, nil
 	}
-	if requirement == permissionWorkspaceOwner {
-		return workspaceAuthorization{}, permissionDenied()
-	}
 
 	roles := []storedPermissionRole{}
 	err = app.DB().NewQuery(`
-		SELECT [[role]], ` + workspaceRestrictedMemberSQL("{:workspaceId}", "{:userId}") + ` AS [[restricted]]
+		SELECT [[role]], ` + workspaceRestrictedMemberSQL("{:workspaceId}", "{:userId}") + ` AS [[restricted]],
+			` + workspaceOwnerMemberSQL("{:workspaceId}", "{:userId}") + ` AS [[owner]]
 		FROM {{leafen_workspace_memberships}}
 		WHERE [[workspace_id]] = {:workspaceId} AND [[user_id]] = {:userId}
 		LIMIT 2
@@ -190,6 +191,14 @@ func decideWorkspaceAccess(
 		return workspaceAuthorization{}, err
 	}
 	if len(roles) != 1 || roles[0].Role != workspaceRoleMember {
+		return workspaceAuthorization{}, permissionDenied()
+	}
+	// A member who owns the workspace beside the owner it names is its owner too.
+	if roles[0].Owner {
+		authorization.Role = workspaceRoleOwner
+		return authorization, nil
+	}
+	if requirement == permissionWorkspaceOwner {
 		return workspaceAuthorization{}, permissionDenied()
 	}
 	authorization.Role = workspaceRoleMember
@@ -217,7 +226,8 @@ func authorizeWorkspaceSet(
 		SELECT [[workspace]].[[id]], [[workspace]].[[organization]] AS [[organization_id]],
 			[[workspace]].[[owner]] AS [[owner_id]],
 			__WORKSPACE_PERMISSION_OWNER__ AS [[workspace_owner_id]],
-			COALESCE([[membership]].[[role]], '') AS [[role]]
+			COALESCE([[membership]].[[role]], '') AS [[role]],
+			`+workspaceOwnerMemberSQL("[[workspace]].[[id]]", "{:principalId}")+` AS [[owner]]
 		FROM {{leafen_workspaces}} [[workspace]]
 		LEFT JOIN {{leafen_workspace_memberships}} [[membership]]
 			ON [[membership]].[[workspace_id]] = [[workspace]].[[id]]
@@ -251,7 +261,7 @@ func authorizeWorkspaceSet(
 			return permissionDenied()
 		}
 		seen[row.ID] = struct{}{}
-		if row.WorkspaceOwnerID == principalID {
+		if row.WorkspaceOwnerID == principalID || row.Owner && row.Role == workspaceRoleMember {
 			continue
 		}
 		if requirement == permissionWorkspaceOwner || row.Role != workspaceRoleMember {

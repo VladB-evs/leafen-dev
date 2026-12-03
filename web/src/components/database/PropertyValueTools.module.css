@@ -76,9 +76,44 @@
   color: var(--icon-secondary);
 }
 
+/* A discussed value's "댓글": a 16px mark and its comments' number 4 after it,
+   6 in from its ends — 39.9 wide for "1" — the number 12/16 at 600 in the
+   tertiary colour, as Notion's table cell (seen 2026-12-03 in Chrome at 1440,
+   dpr 1, two tabs). */
+.tool[data-comment-count] {
+  gap: 4px;
+  width: auto;
+  padding: 0 6px;
+}
+.count {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 /* A value's link, after its copy: 20 wide (Notion's, seen 2026-11-30). */
 .tool[data-property-open] {
   width: 20px;
+}
+
+/* A new comment kept for the value puts the yellow dot of the line's "💬 N" on its icon's corner (Notion's, seen 2026-12-03
+   in Chrome at 1440, dpr 1: 8px at the icon's start + 10 and its top, ringed in the page's colour). */
+.tool[data-comment-drafting="true"] {
+  position: relative;
+}
+.tool[data-comment-drafting="true"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 14px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--bg-app);
+  border-radius: 50%;
+  background: rgb(216, 163, 47);
 }
 
 .tool:hover,

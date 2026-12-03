@@ -93,8 +93,11 @@ func (a *ygoRoomAuthorization) evaluateRoomAccess(userID, token, room string) (y
 	}
 	sessionID, state, err := admittedBrowserSession(a.app, token, userID)
 	// dropped read: unread, the room is refused, the narrower side; the socket asks again
-	// An account's first link opens no room before its first steps (account_link_sign_in.go).
-	if err != nil || accountLinkSessionHeld(a.app, state.Method, userID) {
+	if err != nil {
+		return ygoRoomAccess{}, false
+	}
+	// A held sign-in opens no room before its first steps (account_link_sign_in.go).
+	if held, err := signInHeld(a.app, state.Method, sessionID, userID); err != nil || held {
 		return ygoRoomAccess{}, false
 	}
 	countPreviousSessionToken(a.app, sessionID, state)
@@ -205,8 +208,9 @@ func accessStillHolds(admitted, current ygoRoomAccess, ok bool) bool {
 // may no longer write is closed and the write dropped.
 func (a *ygoRoomAuthorization) writeGate(request *http.Request) func() bool {
 	return func() bool {
-		// A server whose data moved to another takes no live edit either.
-		if dataMovedAway(a.app) {
+		// A server whose data moved to another, or a standby whose own data
+		// the primary's replaces, takes no live edit either.
+		if serverChangesElsewhere(a.app) {
 			return false
 		}
 		// Copy/move fences are durable jobs, outside the access revision.

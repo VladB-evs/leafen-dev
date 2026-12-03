@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Toate persoanele cu acces complet",
   "fullAccess": "Acces complet",
   "fullAccessTip": "Această proprietate urmează baza de date: accesul complet acolo înseamnă acces complet aici",
+  "fullAccessStays": "Accesul complet la baza de date menține această proprietate vizibilă și editabilă pentru {{who}}. Pentru a o ascunde de persoanele în cauză, reduceți acel acces în partajarea bazei de date.",
   "holderWorkspace": "Toți membrii spațiului de lucru",
   "holderTeamspaceMembers": "Membrii spațiului de echipă",
   "holderTeamspaceOwners": "Proprietarii spațiului de echipă",

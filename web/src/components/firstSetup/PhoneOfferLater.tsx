@@ -43,12 +43,14 @@ export function PhoneOfferLater({ session, blocked, onSession }: { session: Sess
   if (!clear) return null;
   // The phone is still to register: a backup sign-in comes back to the offer.
   if (backup) return <BackupSignInScreen session={session} onSession={onSession} onDone={() => setBackup(false)} />;
+  const done = () => {
+    settlePhoneOffer(session.user.id);
+    setOffering(false);
+  };
+  // Escape lets it go as its "나중에" does.
   return (
-    <FirstRunLayer view="phone" data={{ "data-phone-offer-later": "" }}>
-      <SecondDeviceOffer session={session} onDone={() => {
-        settlePhoneOffer(session.user.id);
-        setOffering(false);
-      }} onBackup={() => setBackup(true)} />
+    <FirstRunLayer view="phone" data={{ "data-phone-offer-later": "" }} onEscape={done}>
+      <SecondDeviceOffer session={session} onDone={done} onBackup={() => setBackup(true)} />
     </FirstRunLayer>
   );
 }

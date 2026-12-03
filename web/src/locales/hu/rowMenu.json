@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Teljes hozzáférés nélkül a vendég nem másolhatja az oldal tartalmát.",
     "export": "Teljes hozzáférés nélkül a vendég nem exportálhatja ezt az oldalt.",
+    "copyContentsOff": "A szervezet vagy az oldal csapatmunkaterülete kikapcsolta az exportálást, ezért a tartalma sem másolható.",
+    "exportsOff": "Az exportálást a szervezet vagy az oldal csapattere kikapcsolta.",
     "move": "Az oldal áthelyezéséhez teljes hozzáférés szükséges.",
+    "moveAbove": "Az oldal áthelyezéséhez szerkesztési hozzáférés kell a felette lévő oldalhoz.",
     "trash": "Az oldal kukába helyezéséhez a felette lévő oldal szerkesztési jogosultsága szükséges."
   },
   "customize": {
@@ -113,11 +116,12 @@
     "legalHoldKeepsPage": "Egy aktív jogi zárolás védi ezt az oldalt, ezért nem törölhető. A zárolás feloldása után törölhető.",
     "couldntDeletePageForever": "Nem sikerült törölni az oldalt",
     "couldntChangePageLock": "Nem sikerült módosítani az oldal zárolását",
-    "couldntChangeLockForMe": "Nem sikerült módosítani az oldal zárolását az Ön számára",
+    "couldntChangeLockForMe": "Nem sikerült módosítani az oldal zárolását a te számodra",
     "copiedContents": "Oldal tartalma másolva",
     "couldntCopyContents": "Nem sikerült másolni az oldal tartalmát",
     "nothingToCopy": "Ezen az oldalon nincs másolható tartalom",
-    "alreadyDuplicatingPage": "Ez az oldal már duplikálás alatt áll. A másolat elkészültekor megjelenik az oldalsávon."
+    "alreadyDuplicatingPage": "Ez az oldal már duplikálás alatt áll. A másolat elkészültekor megjelenik az oldalsávon.",
+    "couldntConvertToTeamspace": "Nem sikerült az oldalt csapattérré alakítani"
   },
   "notify": {
     "label": "Értesítsen",
@@ -214,5 +218,12 @@
     "customize": "Oldal testreszabása",
     "updates": "Oldalfrissítések",
     "pageLocked": "Oldal zárolva"
+  },
+  "convert": {
+    "teamspace": "Csapattér",
+    "teamspaceNote": "Saját tagokkal és hozzáféréssel rendelkező tér",
+    "wiki": "Wiki",
+    "question": "Csapattérré alakítod ezt az oldalt?",
+    "detail": "Az oldal, az aloldalai és azok a tagok, akikkel meg van osztva, egy új csapattérbe kerülnek."
   }
 }

@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> muokkasi <page>{{title}}</page>",
       "wikiExpired": "Kohteen <page>{{title}}</page> wiki-vahvistus on vanhentunut",
       "automation": "<name>{{title}}</name> lähetti viestin",
+      "automationPaused": "<name>{{title}}</name> pysähtyi virheen jälkeen",
       "agentReconnect": "Leafenin julkinen osoite vaihtui osoitteeseen <page>{{title}}</page>: yhdistä palvelijat uudelleen",
       "quickAddressChanged": "Leafenin väliaikainen julkinen osoite vaihtui osoitteeseen <page>{{title}}</page>: vanhalla osoitteella avattu tai lähetetty ei enää tavoita sitä",
       "addressMoveSoon": "Leafenin vanha julkinen osoite lakkaa pian välittämästä eteenpäin: siirrä sitä yhä käyttävät yhteydet sivulle <page>{{title}}</page>",

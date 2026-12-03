@@ -17,6 +17,7 @@ import styles from "./AutomationPersonValue.module.css";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { type PickerWindowLine, pickerWindowBox, pickerWindowLine, usePickerWindow } from "@/lib/usePickerWindow";
+import { languageIntlLocale } from "@/lib/i18n";
 
 /** Who a person value names on each run rather than by name: who runs it, and who made the page. */
 export type AutomationPersonSource = "execution_actor" | "page_creator";
@@ -54,7 +55,7 @@ export function automationLiteralInMode(value: unknown, mode: AutomationValueMod
 export function ListedItems({ items }: { items: readonly ReactNode[] }) {
   const { i18n } = useTranslation();
   const pieces: { node: ReactNode; comma?: boolean }[] = [];
-  for (const part of new Intl.ListFormat(i18n.language, { type: "conjunction" }).formatToParts(items.map((_, index) => `\u0000${index}`))) {
+  for (const part of new Intl.ListFormat(languageIntlLocale(i18n.language), { type: "conjunction" }).formatToParts(items.map((_, index) => `\u0000${index}`))) {
     if (part.type === "element") { pieces.push({ node: items[Number(part.value.slice(1))] }); continue; }
     const last = pieces.at(-1);
     const comma = /^\s*[,，、]/u.test(part.value);
@@ -155,7 +156,7 @@ export function usePersonCardWords(surface: AutomationEditorSurface | undefined)
         .map((source) => source === "page_creator" || (surface ?? "event_automation") === "event_automation"
           ? t(`personSourceTips.${source}`) : sourceName(source)),
     ];
-    return t("editPropertySentence", { property, value: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(names) });
+    return t("editPropertySentence", { property, value: new Intl.ListFormat(languageIntlLocale(i18n.language), { type: "conjunction" }).format(names) });
   };
 }
 

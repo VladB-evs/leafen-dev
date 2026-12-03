@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LeafenApiError, request } from "@/apiTransport";
 import { EyeSlashIcon } from "@/icons/leafen";
-import { requestPageAccess, type AccessRequestOutcome } from "@/lib/accessRequests";
+import { accessRequestKind, accessRequestWords, requestPageAccess, type AccessRequestOutcome } from "@/lib/accessRequests";
 import { isDefinitiveReadDenial } from "@/lib/readDenial";
 import type { Session } from "@/types";
 import styles from "./SyncedNoAccess.module.css";
@@ -63,8 +63,10 @@ export function SyncedNoAccess({ session, pageId }: { session: Session; pageId: 
       </div>
       <button type="button" className={styles.request} aria-disabled={outcome === "busy" || done ? true : undefined}
         data-synced-access-request={done ? outcome : ""} onClick={ask}>{label}</button>
-      {outcome === "not-allowed" || outcome === "not-found" || outcome === "failed" ? (
-        <div className={styles.outcome} role="status" data-synced-access-request-outcome={outcome}>{t(`routeState:accessRequest_${outcome}`)}</div>
+      {outcome === "not-allowed" || outcome === "not-found" || outcome === "failed" || typeof outcome === "object" ? (
+        <div className={styles.outcome} role="status" data-synced-access-request-outcome={accessRequestKind(outcome)}>
+          {accessRequestWords(outcome, (kind) => t(`routeState:accessRequest_${kind}`))}
+        </div>
       ) : null}
     </div>
   );

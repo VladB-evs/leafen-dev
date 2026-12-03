@@ -92,8 +92,10 @@
     "label_one": "دن کے حساب سے ویوز، کل {{count}}",
     "label_other": "دن کے حساب سے ویوز، کل {{count}}",
     "on": "{{date}} کو",
-    "total": "کل ویوز {{count}}",
-    "unique": "منفرد ویوز {{count}}"
+    "total_one": "کل ویوز {{count}}",
+    "total_other": "کل ویوز {{count}}",
+    "unique_one": "منفرد ویوز {{count}}",
+    "unique_other": "منفرد ویوز {{count}}"
   },
   "viewers": "دیکھنے والے",
   "organizationShowsEveryone": "آپ کی تنظیم ہر وہ شخص دکھاتی ہے جس نے دیکھا",

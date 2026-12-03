@@ -24,7 +24,10 @@ import (
 // browser's own string, the server's public IP, and the change tokens the
 // web app follows a workspace by. The answers that carry such values are
 // all listed here, by the routes a key reaches them at; the person, signed
-// in, reads them whole.
+// in, reads them whole. A session left without its browser's string keeps
+// what the screen names it by — its system and browser ("macOS · Chrome",
+// userAgentSummary) as device — so an agent ending one of an account's
+// devices tells them apart as the screen does, never by guessing.
 
 const userKeySessionHandlePrefix = "lsh_"
 
@@ -171,6 +174,9 @@ func (writer *userKeySecretsWriter) finish(app core.App, key userKeyAuthority, s
 		var answer any
 		if json.Unmarshal(body, &answer) == nil {
 			for _, item := range userKeyAnswerObjects(answer, secrets.at) {
+				if agent, ok := item["userAgent"].(string); ok && secrets.sessions {
+					item["device"] = userAgentSummary(agent)
+				}
 				for _, field := range secrets.drop {
 					delete(item, field)
 				}

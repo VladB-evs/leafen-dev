@@ -130,13 +130,14 @@ with **Search actions…** at the top. It offers, as the block allows:
 - **Color** — text or background color;
 - **Copy link to block**, **Duplicate** (Cmd+D), **Move to** (to another
   page), **Delete**;
-- **Comment** (Cmd+Shift+M) and **Suggest edits**;
+- **Comment** (Cmd+Shift+M) and **Suggest edits** — a line with no words
+  takes no comment of its own;
 - for a list, **List format** (**Disc**, **Circle**, **Square**, or
   **Numbers**, **Letters**, **Roman numerals**); for a quote, **Quote size**;
   for code, **Copy code**, **Wrap code**, **Language** and **Format code**;
   for a table, **Header row**, **Header column** and **Fit to width**; for
   media, **Caption**, **Alt text**, **Align**, **Replace**, **Download**;
-- **Present from here**.
+- **Present from here**, on any block but a line with nothing in it.
 
 Its foot names who edited the block last and when.
 
@@ -311,7 +312,11 @@ equation is drawn as you type. An inline equation inside a line is
 **/image** opens **Add an image**: **Upload** a picture, or paste its
 address under **Link** ("Paste the address of any image online."). A picture can
 be aligned **Left**, **Center** or **Right**, cropped, given a caption and alt
-text, opened full screen, downloaded or replaced.
+text, opened full screen, downloaded or replaced. On a phone, tapping the
+picture opens it full screen; press and hold it for its block's actions. There
+the view says which of the page's pictures it shows and has **Share** and
+download at its foot: a tap hides or brings back its bars, a double tap zooms,
+and a swipe goes to the next or the previous picture.
 
 ### Video (`video`)
 

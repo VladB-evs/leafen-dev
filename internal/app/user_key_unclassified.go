@@ -199,8 +199,11 @@ func userKeyEffectiveScope(app core.App, authority userKeyAuthority, workspaceID
 	if authority.AppInstallID != "" {
 		return authority.Scope, nil
 	}
+	// One that acts in no workspace — its person's own, the server's — is
+	// held by all its connection's workspaces, whatever one a call's
+	// workspace_id held it to (mcp_tool_scope_held.go).
 	if len(workspaceIDs) == 0 {
-		workspaceIDs = authority.WorkspaceIDs
+		workspaceIDs = userKeyWholeOf(authority).WorkspaceIDs
 	}
 	capped, err := userKeyPolicyCap(app, workspaceIDs)
 	if err != nil {

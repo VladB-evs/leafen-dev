@@ -38,6 +38,12 @@ import (
 //     and [](leafen-block:table_of_contents), with a color mark after it or
 //     none and nothing else, is a table of contents of that color, as an
 //     export draws one and Notion's API import keeps it;
+//   - an image line ending with [](leafen-width:<n>px) keeps the width side
+//     handles left the picture, its block's px (sizedWidth), as an export
+//     draws a narrowed one (<img style="width:432px">, htmlImportText.ts),
+//     and with [](leafen-width:<n>%) that share of its column (width), as an
+//     export draws one kept so before; a width a picture can't keep, or a
+//     missing file's place, is left as it is (workspaceImportImageWidth);
 //   - a paragraph opening with [](leafen-caption:) right after a code block,
 //     an image, a file or such a block at its depth is that block's caption;
 //     elsewhere it is the paragraph of its words;
@@ -83,6 +89,7 @@ const (
 	workspaceImportColumnMark    = "leafen-column:"
 	workspaceImportParagraphMark = "leafen-paragraph:"
 	workspaceImportPageLinkMark  = "leafen-page-link:"
+	workspaceImportWidthMark     = "leafen-width:"
 	// workspaceImportPageLinkInline is a page link mark's for an inline database.
 	workspaceImportPageLinkInline = "inline"
 )
@@ -403,4 +410,53 @@ func (reader *workspaceImportMarkdownReader) tableOfContents(paragraph ast.Node)
 		}
 	}
 	return graphBlockTypeTableOfContents, withNotionMarkdownBlockColor(json.RawMessage(`{}`), color), true
+}
+
+// takeWorkspaceImportWidthMark takes the width mark out of the end of an
+// image line and gives the width it names, "" for none.
+func takeWorkspaceImportWidthMark(paragraph ast.Node) string {
+	link, ok := paragraph.LastChild().(*ast.Link)
+	if !ok || link.HasChildren() || link == paragraph.FirstChild() {
+		return ""
+	}
+	width, marked := strings.CutPrefix(string(link.Destination), workspaceImportWidthMark)
+	if !marked {
+		return ""
+	}
+	paragraph.RemoveChild(paragraph, link)
+	return width
+}
+
+// withWorkspaceImportImageWidth is a picture's content, an uploaded file's
+// or a web address's, drawn at the width a width mark names
+// (workspaceImportImageWidth); any other as it is.
+func withWorkspaceImportImageWidth(content json.RawMessage, width string) json.RawMessage {
+	key, value := workspaceImportImageWidth(width)
+	fields := map[string]json.RawMessage{}
+	if key == "" || json.Unmarshal(content, &fields) != nil || fields["fileId"] == nil && fields["url"] == nil {
+		return content
+	}
+	fields[key], _ = json.Marshal(value)
+	encoded, err := json.Marshal(fields)
+	if err != nil {
+		return content
+	}
+	return encoded
+}
+
+// workspaceImportImageWidth is the content key and value a width mark's
+// width is kept as: px as the block's (sizedWidth), a share in percent as
+// the column's (width), within what a picture keeps
+// (validGraphImagePresentation); "" for any other.
+func workspaceImportImageWidth(width string) (string, float64) {
+	if px, ok := strings.CutSuffix(width, "px"); ok {
+		if value, err := strconv.ParseFloat(px, 64); err == nil && value > 16 && value <= maxGraphImagePixelSide {
+			return "sizedWidth", value
+		}
+	} else if share, ok := strings.CutSuffix(width, "%"); ok {
+		if value, err := strconv.ParseFloat(share, 64); err == nil && value >= 1 && value <= 1000 {
+			return "width", value
+		}
+	}
+	return "", 0
 }

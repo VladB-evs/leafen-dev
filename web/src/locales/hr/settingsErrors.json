@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Članovi organizacije moraju koristiti provjerenu domenu organizacije.",
     "workspaceUrlInUse": "Taj URL radnog prostora već je u upotrebi.",
     "mcpConnectionsFull": "Dosegnuli ste ograničenje broja veza s agentima. U odjeljku Postavke → Značajke → Agenti odspojite vezu koju više ne koristite i pokušajte ponovno.",
+    "automationEmailOff": "Ovaj poslužitelj još ne šalje e-poštu pa se korak e-pošte ne može pokrenuti. Administrator postavlja poštu poslužitelja u Postavke → Poslužitelj → Dostava e-pošte ili uklonite korak e-pošte, a zatim uključite automatizaciju.",
     "mcpConnectionHttpsRequired": "Adresa ovog poslužitelja nije HTTPS pa se agenti ne mogu povezati s njim. Uključite javnu adresu ili otvorite Leafen na adresi localhost i povežite se tamo.",
     "mcpConnectionCodesFull": "Previše je još neiskorištenih kodova za povezivanje. Kodovi istječu nakon 10 minuta pa pokušajte ponovno za koji trenutak.",
     "invitationsFull": "Previše je pozivnica na čekanju. Najprije otkažite neke.",
     "dlpPolicyBlocked": "Pravila organizacije o sprječavanju gubitka podataka to blokiraju.",
+    "dlpTermInLine": "Pravilo vaše organizacije o sprječavanju gubitka podataka blokira osjetljiv izraz u retku koji počinje s „{{line}}“. Uklonite izraz iz tog retka i pokušajte ponovno ili pitajte administratora organizacije koje izraze blokira.",
+    "dlpRuleBlocks": "Pravilo vaše organizacije o sprječavanju gubitka podataka blokira ovo: „{{rule}}“. Administrator organizacije može ga promijeniti.",
+    "dlpTooMuchToCheck": "Pravilo vaše organizacije o sprječavanju gubitka podataka ne može provjeriti toliko odjednom pa to blokira. Pokušajte u manjim dijelovima.",
     "organizationStorageLimitExceeded": "Dosegnuto je ograničenje prostora za pohranu vaše organizacije pa ovo nije moguće učitati. Zamolite administratora organizacije da poveća ograničenje ili očisti datoteke.",
     "appVersionRevoked": "Ovu je verziju povukao katalog aplikacija pa nije instalirana. Učitajte drugu verziju.",
     "appInTrash": "Ova je aplikacija u smeću pa nije ažurirana. Vratite je s popisa aplikacija, a zatim je ažurirajte.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Povezani radni prostor mora biti jedan od radnih prostora organizacije.",
     "samlRequiredPerson": "Organizacija te osobe dopušta samo jedinstvenu prijavu (SSO). Recite im neka se prijave računom tvrtke.",
     "permissionDenied": "Vaš pristup ovdje ne dopušta ovu promjenu. Zamolite nekoga tko to može uređivati da vam odobri pristup.",
-    "notionMigrationMovedBefore": "Ovo je već premješteno u ovaj radni prostor ili se premješta, pa bi novi uvoz stvorio dvije kopije svake stranice. Da prenesete samo ono što se promijenilo u Notionu, pritisnite „Ponovno uvezi promjene“ kod prethodnog premještanja."
+    "notionMigrationMovedBefore": "Ovo je već premješteno u ovaj radni prostor ili se premješta, pa bi novi uvoz stvorio dvije kopije svake stranice. Da prenesete samo ono što se promijenilo u Notionu, pritisnite „Ponovno uvezi promjene“ kod prethodnog premještanja.",
+    "deviceSignInRestricted": "Vaša organizacija traži da se prijavite e-poštom, lozinkom i dvostupanjskim kodom, a ne kodom uređaja: prijavite se tako na novom uređaju."
   }
 }

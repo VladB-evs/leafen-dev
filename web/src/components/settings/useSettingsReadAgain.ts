@@ -151,7 +151,7 @@ export function useSettingsReadAgain(
 /** Where the focus was: the control itself, and the first control of the row
  * it sat in, each as what the control is rather than its place in the order. */
 type FocusSpot = { key: string; nth: number };
-type SettingsPlace = { scroll: number; focus: FocusSpot | null; row: FocusSpot | null; tabs: string[] };
+type SettingsPlace = { scroll: number; focus: FocusSpot | null; row: FocusSpot | null; tabs: string[]; folds: FocusSpot[] };
 
 function controlKey(control: HTMLElement) {
   const data = [...control.attributes].filter(({ name }) => name.startsWith("data-") && name !== "data-focus-visible")
@@ -161,13 +161,13 @@ function controlKey(control: HTMLElement) {
   return [control.tagName, control.id, control.getAttribute("name") ?? "", control.getAttribute("aria-label") ?? "", data, words].join("|");
 }
 
-function spotIn(controls: HTMLElement[], control: HTMLElement): FocusSpot {
-  const key = controlKey(control);
-  return { key, nth: controls.filter((candidate) => controlKey(candidate) === key).indexOf(control) };
+function spotIn(controls: HTMLElement[], control: HTMLElement, keyOf = controlKey): FocusSpot {
+  const key = keyOf(control);
+  return { key, nth: controls.filter((candidate) => keyOf(candidate) === key).indexOf(control) };
 }
 
-function findSpot(controls: HTMLElement[], spot: FocusSpot | null) {
-  return spot ? controls.filter((candidate) => controlKey(candidate) === spot.key)[Math.max(0, spot.nth)] : undefined;
+function findSpot(controls: HTMLElement[], spot: FocusSpot | null, keyOf = controlKey) {
+  return spot ? controls.filter((candidate) => keyOf(candidate) === spot.key)[Math.max(0, spot.nth)] : undefined;
 }
 
 /** The first control of the row a control sits in: the nearest box around it
@@ -190,7 +190,22 @@ function placeIn(panel: HTMLElement): SettingsPlace {
   // The tab a section was on (사람's 그룹, say) is part of where the person
   // was (2026-11-06: drawn again, it went back to 멤버).
   const tabs = [...panel.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')].map((tab) => tab.textContent ?? "");
-  return { scroll: panel.scrollTop, focus, row, tabs };
+  // So is a fold they opened (the agents' "문구 보기와 다른 방법", say):
+  // drawn again, it came back folded and what they read went from under them
+  // (2026-12-02, as the server answered again after a list read it missed).
+  const folds = panelFolds(panel);
+  const open = folds.filter((fold) => fold.open).map((fold) => spotIn(folds, fold, foldKey));
+  return { scroll: panel.scrollTop, focus, row, tabs, folds: open };
+}
+
+/** The section's folds, each known by its marks and its summary's words. */
+function panelFolds(panel: HTMLElement) {
+  return [...panel.querySelectorAll<HTMLDetailsElement>("details")];
+}
+
+function foldKey(fold: HTMLElement) {
+  const data = [...fold.attributes].filter(({ name }) => name.startsWith("data-")).map(({ name, value }) => `${name}=${value}`).join(",");
+  return `${data}|${(fold.querySelector(":scope > summary")?.textContent ?? "").trim()}`;
 }
 
 /** Keeps the scroll and the focused control a section had while it is drawn
@@ -201,12 +216,20 @@ function keepPlace(panel: HTMLElement, place: SettingsPlace) {
   // the control they had takes it back wherever in the window it went.
   const window_ = panel.closest<HTMLElement>("[role=dialog]") ?? panel;
   const tabsLeft = [...place.tabs];
+  const foldsLeft = [...place.folds];
   const keep = () => {
     for (const label of [...tabsLeft]) {
       const tab = [...panel.querySelectorAll<HTMLElement>('[role="tab"]')].find((candidate) => candidate.textContent === label);
       if (!tab) continue;
       tabsLeft.splice(tabsLeft.indexOf(label), 1);
       if (tab.getAttribute("aria-selected") !== "true") tab.click();
+    }
+    // A fold opens again as its section draws it, before the scroll it holds is kept.
+    for (const spot of [...foldsLeft]) {
+      const fold = findSpot(panelFolds(panel), spot, foldKey);
+      if (!(fold instanceof HTMLDetailsElement)) continue;
+      foldsLeft.splice(foldsLeft.indexOf(spot), 1);
+      fold.open = true;
     }
     if (panel.scrollHeight - panel.clientHeight >= place.scroll) panel.scrollTop = place.scroll;
     if (!place.focus) return;

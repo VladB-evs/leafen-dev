@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Lahat ng may buong access",
   "fullAccess": "Buong access",
   "fullAccessTip": "Sumusunod ang property na ito sa database: ang full access doon ay full access din dito",
+  "fullAccessStays": "Pinapanatili ng buong access sa database na nakikita at nae-edit ng {{who}} ang property na ito. Para itago ito sa kanila, babaan ang access na iyon sa pagbabahagi ng database.",
   "holderWorkspace": "Lahat ng miyembro ng workspace",
   "holderTeamspaceMembers": "Mga miyembro ng teamspace",
   "holderTeamspaceOwners": "Mga may-ari ng teamspace",

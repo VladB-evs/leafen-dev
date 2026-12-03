@@ -32,7 +32,9 @@ const (
 	// reads "<callout>\n<p color=\"red\">\na\n</p>\n</callout>" (rich_text
 	// "a", the line's color kept in its Markdown), where a callout whose
 	// first line was colored on the screen or that the API made gives it
-	// as a child.
+	// as a child. A line in a color the screen turns into a callout keeps
+	// its color and is so too (calloutGraphModel.ts; seen 2026-12-03 twice:
+	// rich_text the line's text, no children).
 	calloutTextLine = "line"
 )
 
@@ -72,15 +74,28 @@ func notionCalloutFirstLine(app core.App, block storedNotionBlock, document *crd
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return storedNotionBlock{}, 0, false, err
 	}
-	if len(children) == 0 || children[0].Type != graphBlockTypeParagraph {
-		return storedNotionBlock{}, 0, false, nil
-	}
-	content := map[string]any{}
-	if json.Unmarshal([]byte(children[0].Content), &content) != nil {
-		return storedNotionBlock{}, 0, false, nil
-	}
-	if color := notionBlockColor(content); color != "default" && color != "default_background" && kind != calloutTextLine {
+	if len(children) == 0 || !calloutWordsOnLine([]byte(block.Content), children[0].Type, []byte(children[0].Content)) {
 		return storedNotionBlock{}, 0, false, nil
 	}
 	return children[0], len(children) - 1, true, nil
+}
+
+// calloutWordsOnLine reports whether a callout without text of its own has
+// its first block as its text: one not made with its text its own, whose
+// first block is a plain paragraph — in the page's color, unless the callout
+// was read from Markdown with that line as its text. The version tools read a
+// version's callouts by it too (mcp_version_callout_words.go).
+func calloutWordsOnLine(calloutContent []byte, firstType string, firstContent []byte) bool {
+	callout := map[string]any{}
+	_ = json.Unmarshal(calloutContent, &callout)
+	kind, _ := callout[calloutTextKey].(string)
+	if kind == calloutTextOwn || firstType != graphBlockTypeParagraph {
+		return false
+	}
+	content := map[string]any{}
+	if json.Unmarshal(firstContent, &content) != nil {
+		return false
+	}
+	color := notionBlockColor(content)
+	return color == "default" || color == "default_background" || kind == calloutTextLine
 }

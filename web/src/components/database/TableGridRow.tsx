@@ -28,7 +28,7 @@ import type { TableTreeRow } from "./tableViewModel";
 import type { TableProjectedRow } from "./tableGridLines";
 import type { useTableCellRange } from "./useTableCellRange";
 import { PeekHalo } from "./PeekHalo";
-import { CellCommentsContext } from "./cellCommentsContext";
+import { CellCommentsContext, discussedValue, useDiscussedIn, useRowCommentCount, useRowDiscussing } from "./cellCommentsContext";
 import { toolsCellKey, type CellToolsShown } from "./cellToolsShown";
 import { TableCellValueTools } from "./TableCellValueTools";
 import { TableRowOpenButton } from "./TableRowOpenButton";
@@ -209,6 +209,8 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
   // "새 페이지" as an untitled page is called, never a bare " 선택".
   const label = pageNames.title(page);
   const cellComments = useContext(CellCommentsContext);
+  // Its own of the cells' comments, so a value's discussion opening redraws its row alone (cellCommentsContext.ts).
+  const discussing = useRowDiscussing(row.id), discussed = useDiscussedIn(row.id), commented = useRowCommentCount(row.id) > 0;
   const valueContext = props.valueContext;
   // A favorite's sidebar menu working on its row tints it as a row chosen on another line does (pageBlockHalo).
   const haloed = usePageBlockHalo(row.id);
@@ -298,7 +300,7 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
             aria-keyshortcuts={isTitle ? "Meta+Enter Control+Enter" : undefined}
             data-table-cell
             data-title={isTitle ? "true" : undefined}
-            data-row-commented={isTitle && cellComments && cellComments.rowComments(row.id) > 0 ? "true" : undefined}
+            data-row-commented={isTitle && commented ? "true" : undefined}
             data-subitem-meta={meta ? "true" : undefined}
             data-wrap={wrapped ? "true" : undefined}
             data-wrap-cut={cut ? "true" : undefined}
@@ -308,8 +310,8 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
             data-cell-opens={editable && cellOpensFromRoom(property.type) ? "true" : undefined}
             data-cell-range={props.range[columnIndex] === "1" ? "true" : undefined}
             data-cell-inert={readOnly && !cellComments?.canComment ? "true" : undefined}
-            data-cell-discussing={cellComments?.active?.rowId === row.id && cellComments.active.propertyId === property.id ? "true" : undefined}
-            data-property-discussed={cellComments?.discussed(row.id, property.id) ? "true" : undefined}
+            data-cell-discussing={discussing?.propertyId === property.id ? discussing.kept ? "kept" : "true" : undefined}
+            data-property-discussed={discussedValue(discussed, property.id) ? "true" : undefined}
             onPointerDown={(event) => {
               // Shift and a press choose the cell's row, as Notion's (seen 2026-11-02), unless its value is being written;
               // the value pressed opens nothing (cellShiftPress.ts).

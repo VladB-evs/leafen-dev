@@ -128,7 +128,7 @@ func mcpGovernanceManagementError(event *core.RequestEvent, err error, stage str
 	} else if errors.Is(err, errMCPClientNotApproved) {
 		status, code, message = http.StatusForbidden, errorCodeMCPClientNotApproved, "This MCP client isn't approved for this workspace."
 	} else if isPermissionDenied(err) {
-		status, code, message = http.StatusNotFound, errorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = organizationRefusal(err)
 	} else if isSQLiteBusyError(err) {
 		// The server's failure, which the error writer tells busy (api_error_busy.go).
 		status = http.StatusInternalServerError

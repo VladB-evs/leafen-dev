@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Yorumu düzenle",
     "cancel": "Yorum düzenlemeyi iptal et",
-    "save": "Yorumu güncelle"
+    "save": "Yorumu güncelle",
+    "discardConfirm": "Bu yorumdaki değişikliklerden vazgeçilsin mi?",
+    "discard": "Vazgeç"
   },
   "delete": {
     "commentConfirm": "Bu yorum silinsin mi?"
@@ -94,10 +96,7 @@
     "underline": "Altı çizili: “{{text}}”",
     "strikethrough": "Üstü çizili: “{{text}}”",
     "code": "Kod: “{{text}}”",
-    "format": "Biçim: “{{text}}”",
-    "accepted": "Kabul edildi",
-    "rejected": "Reddedildi",
-    "withdrawn": "Geri çekildi"
+    "format": "Biçim: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Bu tartışmada bu değişikliği yapamazsınız.",
@@ -170,6 +169,7 @@
     "limit_other": "Bir yorumda en fazla {{count}} dosya bulunabilir.",
     "limitOk": "Tamam",
     "file": "Dosya",
+    "image": "Resim",
     "delete": "Sil",
     "viewOriginal": "Orijinali görüntüle",
     "downloadItem": "İndir",
@@ -182,6 +182,7 @@
     "label": "Sayfanın yanındaki tartışmalar",
     "open": "{{author}} tartışmasını aç",
     "more": "Daha fazla",
+    "unfold": "Genişlet",
     "moreReplies_one": "{{count}} yanıt göster",
     "moreReplies_other": "{{count}} yanıt göster"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Yorum taslağınızı tamamlamak ister misiniz?",
     "unfinishedDetail": "Yeni bir yorum, yazmakta olduğunuz taslağın yerini alır ve taslak silinir.",
-    "back": "Taslağa dön"
+    "back": "Taslağa dön",
+    "commentingEnded": "Bu sayfaya artık yorum yapamazsınız",
+    "copyWords": "Yazdıklarınızı kopyala"
   },
   "property": {
     "title": "{{name}} yorumları"

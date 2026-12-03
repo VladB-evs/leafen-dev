@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 	"weak"
 
 	"github.com/reearth/ygo/crdt"
@@ -40,10 +41,27 @@ func (a *ygoRoomAuthorization) OnPeerUpdate(info ygowebsocket.PeerUpdateInfo, ap
 		// A room of no workspace known here takes no write.
 		return errYgoRoomUnknown
 	}
-	if ygoDLPRefuses(a.dlpPolicy(workspaceID), info.Doc, info.Update) {
-		return &ygowebsocket.PeerClose{Code: ygoDLPRefusedCloseCode, Reason: ygoDLPRefusedReason}
+	if line, refused := ygoDLPRefusedLine(a.dlpPolicy(workspaceID), info.Doc, info.Update); refused {
+		return &ygowebsocket.PeerClose{Code: ygoDLPRefusedCloseCode, Reason: ygoDLPRefusedCloseReason(line)}
 	}
 	return apply()
+}
+
+// ygoDLPRefusedCloseReason is the refusal's close reason: "dlp", then the
+// start of the line that holds the term (enterprise_dlp_refusal.go), for the
+// page to say where — as much as a close reason holds (123 bytes).
+func ygoDLPRefusedCloseReason(line string) string {
+	reason := ygoDLPRefusedReason
+	if line == "" {
+		return reason
+	}
+	reason += ":" + line
+	for len(reason) > 123 {
+		_, size := utf8.DecodeLastRuneInString(strings.TrimSuffix(reason, "…"))
+		reason = strings.TrimSuffix(reason, "…")
+		reason = reason[:len(reason)-size] + "…"
+	}
+	return reason
 }
 
 var errYgoRoomUnknown = errors.New("the room's workspace isn't known")
@@ -99,11 +117,18 @@ func (a *ygoRoomAuthorization) dlpPolicy(workspaceID string) organizationDLPCont
 // block's text. Only a term the write adds: a block that held one before the
 // policy blocked it still takes edits.
 func ygoDLPRefuses(check organizationDLPContentScanner, doc *crdt.Doc, update []byte) bool {
+	_, refused := ygoDLPRefusedLine(check, doc, update)
+	return refused
+}
+
+// ygoDLPRefusedLine is ygoDLPRefuses with the start of the line that holds
+// the term the write adds.
+func ygoDLPRefusedLine(check organizationDLPContentScanner, doc *crdt.Doc, update []byte) (string, bool) {
 	if !check.blocks() {
 		ygoDLPLetShadowGo(doc)
-		return false
+		return "", false
 	}
-	return ygoDLPShadowFor(doc).refuses(check, doc, update)
+	return ygoDLPShadowFor(doc).refused(check, doc, update)
 }
 
 // A room's shadow is a copy of its document that follows it: each change the
@@ -158,12 +183,18 @@ func (shadow *ygoDLPShadow) follow(update []byte) {
 }
 
 func (shadow *ygoDLPShadow) refuses(check organizationDLPContentScanner, room *crdt.Doc, update []byte) bool {
+	_, refused := shadow.refused(check, room, update)
+	return refused
+}
+
+// refused is refuses with the start of the line that holds the term.
+func (shadow *ygoDLPShadow) refused(check organizationDLPContentScanner, room *crdt.Doc, update []byte) (string, bool) {
 	shadow.mu.Lock()
 	defer shadow.mu.Unlock()
 	if shadow.doc == nil {
 		copied := crdt.New(crdt.WithTextRoots(ygoIsBlockTextRoot))
 		if err := crdt.ApplyUpdateV1(copied, crdt.EncodeStateAsUpdateV1(room, nil), nil); err != nil {
-			return false
+			return "", false
 		}
 		shadow.doc = copied
 	}
@@ -180,13 +211,17 @@ func (shadow *ygoDLPShadow) refuses(check organizationDLPContentScanner, room *c
 	// A write that doesn't apply is the room's to handle.
 	if err != nil {
 		shadow.doc = nil
-		return false
+		return "", false
 	}
 	for _, name := range changed {
-		if check.enforce(shadow.doc.GetText(name).ToString()) != nil && check.enforce(room.GetText(name).ToString()) == nil {
+		if refusal := check.enforce(shadow.doc.GetText(name).ToString()); refusal != nil && check.enforce(room.GetText(name).ToString()) == nil {
 			shadow.doc = nil
-			return true
+			var content *DLPContentRefusal
+			if errors.As(refusal, &content) {
+				return content.Line, true
+			}
+			return "", true
 		}
 	}
-	return false
+	return "", false
 }

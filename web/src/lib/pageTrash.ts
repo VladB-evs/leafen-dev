@@ -57,9 +57,10 @@ function pageWithin(page: Page, ancestorId: string, pageById: (id: string) => Pa
 /**
  * Where the reader goes when a page goes to the trash, as Notion's: from the
  * page itself or a page under it, to the page that holds it (seen
- * 2026-10-06), or, when none does, to the page they viewed before, outside
- * the trash (seen 2026-10-28) — home where there is none; from anywhere else,
- * nowhere — they stay.
+ * 2026-10-06), or, when none does, to the page they viewed before in its
+ * workspace, outside the trash (seen 2026-10-28; a page of another workspace
+ * viewed since is passed over, seen twice 2026-12-02) — its home where there
+ * is none; from anywhere else, nowhere — they stay.
  */
 export function routeAfterTrashing(
   trashed: Page,
@@ -75,7 +76,8 @@ export function routeAfterTrashing(
   }
   for (const id of opened) {
     const before = pageById(id);
-    if (before && !pageWithin(before, trashed.id, pageById) && !pageTrashRoot(before, pageById)) return pageHref(before.id);
+    if (before && before.workspaceId === trashed.workspaceId && !pageWithin(before, trashed.id, pageById) &&
+      !pageTrashRoot(before, pageById)) return pageHref(before.id);
   }
   return "/";
 }

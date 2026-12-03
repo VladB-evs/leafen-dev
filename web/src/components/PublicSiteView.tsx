@@ -22,6 +22,7 @@ import {
 } from "@/lib/usePublicContentDocument";
 import type { PublicContentPageSummary } from "@/publicContentWire.generated";
 import { foldNfcText } from "@/shared/database/natural-order.mjs";
+import { contentLanguageOf, contentWordsOf } from "@/lib/contentLanguage";
 import { Search, X } from "./icons";
 import { PublicContentPage } from "./page/PublicContentPage";
 import { PublicNotFound } from "./PublicNotFound";
@@ -53,7 +54,7 @@ export function PublicSiteView({
   onRootSiteNotFound?: () => void;
 }) {
   const pageNames = usePageNames();
-  const { t } = useTranslation(["publicSiteView", "common"]);
+  const { t, i18n } = useTranslation(["publicSiteView", "common"]);
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedPageId = searchParams.get("page") || undefined;
@@ -99,6 +100,9 @@ export function PublicSiteView({
   }, [searchExpanded]);
 
   const document = state.status === "ready" ? state.document : undefined;
+  // The pages' titles in the bar are in the page's language, the bar's own words in the visitor's (contentLanguage.ts).
+  const titlesLanguage = useMemo(() => page ? contentLanguageOf(contentWordsOf(page.page.title, page.graph), i18n.language ?? "") : "",
+    [i18n.language, page]) || undefined;
   const sourceRevision = document?.sourceRevision;
   const basePath = slug ? `/site/${encodeURIComponent(slug)}` : "/";
   // A page link in an embedded page stays embedded.
@@ -160,8 +164,9 @@ export function PublicSiteView({
       "publicContent.site",
     );
     return (
-      <div className={styles.error} role="alert">
-        <strong>{t("publicSiteView:unavailable")}</strong>
+      // The server not answering is no fault of the site: the page opens once the connection is back.
+      <div className={styles.error} role={state.failure.kind === "offline" ? "status" : "alert"}>
+        {state.failure.kind === "offline" ? null : <strong>{t("publicSiteView:unavailable")}</strong>}
         <p>{failure.message}</p>
         <div className={styles.errorActions}>
           <button type="button" onClick={reload}>{t("publicSiteView:tryAgain")}</button>
@@ -243,13 +248,13 @@ export function PublicSiteView({
             before the icons on the right. */}
         {site.showBreadcrumbs && page.page.id !== state.document.rootPageId ? (
           <div className={styles.crumbs} aria-label={t("publicSiteView:breadcrumbs")}>
-            <button type="button" onClick={() => openPage(state.document.rootPageId)}><span>{siteTitleShown}</span></button>
+            <button type="button" onClick={() => openPage(state.document.rootPageId)}><span lang={titlesLanguage}>{siteTitleShown}</span></button>
             <span aria-hidden="true">/</span>
-            <span>{activePageSummary ? shownTitle : null}</span>
+            <span lang={titlesLanguage}>{activePageSummary ? shownTitle : null}</span>
           </div>
         ) : (
           <button type="button" className={styles.identity} onClick={() => openPage(state.document.rootPageId)}>
-            <span>{page.page.id === state.document.rootPageId ? siteTitleShown : activePageSummary ? shownTitle : siteTitleShown}</span>
+            <span lang={titlesLanguage}>{page.page.id === state.document.rootPageId ? siteTitleShown : activePageSummary ? shownTitle : siteTitleShown}</span>
           </button>
         )}
         <nav className={styles.navigation} aria-label={t("publicSiteView:navigation")}>
@@ -260,7 +265,7 @@ export function PublicSiteView({
               data-active={candidate.id === page.page.id ? "true" : undefined}
               onClick={() => openPage(candidate.id)}
             >
-              <PageTitleText page={candidate} />
+              <span lang={titlesLanguage}><PageTitleText page={candidate} /></span>
             </button>
           ))}
         </nav>

@@ -41,6 +41,21 @@ function currentMermaidTheme(): "dark" | "neutral" {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "neutral";
 }
 
+/**
+ * A diagram's SVG as its page draws it in the light theme, for paper
+ * (printExportMermaid.ts); it throws where Mermaid can't draw the code.
+ */
+export async function mermaidSvgForPaper(source: string, id: string): Promise<string> {
+  assertMermaidSourceBound(source);
+  const mermaid = await ensureMermaid("neutral");
+  try {
+    return (await mermaid.render(id, `${MERMAID_LEAD}${source.trim()}`)).svg;
+  } finally {
+    document.getElementById(id)?.remove();
+    document.querySelector(`#d${id}`)?.remove();
+  }
+}
+
 export function MermaidPreview({ source, blockId, onBroken }: { source: string; blockId: string; onBroken?(broken: boolean): void }) {
   assertMermaidSourceBound(source);
   const [svg, setSvg] = useState<string | null>(null);

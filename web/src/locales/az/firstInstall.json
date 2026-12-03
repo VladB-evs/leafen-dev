@@ -10,7 +10,6 @@
   "connect": "Davam et",
   "scanCode": "QR kodu skan et",
   "scanUnavailable": "Burada kamera istifadə edilə bilməz. Əvəzində dəvət linkini və ya ünvanı yapışdırın.",
-  "invalidAddress": "Dəvət linki və ya Leafen ünvanı daxil edin",
   "notLeafen": "Bu ünvanda Leafen cavab vermir",
   "plainAddressRefused": "Burada Leafen yalnız təhlükəsiz ünvana (https://) qoşulur. Serverin https ünvanını daxil edin və ya onun ekranında göstərilən QR kodunu skan edin və ya dəvət linkini açın.",
   "choiceHead": "Necə başlamaq istəyirsiniz?",

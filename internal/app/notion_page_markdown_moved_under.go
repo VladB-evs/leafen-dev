@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -41,10 +42,34 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdown(
 	asWritten := request.BaseVersion == nil && request.BasePageCursor == nil && request.BaseGraphRevision == nil
 	for attempt := 1; ; attempt++ {
 		result, err := p.replacePageMarkdownAsRead(ctx, app, request)
+		if asWritten && attempt >= pageMarkdownMovedAttempts && pageMarkdownMovedUnder(err) {
+			return result, pageMarkdownKeptMoving{err}
+		}
 		if !asWritten || attempt >= pageMarkdownMovedAttempts || !pageMarkdownMovedUnder(err) || ctx.Err() != nil {
 			return result, err
 		}
 	}
+}
+
+// pageMarkdownKeptMoving is a change of a page's body as it is that lost to
+// another writer's change of the page on each of its plans: people are
+// changing the page right now. Its refusal says so, and to send it again in
+// a moment, rather than that the page changed since it was read, which its
+// agent had read just before (2026-12-03: an agent read the page again five
+// times and was told so each time).
+type pageMarkdownKeptMoving struct{ error }
+
+func (moving pageMarkdownKeptMoving) Unwrap() error { return moving.error }
+
+// mcpPageKeptMoving is the MCP's refusal of a change of the page's body as
+// it is that kept losing to other changes, or its cursor conflict as it was.
+func mcpPageKeptMoving(err error) error {
+	if !errors.As(err, &pageMarkdownKeptMoving{}) {
+		return errMCPCursorConflict
+	}
+	return fmt.Errorf("%w: the page kept changing while this change was planned on it, %d times over — someone "+
+		"is editing it now; nothing was changed. Send the same call again in a few seconds: it reads the page again then, "+
+		"with no need to fetch it first", errMCPCursorConflict, pageMarkdownMovedAttempts)
 }
 
 // pageMarkdownTurnHeld marks a change made inside a page's turn — a synced

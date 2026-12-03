@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Thành viên tổ chức phải sử dụng tên miền đã xác minh của tổ chức.",
     "workspaceUrlInUse": "URL không gian làm việc đó đã được sử dụng.",
     "mcpConnectionsFull": "Bạn đã đạt giới hạn kết nối trợ lý. Hãy ngắt kết nối một trợ lý không còn dùng trong Cài đặt → Tính năng → Trợ lý, rồi thử lại.",
+    "automationEmailOff": "Máy chủ này chưa gửi email nên không thể chạy bước email. Quản trị viên thiết lập email của máy chủ trong Cài đặt → Máy chủ → Gửi email, hoặc bỏ bước email đi; sau đó bật tự động hóa lên.",
     "mcpConnectionHttpsRequired": "Địa chỉ của máy chủ này không phải HTTPS nên trợ lý không thể kết nối. Hãy bật địa chỉ công khai, hoặc mở Leafen tại địa chỉ localhost của nó và kết nối ở đó.",
     "mcpConnectionCodesFull": "Có quá nhiều mã kết nối chưa được sử dụng. Mã sẽ hết hạn sau 10 phút, vì vậy hãy thử lại sau ít phút.",
     "invitationsFull": "Có quá nhiều lời mời đang chờ xử lý. Hãy hủy bớt một số trước.",
     "dlpPolicyBlocked": "Chính sách ngăn chặn mất dữ liệu của tổ chức bạn chặn thao tác này.",
+    "dlpTermInLine": "Chính sách phòng chống mất dữ liệu của tổ chức bạn chặn một cụm từ nhạy cảm trong dòng bắt đầu bằng “{{line}}”. Hãy bỏ cụm từ đó khỏi dòng ấy rồi thử lại, hoặc hỏi quản trị viên tổ chức xem chính sách chặn những cụm từ nào.",
+    "dlpRuleBlocks": "Chính sách phòng chống mất dữ liệu của tổ chức bạn chặn thao tác này: “{{rule}}”. Quản trị viên tổ chức có thể thay đổi chính sách này.",
+    "dlpTooMuchToCheck": "Chính sách phòng chống mất dữ liệu của tổ chức bạn không thể kiểm tra nhiều như vậy trong một lần nên đã chặn lại. Hãy thử chia thành các phần nhỏ hơn.",
     "organizationStorageLimitExceeded": "Tổ chức của bạn đã đạt giới hạn dung lượng lưu trữ nên không thể tải lên mục này. Hãy yêu cầu quản trị viên tổ chức tăng giới hạn hoặc dọn bớt tệp.",
     "appVersionRevoked": "Danh mục ứng dụng đã thu hồi phiên bản này nên phiên bản này không được cài đặt. Hãy tải lên phiên bản khác.",
     "appInTrash": "Ứng dụng này đang ở trong Thùng rác nên không được cập nhật. Hãy khôi phục ứng dụng từ danh sách ứng dụng rồi cập nhật.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Không gian làm việc được liên kết phải là một trong các không gian làm việc của tổ chức.",
     "samlRequiredPerson": "Tổ chức của người này chỉ cho phép đăng nhập một lần (SSO). Hãy báo họ đăng nhập bằng tài khoản công ty của họ.",
     "permissionDenied": "Quyền truy cập hiện tại của bạn không cho phép thay đổi này. Hãy yêu cầu người có quyền chỉnh sửa cấp quyền truy cập cho bạn.",
-    "notionMigrationMovedBefore": "Mục này đã được chuyển vào không gian làm việc này hoặc đang được chuyển, nên nhập mới sẽ tạo ra mỗi trang hai bản. Để chỉ mang về những gì đã thay đổi trong Notion, hãy nhấn “Nhập lại các thay đổi” ở lần chuyển trước."
+    "notionMigrationMovedBefore": "Mục này đã được chuyển vào không gian làm việc này hoặc đang được chuyển, nên nhập mới sẽ tạo ra mỗi trang hai bản. Để chỉ mang về những gì đã thay đổi trong Notion, hãy nhấn “Nhập lại các thay đổi” ở lần chuyển trước.",
+    "deviceSignInRestricted": "Tổ chức của bạn yêu cầu đăng nhập bằng email, mật khẩu và mã xác thực hai bước, không dùng mã thiết bị: hãy đăng nhập theo cách đó trên thiết bị mới."
   }
 }

@@ -42,7 +42,7 @@
     },
     "private": {
       "title": "A privát oldalak itt jelennek meg",
-      "body": "A Leafenben a privát oldal csak Öné, amíg meg nem osztja"
+      "body": "A Leafenben a privát oldal csak a tiéd, amíg meg nem osztod"
     },
     "createPage": "Új oldal létrehozása"
   },
@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Nincs csatlakozott csapattér",
   "noTeamspacesToJoin": "Nincs csatlakozható csapattér",
   "moreTeamspaceSettings": "Csatlakozás, tagok megtekintése vagy {{name}} duplikálása",
+  "moreClosedTeamspaceSettings": "Csatlakozási kérés, tagok megtekintése, {{name}} másolása",
   "editView": "Nézet szerkesztése",
   "hideSidebarSection": "Szakasz elrejtése az oldalsávban",
   "showSidebarSection": "Szakasz megjelenítése az oldalsávban",

@@ -6,6 +6,7 @@ import { ComposeIcon, FileBlank, Home, MailIcon, MenuIcon, TableIcon } from "@/i
 import { shortcutCompactLabel } from "@/lib/keyboardShortcuts";
 import { onDesktopWindowEvent } from "@/lib/desktopMenuCommands";
 import { inDesktopTab, retellDesktopSidebar } from "@/lib/desktopTabs";
+import { pressOutsidePage } from "@/lib/overlayLayer";
 import { SidebarActionMenu, type SidebarMenuRow } from "./SidebarActionMenu";
 import { styles } from "./sidebarStyles";
 import badge from "../CountBadge.module.css";
@@ -120,14 +121,16 @@ export function SidebarTopActions({
   useEffect(() => {
     if (inStrip) retellDesktopSidebar();
   }, [inStrip, inboxActive, inboxDisabled, newMenu.open, newMenu.shown, newMenu.asks, newChoices?.creating]);
-  const latest = useRef({ onOpenInbox, toggleNew: newMenu.toggle });
-  latest.current = { onOpenInbox, toggleNew: newMenu.toggle };
+  const latest = useRef({ onOpenInbox, toggleNew: newMenu.toggle, newOpen: newMenu.open });
+  latest.current = { onOpenInbox, toggleNew: newMenu.toggle, newOpen: newMenu.open };
   useEffect(() => {
     if (!inStrip) return undefined;
     return onDesktopWindowEvent("leafen:sidebar-head", (data) => {
       const asked = data as { action?: string; x?: number; y?: number } | null;
-      // A press on the strip is a pointer's, as when its own button is pressed.
+      // A press on the strip is a pointer's, as when its own button is pressed, and one outside the page: its other
+      // menus close as what it opens opens, "신규" closing its own (desktop/tab_strip_press.js).
       setInteractionModality("pointer");
+      if (asked?.action !== "new" || !latest.current.newOpen) pressOutsidePage();
       if (asked?.action === "inbox") latest.current.onOpenInbox();
       if (asked?.action !== "new") return;
       const button = newButton.current;

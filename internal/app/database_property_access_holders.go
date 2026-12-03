@@ -179,7 +179,9 @@ func addPropertyAccessTeamspaceHolders(app core.App, workspaceID, teamspaceID, p
 	if err != nil {
 		return err
 	}
-	if teamspaceOutsideRole(teamspace) == teamspacePageRoleFullAccess {
+	if outside, err := pageTeamspaceOutsideRole(app, workspaceID, teamspace, pageID); err != nil {
+		return err
+	} else if outside == teamspacePageRoleFullAccess {
 		list.add(DatabasePropertyAccessHolder{Kind: propertyAccessHolderWorkspace})
 	}
 	ownerRole, memberRole, err := pageTeamspaceGroupRoles(app, workspaceID, teamspace, pageID)
@@ -192,23 +194,26 @@ func addPropertyAccessTeamspaceHolders(app core.App, workspaceID, teamspaceID, p
 	// Its members with full access of their own, on a page that follows the
 	// teamspace's sharing, by name before its owners, as Notion's (seen
 	// 2026-12-01 in its Business trial: a member given full access over the
-	// members' edit was named, then "팀스페이스 소유자").
+	// members' edit was named, then "팀스페이스 소유자"): those with full
+	// access are read alone, however many have other roles of their own, and
+	// those past the names are counted, as the page's shares are.
 	if _, held, err := pageTeamspaceRoles(app, workspaceID, teamspaceID, pageID); err != nil {
 		return err
 	} else if !held && memberRole != teamspacePageRoleFullAccess {
-		people, err := loadTeamspaceRolePeople(context.Background(), app, workspaceID, teamspaceID, databasePropertyAccessHoldersMax+1)
+		people, err := loadTeamspaceRolePeople(context.Background(), app, workspaceID, teamspaceID,
+			teamspaceRolePeopleRead{Role: teamspacePageRoleFullAccess, Limit: databasePropertyAccessHoldersMax + 1})
 		if err != nil {
 			return err
 		}
 		for _, person := range people {
-			if person.PageRole != teamspacePageRoleFullAccess {
-				continue
-			}
 			holder := DatabasePropertyAccessHolder{Kind: propertyAccessHolderPerson, ID: person.PrincipalUser, Name: person.PrincipalLabel}
 			if person.PrincipalType == publicMutationPrincipalGroup {
 				holder = DatabasePropertyAccessHolder{Kind: propertyAccessHolderGroup, ID: person.PrincipalID, Name: person.PrincipalLabel}
 			}
 			list.add(holder)
+		}
+		if len(people) > 0 {
+			list.More += max(people[0].Total-len(people), 0)
 		}
 	}
 	if ownerRole == teamspacePageRoleFullAccess {

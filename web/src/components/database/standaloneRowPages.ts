@@ -3,6 +3,8 @@ import type { GraphProperty } from "@/contentGraph";
 import type { DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
 import type { PropertyValueSchemaReadOwner } from "@/lib/propertyValueReadModel";
 import type { Page } from "@/lib/types";
+import { galleryPresentationProperty } from "./galleryViewModel";
+import { formulaRelatedSources } from "./formulaRelatedSources";
 
 /**
  * The pages a row page opened at its own address reads its values with, as a
@@ -31,7 +33,8 @@ export function standaloneRowPages(snapshot: DatabaseRowPageSnapshot, row: Page 
  * What a value drawn as it is (PropValue: a locked page's, one its reader
  * only views, the layout builder's preview) asks of a row page read away from
  * its database, as a rollup's cell asks it where it is edited
- * (PropertyComputedCells): a rollup's databases with their rows and values; a
+ * (PropertyComputedCells): a rollup's databases with their rows and values,
+ * and a formula's whose pages it reads; a
  * relation's names come with the row's read. Without it a locked page's rollup read empty
  * where an open one's read its sum (2026-11-30, peeked over a page that holds
  * no view of its database, and opened at its own address).
@@ -45,6 +48,9 @@ export function useStandaloneSchemaReadOwner(properties: readonly GraphProperty[
       const target = relation?.config.relationDatabaseId ?? relation?.dataSourceId;
       return typeof target === "string" && target ? [target] : [];
     }));
+    // And those whose pages a formula reads, as a rollup's (formulaRelatedSources.ts).
+    const own = properties.map(galleryPresentationProperty);
+    for (const formula of own) if (formula.type === "formula") for (const id of formulaRelatedSources(formula, own)) rolledUp.add(id);
     return Object.freeze({
       request: (databaseIds: readonly (string | undefined)[]) => {
         if (databaseIds.some((id) => id && rolledUp.has(id))) load();

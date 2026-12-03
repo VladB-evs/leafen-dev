@@ -3,6 +3,7 @@ import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { announce } from "react-aria/private/live-announcer/LiveAnnouncer";
 import { keepDroppedFilesInApp } from "./lib/fileDropGuard";
+import { composePastedText } from "./lib/composedPastes";
 import { appStylesReady } from "./lib/appStyles";
 import { KeychainPromptNotice } from "@/components/loading/KeychainPromptNotice";
 import { ProductLoadingScreen } from "@/components/loading/ProductLoadingScreen";
@@ -27,6 +28,7 @@ import { watchStaleBuild } from "@/lib/staleBuild";
 import { watchOverflowTitles } from "@/lib/overflowTitles";
 import { watchIconTips } from "@/lib/iconTips";
 import { watchFieldRefusals } from "@/lib/fieldRefusals";
+import { fitEmojiToTheirBoxes } from "@/lib/emojiFit";
 import { watchPointerMoves } from "@/lib/pointerHover";
 import { watchTypingFade } from "@/lib/typingFade";
 import { startEachInputFresh } from "@/lib/inputUpdateCount";
@@ -38,7 +40,7 @@ import { settleViewportKeys } from "@/lib/iosViewport";
 import { watchSoftKeyboard } from "@/lib/softKeyboard";
 import { watchKeyboardDownEndsEditing } from "@/lib/keyboardDownEndsEditing";
 import { watchCommentBoxInSight } from "@/lib/commentBoxInSight";
-import { forgetRetiredGenerationValues } from "@/lib/browserStorage";
+import { forgetRetiredGenerationValues, takeCarriedDeviceValues } from "@/lib/browserStorage";
 import { absorbSwitcherAddress } from "@/lib/switcherLists";
 import { absorbRemoteSignOutAddress, takeRemoteSignOutRequest } from "@/lib/remoteSignOut";
 import { forwardOldPageAddress } from "@/lib/router";
@@ -47,6 +49,7 @@ import { applyContrast, followContrastChanges, getContrastPref } from "@/lib/con
 import { applyTheme, followThemeChanges, getThemePref } from "@/lib/theme";
 import { markScreenKind } from "@/lib/screenKind";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
+import { startPublicEntry } from "@/components/publicEntryScreens";
 import App from "./App";
 import "./app/typography.css";
 import "./app/globals.css";
@@ -67,6 +70,8 @@ import "./styles.css";
 import "./app/print.css";
 
 markQuickSearchWindow();
+// The device values a tab brought from the server's earlier address, before anything is drawn.
+takeCarriedDeviceValues();
 applyTheme(getThemePref());
 followThemeChanges();
 applyContrast(getContrastPref());
@@ -104,6 +109,8 @@ if (!rootElement) {
 }
 
 keepDroppedFilesInApp();
+// Text pasted in is read composed (composedPastes.ts).
+composePastedText();
 // React Aria's live announcer puts its box at the start of the body the first
 // time something is announced (a list opening on an iPhone), and a box put in
 // before the page restyles the whole page (overlayRoot.ts): made now, while
@@ -158,6 +165,8 @@ function boot() {
     // product came 0.2 s later from this device's copy (2026-11-29). Asked
     // after the words, it doesn't hold up the loading screen they draw.
     if (initialSession) void loadAuthenticatedSession().catch(() => undefined);
+    // Signed out, a public address's screen and its page's first read are asked for the same way (publicEntryScreens.ts).
+    else startPublicEntry(window.location.pathname);
   });
 }
 
@@ -243,6 +252,7 @@ watchStaleBuild();
 watchOverflowTitles();
 watchIconTips();
 watchFieldRefusals();
+fitEmojiToTheirBoxes();
 watchPointerMoves();
 watchTypingFade();
 watchFocusThroughWaits();

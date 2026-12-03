@@ -1,16 +1,19 @@
 import { useCallback, type PointerEvent, type RefObject } from "react";
+import { isManagedFileBlock, type GraphBlock } from "@/contentGraph";
 import { CommentAddIcon } from "@/icons/leafen";
 import { readsRightToLeft } from "@/lib/readingDirection";
 import { blockItemText } from "./blockItemLabels";
+import { useWordlessBlock } from "./blockOwnComment";
 import { useHandlesDrawn } from "./drawnHandles";
+import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import styles from "./editorStyles.generated.module.css";
 
 /**
  * The blocks whose line offers "💬+" at its end, as Notion's (seen
  * 2026-11-12 at 1440 and 1024): a line of text of any kind, a heading, a
  * list item, a to-do, a toggle, a quote, a callout and code, held in another
- * block too. A simple table, a divider and an equation offer none, nor does
- * a block in a column.
+ * block too, once it holds a word (BlockCommentAdd). A simple table, a
+ * divider and an equation offer none, nor does a block in a column.
  */
 const OFFERS_COMMENT_ADD = new Set([
   "paragraph", "heading_1", "heading_2", "heading_3", "heading_4",
@@ -18,8 +21,21 @@ const OFFERS_COMMENT_ADD = new Set([
   "bulleted_list_item", "numbered_list_item", "to_do", "toggle", "quote", "callout", "code",
 ]);
 
-export function offersCommentAdd(type: string) {
-  return OFFERS_COMMENT_ADD.has(type);
+/**
+ * Whether a block's line offers "💬+": a line of text's kinds above, a file's
+ * row holding a file, uploaded or linked, and an uploaded audio's player, as
+ * Notion's (seen 2026-12-03 in Chrome at 1440, two tabs each for whoever may
+ * edit and whoever may only comment: by the row's end, level with its
+ * handles). An empty file or audio block offers none, nor does a linked
+ * audio, which Notion draws through its link (a reachable one too), nor a
+ * bookmark, a page, a link to one, contents or a breadcrumb.
+ */
+export function offersCommentAdd(block: GraphBlock) {
+  if (OFFERS_COMMENT_ADD.has(block.type)) return true;
+  if (block.type === "audio") return isManagedFileBlock(block);
+  if (block.type !== "file") return false;
+  return isManagedFileBlock(block)
+    || (block.content.source === "external" && typeof block.content.url === "string" && block.content.url.trim() !== "");
 }
 
 /**
@@ -137,13 +153,17 @@ export function placeBlockMarks(marks: HTMLElement | null) {
  * Drawn while its row draws its handles (drawnHandles), out of the Tab
  * order as Notion's.
  */
-export function BlockCommentAdd({ row, onComment }: { row: RefObject<HTMLElement | null>; onComment: () => void }) {
+export function BlockCommentAdd({ row, adapter, block, onComment }: {
+  row: RefObject<HTMLElement | null>; adapter: NativeEditorGraphAdapter; block: GraphBlock; onComment: () => void;
+}) {
   const drawn = useHandlesDrawn(row);
+  // A line with no words of its own offers none, kept up as they are typed (wordlessBlock).
+  const wordless = useWordlessBlock(adapter, block, drawn);
   // Drawn with the pointer already at the row's end, it takes its place then.
   const place = useCallback((add: HTMLElement | null) => {
     if (add && row.current?.dataset.pointerEnd === "true") placeCommentAdd(row.current);
   }, [row]);
-  if (!drawn) return null;
+  if (!drawn || wordless) return null;
   return (
     <span ref={place} className={styles.blockCommentAdd} contentEditable={false}>
       <button type="button" tabIndex={-1} className={styles.blockCommentAddButton} aria-label={blockItemText("comments.add")}

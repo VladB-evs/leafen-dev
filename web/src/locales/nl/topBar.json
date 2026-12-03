@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} toevoegen aan favorieten",
   "canComment": "Kan opmerkingen plaatsen",
   "canEdit": "Kan bewerken",
   "canView": "Kan weergeven",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Offline gebruik uitgeschakeld.",
   "openSidebar": "Zijbalk openen",
   "moreActions": "Meer acties voor {{pageTitle}}",
-  "openComments_one": "{{count}} opmerking voor {{pageTitle}} openen",
-  "openComments_other": "{{count}} opmerkingen voor {{pageTitle}} openen",
-  "organizationPeople": "Personen in de organisatie",
   "publish": "Publiceren",
-  "removeFavorite": "{{pageTitle}} uit favorieten verwijderen",
   "removeAccess": "Verwijderen",
   "share": "Delen",
   "shareDialog": "{{pageTitle}} delen",
-  "sharePage": "{{pageTitle}} delen",
   "member": "Lid",
   "toast": {
     "couldntCopyLink": "Kan de link niet kopiëren",
     "couldntUpdateFavorites": "Kan Favorieten niet bijwerken",
-    "removedFromAccessList": "Verwijderd uit toegangslijst",
     "sharedWith": "Gedeeld met {{name}}",
     "inviteSentTo": "Uitnodiging verzonden naar {{name}}",
     "sharedWithMore_one": "Gedeeld met {{name}} en {{count}} ander persoon",
@@ -117,6 +110,10 @@
     "view": "Website weergeven",
     "settings": "Website-instellingen"
   },
+  "siteReach": {
+    "loopback": "Alleen de computer waarop Leafen draait, opent deze server, dus niemand anders kan hem nog zien.",
+    "home": "Alleen het eigen netwerk opent deze server, dus niemand buiten dat netwerk kan hem nog zien."
+  },
   "webLinkBanner": {
     "text": "Gedeeld op het web: iedereen met de link kan deze pagina bekijken.",
     "editorsTip": "Namen van bewerkers kunnen zichtbaar zijn voor iedereen die deze pagina kan bekijken."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Eigenaren van {{name}}",
   "anyoneOnWeb": "Iedereen op het web die de link heeft",
   "generalAccessMenu": "Algemene toegang wijzigen",
+  "generalOffTeamspace": "{{name}} is een open teamspace, dus iedereen in de workspace opent deze pagina. De instellingen van de teamspace kunnen dat wijzigen.",
+  "generalOffPeople": "De regel van de database Personen laat elk workspace-lid dit lezen. Hier kan dat niet worden uitgeschakeld.",
+  "generalOffAbove": "Een bovenliggende pagina is geopend voor iedereen in de workspace, dus hier kan dat niet worden uitgeschakeld.",
+  "generalOffWorkspace": "Gasten kunnen niet met iedereen in de workspace delen.",
+  "generalOffWeb": "Delen op het web is uitgeschakeld in de beveiligingsinstellingen.",
   "teamspaceMembers": "Leden van {{name}}",
   "teamspacePeople_one": "Teamspace · {{count}} persoon",
   "teamspacePeople_other": "Teamspace · {{count}} personen",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Instellingen en leden van teamruimte...",
   "teamspaceJoin": "Deelnemen",
   "teamspaceRequest": "Aanvragen",
+  "teamspaceRequested": "Aangevraagd",
   "ownerAccessVia": "via <b>Eigenaren van {{name}}</b>",
+  "ownerKeepsFullAccess": "Jij hebt als enige volledige toegang tot deze pagina. Geef iemand anders volledige toegang voordat je je eigen toegang verlaagt of verwijdert.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Je eigen toegang tot deze pagina verlagen?",
+  "lowerOwnAccess": "Verlagen",
+  "removeOwnAccessTitle": "Je eigen toegang tot deze pagina verwijderen?",
+  "removeOwnAccess": "Verwijderen",
+  "everyoneAccessVia": "via <b>Iedereen in {{name}}</b>",
+  "teamspaceAccessVia": "via <b>teamspace {{name}}</b>",
   "personAccess": "Gebruikerstoegang",
   "unlinkConfirmTitle": "Toegang wijzigen en het delen van de bovenliggende pagina loslaten?",
   "unlinkConfirmDetail": "Deze pagina volgt de deelinstellingen van de bovenliggende pagina niet meer en behoudt de eigen instellingen. Een beheerder kan de instellingen van de bovenliggende pagina later nog herstellen.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Niet gedeeld met",
   "alreadyShared": "Al gedeeld met",
   "inviteTypeEmail": "Blijf een e-mail typen om uit te nodigen",
+  "inviteNoAddress": "Iemand zonder e-mailadres",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "'{{name}}' is geen geldig e-mailadres",
   "inviteInvalidEmails_one": "Ongeldige e-mailadressen: “{{name}}” en {{count}} andere",
@@ -294,7 +306,7 @@
   "rowTipView": "{{name}} kan deze pagina weergeven",
   "rowTipHasAccess": "{{name}} heeft toegang tot deze pagina",
   "rowTipInherited": "Deze toegang komt van <page>{{title}}</page>. Als je die wijzigt, worden de machtigingen van deze pagina beperkt.",
-  "rowTipTeamspacePeople": "Mensen in de teamruimte <page>{{title}}</page>",
+  "rowTipTeamspacePeople": "Mensen in de teamspace <page>{{title}}</page>",
   "rowTipTeamspaceOwners": "Elke eigenaar van <page>{{title}}</page> krijgt deze rol",
   "rowTipTeamspaceMembers": "Elke eigenaar en elk lid van <page>{{title}}</page> krijgt deze rol",
   "rowTipGroup_one": "{{count}} persoon heeft toegang via de bovenliggende pagina <page>{{title}}</page>",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Terug",
-  "goForward": "Vooruit"
+  "goForward": "Vooruit",
+  "linkedClosed": {
+    "title": "Sommige gekoppelde pagina's worden niet weergegeven",
+    "body": "{{names}} heeft geen toegang tot sommige pagina's of databases waarnaar deze pagina linkt. De pagina is al gedeeld. Als je toegang verleent, kunnen alle genodigden de onderstaande items lezen.",
+    "listHead": "Je kunt leestoegang geven tot",
+    "allow": "Leestoegang geven",
+    "ok": "OK",
+    "refused": "Sommige items konden niet voor hen worden geopend."
+  },
+  "shareOffline": {
+    "title": "Geen verbinding met de server",
+    "body": "Zodra je weer verbinding hebt, kun je delen en publiceren wijzigen."
+  }
 }

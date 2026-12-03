@@ -290,6 +290,7 @@
       "pageEdit": "<name>{{name}}</name> upravil(a) stránku <page>{{title}}</page>",
       "wikiExpired": "Overenie wiki vypršalo pre <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> odoslal(a) správu",
+      "automationPaused": "Automatizácia <name>{{title}}</name> sa po chybe zastavila",
       "agentReconnect": "Verejná adresa Leafenu sa zmenila na <page>{{title}}</page>: znova pripojte svojich agentov",
       "quickAddressChanged": "Dočasná verejná adresa Leafenu sa zmenila na <page>{{title}}</page>: čo bolo otvorené alebo odoslané na starej adrese, už naň nevedie",
       "addressMoveSoon": "Stará verejná adresa Leafenu onedlho prestane presmerúvať: prepojenia, ktoré ju ešte používajú, presuňte do <page>{{title}}</page>",

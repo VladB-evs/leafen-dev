@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Muokkaa kommenttia",
     "cancel": "Peruuta kommentin muokkaus",
-    "save": "Päivitä kommentti"
+    "save": "Päivitä kommentti",
+    "discardConfirm": "Hylätäänkö tämän kommentin muutokset?",
+    "discard": "Hylkää"
   },
   "delete": {
     "commentConfirm": "Poistetaanko tämä kommentti?"
@@ -94,10 +96,7 @@
     "underline": "Alleviivaus: ”{{text}}”",
     "strikethrough": "Yliviivaus: ”{{text}}”",
     "code": "Koodi: ”{{text}}”",
-    "format": "Muoto: ”{{text}}”",
-    "accepted": "Hyväksytty",
-    "rejected": "Hylätty",
-    "withdrawn": "Peruutettu"
+    "format": "Muoto: ”{{text}}”"
   },
   "errors": {
     "notAllowed": "Et voi tehdä tätä muutosta keskusteluun.",
@@ -170,6 +169,7 @@
     "limit_other": "Kommenttiin voi liittää enintään {{count}} tiedostoa",
     "limitOk": "OK",
     "file": "Tiedosto",
+    "image": "Kuva",
     "delete": "Poista",
     "viewOriginal": "Näytä alkuperäinen",
     "downloadItem": "Lataa",
@@ -182,6 +182,7 @@
     "label": "Keskustelut sivun vieressä",
     "open": "Avaa {{author}}:n keskustelu",
     "more": "Näytä lisää",
+    "unfold": "Laajenna",
     "moreReplies_one": "Näytä {{count}} vastaus",
     "moreReplies_other": "Näytä {{count}} vastausta"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Viimeisteletkö kommenttiluonnoksen?",
     "unfinishedDetail": "Uusi kommentti korvaa kirjoittamasi luonnoksen, joka poistetaan.",
-    "back": "Takaisin luonnokseen"
+    "back": "Takaisin luonnokseen",
+    "commentingEnded": "Et voi enää kommentoida tätä sivua.",
+    "copyWords": "Kopioi kirjoittamasi"
   },
   "property": {
     "title": "Kommentit: {{name}}"

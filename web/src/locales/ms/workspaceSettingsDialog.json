@@ -94,6 +94,22 @@
   "auditInstanceUserSessionRevoke": "Pengguna log keluar pada satu peranti",
   "auditLoginAttempt": "Percubaan log masuk",
   "auditSettingsUpdate": "Perubahan tetapan",
+  "auditSwitcherListsUpdate": "Senarai akaun pelayan lain dihidupkan atau dimatikan",
+  "auditStandbyTakeover": "Pelayan siap sedia mengambil alih sebagai pelayan utama",
+  "auditAdministratorAgentConnection": "Ejen disambungkan dengan hak pentadbir",
+  "auditAdministratorChange": "Perubahan pelayan",
+  "auditChangeOutsideAccess": "Akses luar diubah",
+  "auditChangeApps": "Dasar aplikasi atau aplikasi diubah",
+  "auditChangeReplication": "Replikasi berterusan diubah",
+  "auditChangeStandbyCode": "Kod sambungan pelayan siap sedia dibuat",
+  "auditChangeStandbyPaired": "Pelayan siap sedia ditambah",
+  "auditChangeStandbyUnpaired": "Pelayan siap sedia dibuang",
+  "auditChangeStandbyAuto": "Pengambilalihan automatik diubah",
+  "auditChangeStandbyTakeoverByHand": "Pelayan siap sedia dijadikan utama secara manual",
+  "auditChangeBackupRun": "Sandaran dijalankan secara manual",
+  "auditChangeBackupProtection": "Perlindungan sandaran diubah",
+  "auditChangeRestore": "Dipulihkan daripada sandaran",
+  "auditChangeWorkspaceContent": "Kandungan ruang kerja diubah oleh pentadbir",
   "auditSignupPolicyRef": "Dasar pendaftaran {{policy}}",
   "changePassphrase": "Tukar frasa laluan",
   "changePasswordButton": "Tukar kata laluan",
@@ -166,6 +182,7 @@
   "errLoadAuditLog": "Tidak dapat memuatkan log audit",
   "errLoadMembers": "Tidak dapat memuatkan ahli",
   "errLoadOrganization": "Tidak dapat memuatkan organisasi",
+  "errChangeOrganization": "Tidak dapat mengubah tetapan organisasi",
   "errLoadStorageReport": "Tidak dapat memuatkan laporan storan",
   "errLoadWorkspaces": "Tidak dapat memuatkan ruang kerja",
   "errRevokeMcpConnection": "Tidak dapat menarik balik sambungan MCP",
@@ -213,7 +230,7 @@
   "manageRecoveryTitle": "Urus kod pemulihan",
   "manualKeyLabel": "Kunci kemasukan manual",
   "manualTokenCreated": "Kunci telah dicipta. Anda boleh melihatnya semula dalam Alat pembangun → Token MCP.",
-  "manualTokensDesc": "Kunci yang dibuat secara manual, setiap satu token MCP: untuk program tanpa OAuth, atau untuk mengehadkan ejen kepada satu ruang kerja dan alat serta halaman yang dipilih pada halamannya.",
+  "manualTokensDesc": "Kunci yang dibuat secara manual, setiap satunya ialah token MCP: untuk program tanpa OAuth, atau untuk mengehadkan ejen kepada satu ruang kerja serta alat dan halaman yang dipilih pada halamannya. Kunci yang anda buat disenaraikan dalam Ejen disambungkan di atas; “Buka halamannya” dalam menu “…”nya membawa ke sana.",
   "manualTokensTitle": "Kunci buatan anda",
   "mcpServerUrlDesc": "Tambah alamat ini pada klien MCP seperti ChatGPT, Claude dan Cursor. Klien yang membuka log masuk standard (OAuth) sendiri akan meminta log masuk Leafen dan persetujuan anda dalam pelayar.",
   "mcpServerUrlTitle": "URL pelayan MCP",
@@ -292,6 +309,11 @@
   "orgSecurityAdminRequired": "Hanya pemilik organisasi atau pentadbir IT boleh mengubah tetapan ini.",
   "orgUsageTitle": "Penggunaan organisasi",
   "organizationAdminTitle": "Pentadbir organisasi",
+  "organizationNameField": "Nama organisasi",
+  "organizationNameHint": "Nama yang dibaca oleh ahli, aplikasi dan log audit organisasi. Pada mulanya, ia ialah nama pemiliknya.",
+  "organizationNameOwnerOnly": "Hanya pemilik organisasi boleh mengubah namanya.",
+  "organizationNameLeave": "Simpan nama organisasi yang anda taip?",
+  "organizationYourRole": "Peranan anda",
   "organizationFallback": "Organisasi",
   "ownerTransferFailed": "Tidak dapat memindahkan pemilik ruang kerja",
   "passphraseChangedNotice": "Frasa laluan kunci setempat ditukar",
@@ -349,6 +371,9 @@
   "searchPeoplePlaceholder": "Taip untuk mencari…",
   "searchWorkspacesPlaceholder": "Cari ruang kerja",
   "serverAuditTitle": "Log audit pelayan",
+  "serverAuditOrganizationPointer": "Perubahan ahli dan pemilikan ruang kerja ada dalam log audit organisasi",
+  "serverAuditOrganizationReaders": "Pemilik organisasi dan pentadbir pematuhannya membacanya, dan pemilik setiap ruang kerja membaca rekod ruang kerja itu di sana.",
+  "serverAuditOrganizationOpen": "Buka log audit organisasi",
   "serverWorkspacesTitle": "Ruang kerja pelayan",
   "serverWorkspacesSubtitle": "Setiap ruang kerja pada pelayan ini.",
   "setupInProgress": "Sedang disediakan",
@@ -443,7 +468,7 @@
   "enterpriseContentMode": "Semakan istilah sensitif",
   "enterpriseBlock": "Sekat penyimpanan padanan",
   "enterpriseSensitiveTerms": "Istilah sensitif",
-  "enterpriseSensitiveTermsHelp": "Satu setiap baris",
+  "enterpriseSensitiveTermsHelp": "Satu pada setiap baris. Setiap satu dicari seperti yang ditulis, tanpa mengira huruf besar atau kecil; corak seperti regex tidak dibaca.",
   "enterprise_blockPublicSharing": "Sekat perkongsian web awam",
   "enterprise_blockExternalSharing": "Sekat perkongsian luaran",
   "enterprise_blockFileDownloads": "Sekat muat turun fail",
@@ -464,6 +489,8 @@
   "enterpriseCustodianIds": "Kustodian (pilihan)",
   "enterpriseExportDiscovery": "Cipta eksport bukti",
   "enterpriseDiscoveryExported_other": "{{count}} item penemuan dieksport",
+  "enterpriseDiscoveryVersions": "Kandungan teks terdahulu setiap halaman daripada sejarah versinya turut disertakan, bersama bila dan oleh siapa.",
+  "enterpriseDiscoveryEmpty": "Tiada apa-apa yang sepadan dengan carian, jadi tiada fail disimpan.",
   "enterpriseLegalTitle": "Tahanan undang-undang",
   "enterpriseHoldStatusReleased": "Dilepaskan",
   "enterpriseHoldScopeOtherWorkspace": "Satu ruang kerja",
@@ -478,6 +505,7 @@
   "enterprisePages": "Halaman dipilih",
   "enterpriseScopeSearch": "Cari mengikut nama",
   "enterpriseScopeNone": "Tiada hasil",
+  "enterpriseScopePagesElsewhere": "Halaman organisasi ini dipaparkan di sini semasa salah satu ruang kerjanya dibuka.",
   "enterpriseScopePeopleLoadFailed": "Tidak dapat memuatkan orang",
   "enterpriseScopeRemove": "Buang {{name}}",
   "enterpriseCreateHold": "Cipta tahanan undang-undang",
@@ -572,9 +600,12 @@
     "outHelp": "Di pelayan penerima, buat ruang kerja baharu dan mulakannya dengan “Alih dari pelayan lain” untuk mendapatkan kod, kemudian tampal kod itu di sini. Pelayan itu perlu versi ini atau lebih baharu.",
     "codeLabel": "Kod dari pelayan lain",
     "check": "Semak kod",
-    "pairsHelp": "Padankan setiap orang di sini dengan akaun pada {{address}}. Tulisan dan komen mereka kemudian akan dibawa ke akaun itu. Sesiapa yang tidak dipadankan akan kekal sebagai nama sahaja dan boleh dipadankan kemudian dalam Tetapan → Orang → Orang diimport.",
+    "pairsHelp": "Padankan setiap orang di sini dengan akaun pada {{address}}. Tulisan, komen dan halaman peribadi mereka kemudian dipindahkan ke akaun itu. Sesiapa yang tidak dipadankan kekal sebagai nama, dan boleh dipadankan kemudian dalam Tetapan → Orang → Orang diimport.",
     "notPaired": "Tiada padanan",
-    "stays": "Sejak alihan bermula, tiada sesiapa boleh mengubah ruang kerja ini di sini. Halaman yang hanya boleh dibaca oleh orang lain kekal di sini.",
+    "stays": "Sejak permulaan pemindahan, tiada siapa boleh mengubah ruang kerja ini di sini.",
+    "goPages_other": "{{pages}} halaman peribadi yang anda tidak boleh buka dipindahkan ke akaun orang masing-masing di pelayan baharu: {{people}}.",
+    "staysPages_other": "{{pages}} halaman peribadi orang yang tidak dipadankan kekal di sini, di mana mereka masih boleh membukanya: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Alih ruang kerja",
     "cancel": "Batal",
     "failed": "Alihan terhenti, dan ruang kerja ini menerima perubahan semula seperti sebelumnya. Untuk mencuba lagi, tampal kod yang sama sekali lagi. Jika kod itu tidak diterima, buat kod baharu di pelayan lain.",
@@ -585,7 +616,7 @@
       "bring-in": "{{address}} sedang mengimportnya…"
     },
     "moved": "Ruang kerja ini telah dialihkan ke {{address}}. Ia tidak lagi menerima perubahan di sini.",
-    "pagesLeft": "Halaman yang hanya boleh dibaca oleh orang lain tidak dialihkan dan kekal di sini.",
+    "pagesLeft": "Halaman peribadi orang yang tidak dipadankan tidak dipindahkan dan kekal di sini.",
     "notCarried": "Orang yang dipadankan dengan akaun di sana mengekalkan keahlian dan perkongsian halaman mereka. Yang lain disenaraikan di sana untuk dijemput, dan pautan awam serta laman tiba dalam keadaan dimatikan, untuk dihidupkan semula di alamat baharu.",
     "movedPeopleTitle_other": "{{count}} orang tidak dipadankan dengan akaun di sini",
     "movedPeopleHelp": "Mereka bekerja dalam ruang kerja ini di pelayan lama. Jemput mereka bekerja bersama semula, kemudian kongsi semula halaman yang pernah dikongsi dengan mereka.",
@@ -714,7 +745,7 @@
   "connectionsEmpty": "Belum ada sambungan",
   "connectionAddedBy": "Ditambah oleh {{name}} pada {{date}}",
   "connectionUnknownPerson": "Tidak diketahui",
-  "connectionAllPages": "Semua halaman",
+  "connectionNoPages": "Tiada akses halaman",
   "connectionSomePages_other": "{{count}} halaman",
   "connectionInstalled": "Dipasang",
   "connectionDisconnect": "Putuskan sambungan",
@@ -1029,8 +1060,8 @@
   "passkeyNear": "Anda boleh menambah satu lagi kunci laluan (sehingga {{limit}}).",
   "passkeyUnavailable": "Kunci laluan hanya berfungsi pada alamat https.",
   "passkeyUnavailableNoAddress": "Pelayan ini belum mempunyai alamat sendiri, jadi ia tidak boleh menyimpan paskeys. Paskeys berfungsi setelah ia mempunyai alamat tetap.",
-  "passkeyUnavailableTemporaryAddress": "Alamat ini berubah setiap kali Leafen dimulakan semula, jadi ia tidak boleh menyimpan paskeys. Paskeys berfungsi setelah pelayan mempunyai alamat tetap.",
-  "passkeyUnavailableIPAddress": "Alamat pelayan ini ialah nombor seperti 127.0.0.1, yang tidak boleh menyimpan paskeys. Paskeys berfungsi pada alamat bernama: localhost atau alamat https.",
+  "passkeyUnavailableTemporaryAddress": "Alamat awam pelayan ini ialah alamat sementara yang berubah setiap kali Leafen dimulakan semula, jadi ia tidak boleh menyimpan passkey. Passkey berfungsi setelah pelayan mempunyai alamat tetap.",
+  "passkeyUnavailableIPAddress": "Alamat awam pelayan ini ialah nombor seperti 127.0.0.1, yang tidak boleh menyimpan passkey. Passkey berfungsi apabila alamat awamnya ialah alamat bernama: localhost atau alamat https.",
   "passkeySSO": "Organisasi anda memerlukan SSO. Log masuk dengan SSO.",
   "passkeyDeviceUnsupported": "Buka alamat awam selamat pelayan dalam pelayar yang menyokong kunci laluan.",
   "continueWithPasskey": "Teruskan dengan kunci laluan",
@@ -1080,6 +1111,12 @@
   "sharingSecuritySaveFailed": "Tidak dapat menyimpan tetapan keselamatan perkongsian",
   "auditConnectionRequest": "Perubahan melalui {{connection}}",
   "auditKeyRequest": "Perubahan melalui kunci",
+  "auditThrough": "{{person}} melalui {{connection}}",
+  "auditFormAudience": {
+    "none": "Ditutup",
+    "workspace": "Ahli ruang kerja yang mempunyai pautan",
+    "web": "Sesiapa yang mempunyai pautan"
+  },
   "auditCallTarget": {
     "page": "Halaman",
     "block": "Blok",
@@ -1372,6 +1409,7 @@
   "cancelInvitation": "Batalkan jemputan",
   "invitationCancelFailed": "Tidak dapat membatalkan jemputan",
   "auditUnknownPerson": "Orang tidak dikenali",
+  "auditShareEveryone": "Semua orang di {{workspace}}",
   "auditRoles": {
     "view": "Boleh lihat",
     "comment": "Boleh komen",
@@ -1405,6 +1443,7 @@
       "saml_signin": "Akaun syarikat",
       "passkey_signin": "Kunci laluan",
       "device_code": "Kod log masuk",
+      "agent_sign_in": "Diluluskan oleh ejen",
       "invitation_join": "Sertai melalui jemputan",
       "setup": "Persediaan pelayan",
       "other": "Cara lain"
@@ -1419,7 +1458,8 @@
     },
     "reason": "Sebab: {{reason}}",
     "masked": "Sesuatu yang anda tidak boleh buka",
-    "by": "Oleh {{name}}"
+    "by": "Oleh {{name}}",
+    "administratorCodeAsked": "Halaman log masuk pada rangkaian pelayan telah meminta kod sekali guna pentadbir."
   },
   "signInHistory": {
     "title": "Sejarah log masuk",
@@ -1439,6 +1479,7 @@
   "auditExportFailedRange": "Julat eksport tidak sah. Semak tarikh dan penapis, kemudian eksport semula.",
   "auditExportNotSaved": "Tidak dapat menyimpan fail log audit pada peranti ini. Eksport semula.",
   "auditLoadFailed": "Tidak dapat memuatkan log audit",
+  "auditWorkspaceScope": "Rekod ruang kerja ini sahaja. Pemilik organisasi dan pentadbir pematuhannya membaca selebihnya log audit organisasi.",
   "auditLoading": "Memuatkan…",
   "auditMore": "Lagi",
   "auditScopedView": "Orang yang mempunyai akses penuh kepada ruang pasukan atau halaman mungkin melihat, dalam sejarah seseorang, apa yang dilakukan oleh orang itu di sana.",
@@ -1487,7 +1528,8 @@
       "member_role": "Peranan ahli dikemas kini",
       "owner_transfer": "Pemilikan dipindahkan",
       "admin_role_add": "Peranan admin diberikan",
-      "admin_role_remove": "Peranan admin dikeluarkan"
+      "admin_role_remove": "Peranan admin dikeluarkan",
+      "rename": "Organisasi dinamakan semula"
     },
     "organization": {
       "guest_mfa": {
@@ -1593,7 +1635,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Pemilikan ruang kerja dipindahkan"
+      "transfer": "Pemilikan ruang kerja dipindahkan",
+      "add": "Pemilik ruang kerja ditambah",
+      "remove": "Pemilik ruang kerja dijadikan ahli"
     },
     "workspace_guest": {
       "remove": "Tetamu dikeluarkan"
@@ -1773,7 +1817,11 @@
         "record": "Kerja sembang ejen direkodkan"
       },
       "command": "Ejen menjalankan arahan",
-      "approval": "Kelulusan ejen dijawab"
+      "approval": "Kelulusan ejen dijawab",
+      "connection": {
+        "request_allowed": "Sambungan ejen dibenarkan",
+        "request_declined": "Sambungan ejen ditolak"
+      }
     },
     "database": {
       "page_rule": {
@@ -1783,6 +1831,9 @@
       },
       "property": {
         "access_changed": "Akses sifat diubah"
+      },
+      "form": {
+        "audience_changed": "Akses borang diubah"
       }
     },
     "agent_policy": {
@@ -1870,8 +1921,10 @@
   "nameInviteDaysLeft_other": "{{count}} hari lagi",
   "nameInviteFailed": "Tidak dapat memproses jemputan mengikut nama",
   "signInPolicyTitle": "Log masuk",
-  "signInPolicyDescription": "Ahli log masuk dengan peranti berdaftar mereka dan menambah lagi dengan kod QR atau kod. Jika anda menghendaki kata laluan dan pengesahan 2 langkah sebaliknya, peranti yang ditambah dengan kod akan dilog keluar; pemilik dan tetamu tidak terjejas. Untuk log masuk tunggal sahaja, hendakinya di bawah SAML SSO.",
+  "signInPolicyDescription": "Ahli log masuk dengan peranti berdaftar mereka dan menambah peranti lain dengan kod QR atau kod. Jika anda memerlukan kata laluan dan pengesahan 2 langkah sebagai gantinya, tiada sesiapa dilog keluar: ahli yang menggunakan peranti yang ditambah dengan kod, atau yang tidak mempunyai pengesahan 2 langkah, menyediakan perkara yang belum ada sebelum meneruskan. Pemilik dan tetamu tidak terjejas. Untuk log masuk tunggal sahaja, wajibkannya di bawah SAML SSO.",
   "signInPolicyPasswordTwoStep": "Perlukan kata laluan dan pengesahan 2 langkah",
+  "signInPolicyMembersAhead_other": "Jika dihidupkan, {{count}} ahli akan menyediakan kata laluan atau pengesahan 2 langkah pada kali seterusnya mereka menggunakan Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} ahli masih perlu menyediakan kata laluan atau pengesahan 2 langkah pada kali seterusnya mereka menggunakan Leafen.",
   "signInPolicyFailed": "Tidak dapat memproses tetapan log masuk",
   "agents": {
     "meta": "Sambungkan ejen AI seperti Claude Code dan Codex ke Leafen supaya mereka boleh membaca kerja anda di sini dan menyimpan perkara penting.",
@@ -1913,7 +1966,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (di luar rangkaian Docker; alamat sebenar disembunyikan)",
       "placeUnknown": "alamat tidak diketahui",
-      "effect": "Ia berfungsi sebagai anda dan boleh melakukan semua yang anda boleh lakukan dalam Leafen, di semua ruang kerja anda. Ia kekal bersambung sehingga anda memutuskan sambungannya dalam “{{screen}}” Leafen.",
+      "effect": "Ia berfungsi sebagai anda dan boleh melakukan semua yang anda boleh lakukan dalam Leafen, di semua ruang kerja anda. Ia kekal bersambung sehingga {{date}}, kecuali anda memutuskan sambungannya lebih awal dalam “{{screen}}” Leafen.",
       "own": "Benarkan hanya jika anda sendiri memulakan sambungan ini pada komputer anda yang lain."
     },
     "connectorHint": "Tambah penyambung dengan alamat ini dalam Claude (Sesuaikan → Penyambung → Tambah → Tambah penyambung tersuai) atau ChatGPT (Pemalam → + → Tambah pelayan MCP tersuai), kemudian log masuk ke Leafen apabila diminta.",
@@ -1927,7 +1980,7 @@
     "copyText": "Salin teks",
     "pasteHint": "Salin teks dan tampal dalam ejen seperti Claude Code atau Codex: ia akan menyambung sendiri.",
     "keyLine": "Kunci yang diterima ejen: kebenaran saya sendiri · sehingga {{date}} (penyambung aplikasi sembang memperbaharui diri semasa digunakan)",
-    "narrowLineGuest": "Sebagai tetamu di sini, ejen anda hanya mencapai halaman yang dikongsi dengan anda dan melakukan di situ apa yang anda boleh lakukan. Untuk memutuskan sambungannya, minta ejen itu berbuat demikian.",
+    "narrowLineGuest": "Sebagai tetamu di sini, ejen anda hanya mencapai halaman yang dikongsi dengan anda dan melakukan di sana apa yang anda boleh lakukan. Tetapan → Ciri → Ejen menyenaraikannya di bawah Ejen bersambung, tempat anda boleh memutuskan sambungannya.",
     "narrowLine": "Secara lalai, ejen mencapai semua yang anda capai. Untuk memberi akses yang lebih terhad, buat token MCP sebagai gantinya (Tetapan → Ciri → Ejen → Alamat dan kunci MCP → Cipta kunci): satu ruang kerja, dengan halaman dan alat yang anda pilih pada halaman token itu.",
     "workspacesLegend": "Ruang kerja untuk disambungkan",
     "defaultWorkspaceLine": "Ruang kerja lalai: tempat ejen bekerja apabila ia tidak menyebut ruang kerja",
@@ -1968,7 +2021,9 @@
     "capacityNear_other": "Anda menggunakan {{active}} daripada {{count}} sambungan ejen merentas semua ruang kerja. {{left}} lagi boleh disambungkan, jadi putuskan sambungan yang tidak lagi digunakan.",
     "capacityFull_other": "Anda telah mencapai had sambungan ejen ({{count}} sambungan merentas semua ruang kerja). Putuskan sambungan yang tidak lagi digunakan sebelum menyambung yang lain.",
     "move": "Berpindah ke pelayan baharu: buat sandaran, pulihkannya pada pelayan baharu, kemudian sambung semula ejen anda di sini.",
-    "advanced": "Alamat dan kunci MCP"
+    "advanced": "Alamat dan kunci MCP",
+    "openPage": "Buka halamannya",
+    "openPageNewKey": "Namakan semula kunci, pilih alat yang digunakannya dan halaman yang dicapainya, dan lihat semula kunci itu kemudian."
   },
   "accountSubtitle": "Urus profil, maklumat log masuk dan peranti anda",
   "generalSubtitle": "Urus nama ruang kerja, domain dan lain-lain",
@@ -2045,6 +2100,7 @@
   "addDeviceExpires_other": "Boleh digunakan sekali sahaja, untuk {{count}} minit lagi. Kod baharu akan muncul sebelum kod ini tamat. Butang Selesai menamatkan kod ini.",
   "addDeviceQRAlt": "Kod QR untuk log masuk pada peranti lain",
   "addDeviceRetrying": "Tidak dapat menjana kod. Kod akan muncul di sini secara automatik sebaik sahaja pelayan memberi respons.",
+  "addDeviceAddressGone": "Alamat ini tidak lagi mencapai Leafen, jadi tiada kod boleh dijana di sini. Masukkan alamat baharu yang diberikan oleh pentadbir kepada anda dalam jalur di bahagian atas: peranti ini akan terus berfungsi di sana dalam keadaan log masuk dan menjana kod di sana.",
   "addDeviceJoined": "Peranti baharu telah log masuk. Log keluar pada peranti ini tidak melog keluar peranti baharu itu. Untuk melog keluarkannya, pilih “Log keluar” di sebelahnya dalam Tetapan → Akaun → Peranti.",
   "openInBrowser": "Buka dalam pelayar",
   "openInBrowserDesc": "Membuka Leafen komputer ini dalam pelayar anda di sini, dalam keadaan log masuk ke akaun ini sebagai peranti baharu.",
@@ -2236,11 +2292,9 @@
   "guestLeaveDetail": "Setiap halaman dalam ruang kerja ini yang dikongsi dengan anda tidak lagi dikongsi dengan anda.",
   "memberLeaveManaged": "Organisasi anda menguruskan siapa yang berada dalam ruang kerja ini. Minta pentadbir mengalih keluar anda.",
   "memberLeaveAction": "Alih keluar",
-  "memberOwnerStays": "Ruang kerja hanya mempunyai seorang pemilik, jadi anda belum boleh melepaskan peranan atau keluar.",
-  "memberOwnerStaysDetail": "Jadikan ahli lain sebagai pemilik dahulu. Anda akan menjadi ahli.",
+  "memberOwnerStays": "Anda satu-satunya pemilik ruang kerja ini, jadi anda belum boleh melepaskan peranan atau keluar.",
+  "memberOwnerStaysDetail": "Jadikan ahli lain sebagai pemilik dahulu; kemudian anda boleh menjadi ahli atau keluar.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Jadikan {{name}} sebagai pemilik ruang kerja?",
-  "memberOwnerConfirmDetail": "Ruang kerja hanya mempunyai seorang pemilik, jadi anda akan menjadi ahli.",
   "memberRemoveConfirm": "Keluarkan {{name}} sebagai ahli ruang kerja ini?",
   "memberRemoveConfirmDetail": "Mereka akan kehilangan akses kepada halaman ruang kerja. Halaman yang dikongsi secara langsung dengan mereka akan kekal dikongsi, sebagai tetamu.",
   "tokenRevokeConfirm": "Batalkan token {{name}}?",
@@ -2413,6 +2467,7 @@
       "revokeNow": "Tarik balik sekarang",
       "revokeNowNote": "Penyegaran menghentikan token API semasa serta-merta. Semua permintaan API daripada sambungan ini ditolak sehingga ia menggunakan token baharu.",
       "tokenOnce": "Token ini tidak boleh ditunjukkan lagi. Segarkannya untuk melihat token.",
+      "tokenExpires": "Tamat pada {{date}}, kerana organisasi ruang kerja ini menetapkan jangka hayat untuk kunci. Muat semula pada masa itu untuk mendapatkan tempoh baharu.",
       "capabilities": "Keupayaan",
       "capabilitiesDescription": "Tetapkan tindakan yang dibenarkan bagi permintaan dengan token API sambungan ini",
       "contentGroup": "Keupayaan kandungan",
@@ -2479,7 +2534,7 @@
         "subscribed": "Peristiwa dilanggan",
         "subscribedNote": "Peristiwa jenis ini dihantar ke URL webhook.",
         "events": "Pilih peristiwa untuk didengar",
-        "allEvents": "Peristiwa ({{count}})",
+        "allEvents_other": "Peristiwa ({{count}})",
         "groupCount_other": "{{count}} peristiwa",
         "groupChosen_other": "{{chosen}}/{{count}} peristiwa",
         "commentsNeedRead": "Peristiwa ini memerlukan keupayaan membaca komen dihidupkan",
@@ -2785,7 +2840,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} ditambah",
   "enterpriseSensitiveTermsNone": "Tiada istilah ditambah",
   "enterpriseSensitiveTermsEdit": "Edit istilah sensitif",
-  "enterprise_blockPublicSharingDescription": "Halaman tidak boleh diterbitkan ke web.",
+  "enterpriseSensitiveTermsView": "Lihat istilah sensitif",
+  "enterprise_blockPublicSharingDescription": "Halaman dan borang tidak boleh diterbitkan ke web, dan yang telah diterbitkan akan diambil luar talian.",
   "enterprise_blockExternalSharingDescription": "Halaman tidak boleh dikongsi dengan orang di luar organisasi.",
   "enterprise_blockFileDownloadsDescription": "Fail pada halaman tidak boleh dimuat turun.",
   "enterprise_blockExportsDescription": "Halaman dan ruang kerja tidak boleh dieksport.",
@@ -2817,6 +2873,7 @@
   "removeOwnsWorkspace": "Serahkan ruang kerja milik mereka dahulu.",
   "organizationGroupsRow": "Kumpulan organisasi",
   "organizationGroupsDescription": "Mengumpulkan orang di seluruh organisasi. Kumpulan yang dihantar oleh penyedia identiti melalui SCIM turut dipaparkan di sini.",
+  "organizationGroupsSharing": "Halaman dikongsi dengan kumpulan ruang kerja itu sendiri (Tetapan → Orang → Kumpulan), bukan dengan kumpulan ini.",
   "organizationGroupScim": "Penyedia identiti mengurus kumpulan ini melalui SCIM. Ubah nama dan ahlinya di sana.",
   "adminRoleColumn": "Peranan",
   "adminRoleHoldersColumn": "Dipegang oleh",
@@ -2844,6 +2901,8 @@
   "enterpriseLinkedNewAccountsHere": "Tambah akaun baharu di sini",
   "enterpriseLinkedNewAccountsGone": "Ruang kerja tempat akaun baharu menyertai telah dipadamkan. Orang yang log masuk buat kali pertama tidak boleh memasuki ruang kerja sehingga mereka dijemput. Pilih tempat akaun baharu menyertai dalam jadual di bawah.",
   "organizationSubtitle": "Urus ahli, kumpulan, peranan pentadbir dan pengekalan data organisasi",
+  "organizationWorkspaceAuditSubtitle": "Lihat siapa melakukan apa dalam ruang kerja ini melalui log audit",
+  "organizationMembersSearchDescription": "Lihat orang dan peranan dalam organisasi, nyahaktifkan atau keluarkan mereka daripadanya.",
   "auditSettingOn": "hidup",
   "auditSettingOff": "mati",
   "auditSettingChanged": "diubah",

@@ -68,10 +68,14 @@ func commentTableCellRunsSet(content map[string]any, cell int, runs []any) {
 }
 
 // validGraphTableCellSpan checks a table cell's span as any block content's,
-// save the threads its words were left on, which a cell keeps.
+// save the threads its words were left on and the suggestions made in it
+// (page_suggestion_cells.go), which a cell keeps.
 func validGraphTableCellSpan(span graphTextSpan) bool {
 	threads := span.CommentID
-	span.CommentID = ""
+	if !validGraphCellSuggestionMark(span) {
+		return false
+	}
+	span.CommentID, span.Suggestion, span.SuggestionID, span.SuggestionBefore, span.SuggestionAlso = "", "", "", "", ""
 	if !validGraphContentTextSpan(span) {
 		return false
 	}

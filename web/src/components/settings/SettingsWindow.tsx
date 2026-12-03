@@ -20,7 +20,7 @@ import { developerToolsHref, pushRoute, pushRouteClosingWindow, replaceRoute } f
 import { requestWorkspaceCreateFrom } from "@/lib/openWorkspace";
 import { scrollStartBeforePaint } from "@/lib/scrollStartBeforePaint";
 import type { Session, Workspace } from "@/types";
-import { SettingsSearchMark, SettingsSectionIcon, useSettingsLabels } from "./settingsWindowLabels";
+import { SettingsOrganizationName, SettingsSearchMark, SettingsSectionIcon, useSettingsLabels } from "./settingsWindowLabels";
 import { searchSettings } from "./settingsWindowSearch";
 import { SettingsSearchResults } from "./SettingsSearchResults";
 import { useFoundSettingsRow, type FoundSettingsRow } from "./settingsFoundRow";
@@ -183,10 +183,10 @@ function SettingsLayout({
     canUseImports: workspaceAccess !== null,
     canViewEnterprise: workspaceAccess ? workspaceAccess.canViewEnterprise : false,
     enterpriseItems: workspaceAccess?.enterpriseItems ?? { security: false, identity: false },
-    canReadOrganization: workspaceAccess ? workspaceAccess.canReadOrganization : false,
-    administrator: props.administratorSettings !== null,
+    canReadOrganization: workspaceAccess ? workspaceAccess.canReadOrganization : false, organizationParts: workspaceAccess?.organizationParts,
+    organizationBilling: workspaceAccess?.organizationBilling === true, administrator: props.administratorSettings !== null,
     appPlatform: appPlatform === true,
-    touchList, workspacePending: !listWaitOver && props.workspacesRead === false, serverPending: !listWaitOver && props.administratorKnown === false,
+    touchList, userId: props.session.user.id, workspacePending: !listWaitOver && props.workspacesRead === false, serverPending: !listWaitOver && props.administratorKnown === false,
   };
   const listPending = !listWaitOver && (props.workspacesRead === false || props.administratorKnown === false || (props.administratorSettings !== null && appPlatform === null)
     || (workspaceAccess !== null && (
@@ -292,7 +292,7 @@ function SettingsLayout({
   const displayName = props.session.user.name || props.session.user.email.split("@")[0] || "?";
   // The account's section is named as the list names it, by the person.
   const searchNames = { ...labels, section: (item: SettingsSection) => item === "account" ? displayName : labels.section(item) };
-  const searchResults = searchSettings(query, settingsGroups(access), searchNames, (key) => t(key, searchValues));
+  const searchResults = searchSettings(query, access, searchNames, (key) => t(key, searchValues));
   // The account's item shows its picture, as Notion's shows the person's.
   const [avatar, setAvatar] = useState("");
   useEffect(() => {
@@ -331,7 +331,7 @@ function SettingsLayout({
   } else if (section.startsWith("server-") && props.administratorSettings) {
     content = (
       <AdministratorSettingsContent
-        key="server"
+        key="server" onOpenOrganizationAudit={workspaceAccess?.organizationAudit === null ? null : workspaceAccess?.organizationAudit ? () => props.onSelect("organization") : undefined}
         section={section.slice("server-".length) as AdministratorSettingsSection}
         session={props.session}
         initialSettings={props.administratorSettings}
@@ -371,8 +371,8 @@ function SettingsLayout({
     );
   }
 
-  const subtitle = labels.subtitle(section) ? <p className={styles.subtitle} data-settings-subtitle>
-    {labels.subtitle(section)}
+  const subtitle = labels.subtitle(section, access) ? <p className={styles.subtitle} data-settings-subtitle>
+    {labels.subtitle(section, access)}<SettingsOrganizationName section={section} access={access} />
     {/* "개발자 도구 열기 ↗" at the subtitle's end, as Notion's (seen 2026-10-30). */}
     {section === "developer" ? <a href={developerToolsHref("start")} className={styles.subtitleLink} data-developer-tools-open
       onClick={(event) => { event.preventDefault(); props.onClose(); pushRouteClosingWindow(developerToolsHref("start")); }}>

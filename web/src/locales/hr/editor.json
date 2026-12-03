@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Učitavanje tijela stranice",
     "pageBodyUnavailable": "Nije moguće otvoriti ovu stranicu. Otvorit će se kada se veza vrati.",
+    "pageBodyAddressGone": "Nije moguće otvoriti ovu stranicu: ova adresa više ne vodi do Leafena. Unesite novu adresu u traku na vrhu da biste je tamo otvorili.",
     "pageBody": "Tijelo stranice"
   },
   "colors": {

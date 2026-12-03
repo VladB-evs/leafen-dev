@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Vsi s polnim dostopom",
   "fullAccess": "Polni dostop",
   "fullAccessTip": "Ta lastnost sledi zbirki: polni dostop tam pomeni polni dostop tukaj",
+  "fullAccessStays": "Polni dostop do zbirke podatkov ohranja to lastnost vidno in urejljivo za {{who}}. Če jo želite pred njimi skriti, znižajte raven dostopa v deljenju zbirke podatkov.",
   "holderWorkspace": "Vsi člani delovnega prostora",
   "holderTeamspaceMembers": "Člani ekipnega prostora",
   "holderTeamspaceOwners": "Lastniki ekipnega prostora",

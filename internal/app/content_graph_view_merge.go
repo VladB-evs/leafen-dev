@@ -12,8 +12,11 @@ import (
 // wants. The server keeps what others changed meanwhile: each field and
 // each config key the writer changed takes the writer's value, the rest
 // keep their stored value, and a key both changed differently is a
-// conflict. A replayed update finds its own values and changes nothing.
-// A dashboard's layout merged out of shape is a conflict too.
+// conflict. Settings are compared as the screens read them, so one kept in
+// another shape of the same meaning (a filter group without its empty list
+// of groups) is no change. A replayed update finds its own values and
+// changes nothing. A dashboard's layout merged out of shape is a conflict
+// too.
 
 var errGraphViewConflict = graphConflictError(errorCodeGraphViewConflict, "The view settings changed elsewhere. Try again.")
 
@@ -71,11 +74,19 @@ func mergeGraphView(base, next graphDatabaseView, current databaseViewAuthority)
 		{&merged.Position, base.Position, next.Position, current.Position},
 	}
 	for _, field := range fields {
-		value, err := mergeGraphViewValue(field.base, field.next, field.current)
+		takeNext, err := graphViewMergeTakesNext(field.base, field.next, field.current)
 		if err != nil {
 			return graphDatabaseView{}, err
 		}
-		*field.target = value.(string)
+		*field.target = field.current
+		if takeNext {
+			*field.target = field.next
+		}
+	}
+	// Each side's settings are compared as the screens read them
+	// (databaseViewConfigRead), and the one taken is kept as it was written.
+	read := [3]map[string]any{
+		databaseViewConfigRead(baseConfig), databaseViewConfigRead(nextConfig), databaseViewConfigRead(current.Config),
 	}
 	config := map[string]any{}
 	keys := map[string]struct{}{}
@@ -85,10 +96,14 @@ func mergeGraphView(base, next graphDatabaseView, current databaseViewAuthority)
 		}
 	}
 	for key := range keys {
-		value, err := mergeGraphViewValue(graphViewMergeValue(baseConfig, key), graphViewMergeValue(nextConfig, key),
-			graphViewMergeValue(current.Config, key))
+		takeNext, err := graphViewMergeTakesNext(graphViewMergeValue(read[0], key), graphViewMergeValue(read[1], key),
+			graphViewMergeValue(read[2], key))
 		if err != nil {
 			return graphDatabaseView{}, err
+		}
+		value := graphViewMergeValue(current.Config, key)
+		if takeNext {
+			value = graphViewMergeValue(nextConfig, key)
 		}
 		if _, missing := value.(graphViewMergeMissing); !missing {
 			config[key] = value
@@ -114,14 +129,17 @@ func graphViewMergeValue(values map[string]any, key string) any {
 	return graphViewMergeMissing{}
 }
 
-func mergeGraphViewValue(base, next, current any) (any, error) {
+// graphViewMergeTakesNext tells whether the writer's value goes: not where
+// the writer changed nothing (the kept value stays), yes where only the
+// writer changed it, and a conflict where both changed it differently.
+func graphViewMergeTakesNext(base, next, current any) (bool, error) {
 	switch {
 	case graphViewValuesEqual(base, next):
-		return current, nil
+		return false, nil
 	case graphViewValuesEqual(current, base), graphViewValuesEqual(current, next):
-		return next, nil
+		return true, nil
 	default:
-		return nil, errGraphViewConflict
+		return false, errGraphViewConflict
 	}
 }
 

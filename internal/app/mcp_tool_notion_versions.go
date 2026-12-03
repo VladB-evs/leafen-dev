@@ -46,6 +46,9 @@ type notionMCPViewVersionOutput struct {
 	Rows          *[]notionMCPVersionRow `json:"rows,omitempty"`
 	TotalRows     *int                   `json:"total_rows,omitempty"`
 	NextCursor    string                 `json:"next_cursor,omitempty"`
+	// FileURLs are a download address for each file the content names
+	// (mcp_version_file_urls.go).
+	FileURLs map[string]string `json:"file_urls,omitempty"`
 }
 
 type notionMCPRestoreDatabaseOptions struct {
@@ -71,7 +74,7 @@ type notionMCPRestoreVersionOutput struct {
 func registerMCPVersionTools(server *mcp.Server, app core.App, readOnly *mcp.ToolAnnotations) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-view-version", Title: "Read a Leafen page as it was",
-		Description: "Read a page or database as it looked at a past time, from its version history. The open page and other reads show only what it is now, so use this for what a page said at an earlier time. A page returns its title and its content as Markdown, as fetch writes it; each inline database is a database tag, whose url you can pass to this tool to read the database at the same time. A database returns its data sources, views and rows; a linked database leaves out the data sources and rows that belong to another database.",
+		Description: "Read a page or database as it looked at a past time, from its version history. The open page and other reads show only what it is now, so use this for what a page said at an earlier time. A page returns its title and its content as Markdown, as fetch writes it, its files by their stable addresses, which read the same at every call, with a download address for each in file_urls; each inline database is a database tag, whose url you can pass to this tool to read the database at the same time. A database returns its data sources, views and rows; a linked database leaves out the data sources and rows that belong to another database.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPViewVersionInput) (*mcp.CallToolResult, notionMCPViewVersionOutput, error) {
 		output, err := viewMCPPageVersion(ctx, app, input)
@@ -84,7 +87,7 @@ func registerMCPVersionTools(server *mcp.Server, app core.App, readOnly *mcp.Too
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-get-version-changes", Title: "List changes to a Leafen page",
-		Description: "List what changed in a page or database between two times and who changed it, with whether through an agent (mcp). Each block, property, row, data source or view that changed is listed once, as it was at the start and at the end of the range, the latest edited first; the range defaults to the last 24 hours. A value written in between and changed again, such as a note someone wrote over, shows in neither; the history keeps it: read it with notion-view-version at a time in between. Filter by authors (user:// addresses) or sources. Comments aren’t listed, nor changes inside a page’s inline databases: pass an inline database’s url to read them. Times carry the offset of the person’s time zone.",
+		Description: "List what changed in a page or database between two times and who changed it, with whether through an agent (mcp). Each block, property, row, data source or view that changed is listed once, as it was at the start and at the end of the range, the latest edited first. A value written in between and changed again, such as a note someone wrote over, shows in neither; the history keeps it: read it with notion-view-version at a time in between. Comments aren’t listed (read them with notion-get-comments): a range holding only comments has no changes, and a discussion started in it on a record that changed there makes its commenter a contributor and its time an edit time. Nor are changes inside a page’s inline databases: pass an inline database’s url to read them. Times carry the offset of the person’s time zone; files are named by their stable addresses, with a download address for each in file_urls.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPVersionChangesInput) (*mcp.CallToolResult, notionMCPVersionChangesOutput, error) {
 		output, err := listMCPPageVersionChanges(ctx, app, input)
@@ -274,9 +277,14 @@ func viewMCPPageVersion(ctx context.Context, app core.App, input notionMCPViewVe
 	} else if row {
 		properties = values
 	}
+	fileURLs, err := mcpVersionFileURLs(app, authority, markdown)
+	if err != nil {
+		return notionMCPViewVersionOutput{}, err
+	}
 	truncated := false
 	return notionMCPViewVersionOutput{
 		Type: "page", URL: mcpPageURL(authority, pageID), Properties: properties, Content: &markdown, Truncated: &truncated,
+		FileURLs: fileURLs,
 	}, nil
 }
 
@@ -331,10 +339,9 @@ func newMCPHistoryWriter(app core.App, authority mcpAuthority, page *core.Record
 	if err != nil {
 		return mcpHistoryWriter{}, err
 	}
+	// Its files by their stable addresses, as fetch writes them, their
+	// download addresses beside the text (mcp_version_file_urls.go).
 	reader := mcpMarkdownReader(authority)
-	// A version's file may be on a block gone since, which no stable
-	// address finds: it is named by a download address of the reader's.
-	reader.StableFiles = false
 	references, err := loadNotionMarkdownReferences(app, owner, workspaceID, page.Id, blocks, reader)
 	if err != nil {
 		return mcpHistoryWriter{}, err

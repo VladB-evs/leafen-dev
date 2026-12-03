@@ -79,10 +79,10 @@ export function notificationActivities(
     // Hide the person's own actions, but not a reminder they set for
     // themselves: the server delivers it to them on purpose, naming them as
     // its actor (a date mention makes one the same way), nor an automation's
-    // message, which an unnamed one sends as its maker's. Mirror the server's
-    // own rule (notificationShownSQL) so the list matches the unread count.
+    // message or word of its stopping, which an unnamed one sends as its maker's.
+    // Mirror the server's own rule (notificationShownSQL) so the list matches the unread count.
     .filter((notification) => notification.actorId !== userId || notification.kind === "reminder"
-      || notification.activityKey.startsWith("automation-notification:"))
+      || notification.activityKey.startsWith("automation-notification:") || notification.activityKey.startsWith("automation-paused:"))
     // A notice about a database item names the item, not the page holding its
     // database, as Notion's inbox does (seen 2026-11-09); the server says which.
     .map<NotificationActivity>((notification) => ({
@@ -152,7 +152,8 @@ export function inboxTypeOf(notification: NotificationInboxRecord): InboxType {
       // requests, and being added to a workspace is an invitation, as a page's is.
       if (["page-share-access:", "app-request:", "teamspace-join-", "workspace-member-added:", PAGE_PERMISSION_NOTICE]
         .some((kind) => notification.activityKey.startsWith(kind))) return "permissions";
-      return notification.activityKey.startsWith("automation-notification:") ? "automations" : "workspace";
+      return notification.activityKey.startsWith("automation-notification:") || notification.activityKey.startsWith("automation-paused:")
+        ? "automations" : "workspace";
   }
 }
 
@@ -198,6 +199,7 @@ export function inboxSentenceKey(notification: NotificationInboxRecord) {
     if (notification.activityKey.startsWith("page-share-access:")) return "pageAccess";
     if (notification.activityKey.startsWith("wiki-verification-expired:")) return "wikiExpired";
     if (notification.activityKey.startsWith("automation-notification:")) return "automation";
+    if (notification.activityKey.startsWith("automation-paused:")) return "automationPaused";
     if (notification.activityKey.startsWith("app-revoked:")) return "appRevoked";
     if (notification.activityKey.startsWith("app-stopped:")) return "appStopped";
     if (notification.activityKey.startsWith("app-notice:")) return "appNotice";

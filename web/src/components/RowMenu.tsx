@@ -14,7 +14,8 @@ import { pageDuplicationRefusal, type PageDuplicationOptions } from "@/lib/pageD
 import { offlinePagePinService } from "@/lib/offlinePagePins";
 import { lockedForMeHere } from "@/lib/pageUnlockSession";
 import { pageArchiveRoot, pageLookup } from "@/lib/pageArchive";
-import { createPageAnalyticsPanelService, opensPageUpdates } from "@/lib/pageAnalyticsPanelService";
+import { createPageAnalyticsPanelService } from "@/lib/pageAnalyticsPanelService";
+import { useOpensPageUpdates } from "@/lib/pageUpdatesOpened";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
 import { editorName } from "@/lib/peopleDirectory";
@@ -210,12 +211,11 @@ function PageRowMenu({
     operationRef.current = null;
     onClose();
   }, [onClose]);
-  const { copyLink, copyContents, openMove, moveOpen, setMoveOpen, moveAnchor, openInNewTab, rename, wiki } = useRowMenuSharedHandlers({
+  const { copyLink, copyContents, openMove, moveOpen, setMoveOpen, moveAnchor, openInNewTab, rename, wiki, toTeamspace } = useRowMenuSharedHandlers({
     page, pages, session, anchor, menuRef, hangsFrom, close, notify, runOperation, runPastMenu, onPageChange, onRename,
   });
-  // "업데이트와 애널리틱스" is for one who may open them (opensPageUpdates) — a page in the trash keeps it, its menu edited by no one — and
-  // opens on its updates, as Notion's (seen 2026-10-04): beside the open page from its own menu, else in a window.
-  const openAnalytics = !trashed && !opensPageUpdates(canEdit) ? undefined : onOpenUpdatesPanel ? () => { close(); onOpenUpdatesPanel(); }
+  // "업데이트와 애널리틱스" for one who may open them (useOpensPageUpdates), a page in the trash's too, on its updates, as Notion's (seen 2026-10-04): beside the open page from its own menu, else in a window.
+  const openAnalytics = !(useOpensPageUpdates(page.id, canEdit) || trashed) ? undefined : onOpenUpdatesPanel ? () => { close(); onOpenUpdatesPanel(); }
     : analyticsService ? () => setAnalyticsOpen("updates") : undefined;
 
   const showMenu = !historyOpen && !exportOpen && !analyticsOpen && !moveOpen && !databaseBlock?.moving;
@@ -486,7 +486,7 @@ function PageRowMenu({
   // Only whether the reader is a guest there: the whole list, new with each edit's time, drew the bar's
   // menu put away again with each line made (2026-11-15, its React Aria menu new each time).
   const guest = useProductPagesSelect((pages) => pages?.workspaces?.find(({ id }) => id === page.workspaceId)?.guest === true);
-  const { editsAbove, leave, rows: guestRows } = useGuestRowMenu({ session, page, pages, guest, canEdit, fullAccess, favoritesList, close });
+  const { editsAbove, leavesAbove, move, leave, rows: guestRows, turnsWiki } = useGuestRowMenu({ session, page, pages, guest, canEdit, fullAccess, favoritesList, close });
   const groups = useRowMenuGroups({
     guest,
     archiveState,
@@ -536,7 +536,7 @@ function PageRowMenu({
   const phoneActions = (): RowMenuPhoneActions => {
     const wikiRoot = Boolean(page.isWiki && page.wikiRootId === page.id);
     return {
-      kind: databasePage ? "database" : wikiRoot ? "wiki" : "page", canEdit, canExport: copiesPageContents(guest, fullAccess ?? canEdit), busy, lockedForMe, trashed,
+      kind: databasePage ? "database" : wikiRoot ? "wiki" : "page", canEdit, canExport: copiesPageContents(guest, fullAccess ?? canEdit), exportsOf: page, headOf: page.id, busy, lockedForMe, trashed,
       style: page, onStyle: updatePageStyle,
       favorite: onFavoriteChange ? { on: Boolean(favorite), onToggle: toggleFavorite } : undefined,
       onShare,
@@ -545,8 +545,8 @@ function PageRowMenu({
       onDuplicate: editsAbove ? () => duplicatePage() : undefined,
       onDuplicateWithoutContent: databasePage ? () => duplicatePage({ withoutContent: true }) : undefined,
       onDuplicateToPrivate: page.wikiDataSourceId && !page.isWiki ? () => duplicatePage({ toPrivatePages: true }) : undefined,
-      move: openMove && { onPress: openMove }, moveDisabled: !(fullAccess ?? canEdit),
-      onTrash: () => void trashPage(), trashDisabled: !editsAbove,
+      move: openMove && { onPress: openMove }, moveDisabled: !move.moves,
+      onTrash: () => void trashPage(), trashDisabled: !editsAbove || !leavesAbove,
       onCustomizeLayout: databasePage ? () => { close(); requestPageLayoutBuilder({ pageId: page.id }); } : undefined,
       lock: {
         on: page.isLocked,
@@ -570,8 +570,8 @@ function PageRowMenu({
         onChoose: (level) => changeNotifyLevel(level as PageNotificationLevel),
         onRetry: notifyReadFailed ? () => setNotifyAttempt((current) => current + 1) : undefined,
       },
-      connections: canEdit && !guest ? { // Notion's phone sheet: no '연결' row for a guest, even an editing one
-        value: connections.value ?? "", state: connections,
+      connections: canEdit && pageMenuGuestRows(guest, fullAccess === true).phoneConnections ? { // a guest's with full access alone
+        value: connections.value ?? "", state: connections, guest,
       } : undefined,
       offline: { on: offlinePinned, onToggle: toggleOfflinePin },
       foot: canEdit || trashed ? <RowMenuEditedFoot name={editorName(edited.lastEditedBy || page.createdBy, session.user.id)}
@@ -585,11 +585,11 @@ function PageRowMenu({
       {showMenu && phoneSheet && variant === "page" ? <RowMenuPhoneSheet actions={{ ...phoneActions(), ...databaseBlock?.phone }} onClose={close} /> : null}
       {showMenu && phoneSheet && variant === "sidebar" ? (
         <RowMenuPhoneSidebarSheet onClose={close} actions={{
-          canEdit, busy, favoritesList, guestRows, lockedForMe, onLeave: leave, favorite: { on: Boolean(favorite), onToggle: toggleFavorite },
+          canEdit, busy, favoritesList, guestRows, aboveClosed: !leavesAbove, moveDisabled: !move.moves, lockedForMe, onLeave: leave, favorite: { on: Boolean(favorite), onToggle: toggleFavorite },
           onCopyLink: copyLink, onDuplicate: () => duplicatePage(), onMove: openMove, onTrash: () => void trashPage(),
           archive: archivesPages(guest) && onPageMetadataChange && archiveState !== "inherited" && !archiveHiddenByLock
             ? { label: t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: toggleArchive } : undefined,
-          wiki: wiki && page.kind !== "database" ? { label: t(page.isWiki && page.wikiRootId === page.id ? "topBar:undoWiki" : "topBar:turnIntoWiki"), onToggle: wiki } : undefined,
+          wiki: wiki && turnsWiki && page.kind !== "database" ? { label: t(page.isWiki && page.wikiRootId === page.id ? "topBar:undoWiki" : "topBar:turnIntoWiki"), onToggle: wiki } : undefined,
           foot: accessKnown ? <RowMenuEditedFoot name={editorName(edited.lastEditedBy || page.createdBy, session.user.id)}
             editorId={lastEditorId} via={via} at={edited.updatedAt} marker="sidebar-menu-edited" /> : undefined,
         }} />
@@ -602,10 +602,10 @@ function PageRowMenu({
             archiveState={archiveState} onArchive={archiveHiddenByLock ? undefined : toggleArchive}
             edited={{ name: editorName(edited.lastEditedBy || page.createdBy, session.user.id), at: edited.updatedAt,
               editorId: lastEditorId, via, activity: pageEditedActivity({ ...page, ...edited }, session.user.id) }}
-            lockedForMe={lockedForMe} page={page} guest={guest} guestRows={guestRows} onLeave={leave}
+            lockedForMe={lockedForMe} page={page} guest={guest} guestRows={guestRows} aboveClosed={!leavesAbove} move={move} onLeave={leave}
             onCopyLink={copyLink} onDuplicate={() => duplicatePage()} onFavorite={toggleFavorite} onMove={openMove}
             onDuplicateWithoutContent={page.kind === "database" ? () => duplicatePage({ withoutContent: true }) : undefined}
-            onOpenInNewTab={openInNewTab} onRename={rename} onTrash={trashPage} onWiki={wiki}
+            onOpenInNewTab={openInNewTab} onRename={rename} onTrash={trashPage} onWiki={turnsWiki ? wiki : undefined} onTeamspace={turnsWiki ? toTeamspace : undefined}
             onOpenInSidePeek={() => { close(); openPagePeek(page.id); }} />
         ) : (
           <>

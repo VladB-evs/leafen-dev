@@ -9,6 +9,7 @@ import { Search, XCircleIcon } from "@/icons/leafen";
 import { keyCameLast } from "@/lib/lastPress";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { ShortcutsTabRow } from "./ShortcutsTabRow";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import styles from "./KeyboardShortcutsDialog.module.css";
 
 /**
@@ -104,6 +105,8 @@ export function KeyboardShortcutsDialog({
   // by its keys; while there are words "인기" is left out, as Notion's (its
   // rows stand in the other sections too).
   const needle = query.trim().toLowerCase();
+  // The rows' English words, asked for as a search is typed: found again as they come.
+  const english = useEnglishAlsoRead(needle !== "");
   const sections = useMemo(() => SHORTCUTS_HELP.filter((section) => !needle || section.id !== "popular").map((section): ShortcutsHelpSection => ({
     ...section,
     groups: section.groups.map((group) => ({ ...group, rows: group.rows.filter((row) => {
@@ -112,7 +115,7 @@ export function KeyboardShortcutsDialog({
       return [t(key), i18next.t(`keyboardShortcuts:${key}`, { lng: "en" }), shortcutsHelpCaps(row, platform).join(" "),
         row.shortcut ? t(`searchTerms.${row.shortcut}`, { defaultValue: "" }) : ""].join(" ").toLowerCase().includes(needle);
     }) })).filter((group) => group.rows.length > 0),
-  })).filter((section) => section.groups.length > 0), [needle, platform, t]);
+  })).filter((section) => section.groups.length > 0), [english, needle, platform, t]);
 
   // Where the list stands with a section's head at its top, as far as it goes.
   const headAt = (body: HTMLElement, section: ShortcutsHelpSectionId) => {

@@ -390,10 +390,19 @@
       "uploading": "Yükleniyor",
       "accepting": "Gönderiliyor"
     },
-    "needsEmptyTitle": "Leafen dosyası boş bir çalışma alanına aktarılır",
-    "needsEmptyBody": "Bu çalışma alanında zaten sayfalar var. Yeni bir çalışma alanı oluşturun; dosya doğrudan oraya aktarılır.",
-    "needsEmptyBodyChoose": "Bu çalışma alanında zaten sayfalar var. Yeni bir çalışma alanı oluşturup dosyayı orada seçin.",
-    "newWorkspace": "Yeni çalışma alanı oluştur"
+    "intoWorkspaceTitle": "Burada bir sayfanın altına getir",
+    "intoWorkspaceBody": "Bu çalışma alanında zaten sayfalar var; bu yüzden {{name}} bir taşıma olarak içeri alınır: altına gireceği sayfayı seçin ve nelerin taşınacağını kontrol edin; ilişkileri ve dosyalarıyla birlikte gelir. Kendi başına bir çalışma alanı olarak eksiksiz geri yüklemek için yeni bir çalışma alanı oluşturun.",
+    "intoWorkspaceBodyChoose": "Bu çalışma alanında zaten sayfalar var; bu yüzden bir Leafen dosyası, seçtiğiniz bir sayfanın altına taşıma olarak içeri alınır; ilişkileri ve dosyalarıyla birlikte gelir. Birini kendi başına bir çalışma alanı olarak eksiksiz geri yüklemek için yeni bir çalışma alanı oluşturun.",
+    "intoWorkspace": "İçeri al",
+    "moveTitle": "Leafen dosyasını içe aktar",
+    "moveRefused": "Leafen dosyası okunamadı. Leafen’den yeniden dışa aktarıp bir kez daha deneyin.",
+    "moveRefusedWhy": "Leafen dosyası okunamadı — {{detail}}. Leafen’den yeniden dışa aktarıp bir kez daha deneyin.",
+    "moveEarlierFailed": "Daha önce Leafen dosyalarından içe aktarılanlar yüklenemedi",
+    "newWorkspace": "Yeni çalışma alanı oluştur",
+    "sourceName": "Leafen dosyası",
+    "moveScanFailed": "Leafen dosyası okunurken işlem durdu. Dosyayı Leafen'den yeniden dışa aktarıp tekrar deneyin.",
+    "moveFileFailed": "Leafen dosyasının içindeki bir dosya kopyalanamadı. Yeniden deneyin; sorun devam ederse dosyayı Leafen'den tekrar dışa aktarıp içe aktarın.",
+    "moveAgain": "Yeniden içe aktarmak için aynı sayfaları Leafen'den tekrar dışa aktarın ve İçe Aktarma'daki Leafen kartından o dosyayı seçin."
   },
   "csvWindow": {
     "location": "İçe aktarma konumu",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "“{{column}}” sütununda gün/ay biçiminde yazılmış tarihler de ay/gün biçiminde yazılmış olanlar da var. Her tarih yalnızca uyduğu biçimde, ikisine de uyanlar ise {{order}} biçiminde okunuyor.",
     "dayFirst": "gün/ay",
     "monthFirst": "ay/gün",
-    "dayOrderHint": "Gün/Ay/Yıl veya Ay/Gün/Yıl biçimindeki bir tarih formatı, tarihleri bu sırayla okur."
+    "dayOrderHint": "Gün/Ay/Yıl veya Ay/Gün/Yıl biçimindeki bir tarih formatı, tarihleri bu sırayla okur.",
+    "numbersUnread_one": "“{{column}}” sütunundaki {{count}} hücre sayı olarak okunmuyor, bu yüzden boş bırakılacak.",
+    "numbersUnread_other": "“{{column}}” sütunundaki {{count}} hücre sayı olarak okunmuyor, bu yüzden boş bırakılacak."
   },
   "tabs": {
     "browse": "Keşfet",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Paket içe aktarılamadı — {{detail}}. Uygulamada düzeltip yeniden oluşturun.",
     "chooseRoot": "Taşınacak üst düzey sayfayı seçin",
     "again": "Yeni paketten yeniden içe aktarılıyor",
-    "againLead": "Son planı yeniden çalıştırır: yeni olanlar içe alınır, araçta değişenler güncellenir ve Leafen'de yaptığınız değişiklikler korunur.",
+    "againLead": "Son planı yeniden çalıştırır: yeni olanlar içeri alınır, {{name}} içinde değişenler güncellenir ve bu çalışma alanında yaptığınız değişiklikler korunur.",
     "earlier": "Bu araçtan bu çalışma alanına daha önce taşıma yaptınız. Aynı içeriği yeniden taşımak o içe aktarmayı sürdürür; diğer her şey ayrı taşınır.",
     "earlierFailed": "Bu araçtan daha önce taşınanlar yüklenemedi",
     "staging": {

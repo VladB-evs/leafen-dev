@@ -10,7 +10,6 @@
   "connect": "Continuă",
   "scanCode": "Scanați un cod QR",
   "scanUnavailable": "Camera nu poate fi folosită aici. Lipiți în schimb linkul de invitație sau adresa.",
-  "invalidAddress": "Introduceți un link de invitație sau o adresă Leafen",
   "notLeafen": "Niciun Leafen nu răspunde la acea adresă",
   "plainAddressRefused": "Aici Leafen se conectează doar la o adresă securizată (https://). Introdu adresa https a serverului sau scanează codul QR ori deschide linkul de invitație afișat pe ecranul serverului.",
   "choiceHead": "Cum vrei să începi?",

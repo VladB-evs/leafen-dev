@@ -444,10 +444,19 @@
       "uploading": "Prijenos",
       "accepting": "Slanje"
     },
-    "needsEmptyTitle": "Leafen datoteka dolazi u prazan radni prostor",
-    "needsEmptyBody": "Ovaj radni prostor već ima stranice. Stvorite novi radni prostor i datoteka će se odmah uvesti u njega.",
-    "needsEmptyBodyChoose": "Ovaj radni prostor već ima stranice. Stvorite novi radni prostor, a zatim tamo odaberite datoteku.",
-    "newWorkspace": "Stvori novi radni prostor"
+    "intoWorkspaceTitle": "Uvezi pod stranicu ovdje",
+    "intoWorkspaceBody": "Ovaj radni prostor već ima stranice, pa se {{name}} uvozi kao premještanje: odaberite stranicu pod koju ide i provjerite što se premješta, a dolazi sa svojim relacijama i datotekama. Da biste ga u cijelosti vratili kao zaseban radni prostor, stvorite novi radni prostor.",
+    "intoWorkspaceBodyChoose": "Ovaj radni prostor već ima stranice, pa se Leafen datoteka uvozi kao premještanje, pod stranicu koju odaberete, sa svojim relacijama i datotekama. Da biste je u cijelosti vratili kao zaseban radni prostor, stvorite novi radni prostor.",
+    "intoWorkspace": "Uvezi",
+    "moveTitle": "Uvezi Leafen datoteku",
+    "moveRefused": "Nije moguće pročitati Leafen datoteku. Ponovno je izvezite iz Leafena i pokušajte još jednom.",
+    "moveRefusedWhy": "Nije moguće pročitati Leafen datoteku — {{detail}}. Ponovno je izvezite iz Leafena i pokušajte još jednom.",
+    "moveEarlierFailed": "Nije moguće učitati ono što je prije uvezeno iz Leafen datoteka",
+    "newWorkspace": "Stvori novi radni prostor",
+    "sourceName": "Leafen datoteka",
+    "moveScanFailed": "Čitanje Leafen datoteke je zaustavljeno. Ponovno je izvezite iz Leafena i pokušajte još jednom.",
+    "moveFileFailed": "Datoteku unutar Leafen datoteke nije bilo moguće kopirati. Pokušajte ponovno; ako i dalje ne uspijeva, ponovno izvezite datoteku iz Leafena i uvezite je.",
+    "moveAgain": "Za ponovni uvoz ponovno izvezite iste stranice iz Leafena i odaberite tu datoteku na kartici Leafen u prozoru Uvoz."
   },
   "csvWindow": {
     "location": "Mjesto uvoza",
@@ -492,7 +501,10 @@
     "dayOrderMixed": "„{{column}}” sadrži datume napisane redoslijedom dan/mjesec i druge napisane redoslijedom mjesec/dan. Svaki se čita na jedini način na koji ga je moguće pročitati, a oni koji se mogu pročitati na oba načina čitaju se po obrascu {{order}}.",
     "dayFirst": "dan/mjesec",
     "monthFirst": "mjesec/dan",
-    "dayOrderHint": "Ako je format datuma Dan/Mjesec/Godina ili Mjesec/Dan/Godina, čitaju se tim redoslijedom."
+    "dayOrderHint": "Ako je format datuma Dan/Mjesec/Godina ili Mjesec/Dan/Godina, čitaju se tim redoslijedom.",
+    "numbersUnread_one": "{{count}} ćelija u „{{column}}” ne čita se kao broj, pa će ostati prazna.",
+    "numbersUnread_few": "{{count}} ćelije u „{{column}}” ne čitaju se kao brojevi, pa će ostati prazne.",
+    "numbersUnread_other": "{{count}} ćelija u „{{column}}” ne čitaju se kao brojevi, pa će ostati prazne."
   },
   "tabs": {
     "browse": "Istraži",
@@ -908,7 +920,7 @@
     "bundleRefusedWhy": "Nije bilo moguće uvesti paket — {{detail}}. Ispravite to u aplikaciji i izradite ga ponovno.",
     "chooseRoot": "Odaberite korijensku stranicu za premještanje",
     "again": "Ponovni uvoz iz novog paketa",
-    "againLead": "Ponovno pokreće posljednji plan: novo se uvozi, ono što se promijenilo u alatu ažurira se, a ono što ste promijenili u Leafenu ostaje.",
+    "againLead": "Ponovno pokreće posljednji plan: novo se uvozi, ono što se promijenilo u {{name}} ažurira se, a ono što ste promijenili u ovom radnom prostoru ostaje.",
     "earlier": "Već ste prije premještali iz ovog alata u ovaj radni prostor. Ponovno premještanje istog sadržaja nastavlja taj uvoz; sve ostalo premješta se zasebno.",
     "earlierFailed": "Nije moguće učitati ono što je iz ovog alata prethodno premješteno",
     "staging": {

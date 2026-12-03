@@ -336,7 +336,7 @@ func evaluateDatabaseQueryRow(
 	plan databaseQueryPlan,
 	principalID, pageID string,
 ) (databaseQueryEvaluatedRow, bool, error) {
-	context.FormulaTime = plan.formulaTime(context.FormulaTime.Language)
+	context.FormulaTime = plan.formulaTime(context.FormulaTime)
 	// The conditions and the computed values read the row as whoever
 	// queries reads it; the row answered keeps its cells as stored
 	// (database_query_reader_mentions.go).

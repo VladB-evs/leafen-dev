@@ -8,6 +8,7 @@ import { tableCellElementAt } from "./simpleTableMerges";
 import { atAcross, caretAcrossEditors, shown, visibleText } from "./caretAcrossEditors";
 import { caretPlacedByChange, leaveTurnedLine } from "./caretLineTurnedTextless";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { layerOverText } from "./layerOverText";
 
 // The caret goes from text to text, as in Notion (seen 2026-10-06): an arrow
 // at a line's edge goes on into a table's cells (the first going on, the last
@@ -39,11 +40,16 @@ function blockOf(selection: Selection) {
   return "";
 }
 
-/** The text straight above or below the caret's line, where the screen shows one near. */
+/**
+ * The text straight above or below the caret's line, where the screen shows
+ * one near; none where something drawn over the page covers the way, the
+ * move taking the next line in order (layerOverText).
+ */
 function textAcross(view: EditorView, $head: ResolvedPos, dir: 1 | -1) {
   const here = view.coordsAtPos($head.pos);
   for (let step = 1, y = dir > 0 ? here.bottom : here.top; step <= 60; step++) {
     y += dir * 6;
+    if (layerOverText(view, { left: here.left, top: y })) return null;
     const hit = view.posAtCoords({ left: here.left, top: y });
     if (!hit) continue;
     const $hit = view.state.doc.resolve(hit.pos);

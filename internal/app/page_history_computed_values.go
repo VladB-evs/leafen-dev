@@ -93,6 +93,16 @@ func fillPageHistoryRowsComputedValues(
 	if err != nil || !within {
 		return err
 	}
+	// A row of the version another of its rows relates to is read as the
+	// version holds it, as a query's run reads its own rows
+	// (database_query_closure_rows.go): left out, a rollup over a table's
+	// rows related to each other (its lowest, its average) read only the row
+	// working it out, and each row showed its own value.
+	for _, row := range read {
+		if _, found := dependencies[row.ID]; !found {
+			dependencies[row.ID] = row
+		}
+	}
 	for index, row := range read {
 		if rows[index].Values == nil {
 			continue

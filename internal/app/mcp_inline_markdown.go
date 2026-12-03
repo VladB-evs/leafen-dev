@@ -158,9 +158,11 @@ func (values *mcpInlineValueTags) keptMention(
 }
 
 // mcpMarkdownSaid gathers what reading a write's inline Markdown said, each
-// once, in the order said; nil gathers nothing.
+// once, in the order said, and what the write kept otherwise than it was
+// given (kept, mcp_date_minutes.go); nil gathers nothing.
 type mcpMarkdownSaid struct {
 	warnings []notionMarkdownWarning
+	kept     []notionMarkdownWarning
 }
 
 func (said *mcpMarkdownSaid) add(warnings []notionMarkdownWarning) {
@@ -179,5 +181,5 @@ func (said *mcpMarkdownSaid) answer() []mcpMarkdownWarning {
 	if said == nil {
 		return nil
 	}
-	return mcpMarkdownWarnings(nil, said.warnings)
+	return mcpMarkdownWarnings(said.kept, said.warnings)
 }

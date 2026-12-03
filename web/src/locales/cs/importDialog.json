@@ -498,10 +498,19 @@
       "uploading": "Nahrávání",
       "accepting": "Odesílání"
     },
-    "needsEmptyTitle": "Soubor Leafen se importuje do prázdného pracovního prostoru",
-    "needsEmptyBody": "Tento pracovní prostor už obsahuje stránky. Vytvořte nový pracovní prostor a soubor se do něj rovnou naimportuje.",
-    "needsEmptyBodyChoose": "Tento pracovní prostor už má stránky. Vytvořte nový pracovní prostor a soubor v něm vyberte.",
-    "newWorkspace": "Vytvořit nový pracovní prostor"
+    "intoWorkspaceTitle": "Přinést sem pod stránku",
+    "intoWorkspaceBody": "Tento pracovní prostor už obsahuje stránky, takže {{name}} se přidá přesunutím: vyberte stránku, pod kterou se má přesunout, a zkontrolujte, co se přesune; jeho vztahy a soubory půjdou s ním. Chcete-li ho obnovit celý jako samostatný pracovní prostor, vytvořte nový pracovní prostor.",
+    "intoWorkspaceBodyChoose": "Tento pracovní prostor už obsahuje stránky, takže soubor z aplikace Leafen se přidá přesunutím, pod stránku, kterou vyberete, i s jeho vztahy a soubory. Chcete-li ho obnovit celý jako samostatný pracovní prostor, vytvořte nový pracovní prostor.",
+    "intoWorkspace": "Přinést",
+    "moveTitle": "Přinést soubor z aplikace Leafen",
+    "moveRefused": "Soubor z aplikace Leafen se nepodařilo přečíst. Znovu ho exportujte z aplikace Leafen a zkuste to ještě jednou.",
+    "moveRefusedWhy": "Soubor z aplikace Leafen se nepodařilo přečíst — {{detail}}. Znovu ho exportujte z aplikace Leafen a zkuste to ještě jednou.",
+    "moveEarlierFailed": "Nepodařilo se načíst dříve importovaný obsah ze souborů aplikace Leafen",
+    "newWorkspace": "Vytvořit nový pracovní prostor",
+    "sourceName": "Soubor Leafen",
+    "moveScanFailed": "Čtení souboru Leafen se zastavilo. Exportujte ho znovu z aplikace Leafen a zkuste to ještě jednou.",
+    "moveFileFailed": "Soubor uvnitř souboru Leafen se nepodařilo zkopírovat. Zkuste to znovu; pokud to bude selhávat dál, exportujte ho znovu z aplikace Leafen a ten nový importujte.",
+    "moveAgain": "Chcete-li importovat znovu, exportujte stejné stránky znovu z aplikace Leafen a vyberte daný soubor na kartě Leafen v importu."
   },
   "csvWindow": {
     "location": "Umístění importu",
@@ -548,7 +557,11 @@
     "dayOrderMixed": "Ve sloupci „{{column}}“ jsou data zapsaná někde dnem napřed a jinde měsícem napřed. Každé se přečte jediným možným způsobem a ta, která jdou obojím, se čtou v pořadí {{order}}.",
     "dayFirst": "den/měsíc",
     "monthFirst": "měsíc/den",
-    "dayOrderHint": "Je-li formát data den/měsíc/rok nebo měsíc/den/rok, čtou se data v tomto pořadí."
+    "dayOrderHint": "Je-li formát data den/měsíc/rok nebo měsíc/den/rok, čtou se data v tomto pořadí.",
+    "numbersUnread_one": "{{count}} buňka ve sloupci „{{column}}“ se nečte jako číslo, proto zůstane prázdná.",
+    "numbersUnread_few": "{{count}} buňky ve sloupci „{{column}}“ se nečtou jako čísla, proto zůstanou prázdné.",
+    "numbersUnread_many": "{{count}} buňky ve sloupci „{{column}}“ se nečte jako číslo, proto zůstane prázdná.",
+    "numbersUnread_other": "{{count}} buněk ve sloupci „{{column}}“ se nečte jako čísla, proto zůstanou prázdné."
   },
   "tabs": {
     "browse": "Objevit",
@@ -1017,7 +1030,7 @@
     "bundleRefusedWhy": "Balíček se nepodařilo importovat – {{detail}}. Opravte to v aplikaci a vytvořte ho znovu.",
     "chooseRoot": "Vyberte stránku nejvyšší úrovně k přesunu",
     "again": "Znovu se importuje z nového balíčku",
-    "againLead": "Znovu se spustí poslední plán: nové položky se naimportují, změny v nástroji se aktualizují a změny, které jste provedli v aplikaci Leafen, zůstanou.",
+    "againLead": "Znovu spustí poslední plán: nové položky se naimportují, změny v {{name}} se aktualizují a to, co jste změnili v tomto pracovním prostoru, zůstane.",
     "earlier": "Z tohoto nástroje jste do tohoto pracovního prostoru už dříve přesouvali. Opětovné přesunutí stejného obsahu naváže na tento import; vše ostatní se přesune samostatně.",
     "earlierFailed": "Nepodařilo se načíst dříve přesunutý obsah z tohoto nástroje",
     "staging": {

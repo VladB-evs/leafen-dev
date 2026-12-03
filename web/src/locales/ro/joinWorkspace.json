@@ -3,6 +3,8 @@
   "invalidTitle": "Acest link de invitație nu poate fi deschis",
   "invalidBody": "Linkul a fost dezactivat sau înlocuit cu unul nou. Cere un link nou unui proprietar al spațiului de lucru.",
   "failed": "Nu am putut verifica invitația. Încearcă din nou într-o clipă.",
+  "joinFailed": "Nu s-a putut face alăturarea. Încearcă din nou într-o clipă.",
+  "requestFailed": "Nu s-a putut trimite cererea. Încearcă din nou într-o clipă.",
   "title": "Alătură-te la {{name}}",
   "teamspaceTitle": "Alătură-te spațiului de echipă {{name}}",
   "teamspaceBody": "Alătură-te pentru a-i vedea paginile în bara laterală.",

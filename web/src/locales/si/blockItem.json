@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (දෝෂය {{status}})",
     "back": "ආපසු",
     "next": "ඊළඟ",
+    "share": "බෙදාගන්න",
     "place_one": "{{count}}න් {{position}}",
     "place_other": "{{count}}න් {{position}}"
   },

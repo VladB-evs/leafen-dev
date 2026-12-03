@@ -1,4 +1,5 @@
 import { SwitchInput } from "@/components/Switch";
+import { useRuntimeConfig } from "@/lib/useRuntimeConfig";
 import { useWaitingNote } from "@/lib/pendingChoice";
 import { writeUncertainMark } from "@/lib/settingsErrors";
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
@@ -92,8 +93,10 @@ export function DatabaseAutomationDialog({ isNew, changed, readOnly, broken, inv
   // A condition on a deleted property says to fix it at once, beside the button it holds back (Notion's, seen 2026-11-11).
   const conditionGone = triggerConditions(draftTrigger).some((condition) => condition.type === "property_edited" && condition.propertyId
     && !properties.some(({ id }) => id === condition.propertyId));
+  // A server whose mail isn't set up holds back an email step (AutomationEmailFields says why).
+  const serverMail = useRuntimeConfig()?.emailRecoveryAvailable !== false;
   const valid = (isNew || changed) && !broken && Boolean(serializedDraftTrigger)
-    && automationEditorActionsValid(draftActions, draftSurface, databaseAutomationEditorBounds, properties) && !busy;
+    && automationEditorActionsValid(draftActions, draftSurface, databaseAutomationEditorBounds, properties, serverMail) && !busy;
   // A save the server hasn't answered in ten seconds says so beside its button.
   const waitingNote = useWaitingNote(busy);
   // Why a save didn't go is said at the end of the steps: it comes into

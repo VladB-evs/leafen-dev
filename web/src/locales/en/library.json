@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "No teamspaces joined",
   "noTeamspacesToJoin": "No teamspaces to join",
   "moreTeamspaceSettings": "Join, view members or duplicate {{name}}",
+  "moreClosedTeamspaceSettings": "Ask to join, view members or duplicate {{name}}",
   "editView": "Edit view",
   "hideSidebarSection": "Hide section in sidebar",
   "showSidebarSection": "Show section in sidebar",

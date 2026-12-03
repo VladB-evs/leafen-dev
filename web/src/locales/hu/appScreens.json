@@ -1,14 +1,14 @@
 {
   "approvals": {
     "title": "Jóváhagyások",
-    "lead": "Kérjen jóváhagyást, döntsön az Önre váró kérésekről, és nézze meg, hol tart minden kérés.",
+    "lead": "Kérj jóváhagyást, dönts a rád váró kérésekről, és nézd meg, hol tart minden kérés.",
     "waiting": "Rám váró",
     "mine": "Kéréseim",
     "new": "Új kérés",
     "countWaiting": "Függőben",
     "countApproved": "Jóváhagyva",
     "countRejected": "Elutasítva",
-    "emptyWaiting": "Nincs semmi, ami Önre vár.",
+    "emptyWaiting": "Nincs semmi, ami rád vár.",
     "emptyMine": "Még nem kért semmit.",
     "from": "Feladó: {{name}}",
     "to": "Jóváhagyó: {{name}}",
@@ -253,7 +253,7 @@
     "pagesTitle": "Oldalak",
     "pages": "A munkaterületek oldalfája. Azokat az oldalakat látja, amelyeket olvashat, és csak azokra az oldalakra tehet fájlokat, amelyeket szerkeszthet.",
     "filesTitle": "Fájlok",
-    "files": "Azoknak a fájloknak a helye, amelyek egyetlen oldalhoz sem tartoznak. A „Saját fájlok” csak az Öné, a „Megosztott fájlok” pedig a szervezet minden tagja számára látható.",
+    "files": "Azoknak a fájloknak a helye, amelyek egyetlen oldalhoz sem tartoznak. A „Saját fájlok” csak a tiéd, a „Megosztott fájlok” pedig a szervezet minden tagja számára látható.",
     "sync": "Szinkronizálás más alkalmazásokkal",
     "obsidian": {
       "pick": "Tároló kiválasztása",

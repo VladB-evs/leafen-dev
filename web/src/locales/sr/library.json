@@ -111,6 +111,7 @@
   "noJoinedTeamspaces": "Нема придружених тимских простора",
   "noTeamspacesToJoin": "Нема тимских простора за придруживање",
   "moreTeamspaceSettings": "Придружи се, прикажи чланове или дуплирај {{name}}",
+  "moreClosedTeamspaceSettings": "Затражи придруживање, прикажи чланове или дуплирај {{name}}",
   "editView": "Уреди приказ",
   "hideSidebarSection": "Сакриј одељак у бочној траци",
   "showSidebarSection": "Прикажи одељак у бочној траци",

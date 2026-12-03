@@ -73,6 +73,8 @@
       "inProgress": "Probíhá"
     },
     "workspaceName": "{{name}} – prostor",
+    "organizationName": "Organizace {{name}}",
+    "organizationUnnamed": "Osobní organizace",
     "welcomePage": {
       "title": "První kroky",
       "intro": "Vítejte v Leafenu! Tuto stránku si můžete nechat, upravit nebo smazat.",
@@ -424,6 +426,7 @@
     "tooShort_other": "Zadejte alespoň {{count}} znaků.",
     "check": "Zkontrolujte zadané údaje."
   },
+  "serverAddressUnreadable": "Tohle není adresa. Zadejte adresu nebo zvací odkaz přesně tak, jak jste je dostali.",
   "dontAskAgain": "Znovu se neptat",
   "listNames": {
     "two": "{{first}} a {{second}}",

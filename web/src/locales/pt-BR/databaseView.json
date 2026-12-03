@@ -167,6 +167,7 @@
     "dlp": "As regras de dados da sua organização bloquearam uma ação. Altere a ação e ative-a novamente.",
     "delivery": "Não foi possível enviar uma notificação, e-mail ou webhook após várias tentativas. Verifique o destino e ative-a novamente.",
     "webhooks_off": "Os webhooks das automações estão desativados nas configurações deste espaço de trabalho. Ative-os e depois ative a automação novamente.",
+    "email_off": "Este servidor ainda não envia e-mail. Um administrador configura o e-mail dele em Configurações → Servidor → Entrega de e-mail, ou remova a etapa de e-mail; depois ative isto novamente.",
     "unknown": "Ela parou após um erro. Abra-a para verificar e ative-a novamente."
   },
   "automationSaveFailed": "Não foi possível salvar a automação",
@@ -186,6 +187,9 @@
   "cancelLabelForAction": "Rótulo de cancelamento da ação {{number}}",
   "connectionForAction": "Conexão da ação {{number}}",
   "emailForAction": "E-mail da ação {{number}}",
+  "emailToLabel": "Para",
+  "emailSubjectLabel": "Assunto",
+  "emailServerOff": "Este servidor ainda não envia e-mail. Um administrador configura o e-mail dele em Configurações → Servidor → Entrega de e-mail antes que esta etapa possa enviar.",
   "falseValue": "não verificado",
   "filterForAction": "Filtro da ação {{number}}",
   "latitudeForAction": "Latitude da ação {{number}}",
@@ -831,6 +835,7 @@
   "loadMoreCards": "Carregar mais",
   "dateFilter": {
     "datePartFor": "Data de {{name}} para filtrar",
+    "partsTitle": "Opções de data",
     "parts": {
       "start": "Data de início",
       "end": "Data de término"

@@ -123,7 +123,7 @@ func storeNotionDiscoverySources(app core.App, jobID string, sources []stagedNot
 	result, err := app.DB().NewQuery(`
 		INSERT INTO {{leafen_notion_import_sources}}
 			([[job_id]], [[source_id]], [[kind]], [[parent_source_id]], [[parent_kind]], [[position]], [[title]], [[text]], [[blueprint]],
-			 [[discovery_status]], [[discovery_cursor]], [[discovery_position]], [[created]])
+			 [[discovery_status]], [[discovery_cursor]], [[discovery_position]], [[history]], [[created]])
 		SELECT {:jobId}, json_extract([[source]].[[value]], '$.sourceId'),
 			json_extract([[source]].[[value]], '$.kind'), json_extract([[source]].[[value]], '$.parentSourceId'),
 			json_extract([[source]].[[value]], '$.parentKind'),
@@ -132,7 +132,8 @@ func storeNotionDiscoverySources(app core.App, jobID string, sources []stagedNot
 			CASE WHEN json_extract([[source]].[[value]], '$.blueprint') THEN 1 ELSE 0 END,
 			CASE WHEN json_extract([[source]].[[value]], '$.discoveryStatus') = 'pending'
 				THEN 'pending' ELSE 'complete' END, '',
-			COALESCE(json_extract([[source]].[[value]], '$.discoveryPosition'), 0), {:created}
+			COALESCE(json_extract([[source]].[[value]], '$.discoveryPosition'), 0),
+			COALESCE(json_extract([[source]].[[value]], '$.history'), ''), {:created}
 		FROM json_each({:sources}) AS [[source]] WHERE TRUE
 		ORDER BY CAST([[source]].[[key]] AS INTEGER)
 		ON CONFLICT ([[job_id]], [[source_id]]) DO NOTHING

@@ -341,9 +341,23 @@ export function enterBeingPressed(): KeyboardEvent | null {
   return keyDown && keyDown.eventPhase !== Event.NONE && fieldEnter(keyDown) ? keyDown : null;
 }
 
+/** A press outside the page, on the Mac and Windows apps' strip over it (overlayLayer's pressOutsidePage): the last
+ *  thing done is a press on nothing of the page, so what it closes gives the focus back as after a press, unringed. */
+export function notePressOutsidePage() {
+  goingOn = null; keyLast = false; keyPressed = null; keysLead = false; keysLedToPress = false;
+  pressTarget = null; pressed = null; finger = false;
+  markKeyFocus(null);
+}
+
 /** Whether the last thing done was a key rather than a press. */
 export function keyCameLast(): boolean {
   return keyLast;
+}
+
+/** Whether the last thing done was a press, begun on one of these parts (a layer's shade). */
+export function lastPressBeganOn(parts: ReadonlyArray<Element | null | undefined>): boolean {
+  const target = pressTarget;
+  return !keyLast && target !== null && parts.some((part) => part?.contains(target) === true);
 }
 
 /** Whether the last thing done was a key put down with the focus on nothing:

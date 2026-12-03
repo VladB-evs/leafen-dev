@@ -284,7 +284,7 @@ func createMCPDatabase(
 				if err == nil && isTyped {
 					err = typed.shape(operations, translate, false)
 				}
-				return contentGraphMutationPreparation{Operations: operations}, err
+				return contentGraphMutationPreparation{Operations: operations}, keepMCPNewSourceFormulas(txApp, ids.DataSourceID, operations, err)
 			},
 			AfterApply: func(txApp core.App, auth pageAuthorization, _ *crdt.Doc) error {
 				if !isTyped {

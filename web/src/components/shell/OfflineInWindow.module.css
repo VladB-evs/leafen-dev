@@ -1,0 +1,57 @@
+/* What a window says in place of its contents while the server can't be
+   reached (OfflineInWindow.tsx), as Notion's phone (measured 2026-12-03 on
+   a Galaxy A90's Chrome at 411, light, dpr 2.625). Its contents stay laid
+   out as before, only out of sight while it shows. */
+.kept {
+  display: contents;
+}
+
+.away {
+  display: none;
+}
+
+/* "⋯ › 내보내기"'s one line: 14px on 21 in the secondary grey, 24 in from
+   the window's edges (the phone's 411 × 69 sheet; its wider touch window's
+   line at its top, the same 24 in). */
+.line {
+  padding: 24px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 21px;
+  outline: none;
+}
+
+/* The share sheet's state under its head: a 36px mark in the third grey, 10
+   over a 17px 500 title on 22 and a 16px line on 21, both in the secondary
+   grey, centred in a 276px band. */
+.state {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 276px;
+  padding-inline: 16px;
+  color: var(--text-secondary);
+  text-align: center;
+  outline: none;
+}
+
+.mark {
+  flex: none;
+  margin-block-end: 10px;
+  color: var(--icon-tertiary);
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.body {
+  margin: 0;
+  font-size: 16px;
+  line-height: 21px;
+}

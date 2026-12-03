@@ -15,6 +15,22 @@ import { syncedBlockSource } from "./syncedBlockModel";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 
 /**
+ * Whether blocks of a page in this workspace can become a synced copy here:
+ * only those of the edited page's own workspace, as Notion's (seen
+ * 2026-12-02 in Chrome: blocks pasted from another workspace's page offered
+ * "붙여넣기" and "페이지 링크" alone; a link to a block on another
+ * workspace's page, pasted in an empty line, offered "멘션" and "URL" alone,
+ * either way between two workspaces in two tabs, where a link to a block of
+ * the same workspace offered "동기화된 블록" between them). The two
+ * workspaces' people and access differ, and one block would be changed from
+ * both. A source whose workspace isn't known — a copy made before copies
+ * named it, a page not in the page list — is taken as this one's.
+ */
+export function syncsHere(adapter: NativeEditorGraphAdapter, workspaceId: string | undefined) {
+  return !workspaceId || workspaceId === adapter.workspaceId;
+}
+
+/**
  * How a synced copy's paste ended: made, given up because what was pasted is
  * gone, refused, or not made because the server wasn't there and this device
  * keeps no copy of the original's page.

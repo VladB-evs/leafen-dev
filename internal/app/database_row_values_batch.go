@@ -72,7 +72,7 @@ func writeDatabaseRowValuesBatch(ygo *pocketBaseYgoPersistence) func(*core.Reque
 				if err != nil {
 					return contentGraphMutationPreparation{}, databaseRowValuesBatchRowRefusal(err, index, row.RowID)
 				}
-				values, err := planDatabaseRowPageValues(txApp, current, row.Values, true)
+				values, err := planDatabaseRowPageValues(txApp, current, row.Values)
 				if err != nil {
 					return contentGraphMutationPreparation{}, databaseRowValuesBatchRowRefusal(err, index, row.RowID)
 				}

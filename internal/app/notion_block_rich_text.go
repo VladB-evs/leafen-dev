@@ -265,6 +265,9 @@ func notionBlockRichTextAttributes(attributes crdt.Attributes) (map[string]any, 
 			link = candidate
 		case "mention", "pageId", "blockId", "databaseId", "customEmojiId", "date", "dateStartUnset", "dateEnd", "dateTimeZone", "dateReminder", "dateFormat", "dateTimeFormat",
 			"userId", "iconUrl", "provider", "description", "imageUrl", "equation", "template",
+			// What a move kept of a person a mention names is no formatting
+			// (notion_block_person_mention.go).
+			notionKeptNotionPersonKey, notionKeptLeafenPersonKey,
 			// What keeps two pieces that read alike apart is no
 			// formatting (graph_text_pieces.go).
 			graphTextPieceKey,
@@ -461,61 +464,7 @@ func notionBlockMention(
 			"type": "link_mention", "link_mention": payload,
 		}, true, nil
 	case "person":
-		userID, userOK := attributes["userId"].(string)
-		if !userOK || userID == "" || notionRichTextAttributeActive(attributes["pageId"]) ||
-			notionRichTextAttributeActive(attributes["databaseId"]) ||
-			notionRichTextAttributeActive(attributes["customEmojiId"]) ||
-			notionRichTextAttributeActive(attributes["date"]) ||
-			notionRichTextAttributeActive(attributes["dateEnd"]) ||
-			notionRichTextAttributeActive(attributes["dateTimeZone"]) ||
-			notionLinkMentionPreviewActive(attributes) {
-			return nil, false, nil
-		}
-		// A connection's bot, or the reading token's own, reads as Notion's
-		// mention of one (seen 2026-11-10); another token's bot reads by its
-		// ID alone, as its people values do; one page Markdown kept
-		// as no one's (notionUnknownPersonMention) reads as such.
-		if bot, found := notionMentionBotFor(app, authorization.Identity, authorization.Page.Workspace.WorkspaceID, userID); found &&
-			!notionUnknownPersonMention(userID, content) {
-			var name any
-			if bot.Name != "" {
-				name = bot.Name
-			}
-			return map[string]any{
-				"type": "user", "user": map[string]any{
-					"object": "user", "id": bot.ID, "name": name, "avatar_url": nil, "type": "bot", "bot": map[string]any{},
-				},
-				notionMentionPlainTextKey: "@" + bot.Name,
-			}, true, nil
-		}
-		// Someone who has left stays mentioned, by the ID alone.
-		user, inWorkspace, err := loadNotionMentionUser(
-			app, authorization.Page.Workspace.WorkspaceID, userID,
-		)
-		if err != nil { // dropped read: a projection only; unread, the mention reads as one the reader can't open
-			return nil, false, nil
-		}
-		publicID, err := notionCompatibleUserID(userID)
-		// One kept by an ID no person here has, which Markdown keeps
-		// (notion_markdown_person_mentions.go), reads by that ID.
-		if _, isUUID := normalizeNotionUUIDRequest(userID); err != nil && isUUID {
-			publicID, err = strings.TrimSpace(userID), nil
-		}
-		if err != nil {
-			return nil, false, nil
-		}
-		// The person reads as a person value does (notionPersonObject).
-		emailed := notionIdentityEmailed(app, authorization.Identity)
-		person, err := notionPersonObject(authorization.Identity, emailed, user, inWorkspace, publicID)
-		if err != nil {
-			return nil, false, nil
-		}
-		mention := map[string]any{"type": "user", "user": person}
-		// It reads with the person's name now (person_mention_names.go).
-		if name := strings.TrimSpace(user.Name); name != "" {
-			mention[notionMentionPlainTextKey] = "@" + name
-		}
-		return mention, true, nil
+		return notionBlockPersonMention(app, authorization, attributes, content)
 	case "date":
 		date, dateOK := attributes["date"].(string)
 		dateEnd, dateEndOK := notionRichTextStringAttribute(attributes["dateEnd"])

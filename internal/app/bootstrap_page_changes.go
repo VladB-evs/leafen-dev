@@ -134,21 +134,8 @@ func bootstrapPageChanges(app core.App, principalID, workspaceID string, since i
 	if err := appendBootstrapPages(app, principalID, response, shared); err != nil {
 		return nil, false, err
 	}
-	owned, err := privatelyOwnedPageIDs(app, principalID, shared)
-	if err != nil {
+	if err := appendBootstrapSharedPageIDs(app, principalID, response, shared); err != nil {
 		return nil, false, err
-	}
-	wide, err := workspaceWidePageIDs(app, principalID, shared)
-	if err != nil {
-		return nil, false, err
-	}
-	for _, row := range shared {
-		if !owned[row.ID] {
-			response.SharedPageIDs = append(response.SharedPageIDs, row.ID)
-			if wide[row.ID] {
-				response.WorkspaceWidePageIDs = append(response.WorkspaceWidePageIDs, row.ID)
-			}
-		}
 	}
 	listed := make(map[string]bool, len(response.Pages))
 	for _, page := range response.Pages {
@@ -205,7 +192,13 @@ func bootstrapSharedParams(params dbx.Params) dbx.Params {
 }
 
 // pagesUnder are the IDs of the pages under some pages of a workspace,
-// however deep, each once, up to a limit.
+// however deep, each once, up to a limit: their sub-pages, and a wiki's
+// pages where they sit in the page tree (wiki_parent_schema.go) — the
+// wiki's top under the wiki's own page, the pages under a page of a wiki —
+// whose parent is their data source. Read by parent alone, a wiki's page
+// moved under a page shared with someone came into their open sidebar with
+// nothing under it until they read the whole list again, and the wiki's
+// pages stayed in it when it moved away (2026-12-02).
 func pagesUnder(app core.App, workspaceID string, roots []string, limit int) ([]string, error) {
 	encoded, err := json.Marshal(roots)
 	if err != nil {
@@ -219,6 +212,15 @@ func pagesUnder(app core.App, workspaceID string, roots []string, limit int) ([]
 			SELECT [[child]].[[id]] FROM [[under]]
 			CROSS JOIN {{leafen_pages}} [[child]]
 			WHERE [[child]].[[workspace]] = {:workspaceId} AND [[child]].[[parent_id]] = [[under]].[[id]]
+			UNION
+			SELECT [[child]].[[id]] FROM [[under]]
+			JOIN {{leafen_data_sources}} [[wiki_source]] INDEXED BY [[idx_leafen_data_sources_page_id_lookup]]
+				ON [[wiki_source]].[[page_id]] = [[under]].[[id]] AND [[wiki_source]].[[wiki]] = 1` + wikiTopRowsJoinSQL + `
+			JOIN {{leafen_pages}} [[child]] ON [[child]].[[id]] = [[wiki_row]].[[id]] AND [[child]].[[workspace]] = {:workspaceId}
+			UNION
+			SELECT [[child]].[[id]] FROM [[under]]
+			JOIN {{leafen_database_rows}} [[wiki_parent]] ON [[wiki_parent]].[[id]] = [[under]].[[id]]` + wikiSubRowsJoinSQL + `
+			JOIN {{leafen_pages}} [[child]] ON [[child]].[[id]] = [[wiki_row]].[[id]] AND [[child]].[[workspace]] = {:workspaceId}
 		)
 		SELECT [[id]] FROM [[under]] WHERE [[id]] NOT IN (SELECT [[value]] FROM json_each({:roots}))
 		LIMIT {:limit}

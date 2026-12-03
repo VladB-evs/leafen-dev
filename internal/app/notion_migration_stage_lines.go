@@ -1,16 +1,20 @@
 package app
 
-// Each big stage of a move is said to the person as it starts, with the
-// address where they watch it live (so they follow the move as it goes —
-// the scan, the one question, the settings reading, the run's
-// reading, making, comments and check, and the end). An answer that starts a
-// stage gives that line in Leafen's words, in the person's language, the
-// address in the sentence: told only of a field named link, agents sent the
-// line without it, and lines an agent composed itself between calls stayed
-// in its own thinking (2026-11-23, isolated agent runs); a line given in
-// Leafen's words reached the person, as the time left's why did. The one
-// question carries its link in the question (notion_migration_confirm.go),
-// and the end its report and moved content.
+// Each big stage of a move has a line for the person — the scan, the
+// settings reading, the run's reading, making, comments and check — with the
+// address where they watch it live, Leafen's import window, and its time left
+// as it runs, in Leafen's words in Korean and English (for a person who reads
+// another language the answer hands it over to carry into theirs,
+// notion_migration_person_lines.go): told only of a field named link, agents
+// sent the line without the address (2026-11-23). Who says it goes by when it
+// comes (notion_migration_person_lines.go): the agent says the run's first
+// line on the person's yes, ahead of its first call
+// (notion_migration_confirm.go); every other stage starts while the agent's
+// turn goes on, and Leafen tells the person of it itself — the import window
+// shows it live, and the inbox and push say each stage of the run as the one
+// before it ends (notion_migration_notices.go). An answer's stage_line is
+// where the move is now, in the person's words for when they ask; while the
+// run goes, its time left only with detail (mcp_notion_migration_status.go).
 
 // notionMigrationStageLineWords is what each stage's line says has begun,
 // in English and Korean.
@@ -30,23 +34,31 @@ const (
 	notionMigrationStageFormats  = "formats"
 )
 
-// notionMigrationStageLine is a stage's line in the person's language, its
-// live view's address left as notionMigrationLinkMark for the answer to name
-// (notionMigrationNamesLink); "" for a stage without one.
+// notionMigrationStageLine is a stage's line for a person who reads Leafen in
+// language (personLanguageCode; Korean for Korean, English for any other —
+// notionMigrationStageLinesLanguage), its live view's address left as
+// notionMigrationLinkMark for the answer to name (notionMigrationNamesLink);
+// "" for a stage without one.
 func notionMigrationStageLine(language, stage string) string {
 	return notionMigrationStageLineLeft(language, stage, 0)
 }
 
+// notionMigrationStageLinesLanguage is the language a person's stage lines
+// are in.
+func notionMigrationStageLinesLanguage(language string) string {
+	return textLanguageOfCode(language)
+}
+
 // notionMigrationStageLineLeft is a running stage's line with its time left
-// (minutes; 0 for none): the line an agent sends as the move goes is where
-// it is and how long it still takes, so the address goes in that line
-// (2026-11-23: agents sent the time left at each look and said each stage's
-// start in their own thinking, without the address).
+// (minutes; 0 for none): a running move is said as where it is and how long
+// it still takes, so the address goes in that line (2026-11-23: agents sent
+// the time left at each look, without the address).
 func notionMigrationStageLineLeft(language, stage string, minutes int) string {
 	words, ok := notionMigrationStageLineWords[stage]
 	if !ok {
 		return ""
 	}
+	language = notionMigrationStageLinesLanguage(language)
 	left := ""
 	if when := notionMigrationLeftWords(language, minutes); when != "" {
 		left = " · " + when
@@ -57,22 +69,22 @@ func notionMigrationStageLineLeft(language, stage string, minutes int) string {
 	return words[0] + left + ". You can watch it live in Leafen’s import window: " + notionMigrationLinkMark
 }
 
-// notionMigrationStageLineNext is what an answer says is left to do as its
-// stage starts: that stage's line to the person, once for the stage, as the
-// answer's stage_line gives it (2026-11-23: quoted in next, agents wrote
-// their own line without the address, having given it once before).
-func notionMigrationStageLineNext(language, stage string) string {
-	if notionMigrationStageLine(language, stage) == "" {
-		return ""
+// notionMigrationStageLineSaid is what an answer read while a stage goes
+// says of its stage_line, for a person who reads Leafen in language: where the
+// move is now, the line for when they ask, handed over as every line of
+// Leafen's for the person is (notion_migration_person_lines.go). Nothing of it
+// is left to do as the stage starts: Leafen tells them itself.
+func notionMigrationStageLineSaid(language string) string {
+	said := "in Leafen's words, in their language"
+	if !notionMigrationLineOwn(language, notionMigrationStageLinesLanguage(language)) {
+		said = "in Leafen's words in English, carried into their language"
 	}
-	return notionMigrationStageLineFacts
+	return "stage_line is where the move is now with the address of their live view, " + said + ", for when they ask"
 }
 
-// notionMigrationStageLineFacts is what an answer with a stage_line says of
-// it.
-const notionMigrationStageLineFacts = "stage_line is where the move is now, in Leafen's words in the person's language, with the address of their live view in it: " +
-	"each line to them on the move carries the address, so they open the view from the line they read, whatever was said before. " +
-	"Left to do as each stage starts, once for it: stage_line to the person"
+// notionMigrationStageLineHolds is why a stage's line carries the address of
+// the live view.
+const notionMigrationStageLineHolds = "each line to them on the move carries the address of their live view, so they open the view from the line they read, whatever was said before"
 
 // notionMigrationStageLineIn is the stage_line of an answer about a
 // migration: the line of the stage it is in now, as its status reads it

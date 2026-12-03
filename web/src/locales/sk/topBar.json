@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Pridať {{pageTitle}} medzi obľúbené",
   "canComment": "Môže komentovať",
   "canEdit": "Môže upravovať",
   "canView": "Môže zobraziť",
@@ -54,22 +53,14 @@
   "offlinePinRemoved": "Používanie offline je vypnuté.",
   "openSidebar": "Otvoriť bočný panel",
   "moreActions": "Ďalšie akcie pre {{pageTitle}}",
-  "openComments_one": "Otvoriť {{count}} komentár pre {{pageTitle}}",
-  "openComments_few": "Otvoriť {{count}} komentáre pre {{pageTitle}}",
-  "openComments_many": "Otvoriť {{count}} komentára pre {{pageTitle}}",
-  "openComments_other": "Otvoriť {{count}} komentárov pre {{pageTitle}}",
-  "organizationPeople": "Ľudia v organizácii",
   "publish": "Zverejniť",
-  "removeFavorite": "Odstrániť {{pageTitle}} z obľúbených",
   "removeAccess": "Odstrániť",
   "share": "Zdieľať",
   "shareDialog": "Zdieľať {{pageTitle}}",
-  "sharePage": "Zdieľať {{pageTitle}}",
   "member": "Člen",
   "toast": {
     "couldntCopyLink": "Nepodarilo sa skopírovať odkaz",
     "couldntUpdateFavorites": "Nepodarilo sa aktualizovať Obľúbené",
-    "removedFromAccessList": "Odstránené zo zoznamu prístupov",
     "sharedWith": "Zdieľané s {{name}}",
     "inviteSentTo": "Pozvánka odoslaná: {{name}}",
     "sharedWithMore_one": "Zdieľané s {{name}} a {{count}} ďalšou osobou",
@@ -127,6 +118,10 @@
     "view": "Zobraziť web",
     "settings": "Nastavenia webu"
   },
+  "siteReach": {
+    "loopback": "Tento server otvorí len počítač, na ktorom beží Leafen, takže ho zatiaľ nikto iný nevidí.",
+    "home": "Tento server otvorí len jeho vlastná sieť, takže ho zatiaľ nikto mimo nej nevidí."
+  },
   "webLinkBanner": {
     "text": "Zdieľané na webe: ktokoľvek má odkaz, môže si túto stránku pozrieť.",
     "editorsTip": "Mená editorov sa môžu zobrazovať každému, kto môže túto stránku vidieť."
@@ -155,6 +150,11 @@
   "ownersOfWorkspace": "Vlastníci {{name}}",
   "anyoneOnWeb": "Ktokoľvek na webe s odkazom",
   "generalAccessMenu": "Zmeniť všeobecný prístup",
+  "generalOffTeamspace": "Tímový priestor {{name}} je otvorený, takže túto stránku otvára každý v pracovnom priestore. Jeho nastavenia to môžu zmeniť.",
+  "generalOffPeople": "Pravidlo databázy Ľudia umožňuje každému členovi pracovného priestoru čítať toto. Tu sa to nedá vypnúť.",
+  "generalOffAbove": "Nadradená stránka je otvorená pre všetkých v pracovnom priestore, takže sa to tu nedá vypnúť.",
+  "generalOffWorkspace": "Hosť nemôže zdieľať so všetkými v pracovnom priestore.",
+  "generalOffWeb": "Zdieľanie na webe je vypnuté v nastaveniach zabezpečenia.",
   "teamspaceMembers": "Členovia {{name}}",
   "teamspacePeople_one": "Tímový priestor · {{count}} osoba",
   "teamspacePeople_few": "Tímový priestor · {{count}} osoby",
@@ -190,7 +190,16 @@
   "teamspaceSettingsAndMembers": "Nastavenia a členovia tímového priestoru…",
   "teamspaceJoin": "Pripojiť sa",
   "teamspaceRequest": "Požiadať",
+  "teamspaceRequested": "Požiadané",
   "ownerAccessVia": "cez <b>vlastníkov {{name}}</b>",
+  "ownerKeepsFullAccess": "Úplný prístup k tejto stránke máte iba vy. Než si ho znížite alebo odoberiete, dajte ho niekomu inému.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Znížiť svoj prístup k tejto stránke?",
+  "lowerOwnAccess": "Znížiť",
+  "removeOwnAccessTitle": "Odobrať svoj prístup k tejto stránke?",
+  "removeOwnAccess": "Odobrať",
+  "everyoneAccessVia": "cez <b>všetkých v {{name}}</b>",
+  "teamspaceAccessVia": "cez <b>tímový priestor {{name}}</b>",
   "personAccess": "Používateľský prístup",
   "unlinkConfirmTitle": "Zmeniť prístup a prestať preberať zdieľanie z nadradenej stránky?",
   "unlinkConfirmDetail": "Táto stránka prestane preberať nastavenia zdieľania z nadradenej stránky a bude si držať vlastné. Správca môže neskôr nastavenia nadradenej stránky obnoviť.",
@@ -270,6 +279,7 @@
   "notSharedYet": "Nezdieľané s",
   "alreadyShared": "Už zdieľané s",
   "inviteTypeEmail": "Zadajte e-mail na pozvanie",
+  "inviteNoAddress": "Osoba bez e-mailu",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "„{{name}}“ nie je platný e-mail",
   "inviteInvalidEmails_one": "Neplatné e-mailové adresy: „{{name}}“ a {{count}} ďalšia adresa",
@@ -366,5 +376,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Späť",
-  "goForward": "Dopredu"
+  "goForward": "Dopredu",
+  "linkedClosed": {
+    "title": "Niektoré prepojené stránky sa nezobrazia",
+    "body": "Pre {{names}} sa nedajú otvoriť niektoré stránky alebo databázy, na ktoré táto stránka odkazuje. Stránka je už zdieľaná. Ak povolíte prístup, všetci, ktorých ste práve pozvali, budú môcť čítať položky nižšie.",
+    "listHead": "Môžete udeliť prístup na čítanie",
+    "allow": "Povoliť čítanie",
+    "ok": "OK",
+    "refused": "Nepodarilo sa im sprístupniť niektoré položky."
+  },
+  "shareOffline": {
+    "title": "Žiadne pripojenie k serveru",
+    "body": "Zdieľanie a publikovanie budete môcť zmeniť, keď sa znova pripojíte."
+  }
 }

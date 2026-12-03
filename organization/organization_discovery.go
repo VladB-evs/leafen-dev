@@ -38,7 +38,7 @@ func authorizeOrganizationDiscovery(event *core.RequestEvent) (leafen.Organizati
 		leafen.PermissionOrganizationContentSearch,
 	)
 	if leafen.IsPermissionDenied(err) {
-		_ = leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		_ = leafen.OrganizationRefused(event, err)
 		return leafen.OrganizationAuthorization{}, false
 	}
 	if err != nil {
@@ -84,8 +84,7 @@ func organizationDiscoveryError(event *core.RequestEvent, err error, stage strin
 		status, code, message = http.StatusConflict,
 			leafen.ErrorCodeOrganizationDiscoverySourceChanged, "The source changed during export. Try again."
 	case leafen.IsPermissionDenied(err):
-		status, code, message = http.StatusNotFound,
-			leafen.ErrorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = leafen.OrganizationRefusal(err)
 	}
 	return leafen.APIErrorWithCause(
 		event, status, code, message, "organization_discovery", stage, code, err,

@@ -236,8 +236,8 @@ func evaluateDatabaseQueryWhole(
 		SELECT [[row]].[[id]], [[row]].[[position]], [[row]].[[subitem_parent_id]],
 			COALESCE([[page]].[[created]], [[row]].[[created]]) AS [[created]],
 			COALESCE([[page]].[[updated]], [[row]].[[updated]]) AS [[updated]],
-			COALESCE([[row_record]].[[created_by]], '') AS [[created_by]],
-			COALESCE([[row_record]].[[last_edited_by]], '') AS [[last_edited_by]]` + from + matching + `
+			` + databaseRowKeptCreatedBySQL + ` AS [[created_by]],
+			` + databaseRowKeptLastEditedBySQL + ` AS [[last_edited_by]]` + from + matching + `
 		LIMIT {:limit}`).Bind(params).All(&rows); err != nil {
 		return nil, false, err
 	}

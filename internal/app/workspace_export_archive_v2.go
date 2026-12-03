@@ -123,6 +123,9 @@ func writeNativeWorkspaceExportV2(
 	}
 	entities := newWorkspaceExportStreamWriter(entitiesEntry)
 	counts := emptyWorkspaceExportCounts()
+	// A whole workspace's file names no top page in its scope: they are its
+	// pages without a parent, and a list of them grew past what a descriptor
+	// is read in (workspace_import_archive_descriptor.go).
 	rootIDs := []string{}
 	access := newWorkspaceExportArchiveAccess(app, job.Owner)
 	databaseRoot, err := loadWorkspaceExportDatabaseArchiveRoot(app, job, payload)
@@ -154,13 +157,6 @@ func writeNativeWorkspaceExportV2(
 			case workspaceExportItemBlock, workspaceExportItemYgo:
 				if id, _ := item.Value["pageId"].(string); id != "" {
 					namedPages[id] = struct{}{}
-				}
-			}
-			if item.Kind == workspaceExportItemPage {
-				parentID, _ := item.Value["parentId"].(string)
-				id, _ := item.Value["id"].(string)
-				if parentID == "" && id != "" {
-					rootIDs = append(rootIDs, id)
 				}
 			}
 			rewriteWorkspaceExportReferencesV2(item.Value, "")

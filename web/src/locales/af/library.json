@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Geen aangeslote spanruimtes",
   "noTeamspacesToJoin": "Geen spanruimtes om by aan te sluit",
   "moreTeamspaceSettings": "Sluit aan, sien lede of dupliseer {{name}}",
+  "moreClosedTeamspaceSettings": "Vra om aan te sluit, sien lede of dupliseer {{name}}",
   "editView": "Wysig aansig",
   "hideSidebarSection": "Verberg afdeling in sybalk",
   "showSidebarSection": "Wys afdeling in sybalk",

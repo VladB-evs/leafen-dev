@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "ยอดเข้าชมรายวัน รวมทั้งหมด {{count}} ครั้ง",
     "on": "เมื่อ {{date}}",
-    "total": "มุมมองทั้งหมด {{count}}",
-    "unique": "มุมมองที่ไม่ซ้ำกัน {{count}}"
+    "total_other": "มุมมองทั้ง {{count}} รายการ",
+    "unique_other": "มุมมองที่ไม่ซ้ำกัน {{count}}"
   },
   "viewers": "ผู้ชม",
   "organizationShowsEveryone": "องค์กรของคุณแสดงทุกคนที่เข้าชม",

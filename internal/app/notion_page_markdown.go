@@ -73,6 +73,9 @@ type notionPageMarkdownProjection struct {
 	// Version1 is whether Markdown written over it is the public API's
 	// "v1", whose refusals name "v1"'s tags (notionMarkdownElsewhereError).
 	Version1 bool
+	// readings are what a write's check read Markdown written over it as,
+	// for its plan to take (notion_page_markdown_readings.go).
+	readings *notionMarkdownReadings
 }
 
 func serveNotionPageMarkdownRetrieve(event *core.RequestEvent, publicPageID string) error {

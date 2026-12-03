@@ -110,6 +110,7 @@ type storedInternalConnection struct {
 	TokenHint        string `db:"token_hint"`
 	TokenMadeAt      int64  `db:"token_made_at"`
 	PreviousUntil    int64  `db:"previous_token_until"`
+	ExpiresAt        int64  `db:"expires_at"`
 	CreatedAt        int64  `db:"created_at"`
 	UpdatedAt        int64  `db:"updated_at"`
 	CreatorName      string `db:"creator_name"`
@@ -130,10 +131,13 @@ type internalConnectionResponse struct {
 	TokenMadeAt int64 `json:"tokenMadeAt"`
 	// Until when the token it had before still works, after a refresh that
 	// revokes it in seven days; absent once it has stopped.
-	PreviousUntil int64                     `json:"previousUntil,omitzero"`
-	Creator       workspaceConnectionPerson `json:"creator"`
-	Pages         int                       `json:"pages"`
-	CreatedAt     int64                     `json:"createdAt"`
+	PreviousUntil int64 `json:"previousUntil,omitzero"`
+	// When the token ends, where its organization holds keys to a life
+	// (organization_key_policy_tokens.go); absent for one that doesn't end.
+	ExpiresAt int64                     `json:"expiresAt,omitzero"`
+	Creator   workspaceConnectionPerson `json:"creator"`
+	Pages     int                       `json:"pages"`
+	CreatedAt int64                     `json:"createdAt"`
 	// The token, in the answer that makes it only.
 	Secret string `json:"secret,omitempty"`
 }
@@ -142,6 +146,14 @@ type internalConnectionInput struct {
 	Name         *string                               `json:"name"`
 	Icon         *string                               `json:"icon"`
 	Capabilities *internalConnectionCapabilitiesChange `json:"capabilities"`
+}
+
+// internalConnectionCreateInput is a new connection's fields, and how long
+// its token lives (7d … 1y), within what its organization holds keys to;
+// left out, it doesn't end unless that holds it.
+type internalConnectionCreateInput struct {
+	internalConnectionInput
+	ExpiresIn string `json:"expiresIn"`
 }
 
 // internalConnectionCapabilitiesChange is capabilities as a request writes
@@ -216,9 +228,9 @@ func internalConnectionResponseOf(stored storedInternalConnection) internalConne
 	return internalConnectionResponse{
 		ID: stored.ID, Name: stored.Name, Icon: stored.Icon, GrantID: stored.GrantID, Capabilities: capabilities,
 		TokenHint: stored.TokenHint, TokenMadeAt: stored.TokenMadeAt,
-		PreviousUntil: previousTokenUntil(stored.PreviousUntil),
-		Creator:       workspaceConnectionPerson{ID: stored.CreatorID, Name: stored.CreatorName},
-		Pages:         stored.Pages, CreatedAt: stored.CreatedAt,
+		PreviousUntil: previousTokenUntil(stored.PreviousUntil), ExpiresAt: stored.ExpiresAt,
+		Creator: workspaceConnectionPerson{ID: stored.CreatorID, Name: stored.CreatorName},
+		Pages:   stored.Pages, CreatedAt: stored.CreatedAt,
 	}
 }
 
@@ -233,7 +245,8 @@ func previousTokenUntil(until int64) int64 {
 
 const internalConnectionColumns = `[[connection]].[[id]], [[connection]].[[workspace_id]], [[connection]].[[creator_id]],
 	[[connection]].[[grant_id]], [[connection]].[[name]], [[connection]].[[icon]], [[connection]].[[capabilities_json]], [[connection]].[[token_hint]],
-	[[connection]].[[token_made_at]], [[connection]].[[previous_token_until]], [[connection]].[[created_at]], [[connection]].[[updated_at]], COALESCE([[person]].[[name]], '') AS [[creator_name]],
+	[[connection]].[[token_made_at]], [[connection]].[[previous_token_until]], [[connection]].[[expires_at]],
+	[[connection]].[[created_at]], [[connection]].[[updated_at]], COALESCE([[person]].[[name]], '') AS [[creator_name]],
 	(SELECT COUNT(*) FROM {{leafen_notion_oauth_grant_resources}} [[resource]] WHERE [[resource]].[[grant_id]] = [[connection]].[[grant_id]]) AS [[pages]]`
 
 // listInternalConnections lists the workspace's internal connections its
@@ -270,26 +283,31 @@ func createInternalConnection(event *core.RequestEvent) error {
 	if err != nil {
 		return internalConnectionError(event, err, "create")
 	}
-	input := internalConnectionInput{}
+	input := internalConnectionCreateInput{}
 	if err := event.BindBody(&input); err != nil {
 		return internalConnectionError(event, bodyRefusal(errInternalConnectionInvalid, "connection", err), "create-bind")
 	}
 	if input.Name == nil {
 		return internalConnectionError(event, errInternalConnectionName, "create-bind")
 	}
-	name, icon, capabilities, err := internalConnectionFields(input, event.Request, "", "", defaultInternalConnectionCapabilities)
+	name, icon, capabilities, err := internalConnectionFields(input.internalConnectionInput, event.Request, "", "", defaultInternalConnectionCapabilities)
 	if err != nil {
 		return internalConnectionError(event, err, "create-validate")
 	}
 	if err := requireWorkspacePolicy(event.App, workspaceID, user.Id, authorization.Role, personalAccessTokensLimit, errPersonalAccessTokenOwners); err != nil {
 		return internalConnectionError(event, err, "create-policy")
 	}
+	now := time.Now().UTC().UnixMilli()
+	expiresAt, err := internalConnectionExpiry(event.App, workspaceID, now, input.ExpiresIn)
+	if err != nil {
+		return internalConnectionError(event, err, "create-expiry")
+	}
 	secret, err := newInternalConnectionSecret()
 	if err != nil {
 		return internalConnectionError(event, err, "create-secret")
 	}
 	encoded, _ := json.Marshal(capabilities)
-	id, grantID, now := security.RandomString(24), security.RandomString(24), time.Now().UTC().UnixMilli()
+	id, grantID := security.RandomString(24), security.RandomString(24)
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		count := 0
 		if err := txApp.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_notion_internal_connections}} WHERE [[workspace_id]] = {:workspaceId}`).
@@ -316,7 +334,8 @@ func createInternalConnection(event *core.RequestEvent) error {
 		_, err = txApp.DB().Insert("leafen_notion_internal_connections", dbx.Params{
 			"id": id, "workspace_id": workspaceID, "creator_id": user.Id, "grant_id": grantID, "name": name, "icon": icon,
 			"capabilities_json": string(encoded), "token_hash": notionPersonalAccessTokenHash(secret),
-			"token_hint": internalConnectionTokenHint(secret), "token_sealed": sealed, "token_made_at": now, "created_at": now, "updated_at": now,
+			"token_hint": internalConnectionTokenHint(secret), "token_sealed": sealed, "token_made_at": now, "expires_at": expiresAt,
+			"created_at": now, "updated_at": now,
 		}).Execute()
 		if err != nil {
 			return err
@@ -439,7 +458,7 @@ func listInternalConnectionPages(event *core.RequestEvent) error {
 		IconType string `db:"icon_type" json:"iconType"`
 		// Its kind names it while untitled (page_name_kind.go).
 		PageKind     string                `db:"page_kind" json:"pageKind"`
-		ViewBlock    bool                  `db:"view_block" json:"viewBlock,omitempty"`
+		ViewBlock    bool                  `db:"view_block" json:"viewBlock,omitzero"`
 		SourceTitles []databaseSourceTitle `db:"-" json:"sourceTitles,omitempty"`
 	}{}
 	if err := event.App.DB().NewQuery(`SELECT [[page]].[[id]], [[page]].[[title]], [[page]].[[icon]], [[page]].[[icon_type]],

@@ -22,8 +22,11 @@
     "ungroup": "Poista ryhmitys",
     "closeGroup": "Sulje ryhmä",
     "changeIcon": "Vaihda kuvake",
+    "changeColor": "Vaihda väri",
     "name": "Ryhmän nimi",
     "namePlaceholder": "Nimeä tämä ryhmä",
+    "tabs": "Välilehdet",
+    "tabsInGroup": "Tämän ryhmän välilehdet",
     "colors": {
       "default": "Oletus",
       "gray": "Harmaa",

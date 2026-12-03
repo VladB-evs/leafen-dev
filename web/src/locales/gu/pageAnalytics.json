@@ -92,8 +92,10 @@
     "label_one": "દિવસ મુજબ વ્યુઝ, કુલ {{count}}",
     "label_other": "દિવસ મુજબ વ્યુઝ, કુલ {{count}}",
     "on": "{{date}}ના રોજ",
-    "total": "કુલ વ્યુઝ {{count}}",
-    "unique": "અનન્ય વ્યુઝ {{count}}"
+    "total_one": "કુલ વ્યૂઝ {{count}}",
+    "total_other": "કુલ વ્યૂઝ {{count}}",
+    "unique_one": "યુનિક વ્યૂઝ {{count}}",
+    "unique_other": "યુનિક વ્યૂઝ {{count}}"
   },
   "viewers": "દર્શકો",
   "organizationShowsEveryone": "તમારી સંસ્થા જોનારા દરેકને દર્શાવે છે",

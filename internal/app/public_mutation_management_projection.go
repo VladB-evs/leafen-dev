@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"errors"
 
@@ -30,13 +31,27 @@ func populatePublicMutationPrincipalDirectory(
 	if err != nil {
 		return err
 	}
+	// A private page's owner's row says the role the page's sharing gives
+	// them, and goes where it gives none (page_private_owner_role.go).
+	ownerRole := ""
+	if private {
+		role, _, err := privatePageOwnerRole(app, state.WorkspaceID, state.PageID, holderID)
+		if err != nil {
+			return err
+		}
+		if role == pageAccessRoleNone {
+			holderID = ""
+		} else if role < pageAccessRoleFullAccess {
+			ownerRole = publicMutationRoleFor(role)
+		}
+	}
 	owner, err := loadPublicMutationAccessOwner(ctx, app, holderID)
 	if err != nil {
 		return err
 	}
 	state.AccessOwner = publicMutationAccessOwner{
 		PrincipalID: owner.PrincipalID, Label: owner.Label, Email: owner.Email,
-		IsCurrent: owner.PrincipalID == authorization.Workspace.PrincipalID, PrivatePage: private,
+		IsCurrent: owner.PrincipalID == authorization.Workspace.PrincipalID, PrivatePage: private && holderID != "", Role: ownerRole,
 	}
 	if !includePrincipals {
 		return nil
@@ -78,7 +93,7 @@ func populatePublicMutationPrincipalDirectory(
 	for _, option := range options {
 		state.PrincipalOptions = append(state.PrincipalOptions, publicMutationPrincipalOption{
 			PrincipalType: option.PrincipalType, PrincipalID: option.PrincipalID, Label: option.Label,
-			Email: option.Email, Guest: option.Guest, WorkspaceOwner: option.WorkspaceOwner,
+			Email: option.Email, Guest: option.Guest, WorkspaceOwner: option.WorkspaceOwner, Colleague: option.Colleague,
 			Restricted: option.PrincipalType == publicMutationPrincipalUser && restricted[option.PrincipalID],
 		})
 	}
@@ -111,6 +126,11 @@ func populatePublicMutationPrincipalDirectory(
 // page names "<workspace>의 소유자 — 전체 허용" (seen 2026-11-16) — named
 // the server's author, the share of a person's page read no one and was
 // refused, so their profile's share button said "shared with people".
+// A teamspace's page names the workspace's owner only while the page's own
+// decision gives them full access — they are in the teamspace — and no one
+// otherwise: the row said "full access" for an owner outside a private
+// teamspace, who was refused the page (2026-12-02, three people in the v9
+// simulation could neither open it nor take the row away).
 func publicMutationFullAccessHolder(
 	ctx context.Context, app core.App, authorization pageAuthorization, ancestorIDs []string,
 ) (holderID string, private bool, err error) {
@@ -121,13 +141,25 @@ func publicMutationFullAccessHolder(
 	if teamspace == "" && owner != "" && owner != leafenSystemAuthorID {
 		return owner, true, nil
 	}
-	return authorization.Workspace.OwnerID, false, nil
+	holder := authorization.Workspace.WorkspaceOwnerID
+	if teamspace == "" || holder == "" {
+		return cmp.Or(holder, authorization.Workspace.OwnerID), false, nil
+	}
+	if _, err := authorizePageAccessRole(app, holder, authorization.Page.Id, pageAccessRoleFullAccess); isPermissionDenied(err) {
+		return "", false, nil
+	} else if err != nil {
+		return "", false, err
+	}
+	return holder, false, nil
 }
 
 func loadPublicMutationAccessOwner(
 	ctx context.Context, app core.App, ownerID string,
 ) (storedPublicMutationAccessOwner, error) {
 	owner := storedPublicMutationAccessOwner{}
+	if ownerID == "" {
+		return owner, nil
+	}
 	err := app.DB().NewQuery(`
 		SELECT [[id]] AS [[principal_id]],
 			COALESCE(NULLIF(trim([[name]]),''),NULLIF(trim([[email]]),''),[[id]]) AS [[label]],

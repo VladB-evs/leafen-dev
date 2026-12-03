@@ -52,6 +52,7 @@
     "searchPages": "搜索页面…"
   },
   "retention": "页面在垃圾箱中存放 30 天后会自动删除",
+  "retentionHeld": "——但受有效依法保留状态保护的页面除外，这些页面会保留到解除保留状态为止。",
   "phone": {
     "nothingToShow": "暂无可显示的结果",
     "searchClear": "清除搜索",

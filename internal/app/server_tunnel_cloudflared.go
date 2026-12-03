@@ -233,7 +233,14 @@ func (tunnel *serverTunnel) runOnce(ctx context.Context, settings serverTunnelSe
 		switch {
 		case !connections.read(line) || address == "":
 		case connections.open():
+			// A tunnel of one's own connected is its address answering only
+			// once Cloudflare's route leads here: that is checked as an own
+			// address is (server_address_tls.go).
+			checks := settings.Mode == serverTunnelToken && !tunnel.on(address)
 			tunnel.set(serverTunnelStateOn, address, noTunnelFailure)
+			if checks {
+				tunnel.checkAddressSoon(address)
+			}
 		default:
 			// Every connection dropped; cloudflared gets one back by itself.
 			reason := last
@@ -255,13 +262,31 @@ func (tunnel *serverTunnel) runOnce(ctx context.Context, settings serverTunnelSe
 
 // cloudflaredAsset is the official release file for this computer.
 func cloudflaredAsset() string {
-	switch runtime.GOOS + "/" + runtime.GOARCH {
+	return cloudflaredAssetFor(runtime.GOOS, runtime.GOARCH)
+}
+
+// cloudflaredAssetFor is the official release file that runs on a system and
+// processor, "" where none does.
+func cloudflaredAssetFor(goos, goarch string) string {
+	switch goos + "/" + goarch {
 	case "linux/amd64", "linux/arm64", "linux/arm", "linux/386":
-		return "cloudflared-linux-" + runtime.GOARCH
+		return "cloudflared-linux-" + goarch
 	case "darwin/amd64", "darwin/arm64":
-		return "cloudflared-darwin-" + runtime.GOARCH + ".tgz"
+		return "cloudflared-darwin-" + goarch + ".tgz"
 	case "windows/amd64", "windows/386":
-		return "cloudflared-windows-" + runtime.GOARCH + ".exe"
+		return "cloudflared-windows-" + goarch + ".exe"
+	case "windows/arm64":
+		// Cloudflare makes no Windows build for Arm; Windows 11 on Arm runs
+		// the x64 one as it runs any x64 program (2026-12-02: an office's
+		// Arm PC couldn't open a quick tunnel, "no cloudflared release").
+		return "cloudflared-windows-amd64.exe"
 	}
 	return ""
+}
+
+// on says whether the tunnel is open at address already.
+func (tunnel *serverTunnel) on(address string) bool {
+	tunnel.mu.Lock()
+	defer tunnel.mu.Unlock()
+	return tunnel.state == serverTunnelStateOn && tunnel.url == address
 }

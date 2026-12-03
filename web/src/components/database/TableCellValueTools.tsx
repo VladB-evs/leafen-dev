@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import type { DbProperty, Page } from "@/lib/types";
-import { CellCommentsContext } from "./cellCommentsContext";
+import { CellCommentsContext, useCellDiscussing, useCellDiscussionCount } from "./cellCommentsContext";
 import { CellTools, type CellToolsShown } from "./cellToolsShown";
 import { computedCellTools } from "./computedCellTools";
 import { copiedDateForProperty } from "./dateUtils";
@@ -26,7 +26,8 @@ export type TableCellValueReading = {
 
 /**
  * A table cell's value tools under the pointer or holding the focus
- * (PropertyValueTools): "댓글" and "클립보드에 복사", a rollup's "롤업
+ * (PropertyValueTools): "댓글" — with its comments' number on a value
+ * under discussion — and "클립보드에 복사", a rollup's "롤업
  * 구성" first, on a value that shows something and its reader may see —
  * the same for a table's cells and a timeline's table's, as Notion's
  * (seen 2026-11-24 at 1685, dark: in both, a number's tray 4px in from its
@@ -46,6 +47,8 @@ export function TableCellValueTools({ shown, cell, page, property, hidden, read,
   configure?: (cell: HTMLElement) => void;
 }) {
   const cellComments = useContext(CellCommentsContext);
+  const commentCount = useCellDiscussionCount(page.id, property.id);
+  const discussing = useCellDiscussing(page.id, property.id) === "true";
   return (
     <CellTools shown={shown} cell={cell}>{() => {
       if (hidden) return null;
@@ -65,8 +68,9 @@ export function TableCellValueTools({ shown, cell, page, property, hidden, read,
             const at = cellOf(button);
             if (!at) return;
             cellComments.property({ rowId: page.id, property: { id: property.id, name: property.name, type: property.type, config: property.config },
-              quote: text?.() ?? "", rect: at.getBoundingClientRect() });
+              quote: text?.() ?? "", cell: at });
           } : undefined}
+          commentCount={commentCount} commentOpen={discussing}
           copyValue={computed ? computed.copy : COPYABLE_PROPERTY_TYPES.has(property.type) ? (button) => property.type === "url" ? String(stored)
             : property.type === "date" ? copiedDateForProperty(stored, property)
             : cellOf(button)?.querySelector<HTMLElement>("[data-cell-editor]")?.innerText.replace(/\s+/gu, " ") ?? "" : undefined} />

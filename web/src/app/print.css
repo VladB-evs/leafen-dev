@@ -51,6 +51,108 @@
     margin: 0 !important;
   }
 
+  /* A database page opened whole is a layer over the window's page area,
+     kept to that area's box (DatabaseRowPage): on paper it is the page, from
+     the sheet's start and as long as it runs, and the page it covers isn't
+     printed under it — 2026-12-03: it printed nothing, or a window's height
+     of it cut off at the right. */
+  [data-row-peek-panel][data-mode="full"] {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #app-main-content[data-row-page-over="true"] {
+    display: none !important;
+  }
+
+  /* What the screen offers to work on the page isn't the page either, as a
+     page's PDF export holds none of it (workspace_export_print_sheets.go):
+     the link past the frame to the page, its comments at its top and beside
+     its blocks with their counts and the field to add one, a picture's
+     "ALT" mark, and an empty block's hint ("리스트", "/를 눌러…") — 2026-12-02:
+     a printed page held its internal comments on its first sheet and the
+     skip link on every sheet. An untitled page keeps its title's name. */
+  a[href="#app-main-content"],
+  [data-comments-panel],
+  [data-block-comment-count],
+  [data-image-alt-badge] {
+    display: none !important;
+  }
+
+  /* Nor are the discussions beside the text, a database page's own under its
+     properties with their head, or a property's "댓글 N개" — 2026-12-03: a
+     page printed to a PDF for a client held its internal discussion beside
+     the text and its commented words marked. The words a discussion is on
+     are printed as any other words, a property's value as any other value. */
+  [data-margin-discussions][role="complementary"],
+  [data-row-page-comments],
+  [data-row-page-comments-head],
+  [data-row-property-comments-chip] {
+    display: none !important;
+  }
+  /* A database page opened whole has its own top bar, "+ 속성 추가" under
+     its properties, and an empty body's "Enter로 빈 페이지…" or template
+     choice: the window's, as a page's are. */
+  [data-row-peek-panel][data-mode="full"] [data-topbar-bar],
+  :has(> [data-row-add-property-row]),
+  [data-row-page-template-prompt] {
+    display: none !important;
+  }
+  [data-rt-editable] :is([data-comment-id], [data-comment-pending]):not([data-suggestion]),
+  :is([data-rich-cell-text], [data-rich-cell-editor]) :is([data-comment-id], [data-comment-pending]),
+  [data-property-commented] > * {
+    border-bottom: 0 !important;
+    background: none !important;
+    padding-bottom: 0 !important;
+  }
+  /* A database page's value marks its own words (DatabaseRowPeekBody.module.css) in the colors these give. */
+  [data-property-commented],
+  [data-property-commented] * {
+    --commented-line: transparent !important;
+    --commented-ground: transparent !important;
+  }
+
+  /* The page lays out as it does with no discussions beside it: its text
+     where it stands without them, and its blocks as wide (the rules for
+     them, pageColumn.module.css, PageView .doc, DatabaseRowPeekBody). */
+  [data-margin-discussions="true"] {
+    --page-block-max: calc(var(--page-width) - 2 * var(--content-pad) + 12px - var(--page-scrollbar-room, 0px)) !important;
+    margin-inline: auto !important;
+  }
+  [data-margin-discussions="true"][data-full-width="true"] {
+    margin-inline: 0 !important;
+    padding-inline-end: var(--content-pad) !important;
+  }
+  [data-row-page="true"][data-margin-discussions="true"][data-full-width="true"] {
+    padding-inline-end: calc(var(--content-pad) + 2px) !important;
+  }
+
+  /* What floats over the page for a moment — a tip, a mention's card — is
+     not on it either: printed as the pointer rested on "⋯", it stood on
+     every sheet. */
+  [role="tooltip"] {
+    display: none !important;
+  }
+  [data-empty="true"][data-placeholder]:not([data-page-title-editor])::before {
+    content: none !important;
+  }
+
+  /* Paper doesn't scroll sideways: a code block's long lines wrap, and a
+     simple table wider than the page's column runs on past it, as the PDF
+     export lays them out, rather than being cut at the column's edge. */
+  [data-native-code],
+  [data-code-highlight],
+  pre:has(> [data-native-code]) {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+  }
+  [data-simple-table-scroller] {
+    overflow: visible !important;
+  }
+
   /* The room the window leaves under a page to scroll its end up is not the
      page's, so no blank sheet follows it. */
   [data-page-search-root] {

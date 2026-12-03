@@ -40,7 +40,10 @@ type mcpFileUploadCapabilityPayload struct {
 	RequestID      string `json:"requestId"`
 	Filename       string `json:"filename"`
 	ContentType    string `json:"contentType"`
-	ExpiresAt      int64  `json:"expiresAt"`
+	// NameStandIn is a Filename that stands in for one that didn't read
+	// (mcp_file_upload_name.go).
+	NameStandIn bool  `json:"nameStandIn,omitempty"`
+	ExpiresAt   int64 `json:"expiresAt"`
 }
 
 func sealMCPFileUploadCapability(
@@ -131,7 +134,7 @@ func uploadMCPFileWithCapability(event *core.RequestEvent) error {
 	if err := authorizeMCPFileUploadCapability(event.App, payload); err != nil {
 		return writeMCPFileUploadCapabilityError(event, err, "capability-authorize")
 	}
-	uploads, err := event.FindUploadedFiles("file")
+	uploads, err := sentFormFiles(event, mcpFileUploadFormField)
 	if event.Request.MultipartForm != nil {
 		defer event.Request.MultipartForm.RemoveAll()
 	}
@@ -149,9 +152,10 @@ func uploadMCPFileWithCapability(event *core.RequestEvent) error {
 	if err != nil {
 		return writeMCPFileUploadCapabilityError(event, err, "digest")
 	}
+	name, note := mcpUploadedFileName(payload, file.OriginalName)
 	input := fileUploadPrepareInput{
 		RequestID: payload.RequestID, WorkspaceID: payload.WorkspaceID,
-		Name: payload.Filename, Size: file.Size, ContentType: payload.ContentType,
+		Name: name, Size: file.Size, ContentType: payload.ContentType,
 	}
 	if err := normalizeProductFileUploadInput(&input); err != nil {
 		return writeMCPFileUploadCapabilityError(event, err, "validate")
@@ -183,7 +187,9 @@ func uploadMCPFileWithCapability(event *core.RequestEvent) error {
 		status = http.StatusOK
 	}
 	event.Response.Header().Set("Cache-Control", "no-store")
-	return event.JSON(status, mcpFileUploadCapabilityAnswer{"file_upload", record.Id, notionMCPAttachmentRecord(record)})
+	answer := mcpFileUploadCapabilityAnswer{"file_upload", record.Id, notionMCPAttachmentRecord(record)}
+	answer.FilenameNote = note
+	return event.JSON(status, answer)
 }
 
 // mcpFileUploadCapabilityAnswer is the upload's own answer, naming it as

@@ -100,8 +100,14 @@
     "label_few": "Ogledi po dnevih, skupaj {{count}} ogledi",
     "label_other": "Ogledi po dnevih, skupaj {{count}} ogledov",
     "on": "{{date}}",
-    "total": "Skupaj ogledov {{count}}",
-    "unique": "Edinstveni ogledi {{count}}"
+    "total_one": "Skupni ogledi {{count}}",
+    "total_two": "Skupni ogledi {{count}}",
+    "total_few": "Skupni ogledi {{count}}",
+    "total_other": "Skupni ogledi {{count}}",
+    "unique_one": "Edinstveni ogledi {{count}}",
+    "unique_two": "Edinstveni ogledi {{count}}",
+    "unique_few": "Edinstveni ogledi {{count}}",
+    "unique_other": "Edinstveni ogledi {{count}}"
   },
   "viewers": "Ogledovalci",
   "organizationShowsEveryone": "Vaša organizacija prikaže vse, ki so si ogledali stran.",

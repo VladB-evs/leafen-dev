@@ -105,6 +105,7 @@
     "appMenu": "ആപ്പ് മെനു",
     "inbox": "ഇൻബോക്സ്",
     "compose": "പുതിയത്",
+    "newPage": "പുതിയ പേജ്",
     "untitledGroup": "പേരില്ലാത്ത ഗ്രൂപ്പ്",
     "groupHead_one": "{{name}}, {{count}} ടാബ്",
     "groupHead_other": "{{name}}, {{count}} ടാബുകൾ",

@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Käyttäjä kirjautui ulos yhdeltä laitteelta",
   "auditLoginAttempt": "Kirjautumisyritys",
   "auditSettingsUpdate": "Asetusten muutos",
+  "auditSwitcherListsUpdate": "Muiden palvelinten tililuettelot otettu käyttöön tai poistettu käytöstä",
+  "auditStandbyTakeover": "Varapalvelin otti ensisijaisen palvelimen roolin",
+  "auditAdministratorAgentConnection": "Palvelija yhdistetty ylläpitäjän oikeuksin",
+  "auditAdministratorChange": "Palvelimen muutos",
+  "auditChangeOutsideAccess": "Ulkoinen käyttöoikeus muutettu",
+  "auditChangeApps": "Sovelluskäytäntö tai sovellus muutettu",
+  "auditChangeReplication": "Jatkuva replikointi muutettu",
+  "auditChangeStandbyCode": "Varapalvelimen yhteyskoodi luotu",
+  "auditChangeStandbyPaired": "Varapalvelin lisätty",
+  "auditChangeStandbyUnpaired": "Varapalvelin poistettu",
+  "auditChangeStandbyAuto": "Automaattinen haltuunotto muutettu",
+  "auditChangeStandbyTakeoverByHand": "Varapalvelin asetettu ensisijaiseksi käsin",
+  "auditChangeBackupRun": "Varmuuskopio suoritettu käsin",
+  "auditChangeBackupProtection": "Varmuuskopioinnin suojaus muutettu",
+  "auditChangeRestore": "Palautettu varmuuskopiosta",
+  "auditChangeWorkspaceContent": "Ylläpitäjä muutti työtilan sisältöä",
   "auditSignupPolicyRef": "Rekisteröitymiskäytäntö {{policy}}",
   "changePassphrase": "Vaihda salalause",
   "changePasswordButton": "Vaihda salasanaa",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Valvontalokin lataaminen epäonnistui",
   "errLoadMembers": "Jäsenten lataaminen epäonnistui.",
   "errLoadOrganization": "Organisaation lataaminen epäonnistui.",
+  "errChangeOrganization": "Organisaation asetuksia ei voitu muuttaa",
   "errLoadStorageReport": "Tallennustilan raportin lataaminen epäonnistui.",
   "errLoadWorkspaces": "Työtilojen lataaminen epäonnistui.",
   "errRevokeMcpConnection": "MCP-yhteyden peruuttaminen epäonnistui.",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Hallinnoi palautuskoodeja",
   "manualKeyLabel": "Manuaalisen syötön avain",
   "manualTokenCreated": "Avain luotu. Näet sen uudelleen kohdassa Kehittäjätyökalut → MCP-tunnukset.",
-  "manualTokensDesc": "Käsin luotavat avaimet, joista jokainen on MCP-tunnus: ohjelmalle, jossa ei ole OAuthia, tai palvelijan rajaamiseen yhteen työtilaan ja sen sivulla valittuihin työkaluihin ja sivuihin.",
+  "manualTokensDesc": "Käsin luodut avaimet, kukin MCP-tunnus: ohjelmalle, jolla ei ole OAuthia, tai palvelijan sitomiseksi yhteen työtilaan ja sen sivulla valittuihin työkaluihin ja sivuihin. Luomasi avain näkyy yllä kohdassa Yhdistetyt palvelijat; ”…”-valikon ”Avaa sen sivu” vie sinne.",
   "manualTokensTitle": "Itse luodut avaimet",
   "mcpServerUrlDesc": "Lisää tämä osoite MCP-asiakkaisiin, kuten ChatGPT, Claude ja Cursor. Asiakas, joka avaa standardin kirjautumisen (OAuth) itse, pyytää Leafen-kirjautumista ja suostumustasi selaimessa.",
   "mcpServerUrlTitle": "MCP-palvelimen URL-osoite",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Vain organisaation omistaja tai IT-ylläpitäjä voi muuttaa näitä asetuksia.",
   "orgUsageTitle": "Organisaation käyttö",
   "organizationAdminTitle": "Organisaation ylläpitäjä",
+  "organizationNameField": "Organisaation nimi",
+  "organizationNameHint": "Nimi, jonka sen henkilöt, sovellukset ja valvontaloki lukevat. Aluksi se on omistajan nimi.",
+  "organizationNameOwnerOnly": "Vain organisaation omistaja voi muuttaa sen nimeä.",
+  "organizationNameLeave": "Tallennetaanko kirjoittamasi organisaation nimi?",
+  "organizationYourRole": "Roolisi",
   "organizationFallback": "Organisaatio",
   "ownerTransferFailed": "Työtilan omistajaa ei voitu siirtää",
   "passphraseChangedNotice": "Paikallisen lukituksen salalause vaihdettu",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Hae kirjoittamalla...",
   "searchWorkspacesPlaceholder": "Hae työtiloista",
   "serverAuditTitle": "Palvelimen valvontaloki",
+  "serverAuditOrganizationPointer": "Työtilan jäsen- ja omistajuusmuutokset ovat organisaation valvontalokissa",
+  "serverAuditOrganizationReaders": "Organisaation omistaja ja sen compliance-ylläpitäjät lukevat sitä, ja kunkin työtilan omistaja lukee sieltä oman työtilansa tiedot.",
+  "serverAuditOrganizationOpen": "Avaa organisaation valvontaloki",
   "serverWorkspacesTitle": "Palvelimen työtilat",
   "serverWorkspacesSubtitle": "Kaikki tämän palvelimen työtilat.",
   "setupInProgress": "Määritys käynnissä",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Arkaluonteisten termien tarkistus",
   "enterpriseBlock": "Estä osuman tallentaminen",
   "enterpriseSensitiveTerms": "Arkaluonteiset termit",
-  "enterpriseSensitiveTermsHelp": "Yksi riville",
+  "enterpriseSensitiveTermsHelp": "Yksi kullekin riville. Jokainen etsitään sellaisenaan kirjoitettuna, kirjainkoko huomiotta; säännöllisten lausekkeiden kaltaisia kaavoja ei lueta.",
   "enterprise_blockPublicSharing": "Estä julkinen verkkojakaminen",
   "enterprise_blockExternalSharing": "Estä ulkoinen jakaminen",
   "enterprise_blockFileDownloads": "Estä tiedostojen lataaminen",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Luo todisteaineiston vienti",
   "enterpriseDiscoveryExported_one": "Viety {{count}} kartoituskohde",
   "enterpriseDiscoveryExported_other": "Viety {{count}} kartoituskohdetta",
+  "enterpriseDiscoveryVersions": "Mukana tulee jokaisen sivun aiempi sanamuoto sen versiohistoriasta sekä milloin ja kuka sen loi.",
+  "enterpriseDiscoveryEmpty": "Mikään ei vastannut hakua, joten tiedostoa ei tallennettu.",
   "enterpriseLegalTitle": "Säilyttämismääräykset",
   "enterpriseHoldStatusReleased": "Vapautettu",
   "enterpriseHoldScopeOtherWorkspace": "Työtila",
@@ -491,6 +518,7 @@
   "enterprisePages": "Valitut sivut",
   "enterpriseScopeSearch": "Hae nimen perusteella",
   "enterpriseScopeNone": "Ei tuloksia",
+  "enterpriseScopePagesElsewhere": "Tämän organisaation sivut näytetään tässä, kun jokin sen työtiloista on auki.",
   "enterpriseScopePeopleLoadFailed": "Henkilöiden lataaminen epäonnistui.",
   "enterpriseScopeRemove": "Poista {{name}}",
   "enterpriseCreateHold": "Luo säilyttämismääräys",
@@ -590,9 +618,14 @@
     "outHelp": "Luo vastaanottavalla palvelimella uusi työtila ja käynnistä se valinnalla ”Siirrä toiselta palvelimelta”, niin saat koodin. Liitä koodi sitten tähän. Palvelimella on oltava tämä versio tai uudempi.",
     "codeLabel": "Toisen palvelimen koodi",
     "check": "Tarkista koodi",
-    "pairsHelp": "Yhdistä jokainen täällä oleva henkilö {{address}}-palvelun käyttäjätiliin. Silloin hänen tekstinsä ja kommenttinsa siirtyvät kyseiselle käyttäjätilille. Yhdistämättömät jäävät pelkäksi nimeksi, ja ne voi yhdistää myöhemmin kohdassa Asetukset → Henkilöt → Tuodut henkilöt.",
+    "pairsHelp": "Yhdistä jokainen täällä oleva henkilö tilille osoitteessa {{address}}. Hänen kirjoituksensa, kommenttinsa ja yksityiset sivunsa siirtyvät silloin sille tilille. Yhdistämättömät jäävät pelkäksi nimeksi, ja heidät voi yhdistää myöhemmin kohdassa Asetukset → Henkilöt → Tuodut henkilöt.",
     "notPaired": "Ei yhdistetty",
-    "stays": "Siirron alusta lähtien kukaan ei voi muuttaa tätä työtilaa täällä. Sivut, joita vain joku muu voi lukea, jäävät tänne.",
+    "stays": "Siirron alusta lähtien kukaan ei voi muuttaa tätä työtilaa täällä.",
+    "goPages_one": "{{pages}} yksityinen sivu, jota et voi avata, siirtyy sen henkilön tilille uudella palvelimella: {{people}}.",
+    "goPages_other": "{{pages}} yksityistä sivua, joita et voi avata, siirtyy niiden henkilöiden tileille uudella palvelimella: {{people}}.",
+    "staysPages_one": "{{pages}} yhdistämättömän henkilön yksityinen sivu jää tänne, missä hän voi yhä avata sen: {{people}}.",
+    "staysPages_other": "{{pages}} yhdistämättömien henkilöiden yksityistä sivua jää tänne, missä he voivat yhä avata ne: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Siirrä työtila",
     "cancel": "Peruuta",
     "failed": "Siirto pysähtyi, ja työtila vastaanottaa taas muutoksia kuten ennenkin. Yritä uudelleen liittämällä sama koodi uudestaan. Jos se ei kelpaa, luo uusi koodi toisella palvelimella.",
@@ -603,7 +636,7 @@
       "bring-in": "Tuodaan kohteeseen {{address}}…"
     },
     "moved": "Tämä työtila siirtyi kohteeseen {{address}}. Se ei enää vastaanota muutoksia täällä.",
-    "pagesLeft": "Sivuja, joita vain muut ihmiset voivat lukea, ei siirretty, ja ne jäävät tänne.",
+    "pagesLeft": "Yhdistämättömien henkilöiden yksityisiä sivuja ei siirretty, ja ne jäävät tänne.",
     "notCarried": "Henkilöt, jotka yhdistettiin siellä olevaan käyttäjätiliin, säilyttävät jäsenyytensä ja sivujakonsa. Muut näkyvät siellä kutsuttavina, ja julkiset linkit ja sivustot saapuvat pois päältä kytkettyinä, jotta ne voi ottaa uudelleen käyttöön uudessa osoitteessa.",
     "movedPeopleTitle_one": "{{count}} henkilöä jäi yhdistämättä käyttäjätiliin täällä",
     "movedPeopleTitle_other": "{{count}} henkilöä jäi yhdistämättä käyttäjätiliin täällä",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Ei vielä yhteyksiä",
   "connectionAddedBy": "Lisännyt {{name}} {{date}}",
   "connectionUnknownPerson": "Tuntematon",
-  "connectionAllPages": "Kaikki sivut",
+  "connectionNoPages": "Ei sivun käyttöoikeutta",
   "connectionSomePages_one": "{{count}} sivu",
   "connectionSomePages_other": "{{count}} sivua",
   "connectionInstalled": "Asennettu",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Voit lisätä vielä yhden tunnusluvun (enintään {{limit}}).",
   "passkeyUnavailable": "Tunnusluvut toimivat vain https-osoitteessa.",
   "passkeyUnavailableNoAddress": "Tällä palvelimella ei ole vielä omaa osoitetta, joten se ei voi säilyttää pääsytunnisteita. Ne toimivat, kun palvelimella on kiinteä osoite.",
-  "passkeyUnavailableTemporaryAddress": "Tämä osoite vaihtuu aina, kun Leafen käynnistetään uudelleen, joten palvelin ei voi säilyttää pääsytunnisteita. Ne toimivat, kun palvelimella on kiinteä osoite.",
-  "passkeyUnavailableIPAddress": "Tämän palvelimen osoite on numero, kuten 127.0.0.1, eikä sellainen osoite voi säilyttää pääsytunnisteita. Ne toimivat nimetyllä osoitteella: localhost tai https-osoite.",
+  "passkeyUnavailableTemporaryAddress": "Tämän palvelimen julkinen osoite on väliaikainen ja vaihtuu joka kerta, kun Leafen käynnistetään uudelleen, joten se ei voi säilyttää tunnuslukuja. Ne toimivat, kun palvelimella on kiinteä osoite.",
+  "passkeyUnavailableIPAddress": "Tämän palvelimen julkinen osoite on numero, kuten 127.0.0.1, eikä se voi säilyttää tunnuslukuja. Ne toimivat, kun sen julkinen osoite on nimetty: localhost tai https-osoite.",
   "passkeySSO": "Organisaatiosi edellyttää SSO:ta. Kirjaudu sisään SSO:lla.",
   "passkeyDeviceUnsupported": "Avaa palvelimen suojattu julkinen osoite selaimessa, joka tukee tunnuslukuja.",
   "continueWithPasskey": "Jatka tunnusluvulla",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Jakamisen turvallisuusasetusten tallentaminen epäonnistui.",
   "auditConnectionRequest": "Muutos {{connection}} kautta",
   "auditKeyRequest": "Muutos avaimen kautta",
+  "auditThrough": "{{person}} ({{connection}} kautta)",
+  "auditFormAudience": {
+    "none": "Suljettu",
+    "workspace": "Työtilan jäsenet, joilla on linkki",
+    "web": "Kuka tahansa linkin saanut"
+  },
   "auditCallTarget": {
     "page": "Sivu",
     "block": "Lohko",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Peruuta kutsu",
   "invitationCancelFailed": "Kutsun peruuttaminen epäonnistui",
   "auditUnknownPerson": "Tuntematon henkilö",
+  "auditShareEveryone": "Jokainen työtilassa {{workspace}}",
   "auditRoles": {
     "view": "Tarkastelu sallittu",
     "comment": "Kommentointi sallittu",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Yrityksen tili",
       "passkey_signin": "Tunnusluku",
       "device_code": "Kirjautumiskoodi",
+      "agent_sign_in": "Palvelijan hyväksymä",
       "invitation_join": "Liittynyt kutsulla",
       "setup": "Palvelimen määritys",
       "other": "Toinen tapa"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Syy: {{reason}}",
     "masked": "Kohde, jota et voi avata",
-    "by": "Tekijä: {{name}}"
+    "by": "Tekijä: {{name}}",
+    "administratorCodeAsked": "Palvelimen verkossa oleva kirjautumissivu pyysi ylläpitäjän kertaluonteista koodia"
   },
   "signInHistory": {
     "title": "Kirjautumishistoria",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Viennin aikaväli ei ole kelvollinen. Tarkista päivämäärät ja suodattimet ja vie uudelleen.",
   "auditExportNotSaved": "Valvontalokin tallentaminen tälle laitteelle epäonnistui. Vie se uudelleen.",
   "auditLoadFailed": "Valvontalokin lataaminen epäonnistui",
+  "auditWorkspaceScope": "Vain tämän työtilan tiedot. Organisaation omistaja ja sen compliance-ylläpitäjät lukevat muun organisaation valvontalokin.",
   "auditLoading": "Ladataan…",
   "auditMore": "Lisää",
   "auditScopedView": "Henkilöt, joilla on täydet käyttöoikeudet tiimitilaan tai sivuun, voivat nähdä toisen henkilön historiasta, mitä hän siellä teki.",
@@ -1534,7 +1577,8 @@
       "member_role": "Jäsenen roolia päivitetty",
       "owner_transfer": "Omistajuus siirretty",
       "admin_role_add": "Ylläpitäjän rooli määritetty",
-      "admin_role_remove": "Ylläpitäjän rooli poistettu"
+      "admin_role_remove": "Ylläpitäjän rooli poistettu",
+      "rename": "Organisaation nimi muutettu"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Työtilan omistajuus siirretty"
+      "transfer": "Työtilan omistajuus siirretty",
+      "add": "Työtilan omistaja on lisätty",
+      "remove": "Työtilan omistajasta tehtiin jäsen"
     },
     "workspace_guest": {
       "remove": "Vieras poistettu"
@@ -1820,7 +1866,11 @@
         "record": "Palvelijakeskustelun työ tallennettu"
       },
       "command": "Palvelija suoritti komennon",
-      "approval": "Palvelijan hyväksyntään vastattu"
+      "approval": "Palvelijan hyväksyntään vastattu",
+      "connection": {
+        "request_allowed": "Palvelijan yhteys sallittu",
+        "request_declined": "Palvelijan yhteys hylätty"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Ominaisuuden käyttöoikeus muutettu"
+      },
+      "form": {
+        "audience_changed": "Lomakkeen käyttöoikeus muutettu"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} päivää jäljellä",
   "nameInviteFailed": "Nimellä tehdyn kutsun käsittely epäonnistui",
   "signInPolicyTitle": "Kirjautuminen",
-  "signInPolicyDescription": "Jäsenet kirjautuvat sisään rekisteröidyillä laitteillaan ja lisäävät laitteita QR-koodilla tai koodilla. Jos vaadit sen sijaan salasanan ja kaksivaiheisen todennuksen, koodilla lisätyt laitteet kirjataan ulos; omistajiin ja vieraisiin tämä ei vaikuta. Jos haluat käyttää vain kertakirjautumista, vaadi se SAML SSO -asetuksessa.",
+  "signInPolicyDescription": "Jäsenet kirjautuvat sisään rekisteröidyillä laitteillaan ja lisäävät laitteita QR-koodilla tai koodilla. Jos vaadit sen sijaan salasanan ja 2-vaiheisen vahvistuksen, ketään ei kirjata ulos: jäsen, joka käyttää koodilla lisättyä laitetta tai jolla ei ole 2-vaiheista vahvistusta, määrittää puuttuvat ennen kuin jatkaa. Omistajiin ja vieraisiin tämä ei vaikuta. Jos haluat vain kertakirjautumisen, vaadi se SAML SSO -kohdassa.",
   "signInPolicyPasswordTwoStep": "Vaadi salasana ja kaksivaiheinen vahvistus",
+  "signInPolicyMembersAhead_one": "Kun tämä on käytössä, {{count}} jäsen määrittää salasanan tai 2-vaiheisen vahvistuksen seuraavalla kerralla, kun hän käyttää Leafenia.",
+  "signInPolicyMembersAhead_other": "Kun tämä on käytössä, {{count}} jäsentä määrittää salasanan tai 2-vaiheisen vahvistuksen seuraavalla kerralla, kun he käyttävät Leafenia.",
+  "signInPolicyMembersToSetUp_one": "{{count}} jäsen määrittää vielä salasanan tai 2-vaiheisen vahvistuksen seuraavalla kerralla, kun hän käyttää Leafenia.",
+  "signInPolicyMembersToSetUp_other": "{{count}} jäsentä määrittää vielä salasanan tai 2-vaiheisen vahvistuksen seuraavalla kerralla, kun he käyttävät Leafenia.",
   "signInPolicyFailed": "Kirjautumisasetuksen käsittely epäonnistui.",
   "agents": {
     "meta": "Yhdistä Claude Coden ja Codexin kaltaiset tekoälypalvelijat Leafeniin, jotta ne voivat lukea työtäsi täällä ja tallentaa olennaisen.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (Docker-verkon takana; todellinen osoite on piilotettu)",
       "placeUnknown": "tuntematon osoite",
-      "effect": "Se toimii sinuna ja voi tehdä kaiken, mitä sinä voit tehdä Leafenissä, kaikissa työtiloissasi. Se pysyy yhdistettynä, kunnes katkaiset yhteyden Leafenin kohdassa ”{{screen}}”.",
+      "effect": "Se toimii sinuna ja voi tehdä kaiken, mitä sinä voit tehdä Leafenissa, kaikissa työtiloissasi. Yhteys pysyy voimassa {{date}} asti, ellet katkaise sitä aiemmin Leafenin kohdassa ”{{screen}}”.",
       "own": "Salli se vain, jos aloitit tämän yhteyden itse toisella tietokoneellasi."
     },
     "connectorHint": "Lisää yhdistin tällä osoitteella Claudessa (Mukauta → Yhdistimet → Lisää → Lisää mukautettu yhdistin) tai ChatGPT:ssä (Liitännäiset → + → Lisää mukautettu MCP-palvelin) ja kirjaudu sitten Leafeniin, kun sitä pyydetään.",
@@ -1982,7 +2039,7 @@
     "copyText": "Kopioi teksti",
     "pasteHint": "Kopioi teksti ja liitä se palvelijaan, kuten Claude Codeen tai Codexiin: se yhdistyy itsestään.",
     "keyLine": "Palvelijan saama avain: omat käyttöoikeuteni · {{date}} asti (chat-sovellusten liittimet uusiutuvat itsestään käytön aikana)",
-    "narrowLineGuest": "Koska olet täällä vieras, palvelijasi ulottuu vain sivuille, jotka on jaettu kanssasi, ja tekee niillä sen, mihin sinulla on oikeus. Katkaise yhteys pyytämällä palvelijaa katkaisemaan se.",
+    "narrowLineGuest": "Koska olet täällä vieras, palvelijasi ulottuu vain sivuille, jotka on jaettu kanssasi, ja tekee niillä sen, minkä sinä saat tehdä. Asetukset → Ominaisuudet → Palvelijat luettelee sen kohdassa Yhdistetyt palvelijat, josta voit katkaista sen yhteyden.",
     "narrowLine": "Palvelija yltää oletuksena kaikkialle, minne sinäkin. Jos haluat antaa sille vähemmän, tee siitä sen sijaan MCP-tunnus (Asetukset → Ominaisuudet → Palvelijat → MCP-osoite ja avaimet → Luo avain): yksi työtila, ja vain ne sivut ja työkalut, jotka valitset sen sivulla.",
     "workspacesLegend": "Yhdistettävät työtilat",
     "defaultWorkspaceLine": "Oletustyötila: missä palvelija työskentelee, kun se ei nimeä työtilaa",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Olet saavuttanut palvelijayhteyksien rajan ({{count}} yhteys kaikissa työtiloissa). Katkaise yhteys, jota et enää käytä, ennen kuin yhdistät uuden.",
     "capacityFull_other": "Olet saavuttanut palvelijayhteyksien rajan ({{count}} yhteyttä kaikissa työtiloissa). Katkaise yhteys, jota et enää käytä, ennen kuin yhdistät uuden.",
     "move": "Uudelle palvelimelle siirtyminen: varmuuskopioi, palauta uudelle palvelimelle ja yhdistä palvelijasi sitten uudelleen tässä.",
-    "advanced": "MCP-osoite ja avaimet"
+    "advanced": "MCP-osoite ja avaimet",
+    "openPage": "Avaa sen sivu",
+    "openPageNewKey": "Nimeä avain uudelleen, valitse sen käyttämät työkalut ja sivut, joille se ulottuu, ja tarkastele avainta myöhemmin uudelleen."
   },
   "accountSubtitle": "Hallinnoi profiiliasi, kirjautumistietojasi ja laitteitasi",
   "generalSubtitle": "Hallinnoi työtilasi nimeä, domaineja ja paljon muuta",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Toimii kerran, vielä {{count}} minuutin ajan. Uusi koodi ilmestyy ennen kuin se vanhenee. Valitsemalla Valmis lopetat tämän koodin.",
   "addDeviceQRAlt": "QR-koodi toisella laitteella kirjautumiseen",
   "addDeviceRetrying": "Koodia ei voitu luoda. Se näkyy täällä automaattisesti, kun palvelin vastaa.",
+  "addDeviceAddressGone": "Tämä osoite ei enää tavoita Leafenia, joten täällä ei voi luoda koodia. Syötä ylläpitäjän antama uusi osoite yläreunan palkkiin: tämä laite jatkaa siellä kirjautuneena ja luo koodin siellä.",
   "addDeviceJoined": "Uusi laite on kirjautunut sisään. Uloskirjautuminen tällä laitteella ei kirjaa uutta laitetta ulos. Kirjaa se ulos valitsemalla sen vierestä ”Kirjaudu ulos” kohdassa Asetukset → Käyttäjätili → Laitteet.",
   "openInBrowser": "Avaa selaimessa",
   "openInBrowserDesc": "Avaa tämän tietokoneen Leafenin selaimessasi ja kirjautuu tähän käyttäjätiliin uutena laitteena.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Yhtäkään tässä työtilassa sinulle jaettua sivua ei enää jaeta kanssasi.",
   "memberLeaveManaged": "Organisaatiosi hallinnoi tämän työtilan jäseniä. Pyydä ylläpitäjää poistamaan sinut.",
   "memberLeaveAction": "Poista",
-  "memberOwnerStays": "Työtilassa on vain yksi omistaja, joten et voi vielä luopua roolistasi tai poistua.",
-  "memberOwnerStaysDetail": "Aseta ensin toinen jäsen omistajaksi. Sinusta tulee jäsen.",
+  "memberOwnerStays": "Olet työtilan ainoa omistaja, joten et voi vielä vaihtaa rooliasi tai poistua työtilasta.",
+  "memberOwnerStaysDetail": "Tee ensin toisesta jäsenestä omistaja. Sen jälkeen voit ryhtyä jäseneksi tai poistua työtilasta.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Asetetaanko {{name}} työtilan omistajaksi?",
-  "memberOwnerConfirmDetail": "Työtilassa on vain yksi omistaja, joten sinusta tulee jäsen.",
   "memberRemoveConfirm": "Poistetaanko {{name}} tämän työtilan jäsenistä?",
   "memberRemoveConfirmDetail": "Hän menettää käyttöoikeuden työtilan sivuihin. Suoraan hänelle jaetut sivut pysyvät jaettuina, ja hän on niillä vieraana.",
   "tokenRevokeConfirm": "Peruutetaanko valtuus {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Peruuta heti",
       "revokeNowNote": "Päivittäminen lopettaa nykyisen API-valtuuden heti. Tämän yhteyden kaikki API-pyynnöt hylätään, kunnes se käyttää uutta valtuutta.",
       "tokenOnce": "Tätä valtuutta ei voi näyttää uudelleen. Päivitä se, jos haluat nähdä uuden.",
+      "tokenExpires": "Päättyy {{date}}, koska tämän työtilan organisaatio asettaa avaimille enimmäisvoimassaolon. Päivitä se silloin, niin saat uuden.",
       "capabilities": "Ominaisuudet",
       "capabilitiesDescription": "Määritä, mitä tämän yhteyden API-tunnuksella tehty pyyntö voi tehdä",
       "contentGroup": "Sisältöominaisuudet",
@@ -2548,7 +2607,8 @@
         "subscribed": "Rekisteröidyt tapahtumat",
         "subscribedNote": "Tämäntyyppiset tapahtumat lähetetään webhook-URL-osoitteeseen.",
         "events": "Valitse kuunneltavat tapahtumat",
-        "allEvents": "Tapahtumat ({{count}})",
+        "allEvents_one": "Tapahtuma ({{count}})",
+        "allEvents_other": "Tapahtumat ({{count}})",
         "groupCount_one": "{{count}} tapahtuma",
         "groupCount_other": "{{count}} tapahtumaa",
         "groupChosen_one": "{{chosen}}/{{count}} tapahtuma",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} lisätty",
   "enterpriseSensitiveTermsNone": "Ei lisättyjä termejä",
   "enterpriseSensitiveTermsEdit": "Muokkaa arkaluonteisia termejä",
-  "enterprise_blockPublicSharingDescription": "Sivuja ei voi julkaista verkkoon.",
+  "enterpriseSensitiveTermsView": "Näytä arkaluontoiset ehdot",
+  "enterprise_blockPublicSharingDescription": "Sivuja ja lomakkeita ei voi julkaista verkkoon, ja aiemmin julkaistut poistuvat verkosta.",
   "enterprise_blockExternalSharingDescription": "Sivuja ei voi jakaa organisaation ulkopuolisten henkilöiden kanssa.",
   "enterprise_blockFileDownloadsDescription": "Sivujen tiedostoja ei voi ladata.",
   "enterprise_blockExportsDescription": "Sivuja ja työtiloja ei voi viedä.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Siirrä ensin hänen omistamansa työtila toiselle.",
   "organizationGroupsRow": "Organisaation ryhmät",
   "organizationGroupsDescription": "Kokoaa organisaation henkilöt ryhmiin. Myös tunnistetietojen toimittajan SCIMin kautta lähettämät ryhmät näkyvät tässä.",
+  "organizationGroupsSharing": "Sivut jaetaan työtilan omien ryhmien kanssa (Asetukset → Henkilöt → Ryhmät), ei näiden kanssa.",
   "organizationGroupScim": "Tunnistetietojen toimittaja hallinnoi tätä ryhmää SCIMin kautta. Muuta sen nimeä ja jäseniä siellä.",
   "adminRoleColumn": "Rooli",
   "adminRoleHoldersColumn": "Haltija",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Lisää uudet käyttäjätilit tähän",
   "enterpriseLinkedNewAccountsGone": "Työtila, johon uudet käyttäjätilit liittyvät, poistettiin. Ensimmäistä kertaa kirjautuvat henkilöt eivät voi päästä työtilaan ennen kuin heidät kutsutaan. Valitse alla olevasta taulukosta, mihin uudet käyttäjätilit liittyvät.",
   "organizationSubtitle": "Hallinnoi organisaation jäseniä, ryhmiä, ylläpitäjärooleja ja tietojen säilyttämistä",
+  "organizationWorkspaceAuditSubtitle": "Katso valvontalokista, kuka teki mitä tässä työtilassa",
+  "organizationMembersSearchDescription": "Tarkastele organisaation henkilöitä ja heidän roolejaan sekä poista heidät käytöstä tai organisaatiosta.",
   "auditSettingOn": "Päällä",
   "auditSettingOff": "Pois päältä",
   "auditSettingChanged": "Muutettu",

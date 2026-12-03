@@ -62,8 +62,8 @@ type notionAdminAgentResponse struct {
 	CreatedByTable      string  `json:"created_by_table,omitempty"`
 	ParentID            string  `json:"parent_id,omitempty"`
 	ParentTable         string  `json:"parent_table,omitempty"`
-	CreatedTime         int64   `json:"created_time,omitempty"`
-	LastEditedTime      int64   `json:"last_edited_time,omitempty"`
+	CreatedTime         int64   `json:"created_time,omitzero"`
+	LastEditedTime      int64   `json:"last_edited_time,omitzero"`
 	LastCreditUsageTime *int64  `json:"last_credit_usage_time,omitempty"`
 }
 

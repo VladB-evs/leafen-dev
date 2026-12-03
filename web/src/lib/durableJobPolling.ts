@@ -11,9 +11,10 @@ const DURABLE_JOB_UNREACHABLE_MAX_MS = 5_000;
 
 /** A job's server didn't answer, or answers it is away: the job goes on. */
 export function durableJobUnreachable(error: unknown) {
-  // A server whose data moved answers, and goes on refusing (2026-11-04: an
-  // export there waited on a server said not to answer).
-  if (error instanceof LeafenApiError && error.code === administratorErrorCodes.serverMoved) return false;
+  // A server whose data moved, or a standby, answers, and goes on refusing
+  // (2026-11-04: an export there waited on a server said not to answer).
+  if (error instanceof LeafenApiError
+    && (error.code === administratorErrorCodes.serverMoved || error.code === administratorErrorCodes.serverStandby)) return false;
   return error instanceof LeafenTransportError
     || (error instanceof LeafenApiError && error.status >= 500);
 }

@@ -48,7 +48,7 @@ var (
 // once the agent's name made the first administrator.
 type setupHandoff struct {
 	At    int64 `json:"at"`
-	Taken bool  `json:"taken,omitempty"`
+	Taken bool  `json:"taken,omitzero"`
 }
 
 // setupStartPersonAsk is the question, in the language chosen for Leafen

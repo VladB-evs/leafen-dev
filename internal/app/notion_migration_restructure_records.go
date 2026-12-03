@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -180,33 +179,6 @@ func notionMigrationValueReportText(value string) string {
 	return string([]rune(value)[:notionMigrationValueRunes])
 }
 
-type notionProviderComment struct {
-	ID           string                   `json:"id"`
-	DiscussionID string                   `json:"discussion_id"`
-	CreatedTime  string                   `json:"created_time"`
-	CreatedBy    notionProviderUser       `json:"created_by"`
-	RichText     []notionProviderRichText `json:"rich_text"`
-	DisplayName  struct {
-		ResolvedName string `json:"resolved_name"`
-	} `json:"display_name"`
-}
-
-type notionProviderCommentPage struct {
-	Results    []notionProviderComment `json:"results"`
-	HasMore    bool                    `json:"has_more"`
-	NextCursor *string                 `json:"next_cursor"`
-}
-
-func (client notionProviderClient) comments(ctx context.Context, blockID, cursor string) (notionProviderCommentPage, error) {
-	query := url.Values{"block_id": {blockID}, "page_size": {"100"}}
-	if cursor != "" {
-		query.Set("start_cursor", cursor)
-	}
-	var page notionProviderCommentPage
-	err := client.request(ctx, http.MethodGet, "/v1/comments?"+query.Encode(), nil, &page)
-	return page, err
-}
-
 // importNotionMigrationComments brings a turn's pages' Notion comments and
 // reports whether pages remain. Comments Notion won't give the connection
 // are noted in the report and the rest passed by; a page or block whose
@@ -319,7 +291,7 @@ func (r *durableJobRunner) importNotionMigrationComments(
 			unreadable++
 		}
 		count, err := createNotionMigrationComments(r.app, job, payload.MigrationID, page.NativeID, "", page.Kind == "row", comments, people,
-			members, bundle)
+			members, bundle, nil)
 		if notionImportChangedMeanwhile(err) {
 			passed++
 		} else if err != nil {
@@ -367,8 +339,9 @@ func (r *durableJobRunner) importNotionMigrationBlockComments(
 				WHERE [[source]].[[job_id]]={:jobId} AND [[source]].[[source_id]]=[[mapping]].[[source_id]])` +
 		notionMigrationDiscussionsSQL + notionMigrationCommentsAskedSQL
 	// Only the blocks the reading of the person's Notion saw comments on,
-	// where it read the body (notion_migration_comment_discussions.go).
-	params, err := notionMigrationCommentAsking(r.app, payload.MigrationID)
+	// where it read the body, while it says so for this run
+	// (notion_migration_comment_discussions.go).
+	params, err := notionMigrationCommentAsking(r.app, payload.MigrationID, payload.lastDone())
 	if err != nil {
 		return false, err
 	}
@@ -427,8 +400,16 @@ func (r *durableJobRunner) importNotionMigrationBlockComments(
 			unreadable++
 		}
 		if len(comments) > 0 {
+			// The words its discussions were left on (notion_migration_comment_quotes.go).
+			words, err := notionMigrationBlockDiscussions(ctx, r.app, client, job.ID, block.PageID, bundle)
+			if end, failed := notionMigrationCommentsTurnEnd(ctx, payload, index, notionImportAt("block", block.NativeID, err)); end {
+				remaining = true
+				break
+			} else if failed != nil {
+				return false, failed
+			}
 			count, err := createNotionMigrationComments(r.app, job, payload.MigrationID, block.PageID, block.NativeID, block.Row,
-				comments, people, members, bundle)
+				comments, people, members, bundle, words)
 			if notionImportChangedMeanwhile(err) {
 				passed++
 			} else if err != nil {

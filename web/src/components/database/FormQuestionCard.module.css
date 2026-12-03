@@ -28,15 +28,20 @@
   box-shadow: 0 0 0 1.25px var(--blue-text-tertiary), inset 0 0 0 1.25px var(--blue-text-tertiary);
 }
 
+/* As wide as the card's column and no wider (a grid item would grow to its
+   longest line), so a long name wraps inside the card, as Notion's (seen
+   2026-12-02: 576 wide at 1440, its name 10px in either side, 30px lines). */
 .questionTitleRow {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   min-height: 30px;
   margin-bottom: 2px;
 }
-/* The name and its "*" with 10px either side, all of it taking a press to the name (Notion's, seen 2026-11-12). */
-.questionTitleField { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; padding-inline: 10px; cursor: text; }
+/* The name and its "*" with 10px either side, all of it taking a press to the
+   name (Notion's, seen 2026-11-12); the "*" on the name's last line. */
+.questionTitleField { display: inline-flex; align-items: flex-end; min-width: 0; max-width: 100%; padding-inline: 10px; cursor: text; }
 .questionTitle {
   flex: 0 1 auto;
   min-width: 1ch;
@@ -50,6 +55,10 @@
   font-size: 24px;
   font-weight: 700;
   line-height: 30px;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  overflow: hidden;
+  resize: none;
   outline: none;
 }
 

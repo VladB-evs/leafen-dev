@@ -277,6 +277,7 @@
       "pageEdit": "<name>{{name}}</name> je uredio/la <page>{{title}}</page>",
       "wikiExpired": "Wiki verifikacija je istekla za <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> je poslao/la poruku",
+      "automationPaused": "Automatizacija <name>{{title}}</name> zaustavljena je nakon pogreške",
       "agentReconnect": "Leafenova javna adresa promijenila se na <page>{{title}}</page>: ponovno povežite svoje agente",
       "quickAddressChanged": "Leafenova privremena javna adresa promijenila se na <page>{{title}}</page>: ono što je otvoreno ili poslano na staroj adresi više ne vodi do njega",
       "addressMoveSoon": "Stara javna adresa Leafena uskoro prestaje prosljeđivati: premjestite veze koje ju još upotrebljavaju na <page>{{title}}</page>",

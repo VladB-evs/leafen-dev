@@ -93,7 +93,7 @@
   "uploadingFile": "{{name}} feltöltése",
   "uploadingProgress": "Feltöltés",
   "viewOriginal": "Eredeti megtekintése",
-  "you": "Ön",
+  "you": "Te",
   "templateValue": {
     "today": "Ma",
     "now": "Most",
@@ -232,5 +232,5 @@
   "moreLinkedPages_one": "{{count}} további",
   "moreLinkedPages_other": "{{count}} további",
   "searchPersonOrGroup": "Személy vagy csoport keresése…",
-  "youMark": "(Ön)"
+  "youMark": "(te)"
 }

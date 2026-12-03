@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "沒有完整存取權限的訪客無法複製此頁面的內容。",
     "export": "沒有完整存取權限的訪客無法匯出此頁面。",
+    "copyContentsOff": "你的組織或此頁面的團隊協作區已關閉匯出功能，因此也無法複製其內容。",
+    "exportsOff": "你的組織或此頁面的團隊協作區已關閉匯出功能。",
     "move": "移動此頁面需要完整存取權限。",
+    "moveAbove": "移動此頁面需要上方頁面的編輯權限。",
     "trash": "將此頁面移至「垃圾桶」需要對上層頁面的編輯權限。"
   },
   "customize": {
@@ -116,7 +119,8 @@
     "copiedContents": "已複製頁面內容",
     "couldntCopyContents": "無法複製頁面內容",
     "nothingToCopy": "此頁面沒有可複製的內容",
-    "alreadyDuplicatingPage": "此頁面正在建立副本。完成後，副本會顯示在側邊欄。"
+    "alreadyDuplicatingPage": "此頁面正在建立副本。完成後，副本會顯示在側邊欄。",
+    "couldntConvertToTeamspace": "無法將此頁面設為團隊協作區"
   },
   "notify": {
     "label": "通知我",
@@ -212,5 +216,12 @@
     "customize": "自訂頁面",
     "updates": "頁面更新",
     "pageLocked": "頁面已鎖定"
+  },
+  "convert": {
+    "teamspace": "團隊協作區",
+    "teamspaceNote": "擁有獨立成員和存取權限的空間",
+    "wiki": "轉換為 Wikis 百科",
+    "question": "要將此頁面設為團隊協作區嗎？",
+    "detail": "此頁面、其子頁面以及與之共享的成員都會移至新的團隊協作區。"
   }
 }

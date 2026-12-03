@@ -206,6 +206,10 @@ func createDatabaseAutomationDefinition(
 		if err != nil {
 			return err
 		}
+		// A new one is on at once: an email step needs the server's mail (database_automation_email.go).
+		if err := refuseDatabaseAutomationEmailWithoutMail(txApp, normalized.ActionJSON); err != nil {
+			return err
+		}
 		activeDelta := 0
 		if normalized.TriggerType == databaseAutomationTriggerEvents {
 			activeDelta = 1

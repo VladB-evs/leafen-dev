@@ -73,6 +73,8 @@
       "inProgress": "పురోగతిలో"
     },
     "workspaceName": "{{name}} స్పేస్",
+    "organizationName": "{{name}} సంస్థ",
+    "organizationUnnamed": "వ్యక్తిగత సంస్థ",
     "welcomePage": {
       "title": "ప్రారంభించడం",
       "intro": "Leafenకు స్వాగతం! ఈ పేజీ మీదే — దీన్ని ఉంచుకోవచ్చు, మార్చుకోవచ్చు లేదా తొలగించుకోవచ్చు.",
@@ -410,6 +412,7 @@
     "tooShort_other": "కనీసం {{count}} అక్షరాలు నమోదు చేయండి.",
     "check": "మీరు నమోదు చేసినది తనిఖీ చేయండి."
   },
+  "serverAddressUnreadable": "అది చిరునామా కాదు. మీకు ఇచ్చిన చిరునామా లేదా ఆహ్వాన లింక్ను అలాగే నమోదు చేయండి.",
   "dontAskAgain": "మళ్లీ అడగవద్దు",
   "listNames": {
     "two": "{{first}} మరియు {{second}}",

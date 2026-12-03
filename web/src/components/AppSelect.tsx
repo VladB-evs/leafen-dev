@@ -96,17 +96,26 @@ export function AppSelect({ value, onChange, children, disabled, className, auto
   // list beside their button).
   const inSettings = useContext(InSettingsContext);
   const layout = useSidebarLayout(true), touchSheet = layout.touch && (look === "setting" || inSettings);
+  // The option already chosen, chosen again, is no change, as a native
+  // select's: its handler isn't called (2026-12-02: the number format chosen
+  // again started the app over, closing Settings, and the language chosen
+  // again asked to change to it). A deselectable one chosen again hands "".
+  const choose = (next: string) => {
+    if (next === pending.shown) return;
+    pending.pick(next);
+    onChange?.({ target: { value: next }, currentTarget: { value: next } });
+  };
   return (
     <span {...data} className={[look === "field" ? "" : styles[look], className].filter(Boolean).join(" ") || undefined} data-app-select
       data-value={value === undefined ? "" : String(value)} data-invalid={invalidLook ? "true" : undefined} data-phone-choice={layout.phone && look === "setting" ? "" : undefined}
       data-waiting-note={pending.note ?? data["data-waiting-note"]}>
       {touchSheet ? <SettingsTouchChoice ariaLabel={ariaLabel ?? ""} value={pending.shown} options={optionsOf(children)} disabled={disabled}
         placeholder={placeholder} search={search} buttonClassName={buttonClassName || undefined} describedBy={describedBy}
-        onChange={(next) => { pending.pick(next); onChange?.({ target: { value: next }, currentTarget: { value: next } }); }} /> :
+        onChange={choose} /> :
         <NotionSelect ariaLabel={ariaLabel ?? ""} value={pending.shown} options={optionsOf(children)} disabled={disabled}
         buttonClassName={buttonClassName || undefined} describedBy={describedBy} autoFocus={autoFocus} placeholder={placeholder}
         deselectable={deselectable} unmarked={unmarked} plain={plain} settingsList={settingsList} search={search}
-        onChange={(next) => { pending.pick(next); onChange?.({ target: { value: next }, currentTarget: { value: next } }); }}
+        onChange={choose}
         {...(look === "setting" ? {
           settingsRow: true, menuAlign: menuAlign ?? "end",
           // Notion's settings lists are 4px under the button (its language list 0) and at most 70% of the window high.

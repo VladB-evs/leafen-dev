@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "A kerekítés legfeljebb 12 tizedesjegyig működik, ezért {{precision}} nem használható.",
     "toNumberList": "A lista nem adható át a toNumber() függvénynek; egy elemhez a first() vagy at(), minden elemhez a map() használható.",
     "durationUnit": "A(z) „{{unit}}” nem ismert időegység a(z) {{name}}() függvény számára.",
+    "workdayCalendar": "A „{{calendar}}” nem olyan naptár, amelyet a {{name}}() ismer. A Leafenben elérhető naptárak: {{calendars}}.",
     "numberFormat": "Érvénytelen számformátum: „{{format}}”.",
     "unsafePattern": "A reguláris kifejezésekben nem ismételhető meg egy már ismétlődő csoport, például az (a+)+.",
     "libraryCall": "Nem sikerült lefuttatni a(z) {{name}}() függvényt."
@@ -183,8 +184,8 @@
     "now": "Az aktuális dátum és idő.",
     "today": "A mai dátum, időpont nélkül.",
     "parseDate": "ISO 8601 formátumban írt dátumot olvas be, például 2022-01-01.",
-    "nextWorkday": "A dátumot adja vissza, ha munkanapra esik, ellenkező esetben a következő munkanapot, hétvégék és munkaszüneti napok kihagyásával (Korea esetében, vagy egy naptár kódja szerint).",
-    "addWorkdays": "Egy dátumot adott számú munkanappal eltol, kihagyva a hétvégéket és a munkaszüneti napokat (Korea esetében, vagy egy naptár kódja szerint).",
+    "nextWorkday": "A dátum, ha munkanap, egyébként a következő munkanap, kihagyva a megadott naptár hétvégéit és munkaszüneti napjait („KR”, Dél-Korea naptára, egyelőre az egyetlen, amelyet a Leafen ismer). Naptár megadása nélkül a munkaterület naptárát használja: Dél-Korea naptárát, ha a tulajdonos a szöuli időzónában van, egyébként csak a hétvégéket.",
+    "addWorkdays": "Egy dátum eltolva a megadott számú munkanappal, kihagyva a megadott naptár hétvégéit és munkaszüneti napjait („KR”, Dél-Korea naptára, egyelőre az egyetlen, amelyet a Leafen ismer). Naptár megadása nélkül a munkaterület naptárát használja: Dél-Korea naptárát, ha a tulajdonos a szöuli időzónában van, egyébként csak a hétvégéket.",
     "formatDate": "A dátumot a megadott formátumban, szövegként írja ki, és ha meg van adva egy időzóna, akkor abban az időzónában. A formátumban a „YYYY” az év, a „MM” a hónap, a „DD” a nap, a „HH” az óra, az „mm” pedig a perc.",
     "dateAdd": "A dátum num egységgel megnövelve. A unit a következők egyike: „years”, „quarters”, „months”, „weeks”, „days”, „hours” vagy „minutes”.",
     "dateSubtract": "A dátum num egységgel csökkentve. A unit a következők egyike: „years”, „quarters”, „months”, „weeks”, „days”, „hours” vagy „minutes”.",

@@ -183,7 +183,6 @@
     "resourceWorkspace": "Arbejdsområde",
     "resourceOrganization": "Organisation",
     "chooseOwner": "Vælg en ny ejer",
-    "ownsOrganization": "ejer allerede en organisation",
     "moreResources": "Vis flere ejede ressourcer",
     "transferAndDelete": "Overfør og slet konto",
     "retryCleanup": "Prøv oprydning igen",
@@ -201,7 +200,8 @@
     "firstLinkExpired": "Linket til {{email}} udløb efter 7 dage. Nulstil adgangskoden for at oprette et nyt.",
     "confirmResetLinkDetail": "De bliver logget ud af alle browsere og apps, deres AI-forbindelser afsluttes, og deres adgangskode holder op med at virke. Du får et link, hvor de kan vælge en ny adgangskode.",
     "passwordResetLink": "Afsluttede alle logins og AI-forbindelser for {{name}} og oprettede et link til at vælge en ny adgangskode.",
-    "twoStepTurnedOff": "Slog totrinsverifikationen fra for {{name}}. Hvis denne server sender mail, får de en e-mail om det."
+    "twoStepTurnedOff": "Slog totrinsverifikationen fra for {{name}}. Hvis denne server sender mail, får de en e-mail om det.",
+    "deviceCodeRestricted": "Deres organisation kræver, at dens brugere logger ind med adgangskode og totrinsbekræftelse, ikke en enhedskode. De logger ind med deres e-mail, adgangskode og totrinsbekræftelseskode; har de ingen adgangskode, skal du nulstille den for at give dem et link til at vælge en."
   },
   "backup": {
     "title": "Backupfil",
@@ -291,6 +291,7 @@
     "meta": "Denne servers version og tjek for nye versioner.",
     "currentTitle": "Aktuel version",
     "securityBand": "Sikkerhedsopdatering {{version}} er udgivet. Opdater denne server.",
+    "securityBandApp": "Der er kommet en sikkerhedsopdatering {{version}}. Opdater Leafen-appen på den computer, som kører denne server.",
     "securityBandOpen": "Se opdateringen",
     "checkOutwardOff": "Fra, mens denne servers udgående forbindelser er slået fra (Adgang udefra), så kun de oplysninger, der følger med udgivelsen, bruges."
   },
@@ -340,7 +341,7 @@
     "save": "Gem",
     "saving": "Gemmer …",
     "saved": "Backuptidsplanen er gemt",
-    "runNow": "Tag backup nu",
+    "runNow": "Sikkerhedskopiér til backupstedet nu",
     "running": "Tager backup…",
     "requested": "Backup startet",
     "done": "Backupen er færdig",
@@ -520,7 +521,7 @@
   },
   "readLog": {
     "title": "Læselog",
-    "meta": "Serveren registrerer hver side, hvert element og hver fil, den udleverer – hvem der læste hvad, hvornår og hvordan – for dem med fuld adgang og organisationens compliance-administratorer. Slås funktionen fra, registreres der ikke mere; det, der allerede er registreret, bevares.",
+    "meta": "Serveren registrerer hver side, hvert element og hver fil, den giver ud — hvem der læste hvad, hvornår og hvordan — for dem med fuld adgang og organisationens compliance-administratorer, som åbner den fra en sides ⋯ → Mere → Læselog. Er den slået fra, registreres intet mere; det, der er registreret, bevares.",
     "keep": "Registrér læsninger"
   },
   "restore": {
@@ -661,6 +662,7 @@
       "permissionsTitle": "Det, denne app må gøre",
       "noPermissions": "Den har ikke adgang til personers data eller eksterne adresser",
       "unreviewedWarning": "Jeg har tillid til den, der har lavet denne app (intet appkatalog har gennemgået den).",
+      "acknowledgeFirst": "For at installere det skal du markere “Jeg stoler på den, der har lavet denne app” nedenfor.",
       "install": "Installer",
       "update": "Opdater",
       "permissionsAdded": "Det, den nu også må gøre",
@@ -1266,6 +1268,7 @@
     "setByStart": "Denne servers adresse kommer fra dens startindstillinger (LEAFEN_PUBLIC_URL). Hvis du vil bruge en anden, skal du fjerne den fra startindstillingerne og starte serveren igen.",
     "off": "Fra",
     "offDescription": "Kan kun nås fra denne computer eller dette netværk.",
+    "offThisComputer": "Kun tilgængelig på denne computer.",
     "offReached": "Leafen åbner ikke selv nogen vej ind, men denne server blev åbnet udefra på {{origin}}: en proxy eller en portforwarding i en router foran den gør den tilgængelig.",
     "offRailway": "Railways adresse",
     "offRailwayDescription": "Railway holder denne server åben udefra. Leafen åbner ingen vej af sig selv, så der er ikke mere at konfigurere.",
@@ -1273,7 +1276,7 @@
     "quick": "Prøv det et stykke tid uden konto",
     "quickDescription": "En hurtig Cloudflare-tunnel, der åbner på få sekunder uden konto. Dens adresse ændres, hver gang den startes.",
     "quickLimits": "Den tager op til 200 anmodninger på én gang, uden garanti.",
-    "token": "Fortsæt – din egen Cloudflare-tunnel",
+    "token": "Din egen Cloudflare-tunnel",
     "tokenDescription": "Indtast tokenet for en tunnel, du har oprettet i Cloudflare, og den adresse, dens rute betjener. Den opretter automatisk forbindelse igen, når serveren starter.",
     "tokenField": "Tunneltoken",
     "tokenPlaceholder": "Token fra Cloudflare",
@@ -1483,15 +1486,16 @@
     "takeOverConfirm": "Overtag",
     "takeOverQuestion": "Vil du overtage som primær nu?",
     "cancel": "Annuller",
-    "takeOverWarning": "Denne server overtager fra replikaen og genstarter som primær. Hvis den gamle primære stadig kører, holder den op med at acceptere ændringer.",
+    "takeOverWarning": "Denne server overtager fra replikaen og genstarter som primær; dens egne data, konti og administratorer erstattes af den primæres. Hvis den gamle primære server stadig kører, holder den op med at tage imod ændringer.",
     "leave": "Stop som standby-server",
     "help": "Vil du opdatere parret med kun et øjebliks pause, skal du opdatere denne standby-server først, overtage og derefter opdatere den gamle primære og føje den til som den nye standby-server.",
     "joinTitle": "Bliv standby-server",
     "joinLabel": "Den primære servers forbindelseskode",
     "join": "Bliv standby",
-    "joinHelp": "Når denne server overtager, erstattes dens egne data af den primære servers data.",
+    "joinHelp": "Når den er tilmeldt, tager denne server ikke imod egne ændringer. Når den overtager, erstattes dens data, inklusive konti og administratorer, af den primæres: log ind der med en konto fra den primære server.",
     "tookOver": "Overtog fra {{address}} kl. {{time}}",
     "tookOverPrimary": "Overtog fra den primære kl. {{time}}",
+    "outsideReconnecting": "Forbinder den offentlige adresse til denne server igen … det tager normalt omkring to minutter. Indtil da kan du åbne denne server på dens adresse på netværket.",
     "codeInvalid": "Denne forbindelseskode kan ikke bruges. Opret en ny på den primære server, og indsæt den.",
     "notFresh": "Denne server replikerer sine egne data; slå det fra først.",
     "versionOlder": "Denne server er ældre end den primære; opdater den først.",
@@ -1523,6 +1527,9 @@
     "tailscaleFact": "Forbindelser går gennem Tailscale, men dekrypteres på denne server.",
     "domain": "Brug mit eget domæne",
     "domainBody": "En adresse, du allerede har, din egen Cloudflare-tunnel eller portforwarding.",
+    "domainDescription": "En https-adresse på dit eget domæne, som din reverse proxy, portvideresendelse eller Cloudflare-tunnel fører til denne server. Leafen bruger den overalt.",
+    "tunnelToken": "Kommer den gennem din egen Cloudflare-tunnel?",
+    "tunnelTokenBody": "Indsæt det token, Cloudflare gav til den tunnel: Leafen kører tunnelen på denne computer og forbinder den igen, hver gang serveren starter.",
     "domainRecommended": "Anbefalet til virksomheds- og hjemmeservere",
     "directHint": "Til en virksomhedsserver eller en server, der allerede har adgang udefra (portforwarding eller dit eget domæne), anbefales <way>Brug mit eget domæne</way>.",
     "quick": "Prøv det et stykke tid uden konto",
@@ -1570,7 +1577,8 @@
       "unreachable": "Kontrolleret: intet svarer på HTTPS på denne adresse endnu. Tjek proxy, portforwarding eller firewall.",
       "name": "Kontrolleret: certifikatet, der svarer på denne adresse, er for et andet navn.",
       "expired": "Kontrolleret: certifikatet, der svarer på denne adresse, er udløbet.",
-      "untrusted": "Kontrolleret: denne computer har ikke tillid til certifikatets udsteder, og enheder uden tillid til den afviser det også."
+      "untrusted": "Kontrolleret: denne computer har ikke tillid til certifikatets udsteder, og enheder uden tillid til den afviser det også.",
+      "elsewhere": "Kontrolleret: noget andet end denne Leafen svarer på denne adresse. Tjek, at din proxy, portvideresendelse eller Cloudflare-tunnel fører hertil; Leafen kontrollerer igen af sig selv."
     },
     "prompt": {
       "yes": "Ja",
@@ -1636,6 +1644,7 @@
     "skipCost": "Springer du dette over, kan telefoner og AI-apps på internettet ikke komme ind. Du kan slå det til senere i Indstillinger.",
     "skipCostNetwork": "Springer du dette over, kan kun enheder på samme netværk komme ind – ikke telefoner andre steder eller AI-apps på internettet. Du kan slå det til senere i Indstillinger.",
     "domainChecking": "Kontrollerer {{address}} …",
+    "tunnelStarting": "Forbinder din Cloudflare-tunnel til {{address}} …",
     "tailscaleChoice": "Opret en adresse med Tailscale",
     "otherWays": "Andre måder",
     "details": "Detaljer"

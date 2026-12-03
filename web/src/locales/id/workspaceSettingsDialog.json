@@ -94,6 +94,22 @@
   "auditInstanceUserSessionRevoke": "Pengguna keluar di satu perangkat",
   "auditLoginAttempt": "Upaya masuk",
   "auditSettingsUpdate": "Perubahan pengaturan",
+  "auditSwitcherListsUpdate": "Daftar akun server lain diaktifkan atau dinonaktifkan",
+  "auditStandbyTakeover": "Server siaga mengambil alih sebagai yang utama",
+  "auditAdministratorAgentConnection": "Agent terhubung dengan hak administrator",
+  "auditAdministratorChange": "Perubahan server",
+  "auditChangeOutsideAccess": "Akses luar berubah",
+  "auditChangeApps": "Kebijakan aplikasi atau aplikasi berubah",
+  "auditChangeReplication": "Replikasi berkelanjutan berubah",
+  "auditChangeStandbyCode": "Kode koneksi server siaga dibuat",
+  "auditChangeStandbyPaired": "Server siaga ditambahkan",
+  "auditChangeStandbyUnpaired": "Server siaga dihapus",
+  "auditChangeStandbyAuto": "Pengambilalihan otomatis berubah",
+  "auditChangeStandbyTakeoverByHand": "Server siaga dijadikan sebagai yang utama secara manual",
+  "auditChangeBackupRun": "Pencadangan dijalankan secara manual",
+  "auditChangeBackupProtection": "Perlindungan pencadangan berubah",
+  "auditChangeRestore": "Dipulihkan dari cadangan",
+  "auditChangeWorkspaceContent": "Konten ruang kerja diubah oleh administrator",
   "auditSignupPolicyRef": "Kebijakan pendaftaran {{policy}}",
   "changePassphrase": "Ubah frasa sandi",
   "changePasswordButton": "Ubah kata sandi",
@@ -166,6 +182,7 @@
   "errLoadAuditLog": "Tidak dapat memuat log audit",
   "errLoadMembers": "Tidak dapat memuat anggota",
   "errLoadOrganization": "Tidak dapat memuat organisasi",
+  "errChangeOrganization": "Tidak dapat mengubah pengaturan organisasi",
   "errLoadStorageReport": "Tidak dapat memuat laporan penyimpanan",
   "errLoadWorkspaces": "Tidak dapat memuat ruang kerja",
   "errRevokeMcpConnection": "Tidak dapat mencabut koneksi MCP",
@@ -213,7 +230,7 @@
   "manageRecoveryTitle": "Kelola kode pemulihan",
   "manualKeyLabel": "Kunci entri manual",
   "manualTokenCreated": "Kunci dibuat. Anda dapat melihatnya lagi di Alat developer → Token MCP.",
-  "manualTokensDesc": "Kunci buatan manual, masing-masing token MCP: untuk program tanpa OAuth, atau membatasi agent ke satu ruang kerja dan alat serta halaman yang dipilih di halamannya.",
+  "manualTokensDesc": "Kunci yang dibuat manual, masing-masing token MCP: untuk program tanpa OAuth, atau untuk mengikat agent ke satu ruang kerja serta alat dan halaman yang dipilih di halamannya. Kunci yang Anda buat tercantum di Agent terhubung di atas; “Buka halamannya” di menu “…”-nya mengarah ke sana.",
   "manualTokensTitle": "Kunci buatan Anda",
   "mcpServerUrlDesc": "Tambahkan alamat ini ke klien MCP seperti ChatGPT, Claude, dan Cursor. Klien yang membuka login standar (OAuth) sendiri akan meminta login Leafen dan persetujuan Anda di browser.",
   "mcpServerUrlTitle": "URL server MCP",
@@ -292,6 +309,11 @@
   "orgSecurityAdminRequired": "Hanya pemilik organisasi atau admin TI yang dapat mengubah pengaturan ini.",
   "orgUsageTitle": "Penggunaan organisasi",
   "organizationAdminTitle": "Admin organisasi",
+  "organizationNameField": "Nama organisasi",
+  "organizationNameHint": "Nama yang dibaca oleh orang-orang, aplikasi, dan log audit organisasi ini. Awalnya, nama ini mengikuti nama pemiliknya.",
+  "organizationNameOwnerOnly": "Hanya pemilik organisasi yang dapat mengubah namanya.",
+  "organizationNameLeave": "Simpan nama organisasi yang Anda ketik?",
+  "organizationYourRole": "Peran Anda",
   "organizationFallback": "Organisasi",
   "ownerTransferFailed": "Tidak dapat mentransfer pemilik ruang kerja",
   "passphraseChangedNotice": "Frasa sandi kunci lokal diubah",
@@ -349,6 +371,9 @@
   "searchPeoplePlaceholder": "Ketik untuk mencari…",
   "searchWorkspacesPlaceholder": "Cari ruang kerja",
   "serverAuditTitle": "Log audit server",
+  "serverAuditOrganizationPointer": "Perubahan anggota dan kepemilikan ruang kerja ada di log audit organisasi",
+  "serverAuditOrganizationReaders": "Pemilik organisasi dan admin kepatuhannya membacanya, dan pemilik setiap ruang kerja membaca catatan ruang kerja tersebut di sana.",
+  "serverAuditOrganizationOpen": "Buka log audit organisasi",
   "serverWorkspacesTitle": "Ruang kerja server",
   "serverWorkspacesSubtitle": "Setiap ruang kerja di server ini.",
   "setupInProgress": "Penyiapan berlangsung",
@@ -443,7 +468,7 @@
   "enterpriseContentMode": "Pemeriksaan istilah sensitif",
   "enterpriseBlock": "Blokir penyimpanan yang cocok",
   "enterpriseSensitiveTerms": "Istilah sensitif",
-  "enterpriseSensitiveTermsHelp": "Satu per baris",
+  "enterpriseSensitiveTermsHelp": "Satu per baris. Masing-masing ditemukan seperti yang ditulis, tanpa membedakan huruf besar-kecil; pola seperti ekspresi reguler tidak dibaca.",
   "enterprise_blockPublicSharing": "Blokir berbagi web publik",
   "enterprise_blockExternalSharing": "Blokir berbagi eksternal",
   "enterprise_blockFileDownloads": "Blokir unduhan file",
@@ -464,6 +489,8 @@
   "enterpriseCustodianIds": "Kustodian (opsional)",
   "enterpriseExportDiscovery": "Buat ekspor bukti",
   "enterpriseDiscoveryExported_other": "{{count}} item penemuan diekspor",
+  "enterpriseDiscoveryVersions": "Teks lama setiap halaman dari riwayat versinya ikut terbawa, disertai keterangan kapan dan oleh siapa.",
+  "enterpriseDiscoveryEmpty": "Tidak ada yang cocok dengan pencarian, sehingga tidak ada file yang disimpan.",
   "enterpriseLegalTitle": "Pengamanan informasi terkait litigasi",
   "enterpriseHoldStatusReleased": "Dirilis",
   "enterpriseHoldScopeOtherWorkspace": "Ruang kerja",
@@ -478,6 +505,7 @@
   "enterprisePages": "Halaman yang dipilih",
   "enterpriseScopeSearch": "Cari menurut nama",
   "enterpriseScopeNone": "Tidak ada hasil",
+  "enterpriseScopePagesElsewhere": "Halaman organisasi ini muncul di sini selama salah satu ruang kerjanya terbuka.",
   "enterpriseScopePeopleLoadFailed": "Tidak dapat memuat orang",
   "enterpriseScopeRemove": "Hapus {{name}}",
   "enterpriseCreateHold": "Buat pengamanan informasi terkait litigasi",
@@ -572,9 +600,12 @@
     "outHelp": "Di server penerima, buat ruang kerja baru dan jalankan dengan “Pindahkan dari server lain” untuk mendapatkan kode, lalu tempel kode itu di sini. Server tersebut harus menggunakan versi ini atau yang lebih baru.",
     "codeLabel": "Kode dari server lain",
     "check": "Periksa kode",
-    "pairsHelp": "Cocokkan setiap orang di sini dengan akun di {{address}}. Tulisan dan komentar mereka kemudian akan terbawa ke akun tersebut. Siapa pun yang tidak dicocokkan tetap sebagai nama, dan dapat dicocokkan nanti di Pengaturan → Orang → Orang yang diimpor.",
+    "pairsHelp": "Cocokkan setiap orang di sini dengan akun di {{address}}. Tulisan, komentar, dan halaman privat mereka lalu ikut pindah ke akun itu. Siapa pun yang tidak dicocokkan tetap sebagai nama dan dapat dicocokkan nanti di Pengaturan → Orang → Orang yang diimpor.",
     "notPaired": "Tidak dicocokkan",
-    "stays": "Sejak pemindahan dimulai, tidak ada yang dapat mengubah ruang kerja ini di sini. Halaman yang hanya dapat dibaca orang lain tetap di sini.",
+    "stays": "Sejak pemindahan dimulai, tidak ada seorang pun yang dapat mengubah ruang kerja ini di sini.",
+    "goPages_other": "{{pages}} halaman privat yang tidak dapat Anda buka dipindahkan ke akun orang yang bersangkutan di server baru: {{people}}.",
+    "staysPages_other": "{{pages}} halaman privat milik orang yang tidak dicocokkan tetap di sini, dan mereka masih dapat membukanya: {{people}}.",
+    "staysPerson": "{{name}} ({{count}} halaman)",
     "start": "Pindahkan ruang kerja",
     "cancel": "Batalkan",
     "failed": "Pemindahan berhenti, dan ruang kerja kembali menerima perubahan seperti sebelumnya. Untuk mencoba lagi, tempel kode yang sama sekali lagi. Jika kode tidak diterima, buat kode baru di server lain.",
@@ -585,7 +616,7 @@
       "bring-in": "{{address}} sedang mengimpornya…"
     },
     "moved": "Ruang kerja ini telah dipindahkan ke {{address}}. Ruang kerja ini tidak lagi menerima perubahan di sini.",
-    "pagesLeft": "Halaman yang hanya dapat dibaca orang lain tidak dipindahkan dan tetap di sini.",
+    "pagesLeft": "Halaman privat milik orang yang tidak dicocokkan tidak dipindahkan dan tetap di sini.",
     "notCarried": "Orang yang dicocokkan dengan akun di sana tetap mempertahankan keanggotaan dan pembagian halamannya. Yang lain terdaftar di sana untuk diundang, dan tautan publik serta situs tiba dalam keadaan nonaktif, untuk diaktifkan lagi di alamat baru.",
     "movedPeopleTitle_other": "{{count}} orang tidak cocok dengan akun di sini",
     "movedPeopleHelp": "Mereka bekerja di ruang kerja ini di server lama. Undang mereka untuk bekerja bersama lagi, lalu bagikan lagi halaman yang pernah dibagikan kepada mereka.",
@@ -714,7 +745,7 @@
   "connectionsEmpty": "Belum ada koneksi",
   "connectionAddedBy": "Ditambahkan oleh {{name}} pada {{date}}",
   "connectionUnknownPerson": "Tidak diketahui",
-  "connectionAllPages": "Semua halaman",
+  "connectionNoPages": "Tidak ada akses halaman",
   "connectionSomePages_other": "{{count}} halaman",
   "connectionInstalled": "Terinstal",
   "connectionDisconnect": "Putuskan koneksi",
@@ -1029,8 +1060,8 @@
   "passkeyNear": "Anda dapat menambahkan satu kunci sandi lagi (hingga {{limit}}).",
   "passkeyUnavailable": "Kunci sandi hanya berfungsi di alamat https.",
   "passkeyUnavailableNoAddress": "Server ini belum memiliki alamatnya sendiri, sehingga tidak dapat menyimpan passkey. Passkey berfungsi setelah server memiliki alamat tetap.",
-  "passkeyUnavailableTemporaryAddress": "Alamat ini berubah setiap kali Leafen dimulai ulang, sehingga tidak dapat menyimpan passkey. Passkey berfungsi setelah server memiliki alamat tetap.",
-  "passkeyUnavailableIPAddress": "Alamat server ini berupa angka seperti 127.0.0.1, yang tidak dapat menyimpan passkey. Passkey berfungsi pada alamat bernama: localhost atau alamat https.",
+  "passkeyUnavailableTemporaryAddress": "Alamat publik server ini adalah alamat sementara yang berubah setiap kali Leafen dimulai ulang, sehingga tidak dapat menyimpan kunci sandi. Kunci sandi berfungsi setelah server memiliki alamat tetap.",
+  "passkeyUnavailableIPAddress": "Alamat publik server ini berupa angka seperti 127.0.0.1, sehingga tidak dapat menyimpan kunci sandi. Kunci sandi berfungsi setelah alamat publiknya berupa alamat bernama: localhost atau alamat https.",
   "passkeySSO": "Organisasi Anda mewajibkan SSO. Masuk dengan SSO.",
   "passkeyDeviceUnsupported": "Buka alamat publik aman server di browser yang mendukung kunci sandi.",
   "continueWithPasskey": "Lanjutkan dengan kunci sandi",
@@ -1080,6 +1111,12 @@
   "sharingSecuritySaveFailed": "Tidak dapat menyimpan pengaturan keamanan berbagi",
   "auditConnectionRequest": "Diubah melalui {{connection}}",
   "auditKeyRequest": "Diubah melalui kunci",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Ditutup",
+    "workspace": "Anggota ruang kerja dengan tautan",
+    "web": "Siapa saja yang memiliki tautan"
+  },
   "auditCallTarget": {
     "page": "Halaman",
     "block": "Blok",
@@ -1372,6 +1409,7 @@
   "cancelInvitation": "Batalkan undangan",
   "invitationCancelFailed": "Tidak dapat membatalkan undangan",
   "auditUnknownPerson": "Orang tidak dikenal",
+  "auditShareEveryone": "Semua orang di {{workspace}}",
   "auditRoles": {
     "view": "Dapat melihat",
     "comment": "Dapat berkomentar",
@@ -1405,6 +1443,7 @@
       "saml_signin": "Akun perusahaan",
       "passkey_signin": "Kunci Sandi",
       "device_code": "Kode login",
+      "agent_sign_in": "Disetujui oleh agent",
       "invitation_join": "Bergabung lewat undangan",
       "setup": "Penyiapan server",
       "other": "Cara lain"
@@ -1419,7 +1458,8 @@
     },
     "reason": "Alasan: {{reason}}",
     "masked": "Sesuatu yang tidak dapat Anda buka",
-    "by": "Oleh {{name}}"
+    "by": "Oleh {{name}}",
+    "administratorCodeAsked": "Halaman login di jaringan server meminta kode sekali pakai milik administrator"
   },
   "signInHistory": {
     "title": "Riwayat login",
@@ -1439,6 +1479,7 @@
   "auditExportFailedRange": "Rentang ekspor tidak valid. Periksa tanggal dan filter, lalu ekspor lagi.",
   "auditExportNotSaved": "Tidak dapat menyimpan file log audit di perangkat ini. Ekspor lagi.",
   "auditLoadFailed": "Tidak dapat memuat log audit",
+  "auditWorkspaceScope": "Hanya catatan ruang kerja ini. Pemilik organisasi dan admin kepatuhannya membaca sisa log audit organisasi.",
   "auditLoading": "Memuat...",
   "auditMore": "Lainnya",
   "auditScopedView": "Orang dengan akses penuh ke ruang tim atau halaman dapat melihat, di riwayat seseorang, apa yang dilakukan orang tersebut di sana.",
@@ -1487,7 +1528,8 @@
       "member_role": "Peran anggota diperbarui",
       "owner_transfer": "Kepemilikan ditransfer",
       "admin_role_add": "Peran admin ditetapkan",
-      "admin_role_remove": "Peran admin dihapus"
+      "admin_role_remove": "Peran admin dihapus",
+      "rename": "Nama organisasi diubah"
     },
     "organization": {
       "guest_mfa": {
@@ -1593,7 +1635,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Kepemilikan ruang kerja ditransfer"
+      "transfer": "Kepemilikan ruang kerja ditransfer",
+      "add": "Pemilik ruang kerja ditambahkan",
+      "remove": "Pemilik ruang kerja dijadikan anggota"
     },
     "workspace_guest": {
       "remove": "Tamu dihapus"
@@ -1773,7 +1817,11 @@
         "record": "Pekerjaan obrolan agent dicatat"
       },
       "command": "Agent menjalankan perintah",
-      "approval": "Persetujuan agent dijawab"
+      "approval": "Persetujuan agent dijawab",
+      "connection": {
+        "request_allowed": "Koneksi agent diizinkan",
+        "request_declined": "Koneksi agent ditolak"
+      }
     },
     "database": {
       "page_rule": {
@@ -1783,6 +1831,9 @@
       },
       "property": {
         "access_changed": "Akses properti diubah"
+      },
+      "form": {
+        "audience_changed": "Akses formulir diubah"
       }
     },
     "agent_policy": {
@@ -1870,8 +1921,10 @@
   "nameInviteDaysLeft_other": "{{count}} hari lagi",
   "nameInviteFailed": "Tidak dapat memproses undangan berdasarkan nama",
   "signInPolicyTitle": "Login",
-  "signInPolicyDescription": "Anggota login dengan perangkat terdaftar mereka dan menambahkan perangkat lain dengan kode QR atau kode. Jika Anda mewajibkan kata sandi dan verifikasi 2 langkah, perangkat yang ditambahkan dengan kode dikeluarkan; pemilik dan tamu tidak terpengaruh. Untuk single sign-on saja, wajibkan di SAML SSO.",
+  "signInPolicyDescription": "Anggota masuk dengan perangkat terdaftar dan menambahkan perangkat lain dengan kode QR atau kode. Jika Anda mewajibkan kata sandi dan verifikasi 2 langkah, tidak ada yang dikeluarkan: anggota dengan perangkat yang ditambahkan lewat kode, atau tanpa verifikasi 2 langkah, menyiapkan yang kurang sebelum melanjutkan. Pemilik dan tamu tidak terdampak. Untuk hanya single sign-on, wajibkan di SAML SSO.",
   "signInPolicyPasswordTwoStep": "Wajibkan kata sandi dan verifikasi 2 langkah",
+  "signInPolicyMembersAhead_other": "Jika diaktifkan, {{count}} anggota menyiapkan kata sandi atau verifikasi 2 langkah saat berikutnya menggunakan Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} anggota masih harus menyiapkan kata sandi atau verifikasi 2 langkah saat berikutnya menggunakan Leafen.",
   "signInPolicyFailed": "Tidak dapat memproses pengaturan login",
   "agents": {
     "meta": "Hubungkan agent AI seperti Claude Code dan Codex ke Leafen, agar mereka dapat membaca pekerjaan Anda di sini dan menyimpan hal yang penting.",
@@ -1913,7 +1966,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (di luar jaringan Docker; alamat sebenarnya disembunyikan)",
       "placeUnknown": "alamat tidak dikenal",
-      "effect": "Ini berfungsi sebagai Anda, dan dapat melakukan semua yang dapat Anda lakukan di Leafen, di semua ruang kerja Anda. Koneksi ini tetap tersambung hingga Anda memutusnya di “{{screen}}” Leafen.",
+      "effect": "Ini bekerja sebagai Anda dan dapat melakukan semua yang dapat Anda lakukan di Leafen, di semua ruang kerja Anda. Koneksinya bertahan hingga {{date}}, kecuali Anda memutusnya lebih awal di “{{screen}}” Leafen.",
       "own": "Izinkan hanya jika Anda sendiri yang memulai koneksi ini di komputer Anda yang lain."
     },
     "connectorHint": "Tambahkan konektor dengan alamat ini di Claude (Sesuaikan → Konektor → Tambahkan → Tambahkan konektor kustom) atau ChatGPT (Plugin → + → Tambahkan MCP server kustom), lalu login ke Leafen saat diminta.",
@@ -1927,7 +1980,7 @@
     "copyText": "Salin teks",
     "pasteHint": "Salin teksnya dan tempel ke agent seperti Claude Code atau Codex: agent itu akan terhubung sendiri.",
     "keyLine": "Kunci yang diterima agent: izin saya sendiri · hingga {{date}} (konektor aplikasi chat memperbarui dirinya sendiri selama digunakan)",
-    "narrowLineGuest": "Sebagai tamu di sini, agent Anda hanya menjangkau halaman yang dibagikan kepada Anda, dan di sana melakukan apa yang boleh Anda lakukan. Untuk memutusnya, mintalah agent tersebut melakukannya.",
+    "narrowLineGuest": "Sebagai tamu di sini, agent Anda hanya menjangkau halaman yang dibagikan kepada Anda, dan hanya melakukan di sana apa yang boleh Anda lakukan. Pengaturan → Fitur → Agent mencantumkannya di bagian Agent terhubung, tempat Anda dapat memutusnya.",
     "narrowLine": "Secara default, agen menjangkau semua yang Anda jangkau. Untuk memberi lebih sedikit, buat token MCP sebagai gantinya (Pengaturan → Fitur → Agen → Alamat dan kunci MCP → Buat kunci): satu ruang kerja, dengan halaman dan alat yang Anda pilih di halaman token itu.",
     "workspacesLegend": "Ruang kerja yang akan dihubungkan",
     "defaultWorkspaceLine": "Ruang kerja default: tempat agent bekerja saat tidak menyebutkan ruang kerja",
@@ -1968,7 +2021,9 @@
     "capacityNear_other": "Anda menggunakan {{active}} dari {{count}} koneksi agent di semua ruang kerja. {{left}} koneksi lagi dapat terhubung, jadi putuskan koneksi yang tidak lagi Anda gunakan.",
     "capacityFull_other": "Batas koneksi agent Anda telah tercapai ({{count}} koneksi di semua ruang kerja). Putuskan koneksi yang tidak lagi Anda gunakan sebelum menghubungkan yang lain.",
     "move": "Pindah ke server baru: buat cadangan, pulihkan di server baru, lalu hubungkan kembali agent Anda di sini.",
-    "advanced": "Alamat dan kunci MCP"
+    "advanced": "Alamat dan kunci MCP",
+    "openPage": "Buka halamannya",
+    "openPageNewKey": "Ubah nama kunci, pilih alat yang dipakainya dan halaman yang dijangkau, lalu lihat kembali kunci itu nanti."
   },
   "accountSubtitle": "Kelola profil, informasi login, dan perangkat Anda",
   "generalSubtitle": "Kelola nama ruang kerja, domain, dan lainnya",
@@ -2045,6 +2100,7 @@
   "addDeviceExpires_other": "Berfungsi sekali, selama {{count}} menit lagi. Kode baru muncul sebelum kedaluwarsa. Selesai mengakhiri kode ini.",
   "addDeviceQRAlt": "Kode QR untuk login di perangkat lain",
   "addDeviceRetrying": "Tidak dapat membuat kode. Kode akan muncul di sini sendiri setelah server merespons.",
+  "addDeviceAddressGone": "Alamat ini tidak lagi menjangkau Leafen, jadi tidak ada kode yang dapat dibuat di sini. Masukkan alamat baru dari administrator Anda di bilah paling atas: perangkat ini tetap masuk di sana dan membuat kodenya di sana.",
   "addDeviceJoined": "Perangkat baru sudah login. Keluar dari perangkat ini tidak mengeluarkan perangkat baru. Untuk mengeluarkannya, pilih “Keluar” di sampingnya di Pengaturan → Akun → Perangkat.",
   "openInBrowser": "Buka di browser",
   "openInBrowserDesc": "Membuka Leafen di komputer ini pada browser Anda, dengan login ke akun ini sebagai perangkat baru.",
@@ -2236,11 +2292,9 @@
   "guestLeaveDetail": "Setiap halaman di ruang kerja ini yang dibagikan kepada Anda tidak lagi dibagikan kepada Anda.",
   "memberLeaveManaged": "Organisasi Anda mengelola siapa saja yang ada di ruang kerja ini. Minta administrator untuk menghapus Anda.",
   "memberLeaveAction": "Hapus",
-  "memberOwnerStays": "Ruang kerja hanya memiliki satu pemilik, sehingga Anda belum dapat mengundurkan diri atau keluar.",
-  "memberOwnerStaysDetail": "Jadikan anggota lain sebagai pemilik terlebih dahulu. Anda akan menjadi anggota.",
+  "memberOwnerStays": "Anda satu-satunya pemilik ruang kerja ini, jadi Anda belum dapat menurunkan peran atau keluar.",
+  "memberOwnerStaysDetail": "Jadikan anggota lain sebagai pemilik terlebih dahulu; setelah itu Anda dapat menjadi anggota atau keluar.",
   "memberOwnerStaysOk": "OKE",
-  "memberOwnerConfirm": "Jadikan {{name}} sebagai pemilik ruang kerja?",
-  "memberOwnerConfirmDetail": "Ruang kerja hanya memiliki satu pemilik, sehingga Anda akan menjadi anggota.",
   "memberRemoveConfirm": "Hapus {{name}} sebagai anggota ruang kerja ini?",
   "memberRemoveConfirmDetail": "Mereka kehilangan akses ke halaman di ruang kerja ini. Halaman yang dibagikan langsung kepada mereka tetap dibagikan, sebagai tamu.",
   "tokenRevokeConfirm": "Cabut token {{name}}?",
@@ -2413,6 +2467,7 @@
       "revokeNow": "Cabut sekarang",
       "revokeNowNote": "Menyegarkan langsung menghentikan token API saat ini. Semua permintaan API dari koneksi ini ditolak sampai menggunakan token baru.",
       "tokenOnce": "Token ini tidak dapat ditampilkan lagi. Segarkan untuk melihat token baru.",
+      "tokenExpires": "Berakhir pada {{date}}, karena organisasi ruang kerja ini menetapkan masa berlaku kunci. Segarkan saat itu untuk mendapatkan masa berlaku berikutnya.",
       "capabilities": "Kemampuan",
       "capabilitiesDescription": "Atur apa yang boleh dilakukan permintaan yang dibuat dengan token API koneksi ini",
       "contentGroup": "Kemampuan konten",
@@ -2479,7 +2534,7 @@
         "subscribed": "Peristiwa berlangganan",
         "subscribedNote": "Peristiwa jenis ini dikirim ke URL webhook.",
         "events": "Pilih acara untuk didengarkan",
-        "allEvents": "Acara ({{count}})",
+        "allEvents_other": "Acara ({{count}})",
         "groupCount_other": "{{count}} acara",
         "groupChosen_other": "{{chosen}}/{{count}} acara",
         "commentsNeedRead": "Peristiwa ini memerlukan kemampuan membaca komentar untuk diaktifkan",
@@ -2785,7 +2840,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} ditambahkan",
   "enterpriseSensitiveTermsNone": "Tidak ada istilah yang ditambahkan",
   "enterpriseSensitiveTermsEdit": "Edit istilah sensitif",
-  "enterprise_blockPublicSharingDescription": "Halaman tidak dapat dipublikasikan ke web.",
+  "enterpriseSensitiveTermsView": "Lihat istilah sensitif",
+  "enterprise_blockPublicSharingDescription": "Halaman dan formulir tidak dapat dipublikasikan ke web, dan yang sudah dipublikasikan akan dinonaktifkan.",
   "enterprise_blockExternalSharingDescription": "Halaman tidak dapat dibagikan kepada orang di luar organisasi.",
   "enterprise_blockFileDownloadsDescription": "File di halaman tidak dapat diunduh.",
   "enterprise_blockExportsDescription": "Halaman dan ruang kerja tidak dapat diekspor.",
@@ -2817,6 +2873,7 @@
   "removeOwnsWorkspace": "Serahkan dulu ruang kerja yang mereka miliki.",
   "organizationGroupsRow": "Grup organisasi",
   "organizationGroupsDescription": "Mengelompokkan orang di seluruh organisasi. Grup yang dikirim penyedia identitas melalui SCIM juga tampil di sini.",
+  "organizationGroupsSharing": "Halaman dibagikan dengan grup milik ruang kerja masing-masing (Pengaturan → Orang → Grup), bukan dengan grup-grup ini.",
   "organizationGroupScim": "Penyedia identitas mengelola grup ini melalui SCIM. Ubah nama dan anggotanya di sana.",
   "adminRoleColumn": "Peran",
   "adminRoleHoldersColumn": "Dipegang oleh",
@@ -2844,6 +2901,8 @@
   "enterpriseLinkedNewAccountsHere": "Tambahkan akun baru di sini",
   "enterpriseLinkedNewAccountsGone": "Ruang kerja tempat akun baru bergabung telah dihapus. Orang yang login untuk pertama kali tidak dapat masuk ke ruang kerja sampai diundang. Pilih tempat akun baru bergabung di tabel di bawah.",
   "organizationSubtitle": "Kelola anggota, grup, peran admin, dan retensi data organisasi",
+  "organizationWorkspaceAuditSubtitle": "Lihat siapa melakukan apa di ruang kerja ini di log auditnya",
+  "organizationMembersSearchDescription": "Lihat orang di organisasi dan perannya, lalu nonaktifkan atau hapus mereka dari organisasi.",
   "auditSettingOn": "Aktif",
   "auditSettingOff": "Nonaktif",
   "auditSettingChanged": "diubah",

@@ -98,10 +98,17 @@ func deleteAdministratorWorkspacePage(roomInvalidator workspaceRoomInvalidator) 
 			return nil
 		}
 		requestID := "server-admin:" + strings.TrimSpace(input.RequestID)
+		subject := personAccessSubject(workspace.PersonID)
+		// The legal holds of the page's tree are read once, before any write
+		// (page_permanent_delete_legal_holds.go).
+		judgement, err := judgePageTreeHoldsBefore(event.App, subject, page.Id, requestID)
+		if err != nil {
+			return pagePermanentDeleteError(event, err, "administrator-holds")
+		}
 		// A key's call asks its person only for a deletion that would start
 		// (user_key_acting_ask.go).
 		if err := rehearseBeforeAsking(event, func(txApp core.App) error {
-			_, err := admitPagePermanentDelete(txApp, personAccessSubject(workspace.PersonID), page.Id, requestID)
+			_, err := admitJudgedPagePermanentDelete(txApp, subject, page.Id, requestID, judgement)
 			return err
 		}); err != nil {
 			return pagePermanentDeleteError(event, err, "administrator-admit")
@@ -109,7 +116,7 @@ func deleteAdministratorWorkspacePage(roomInvalidator workspaceRoomInvalidator) 
 		if asked, err := askBeforeActing(event); asked {
 			return err
 		}
-		admission, err := admitPagePermanentDelete(event.App, personAccessSubject(workspace.PersonID), page.Id, requestID)
+		admission, err := admitJudgedPagePermanentDelete(event.App, subject, page.Id, requestID, judgement)
 		if err != nil {
 			return pagePermanentDeleteError(event, err, "administrator-admit")
 		}

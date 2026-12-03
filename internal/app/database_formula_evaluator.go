@@ -21,6 +21,9 @@ type databaseFormulaEnvironment struct {
 	language string
 	pageID   string
 	steps    int
+	// workdays is the workspace's calendar, which workday functions naming
+	// none count on (business_calendar.go); nil counts weekends alone.
+	workdays *workspaceWorkdays
 }
 
 type databaseFormulaScope map[string]any

@@ -55,7 +55,7 @@ func leavePageShare(event *core.RequestEvent) error {
 			release, lockErr := lockPublicMutation(event.App, user.Id, pageID, &input)
 			if lockErr == nil {
 				lockErr = rehearseBeforeAsking(event, func(txApp core.App) error {
-					_, _, err := executePublicMutationTransaction(event.Request.Context(), txApp, user.Id, pageID, input)
+					_, _, err := executePublicMutationTransaction(sharesKeepLastEdit(event.Request.Context()), txApp, user.Id, pageID, input)
 					return err
 				})
 				release()
@@ -67,7 +67,7 @@ func leavePageShare(event *core.RequestEvent) error {
 				return askErr
 			}
 		}
-		_, _, err = executePublicMutation(event.Request.Context(), event.App, user.Id, pageID, input)
+		_, _, err = executePublicMutation(sharesKeepLastEdit(event.Request.Context()), event.App, user.Id, pageID, input)
 		if !errors.Is(err, errPublicMutationRevisionConflict) {
 			break
 		}

@@ -32,7 +32,7 @@
     "moveFailed": "ページを移動できませんでした",
     "copied": "{{title}}を{{workspace}}に複製しました",
     "copyFailed": "ページを複製できませんでした",
-    "copyBlockedByOrganization": "組織の設定により、ページを他のワークスペースに複製できません",
+    "copyBlockedByOrganization": "このワークスペースのセキュリティ設定により、ページを他のワークスペースへ移動したり複製したりできません",
     "movedCountTo_other": "{{count}}件のページを{{place}}に移動しました",
     "movedTo": "{{title}}を{{place}}に移動しました",
     "go": "開く",
@@ -40,6 +40,10 @@
   },
   "privateConfirm": "このページをプライベートにしますか？",
   "privateConfirmDetail": "このページを開けるのはあなただけになります。",
+  "intoTeamspaceConfirm": "このページを{{teamspace}}に移動しますか？",
+  "intoTeamspaceConfirmDetail": "このページ独自の共有は、{{teamspace}}のメンバーのアクセス権に置き換わります。",
+  "intoTeamspaceConfirmAction": "移動",
+  "intoTeamspaceFallback": "このチームスペース",
   "tree": {
     "expand": "展開",
     "collapse": "閉じる",
@@ -70,6 +74,7 @@
     "cutLinks_other": "{{count}}件の公開リンクまたは招待リンクが終了します。",
     "cutFavorites_other": "他のユーザーの{{count}}件のお気に入りが削除されます。",
     "across_other": "ここに残るページとの間の{{count}}件のメンションとリンクは、両方のワークスペースを開けるユーザーだけが開けます。",
+    "acrossSynced_other": "{{count}}件の同期ブロックは、オリジナルとコピーが別々のワークスペースに置かれる場合、両方のワークスペースを開けるユーザーにのみ内容が表示されます。",
     "cutLinkedViews_other": "2つのワークスペースをまたいでデータベースを表示している{{count}}件のリンクされたデータベースは、データソースのリンクが切れます。",
     "sharedFiles_other": "他のページでも使用している{{count}}件のファイルは、このワークスペースに残ります。",
     "confirmAction": "移動",
@@ -77,7 +82,8 @@
   },
   "workspace": {
     "label": "ワークスペース：{{name}}",
-    "menuLabel": "ワークスペース"
+    "menuLabel": "ワークスペース",
+    "pagesStayIn": "このワークスペースのセキュリティ設定により、ページを他のワークスペースへ移動したり複製したりすることはできません。"
   },
   "privateConfirmAction": "プライベートに移動"
 }

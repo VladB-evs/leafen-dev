@@ -30,14 +30,16 @@
    row, until drawn: a 100×300 table laid out all its 30,000 cells through
    their 14 nested grids with each letter typed in it, 0.1 s, and opened in
    19 s (2026-11-19, 12 s now). A row new to a page already drawn paints
-   whole in its first frame (simpleTableRowArrival.ts). */
+   whole in its first frame (simpleTableRowArrival.ts). Only a large table
+   leaves its rows out of view unlaid (data-table-large, NativeTiptapBlockView):
+   a smaller one is laid out whole, its words there for a page's readers. */
 [data-table-tracks="fixed"] .table:not([data-table-merged="true"]),
 [data-table-tracks="fixed"] .table:not([data-table-merged="true"]) :has([data-native-table-cell]):not(:has(> [data-native-table-cell]), [data-native-table-cells] > *) {
   display: block; }
 [data-table-tracks="fixed"] .table:not([data-table-merged="true"]) [data-native-table-cells] > [data-node-view-content-react] {
   display: grid; grid-template-columns: var(--simple-table-auto-columns, var(--simple-table-columns)); }
 @media not print {
-  [data-table-tracks="fixed"] .table:not([data-table-merged="true"]) [role="row"]:not([data-arriving]) {
+  [data-table-tracks="fixed"] .table[data-table-large="true"]:not([data-table-merged="true"]) [role="row"]:not([data-arriving]) {
     content-visibility: auto; contain-intrinsic-size: var(--simple-table-tracks-width) auto 35px; }
 }
 /* A table with merged cells puts each cell straight on its grid at its row

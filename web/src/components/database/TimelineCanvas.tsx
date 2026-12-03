@@ -24,6 +24,7 @@ import { useLiveWays, useSteadyFrame } from "./memoizedViewItems";
 import { useKeyedRefs } from "@/lib/useKeyedRefs";
 import styles from "./databaseSheet";
 import { TimelineDependencyArrows } from "./TimelineDependencyArrows";
+import { useTimelineSuccessorChoice } from "./useTimelineSuccessorChoice";
 import { barShowsPageIcon } from "./CardTitleIcon";
 import { TimelineGroupLanes, type TimelineGroupActions } from "./TimelineGroupLanes";
 import { TimelineOffRangeMarkers } from "./TimelineOffRangeMarkers";
@@ -167,13 +168,12 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
   useOwnPageViewFill(scrollRef);
   const lanesRef = useRef<HTMLDivElement>(null);
   const barElements = useRef(new Map<string, HTMLElement>());
-  const dependencyDragSourceRef = useRef<string | null>(null);
   const autoScrollKeyRef = useRef("");
   // Its window asked to be drawn again around the shown days (onNearEnd).
   const recentering = useRef(false);
   const [barRects, setBarRects] = useState<Record<string, BarRect>>({});
-  const [dependencySourceRowId, setDependencySourceRowId] = useState<string | null>(null);
   const latest = useRef(props); latest.current = props;
+  const successor = useTimelineSuccessorChoice(scrollRef, (successorId, predecessorId) => latest.current.createDependency(successorId, predecessorId));
   useEffect(() => {
     const element = lanesRef.current;
     if (!element || !props.undatedDrag) return;
@@ -436,18 +436,7 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
     click: (rowId, event) => { if (!props.suppressOpenRef.current) props.openRow(rowId, rowOpenModeOfClick(event)); },
     open: props.openRow,
     contextMenu: (rowId, event) => { props.resetInteraction(); props.openRowContextMenu(rowId, event); },
-    dependencyStart: (rowId) => { dependencyDragSourceRef.current = rowId; setDependencySourceRowId(rowId); },
-    dependencyToggle: (rowId) => setDependencySourceRowId((current) => current === rowId ? null : rowId),
-    dependencyDrop: (rowId) => {
-      const predecessorId = dependencyDragSourceRef.current;
-      dependencyDragSourceRef.current = null;
-      if (predecessorId) props.createDependency(rowId, predecessorId);
-      setDependencySourceRowId(null);
-    },
-    dependencyPick: (rowId) => {
-      if (dependencySourceRowId) props.createDependency(rowId, dependencySourceRowId);
-      setDependencySourceRowId(null);
-    },
+    dependencyStart: successor.start, dependencyToggle: successor.toggle, dependencyTake: successor.take,
     commitTitle: (row, value, byKey) => props.onCommitTitle?.(row, value, byKey),
     subitemControls: props.renderSubitemControls,
     t: props.t,
@@ -521,10 +510,10 @@ export function TimelineCanvas(props: TimelineCanvasProps) {
               narrow={narrowWith(valueWidths.current.get(item.row.id) ?? timelineBarValuesWidth(item.row, barFrame.before, barFrame.after))} moving={preview?.mode === "move" ? "whole" : edge ?? false}
               tint={props.barColor?.(item.row)?.color ?? undefined} parentTitle={parent ? props.rowTitle(parent) : ""}
               expanded={props.expandedRows?.has(item.row.id) ?? false} editingNew={props.newRowId === item.row.id}
-              dependencyFrom={dependencySourceRowId} barRef={barRef(item.row.id)} frame={barFrame} context={props.propertyValueContext} ways={barWays} />;
+              dependencyFrom={successor.from} barRef={barRef(item.row.id)} frame={barFrame} context={props.propertyValueContext} ways={barWays} />;
           })}
           {props.dropLine ? <div className={styles.timelineDropLine} data-side={props.dropLine.side} style={{ gridRow: props.dropLine.lane + 1 }} aria-hidden="true" /> : null}
-          <TimelineDependencyArrows arrows={arrows} markerId={props.arrowMarkerId}
+          <TimelineDependencyArrows arrows={arrows} markerId={props.arrowMarkerId} choosing={successor.from !== null}
             onDelete={props.canonicalDependencyGraphActive && !props.readOnly ? props.deleteDependency : undefined} />
           {/* With no bar at all its lanes stay empty to one who may not add, as Notion's (seen 2026-11-18 as a guest who may only read). */}
           {props.items.length === 0 && !away.length && !props.laneCount && !props.onCreateRow && props.earliestDate && (

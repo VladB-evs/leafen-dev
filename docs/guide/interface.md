@@ -165,9 +165,10 @@ top searches every setting. Its list is in groups:
 | **Server** | **General**, **Users**, **Workspaces**, **Apps**, **Audit log**, **Email delivery**, **Sign-up and login**, **Access from outside**, **Map**, **Updates**, **Backups**, **Standby server**, **Restore and move** |
 
 You see only the sections your role covers: a guest sees the **Account**
-group alone, only the workspace's owner sees **Sidebar**, **Usage** and
-**Teamspaces**, a restricted member has no **Connections**, **Agents** or
-**Developer**, and only the server's administrators see **Server**. Leaving a
+group, **General** and **Import**, and **Agents** under **Features**, only the
+workspace's owner sees **Sidebar**, **Usage** and **Teamspaces**, a restricted
+member has no **Connections** or **Developer**, and only the server's
+administrators see **Server**. Leaving a
 section with unsaved changes asks first.
 
 ## Names, limits and defaults

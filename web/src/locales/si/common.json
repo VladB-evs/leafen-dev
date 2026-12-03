@@ -73,6 +73,8 @@
       "inProgress": "ක්‍රියාත්මක වෙමින්"
     },
     "workspaceName": "{{name}}ගේ අවකාශය",
+    "organizationName": "{{name}}ගේ සංවිධානය",
+    "organizationUnnamed": "පුද්ගලික සංවිධානය",
     "welcomePage": {
       "title": "පටන් ගැනීම",
       "intro": "Leafen වෙත සාදරයෙන් පිළිගනිමු! මෙම පිටුව ඔබට අයත් ය; එය තබා ගැනීමට, වෙනස් කිරීමට හෝ මැකීමට ඔබට පුළුවන.",
@@ -410,6 +412,7 @@
     "tooShort_other": "අවම වශයෙන් අක්ෂර {{count}}ක් ඇතුළත් කරන්න.",
     "check": "ඔබ ඇතුළත් කළ දේ පරීක්ෂා කරන්න."
   },
+  "serverAddressUnreadable": "එය ලිපිනයක් නොවේ. ඔබට ලැබුණු පරිදි ලිපිනය හෝ ආරාධනා සබැඳිය ඇතුළත් කරන්න.",
   "dontAskAgain": "නැවත නොඅසන්න",
   "listNames": {
     "two": "{{first}} සහ {{second}}",

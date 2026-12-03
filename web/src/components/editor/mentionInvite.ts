@@ -18,10 +18,13 @@ import { blockItemText } from "./blockItemLabels";
  * the "@" menu marks them at the end of their row — a person with a plus
  * while they may be invited, a crossed bell once they won't be told — and
  * picking one asks in the corner whether to invite them, with their face, a
- * line that they won't be told unless invited, and "무시" or "초대",
- * going by itself after five seconds unless pointed at (seen 2026-11-12). It
- * asks once a page and person: closed, ignored or let go, the next mention
- * of them there is the crossed bell. "초대" shares the page with them to edit
+ * line that they won't be told unless invited, and "무시" or "초대". Notion's
+ * goes by itself after five seconds unless pointed at (seen 2026-11-12);
+ * here it stays until the person answers it — "무시", "초대" or its × —
+ * since missed, the mention stands as if it reached them while they are
+ * never told, and nothing else on the page says so (other notices keep
+ * their time). It asks once a page and person: closed or ignored, the next
+ * mention of them there is the crossed bell. "초대" shares the page with them to edit
  * and says "초대 보냄" with an undo; one invited is no longer counted as
  * asked, so once the undo takes the share back the next mention asks again
  * (seen 2026-11-12). Only someone who may share the page is asked; to anyone
@@ -39,8 +42,6 @@ const ASKED_KEY = "mentionInviteAsked";
 // The pairs kept, newest last; older ones are let go.
 const ASKED_KEPT = 500;
 const REACH_KEPT_MS = 30_000;
-// The question's own time on screen, Notion's (2026-11-12: gone 5.3s after it showed).
-const ASK_SHOWN_MS = 5_000;
 
 const reachCache = new Map<string, { at: number; answer: Promise<ReachAnswer> }>();
 
@@ -181,7 +182,8 @@ export async function offerMentionInvite({ session, pageId, userId, name, notify
   const invite: ToastAction = {
     label: blockItemText("mention.invite"),
     icon: "none",
-    autoDismissMs: ASK_SHOWN_MS,
+    // It waits for its answer, as a question the person must answer does.
+    autoDismissMs: null,
     onClick: () => { rememberAsked(pageId, userId, false); return invitePerson(session, pageId, userId, notify); },
   };
   notify(blockItemText("mention.inviteAsk"), "default", [ignore, invite], "none",

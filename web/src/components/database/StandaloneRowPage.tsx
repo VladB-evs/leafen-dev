@@ -27,7 +27,7 @@ import { lockForMeShownFirstIn } from "@/lib/lockForMeShownFirst";
 import type { Session } from "@/types";
 import { useHeldSignIn } from "@/lib/heldSignIn";
 import { useDatabasePageLayoutBuilder } from "./useDatabasePageLayoutBuilder";
-import { CommentsPanel } from "../CommentsPanel";
+import { RowPageCommentsPanel } from "./RowPageCommentsPanel";
 import type { PageSuggestingControl } from "../RowMenu";
 import { useCommentLinkOpen } from "../comments/commentLinks";
 import type { OpenCommentsDetail } from "../comments/commentPanelEvents";
@@ -570,8 +570,8 @@ export function StandaloneRowPage({
     if (!snapshot) return;
     try {
       await setDatabaseRowPageFavorite(session, rowId, { favorite, expectedAuthorityRevision: snapshot.row.authorityRevision });
-    } catch {
-      notify(t("toast.couldntUpdateFavorites"), "error");
+    } catch (error) {
+      notify(heldRefusalReason(error) || t("toast.couldntUpdateFavorites"), "error");
     }
     await load();
   }
@@ -678,13 +678,8 @@ export function StandaloneRowPage({
           ...(peek ? { onChangeMode: peek.onOpenMode } : {}),
         }} />
       {comments ? (
-        <CommentsPanel key={`${comments.detail?.all ? "all" : comments.detail?.blockId ?? ""}:${comments.detail?.activeCommentId ?? ""}:${comments.detail?.compose ? "new" : ""}`}
-          pageId={snapshot.row.containerPageId} rowId={snapshot.row.id} blockId={comments.detail?.blockId} compose={comments.detail?.compose}
-          all={comments.detail?.all} docked={sidePanel.discussionsDocked} workspaceId={snapshot.workspaceId}
-          activeCommentId={comments.detail?.activeCommentId} initialQuote={comments.detail?.initialQuote}
-          threadIds={comments.detail?.threadIds} initialQuoteStart={comments.detail?.initialQuoteStart} initialQuoteEnd={comments.detail?.initialQuoteEnd}
-          initialQuotePlaces={comments.detail?.initialQuotePlaces}
-          organizationId={organizationId ?? undefined} session={session}
+        <RowPageCommentsPanel detail={comments.detail} pageId={snapshot.row.containerPageId} rowId={snapshot.row.id}
+          docked={sidePanel.discussionsDocked} workspaceId={snapshot.workspaceId} organizationId={organizationId ?? undefined} session={session}
           canEditPage={snapshot.accessRole === "edit" || snapshot.accessRole === "full_access"}
           canComment={snapshot.accessRole !== "view" && !snapshot.row.trashedAt} onClose={() => setComments(null)}
           onStatus={(message) => notify(message, "error")} />

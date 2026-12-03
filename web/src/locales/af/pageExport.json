@@ -26,6 +26,14 @@
   "exported": "Eksport afgelaai",
   "printing": "Drukvenster oopgemaak",
   "failed": "Kon nie hierdie bladsy eksporteer nie. Probeer weer.",
+  "failure": {
+    "changed": "Hierdie bladsy of ’n lêer daarin het verander terwyl dit uitgevoer is. Probeer weer.",
+    "storage": "Die bediener kon nie ’n lêer van hierdie bladsy lees nie, so dit is nie uitgevoer nie. Laat jou bediener se administrateur weet.",
+    "busy": "Die bediener was besig met ander werk, so die bladsy is nie uitgevoer nie. Probeer oor ’n oomblik weer.",
+    "permission": "Jy het nie toegang om hierdie bladsy of ’n bladsy daarin uit te voer nie.",
+    "save": "Die lêer is gemaak, maar hierdie blaaier kon dit nie stoor nie. Kontroleer die beskikbare spasie en probeer weer.",
+    "reference": "Foutverwysing: {{reference}}"
+  },
   "linkOutside": "’n Gekoppelde databasis of relasie op hierdie bladsy verwys na ’n databasis daarbuite, daarom kan hierdie bladsy nie op sy eie as ’n Leafen-argief geëksporteer word nie. Gebruik Eksporteer werkruimte-argief om dit saam met sy bron te neem.",
   "turnedOff": "Eksport is deur jou organisasie of hierdie bladsy se spanruimte afgeskakel. Vra ’n werkruimte-admin as jy een nodig het.",
   "includeDatabases": "Databasis-aansigte",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Jy kan uitvoer sodra jy weer aan die bediener gekoppel is."
 }

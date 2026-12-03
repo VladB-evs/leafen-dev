@@ -186,7 +186,17 @@ func mcpSharedArguments(takes map[string]map[string]bool) mcp.Middleware {
 				}
 			}
 			held := ""
-			if raw, given := arguments["workspace_id"]; given && !names["workspace_id"] {
+			if raw, given := arguments["workspace_id"]; given && names["workspace_id"] {
+				// A tool choosing its workspace by workspace_id is held to that
+				// one where its organization lets keys do more than the
+				// strictest of the connection's (mcp_tool_scope_held.go): there
+				// it may do that much, and reaches nothing elsewhere.
+				authority, err := mcpAuthorityFromContext(ctx)
+				if workspaceID := mcpCallWorkspaceID(authority, call.Params.Arguments); err == nil && workspaceID != "" &&
+					authority.heldFor(call.Params.Name, workspaceID).Scope > authority.Scope {
+					ctx, held = context.WithValue(ctx, mcpAuthorityContextKey{}, authority.heldFor(call.Params.Name, workspaceID)), workspaceID
+				}
+			} else if given {
 				workspaceID := ""
 				_ = json.Unmarshal(raw, &workspaceID)
 				authority, err := mcpAuthorityFromContext(ctx)
@@ -198,19 +208,18 @@ func mcpSharedArguments(takes map[string]map[string]bool) mcp.Middleware {
 						return mcpToolText(errorCodeMCPScopeDenied+": workspace "+workspaceID+" isn't one this connection was given: "+
 							mcpWorkspacesListedOn(authority)+".", true), nil
 					}
-					ctx, held = context.WithValue(ctx, mcpAuthorityContextKey{}, authority.within(workspaceID)), workspaceID
+					ctx, held = context.WithValue(ctx, mcpAuthorityContextKey{}, authority.heldFor(call.Params.Name, workspaceID)), workspaceID
 				}
 				delete(arguments, "workspace_id")
 				changed = true
 			}
-			if !changed {
-				return next(ctx, method, request)
+			if changed {
+				data, err := json.Marshal(arguments)
+				if err != nil {
+					return next(ctx, method, request)
+				}
+				call.Params.Arguments = data
 			}
-			data, err := json.Marshal(arguments)
-			if err != nil {
-				return next(ctx, method, request)
-			}
-			call.Params.Arguments = data
 			result, err := next(ctx, method, call)
 			if held != "" {
 				result = mcpHeldWorkspaceRefusal(ctx, result, held)

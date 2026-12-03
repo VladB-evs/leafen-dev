@@ -6,6 +6,8 @@
   "addPageCover": "የገጽ ሽፋን ጨምር",
   "addPageComment": "የገጽ አስተያየት ጨምር",
   "addVerification": "ማረጋገጫ ጨምር",
+  "changeCover": "ሽፋን ይቀይሩ",
+  "showPath": "መንገድ ያሳዩ",
   "changeIcon": "የገጽ አዶ ቀይር",
   "openAll": "ሁሉንም ክፈት",
   "pageOptions": "የገጽ አማራጮች",
@@ -16,6 +18,7 @@
   "untitled": "አዲስ ገጽ",
   "verify": {
     "title": "ገጽን አረጋግጥ",
+    "again": "እንደገና ያረጋግጡ",
     "indefinitely": "ያለ ገደብ",
     "forDays_one": "ለ{{count}} ቀን",
     "forDays_other": "ለ{{count}} ቀን",

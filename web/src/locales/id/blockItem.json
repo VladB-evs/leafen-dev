@@ -164,6 +164,7 @@
     "failedAt": "{{host}} (Kesalahan {{status}})",
     "back": "Kembali",
     "next": "Berikutnya",
+    "share": "Bagikan",
     "place_other": "{{position}} dari {{count}}"
   },
   "media": {

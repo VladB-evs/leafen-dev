@@ -92,8 +92,10 @@
     "label_one": "Aufrufe pro Tag, insgesamt {{count}}",
     "label_other": "Aufrufe pro Tag, insgesamt {{count}}",
     "on": "Am {{date}}",
-    "total": "{{count}} Ansichten insgesamt",
-    "unique": "{{count}} einmalige Ansichten"
+    "total_one": "{{count}} Aufruf insgesamt",
+    "total_other": "{{count}} Aufrufe insgesamt",
+    "unique_one": "{{count}} einmaliger Aufruf",
+    "unique_other": "{{count}} einmalige Aufrufe"
   },
   "viewers": "Betrachter/-innen",
   "organizationShowsEveryone": "Deine Organisation zeigt allen, wer aufgerufen hat",

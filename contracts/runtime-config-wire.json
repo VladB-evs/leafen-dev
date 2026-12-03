@@ -200,6 +200,13 @@
           "optional": true
         },
         {
+          "goName": "LinkedAddresses",
+          "jsonName": "linkedAddresses",
+          "goType": "[]string",
+          "tsType": "string[]",
+          "optional": true
+        },
+        {
           "goName": "CompanySignIn",
           "jsonName": "companySignIn",
           "goType": "bool",

@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Gost brez polnega dostopa ne more kopirati vsebine te strani.",
     "export": "Gost brez polnega dostopa ne more izvoziti te strani.",
+    "copyContentsOff": "Izvoz je onemogočila vaša organizacija ali ekipni prostor te strani, zato tudi njene vsebine ni mogoče kopirati.",
+    "exportsOff": "Izvoz je onemogočila vaša organizacija ali timski prostor te strani.",
     "move": "Za premikanje te strani potrebujete polni dostop do nje.",
+    "moveAbove": "Premikanje te strani zahteva pravico do urejanja strani nad njo.",
     "trash": "Za premikanje te strani v smeti potrebujete dostop za urejanje nadrejene strani."
   },
   "customize": {
@@ -119,7 +122,8 @@
     "copiedContents": "Vsebina strani je kopirana",
     "couldntCopyContents": "Vsebine strani ni bilo mogoče kopirati",
     "nothingToCopy": "Na tej strani ni ničesar za kopiranje",
-    "alreadyDuplicatingPage": "Ta stran se že podvaja. Ko bo končano, se bo kopija prikazala v stranski vrstici."
+    "alreadyDuplicatingPage": "Ta stran se že podvaja. Ko bo končano, se bo kopija prikazala v stranski vrstici.",
+    "couldntConvertToTeamspace": "Strani ni bilo mogoče spremeniti v ekipni prostor"
   },
   "notify": {
     "label": "Obveščaj me",
@@ -218,5 +222,12 @@
     "customize": "Prilagodi stran",
     "updates": "Posodobitve strani",
     "pageLocked": "Stran je zaklenjena"
+  },
+  "convert": {
+    "teamspace": "Ekipni prostor",
+    "teamspaceNote": "Prostor z lastnimi člani in dostopom",
+    "wiki": "Wiki",
+    "question": "Ali želite to stran spremeniti v ekipni prostor?",
+    "detail": "Stran, njene podstrani in člani, s katerimi je deljena, se preselijo v nov ekipni prostor."
   }
 }

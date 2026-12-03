@@ -255,8 +255,11 @@ A chart of the rows. **Edit chart** (or **Settings**) opens its settings:
   which shows the picture and offers **Copy as PNG**, **Download PNG** and
   **Download SVG**.
 
-A new chart counts rows by the first Status, Select or Multi-select property,
-in the order the properties are listed. A chart with nothing to group by says
+A new chart counts rows by the first Status, Select or Multi-select property;
+with none, by the first Date, Person or Number; with none of those either, by
+the first property it can group by at all, such as a checkbox or text, the
+title last, each time in the order the properties are listed. A chart with
+nothing to group by says
 "Nothing to chart yet". Pressing a bar shows its rows.
 
 ### Map (`map`)

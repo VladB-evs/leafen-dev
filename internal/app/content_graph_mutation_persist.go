@@ -100,10 +100,19 @@ func (m contentGraphMutationRecord) persist(operationContext context.Context, tx
 	); err != nil {
 		return err
 	}
-	publishGraphWordsAfterCommit(txApp, m.pageID, m.receipt.Cursor, m.hooks.Words, m.receipt.TextUpdate != "")
+	// Words the DLP policy held back stay out of the room (content_graph_mutation_words.go).
+	publishGraphWordsAfterCommit(txApp, m.pageID, m.receipt.Cursor, wordsUnlessHeld(m.hooks.Words, !m.receipt.WordsStored), m.receipt.TextUpdate != "")
 	databases, err := m.historyDatabases.finish(txApp)
 	if err != nil {
 		return err
+	}
+	// A person's change to a data source's properties, name or icon edits it
+	// and its database, unless it is the database's own kept edit
+	// (database_schema_edit_time.go).
+	if graphChangeIsSomeones(m.principalID, m.hooks) && !databaseEditTimesKept(operationContext) {
+		if err := noteDatabaseSchemasEdited(txApp, m.historyDatabases, databases, m.principalID, m.createdAt); err != nil {
+			return err
+		}
 	}
 	rows, err := m.historyRows.finish(txApp)
 	if err != nil {

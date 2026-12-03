@@ -75,6 +75,7 @@ func deviceCodeLimiterOf(app core.App) *deviceCodeLimiter {
 func registerAccountDeviceCodeRoutes(event *core.ServeEvent) {
 	event.Router.POST(apiRoot+"/account/device-codes", createAccountDeviceCode)
 	event.Router.DELETE(apiRoot+"/account/device-codes/{codeId}", cancelAccountDeviceCode)
+	event.Router.POST(apiRoot+deviceCodeRetirePath, retireOwnDeviceCode)
 	event.Router.POST(apiRoot+"/auth/device", joinWithDeviceCode)
 }
 

@@ -17,7 +17,10 @@ import (
 // and hears of it by email when the server sends email, as Notion's added
 // member does ("They'll receive an email with a link to sign in and join
 // your workspace", Add members help): who added them to which workspace,
-// the owner's note, and the server's address. Once per addition, within the
+// the owner's note, and a link that opens that workspace — named in the
+// address (workspacePath) as the inbox's notice is, so signing in on the way
+// lands there and not in the workspace last shown (2026-12-02: the bare
+// server address opened the last one). Once per addition, within the
 // limits invitations keep; an addition made again within a day of its email
 // isn't mailed again, and one the person has left before it goes isn't sent.
 // Each addition leaves a line in the person's inbox as well
@@ -217,7 +220,8 @@ func sendDueWorkspaceMemberAddedEmails(ctx context.Context, app core.App, now ti
 }
 
 // buildWorkspaceMemberAddedEmail writes the email: who added the person to
-// which workspace, the note, and the server's address when it has one.
+// which workspace, the note, and the workspace's link when the server has a
+// public address.
 func buildWorkspaceMemberAddedEmail(app core.App, settings storedAdministratorSettings,
 	row storedWorkspaceMemberAddedEmail) (string, []byte, error) {
 	member, err := app.FindRecordById("users", row.UserID)
@@ -239,6 +243,11 @@ func buildWorkspaceMemberAddedEmail(app core.App, settings storedAdministratorSe
 	name := notificationEmailLine(accountLabel(actor), notificationEmailTitleRunes)
 	workspaceName := quotedEmailWorkspaceName(row.Language, notificationEmailLine(workspace.GetString("name"), notificationEmailTitleRunes))
 	link := othersLinkOrigin()
+	if link != "" {
+		// Written in ASCII, as mail programs find a link in plain text: a
+		// name in other letters goes percent-encoded, which the app reads the same.
+		link += escapeNonASCII(workspacePath(app, row.WorkspaceID, "/"))
+	}
 	note := strings.ReplaceAll(strings.ReplaceAll(row.Message, "\r\n", "\n"), "\r", "\n")
 	if note != "" {
 		note = strings.ReplaceAll(note, "\n", "\r\n") + "\r\n\r\n"
@@ -250,9 +259,10 @@ func buildWorkspaceMemberAddedEmail(app core.App, settings storedAdministratorSe
 		body.WriteString(nameWithEmail(name, actor.Email(), "") + "님이 리펜의 " + workspaceName +
 			"에 회원님을 멤버로 추가했습니다.\r\n\r\n")
 		body.WriteString(note)
-		body.WriteString("리펜을 열면 워크스페이스 목록에 있습니다.\r\n")
 		if link != "" {
-			body.WriteString(link + "\r\n")
+			body.WriteString("이 링크에서 워크스페이스가 열립니다:\r\n" + link + "\r\n")
+		} else {
+			body.WriteString("리펜을 열면 워크스페이스 목록에 있습니다.\r\n")
 		}
 		body.WriteString("\r\n--\r\n이 메일은 회원님이 워크스페이스에 추가되어 보냈습니다.\r\n")
 	} else {
@@ -260,9 +270,10 @@ func buildWorkspaceMemberAddedEmail(app core.App, settings storedAdministratorSe
 		body.WriteString(nameWithEmail(name, actor.Email(), " ") + " added you to " + workspaceName +
 			" on Leafen as a member.\r\n\r\n")
 		body.WriteString(note)
-		body.WriteString("Open Leafen to find it in your workspaces.\r\n")
 		if link != "" {
-			body.WriteString(link + "\r\n")
+			body.WriteString("This link opens the workspace:\r\n" + link + "\r\n")
+		} else {
+			body.WriteString("Open Leafen to find it in your workspaces.\r\n")
 		}
 		body.WriteString("\r\n--\r\nYou’re getting this email because you were added to a workspace.\r\n")
 	}

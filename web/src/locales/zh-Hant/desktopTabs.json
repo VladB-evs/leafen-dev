@@ -22,8 +22,11 @@
     "ungroup": "取消分組",
     "closeGroup": "關閉群組",
     "changeIcon": "變更圖示",
+    "changeColor": "變更顏色",
     "name": "群組名稱",
     "namePlaceholder": "為此群組命名",
+    "tabs": "分頁",
+    "tabsInGroup": "此群組的分頁",
     "colors": {
       "default": "預設",
       "gray": "灰色",

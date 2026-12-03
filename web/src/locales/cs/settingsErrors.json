@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Členové organizace musí používat ověřenou doménu organizace.",
     "workspaceUrlInUse": "Tato adresa URL pracovního prostoru se už používá.",
     "mcpConnectionsFull": "Dosáhli jste limitu připojení agentů. Odpojte v Nastavení → Funkce → Agenti připojení, které už nepoužíváte, a zkuste to znovu.",
+    "automationEmailOff": "Tento server zatím neposílá e-maily, takže krok s e-mailem nelze spustit. Administrátor nastaví poštu serveru v Nastavení → Server → Doručování e-mailů, nebo krok s e-mailem odeberte; potom automatizaci zapněte.",
     "mcpConnectionHttpsRequired": "Adresa tohoto serveru není HTTPS, takže se k němu agenti nemohou připojit. Zapněte veřejnou adresu, nebo Leafen otevřete na adrese localhost a připojte se tam.",
     "mcpConnectionCodesFull": "Je tu příliš mnoho dosud nepoužitých připojovacích kódů. Kódy vyprší po 10 minutách, zkuste to tedy za chvíli znovu.",
     "invitationsFull": "Čeká příliš mnoho pozvánek. Nejprve některé zrušte.",
     "dlpPolicyBlocked": "Zásady prevence ztráty dat vaší organizace toto blokují.",
+    "dlpTermInLine": "Zásady prevence ztráty dat vaší organizace blokují citlivý výraz na řádku začínajícím „{{line}}“. Odstraňte tento výraz z daného řádku a zkuste to znovu, nebo se organizačního administrátora zeptejte, které výrazy blokuje.",
+    "dlpRuleBlocks": "Zásady prevence ztráty dat vaší organizace blokují tuto akci: „{{rule}}“. Organizační administrátor to může změnit.",
+    "dlpTooMuchToCheck": "Zásady prevence ztráty dat vaší organizace nedokážou tolik obsahu zkontrolovat najednou, a proto jej blokují. Zkuste to po menších částech.",
     "organizationStorageLimitExceeded": "Byl dosažen limit úložiště vaší organizace, takže to nešlo nahrát. Požádejte správce organizace o zvýšení limitu nebo o vyčištění souborů.",
     "appVersionRevoked": "Katalog aplikací tuto verzi odvolal, takže nebyla nainstalována. Nahrajte jinou verzi.",
     "appInTrash": "Tato aplikace je v koši, takže nebyla aktualizována. Obnovte ji ze seznamu aplikací a potom ji aktualizujte.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Propojený pracovní prostor musí být jedním z pracovních prostorů organizace.",
     "samlRequiredPerson": "Organizace této osoby povoluje pouze jednotné přihlášení (SSO). Řekněte jí, aby se přihlásila svým firemním účtem.",
     "permissionDenied": "Vaše oprávnění zde tuto změnu neumožňují. Požádejte někoho, kdo ji může upravovat, aby vám udělil přístup.",
-    "notionMigrationMovedBefore": "Toto už bylo do tohoto pracovního prostoru přesunuto nebo se právě přesouvá, takže nový import by každou stránku zdvojil. Chcete-li přenést jen to, co se v Notionu změnilo, stiskněte u dřívějšího přesunu „Znovu importovat změny“."
+    "notionMigrationMovedBefore": "Toto už bylo do tohoto pracovního prostoru přesunuto nebo se právě přesouvá, takže nový import by každou stránku zdvojil. Chcete-li přenést jen to, co se v Notionu změnilo, stiskněte u dřívějšího přesunu „Znovu importovat změny“.",
+    "deviceSignInRestricted": "Vaše organizace vyžaduje přihlášení e-mailem, heslem a kódem dvoufázového ověření, nikoli kódem zařízení: přihlaste se tak na novém zařízení."
   }
 }

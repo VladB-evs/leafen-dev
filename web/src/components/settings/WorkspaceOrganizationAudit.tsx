@@ -52,9 +52,17 @@ function dayEdge(value: string, end: boolean) {
  * and exported as it is filtered; a person's name opens their history, a
  * target narrows the log to it. Those who keep the log also say whether
  * full-access holders see others' history within their reach.
+ *
+ * A workspace's owner without the organization's audit role reads its lines
+ * alone (`workspaceId`), as Notion's workspace owners read their workspace's
+ * audit log: a line under the title says so and who reads the rest, and the
+ * organization's own parts — its export, its settings for the log, a
+ * person's history across it — stay with those who keep the log.
  */
-export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
+export function WorkspaceOrganizationAudit({ organizationId, workspaceId = "", members = [] }: {
   organizationId: string;
+  /** The workspace whose lines its owner reads; none for the whole log. */
+  workspaceId?: string;
   members?: OrganizationSettingsMember[];
 }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -109,7 +117,7 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
     setBusy(true);
     setMessage("");
     setReadFailed({ text: "", cursor: "" });
-    listAuditEvents(organizationId, filter, "", controller.signal).then((page) => {
+    listAuditEvents(organizationId, filter, "", controller.signal, workspaceId).then((page) => {
       setEvents(page.events);
       setCursor(page.nextCursor ?? "");
       remember(page.events);
@@ -120,21 +128,22 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
     }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, organizationId, readTurn]);
+  }, [filter, organizationId, workspaceId, readTurn]);
 
   useEffect(() => {
+    if (workspaceId) return;
     const controller = new AbortController();
     readAccountHistoryPolicy(organizationId, controller.signal).then(setPolicy, () => undefined);
     readViewDisplayPolicy(organizationId, controller.signal).then(setDisplay, () => undefined);
     return () => controller.abort();
-  }, [organizationId]);
+  }, [organizationId, workspaceId]);
 
   async function more() {
     if (!cursor || busy) return;
     setBusy(true);
     setReadFailed({ text: "", cursor: "" });
     try {
-      const page = await listAuditEvents(organizationId, filter, cursor);
+      const page = await listAuditEvents(organizationId, filter, cursor, undefined, workspaceId);
       setEvents((current) => [...current, ...page.events]);
       setCursor(page.nextCursor ?? "");
       remember(page.events);
@@ -153,7 +162,7 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
    */
   async function showNewest(asked: AuditLogFilter) {
     try {
-      const page = await listAuditEvents(organizationId, asked, "");
+      const page = await listAuditEvents(organizationId, asked, "", undefined, workspaceId);
       if (filterNow.current !== asked) return;
       setEvents((current) => {
         const known = new Set(current.map((event) => event.id));
@@ -167,7 +176,7 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
   }
 
   // The export is the organization module's: a core-only build has the log and no export.
-  const exportAuditLog = organizationModule()?.exportAuditLog;
+  const exportAuditLog = workspaceId ? undefined : organizationModule()?.exportAuditLog;
   async function exportLog() {
     const session = loadSession();
     if (!session || !exportAuditLog) return;
@@ -218,10 +227,18 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
     setDates((current) => ({ ...current, [key]: value }));
     setFilter((current) => ({ ...current, [key]: dayEdge(value, key === "until") }));
   };
-  const people = [...members].sort((a, b) => a.displayName.localeCompare(b.displayName));
+  // The organization's people, and anyone the lines read name who isn't
+  // among them: a compliance admin's settings list no members, and their
+  // filter offered only "모든 사람".
+  const people = [...members.map((member) => ({ userId: member.userId, displayName: member.displayName })),
+    ...[...new Map(events.flatMap((event) => event.actorId && event.actorId !== "scim" && !members.some((member) => member.userId === event.actorId)
+      ? [[event.actorId, { userId: event.actorId, displayName: names[event.actorId] || event.actorName || "" }] as const] : [])).values()]
+      .filter((person) => person.displayName)]
+    .sort((a, b) => a.displayName.localeCompare(b.displayName));
   return (
     <section ref={sectionRef} className={styles.section} role="region" aria-label={t("navAuditLog")} data-audit-log>
       <div className={styles.sectionTitle}>{t("navAuditLog")}</div>
+      {workspaceId ? <p className={styles.organizationMeta} data-audit-workspace-scope>{t("auditWorkspaceScope")}</p> : null}
       {/* The log's settings above it, not under a list that grows to hundreds of lines (2026-11-05). */}
       {policy ? (
         <SettingsSwitchRow title={t("auditScopedViewTitle")} description={t("auditScopedView")} checked={policy.scopedView}
@@ -280,7 +297,7 @@ export function WorkspaceOrganizationAudit({ organizationId, members = [] }: {
                 <span className={styles.auditText}>
                   <strong>{organizationAuditLabel(event, t)}</strong>
                   <span>
-                    {event.actorId === "scim" ? "SCIM" : event.actorId ? (
+                    {event.actorId === "scim" ? "SCIM" : event.actorId && workspaceId ? organizationAuditActor(event, t, names) : event.actorId ? (
                       <button type="button" className={styles.auditLink} data-audit-history={event.actorId}
                         onClick={() => requestAccountHistory({ organizationId, userId: event.actorId, name: names[event.actorId] || event.actorName })}>
                         {organizationAuditActor(event, t, names)}

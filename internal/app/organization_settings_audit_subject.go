@@ -38,6 +38,8 @@ func readOrganizationSettingsAuditSubject(
 		organizationSettingsActionOwnerTransfer, organizationSettingsActionAdminRoleAdd,
 		organizationSettingsActionAdminRoleRemove:
 		subject.name, subject.role, subject.userID, err = organizationSettingsAuditMember(app, organizationID, input.TargetID)
+	case organizationSettingsActionRename:
+		subject.name, err = organizationNameNow(app, organizationID)
 	}
 	return subject, err
 }
@@ -90,7 +92,7 @@ func (subject organizationSettingsAuditSubject) line(
 		if response.Group != nil {
 			target, metadata["name"] = response.Group.ID, response.Group.Name
 		}
-	case organizationSettingsActionGroupUpdate:
+	case organizationSettingsActionGroupUpdate, organizationSettingsActionRename:
 		metadata["name"] = input.Value
 		if subject.name != input.Value {
 			metadata["from"], metadata["to"] = subject.name, input.Value

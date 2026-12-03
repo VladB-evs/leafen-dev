@@ -3,7 +3,9 @@
    start — a date's part 500 or a name (.lead), then the condition 600 with its
    "⌄" 4px on — each in a 2px-padded box 2px in and 4px apart, the first 10px in.
    Where the row runs past the third the part gives way first (cut, not
-   dotted, past 150px too), then the "⌄" is cut from its end; the
+   dotted, past 150px too; cut 2px before the condition's box, its 4px after
+   it gone with it: Notion's phone, Galaxy A90 Chrome at 411, seen 2026-12-02 —
+   under "오늘 기준" "시작일" shows 8px into "일"), then the "⌄" is cut from its end; the
    condition's words are never shortened but end where the third does, cut
    through a letter without dots ("값을 포함하는 데이|", Notion's, seen
    2026-11-17 on a Galaxy A90 at 411 and iPhone Safari at 402: its middle
@@ -37,7 +39,11 @@
   padding-inline: 0;
 }
 
+/* Its box takes in its 4px after it, so a cut part ends 2px from the
+   condition's box, as Notion's: 8px in, its words 4px on, 6px after them. */
 .part {
+  margin-inline: 8px 0;
+  padding-inline: 4px 6px;
   border: 0;
   background: transparent;
   color: var(--text-default);

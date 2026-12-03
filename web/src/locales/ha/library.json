@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Babu sararin ƙungiya da aka shiga",
   "noTeamspacesToJoin": "Babu sararin ƙungiya da za a shiga",
   "moreTeamspaceSettings": "Shiga, duba mambobi ko kwafi {{name}}",
+  "moreClosedTeamspaceSettings": "Nemi shiga, duba mambobi ko kwafa {{name}}",
   "editView": "Gyara kallo",
   "hideSidebarSection": "Ɓoye sashe a sandunan gefe",
   "showSidebarSection": "Nuna sashe a sandunan gefe",

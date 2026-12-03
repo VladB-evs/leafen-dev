@@ -27,7 +27,7 @@ import (
 const mcpArgumentsRefusalPrefix = `validating "arguments": `
 
 var (
-	mcpArgumentsUnexpected = regexp.MustCompile(`unexpected additional properties \[([^\]]*)\]`)
+	mcpArgumentsUnexpected = regexp.MustCompile(`(?:validating (\S+): )?unexpected additional properties \[([^\]]*)\]`)
 	mcpArgumentsMissing    = regexp.MustCompile(`missing properties: \[([^\]]*)\]`)
 	mcpArgumentsWrongType  = regexp.MustCompile(`validating /properties/([^:]+): type: .* has type "([^"]+)", want "([^"]+)"`)
 	mcpArgumentsQuoted     = regexp.MustCompile(`"([^"]+)"`)
@@ -65,8 +65,14 @@ func mcpExplainArgumentsRefusal(ctx context.Context, next mcp.MethodHandler, cal
 		return result
 	}
 	arguments, mapped := mcpToolArguments(ctx, next, call, tool)
+	words := mcpArgumentsRefusalWords(tool, detail, arguments, mapped)
+	// A page's file given where the tool takes none: where it comes from (mcp_file_references.go).
+	var given any
+	if tool != "notion-get-file-download-urls" && json.Unmarshal(call.Params.Arguments, &given) == nil && mcpNamesFileBlock(given) {
+		words += " " + mcpFileBlockWay
+	}
 	explained := *answer
-	explained.Content = []mcp.Content{&mcp.TextContent{Text: mcpArgumentsRefusalWords(tool, detail, arguments, mapped)}}
+	explained.Content = []mcp.Content{&mcp.TextContent{Text: words}}
 	return &explained
 }
 
@@ -80,7 +86,20 @@ func mcpArgumentsRefusalWords(tool, detail string, arguments []mcpToolArgument, 
 	}
 	parts := []string{}
 	if match := mcpArgumentsUnexpected.FindStringSubmatch(detail); match != nil {
-		parts = append(parts, fmt.Sprintf("%s doesn't take %s.", tool, strings.Join(mcpArgumentsNames(match[1]), ", ")))
+		names, place := mcpArgumentsNames(match[2]), mcpArgumentPlace(match[1])
+		if place == "" {
+			parts = append(parts, fmt.Sprintf("%s doesn't take %s.", tool, strings.Join(names, ", ")))
+		} else {
+			parts = append(parts, fmt.Sprintf("%s doesn't take %s in %s.", tool, strings.Join(names, ", "), place))
+			// One the call takes at its top was put inside (2026-12-02: an
+			// agent gave workspace_id in parent, heard the tool takes none,
+			// and found no way to make a private page): it says where it goes.
+			for _, name := range names {
+				if _, top := kindOf[name]; top || name == "workspace_id" {
+					parts = append(parts, fmt.Sprintf("%s goes at the top of the call, not in %s.", name, place))
+				}
+			}
+		}
 	}
 	if match := mcpArgumentsMissing.FindStringSubmatch(detail); match != nil {
 		needed := []string{}
@@ -111,6 +130,25 @@ func mcpArgumentsRefusalWords(tool, detail string, arguments []mcpToolArgument, 
 		}
 	}
 	return strings.Join(parts, " ")
+}
+
+// mcpArgumentPlace is where in a call's arguments a schema refusal's place
+// stands, "" at their top: "parent", "pages[]", "pages[].position".
+func mcpArgumentPlace(path string) string {
+	place := ""
+	for _, segment := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
+		switch segment {
+		case "", "root", "properties":
+		case "items":
+			place += "[]"
+		default:
+			if place != "" {
+				place += "."
+			}
+			place += segment
+		}
+	}
+	return place
 }
 
 // mcpArgumentsNames are the quoted names a schema refusal lists.
@@ -144,7 +182,7 @@ func mcpToolArguments(ctx context.Context, next mcp.MethodHandler, call *mcp.Cal
 		for _, candidate := range typed.Tools {
 			switch candidate.Name {
 			case tool:
-				arguments = mcpSchemaArguments(candidate.InputSchema)
+				arguments = mcpListedSharedArguments(tool, mcpSchemaArguments(candidate.InputSchema))
 			case "leafen_operations":
 				mapped = true
 			}
@@ -154,6 +192,31 @@ func mcpToolArguments(ctx context.Context, next mcp.MethodHandler, call *mcp.Cal
 		}
 	}
 	return arguments, mapped
+}
+
+// mcpListedSharedArguments are a tool's arguments with those tools/list adds
+// to its schema (mcpListedArguments): workspace_id on a creation with no
+// target, idempotency_key on a creating one.
+func mcpListedSharedArguments(tool string, arguments []mcpToolArgument) []mcpToolArgument {
+	has := func(name string) bool {
+		return slices.ContainsFunc(arguments, func(argument mcpToolArgument) bool { return argument.name == name })
+	}
+	if mcpWorkspaceChoosingTools[tool] && !has("workspace_id") {
+		arguments = append(arguments, mcpToolArgument{name: "workspace_id", kind: "string"})
+	}
+	if mcpIdempotentTools[tool] && !has("idempotency_key") {
+		arguments = append(arguments, mcpToolArgument{name: "idempotency_key", kind: "string"})
+	}
+	slices.SortStableFunc(arguments, func(a, b mcpToolArgument) int {
+		if a.required != b.required {
+			if a.required {
+				return -1
+			}
+			return 1
+		}
+		return strings.Compare(a.name, b.name)
+	})
+	return arguments
 }
 
 // mcpSchemaArguments reads an input schema's properties: each one's name and

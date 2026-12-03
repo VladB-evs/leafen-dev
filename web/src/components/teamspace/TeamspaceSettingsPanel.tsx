@@ -20,6 +20,7 @@ import styles from "./TeamspaceSettings.module.css";
 import { ReadFailed } from "@/components/ReadFailed";
 import nameFieldStyles from "../settings/NameInPlaceField.module.css";
 import { caretAtEnd, nameFieldKeyDown } from "../settings/nameInPlaceField";
+import { ownWords } from "@/lib/textDirection";
 
 export type TeamspaceSettingsTab = "settings" | "members" | "security";
 
@@ -142,7 +143,7 @@ export function TeamspaceSettingsPanel({ controller, titleId, initialInvite = fa
             onKeyDown={(event) => nameFieldKeyDown(event, { onEnter: (field) => rename(field.value), onEscape: () => setRenaming(null) })} />
         ) : (
           <h2 id={titleId} className={styles.name}>
-            <span>{teamspace.name}</span>
+            <span {...ownWords()}>{teamspace.name}</span>
             {canManageSelected ? <button type="button" className={styles.rename} disabled={busy} aria-label={t("teamspaceDialog:head.rename")}
               onClick={() => setRenaming(teamspace.name)}><RenameInPlaceIcon size="regular" aria-hidden="true" /></button> : null}
           </h2>

@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Adaugă {{pageTitle}} la favorite",
   "canComment": "Poate comenta",
   "canEdit": "Poate edita",
   "canView": "Poate vedea",
@@ -52,21 +51,14 @@
   "offlinePinRemoved": "Utilizarea offline a fost dezactivată.",
   "openSidebar": "Deschideți bara laterală",
   "moreActions": "Mai multe acțiuni pentru {{pageTitle}}",
-  "openComments_one": "Deschideți {{count}} comentariu pentru {{pageTitle}}",
-  "openComments_few": "Deschideți {{count}} comentarii pentru {{pageTitle}}",
-  "openComments_other": "Deschideți {{count}} de comentarii pentru {{pageTitle}}",
-  "organizationPeople": "Persoane din organizație",
   "publish": "Publică",
-  "removeFavorite": "Elimină {{pageTitle}} din favorite",
   "removeAccess": "Elimină",
   "share": "Partajează",
   "shareDialog": "Partajează {{pageTitle}}",
-  "sharePage": "Partajează {{pageTitle}}",
   "member": "Membru",
   "toast": {
     "couldntCopyLink": "Nu s-a putut copia linkul",
     "couldntUpdateFavorites": "Nu s-au putut actualiza favoritele",
-    "removedFromAccessList": "Eliminat din lista de acces",
     "sharedWith": "Partajat cu {{name}}",
     "inviteSentTo": "Invitație trimisă către {{name}}",
     "sharedWithMore_one": "Partajat cu {{name}} și încă {{count}} persoană",
@@ -122,6 +114,10 @@
     "view": "Vezi site-ul",
     "settings": "Setări site"
   },
+  "siteReach": {
+    "loopback": "Doar computerul pe care rulează Leafen poate deschide acest server, așa că nimeni altcineva nu îl poate vedea încă.",
+    "home": "Doar propria rețea poate deschide acest server, așa că nimeni din afara ei nu îl poate vedea încă."
+  },
   "webLinkBanner": {
     "text": "Partajat pe web: oricine are linkul poate vedea această pagină.",
     "editorsTip": "Numele editorilor pot fi vizibile pentru oricine poate vedea această pagină."
@@ -150,6 +146,11 @@
   "ownersOfWorkspace": "Proprietarii {{name}}",
   "anyoneOnWeb": "Oricine pe web cu linkul",
   "generalAccessMenu": "Schimbați accesul general",
+  "generalOffTeamspace": "{{name}} este un spațiu de echipă deschis, așa că toată lumea din spațiul de lucru deschide această pagină. Setările acestuia pot schimba acest lucru.",
+  "generalOffPeople": "Regula bazei de date Persoane permite fiecărui membru al spațiului de lucru să o citească. Nu se poate dezactiva de aici.",
+  "generalOffAbove": "O pagină de deasupra este deschisă tuturor din spațiul de lucru, așa că nu se poate dezactiva de aici.",
+  "generalOffWorkspace": "Oaspeții nu pot partaja cu toată lumea din spațiul de lucru.",
+  "generalOffWeb": "Partajarea pe web este dezactivată în setările de securitate.",
   "teamspaceMembers": "Membrii {{name}}",
   "teamspacePeople_one": "Spațiu de echipă · {{count}} persoană",
   "teamspacePeople_few": "Spațiu de echipă · {{count}} persoane",
@@ -180,7 +181,16 @@
   "teamspaceSettingsAndMembers": "Setările și membrii spațiului de echipă…",
   "teamspaceJoin": "Alătură-te",
   "teamspaceRequest": "Solicită",
+  "teamspaceRequested": "Solicitat",
   "ownerAccessVia": "prin <b>proprietarii {{name}}</b>",
+  "ownerKeepsFullAccess": "Ești singura persoană cu acces complet la această pagină. Oferă acces complet altcuiva înainte de a-l reduce sau elimina pe al tău.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Reduci propriul acces la această pagină?",
+  "lowerOwnAccess": "Redu",
+  "removeOwnAccessTitle": "Elimini propriul acces la această pagină?",
+  "removeOwnAccess": "Elimină",
+  "everyoneAccessVia": "prin <b>Toată lumea din {{name}}</b>",
+  "teamspaceAccessVia": "prin <b>spațiul de echipă {{name}}</b>",
   "personAccess": "Acces utilizator",
   "unlinkConfirmTitle": "Schimbi accesul și nu mai urmezi partajarea paginii părinte?",
   "unlinkConfirmDetail": "Această pagină nu va mai urma setările de partajare ale paginii părinte și le va păstra pe ale sale. Un administrator poate readuce mai târziu setările paginii părinte.",
@@ -258,6 +268,7 @@
   "notSharedYet": "Nu este partajat cu",
   "alreadyShared": "Deja partajat cu",
   "inviteTypeEmail": "Scrie un e-mail pentru a invita",
+  "inviteNoAddress": "O persoană fără e-mail",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "„{{name}}” nu este o adresă de e-mail validă",
   "inviteInvalidEmails_one": "Adrese de e-mail nevalide: „{{name}}” și încă {{count}} adresă",
@@ -352,5 +363,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Înapoi",
-  "goForward": "Înainte"
+  "goForward": "Înainte",
+  "linkedClosed": {
+    "title": "Unele pagini conectate nu vor fi afișate",
+    "body": "Unele dintre paginile sau bazele de date la care face legătură această pagină nu pot fi deschise de {{names}}. Pagina este deja partajată. Dacă permiți accesul, toți cei pe care tocmai i-ai invitat vor putea citi elementele de mai jos.",
+    "listHead": "Poți acorda acces de citire la",
+    "allow": "Acordă acces de citire",
+    "ok": "OK",
+    "refused": "Unele elemente nu au putut fi deschise pentru ei."
+  },
+  "shareOffline": {
+    "title": "Fără conexiune la server",
+    "body": "Partajarea și publicarea se pot schimba după ce te conectezi din nou."
+  }
 }

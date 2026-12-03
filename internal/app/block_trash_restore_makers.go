@@ -1,0 +1,64 @@
+package app
+
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
+
+// A block taken out of the trash comes back with its making, as Notion's
+// does (seen 2026-12-02 through its API, twice: a line a person typed and one
+// the API added, sent to the trash and brought back through the API a minute
+// or more later, read made when and by whom they first were, and last edited
+// at the restore by the one restoring). A restore writes the entry's blocks
+// as new ones, which named the one restoring as their maker, then.
+// keepRestoredBlockTrashMakers gives them back who made them and when, as the
+// trash entry kept them from their record (recordRecoverableBlockTrashMakers),
+// or else as the page's history first has them — the rule a version's
+// restore follows for a block it brings back (pageHistoryReturningMakers).
+// Their last edit stays the restore's. Every restore of a trash entry runs it
+// once its blocks are on the page again: the API's (in_trash false on a
+// block, a database or a data source) and the trash window's. A database
+// deleted in the editor keeps no maker in the trash; brought back under its
+// own ID, it is made as the page's history first has it
+// (keepRestoredBlockHistoryMaker).
+
+// keepRestoredBlockTrashMakers gives the blocks of a trash entry, back on its
+// page, who made them and when.
+func keepRestoredBlockTrashMakers(app core.App, row storedRecoverableBlockTrash) error {
+	snapshot, err := parseRecoverableBlockTrashSnapshot(row)
+	if err != nil {
+		return err
+	}
+	returning := make(map[string]pageBlockMaker, len(snapshot.Blocks))
+	ids := make([]string, 0, len(snapshot.Blocks))
+	for _, block := range snapshot.Blocks {
+		returning[block.ID] = pageBlockMaker{ActorID: block.CreatedBy, At: block.Created}
+		ids = append(ids, block.ID)
+	}
+	if err := pageHistoryFirstMakers(app, row.PageID, ids, returning); err != nil {
+		return err
+	}
+	for _, id := range ids {
+		if err := keepPageHistoryReturningMaker(app, row.PageID, id, returning[id]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// settleRestoredBlockTrash ends a restore of a trash entry whose blocks are
+// on the page again: they keep their making, and the entry goes.
+func settleRestoredBlockTrash(app core.App, row storedRecoverableBlockTrash) error {
+	if err := keepRestoredBlockTrashMakers(app, row); err != nil {
+		return err
+	}
+	return deleteRecoverableBlockTrash(app, row.RootBlockID, row.PageID)
+}
+
+// keepRestoredBlockHistoryMaker gives a block brought back under its own ID,
+// whose trash kept no maker, who made it and when as the page's history first
+// has them.
+func keepRestoredBlockHistoryMaker(app core.App, pageID, blockID string) error {
+	returning := map[string]pageBlockMaker{blockID: {}}
+	if err := pageHistoryFirstMakers(app, pageID, []string{blockID}, returning); err != nil {
+		return err
+	}
+	return keepPageHistoryReturningMaker(app, pageID, blockID, returning[blockID])
+}

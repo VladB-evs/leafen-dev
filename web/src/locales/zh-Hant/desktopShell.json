@@ -105,6 +105,7 @@
     "appMenu": "應用程式選單",
     "inbox": "收件匣",
     "compose": "新增",
+    "newPage": "新頁面",
     "untitledGroup": "無標題群組",
     "groupHead_other": "{{name}},{{count}} 個分頁",
     "expandGroup": "展開{{name}}",

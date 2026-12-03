@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Os membros da organização têm de usar um domínio verificado da organização.",
     "workspaceUrlInUse": "Esse URL do espaço de trabalho já está a ser utilizado.",
     "mcpConnectionsFull": "Atingiu o limite de ligações de agentes. Desligue uma ligação que já não utilize em Definições → Funcionalidades → Agentes e tente novamente.",
+    "automationEmailOff": "Este servidor ainda não envia email, por isso o passo de email não pode ser executado. Um administrador configura o correio do servidor em Definições → Servidor → Envio de email, ou retire o passo de email; depois ative a automatização.",
     "mcpConnectionHttpsRequired": "O endereço deste servidor não é HTTPS, por isso os agentes não se conseguem ligar a ele. Ative um endereço público ou abra o Leafen no respetivo endereço localhost e ligue-se aí.",
     "mcpConnectionCodesFull": "Existem demasiados códigos de ligação ainda por utilizar. Os códigos expiram após 10 minutos, por isso tente novamente em breve.",
     "invitationsFull": "Existem demasiados convites pendentes. Cancele alguns primeiro.",
     "dlpPolicyBlocked": "A política de prevenção de perda de dados da sua organização bloqueia esta ação.",
+    "dlpTermInLine": "A política de prevenção de perda de dados da sua organização bloqueia um termo sensível na linha que começa por «{{line}}». Retire o termo dessa linha e tente novamente, ou pergunte a um administrador da organização que termos é que bloqueia.",
+    "dlpRuleBlocks": "A política de prevenção de perda de dados da sua organização bloqueia isto: «{{rule}}». Um administrador da organização pode alterá-lo.",
+    "dlpTooMuchToCheck": "A política de prevenção de perda de dados da sua organização não consegue verificar tanto de uma vez, por isso bloqueia. Tente em partes mais pequenas.",
     "organizationStorageLimitExceeded": "O limite de armazenamento da sua organização foi atingido, por isso não foi possível carregar isto. Peça a um administrador da organização que aumente o limite ou elimine ficheiros.",
     "appVersionRevoked": "Um catálogo de aplicações revogou esta versão, por isso não foi instalada. Carregue outra versão.",
     "appInTrash": "Esta aplicação está no Lixo, por isso não foi atualizada. Restaure-a a partir da lista de aplicações e, em seguida, atualize-a.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "O espaço de trabalho associado tem de ser um dos espaços de trabalho da organização.",
     "samlRequiredPerson": "A organização desta pessoa só permite início de sessão único (SSO). Diga à pessoa que inicie sessão com a conta da empresa.",
     "permissionDenied": "O seu acesso aqui não permite esta alteração. Peça a alguém com permissão de edição que lhe conceda acesso.",
-    "notionMigrationMovedBefore": "Isto já foi transferido para este espaço de trabalho, ou está a ser transferido, pelo que uma nova importação duplicaria todas as páginas. Para trazer apenas o que mudou no Notion, carregue em «Importar alterações novamente» na transferência anterior."
+    "notionMigrationMovedBefore": "Isto já foi transferido para este espaço de trabalho, ou está a ser transferido, pelo que uma nova importação duplicaria todas as páginas. Para trazer apenas o que mudou no Notion, carregue em «Importar alterações novamente» na transferência anterior.",
+    "deviceSignInRestricted": "A sua organização pede que inicie sessão com o seu email, palavra-passe e código de dois passos, e não com um código de dispositivo: inicie sessão dessa forma no novo dispositivo."
   }
 }

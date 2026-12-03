@@ -3,6 +3,7 @@ package app
 import (
 	"database/sql"
 	"errors"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -84,10 +85,26 @@ func notionWikiDatabaseIdentity(app core.App, publicID string) (notionObjectIden
 	}, true, nil
 }
 
-// notionPageDatabase is the database a page is, as its block reads.
+// notionPageDatabase is the database a page is, as its block reads, with
+// its database record's times for a full-page one (Created, Updated).
 type notionPageDatabase struct {
 	ContainerID, Title string
 	HasChildren        bool
+	Created, Updated   int64
+}
+
+// blockTimes are the times a page's child_database block reads: a full-page
+// database's, as Notion's database, its block and its data source read one
+// time, which a row added or the database renamed moves none of and a
+// property added moves all three (seen 2026-12-02 through the API on a
+// full-page and an inline database, a minute between steps) — its page's
+// last edit here moves with every row added, so it is not the database's.
+// A wiki's block keeps its page's (pageCreated, pageEdited).
+func (database notionPageDatabase) blockTimes(pageCreated, pageEdited string) (string, string) {
+	if database.Created < 1 || database.Updated < 1 {
+		return pageCreated, pageEdited
+	}
+	return notionMinuteTimestamp(time.UnixMilli(database.Created)), notionMinuteTimestamp(time.UnixMilli(database.Updated))
 }
 
 // notionPageDatabaseBlock is the database a page's block reads as, a
@@ -98,7 +115,9 @@ type notionPageDatabase struct {
 func notionPageDatabaseBlock(app core.App, page *core.Record, hasChildren bool) (notionPageDatabase, bool, error) {
 	if isFullPageDatabase(page) {
 		database, found, err := loadFullPageDatabase(app, page)
-		return notionPageDatabase{ContainerID: database.ContainerID, Title: database.Title}, found, err
+		return notionPageDatabase{
+			ContainerID: database.ContainerID, Title: database.Title, Created: database.Created, Updated: database.Updated,
+		}, found, err
 	}
 	containerID, err := wikiDatabaseOfPage(app, page.Id)
 	return notionPageDatabase{ContainerID: containerID, Title: page.GetString("title"), HasChildren: hasChildren},

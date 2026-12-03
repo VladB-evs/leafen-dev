@@ -9,7 +9,8 @@ import { serverOrigin, setEarlierAddresses, setPublishedAddress } from "@/lib/se
 import { activePair, followPair, openAtPair, pairPageUrl, servesAsPrimary } from "@/lib/standbyPair";
 import { onWindowReturn } from "@/lib/windowReturn";
 import { useAddressNotLeafen } from "@/lib/addressNotLeafen";
-import { isQuickTunnelAddress } from "@/lib/quickTunnelAddress";
+import { useAddressCarry } from "@/lib/addressCarry";
+import { AddressCarryBand } from "./AddressCarryBand";
 import type { Session } from "@/types";
 import type { WorkspaceMoveOut } from "@/workspaceMoveApi";
 import styles from "../admin/BackupFailureNotice.module.css";
@@ -80,10 +81,12 @@ export function useServerPair(): Pair | null {
  * band about those waiting on this device (2026-11-04: the band said they
  * weren't saved while that notice said they would be sent).
  */
-export function serverRefusal(pair: Pair | null): "moved" | "paused" | null {
+export function serverRefusal(pair: Pair | null): "moved" | "paused" | "standby" | null {
   // A server its standby took over from won't take them when it comes back.
   if (pair?.moved || pair?.tookOver) return "moved";
-  return pair?.paused ? "paused" : null;
+  if (pair?.paused) return "paused";
+  // A standby takes none of its own: the primary's data replaces its own.
+  return pair?.standbyOf ? "standby" : null;
 }
 
 /**
@@ -91,8 +94,10 @@ export function serverRefusal(pair: Pair | null): "moved" | "paused" | null {
  * replication and standby servers, 2026-10-17): moved to another server
  * restored from the replica, so changes here aren't kept, with that server
  * to open; paused, as a primary that can't reach its backup place while its
- * standby may take over; or a standby, whose own data goes when it takes
- * over. A server that stops answering, or says it moved to its pair's other
+ * standby may take over; or a standby, which takes no changes of its own, as
+ * its own data, accounts and administrators included, goes when it takes over
+ * (2026-12-02: what people wrote on a standby went without a word), with its
+ * primary to open. A server that stops answering, or says it moved to its pair's other
  * server, while that one serves as the primary has been taken over: the app
  * moves there, a page shows the way (lib/standbyPair.ts). Below those, the
  * workspace on screen moving or moved to another server on its own, which
@@ -114,8 +119,10 @@ export function useServerMovedNotice(session: Session, workspaceId: string | und
   }, [session, workspaceId]);
 
   // Something other than Leafen answers at this address (a temporary one gone as Leafen started again): the
-  // band says the address doesn't reach Leafen, not that a page is missing or the service failing.
+  // band says the address doesn't reach Leafen, not that a page is missing or the service failing, and takes
+  // the new address to go on there; it stays while that goes on, as the new address answers (AddressCarryBand).
   const notLeafen = useAddressNotLeafen();
+  const carry = useAddressCarry();
 
   // A page goes on there signed in; the app follows on its own or adds that server.
   const goOnAt = (event: MouseEvent, origin: string, inApp: () => void) => {
@@ -123,14 +130,7 @@ export function useServerMovedNotice(session: Session, workspaceId: string | und
     if (isPackagedClient()) inApp();
     else void openAtPair(origin, session.token);
   };
-  if (notLeafen) {
-    const text = t(isQuickTunnelAddress(serverOrigin()) ? "serverMoved.addressNotLeafenQuick" : "serverMoved.addressNotLeafen");
-    return (
-      <div className={styles.notice} role="alert" data-address-not-leafen>
-        <span className={styles.text} title={text}>{text}</span>
-      </div>
-    );
-  }
+  if (notLeafen || carry.stage || carry.failure) return <AddressCarryBand session={session} />;
   if (pair?.tookOver && !pair.moved) {
     const text = t("serverMoved.tookOver", { address: pair.tookOver });
     const there = pairPageUrl(pair.tookOver);
@@ -165,11 +165,16 @@ export function useServerMovedNotice(session: Session, workspaceId: string | und
     );
   }
   if (pair?.standbyOf) {
-    const text = /^https?:\/\//u.test(pair.standbyOf)
-      ? t("serverMoved.standbyOf", { address: pair.standbyOf }) : t("serverMoved.standby");
+    const primary = /^https?:\/\//u.test(pair.standbyOf) ? pair.standbyOf : "";
+    const text = primary ? t("serverMoved.standbyOf", { address: primary }) : t("serverMoved.standby");
+    // The primary's own front page: its pages and sign-ins aren't this server's.
     return (
-      <div className={styles.suggestion} role="status" data-server-standby>
+      <div className={styles.notice} role="alert" data-server-standby>
         <span className={styles.text} title={text}>{text}</span>
+        {primary ? (
+          <a className={styles.action} href={primary} rel="noreferrer"
+            onClick={(event) => { event.preventDefault(); openMovedServer(primary); }}>{t("serverMoved.openPrimary")}</a>
+        ) : null}
       </div>
     );
   }

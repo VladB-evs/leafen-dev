@@ -27,6 +27,7 @@ import { ACTION_ICONS } from "./blockActionMenuIcons";
 import { blockActionMenuItems, blockMenuKeys, blockTypeLabel, type BlockActionMenuProps, type BlockMenuPanel, type DatabasePageLeftovers } from "./blockActionMenuItems";
 import { useBlockMenuShareKey } from "./blockMenuShareKey";
 import { blockMenuKeyRow, isBlockMenuKey } from "./blockMenuKeys";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 
 export type { BlockMenuImage, BlockMenuImageFields } from "./blockActionMenuImageRows";
 export type { BlockMenuPanel, BlockPageInAnchor, DatabasePageLeftovers } from "./blockActionMenuItems";
@@ -57,6 +58,8 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
   const moreRef = useRef<HTMLButtonElement>(null), moreMenuRef = useRef<HTMLDivElement>(null);
   const openWithRef = useRef<HTMLButtonElement>(null), openWithMenuRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<BlockMenuPanel>("main"), [query, setQuery] = useState("");
+  // Its rows' English words (blockMenuSearch), asked for as a search is typed: it is drawn again as they come.
+  useEnglishAlsoRead(query.trim() !== "");
   const [leftovers, setLeftovers] = useState<DatabasePageLeftovers | null>(null);
   const request = useRef(0), live = useRef(true);
   useLayoutEffect(() => { live.current = true; return () => { live.current = false; request.current++; }; }, []);

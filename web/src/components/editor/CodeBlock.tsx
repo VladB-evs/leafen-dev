@@ -1,4 +1,4 @@
-import { Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { lazyScreen } from "@/lib/lazyScreen";
 import type { GraphBlock } from "@/contentGraph";
 import { NotionSelect } from "@/components/database/NotionSelect";
@@ -105,6 +105,16 @@ export function CodeBlock({
   const showHighlight = !engineFocused && Boolean(language) && codeText.length > 0;
   const blockRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  // The colored copy and the code under it show the same part of a line too
+  // long for the block: the copy comes where the code was left scrolled, and
+  // the code follows the copy, as one field would. Shown from its start, the
+  // copy stood beside the code left scrolled to a typed line's end, the
+  // code's chosen words and marks drawn apart from it (2026-12-02).
+  const codeRef = useRef<HTMLPreElement>(null);
+  const highlightRef = useRef<HTMLPreElement>(null);
+  useLayoutEffect(() => {
+    if (showHighlight && highlightRef.current && codeRef.current) highlightRef.current.scrollLeft = codeRef.current.scrollLeft;
+  }, [showHighlight]);
   // Its bar and a diagram's side grips come with the pointer moving onto the
   // block, never with the caret in its code: a block "/코드" or "/mermaid"
   // makes under a resting pointer shows them only once the pointer moves.
@@ -225,9 +235,11 @@ export function CodeBlock({
         }}
       >
         <div className={styles.codeStack}>
-          <pre className={styles.code} data-hidden={showHighlight ? "true" : undefined}>{editable}</pre>
+          <pre ref={codeRef} className={styles.code} data-hidden={showHighlight ? "true" : undefined}>{editable}</pre>
           {showHighlight ? (
             <pre
+              ref={highlightRef}
+              onScroll={(event) => { if (codeRef.current) codeRef.current.scrollLeft = event.currentTarget.scrollLeft; }}
               className={`${styles.codeHighlighted} ${styles.richMarks}`}
               aria-hidden="true"
               data-code-highlight

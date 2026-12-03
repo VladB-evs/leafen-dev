@@ -68,7 +68,7 @@
   "resultsHead": "نتائج البحث",
   "resultsCount": "نتائج البحث ({{count}})",
   "resultsCountMore": "نتائج البحث (أكثر من {{count}})",
-  "editedAt": "تم التحرير في {{time}}",
+  "editedAt": "آخر تعديل: {{time}}",
   "editedTime": {
     "now": "للتو",
     "minutes": "منذ {{minutes}} من الدقائق",

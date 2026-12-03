@@ -49,7 +49,7 @@
     },
     "createStyle": {
       "insertLine": "Magpasok ng linya ng teksto",
-      "lineBreak": "Line break sa loob ng text block",
+      "lineBreak": "Line break sa loob ng block ng teksto",
       "addComment": "Gumawa ng komento",
       "bold": "I-bold ang napiling teksto",
       "italic": "I-italic ang napiling teksto",
@@ -108,7 +108,7 @@
       "pageLink": "Mag-link sa isang page"
     },
     "slash": {
-      "text": "Gumawa ng text block",
+      "text": "Gumawa ng block ng teksto",
       "page": "Gumawa ng bagong page",
       "bulleted": "Gumawa ng listahang may bullet",
       "numbered": "Gumawa ng listahang may numero",

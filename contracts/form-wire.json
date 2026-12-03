@@ -173,6 +173,7 @@
         { "goName": "DataSourceID", "jsonName": "dataSourceId", "goType": "string", "tsType": "string" },
         { "goName": "ViewID", "jsonName": "viewId", "goType": "string", "tsType": "string" },
         { "goName": "Token", "jsonName": "token", "goType": "string", "tsType": "string" },
+        { "goName": "URL", "jsonName": "url", "goType": "string", "tsType": "string" },
         { "goName": "Audience", "jsonName": "audience", "goType": "string", "tsType": "FormAudience" },
         { "goName": "SubmitterAccess", "jsonName": "submitterAccess", "goType": "string", "tsType": "FormSubmitterAccess" },
         { "goName": "Enabled", "jsonName": "enabled", "goType": "bool", "tsType": "boolean" }

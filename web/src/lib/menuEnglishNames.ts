@@ -28,7 +28,7 @@ function bundleLines(language: string, namespace: string) {
   return into;
 }
 
-// English's namespaces stand empty until its words arrive (i18n/index.ts).
+// English's namespaces stand empty until its words arrive (i18n/englishAlsoRead.ts).
 function englishLoaded() {
   return MENU_NAMESPACES.reduce((count, namespace) => count + Object.keys(i18next.getResourceBundle("en", namespace) ?? {}).length, 0);
 }

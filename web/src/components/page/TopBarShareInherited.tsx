@@ -14,7 +14,7 @@ import type {
 import { sharePermissionLabel, TopBarSharePermissionPicker } from "./TopBarSharePermissionPicker";
 import { ShareRowTip, ShareRowTipPage } from "./ShareRowTip";
 import { SharePersonMark } from "./SharePersonMark";
-import { shareParentTitle, sharePrincipalNote, shareUnlinkDefaultsHref } from "./topBarShareModel";
+import { shareParentTitle, sharePrincipalNote } from "./topBarShareModel";
 import { styles } from "./topBarStyles";
 import inherited from "./TopBarShareInherited.module.css";
 import access from "./TopBarShareAccess.module.css";
@@ -43,7 +43,7 @@ export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIco
   teamspaceMemberRole?: PublicMutationRole | "none";
   /** teamspace: the person is one of the teamspace's members with a role of their own (group.teamspace). */
   onChange(person: PublicMutationInheritedPerson, role: PublicMutationRole | null, teamspace?: boolean): void;
-  /** Everyone a page above gives, read as its row opens past the first ones shown. */
+  /** Everyone a page above gives, or the teamspace's members with roles of their own, read as its row opens past the first ones shown. */
   loadPeople?(pageAboveId: string): Promise<PublicMutationInheritedPerson[]>;
 }) {
   const { t } = useTranslation("topBar");
@@ -56,7 +56,7 @@ export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIco
       if (!next.delete(group.pageId)) next.add(group.pageId);
       return next;
     });
-    if (loadPeople && !group.teamspace && !loaded[group.pageId] && group.count > group.people.length) {
+    if (loadPeople && !loaded[group.pageId] && group.count > group.people.length) {
       void loadPeople(group.pageId).then(people => setLoaded(current => ({ ...current, [group.pageId]: people })), () => undefined);
     }
   };
@@ -139,8 +139,10 @@ const unlinkedKey = (teamspace: boolean | undefined, database: boolean) => teams
  * One at its teamspace's top unlinked from the teamspace's default names the
  * teamspace, whose members in its settings the name and "기본값 보기" open.
  */
-export function TopBarShareUnlinkBanner({ unlink, database, disabled, onDefaults, onRestore }: {
-  unlink: PublicMutationShareUnlink; database: boolean; disabled: boolean;
+export function TopBarShareUnlinkBanner({ unlink, database, href, disabled, onDefaults, onRestore }: {
+  unlink: PublicMutationShareUnlink; database: boolean;
+  /** Where its name goes, as "기본값 보기" does (shareUnlinkDefaultsHref). */
+  href: string; disabled: boolean;
   onDefaults(): void; onRestore(): void;
 }) {
   const { t } = useTranslation("topBar");
@@ -154,7 +156,7 @@ export function TopBarShareUnlinkBanner({ unlink, database, disabled, onDefaults
     <UnlinkSharingIcon size="regular" aria-hidden="true" />
     <span><Trans t={t} i18nKey={unlinkedKey(unlink.teamspace, database)}
       values={{ title: unlink.teamspace ? unlink.parentTitle : shareParentTitle({ title: unlink.parentTitle, database: unlink.parentDatabase }) }}
-      components={{ page: <a className={inherited.bannerLink} href={shareUnlinkDefaultsHref(unlink)} /> }} /></span>
+      components={{ page: <a className={inherited.bannerLink} href={href} /> }} /></span>
     <button {...buttonProps} ref={trigger} aria-label={t("restoreOptions")} title={t("restoreOptions")} data-share-restore-options>
       <DotsHorizontal size="small" aria-hidden="true" />
     </button>

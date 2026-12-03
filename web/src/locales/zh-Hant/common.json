@@ -73,6 +73,8 @@
       "inProgress": "進行中"
     },
     "workspaceName": "{{name}}的空間",
+    "organizationName": "{{name}}的組織",
+    "organizationUnnamed": "個人組織",
     "welcomePage": {
       "title": "立即開始",
       "intro": "歡迎使用 Leafen！你可以保留、變更或刪除此頁面。",
@@ -403,6 +405,7 @@
     "tooShort_other": "請輸入至少 {{count}} 個字元。",
     "check": "請檢查你輸入的內容。"
   },
+  "serverAddressUnreadable": "這不是地址。請按照你收到的原樣，輸入地址或邀請連結。",
   "dontAskAgain": "不再詢問",
   "listNames": {
     "two": "{{first}} 和 {{second}}",

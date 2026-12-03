@@ -111,6 +111,7 @@
   "noJoinedTeamspaces": "Aucun espace d’équipe rejoint",
   "noTeamspacesToJoin": "Aucun espace d’équipe à rejoindre",
   "moreTeamspaceSettings": "Rejoindre, voir les membres ou dupliquer {{name}}",
+  "moreClosedTeamspaceSettings": "Demander à rejoindre, voir les membres ou dupliquer {{name}}",
   "editView": "Modifier la vue",
   "hideSidebarSection": "Masquer la section dans la barre latérale",
   "showSidebarSection": "Afficher la section dans la barre latérale",

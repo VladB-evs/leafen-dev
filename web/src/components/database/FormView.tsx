@@ -30,7 +30,6 @@ import {
 } from "@/lib/formViewModel";
 import { newId } from "@/lib/ids";
 import { lendFormSettings } from "@/lib/formSettingsBridge";
-import { LocalizedError } from "@/lib/settingsErrors";
 import type { NativeFormService } from "@/lib/nativeFormService";
 import { publicFormFailureMessage } from "@/lib/publicFormView";
 import type {
@@ -523,7 +522,7 @@ export function FormView({
       return nextPreviewUrl;
     } catch (cause) {
       failedVersionRef.current = version;
-      setError(cause instanceof LocalizedError ? cause.message : publicFormFailureMessage(cause, "configuration.write"));
+      setError(publicFormFailureMessage(cause, "configuration.write"));
       return "";
     } finally {
       setSaving(false);
@@ -707,7 +706,7 @@ export function FormView({
       <div className={styles.desktopBuilder}>
         {barSlot ? createPortal(bar, barSlot) : bar}
         {shareOpen ? (
-          <FormShareMenu anchor={shareAnchor === "bar" ? shareButtonRef : changeAudienceRef} audience={audience}
+          <FormShareMenu anchor={shareAnchor === "bar" ? shareButtonRef : changeAudienceRef} pageId={pageId} audience={audience}
             anonymous={draft.anonymous === true} onAnonymous={(anonymous) => changeDraft((form) => {
               const { anonymous: _old, ...rest } = form;
               return anonymous ? { ...rest, anonymous: true } : rest;

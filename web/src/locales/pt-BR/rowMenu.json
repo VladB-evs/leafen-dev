@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Um convidado sem acesso completo não pode copiar o conteúdo desta página.",
     "export": "Um convidado sem acesso completo não pode exportar esta página.",
+    "copyContentsOff": "As exportações estão desativadas pela sua organização ou pelo espaço de equipe desta página, então o conteúdo dela também não pode ser copiado.",
+    "exportsOff": "As exportações estão desativadas pela sua organização ou pelo espaço de equipe desta página.",
     "move": "Mover esta página exige acesso completo a ela.",
+    "moveAbove": "Mover esta página exige acesso de edição à página acima dela.",
     "trash": "Mover esta página para a lixeira exige acesso de edição à página acima dela."
   },
   "customize": {
@@ -118,7 +121,8 @@
     "copiedContents": "Conteúdo da página copiado",
     "couldntCopyContents": "Não foi possível copiar o conteúdo da página",
     "nothingToCopy": "Não há nada nesta página para copiar",
-    "alreadyDuplicatingPage": "Esta página já está sendo duplicada. A cópia aparecerá na barra lateral quando terminar."
+    "alreadyDuplicatingPage": "Esta página já está sendo duplicada. A cópia aparecerá na barra lateral quando terminar.",
+    "couldntConvertToTeamspace": "Não foi possível transformar a página em um espaço de equipe"
   },
   "notify": {
     "label": "Receber notificação",
@@ -216,5 +220,12 @@
     "customize": "Personalizar página",
     "updates": "Atualizações da página",
     "pageLocked": "Página bloqueada"
+  },
+  "convert": {
+    "teamspace": "Espaço de equipe",
+    "teamspaceNote": "Um espaço com membros e acesso próprios",
+    "wiki": "Wiki",
+    "question": "Tornar esta página um espaço de equipe?",
+    "detail": "A página, as subpáginas e os membros com quem ela é compartilhada passam para um novo espaço de equipe."
   }
 }

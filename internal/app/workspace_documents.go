@@ -123,10 +123,11 @@ func scanWorkspaceDocuments(app core.App, workspaceID string, filter workspaceDo
 				AND [[page]].[[notion_import_staging]] = FALSE
 			UNION ALL
 			-- A database page's file properties hold documents too, each named
-			-- by its page, property and place in the value.
+			-- by its page, property and place in the value, and added by its
+			-- maker as its "Created by" reads them.
 			SELECT [[value]].[[row_id]] || ':' || [[value]].[[property_id]] || ':' || [[attachment]].[[key]] AS [[block_id]],
 				[[value]].[[row_id]] AS [[page_id]], [[attachment]].[[value]] AS [[content]],
-				[[row_record]].[[created_by]] AS [[created_by]], [[value]].[[updated]] AS [[updated]],
+				` + keptCreatedBySQL("[[value]].[[row_id]]", "[[row_record]]") + ` AS [[created_by]], [[value]].[[updated]] AS [[updated]],
 				COALESCE(json_extract([[attachment]].[[value]], '$.fileId'), '') AS [[file_id]],
 				lower(COALESCE(json_extract([[attachment]].[[value]], '$.name'), '')) AS [[nm]],
 				lower(trim(COALESCE(json_extract([[attachment]].[[value]], '$.contentType'), ''))) AS [[ct]],

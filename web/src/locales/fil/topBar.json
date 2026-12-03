@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Idagdag ang {{pageTitle}} sa mga paborito",
   "canComment": "Makapagkomento",
   "canEdit": "Makapag-edit",
   "canView": "Makapag-view",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Naka-off na ang offline na paggamit.",
   "openSidebar": "Buksan ang sidebar",
   "moreActions": "Higit pang mga aksyon para sa {{pageTitle}}",
-  "openComments_one": "Buksan ang {{count}} komento para sa {{pageTitle}}",
-  "openComments_other": "Buksan ang {{count}} komento para sa {{pageTitle}}",
-  "organizationPeople": "Mga tao sa organisasyon",
   "publish": "I-publish",
-  "removeFavorite": "Alisin ang {{pageTitle}} sa mga paborito",
   "removeAccess": "Alisin",
   "share": "Ibahagi",
   "shareDialog": "Ibahagi ang {{pageTitle}}",
-  "sharePage": "Ibahagi ang {{pageTitle}}",
   "member": "Miyembro",
   "toast": {
     "couldntCopyLink": "Hindi nakopya ang link",
     "couldntUpdateFavorites": "Hindi na-update ang mga paborito",
-    "removedFromAccessList": "Inalis sa listahan ng access",
     "sharedWith": "Ibinahagi kay {{name}}",
     "inviteSentTo": "Ipinadala ang imbitasyon kay {{name}}",
     "sharedWithMore_one": "Ibinahagi kay {{name}} at sa {{count}} pang tao",
@@ -117,6 +110,10 @@
     "view": "Tingnan ang site",
     "settings": "Mga setting ng site"
   },
+  "siteReach": {
+    "loopback": "Ang computer lang kung saan tumatakbo ang Leafen ang nakakapagbukas ng server na ito, kaya wala pang ibang makakita nito.",
+    "home": "Ang network nito mismo lang ang nakakapagbukas ng server na ito, kaya wala pang tao sa labas nito ang makakita nito."
+  },
   "webLinkBanner": {
     "text": "Ibinahagi sa web: sinumang may link ay makikita ang page na ito.",
     "editorsTip": "Maaaring lumitaw ang mga pangalan ng editor sa sinumang makakakita ng page na ito."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Mga may-ari ng {{name}}",
   "anyoneOnWeb": "Kahit sino sa web na may link",
   "generalAccessMenu": "Palitan ang pangkalahatang access",
+  "generalOffTeamspace": "Bukas na teamspace ang {{name}}, kaya binubuksan ito ng lahat ng nasa workspace. Mababago iyon sa mga setting nito.",
+  "generalOffPeople": "Pinapayagan ng panuntunan ng People database na basahin ito ng bawat miyembro ng workspace. Hindi ito maaaring i-off dito.",
+  "generalOffAbove": "Bukas sa lahat ng nasa workspace ang isang page sa itaas, kaya hindi ito maaaring i-off dito.",
+  "generalOffWorkspace": "Hindi maaaring mag-share ang mga guest sa lahat ng nasa workspace.",
+  "generalOffWeb": "Naka-off ang pag-share sa web sa mga setting ng seguridad.",
   "teamspaceMembers": "Mga miyembro ng {{name}}",
   "teamspacePeople_one": "Teamspace · {{count}} katao",
   "teamspacePeople_other": "Teamspace · {{count}} katao",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Mga setting at miyembro ng teamspace…",
   "teamspaceJoin": "Sumali",
   "teamspaceRequest": "Mag-request",
+  "teamspaceRequested": "Naka-request",
   "ownerAccessVia": "sa <b>Mga may-ari ng {{name}}</b>",
+  "ownerKeepsFullAccess": "Ikaw lang ang may buong access sa pahinang ito. Bigyan muna ng buong access ang iba bago bawasan o alisin ang sa iyo.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Bawasan ang sarili mong access sa pahinang ito?",
+  "lowerOwnAccess": "Bawasan",
+  "removeOwnAccessTitle": "Alisin ang sarili mong access sa pahinang ito?",
+  "removeOwnAccess": "Alisin",
+  "everyoneAccessVia": "sa pamamagitan ng <b>Lahat sa {{name}}</b>",
+  "teamspaceAccessVia": "sa pamamagitan ng <b>{{name}} teamspace</b>",
   "personAccess": "Access ng user",
   "unlinkConfirmTitle": "Baguhin ba ang access at ihinto ang pagsunod sa pagbabahagi ng parent page?",
   "unlinkConfirmDetail": "Hindi na susundin ng page na ito ang mga sharing settings ng parent nito at magkakaroon ng sariling settings. Maaari pang ibalik ng admin ang settings ng parent mamaya.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Hindi pa naibabahagi sa",
   "alreadyShared": "Naibahagi na sa",
   "inviteTypeEmail": "Magpatuloy sa pag-type ng email para mag-imbita",
+  "inviteNoAddress": "Taong walang email",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” ay hindi wastong email",
   "inviteInvalidEmails_one": "Mga hindi valid na email address: “{{name}}” at {{count}} pa",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Bumalik",
-  "goForward": "Pasulong"
+  "goForward": "Pasulong",
+  "linkedClosed": {
+    "title": "Hindi lalabas ang ilang naka-link na pahina",
+    "body": "Hindi mabuksan ng {{names}} ang ilang pahina o database na naka-link sa pahinang ito. Naka-share na ang pahina. Kapag pinayagan ang access, mababasa ng lahat ng inimbitahan mo lang ang mga item sa ibaba.",
+    "listHead": "Maaari mong bigyan ng read access ang",
+    "allow": "Bigyan ng read access",
+    "ok": "OK",
+    "refused": "Hindi mabuksan ang ilang item para sa kanila."
+  },
+  "shareOffline": {
+    "title": "Walang koneksyon sa server",
+    "body": "Maaaring magbago ang pagbabahagi at pag-publish kapag nakakonekta ka na muli."
+  }
 }

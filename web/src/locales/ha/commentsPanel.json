@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Gyara sharhi",
     "cancel": "Soke gyaran sharhi",
-    "save": "Sabunta sharhi"
+    "save": "Sabunta sharhi",
+    "discardConfirm": "A watsar da sauye-sauyenku a wannan sharhi?",
+    "discard": "Watsar"
   },
   "delete": {
     "commentConfirm": "A share wannan sharhi?"
@@ -94,10 +96,7 @@
     "underline": "Layi ƙasa: “{{text}}”",
     "strikethrough": "Layi a tsakiya: “{{text}}”",
     "code": "Lamba: “{{text}}”",
-    "format": "Tsari: “{{text}}”",
-    "accepted": "An karɓa",
-    "rejected": "An ƙi",
-    "withdrawn": "An janye"
+    "format": "Tsari: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Ba za a iya yin wannan canji a cikin tattaunawar ba.",
@@ -170,6 +169,7 @@
     "limit_other": "Sharhi yana ɗaukar har zuwa fayiloli {{count}}.",
     "limitOk": "OK",
     "file": "Fayil",
+    "image": "Hoto",
     "delete": "Share",
     "viewOriginal": "Duba na asali",
     "downloadItem": "Zazzage",
@@ -182,6 +182,7 @@
     "label": "Tattaunawa a gefen shafi",
     "open": "Buɗe tattaunawar {{author}}",
     "more": "Ƙara gani",
+    "unfold": "Faɗaɗa",
     "moreReplies_one": "Nuna amsa {{count}}",
     "moreReplies_other": "Nuna amsoshi {{count}}"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Kammala daftarin sharhinka?",
     "unfinishedDetail": "Sabon sharhi zai maye gurbin daftarin da ake rubutawa, kuma za a goge shi.",
-    "back": "Koma zuwa daftari"
+    "back": "Koma zuwa daftari",
+    "commentingEnded": "Ba za ku ƙara iya yin sharhi a wannan shafin ba",
+    "copyWords": "Kwafi abin da kuka rubuta"
   },
   "property": {
     "title": "Sharhi kan {{name}}"

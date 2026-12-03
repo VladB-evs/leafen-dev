@@ -1,13 +1,16 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CommentAttachment } from "@/commentWire.generated";
+import { confirmAction } from "@/components/ConfirmActionDialog";
 import { AtIcon, CheckCircleIcon, XCircleIcon } from "@/icons/leafen";
+import { giveFocusBack } from "@/lib/focusGiveBack";
 import type { TextSpan } from "@/lib/types";
 import editStyles from "./CommentEditComposer.module.css";
 import { CommentAttachButton, CommentPendingAttachments } from "./CommentAttachControls";
 import { useCommentAttachmentDraft } from "./commentAttachmentDraft";
-import { commentDraftEmpty } from "./commentModel";
+import { commentDraftEmpty, editedCommentSpans } from "./commentModel";
 import { CommentRichField, type CommentFieldHandle } from "./CommentRichField";
+import { useCommentFileDrop } from "./commentFileDrop";
 
 /** What an edit saves besides its words: the files kept and those added. */
 export type CommentEditFiles = { kept: readonly string[]; added: readonly string[]; changed: boolean };
@@ -18,6 +21,7 @@ export type CommentEditFiles = { kept: readonly string[]; added: readonly string
  */
 export function CommentEditComposer({
   draft,
+  boxed = false,
   workspaceId,
   pageId,
   held = [],
@@ -27,6 +31,8 @@ export function CommentEditComposer({
   onAttachError,
 }: {
   draft: TextSpan[];
+  /** In a block's card beside the page, open or resting: its words and tools in a box ringed while it has the focus. */
+  boxed?: boolean;
   workspaceId?: string;
   pageId?: string;
   /** The files the comment holds; it holds three at most. */
@@ -44,9 +50,37 @@ export function CommentEditComposer({
   const [kept, setKept] = useState(() => held.map((file) => file.id));
   const keptFiles = held.filter((file) => kept.includes(file.id));
   const attachments = useCommentAttachmentDraft({ workspaceId, pageId: pageId ?? "", held: kept.length, onError: onAttachError });
+  // Files dropped on it are added as picked ones, it alone of the discussion it is in taking them.
+  const drop = useCommentFileDrop(attachments.enabled ? attachments.add : undefined);
   const save = () => {
     if (attachments.uploading) return;
     onSave({ kept, added: attachments.fileIds, changed: attachments.fileIds.length > 0 || kept.length !== held.length });
+  };
+  // The words it opened with, the comment's own: an edit whose words say
+  // them again and whose files are the comment's is no change.
+  const [opened] = useState(draft);
+  // ✕ or Escape closes an edit at once while it changes nothing; one that
+  // changes the words or the files asks first, "삭제" closing it and "취소"
+  // putting the caret back in its words, as Notion's (seen 2026-12-02 in
+  // Chrome in two tabs: a page comment's edit with a file added, its words
+  // changed or a file taken off, by ✕ and by Escape, and a closed card's by
+  // Escape; words typed and taken back again close at once). A press outside
+  // leaves the edit as it is, as Notion's.
+  const cancel = () => {
+    const changed = editedCommentSpans(draft, opened) !== false || attachments.items.length > 0 || kept.length !== held.length;
+    if (!changed) {
+      onCancel();
+      return;
+    }
+    void confirmAction({
+      message: t("commentsPanel:edit.discardConfirm"),
+      confirmLabel: t("commentsPanel:edit.discard"),
+      // A filled red "삭제" over an outlined "취소", as a reply's question.
+      danger: "filled",
+    }).then((discard) => {
+      if (discard) onCancel();
+      else giveFocusBack({ give: () => fieldRef.current?.focusEnd(), unlessOpened: true });
+    });
   };
   const empty = commentDraftEmpty(draft) && keptFiles.length === 0 && attachments.items.length === 0;
   const withFiles = keptFiles.length > 0 || attachments.items.length > 0;
@@ -63,7 +97,7 @@ export function CommentEditComposer({
         onClick={() => fieldRef.current?.mention()}><AtIcon size="regular" aria-hidden="true" /></button>
       <span className={editStyles.divider} aria-hidden="true" />
       <button type="button" className={`${editStyles.tool} ${editStyles.cancel}`} aria-label={t("commentsPanel:edit.cancel")}
-        title={t("commentsPanel:edit.cancel")} onClick={onCancel}>
+        title={t("commentsPanel:edit.cancel")} onClick={cancel}>
         <XCircleIcon size="large" aria-hidden="true" />
       </button>
       <button type="button" className={`${editStyles.tool} ${editStyles.save}`} aria-label={t("commentsPanel:edit.save")}
@@ -74,18 +108,20 @@ export function CommentEditComposer({
     </div>
   );
   return (
-    <div className={editStyles.wrap} data-comment-edit-composer>
+    <div ref={drop.ref} className={`${editStyles.wrap} ${drop.className}`} data-comment-edit-composer data-boxed={boxed || undefined}>
       <div className={editStyles.edit}>
         <div className={editStyles.field}>
           <CommentRichField
             handleRef={fieldRef}
+            className={editStyles.words}
             spans={draft}
             pageId={pageId}
+            attach={attachments.enabled ? attachments.add : undefined}
             autoFocus
             ariaLabel={t("commentsPanel:edit.aria")}
             onChange={onDraft}
             onSubmit={save}
-            onEscape={() => { onCancel(); return true; }}
+            onEscape={() => { cancel(); return true; }}
           />
         </div>
         {withFiles ? null : actions}
@@ -97,6 +133,7 @@ export function CommentEditComposer({
           <div className={editStyles.foot}>{actions}</div>
         </>
       ) : null}
+      {drop.veil}
     </div>
   );
 }

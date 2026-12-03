@@ -76,6 +76,16 @@ func notionMigrationRunAgainOf(stored storedNotionMigration, stopped *notionImpo
 	return again
 }
 
+// lastDone is when the last run of the move that finished before this one
+// began, in milliseconds; 0 when none had.
+func (again notionMigrationRunAgain) lastDone() int64 {
+	if again.MigrationStampedBefore == 0 {
+		// A run started before runs kept when the last finished one began.
+		return max(again.MigrationRerunSince, 0)
+	}
+	return max(again.MigrationStampedBefore, 0)
+}
+
 // loadNotionMigrationStoppedPayload is the payload of a migration's run's
 // job — the stopped one's, or the one going on — nil when it can't be read.
 func loadNotionMigrationStoppedPayload(app core.App, jobID string) *notionImportJobPayload {
@@ -96,11 +106,7 @@ func loadNotionMigrationStoppedPayload(app core.App, jobID string) *notionImport
 // Notion didn't change it since that run began — what happened in Leafen
 // since stays. A record made since then hasn't had its history yet.
 func notionMigrationKeepsStamp(app core.App, payload notionImportJobPayload, pageID string, edited time.Time) (bool, error) {
-	before := payload.MigrationStampedBefore
-	if before == 0 {
-		// A run started before runs kept when the last finished one began.
-		before = payload.MigrationRerunSince
-	}
+	before := payload.lastDone()
 	// Notion's time is to the minute: one in the minute that run began may be
 	// after it (notionMigrationEditedSince).
 	if payload.MigrationRerunSince <= 0 || before <= 0 || notionMigrationEditedSince(edited, before) {

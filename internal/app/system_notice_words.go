@@ -78,10 +78,16 @@ func systemNoticeHeadline(language, activityKey string, subject systemNoticeSubj
 		return "놓치면 안 되는 기한: " + plain
 	case has(deadlineActivityPrefix):
 		return "A deadline you can’t miss: " + plain
-	case has("automation-notification:") && ko:
-		return "자동화 알림: " + plain
-	case has("automation-notification:"):
-		return "Automation: " + plain
+	// An automation left unnamed (its stored name empty) is its maker's,
+	// whom the notice names as its actor.
+	case has(automationNotificationActivityPrefix) && ko:
+		return "자동화 알림: " + automationSenderName(language, strings.TrimSpace(subject.Name), actor)
+	case has(automationNotificationActivityPrefix):
+		return "Automation: " + automationSenderName(language, strings.TrimSpace(subject.Name), actor)
+	case has(databaseAutomationPausedActivityPrefix) && ko:
+		return "자동화가 멈췄습니다: " + automationSenderName(language, strings.TrimSpace(subject.Name), actor)
+	case has(databaseAutomationPausedActivityPrefix):
+		return "Automation stopped: " + automationSenderName(language, strings.TrimSpace(subject.Name), actor)
 	case has(quickAddressChangedActivityPrefix) && ko:
 		return "리펜의 임시 공개 주소가 " + plain + "(으)로 바뀌었습니다 — 옛 주소로 열거나 보낸 것은 이제 닿지 않습니다"
 	case has(quickAddressChangedActivityPrefix):
@@ -149,6 +155,9 @@ func systemNoticeLine(language, activityKey, preview string) string {
 			"Send people the new address, and a device code from Server → Users to those without a password; agents connect again."
 	case strings.HasPrefix(activityKey, startAddressUnreachedActivityPrefix):
 		return startAddressUnreachedLine(ko, preview == setupPlatformRailway)
+	// A paused automation's line says why, as its list does.
+	case strings.HasPrefix(activityKey, databaseAutomationPausedActivityPrefix):
+		return databaseAutomationPausedReasonWords(language, preview)
 	case strings.HasPrefix(activityKey, "address-changed:"):
 		words, cut := []string{}, false
 		for _, fix := range strings.Split(preview, ",") {

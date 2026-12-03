@@ -12,10 +12,10 @@
       "heading2": "Sarlavha 2",
       "heading3": "Sarlavha 3",
       "heading4": "Sarlavha 4",
-      "toDoList": "Vazifalar ro'yxati",
-      "bulletedList": "Belgili ro'yxat",
-      "numberedList": "Raqamlangan ro'yxat",
-      "toggleList": "Yig'iladigan ro'yxat",
+      "toDoList": "Vazifalar ro‘yxati",
+      "bulletedList": "Belgili ro‘yxat",
+      "numberedList": "Raqamlangan ro‘yxat",
+      "toggleList": "Yig‘iladigan ro‘yxat",
       "quote": "Iqtibos",
       "callout": "Eslatma",
       "code": "Kod"
@@ -35,7 +35,7 @@
     "bold": "Qalin",
     "italic": "Kursiv",
     "underline": "Tagiga chizish",
-    "link": "Havola qo'shish",
+    "link": "Havola qo‘shish",
     "strikethrough": "Chizib tashlash",
     "code": "Kod deb belgilash",
     "equation": "Tenglama deb belgilash",
@@ -45,7 +45,7 @@
   "comment": {
     "label": "Izoh"
   },
-  "reaction": "Reaksiya qo'shish",
+  "reaction": "Reaksiya qo‘shish",
   "colorButton": {
     "ariaLabel": "Matn rangi: {{color}}"
   },
@@ -56,10 +56,10 @@
       "default": "Standart",
       "gray": "Kulrang",
       "brown": "Jigarrang",
-      "orange": "To'q sariq",
+      "orange": "To‘q sariq",
       "yellow": "Sariq",
       "green": "Yashil",
-      "blue": "Ko'k",
+      "blue": "Ko‘k",
       "purple": "Binafsha",
       "pink": "Pushti",
       "red": "Qizil"
@@ -68,16 +68,16 @@
       "heading": "Fon rangi",
       "gray": "Kulrang fon",
       "brown": "Jigarrang fon",
-      "orange": "To'q sariq fon",
+      "orange": "To‘q sariq fon",
       "yellow": "Sariq fon",
       "green": "Yashil fon",
-      "blue": "Ko'k fon",
+      "blue": "Ko‘k fon",
       "purple": "Binafsha fon",
       "pink": "Pushti fon",
       "red": "Qizil fon",
       "default": "Standart fon"
     },
-    "recent": "So'nggi"
+    "recent": "So‘nggi"
   },
   "linkEditor": {
     "ariaLabel": "Havolani tahrirlash",

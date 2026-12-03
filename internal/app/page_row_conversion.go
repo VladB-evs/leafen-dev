@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -67,6 +68,7 @@ func (p *pocketBaseYgoPersistence) convertDatabaseRowToPageRecord(
 ) (graphMutationReceipt, error) {
 	var authority databaseRowPageAuthority
 	var pairWork []databaseRelationPairWork
+	var along wikiRowsLeaving // a wiki's pages under it (page_row_conversion_wiki.go)
 	defer func() { *authorityOut = authority }()
 	return p.applyContentGraphMutationContext(ctx, request.PrincipalID, request.ContainerPageID,
 		graphMutationInput{MutationID: request.MutationID},
@@ -106,16 +108,8 @@ func (p *pocketBaseYgoPersistence) convertDatabaseRowToPageRecord(
 					return contentGraphMutationPreparation{}, err
 				}
 				noteDatabaseRowsMoving(txApp, authority.WorkspaceID, authority.RowID)
-				operations, err := databaseRowLeaveOperations(txApp, authority)
-				if err != nil {
-					return contentGraphMutationPreparation{}, err
-				}
-				if pairWork, err = planDatabaseRelationPairDeletion(
-					txApp, authority.OwnerID, databaseMutationTargetRow, authority.RowID,
-				); err != nil {
-					return contentGraphMutationPreparation{}, err
-				}
-				return contentGraphMutationPreparation{Operations: operations}, nil
+				operations, err := planDatabaseRowLeave(txApp, authority, &along, &pairWork)
+				return contentGraphMutationPreparation{Operations: operations}, err
 			},
 			BeforeApplyOperations: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc, _ []graphOperation) error {
 				// Its values wait for it, as Notion's do (database_row_kept_values.go).
@@ -129,7 +123,10 @@ func (p *pocketBaseYgoPersistence) convertDatabaseRowToPageRecord(
 				`).Bind(dbx.Params{"rowId": authority.RowID}).Execute(); err != nil {
 					return err
 				}
-				return turnDatabaseRowIntoPage(txApp, authority, request.ParentID)
+				if err := turnDatabaseRowIntoPage(txApp, authority, request.ParentID); err != nil {
+					return err
+				}
+				return turnWikiRowsIntoPages(txApp, along)
 			},
 			AfterApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {
 				if request.ParentID != request.ContainerPageID {
@@ -140,32 +137,8 @@ func (p *pocketBaseYgoPersistence) convertDatabaseRowToPageRecord(
 						return err
 					}
 				}
-				if request.FromTrashedSource {
-					if err := movePageTreeToPlace(
-						txApp, authority.OwnerID, authority.WorkspaceID, authority.RowID, pagePlace{PrivateOwnerID: request.PrincipalID},
-					); err != nil {
-						return err
-					}
-					// Its shares go, as Notion says they do.
-					if err := unsharePrivatePage(txApp, authority.WorkspaceID, authority.RowID, request.PrincipalID, time.Now()); err != nil {
-						return err
-					}
-				}
-				if request.ParentID == "" && request.Place != nil {
-					if err := moveDatabaseRowPageToPlace(txApp, authority, request.PrincipalID, *request.Place); err != nil {
-						return err
-					}
-				}
-				if request.ParentID != "" {
-					parent, err := txApp.FindRecordById(pagesCollection, request.ParentID)
-					if err != nil {
-						return err
-					}
-					if err := movePageTreeToPlace(
-						txApp, authority.OwnerID, authority.WorkspaceID, authority.RowID, pagePlaceOf(parent),
-					); err != nil {
-						return err
-					}
+				if err := placeDatabasePageLeft(txApp, request, authority); err != nil {
+					return err
 				}
 				page, err := txApp.FindRecordById(pagesCollection, authority.RowID)
 				if err != nil {
@@ -178,6 +151,8 @@ func (p *pocketBaseYgoPersistence) convertDatabaseRowToPageRecord(
 				}
 				if err := markSearchDirtyByPageID(txApp, authority.RowID); err != nil {
 					return err
+				} else if err := settleWikiRowsLeft(txApp, authority, request.PrincipalID, along); err != nil {
+					return err
 				}
 				recheckCollaborationAccessAfterCommit(txApp)
 				return admitDatabaseRelationPairWork(
@@ -188,11 +163,11 @@ func (p *pocketBaseYgoPersistence) convertDatabaseRowToPageRecord(
 		})
 }
 
-// databaseRowLeaveOperations take a row out of its database: its dependency
-// edges end, rows relating to it one way let it go, its sub-items stay as
-// top-level rows, and the row goes.
-func databaseRowLeaveOperations(app core.App, authority databaseRowPageAuthority) ([]graphOperation, error) {
-	moved := []string{authority.RowID}
+// databaseRowLeaveOperations take a row, and the rows along leaving with it,
+// out of its database: their dependency edges end, rows relating to them one
+// way let them go, its other sub-items stay as top-level rows, and the rows go.
+func databaseRowLeaveOperations(app core.App, authority databaseRowPageAuthority, along []string) ([]graphOperation, error) {
+	moved := append([]string{authority.RowID}, along...)
 	operations, err := databaseRowPageMoveDependencyDeletions(app, authority, moved)
 	if err != nil {
 		return nil, err
@@ -210,6 +185,9 @@ func databaseRowLeaveOperations(app core.App, authority databaseRowPageAuthority
 		return nil, err
 	}
 	for _, childID := range children {
+		if slices.Contains(along, childID) {
+			continue
+		}
 		child, err := databaseRowRecordOperation(app, authority.ContainerPageID, childID)
 		if err != nil {
 			return nil, err
@@ -217,9 +195,11 @@ func databaseRowLeaveOperations(app core.App, authority databaseRowPageAuthority
 		child.SubitemParentID, child.Values = nil, map[string]graphRowValue{}
 		operations = append(operations, graphOperation{Kind: graphOperationKindUpsertRow, Row: &child})
 	}
-	operations = append(operations, graphOperation{
-		Kind: graphOperationKindDeleteRow, RowDeletion: &graphDatabaseDelete{ID: authority.RowID},
-	})
+	for _, rowID := range moved {
+		operations = append(operations, graphOperation{
+			Kind: graphOperationKindDeleteRow, RowDeletion: &graphDatabaseDelete{ID: rowID},
+		})
+	}
 	if len(operations) > maxGraphMutationOperations {
 		return nil, rowLeaveTooLarge(len(operations))
 	}
@@ -259,7 +239,9 @@ type pageToDatabaseRowRequest struct {
 	// into the database is put; a page moved in goes after its last row,
 	// as in Notion (seen 2026-11-10). Imported is the page an import of the
 	// mover's made to be the row, judged by the database (authorizePageToBeRow).
-	First, Imported bool
+	// MadeFromBlock is a page a block move made where its block stood, going
+	// in as that block: its leaving was asked as the blocks' (blockMoveRows.admit).
+	First, Imported, MadeFromBlock bool
 	// Position, when given, is the place among its rows the page takes back,
 	// as a cut row's paste taken back by ⌘Z (page_row_into_database_place.go).
 	Position string
@@ -275,6 +257,7 @@ func (p *pocketBaseYgoPersistence) convertPageToDatabaseRow(
 	ctx context.Context, request pageToDatabaseRowRequest,
 ) (graphMutationReceipt, error) {
 	var page, container pageAuthorization
+	moverHeld := false // the mover's full access before the move, which they keep (page_mover_full_access.go)
 	return p.applyContentGraphMutationContext(ctx, request.PrincipalID, request.ContainerPageID,
 		graphMutationInput{MutationID: request.MutationID},
 		contentGraphMutationHooks{
@@ -300,6 +283,11 @@ func (p *pocketBaseYgoPersistence) convertPageToDatabaseRow(
 				if err := checkPageToDatabaseRow(txApp, request, page, container); err != nil {
 					return contentGraphMutationPreparation{}, err
 				}
+				held, err := moverHoldsFullAccess(txApp, request.PrincipalID, request.PageID, !request.Imported)
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				moverHeld = held
 				noteDatabaseRowsMoving(txApp, page.Workspace.WorkspaceID, request.PageID)
 				row, err := pageDatabaseRowOperation(
 					txApp, request, container.Workspace.OwnerID, page.Page.GetString("title"), ordinaryPageTitleSpans(page.Page),
@@ -349,10 +337,12 @@ func (p *pocketBaseYgoPersistence) convertPageToDatabaseRow(
 				); err != nil {
 					return err
 				}
-				// The page and the pages under it take the database's place.
+				// The page and the pages under it take the database's place, its mover keeping their full access.
 				if err := movePageTreeToPlace(
 					txApp, page.Workspace.OwnerID, page.Workspace.WorkspaceID, record.Id, pagePlaceOf(container.Page),
 				); err != nil {
+					return err
+				} else if err := keepMoverFullAccess(txApp, request.PrincipalID, page.Workspace.WorkspaceID, record.Id, moverHeld, time.Now().UnixMilli()); err != nil {
 					return err
 				}
 				if err := markDatabaseRowsSearchDirty(context.Background(), txApp, page.Workspace.WorkspaceID, []string{record.Id}); err != nil {

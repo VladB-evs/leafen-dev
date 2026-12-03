@@ -147,6 +147,10 @@ func restoreDetachedNotionDataSource(
 			BeforeApplyOperations: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc, _ []graphOperation) error {
 				return deleteRecoverableBlockTrash(txApp, tombstone.RootBlockID, state.PageID)
 			},
+			// Its block keeps its making (block_trash_restore_makers.go).
+			AfterApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {
+				return keepRestoredBlockTrashMakers(txApp, tombstone)
+			},
 		},
 	)
 	return err
@@ -207,7 +211,7 @@ func restoreRecoverableBlockTrashTree(
 				return applyRecoverableBlockTrashText(app, tombstone.PageID, identity.PrincipalID, snapshot)
 			},
 			AfterApply: func(app core.App, _ pageAuthorization, _ *crdt.Doc) error {
-				return deleteRecoverableBlockTrash(app, tombstone.RootBlockID, tombstone.PageID)
+				return settleRestoredBlockTrash(app, tombstone)
 			},
 		},
 	)

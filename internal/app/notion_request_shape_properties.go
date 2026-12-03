@@ -16,6 +16,9 @@ var (
 var (
 	notionMaybeText = shapeOf(notionString).opt()
 	notionAnyUUID   = shapeOf(notionUUID)
+	// A person's ID, or the one a move kept someone by, which a read gives
+	// them by (notion_block_person_mention.go).
+	notionPersonUUID = &notionShape{kind: notionUUID, accepts: validImportedPeopleSourceID}
 )
 
 func notionISODateOf(said string) *notionShape {
@@ -71,9 +74,14 @@ func notionRichTextItem(inComment bool) *notionShape {
 		notionField("link", notionObjectOf(false, notionField("url", address)).orNull().opt()),
 	)
 	named := func(fields ...notionShapeField) *notionShape { return notionObjectOf(true, fields...) }
+	// A comment holds no one a move kept.
+	person := notionPersonUUID
+	if inComment {
+		person = notionAnyUUID
+	}
 	mention := notionUnionOf(
 		notionObjectOf(false, notionField("user", named(
-			notionField("id", notionAnyUUID), notionField("object", notionEnumOf("user").opt())))),
+			notionField("id", person), notionField("object", notionEnumOf("user").opt())))),
 		notionObjectOf(false, notionField("date", notionDateValueShape(false))),
 		notionObjectOf(false, notionField("page", named(notionField("id", notionAnyUUID)))),
 		notionObjectOf(false, notionField("database", named(notionField("id", notionAnyUUID)))),
@@ -148,7 +156,7 @@ var (
 var notionPropertyValueKinds = func() []notionShapeField {
 	richText := notionArrayOf(notionRichTextItemShape).atMostItems(100)
 	people := notionArrayOf(notionUnionOf(
-		notionObjectOf(true, notionField("id", notionAnyUUID), notionField("object", notionEnumOf("user").opt())),
+		notionObjectOf(true, notionField("id", notionPersonUUID), notionField("object", notionEnumOf("user").opt())),
 		notionObjectOf(true, notionField("id", notionAnyUUID), notionField("object", notionEnumOf("group").opt())),
 	)).atMostItems(100)
 	contact := shapeOf(notionString).notEmpty().longAtMost(100).orNull()

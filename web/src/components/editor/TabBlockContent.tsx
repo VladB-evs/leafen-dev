@@ -26,6 +26,8 @@ import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import styles from "./editorStyles.generated.module.css";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { keysFocusHolder } from "@/lib/lastPress";
+import { usePressShowsWithin } from "@/lib/pressShowsWithin";
+import { useSidebarLayout } from "@/components/shell/AppShell";
 import { arrowAlongRow } from "@/lib/readingDirection";
 
 // A tab row the keys' focus is in shows its "+" (data-keys-within).
@@ -83,7 +85,12 @@ export function TabBlockContent({
   const [iconFor, setIconFor] = useState<string | null>(null);
   const toast = useOptionalProductToast();
   const [, setTextRevision] = useState(0);
-  const activeTab = items.find((item) => item.id === activeTabId) ?? items[0];
+  // A tab just made opens though the page draws it a moment later: till then
+  // no other is opened in its place (2026-12-02: the first tab stayed open
+  // under the new one's name field, and what was typed went into its blocks).
+  const madeTab = useRef<string | null>(null);
+  const awaited = activeTabId !== null && activeTabId === madeTab.current && !items.some((item) => item.id === activeTabId);
+  const activeTab = items.find((item) => item.id === activeTabId) ?? (awaited ? undefined : items[0]);
   useEffect(() => {
     if (activeTab) onActiveTabChange?.(activeTab.id);
   }, [activeTab?.id, onActiveTabChange]);
@@ -106,13 +113,17 @@ export function TabBlockContent({
   }, [adapter.collaborationDocument]);
 
   useEffect(() => {
+    if (madeTab.current && items.some((item) => item.id === madeTab.current)) madeTab.current = null;
     if (items.length === 0) {
       if (activeTabId) setActiveTabId(null);
       return;
     }
-    if (!activeTab || activeTab.id !== activeTabId) setActiveTabId(activeTab.id);
+    if (activeTab && activeTab.id !== activeTabId) setActiveTabId(activeTab.id);
   }, [activeTab, activeTabId, items]);
 
+  // On a touch screen a tap in the tabs' row shows its "+" as the pointer over it does (pressShowsWithin.ts).
+  const listRef = useRef<HTMLDivElement>(null), { phone, touch } = useSidebarLayout(true);
+  usePressShowsWithin(listRef, phone || touch);
   // A block link to a tab, or to a block inside one — the link the tab's
   // menu copies — opens that tab and shows it. It follows the first tab's
   // default above, so a page opened at the link opens at that tab.
@@ -211,7 +222,9 @@ export function TabBlockContent({
     const label = blockItemText("tabs.newNamed", { number: items.length + 1 });
     const created = adapter.insertTabItem(block.id, label);
     if (!created) return;
+    madeTab.current = created.item.id;
     setActiveTabId(created.item.id);
+    onActiveTabChange?.(created.item.id);
     renameBeganWith.current = label;
     setEditingLabel(label);
     setEditingTabId(created.item.id);
@@ -281,7 +294,7 @@ export function TabBlockContent({
 
   const panelId = activeTab ? tabPanelId(block.id, activeTab.id) : undefined;
   return <div className={styles.tabBlock}>
-    <div className={styles.tabList} role="tablist" aria-label={blockItemText("tabs.label")}>
+    <div ref={listRef} className={styles.tabList} role="tablist" aria-label={blockItemText("tabs.label")}>
       {items.map((item, index) => {
         const label = labelFor(item);
         const active = item.id === activeTab?.id;
@@ -358,7 +371,7 @@ export function TabBlockContent({
     </div>
     {activeTab && renderPanel ? <div id={panelId} className={styles.tabPanel} role="tabpanel"
       aria-labelledby={tabButtonId(block.id, activeTab.id)}>
-      {panels.get(activeTab.id) ?? <button type="button" contentEditable={false} className={styles.toggleEmptyChild}
+      {panels.get(activeTab.id) ?? <button type="button" contentEditable={false} className={styles.toggleEmptyChild} data-empty-hint
         disabled={adapter.readOnly} aria-label={blockItemText("tabs.addBlockInsideEmpty")}
         title={blockItemText("tabs.addBlockInside")} onClick={() => focusMadeLine(() => adapter.insertChild(activeTab.id), activeTab.id)}>{blockItemText("tabs.empty")}</button>}
     </div> : null}

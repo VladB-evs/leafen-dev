@@ -105,6 +105,7 @@
     "appMenu": "Меню програми",
     "inbox": "Вхідні",
     "compose": "Нове",
+    "newPage": "Нова сторінка",
     "untitledGroup": "Група без назви",
     "groupHead_one": "{{name}}, {{count}} вкладка",
     "groupHead_few": "{{name}}, {{count}} вкладки",

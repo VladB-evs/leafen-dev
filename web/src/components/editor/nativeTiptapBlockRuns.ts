@@ -33,7 +33,7 @@ function runOf(node: ProseNode | null | undefined): BlockRun | null {
   let run = runs.get(node);
   if (run === undefined) {
     const words = node.firstChild?.type.name === "nativeText" ? node.firstChild.content : null;
-    run = node.type.name === "nativeBlock" ? blockRun(String(node.attrs.kind), words) ?? null : null;
+    run = node.type.name === "nativeBlock" ? blockRun(String(node.attrs.kind), words, node.attrs.props) ?? null : null;
     runs.set(node, run);
   }
   return run;

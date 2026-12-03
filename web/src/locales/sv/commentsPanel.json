@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Redigera kommentar",
     "cancel": "Avbryt redigering av kommentar",
-    "save": "Uppdatera kommentar"
+    "save": "Uppdatera kommentar",
+    "discardConfirm": "Vill du slänga ändringarna i den här kommentaren?",
+    "discard": "Kasta"
   },
   "delete": {
     "commentConfirm": "Ta bort den här kommentaren?"
@@ -94,10 +96,7 @@
     "underline": "Understrykning: ”{{text}}”",
     "strikethrough": "Genomstrykning: ”{{text}}”",
     "code": "Kod: ”{{text}}”",
-    "format": "Format: ”{{text}}”",
-    "accepted": "Accepterad",
-    "rejected": "Avvisad",
-    "withdrawn": "Tillbakadragen"
+    "format": "Format: ”{{text}}”"
   },
   "errors": {
     "notAllowed": "Du kan inte göra den här ändringen i diskussionen.",
@@ -170,6 +169,7 @@
     "limit_other": "En kommentar kan innehålla upp till {{count}} filer",
     "limitOk": "OK",
     "file": "Fil",
+    "image": "Bild",
     "delete": "Radera",
     "viewOriginal": "Visa ursprunglig",
     "downloadItem": "Ladda ned",
@@ -182,6 +182,7 @@
     "label": "Diskussioner bredvid sidan",
     "open": "Öppna {{author}}s diskussion",
     "more": "Visa mer",
+    "unfold": "Expandera",
     "moreReplies_one": "Visa {{count}} svar",
     "moreReplies_other": "Visa {{count}} svar"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Vill du avsluta ditt utkast till en kommentar?",
     "unfinishedDetail": "En ny kommentar ersätter utkastet du höll på att skriva, och det raderas.",
-    "back": "Tillbaka till utkastet"
+    "back": "Tillbaka till utkastet",
+    "commentingEnded": "Du kan inte längre kommentera den här sidan",
+    "copyWords": "Kopiera det du skrev"
   },
   "property": {
     "title": "Kommentarer på {{name}}"

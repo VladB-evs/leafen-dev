@@ -36,6 +36,20 @@ export function usePageEditAccess(pageId: string, active: boolean): boolean | nu
 }
 
 /**
+ * Whether the person may comment on the page, read while active; null where
+ * no account's access owner is (a screen outside the product).
+ */
+export function usePageCommentAccess(pageId: string, active: boolean): boolean | null {
+  const access = useContext(PageActionAccessContext);
+  const comments = useSyncExternalStore(access?.subscribe ?? noSubscribe, () => Boolean(pageId) && (access?.canComment(pageId) ?? false), () => false);
+  const snapshot = useSyncExternalStore(access?.subscribe ?? noSubscribe, () => access?.snapshot() ?? 0, () => 0);
+  useEffect(() => {
+    if (active && access && pageId) void access.read(pageId).catch(() => undefined);
+  }, [access, active, pageId, snapshot]);
+  return access ? comments : null;
+}
+
+/**
  * Whether a guest's page menu offers what changes the page above, as
  * Notion's (seen 2026-11-16, a guest editing the page): one who edits the
  * page above has "복제", which copies the page beside it, and
@@ -48,6 +62,18 @@ export function useGuestEditsPageAbove(parentId: string | null | undefined, gues
   const above = guest ? parentId ?? "" : "";
   const editable = usePageEditAccess(above, above !== "");
   return !guest || (above !== "" && editable === true);
+}
+
+/**
+ * Whether the page may leave the page it is in — move elsewhere or go to the
+ * trash — as its own access read says: not when the page above isn't the
+ * person's to edit, as Notion's "옮기기" and "휴지통으로 이동" are dimmed
+ * then, for anyone (the server's page_move_access.go refuses the same). Until
+ * that read is answered nothing is dimmed; outside the product, nothing is.
+ */
+export function usePageLeavesAbove(pageId: string): boolean {
+  const access = useContext(PageActionAccessContext);
+  return useSyncExternalStore(access?.subscribe ?? noSubscribe, () => !(access && pageId && access.knows(pageId) && access.aboveClosed(pageId)), () => true);
 }
 
 export function pageActionHintKey(canEdit: boolean, favoritesList = false) {

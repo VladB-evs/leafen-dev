@@ -104,6 +104,22 @@
   "auditInstanceUserSessionRevoke": "Utilizator deconectat de pe un dispozitiv",
   "auditLoginAttempt": "Încercare de conectare",
   "auditSettingsUpdate": "Modificare setări",
+  "auditSwitcherListsUpdate": "Listele de conturi ale altor servere au fost activate sau dezactivate",
+  "auditStandbyTakeover": "Serverul de rezervă a preluat rolul de server principal",
+  "auditAdministratorAgentConnection": "Agent conectat cu drepturile unui administrator",
+  "auditAdministratorChange": "Modificare pe server",
+  "auditChangeOutsideAccess": "Acces extern modificat",
+  "auditChangeApps": "Politică de aplicații sau aplicație modificată",
+  "auditChangeReplication": "Replicare continuă modificată",
+  "auditChangeStandbyCode": "Cod de conectare la serverul de rezervă creat",
+  "auditChangeStandbyPaired": "Server de rezervă adăugat",
+  "auditChangeStandbyUnpaired": "Server de rezervă eliminat",
+  "auditChangeStandbyAuto": "Preluare automată modificată",
+  "auditChangeStandbyTakeoverByHand": "Server de rezervă transformat manual în principal",
+  "auditChangeBackupRun": "Backup executat manual",
+  "auditChangeBackupProtection": "Protecție backup modificată",
+  "auditChangeRestore": "Restaurare dintr-un backup",
+  "auditChangeWorkspaceContent": "Conținutul spațiului de lucru modificat de un administrator",
   "auditSignupPolicyRef": "Politică de înregistrare {{policy}}",
   "changePassphrase": "Schimbare frază de acces",
   "changePasswordButton": "Schimbare parolă",
@@ -180,6 +196,7 @@
   "errLoadAuditLog": "Nu s-a putut încărca jurnalul de audit",
   "errLoadMembers": "Nu s-au putut încărca membrii",
   "errLoadOrganization": "Nu s-a putut încărca organizația",
+  "errChangeOrganization": "Nu s-au putut modifica setările organizației",
   "errLoadStorageReport": "Nu s-a putut încărca raportul de stocare",
   "errLoadWorkspaces": "Nu s-au putut încărca spațiile de lucru",
   "errRevokeMcpConnection": "Nu s-a putut revoca conexiunea MCP",
@@ -229,7 +246,7 @@
   "manageRecoveryTitle": "Gestionează codurile de recuperare",
   "manualKeyLabel": "Cheie de introducere manuală",
   "manualTokenCreated": "Cheie creată. O poți vedea din nou în Instrumente pentru dezvoltatori → Tokenuri MCP.",
-  "manualTokensDesc": "Chei create manual, fiecare un token MCP: pentru un program fără OAuth sau pentru a restrânge un agent la un singur spațiu de lucru și la instrumentele și paginile alese în pagina sa.",
+  "manualTokensDesc": "Chei create manual, fiecare un token MCP: pentru un program fără OAuth sau pentru a limita un agent la un singur spațiu de lucru și la instrumentele și paginile alese în pagina sa. O cheie creată apare mai sus în „Agenți conectați”; „Deschideți pagina sa” din meniul „…” duce acolo.",
   "manualTokensTitle": "Chei create de tine",
   "mcpServerUrlDesc": "Adăugați această adresă în clienți MCP precum ChatGPT, Claude și Cursor. Un client care deschide singur autentificarea standard (OAuth) cere autentificarea Leafen și consimțământul dvs. în browser.",
   "mcpServerUrlTitle": "URL server MCP",
@@ -310,6 +327,11 @@
   "orgSecurityAdminRequired": "Doar proprietarul organizației sau un administrator IT poate modifica aceste setări.",
   "orgUsageTitle": "Utilizare organizație",
   "organizationAdminTitle": "Administrare organizație",
+  "organizationNameField": "Numele organizației",
+  "organizationNameHint": "Numele organizației, așa cum îl citesc membrii, aplicațiile și jurnalul de audit. La început, este numele proprietarului.",
+  "organizationNameOwnerOnly": "Doar proprietarul organizației îi poate schimba numele.",
+  "organizationNameLeave": "Salvați numele organizației pe care l-ați introdus?",
+  "organizationYourRole": "Rolul dvs.",
   "organizationFallback": "Organizație",
   "ownerTransferFailed": "Nu s-a putut transfera proprietarul spațiului de lucru",
   "passphraseChangedNotice": "Fraza de acces pentru blocarea locală a fost modificată",
@@ -367,6 +389,9 @@
   "searchPeoplePlaceholder": "Scrie pentru a căuta…",
   "searchWorkspacesPlaceholder": "Caută spații de lucru",
   "serverAuditTitle": "Jurnal de audit al serverului",
+  "serverAuditOrganizationPointer": "Modificările membrilor și ale proprietății spațiului de lucru se află în jurnalul de audit al organizației",
+  "serverAuditOrganizationReaders": "Îl citesc proprietarul organizației și administratorii de conformitate ai acesteia, iar proprietarul fiecărui spațiu de lucru citește acolo înregistrările spațiului respectiv.",
+  "serverAuditOrganizationOpen": "Deschide jurnalul de audit al organizației",
   "serverWorkspacesTitle": "Spații de lucru pe server",
   "serverWorkspacesSubtitle": "Toate spațiile de lucru de pe acest server.",
   "setupInProgress": "Configurare în curs",
@@ -463,7 +488,7 @@
   "enterpriseContentMode": "Verificare termeni sensibili",
   "enterpriseBlock": "Blocați salvarea unei potriviri",
   "enterpriseSensitiveTerms": "Termeni sensibili",
-  "enterpriseSensitiveTermsHelp": "Câte unul pe linie",
+  "enterpriseSensitiveTermsHelp": "Câte unul pe fiecare linie. Fiecare este găsit exact așa cum este scris, indiferent de majuscule; modelele precum expresiile regulate nu sunt interpretate.",
   "enterprise_blockPublicSharing": "Blocați partajarea publică pe web",
   "enterprise_blockExternalSharing": "Blocați partajarea externă",
   "enterprise_blockFileDownloads": "Blocați descărcarea fișierelor",
@@ -486,6 +511,8 @@
   "enterpriseDiscoveryExported_one": "Am exportat {{count}} element eDiscovery",
   "enterpriseDiscoveryExported_few": "Am exportat {{count}} elemente eDiscovery",
   "enterpriseDiscoveryExported_other": "Am exportat {{count}} de elemente eDiscovery",
+  "enterpriseDiscoveryVersions": "Textul anterior al fiecărei pagini din istoricul versiunilor este inclus, împreună cu momentul și autorul.",
+  "enterpriseDiscoveryEmpty": "Nimic nu a corespuns căutării, așa că nu s-a salvat niciun fișier.",
   "enterpriseLegalTitle": "Rețineri legale",
   "enterpriseHoldStatusReleased": "Eliberat",
   "enterpriseHoldScopeOtherWorkspace": "Un spațiu de lucru",
@@ -504,6 +531,7 @@
   "enterprisePages": "Pagini selectate",
   "enterpriseScopeSearch": "Caută după nume",
   "enterpriseScopeNone": "Niciun rezultat",
+  "enterpriseScopePagesElsewhere": "Paginile acestei organizații apar aici cât timp unul dintre spațiile sale de lucru este deschis.",
   "enterpriseScopePeopleLoadFailed": "Nu s-au putut încărca persoanele",
   "enterpriseScopeRemove": "Elimină {{name}}",
   "enterpriseCreateHold": "Creează reținere legală",
@@ -608,9 +636,16 @@
     "outHelp": "Pe serverul care primește, creează un spațiu de lucru nou și pornește-l cu „Mută de pe alt server” pentru a obține un cod, apoi lipește-l aici. Serverul respectiv trebuie să aibă această versiune sau una mai nouă.",
     "codeLabel": "Cod de la celălalt server",
     "check": "Verifică codul",
-    "pairsHelp": "Asociază fiecare persoană de aici cu un cont pe {{address}}. Textele și comentariile lor vor fi apoi transferate în acel cont. Persoanele neasociate rămân doar cu numele și pot fi asociate mai târziu în Setări → Persoane → Persoane importate.",
+    "pairsHelp": "Asociați fiecare persoană de aici cu un cont pe {{address}}. Textele, comentariile și paginile private ale persoanei respective sunt apoi transferate în acel cont. Persoanele neasociate rămân doar cu numele și pot fi asociate mai târziu din Setări → Persoane → Persoane importate.",
     "notPaired": "Neasociat",
-    "stays": "De la începutul mutării, nimeni nu poate modifica acest spațiu de lucru aici. Paginile pe care doar altcineva le poate citi rămân aici.",
+    "stays": "De la începutul mutării, nimeni nu poate modifica acest spațiu de lucru aici.",
+    "goPages_one": "{{pages}} pagină privată pe care nu o puteți deschide se mută în contul persoanei respective pe noul server: {{people}}.",
+    "goPages_few": "{{pages}} pagini private pe care nu le puteți deschide se mută în conturile persoanelor respective pe noul server: {{people}}.",
+    "goPages_other": "{{pages}} de pagini private pe care nu le puteți deschide se mută în conturile persoanelor respective pe noul server: {{people}}.",
+    "staysPages_one": "{{pages}} pagină privată a unei persoane neasociate rămâne aici, unde persoana respectivă o poate deschide în continuare: {{people}}.",
+    "staysPages_few": "{{pages}} pagini private ale unor persoane neasociate rămân aici, unde persoanele respective le pot deschide în continuare: {{people}}.",
+    "staysPages_other": "{{pages}} de pagini private ale unor persoane neasociate rămân aici, unde persoanele respective le pot deschide în continuare: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Mută spațiul de lucru",
     "cancel": "Anulează",
     "failed": "Mutarea s-a oprit, iar spațiul de lucru acceptă din nou modificări ca înainte. Pentru a reîncerca, lipește același cod. Dacă nu este acceptat, creează unul nou pe celălalt server.",
@@ -621,7 +656,7 @@
       "bring-in": "{{address}} îl importă…"
     },
     "moved": "Acest spațiu de lucru a fost mutat la {{address}}. Nu mai acceptă modificări aici.",
-    "pagesLeft": "Paginile pe care doar alte persoane le pot citi nu au fost mutate și rămân aici.",
+    "pagesLeft": "Paginile private ale persoanelor care nu au fost asociate nu au fost mutate și rămân aici.",
     "notCarried": "Persoanele asociate cu un cont acolo își păstrează calitatea de membru și partajările paginilor. Celelalte sunt afișate acolo pentru a fi invitate, iar linkurile publice și site-urile ajung dezactivate, pentru a fi activate din nou la noua adresă.",
     "movedPeopleTitle_one": "{{count}} persoană fără cont asociat aici",
     "movedPeopleTitle_few": "{{count}} persoane fără cont asociat aici",
@@ -766,7 +801,7 @@
   "connectionsEmpty": "Încă nicio conexiune",
   "connectionAddedBy": "Adăugată de {{name}} la {{date}}",
   "connectionUnknownPerson": "Necunoscut",
-  "connectionAllPages": "Toate paginile",
+  "connectionNoPages": "Fără acces la pagini",
   "connectionSomePages_one": "{{count}} pagină",
   "connectionSomePages_few": "{{count}} pagini",
   "connectionSomePages_other": "{{count}} de pagini",
@@ -1105,8 +1140,8 @@
   "passkeyNear": "Poți adăuga încă o cheie de acces (până la {{limit}}).",
   "passkeyUnavailable": "Cheile de acces funcționează doar pe o adresă https.",
   "passkeyUnavailableNoAddress": "Acest server nu are încă o adresă proprie, așa că nu poate reține chei de acces. Acestea funcționează după ce serverul are o adresă fixă.",
-  "passkeyUnavailableTemporaryAddress": "Această adresă se schimbă de fiecare dată când Leafen repornește, așa că nu poate reține chei de acces. Acestea funcționează după ce serverul are o adresă fixă.",
-  "passkeyUnavailableIPAddress": "Adresa acestui server este un număr precum 127.0.0.1, care nu poate reține chei de acces. Acestea funcționează la o adresă cu nume: localhost sau o adresă https.",
+  "passkeyUnavailableTemporaryAddress": "Adresa publică a acestui server este una temporară și se schimbă la fiecare repornire a Leafen, așa că nu poate păstra chei de acces. Acestea funcționează după ce serverul are o adresă fixă.",
+  "passkeyUnavailableIPAddress": "Adresa publică a acestui server este un număr precum 127.0.0.1, care nu poate păstra chei de acces. Acestea funcționează după ce adresa publică devine una cu nume: localhost sau o adresă https.",
   "passkeySSO": "Organizația ta cere SSO. Conectează-te cu SSO.",
   "passkeyDeviceUnsupported": "Deschide adresa publică securizată a serverului într-un browser care acceptă chei de acces.",
   "continueWithPasskey": "Continuă cu cheia de acces",
@@ -1158,6 +1193,12 @@
   "sharingSecuritySaveFailed": "Nu s-au putut salva setările de securitate pentru partajare",
   "auditConnectionRequest": "Modificare prin {{connection}}",
   "auditKeyRequest": "Modificare cu o cheie",
+  "auditThrough": "{{person}} prin {{connection}}",
+  "auditFormAudience": {
+    "none": "Închis",
+    "workspace": "Membrii spațiului de lucru cu linkul",
+    "web": "Oricine cu linkul"
+  },
   "auditCallTarget": {
     "page": "Pagină",
     "block": "Bloc",
@@ -1464,6 +1505,7 @@
   "cancelInvitation": "Anulează invitația",
   "invitationCancelFailed": "Nu s-a putut anula invitația",
   "auditUnknownPerson": "Persoană necunoscută",
+  "auditShareEveryone": "Toți din {{workspace}}",
   "auditRoles": {
     "view": "Poate vedea",
     "comment": "Poate comenta",
@@ -1497,6 +1539,7 @@
       "saml_signin": "Cont de companie",
       "passkey_signin": "Cheie de acces",
       "device_code": "Cod de conectare",
+      "agent_sign_in": "Aprobat de un agent",
       "invitation_join": "Alăturare prin invitație",
       "setup": "Configurare server",
       "other": "Altă metodă"
@@ -1511,7 +1554,8 @@
     },
     "reason": "Motiv: {{reason}}",
     "masked": "Element inaccesibil",
-    "by": "De către {{name}}"
+    "by": "De către {{name}}",
+    "administratorCodeAsked": "O pagină de conectare din rețeaua serverului a cerut codul de unică folosință al administratorului."
   },
   "signInHistory": {
     "title": "Istoric conectări",
@@ -1533,6 +1577,7 @@
   "auditExportFailedRange": "Intervalul de export nu este valid. Verificați datele și filtrele, apoi exportați din nou.",
   "auditExportNotSaved": "Nu am putut salva fișierul jurnalului de audit pe acest dispozitiv. Exportați-l din nou.",
   "auditLoadFailed": "Nu am putut încărca jurnalul de audit",
+  "auditWorkspaceScope": "Doar înregistrările acestui spațiu de lucru. Restul jurnalului de audit al organizației este citit de proprietarul organizației și de administratorii de conformitate.",
   "auditLoading": "Se încarcă…",
   "auditMore": "Mai multe",
   "auditScopedView": "Persoanele cu acces complet la un spațiu de echipă sau la o pagină pot vedea, în istoricul unei persoane, ce a făcut acea persoană acolo.",
@@ -1581,7 +1626,8 @@
       "member_role": "Rol membru actualizat",
       "owner_transfer": "Proprietate transferată",
       "admin_role_add": "Rol admin atribuit",
-      "admin_role_remove": "Rol admin eliminat"
+      "admin_role_remove": "Rol admin eliminat",
+      "rename": "Organizație redenumită"
     },
     "organization": {
       "guest_mfa": {
@@ -1687,7 +1733,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Proprietatea spațiului de lucru transferată"
+      "transfer": "Proprietatea spațiului de lucru transferată",
+      "add": "Proprietar de spațiu de lucru adăugat",
+      "remove": "Proprietarul spațiului de lucru a devenit membru"
     },
     "workspace_guest": {
       "remove": "Oaspete eliminat"
@@ -1867,7 +1915,11 @@
         "record": "Activitatea chatului cu agentul înregistrată"
       },
       "command": "Comandă executată de agent",
-      "approval": "Aprobare de agent soluționată"
+      "approval": "Aprobare de agent soluționată",
+      "connection": {
+        "request_allowed": "Conexiune de agent permisă",
+        "request_declined": "Conexiune de agent refuzată"
+      }
     },
     "database": {
       "page_rule": {
@@ -1877,6 +1929,9 @@
       },
       "property": {
         "access_changed": "Acces la proprietate modificat"
+      },
+      "form": {
+        "audience_changed": "Acces la formular schimbat"
       }
     },
     "agent_policy": {
@@ -1978,8 +2033,14 @@
   "nameInviteDaysLeft_other": "{{count}} de zile rămase",
   "nameInviteFailed": "Nu s-a putut procesa invitația după nume",
   "signInPolicyTitle": "Conectare",
-  "signInPolicyDescription": "Membrii se conectează cu dispozitivele lor înregistrate și adaugă altele cu un cod QR sau un cod. Dacă ceri în schimb o parolă și verificarea în doi pași, dispozitivele adăugate cu un cod sunt deconectate; proprietarii și oaspeții nu sunt afectați. Pentru a folosi doar conectarea unică, cere-o în SAML SSO.",
+  "signInPolicyDescription": "Membrii se conectează cu dispozitivele înregistrate și adaugă altele cu un cod QR sau un cod. Dacă ceri în schimb o parolă și verificarea în doi pași, nimeni nu este deconectat: un membru cu un dispozitiv adăugat prin cod sau fără verificarea în doi pași își configurează ce lipsește înainte de a continua. Proprietarii și oaspeții nu sunt afectați. Dacă vrei doar autentificare unică (SSO), impune-o din SAML SSO.",
   "signInPolicyPasswordTwoStep": "Solicită o parolă și verificarea în doi pași",
+  "signInPolicyMembersAhead_one": "Dacă este activat, {{count}} membru își setează o parolă sau verificarea în doi pași data viitoare când folosește Leafen.",
+  "signInPolicyMembersAhead_few": "Dacă este activat, {{count}} membri își setează o parolă sau verificarea în doi pași data viitoare când folosesc Leafen.",
+  "signInPolicyMembersAhead_other": "Dacă este activat, {{count}} de membri își setează o parolă sau verificarea în doi pași data viitoare când folosesc Leafen.",
+  "signInPolicyMembersToSetUp_one": "{{count}} membru mai trebuie să își seteze o parolă sau verificarea în doi pași data viitoare când folosește Leafen.",
+  "signInPolicyMembersToSetUp_few": "{{count}} membri mai trebuie să își seteze o parolă sau verificarea în doi pași data viitoare când folosesc Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} de membri mai trebuie să își seteze o parolă sau verificarea în doi pași data viitoare când folosesc Leafen.",
   "signInPolicyFailed": "Setarea de conectare nu a putut fi procesată.",
   "agents": {
     "meta": "Conectează agenți AI precum Claude Code și Codex la Leafen, ca să îți poată citi munca de aici și să salveze ce contează.",
@@ -2023,7 +2084,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (dincolo de rețeaua Docker; adresa reală este ascunsă)",
       "placeUnknown": "o adresă necunoscută",
-      "effect": "Acționează în numele dvs. și poate face tot ce puteți face dvs. în Leafen, în toate spațiile dvs. de lucru. Rămâne conectat până când îl deconectați din „{{screen}}” din Leafen.",
+      "effect": "Acționează în numele tău și poate face tot ce poți face tu în Leafen, în toate spațiile tale de lucru. Rămâne conectat până la {{date}}, dacă nu îl deconectezi mai devreme din „{{screen}}” din Leafen.",
       "own": "Permiteți-i doar dacă ați pornit dvs. această conexiune pe celălalt computer al dvs."
     },
     "connectorHint": "Adaugă un conector cu această adresă în Claude (Personalizare → Conectori → Adaugă → Adaugă conector personalizat) sau în ChatGPT (Pluginuri → + → Adaugă server MCP personalizat), apoi conectează-te la Leafen când ți se cere.",
@@ -2037,7 +2098,7 @@
     "copyText": "Copiază textul",
     "pasteHint": "Copiază textul și lipește-l într-un agent precum Claude Code sau Codex: se conectează singur.",
     "keyLine": "Cheia pe care o primește un agent: propriile mele permisiuni · până la {{date}} (conectorii aplicațiilor de chat se reînnoiesc singuri cât timp sunt folosiți)",
-    "narrowLineGuest": "Aici sunteți oaspete, așa că agentul dvs. ajunge doar la paginile partajate cu dvs. și face acolo ce puteți face dvs. Ca să îl deconectați, cereți-i agentului să se deconecteze.",
+    "narrowLineGuest": "Ca oaspete aici, agentul tău ajunge doar la paginile partajate cu tine și face acolo ce poți face tu. Setări → Funcții → Agenți îl listează la Agenți conectați, de unde îl poți deconecta.",
     "narrowLine": "În mod implicit, un agent ajunge peste tot unde ajungi tu. Ca să îi dai mai puțin, creează în schimb un token MCP (Setări → Funcționalități → Agenți → Adresă și chei MCP → Creează cheie): un singur spațiu de lucru, cu paginile și instrumentele pe care le alegi în pagina lui.",
     "workspacesLegend": "Spații de lucru de conectat",
     "defaultWorkspaceLine": "Spațiu de lucru implicit: unde lucrează agentul când nu specifică niciun spațiu de lucru",
@@ -2084,7 +2145,9 @@
     "capacityFull_few": "Ați atins limita de conexiuni de agent ({{count}} conexiuni în toate spațiile de lucru). Deconectați una pe care nu o mai folosiți înainte de a conecta alta.",
     "capacityFull_other": "Ați atins limita de conexiuni de agent ({{count}} de conexiuni în toate spațiile de lucru). Deconectați una pe care nu o mai folosiți înainte de a conecta alta.",
     "move": "Mutarea pe un server nou: fă o copie de siguranță, restaureaz-o pe serverul nou, apoi reconectează-ți agenții aici.",
-    "advanced": "Adresa și cheile MCP"
+    "advanced": "Adresa și cheile MCP",
+    "openPage": "Deschide pagina",
+    "openPageNewKey": "Redenumește cheia, alege uneltele pe care le folosește și paginile la care ajunge, apoi poți vedea cheia din nou mai târziu."
   },
   "accountSubtitle": "Gestionează-ți profilul, informațiile de conectare și dispozitivele",
   "generalSubtitle": "Gestionează-ți numele spațiului de lucru, domeniile și multe altele",
@@ -2163,6 +2226,7 @@
   "addDeviceExpires_other": "Funcționează o singură dată, pentru încă {{count}} de minute. Un cod nou apare înainte să expire. Butonul „Gata” încheie acest cod.",
   "addDeviceQRAlt": "Cod QR pentru conectarea pe un alt dispozitiv",
   "addDeviceRetrying": "Nu s-a putut crea un cod. Va apărea aici automat odată ce serverul răspunde.",
+  "addDeviceAddressGone": "Această adresă nu mai ajunge la Leafen, așa că aici nu se poate crea niciun cod. Introdu adresa nouă primită de la administrator în bara din partea de sus: acest dispozitiv continuă acolo conectat și generează codul acolo.",
   "addDeviceJoined": "Dispozitivul nou este conectat. Dacă te deconectezi de pe acest dispozitiv, cel nou rămâne conectat. Pentru a-l deconecta, alege „Deconectare” de lângă el în Setări → Cont → Dispozitive.",
   "openInBrowser": "Deschide în browser",
   "openInBrowserDesc": "Deschide Leafen de pe acest computer în browserul tău, aici, conectat la acest cont ca dispozitiv nou.",
@@ -2366,11 +2430,9 @@
   "guestLeaveDetail": "Toate paginile din acest spațiu de lucru care ți-au fost partajate nu vor mai fi partajate cu tine.",
   "memberLeaveManaged": "Organizația ta gestionează cine face parte din acest spațiu de lucru. Cere unui administrator să te elimine.",
   "memberLeaveAction": "Elimină",
-  "memberOwnerStays": "Un spațiu de lucru are un singur proprietar, așa că deocamdată nu îți poți schimba rolul și nu poți pleca.",
-  "memberOwnerStaysDetail": "Desemnează mai întâi un alt membru ca proprietar. Vei deveni membru.",
+  "memberOwnerStays": "Sunteți singurul proprietar al acestui spațiu de lucru, așa că încă nu vă puteți schimba rolul sau pleca.",
+  "memberOwnerStaysDetail": "Faceți mai întâi un alt membru proprietar; apoi puteți deveni membru sau puteți pleca.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Dorești să desemnezi {{name}} ca proprietar al spațiului de lucru?",
-  "memberOwnerConfirmDetail": "Un spațiu de lucru are un singur proprietar, așa că vei deveni membru.",
   "memberRemoveConfirm": "Elimini {{name}} din membrii acestui spațiu de lucru?",
   "memberRemoveConfirmDetail": "Persoana pierde accesul la paginile spațiului de lucru. Paginile partajate direct cu ea rămân partajate, ca invitat.",
   "tokenRevokeConfirm": "Revoci tokenul {{name}}?",
@@ -2549,6 +2611,7 @@
       "revokeNow": "Revocă acum",
       "revokeNowNote": "Reîmprospătarea oprește imediat tokenul API actual. Toate cererile API ale acestei conexiuni sunt refuzate până când folosește tokenul nou.",
       "tokenOnce": "Acest token nu mai poate fi afișat. Reîmprospătează-l pentru a vedea unul.",
+      "tokenExpires": "Expiră pe {{date}}, pentru că organizația acestui spațiu de lucru stabilește durata de viață a cheilor. Reîmprospătează-l atunci pentru o nouă perioadă.",
       "capabilities": "Capabilități",
       "capabilitiesDescription": "Stabiliți ce poate face o cerere cu tokenul API al acestei conexiuni.",
       "contentGroup": "Capabilități de conținut",
@@ -2617,7 +2680,9 @@
         "subscribed": "Evenimente abonate",
         "subscribedNote": "Evenimentele de aceste tipuri sunt trimise la URL-ul webhook.",
         "events": "Selectați evenimentele pe care doriți să le ascultați",
-        "allEvents": "Evenimente ({{count}})",
+        "allEvents_one": "Eveniment ({{count}})",
+        "allEvents_few": "Evenimente ({{count}})",
+        "allEvents_other": "Evenimente ({{count}})",
         "groupCount_one": "{{count}} eveniment",
         "groupCount_few": "{{count}} evenimente",
         "groupCount_other": "{{count}} de evenimente",
@@ -2933,7 +2998,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} de termeni adăugați",
   "enterpriseSensitiveTermsNone": "Niciun termen adăugat",
   "enterpriseSensitiveTermsEdit": "Editează termenii sensibili",
-  "enterprise_blockPublicSharingDescription": "Paginile nu pot fi publicate pe web.",
+  "enterpriseSensitiveTermsView": "Vezi termenii sensibili",
+  "enterprise_blockPublicSharingDescription": "Paginile și formularele nu pot fi publicate pe web, iar cele deja publicate nu mai sunt disponibile online.",
   "enterprise_blockExternalSharingDescription": "Paginile nu pot fi partajate cu persoane din afara organizației.",
   "enterprise_blockFileDownloadsDescription": "Fișierele din pagini nu pot fi descărcate.",
   "enterprise_blockExportsDescription": "Paginile și spațiile de lucru nu pot fi exportate.",
@@ -2971,6 +3037,7 @@
   "removeOwnsWorkspace": "Transferați mai întâi spațiul de lucru pe care îl dețin.",
   "organizationGroupsRow": "Grupuri ale organizației",
   "organizationGroupsDescription": "Grupează persoanele din întreaga organizație. Aici apar și grupurile trimise de un furnizor de identitate prin SCIM.",
+  "organizationGroupsSharing": "Paginile sunt partajate cu grupurile proprii ale unui spațiu de lucru (Setări → Persoane → Grupuri), nu cu acestea.",
   "organizationGroupScim": "Acest grup este gestionat de un furnizor de identitate prin SCIM. Modifică-i numele și membrii acolo.",
   "adminRoleColumn": "Rol",
   "adminRoleHoldersColumn": "Deținut de",
@@ -3002,6 +3069,8 @@
   "enterpriseLinkedNewAccountsHere": "Adaugă conturile noi aici",
   "enterpriseLinkedNewAccountsGone": "Spațiul de lucru în care se alătură conturile noi a fost șters. Persoanele care se conectează pentru prima dată nu pot intra într-un spațiu de lucru până când nu sunt invitate. Alegeți în tabelul de mai jos unde se alătură conturile noi.",
   "organizationSubtitle": "Gestionează membrii, grupurile, rolurile de administrator și păstrarea datelor organizației",
+  "organizationWorkspaceAuditSubtitle": "Vedeți în jurnalul de audit cine a făcut ce în acest spațiu de lucru",
+  "organizationMembersSearchDescription": "Vedeți persoanele din organizație și rolurile lor, dezactivați-le sau eliminați-le.",
   "auditSettingOn": "activat",
   "auditSettingOff": "dezactivat",
   "auditSettingChanged": "modificat",

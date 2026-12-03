@@ -87,12 +87,14 @@ export function FirstRunSteps({ session, workspaceId, blocked, onFinished }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, showing]);
 
+  // The step goes at once: the press is kept in this browser until the
+  // server has it, sent once it answers if it can't be reached now
+  // (lib/firstRunSteps.ts), and the end goes after it.
   const pass = (step: FirstRunStep, done: boolean) => {
-    void passFirstRunStep(session, step, done).catch(() => undefined).then(async () => {
-      const left = (steps ?? []).filter((kept) => kept !== step);
-      setSteps(left);
-      if (left.length === 0) await finish();
-    });
+    void passFirstRunStep(session, step, done).catch(() => undefined);
+    const left = (steps ?? []).filter((kept) => kept !== step);
+    setSteps(left);
+    if (left.length === 0) void finish();
   };
 
   const step = steps?.[0];
@@ -120,7 +122,7 @@ export function FirstRunSteps({ session, workspaceId, blocked, onFinished }: {
       // Until the server's address is read, the step's own heading and lead
       // as it opens with them, not the bare mark (2026-11-06: a logo-only
       // frame between the language and this step).
-      <FirstRunScreen step="address" name={t("remoteChoice.title")} view="checking">
+      <FirstRunScreen step="address" name={t("remoteChoice.title")} view="checking" onLater={() => pass("address", false)}>
         <div className={remoteStyles.screenBody}>
           <div className={remoteStyles.copy}><h2>{t("remoteChoice.title")}</h2><p>{t(network ? "remoteChoice.bodyNetwork" : "remoteChoice.body", { address: network })}</p></div>
         </div>

@@ -16,7 +16,8 @@ import {
   type FormulaReference,
   type FormulaValue,
 } from "./formulaCore";
-import { canonicalRollupFunction, rollupCheckboxStates, rollupShownFunction } from "./rollupPolicy";
+import { canonicalRollupFunction, rollupCheckboxStates, rollupShownFunction, rollupShowsValues } from "./rollupPolicy";
+import { formulaRollupOriginals } from "./formulaRollupOriginals";
 import { formulaCallProblems, type FormulaCallProblem } from "./formulaArity";
 import { parseFormulaTokensRecovering, type FormulaNode } from "./formulaAst";
 import { formulaTimeZone, momentText, parseFormulaDate, validZone } from "./formulaDates";
@@ -301,9 +302,7 @@ export function evaluateFormula(
 
         const sourceProps = propsByDb?.[target.databaseId] ?? pageProps;
         admitProperties(sourceProps, state);
-        const relationProp = sourceProps.find(
-          (item) => item.id === target.config?.rollupRelationPropertyId,
-        );
+        const relationProp = sourceProps.find((item) => item.id === target.config?.rollupRelationPropertyId);
         if (!relationProp || relationProp.type !== "relation") return "";
         const relationValue = rawValue(page, relationProp);
         admitFormulaValue(relationValue, state);
@@ -321,10 +320,10 @@ export function evaluateFormula(
         const targetProps = propsByDb?.[targetDbId];
         if (targetProps) admitProperties(targetProps, state);
         const rollupFunction = canonicalRollupFunction(target.config?.rollupFunction);
-        if (
-          rollupFunction !== "count"
-          && (!targetProps || !targetProps.some((item) => item.id === target.config?.rollupTargetPropertyId))
-        ) return "";
+        if (rollupFunction !== "count" && (!targetProps || !targetProps.some((item) => item.id === target.config?.rollupTargetPropertyId))) return "";
+        // One showing its related values is their list (formulaRollupOriginals.ts).
+        if (rollupShowsValues(target.config)) return formulaRollupOriginals(page, target, relationIds.map((id) => pagesById[id]),
+          (related, id) => resolveOn(related, targetProps ?? [], id));
         return rollupValueAsNumber(target.config, evaluateRollupWithComputedDisplayValue({
           row: page,
           prop: target,
@@ -575,11 +574,11 @@ export function formulaDisplay(
   local: () => FormulaValue,
 ): FormulaDisplay {
   const value = local();
-  // A number takes the formula's number format, decimal places and display
-  // when it has them, as a number property's does (Notion's, seen 2026-10-05).
-  if (typeof value === "number" && Number.isFinite(value) && formulaHasNumberSettings(prop)) {
-    return { text: formatNumberForProperty(value, { config: (prop.config ?? {}) as Record<string, unknown> }), number: value };
-  }
+  // A number takes the formula's number format, decimal places and display when it has them, as a number property's does
+  // (Notion's, seen 2026-10-05), else the plain number's text in the reader's decimal mark ("51571,32" with "1.000.000,00").
+  if (typeof value === "number" && Number.isFinite(value)) return formulaHasNumberSettings(prop)
+    ? { text: formatNumberForProperty(value, { config: (prop.config ?? {}) as Record<string, unknown> }), number: value }
+    : { text: formatNumberForProperty(value, { config: {} }), numeric: true };
   // A list shows its items with lists within it flat and empty ones left out
   // (Notion's, seen 2026-11-12: "[[], [], "x"]" shows "x"), empty text and a number that is
   // no number too (seen 2026-11-14: [1e308 * 10, sqrt(-1), 1] shows "Infinity, 1"; 2026-11-19:

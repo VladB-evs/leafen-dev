@@ -93,7 +93,7 @@ func notionMarkdownReplacementPlan(
 	if current != nil {
 		sitePages = current.SitePages
 	}
-	items, err := parseNotionMarkdown(markdown, keepLineEnds, sitePages)
+	items, err := current.readOver(markdown, false)
 	if errors.Is(err, errNotionMarkdownToggleOpen) {
 		return plan, err
 	}
@@ -143,7 +143,7 @@ func notionMarkdownReplacementPlan(
 		if lines == "" {
 			lines = current.Markdown
 		}
-		parsed, err := parseNotionMarkdown(lines, keepLineEnds, sitePages)
+		parsed, err := current.readOver(lines, false)
 		plan.PageFiles = notionMarkdownPageFiles(parsed)
 		read := make([]string, 0, len(current.RenderedBlockIDs))
 		blank := []string{}
@@ -314,6 +314,14 @@ func notionMarkdownReplacementPlan(
 		if retexted && edited[index] < 0 {
 			// A callout whose lines kept it changes only its text.
 			block.BaseContent = content
+		}
+		if edited[index] >= 0 && current.BlockTypes[blockID] == kind && len(block.BaseContent) == 0 && !notionMarkdownLinkKinds[kind] {
+			// A block whose line changed and that stays its kind keeps what its
+			// line doesn't say: a Mermaid block's view and width, a code
+			// block's wrap, a table's column widths, a line's text direction.
+			// Written whole from its line, they went back to the defaults
+			// (2026-12-02: a diagram shown alone came back beside its code).
+			block.BaseContent = old[edited[index]].Content
 		}
 		operations = append(operations, graphOperation{Kind: graphOperationKindUpsertBlock, Block: block})
 		if retexted {

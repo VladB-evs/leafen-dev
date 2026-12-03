@@ -49,16 +49,6 @@ func workspacePageAccessRole(authorization workspaceAuthorization) pageAccessRol
 	return pageAccessRoleNone
 }
 
-// privatePageAccessRole is what a page outside every teamspace gives by
-// itself: its owner full access and nobody else anything, workspace owners
-// and admins included; others need a share.
-func privatePageAccessRole(page *core.Record, principalID string) pageAccessRole {
-	if owner := page.GetString(privatePageOwnerField); owner != "" && owner == principalID {
-		return pageAccessRoleFullAccess
-	}
-	return pageAccessRoleNone
-}
-
 func pageAccessRoleFromTeamspaceRole(role string) pageAccessRole {
 	switch role {
 	case teamspacePageRoleView:
@@ -127,15 +117,21 @@ func effectiveTeamspaceRoleOnPage(
 	if authority.Workspace.Role == workspaceRoleOwner && decision.Joined {
 		return authority.Workspace, pageAccessRoleFullAccess, nil
 	}
-	if pageID != "" && decision.Joined {
+	// The page's own roles where its sharing sets them: its owners', its
+	// members', and everyone else's an open teamspace lets in (page_teamspace_open_role.go).
+	if pageID != "" && (decision.Joined || teamspace.ArchivedAt == 0) {
 		roles, found, err := pageTeamspaceRoles(app, workspaceID, teamspaceID, pageID)
 		if err != nil {
 			return workspaceAuthorization{}, pageAccessRoleNone, err
 		}
-		if found && decision.MembershipRole == teamspaceMemberRoleOwner {
+		switch {
+		case !found:
+		case decision.Joined && decision.MembershipRole == teamspaceMemberRoleOwner:
 			decision.PageRole = roles.OwnerRole
-		} else if found {
+		case decision.Joined:
 			decision.PageRole = roles.MemberRole
+		case roles.OpenRole != "":
+			decision.PageRole = roles.OpenRole
 		}
 	}
 	role := pageAccessRoleFromTeamspaceRole(decision.PageRole)
@@ -232,7 +228,10 @@ func decidePersonPageRole(
 		app, principalID, workspaceID, permissionWorkspaceRead,
 	)
 	if workspaceErr == nil {
-		role := privatePageAccessRole(page, principalID)
+		role, err := privatePageAccessRole(app, page, principalID)
+		if err != nil {
+			return pageAuthorization{}, err
+		}
 		if teamspaceID := page.GetString("teamspace_id"); teamspaceID != "" {
 			workspaceAuthorization, role, workspaceErr = effectiveTeamspaceRoleOnPage(
 				app, principalID, workspaceID, teamspaceID, pageID,
@@ -269,15 +268,17 @@ func decidePersonPageRole(
 	if err != nil {
 		return pageAuthorization{}, err
 	}
-	// A guest waiting to be a member owns their private pages meanwhile
+	// A guest waiting to be a member keeps their private pages meanwhile
 	// (pending_guest_private_pages.go).
-	if role < minimum && privatePageAccessRole(page, principalID) == pageAccessRoleFullAccess {
+	if own, err := privatePageAccessRole(app, page, principalID); err != nil {
+		return pageAuthorization{}, err
+	} else if role < minimum && own > role {
 		keeps, err := pendingGuestPrivatePages(app, principalID, workspace)
 		if err != nil {
 			return pageAuthorization{}, err
 		}
 		if keeps {
-			role = pageAccessRoleFullAccess
+			role = own
 		}
 	}
 	if role < minimum {

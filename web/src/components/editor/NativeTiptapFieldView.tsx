@@ -41,7 +41,7 @@ export function NativeTiptapCaptionView(props: NodeViewProps) {
   }, [inside, block, adapter]); // eslint-disable-line react-hooks/exhaustive-deps
   // An empty caption asks "캡션 작성" under a code block, image, file or
   // embed alike, as Notion's (seen 2026-11-13; English "Write a caption…"),
-  // apart from the "캡션 추가하기" button over an image. A picture with no alt text offers "ALT" at its end.
+  // apart from the "캡션 추가하기" button over an image. A picture with no alt text offers "ALT" at its end while it is empty.
   const offersAlt = captionOffersAlt(block, adapter, suggesting.active);
   return <NodeViewWrapper as="figcaption" className={offersAlt ? `${styles.caption} ${altStyles.host}` : styles.caption} data-native-caption="true" data-block-caption="true" data-block-control="block-caption"
     data-caret={inside ? "true" : undefined} contentEditable={suggesting.active ? false : undefined}>
@@ -49,7 +49,7 @@ export function NativeTiptapCaptionView(props: NodeViewProps) {
         (seen 2026-11-29: a Hebrew caption from the right under a Korean screen). */}
     <NodeViewContent className={styles.richMarks} data-rt-editable="true" dir="auto" data-empty={props.node.content.size === 0 ? "true" : "false"}
       data-placeholder={blockItemText("common.captionPlaceholder")} aria-label={blockItemText(captionLabelKey(block?.type))} />
-    {offersAlt && block ? <ImageCaptionAlt block={block} adapter={adapter} onOpenChange={(open) => {
+    {offersAlt && block ? <ImageCaptionAlt block={block} adapter={adapter} empty={props.node.content.size === 0} onOpenChange={(open) => {
       altOpen.current = open;
       if (!open) { wasInside.current = false; closeIfEmpty(); }
     }} /> : null}
@@ -82,7 +82,6 @@ function mergedCellPlace(spans: readonly SimpleTableMergeSpan[] | null, rowIds: 
 
 export function NativeTiptapTableCellView(props: NodeViewProps) {
   const { graphIndex, block } = useNativeTiptapNode(props);
-  const suggesting = useSuggestingMode();
   const wrapper = useRef<HTMLDivElement>(null);
   const index = useTableCellPlace(wrapper, nodeViewPlace(props)?.index() ?? 0);
   const table = block?.parentId ? graphIndex.byId.get(block.parentId) : undefined;
@@ -101,8 +100,9 @@ export function NativeTiptapTableCellView(props: NodeViewProps) {
     data-table-cell={`${block?.id}:${index}`} data-table-covered={place.covered} aria-hidden="true">
     <NodeViewContent className={`${styles.simpleTableCell} ${styles.richMarks}`} data-rt-editable="true" {...ownWords()} />
   </NodeViewWrapper>;
+  // Suggesting, a cell takes its words' suggestions as a line's text does (suggestingCells.ts).
   return <NodeViewWrapper ref={wrapper} className={engineStyles.cell} role={columnHeader ? "columnheader" : rowHeader ? "rowheader" : "cell"}
-    contentEditable={suggesting.active ? false : undefined} data-header={columnHeader || rowHeader ? "true" : undefined}
+    data-header={columnHeader || rowHeader ? "true" : undefined}
     data-native-table-cell="true" data-table-cell={`${block?.id}:${index}`} data-table-color={color || undefined}
     data-table-rows={place && place.tall > 1 ? place.tall : undefined} aria-rowspan={place && place.tall > 1 ? place.tall : undefined}
     aria-colspan={place && place.wide > 1 ? place.wide : undefined}

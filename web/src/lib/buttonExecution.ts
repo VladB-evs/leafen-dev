@@ -11,6 +11,7 @@ import { formPeekHref, inlineDatabasePeekHref, pagePeekHref } from "./pagePeek";
 import { rememberInlineDatabaseAddress } from "./inlineDatabaseAddress";
 import { formHref } from "./formViewModel";
 import { pageHref } from "./navigation";
+import { languageIntlLocale } from "@/lib/i18n";
 
 const MAX_BUTTON_CLIENT_OUTCOMES = 20;
 
@@ -158,5 +159,5 @@ export function buttonRunNoticeText(created: number, edited: number, tasks: bool
     created ? i18next.t(`blockItem:button.created${noun}`, { count: created }) : "",
     edited ? i18next.t(`blockItem:button.edited${noun}`, { count: edited }) : "",
   ].filter(Boolean);
-  return parts.length ? new Intl.ListFormat(i18next.language, { type: "conjunction" }).format(parts) : "";
+  return parts.length ? new Intl.ListFormat(languageIntlLocale(i18next.language), { type: "conjunction" }).format(parts) : "";
 }

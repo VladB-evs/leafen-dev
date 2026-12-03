@@ -105,6 +105,7 @@
     "appMenu": "Menu dell'app",
     "inbox": "Posta in arrivo",
     "compose": "Nuovo",
+    "newPage": "Nuova pagina",
     "untitledGroup": "Gruppo senza titolo",
     "groupHead_one": "{{name}}, {{count}} scheda",
     "groupHead_many": "{{name}}, {{count}} schede",

@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Semua orang dengan akses penuh",
   "fullAccess": "Akses penuh",
   "fullAccessTip": "Sifat ini mengikut pangkalan data: akses penuh di sana bermakna akses penuh di sini",
+  "fullAccessStays": "Akses penuh kepada pangkalan data memastikan properti ini kekal kelihatan dan boleh diedit oleh {{who}}. Untuk menyembunyikannya daripada mereka, turunkan akses itu dalam perkongsian pangkalan data.",
   "holderWorkspace": "Semua ahli ruang kerja",
   "holderTeamspaceMembers": "Ahli ruang pasukan",
   "holderTeamspaceOwners": "Pemilik ruang pasukan",

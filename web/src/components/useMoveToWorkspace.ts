@@ -101,9 +101,13 @@ function moveNotes(t: (key: string, options?: Record<string, unknown>) => string
       ? t("moveToDialog:move.cutLinkedViews", { count: across.linkedViewsOut + across.linkedViewsIn }) : "",
   ].filter(Boolean);
   const between = across.mentionsOut + across.mentionsIn;
+  // A synced copy keeps showing its original across the two workspaces, to
+  // those who can open both (the server's page_workspace_move_synced_copies.go).
+  const synced = (across.syncedCopiesOut ?? 0) + (across.syncedCopiesIn ?? 0);
   return [
     ...(notes.length ? notes : [t("moveToDialog:move.nothingCut")]),
     ...(between ? [t("moveToDialog:move.across", { count: between })] : []),
+    ...(synced ? [t("moveToDialog:move.acrossSynced", { count: synced })] : []),
     ...(across.sharedFiles ? [t("moveToDialog:move.sharedFiles", { count: across.sharedFiles })] : []),
   ];
 }

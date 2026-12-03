@@ -96,8 +96,12 @@
     "label_few": "Прегледи по данима, укупно {{count}}",
     "label_other": "Прегледи по данима, укупно {{count}}",
     "on": "{{date}}",
-    "total": "Укупно прегледа {{count}}",
-    "unique": "Јединствени прегледи {{count}}"
+    "total_one": "Укупно прегледа {{count}}",
+    "total_few": "Укупно прегледа {{count}}",
+    "total_other": "Укупно прегледа {{count}}",
+    "unique_one": "Јединствених прегледа {{count}}",
+    "unique_few": "Јединствених прегледа {{count}}",
+    "unique_other": "Јединствених прегледа {{count}}"
   },
   "viewers": "Прегледаоци",
   "organizationShowsEveryone": "Ваша организација приказује све који су прегледали",

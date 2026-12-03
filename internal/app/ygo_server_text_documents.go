@@ -1,6 +1,8 @@
 package app
 
 import (
+	"encoding/json"
+
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
@@ -181,6 +183,18 @@ func recordYgoServerTextHistory(app core.App, pageID, actorID string, document *
 	}
 	if len(changes) == 0 || len(change) == 0 {
 		return nil
+	}
+	// Leafen's own text upkeep — an imported person's mapping, a mention's
+	// repair — is a version of its own, Leafen's, and no line in the
+	// workspace's updates, as its upkeep of a page's graph is
+	// (contentGraphMutationHooks.LeafenOwn).
+	if actorID == leafenSystemAuthorID {
+		payload, err := json.Marshal(pageHistoryEventEnvelope{Format: 1, Update: change, TextDeltas: pageHistoryTextDeltas(changes)})
+		if err != nil {
+			return err
+		}
+		_, err = recordPageHistoryEvent(app, pageID, actorID, pageHistoryEventCollaboration, payload, true)
+		return err
 	}
 	return recordPageHistoryCollaborationUpdate(app, pageID, actorID, change, changes)
 }

@@ -68,7 +68,7 @@ func graphContentTextSpanReason(span graphTextSpan) string {
 		return "has commentId, which it doesn't keep"
 	case span.DateReminder != "" && (span.Mention != "date" || !validDateMentionReminder(span.Date, span.DateReminder)):
 		return "has a dateReminder, which goes with a date mention's date"
-	case span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != "":
+	case span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != "" || span.SuggestionAlso != "":
 		return "has a suggestion, which only a block's own text keeps"
 	case span.DateFormat != "" && (span.Mention != "date" || !validDateMentionFormat(span.DateFormat)),
 		span.DateTimeFormat != "" && (span.Mention != "date" || !validDateMentionTimeFormat(span.DateTimeFormat)):

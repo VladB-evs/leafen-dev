@@ -104,6 +104,22 @@
   "auditInstanceUserSessionRevoke": "המשתמש התנתק ממכשיר אחד",
   "auditLoginAttempt": "ניסיון התחברות",
   "auditSettingsUpdate": "שינוי הגדרות",
+  "auditSwitcherListsUpdate": "הפעלה או כיבוי של רשימות חשבונות בשרתים אחרים",
+  "auditStandbyTakeover": "שרת המשנה הפך לשרת הראשי",
+  "auditAdministratorAgentConnection": "סוכן התחבר עם הרשאות של מנהל/ת מערכת",
+  "auditAdministratorChange": "שינוי שרת",
+  "auditChangeOutsideAccess": "שינוי גישה מבחוץ",
+  "auditChangeApps": "שינוי במדיניות אפליקציה או באפליקציה",
+  "auditChangeReplication": "שינוי בשכפול רציף",
+  "auditChangeStandbyCode": "יצירת קוד חיבור לשרת משנה",
+  "auditChangeStandbyPaired": "הוספת שרת משנה",
+  "auditChangeStandbyUnpaired": "הסרת שרת משנה",
+  "auditChangeStandbyAuto": "שינוי במעבר אוטומטי",
+  "auditChangeStandbyTakeoverByHand": "שרת המשנה הוגדר כראשי באופן ידני",
+  "auditChangeBackupRun": "הרצת גיבוי באופן ידני",
+  "auditChangeBackupProtection": "שינוי בהגנת גיבויים",
+  "auditChangeRestore": "שוחזר מגיבוי",
+  "auditChangeWorkspaceContent": "תוכן סביבת העבודה שונה על ידי מנהל/ת מערכת",
   "auditSignupPolicyRef": "מדיניות הרשמה {{policy}}",
   "changePassphrase": "שינוי ביטוי הסיסמה",
   "changePasswordButton": "שינוי הסיסמה",
@@ -180,6 +196,7 @@
   "errLoadAuditLog": "לא ניתן היה לטעון את יומן הביקורת",
   "errLoadMembers": "לא ניתן לטעון את החברים",
   "errLoadOrganization": "לא ניתן לטעון את הארגון",
+  "errChangeOrganization": "לא ניתן היה לשנות את הגדרות הארגון",
   "errLoadStorageReport": "לא ניתן לטעון את דוח האחסון",
   "errLoadWorkspaces": "לא ניתן לטעון את סביבות העבודה",
   "errRevokeMcpConnection": "לא ניתן לבטל את חיבור ה-MCP",
@@ -229,7 +246,7 @@
   "manageRecoveryTitle": "ניהול קודי שחזור",
   "manualKeyLabel": "מפתח להזנה ידנית",
   "manualTokenCreated": "המפתח נוצר. אפשר לראות אותו שוב בכלים למפתחים ← אסימוני MCP.",
-  "manualTokensDesc": "מפתחות ידניים, שכל אחד מהם אסימון MCP: לתוכנה ללא OAuth, או להגבלת סוכן לסביבת עבודה אחת ולכלים ולעמודים שנבחרו בדף שלו.",
+  "manualTokensDesc": "מפתחות שנוצרים ידנית, כל אחד אסימון MCP: לתוכנה בלי OAuth, או כדי להגביל סוכן לסביבת עבודה אחת ולכלים ולעמודים שנבחרו בעמוד שלו. מפתח שיצרתם מופיע ב“סוכנים מחוברים” למעלה; “פתיחת העמוד שלו” בתפריט ה“…” שלו מוביל לשם.",
   "manualTokensTitle": "מפתחות שיצרתם",
   "mcpServerUrlDesc": "יש להוסיף את הכתובת הזו ללקוחות MCP כמו ChatGPT, Claude ו-Cursor. לקוח שפותח בעצמו את הכניסה התקנית (OAuth) יבקש בדפדפן התחברות ל-Leafen ואת הסכמתכם.",
   "mcpServerUrlTitle": "כתובת URL של שרת MCP",
@@ -310,6 +327,11 @@
   "orgSecurityAdminRequired": "רק הבעלים של הארגון או מנהל/ת IT יכולים לשנות הגדרות אלה.",
   "orgUsageTitle": "שימוש בארגון",
   "organizationAdminTitle": "ניהול הארגון",
+  "organizationNameField": "שם הארגון",
+  "organizationNameHint": "השם שאנשי הארגון, האפליקציות שלו ויומן הביקורת שלו מציגים. בתחילה הוא שם הבעלים.",
+  "organizationNameOwnerOnly": "רק הבעלים של הארגון משנה את שמו.",
+  "organizationNameLeave": "לשמור את שם הארגון שהקלדתם?",
+  "organizationYourRole": "התפקיד שלכם",
   "organizationFallback": "ארגון",
   "ownerTransferFailed": "לא ניתן היה להעביר את הבעלות על סביבת העבודה",
   "passphraseChangedNotice": "ביטוי הסיסמה של הנעילה המקומית שונה",
@@ -367,6 +389,9 @@
   "searchPeoplePlaceholder": "יש להקליד כדי לחפש...",
   "searchWorkspacesPlaceholder": "חיפוש סביבות עבודה",
   "serverAuditTitle": "יומן ביקורת של השרת",
+  "serverAuditOrganizationPointer": "שינויים בחברי סביבת העבודה ובבעלות נמצאים ביומן הביקורת של הארגון",
+  "serverAuditOrganizationReaders": "בעל הארגון ומנהלי התאימות שלו קוראים אותו, ובעלי סביבת עבודה קוראים שם את הרשומות של סביבת העבודה שלהם.",
+  "serverAuditOrganizationOpen": "פתיחת יומן הביקורת של הארגון",
   "serverWorkspacesTitle": "סביבות העבודה בשרת",
   "serverWorkspacesSubtitle": "כל סביבות העבודה בשרת הזה.",
   "setupInProgress": "ההגדרה בתהליך",
@@ -463,7 +488,7 @@
   "enterpriseContentMode": "בדיקת מונחים רגישים",
   "enterpriseBlock": "חסימת שמירה במקרה של התאמה",
   "enterpriseSensitiveTerms": "מונחים רגישים",
-  "enterpriseSensitiveTermsHelp": "אחד בכל שורה",
+  "enterpriseSensitiveTermsHelp": "אחד בכל שורה. כל מונח נמצא כפי שנכתב, ללא תלות באותיות גדולות או קטנות; תבניות כגון ביטויים רגילים אינן נקראות.",
   "enterprise_blockPublicSharing": "חסימת שיתוף ציבורי באינטרנט",
   "enterprise_blockExternalSharing": "חסימת שיתוף חיצוני",
   "enterprise_blockFileDownloads": "חסימת הורדות קבצים",
@@ -486,6 +511,8 @@
   "enterpriseDiscoveryExported_one": "יוצא {{count}} פריט גילוי",
   "enterpriseDiscoveryExported_two": "יוצאו {{count}} פריטי גילוי",
   "enterpriseDiscoveryExported_other": "יוצאו {{count}} פריטי גילוי",
+  "enterpriseDiscoveryVersions": "הנוסח הקודם של כל דף מהיסטוריית הגרסאות שלו נכלל, עם מתי ועל ידי מי.",
+  "enterpriseDiscoveryEmpty": "שום דבר לא תאם לחיפוש, ולכן לא נשמר קובץ.",
   "enterpriseLegalTitle": "החזקות מידע לצורך משפטי",
   "enterpriseHoldStatusReleased": "הוסר",
   "enterpriseHoldScopeOtherWorkspace": "סביבת עבודה",
@@ -504,6 +531,7 @@
   "enterprisePages": "דפים שנבחרו",
   "enterpriseScopeSearch": "חיפוש לפי שם",
   "enterpriseScopeNone": "אין תוצאות",
+  "enterpriseScopePagesElsewhere": "הדפים של הארגון הזה מוצגים כאן כשאחת מסביבות העבודה שלו פתוחה.",
   "enterpriseScopePeopleLoadFailed": "לא ניתן היה לטעון את האנשים",
   "enterpriseScopeRemove": "הסרת {{name}}",
   "enterpriseCreateHold": "יצירת מגבלה משפטית",
@@ -608,9 +636,16 @@
     "outHelp": "בשרת המקבל, יש ליצור סביבת עבודה חדשה ולהתחיל אותה באפשרות “העברה משרת אחר” כדי לקבל קוד, ואז להדביק אותו כאן. השרת צריך להיות בגרסה הזו או חדשה יותר.",
     "codeLabel": "קוד מהשרת השני",
     "check": "בדיקת הקוד",
-    "pairsHelp": "יש להתאים כל אדם כאן לחשבון ב-{{address}}. הכתיבה והתגובות שלו יעברו לאחר מכן לחשבון הזה. מי שלא הותאם נשאר כשם בלבד, ואפשר להתאים אותו מאוחר יותר בהגדרות ← אנשים ← אנשים מיובאים.",
+    "pairsHelp": "יש להתאים לכל אדם כאן חשבון ב-{{address}}. כך הכתיבה, התגובות והדפים הפרטיים שלו עוברים לחשבון הזה. מי שלא הותאם נשאר כשם בלבד, ואפשר להתאים אותו מאוחר יותר בהגדרות ← אנשים ← אנשים מיובאים.",
     "notPaired": "לא הותאם",
-    "stays": "מרגע תחילת ההעברה אף אחד לא יכול לשנות כאן את סביבת העבודה הזו. דפים שרק אדם אחר יכול לקרוא נשארים כאן.",
+    "stays": "מרגע תחילת ההעברה איש לא יכול לשנות את סביבת העבודה הזו כאן.",
+    "goPages_one": "{{pages}} דף פרטי שאין לכם אפשרות לפתוח עובר לחשבון של האדם שלו בשרת החדש: {{people}}.",
+    "goPages_two": "{{pages}} דפים פרטיים שאין לכם אפשרות לפתוח עוברים לחשבונות של האנשים שלהם בשרת החדש: {{people}}.",
+    "goPages_other": "{{pages}} דפים פרטיים שאין לכם אפשרות לפתוח עוברים לחשבונות של האנשים שלהם בשרת החדש: {{people}}.",
+    "staysPages_one": "{{pages}} דף פרטי של מי שלא הותאם נשאר כאן, ואפשר עדיין לפתוח אותו שם: {{people}}.",
+    "staysPages_two": "{{pages}} דפים פרטיים של אנשים שלא הותאמו נשארים כאן, ואפשר עדיין לפתוח אותם שם: {{people}}.",
+    "staysPages_other": "{{pages}} דפים פרטיים של אנשים שלא הותאמו נשארים כאן, ואפשר עדיין לפתוח אותם שם: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "העברת סביבת העבודה",
     "cancel": "ביטול",
     "failed": "ההעברה נעצרה, וסביבת העבודה מקבלת שוב שינויים כמו קודם. כדי לנסות שוב, יש להדביק שוב את אותו קוד. אם הוא לא מתקבל, יש ליצור קוד חדש בשרת השני.",
@@ -621,7 +656,7 @@
       "bring-in": "מתבצע ייבוא ב-{{address}}…"
     },
     "moved": "סביבת העבודה הזו הועברה אל {{address}}. היא כבר לא מקבלת כאן שינויים.",
-    "pagesLeft": "דפים שרק אנשים אחרים יכולים לקרוא לא הועברו ונשארים כאן.",
+    "pagesLeft": "דפים פרטיים של אנשים שלא הותאמו לא הועברו ונשארו כאן.",
     "notCarried": "אנשים שהותאמו לחשבון שם שומרים על החברות והשיתופים שלהם בדפים. האחרים מופיעים שם כדי להזמין אותם, וקישורים ציבוריים ואתרים מגיעים כבויים, וניתן להפעיל אותם שוב בכתובת החדשה.",
     "movedPeopleTitle_one": "{{count}} אדם לא הותאם לחשבון כאן",
     "movedPeopleTitle_two": "{{count}} אנשים לא הותאמו לחשבון כאן",
@@ -766,7 +801,7 @@
   "connectionsEmpty": "עדיין אין חיבורים",
   "connectionAddedBy": "נוסף על ידי {{name}} ב-{{date}}",
   "connectionUnknownPerson": "לא ידוע",
-  "connectionAllPages": "כל הדפים",
+  "connectionNoPages": "אין גישה לדפים",
   "connectionSomePages_one": "{{count}} דף",
   "connectionSomePages_two": "{{count}} דפים",
   "connectionSomePages_other": "{{count}} דפים",
@@ -1105,8 +1140,8 @@
   "passkeyNear": "אפשר להוסיף עוד מפתח גישה אחד (עד {{limit}}).",
   "passkeyUnavailable": "מפתחות גישה פועלים רק בכתובת https.",
   "passkeyUnavailableNoAddress": "לשרת הזה אין עדיין כתובת משלו, ולכן הוא לא יכול לאחסן מפתחות גישה. הם יעבדו לאחר שתהיה לו כתובת קבועה.",
-  "passkeyUnavailableTemporaryAddress": "הכתובת הזו משתנה בכל פעם ש-Leafen מופעל מחדש, ולכן אי אפשר לאחסן כאן מפתחות גישה. הם יעבדו לאחר שלשרת תהיה כתובת קבועה.",
-  "passkeyUnavailableIPAddress": "הכתובת של השרת הזה היא מספר כמו 127.0.0.1, וכתובת כזו לא יכולה לאחסן מפתחות גישה. הם יעבדו בכתובת בעלת שם: localhost או כתובת https.",
+  "passkeyUnavailableTemporaryAddress": "הכתובת הציבורית של השרת הזה היא כתובת זמנית שמשתנה בכל הפעלה מחדש של Leafen, ולכן אי אפשר לשמור בה מפתחות גישה. הם יעבדו לאחר שתהיה לשרת כתובת קבועה.",
+  "passkeyUnavailableIPAddress": "הכתובת הציבורית של השרת הזה היא מספר כמו 127.0.0.1, ואי אפשר לשמור בה מפתחות גישה. הם יעבדו לאחר שהכתובת הציבורית שלו תהיה כתובת עם שם: localhost או כתובת https.",
   "passkeySSO": "הארגון שלכם דורש SSO. יש להתחבר באמצעות SSO.",
   "passkeyDeviceUnsupported": "יש לפתוח את הכתובת הציבורית המאובטחת של השרת בדפדפן שתומך במפתחות גישה.",
   "continueWithPasskey": "המשך באמצעות מפתח גישה",
@@ -1158,6 +1193,12 @@
   "sharingSecuritySaveFailed": "לא ניתן היה לשמור את הגדרות האבטחה של השיתוף",
   "auditConnectionRequest": "שינוי דרך {{connection}}",
   "auditKeyRequest": "שינוי דרך מפתח",
+  "auditThrough": "{{person}} דרך {{connection}}",
+  "auditFormAudience": {
+    "none": "סגור",
+    "workspace": "חברי סביבת העבודה עם הקישור",
+    "web": "כל מי שיש לו קישור"
+  },
   "auditCallTarget": {
     "page": "דף",
     "block": "בלוק",
@@ -1464,6 +1505,7 @@
   "cancelInvitation": "ביטול ההזמנה",
   "invitationCancelFailed": "לא ניתן היה לבטל את ההזמנה",
   "auditUnknownPerson": "אדם לא ידוע",
+  "auditShareEveryone": "כל החברים ב-{{workspace}}",
   "auditRoles": {
     "view": "הרשאת צפייה",
     "comment": "הרשאה להגיב",
@@ -1497,6 +1539,7 @@
       "saml_signin": "חשבון החברה",
       "passkey_signin": "מפתח גישה",
       "device_code": "קוד התחברות",
+      "agent_sign_in": "אושר על ידי סוכן",
       "invitation_join": "הצטרפות בהזמנה",
       "setup": "הגדרת השרת",
       "other": "דרך אחרת"
@@ -1511,7 +1554,8 @@
     },
     "reason": "סיבה: {{reason}}",
     "masked": "משהו שאין לכם גישה אליו",
-    "by": "על ידי {{name}}"
+    "by": "על ידי {{name}}",
+    "administratorCodeAsked": "עמוד התחברות ברשת של השרת ביקש את הקוד החד-פעמי של מנהל/ת המערכת"
   },
   "signInHistory": {
     "title": "היסטוריית התחברות",
@@ -1533,6 +1577,7 @@
   "auditExportFailedRange": "טווח הייצוא אינו תקין. יש לבדוק את התאריכים והמסננים ולייצא שוב.",
   "auditExportNotSaved": "לא ניתן היה לשמור את קובץ יומן הביקורת במכשיר הזה. יש לייצא אותו שוב.",
   "auditLoadFailed": "לא ניתן היה לטעון את יומן הביקורת",
+  "auditWorkspaceScope": "רק הרשומות של סביבת העבודה הזו. בעל הארגון ומנהלי התאימות שלו קוראים את שאר יומן הביקורת של הארגון.",
   "auditLoading": "טוען…",
   "auditMore": "עוד",
   "auditScopedView": "אנשים עם גישה מלאה למרחב צוות או לדף יכולים לראות, בהיסטוריה של מישהו, מה אותו אדם עשה שם.",
@@ -1581,7 +1626,8 @@
       "member_role": "תפקיד החבר/ה עודכן",
       "owner_transfer": "הבעלות הועברה",
       "admin_role_add": "תפקיד מנהל/ת מערכת הוקצה",
-      "admin_role_remove": "תפקיד מנהל/ת מערכת הוסר"
+      "admin_role_remove": "תפקיד מנהל/ת מערכת הוסר",
+      "rename": "שם הארגון שונה"
     },
     "organization": {
       "guest_mfa": {
@@ -1687,7 +1733,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "הבעלות על סביבת העבודה הועברה"
+      "transfer": "הבעלות על סביבת העבודה הועברה",
+      "add": "נוסף בעל סביבת עבודה",
+      "remove": "בעל סביבת עבודה הפך לחבר"
     },
     "workspace_guest": {
       "remove": "האורח/ת הוסר/ה"
@@ -1867,7 +1915,11 @@
         "record": "העבודה בצ'אט עם הסוכן תועדה"
       },
       "command": "הסוכן הריץ פקודה",
-      "approval": "נענה אישור של סוכן"
+      "approval": "נענה אישור של סוכן",
+      "connection": {
+        "request_allowed": "חיבור הסוכן הותר",
+        "request_declined": "חיבור הסוכן נדחה"
+      }
     },
     "database": {
       "page_rule": {
@@ -1877,6 +1929,9 @@
       },
       "property": {
         "access_changed": "הגישה למאפיין שונתה"
+      },
+      "form": {
+        "audience_changed": "הגישה לטופס שונתה"
       }
     },
     "agent_policy": {
@@ -1978,8 +2033,14 @@
   "nameInviteDaysLeft_other": "נותרו {{count}} ימים",
   "nameInviteFailed": "לא ניתן היה לעבד את ההזמנה לפי שם",
   "signInPolicyTitle": "התחברות",
-  "signInPolicyDescription": "חברים מתחברים באמצעות המכשירים הרשומים שלהם ומוסיפים מכשירים נוספים באמצעות קוד QR או קוד. אם דורשים סיסמה ואימות דו-שלבי במקום זאת, מכשירים שנוספו באמצעות קוד ינותקו; הבעלים והאורחים לא יושפעו. כדי להשתמש בכניסה יחידה (SSO) בלבד, יש לדרוש אותה תחת SAML SSO.",
+  "signInPolicyDescription": "החברים מתחברים לחשבון באמצעות המכשירים הרשומים שלהם ומוסיפים מכשירים נוספים באמצעות קוד QR או קוד. אם דורשים במקום זאת סיסמה ואימות דו-שלבי, אף אחד לא יינתק מהחשבון: חבר/ה במכשיר שנוסף באמצעות קוד, או ללא אימות דו-שלבי, מגדיר/ה את מה שחסר לפני שממשיכים. הבעלים והאורחים לא מושפעים. אם רוצים כניסה יחידה (SSO) בלבד, יש לדרוש אותה תחת SAML SSO.",
   "signInPolicyPasswordTwoStep": "דרישת סיסמה ואימות דו-שלבי",
+  "signInPolicyMembersAhead_one": "כשהאפשרות מופעלת, {{count}} חבר/ה מגדיר/ה סיסמה או אימות דו-שלבי בפעם הבאה שישתמשו ב-Leafen.",
+  "signInPolicyMembersAhead_two": "כשהאפשרות מופעלת, {{count}} חברים מגדירים סיסמה או אימות דו-שלבי בפעם הבאה שישתמשו ב-Leafen.",
+  "signInPolicyMembersAhead_other": "כשהאפשרות מופעלת, {{count}} חברים מגדירים סיסמה או אימות דו-שלבי בפעם הבאה שישתמשו ב-Leafen.",
+  "signInPolicyMembersToSetUp_one": "{{count}} חבר/ה עדיין צריך/ה להגדיר סיסמה או אימות דו-שלבי בפעם הבאה שישתמשו ב-Leafen.",
+  "signInPolicyMembersToSetUp_two": "{{count}} חברים עדיין צריכים להגדיר סיסמה או אימות דו-שלבי בפעם הבאה שישתמשו ב-Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} חברים עדיין צריכים להגדיר סיסמה או אימות דו-שלבי בפעם הבאה שישתמשו ב-Leafen.",
   "signInPolicyFailed": "לא ניתן היה לעבד את הגדרת ההתחברות",
   "agents": {
     "meta": "אפשר לחבר סוכני AI כמו Claude Code ו-Codex אל Leafen, כדי שיוכלו לקרוא כאן את העבודה שלכם ולשמור את מה שחשוב.",
@@ -2023,7 +2084,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (מעבר לרשת Docker; הכתובת האמיתית מוסתרת)",
       "placeUnknown": "כתובת לא ידועה",
-      "effect": "הוא פועל בשמכם ויכול לעשות כל מה שאתם יכולים לעשות ב-Leafen, בכל סביבות העבודה שלכם. החיבור נמשך עד שתנתקו אותו ב'{{screen}}' של Leafen.",
+      "effect": "הוא פועל בשמכם, ויכול לעשות כל מה שאתם יכולים לעשות ב-Leafen, בכל סביבות העבודה שלכם. הוא נשאר מחובר עד {{date}}, אלא אם תנתקו אותו קודם ב\"{{screen}}\" של Leafen.",
       "own": "אשרו רק אם אתם בעצמכם התחלתם את החיבור הזה במחשב האחר שלכם."
     },
     "connectorHint": "יש להוסיף מחבר עם הכתובת הזו ב-Claude (התאמה אישית ← מחברים ← הוספה ← הוספת מחבר מותאם אישית) או ב-ChatGPT (תוספים ← + ← הוספת שרת MCP מותאם אישית), ואז להתחבר ל-Leafen כשתתבקשו.",
@@ -2037,7 +2098,7 @@
     "copyText": "העתקת טקסט",
     "pasteHint": "יש להעתיק את הטקסט ולהדביק אותו בסוכן כמו Claude Code או Codex, והוא יתחבר בעצמו.",
     "keyLine": "המפתח שהסוכן מקבל: ההרשאות שלי · עד {{date}} (מחברים של אפליקציות צ'אט מתחדשים מעצמם כל עוד הם בשימוש)",
-    "narrowLineGuest": "כאורח/ת כאן, הסוכן שלכם מגיע רק לדפים ששותפו אתכם, ועושה בהם מה שמותר לכם. כדי לנתק אותו, בקשו ממנו להתנתק.",
+    "narrowLineGuest": "בהיותכם אורחים כאן, הסוכן שלכם מגיע רק לדפים ששותפו איתכם, ועושה שם רק את מה שמותר לכם. בהגדרות ← תכונות ← סוכנים הוא מופיע תחת \"סוכנים מחוברים\", ושם אפשר לנתק אותו.",
     "narrowLine": "כברירת מחדל סוכן מגיע לכל מה שאתם מגיעים אליו. כדי לתת לו פחות, צרו במקומו אסימון MCP (הגדרות ← תכונות ← סוכנים ← כתובת MCP ומפתחות ← יצירת מפתח): סביבת עבודה אחת, עם הדפים והכלים שתבחרו בדף של האסימון.",
     "workspacesLegend": "סביבות עבודה לחיבור",
     "defaultWorkspaceLine": "סביבת עבודה ברירת מחדל: המקום שבו הסוכן עובד כשהוא לא מציין סביבת עבודה",
@@ -2084,7 +2145,9 @@
     "capacityFull_two": "הגעתם למגבלת חיבורי הסוכנים ({{count}} חיבורים בכל סביבות העבודה). יש לנתק חיבור שאין בו עוד שימוש לפני חיבור חדש.",
     "capacityFull_other": "הגעתם למגבלת חיבורי הסוכנים ({{count}} חיבורים בכל סביבות העבודה). יש לנתק חיבור שאין בו עוד שימוש לפני חיבור חדש.",
     "move": "מעבר לשרת חדש: יש לגבות, לשחזר בשרת החדש ואז לחבר מחדש את הסוכנים כאן.",
-    "advanced": "כתובת MCP ומפתחות"
+    "advanced": "כתובת MCP ומפתחות",
+    "openPage": "פתיחת הדף שלו",
+    "openPageNewKey": "אפשר לשנות את שם המפתח, לבחור את הכלים שבהם הוא משתמש ואת הדפים שהוא מגיע אליהם, ולצפות במפתח שוב מאוחר יותר."
   },
   "accountSubtitle": "ניהול הפרופיל, פרטי ההתחברות והמכשירים שלכם",
   "generalSubtitle": "ניהול שם סביבת העבודה, הדומיינים ועוד",
@@ -2163,6 +2226,7 @@
   "addDeviceExpires_other": "תקף לשימוש חד-פעמי, למשך {{count}} דקות נוספות. קוד חדש יופיע לפני שהוא יפוג. \"סיום\" מבטל את הקוד הזה.",
   "addDeviceQRAlt": "קוד QR להתחברות במכשיר אחר",
   "addDeviceRetrying": "לא ניתן היה ליצור קוד. הוא יופיע כאן מעצמו ברגע שהשרת יענה.",
+  "addDeviceAddressGone": "הכתובת הזו כבר לא מגיעה ל-Leafen, ולכן לא ניתן ליצור כאן קוד. יש להזין את הכתובת החדשה שמנהל/ת מערכת נותן/ת לכם ברצועה שלמעלה: המכשיר הזה ממשיך שם מחובר ומייצר שם את הקוד.",
   "addDeviceJoined": "המכשיר החדש מחובר. התנתקות מהמכשיר הזה לא מנתקת את המכשיר החדש. כדי לנתק אותו, יש לבחור ב'התנתקות' לצידו בהגדרות ← חשבון ← מכשירים.",
   "openInBrowser": "פתיחה בדפדפן",
   "openInBrowserDesc": "פותח את Leafen של המחשב הזה בדפדפן שלכם כאן, כשהוא מחובר לחשבון הזה כמכשיר חדש.",
@@ -2366,11 +2430,9 @@
   "guestLeaveDetail": "כל דף בסביבת העבודה הזו שמשותף אתכם יפסיק להיות משותף אתכם.",
   "memberLeaveManaged": "הארגון שלכם מנהל מי נמצא בסביבת העבודה הזו. יש לבקש ממנהל/ת מערכת להסיר אתכם.",
   "memberLeaveAction": "הסרה",
-  "memberOwnerStays": "לסביבת עבודה יש בעלים אחד, ולכן אי אפשר לוותר על הבעלות או לעזוב בינתיים.",
-  "memberOwnerStaysDetail": "קודם יש להפוך חבר/ה אחר/ת לבעלים. אתם תהפכו לחברים.",
+  "memberOwnerStays": "אתם הבעלים היחידים של סביבת העבודה, ולכן עדיין לא תוכלו לוותר על התפקיד או לעזוב.",
+  "memberOwnerStaysDetail": "תחילה יש להפוך חבר/ה אחר/ת לבעלים, ואז תוכלו להפוך לחבר/ה או לעזוב.",
   "memberOwnerStaysOk": "אישור",
-  "memberOwnerConfirm": "להפוך את {{name}} לבעלים של סביבת העבודה?",
-  "memberOwnerConfirmDetail": "לסביבת עבודה יש בעלים אחד, ולכן תהפכו לחברים.",
   "memberRemoveConfirm": "להסיר את {{name}} מחברי סביבת העבודה הזו?",
   "memberRemoveConfirmDetail": "הגישה שלהם לדפים של סביבת העבודה תיפסק. דפים ששותפו איתם ישירות יישארו משותפים, כאורחים.",
   "tokenRevokeConfirm": "לבטל את האסימון {{name}}?",
@@ -2549,6 +2611,7 @@
       "revokeNow": "ביטול עכשיו",
       "revokeNowNote": "הרענון מפסיק את אסימון ה-API הנוכחי מיד. כל בקשת API של החיבור הזה תידחה עד שישתמשו באסימון החדש.",
       "tokenOnce": "אי אפשר להציג שוב את האסימון הזה. יש לרענן אותו כדי לקבל אסימון.",
+      "tokenExpires": "מסתיים ב-{{date}}, מכיוון שהארגון של סביבת העבודה הזו קובע תוקף מרבי למפתחות. יש לרענן אותו אז כדי לקבל תוקף נוסף.",
       "capabilities": "יכולות",
       "capabilitiesDescription": "קביעת הפעולות שמותר לבקשה שנשלחת עם אסימון ה-API של החיבור הזה לבצע",
       "contentGroup": "יכולות תוכן",
@@ -2617,7 +2680,9 @@
         "subscribed": "אירועים עם מינוי פעיל",
         "subscribedNote": "אירועים מהסוגים האלה נשלחים לכתובת ה-URL של ה-Webhook.",
         "events": "יש לבחור את האירועים שברצונכם להאזין להם",
-        "allEvents": "אירועים ({{count}})",
+        "allEvents_one": "אירוע ({{count}})",
+        "allEvents_two": "אירועים ({{count}})",
+        "allEvents_other": "אירועים ({{count}})",
         "groupCount_one": "{{count}} אירוע",
         "groupCount_two": "{{count}} אירועים",
         "groupCount_other": "{{count}} אירועים",
@@ -2933,7 +2998,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} נוספו",
   "enterpriseSensitiveTermsNone": "לא נוספו מונחים",
   "enterpriseSensitiveTermsEdit": "עריכת מונחים רגישים",
-  "enterprise_blockPublicSharingDescription": "אי אפשר לפרסם דפים באינטרנט.",
+  "enterpriseSensitiveTermsView": "הצגת תנאים רגישים",
+  "enterprise_blockPublicSharingDescription": "לא ניתן לפרסם דפים וטפסים באינטרנט, וכל מה שכבר פורסם יורד מהאוויר.",
   "enterprise_blockExternalSharingDescription": "אי אפשר לשתף דפים עם אנשים מחוץ לארגון.",
   "enterprise_blockFileDownloadsDescription": "אי אפשר להוריד קבצים שבדפים.",
   "enterprise_blockExportsDescription": "אי אפשר לייצא דפים וסביבות עבודה.",
@@ -2971,6 +3037,7 @@
   "removeOwnsWorkspace": "יש להעביר קודם את הבעלות על סביבת העבודה שבבעלותם.",
   "organizationGroupsRow": "קבוצות הארגון",
   "organizationGroupsDescription": "מקבץ אנשים בכל הארגון. קבוצות שספק זהות שולח דרך SCIM מוצגות כאן גם הן.",
+  "organizationGroupsSharing": "דפים משותפים עם הקבוצות של סביבת העבודה עצמה (הגדרות ← אנשים ← קבוצות), ולא עם אלו.",
   "organizationGroupScim": "ספק זהות מנהל את הקבוצה הזו דרך SCIM. את שמה וחבריה יש לשנות שם.",
   "adminRoleColumn": "תפקיד",
   "adminRoleHoldersColumn": "בעלי התפקיד",
@@ -3002,6 +3069,8 @@
   "enterpriseLinkedNewAccountsHere": "הוספת חשבונות חדשים לכאן",
   "enterpriseLinkedNewAccountsGone": "סביבת העבודה שאליה מצטרפים חשבונות חדשים נמחקה. אנשים שמתחברים בפעם הראשונה לא יכולים להיכנס לסביבת עבודה עד שהם מוזמנים. יש לבחור בטבלה שלמטה לאן מצטרפים חשבונות חדשים.",
   "organizationSubtitle": "ניהול החברים, הקבוצות, תפקידי המנהלים ושמירת הנתונים של הארגון",
+  "organizationWorkspaceAuditSubtitle": "ראו ביומן הביקורת של סביבת העבודה מי עשה מה",
+  "organizationMembersSearchDescription": "צפייה באנשי הארגון ובתפקידים שלהם, והשבתתם או הסרתם ממנו",
   "auditSettingOn": "מופעל",
   "auditSettingOff": "כבוי",
   "auditSettingChanged": "שונה",

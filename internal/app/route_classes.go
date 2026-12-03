@@ -113,10 +113,12 @@ func admitRouteClass(event *core.RequestEvent) error {
 	case routeAdministrator:
 		// It answers as the administration's own handlers do, and they still
 		// check after it.
-		if _, ok := administratorOfRequest(event); !ok {
+		administrator, ok := administratorOfRequest(event)
+		if !ok {
 			return nil
 		}
-		return event.Next()
+		// A change goes in the server audit log (server_audit_administrator_changes.go).
+		return auditAdministratorChange(event, administrator, method, path)
 	}
 	// No class: no route, as a release build named it when it started.
 	return apiError(event, http.StatusNotFound, errorCodeAPIRouteNotFound, "This server has no such API.")

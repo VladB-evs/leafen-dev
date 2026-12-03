@@ -11,12 +11,27 @@ import { SettingsSectionTitle } from "@/components/settings/SettingsSectionTitle
 import { displayDateTime } from "@/lib/displayDate";
 import { AppSelect } from "@/components/AppSelect";
 import { EmptyLineReadFailed } from "@/components/settings/SettingsRowNotice";
+import { requestAuditLogFocus } from "@/components/settings/WorkspaceOrganizationAudit";
+import { SettingRow } from "./AdministratorSettingRows";
 
 /**
  * The server audit log: administrator actions on accounts, server setting
  * changes and sign-in attempts, newest first, a window at a time.
+ *
+ * Its head says where a workspace's members and owners changing are kept:
+ * the organization's audit log, which has the same name, so a server
+ * administrator looked for them here and took them for missing. Each fact
+ * stays in one log; the line opens the other when the person reads it
+ * (`onOpenOrganizationAudit`), or says who does.
  */
-export function AdministratorAuditLog({ session }: { session: Session }) {
+export function AdministratorAuditLog({ session, onOpenOrganizationAudit }: {
+  session: Session;
+  /**
+   * Opens the organization's audit log, for one who reads it there; null
+   * while whether they do is still read, when the line stands alone.
+   */
+  onOpenOrganizationAudit?: (() => void) | null;
+}) {
   const { t } = useTranslation("workspaceSettingsDialog");
   const [kind, setKind] = useState<AdministratorAuditKind | "">("");
   const [events, setEvents] = useState<AdministratorAuditEvent[]>([]);
@@ -63,6 +78,17 @@ export function AdministratorAuditLog({ session }: { session: Session }) {
   return (
     <section className={styles.section} aria-labelledby="administrator-audit-title">
       <SettingsSectionTitle id="administrator-audit-title" className={styles.sectionTitle} restates>{t("serverAuditTitle")}</SettingsSectionTitle>
+      {/* A line over the log, as a group's lead stands over its rows. */}
+      <div className={`${styles.settingRows} ${styles.lead}`}>
+        <SettingRow title={t("serverAuditOrganizationPointer")}
+          description={onOpenOrganizationAudit === undefined ? t("serverAuditOrganizationReaders") : undefined}
+          data-server-audit-organization-pointer={onOpenOrganizationAudit ? "open" : onOpenOrganizationAudit === null ? "reading" : "readers"}>
+          {onOpenOrganizationAudit ? (
+            <button type="button" className={styles.secondaryButton}
+              onClick={() => { requestAuditLogFocus(); onOpenOrganizationAudit(); }}>{t("serverAuditOrganizationOpen")}</button>
+          ) : <span />}
+        </SettingRow>
+      </div>
       {/* The filter and the log's own refresh in one row (2026-11-05: the refresh alone in an empty head). */}
       <div className={`${auditStyles.auditTools} ${styles.listTools}`}>
         <AppSelect value={kind} aria-label={t("ariaFilterServerAudit")} onChange={(event) => setKind(event.target.value as AdministratorAuditKind | "")}>

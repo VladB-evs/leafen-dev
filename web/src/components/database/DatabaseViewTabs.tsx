@@ -16,7 +16,7 @@ import { useTabList } from "react-aria";
 import { Item, useTabListState } from "react-stately";
 import type { GraphView, GraphViewType } from "@/contentGraph";
 import {
-  ArrowUpRightIcon, ChevronDown, Copy, DataPathIcon, DotsHorizontal, EyeIcon, EyeSlashIcon, FileText, LinkIcon, MenuIcon,
+  ArrowUpRightIcon, ChevronDown, Copy, DataPathIcon, EyeIcon, EyeSlashIcon, FileText, LinkIcon, MenuIcon,
   PageLayoutIcon, PaintBrushIcon, Pencil, Plus, SlidersIcon, SmileIcon, Trash
 } from "@/icons/leafen";
 import { requestPageLayoutBuilder } from "@/lib/databasePageLayout";
@@ -35,6 +35,7 @@ import { NOTION_2023_VIEW_TYPES, ViewTabGlyph, viewDisplayName, viewOwnName } fr
 import { DatabaseAddViewChoices, DatabaseViewActionChoices, DatabaseViewActionsBeside, DatabaseViewAddBeside, DatabaseViewTabDisplayChoices, type DatabaseViewAction } from "./DatabaseTabMenus";
 import { useViewTabDisplay } from "./databaseViewTabDisplay";
 import { DatabaseViewList, type ViewListLead } from "./DatabaseViewList";
+import { DatabaseTitleTools } from "./DatabaseTitleTools";
 import { WIKI_ADD_VIEW_TYPES, type WikiViews } from "./wikiViewsContext";
 import { WIKI_HOME_VIEW_ID } from "@/lib/wikiHome";
 import { PhoneViewMenus } from "./DatabaseViewPhoneSheets";
@@ -401,7 +402,7 @@ export function DatabaseViewTabs({
         act: () => { setMenu(null); addToSidebar(view); } }] : []),
       ...(opens ? [{ id: "fullPage", label: linked ? labels.openSourceDatabase : labels.openAsFullPage, icon: <ArrowUpRightIcon size="regular" />,
         act: () => { setMenu(null); router.push(opens); } }] : []),
-      // A dashboard's title shows or hides from its settings alone (Notion's, seen 2026-11-09, inline and on its own page).
+      // The database's title for all its tabs at once (databaseTitleShown.ts); a dashboard's from its settings alone (Notion's, seen 2026-11-09, inline and on its own page).
       ...(!pageTitleNamesSource && view.type !== "dashboard" ? [{ id: "title", label: titleHidden ? labels.showDataSourceTitle : labels.hideDataSourceTitle, icon: <EyeIcon size="regular" weight="regular" />,
         act: () => {
           setMenu(null);
@@ -444,20 +445,22 @@ export function DatabaseViewTabs({
 
   // The actions "⋯" beside the title gives a database's one view, as Notion's (seen 2026-10-11):
   // its link and copy; the database — a linked source's own, "데이터 소스 보기" (seen 2026-11-04) —,
-  // its title, its icon and its pages' layout; hiding the title.
+  // its title, its icon and its pages' layout; hiding the title, for all its tabs (databaseTitleShown.ts).
+  // With several tabs, each with its own "⋯", the title's starts at the database (seen 2026-12-02, two
+  // and three tabs, inline and linked); a touch screen's "⌄" keeps them all (PhoneViewMenus).
   function titleActions(view: GraphView) {
-    const blockId = snapshot.block.id;
+    const blockId = snapshot.block.id, viewRows = snapshot.views.length === 1 || mobile || touch;
     const layoutPageId = snapshot.dataSource.pageId ?? snapshot.layoutPageId;
     const linked = dataSources?.linked.find(({ dataSourceId }) => dataSourceId === view.dataSourceId);
     const opens = linked ? linked.href : fullPageHref;
     return [
-      ...(onCopyViewLink ? [{ id: "link", label: labels.copyViewLink, icon: <LinkIcon size="small" />,
+      ...(viewRows && onCopyViewLink ? [{ id: "link", label: labels.copyViewLink, icon: <LinkIcon size="small" />,
         act: () => { setMenu(null); onCopyViewLink(view.id); } }] : []),
-      { id: "duplicate", label: labels.duplicateView, icon: <Copy size="small" />, disabled: Boolean(atViewLimit), reason: atViewLimit, act: () => void duplicateView(view) },
-      ...(opens ? [{ id: "database", label: linked ? labels.viewDataSource : labels.viewDatabase, icon: <ArrowUpRightIcon size="small" />, grouped: true,
+      ...(viewRows ? [{ id: "duplicate", label: labels.duplicateView, icon: <Copy size="small" />, disabled: Boolean(atViewLimit), reason: atViewLimit, act: () => void duplicateView(view) }] : []),
+      ...(opens ? [{ id: "database", label: linked ? labels.viewDataSource : labels.viewDatabase, icon: <ArrowUpRightIcon size="small" />, grouped: viewRows,
         act: () => { setMenu(null); router.push(opens); } }] : []),
       ...(blockId ? [
-        { id: "title", label: labels.editTitle, icon: <Pencil size="small" />, grouped: !opens,
+        { id: "title", label: labels.editTitle, icon: <Pencil size="small" />, grouped: viewRows && !opens,
           act: () => { setMenu(null); requestInlineDatabase(blockId, "title"); } },
         { id: "icon", label: labels.editIcon, icon: <SmileIcon size="small" />,
           act: () => { setMenu(null); requestInlineDatabase(blockId, "icon"); } },
@@ -573,7 +576,7 @@ export function DatabaseViewTabs({
         className={`${styles.viewMenu} ${menu.kind === "add" || menu.kind === "titleAdd" ? styles.titleAddViewMenuPanel : styles.viewTabMenu}`}
         data-wide={(menu.kind === "add" || menu.kind === "titleAdd") && addWide ? "true" : undefined}
         data-view-overflow-menu={menu.kind === "overflow" ? "true" : undefined}
-        data-view-tab-menu={menu.kind === "view" ? "true" : undefined}
+        data-view-tab-menu={menu.kind === "view" ? "true" : undefined} data-view-title-menu={menu.kind === "title" ? "true" : undefined}
         data-add-view-menu={menu.kind === "add" || menu.kind === "titleAdd" ? "true" : undefined}
         ref={menuRef}
         style={{ position: "fixed", ...popoverPlacementStyle(menuPlace) }}
@@ -629,29 +632,12 @@ export function DatabaseViewTabs({
   // Over the title, "+" adds a view and "⋯" opens the view's actions, shown
   // while the pointer is on the row, as Notion's (seen 2026-10-10); a row
   // narrowed to its few tools keeps "+" alone (CSS, seen 2026-11-11).
-  if (titleRow) {
-    const view = snapshot.activeView;
-    // A touch screen's title row has one "⌄" after the title, as Notion's phone and iPad.
-    if (mobile || touch) return <>{titleChevron}{layer}</>;
-    return (
-      <>
-        {!viewsReadOnly && !layoutTab && (
-          <div className={styles.viewTitleTools} data-view-title-tools>
-            <button type="button" className={styles.viewTitleTool} aria-label={labels.addNewView} aria-haspopup="dialog"
-              aria-expanded={menu?.kind === "titleAdd"} data-add-view-opener data-press-keeps-focus onClick={(event) => openMenu("titleAdd", event.currentTarget)}>
-              <Plus size="small" />
-            </button>
-            <button type="button" className={styles.viewTitleTool} aria-label={labels.openActions(viewDisplayName(view))} aria-haspopup="dialog"
-              aria-expanded={menu?.kind === "title"} data-view-title-actions
-              onClick={(event) => openMenu("title", event.currentTarget, view.id)}>
-              <DotsHorizontal size="small" />
-            </button>
-          </div>
-        )}
-        {layer}
-      </>
-    );
-  }
+  // With several tabs "⋯" alone, in the slot after the title its view gives (DatabaseTitleToolsSlot);
+  // a touch screen's title has one "⌄" after it, as Notion's phone and iPad.
+  const titleTools = mobile || touch ? titleChevron : !viewsReadOnly && !layoutTab ? <DatabaseTitleTools addLabel={labels.addNewView}
+    actionsLabel={labels.collectionActions} addOpen={menu?.kind === "titleAdd"} actionsOpen={menu?.kind === "title"}
+    onAdd={titleRow ? (opener) => openMenu("titleAdd", opener) : undefined} onActions={(opener) => openMenu("title", opener, snapshot.activeView.id)} /> : null;
+  if (titleRow) return <>{titleTools}{layer}</>;
 
   return (
     <>
@@ -692,7 +678,7 @@ export function DatabaseViewTabs({
           </div>
         )}
       </div>
-      {titleActionsSlot && titleChevron ? createPortal(titleChevron, titleActionsSlot) : null}
+      {titleActionsSlot && titleTools ? createPortal(titleTools, titleActionsSlot) : null}
       {layer}
     </>
   );

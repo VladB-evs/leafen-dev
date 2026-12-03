@@ -35,12 +35,9 @@ const graphRowPayloadColumn = `json_patch(json_object('id', [[row]].[[id]], 'dat
 					'archivedAt', COALESCE([[row_record]].[[archived_at]], ''),
 					'archivedBy', COALESCE([[row_record]].[[archived_by]], ''),
 					'createdAt', strftime('%Y-%m-%dT%H:%M:%fZ', COALESCE([[page]].[[created]], [[row]].[[created]]) / 1000.0, 'unixepoch'),
-					'createdBy', COALESCE((SELECT NULLIF([[imported]].[[created_source]], '') FROM {{leafen_notion_imported_authors}} [[imported]]
-						WHERE [[imported]].[[page_id]] = [[row]].[[id]]), [[row_record]].[[created_by]], ''),
+					'createdBy', ` + databaseRowKeptCreatedBySQL + `,
 					'updatedAt', strftime('%Y-%m-%dT%H:%M:%fZ', COALESCE([[page]].[[updated]], [[row]].[[updated]]) / 1000.0, 'unixepoch'),
-					'lastEditedBy', COALESCE((SELECT NULLIF([[imported]].[[edited_source]], '') FROM {{leafen_notion_imported_authors}} [[imported]]
-						WHERE [[imported]].[[page_id]] = [[row]].[[id]] AND [[imported]].[[edited_at]] = COALESCE([[page]].[[updated]], [[row]].[[updated]])),
-						[[row_record]].[[last_edited_by]], ''),
+					'lastEditedBy', ` + databaseRowKeptLastEditedBySQL + `,
 					'hasContent', json(CASE WHEN EXISTS (
 						SELECT 1 FROM {{leafen_blocks}} [[content_block]] INDEXED BY [[idx_leafen_blocks_page_order]]
 						WHERE [[content_block]].[[owner]] = [[row]].[[owner]] AND [[content_block]].[[page_id]] = [[row]].[[id]]

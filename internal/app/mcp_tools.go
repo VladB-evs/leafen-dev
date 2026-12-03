@@ -93,7 +93,7 @@ func registerMCPTools(server *mcp.Server, app core.App, surface mcpToolSurface) 
 	if surface == mcpToolSurfaceNative {
 		registerMCPOperationTools(server, app, readOnly)
 		registerMCPAppTools(server, app)
-		registerMCPWorkdayTool(server, readOnly)
+		registerMCPWorkdayTool(server, app, readOnly)
 		registerMCPServiceTools(server, app, readOnly)
 		registerMCPRemoteAccessTool(server, app)
 		registerMCPServerMoveTool(server, app)
@@ -146,6 +146,10 @@ func registerMCPTools(server *mcp.Server, app core.App, surface mcpToolSurface) 
 	registerMCPNotionTrashTools(server, app)
 	registerApprovedUnsupportedNotionMCPTools(server)
 	registerUnsupportedNotionMeetingNotesMCPTool(server)
+	if surface == mcpToolSurfaceStrict {
+		// Leafen's own tools called here say where they are (mcp_strict_entrance.go).
+		server.AddReceivingMiddleware(mcpStrictEntranceTools())
+	}
 }
 
 func mcpAuthorityFromContext(ctx context.Context) (mcpAuthority, error) {
@@ -166,7 +170,7 @@ func selectMCPWorkspace(
 	workspaceID := strings.TrimSpace(input.WorkspaceID)
 	teamspaceID, err := mcpTeamspaceWorkspaceID(app, authority, strings.TrimSpace(input.TeamspaceID))
 	if err != nil {
-		return workspaceAuthorization{}, failedBecause(errMCPToolFailed, err)
+		return workspaceAuthorization{}, err
 	}
 	if workspaceID != "" && teamspaceID != "" && workspaceID != teamspaceID {
 		return workspaceAuthorization{}, mcpInvalid("workspace_id and teamspace_id name different workspaces: give one")

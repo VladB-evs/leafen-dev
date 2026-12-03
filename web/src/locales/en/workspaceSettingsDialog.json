@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "User logged out on one device",
   "auditLoginAttempt": "Login attempt",
   "auditSettingsUpdate": "Settings change",
+  "auditSwitcherListsUpdate": "Other servers’ account lists turned on or off",
+  "auditStandbyTakeover": "Standby server took over as the primary",
+  "auditAdministratorAgentConnection": "Agent connected with an administrator’s rights",
+  "auditAdministratorChange": "Server change",
+  "auditChangeOutsideAccess": "Outside access changed",
+  "auditChangeApps": "App policy or an app changed",
+  "auditChangeReplication": "Continuous replication changed",
+  "auditChangeStandbyCode": "Standby server connection code made",
+  "auditChangeStandbyPaired": "Standby server added",
+  "auditChangeStandbyUnpaired": "Standby server removed",
+  "auditChangeStandbyAuto": "Automatic takeover changed",
+  "auditChangeStandbyTakeoverByHand": "Standby server made the primary by hand",
+  "auditChangeBackupRun": "Backup run by hand",
+  "auditChangeBackupProtection": "Backup protection changed",
+  "auditChangeRestore": "Restored from a backup",
+  "auditChangeWorkspaceContent": "Workspace content changed by an administrator",
   "auditSignupPolicyRef": "Signup policy {{policy}}",
   "changePassphrase": "Change passphrase",
   "changePasswordButton": "Change password",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Couldn’t load the audit log",
   "errLoadMembers": "Could not load members",
   "errLoadOrganization": "Could not load organization",
+  "errChangeOrganization": "Couldn’t change the organization’s settings",
   "errLoadStorageReport": "Could not load storage report",
   "errLoadWorkspaces": "Couldn’t load the workspaces",
   "errRevokeMcpConnection": "Could not revoke MCP connection",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Manage recovery codes",
   "manualKeyLabel": "Manual entry key",
   "manualTokenCreated": "Key created. You can see it again in Developer tools → MCP tokens.",
-  "manualTokensDesc": "Keys made by hand, each an MCP token: for a program without OAuth, or to hold an agent to one workspace and the tools and pages chosen on its page.",
+  "manualTokensDesc": "Keys made by hand, each an MCP token: for a program without OAuth, or to hold an agent to one workspace and the tools and pages chosen on its page. A key you make is listed in Connected agents above; “Open its page” in its “…” menu leads there.",
   "manualTokensTitle": "Keys you make",
   "mcpServerUrlDesc": "Add this address to MCP clients such as ChatGPT, Claude, and Cursor. A client that opens the standard login (OAuth) on its own asks for Leafen’s login and your consent in the browser.",
   "mcpServerUrlTitle": "MCP server URL",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Only the organization owner or an IT admin can change these settings.",
   "orgUsageTitle": "Organization usage",
   "organizationAdminTitle": "Organization admin",
+  "organizationNameField": "Organization name",
+  "organizationNameHint": "The name its people, its apps and its audit log read. It starts as its owner’s.",
+  "organizationNameOwnerOnly": "Only the organization’s owner changes its name.",
+  "organizationNameLeave": "Save the organization name you typed?",
+  "organizationYourRole": "Your role",
   "organizationFallback": "Organization",
   "ownerTransferFailed": "Could not transfer workspace owner",
   "passphraseChangedNotice": "Local lock passphrase changed",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Type to search…",
   "searchWorkspacesPlaceholder": "Search workspaces",
   "serverAuditTitle": "Server audit log",
+  "serverAuditOrganizationPointer": "Workspace member and ownership changes are in the organization’s audit log",
+  "serverAuditOrganizationReaders": "The organization’s owner and its compliance admins read it, and each workspace’s owner reads that workspace’s records there.",
+  "serverAuditOrganizationOpen": "Open organization audit log",
   "serverWorkspacesTitle": "Server workspaces",
   "serverWorkspacesSubtitle": "Every workspace on this server.",
   "setupInProgress": "Setup in progress",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Sensitive term check",
   "enterpriseBlock": "Block saving a match",
   "enterpriseSensitiveTerms": "Sensitive terms",
-  "enterpriseSensitiveTermsHelp": "One on each line",
+  "enterpriseSensitiveTermsHelp": "One on each line. Each is found as written, letter case aside; patterns such as regular expressions aren’t read.",
   "enterprise_blockPublicSharing": "Block public web sharing",
   "enterprise_blockExternalSharing": "Block external sharing",
   "enterprise_blockFileDownloads": "Block file downloads",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Create evidence export",
   "enterpriseDiscoveryExported_one": "Exported {{count}} discovery item",
   "enterpriseDiscoveryExported_other": "Exported {{count}} discovery items",
+  "enterpriseDiscoveryVersions": "Each page’s earlier wording from its version history comes along, with when and by whom.",
+  "enterpriseDiscoveryEmpty": "Nothing matched the search, so no file was saved.",
   "enterpriseLegalTitle": "Legal holds",
   "enterpriseHoldStatusReleased": "Released",
   "enterpriseHoldScopeOtherWorkspace": "A workspace",
@@ -491,6 +518,7 @@
   "enterprisePages": "Selected pages",
   "enterpriseScopeSearch": "Search by name",
   "enterpriseScopeNone": "No results",
+  "enterpriseScopePagesElsewhere": "This organization’s pages show here while one of its workspaces is open.",
   "enterpriseScopePeopleLoadFailed": "Couldn’t load the people",
   "enterpriseScopeRemove": "Remove {{name}}",
   "enterpriseCreateHold": "Create legal hold",
@@ -590,9 +618,14 @@
     "outHelp": "On the receiving server, create a new workspace and start it with “Move from another server” to get a code, then paste it here. That server needs this version or newer.",
     "codeLabel": "Code from the other server",
     "check": "Check the code",
-    "pairsHelp": "Match each person here with an account on {{address}}. Their writing and comments then carry over to that account. Anyone not matched stays as a name, and can be matched later in Settings → People → Imported people.",
+    "pairsHelp": "Match each person here with an account on {{address}}. Their writing, comments and private pages then carry over to that account. Anyone not matched stays as a name, and can be matched later in Settings → People → Imported people.",
     "notPaired": "Not matched",
-    "stays": "From the start of the move no one can change this workspace here. Pages only someone else can read stay here.",
+    "stays": "From the start of the move no one can change this workspace here.",
+    "goPages_one": "{{pages}} private page you can’t open moves to its person’s account on the new server: {{people}}.",
+    "goPages_other": "{{pages}} private pages you can’t open move to their people’s accounts on the new server: {{people}}.",
+    "staysPages_one": "{{pages}} private page of someone not matched stays here, where they can still open it: {{people}}.",
+    "staysPages_other": "{{pages}} private pages of people not matched stay here, where they can still open them: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Move the workspace",
     "cancel": "Cancel",
     "failed": "The move stopped, and the workspace accepts changes again as before. To try again, paste the same code again. If it isn’t taken, create a new one on the other server.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} is importing it…"
     },
     "moved": "This workspace moved to {{address}}. It no longer accepts changes here.",
-    "pagesLeft": "Pages only other people can read weren’t moved and stay here.",
+    "pagesLeft": "Private pages of people who weren’t matched weren’t moved and stay here.",
     "notCarried": "People matched with an account there keep their membership and page shares. Others are listed there to invite, and public links and sites arrive turned off, to turn on again at the new address.",
     "movedPeopleTitle_one": "{{count}} person wasn’t matched with an account here",
     "movedPeopleTitle_other": "{{count}} people weren’t matched with an account here",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "No connections yet",
   "connectionAddedBy": "Added by {{name}} on {{date}}",
   "connectionUnknownPerson": "Unknown",
-  "connectionAllPages": "All pages",
+  "connectionNoPages": "No page access",
   "connectionSomePages_one": "{{count}} page",
   "connectionSomePages_other": "{{count}} pages",
   "connectionInstalled": "Installed",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "You can add one more passkey (up to {{limit}}).",
   "passkeyUnavailable": "Passkeys work only on an https address.",
   "passkeyUnavailableNoAddress": "This server has no address of its own yet, so it can’t keep passkeys. They work once it has a fixed address.",
-  "passkeyUnavailableTemporaryAddress": "This address changes each time Leafen restarts, so it can’t keep passkeys. They work once the server has a fixed address.",
-  "passkeyUnavailableIPAddress": "This server’s address is a number such as 127.0.0.1, which can’t keep passkeys. They work at a named address: localhost or an https address.",
+  "passkeyUnavailableTemporaryAddress": "This server’s public address is a temporary one that changes each time Leafen restarts, so it can’t keep passkeys. They work once the server has a fixed address.",
+  "passkeyUnavailableIPAddress": "This server’s public address is a number such as 127.0.0.1, which can’t keep passkeys. They work once its public address is a named one: localhost or an https address.",
   "passkeySSO": "Your organization requires SSO. Log in with SSO.",
   "passkeyDeviceUnsupported": "Open the server’s secure public address in a browser that supports passkeys.",
   "continueWithPasskey": "Continue with passkey",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Couldn’t save the sharing security settings",
   "auditConnectionRequest": "Change via {{connection}}",
   "auditKeyRequest": "Change via a key",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Closed",
+    "workspace": "Workspace members with the link",
+    "web": "Anyone with the link"
+  },
   "auditCallTarget": {
     "page": "Page",
     "block": "Block",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Cancel invitation",
   "invitationCancelFailed": "Could not cancel the invitation",
   "auditUnknownPerson": "Unknown person",
+  "auditShareEveryone": "Everyone at {{workspace}}",
   "auditRoles": {
     "view": "Can view",
     "comment": "Can comment",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Company account",
       "passkey_signin": "Passkey",
       "device_code": "Login code",
+      "agent_sign_in": "Approved by an agent",
       "invitation_join": "Joined by invitation",
       "setup": "Server setup",
       "other": "Another way"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Reason: {{reason}}",
     "masked": "Something you can’t open",
-    "by": "By {{name}}"
+    "by": "By {{name}}",
+    "administratorCodeAsked": "A login page on the server’s network asked for the administrator’s one-time code"
   },
   "signInHistory": {
     "title": "Login history",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "The export range isn’t valid. Check the dates and filters, then export again.",
   "auditExportNotSaved": "Couldn’t save the audit log file on this device. Export it again.",
   "auditLoadFailed": "Couldn’t load the audit log",
+  "auditWorkspaceScope": "This workspace’s records only. The organization’s owner and its compliance admins read the rest of the organization’s audit log.",
   "auditLoading": "Loading…",
   "auditMore": "More",
   "auditScopedView": "People with full access to a teamspace or a page may see, in someone’s history, what that person did there.",
@@ -1534,7 +1577,8 @@
       "member_role": "Member role updated",
       "owner_transfer": "Ownership transferred",
       "admin_role_add": "Admin role assigned",
-      "admin_role_remove": "Admin role removed"
+      "admin_role_remove": "Admin role removed",
+      "rename": "Organization renamed"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Workspace ownership transferred"
+      "transfer": "Workspace ownership transferred",
+      "add": "Workspace owner added",
+      "remove": "Workspace owner made a member"
     },
     "workspace_guest": {
       "remove": "Guest removed"
@@ -1820,7 +1866,11 @@
         "record": "Agent chat’s work recorded"
       },
       "command": "Agent ran a command",
-      "approval": "Agent approval answered"
+      "approval": "Agent approval answered",
+      "connection": {
+        "request_allowed": "Agent connection allowed",
+        "request_declined": "Agent connection declined"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Property access changed"
+      },
+      "form": {
+        "audience_changed": "Form access changed"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} days left",
   "nameInviteFailed": "Couldn’t process the invitation by name",
   "signInPolicyTitle": "Login",
-  "signInPolicyDescription": "Members log in with their registered devices and add more with a QR code or a code. If you require a password and 2-step verification instead, devices added with a code are logged out; owners and guests aren’t affected. For single sign-on only, require it under SAML SSO.",
+  "signInPolicyDescription": "Members log in with their registered devices and add more with a QR code or a code. If you require a password and 2-step verification instead, no one is logged out: a member on a device added with a code, or without 2-step verification, sets up what’s missing before going on. Owners and guests aren’t affected. For single sign-on only, require it under SAML SSO.",
   "signInPolicyPasswordTwoStep": "Require a password and 2-step verification",
+  "signInPolicyMembersAhead_one": "Turned on, {{count}} member sets up a password or 2-step verification the next time they use Leafen.",
+  "signInPolicyMembersAhead_other": "Turned on, {{count}} members set up a password or 2-step verification the next time they use Leafen.",
+  "signInPolicyMembersToSetUp_one": "{{count}} member still sets up a password or 2-step verification the next time they use Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} members still set up a password or 2-step verification the next time they use Leafen.",
   "signInPolicyFailed": "Couldn’t process the login setting",
   "agents": {
     "meta": "Connect AI agents such as Claude Code and Codex to Leafen, so they can read your work here and save what matters.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (beyond the Docker network; the real address is hidden)",
       "placeUnknown": "an unknown address",
-      "effect": "It works as you, and may do everything you can in Leafen, in all your workspaces. It stays connected until you disconnect it in Leafen’s “{{screen}}”.",
+      "effect": "It works as you, and may do everything you can in Leafen, in all your workspaces. It stays connected until {{date}}, unless you disconnect it sooner in Leafen’s “{{screen}}”.",
       "own": "Allow it only if you started this connection on your other computer yourself."
     },
     "connectorHint": "Add a connector with this address in Claude (Customize → Connectors → Add → Add custom connector) or ChatGPT (Plugins → + → Add custom MCP server), then log in to Leafen when it asks.",
@@ -1982,7 +2039,7 @@
     "copyText": "Copy text",
     "pasteHint": "Copy the text and paste it into an agent such as Claude Code or Codex: it connects itself.",
     "keyLine": "The key an agent gets: my own permissions · until {{date}} (chat app connectors renew themselves while in use)",
-    "narrowLineGuest": "As a guest here, your agent reaches only the pages shared with you, and does there what you may. To disconnect it, ask it to.",
+    "narrowLineGuest": "As a guest here, your agent reaches only the pages shared with you, and does there what you may. Settings → Features → Agents lists it under Connected agents, where you disconnect it.",
     "narrowLine": "By default an agent reaches all you reach. To give one less, make it an MCP token instead (Settings → Features → Agents → MCP address and keys → Create key): one workspace, with the pages and tools you choose on its page.",
     "workspacesLegend": "Workspaces to connect",
     "defaultWorkspaceLine": "Default workspace: where the agent works when it names no workspace",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "You’ve reached the agent connection limit ({{count}} connection across all workspaces). Disconnect one you no longer use before connecting another.",
     "capacityFull_other": "You’ve reached the agent connection limit ({{count}} connections across all workspaces). Disconnect one you no longer use before connecting another.",
     "move": "Moving to a new server: back up, restore it on the new server, then reconnect your agents here.",
-    "advanced": "MCP address and keys"
+    "advanced": "MCP address and keys",
+    "openPage": "Open its page",
+    "openPageNewKey": "Rename the key, choose the tools it uses and the pages it reaches, and see the key again later."
   },
   "accountSubtitle": "Manage your profile, login information, and devices",
   "generalSubtitle": "Manage your workspace name, domains, and more",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Works once, for {{count}} more minutes. A new one appears before it expires. Done ends this code.",
   "addDeviceQRAlt": "QR code to log in on another device",
   "addDeviceRetrying": "Couldn’t make a code. It shows here by itself once the server answers.",
+  "addDeviceAddressGone": "This address no longer reaches Leafen, so no code can be made here. Enter the new address an administrator gives you in the band at the top: this device goes on there logged in and makes the code there.",
   "addDeviceJoined": "The new device is logged in. Logging out on this device doesn’t log the new one out. To log it out, choose “Log out” next to it in Settings → Account → Devices.",
   "openInBrowser": "Open in a browser",
   "openInBrowserDesc": "Opens this computer’s Leafen in your browser here, logged in to this account as a new device.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Every page of this workspace shared with you stops being shared with you.",
   "memberLeaveManaged": "Your organization manages who is in this workspace. Ask an administrator to remove you.",
   "memberLeaveAction": "Remove",
-  "memberOwnerStays": "A workspace has one owner, so you can’t step down or leave yet.",
-  "memberOwnerStaysDetail": "Make another member the owner first. You’ll become a member.",
+  "memberOwnerStays": "You’re the workspace’s only owner, so you can’t step down or leave yet.",
+  "memberOwnerStaysDetail": "Make another member an owner first; then you can become a member or leave.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Make {{name}} the workspace owner?",
-  "memberOwnerConfirmDetail": "A workspace has one owner, so you’ll become a member.",
   "memberRemoveConfirm": "Remove {{name}} as a member of this workspace?",
   "memberRemoveConfirmDetail": "They lose access to the workspace’s pages. Pages shared with them directly stay shared, as a guest.",
   "tokenRevokeConfirm": "Revoke the token {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Revoke now",
       "revokeNowNote": "Refreshing stops the current API token at once. Every API request of this connection is refused until it uses the new token.",
       "tokenOnce": "This token can’t be shown again. Refresh it to see one.",
+      "tokenExpires": "Ends on {{date}}, as this workspace’s organization holds keys to a life. Refresh it then for another.",
       "capabilities": "Capabilities",
       "capabilitiesDescription": "Set what a request made with this connection’s API token may do",
       "contentGroup": "Content capabilities",
@@ -2548,7 +2607,8 @@
         "subscribed": "Subscribed events",
         "subscribedNote": "Events of these kinds are sent to the webhook URL.",
         "events": "Select the events to listen to",
-        "allEvents": "Events ({{count}})",
+        "allEvents_one": "Events ({{count}})",
+        "allEvents_other": "Events ({{count}})",
         "groupCount_one": "{{count}} event",
         "groupCount_other": "{{count}} events",
         "groupChosen_one": "{{chosen}}/{{count}} event",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} added",
   "enterpriseSensitiveTermsNone": "No terms added",
   "enterpriseSensitiveTermsEdit": "Edit sensitive terms",
-  "enterprise_blockPublicSharingDescription": "Pages can’t be published to the web.",
+  "enterpriseSensitiveTermsView": "View sensitive terms",
+  "enterprise_blockPublicSharingDescription": "Pages and forms can’t be published to the web, and what was published goes offline.",
   "enterprise_blockExternalSharingDescription": "Pages can’t be shared with people outside the organization.",
   "enterprise_blockFileDownloadsDescription": "Files on pages can’t be downloaded.",
   "enterprise_blockExportsDescription": "Pages and workspaces can’t be exported.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Pass on the workspace they own first.",
   "organizationGroupsRow": "Organization groups",
   "organizationGroupsDescription": "Groups people across the organization. Groups an identity provider sends over SCIM show here too.",
+  "organizationGroupsSharing": "Pages are shared with a workspace’s own groups (its Settings → People → Groups), not with these.",
   "organizationGroupScim": "An identity provider manages this group over SCIM. Change its name and members there.",
   "adminRoleColumn": "Role",
   "adminRoleHoldersColumn": "Held by",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Add new accounts here",
   "enterpriseLinkedNewAccountsGone": "The workspace new accounts join was deleted. People logging in for the first time can’t enter a workspace until they’re invited. Choose where new accounts join in the table below.",
   "organizationSubtitle": "Manage the organization’s members, groups, admin roles and data retention",
+  "organizationWorkspaceAuditSubtitle": "See who did what in this workspace in its audit log",
+  "organizationMembersSearchDescription": "See the organization’s people and their roles, and deactivate them or remove them from it.",
   "auditSettingOn": "on",
   "auditSettingOff": "off",
   "auditSettingChanged": "changed",

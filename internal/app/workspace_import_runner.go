@@ -184,8 +184,8 @@ func (r *durableJobRunner) updateWorkspaceImportPayload(app core.App, job stored
 }
 
 func (r *durableJobRunner) publishWorkspaceImport(job storedJob, payload workspaceImportJobPayload) error {
-	if _, err := loadStoredWorkspaceImportSource(r.app, job.ID); err != nil {
-		return refusedUnlessStorage(workspaceImportStateError(), err)
+	if err := r.prepareWorkspaceImportPublish(job, payload); err != nil { // workspace_import_archive_history_begins.go
+		return err
 	}
 	err := r.app.RunInTransaction(func(txApp core.App) error {
 		current, err := loadStoredJob(txApp, job.ID, job.Owner)
@@ -288,13 +288,7 @@ func (r *durableJobRunner) cleanupPublishedWorkspaceImport(job storedJob, payloa
 	if err != nil {
 		return workspaceImportStateErrorAt("publish-cleanup-source")
 	}
-	keys := []string{source.StorageKey, source.ArchiveStorageKey, source.FileIndexStorageKey}
-	if payload.History != nil {
-		keys = append(keys, payload.History.StorageKey)
-		for _, file := range payload.History.Files {
-			keys = append(keys, file.StorageKey)
-		}
-	}
+	keys := append([]string{source.StorageKey, source.ArchiveStorageKey, source.FileIndexStorageKey}, workspaceMoveSourceKeys(payload, true)...)
 	for _, key := range keys {
 		if key != "" {
 			if err := removeWorkspaceImportSourceFile(r.app.DataDir(), key); err != nil {
@@ -403,8 +397,8 @@ func (r *durableJobRunner) cleanupWorkspaceImport(job storedJob, payload workspa
 			return err
 		}
 	}
-	if payload.History != nil {
-		if err := removeWorkspaceImportSourceFile(r.app.DataDir(), payload.History.StorageKey); err != nil {
+	for _, key := range workspaceMoveSourceKeys(payload, false) {
+		if err := removeWorkspaceImportSourceFile(r.app.DataDir(), key); err != nil {
 			return err
 		}
 	}

@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "Lượt xem theo ngày, tổng cộng {{count}}",
     "on": "Ngày {{date}}",
-    "total": "Tổng lượt xem {{count}}",
-    "unique": "Lượt xem duy nhất {{count}}"
+    "total_other": "Tổng số lượt xem {{count}}",
+    "unique_other": "Lượt xem duy nhất {{count}}"
   },
   "viewers": "Người xem",
   "organizationShowsEveryone": "Tổ chức của bạn hiển thị tất cả mọi người đã xem",

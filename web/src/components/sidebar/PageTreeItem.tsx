@@ -24,7 +24,7 @@ import { usePageTreeRow } from "./pageTreeRowStore";
 import { bodyOrderedChildren, treeMenuPoint, treePageDragId, type PageTreeDropIntent } from "./pageTreeModel";
 import { SidebarPageLinkRow } from "./SidebarPageLinkRow";
 import { withPageLinks } from "./sidebarPageLinks";
-import { pageTreeRowDrops } from "./pageTreeDrops";
+import { editsOrUnread, pageTreeRowDrops } from "./pageTreeDrops";
 import { isFavoriteRowDrag, usePageTreeRowDrag, type PageTreeRowDrag } from "./usePageTreeRowDrag";
 import { onTreeRowKeyDown } from "./pageTreeDom";
 import { styles } from "./sidebarStyles";
@@ -283,7 +283,7 @@ function PageTreeItemComponent({
   }
 
   const { canDropPage, canDropBlocks, dropPage, dropBlocks } = pageTreeRowDrops({
-    context: { store, pageAccess, canCreateRoot, privateRootClosed, onDuplicatePage, onPageMetadataChange, onPageChange, onTransferBlock },
+    context: { session, store, pageAccess, canCreateRoot, privateRootClosed, onDuplicatePage, onPageMetadataChange, onPageChange, onTransferBlock },
     page, depth, sharedRoot, sectionOrder, pageNames, notify, t, startOperation, setExpanded,
   });
 
@@ -294,8 +294,8 @@ function PageTreeItemComponent({
     if (page.parentId) void pageAccess.read(page.parentId).catch(() => undefined);
   }
   const treeRowDrag: PageTreeRowDrag = {
-    // A locked page lifts to be copied with ⌥, though its menu has no "복제", as Notion's (seen 2026-11-30 in Chrome, two tabs), or for the favorites.
-    canDrag: (copy) => !renaming && (copy || page.isLocked || pageAccess.canEdit(pageId)),
+    // A locked page lifts to be copied with ⌥, as Notion's (seen 2026-11-30, two tabs), or for the favorites; unread, it lifts and its drop judges (pageTreeRowDrops).
+    canDrag: (copy) => !renaming && (copy || page.isLocked || editsOrUnread(pageAccess, pageId)),
     dragging(active) {
       setDragging(active);
       if (active) approach();

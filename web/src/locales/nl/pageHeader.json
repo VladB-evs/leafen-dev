@@ -6,6 +6,8 @@
   "addPageCover": "Omslag toevoegen",
   "addPageComment": "Een opmerking toevoegen",
   "addVerification": "Verificatie toevoegen",
+  "changeCover": "Omslag wijzigen",
+  "showPath": "Pad tonen",
   "changeIcon": "Paginapictogram wijzigen",
   "openAll": "Alles openen",
   "pageOptions": "Pagina-opties",
@@ -16,6 +18,7 @@
   "untitled": "Nieuwe pagina",
   "verify": {
     "title": "Pagina verifiëren",
+    "again": "Opnieuw verifiëren",
     "indefinitely": "Voor onbepaalde tijd",
     "forDays_one": "Gedurende {{count}} dag",
     "forDays_other": "Gedurende {{count}} dagen",

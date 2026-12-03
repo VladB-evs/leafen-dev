@@ -44,6 +44,9 @@ func dispatchFormRequest(persistence *pocketBaseYgoPersistence) func(*core.Reque
 				return writeFormError(event, formBodyProblem(formActionConfigure, err), "configure")
 			}
 			response, err := configureForm(persistence, event.App, user.Id, input)
+			if err == nil {
+				response.FormLink.URL, err = formLinkAddress(event.Request, response.FormLink.Token)
+			}
 			if err != nil {
 				return writeFormError(event, err, "configure")
 			}
@@ -154,7 +157,15 @@ func writeFormError(event *core.RequestEvent, err error, stage string) error {
 	// form not found says why only to the one configuring it.
 	reason := refusalReason(err)
 	if errors.Is(err, errFormInvalid) {
+		// Each field at fault, with why, beside the words (form_configure_problems.go).
+		if fields := refusalFields(err); len(fields) > 0 {
+			apiErrorAbout(event, nil, fields...)
+		}
 		return apiError(event, http.StatusBadRequest, errorCodeFormInvalid, refusalMessage("Check the form details.", reason))
+	}
+	// A closed form's link says it is closed (errFormClosed).
+	if errors.Is(err, errFormClosed) {
+		return apiError(event, http.StatusGone, errorCodeFormNotFound, "This form is closed and takes no new responses.")
 	}
 	if errors.Is(err, errFormNotFound) {
 		if reason != "" && stage == "configure" {

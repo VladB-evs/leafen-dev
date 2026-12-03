@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Vieras, jolla ei ole täysiä käyttöoikeuksia, ei voi kopioida tämän sivun sisältöä.",
     "export": "Vieras, jolla ei ole täysiä käyttöoikeuksia, ei voi viedä tätä sivua.",
+    "copyContentsOff": "Organisaatiosi tai tämän sivun tiimitila on poistanut viennit käytöstä, joten myöskään sisältöä ei voi kopioida.",
+    "exportsOff": "Organisaatiosi tai tämän sivun tiimitila on poistanut viennit käytöstä.",
     "move": "Tämän sivun siirtäminen edellyttää täysiä käyttöoikeuksia siihen.",
+    "moveAbove": "Tämän sivun siirtäminen edellyttää muokkausoikeutta yläpuolella olevaan sivuun.",
     "trash": "Tämän sivun siirtäminen roskakoriin vaatii muokkausoikeuden yläpuolella olevaan sivuun."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Sivun sisältö kopioitu",
     "couldntCopyContents": "Sivun sisällön kopioiminen epäonnistui",
     "nothingToCopy": "Tällä sivulla ei ole mitään kopioitavaa",
-    "alreadyDuplicatingPage": "Tätä sivua kopioidaan jo. Kopio ilmestyy sivuvalikkoon, kun se on valmis."
+    "alreadyDuplicatingPage": "Tätä sivua kopioidaan jo. Kopio ilmestyy sivuvalikkoon, kun se on valmis.",
+    "couldntConvertToTeamspace": "Sivun muuttaminen tiimitilaksi epäonnistui"
   },
   "notify": {
     "label": "Ilmoita",
@@ -214,5 +218,12 @@
     "customize": "Mukauta sivua",
     "updates": "Sivun päivitykset",
     "pageLocked": "Sivu lukittu"
+  },
+  "convert": {
+    "teamspace": "Tiimitila",
+    "teamspaceNote": "Tila, jolla on omat jäsenet ja käyttöoikeudet",
+    "wiki": "Wikit",
+    "question": "Tehdäänkö tästä sivusta tiimitila?",
+    "detail": "Sivu, sen alasivut ja jäsenet, joiden kanssa se on jaettu, siirtyvät uuteen tiimitilaan."
   }
 }

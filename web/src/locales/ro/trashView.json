@@ -60,6 +60,7 @@
     "searchPages": "Caută pagini"
   },
   "retention": "Paginile sunt șterse automat după 30 de zile în coșul de gunoi",
+  "retentionHeld": "— dar nu și paginile protejate de o reținere legală activă, care rămân până când aceasta este ridicată.",
   "phone": {
     "nothingToShow": "Niciun rezultat de afișat",
     "searchClear": "Șterge căutarea",

@@ -1,10 +1,10 @@
 package app
 
 // workspaceAnalyticsPeopleSQL is who workspace analytics counts, one row each:
-// the workspace's owner and members, guest 0, and its guests with an account,
-// guest 1 — the people People lists as its guests (workspaceGuestSharesSQL):
-// someone outside it with a page shared with them, active in its
-// organization. Its members' card, the members active each day and the
+// the workspace's owners and members, guest 0, each owner's role owner,
+// and its guests with an account, guest 1 — the people People lists as its
+// guests (workspaceGuestSharesSQL): someone outside it with a page shared
+// with them, active in its organization. Its members' card, the members active each day and the
 // member list count those with guest 0, its guests' card those with guest 1.
 // Versions that are Leafen's own (People's upkeep, a repeating template's or
 // an automation's page, an anonymous form response) are no one's activity,
@@ -13,9 +13,9 @@ var workspaceAnalyticsPeopleSQL = workspaceGuestSharesSQL + `
 	SELECT [[workspace_owner]] AS [[user_id]], '` + workspaceRoleOwner + `' AS [[role]], 0 AS [[guest]]
 	FROM {{leafen_workspaces}} WHERE [[id]] = {:workspaceId}
 	UNION
-	SELECT [[user_id]], [[role]], 0 FROM {{leafen_workspace_memberships}}
-	WHERE [[workspace_id]] = {:workspaceId}
-		AND [[user_id]] NOT IN (SELECT [[workspace_owner]] FROM {{leafen_workspaces}} WHERE [[id]] = {:workspaceId})
+	SELECT [[membership]].[[user_id]], ` + workspaceMemberRoleSQL + `, 0 FROM {{leafen_workspace_memberships}} [[membership]]
+	WHERE [[membership]].[[workspace_id]] = {:workspaceId}
+		AND [[membership]].[[user_id]] NOT IN (SELECT [[workspace_owner]] FROM {{leafen_workspaces}} WHERE [[id]] = {:workspaceId})
 	UNION
 	SELECT [[account_id]], '` + workspaceRoleGuest + `', 1 FROM [[guest_share]] WHERE [[account_id]] IS NOT NULL`
 

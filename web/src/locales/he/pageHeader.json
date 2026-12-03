@@ -6,6 +6,8 @@
   "addPageCover": "הוספת תמונת נושא",
   "addPageComment": "הוספת תגובה",
   "addVerification": "הוספת אימות",
+  "changeCover": "שינוי תמונת הנושא",
+  "showPath": "הצגת נתיב",
   "changeIcon": "שינוי סמל הדף",
   "openAll": "פתיחת הכול",
   "pageOptions": "אפשרויות הדף",
@@ -17,6 +19,7 @@
   "untitled": "דף חדש",
   "verify": {
     "title": "אימות דף",
+    "again": "אימות מחדש",
     "indefinitely": "ללא הגבלת זמן",
     "forDays_one": "למשך {{count}} יום",
     "forDays_two": "למשך {{count}} ימים",

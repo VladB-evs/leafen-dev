@@ -57,20 +57,23 @@ function SuggestionLine({ facts }: { facts: SuggestionFacts }) {
 }
 
 /**
- * A suggestion's summary on an open card, beside the page or in "모든 토론",
- * with what follows it there (its state once settled); its parts' spacing
- * and the card's line height in SuggestionSummary.module.css.
+ * A suggestion's summary on an open card, beside the page or in "모든 토론";
+ * its parts' spacing and the card's line height in
+ * SuggestionSummary.module.css. Nothing follows it once the suggestion is
+ * settled: accepted or rejected, it reads as it did, its thread marked
+ * "✓ 해결됨" by its time, as Notion's (seen 2026-12-03 in Chrome, two pages
+ * in two tabs at different times, each person viewing: an accepted "삭제:
+ * “lima”" and a rejected "바꾸기: “quebec”" over "바꾼 내용:: “tango”" read
+ * the same but for their words, with no word of how they were settled).
  */
-export function SuggestionCardSummary({ facts, listed, children }: {
+export function SuggestionCardSummary({ facts, listed }: {
   facts: SuggestionFacts;
   listed?: boolean;
-  children?: ReactNode;
 }) {
   return (
     <div className={listed ? `${styles.box} ${styles.listed}` : styles.box} data-suggestion-kind={facts.kind}
       data-suggestion-state={facts.state ?? undefined}>
       <SuggestionSummary facts={facts} />
-      {children}
     </div>
   );
 }

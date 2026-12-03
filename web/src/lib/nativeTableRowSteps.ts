@@ -23,6 +23,7 @@ import { storedTimeZone, writtenDateRange } from "@/components/database/dateUtil
 import { spliceItems } from "@/lib/rowsReplaced";
 import { keptViewRows, saveViewShown, viewOrderStepWrite, viewShown, type ViewOrderStep } from "@/lib/nativeRowMoveSteps";
 import { chooseAsAtUndo, chooseStepRows, keepChoiceForRedo } from "@/lib/stepRowChoice";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * A step of rows: one made, which ⌘Z sends to the trash when it still holds
@@ -424,7 +425,7 @@ export function createTableRowSteps({ graph, pageId, persist, rereadGraph, sessi
       try {
         targets = await Promise.all(roots.map((row, index) => rowCopyIds(session.user.id, graph.rows, row.id, requests[index]!)));
       } catch (error) {
-        throw new LocalizedError(i18next.t("rowMenu:toast.couldntDuplicatePage"), { cause: error });
+        throw new LocalizedError(heldRefusalReason(error) || i18next.t("rowMenu:toast.couldntDuplicatePage"), { cause: error });
       }
       const copies = roots.map((row, index) => targets[index]!.get(row.id)!);
       const now = new Date().toISOString();

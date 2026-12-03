@@ -37,6 +37,7 @@ const MARK_KEYS: (keyof TextSpan)[] = [
   "suggestion",
   "suggestionId",
   "suggestionBefore",
+  "suggestionAlso",
 ];
 
 export interface TextSpanOperation {
@@ -210,6 +211,7 @@ export function sanitizeTextSpans(value: unknown): TextSpan[] | undefined {
       }
       if (typeof source.suggestionId === "string") span.suggestionId = source.suggestionId;
       if (typeof source.suggestionBefore === "string") span.suggestionBefore = source.suggestionBefore;
+      if (typeof source.suggestionAlso === "string") span.suggestionAlso = source.suggestionAlso;
       return span;
     })
     .filter((item): item is TextSpan => !!item);

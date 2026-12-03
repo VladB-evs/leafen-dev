@@ -8,10 +8,16 @@ import (
 )
 
 // A whole-workspace export takes the pages its exporter opens, as Notion's
-// does. Only the workspace owner makes one, who opens every teamspace page;
-// of the private pages it takes the owner's own and the other people's pages
-// shared with the owner, which its scope phase records in the job's scope
-// pages. Other people's private pages stay out. A database page shared with
+// does, by the page rule (workspace_export_private_opens.go). Only a
+// workspace owner makes one, who opens every page of a teamspace they are in
+// and of the others what anyone outside them opens; of the private pages it
+// takes the owner's own they open and the other people's pages shared with
+// the owner. Its scope phase records in the job's scope pages those its SQL
+// doesn't take by itself. Other people's private pages stay out, but for a
+// workspace move's bundle, which carries every teamspace's pages and the
+// private pages of the people the move pairs with accounts there, as if
+// shared with the owner, and goes only from server to server
+// (workspace_move_out_send.go). A database page shared with
 // the owner on its own, out of a database the owner doesn't open, goes into
 // the readable formats as a page of its own, with its title, properties and
 // body; a workspace archive, which brings databases back whole, leaves it out
@@ -109,22 +115,23 @@ func workspaceExportSharedRowSQL(rowID string) string {
 // aliased, a database row's page by its database page. A page behind a
 // deletion's fence, or under one, is opened by no one.
 func workspaceExportPageOpensSQL(alias string) string {
-	return `((` + alias + `.[[teamspace_id]] != ''
-		OR (` + alias + `.[[private_owner_id]] != '' AND ` + alias + `.[[private_owner_id]] = {:actorId})
+	return `((` + workspaceExportJoinedTeamspacePageSQL(alias) + `
+		OR ` + workspaceExportOwnPageSQL(alias) + `
 		OR ` + workspaceExportInScope(`(CASE WHEN `+alias+`.[[data_source_id]] = '' THEN `+alias+`.[[id]]
 			ELSE COALESCE((SELECT [[open_source]].[[page_id]] FROM {{leafen_data_sources}} AS [[open_source]]
 				WHERE [[open_source]].[[id]] = `+alias+`.[[data_source_id]]), '') END)`) + `)
 		AND ` + pageOutsideDeletionFenceSQL(alias+`.[[id]]`, `{:workspaceId}`) + `)`
 }
 
-// workspaceExportTeamspacePageSQL reports whether the page aliased stands in
-// a teamspace, a database row's page by its database's page, outside a
-// deletion's fence.
+// workspaceExportTeamspacePageSQL reports whether the exporter opens the
+// page aliased standing in a teamspace, a database row's page by its
+// database's page, outside a deletion's fence: in one they are in, or one
+// the scope phase found they open (the export records only teamspaces' pages
+// then).
 func workspaceExportTeamspacePageSQL(alias string) string {
-	return `((` + alias + `.[[teamspace_id]] != '' OR (` + alias + `.[[data_source_id]] != '' AND EXISTS (
-			SELECT 1 FROM {{leafen_data_sources}} AS [[team_source]]
-			JOIN {{leafen_pages}} AS [[team_page]] ON [[team_page]].[[id]] = [[team_source]].[[page_id]]
-			WHERE [[team_source]].[[id]] = ` + alias + `.[[data_source_id]] AND [[team_page]].[[teamspace_id]] != '')))
+	return `((` + workspaceExportJoinedTeamspacePageSQL(alias) + ` OR ` + workspaceExportInScope(`(CASE WHEN `+alias+`.[[data_source_id]] = '' THEN `+alias+`.[[id]]
+			ELSE COALESCE((SELECT [[team_source]].[[page_id]] FROM {{leafen_data_sources}} AS [[team_source]]
+				WHERE [[team_source]].[[id]] = `+alias+`.[[data_source_id]]), '') END)`) + `)
 		AND ` + pageOutsideDeletionFenceSQL(alias+`.[[id]]`, `{:workspaceId}`) + `)`
 }
 
@@ -135,25 +142,40 @@ func workspaceExportPageIDOpensSQL(pageID string) string {
 		WHERE [[open_page]].[[id]] = ` + pageID + ` AND ` + workspaceExportPageOpensSQL("[[open_page]]") + `)`
 }
 
-// discoverWorkspaceExportSharedPages checks one window of other people's
-// private pages for a share with the exporter, records the shared ones, and
-// reports the cursor after the window and whether any page remains. A
+// discoverWorkspaceExportSharedPages checks one window of the pages the
+// export's SQL doesn't take by itself — other people's private pages, the
+// exporter's own once one of theirs takes their access off, and those of
+// the teamspaces the exporter is not in (alone with teamspacesOnly) — for
+// those the exporter opens (workspaceExportOpensPrivatePage), records them,
+// and reports the cursor after the window and whether any page remains. A
 // database page counts as shared on its own when the exporter doesn't open
 // its database's page; otherwise it goes with its database.
 func discoverWorkspaceExportSharedPages(
-	app core.App, job storedJob, authorization workspaceAuthorization, afterID string,
+	app core.App, job storedJob, authorization workspaceAuthorization, afterID string, carriedPrivateOf []string, teamspacesOnly bool,
 ) (string, bool, error) {
+	carried := map[string]bool{}
+	for _, person := range carriedPrivateOf {
+		carried[person] = person != ""
+	}
+	// A move carries every teamspace's pages, the whole workspace going.
+	moving := len(carriedPrivateOf) > 0
+	private := `[[page]].[[teamspace_id]] = '' AND NOT ` + workspaceExportOwnPageSQL("[[page]]")
+	if teamspacesOnly {
+		private = "FALSE"
+	}
 	pages := []struct {
 		ID           string `db:"id"`
+		TeamspaceID  string `db:"teamspace_id"`
+		PrivateOwner string `db:"private_owner_id"`
 		DatabasePage string `db:"database_page"`
 	}{}
 	if err := app.DB().NewQuery(`
-		SELECT [[page]].[[id]], COALESCE([[source]].[[page_id]], '') AS [[database_page]]
+		SELECT [[page]].[[id]], [[page]].[[teamspace_id]], [[page]].[[private_owner_id]], COALESCE([[source]].[[page_id]], '') AS [[database_page]]
 		FROM {{leafen_pages}} AS [[page]]
 		LEFT JOIN {{leafen_data_sources}} AS [[source]] ON [[source]].[[id]] = [[page]].[[data_source_id]]
 		WHERE [[page]].[[workspace]] = {:workspaceId} AND [[page]].[[owner]] = {:ownerId}
-			AND [[page]].[[notion_import_staging]] = FALSE AND [[page]].[[teamspace_id]] = ''
-			AND ([[page]].[[private_owner_id]] = '' OR [[page]].[[private_owner_id]] != {:actorId})
+			AND [[page]].[[notion_import_staging]] = FALSE
+			AND ((` + private + `) OR ([[page]].[[teamspace_id]] != '' AND NOT ` + workspaceExportJoinedTeamspacePageSQL("[[page]]") + `))
 			AND [[page]].[[id]] > {:afterId}
 			AND ` + pageOutsideDeletionFenceSQL("[[page]].[[id]]", "{:workspaceId}") + `
 		ORDER BY [[page]].[[id]] LIMIT {:limit}
@@ -167,21 +189,27 @@ func discoverWorkspaceExportSharedPages(
 	if len(window) > workspaceExportSharedPageTurn {
 		window = window[:workspaceExportSharedPageTurn]
 	}
-	opens := func(pageID string) (bool, error) {
-		role, err := effectiveUserPageAccessRole(app, authorization.WorkspaceID, pageID, authorization.PrincipalID)
-		if isPermissionDenied(err) {
-			return false, nil
-		}
-		return err == nil && role >= pageAccessRoleView, err
-	}
 	for _, page := range window {
-		shared, err := opens(page.ID)
+		// A database page has its database's page's private owner.
+		opens := func(pageID string) (bool, error) {
+			return workspaceExportOpensPrivatePage(app, authorization.WorkspaceID, authorization.PrincipalID, pageID, page.TeamspaceID, page.PrivateOwner)
+		}
+		// A person's private page a move carries goes as one shared with its
+		// exporter; a database page of theirs, with its database.
+		goes := carried[page.PrivateOwner] && page.TeamspaceID == "" || moving && page.TeamspaceID != ""
+		shared, err := goes, error(nil)
+		if !shared {
+			shared, err = opens(page.ID)
+		}
 		if err != nil {
 			return afterID, false, err
 		}
 		rowPage := page.DatabasePage != ""
 		if shared && rowPage {
-			withDatabase, err := opens(page.DatabasePage)
+			withDatabase := goes
+			if !withDatabase {
+				withDatabase, err = opens(page.DatabasePage)
+			}
 			if err != nil {
 				return afterID, false, err
 			}

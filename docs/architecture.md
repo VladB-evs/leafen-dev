@@ -48,7 +48,11 @@ in one ID space:
   page body.
 - A full-page database is a page whose kind is database. It can turn into an
   inline database block and back.
-- A synced block's copies show the original block's content.
+- A synced block's copies show the original block's content. A new copy is
+  made in its original's workspace: a copy of another workspace's original is
+  refused. A page copied, restored or moved into another workspace keeps the
+  copies it has, which show their originals to people who can open both
+  workspaces.
 
 ## Authorization
 

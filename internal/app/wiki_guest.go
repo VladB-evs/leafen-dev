@@ -4,26 +4,17 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A guest turns a page into a wiki, or a wiki back into a page, only with
-// the page's full access, as Notion's guest does (seen 2026-11-28 in Chrome,
-// two tabs at different times: a guest given full access had "더 보기 ›
-// 위키로 전환", which made the wiki, and its "위키 전환 취소" undid it; one
-// given edit has no such row). The page menu reads the same rule
-// (pageReaderChrome.ts's pageMenuGuestRows); the workspace's own people keep
-// theirs: whoever edits the page.
-
-// refuseGuestWikiChange refuses a guest's wiki change of a page they don't
-// have full access to.
-func refuseGuestWikiChange(app core.App, actorID string, authorization pageAuthorization) error {
-	if authorization.AccessRole >= pageAccessRoleFullAccess {
-		return nil
-	}
-	guest, err := workspaceGuest(app, actorID, authorization.Workspace.WorkspaceID)
-	if err != nil || !guest {
-		return err
-	}
-	return permissionDenied()
-}
+// Turning a page into a wiki, or a wiki back into a page, takes the page's
+// full access, a member's and a guest's alike, as Notion's does (seen
+// 2026-11-28 in Chrome, two tabs at different times: a guest given full
+// access had "더 보기 › 위키로 전환", which made the wiki, and its "위키 전환
+// 취소" undid it, while one given edit had no such row; 2026-12-03: a member
+// given edit had it in neither the page's "더 보기" nor its sidebar row's
+// menu, while one with full access had it in both). admitWikiMutation asks it
+// of the page's widest role (page_access_policy.go), the one the page menu
+// reads (pageReaderChrome.ts's pageMenuGuestRows); one without it is answered
+// as for a page they can't change. Once admitted, the change carries on for
+// the workspace's people by the workspace, and for a guest by that full access.
 
 // authorizeWikiActor is whether the person who asked a wiki change still may
 // follow it (change false) or carry it on (change true): the workspace's

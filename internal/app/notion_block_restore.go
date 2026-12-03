@@ -167,9 +167,8 @@ func captureRecoveredNotionBlockResponse(
 		authorization pageAuthorization,
 		structural *crdt.Doc,
 	) error {
-		if err := deleteRecoverableBlockTrash(
-			app, tombstone.RootBlockID, tombstone.PageID,
-		); err != nil {
+		// Its blocks keep their making, which the answer reads (block_trash_restore_makers.go).
+		if err := settleRestoredBlockTrash(app, tombstone); err != nil {
 			return err
 		}
 		values := []map[string]any{}

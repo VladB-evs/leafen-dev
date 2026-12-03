@@ -10,9 +10,28 @@ import (
 )
 
 // errOrganizationMemberOwnsWorkspaces is a member removed or made a guest
-// who owns workspaces of the organization still.
+// who owns workspaces of the organization still, with no other owner.
 var errOrganizationMemberOwnsWorkspaces = organizationSettingsRefused(
 	"the member owns workspaces of the organization: pass them to someone else first")
+
+// refuseOrganizationMemberOwningAlone refuses to take out of the
+// organization the owner a workspace names while no one else owns it; a
+// workspace with another owner passes to them instead, as an owner's
+// removal from it does (passWorkspaceFromLeavingOwner).
+func refuseOrganizationMemberOwningAlone(app core.App, authorization organizationAuthorization, userID string) error {
+	var owned int
+	if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspaces}} [[workspace]]
+		WHERE [[organization]]={:organizationId} AND [[workspace_owner]]={:userId} AND [[deletion_job_id]]=''
+			AND ` + workspaceOwnedAloneSQL("[[workspace]]")).Bind(dbx.Params{
+		"organizationId": authorization.OrganizationID, "userId": userID,
+	}).Row(&owned); err != nil {
+		return err
+	}
+	if owned > 0 {
+		return errOrganizationMemberOwnsWorkspaces
+	}
+	return nil
+}
 
 func mutateOrganizationMember(
 	app core.App, authorization organizationAuthorization,
@@ -74,16 +93,8 @@ func mutateOrganizationMember(
 			}
 		}
 	case organizationSettingsActionMemberRemove:
-		var owned int
-		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspaces}}
-			WHERE [[organization]]={:organizationId} AND [[workspace_owner]]={:userId} AND [[deletion_job_id]]=''`).Bind(dbx.Params{
-			"organizationId": authorization.OrganizationID, "userId": target.GetString("user"),
-		}).Row(&owned); err != nil {
+		if err := refuseOrganizationMemberOwningAlone(app, authorization, target.GetString("user")); err != nil {
 			return nil, "", nil, err
-		}
-		if owned > 0 {
-			// Workspace ownership is its own durable lifecycle. Complete those bounded transfers first.
-			return nil, "", nil, errOrganizationMemberOwnsWorkspaces
 		}
 		if revocations, err = clearOrganizationPlaces(app, authorization, target.GetString("user")); err != nil {
 			return nil, "", nil, err
@@ -156,25 +167,21 @@ func mutateOrganizationMember(
 // organization's workspaces, as a Notion guest is in none: each membership
 // goes as a workspace owner's removal of it does, the workspace's rooms
 // invalidated by the jobs it returns, while the pages shared with them stay
-// shared. Someone who owns one of the workspaces stays a member until it
-// passes to someone else.
+// shared. A workspace they own alone keeps them a member until it passes
+// to someone else; one with another owner passes to them.
 func demoteOrganizationMemberToGuest(app core.App, authorization organizationAuthorization, userID string) ([]string, error) {
-	var owned int
-	if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspaces}}
-		WHERE [[organization]]={:organizationId} AND [[workspace_owner]]={:userId} AND [[deletion_job_id]]=''`).Bind(dbx.Params{
-		"organizationId": authorization.OrganizationID, "userId": userID,
-	}).Row(&owned); err != nil {
+	if err := refuseOrganizationMemberOwningAlone(app, authorization, userID); err != nil {
 		return nil, err
 	}
-	if owned > 0 {
-		return nil, errOrganizationMemberOwnsWorkspaces
-	}
+	// The workspaces they name pass to their other owners as they go (passWorkspaceFromLeavingOwner).
 	workspaceIDs := []string{}
 	if err := app.DB().NewQuery(`SELECT [[membership]].[[workspace_id]] FROM {{leafen_workspace_memberships}} AS [[membership]]
 		JOIN {{leafen_workspaces}} AS [[workspace]] ON [[workspace]].[[id]]=[[membership]].[[workspace_id]]
 		WHERE [[workspace]].[[organization]]={:organizationId} AND [[membership]].[[user_id]]={:userId}
 			AND [[membership]].[[role]]={:role}
-		ORDER BY [[membership]].[[workspace_id]]`).Bind(dbx.Params{
+		UNION SELECT [[id]] FROM {{leafen_workspaces}}
+		WHERE [[organization]]={:organizationId} AND [[workspace_owner]]={:userId} AND [[deletion_job_id]]=''
+		ORDER BY 1`).Bind(dbx.Params{
 		"organizationId": authorization.OrganizationID, "userId": userID, "role": workspaceRoleMember,
 	}).Column(&workspaceIDs); err != nil {
 		return nil, err
@@ -207,6 +214,13 @@ func loadOrganizationMemberAdminRoles(app core.App, organizationID, userID, role
 	return effectiveOrganizationAdminRoles(role, assigned[organizationID]), nil
 }
 
+// organizationMemberTwoStepSQL says whether a member has turned 2-step
+// verification on (a confirmed authenticator, as accountTwoStepOn reads it),
+// for the organization's people list: its administrators see who has, as the
+// sign-in rule may ask it of them, and the server's user list says it too.
+const organizationMemberTwoStepSQL = `EXISTS(SELECT 1 FROM {{leafen_auth_mfa_factors}} [[factor]]
+			WHERE [[factor]].[[owner_id]]=[[membership]].[[user]] AND [[factor]].[[verified_at]]>0) AS [[two_step]]`
+
 func loadOrganizationSettingsMembersByIDs(
 	app core.App, authorization organizationAuthorization, ids []string,
 ) ([]organizationSettingsMember, error) {
@@ -227,7 +241,7 @@ func loadOrganizationSettingsMembersByIDs(
 		[[membership]].[[updated]] AS [[updated_at]], EXISTS(SELECT 1 FROM {{leafen_workspaces}} [[workspace]]
 			WHERE [[workspace]].[[organization]]=[[membership]].[[organization]]
 				AND [[workspace]].[[workspace_owner]]=[[membership]].[[user]]
-				AND [[workspace]].[[deletion_job_id]]='') AS [[owns_content]]
+				AND [[workspace]].[[deletion_job_id]]='' AND ` + workspaceOwnedAloneSQL("[[workspace]]") + `) AS [[owns_content]], ` + organizationMemberTwoStepSQL + `
 		FROM {{leafen_organization_memberships}} [[membership]]
 		JOIN {{users}} [[user]] ON [[user]].[[id]]=[[membership]].[[user]]
 		WHERE [[membership]].[[organization]]={:organizationId} AND [[membership]].[[id]] IN (` + joinSQL(placeholders) + `)
@@ -248,8 +262,8 @@ func loadOrganizationSettingsMembersByIDs(
 			ID: row.ID, UserID: row.UserID, DisplayName: row.DisplayName, Email: row.Email,
 			Avatar: row.Avatar, Role: row.Role, Status: row.Status,
 			AdminRoles:                  effectiveOrganizationAdminRoles(row.Role, adminRoles[row.UserID]),
-			RequiresContentReassignment: row.OwnsContent == 1,
-			CreatedAt:                   row.CreatedAt, UpdatedAt: row.UpdatedAt,
+			RequiresContentReassignment: row.OwnsContent == 1, TwoStep: row.TwoStep == 1,
+			CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt,
 		}
 		applyOrganizationSettingsMemberCapabilities(&member, authorization)
 		members = append(members, member)

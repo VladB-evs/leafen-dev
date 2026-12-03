@@ -74,6 +74,26 @@ func watchFrame(window *application.WebviewWindow, ready func(), fullscreen func
 	window.RegisterHook(events.Windows.WebViewNavigationCompleted, func(*application.WindowEvent) { ready() })
 	window.OnWindowEvent(events.Windows.WindowFullscreen, func(*application.WindowEvent) { fullscreen(true) })
 	window.OnWindowEvent(events.Windows.WindowUnFullscreen, func(*application.WindowEvent) { fullscreen(false) })
+	// A window hidden in the background hides its tabs' pages too, and
+	// shown again shows its shown tab's: the page then knows it was away and
+	// asks what changed meanwhile. Left in view while hidden all night, a
+	// page showed a page as it was the evening before (2026-12-02).
+	window.OnWindowEvent(events.Windows.WindowHide, func(*application.WindowEvent) { onMain(func() { frameTabViewsShown(window, false) }) })
+	window.OnWindowEvent(events.Windows.WindowShow, func(*application.WindowEvent) { onMain(func() { frameTabViewsShown(window, true) }) })
+}
+
+// frameTabViewsShown hides a frame's tab views, or shows its shown tab's.
+func frameTabViewsShown(window *application.WebviewWindow, shown bool) {
+	for _, frame := range desktopTabs.frames {
+		if frame.window != window {
+			continue
+		}
+		for _, tab := range desktopTabs.allTabs() {
+			if tab.host == frame && tab.window != nil {
+				showTabWebView(tab, shown && frame.active == tab)
+			}
+		}
+	}
 }
 
 // adoptFrameView gives the frame's title bar to the strip and the window's

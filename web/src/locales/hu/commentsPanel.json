@@ -30,7 +30,7 @@
   },
   "mention": {
     "trigger": "Személyek megemlítése",
-    "you": "Ön"
+    "you": "Te"
   },
   "list": {
     "threadsAria": "Megjegyzésszálak",
@@ -49,7 +49,7 @@
     "emptyComment": "(üres megjegyzés)",
     "emptyReply": "(üres válasz)",
     "unread": "Olvasatlan",
-    "reactedSelf": "<name>Ön</name> reagált",
+    "reactedSelf": "<name>Te</name> reagáltál",
     "reacted": "reagált",
     "newLine": "Új",
     "resolved": "Megoldva",
@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Megjegyzés szerkesztése",
     "cancel": "Megjegyzés szerkesztésének megszakítása",
-    "save": "Megjegyzés frissítése"
+    "save": "Megjegyzés frissítése",
+    "discardConfirm": "Elveti a hozzászóláson végzett módosításait?",
+    "discard": "Elvetés"
   },
   "delete": {
     "commentConfirm": "Törli ezt a megjegyzést?"
@@ -94,10 +96,7 @@
     "underline": "Aláhúzás: „{{text}}”",
     "strikethrough": "Áthúzás: „{{text}}”",
     "code": "Kód: „{{text}}”",
-    "format": "Formátum: „{{text}}”",
-    "accepted": "Elfogadva",
-    "rejected": "Elutasítva",
-    "withdrawn": "Visszavonva"
+    "format": "Formátum: „{{text}}”"
   },
   "errors": {
     "notAllowed": "Ezt a módosítást nem hajthatja végre a beszélgetésen.",
@@ -156,7 +155,7 @@
     "everyone": "Mindenki",
     "today": "Ma",
     "yesterday": "Tegnap",
-    "youMark": "(Ön)"
+    "youMark": "(te)"
   },
   "attachments": {
     "attach": "Fájl csatolása",
@@ -170,6 +169,7 @@
     "limit_other": "Egy megjegyzéshez legfeljebb {{count}} fájl csatolható",
     "limitOk": "OK",
     "file": "Fájl",
+    "image": "Kép",
     "delete": "Törlés",
     "viewOriginal": "Eredeti megtekintése",
     "downloadItem": "Letöltés",
@@ -182,6 +182,7 @@
     "label": "Az oldal melletti beszélgetések",
     "open": "{{author}} beszélgetésének megnyitása",
     "more": "Továbbiak",
+    "unfold": "Kibontás",
     "moreReplies_one": "{{count}} válasz megjelenítése",
     "moreReplies_other": "{{count}} válasz megjelenítése"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Befejezi a megjegyzés piszkozatát?",
     "unfinishedDetail": "Az új megjegyzés lecseréli az éppen írt piszkozatot, amely törlődik.",
-    "back": "Vissza a tervezethez"
+    "back": "Vissza a tervezethez",
+    "commentingEnded": "Ezen az oldalon már nem lehet hozzászólni.",
+    "copyWords": "A beírt szöveg másolása"
   },
   "property": {
     "title": "{{name}} megjegyzései"

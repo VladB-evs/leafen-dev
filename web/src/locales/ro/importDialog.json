@@ -444,10 +444,19 @@
       "uploading": "Se încarcă",
       "accepting": "Se trimite"
     },
-    "needsEmptyTitle": "Un fișier Leafen ajunge într-un spațiu de lucru gol",
-    "needsEmptyBody": "Acest spațiu de lucru are deja pagini. Creează un spațiu de lucru nou și fișierul ajunge direct în el.",
-    "needsEmptyBodyChoose": "Acest spațiu de lucru are deja pagini. Creați unul nou, apoi alegeți fișierul acolo.",
-    "newWorkspace": "Creează un spațiu de lucru nou"
+    "intoWorkspaceTitle": "Aduceți-l aici sub o pagină",
+    "intoWorkspaceBody": "Acest spațiu de lucru are deja pagini, așa că {{name}} intră ca o mutare: alegeți pagina sub care ajunge și verificați ce se mută; vine împreună cu relațiile și fișierele sale. Pentru a-l restaura în întregime ca spațiu de lucru propriu, creați un spațiu de lucru nou.",
+    "intoWorkspaceBodyChoose": "Acest spațiu de lucru are deja pagini, așa că un fișier Leafen intră ca o mutare, sub o pagină pe care o alegeți, împreună cu relațiile și fișierele sale. Pentru a restaura unul în întregime ca spațiu de lucru propriu, creați un spațiu de lucru nou.",
+    "intoWorkspace": "Aduceți-l",
+    "moveTitle": "Aduceți un fișier Leafen",
+    "moveRefused": "Nu s-a putut citi fișierul Leafen. Exportați-l din nou din Leafen și încercați încă o dată.",
+    "moveRefusedWhy": "Nu s-a putut citi fișierul Leafen — {{detail}}. Exportați-l din nou din Leafen și încercați încă o dată.",
+    "moveEarlierFailed": "Nu s-a putut încărca ceea ce a fost importat anterior din fișiere Leafen",
+    "newWorkspace": "Creează un spațiu de lucru nou",
+    "sourceName": "Fișier Leafen",
+    "moveScanFailed": "Citirea fișierului Leafen s-a oprit. Exportați-l din nou din Leafen și încercați încă o dată.",
+    "moveFileFailed": "Un fișier din interiorul fișierului Leafen nu a putut fi copiat. Încercați din nou; dacă eșuează în continuare, exportați-l din nou din Leafen și importați-l.",
+    "moveAgain": "Pentru a importa din nou, exportați din nou aceleași pagini din Leafen și alegeți acel fișier pe cardul Leafen din Import."
   },
   "csvWindow": {
     "location": "Locație import",
@@ -492,7 +501,10 @@
     "dayOrderMixed": "În „{{column}}” sunt date scrise cu ziua prima și altele cu luna prima. Fiecare este citită în singurul fel în care se potrivește, iar cele care se potrivesc ambelor sunt citite în ordinea {{order}}.",
     "dayFirst": "zi/lună",
     "monthFirst": "lună/zi",
-    "dayOrderHint": "Un format de dată zi/lună/an sau lună/zi/an le citește în acea ordine."
+    "dayOrderHint": "Un format de dată zi/lună/an sau lună/zi/an le citește în acea ordine.",
+    "numbersUnread_one": "{{count}} celulă din „{{column}}” nu poate fi citită ca număr, așa că va fi lăsată goală.",
+    "numbersUnread_few": "{{count}} celule din „{{column}}” nu pot fi citite ca numere, așa că vor fi lăsate goale.",
+    "numbersUnread_other": "{{count}} de celule din „{{column}}” nu pot fi citite ca numere, așa că vor fi lăsate goale."
   },
   "tabs": {
     "browse": "Descoperă",
@@ -908,7 +920,7 @@
     "bundleRefusedWhy": "Nu s-a putut importa pachetul — {{detail}}. Remediază problema în aplicație și creează-l din nou.",
     "chooseRoot": "Selectează pagina de nivel superior de mutat",
     "again": "Se importă din nou din noul pachet",
-    "againLead": "Rulează din nou ultimul plan: ce este nou se importă, ce s-a schimbat în instrument se actualizează, iar ce ai modificat în Leafen rămâne.",
+    "againLead": "Rulează din nou ultimul plan: ceea ce este nou intră, ceea ce s-a schimbat în {{name}} este actualizat, iar ceea ce ați modificat în acest spațiu de lucru rămâne.",
     "earlier": "Ai mai mutat conținut din acest instrument în acest spațiu de lucru. Dacă muți din nou același conținut, importul respectiv continuă; orice altceva este mutat separat.",
     "earlierFailed": "Nu s-a putut încărca ceea ce a fost mutat anterior din acest instrument",
     "staging": {

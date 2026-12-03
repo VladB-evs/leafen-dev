@@ -36,6 +36,18 @@ export function commentWordsBlockId(element: Element): string | null {
   return holder ? holder.getAttribute("data-table-row-id") ?? holder.id.slice("block-".length) : null;
 }
 
+/**
+ * Where a discussion stands while the page has it by a block no longer drawn:
+ * the block holding its mark now, inside `root` — a line joined into the one
+ * above takes its words and their mark along, and the page's discussions read
+ * again name that block (comment_original_gone.go).
+ */
+export function commentMarkBlockElement(threadId: string, root: ParentNode): HTMLElement | null {
+  const mark = root.querySelector(`[data-rt-editable] [data-comment-id~="${CSS.escape(threadId)}"]`);
+  const blockId = mark ? commentWordsBlockId(mark) : null;
+  return blockId ? commentBlockElement(blockId, root) : null;
+}
+
 /** A simple table row's cell (from 0) as drawn: the field holding its words. */
 export function commentCellText(blockId: string, cell: number): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-table-cell="${CSS.escape(`${blockId}:${cell}`)}"] [data-rt-editable]`);
@@ -57,9 +69,45 @@ const ROW_RISE = 2;
 /** A new comment's field on words stands lower than a card: 6.5px under its block's top, as Notion's (seen 2026-11-12: 226.5 by a block at 220). */
 const DRAFT_DROP = 14;
 // A discussion on the block itself, no words marked, stands 18 over what the
-// block draws and its new comment's field 4 under the block's top.
+// block draws, and its new comment's field 4 over the top of what the block
+// draws within its room: the 8px a block keeps over its picture, player,
+// code, callout or table, or none over a file's row, which a file draws from
+// its top, as Notion's (seen 2026-12-03 in Chrome at 1440 in two tabs:
+// fields 336, 504, 614 and 350 by a file, an audio, a picture and a PDF at
+// 340, 500, 610 and 346, the discussions then 18 over each block's top).
 const BLOCK_CARD_RISE = 18;
-const BLOCK_DRAFT_DROP = 4;
+const BLOCK_ROOM = 8;
+const BLOCK_DRAFT_RISE = 4;
+const BLOCKS_WITHOUT_ROOM: ReadonlySet<string> = new Set(["file"]);
+
+/** The room a block keeps over what it draws (BLOCK_ROOM, or none over a file's row), and as much under it. */
+function blockRoom(element: Element) {
+  const kind = element.closest<HTMLElement>("[data-block-type]")?.dataset.blockType;
+  return kind && BLOCKS_WITHOUT_ROOM.has(kind) ? 0 : BLOCK_ROOM;
+}
+
+// The kinds that draw a box rather than a line of words: a card under or
+// over one keeps 4px off the box within its room (anchoredCardPlace).
+const DRAWN_BOX_KINDS: ReadonlySet<string> = new Set(["file", "image", "video", "audio", "pdf", "embed", "code", "callout", "equation", "bookmark"]);
+
+/**
+ * The box a block draws within the room it keeps over and under it — a
+ * file's row, a picture, a player, a PDF, code, a callout — or null for a
+ * block of words or of other blocks. A card opened under such a block on a
+ * page with no room beside its text stands 4px under the box, or 4px over it
+ * where it goes above, as Notion's (seen 2026-12-03 in Chrome at 1054, two
+ * tabs at different times: a new comment's 502 under a file at 458–498, 414
+ * and 390 under audio ending at 418 and 394, 540 under a picture ending at
+ * 544, 354 under code ending at 358.4; a discussion opened from its mark
+ * 324 and 294 under files ending at 320 and 290, 244 and 312 under audio
+ * ending at 248 and 316, and ending at 528 over a PDF from 524).
+ */
+export function commentDrawnBox(block: Element | null | undefined): DOMRect | null {
+  const kind = block?.getAttribute("data-block-type");
+  if (!block || !kind || !DRAWN_BOX_KINDS.has(kind)) return null;
+  const box = block.getBoundingClientRect(), room = blockRoom(block);
+  return new DOMRect(box.left, box.top + room, box.width, Math.max(0, box.height - 2 * room));
+}
 
 /** What a block draws, below any room it keeps over it: a table's grid, else the block. */
 function drawnTop(element: Element) {
@@ -101,8 +149,13 @@ export function commentCardTop(element: Element, origin: number, onWords: boolea
   return onWords ? Math.round(wordsTop(element) - origin) - MARGIN_ANCHOR_RISE : Math.round(drawnTop(element) - origin) - BLOCK_CARD_RISE;
 }
 
-/** Where a block's new comment's field stands: 14 under a card on words, or 4 under the block's top for the block itself (Notion's 264 by a table at 260, 578 and 846.4 by blocks at 574 and 842.4). */
+/**
+ * Where a block's new comment's field stands: 14 under a card on words, or for
+ * the block itself 4 over what it draws under its room (blockRoom) — Notion's
+ * 264 by a table at 260, 578 and 846.4 by blocks at 574 and 842.4, 336 by a
+ * file's row at 340.
+ */
 export function commentDraftTop(element: Element, origin: number, onWords: boolean) {
   return onWords ? Math.round(wordsTop(element) - origin) - MARGIN_ANCHOR_RISE + DRAFT_DROP
-    : Math.round(commentBlockTop(element) - origin) + BLOCK_DRAFT_DROP;
+    : Math.round(commentBlockTop(element) - origin) + blockRoom(element) - BLOCK_DRAFT_RISE;
 }

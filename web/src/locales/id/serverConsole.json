@@ -180,7 +180,6 @@
     "resourceWorkspace": "Ruang kerja",
     "resourceOrganization": "Organisasi",
     "chooseOwner": "Pilih pemilik baru",
-    "ownsOrganization": "sudah menjadi pemilik organisasi",
     "moreResources": "Tampilkan sumber daya lainnya",
     "transferAndDelete": "Transfer dan hapus akun",
     "retryCleanup": "Coba lagi pembersihan",
@@ -198,7 +197,8 @@
     "firstLinkExpired": "Tautan bagi {{email}} kedaluwarsa setelah 7 hari. Atur ulang kata sandi untuk membuat tautan baru.",
     "confirmResetLinkDetail": "Mereka dikeluarkan dari setiap browser dan aplikasi, koneksi AI berakhir, dan kata sandi mereka tidak lagi berfungsi. Anda mendapat tautan agar mereka dapat memilih kata sandi baru.",
     "passwordResetLink": "Mengakhiri semua login dan koneksi AI milik {{name}} serta membuat tautan untuk memilih kata sandi baru.",
-    "twoStepTurnedOff": "Menonaktifkan verifikasi 2 langkah untuk {{name}}. Jika server ini mengirim email, mereka menerima email pemberitahuannya."
+    "twoStepTurnedOff": "Menonaktifkan verifikasi 2 langkah untuk {{name}}. Jika server ini mengirim email, mereka menerima email pemberitahuannya.",
+    "deviceCodeRestricted": "Organisasi pengguna ini mewajibkan anggotanya masuk dengan kata sandi dan verifikasi 2 langkah, bukan kode perangkat. Mereka masuk dengan email, kata sandi, dan kode 2 langkah; jika belum punya kata sandi, reset kata sandinya agar mereka menerima tautan untuk memilihnya."
   },
   "backup": {
     "title": "File cadangan",
@@ -288,6 +288,7 @@
     "meta": "Versi server ini, serta pemeriksaan versi baru.",
     "currentTitle": "Versi saat ini",
     "securityBand": "Pembaruan keamanan {{version}} telah tersedia. Perbarui server ini.",
+    "securityBandApp": "Pembaruan keamanan {{version}} telah tersedia. Perbarui aplikasi Leafen di komputer yang menjalankan server ini.",
     "securityBandOpen": "Lihat pembaruan",
     "checkOutwardOff": "Nonaktif selama koneksi eksternal server ini dimatikan (Akses dari luar), jadi hanya informasi yang disertakan dalam rilis yang digunakan."
   },
@@ -334,7 +335,7 @@
     "save": "Simpan",
     "saving": "Menyimpan...",
     "saved": "Jadwal pencadangan disimpan",
-    "runNow": "Cadangkan sekarang",
+    "runNow": "Cadangkan ke lokasi cadangan sekarang",
     "running": "Mencadangkan…",
     "requested": "Pencadangan dimulai",
     "done": "Pencadangan selesai",
@@ -505,7 +506,7 @@
   },
   "readLog": {
     "title": "Log pembacaan",
-    "meta": "Server mencatat setiap halaman, item, dan file yang diberikannya — siapa membaca apa, kapan, dan bagaimana — untuk mereka yang memiliki akses penuh dan administrator kepatuhan organisasi. Jika dimatikan, tidak ada lagi yang dicatat; catatan yang sudah ada tetap disimpan.",
+    "meta": "Server mencatat setiap halaman, item, dan file yang diberikannya — siapa membaca apa, kapan, dan bagaimana — untuk mereka yang memiliki akses penuh dan administrator kepatuhan organisasi, yang membukanya dari ⋯ → Lainnya → Log baca pada halaman. Jika dinonaktifkan, tidak ada lagi yang dicatat; catatan yang sudah ada tetap tersimpan.",
     "keep": "Rekam pembacaan"
   },
   "restore": {
@@ -644,6 +645,7 @@
       "permissionsTitle": "Apa yang dapat dilakukan aplikasi ini",
       "noPermissions": "Aplikasi ini tidak mengakses data orang atau alamat eksternal",
       "unreviewedWarning": "Saya memercayai pembuat aplikasi ini (belum ada katalog aplikasi yang meninjaunya).",
+      "acknowledgeFirst": "Untuk menginstalnya, centang “Saya percaya pada pembuat aplikasi ini” di bawah.",
       "install": "Instal",
       "update": "Perbarui",
       "permissionsAdded": "Yang baru dapat dilakukan",
@@ -1221,6 +1223,7 @@
     "setByStart": "Pengaturan awal server ini menentukan alamatnya (LEAFEN_PUBLIC_URL). Untuk memakai alamat lain, hapus dari pengaturan awal lalu mulai ulang server.",
     "off": "Nonaktif",
     "offDescription": "Hanya dapat diakses dari komputer atau jaringan ini.",
+    "offThisComputer": "Hanya dapat diakses di komputer ini.",
     "offReached": "Leafen sendiri tidak membuka jalan masuk, tetapi server ini dibuka dari luar di {{origin}}: proxy atau penerusan port router di depannya yang menyajikannya.",
     "offRailway": "Alamat Railway",
     "offRailwayDescription": "Railway menjaga server ini tetap terbuka dari luar. Leafen tidak membuka jalur sendiri, jadi tidak ada lagi yang perlu disiapkan.",
@@ -1228,7 +1231,7 @@
     "quick": "Coba sebentar, tanpa akun",
     "quickDescription": "Terowongan cepat Cloudflare yang terbuka dalam hitungan detik tanpa akun. Alamatnya berubah setiap kali dimulai.",
     "quickLimits": "Menerima hingga 200 permintaan sekaligus, tanpa jaminan.",
-    "token": "Tetap gunakan — terowongan Cloudflare Anda sendiri",
+    "token": "Terowongan Cloudflare Anda sendiri",
     "tokenDescription": "Masukkan token terowongan yang Anda buat di Cloudflare dan alamat yang dilayani rutenya. Terowongan tersambung kembali otomatis saat server dimulai.",
     "tokenField": "Token terowongan",
     "tokenPlaceholder": "Token dari Cloudflare",
@@ -1432,15 +1435,16 @@
     "takeOverConfirm": "Ambil alih",
     "takeOverQuestion": "Ambil alih sebagai server utama sekarang?",
     "cancel": "Batalkan",
-    "takeOverWarning": "Server ini mengambil alih dari replika dan mulai ulang sebagai server utama. Jika server utama lama masih berjalan, server itu berhenti menerima perubahan.",
+    "takeOverWarning": "Server ini mengambil alih dari replika dan dimulai ulang sebagai server utama; datanya — termasuk akun dan administrator — digantikan oleh data server utama. Jika server utama lama masih berjalan, server itu berhenti menerima perubahan.",
     "leave": "Berhenti menjadi siaga",
     "help": "Untuk memperbarui pasangan ini dengan jeda hanya sebentar: perbarui server siaga ini lebih dulu, ambil alih, lalu perbarui server utama lama dan tambahkan sebagai server siaga baru.",
     "joinTitle": "Menjadi server siaga",
     "joinLabel": "Kode koneksi server utama",
     "join": "Jadilah server siaga",
-    "joinHelp": "Data server ini akan diganti dengan data server utama saat server ini mengambil alih.",
+    "joinHelp": "Setelah bergabung, server ini tidak menerima perubahan sendiri. Saat mengambil alih, datanya — termasuk akun dan administrator — digantikan oleh data server utama: masuk di sana dengan akun server utama.",
     "tookOver": "Mengambil alih dari {{address}} pada {{time}}",
     "tookOverPrimary": "Mengambil alih dari server utama pada {{time}}",
+    "outsideReconnecting": "Menghubungkan kembali alamat publik ke server ini… biasanya perlu waktu sekitar dua menit. Sementara itu, buka server ini di alamatnya pada jaringan.",
     "codeInvalid": "Kode koneksi ini tidak dapat digunakan. Buat kode baru di server utama lalu tempel.",
     "notFresh": "Server ini mereplikasi datanya sendiri; nonaktifkan dulu.",
     "versionOlder": "Server ini lebih lama daripada server utama; perbarui dulu.",
@@ -1472,6 +1476,9 @@
     "tailscaleFact": "Koneksi melewati Tailscale tetapi didekripsi di server ini.",
     "domain": "Gunakan domain saya sendiri",
     "domainBody": "Alamat yang sudah Anda miliki, terowongan Cloudflare milik Anda sendiri, atau penerusan port.",
+    "domainDescription": "Alamat https dari domain Anda sendiri yang dibawa reverse proxy, penerusan port, atau terowongan Cloudflare Anda ke server ini. Leafen menggunakannya di semua tempat.",
+    "tunnelToken": "Lewat terowongan Cloudflare Anda sendiri?",
+    "tunnelTokenBody": "Tempel token yang diberikan Cloudflare untuk terowongan itu: Leafen menjalankan terowongan di komputer ini dan menghubungkannya kembali setiap kali server dimulai.",
     "domainRecommended": "Direkomendasikan untuk server perusahaan & rumah",
     "directHint": "Untuk server perusahaan, atau server yang sudah punya jalur masuk dari luar (penerusan port atau domain sendiri), <way>Gunakan domain saya sendiri</way> direkomendasikan.",
     "quick": "Coba sebentar, tanpa akun",
@@ -1519,7 +1526,8 @@
       "unreachable": "Diperiksa: belum ada yang merespons HTTPS di alamat ini. Periksa proxy, penerusan port, atau firewall.",
       "name": "Diperiksa: sertifikat yang menjawab di alamat ini adalah untuk nama lain.",
       "expired": "Diperiksa: sertifikat yang menjawab di alamat ini telah kedaluwarsa.",
-      "untrusted": "Diperiksa: komputer ini tidak memercayai penerbit sertifikat, dan perangkat yang tidak memercayainya juga menolaknya."
+      "untrusted": "Diperiksa: komputer ini tidak memercayai penerbit sertifikat, dan perangkat yang tidak memercayainya juga menolaknya.",
+      "elsewhere": "Diperiksa: ada sesuatu selain Leafen ini yang menjawab di alamat ini. Periksa apakah proxy, penerusan port, atau terowongan Cloudflare Anda mengarah ke sini; Leafen akan memeriksa lagi dengan sendirinya."
     },
     "prompt": {
       "yes": "Ya",
@@ -1585,6 +1593,7 @@
     "skipCost": "Jika Anda melewati ini, telepon dan aplikasi AI di internet tidak dapat masuk. Anda dapat mengaktifkannya nanti di Pengaturan.",
     "skipCostNetwork": "Jika Anda melewati ini, hanya perangkat di jaringan yang sama yang bisa masuk — bukan ponsel di tempat lain atau aplikasi AI di internet. Anda dapat mengaktifkannya nanti di Pengaturan.",
     "domainChecking": "Memeriksa {{address}}…",
+    "tunnelStarting": "Menghubungkan terowongan Cloudflare Anda untuk {{address}}…",
     "tailscaleChoice": "Buat alamat dengan Tailscale",
     "otherWays": "Cara lain",
     "details": "Detail"

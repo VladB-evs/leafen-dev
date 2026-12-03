@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Dodaj {{pageTitle}} do ulubionych",
   "canComment": "Może komentować",
   "canEdit": "Może edytować",
   "canView": "Może wyświetlać",
@@ -54,22 +53,14 @@
   "offlinePinRemoved": "Wyłączono użytkowanie offline.",
   "openSidebar": "Otwórz pasek boczny",
   "moreActions": "Więcej działań dla {{pageTitle}}",
-  "openComments_one": "Otwórz {{count}} komentarz do strony {{pageTitle}}",
-  "openComments_few": "Otwórz {{count}} komentarze do strony {{pageTitle}}",
-  "openComments_many": "Otwórz {{count}} komentarzy do strony {{pageTitle}}",
-  "openComments_other": "Otwórz {{count}} komentarza do strony {{pageTitle}}",
-  "organizationPeople": "Osoby w organizacji",
   "publish": "Opublikuj",
-  "removeFavorite": "Usuń {{pageTitle}} z ulubionych",
   "removeAccess": "Usuń",
   "share": "Udostępnij",
   "shareDialog": "Udostępnij {{pageTitle}}",
-  "sharePage": "Udostępnij {{pageTitle}}",
   "member": "Członek",
   "toast": {
     "couldntCopyLink": "Nie udało się skopiować linku",
     "couldntUpdateFavorites": "Nie udało się zaktualizować ulubionych",
-    "removedFromAccessList": "Usunięto z listy dostępu",
     "sharedWith": "Udostępniono osobie {{name}}",
     "inviteSentTo": "Wysłano zaproszenie do {{name}}",
     "sharedWithMore_one": "Udostępniono osobie {{name}} i {{count}} innej osobie",
@@ -127,6 +118,10 @@
     "view": "Wyświetl witrynę",
     "settings": "Ustawienia witryny"
   },
+  "siteReach": {
+    "loopback": "Ten serwer jest dostępny tylko z komputera, na którym działa Leafen, więc na razie nikt inny nie może go zobaczyć.",
+    "home": "Ten serwer jest dostępny tylko w swojej sieci, więc na razie nikt spoza niej nie może go zobaczyć."
+  },
   "webLinkBanner": {
     "text": "Udostępniono w internecie: każdy, kto ma link, może wyświetlić tę stronę.",
     "editorsTip": "Nazwy edytorów mogą być widoczne dla każdego, kto może wyświetlić tę stronę."
@@ -155,6 +150,11 @@
   "ownersOfWorkspace": "Właściciele {{name}}",
   "anyoneOnWeb": "Każdy w internecie z linkiem",
   "generalAccessMenu": "Zmień ogólny dostęp",
+  "generalOffTeamspace": "{{name}} to otwarta przestrzeń zespołowa, więc każdy w przestrzeni roboczej otwiera tę stronę. Ustawienia tej przestrzeni mogą to zmienić.",
+  "generalOffPeople": "Reguła bazy danych Osób pozwala każdemu członkowi przestrzeni roboczej czytać tę stronę. Nie można jej tu wyłączyć.",
+  "generalOffAbove": "Strona nadrzędna jest otwarta dla wszystkich w przestrzeni roboczej, więc nie można tego tu wyłączyć.",
+  "generalOffWorkspace": "Goście nie mogą udostępniać wszystkim w przestrzeni roboczej.",
+  "generalOffWeb": "Udostępnianie w sieci jest wyłączone w ustawieniach bezpieczeństwa.",
   "teamspaceMembers": "Członkowie: {{name}}",
   "teamspacePeople_one": "Przestrzeń zespołu · {{count}} osoba",
   "teamspacePeople_few": "Przestrzeń zespołu · {{count}} osoby",
@@ -190,7 +190,16 @@
   "teamspaceSettingsAndMembers": "Ustawienia i członkowie przestrzeni zespołu…",
   "teamspaceJoin": "Dołącz",
   "teamspaceRequest": "Poproś",
+  "teamspaceRequested": "Prośba wysłana",
   "ownerAccessVia": "przez <b>właścicieli {{name}}</b>",
+  "ownerKeepsFullAccess": "Pełny dostęp do tej strony masz tylko Ty. Zanim obniżysz lub odbierzesz własny, przyznaj pełny dostęp komuś innemu.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Obniżyć własny dostęp do tej strony?",
+  "lowerOwnAccess": "Obniż",
+  "removeOwnAccessTitle": "Odebrać własny dostęp do tej strony?",
+  "removeOwnAccess": "Odbierz",
+  "everyoneAccessVia": "przez <b>wszystkich w {{name}}</b>",
+  "teamspaceAccessVia": "przez <b>przestrzeń zespołową {{name}}</b>",
   "personAccess": "Dostęp użytkownika",
   "unlinkConfirmTitle": "Zmienić dostęp i przestać dziedziczyć udostępnianie strony nadrzędnej?",
   "unlinkConfirmDetail": "Ta strona przestanie dziedziczyć ustawienia udostępniania strony nadrzędnej i zachowa własne. Administrator może później przywrócić ustawienia strony nadrzędnej.",
@@ -270,6 +279,7 @@
   "notSharedYet": "Nie udostępniono",
   "alreadyShared": "Już udostępniono",
   "inviteTypeEmail": "Wpisz e-mail, aby zaprosić",
+  "inviteNoAddress": "Osoba bez e-maila",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "„{{name}}” nie jest prawidłowym adresem e-mail",
   "inviteInvalidEmails_one": "Nieprawidłowe adresy e-mail: „{{name}}” i {{count}} inny",
@@ -366,5 +376,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Wstecz",
-  "goForward": "Dalej"
+  "goForward": "Dalej",
+  "linkedClosed": {
+    "title": "Niektóre połączone strony nie będą widoczne",
+    "body": "{{names}} nie może otworzyć niektórych stron ani baz danych, do których linkuje ta strona. Strona jest już udostępniona. Zezwolenie na dostęp pozwoli wszystkim właśnie zaproszonym osobom czytać poniższe elementy.",
+    "listHead": "Możesz przyznać dostęp do czytania",
+    "allow": "Przyznaj dostęp do czytania",
+    "ok": "OK",
+    "refused": "Niektórych elementów nie udało się im otworzyć."
+  },
+  "shareOffline": {
+    "title": "Brak połączenia z serwerem",
+    "body": "Po ponownym połączeniu udostępnianie i publikowanie będzie można zmienić."
+  }
 }

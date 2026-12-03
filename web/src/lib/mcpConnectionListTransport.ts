@@ -2,6 +2,7 @@ import { api } from "@/api";
 import {
   mcpConnectionListBounds,
   type MCPConnectionListItem,
+  type MCPConnectionListKeyDays,
   type MCPConnectionListResponse,
 } from "@/mcpConnectionListWire.generated";
 import type { Session } from "@/types";
@@ -24,6 +25,8 @@ export type MCPConnectionListSnapshot = {
   // The person's connections that count toward the limit, in every workspace.
   activeConnections: number;
   connectionLimit: number;
+  /** The days organizations hold the person's keys to, by workspace (lib/heldKeyDays). */
+  keyDays: MCPConnectionListKeyDays[];
 };
 
 const statuses = new Set(["active", "revoked"]);
@@ -120,6 +123,7 @@ export async function listAllMCPConnections(
       return {
         authorityRevision, connections,
         activeConnections: response.activeConnections, connectionLimit: response.connectionLimit,
+        keyDays: response.keyDays ?? [],
       };
     }
     cursor = response.nextCursor;

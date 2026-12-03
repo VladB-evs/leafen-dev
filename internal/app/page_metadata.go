@@ -290,9 +290,14 @@ func applyPageMetadataTransactionWithLock(
 	if refusal != nil {
 		return pageMetadataResponse{}, pageMetadataParentConflict, nil
 	}
-	placeChanges := destination != pagePlaceOf(page)
-	previousParentID := page.GetString("parent_id")
-	movementRequested := input.Position != nil || input.ParentID != previousParentID || placeChanges
+	previousPlace := pagePlaceOf(page)
+	placeChanges := destination != previousPlace
+	movementRequested := input.Position != nil || input.ParentID != oldParentID || placeChanges
+	// Moved, it keeps its mover's full access where it goes (page_mover_full_access.go).
+	moverHeld, err := moverHoldsFullAccess(app, actorID, pageID, placeChanges || parentRequested && input.ParentID != oldParentID)
+	if err != nil {
+		return pageMetadataResponse{}, pageMetadataApplied, err
+	}
 	committed, err := commitPageMetadataRecordKept(
 		app, authorization, actorID, pageMetadataKeepsLastEdit(page, input),
 		func(page *core.Record, editedAt int64) {
@@ -324,20 +329,8 @@ func applyPageMetadataTransactionWithLock(
 		return pageMetadataResponse{}, pageMetadataApplied, err
 	}
 	page = committed.Page
-	if placeChanges {
-		if err := movePageTreeToPlace(
-			app, authorization.Workspace.OwnerID, authorization.Workspace.WorkspaceID, pageID, destination,
-		); err != nil {
-			return pageMetadataResponse{}, pageMetadataApplied, err
-		}
-		if input.ParentID == "" && destination.TeamspaceID == "" {
-			if err := unsharePrivatePage(
-				app, authorization.Workspace.WorkspaceID, pageID, actorID, time.UnixMilli(committed.EditedAt),
-			); err != nil {
-				return pageMetadataResponse{}, pageMetadataApplied, err
-			}
-		}
-		if page, err = app.FindRecordById(pagesCollection, pageID); err != nil {
+	if placeChanges || moverHeld {
+		if page, err = settleMovedPage(app, authorization, actorID, previousPlace, input.ParentID, destination, moverHeld, committed.EditedAt); err != nil {
 			return pageMetadataResponse{}, pageMetadataApplied, err
 		}
 	}
@@ -354,7 +347,7 @@ func applyPageMetadataTransactionWithLock(
 		} else {
 			recordPageWebhookEvent(app, kind, page, actorID)
 		}
-	case page.GetString("parent_id") != previousParentID || placeChanges:
+	case page.GetString("parent_id") != oldParentID || placeChanges:
 		if isFullPageDatabase(page) {
 			recordFullPageDatabaseWebhookEvent(app, eventWebhookDatabaseMoved, page, actorID)
 		} else {

@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Tam erişimi olmayan bir konuk bu sayfanın içeriğini kopyalayamaz.",
     "export": "Tam erişimi olmayan bir konuk bu sayfayı dışa aktaramaz.",
+    "copyContentsOff": "Dışa aktarmalar kuruluşunuz veya bu sayfanın ekip alanı tarafından kapatıldığından içeriği de kopyalanamıyor.",
+    "exportsOff": "Dışa aktarmalar kuruluşunuz veya bu sayfanın ekip alanı tarafından kapatıldı.",
     "move": "Bu sayfayı taşımak için tam erişim gerekir.",
+    "moveAbove": "Bu sayfayı taşımak için üstündeki sayfada düzenleme erişimi gerekir.",
     "trash": "Bu sayfayı çöp kutusuna taşımak için üstündeki sayfada düzenleme erişiminiz olması gerekir."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Sayfa içeriği kopyalandı",
     "couldntCopyContents": "Sayfa içeriği kopyalanamadı",
     "nothingToCopy": "Bu sayfada kopyalanacak bir şey yok",
-    "alreadyDuplicatingPage": "Bu sayfa zaten çoğaltılıyor. İşlem bittiğinde kopya kenar çubuğunda görünür."
+    "alreadyDuplicatingPage": "Bu sayfa zaten çoğaltılıyor. İşlem bittiğinde kopya kenar çubuğunda görünür.",
+    "couldntConvertToTeamspace": "Sayfa ekip alanına dönüştürülemedi"
   },
   "notify": {
     "label": "Beni bilgilendir",
@@ -214,5 +218,12 @@
     "customize": "Sayfayı özelleştir",
     "updates": "Sayfa güncellemeleri",
     "pageLocked": "Sayfa kilitli"
+  },
+  "convert": {
+    "teamspace": "Ekip alanı",
+    "teamspaceNote": "Kendi üyeleri ve erişimi olan bir alan",
+    "wiki": "Wiki",
+    "question": "Bu sayfa ekip alanına dönüştürülsün mü?",
+    "detail": "Sayfa, alt sayfaları ve paylaşıldığı üyeler yeni bir ekip alanına taşınır."
   }
 }

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { i18next } from "@/i18n";
 import { pageDropPlan, treePageDragId } from "@/components/sidebar/pageTreeModel";
+import { movesPage } from "@/components/sidebar/sidebarDragAccess";
 import type { ContentGraph, GraphBlock } from "@/contentGraph";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
 import { moveRefusalWords } from "@/lib/moveRefusalWords";
@@ -75,7 +76,7 @@ export function useSidebarPageDrop(adapter: NativeEditorGraphAdapter, setSelecti
     return pageDropPlan({
       copy, draggedPageId: pageId, intent: "inside", targetPageId: now.pageId, canCreateRoot: true,
       pages: listed ? pages : [...pages, { ...dragged, id: now.pageId, parentId: "", isLocked: false }],
-      canEditPage: (id) => id === now.pageId || access.canEdit(id),
+      canEditPage: (id) => id === now.pageId || access.canEdit(id), canMovePage: (id) => movesPage(access, id),
     });
   }
 

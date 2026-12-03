@@ -5,7 +5,9 @@ import { LeafenApiError } from "@/apiTransport";
 import { administratorErrorCodes, type AdministratorBackupProgress } from "@/administratorWire.generated";
 import { AppSelect } from "@/components/AppSelect";
 import { SettingSwitch } from "@/components/admin/AdministratorSettingRows";
-import { canChooseServerFolder, chooseServerFolder, deviceFolderName, listSyncFolders, pickedFoldersOnly, type SyncFolder } from "@/lib/deviceFolder";
+import { canChooseServerFolder, chooseServerFolder, deviceFolderName, listSyncFolders, pickedFoldersOnly, SYNC_SERVICE_NAMES, syncFolderPlace,
+  type SyncFolder } from "@/lib/deviceFolder";
+import { useCloudFolderShown } from "@/lib/cloudFolderShown";
 import { displayDateTime } from "@/lib/displayDate";
 import { canRestartPackagedServer, restartPackagedServer } from "@/lib/packagedServerRestart";
 import { authLine, authWords, productErrorLine, sayAuthLine, type AuthLine, type AuthText } from "@/lib/authErrorPresentation";
@@ -28,9 +30,6 @@ export { SetupBackupsOff } from "./SetupBackupsOff";
 type Target = SetupRestorePlaceInput["target"];
 type Phase = "place" | "restarting" | "manual";
 
-const SYNC_SERVICE_NAMES: Record<SyncFolder["service"], string> = {
-  "google-drive": "Google Drive", "icloud-drive": "iCloud Drive", dropbox: "Dropbox", onedrive: "OneDrive",
-};
 const RESTART_POLL_MS = 1_500;
 const RESTART_LIMIT_MS = 5 * 60_000;
 
@@ -88,6 +87,8 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
     void listSyncFolders().then((found) => { if (live) setSyncFolders(found); }, () => undefined);
     return () => { live = false; };
   }, []);
+  // A cloud folder chosen names its drive until the field takes the focus (cloudFolderShown.ts).
+  const folderShown = useCloudFolderShown(field("folder"), syncFolders);
 
   // The server starts again on what was restored: once it says it is set up,
   // this browser signs in once with the restore's pass as the restored
@@ -245,11 +246,14 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
   const sealedLeft = Boolean(place && ((place.replica.present && !place.replica.readable) || place.snapshots.some((item) => !item.readable)));
   const opening = Boolean(place && sealedLeft && secret.trim());
   const time = (value: string) => (value ? displayDateTime(value) : "");
+  // A field's value, from one place: the folder's as folderShown has it (a cloud
+  // drive's name until the field is clicked, with its focus handlers), the others their text.
   const textField = (name: string, label: string, type = "text", placeholder?: string) => (
     <label className={own.field} key={name}>
       <span className={styles.label}>{label}</span>
-      <input className={styles.input} type={type} value={field(name)} placeholder={placeholder} disabled={busy} autoComplete="off" spellCheck={false}
-        onChange={(event) => change(name, event.target.value)} data-setup-restore-field={name} />
+      <input className={styles.input} type={type} placeholder={placeholder} disabled={busy} autoComplete="off" spellCheck={false}
+        onChange={(event) => change(name, event.target.value)} data-setup-restore-field={name}
+        {...(name === "folder" ? folderShown : { value: field(name) })} />
     </label>
   );
   return (
@@ -284,7 +288,7 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
                 <button key={folder.path} type="button" className={own.row} disabled={busy} data-chosen={field("folder") === folder.path || undefined}
                   onClick={() => change("folder", folder.path)} data-setup-restore-sync-folder={folder.service}>
                   <span>{SYNC_SERVICE_NAMES[folder.service]}{folder.account ? ` · ${folder.account}` : ""}</span>
-                  <small>{folder.path}</small>
+                  <small title={folder.path}>{syncFolderPlace(folder)}</small>
                 </button>
               ))}
             </div>

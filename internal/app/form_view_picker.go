@@ -25,7 +25,7 @@ type formViewPickerItem struct {
 	// Its page's kind, for the app to name it while untitled as it names a
 	// page everywhere (page_name_kind.go).
 	PageKind     string                `json:"pageKind"`
-	ViewBlock    bool                  `json:"viewBlock,omitempty"`
+	ViewBlock    bool                  `json:"viewBlock,omitzero"`
 	SourceTitles []databaseSourceTitle `json:"sourceTitles,omitempty"`
 	// ContainerID is the database block the form's source is in on its
 	// page, which names the database at the end of the form's place, as

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAttemptNotice } from "@/lib/useNoticeFor";
 import { useTranslation } from "react-i18next";
+import i18next, { type TFunction } from "i18next";
 import { api } from "@/api";
 import { LeafenApiError } from "@/apiTransport";
 import { displayDateTime } from "@/lib/displayDate";
 import { followAcrossTabs, tellTabs } from "@/lib/followAcrossTabs";
-import { countText } from "@/lib/i18n";
+import { countText, languageIntlLocale } from "@/lib/i18n";
 import { productErrorKnownCause, productErrorMessage } from "@/lib/productErrorPresentation";
 import { openMovedServer } from "@/lib/profileSwitch";
 import { pageHref } from "@/lib/navigation";
@@ -18,6 +19,7 @@ import {
   type WorkspaceMoveCheck,
   type WorkspaceMoveCounts,
   type WorkspaceMoveIn,
+  type WorkspaceMoveKeptPages,
   type WorkspaceMovedSummary,
   type WorkspaceMoveOut,
 } from "@/workspaceMoveApi";
@@ -39,8 +41,8 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
  * code there; here its owner checks it, pairs the workspace's people with the
  * accounts there (the same email offered), and moves — the workspace stops
  * taking changes, its pages, files and comments go, and the counts on both
- * sides are shown. Its edit history, and pages only someone else could read,
- * stay here. Leafen copies; the person's outside agent may guide it.
+ * sides are shown. A matched person's private pages go to their account there;
+ * an unmatched person's stay here. Leafen copies; the person's outside agent may guide it.
  */
 export function WorkspaceMoveSetting({ session, workspace }: { session: Session; workspace: Workspace }) {
   const { t } = useTranslation("workspaceSettingsDialog");
@@ -116,6 +118,9 @@ export function WorkspaceMoveSetting({ session, workspace }: { session: Session;
   // A move here that failed leaves nothing, and another can start: both ways stay open.
   const moveInFailed = moveIn.state === "importing" && (moveIn.jobStatus === "failed" || moveIn.jobStatus === "canceled" || moveIn.jobStatus === "cancelled");
   const sendForm = !moved && !sending && moveIn.pages > 0 && (moveIn.state === "none" || moveInFailed);
+  // Private pages the owner doesn't open go with a person matched, and stay here with one who isn't.
+  const goes = check?.stays?.filter((person) => pairs[person.id]) ?? [];
+  const stays = check?.stays?.filter((person) => !pairs[person.id]) ?? [];
 
   return (
     <section className={styles.section} aria-label={t("move.title")} data-workspace-move data-settings-part="move">
@@ -167,6 +172,8 @@ export function WorkspaceMoveSetting({ session, workspace }: { session: Session;
                   </label>
                 ))}
                 <span>{t("move.stays")}</span>
+                {goes.length ? <span data-workspace-move-goes>{privatePagesText(t, "move.goPages", goes)}</span> : null}
+                {stays.length ? <span data-workspace-move-stays>{privatePagesText(t, "move.staysPages", stays)}</span> : null}
                 <span>{t("move.notCarried")}</span>
               </div>
             ) : null}
@@ -275,6 +282,17 @@ function CountTable({ here, there, t }: { here: WorkspaceMoveCounts; there: Work
 function formatTime(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : displayDateTime(date);
+}
+
+/**
+ * Whose private pages the owner doesn't open, and how many each, as the check read them (no titles):
+ * those of the people matched go to their accounts there (`move.goPages`), the rest stay here (`move.staysPages`).
+ */
+function privatePagesText(t: TFunction, key: "move.goPages" | "move.staysPages", owners: WorkspaceMoveKeptPages[]) {
+  const pages = owners.reduce((sum, person) => sum + person.pages, 0);
+  const people = new Intl.ListFormat(languageIntlLocale(i18next.language), { type: "conjunction" })
+    .format(owners.map((person) => t("move.staysPerson", { name: person.name || person.email, count: countText(person.pages) })));
+  return t(key, { count: pages, pages: countText(pages), people });
 }
 
 /** What stopped a move, after what it means for the workspace, when the server says. */

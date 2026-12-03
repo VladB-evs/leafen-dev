@@ -6,6 +6,8 @@
   "addPageCover": "커버 추가",
   "addPageComment": "댓글 추가",
   "addVerification": "인증 추가",
+  "changeCover": "커버 변경하기",
+  "showPath": "이동 경로 보기",
   "changeIcon": "페이지 아이콘 변경",
   "openAll": "모두 열기",
   "pageOptions": "페이지 옵션",
@@ -15,6 +17,7 @@
   "untitled": "새 페이지",
   "verify": {
     "title": "페이지 인증",
+    "again": "페이지 다시 인증",
     "indefinitely": "무기한",
     "forDays_other": "{{count}}일 동안",
     "pickDate": "날짜 선택",

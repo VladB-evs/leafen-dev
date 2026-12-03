@@ -6,6 +6,8 @@
   "addPageCover": "Thêm ảnh bìa",
   "addPageComment": "Thêm bình luận",
   "addVerification": "Thêm xác minh",
+  "changeCover": "Đổi ảnh bìa",
+  "showPath": "Hiển thị đường dẫn",
   "changeIcon": "Đổi biểu tượng trang",
   "openAll": "Mở tất cả",
   "pageOptions": "Tùy chọn trang",
@@ -15,6 +17,7 @@
   "untitled": "Trang mới",
   "verify": {
     "title": "Xác minh trang",
+    "again": "Xác minh lại",
     "indefinitely": "Vô thời hạn",
     "forDays_other": "Trong {{count}} ngày",
     "pickDate": "Chọn ngày",

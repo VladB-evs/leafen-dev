@@ -11,7 +11,7 @@ import { chosenTimeZone, clockForDay, localTimeZone, reminderChoiceKey, reminder
 import { placeAround, popoverBackdropStyle, popoverPlacementStyle, popoverRectAt, usePopoverPlacement } from "@/lib/popoverPlacement";
 import { formatDateDraft, formatTimeDraft, parseDate, parseDateDraftIn, parseTimeDraft } from "@/components/database/dateUtils";
 import { pickInRange, rangeCalendarMarks, shownCalendarDays, type DateRangeEnd } from "@/components/database/dateRangeCalendar";
-import { DateChoiceRow, DateDraftInput, DateSwitchRow, DateZoneRow } from "@/components/database/PropertyDateEditorOptions";
+import { DateChoiceRow, DateDraftInput, DateSwitchRow, DateZoneRow, shownTimeFormat } from "@/components/database/PropertyDateEditorOptions";
 import dateEditorStyles from "@/components/database/PropertyDateEditor.module.css";
 import sheet from "@/components/database/databaseSheet";
 import { useWeekStartDay } from "@/lib/displayPreferences";
@@ -59,6 +59,7 @@ export function DateMentionEditor({
   onRemove,
   reminders = true,
   formats = true,
+  zones = true,
 }: {
   target: DateMentionTarget;
   onChange: (change: DateMentionChange) => void;
@@ -72,6 +73,9 @@ export function DateMentionEditor({
   reminders?: boolean;
   /** Whether it offers how the date and time show: a to-do's due date has no "날짜 형식", as Notion's (seen 2026-11-09). */
   formats?: boolean;
+  /** Whether it offers a time's time zone: a to-do's due date has none, a time kept in the zone of whoever sets it,
+   *  as Notion's (seen 2026-12-02 twice — its window has 종료일, 시간 포함, 리마인더 and 삭제 only). */
+  zones?: boolean;
 }) {
   const { t } = useTranslation(["propertyCell", "blockItem"]);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -95,7 +99,8 @@ export function DateMentionEditor({
   const [reminder, setReminder] = useState(safeDateReminderValue(target.dateReminder, target.date) ?? "");
   const [timeZone, setTimeZone] = useState(target.dateTimeZone ?? "");
   const [format, setFormat] = useState<string>(safeDateMentionFormat(target.dateFormat) ?? "relative");
-  const [timeFormat, setTimeFormat] = useState<string>(safeDateMentionTimeFormat(target.dateTimeFormat) ?? "12");
+  // None kept is "" (the language's short time), its row naming the format that shows (shownTimeFormat); "12" chosen is kept.
+  const [timeFormat, setTimeFormat] = useState<string>(safeDateMentionTimeFormat(target.dateTimeFormat) ?? "");
   const [active, setActive] = useState<DateRangeEnd>("start");
   // Its calendar marks the days the date shows on for the reader, a press writing that day on the date's own clock (shownCalendarDays).
   const [focused, setFocused] = useState(() => readCivilDate(shownCalendarDays({ start: target.date, timeZone: target.dateTimeZone }).start ?? "")
@@ -154,7 +159,7 @@ export function DateMentionEditor({
       ? (draft.withTime && timeZone) || (ownOffset ? "" : localTimeZone())
       : nextReminder ? (reminder && !draft.withTime && timeZone) || chosenTimeZone() : "");
     const nextFormat = safeDateMentionFormat(options.format ?? format) ?? "relative";
-    const nextTimeFormat = safeDateMentionTimeFormat(options.timeFormat ?? timeFormat) ?? "12";
+    const nextTimeFormat = safeDateMentionTimeFormat(options.timeFormat ?? timeFormat) ?? "";
     stored.current = { start, end };
     setDraft(next);
     show(next, nextFormat, nextTimeFormat);
@@ -163,7 +168,7 @@ export function DateMentionEditor({
     setFormat(nextFormat);
     setTimeFormat(nextTimeFormat);
     onChange({ date: start, dateEnd: end || null, dateTimeZone: zone || null, dateReminder: nextReminder || null, dateFormat: nextFormat,
-      dateTimeFormat: nextTimeFormat === "12" ? null : nextTimeFormat });
+      dateTimeFormat: nextTimeFormat || null });
   }
 
   function pick(day: string) {
@@ -267,11 +272,11 @@ export function DateMentionEditor({
         }} />
         {draft.withTime && (
           <>
-            {formats && <DateChoiceRow label={t("propertyCell:timeFormat.label")} selected={timeFormat}
+            {formats && <DateChoiceRow label={t("propertyCell:timeFormat.label")} selected={shownTimeFormat(timeFormat)}
               choices={DATE_MENTION_TIME_FORMATS.map((choice) => ({ value: choice, label: t(`propertyCell:timeFormat.${choice}`) }))}
-              data={{ "data-date-mention-time-format": timeFormat }} onChoose={(next) => commit({}, { timeFormat: next })} />}
-            <DateZoneRow zone={timeZone || localTimeZone()} current={localTimeZone()}
-              onChoose={(zone) => commit({}, { zone })} />
+              data={{ "data-date-mention-time-format": shownTimeFormat(timeFormat) }} onChoose={(next) => commit({}, { timeFormat: next })} />}
+            {zones && <DateZoneRow zone={timeZone || localTimeZone()} current={localTimeZone()}
+              onChoose={(zone) => commit({}, { zone })} />}
           </>
         )}
         {reminders && <DateChoiceRow label={t("blockItem:dateMention.remind")} width={250} selected={reminder} choices={reminderOptions}

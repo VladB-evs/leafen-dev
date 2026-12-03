@@ -107,6 +107,10 @@ func (linker *notionImportLinker) view(source storedNotionSource) error {
 		return err
 	}
 	if existing != "" {
+		// A linked one Notion turned into a page since (notion_import_linked_full_page.go).
+		if err := linker.fitLinkedOwnPage(plan); err != nil {
+			return err
+		}
 		if changed, err := linker.viewChangedSince(source); err != nil || !changed {
 			return err
 		}
@@ -148,7 +152,7 @@ func (linker *notionImportLinker) view(source storedNotionSource) error {
 	if err != nil {
 		return err
 	}
-	base := importViewBase(nil)
+	base := withNotionImportTitleHidden(importViewBase(nil), plan)
 	if existing != "" {
 		if err := linker.keepRowOrder(existing, base); err != nil {
 			return err

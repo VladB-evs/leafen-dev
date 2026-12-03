@@ -32,7 +32,8 @@ export function BackupOffLine({ session, place, onTurnOn }: {
     const controller = new AbortController();
     const read = () => {
       void api.scheduledBackup(session, controller.signal).then(({ schedule }) => {
-        setOff(!schedule.enabled && !schedule.setByEnvironment);
+        // A standby's backups are its primary's, which it follows.
+        setOff(!schedule.enabled && !schedule.setByEnvironment && schedule.standby.role !== "standby");
       }, () => undefined);
     };
     read();

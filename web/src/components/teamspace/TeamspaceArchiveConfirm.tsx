@@ -47,7 +47,7 @@ export function TeamspaceArchiveConfirm({ name, onArchive, onClose }: {
         <h2 id={titleId}>{t("teamspaceDialog:archiveConfirm.title")}</h2>
         <p>{t("teamspaceDialog:archiveConfirm.body")}</p>
         <input ref={inputRef} value={typed} placeholder={name} aria-label={t("teamspaceDialog:archiveConfirm.nameLabel")} disabled={busy}
-          aria-invalid={mismatch || undefined}
+          aria-invalid={mismatch || undefined} data-typed-confirmation=""
           onChange={(event) => { setTyped(event.target.value); setMismatch(false); }}
           onKeyDown={(event) => {
             if (!fieldEnter(event)) return;

@@ -32,7 +32,7 @@
     "moveFailed": "Sayfa taşınamadı",
     "copied": "{{title}}, {{workspace}} konumuna çoğaltıldı",
     "copyFailed": "Sayfa çoğaltılamadı",
-    "copyBlockedByOrganization": "Kuruluşunuz sayfaların başka çalışma alanlarına çoğaltılmasına izin vermiyor",
+    "copyBlockedByOrganization": "Bu çalışma alanının güvenlik ayarları, sayfalarının başka çalışma alanlarına taşınmasını veya çoğaltılmasını engelliyor",
     "movedCountTo_one": "{{count}} sayfa {{place}} konumuna taşındı",
     "movedCountTo_other": "{{count}} sayfa {{place}} konumuna taşındı",
     "movedTo": "{{title}}, {{place}} konumuna taşındı",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Bu sayfa özel yapılsın mı?",
   "privateConfirmDetail": "Bu sayfayı sizden başka kimse açamayacak.",
+  "intoTeamspaceConfirm": "Bu sayfa {{teamspace}} içine taşınsın mı?",
+  "intoTeamspaceConfirmDetail": "Bu sayfanın kendi paylaşımı, yerini {{teamspace}} üyelerinin erişimine bırakır.",
+  "intoTeamspaceConfirmAction": "Taşı",
+  "intoTeamspaceFallback": "bu ekip alanı",
   "tree": {
     "expand": "Genişlet",
     "collapse": "Daralt",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "Diğer kişilerin favorilerinden {{count}} tanesi kaldırılır.",
     "across_one": "Onunla burada kalan sayfalar arasındaki {{count}} bahsetme veya bağlantı yalnızca iki çalışma alanını da açabilen kişilere açılır.",
     "across_other": "Onunla burada kalan sayfalar arasındaki {{count}} bahsetme ve bağlantı yalnızca iki çalışma alanını da açabilen kişilere açılır.",
+    "acrossSynced_one": "Orijinali ve kopyası farklı çalışma alanlarına düşen {{count}} eşitlenmiş blok, içeriğini yalnızca ikisini de açabilen kişilere gösterir.",
+    "acrossSynced_other": "Orijinali ve kopyası farklı çalışma alanlarına düşen {{count}} eşitlenmiş blok, içeriğini yalnızca ikisini de açabilen kişilere gösterir.",
     "cutLinkedViews_one": "İki çalışma alanı arasında bir veritabanını gösteren {{count}} bağlantılı veritabanı veri kaynağını kaybeder.",
     "cutLinkedViews_other": "İki çalışma alanı arasında bir veritabanını gösteren {{count}} bağlantılı veritabanı veri kaynağını kaybeder.",
     "sharedFiles_one": "Diğer sayfaların da kullandığı {{count}} dosya bu çalışma alanında kalır.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Çalışma alanı: {{name}}",
-    "menuLabel": "Çalışma alanları"
+    "menuLabel": "Çalışma alanları",
+    "pagesStayIn": "Bu çalışma alanının güvenlik ayarları, sayfalarının başka çalışma alanlarına taşınmasını veya çoğaltılmasını engeller."
   },
   "privateConfirmAction": "Özele taşı"
 }

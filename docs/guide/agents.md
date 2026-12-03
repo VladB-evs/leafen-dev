@@ -62,15 +62,19 @@ permissions**, until a date. Choose how long the key lasts beside it: 7, 30,
 90 or 180 days, or 1 year (the default). A chat app's connector renews its
 key itself while in use. The line under it says that an agent connected this
 way reaches all you reach, and how to give one less: an MCP token (**MCP
-address and keys** → **Create key**), which reaches one workspace, with the
-pages and tools you choose on its page.
+address and keys** → **Create key**, with a name), which reaches one
+workspace, with the pages and tools you choose on its page — **Open its page**
+in its **…** menu under **Connected agents**. Once made, its connection URI
+and its key for the Leafen API show on lines of their own, the key hidden
+until you press the eye; **Copy URI** and **Copy key** copy them whole.
 
 ### An agent on the computer Leafen runs on
 
 **An agent on the computer Leafen runs on** gives a text that tells the agent
 to connect with Leafen's own program, with no browser. The program is
 `/Applications/Leafen.app/Contents/MacOS/leafen-desktop` for the Mac app,
-`.\leafen-desktop` in its folder for the Windows app,
+`leafen-desktop` from any folder for the Windows app from the Microsoft Store
+and `.\leafen-desktop` in its folder for the Windows zip,
 `docker compose exec leafen leafen` for Docker, and `dist/leafen` with
 `--dir=<its data folder>` from source, as
 [Installing Leafen: The first run by commands](../install.md#the-first-run-by-commands)
@@ -168,9 +172,12 @@ address opened on port 443.
 
 An agent on another computer that asks to connect shows you a code. Type it
 under **An agent on another computer** and press **Continue** to see which
-agent asked and from where, then **Allow** or **Decline**. Or tell an agent
-that is already connected: "Allow the Leafen connection" followed by the code.
-A code waits 10 minutes.
+agent asked and from where, then **Allow** or **Decline**. Its key lives as
+long as the key life chosen on **Agents** (a year unless you choose less, and
+no longer than your organization allows), and the confirm says the day it ends.
+Or tell an agent that is already connected: "Allow the Leafen connection"
+followed by the code; that one's key lives a year, or as long as your
+organization allows. A code waits 10 minutes.
 
 ## How an agent works in Leafen
 

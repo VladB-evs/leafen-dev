@@ -142,7 +142,8 @@ func (reader *databasePropertyAccessReader) refuseRowChange(row *graphDatabaseRo
 		storedValues[cell.PropertyID] = cell.Value
 	}
 	var createdBy string
-	if found, err := queryRow(reader.app.DB().NewQuery(`SELECT [[created_by]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
+	if found, err := queryRow(reader.app.DB().NewQuery(`SELECT `+keptCreatedBySQL("[[row_record]].[[id]]", "[[row_record]]")+`
+		FROM {{leafen_pages}} [[row_record]] WHERE [[row_record]].[[id]] = {:id}`).
 		Bind(dbx.Params{"id": row.ID}), &createdBy); err != nil {
 		return err
 	} else if !found {

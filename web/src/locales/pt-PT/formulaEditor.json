@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "O arredondamento vai até às 12 casas decimais, por isso {{precision}} não funciona.",
     "toNumberList": "Não é possível passar uma lista para toNumber(); use first() ou at() para um item, ou map() para cada um.",
     "durationUnit": "«{{unit}}» não é uma unidade de tempo que {{name}}() reconheça.",
+    "workdayCalendar": "«{{calendar}}» não é um calendário que {{name}}() conheça. O Leafen tem: {{calendars}}.",
     "numberFormat": "Formato de número «{{format}}» inválido.",
     "unsafePattern": "As expressões regulares não podem repetir um grupo que já se repete, como (a+)+.",
     "libraryCall": "Não foi possível executar {{name}}()."
@@ -183,8 +184,8 @@
     "now": "A data e a hora neste momento.",
     "today": "A data de hoje, sem a hora.",
     "parseDate": "Lê uma data escrita no formato ISO 8601, como 2022-01-01.",
-    "nextWorkday": "A data, se for um dia útil; caso contrário, o dia útil seguinte: sem fins de semana nem feriados públicos (da Coreia, ou de um código de calendário).",
-    "addWorkdays": "Uma data deslocada por um número de dias úteis, ignorando fins de semana e feriados públicos (da Coreia, ou de um código de calendário).",
+    "nextWorkday": "A data, se for dia útil; caso contrário, a seguinte, ignorando os fins de semana e os feriados públicos do calendário indicado («KR», o da Coreia do Sul, o único que o Leafen tem para já). Sem calendário, usa o do espaço de trabalho: o da Coreia do Sul quando o proprietário está no fuso horário de Seul; caso contrário, apenas os fins de semana.",
+    "addWorkdays": "Uma data avançada por um número de dias úteis, ignorando os fins de semana e os feriados públicos do calendário indicado («KR», o da Coreia do Sul, o único que o Leafen tem para já). Sem calendário, usa o do espaço de trabalho: o da Coreia do Sul quando o proprietário está no fuso horário de Seul; caso contrário, apenas os fins de semana.",
     "formatDate": "Escreve a data como texto no formato indicado e, se for indicado um fuso horário, nesse fuso. No formato, «YYYY» é o ano, «MM» o mês, «DD» o dia, «HH» a hora e «mm» o minuto.",
     "dateAdd": "A data com num unidades adicionadas. unit é um destes valores: «years», «quarters», «months», «weeks», «days», «hours» e «minutes».",
     "dateSubtract": "A data com num unidades subtraídas. unit é um destes valores: «years», «quarters», «months», «weeks», «days», «hours» e «minutes».",

@@ -1,0 +1,35 @@
+/* A database with several tabs: its title's "⋯" alone, 4px after its name
+   (the title's 7px gap less 3) and centred on it, shown while the pointer is
+   anywhere on the title's row, across the database's width, as Notion's (seen
+   2026-12-02 in Chrome at 1440, twice, inline and linked databases of two and
+   three tabs: "컬렉션 작업" 24px, 4px after the name's box; shown with the
+   pointer far right on that row, not on the tabs' row). The row is the title's
+   own, made as wide as the database; the "⋯" takes its room only while it
+   shows, as the one view's. */
+.slot {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: -3px;
+}
+.slot:empty {
+  display: none;
+}
+[data-inline-database-header]:has(> .slot:not(:empty)) {
+  display: flex;
+}
+[data-inline-database-header]:hover > .slot [data-view-title-tools] {
+  opacity: 1;
+  --view-title-actions: inline-flex;
+}
+/* The title's menu, one tab or several: 200px, 4px inside, its rows 28px
+   (Notion's, seen 2026-12-02: 200 by 160 with several tabs, 226 with one,
+   its rows 192 wide). Over the panel's 240px and 8px (DatabaseViewTabs). */
+div[data-view-title-menu="true"] {
+  width: 200px;
+  padding: 4px;
+}
+div[data-view-title-menu="true"] [data-view-action] {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+}

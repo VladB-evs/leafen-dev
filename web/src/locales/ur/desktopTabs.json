@@ -22,8 +22,11 @@
     "ungroup": "گروپ ختم کریں",
     "closeGroup": "گروپ بند کریں",
     "changeIcon": "آئیکن تبدیل کریں",
+    "changeColor": "رنگ تبدیل کریں",
     "name": "گروپ کا نام",
     "namePlaceholder": "اس گروپ کا نام رکھیں",
+    "tabs": "ٹیبز",
+    "tabsInGroup": "اس گروپ کے ٹیبز",
     "colors": {
       "default": "ڈیفالٹ",
       "gray": "سرمئی",

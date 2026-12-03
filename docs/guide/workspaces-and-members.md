@@ -40,7 +40,8 @@ To make one, choose **New workspace** in the same menu:
    after you, as your first one was.
 2. Under **Start from**, choose:
    - **Blank workspace** — the starter pages only (the **Getting Started**
-     page).
+     page, shared with everyone in the workspace, who can edit it, so people
+     you add later open it too).
    - **Import from Notion** — the workspace is made, then a Notion workspace
      is imported into it.
    - **Import from another Leafen** — the workspace is made, then a workspace
@@ -68,7 +69,7 @@ each can open.
 
 | Role | What it can do |
 | --- | --- |
-| **Workspace owner** | Change workspace settings and invite new members. A workspace has one owner. |
+| **Workspace owner** | Change workspace settings and invite new members. A workspace can have several owners. |
 | **Member** | Everything in the workspace's pages that their access allows, but not workspace settings. |
 | **Restricted member** | Only see and edit what they made or what is shared with them. |
 | **Guest** | Not a member: opens only the pages shared with them. |
@@ -77,12 +78,23 @@ The role menu on a member's row changes their role, and **Remove from
 workspace** removes them. Someone removed loses the workspace's pages; pages
 shared with them directly stay shared, as a guest, and their own private
 pages stay on the server, where a server administrator can still reach them.
-An open tab of theirs closes within seconds.
+They leave every teamspace and group of the workspace too; a teamspace they
+alone owned passes to the workspace's owner. Leaving the workspace yourself
+does the same. An open tab of theirs closes within seconds.
 
-To hand the workspace to someone else, choose **Workspace owner** in their
-role menu and confirm: you become a member. The owner cannot leave or step
-down until someone else is the owner. Anyone else leaves from their own row's
-menu, **Leave workspace**.
+To make someone an owner too, choose **Workspace owner** in their role menu:
+they become one at once, and you stay one. An owner makes another owner a
+member or a restricted member from the same menu, removes them with **Remove
+from workspace**, or steps down or leaves from their own row's menu. The
+workspace keeps at least one owner: the last one cannot leave or step down
+until someone else is an owner, and the menu says so. Every owner hears of
+what is asked of the owners: a page access request they can grant, and a
+teamspace's join request when no teamspace owner is there to answer it. An
+organization removes someone who owns a workspace once another owner is there
+to keep it. The
+organization's security, audit log, key policies and admin roles stay with the
+organization's owner and the admin roles it gives. Anyone else leaves from
+their own row's menu, **Leave workspace**.
 
 ## Adding members
 
@@ -96,11 +108,17 @@ someone too, and the addition waits for the owner's approval (see
   a **Message** if you like, and choose **Send invite**. Each address waits as
   **Invitation pending**, with **Copy link** and **Cancel invitation**, until
   it is used or for 7 days. Where the server sends no mail, the invitation is
-  still made and **Copy link** is how it reaches the person.
-- **By name** — **Invite by name** at the foot of **Add members**: type a
-  name and choose **Copy invite link**. The link is for one person with no
-  email, used once within 7 days, and starts their name with the one you
-  typed. Waiting ones are listed with their days left, to copy again or
+  still made and **Copy link** is how it reaches the person. A name typed
+  there finds the people on this server you may add by name — the
+  workspace's organization's, and those in another workspace you are in
+  (not one where you are a restricted member) — with an email or without;
+  picked, they join at once by their account.
+- **By name** — **Invite by name** at the foot of **Add members**: choose
+  **Member** or **Restricted member** under **Select role** (the role chosen
+  on **Add members** carries over), type a name and choose **Copy invite
+  link**. The link is for one person with no email, used once within 7 days,
+  brings the role chosen, and starts their name with the one you typed.
+  Waiting ones are listed with their role and days left, to copy again or
   cancel.
 - **By link** — turn on **Add members via link** at the top of Settings ›
   **People** (it starts off): anyone logged in who opens the link joins as a
@@ -113,7 +131,18 @@ Whoever opens an invitation types a name and chooses **Join**, then chooses
 the language Leafen uses; nothing else is asked. That device is logged in;
 they can add an email, password or passkey later in Settings › Account.
 Someone who already has an account on the server chooses **I already have an
-account here** and logs in instead.
+account here** and logs in instead; an invitation by name then lets that
+account into the workspace when the account has the name the invitation was
+written for, or a name that holds it or is held by it (*Sam* for *Sam Lee*),
+as it does at once when the link is opened in a browser already logged in to
+it. An account by another name isn't let in by it: the link says whose
+invitation it is, to open where that person logs in. An email invitation
+opened logged in to an account with no email (made with a name only, as the
+server's first administrator is) lets that account in too, and the address
+becomes the account's. Someone invited by
+one email to several workspaces on the server joins them all through the
+first link; any of those links opened again, logged in to that account, opens
+its workspace.
 
 **Groups** (Settings › **People** › **Groups** › **Create group**) gather
 members, so that a page or a teamspace can be given to the group at once.
@@ -132,6 +161,14 @@ Settings › **Requests** lists what members asked for, waiting for the owner
 | Who may ask to join as a member | Anyone · Anyone who isn’t an existing guest · Existing guests only · No one | Anyone |
 | Take page access requests from non-members who have the link | On or off | On |
 | Guests waiting to become members can make private pages | On or off | On |
+
+Where a guest may ask to join, the sidebar's **New page** opens the window
+that asks, its button **Request access**. On a phone a gray band at the head
+of each page the guest opens says they are a guest and has the same
+**Request access**; it goes up with the page, and its **×** puts it away for
+that workspace on that device. On a phone both ask in a short sheet at the
+foot of the screen instead of the window: an optional reason, then
+**Request access** and **Cancel**.
 
 ## Teamspaces
 
@@ -185,9 +222,10 @@ that reads **Active**, and restore it there.
 | Name | Limit or default | Notes |
 | --- | --- | --- |
 | Workspace name | Up to 65 characters | Default: `<your name>’s Space`. |
-| Workspace owner | 1 per workspace | Passed on from the new owner's role menu. |
+| Workspace owner | At least 1 per workspace | Made from a member's role menu; the last one stays. |
 | Pending invitations | 100 per workspace | Email and by name together. |
 | Invitation | 7 days, used once | By email or by name. |
+| Accounts made from one address through links | 10 an hour | Links many may use (**Add members via link**, a teamspace's link) and codes that let no one in. Invitations made for one person aren't counted, nor a link opened where the person who made it is logged in from (their office's address), so a whole office can join at once. |
 | Invitation message | Up to 2,000 characters | |
 | Teamspace name | Up to 80 characters | |
 | Teamspace description | Up to 500 characters | |
@@ -198,15 +236,21 @@ that reads **Active**, and restore it there.
 ## For agents and the API
 
 - `leafen_list_workspaces` lists the workspaces a connection reaches.
-- `notion-get-users` reads a workspace's member directory, `notion-get-teams`
-  its teamspaces (joined and available) and `notion-get-groups` its groups.
+- `notion-get-users` reads a workspace's member directory — with `page_id`,
+  the guests that page is shared with too —, `notion-get-teams` its
+  teamspaces (joined and available) and `notion-get-groups` its groups.
 - Members, invitations and teamspaces are native API operations, reached on
   MCP through `leafen_operations` and `leafen_call`: for example
   `GET /api/leafen/v1/workspaces/{workspaceId}/members`,
-  `POST /api/leafen/v1/workspaces/{workspaceId}/members`,
-  `GET /api/leafen/v1/workspaces/{workspaceId}/teamspaces` and
-  `POST /api/leafen/v1/workspaces/{workspaceId}/teamspace-mutations`. See
-  [Building on Leafen](../developers.md).
+  `POST /api/leafen/v1/workspaces/{workspaceId}/members` (an `email` to
+  invite, or the `userId` of an account on the server, which joins at once as
+  **Add members** adds a person it lists),
+  `GET /api/leafen/v1/workspaces/{workspaceId}/teamspaces`,
+  `POST /api/leafen/v1/workspaces/{workspaceId}/teamspace-mutations` and
+  `POST /api/leafen/v1/pages/{pageId}/teamspace-conversion` (a teamspace's
+  page turned into a teamspace of its own, as the sidebar's **Turn into** ›
+  **Teamspace** does; a `requestId` of yours, and `name` only to name it
+  otherwise than the page's title). See [Building on Leafen](../developers.md).
 - An agent works as the person who connected it: it can change members only
   where that person can.
 

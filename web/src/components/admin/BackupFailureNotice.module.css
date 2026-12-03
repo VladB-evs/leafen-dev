@@ -104,3 +104,22 @@
     flex: 1 1 100%;
   }
 }
+
+/* On a phone a band of advice with words — a temporary address to go on at,
+   backups off, an update — takes one line: its words cut short with "…" and
+   its buttons beside them, a band 40 tall that leaves the page its room (a
+   temporary address's words took six lines, a quarter of a phone's screen,
+   2026-12-02). Leafen's own band, Notion has none; a desktop's stays whole. */
+:global([data-phone="true"]) .suggestion:has(> .text) {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-block: 6px;
+  padding-inline: 12px 6px;
+}
+
+:global([data-phone="true"]) .suggestion > .text {
+  flex: 1 1 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

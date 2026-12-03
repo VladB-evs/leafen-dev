@@ -6,6 +6,8 @@
   "addPageCover": "Voeg voorblad by",
   "addPageComment": "Voeg kommentaar by",
   "addVerification": "Voeg verifikasie by",
+  "changeCover": "Verander voorblad",
+  "showPath": "Wys pad",
   "changeIcon": "Verander bladsy-ikoon",
   "openAll": "Open alles",
   "pageOptions": "Bladsy-opsies",
@@ -16,6 +18,7 @@
   "untitled": "Nuwe bladsy",
   "verify": {
     "title": "Verifieer bladsy",
+    "again": "Verifieer weer",
     "indefinitely": "Onbepaald",
     "forDays_one": "Vir {{count}} dag",
     "forDays_other": "Vir {{count}} dae",

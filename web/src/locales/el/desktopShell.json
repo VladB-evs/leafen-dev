@@ -105,6 +105,7 @@
     "appMenu": "Μενού εφαρμογής",
     "inbox": "Εισερχόμενα",
     "compose": "Νέο",
+    "newPage": "Νέα σελίδα",
     "untitledGroup": "Ομάδα χωρίς τίτλο",
     "groupHead_one": "{{name}}, {{count}} καρτέλα",
     "groupHead_other": "{{name}}, {{count}} καρτέλες",

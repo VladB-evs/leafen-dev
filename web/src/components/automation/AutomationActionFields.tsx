@@ -11,6 +11,7 @@ import { AutomationMessageField } from "./AutomationMessageField";
 import { AutomationRecipientsField } from "./AutomationRecipientsField";
 import { AutomationVariablesFields } from "./AutomationVariablesFields";
 import { AutomationWebhookFields } from "./AutomationWebhookFields";
+import { AutomationEmailFields } from "./AutomationEmailFields";
 import type { useAutomationTargetDatabases } from "./automationTargetDatabases";
 import { automationActionProblem, type AutomationEditorSurface } from "./automationActionModel";
 import { AutomationAddPageFields } from "./AutomationAddPageFields";
@@ -128,14 +129,8 @@ export function AutomationActionFields({
   }
 
   if (action.type === "send_email") {
-    return (
-      <>
-        <input aria-label={t("databaseView:emailForAction", { number })} value={action.recipientEmail} onChange={(event) => onChange({ ...action, recipientEmail: event.target.value })} />
-        <input aria-label={t("databaseView:subjectForAction", { number })} value={action.subject} onChange={(event) => onChange({ ...action, subject: event.target.value })} />
-        <AutomationMessageField action={action} label={t("databaseView:messageForAction", { number })} properties={properties}
-          surface={surface} variables={variables} pages={pages} onChange={(next) => onChange(next)} />
-      </>
-    );
+    return <AutomationEmailFields action={action} number={number} surface={surface} properties={properties} pages={pages}
+      variables={variables} onChange={onChange} />;
   }
 
   if (action.type === "send_webhook") {

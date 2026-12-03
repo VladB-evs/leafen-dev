@@ -316,6 +316,7 @@
       "pageEdit": "حرّر <name>{{name}}</name> الصفحة <page>{{title}}</page>",
       "wikiExpired": "انتهت صلاحية التحقق من صفحة الويكي <page>{{title}}</page>",
       "automation": "أرسلت <name>{{title}}</name> رسالة",
+      "automationPaused": "<name>{{title}}</name> توقف بعد خطأ",
       "agentReconnect": "تغيّر العنوان العام لـ Leafen إلى <page>{{title}}</page>: أعد ربط وكلائك",
       "quickAddressChanged": "تغيّر العنوان العام المؤقت لـ Leafen إلى <page>{{title}}</page>: ما فُتح أو أُرسل عبر العنوان القديم لم يعد يصل إليه",
       "addressMoveSoon": "سيتوقف العنوان العام القديم لـ Leafen عن إعادة التوجيه قريباً: انقل عمليات الربط التي ما زالت تستخدمه إلى <page>{{title}}</page>",

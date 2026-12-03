@@ -26,6 +26,14 @@
   "exported": "Exportul a fost descărcat",
   "printing": "Dialogul de imprimare s-a deschis",
   "failed": "Nu s-a putut exporta pagina. Încercați din nou.",
+  "failure": {
+    "changed": "Această pagină sau un fișier din ea s-a modificat în timpul exportului. Încercați din nou.",
+    "storage": "Serverul nu a putut citi un fișier al acestei pagini, așa că nu a fost exportată. Anunțați administratorul serverului dumneavoastră.",
+    "busy": "Serverul era ocupat cu alte sarcini, așa că pagina nu a fost exportată. Încercați din nou în câteva momente.",
+    "permission": "Nu aveți acces pentru a exporta această pagină sau o pagină din interiorul ei.",
+    "save": "Fișierul a fost creat, dar acest browser nu l-a putut salva. Verificați spațiul liber și încercați din nou.",
+    "reference": "Referință eroare: {{reference}}"
+  },
   "linkOutside": "O bază de date conectată sau o relație de pe această pagină indică o bază de date din afara acesteia, așa că pagina nu poate fi exportată ca arhivă Leafen de sine stătătoare. Folosiți opțiunea Exportați arhiva spațiului de lucru pentru a o exporta împreună cu sursa.",
   "turnedOff": "Exporturile sunt dezactivate de organizația ta sau de spațiul de echipă al acestei pagini. Dacă ai nevoie de un export, adresează-te unui administrator al spațiului de lucru.",
   "includeDatabases": "Vizualizări de baze de date",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Poți exporta după ce te conectezi din nou la server."
 }

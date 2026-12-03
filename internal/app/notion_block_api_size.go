@@ -86,9 +86,10 @@ func (size notionBlockSize) onto(blockType string, content *graphFileBlockConten
 // linked one, with no "맞춤" in its menu until sized (seen 2026-11-27 at 1440,
 // default and full width, twice: 240, 480 and 1600 wide pictures drawn 240,
 // 480 and the column at its start), where one uploaded in the editor is drawn
-// 32px narrower in the middle. The import reads uploads through Notion's API
-// too but cannot tell how one was made there, so its videos and PDFs keep the
-// editor's box.
+// 32px narrower in the middle. Notion's API, which a move reads uploads
+// through, doesn't tell how one was made there: the move tells by its block's
+// format, read in the person's Notion (notion_migration_formats_media.go),
+// and without that reading its pictures, videos and PDFs keep the editor's box.
 func (size notionBlockSize) uploadedThroughAPI(blockType string) notionBlockSize {
 	switch blockType {
 	case graphBlockTypeImage:

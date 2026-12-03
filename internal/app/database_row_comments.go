@@ -72,8 +72,8 @@ func updateDatabaseRowComment(event *core.RequestEvent) error {
 	return event.JSON(http.StatusOK, response)
 }
 
-// deleteDatabaseRowComment starts deleting a row comment and its replies;
-// the page holding the row reads and continues the deletion.
+// deleteDatabaseRowComment deletes a row comment, its replies staying in
+// its discussion (deleteCommentKeepingReplies).
 func deleteDatabaseRowComment(event *core.RequestEvent) error {
 	user, ok, err := commentActor(event)
 	if !ok {

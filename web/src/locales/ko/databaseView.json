@@ -153,6 +153,7 @@
     "dlp": "조직의 데이터 규칙이 작업을 막아 멈췄습니다. 작업을 수정한 뒤 다시 켜세요.",
     "delivery": "알림·메일·웹훅을 여러 번 보내지 못해 멈췄습니다. 받는 곳을 확인한 뒤 다시 켜세요.",
     "webhooks_off": "워크스페이스 설정에서 자동화 웹훅이 꺼져 있어 멈췄습니다. 설정에서 켠 뒤 다시 켜세요.",
+    "email_off": "이 서버가 아직 메일을 보내지 않아 멈췄습니다. 관리자가 설정 → 서버 → 이메일 전송에서 메일을 설정하거나 메일 단계를 뺀 뒤 다시 켜세요.",
     "unknown": "오류로 멈췄습니다. 자동화를 열어 확인한 뒤 다시 켜세요."
   },
   "automationSaveFailed": "자동화를 저장하지 못했습니다.",
@@ -172,6 +173,9 @@
   "cancelLabelForAction": "작업 {{number}} 취소 버튼 문구",
   "connectionForAction": "작업 {{number}} 연결",
   "emailForAction": "작업 {{number}} 이메일",
+  "emailToLabel": "받는 사람",
+  "emailSubjectLabel": "제목",
+  "emailServerOff": "이 서버는 아직 메일을 보내지 않습니다. 관리자가 설정 → 서버 → 이메일 전송에서 메일을 설정해야 이 단계가 메일을 보냅니다.",
   "falseValue": "선택 취소됨",
   "filterForAction": "작업 {{number}} 필터",
   "latitudeForAction": "작업 {{number}} 위도",
@@ -788,6 +792,7 @@
   "loadMoreCards": "더 불러오기",
   "dateFilter": {
     "datePartFor": "{{name}} 날짜 기준",
+    "partsTitle": "날짜 옵션",
     "parts": {
       "start": "시작일",
       "end": "종료일"

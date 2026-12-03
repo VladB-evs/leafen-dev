@@ -53,10 +53,9 @@ func pageHistoryAuthorshipAt(app core.App, pageID string, cursor int, at int64) 
 	authorship := pageHistoryAuthorship{}
 	err := app.DB().NewQuery(`
 		SELECT COALESCE([[page]].[[created]], [[row]].[[created]], 0) AS [[created_at]],
-			COALESCE((SELECT NULLIF([[imported]].[[created_source]], '') FROM {{leafen_notion_imported_authors}} [[imported]]
-				WHERE [[imported]].[[page_id]] = [[row]].[[id]]), [[row_record]].[[created_by]], '') AS [[created_by]],
+			` + databaseRowKeptCreatedBySQL + ` AS [[created_by]],
 			COALESCE([[page]].[[updated]], [[row]].[[updated]], 0) AS [[edited_at]],
-			COALESCE([[row_record]].[[last_edited_by]], '') AS [[edited_by]]
+			` + databaseRowKeptLastEditedBySQL + ` AS [[edited_by]]
 		` + graphRowPayloadFrom + `
 		WHERE [[row]].[[id]]={:pageId} LIMIT 1
 	`).Bind(dbx.Params{"pageId": pageID}).One(&authorship)

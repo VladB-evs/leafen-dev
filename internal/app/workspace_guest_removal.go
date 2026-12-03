@@ -50,6 +50,11 @@ func removeWorkspaceGuests(event *core.RequestEvent) error {
 	if !valid {
 		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceGuestRemoveInvalid, "Check the guests to remove.")
 	}
+	keys, err := workspaceGuestKeysOf(event.App, keys)
+	if err != nil {
+		return apiErrorWithCause(event, http.StatusInternalServerError, errorCodeWorkspaceGuestRemoveFailed,
+			"Couldn't remove the guests.", "workspace_guest_removal", "guests", errorCodeWorkspaceGuestRemoveFailed, err)
+	}
 	response := workspaceGuestRemoveResponse{WorkspaceID: workspaceID}
 	change := func(txApp core.App) error {
 		authorization, err := authorizeWorkspaceGuestRemoval(txApp, user.Id, workspaceID, keys)
@@ -61,7 +66,7 @@ func removeWorkspaceGuests(event *core.RequestEvent) error {
 	}
 	// A key's call asks its person only for a removal that would be made
 	// (user_key_acting_ask.go).
-	err := rehearseBeforeAsking(event, change)
+	err = rehearseBeforeAsking(event, change)
 	if err == nil {
 		if asked, askErr := askBeforeActing(event); asked {
 			return askErr

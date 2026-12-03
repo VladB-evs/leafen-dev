@@ -26,7 +26,7 @@ func graphTextSpanCharacters(span graphTextSpan) int {
 		span.Text, span.Color, span.Background, span.Link, span.CommentID, span.Mention,
 		span.PageID, span.DatabaseID, span.CustomEmojiID, span.Date, span.DateEnd, span.DateTimeZone,
 		span.DateReminder, span.DateFormat, span.DateTimeFormat, span.UserID, span.IconURL, span.Provider, span.Description, span.ImageURL,
-		span.Equation, span.Template, span.Suggestion, span.SuggestionID, span.SuggestionBefore,
+		span.Equation, span.Template, span.Suggestion, span.SuggestionID, span.SuggestionBefore, span.SuggestionAlso,
 	}
 	total := 0
 	for _, value := range values {

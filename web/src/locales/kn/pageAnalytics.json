@@ -92,8 +92,10 @@
     "label_one": "ದಿನದ ಪ್ರಕಾರ ವೀಕ್ಷಣೆಗಳು, ಒಟ್ಟು {{count}}",
     "label_other": "ದಿನದ ಪ್ರಕಾರ ವೀಕ್ಷಣೆಗಳು, ಒಟ್ಟು {{count}}",
     "on": "{{date}} ರಂದು",
-    "total": "ಒಟ್ಟು ವೀಕ್ಷಣೆಗಳು {{count}}",
-    "unique": "ವಿಶಿಷ್ಟ ವೀಕ್ಷಣೆಗಳು {{count}}"
+    "total_one": "ಒಟ್ಟು ವೀಕ್ಷಣೆಗಳು {{count}}",
+    "total_other": "ಒಟ್ಟು ವೀಕ್ಷಣೆಗಳು {{count}}",
+    "unique_one": "ವಿಶಿಷ್ಟ ವೀಕ್ಷಣೆಗಳು {{count}}",
+    "unique_other": "ವಿಶಿಷ್ಟ ವೀಕ್ಷಣೆಗಳು {{count}}"
   },
   "viewers": "ವೀಕ್ಷಕರು",
   "organizationShowsEveryone": "ನಿಮ್ಮ ಸಂಸ್ಥೆಯು ವೀಕ್ಷಿಸಿದ ಎಲ್ಲರನ್ನೂ ತೋರಿಸುತ್ತದೆ.",

@@ -1,0 +1,126 @@
+/* Notion's card after a share whose linked pages some invitee can't open
+   (seen 2026-12-03 in Chrome at 1440, dpr 1, two tabs): 406 wide, 20 in,
+   round 12 on the window's ground; a grey 32px open lock in the middle 20
+   from the top; the heading 16/24 600 10 under it, its words at the start;
+   the grey why 14/20 6 under; "who may read" 13/18 600 grey 16 under that;
+   the pages in a box round 8, 8 under it, each a 20px mark and its name
+   14/20 500 16 in; the two answers 32 tall, the blue one 14 under the box,
+   the outlined one 9 under it; 20 at the foot. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--modal-shade);
+}
+.dialog {
+  position: relative;
+  display: flex;
+  width: min(406px, 100%);
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--modal-bg);
+  box-shadow: var(--shadow-modal);
+}
+.icon {
+  display: flex;
+  justify-content: center;
+  color: var(--icon-secondary);
+}
+.icon svg {
+  width: 32px;
+  height: 32px;
+}
+.title {
+  margin: 10px 0 0;
+  color: var(--text-default);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: start;
+}
+.body {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.listHead {
+  margin: 16px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.list {
+  display: flex;
+  max-height: 200px;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  list-style: none;
+}
+.page {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pageTitle {
+  overflow: hidden;
+  color: var(--text-default);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong, currentColor);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.allow,
+.ok {
+  height: 32px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.allow {
+  margin-top: 14px;
+  border: 0;
+  background: var(--accent-blue);
+  color: var(--accent-blue-text);
+}
+.allow:hover,
+.allow:focus-visible {
+  background: var(--accent-blue-hover);
+}
+.ok {
+  margin-top: 9px;
+  border: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-default);
+}
+.ok:hover,
+.ok:focus-visible {
+  background: var(--bg-hover);
+}
+.allow:disabled,
+.ok:disabled {
+  opacity: 0.6;
+}

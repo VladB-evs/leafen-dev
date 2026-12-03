@@ -33,20 +33,24 @@ const EXPIRY_DAYS = [1, 7, 30] as const;
  * link left out lets people in unseen till it expires (2026-11-23: past
  * fifty, the oldest weren't shown).
  */
-export function TopBarShareGuestLinks(props: { workspaceId: string; pageId: string; disabled: boolean; guestsAllowed: boolean }) {
+export function TopBarShareGuestLinks(props: { workspaceId: string; pageId: string; disabled: boolean; guestsAllowed: boolean;
+  /** Opened from the invite step's guest link row: the new link's choices show at once, in view. */
+  startMaking?: boolean }) {
   const session = useProductPages()?.session;
   return session ? <GuestLinks session={session} {...props} /> : null;
 }
 
-function GuestLinks({ session, workspaceId, pageId, disabled, guestsAllowed }: {
-  session: Session; workspaceId: string; pageId: string; disabled: boolean; guestsAllowed: boolean;
+function GuestLinks({ session, workspaceId, pageId, disabled, guestsAllowed, startMaking = false }: {
+  session: Session; workspaceId: string; pageId: string; disabled: boolean; guestsAllowed: boolean; startMaking?: boolean;
 }) {
   const { t } = useTranslation("topBar");
   const notice = useCopyNotice();
   const pageNames = usePageNames();
   const pages = useProductPages()?.pages;
   const [links, setLinks] = useState<PageGuestLink[] | null>(null);
-  const [making, setMaking] = useState(false);
+  const [making, setMaking] = useState(startMaking);
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (startMaking) body.current?.scrollIntoView({ block: "nearest" }); }, [startMaking]);
   const [chosen, setChosen] = useState<string[]>([pageId]);
   const [role, setRole] = useState<Role>("edit");
   const [days, setDays] = useState<number>(7);
@@ -128,7 +132,7 @@ function GuestLinks({ session, workspaceId, pageId, disabled, guestsAllowed }: {
   }
   const until = (at: number) => new Intl.DateTimeFormat(activeDateLocale(), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(at));
   if (!guestsAllowed) return <p className={own.note} data-share-guest-links-off>{t("guestsTurnedOff")}</p>;
-  return <div className={own.body} data-share-guest-links>
+  return <div ref={body} className={own.body} data-share-guest-links>
     <p className={own.note}>{t("guestLinksNote")}</p>
     {made ? <div className={own.made} data-share-guest-link-made>
       <input className={own.address} readOnly value={made} aria-label={t("guestLinks")} onFocus={(event) => event.currentTarget.select()} />

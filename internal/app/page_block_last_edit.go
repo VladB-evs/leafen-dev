@@ -15,12 +15,13 @@ import (
 
 // A block's last edit, as the foot of Notion's block menu names it (seen
 // 2026-10-01: "〈이름〉 최종 편집" and when): the latest change to the blocks'
-// structure or text that the page's history holds — its history starting
-// anew (a later baseline) is no edit — or, when later, the blocks' own last
+// structure or text that the page's history holds — its history beginning,
+// at first or anew, is no edit — or, when later, the blocks' own last
 // change, such as a move, with who made it. Several blocks take the latest.
 // Beside it, who made the block (pageBlockFirstMade), for the activity the
 // foot shows under the pointer; each with the kind of connection it came
-// through, an integration's named alone as Notion's (seen 2026-11-26).
+// through, an integration's named alone as Notion's (seen 2026-11-26). A
+// person a move kept by name stands for the account that brought the block in.
 
 func readPageBlockLastEdit(event *core.RequestEvent) error {
 	user, ok := authenticatedUser(event)
@@ -57,13 +58,20 @@ func pageBlockLastEdit(app core.App, pageID string, ids []string) (pageBlockLast
 	if err != nil {
 		return pageBlockLastEditResponse{}, err
 	}
+	// A Notion person or integration a move kept by name, or a person a
+	// workspace move didn't pair, is named where they made or last changed a
+	// block (notion_imported_block_authors.go).
+	kept, err := importedBlockAuthorsOf(app, ids)
+	if err != nil {
+		return pageBlockLastEditResponse{}, err
+	}
 	edit := pageBlockEdit{}
 	for _, id := range ids {
 		if found, ok := edits[id]; ok && found.At > edit.At {
-			edit = found
+			edit = kept[id].edit(found)
 		}
 	}
-	made, err := pageBlockFirstMade(app, pageID, ids)
+	made, err := pageBlockFirstMade(app, pageID, ids, kept)
 	if err != nil {
 		return pageBlockLastEditResponse{}, err
 	}
@@ -129,9 +137,13 @@ func pageBlockLastEdits(app core.App, pageID string, ids []string) (map[string]p
 			edits[id] = pageBlockEdit{ActorID: actorID, At: at, Connection: connection}
 		}
 	}
+	madeUntil, err := pageHistoryMakingUntil(app, pageID)
+	if err != nil {
+		return nil, err
+	}
 	for start := 0; start < len(ids); start += pageBlockLastEditWindow {
 		window := ids[start:min(start+pageBlockLastEditWindow, len(ids))]
-		params := dbx.Params{"pageId": pageID, "baseline": pageHistoryVersionBaseline}
+		params := dbx.Params{"pageId": pageID, "baseline": pageHistoryVersionBaseline, "madeUntil": madeUntil}
 		bindings := make([]string, len(window))
 		for index, id := range window {
 			key := fmt.Sprintf("block%d", index)
@@ -146,12 +158,29 @@ func pageBlockLastEdits(app core.App, pageID string, ids []string) (map[string]p
 			Connection   string `db:"connection_name"`
 			ConnectionID string `db:"connection_id"`
 		}{}
-		// A history starting anew (a later baseline) is no edit, nor is a span
-		// that only follows another block than the one before it did — the
-		// block's place shifted as blocks were put in or taken out around it,
-		// its own row as it was (2026-11-07: a conflict copy kept beside one PDF
-		// named the copier as the next file's last editor). A move writes the
-		// moved block's row.
+		// The history beginning, at first or anew (a baseline), is no edit of
+		// the blocks it finds: it holds them as they stood then, which their
+		// rows tell — a page whose history began after its blocks came in, a
+		// page a migration or a restore brought, read every block as last
+		// edited at that page's first change since (2026-12-02). A history
+		// begun as its page was made (pageHistoryMakingUntil) made the blocks
+		// it began with, a page made with its body. Nor is a span that only
+		// follows another block than the one before it did — the block's
+		// place shifted as blocks were put in or taken out around it, its own
+		// row as it was (2026-11-07: a conflict copy kept beside one PDF named
+		// the copier as the next file's last editor) — or a text span keeping
+		// the text the one before it held: a change taken whole, blocks moved
+		// in or out of the page or its sub-pages' blocks filled in, reads
+		// every block's text again (replacePageHistoryProjectionAtVersion) and
+		// edits only those it changed. A block held no text before its first
+		// span, or before one after a gap, so such a span edits it only when
+		// it holds text, or when its own version typed in the block — one
+		// emptied before that checkpoint (pageBlockClearedEdits): a checkpoint
+		// gives a block without text — a sub-page, a database — its first span,
+		// empty, at whatever version it falls on (settlePageHistoryTextSpans),
+		// and named whoever made that version as those blocks' last editor,
+		// after a page's next checkpoint as after a move to another server or
+		// a restore. A move writes the moved block's row.
 		if err := app.DB().NewQuery(`
 			SELECT [[last]].[[block_id]], [[version]].[[actor_id]], [[version]].[[created_at]], [[version]].[[connection_name]],
 				[[version]].[[connection_id]]
@@ -171,12 +200,22 @@ func pageBlockLastEdits(app core.App, pageID string, ids []string) (map[string]p
 						OR [[before_parent]] != [[parent_id]] OR [[before_type]] != [[type]]
 						OR [[before_content]] != [[content]] OR [[before_updated]] != [[updated_at]]
 					UNION ALL
-					SELECT [[block_id]], [[valid_from]] FROM {{leafen_page_history_text_spans}}
-					WHERE [[page_id]] = {:pageId} AND [[block_id]] IN (` + in + `)
+					SELECT [[block_id]], [[valid_from]] FROM (
+						SELECT [[block_id]], [[valid_from]], [[plain_text]], [[rich_text]],
+							LAG([[valid_through]]) OVER (PARTITION BY [[block_id]] ORDER BY [[valid_from]]) AS [[before_through]],
+							LAG([[plain_text]]) OVER (PARTITION BY [[block_id]] ORDER BY [[valid_from]]) AS [[before_plain]],
+							LAG([[rich_text]]) OVER (PARTITION BY [[block_id]] ORDER BY [[valid_from]]) AS [[before_rich]]
+						FROM {{leafen_page_history_text_spans}}
+						WHERE [[page_id]] = {:pageId} AND [[block_id]] IN (` + in + `)
+					)
+					WHERE CASE WHEN [[before_through]] = [[valid_from]] - 1
+						THEN [[before_plain]] IS NOT [[plain_text]] OR [[before_rich]] IS NOT [[rich_text]]
+						ELSE COALESCE([[plain_text]], '') != '' OR COALESCE([[rich_text]], '') NOT IN ('', '[]', 'null') END
 				) [[span]]
 				JOIN {{leafen_page_history_versions}} [[started]]
 					ON [[started]].[[page_id]] = {:pageId} AND [[started]].[[version_cursor]] = [[span]].[[valid_from]]
-				WHERE ([[started]].[[source]] != {:baseline} OR [[started]].[[version_cursor]] = 0)
+				WHERE ([[started]].[[source]] != {:baseline}
+						OR [[started]].[[version_cursor]] = 0 AND [[started]].[[created_at]] <= {:madeUntil})
 					AND ` + pageHistoryEditVersion("started") + `
 				GROUP BY [[span]].[[block_id]]
 			) [[last]]
@@ -186,6 +225,13 @@ func pageBlockLastEdits(app core.App, pageID string, ids []string) (map[string]p
 			return nil, err
 		}
 		for _, span := range spans {
+			take(span.BlockID, span.ActorID, span.CreatedAt, pageHistoryConnection{Name: span.Connection, ID: span.ConnectionID})
+		}
+		cleared, err := pageBlockClearedEdits(app, pageID, in, params)
+		if err != nil {
+			return nil, err
+		}
+		for _, span := range cleared {
 			take(span.BlockID, span.ActorID, span.CreatedAt, pageHistoryConnection{Name: span.Connection, ID: span.ConnectionID})
 		}
 		rows := []struct {
@@ -244,4 +290,23 @@ func pageBlockLastEdits(app core.App, pageID string, ids []string) (map[string]p
 		}
 	}
 	return edits, nil
+}
+
+// pageHistoryMakingUntil is the latest moment (ms) a page's history's first
+// version is its making, a minute after it was made (pageHistoryMadeWithin,
+// withPageHistoryMaking): a history begun later, for a page made before it
+// kept one, made nothing; -1, none, for a page not found or without one.
+func pageHistoryMakingUntil(app core.App, pageID string) (int64, error) {
+	page, err := app.FindRecordById(pagesCollection, pageID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return -1, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	made := page.GetDateTime("created").Time()
+	if made.IsZero() {
+		return -1, nil
+	}
+	return made.Add(pageHistoryMadeWithin).UnixMilli(), nil
 }

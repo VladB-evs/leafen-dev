@@ -52,11 +52,19 @@ func init() {
 }
 
 // serveWebBuildFile serves a build file, or leaves it to serve when it isn't
-// one this build has or there's nothing to add.
+// one this build has or there's nothing to add. A browser opening an
+// address shaped like a file this build hasn't — /robots.txt, a mistyped or
+// old link — is answered by the app saying it has no such page, with 404,
+// not by the framework's error in JSON (2026-12-02: a visitor's phone showed
+// {"data":{},"message":"File not found.","status":404}); a module, a style or a
+// picture a page asks for stays simply missing.
 func serveWebBuildFile(request *core.RequestEvent, serve func(*core.RequestEvent) error) error {
 	name := strings.TrimPrefix(path.Clean("/"+request.Request.URL.Path), "/")
 	info, err := fs.Stat(web.Dist(), name)
 	if err != nil || info.IsDir() {
+		if webDocumentRequest(request.Request) {
+			return serveAppDocumentAs(request, http.StatusNotFound)
+		}
 		return serve(request)
 	}
 	header := request.Response.Header()
@@ -115,6 +123,20 @@ func acceptsGzip(request *http.Request) bool {
 		if strings.EqualFold(strings.TrimSpace(coding), "gzip") && strings.ReplaceAll(strings.TrimSpace(quality), " ", "") != "q=0" {
 			return true
 		}
+	}
+	return false
+}
+
+// webDocumentRequest says whether a request is a browser opening a page:
+// its navigation asks for HTML first, a script's, a style's or a picture's
+// never does. The app's service worker passes a navigation on as a fetch of
+// its own, which keeps the navigation's Accept but not always its kind.
+func webDocumentRequest(request *http.Request) bool {
+	switch request.Header.Get("Sec-Fetch-Dest") {
+	case "document", "iframe", "frame":
+		return true
+	case "", "empty":
+		return strings.Contains(request.Header.Get("Accept"), "text/html")
 	}
 	return false
 }

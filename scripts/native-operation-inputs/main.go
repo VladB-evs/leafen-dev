@@ -2,27 +2,25 @@
 // wire contract reads from its request body, from the Go source of its handler:
 // the struct it binds, with the JSON names and types of its fields and the
 // values its handler compares them with, each record named as its wire
-// contract names it (wire_names.go). The native MCP's operation list reads
-// the result, so no operation an agent can run hides what it takes.
+// contract names it (wire_names.go), and beside it the records operations
+// answer with (answer.go). The native MCP's operation list reads the result,
+// so no operation an agent can run hides what it takes or gives back.
 //
 // It reads the files in their names' order, so the same source gives the same
-// result; --check fails when the file it writes is not that result, as the web
-// build's checks run it.
+// result; --check fails when a file it writes is not that result, as the web
+// build's checks run it. Writing fails where a field would say less than the
+// list it replaces, unless --drop names the field (kept_facts.go).
 //
-//	go run ./scripts/native-operation-inputs [--check]
+//	go run ./scripts/native-operation-inputs [--check] [--drop=record.field,…]
 package main
 
 import (
-	"bytes"
-	"encoding/json"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"os"
-	"path/filepath"
 	"reflect"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -146,27 +144,17 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
+	answers := contracts.nameShared(code.answerRecords(inputs))
 	contracts.nameRecords(inputs)
 	if err := contracts.checkRecordNames(inputs); err != nil {
 		fail(err)
 	}
-	encoded, err := json.MarshalIndent(inputs, "", " ")
-	if err != nil {
+	// What the list said stays said unless dropped by name (kept_facts.go).
+	if err := keepFacts(target, inputs); err != nil {
 		fail(err)
 	}
-	output := append(encoded, '\n')
-	if slices.Contains(os.Args[1:], "--check") {
-		if written, err := os.ReadFile(target); err != nil || !bytes.Equal(written, output) {
-			fail(fmt.Errorf("stale generated output: %s (go run ./scripts/native-operation-inputs)", target))
-		}
-		return
-	}
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-		fail(err)
-	}
-	if err := os.WriteFile(target, output, 0o644); err != nil {
-		fail(err)
-	}
+	write(target, inputs)
+	write(answersTarget, answers)
 }
 
 // readsRequest tells a function with a body that reads a request.
@@ -451,8 +439,8 @@ func (code source) bound(body *ast.BlockStmt, params *ast.FieldList, seen map[st
 		if _, known := code.structs[kind]; known {
 			found := input{Record: kind, Records: map[string][]field{}}
 			code.addRecord(found.Records, kind)
-			code.values(body, variable, found.Records[kind], map[string]bool{}, 0)
-			code.required(body, variable, found.Records[kind], map[string]bool{}, 0, false)
+			code.values(body, variable, found.Records[kind], map[string]bool{}, 0, false)
+			code.required(body, variable, found.Records[kind], map[string]bool{}, 0, false, false)
 			code.shapes(body, variable, found.Records, kind)
 			code.dispatched(body, variable, &found)
 			return found, true

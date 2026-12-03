@@ -23,7 +23,8 @@ func registerOrganizationAuditRoutes(event *core.ServeEvent) {
 }
 
 func listOrganizationAuditEventsRoute(event *core.RequestEvent) error {
-	authorization, ok := authorizeOrganizationAudit(event)
+	// All of it, or a workspace's lines (organization_audit_workspace_scope.go).
+	scope, ok := authorizeOrganizationAuditRead(event)
 	if !ok {
 		return nil
 	}
@@ -31,10 +32,11 @@ func listOrganizationAuditEventsRoute(event *core.RequestEvent) error {
 	if err != nil {
 		return organizationAuditError(event, err, "events-query")
 	}
+	filter.Workspace, filter.WorkspaceOwner = scope.WorkspaceID, scope.WorkspaceOwner
 	// Reads gathered in the last second show too (read_log_buffer.go).
 	flushReadLog(event.App)
 	response, err := listOrganizationAuditEvents(
-		event.App, authorization.OrganizationID, filter, organizationAuditEventsPerPage,
+		event.App, scope.OrganizationID, filter, organizationAuditEventsPerPage,
 	)
 	if err != nil {
 		return organizationAuditError(event, err, "events-list")
@@ -121,16 +123,8 @@ func authorizeOrganizationAudit(event *core.RequestEvent) (organizationAuthoriza
 		event.App, user.Id, strings.TrimSpace(event.Request.PathValue("organizationId")),
 		permissionOrganizationAuditLog,
 	)
-	if isPermissionDenied(err) {
-		_ = apiError(event, http.StatusNotFound, errorCodeOrganizationNotFound, "Organization not found.")
-		return organizationAuthorization{}, false
-	}
 	if err != nil {
-		_ = apiErrorWithCause(
-			event, http.StatusInternalServerError, errorCodeOrganizationAuthorityInvalid,
-			"Couldn't check organization permission.", "organization_audit", "authorization",
-			errorCodeOrganizationAuthorityInvalid, err,
-		)
+		organizationAuditAuthorizationFailed(event, err)
 		return organizationAuthorization{}, false
 	}
 	return authorization, true
@@ -156,8 +150,7 @@ func organizationAuditError(event *core.RequestEvent, err error, stage string) e
 		status, code, message = http.StatusRequestEntityTooLarge,
 			errorCodeOrganizationAuditTooLarge, "Reduce the audit export size."
 	case isPermissionDenied(err):
-		status, code, message = http.StatusNotFound,
-			errorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = organizationRefusal(err)
 	}
 	return apiErrorWithCause(
 		event, status, code, message, "organization_audit", stage, code, err,

@@ -22,8 +22,11 @@
     "ungroup": "그룹 해제",
     "closeGroup": "그룹 닫기",
     "changeIcon": "아이콘 바꾸기",
+    "changeColor": "색상 변경",
     "name": "그룹 이름",
     "namePlaceholder": "이 그룹 이름 지정",
+    "tabs": "탭",
+    "tabsInGroup": "이 그룹의 탭",
     "colors": {
       "default": "기본",
       "gray": "회색",

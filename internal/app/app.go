@@ -10,16 +10,11 @@ import (
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase"
-	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
-	"leafen.org/leafen/web"
 )
 
 const apiRoot = "/api/leafen/v1"
-
-// webAppPath is the route the app's own pages and build files are served at.
-const webAppPath = "/{path...}"
 
 // workspaceDataConnections is how many read connections the data database
 // keeps, all staying open between bursts: a new connection reads Leafen's
@@ -223,6 +218,7 @@ func NewWithDataDir(dataDir string) *pocketbase.PocketBase {
 		registerOrganizationAuditRoutes(event)
 		registerAuthAuditRoutes(event)
 		registerPageFileSaveRoutes(event)
+		registerPageFileBringRoutes(event)
 		registerPageRowFileSaveRoutes(event)
 		registerAdministratorRoutes(event, administratorMutations)
 		registerAdministratorAccountRoutes(event)
@@ -263,39 +259,8 @@ func NewWithDataDir(dataDir string) *pocketbase.PocketBase {
 				return apiError(request, http.StatusNotFound, errorCodeAPIRouteNotFound, "This server has no such API.")
 			})
 		}
-		static := apis.Static(web.Dist(), true)
-		buildFiles := apis.Static(web.Dist(), false)
-		event.Router.GET(webAppPath, func(request *core.RequestEvent) error {
-			// An API path no route answers is a missing API, not a page of the
-			// app — as the organization module's paths are on the core alone.
-			if strings.HasPrefix(request.Request.URL.Path, apiRoot+"/") {
-				return apiError(request, http.StatusNotFound, errorCodeAPIRouteNotFound, "This server has no such API.")
-			}
-			setLeafenDocumentPolicy(request.Response.Header(), "")
-			// A build file this build doesn't have — an older build's module a
-			// tab still running it asks for — is missing, not a page of the
-			// app, whose page in its place would leave the module unloaded.
-			if webBuildFilePath(request.Request.URL.Path) {
-				return serveWebBuildFile(request, buildFiles)
-			}
-			// The app's page names this build's modules: a browser asks again
-			// before using a copy it kept, which an older build's would name
-			// modules this server no longer has (2026-11-05: a tab Chrome put
-			// away and opened after a new build stayed blank). Asked again, it
-			// is sent whole, never "not modified" by its file's time: a server
-			// that gives its page one (a development build reading the web
-			// build from disk; an embedded build gives none) answered so a
-			// browser holding a newer build's page once it went back to an
-			// older build, and the newer page's modules were asked for in vain
-			// (2026-11-18).
-			request.Response.Header().Set("Cache-Control", "no-cache")
-			request.Request.Header.Del("If-Modified-Since")
-			// The app's own document is headed with its link preview (link_preview_page.go).
-			if appDocumentPath(request.Request.URL.Path) {
-				return serveAppDocument(request)
-			}
-			return static(request)
-		})
+		// The app's own pages and build files, under every route above (web_app_route.go).
+		registerWebAppRoute(event)
 		if err := event.Next(); err != nil {
 			return err
 		}
@@ -483,17 +448,4 @@ func bearerToken(request *http.Request) string {
 		return ""
 	}
 	return strings.TrimSpace(token)
-}
-
-// webBuildFilePath says whether a path names one of the web build's files
-// rather than a page of the app: anything in its folders of files, or a
-// file at its root (a name with an extension, as favicon.ico or sw.js).
-func webBuildFilePath(path string) bool {
-	name := strings.TrimPrefix(path, "/")
-	for _, folder := range []string{"assets/", "fonts/", "covers/"} {
-		if strings.HasPrefix(name, folder) {
-			return true
-		}
-	}
-	return name != "" && !strings.Contains(name, "/") && strings.Contains(strings.TrimPrefix(name, "."), ".")
 }

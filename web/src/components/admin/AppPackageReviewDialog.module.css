@@ -58,3 +58,13 @@
   border-radius: inherit;
   background: var(--accent-blue);
 }
+
+/* A new app's "who can use it": each organization's line as Server › Apps
+   draws it (AppGrantRow), in the review's words' size. */
+
+.who {
+  margin-top: 4px;
+  color: var(--text-default);
+  font-size: 13px;
+  line-height: 1.45;
+}

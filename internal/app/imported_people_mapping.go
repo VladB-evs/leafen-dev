@@ -69,6 +69,11 @@ func importedPeopleMappingApplyHandler(ygo *pocketBaseYgoPersistence) func(*core
 		if err != nil {
 			return importedPeopleMappingAPIError(event, err, "apply")
 		}
+		// A Notion migration's run again maps the people it brings by it
+		// (imported_people_pairs.go).
+		if err := rememberImportedPeoplePairs(event.App, workspaceID, input.Mappings); err != nil {
+			return importedPeopleMappingAPIError(event, err, "apply-remember")
+		}
 		return event.JSON(http.StatusOK, result)
 	}
 }

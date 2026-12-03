@@ -8,6 +8,7 @@ import { Search } from "../icons";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow, phoneSheetStyles, usePhoneSheetHead } from "../shell/PhoneSheet";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
 import { editablePropertyTypes, propertyTypeFound } from "./propertyTypes";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import { PhoneSheetTick } from "./TablePropertyPhoneSheet";
 import styles from "./PhonePropertyTypeScreen.module.css";
 
@@ -34,6 +35,8 @@ export function PhonePropertyTypeScreen({ property, onBack, onChoose }: {
   const inSheet = usePhoneSheetHead({ title, onBack });
   const searchRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState<string | null>(null);
+  // The types' English names (propertyTypeFound), asked for as a search is typed: it is drawn again as they come.
+  useEnglishAlsoRead(Boolean(search?.trim()));
   const types = editablePropertyTypes(property.type as PropertyType).filter(({ type }) => !search || propertyTypeFound(type, search));
   function toggleSearch() {
     // Drawn and focused within the press, so a phone's keyboard comes up with the caret; the browser then brings

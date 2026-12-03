@@ -33,6 +33,9 @@ type notionMCPCreateFileUploadOutput struct {
 	ExpiresAt     string            `json:"expires_at"`
 	// UploadRequest is how the file goes to upload_url (mcp_file_upload_request.go).
 	UploadRequest *mcpFileUploadRequest `json:"upload_request,omitempty" jsonschema:"How to send the file to upload_url: the method, the body and its form field, and a curl line to run with the local file's path"`
+	// FilenameNote says a filename that didn't read, and the name the file
+	// goes by (mcp_file_upload_name.go).
+	FilenameNote string `json:"filename_note,omitempty" jsonschema:"Present when filename wasn't readable text: the name the file is kept under instead"`
 }
 
 type notionMCPCreateAttachmentInput struct {
@@ -57,6 +60,9 @@ type notionMCPAttachmentOutput struct {
 	Status            string `json:"status"`
 	MarkdownSource    string `json:"markdown_source"`
 	SuggestedMarkdown string `json:"suggested_markdown"`
+	// FilenameNote says a name sent that didn't read, and the name the file
+	// was kept under (mcp_file_upload_name.go).
+	FilenameNote string `json:"filename_note,omitempty" jsonschema:"Present when a name sent wasn't readable text: the name the file was kept under instead"`
 }
 
 type notionMCPDownloadAttachmentOutput struct {
@@ -86,7 +92,8 @@ func registerMCPFileTools(server *mcp.Server, app core.App, readOnly *mcp.ToolAn
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-download-attachment", Title: "Download a Leafen text attachment",
-		Description: "Download at most 200 KiB of UTF-8 text from an uploaded file this connection may read.",
+		Description: "Download at most 200 KiB of UTF-8 text from an uploaded file this connection may read, by the file_upload_id notion-create-file-upload or notion-create-attachment answered with. " +
+			"A file in a page — a notion-file-block:// address in notion-fetch's Markdown — and a larger or binary file are downloaded by a link instead: notion-get-file-download-urls, or notion-fetch with include_file_urls.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPDownloadAttachmentInput) (*mcp.CallToolResult, notionMCPDownloadAttachmentOutput, error) {
 		return downloadMCPAttachment(ctx, app, input)
@@ -107,7 +114,9 @@ func createMCPFileUploadURL(
 	if err != nil {
 		return nil, notionMCPCreateFileUploadOutput{}, mcpGuestUploadRefusal(app, authority, err)
 	}
-	filename, contentType, err := normalizeMCPAttachmentMetadata(input.Filename, input.ContentType)
+	// A filename that doesn't read goes by a stand-in, said in the answer.
+	filename, read := mcpSentFileName(input.Filename, input.ContentType)
+	filename, contentType, err := normalizeMCPAttachmentMetadata(filename, input.ContentType)
 	if err != nil {
 		return nil, notionMCPCreateFileUploadOutput{}, mcpInvalid("filename has an extension and no folders, at most 900 characters, and content_type, if given, matches it")
 	}
@@ -121,7 +130,7 @@ func createMCPFileUploadURL(
 		ConnectionID: authority.ConnectionID, CredentialHash: authority.CredentialHash,
 		PrincipalID: authority.PrincipalID, WorkspaceID: workspace.Workspace.Id,
 		FileID: fileID, RequestID: mcpFileRequestID(authority.ConnectionID, fileID),
-		Filename: filename, ContentType: contentType,
+		Filename: filename, ContentType: contentType, NameStandIn: !read,
 	}
 	token, expiresAt, err := sealMCPFileUploadCapability(app, payload)
 	if err != nil {
@@ -131,10 +140,14 @@ func createMCPFileUploadURL(
 	if err != nil {
 		return nil, notionMCPCreateFileUploadOutput{}, failedBecause(errMCPToolFailed, err)
 	}
-	return nil, notionMCPCreateFileUploadOutput{
+	output := notionMCPCreateFileUploadOutput{
 		UploadURL: uploadURL, UploadHeaders: map[string]string{}, FileUploadID: fileID,
 		ExpiresAt: mcpTimestamp(expiresAt, authority.clock()), UploadRequest: mcpFileUploadRequestTo(uploadURL),
-	}, nil
+	}
+	if !read {
+		output.FilenameNote = mcpFileUploadNameNote(filename)
+	}
+	return nil, output, nil
 }
 
 func createMCPAttachment(
@@ -171,7 +184,8 @@ func createMCPAttachment(
 	if err != nil {
 		return nil, notionMCPAttachmentOutput{}, mcpGuestUploadRefusal(app, authority, err)
 	}
-	filename, contentType, err := normalizeMCPAttachmentMetadata(input.Filename, input.ContentType)
+	filename, read := mcpSentFileName(input.Filename, input.ContentType)
+	filename, contentType, err := normalizeMCPAttachmentMetadata(filename, input.ContentType)
 	if err != nil {
 		return nil, notionMCPAttachmentOutput{}, mcpInvalid("filename has an extension and no folders, at most 900 characters, and content_type, if given, matches it")
 	}
@@ -193,7 +207,11 @@ func createMCPAttachment(
 	if err != nil {
 		return nil, notionMCPAttachmentOutput{}, mcpFileToolError(err)
 	}
-	return nil, notionMCPAttachmentRecord(record), nil
+	answer := notionMCPAttachmentRecord(record)
+	if !read {
+		answer.FilenameNote = mcpAttachmentNameNote(answer.Filename)
+	}
+	return nil, answer, nil
 }
 
 func downloadMCPAttachment(
@@ -212,15 +230,20 @@ func downloadMCPAttachment(
 	filename, contentType := record.GetString("original_name"), record.GetString("content_type")
 	if int64(record.GetFloat("size")) > mcpAttachmentInlineMaximumBytes ||
 		!mcpDownloadableTextType(filename, contentType) {
-		return nil, notionMCPDownloadAttachmentOutput{}, mcpInvalid("only text files of at most %d bytes come back inline; fetch others by their address", mcpAttachmentInlineMaximumBytes)
+		return nil, notionMCPDownloadAttachmentOutput{}, mcpInvalid("only text files of at most %d bytes come back inline; notion-get-file-download-urls gives a link that downloads any other (file-upload://%s in references)", mcpAttachmentInlineMaximumBytes, record.Id)
 	}
 	read, err := authorizeProductFileRead(app, authority.PrincipalID, record.Id)
 	if err != nil {
 		return nil, notionMCPDownloadAttachmentOutput{}, mcpFileToolError(err)
 	}
 	defer read.Filesystem.Close()
-	// The file is what it works on, where it is (mcp_answer_workspaces.go).
-	authority.reaches(read.Record.GetString("workspace"))
+	// The file is what it works on, where it is (mcp_answer_workspaces.go):
+	// a call workspace_id held to another workspace reads none of it, as
+	// it reads nothing else there (mcp_tool_scope_held.go).
+	if workspaceID := read.Record.GetString("workspace"); !authority.reaches(workspaceID) {
+		authority.used.miss(workspaceID)
+		return nil, notionMCPDownloadAttachmentOutput{}, mcpDenied("file_upload %s is in another workspace than this call's", record.Id)
+	}
 	reader, err := read.Filesystem.GetReader(record.BaseFilesPath() + "/" + record.GetString("blob"))
 	if err != nil {
 		return nil, notionMCPDownloadAttachmentOutput{}, failedBecause(errMCPToolFailed, err)

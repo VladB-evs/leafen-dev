@@ -390,10 +390,19 @@
       "uploading": "Aan het uploaden ...",
       "accepting": "Indienen"
     },
-    "needsEmptyTitle": "Een Leafen-bestand komt in een lege workspace",
-    "needsEmptyBody": "Deze workspace heeft al pagina's. Maak een nieuwe workspace en het bestand komt er direct in.",
-    "needsEmptyBodyChoose": "Deze workspace heeft al pagina's. Maak een nieuwe workspace en kies het bestand daar.",
-    "newWorkspace": "Een nieuwe workspace maken"
+    "intoWorkspaceTitle": "Hier onder een pagina importeren",
+    "intoWorkspaceBody": "Deze workspace heeft al pagina's, dus {{name}} komt binnen als verplaatsing: kies de pagina waaronder het komt en controleer wat er wordt verplaatst; de relaties en bestanden komen mee. Maak een nieuwe workspace om het in zijn geheel als eigen workspace te herstellen.",
+    "intoWorkspaceBodyChoose": "Deze workspace heeft al pagina's, dus een Leafen-bestand komt binnen als verplaatsing, onder een pagina die je kiest, met zijn relaties en bestanden. Maak een nieuwe workspace om er een in zijn geheel als eigen workspace te herstellen.",
+    "intoWorkspace": "Binnenhalen",
+    "moveTitle": "Leafen-bestand binnenhalen",
+    "moveRefused": "Kan het Leafen-bestand niet lezen. Exporteer het opnieuw uit Leafen en probeer het nog eens.",
+    "moveRefusedWhy": "Kan het Leafen-bestand niet lezen — {{detail}}. Exporteer het opnieuw uit Leafen en probeer het nog eens.",
+    "moveEarlierFailed": "Kan wat eerder uit Leafen-bestanden is geïmporteerd niet laden.",
+    "newWorkspace": "Een nieuwe workspace maken",
+    "sourceName": "Leafen-bestand",
+    "moveScanFailed": "Het inlezen van het Leafen-bestand is gestopt. Exporteer het opnieuw uit Leafen en probeer het nog eens.",
+    "moveFileFailed": "Een bestand in het Leafen-bestand kon niet worden gekopieerd. Probeer het opnieuw; als het blijft mislukken, exporteer het dan opnieuw uit Leafen en haal dat binnen.",
+    "moveAgain": "Om opnieuw te importeren, exporteer je dezelfde pagina's opnieuw uit Leafen en kies je dat bestand op de Leafen-kaart in Importeren."
   },
   "csvWindow": {
     "location": "Locatie importeren",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "In “{{column}}” staan datums die als dag/maand zijn geschreven en andere als maand/dag. Elke datum wordt gelezen op de manier die past, en de datums die op beide manieren passen, worden gelezen als {{order}}.",
     "dayFirst": "dag/maand",
     "monthFirst": "maand/dag",
-    "dayOrderHint": "Bij een datumnotatie van Dag/Maand/Jaar of Maand/Dag/Jaar worden ze in die volgorde gelezen."
+    "dayOrderHint": "Bij een datumnotatie van Dag/Maand/Jaar of Maand/Dag/Jaar worden ze in die volgorde gelezen.",
+    "numbersUnread_one": "{{count}} cel in “{{column}}” wordt niet als getal gelezen en blijft daarom leeg.",
+    "numbersUnread_other": "{{count}} cellen in “{{column}}” worden niet als getallen gelezen en blijven daarom leeg."
   },
   "tabs": {
     "browse": "Ontdekken",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Kan de bundel niet importeren — {{detail}}. Los het op in de app en maak hem opnieuw aan.",
     "chooseRoot": "Selecteer de bovenste pagina die je wilt verplaatsen",
     "again": "Opnieuw importeren vanuit de nieuwe bundel",
-    "againLead": "Voert het laatste plan opnieuw uit: wat nieuw is komt binnen, wat in de tool is gewijzigd wordt bijgewerkt, en wat je in Leafen hebt gewijzigd blijft staan.",
+    "againLead": "Voert het laatste plan opnieuw uit: wat er nieuw is komt binnen, wat er in {{name}} is gewijzigd wordt bijgewerkt, en wat je in deze werkruimte hebt gewijzigd blijft staan.",
     "earlier": "Je hebt eerder van deze tool naar deze workspace verplaatst. Als je dezelfde content opnieuw verplaatst, gaat die import verder; al het andere wordt apart verplaatst.",
     "earlierFailed": "Kon wat eerder uit deze tool is verplaatst niet laden",
     "staging": {

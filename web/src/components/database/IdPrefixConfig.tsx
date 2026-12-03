@@ -66,8 +66,10 @@ export function IdPrefixConfig({ dataSourceId, propertyId, prefix, databaseTitle
     <div className={styles.idPrefix} data-id-prefix-editor>
       <label className={styles.idPrefixRow}>
         <span className={styles.idPrefixLabel}>{t("idPrefix")}</span>
+        {/* Refused, it keeps its own rings — blue typed in, its rest ring once left — with why in red under it, as Notion's
+            (seen 2026-12-03 in Chrome in two tabs at different times: "1" typed, then a press beside it left the grey edge). */}
         <input className={styles.idPrefixField} value={draft} placeholder={t("idPrefixPlaceholder")} aria-invalid={refused || Boolean(taken)}
-          data-unset={prefix ? undefined : ""}
+          data-unset={prefix ? undefined : ""} data-own-refusal
           onKeyDown={(event) => {
             onKeyDown(event);
             // Enter sets it here alone: the menu around doesn't take it, nor

@@ -79,7 +79,9 @@
   "edit": {
     "aria": "Upraviť komentár",
     "cancel": "Zrušiť úpravu komentára",
-    "save": "Aktualizovať komentár"
+    "save": "Aktualizovať komentár",
+    "discardConfirm": "Zahodiť zmeny v tomto komentári?",
+    "discard": "Zahodiť"
   },
   "delete": {
     "commentConfirm": "Odstrániť tento komentár?"
@@ -96,10 +98,7 @@
     "underline": "Podčiarknuté: „{{text}}“",
     "strikethrough": "Prečiarknuté: „{{text}}“",
     "code": "Kód: „{{text}}“",
-    "format": "Formát: „{{text}}“",
-    "accepted": "Prijaté",
-    "rejected": "Odmietnuté",
-    "withdrawn": "Stiahnuté"
+    "format": "Formát: „{{text}}“"
   },
   "errors": {
     "notAllowed": "Túto zmenu v diskusii nemôžete vykonať.",
@@ -174,6 +173,7 @@
     "limit_other": "Komentár môže obsahovať najviac {{count}} súborov",
     "limitOk": "OK",
     "file": "Súbor",
+    "image": "Obrázok",
     "delete": "Odstrániť",
     "viewOriginal": "Zobraziť originál",
     "downloadItem": "Stiahnuť",
@@ -188,6 +188,7 @@
     "label": "Diskusie vedľa stránky",
     "open": "Otvoriť diskusiu {{author}}",
     "more": "Zobraziť viac",
+    "unfold": "Rozbaliť",
     "moreReplies_one": "Zobraziť {{count}} odpoveď",
     "moreReplies_few": "Zobraziť {{count}} odpovede",
     "moreReplies_many": "Zobraziť {{count}} odpovede",
@@ -200,7 +201,9 @@
   "draft": {
     "unfinished": "Dokončiť koncept komentára?",
     "unfinishedDetail": "Nový komentár nahradí rozpísaný koncept, ktorý sa vymaže.",
-    "back": "Späť ku konceptu"
+    "back": "Späť ku konceptu",
+    "commentingEnded": "Na tejto stránke už nemôžete komentovať",
+    "copyWords": "Kopírovať napísané"
   },
   "property": {
     "title": "Komentáre k {{name}}"

@@ -73,6 +73,8 @@
       "inProgress": "Devam ediyor"
     },
     "workspaceName": "{{name}} Alanı",
+    "organizationName": "{{name}} Organizasyonu",
+    "organizationUnnamed": "Kişisel Organizasyon",
     "welcomePage": {
       "title": "Başlarken",
       "intro": "Leafen'e hoş geldiniz! Bu sayfa sizin; dilediğiniz gibi saklayabilir, değiştirebilir veya silebilirsiniz.",
@@ -410,6 +412,7 @@
     "tooShort_other": "En az {{count}} karakter girin.",
     "check": "Girdiğiniz değeri kontrol edin."
   },
+  "serverAddressUnreadable": "Bu bir adres değil. Adresi veya davet bağlantısını size verildiği şekilde girin.",
   "dontAskAgain": "Bir daha sorma",
   "listNames": {
     "two": "{{first}} ve {{second}}",

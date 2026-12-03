@@ -119,21 +119,30 @@ func updateOrganizationGuestMFA(event *core.RequestEvent) error {
 				VALUES ({:organizationId}, {:workspaceId}, {:enabledBy}, {:now})
 				ON CONFLICT DO NOTHING`
 		}
-		if _, err := txApp.DB().NewQuery(statement).Bind(dbx.Params{
+		result, err := txApp.DB().NewQuery(statement).Bind(dbx.Params{
 			"organizationId": authorization.OrganizationID, "workspaceId": workspaceID,
 			"enabledBy": authorization.PrincipalID, "now": now,
-		}).Execute(); err != nil {
+		}).Execute()
+		if err != nil {
+			return err
+		}
+		// The workspace's requirement as it is already is no change: no audit line and no new policy
+		// version, as an organization settings change that leaves its settings as they are.
+		changed, err := result.RowsAffected()
+		if err != nil {
 			return err
 		}
 		state := "off"
 		if input.Required {
 			state = "on"
 		}
-		if err := leafen.RecordOrganizationAudit(
-			txApp, authorization.OrganizationID, authorization.PrincipalID,
-			"organization.guest_mfa.update", "workspace", fmt.Sprintf("%s:%s", workspaceID, state),
-		); err != nil {
-			return err
+		if changed > 0 {
+			if err := leafen.RecordOrganizationAudit(
+				txApp, authorization.OrganizationID, authorization.PrincipalID,
+				"organization.guest_mfa.update", "workspace", fmt.Sprintf("%s:%s", workspaceID, state),
+			); err != nil {
+				return err
+			}
 		}
 		workspace.Required = input.Required
 		response.Workspaces = append(response.Workspaces, workspace)
@@ -141,7 +150,7 @@ func updateOrganizationGuestMFA(event *core.RequestEvent) error {
 			JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[mfa]].[[workspace_id]]
 				AND [[workspace]].[[organization]] = [[mfa]].[[organization_id]] AND [[workspace]].[[deletion_job_id]] = ''
 			WHERE [[mfa]].[[organization_id]] = {:organizationId}`).
-			Bind(dbx.Params{"organizationId": authorization.OrganizationID}).Row(&response.Required); err != nil {
+			Bind(dbx.Params{"organizationId": authorization.OrganizationID}).Row(&response.Required); err != nil || changed == 0 {
 			return err
 		}
 		return leafen.BumpOrganizationPolicy(txApp, authorization.OrganizationID, now)
@@ -236,7 +245,7 @@ func guestWorkspaceMFA(app core.App, principalID string, workspace *core.Record)
 
 func organizationGuestMFAError(event *core.RequestEvent, err error, stage string) error {
 	if leafen.IsPermissionDenied(err) || errors.Is(err, sql.ErrNoRows) {
-		return leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		return leafen.OrganizationRefused(event, err)
 	}
 	if errors.Is(err, errOrganizationGuestMFAInvalid) {
 		return leafen.APIError(event, http.StatusBadRequest, leafen.ErrorCodeOrganizationSettingsInvalid, "Check the workspaces.")

@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Lisää {{pageTitle}} suosikkeihin",
   "canComment": "Voi kommentoida",
   "canEdit": "Voi muokata",
   "canView": "Voi tarkastella",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Offline-käyttö poistettu käytöstä.",
   "openSidebar": "Avaa sivuvalikko",
   "moreActions": "Lisää toimintoja kortille {{pageTitle}}",
-  "openComments_one": "Avaa {{count}} kommentti sivulle {{pageTitle}}",
-  "openComments_other": "Avaa {{count}} kommenttia sivulle {{pageTitle}}",
-  "organizationPeople": "Organisaation henkilöt",
   "publish": "Julkaise",
-  "removeFavorite": "Poista {{pageTitle}} suosikeista",
   "removeAccess": "Poista",
   "share": "Jaa",
   "shareDialog": "Jaa {{pageTitle}}",
-  "sharePage": "Jaa {{pageTitle}}",
   "member": "Jäsen",
   "toast": {
     "couldntCopyLink": "Linkin kopiointi epäonnistui",
     "couldntUpdateFavorites": "Suosikkien päivittäminen epäonnistui",
-    "removedFromAccessList": "Poistettu käyttöoikeusluettelosta",
     "sharedWith": "Jaettu kohteeseen {{name}}",
     "inviteSentTo": "Kutsu lähetty henkilölle {{name}}",
     "sharedWithMore_one": "Jaettu henkilölle {{name}} ja {{count}} muulle henkilölle",
@@ -117,6 +110,10 @@
     "view": "Näytä sivusto",
     "settings": "Sivuston asetukset"
   },
+  "siteReach": {
+    "loopback": "Tämä palvelin avautuu vain tietokoneelle, jolla Leafen pyörii, joten kukaan muu ei voi vielä nähdä sitä.",
+    "home": "Tämä palvelin avautuu vain omassa verkossaan, joten sen ulkopuoliset eivät voi vielä nähdä sitä."
+  },
   "webLinkBanner": {
     "text": "Jaettu verkkoon: kuka tahansa, jolla on linkki, voi tarkastella tätä sivua.",
     "editorsTip": "Muokkaajien nimet voivat näkyä kenelle tahansa, joka voi katsoa tätä sivua."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Kohteen {{name}} omistajat",
   "anyoneOnWeb": "Kuka tahansa verkossa, jolla on linkki",
   "generalAccessMenu": "Vaihda yleinen käyttöoikeus",
+  "generalOffTeamspace": "{{name}} on avoin tiimitila, joten jokainen työtilassa avaa tämän sivun. Tiimitilan asetukset voivat muuttaa tätä.",
+  "generalOffPeople": "Henkilöt-tietokannan sääntö sallii jokaisen työtilan jäsenen lukea tämän. Sitä ei voi poistaa käytöstä tässä.",
+  "generalOffAbove": "Yläpuolella oleva sivu on avoin kaikille työtilassa, joten sitä ei voi poistaa käytöstä tässä.",
+  "generalOffWorkspace": "Vieraat eivät voi jakaa kaikkien työtilan jäsenten kanssa.",
+  "generalOffWeb": "Verkkoon jakaminen on poistettu käytöstä suojausasetuksissa.",
   "teamspaceMembers": "Tiimitilan {{name}} jäsenet",
   "teamspacePeople_one": "Tiimitila · {{count}} henkilö",
   "teamspacePeople_other": "Tiimitila · {{count}} henkilöä",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Tiimitilan asetukset ja jäsenet…",
   "teamspaceJoin": "Liity",
   "teamspaceRequest": "Pyydä",
+  "teamspaceRequested": "Pyydetty",
   "ownerAccessVia": "<b>kohteen {{name}} omistajien</b> kautta",
+  "ownerKeepsFullAccess": "Sinulla on ainoana täydet käyttöoikeudet tähän sivuun. Anna jollekulle muulle täydet käyttöoikeudet ennen kuin alennat tai poistat omasi.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Alennetaanko omaa käyttöoikeuttasi tähän sivuun?",
+  "lowerOwnAccess": "Alenna",
+  "removeOwnAccessTitle": "Poistetaanko oma käyttöoikeutesi tähän sivuun?",
+  "removeOwnAccess": "Poista",
+  "everyoneAccessVia": "lähteestä <b>Kaikki kohteessa {{name}}</b>",
+  "teamspaceAccessVia": "lähteestä <b>tiimitila {{name}}</b>",
   "personAccess": "Käyttäjän käyttöoikeus",
   "unlinkConfirmTitle": "Muutetaanko käyttöoikeus ja lopetetaanko yläsivun jakamisen seuraaminen?",
   "unlinkConfirmDetail": "Tämä sivu ei enää seuraa yläsivunsa jakamisasetuksia vaan käyttää omiaan. Ylläpitäjä voi myöhemmin palauttaa yläsivun asetukset.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Ei jaettu seuraaville",
   "alreadyShared": "Jaettu jo seuraaville",
   "inviteTypeEmail": "Jatka sähköpostin kirjoittamista kutsuaksesi",
+  "inviteNoAddress": "Henkilö ilman sähköpostia",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "{{name}} ei ole kelvollinen sähköposti",
   "inviteInvalidEmails_one": "Virheellisiä sähköpostiosoitteita: ”{{name}}” ja {{count}} muu",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Takaisin",
-  "goForward": "Eteenpäin"
+  "goForward": "Eteenpäin",
+  "linkedClosed": {
+    "title": "Jotkin linkitetyt sivut eivät näy",
+    "body": "{{names}} eivät voi avata joitain sivuja tai tietokantoja, joihin tämä sivu linkittää. Sivu on jo jaettu. Kun annat käyttöoikeuden, kaikki juuri kutsumasi henkilöt voivat lukea alla olevat kohteet.",
+    "listHead": "Voit antaa lukuoikeuden seuraaviin:",
+    "allow": "Anna lukuoikeus",
+    "ok": "OK",
+    "refused": "Joitakin kohteita ei voitu avata heille."
+  },
+  "shareOffline": {
+    "title": "Ei yhteyttä palvelimeen",
+    "body": "Jakamista ja julkaisua voi muuttaa, kun yhteys palaa."
+  }
 }

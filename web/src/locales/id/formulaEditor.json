@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Pembulatan berhenti di 12 tempat desimal, jadi {{precision}} tidak dapat digunakan.",
     "toNumberList": "Daftar tidak dapat dimasukkan ke toNumber(); gunakan first() atau at() untuk satu item, atau map() untuk setiap item.",
     "durationUnit": "“{{unit}}” bukan satuan waktu yang dikenal {{name}}().",
+    "workdayCalendar": "“{{calendar}}” bukan kalender yang dikenal {{name}}(). Leafen memiliki: {{calendars}}.",
     "numberFormat": "Format angka tidak valid “{{format}}”.",
     "unsafePattern": "Ekspresi reguler tidak dapat mengulang grup yang sudah berulang, seperti (a+)+.",
     "libraryCall": "{{name}}() tidak dapat dijalankan."
@@ -183,8 +184,8 @@
     "now": "Tanggal dan waktu saat ini.",
     "today": "Tanggal hari ini, tanpa waktu.",
     "parseDate": "Membaca tanggal yang ditulis dalam format ISO 8601, seperti 2022-01-01.",
-    "nextWorkday": "Tanggal itu jika merupakan hari kerja; jika tidak, hari kerja berikutnya: melewati akhir pekan dan hari libur nasional (Korea, atau kode kalender).",
-    "addWorkdays": "Tanggal yang digeser sebanyak jumlah hari kerja, melewati akhir pekan dan hari libur nasional (Korea, atau kode kalender).",
+    "nextWorkday": "Tanggal tersebut jika merupakan hari kerja, jika tidak hari kerja berikutnya, melewati akhir pekan dan hari libur nasional kalender yang disebutkan (“KR”, milik Korea Selatan, satu-satunya yang dimiliki Leafen saat ini). Tanpa kalender, memakai kalender ruang kerja: hari libur Korea Selatan jika pemiliknya berada di zona waktu Seoul, jika tidak hanya akhir pekan.",
+    "addWorkdays": "Tanggal yang digeser sebanyak jumlah hari kerja, melewati akhir pekan dan hari libur nasional kalender yang disebutkan (“KR”, milik Korea Selatan, satu-satunya yang dimiliki Leafen saat ini). Tanpa kalender, memakai kalender ruang kerja: hari libur Korea Selatan jika pemiliknya berada di zona waktu Seoul, jika tidak hanya akhir pekan.",
     "formatDate": "Menulis tanggal sebagai teks dalam format yang diberikan, dan dalam zona waktu lain jika disebutkan. Dalam format, “YYYY” adalah tahun, “MM” bulan, “DD” hari, “HH” jam, dan “mm” menit.",
     "dateAdd": "Tanggal dengan num unit ditambahkan. unit adalah salah satu dari “years”, “quarters”, “months”, “weeks”, “days”, “hours”, dan “minutes”.",
     "dateSubtract": "Tanggal dengan num unit dikurangi. unit adalah salah satu dari “years”, “quarters”, “months”, “weeks”, “days”, “hours”, dan “minutes”.",

@@ -95,16 +95,41 @@ func workspaceImportArchiveCommentItem(
 	if err != nil {
 		return workspaceImportStagedItem{}, err
 	}
-	if author := strings.TrimSpace(value.Author); author != "" {
-		if body, err = withCommentAuthorLine(body, author, value.CreatedAt, workspaceImportArchiveClock(db)); err != nil {
+	// A moved workspace's comments keep their authors and reactions where
+	// the people were paired (workspace_import_archive_people.go). One by a
+	// person not paired is the importing person's, as another tool's is, and
+	// opens with the name the move brings for them (2026-12-02: such a
+	// comment read as written by the person who moved the workspace, its
+	// writer named nowhere).
+	// One its workspace kept by name a move brings again, by that name
+	// (workspace_move_kept_people.go), which the comment opens with already.
+	writer, err := workspaceImportArchiveKeptOr(db, value.KeptAuthorID, value.AuthorID)
+	if err != nil {
+		return workspaceImportStagedItem{}, err
+	}
+	authorID, err := workspaceImportArchiveAccount(db, writer)
+	if err != nil {
+		return workspaceImportStagedItem{}, err
+	}
+	keptAuthor := ""
+	if authorID == "" {
+		// Kept so that matching them to a member later makes it theirs.
+		if person, standIn, known, err := workspaceImportArchivePerson(db, writer); err != nil {
+			return workspaceImportStagedItem{}, err
+		} else if known && standIn != nil {
+			keptAuthor = person
+		}
+	}
+	author := strings.TrimSpace(value.Author)
+	if author == "" && authorID == "" && !workspaceImportKeptPerson(writer) {
+		if author, err = workspaceImportArchivePersonName(db, writer); err != nil {
 			return workspaceImportStagedItem{}, err
 		}
 	}
-	// A moved workspace's comments keep their authors and reactions where
-	// the people were paired (workspace_import_archive_people.go).
-	authorID, err := workspaceImportArchiveAccount(db, value.AuthorID)
-	if err != nil {
-		return workspaceImportStagedItem{}, err
+	if author != "" {
+		if body, err = withCommentAuthorLine(body, author, value.CreatedAt, workspaceImportArchiveClock(db)); err != nil {
+			return workspaceImportStagedItem{}, err
+		}
 	}
 	if err := workspaceImportArchiveReactions(db, value.Reactions); err != nil {
 		return workspaceImportStagedItem{}, err
@@ -117,7 +142,7 @@ func workspaceImportArchiveCommentItem(
 			Body: body, Resolved: value.Resolved,
 			CreatedAt: value.CreatedAt, EditedAt: value.EditedAt,
 			Reactions: value.Reactions, ThreadState: value.ThreadState,
-			AuthorID: authorID,
+			AuthorID: authorID, KeptAuthor: keptAuthor,
 		},
 	}, nil
 }

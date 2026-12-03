@@ -89,7 +89,7 @@
   },
   "approvals": {
     "name": "Jóváhagyások",
-    "description": "Kérjen jóváhagyást, döntsön az Önre váró kérésekről, és lássa, hol tart minden kérés.",
+    "description": "Kérj jóváhagyást, döntsd el, mely kérések várnak rád, és lásd, hol tart minden kérés.",
     "surfaces": {
       "blocks": {
         "summary": {

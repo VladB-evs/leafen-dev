@@ -153,6 +153,7 @@
     "dlp": "Quy tắc dữ liệu của tổ chức bạn đã chặn một hành động. Hãy thay đổi hành động rồi bật lại.",
     "delivery": "Không thể gửi thông báo, email hoặc webhook sau nhiều lần thử. Hãy kiểm tra nơi gửi đến rồi bật lại.",
     "webhooks_off": "Webhook từ tự động hóa đang bị tắt trong cài đặt của không gian làm việc này. Hãy bật chúng lên rồi bật lại tự động hóa này.",
+    "email_off": "Máy chủ này chưa gửi email. Quản trị viên cần thiết lập thư trong Cài đặt → Máy chủ → Gửi email, hoặc bỏ bước email; sau đó bật lại mục này.",
     "unknown": "Tự động hóa đã dừng sau một lỗi. Hãy mở ra để kiểm tra rồi bật lại."
   },
   "automationSaveFailed": "Không thể lưu tự động hóa",
@@ -172,6 +173,9 @@
   "cancelLabelForAction": "Nhãn hủy cho hành động {{number}}",
   "connectionForAction": "Kết nối cho hành động {{number}}",
   "emailForAction": "Email cho hành động {{number}}",
+  "emailToLabel": "Đến",
+  "emailSubjectLabel": "Chủ đề",
+  "emailServerOff": "Máy chủ này chưa gửi email. Quản trị viên cần thiết lập thư trong Cài đặt → Máy chủ → Gửi email trước khi bước này có thể gửi.",
   "falseValue": "không được chọn",
   "filterForAction": "Bộ lọc cho hành động {{number}}",
   "latitudeForAction": "Vĩ độ cho hành động {{number}}",
@@ -787,6 +791,7 @@
   "loadMoreCards": "Tải thêm",
   "dateFilter": {
     "datePartFor": "Lọc theo ngày của {{name}}",
+    "partsTitle": "Tùy chọn ngày",
     "parts": {
       "start": "Ngày bắt đầu",
       "end": "Ngày kết thúc"

@@ -163,11 +163,10 @@ func (runner *replicationRunner) startSession(ctx context.Context, stored stored
 			return nil, errReplicaOwnedElsewhere
 		}
 	}
-	if holder.Claimed != place {
-		holder.Claimed = place
-		if err := saveReplicaHolder(dataDir, holder); err != nil {
-			return nil, err
-		}
+	// The mark as it is now: a connection code made while the claim settled
+	// gave it a pair secret and join token this copy lacks.
+	if holder, err = claimReplicaPlace(dataDir, place); err != nil {
+		return nil, err
 	}
 	files, err := openReplicaFileSync(app, store, scheduledBackupRootName, key)
 	if err != nil {
@@ -225,7 +224,7 @@ func (session *replicationSession) beatLoop(ctx context.Context) {
 func (session *replicationSession) beatOnce(ctx context.Context, now time.Time) {
 	err := session.guard(ctx)
 	lease := &session.runner.lease
-	paused := lease.beatIfDue(session.store, session.holder, replicaJoinTokenNow(session.runner.app.DataDir()), now, err == nil)
+	paused := lease.beatIfDue(session.store, session.holder, replicaJoinTokenNow(session.runner.app.DataDir()), pairReach(session.runner.app), now, err == nil)
 	if paired := lease.pairedNow(); err == nil {
 		session.notePaired(paired)
 	}
@@ -429,13 +428,10 @@ func (session *replicationSession) handOverIfAsked(ctx context.Context, now time
 
 // notePaired keeps, in this server's mark, whether a standby follows it.
 func (session *replicationSession) notePaired(paired bool) {
-	dataDir := session.runner.app.DataDir()
-	holder, err := loadReplicaHolder(dataDir)
-	if err != nil || holder.Paired == paired {
-		return
-	}
-	holder.Paired = paired
-	_ = saveReplicaHolder(dataDir, holder)
+	_, _ = updateReplicaHolder(session.runner.app.DataDir(), func(holder *replicaHolder) error {
+		holder.Paired = paired
+		return nil
+	})
 }
 
 // behind is whether the database has changes the replica lacks.

@@ -16,9 +16,30 @@ import { useSidebarLayout } from "@/components/shell/AppShell";
  */
 export function useVerifyOffered(workspaceId?: string): boolean {
   const { touch } = useSidebarLayout(true);
-  const guest = useProductPagesSelect((pages) => {
+  const guest = useReaderGuest(workspaceId);
+  return !touch && !guest;
+}
+
+/**
+ * Whether a phone's "…" sheet offers the head's "인증 추가 ›" among its head
+ * rows, where Notion's Android app has it for the workspace's people and not
+ * for a guest (seen 2026-12-03 on the Galaxy A90: the Business workspace's
+ * owner's page, two pages in two app starts; an editing guest's and a
+ * comment guest's sheet, none).
+ */
+export function useVerifyOfferedInSheet(workspaceId?: string): boolean {
+  const { phone } = useSidebarLayout(true);
+  const guest = useReaderGuest(workspaceId);
+  return phone && !guest;
+}
+
+// Called on every render, before the screen's kind is read into the answer: a
+// touch screen that crosses the phone line (a fold opened or closed, a tablet's
+// split view) changes `touch` or `phone` between renders, and a hook called
+// only on one side of `&&` changes the hooks' order and breaks the page.
+function useReaderGuest(workspaceId?: string) {
+  return useProductPagesSelect((pages) => {
     const reading = workspaceId ?? pages?.workspaceId;
     return pages?.workspaces?.find(({ id }) => id === reading)?.guest === true;
   });
-  return !touch && !guest;
 }

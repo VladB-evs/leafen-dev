@@ -1024,6 +1024,12 @@ type Server struct {
 	// when relying on cookie-based auth. See SECURITY.md.
 	AllowedOrigins []string
 
+	// Subprotocols are the WebSocket subprotocols the server agrees to: the
+	// first of them a client offers is answered back, as a browser requires
+	// once it offers any. Leafen's fork: its screens carry their sign-in in a
+	// second subprotocol, out of the address that logs keep.
+	Subprotocols []string
+
 	// MaxConnections is the server-wide cap on simultaneous WebSocket peers.
 	// Upgrade requests that would exceed this limit are rejected with 503.
 	// Zero (the default) means unlimited (N-H5).
@@ -2246,7 +2252,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ws, err := s.upgrader.Upgrade(w, r, nil)
+	upgrader := s.upgrader
+	upgrader.Subprotocols = s.Subprotocols
+	ws, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		if rm.peerSem != nil {
 			rm.peerSem.Release(1)

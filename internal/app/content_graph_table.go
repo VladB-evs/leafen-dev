@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"strconv"
 	"strings"
@@ -137,6 +138,14 @@ func parseGraphTableBlockContent(raw json.RawMessage) (graphTableBlockContent, e
 	return content, nil
 }
 
+// graphTableRowAsWritten is a row's content as written, its cells not yet
+// checked: a Markdown write's :name: in a cell is a custom emoji mention
+// without its emoji until its mentions are resolved, or it stays text.
+func graphTableRowAsWritten(raw json.RawMessage) (graphTableRowBlockContent, error) {
+	row := graphTableRowBlockContent{}
+	return row, json.Unmarshal(raw, &row)
+}
+
 func parseGraphTableRowBlockContent(raw json.RawMessage) (graphTableRowBlockContent, error) {
 	content := graphTableRowBlockContent{}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
@@ -150,10 +159,11 @@ func parseGraphTableRowBlockContent(raw json.RawMessage) (graphTableRowBlockCont
 	if content.Cells == nil {
 		content.Cells = [][]graphTextSpan{}
 	}
-	for _, cell := range content.Cells {
+	for column, cell := range content.Cells {
 		for _, span := range cell {
 			if !validGraphTableCellSpan(span) {
-				return graphTableRowBlockContent{}, graphInputError(errorCodeGraphInvalid, "Check the table cell text.")
+				return graphTableRowBlockContent{}, graphInputError(errorCodeGraphInvalid, fmt.Sprintf(
+					"Check the table cell text in column %d: %q.", column+1, appOneLine(graphRichString(cell), 80)))
 			}
 		}
 	}
@@ -189,7 +199,7 @@ func validGraphContentTextSpan(span graphTextSpan) bool {
 		span.Background != "" && !validNotionSpanBackground(span.Background) ||
 		span.Link != "" && !validGraphHeldTextLink(span.Link) || span.CommentID != "" ||
 		span.DateReminder != "" && (span.Mention != "date" || !validDateMentionReminder(span.Date, span.DateReminder)) ||
-		span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != "" ||
+		span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != "" || span.SuggestionAlso != "" ||
 		span.DateFormat != "" && (span.Mention != "date" || !validDateMentionFormat(span.DateFormat)) ||
 		span.DateTimeFormat != "" && (span.Mention != "date" || !validDateMentionTimeFormat(span.DateTimeFormat)) ||
 		span.BlockID != "" && span.Mention != "page" ||

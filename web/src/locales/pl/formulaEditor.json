@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Zaokrąglanie działa do 12 miejsc dziesiętnych, więc {{precision}} nie zadziała.",
     "toNumberList": "Nie można przekazać listy do toNumber(); użyj first() lub at(), aby wybrać jeden element, albo map(), aby przetworzyć każdy z osobna.",
     "durationUnit": "„{{unit}}” nie jest jednostką czasu znaną funkcji {{name}}().",
+    "workdayCalendar": "Funkcja {{name}}() nie zna kalendarza „{{calendar}}”. Leafen ma: {{calendars}}.",
     "numberFormat": "Nieprawidłowy format liczby „{{format}}”.",
     "unsafePattern": "Wyrażenia regularne nie mogą powtarzać grupy, która już się powtarza, np. (a+)+.",
     "libraryCall": "Nie udało się uruchomić funkcji {{name}}()."
@@ -183,8 +184,8 @@
     "now": "Bieżąca data i godzina.",
     "today": "Dzisiejsza data, bez godziny.",
     "parseDate": "Odczytuje datę zapisaną w formacie ISO 8601, np. 2022-01-01.",
-    "nextWorkday": "Zwraca datę, jeśli jest dniem roboczym, a w przeciwnym razie następny dzień roboczy, z pominięciem weekendów i świąt publicznych (koreańskich lub według kodu kalendarza).",
-    "addWorkdays": "Data przesunięta o liczbę dni roboczych, z pominięciem weekendów i świąt publicznych (koreańskich lub według kodu kalendarza).",
+    "nextWorkday": "Data, jeśli jest dniem roboczym; w przeciwnym razie następny dzień roboczy, z pominięciem weekendów i świąt publicznych wskazanego kalendarza („KR”, kalendarz Korei Południowej, jedyny, jaki Leafen obecnie ma). Bez kalendarza używany jest kalendarz przestrzeni roboczej: kalendarz Korei Południowej, gdy jej właściciel jest w strefie czasowej Seulu, w przeciwnym razie tylko weekendy.",
+    "addWorkdays": "Data przesunięta o liczbę dni roboczych, z pominięciem weekendów i świąt publicznych wskazanego kalendarza („KR”, kalendarz Korei Południowej, jedyny, jaki Leafen obecnie ma). Bez kalendarza używany jest kalendarz przestrzeni roboczej: kalendarz Korei Południowej, gdy jej właściciel jest w strefie czasowej Seulu, w przeciwnym razie tylko weekendy.",
     "formatDate": "Zapisuje datę jako tekst w podanym formacie, a jeśli podano strefę czasową — w tej strefie. W formacie „YYYY” to rok, „MM” miesiąc, „DD” dzień, „HH” godzina, a „mm” minuta.",
     "dateAdd": "Data z dodanymi jednostkami num. unit to jedna z wartości: „years”, „quarters”, „months”, „weeks”, „days”, „hours”, „minutes”.",
     "dateSubtract": "Data z odjętymi jednostkami num. unit to jedna z wartości: „years”, „quarters”, „months”, „weeks”, „days”, „hours”, „minutes”.",

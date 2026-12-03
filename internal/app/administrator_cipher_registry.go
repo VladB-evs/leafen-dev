@@ -32,6 +32,7 @@ const (
 	cipherServerTunnel    administratorCipherPurpose = "server-tunnel"
 	cipherNetworkProxy    administratorCipherPurpose = "network-proxy"
 	cipherMCPToken        administratorCipherPurpose = "mcp-token"
+	cipherInvitationCode  administratorCipherPurpose = "invitation-code"
 )
 
 type administratorCipherColumn struct {
@@ -78,6 +79,14 @@ var administratorCipherStorage = map[administratorCipherPurpose][]administratorC
 	cipherNetworkProxy:  {{"leafen_network_proxy_settings", "password_cipher"}},
 	// An MCP token's key, for its person to see again (mcp_token_sealed_schema.go).
 	cipherMCPToken: {{mcpConnectionsTable, mcpTokenSealedColumn}},
+	// An invitation's code, for the screen to copy its link again
+	// (invitation_codes_at_rest.go).
+	cipherInvitationCode: {
+		{"leafen_workspace_name_invitations", "token_cipher"},
+		{"leafen_signup_invitations", "token_cipher"},
+		{"leafen_workspace_invite_links", "token_cipher"},
+		{"leafen_teamspace_invite_links", "token_cipher"},
+	},
 	// Login tickets and app-return receipts live only on the client. Losing the
 	// key rejects them and the person starts sign-in again; no DB cipher is lost.
 	cipherPasskeyTicket: nil,

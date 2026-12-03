@@ -18,6 +18,7 @@ import { EmojiCatalogPanel } from "./EmojiCatalogPanel";
 import { PageIconBuiltInPanel } from "./PageIconPickerPanels";
 import { PageIconUploadPanel } from "./PageIconUploadPanel";
 import { useBuiltInIconChoice } from "./builtInIconChoice";
+import { usePickerBodyDrawn } from "./pickerCellsDrawn";
 import { TouchPickerHead, touchPickerCard, usePhonePickerCard, useTouchPickerCard } from "@/components/shell/TouchPickerCard";
 import { hasLifecycleTrackedIconUploadTarget, openingIconTab, PAGE_ICON_TABS, type IconPickerTab, type PickerCurrentIcon } from "./pageIconPickerModel";
 import styles from "./PageIconPicker.module.css";
@@ -124,6 +125,8 @@ export function PageIconPicker({
   });
   const iconChoice = useBuiltInIconChoice((value) => onPickBuiltInIcon?.(value), iconColors, shuffle && ((value) => shuffle(value, "icon")));
   const phoneCard = usePhonePickerCard() && touchCard;
+  // A phone's card is drawn at the press, its tab's panel after that frame (pickerCellsDrawn.ts).
+  const bodyDrawn = usePickerBodyDrawn(phoneCard);
   useFitPopoverInWindow(pickerRef, placement !== "anchored" && !touchCard);
   // One tab alone (an emoji picker only) hides the tab row; its panel then
   // offers "제거" itself, else the row does at its right, as Notion's.
@@ -206,7 +209,7 @@ export function PageIconPicker({
             ) : null}
           </div>
           <TabPanel key={tab} id={tab} ref={panelRef}>
-        {tab === "icons" ? (
+        {!bodyDrawn ? null : tab === "icons" ? (
           <PageIconBuiltInPanel choice={iconChoice} query={query} onQuery={setQuery} onRemove={panelRemove} onClose={onClose} touchCard={Boolean(touchCard)} />
         ) : tab === "emoji" && onPick ? (
           <>

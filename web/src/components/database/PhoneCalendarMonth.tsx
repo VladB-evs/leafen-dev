@@ -5,6 +5,7 @@ import type { Page } from "@/lib/types";
 import { ChevronLeft, ChevronRight, Plus } from "../icons";
 import { addDays, dateKey } from "./dateUtils";
 import styles from "./PhoneCalendarMonth.module.css";
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * A phone's calendar, as Notion's (seen 2026-11-03 and 11-04 at 375px): the
@@ -109,7 +110,7 @@ function PhoneCalendarDay({ day, rows, rowTitle, rowDate, label, onDay, onClose,
             return (
               <button key={row.id} type="button" className={styles.dayItem} data-dated={date ? "true" : undefined} onClick={() => onOpenRow(row.id)}>
                 {date ? <span className={styles.dayItemDate}>{date}</span> : null}
-                <span className={styles.dayItemTitle}>{rowTitle(row)}</span>
+                <span className={styles.dayItemTitle} {...ownWords()}>{rowTitle(row)}</span>
               </button>
             );
           })}

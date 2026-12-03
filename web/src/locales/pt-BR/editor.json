@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Carregando corpo da página",
     "pageBodyUnavailable": "Não foi possível abrir esta página. Ela abre quando a conexão voltar.",
+    "pageBodyAddressGone": "Não foi possível abrir esta página: este endereço não leva mais ao Leafen. Insira o novo endereço na faixa no topo para abri-la lá.",
     "pageBody": "Corpo da página"
   },
   "colors": {

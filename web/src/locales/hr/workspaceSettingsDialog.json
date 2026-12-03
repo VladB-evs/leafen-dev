@@ -104,6 +104,22 @@
   "auditInstanceUserSessionRevoke": "Korisnik je odjavljen na jednom uređaju",
   "auditLoginAttempt": "Pokušaj prijave",
   "auditSettingsUpdate": "Promjena postavki",
+  "auditSwitcherListsUpdate": "Popisi računa drugih poslužitelja uključeni ili isključeni",
+  "auditStandbyTakeover": "Pričuvni poslužitelj preuzeo je ulogu primarnog",
+  "auditAdministratorAgentConnection": "Agent povezan s administratorskim ovlastima",
+  "auditAdministratorChange": "Promjena poslužitelja",
+  "auditChangeOutsideAccess": "Promjena vanjskog pristupa",
+  "auditChangeApps": "Promjena pravila o aplikacijama ili promjena aplikacije",
+  "auditChangeReplication": "Promjena neprekidne replikacije",
+  "auditChangeStandbyCode": "Stvoren kod za povezivanje pričuvnog poslužitelja",
+  "auditChangeStandbyPaired": "Dodan pričuvni poslužitelj",
+  "auditChangeStandbyUnpaired": "Uklonjen pričuvni poslužitelj",
+  "auditChangeStandbyAuto": "Promjena automatskog preuzimanja",
+  "auditChangeStandbyTakeoverByHand": "Pričuvni poslužitelj ručno postavljen kao primarni",
+  "auditChangeBackupRun": "Ručno pokrenuta sigurnosna kopija",
+  "auditChangeBackupProtection": "Promjena zaštite sigurnosne kopije",
+  "auditChangeRestore": "Vraćanje iz sigurnosne kopije",
+  "auditChangeWorkspaceContent": "Administrator promijenio sadržaj radnog prostora",
   "auditSignupPolicyRef": "Pravila registracije {{policy}}",
   "changePassphrase": "Promijeni pristupnu frazu",
   "changePasswordButton": "Promijeni lozinku",
@@ -180,6 +196,7 @@
   "errLoadAuditLog": "Nije moguće učitati dnevnik revizije",
   "errLoadMembers": "Nije moguće učitati članove",
   "errLoadOrganization": "Nije moguće učitati organizaciju",
+  "errChangeOrganization": "Nije moguće promijeniti postavke organizacije",
   "errLoadStorageReport": "Nije moguće učitati izvješće o pohrani",
   "errLoadWorkspaces": "Nije moguće učitati radne prostore",
   "errRevokeMcpConnection": "Nije moguće opozvati MCP vezu",
@@ -229,7 +246,7 @@
   "manageRecoveryTitle": "Upravljanje kodovima za oporavak",
   "manualKeyLabel": "Ključ za ručni unos",
   "manualTokenCreated": "Ključ je stvoren. Možete ga ponovno vidjeti u odjeljku Razvojni alati → MCP tokeni.",
-  "manualTokensDesc": "Ručno izrađeni ključevi, svaki je MCP token: za program bez OAutha ili za ograničavanje agenta na jedan radni prostor te alate i stranice odabrane na njegovoj stranici.",
+  "manualTokensDesc": "Ključevi izrađeni ručno, svaki je MCP token: za program bez OAutha ili da biste agenta vezali uz jedan radni prostor te alate i stranice odabrane na njegovoj stranici. Ključ koji izradite naveden je gore u „Povezani agenti“; „Otvori njegovu stranicu“ u njegovu izborniku „…“ vodi tamo.",
   "manualTokensTitle": "Ključevi koje stvorite",
   "mcpServerUrlDesc": "Ovu adresu dodajte MCP klijentima poput ChatGPT-a, Claudea i Cursora. Klijent koji sam otvori standardnu prijavu (OAuth) traži prijavu na Leafen i vaš pristanak u pregledniku.",
   "mcpServerUrlTitle": "URL MCP poslužitelja",
@@ -310,6 +327,11 @@
   "orgSecurityAdminRequired": "Samo vlasnik organizacije ili IT administrator može promijeniti ove postavke.",
   "orgUsageTitle": "Korištenje organizacije",
   "organizationAdminTitle": "Administrator organizacije",
+  "organizationNameField": "Naziv organizacije",
+  "organizationNameHint": "Naziv koji čitaju njezini ljudi, njezine aplikacije i njezin revizijski dnevnik. Na početku odgovara nazivu vlasnika.",
+  "organizationNameOwnerOnly": "Samo vlasnik organizacije može promijeniti njezin naziv.",
+  "organizationNameLeave": "Spremiti upisani naziv organizacije?",
+  "organizationYourRole": "Vaša uloga",
   "organizationFallback": "Organizacija",
   "ownerTransferFailed": "Nije moguće prenijeti vlasnika radnog prostora.",
   "passphraseChangedNotice": "Šifra lokalnog zaključavanja je promijenjena.",
@@ -367,6 +389,9 @@
   "searchPeoplePlaceholder": "Pretražite…",
   "searchWorkspacesPlaceholder": "Pretražite radne prostore",
   "serverAuditTitle": "Revizijski dnevnik poslužitelja",
+  "serverAuditOrganizationPointer": "Promjene članova radnog prostora i vlasništva nalaze se u revizijskom dnevniku organizacije",
+  "serverAuditOrganizationReaders": "Čitaju ga vlasnik organizacije i njezini administratori za usklađenost, a vlasnik svakog radnog prostora tamo čita zapise svojeg radnog prostora.",
+  "serverAuditOrganizationOpen": "Otvori revizijski dnevnik organizacije",
   "serverWorkspacesTitle": "Radni prostori poslužitelja",
   "serverWorkspacesSubtitle": "Svi radni prostori na ovom poslužitelju.",
   "setupInProgress": "Postavljanje u tijeku",
@@ -463,7 +488,7 @@
   "enterpriseContentMode": "Provjera osjetljivih pojmova",
   "enterpriseBlock": "Blokiraj spremanje podudaranja",
   "enterpriseSensitiveTerms": "Osjetljivi pojmovi",
-  "enterpriseSensitiveTermsHelp": "Jedan po retku",
+  "enterpriseSensitiveTermsHelp": "Jedan po retku. Svaki se pronalazi kako je napisan, bez obzira na velika i mala slova; uzorci poput regularnih izraza ne čitaju se.",
   "enterprise_blockPublicSharing": "Blokiraj javno dijeljenje na webu",
   "enterprise_blockExternalSharing": "Blokiraj vanjsko dijeljenje",
   "enterprise_blockFileDownloads": "Blokiraj preuzimanje datoteka",
@@ -486,6 +511,8 @@
   "enterpriseDiscoveryExported_one": "Izvezena je {{count}} eDiscovery stavka",
   "enterpriseDiscoveryExported_few": "Izvezene su {{count}} eDiscovery stavke",
   "enterpriseDiscoveryExported_other": "Izvezeno je {{count}} eDiscovery stavki",
+  "enterpriseDiscoveryVersions": "Prenosi se i raniji tekst svake stranice iz njezine povijesti verzija, zajedno s podatkom kada je i tko ga napisao.",
+  "enterpriseDiscoveryEmpty": "Ništa nije odgovaralo pretraživanju pa datoteka nije spremljena.",
   "enterpriseLegalTitle": "Pravna zadržavanja",
   "enterpriseHoldStatusReleased": "Ukinut",
   "enterpriseHoldScopeOtherWorkspace": "Radni prostor",
@@ -504,6 +531,7 @@
   "enterprisePages": "Odabrane stranice",
   "enterpriseScopeSearch": "Pretraži po nazivu",
   "enterpriseScopeNone": "Nema rezultata",
+  "enterpriseScopePagesElsewhere": "Stranice ove organizacije prikazuju se ovdje dok je otvoren jedan od njezinih radnih prostora.",
   "enterpriseScopePeopleLoadFailed": "Nije moguće učitati osobe",
   "enterpriseScopeRemove": "Ukloni {{name}}",
   "enterpriseCreateHold": "Stvori pravno zadržavanje",
@@ -608,9 +636,16 @@
     "outHelp": "Na poslužitelju koji prima stvorite novi radni prostor i pokrenite ga s „Premjesti s drugog poslužitelja” da biste dobili kôd, a zatim ga zalijepite ovdje. Taj poslužitelj mora imati ovu ili noviju verziju.",
     "codeLabel": "Kôd s drugog poslužitelja",
     "check": "Provjeri kôd",
-    "pairsHelp": "Povežite svaku ovdje navedenu osobu s računom na {{address}}. Tekstovi i komentari te osobe zatim se prenose na taj račun. Svi koji nisu povezani ostaju samo kao ime i mogu se povezati kasnije u Postavkama → Osobe → Uvezene osobe.",
+    "pairsHelp": "Povežite svaku osobu ovdje s računom na {{address}}. Njezini tekstovi, komentari i privatne stranice tada se prenose na taj račun. Svatko tko nije povezan ostaje kao ime i može se povezati kasnije u Postavke → Osobe → Uvezeni ljudi.",
     "notPaired": "Nije povezano",
-    "stays": "Od početka premještanja nitko ovdje ne može mijenjati ovaj radni prostor. Stranice koje samo netko drugi može čitati ostaju ovdje.",
+    "stays": "Od početka premještanja nitko ovdje ne može mijenjati ovaj radni prostor.",
+    "goPages_one": "{{pages}} privatna stranica koju ne možete otvoriti premješta se na račun svoje osobe na novom poslužitelju: {{people}}.",
+    "goPages_few": "{{pages}} privatne stranice koje ne možete otvoriti premještaju se na račune svojih osoba na novom poslužitelju: {{people}}.",
+    "goPages_other": "{{pages}} privatnih stranica koje ne možete otvoriti premješta se na račune svojih osoba na novom poslužitelju: {{people}}.",
+    "staysPages_one": "{{pages}} privatna stranica osobe koja nije povezana ostaje ovdje, gdje je ona i dalje može otvoriti: {{people}}.",
+    "staysPages_few": "{{pages}} privatne stranice osoba koje nisu povezane ostaju ovdje, gdje ih one i dalje mogu otvoriti: {{people}}.",
+    "staysPages_other": "{{pages}} privatnih stranica osoba koje nisu povezane ostaje ovdje, gdje ih one i dalje mogu otvoriti: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Premjesti radni prostor",
     "cancel": "Odustani",
     "failed": "Premještanje je zaustavljeno i radni prostor ponovno prima promjene kao prije. Za novi pokušaj ponovno zalijepite isti kôd. Ako ne bude prihvaćen, stvorite novi na drugom poslužitelju.",
@@ -621,7 +656,7 @@
       "bring-in": "{{address}} ga uvozi…"
     },
     "moved": "Ovaj radni prostor premješten je na {{address}}. Ovdje više ne prima promjene.",
-    "pagesLeft": "Stranice koje mogu čitati samo druge osobe nisu premještene i ostaju ovdje.",
+    "pagesLeft": "Privatne stranice osoba koje nisu povezane nisu premještene i ostaju ovdje.",
     "notCarried": "Osobe povezane s računom ondje zadržavaju članstvo i dijeljenje stranica. Ostali su ondje navedeni za pozivanje, a javne poveznice i web-mjesta dolaze isključeni, da ih ponovno uključite na novoj adresi.",
     "movedPeopleTitle_one": "{{count}} osoba bez povezanog računa ovdje",
     "movedPeopleTitle_few": "{{count}} osobe bez povezanog računa ovdje",
@@ -766,7 +801,7 @@
   "connectionsEmpty": "Još nema veza",
   "connectionAddedBy": "Dodao/la {{name}} {{date}}",
   "connectionUnknownPerson": "Nepoznat",
-  "connectionAllPages": "Sve stranice",
+  "connectionNoPages": "Bez pristupa stranicama",
   "connectionSomePages_one": "{{count}} stranica",
   "connectionSomePages_few": "{{count}} stranice",
   "connectionSomePages_other": "{{count}} stranica",
@@ -1105,8 +1140,8 @@
   "passkeyNear": "Možete dodati još jedan pristupni ključ (najviše {{limit}}).",
   "passkeyUnavailable": "Pristupni ključevi rade samo na https adresi.",
   "passkeyUnavailableNoAddress": "Ovaj poslužitelj još nema vlastitu adresu pa ne može čuvati pristupne ključeve. Oni rade kad poslužitelj dobije stalnu adresu.",
-  "passkeyUnavailableTemporaryAddress": "Ova se adresa mijenja pri svakom ponovnom pokretanju Leafena pa se na njoj ne mogu čuvati pristupni ključevi. Rade kad poslužitelj dobije stalnu adresu.",
-  "passkeyUnavailableIPAddress": "Adresa ovog poslužitelja je broj poput 127.0.0.1, a takva adresa ne može čuvati pristupne ključeve. Rade na adresi s imenom: localhost ili neka https adresa.",
+  "passkeyUnavailableTemporaryAddress": "Javna adresa ovog poslužitelja je privremena i mijenja se svaki put kad se Leafen ponovno pokrene pa ne može čuvati pristupne ključeve. Oni rade kad poslužitelj dobije stalnu adresu.",
+  "passkeyUnavailableIPAddress": "Javna adresa ovog poslužitelja je broj poput 127.0.0.1 pa ne može čuvati pristupne ključeve. Oni rade kad njezina javna adresa bude imenovana: localhost ili https adresa.",
   "passkeySSO": "Vaša organizacija zahtijeva SSO. Prijavite se putem SSO-a.",
   "passkeyDeviceUnsupported": "Otvorite sigurnu javnu adresu poslužitelja u pregledniku koji podržava pristupne ključeve.",
   "continueWithPasskey": "Nastavi s pristupnim ključem",
@@ -1158,6 +1193,12 @@
   "sharingSecuritySaveFailed": "Nije moguće spremiti sigurnosne postavke dijeljenja",
   "auditConnectionRequest": "Promjena putem {{connection}}",
   "auditKeyRequest": "Promjena putem ključa",
+  "auditThrough": "{{person}} putem {{connection}}",
+  "auditFormAudience": {
+    "none": "Zatvoreno",
+    "workspace": "Članovi radnog prostora s poveznicom",
+    "web": "Svatko s poveznicom"
+  },
   "auditCallTarget": {
     "page": "Stranica",
     "block": "Blok",
@@ -1464,6 +1505,7 @@
   "cancelInvitation": "Otkaži pozivnicu",
   "invitationCancelFailed": "Pozivnicu nije moguće otkazati.",
   "auditUnknownPerson": "Nepoznata osoba",
+  "auditShareEveryone": "Svi u {{workspace}}",
   "auditRoles": {
     "view": "Može pregledavati",
     "comment": "Može komentirati",
@@ -1497,6 +1539,7 @@
       "saml_signin": "Poslovni račun",
       "passkey_signin": "Pristupni ključ",
       "device_code": "Kod za prijavu",
+      "agent_sign_in": "Odobrio agent",
       "invitation_join": "Pridruživanje pozivnicom",
       "setup": "Postavljanje poslužitelja",
       "other": "Drugi način"
@@ -1511,7 +1554,8 @@
     },
     "reason": "Razlog: {{reason}}",
     "masked": "Nešto što ne možete otvoriti",
-    "by": "Izvršio/la: {{name}}"
+    "by": "Izvršio/la: {{name}}",
+    "administratorCodeAsked": "Prijavna stranica na mreži poslužitelja zatražila je administratorov jednokratni kod"
   },
   "signInHistory": {
     "title": "Povijest prijava",
@@ -1533,6 +1577,7 @@
   "auditExportFailedRange": "Raspon izvoza nije valjan. Provjerite datume i filtre pa ponovno izvezite.",
   "auditExportNotSaved": "Nije moguće spremiti datoteku revizijskog zapisa na ovaj uređaj. Izvezite je ponovno.",
   "auditLoadFailed": "Nije moguće učitati dnevnik revizije",
+  "auditWorkspaceScope": "Samo zapisi ovog radnog prostora. Ostatak revizijskog dnevnika organizacije čitaju vlasnik organizacije i njezini administratori za usklađenost.",
   "auditLoading": "Učitavanje…",
   "auditMore": "Više",
   "auditScopedView": "Osobe s punim pristupom timskom prostoru ili stranici mogu u nečijoj povijesti vidjeti što je ta osoba ondje radila.",
@@ -1581,7 +1626,8 @@
       "member_role": "Ažurirana uloga člana",
       "owner_transfer": "Preneseno vlasništvo",
       "admin_role_add": "Dodijeljena administratorska uloga",
-      "admin_role_remove": "Uklonjena administratorska uloga"
+      "admin_role_remove": "Uklonjena administratorska uloga",
+      "rename": "Naziv organizacije promijenjen"
     },
     "organization": {
       "guest_mfa": {
@@ -1687,7 +1733,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Vlasništvo radnog prostora preneseno"
+      "transfer": "Vlasništvo radnog prostora preneseno",
+      "add": "Dodan vlasnik radnog prostora",
+      "remove": "Vlasnik radnog prostora promijenjen je u člana"
     },
     "workspace_guest": {
       "remove": "Gost uklonjen"
@@ -1867,7 +1915,11 @@
         "record": "Zabilježen rad chata s agentom"
       },
       "command": "Agent pokrenuo naredbu",
-      "approval": "Odgovor na odobrenje agenta"
+      "approval": "Odgovor na odobrenje agenta",
+      "connection": {
+        "request_allowed": "Veza agenta odobrena",
+        "request_declined": "Veza agenta odbijena"
+      }
     },
     "database": {
       "page_rule": {
@@ -1877,6 +1929,9 @@
       },
       "property": {
         "access_changed": "Promijenjen pristup svojstvu"
+      },
+      "form": {
+        "audience_changed": "Pristup obrascu promijenjen"
       }
     },
     "agent_policy": {
@@ -1978,8 +2033,14 @@
   "nameInviteDaysLeft_other": "Još {{count}} dana",
   "nameInviteFailed": "Nije moguće obraditi poziv po imenu",
   "signInPolicyTitle": "Prijava",
-  "signInPolicyDescription": "Članovi se prijavljuju svojim registriranim uređajima i dodaju nove pomoću QR koda ili koda. Ako umjesto toga zatražite zaporku i dvostupanjsku provjeru, uređaji dodani pomoću koda bit će odjavljeni; to ne utječe na vlasnike i goste. Ako želite samo jedinstvenu prijavu (SSO), zatražite je u SAML SSO.",
+  "signInPolicyDescription": "Članovi se prijavljuju svojim registriranim uređajima, a nove dodaju QR kodom ili kodom. Ako umjesto toga zahtijevate lozinku i dvostupanjsku provjeru, nitko nije odjavljen: član na uređaju dodanom kodom ili bez dvostupanjske provjere postavi što nedostaje prije nego nastavi. Vlasnici i gosti nisu obuhvaćeni. Ako želite samo jedinstvenu prijavu, zahtijevajte je pod SAML SSO.",
   "signInPolicyPasswordTwoStep": "Zahtijevaj lozinku i dvostupanjsku provjeru",
+  "signInPolicyMembersAhead_one": "Kad je uključeno, {{count}} član postavlja lozinku ili dvostupanjsku provjeru sljedeći put kad koristi Leafen.",
+  "signInPolicyMembersAhead_few": "Kad je uključeno, {{count}} člana postavljaju lozinku ili dvostupanjsku provjeru sljedeći put kad koriste Leafen.",
+  "signInPolicyMembersAhead_other": "Kad je uključeno, {{count}} članova postavlja lozinku ili dvostupanjsku provjeru sljedeći put kad koriste Leafen.",
+  "signInPolicyMembersToSetUp_one": "{{count}} član još postavlja lozinku ili dvostupanjsku provjeru sljedeći put kad koristi Leafen.",
+  "signInPolicyMembersToSetUp_few": "{{count}} člana još postavljaju lozinku ili dvostupanjsku provjeru sljedeći put kad koriste Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} članova još postavlja lozinku ili dvostupanjsku provjeru sljedeći put kad koriste Leafen.",
   "signInPolicyFailed": "Nije moguće obraditi postavku prijave",
   "agents": {
     "meta": "Povežite AI agente kao što su Claude Code i Codex s Leafenom kako bi mogli čitati vaš rad ovdje i spremiti ono što je važno.",
@@ -2023,7 +2084,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (izvan Docker mreže; stvarna adresa je skrivena)",
       "placeUnknown": "nepoznate adrese",
-      "effect": "Radi u vaše ime i može činiti sve što vi možete u Leafenu, u svim vašim radnim prostorima. Ostaje povezan dok ga ne odspojite u Leafenu, na zaslonu „{{screen}}”.",
+      "effect": "Djeluje kao vi i može sve što i vi možete u Leafenu, u svim vašim radnim prostorima. Ostaje povezan do {{date}}, osim ako ga prije prekinete u Leafenovu „{{screen}}“.",
       "own": "Dopustite to samo ako ste sami pokrenuli ovu vezu na svom drugom računalu."
     },
     "connectorHint": "Dodajte konektor s ovom adresom u Claudeu (Prilagodba → Konektori → Dodaj → Dodaj prilagođeni konektor) ili ChatGPT-u (Dodaci → + → Dodaj prilagođeni MCP poslužitelj), a zatim se prijavite u Leafen kada to zatraži.",
@@ -2037,7 +2098,7 @@
     "copyText": "Kopiraj tekst",
     "pasteHint": "Kopirajte tekst i zalijepite ga u agenta kao što su Claude Code ili Codex: sam će se povezati.",
     "keyLine": "Ključ koji dobiva agent: moje vlastite ovlasti · do {{date}} (konektori chat aplikacija sami se obnavljaju dok se koriste)",
-    "narrowLineGuest": "Kao gost ovdje, vaš agent pristupa samo stranicama koje su podijeljene s vama i ondje radi ono što smijete. Da ga odspojite, zamolite ga da se odspoji.",
+    "narrowLineGuest": "Kao gost ovdje, vaš agent doseže samo stranice koje su s vama podijeljene i ondje čini ono što i vi smijete. Postavke → Značajke → Agenti navode ga pod Povezani agenti, gdje ga možete prekinuti.",
     "narrowLine": "Agent prema zadanim postavkama doseže sve što dosežete i vi. Da biste mu dali manje, umjesto toga stvorite MCP token (Postavke → Značajke → Agenti → MCP adresa i ključevi → Stvori ključ): jedan radni prostor, sa stranicama i alatima koje odaberete na njegovoj stranici.",
     "workspacesLegend": "Radni prostori za povezivanje",
     "defaultWorkspaceLine": "Zadani radni prostor: gdje agent radi kada ne navede radni prostor",
@@ -2084,7 +2145,9 @@
     "capacityFull_few": "Dosegnuli ste ograničenje agentskih veza ({{count}} veze u svim radnim prostorima). Prekinite vezu s jednom koju više ne koristite prije nego što povežete drugu.",
     "capacityFull_other": "Dosegnuli ste ograničenje agentskih veza ({{count}} veza u svim radnim prostorima). Prekinite vezu s jednom koju više ne koristite prije nego što povežete drugu.",
     "move": "Premještanje na novi poslužitelj: napravite sigurnosnu kopiju, vratite je na novi poslužitelj, a zatim ovdje ponovno povežite svoje agente.",
-    "advanced": "MCP adresa i ključevi"
+    "advanced": "MCP adresa i ključevi",
+    "openPage": "Otvori stranicu",
+    "openPageNewKey": "Preimenujte ključ, odaberite alate koje koristi i stranice koje doseže te kasnije ponovno pogledajte ključ."
   },
   "accountSubtitle": "Upravljajte svojim profilom, podacima za prijavu i uređajima",
   "generalSubtitle": "Upravljajte nazivom radnog prostora, domenama i više",
@@ -2163,6 +2226,7 @@
   "addDeviceExpires_other": "Vrijedi jednom, još {{count}} minuta. Novi se kod pojavljuje prije isteka. Gotovo onemogućuje ovaj kod.",
   "addDeviceQRAlt": "QR kod za prijavu na drugom uređaju",
   "addDeviceRetrying": "Nije bilo moguće stvoriti kod. Ovdje će se sam pojaviti kad poslužitelj odgovori.",
+  "addDeviceAddressGone": "Ova adresa više ne doseže Leafen pa se ovdje ne može izraditi kod. Unesite novu adresu koju vam administrator da u traku na vrhu: ovaj uređaj ondje nastavlja prijavljen i ondje izrađuje kod.",
   "addDeviceJoined": "Novi je uređaj prijavljen. Odjava na ovom uređaju ne odjavljuje novi uređaj. Da biste ga odjavili, odaberite „Odjava“ pokraj njega u Postavkama → Račun → Uređaji.",
   "openInBrowser": "Otvori u pregledniku",
   "openInBrowserDesc": "Otvara Leafen s ovog računala u pregledniku i prijavljuje ga na ovaj račun kao novi uređaj.",
@@ -2366,11 +2430,9 @@
   "guestLeaveDetail": "Sve stranice ovog radnog prostora koje su podijeljene s vama više neće biti podijeljene s vama.",
   "memberLeaveManaged": "Vaša organizacija upravlja time tko je u ovom radnom prostoru. Zatražite od administratora da vas ukloni.",
   "memberLeaveAction": "Ukloni",
-  "memberOwnerStays": "Radni prostor ima samo jednog vlasnika pa još ne možete odstupiti ni otići.",
-  "memberOwnerStaysDetail": "Najprije postavite drugog člana za vlasnika. Tada ćete postati član.",
+  "memberOwnerStays": "Vi ste jedini vlasnik ovog radnog prostora pa još ne možete odstupiti ni otići.",
+  "memberOwnerStaysDetail": "Najprije postavite drugog člana za vlasnika; zatim možete postati član ili otići.",
   "memberOwnerStaysOk": "U redu",
-  "memberOwnerConfirm": "Želite li {{name}} postaviti za vlasnika radnog prostora?",
-  "memberOwnerConfirmDetail": "Radni prostor ima samo jednog vlasnika pa ćete vi postati član.",
   "memberRemoveConfirm": "Ukloniti člana {{name}} iz ovog radnog prostora?",
   "memberRemoveConfirmDetail": "Gubi pristup stranicama radnog prostora. Izravno podijeljene stranice ostaju podijeljene, s pristupom gosta.",
   "tokenRevokeConfirm": "Želite li opozvati token {{name}}?",
@@ -2549,6 +2611,7 @@
       "revokeNow": "Opozovi sada",
       "revokeNowNote": "Osvježavanjem trenutačni API token odmah prestaje vrijediti. Svi API zahtjevi ove veze odbijaju se dok se ne počne koristiti novi token.",
       "tokenOnce": "Ovaj se token ne može ponovno prikazati. Osvježite ga kako biste vidjeli novi.",
+      "tokenExpires": "Završava {{date}} jer organizacija ovog radnog prostora ključevima određuje rok trajanja. Osvježite ga tada za novi.",
       "capabilities": "Mogućnosti",
       "capabilitiesDescription": "Odredite što zahtjev poslan API tokenom ove veze smije raditi",
       "contentGroup": "Mogućnosti sadržaja",
@@ -2617,7 +2680,9 @@
         "subscribed": "Pretplaćeni događaji",
         "subscribedNote": "Događaji ovih vrsta šalju se na webhook URL.",
         "events": "Odaberite događaje koje želite pratiti",
-        "allEvents": "Događaji ({{count}})",
+        "allEvents_one": "Događaj ({{count}})",
+        "allEvents_few": "Događaja ({{count}})",
+        "allEvents_other": "Događaja ({{count}})",
         "groupCount_one": "{{count}} događaj",
         "groupCount_few": "{{count}} događaja",
         "groupCount_other": "{{count}} događaja",
@@ -2933,7 +2998,8 @@
   "enterpriseSensitiveTermsCount_other": "Dodano {{count}} pojmova",
   "enterpriseSensitiveTermsNone": "Nema dodanih pojmova",
   "enterpriseSensitiveTermsEdit": "Uredi osjetljive pojmove",
-  "enterprise_blockPublicSharingDescription": "Stranice se ne mogu objaviti na webu.",
+  "enterpriseSensitiveTermsView": "Prikaži osjetljive pojmove",
+  "enterprise_blockPublicSharingDescription": "Stranice i obrasci ne mogu se objaviti na webu, a već objavljeno više nije dostupno.",
   "enterprise_blockExternalSharingDescription": "Stranice se ne mogu dijeliti s osobama izvan organizacije.",
   "enterprise_blockFileDownloadsDescription": "Datoteke na stranicama ne mogu se preuzeti.",
   "enterprise_blockExportsDescription": "Stranice i radni prostori ne mogu se izvesti.",
@@ -2971,6 +3037,7 @@
   "removeOwnsWorkspace": "Prvo prenesite radni prostor koji posjeduju.",
   "organizationGroupsRow": "Grupe organizacije",
   "organizationGroupsDescription": "Okuplja ljude u cijeloj organizaciji. Ovdje se prikazuju i grupe koje pružatelj identiteta šalje putem SCIM-a.",
+  "organizationGroupsSharing": "Stranice se dijele s vlastitim grupama radnog prostora (Postavke → Ljudi → Grupe), a ne s ovima.",
   "organizationGroupScim": "Ovom grupom putem SCIM-a upravlja pružatelj identiteta. Ondje promijenite njezino ime i članove.",
   "adminRoleColumn": "Uloga",
   "adminRoleHoldersColumn": "Nositelji",
@@ -3002,6 +3069,8 @@
   "enterpriseLinkedNewAccountsHere": "Dodaj nove račune ovdje",
   "enterpriseLinkedNewAccountsGone": "Izbrisan je radni prostor u koji se pridružuju novi računi. Osobe koje se prijavljuju prvi put ne mogu ući u radni prostor dok ne dobiju pozivnicu. U tablici u nastavku odaberite radni prostor u koji se pridružuju novi računi.",
   "organizationSubtitle": "Upravljajte članovima organizacije, grupama, administratorskim ulogama i zadržavanjem podataka",
+  "organizationWorkspaceAuditSubtitle": "Pogledajte u revizijskom dnevniku tko je što radio u ovom radnom prostoru",
+  "organizationMembersSearchDescription": "Pogledajte ljude u organizaciji i njihove uloge te ih deaktivirajte ili uklonite iz organizacije.",
   "auditSettingOn": "Uključeno",
   "auditSettingOff": "Isključeno",
   "auditSettingChanged": "Promijenjeno",

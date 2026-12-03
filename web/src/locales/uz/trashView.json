@@ -16,16 +16,16 @@
     "deletePageForever": "{{title}}ni butunlay o‘chirish"
   },
   "confirm": {
-    "legalHoldError": "Faol huquqiy saqlash bu sahifani himoya qiladi, shuning uchun uni o'chirib bo'lmaydi. Saqlash bekor qilingach, uni o'chirish mumkin bo'ladi.",
+    "legalHoldError": "Faol huquqiy saqlash bu sahifani himoya qiladi, shuning uchun uni o‘chirib bo‘lmaydi. Saqlash bekor qilingach, uni o‘chirish mumkin bo‘ladi.",
     "legalHoldErrorDatabase": "Faol huquqiy saqlash bu ma’lumotlar bazasini himoya qiladi, shuning uchun uni o‘chirib bo‘lmaydi. Saqlash olib tashlangach, uni o‘chirish mumkin bo‘ladi.",
-    "deletePage": "Bu sahifa butunlay oʻchirilsinmi?",
+    "deletePage": "Bu sahifa butunlay o‘chirilsinmi?",
     "restoreToPrivate": "Bu sahifani tiklaysizmi?",
     "restoreToPrivateDetail": "Uning yuqori sahifasi o‘chirilgan, shuning uchun sahifa shaxsiy sahifalaringizga o‘tadi va eski ruxsatlari olib tashlanadi."
   },
   "toast": {
-    "deletedForever": "Butunlay o'chirildi",
-    "couldntDelete": "Sahifani o'chirib bo'lmadi",
-    "couldntRestore": "Sahifani tiklab bo'lmadi",
+    "deletedForever": "Butunlay o‘chirildi",
+    "couldntDelete": "Sahifani o‘chirib bo‘lmadi",
+    "couldntRestore": "Sahifani tiklab bo‘lmadi",
     "deletingAlready": "Bu sahifa allaqachon butunlay o‘chirilmoqda. Tugagach, chiqindi qutisidan yo‘qoladi."
   },
   "rowBanner": {
@@ -56,10 +56,11 @@
     "searchPages": "Sahifalarni qidirish"
   },
   "retention": "Savatdagi sahifalar 30 kundan keyin avtomatik o‘chiriladi",
+  "retentionHeld": "— ammo amaldagi huquqiy saqlash himoya qiladigan sahifalar bundan mustasno; ular saqlash bekor qilinmaguncha qoladi.",
   "phone": {
     "nothingToShow": "Ko‘rsatiladigan natijalar yo‘q",
     "searchClear": "Qidiruvni tozalash",
-    "noResults": "Natija yo'q",
+    "noResults": "Natija yo‘q",
     "searchPages": "Sahifalarni qidirish",
     "searchTeamspaces": "Jamoa maydonlarini qidirish",
     "meMark": "(Siz)",

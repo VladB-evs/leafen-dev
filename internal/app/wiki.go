@@ -125,11 +125,9 @@ func admitWikiMutation(
 			}
 			return authErr
 		}
-		if authorization.AccessRole < pageAccessRoleEdit {
+		// The page's full access, a member's and a guest's alike (wiki_guest.go).
+		if authorization.AccessRole < pageAccessRoleFullAccess {
 			return errWikiNotFound
-		}
-		if err := refuseGuestWikiChange(txApp, actorID, authorization); err != nil {
-			return refusedUnlessStorage(errWikiNotFound, err)
 		}
 		target := authorization.Page
 		fenced, fenceErr := wikiMutationFenceActive(txApp, targetPageID)
@@ -200,7 +198,7 @@ func admitWikiMutation(
 			}
 		}
 		if target.GetInt("wiki_revision") != input.ExpectedRevision {
-			return errWikiRevisionChanged
+			return errWikiRevisionMoved
 		}
 
 		phase := wikiMutationPhaseDiscovering

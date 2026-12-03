@@ -6,6 +6,8 @@
   "addPageCover": "Tilføj cover",
   "addPageComment": "Tilføj kommentar",
   "addVerification": "Tilføj bekræftelse",
+  "changeCover": "Skift cover",
+  "showPath": "Vis sti",
   "changeIcon": "Skift side-ikon",
   "openAll": "Åbn alle",
   "pageOptions": "Sideindstillinger",
@@ -16,6 +18,7 @@
   "untitled": "Ny side",
   "verify": {
     "title": "Verificer side",
+    "again": "Verificer igen",
     "indefinitely": "På ubestemt tid",
     "forDays_one": "I {{count}} dag",
     "forDays_other": "I {{count}} dage",

@@ -340,7 +340,7 @@ func parseOrganizationDiscoveryCursor(value string) (int64, string, error) {
 
 func organizationDiscoveryMatches(item discoveryItem, filter leafen.OrganizationDiscoveryFilter) bool {
 	switch item.Type {
-	case "page", "block", "comment", "file":
+	case "page", "block", "comment", "file", "page_version":
 	default:
 		return false
 	}

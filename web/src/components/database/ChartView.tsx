@@ -84,8 +84,7 @@ export function ChartView({
   const groupProp =
     groupableProps.find((prop) => prop.id === view.config?.chartGroupBy) ??
     groupableProps.find((prop) => prop.id === recovered.groupById) ??
-    chartFirstAxis(groupableProps)?.property ??
-    groupableProps[0];
+    chartFirstAxis(groupableProps)?.property;
   // A formula's or rollup's dates sort and group as a date property's.
   const settings = chartSettings((view.config ?? {}) as Record<string, unknown>, chartAxisKind(groupProp, props));
   // The Y axis's "그룹화", which column, bar and line charts stack by.

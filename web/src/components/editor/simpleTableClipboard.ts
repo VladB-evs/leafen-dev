@@ -71,7 +71,13 @@ export function readTableCells(data: DataTransfer): { grid: CellGrid; merges: Si
 
 /** Puts the caret at the start or the end of one cell's text, the editor focused. */
 export function placeCaretInCell(canvas: HTMLElement | null, rowId: string, column: number, at: "start" | "end") {
-  const field = canvas?.querySelector(`[data-table-cell="${CSS.escape(`${rowId}:${column}`)}"] [data-rt-editable]`);
+  const cell = canvas?.querySelector(`[data-table-cell="${CSS.escape(`${rowId}:${column}`)}"]`);
+  if (cell) placeCaretInCellBox(cell, at);
+}
+
+/** Puts the caret at the start or the end of the text of the cell whose box this is, the editor focused. */
+export function placeCaretInCellBox(cell: Element, at: "start" | "end") {
+  const field = cell.querySelector("[data-rt-editable]");
   const root = field?.closest<HTMLElement>('[contenteditable="true"]');
   if (!field || !root) return;
   if (document.activeElement !== root) root.focus({ preventScroll: true });

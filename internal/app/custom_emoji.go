@@ -68,10 +68,10 @@ type customEmojiResponse struct {
 	CreatedBy   string `json:"createdBy"`
 	// In the workspace's list only: who added it, and whether the reader may change it.
 	CreatorName string `json:"creatorName,omitempty"`
-	CanChange   bool   `json:"canChange,omitempty"`
-	Duplicate   bool   `json:"duplicate,omitempty"`
+	CanChange   bool   `json:"canChange,omitzero"`
+	Duplicate   bool   `json:"duplicate,omitzero"`
 	// Deleted, read with ?include=deleted: its last name (custom_emoji_tombstone.go).
-	Deleted bool `json:"deleted,omitempty"`
+	Deleted bool `json:"deleted,omitzero"`
 }
 
 type customEmojiCreateInput struct {

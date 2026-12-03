@@ -26,19 +26,25 @@ type notionMCPToolAccessOutput struct {
 }
 
 // notion-get-tool-access names each of Notion's tools this server lists, by
-// Notion's base name: available for the ones Leafen does, not_enabled for
-// those it answers with why and what to use instead
-// (mcp_tool_unsupported.go). It reads them from the tools registered, so it
-// can't fall behind the list (2026-11-13: 44 of Notion's 78 were neither); the
-// gate holds that list to Notion's own, as read on a date.
-func notionMCPToolAccess(app core.App) map[string]string {
+// Notion's base name: available for the ones Leafen does that this
+// connection is offered, as its tools/list offers them (mcpToolOffered),
+// not_enabled for those it answers with why and what to use instead
+// (mcp_tool_unsupported.go) and for those its scope, its page or its
+// organizations' key policy leaves out. It reads them from the tools
+// registered, so it can't fall behind the list (2026-11-13: 44 of Notion's
+// 78 were neither); the gate holds that list to Notion's own, as read on a
+// date.
+func notionMCPToolAccess(app core.App, authority mcpAuthority) map[string]string {
 	access := map[string]string{notionMCPToolBaseName(notionMeetingNotesMCPToolName): notionMCPToolNotEnabled}
 	for _, spec := range notionMCPUnsupportedTools {
 		access[notionMCPToolBaseName(spec.Name)] = notionMCPToolNotEnabled
 	}
 	for _, tool := range mcpToolCatalog(app) {
 		if strings.HasPrefix(tool.Name, "notion-") {
-			access[notionMCPToolBaseName(tool.Name)] = notionMCPToolAvailable
+			access[notionMCPToolBaseName(tool.Name)] = notionMCPToolNotEnabled
+			if mcpToolOffered(authority, tool.Name, false) {
+				access[notionMCPToolBaseName(tool.Name)] = notionMCPToolAvailable
+			}
 		}
 	}
 	return access
@@ -65,7 +71,8 @@ func readMCPToolAccess(
 	app core.App,
 	input notionMCPToolAccessInput,
 ) (*mcp.CallToolResult, notionMCPToolAccessOutput, error) {
-	if _, err := mcpAuthorityFromContext(ctx); err != nil {
+	authority, err := mcpAuthorityFromContext(ctx)
+	if err != nil {
 		return nil, notionMCPToolAccessOutput{}, err
 	}
 	requested := map[string]struct{}{}
@@ -75,7 +82,7 @@ func readMCPToolAccess(
 		}
 	}
 	current := map[string]notionMCPToolAccessEntry{}
-	for name, status := range notionMCPToolAccess(app) {
+	for name, status := range notionMCPToolAccess(app, authority) {
 		if input.ToolNames != nil {
 			if _, ok := requested[name]; !ok {
 				continue

@@ -4,7 +4,7 @@ import { inlineDatabaseOpenedAlone } from "@/lib/inlineDatabaseFullPage";
 import { useOpenPageBody, type OpenPageBody } from "@/lib/openPageBody";
 import { usePageBusy } from "@/lib/pageBusy";
 import { pageHref } from "@/lib/navigation";
-import { knownPathHref, pathParent } from "@/lib/pagePathPieces";
+import { knownPathHref, knownPathPage, pathParent, pathPieceIsSource } from "@/lib/pagePathPieces";
 import { usePageNames } from "@/lib/pageNames";
 import { peekedPageId, peekModeOf } from "@/lib/pagePeek";
 import { useSearchParams } from "@/lib/router";
@@ -73,16 +73,26 @@ export function useDrawnPageSync(drawn: DrawnPage | null, viewBody: OpenPageBody
  * Where the parent key (⌘⇧U) goes from the page drawn, as its path's piece
  * just above it opens (pagePathPieces.ts pathParent): a page's parent page; a
  * database's page its database — a full-page one's page, an inline one opened
- * alone, as Notion's goes up from a row's page (seen 2026-11-18, at its
- * address and opened whole); and from a database opened alone the page
- * holding it. One of the reader's pages opens as a page (`page`), another
- * piece at its address; none at the top, or above it in the trash.
+ * alone at the view its reader (`userId`) last chose there, as Notion's goes
+ * up from a row's page (seen 2026-11-18, at its address and opened whole;
+ * 2026-12-03, at the view last opened there); and from a database opened
+ * alone the page holding it. Under a database of several sources it passes
+ * the source's piece by for the database's own: the database opens at the
+ * view last chosen there whichever source that view shows, and at its own
+ * first view where none was chosen — not the source's first, which the
+ * source's piece opens — as Notion's (seen twice 2026-12-03 in Chrome, two
+ * tabs at different times, inline and full-page databases of two sources:
+ * from a row of the second source with none chosen its first view, of the
+ * first source; with a view of the row's source chosen, or of the other
+ * source, that view). One of the reader's pages opens as a page (`page`),
+ * another piece at its address; none at the top, or above it in the trash.
  */
-export function drawnPageParent(drawn: DrawnPage | null, pages: readonly Page[]): { page?: Page; href: string } | null {
+export function drawnPageParent(drawn: DrawnPage | null, pages: readonly Page[], userId?: string): { page?: Page; href: string } | null {
   if (!drawn) return null;
   const local = (id: string) => pages.find((page) => page.id === id);
   const alone = inlineDatabaseOpenedAlone();
-  const parent = alone && !local(alone) ? local(drawn.id) : pathParent({ id: drawn.id, parentId: drawn.parentId ?? "" }, local);
+  const above = alone && !local(alone) ? local(drawn.id) : pathParent({ id: drawn.id, parentId: drawn.parentId ?? "" }, local);
+  const parent = above && pathPieceIsSource(above.id) ? local(above.parentId) ?? knownPathPage(above.parentId) ?? above : above;
   if (!parent || parent.inTrash) return null;
-  return local(parent.id) ? { page: parent, href: pageHref(parent.id) } : { href: knownPathHref(parent.id) ?? pageHref(parent.id) };
+  return local(parent.id) ? { page: parent, href: pageHref(parent.id) } : { href: knownPathHref(parent.id, userId) ?? pageHref(parent.id) };
 }

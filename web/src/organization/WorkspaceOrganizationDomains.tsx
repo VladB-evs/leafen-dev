@@ -17,6 +17,7 @@ import { CopyableValue } from "@/components/settings/CopyableValue";
 import local from "@/components/settings/SettingsRows.module.css";
 import { SettingsRowMenu } from "@/components/settings/SettingsRowMenu";
 import own from "./WorkspaceOrganizationDomains.module.css";
+import { joinSentences } from "@/lib/sentenceGap";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -27,7 +28,7 @@ function domainCheckText(item: OrganizationSettingsDomain, t: Translate) {
     ? t("domainCheckMismatch", { found: item.verificationFound })
     : item.verificationErrorCode === "lookup_failed" ? t("domainCheckLookupFailed")
       : t("domainCheckMissing");
-  return `${t("domainCheckedAt", { time })} ${reason}`;
+  return joinSentences([t("domainCheckedAt", { time }), reason]);
 }
 
 /** "새 도메인 추가", as Notion's (seen 2026-11-05; 2026-11-08 its one button):

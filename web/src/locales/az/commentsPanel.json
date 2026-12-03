@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Şərhi redaktə et",
     "cancel": "Şərh redaktəsini ləğv et",
-    "save": "Şərhi yenilə"
+    "save": "Şərhi yenilə",
+    "discardConfirm": "Bu şərhə etdiyiniz dəyişiklikləri ləğv etmək istəyirsiniz?",
+    "discard": "Ləğv edin"
   },
   "delete": {
     "commentConfirm": "Bu şərh silinsin?"
@@ -94,10 +96,7 @@
     "underline": "Altından xətt: “{{text}}”",
     "strikethrough": "Üstündən xətt: “{{text}}”",
     "code": "Kod: “{{text}}”",
-    "format": "Format: “{{text}}”",
-    "accepted": "Qəbul edildi",
-    "rejected": "Rədd edildi",
-    "withdrawn": "Geri çəkildi"
+    "format": "Format: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Bu müzakirədə bu dəyişikliyi edə bilməzsiniz.",
@@ -170,6 +169,7 @@
     "limit_other": "Bir şərhə ən çoxu {{count}} fayl əlavə edilə bilər.",
     "limitOk": "OK",
     "file": "Fayl",
+    "image": "Şəkil",
     "delete": "Sil",
     "viewOriginal": "Orijinala bax",
     "downloadItem": "Endir",
@@ -182,6 +182,7 @@
     "label": "Səhifənin yanındakı müzakirələr",
     "open": "{{author}} müzakirəsini aç",
     "more": "Daha çox",
+    "unfold": "Genişləndirin",
     "moreReplies_one": "{{count}} cavabı göstər",
     "moreReplies_other": "{{count}} cavabı göstər"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Şərh qaralamanızı tamamlamaq istəyirsiniz?",
     "unfinishedDetail": "Yeni şərh yazdığınız qaralamanı əvəz edir, qaralama isə silinir.",
-    "back": "Qaralamaya qayıt"
+    "back": "Qaralamaya qayıt",
+    "commentingEnded": "Artıq bu səhifəyə şərh yaza bilməzsiniz.",
+    "copyWords": "Yazdığınızı kopyalayın."
   },
   "property": {
     "title": "{{name}} üzrə şərhlər"

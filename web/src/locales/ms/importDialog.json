@@ -336,10 +336,19 @@
       "uploading": "Memuat naik",
       "accepting": "Menghantar"
     },
-    "needsEmptyTitle": "Fail Leafen masuk ke ruang kerja kosong",
-    "needsEmptyBody": "Ruang kerja ini sudah mempunyai halaman. Cipta ruang kerja baharu dan fail itu akan terus masuk ke dalamnya.",
-    "needsEmptyBodyChoose": "Ruang kerja ini sudah mempunyai halaman. Cipta ruang kerja baharu, kemudian pilih fail di sana.",
-    "newWorkspace": "Cipta ruang kerja baharu"
+    "intoWorkspaceTitle": "Bawa masuk di bawah halaman di sini",
+    "intoWorkspaceBody": "Ruang kerja ini sudah mempunyai halaman, jadi {{name}} masuk sebagai pemindahan: pilih halaman tempat ia diletakkan dan semak apa yang dipindahkan, dan ia dibawa bersama hubungan dan failnya. Untuk memulihkannya sepenuhnya sebagai ruang kerja sendiri, cipta ruang kerja baharu.",
+    "intoWorkspaceBodyChoose": "Ruang kerja ini sudah mempunyai halaman, jadi fail Leafen masuk sebagai pemindahan, di bawah halaman yang anda pilih, bersama hubungan dan failnya. Untuk memulihkannya sepenuhnya sebagai ruang kerja sendiri, cipta ruang kerja baharu.",
+    "intoWorkspace": "Bawa masuk",
+    "moveTitle": "Bawa masuk fail Leafen",
+    "moveRefused": "Tidak dapat membaca fail Leafen. Eksport semula daripada Leafen dan cuba sekali lagi.",
+    "moveRefusedWhy": "Tidak dapat membaca fail Leafen — {{detail}}. Eksport semula daripada Leafen dan cuba sekali lagi.",
+    "moveEarlierFailed": "Tidak dapat memuatkan apa yang diimport daripada fail Leafen sebelum ini",
+    "newWorkspace": "Cipta ruang kerja baharu",
+    "sourceName": "Fail Leafen",
+    "moveScanFailed": "Pembacaan fail Leafen terhenti. Eksport semula fail itu daripada Leafen dan cuba sekali lagi.",
+    "moveFileFailed": "Satu fail di dalam fail Leafen tidak dapat disalin. Cuba lagi; jika masih gagal, eksport semula fail itu daripada Leafen dan bawa masuk.",
+    "moveAgain": "Untuk mengimport semula, eksport semula halaman yang sama daripada Leafen dan pilih fail itu pada kad Leafen dalam Import."
   },
   "csvWindow": {
     "location": "Lokasi import",
@@ -380,7 +389,8 @@
     "dayOrderMixed": "“{{column}}” mempunyai tarikh yang ditulis hari dahulu dan ada yang bulan dahulu. Setiap satu dibaca mengikut cara yang sepadan, dan yang sepadan dengan kedua-duanya dibaca {{order}}.",
     "dayFirst": "hari dahulu",
     "monthFirst": "bulan dahulu",
-    "dayOrderHint": "Format tarikh Hari/Bulan/Tahun atau Bulan/Hari/Tahun membacanya mengikut susunan itu."
+    "dayOrderHint": "Format tarikh Hari/Bulan/Tahun atau Bulan/Hari/Tahun membacanya mengikut susunan itu.",
+    "numbersUnread_other": "{{count}} sel dalam “{{column}}” tidak dibaca sebagai nombor, jadi sel itu akan dibiarkan kosong."
   },
   "tabs": {
     "browse": "Temui",
@@ -690,7 +700,7 @@
     "bundleRefusedWhy": "Tidak dapat mengimport pakej — {{detail}}. Betulkannya dalam aplikasi dan cipta semula.",
     "chooseRoot": "Pilih halaman teratas untuk dipindahkan",
     "again": "Mengimport semula daripada pakej baharu",
-    "againLead": "Menjalankan pelan terakhir sekali lagi: perkara baharu akan dimasukkan, perkara yang berubah dalam alat akan dikemas kini, dan perkara yang anda ubah dalam Leafen kekal.",
+    "againLead": "Menjalankan semula pelan terakhir: perkara baharu akan masuk, perubahan dalam {{name}} akan dikemas kini, dan perubahan yang anda buat dalam ruang kerja ini akan kekal.",
     "earlier": "Anda pernah memindahkan kandungan daripada alat ini ke ruang kerja ini. Memindahkan kandungan yang sama sekali lagi akan meneruskan import itu; yang lain dipindahkan secara berasingan.",
     "earlierFailed": "Tidak dapat memuatkan apa yang dipindahkan daripada alat ini sebelum ini",
     "staging": {

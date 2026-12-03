@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Memuat isi halaman",
     "pageBodyUnavailable": "Tidak dapat membuka halaman ini. Terbuka setelah koneksi kembali.",
+    "pageBodyAddressGone": "Tidak dapat membuka halaman ini: alamat ini tidak lagi mengarah ke Leafen. Masukkan alamat baru di bilah atas untuk membukanya di sana.",
     "pageBody": "Isi halaman"
   },
   "colors": {

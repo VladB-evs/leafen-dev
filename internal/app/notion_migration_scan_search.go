@@ -17,7 +17,11 @@ import (
 // the run still brings with the row's blocks, so the plan missed what the
 // run moved. There a database comes as its data sources, each naming the
 // database and where it is; a database of several is queued once. A staged
-// bundle's workspace, read in the older version, has no such databases.
+// bundle's workspace is searched so too: its older version's search gives
+// only its top pages, the roots the scope offers (notion_bundle_transport.go),
+// so a Leafen file going into a workspace with pages planned nothing in its
+// rows' bodies, and its first run left a database there in the file as made
+// after the scan began (2026-12-02).
 
 // notionMigrationSearchResult is what the scan reads of a search result: a
 // data source's database and where that database is.
@@ -69,7 +73,7 @@ func scanNotionMigrationSearch(
 		}
 	}
 	version := item.Source
-	if item.Cursor == "" && client.readsDataSources() {
+	if item.Cursor == "" {
 		version = notionProviderDataSourceAPIVersion
 	}
 	payload := map[string]any{

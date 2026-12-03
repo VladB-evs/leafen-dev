@@ -221,7 +221,8 @@ func workspaceImportArchiveRowBlockOperation(db *sql.DB, mode, encoded string) (
 	if err != nil {
 		return workspaceImportStagedItem{}, workspaceImportInputError()
 	}
-	block := archiveBlockValue{ID: value.ID, PageID: value.RowID, Position: value.Position, Type: value.Type, Content: value.Content}
+	block := archiveBlockValue{ID: value.ID, PageID: value.RowID, Position: value.Position, Type: value.Type, Content: value.Content,
+		CreatedAt: value.CreatedAt, UpdatedAt: value.UpdatedAt, archiveBlockPeople: value.archiveBlockPeople}
 	if _, selected, err := workspaceImportArchiveLinkedViewSelection(db, block, id); err != nil {
 		return workspaceImportStagedItem{}, err
 	} else if selected != "" {
@@ -246,7 +247,13 @@ func workspaceImportArchiveRowBlockOperation(db *sql.DB, mode, encoded string) (
 		if json.Unmarshal(encodedSpans, &spans) != nil {
 			return workspaceImportStagedItem{}, workspaceImportInputError()
 		}
+		// A mention of someone kept takes the record its span carries
+		// (graph_text_span_kept_people.go).
 		if deltas := notionGraphTextSpansDelta(spans); len(deltas) > 0 {
+			kept := graphTextSpansKeptPeople(spansValue)
+			for index := range deltas {
+				graphTextWithKeptPeople(deltas[index].Attributes, kept)
+			}
 			if delta, err = json.Marshal(deltas); err != nil {
 				return workspaceImportStagedItem{}, workspaceImportInputError()
 			}
@@ -257,7 +264,16 @@ func workspaceImportArchiveRowBlockOperation(db *sql.DB, mode, encoded string) (
 			}
 		}
 	}
-	return workspaceImportStagedItem{PageID: rowID, Text: text, TextDelta: delta, Start: start, Operation: &graphOperation{
+	// A database page's block keeps its times and people as a page's does.
+	databaseTimes, err := workspaceImportArchiveBlockTimes(db, baseMode, block, id)
+	if err != nil {
+		return workspaceImportStagedItem{}, err
+	}
+	blockAuthors, err := workspaceImportArchiveBlockAuthors(db, baseMode, block.archiveBlockPeople, id)
+	if err != nil {
+		return workspaceImportStagedItem{}, err
+	}
+	return workspaceImportStagedItem{PageID: rowID, Text: text, TextDelta: delta, Start: start, DatabaseTimes: databaseTimes, BlockAuthors: blockAuthors, Operation: &graphOperation{
 		Kind:  graphOperationKindUpsertBlock,
 		Block: &graphBlock{ID: id, ParentID: parent, AfterID: afterID, Position: value.Position, Type: value.Type, Content: content},
 	}}, nil
@@ -336,8 +352,11 @@ func (r *durableJobRunner) applyWorkspaceArchiveRowPageBlocks(job storedJob, pay
 			})
 		}
 		now := r.clock.now().UnixMilli()
+		// Its body coming in is no change to the page (workspace_import_archive_row_stamps.go).
 		for _, rowID := range order {
-			if err := writeImportedRowPageBody(txApp, rowID, current.Owner, bodies[rowID], now); err != nil {
+			if err := keepWorkspaceImportRowStamps(txApp, rowID, func() error {
+				return writeImportedRowPageBody(txApp, rowID, current.Owner, bodies[rowID], now)
+			}); err != nil {
 				return err
 			}
 		}

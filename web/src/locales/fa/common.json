@@ -73,6 +73,8 @@
       "inProgress": "در حال انجام"
     },
     "workspaceName": "فضای کاری {{name}}",
+    "organizationName": "سازمان {{name}}",
+    "organizationUnnamed": "سازمان شخصی",
     "welcomePage": {
       "title": "شروع کار",
       "intro": "به Leafen خوش آمدید! این صفحه از آنِ شماست؛ می‌توانید آن را نگه دارید، تغییر دهید یا حذف کنید.",
@@ -410,6 +412,7 @@
     "tooShort_other": "حداقل {{count}} نویسه وارد کنید.",
     "check": "آنچه وارد کرده‌اید را بررسی کنید."
   },
+  "serverAddressUnreadable": "این یک نشانی نیست. نشانی یا لینک دعوت را همان‌طور که دریافت کرده‌اید وارد کنید.",
   "dontAskAgain": "دیگر نپرسید",
   "listNames": {
     "two": "{{first}} و {{second}}",

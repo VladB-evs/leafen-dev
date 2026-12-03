@@ -94,6 +94,22 @@
   "auditInstanceUserSessionRevoke": "ユーザーが1台のデバイスからログアウトしました",
   "auditLoginAttempt": "ログイン試行",
   "auditSettingsUpdate": "設定の変更",
+  "auditSwitcherListsUpdate": "他のサーバーのアカウントリストのオン・オフ",
+  "auditStandbyTakeover": "予備サーバーをプライマリーに切り替え",
+  "auditAdministratorAgentConnection": "管理者権限でのエージェント接続",
+  "auditAdministratorChange": "サーバーの変更",
+  "auditChangeOutsideAccess": "外部アクセスの変更",
+  "auditChangeApps": "アプリポリシーまたはアプリの変更",
+  "auditChangeReplication": "継続レプリケーションの変更",
+  "auditChangeStandbyCode": "予備サーバーの接続コードを作成",
+  "auditChangeStandbyPaired": "予備サーバーの追加",
+  "auditChangeStandbyUnpaired": "予備サーバーの削除",
+  "auditChangeStandbyAuto": "自動切り替えの変更",
+  "auditChangeStandbyTakeoverByHand": "予備サーバーを手動でプライマリーに切り替え",
+  "auditChangeBackupRun": "手動でのバックアップ実行",
+  "auditChangeBackupProtection": "バックアップ保護の変更",
+  "auditChangeRestore": "バックアップから復元",
+  "auditChangeWorkspaceContent": "管理者がワークスペースコンテンツを変更しました",
   "auditSignupPolicyRef": "サインアップポリシー {{policy}}",
   "changePassphrase": "パスフレーズを変更",
   "changePasswordButton": "パスワードを変更",
@@ -166,6 +182,7 @@
   "errLoadAuditLog": "監査ログを読み込めませんでした",
   "errLoadMembers": "メンバーを読み込めませんでした",
   "errLoadOrganization": "組織を読み込めませんでした",
+  "errChangeOrganization": "組織の設定を変更できませんでした",
   "errLoadStorageReport": "ストレージレポートを読み込めませんでした",
   "errLoadWorkspaces": "ワークスペースを読み込めませんでした",
   "errRevokeMcpConnection": "MCP接続を取り消せませんでした",
@@ -213,7 +230,7 @@
   "manageRecoveryTitle": "リカバリーコードを管理",
   "manualKeyLabel": "手動入力キー",
   "manualTokenCreated": "キーを作成しました。開発者ツール → MCPトークンで再度確認できます。",
-  "manualTokensDesc": "手動で作成するキーで、それぞれがMCPトークンです。OAuthのないプログラム向け、またはエージェントを1つのワークスペースとトークンページで選んだツール・ページに限定する場合に使います。",
+  "manualTokensDesc": "手動で作るキーで、それぞれがMCPトークンです。OAuthのないプログラムに使ったり、エージェントを1つのワークスペースと、そのページで選んだツール・ページに限定したりするのに使います。作ったキーは上の「接続済みエージェント」に並び、その「…」メニューの「ページを開く」からそのページに移動できます。",
   "manualTokensTitle": "作成したキー",
   "mcpServerUrlDesc": "ChatGPT、Claude、CursorなどのMCPクライアントにこのアドレスを追加します。標準ログイン（OAuth）を自動で開くクライアントは、ブラウザでLeafenのログインと同意を求めます。",
   "mcpServerUrlTitle": "MCPサーバーURL",
@@ -292,6 +309,11 @@
   "orgSecurityAdminRequired": "組織のオーナーまたはIT管理者のみがこの設定を変更できます。",
   "orgUsageTitle": "組織の使用量",
   "organizationAdminTitle": "組織の管理者",
+  "organizationNameField": "組織名",
+  "organizationNameHint": "組織のユーザー、アプリ、監査ログが参照する名前です。最初は組織のオーナーの名前になります。",
+  "organizationNameOwnerOnly": "組織名を変更できるのは組織のオーナーだけです。",
+  "organizationNameLeave": "入力した組織名を保存しますか？",
+  "organizationYourRole": "あなたのロール",
   "organizationFallback": "組織",
   "ownerTransferFailed": "ワークスペースのオーナーを移管できませんでした",
   "passphraseChangedNotice": "ローカルロックのパスフレーズを変更しました",
@@ -349,6 +371,9 @@
   "searchPeoplePlaceholder": "入力して検索...",
   "searchWorkspacesPlaceholder": "ワークスペースを検索",
   "serverAuditTitle": "サーバーの監査ログ",
+  "serverAuditOrganizationPointer": "ワークスペースのメンバーと所有権の変更は組織の監査ログに記録されます",
+  "serverAuditOrganizationReaders": "組織のオーナーとコンプライアンス管理者がこれを閲覧でき、各ワークスペースのオーナーはそこからそのワークスペースの記録を閲覧できます。",
+  "serverAuditOrganizationOpen": "組織の監査ログを開く",
   "serverWorkspacesTitle": "サーバーのワークスペース",
   "serverWorkspacesSubtitle": "このサーバー上のすべてのワークスペース。",
   "setupInProgress": "セットアップ中",
@@ -443,7 +468,7 @@
   "enterpriseContentMode": "機密用語のチェック",
   "enterpriseBlock": "一致時に保存をブロック",
   "enterpriseSensitiveTerms": "機密用語",
-  "enterpriseSensitiveTermsHelp": "1行に1つずつ入力してください。",
+  "enterpriseSensitiveTermsHelp": "1行に1つずつ入力してください。大文字と小文字を区別せず、書いたとおりに検索されます。正規表現などのパターンは解釈されません。",
   "enterprise_blockPublicSharing": "Webでのパブリック共有をブロック",
   "enterprise_blockExternalSharing": "外部共有をブロック",
   "enterprise_blockFileDownloads": "ファイルのダウンロードをブロック",
@@ -464,6 +489,8 @@
   "enterpriseCustodianIds": "カストディアン（任意）",
   "enterpriseExportDiscovery": "証拠資料のエクスポートを作成",
   "enterpriseDiscoveryExported_other": "{{count}}件のディスカバリー項目をエクスポートしました",
+  "enterpriseDiscoveryVersions": "各ページの以前の内容もバージョン履歴から、作成日時と作成者とあわせて含まれます。",
+  "enterpriseDiscoveryEmpty": "検索に一致するものがなかったため、ファイルは保存されませんでした。",
   "enterpriseLegalTitle": "訴訟ホールド",
   "enterpriseHoldStatusReleased": "解除",
   "enterpriseHoldScopeOtherWorkspace": "あるワークスペース",
@@ -478,6 +505,7 @@
   "enterprisePages": "選択されたページ",
   "enterpriseScopeSearch": "ページ名で検索",
   "enterpriseScopeNone": "検索結果なし",
+  "enterpriseScopePagesElsewhere": "この組織のワークスペースを開いている間は、その組織のページがここに表示されます。",
   "enterpriseScopePeopleLoadFailed": "ユーザーを読み込めませんでした。",
   "enterpriseScopeRemove": "{{name}}を削除",
   "enterpriseCreateHold": "訴訟ホールドを作成",
@@ -572,9 +600,12 @@
     "outHelp": "受け取る側のサーバーで新しいワークスペースを作成し、開始方法として「別のサーバーから移動」を選ぶとコードが発行されます。そのコードをここに貼り付けてください。受け取る側のサーバーは、このバージョン以降である必要があります。",
     "codeLabel": "別のサーバーのコード",
     "check": "コードを確認",
-    "pairsHelp": "ここにいる各ユーザーを{{address}}のアカウントと一致させます。一致させると、そのユーザーが書いた文章やコメントはそのアカウントに引き継がれます。一致しないユーザーは名前のまま残り、後から設定 → ユーザー → インポートされたユーザーで一致させることができます。",
+    "pairsHelp": "ここに表示される各ユーザーを{{address}}のアカウントと対応付けます。対応付けると、そのユーザーの投稿、コメント、プライベートページがそのアカウントに引き継がれます。対応付けなかったユーザーは名前だけが残り、後から設定 → ユーザー → インポートしたユーザーで対応付けられます。",
     "notPaired": "一致なし",
-    "stays": "移動を開始すると、ここでは誰もこのワークスペースを変更できなくなります。他の人だけが閲覧できるページはここに残ります。",
+    "stays": "移動を開始すると、ここでは誰もこのワークスペースを変更できなくなります。",
+    "goPages_other": "開けない{{pages}}件のプライベートページは、持ち主の新しいサーバーのアカウントに移動します：{{people}}。",
+    "staysPages_other": "対応付けなかったユーザーの{{pages}}件のプライベートページはここに残り、そのユーザーはここで引き続き開けます：{{people}}。",
+    "staysPerson": "{{name}}（{{count}}）",
     "start": "ワークスペースを移動",
     "cancel": "キャンセル",
     "failed": "移動は中止され、ワークスペースはこれまでどおり変更を受け付けます。もう一度試すには、同じコードをもう一度貼り付けてください。受け付けられない場合は、他のサーバーで新しいコードを作成してください。",
@@ -585,7 +616,7 @@
       "bring-in": "{{address}}がインポート中…"
     },
     "moved": "このワークスペースは{{address}}に移動しました。ここでは変更を受け付けません。",
-    "pagesLeft": "他のユーザーだけが閲覧できるページは移動されず、ここに残ります。",
+    "pagesLeft": "対応付けなかったユーザーのプライベートページは移動されず、ここに残っています。",
     "notCarried": "先方のアカウントと一致したユーザーは、メンバーシップとページの共有をそのまま引き継ぎます。一致しないユーザーは招待できるよう先方に一覧表示され、公開リンクとサイトはオフの状態で移行するため、新しいアドレスで再度オンにしてください。",
     "movedPeopleTitle_other": "{{count}}名のユーザーがアカウントと一致しませんでした",
     "movedPeopleHelp": "以前のサーバーでこのワークスペースで作業していたユーザーです。招待して再度一緒に作業できるようにし、このユーザーに共有していたページはもう一度共有してください。",
@@ -714,7 +745,7 @@
   "connectionsEmpty": "まだコネクトがありません",
   "connectionAddedBy": "{{name}}が{{date}}に追加",
   "connectionUnknownPerson": "不明",
-  "connectionAllPages": "すべてのページ",
+  "connectionNoPages": "ページアクセスなし",
   "connectionSomePages_other": "{{count}}件",
   "connectionInstalled": "インストール済み",
   "connectionDisconnect": "接続を解除",
@@ -1029,8 +1060,8 @@
   "passkeyNear": "パスキーをあと1件追加できます（最大{{limit}}件）。",
   "passkeyUnavailable": "パスキーはhttpsアドレスでのみ使用できます。",
   "passkeyUnavailableNoAddress": "このサーバーにはまだ固有のアドレスがないため、パスキーを保持できません。固定アドレスが設定されると使えるようになります。",
-  "passkeyUnavailableTemporaryAddress": "このアドレスはLeafenを再起動するたびに変わるため、パスキーを保持できません。サーバーに固定アドレスが設定されると使えるようになります。",
-  "passkeyUnavailableIPAddress": "このサーバーのアドレスは127.0.0.1のような数値で、パスキーを保持できません。名前のあるアドレス（localhostやhttpsアドレス）で使えます。",
+  "passkeyUnavailableTemporaryAddress": "このサーバーの公開アドレスはLeafenを再起動するたびに変わる一時的なものなので、パスキーを保持できません。サーバーに固定のアドレスが設定されると使えるようになります。",
+  "passkeyUnavailableIPAddress": "このサーバーの公開アドレスは127.0.0.1のような数値のため、パスキーを保持できません。公開アドレスがlocalhostやhttpsアドレスのような名前の付いたアドレスになると使えるようになります。",
   "passkeySSO": "組織ではSSOが必要です。SSOでログインしてください。",
   "passkeyDeviceUnsupported": "パスキーに対応したブラウザで、サーバーの安全な公開アドレスを開いてください。",
   "continueWithPasskey": "パスキーで続行",
@@ -1080,6 +1111,12 @@
   "sharingSecuritySaveFailed": "共有セキュリティ設定を保存できませんでした",
   "auditConnectionRequest": "{{connection}}経由の変更",
   "auditKeyRequest": "キー経由の変更",
+  "auditThrough": "{{person}}（{{connection}}経由）",
+  "auditFormAudience": {
+    "none": "クローズ",
+    "workspace": "リンクを知るワークスペースメンバー",
+    "web": "リンクを知る全ユーザー"
+  },
   "auditCallTarget": {
     "page": "ページ",
     "block": "ブロック",
@@ -1372,6 +1409,7 @@
   "cancelInvitation": "招待をキャンセル",
   "invitationCancelFailed": "招待をキャンセルできませんでした",
   "auditUnknownPerson": "不明なユーザー",
+  "auditShareEveryone": "{{workspace}}内の全員",
   "auditRoles": {
     "view": "読み取り権限",
     "comment": "コメント権限",
@@ -1405,6 +1443,7 @@
       "saml_signin": "会社のアカウント",
       "passkey_signin": "パスキー",
       "device_code": "ログインコード",
+      "agent_sign_in": "エージェントによる承認",
       "invitation_join": "招待で参加",
       "setup": "サーバーのセットアップ",
       "other": "その他の方法"
@@ -1419,7 +1458,8 @@
     },
     "reason": "理由：{{reason}}",
     "masked": "開けない対象",
-    "by": "実行者：{{name}}"
+    "by": "実行者：{{name}}",
+    "administratorCodeAsked": "サーバーのネットワーク上のログインページが管理者のワンタイムコードを要求しました"
   },
   "signInHistory": {
     "title": "ログイン履歴",
@@ -1439,6 +1479,7 @@
   "auditExportFailedRange": "エクスポート範囲が正しくありません。日付とフィルターを確認してから、もう一度エクスポートしてください。",
   "auditExportNotSaved": "監査ログのファイルをこのデバイスに保存できませんでした。もう一度エクスポートしてください。",
   "auditLoadFailed": "監査ログを読み込めませんでした",
+  "auditWorkspaceScope": "このワークスペースの記録のみです。組織の残りの監査ログは、組織のオーナーとコンプライアンス管理者が閲覧します。",
   "auditLoading": "読み込み中…",
   "auditMore": "その他",
   "auditScopedView": "チームスペースまたはページへのフルアクセス権を持つ人は、ある人の履歴でその人がそこで行ったことを見ることができます。",
@@ -1487,7 +1528,8 @@
       "member_role": "メンバーのロールを変更",
       "owner_transfer": "所有権を移行しました",
       "admin_role_add": "管理者ロールを割り当てました",
-      "admin_role_remove": "管理者ロールを解除"
+      "admin_role_remove": "管理者ロールを解除",
+      "rename": "組織名を変更"
     },
     "organization": {
       "guest_mfa": {
@@ -1593,7 +1635,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "ワークスペースの所有権を移行しました"
+      "transfer": "ワークスペースの所有権を移行しました",
+      "add": "ワークスペースオーナーを追加",
+      "remove": "ワークスペースオーナーをメンバーに変更"
     },
     "workspace_guest": {
       "remove": "ゲストを削除"
@@ -1773,7 +1817,11 @@
         "record": "エージェントチャットの作業を記録しました"
       },
       "command": "エージェントがコマンドを実行しました",
-      "approval": "エージェント承認に回答"
+      "approval": "エージェント承認に回答",
+      "connection": {
+        "request_allowed": "エージェント接続を許可",
+        "request_declined": "エージェント接続を却下"
+      }
     },
     "database": {
       "page_rule": {
@@ -1783,6 +1831,9 @@
       },
       "property": {
         "access_changed": "プロパティアクセスを変更"
+      },
+      "form": {
+        "audience_changed": "フォームの公開範囲を変更"
       }
     },
     "agent_policy": {
@@ -1870,8 +1921,10 @@
   "nameInviteDaysLeft_other": "残り{{count}}日",
   "nameInviteFailed": "名前による招待を処理できませんでした",
   "signInPolicyTitle": "ログイン",
-  "signInPolicyDescription": "メンバーは登録済みのデバイスでログインし、QRコードやコードでデバイスを追加します。代わりにパスワードと2段階認証を必須にすると、コードで追加したデバイスはログアウトされます。オーナーとゲストは影響を受けません。シングルサインオンのみにする場合は、SAML SSOで必須にしてください。",
+  "signInPolicyDescription": "メンバーは登録済みのデバイスでログインし、QRコードやコードを使ってデバイスを追加します。代わりにパスワードと二段階認証を必須にしても、誰もログアウトされません。コードで追加したデバイスを使っているメンバーや、二段階認証を設定していないメンバーは、不足している設定を済ませてから続行します。オーナーとゲストは対象外です。シングルサインオンのみを必須にする場合は、SAML SSOで設定してください。",
   "signInPolicyPasswordTwoStep": "パスワードと二段階認証を必須にする",
+  "signInPolicyMembersAhead_other": "オンにすると、{{count}}名のメンバーが次回Leafenを使用するときにパスワードまたは二段階認証を設定します。",
+  "signInPolicyMembersToSetUp_other": "{{count}}名のメンバーは、次回Leafenを使用するときにパスワードまたは二段階認証の設定が必要です。",
   "signInPolicyFailed": "ログイン設定を処理できませんでした",
   "agents": {
     "meta": "Claude CodeやCodexなどのAIエージェントをLeafenに接続すると、ここでの作業を読み取り、重要なものを保存できるようになります。",
@@ -1913,7 +1966,7 @@
       "placeCountry": "{{address}}（{{country}}）",
       "placeHidden": "{{address}}（Dockerネットワークの外側のため、実際のアドレスは非表示です）",
       "placeUnknown": "不明なアドレス",
-      "effect": "あなたとして動作し、Leafenであなたができることはすべて、すべてのワークスペースで実行できる可能性があります。Leafenの「{{screen}}」で接続を解除するまで、接続されたままです。",
+      "effect": "あなたとして動作し、Leafenでできることはすべて、すべてのワークスペースで実行できる可能性があります。{{date}}まで接続は続きます。それより早く切断する場合は、Leafenの「{{screen}}」から行えます。",
       "own": "他のコンピューターでご自身がこの接続を開始した場合にのみ、許可してください。"
     },
     "connectorHint": "Claude（カスタマイズ → コネクター → 追加 → カスタムコネクターを追加）またはChatGPT（プラグイン → + → カスタムMCPサーバーを追加）で、このアドレスを使ってコネクターを追加し、求められたらLeafenにログインしてください。",
@@ -1927,7 +1980,7 @@
     "copyText": "テキストをコピー",
     "pasteHint": "テキストをコピーして、Claude CodeやCodexなどのエージェントに貼り付けると、自動的に接続します。",
     "keyLine": "エージェントが受け取るキー：自分の権限のまま · {{date}}まで（チャットアプリのコネクターは使用中に自動更新）",
-    "narrowLineGuest": "ここではゲストのため、エージェントはあなたに共有されたページにのみアクセスし、そこで行えるのはあなたが許可されている操作だけです。接続を解除するには、エージェントに接続の解除を依頼してください。",
+    "narrowLineGuest": "ここではゲストのため、エージェントがアクセスできるのはあなたに共有されたページのみで、そこでできるのはあなたに許可されている操作だけです。設定 → 機能 → エージェントの「接続済みのエージェント」に表示され、そこで切断できます。",
     "narrowLine": "エージェントはデフォルトで、あなたがアクセスできるすべての場所にアクセスできます。権限を狭めるには、代わりにMCPトークンを作成してください（設定 → 機能 → エージェント → MCPアドレスとキー → キーを作成）。MCPトークンは1つのワークスペースだけにアクセスでき、トークンのページで選択したページとツールのみを利用できます。",
     "workspacesLegend": "接続するワークスペース",
     "defaultWorkspaceLine": "デフォルトのワークスペース：エージェントがワークスペースを指定しない場合に作業する場所",
@@ -1968,7 +2021,9 @@
     "capacityNear_other": "すべてのワークスペースで、エージェント接続{{count}}件のうち{{active}}件を使用しています。あと{{left}}件接続できます。使用していない接続は解除してください。",
     "capacityFull_other": "エージェント接続の上限に達しました（すべてのワークスペースで{{count}}件）。新しく接続する前に、使用していない接続を解除してください。",
     "move": "新しいサーバーに移行する場合：バックアップして新しいサーバーで復元し、その後ここでエージェントを再接続してください。",
-    "advanced": "MCPアドレスとキー"
+    "advanced": "MCPアドレスとキー",
+    "openPage": "ページを開く",
+    "openPageNewKey": "キーの名前を変更し、使用するツールとアクセスできるページを選択して、後からキーを再度確認できます。"
   },
   "accountSubtitle": "プロフィール、ログイン情報、デバイスを管理する",
   "generalSubtitle": "ワークスペース名やドメインなどを管理する",
@@ -2045,6 +2100,7 @@
   "addDeviceExpires_other": "1回のみ使用できます。残り{{count}}分です。期限が切れる前に新しいコードが表示されます。「完了」を押すとこのコードは終了します。",
   "addDeviceQRAlt": "別のデバイスでログインするQRコード",
   "addDeviceRetrying": "コードを作成できませんでした。サーバーが応答すると、ここに自動的に表示されます。",
+  "addDeviceAddressGone": "このアドレスはもうLeafenに届かないため、ここではコードを作成できません。管理者から受け取った新しいアドレスを上部のバーに入力してください。このデバイスはログインしたままそのアドレスに切り替わり、そこでコードを作成します。",
   "addDeviceJoined": "新しいデバイスがログインしました。このデバイスでログアウトしても、新しいデバイスはログアウトされません。新しいデバイスをログアウトするには、設定 → アカウント → デバイスで、そのデバイスの横にある「ログアウト」を選択してください。",
   "openInBrowser": "ブラウザで開く",
   "openInBrowserDesc": "このコンピューターのLeafenをブラウザで開き、このアカウントの新しいデバイスとしてログインします。",
@@ -2236,11 +2292,9 @@
   "guestLeaveDetail": "このワークスペースであなたと共有されているページは、すべて共有されなくなります。",
   "memberLeaveManaged": "このワークスペースのメンバーは所属組織によって管理されています。削除するには管理者に依頼してください。",
   "memberLeaveAction": "削除",
-  "memberOwnerStays": "ワークスペースのオーナーは1人だけなので、まだ役割を変更したり退出したりできません。",
-  "memberOwnerStaysDetail": "先に別のメンバーをオーナーにしてください。あなたはメンバーになります。",
+  "memberOwnerStays": "このワークスペースのオーナーはあなただけなので、まだ役割を変えたり退出したりすることはできません。",
+  "memberOwnerStaysDetail": "まず別のメンバーをオーナーにしてください。その後で、メンバーになるか退出できます。",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "{{name}}さんをワークスペースのオーナーにしますか？",
-  "memberOwnerConfirmDetail": "ワークスペースのオーナーは1人だけなので、あなたはメンバーになります。",
   "memberRemoveConfirm": "{{name}}さんをこのワークスペースのメンバーから削除しますか？",
   "memberRemoveConfirmDetail": "ワークスペースのページにアクセスできなくなります。直接共有されたページは、ゲストとして共有されたまま残ります。",
   "tokenRevokeConfirm": "トークン「{{name}}」を取り消しますか？",
@@ -2413,6 +2467,7 @@
       "revokeNow": "今すぐ取り消す",
       "revokeNowNote": "更新すると、現在のAPIトークンはすぐに機能しなくなります。このコネクトのAPIリクエストは、新しいトークンを使用するまで、すべて拒否されます。",
       "tokenOnce": "このトークンは再表示されません。表示するには更新してください。",
+      "tokenExpires": "{{date}}に終了します。このワークスペースの組織がキーの有効期間を定めているためです。その時点で更新すると、新しい期間のキーを取得できます。",
       "capabilities": "機能",
       "capabilitiesDescription": "このコネクトのAPIトークンで送信されたリクエストで許可する操作を設定します",
       "contentGroup": "コンテンツ機能",
@@ -2479,7 +2534,7 @@
         "subscribed": "登録されたイベント",
         "subscribedNote": "これらのタイプのイベントは、Webhook URLに送信されます。",
         "events": "聴きたいイベントを選択してください",
-        "allEvents": "イベント（{{count}}件）",
+        "allEvents_other": "イベント（{{count}}件）",
         "groupCount_other": "{{count}}件のイベント",
         "groupChosen_other": "{{chosen}}/{{count}}件のイベント",
         "commentsNeedRead": "これらのイベントには、コメント読み取り機能をオンにする必要があります",
@@ -2785,7 +2840,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}}件追加済み",
   "enterpriseSensitiveTermsNone": "用語は追加されていません",
   "enterpriseSensitiveTermsEdit": "機密性の高い用語を編集",
-  "enterprise_blockPublicSharingDescription": "ページをWebに公開することはできません。",
+  "enterpriseSensitiveTermsView": "機密用語を表示",
+  "enterprise_blockPublicSharingDescription": "ページとフォームをWebに公開できなくなり、公開済みのものもオフラインになります。",
   "enterprise_blockExternalSharingDescription": "組織外のユーザーとページを共有することはできません。",
   "enterprise_blockFileDownloadsDescription": "ページ上のファイルをダウンロードすることはできません。",
   "enterprise_blockExportsDescription": "ページとワークスペースはエクスポートできません。",
@@ -2817,6 +2873,7 @@
   "removeOwnsWorkspace": "所有しているワークスペースを先に移管してください。",
   "organizationGroupsRow": "組織のグループ",
   "organizationGroupsDescription": "組織全体のユーザーをグループ化します。IDプロバイダーがSCIMで送信したグループもここに表示されます。",
+  "organizationGroupsSharing": "ページは、これらのグループではなく、各ワークスペース独自のグループ（設定 → ユーザー → グループ）と共有されます。",
   "organizationGroupScim": "このグループはIDプロバイダーがSCIMで管理しています。名前とメンバーはIDプロバイダー側で変更してください。",
   "adminRoleColumn": "ロール",
   "adminRoleHoldersColumn": "保有者",
@@ -2844,6 +2901,8 @@
   "enterpriseLinkedNewAccountsHere": "新しいアカウントをここに追加",
   "enterpriseLinkedNewAccountsGone": "新しいアカウントが参加するワークスペースが削除されました。初めてログインするユーザーは、招待されるまでワークスペースに入れません。下の表で、新しいアカウントの参加先を選択してください。",
   "organizationSubtitle": "組織のメンバー、グループ、管理者ロール、データ保持を管理します",
+  "organizationWorkspaceAuditSubtitle": "このワークスペースで誰が何をしたかを監査ログで確認できます",
+  "organizationMembersSearchDescription": "組織のユーザーとその役割を確認し、無効化や組織からの削除ができます。",
   "auditSettingOn": "設定あり",
   "auditSettingOff": "設定なし",
   "auditSettingChanged": "変更",

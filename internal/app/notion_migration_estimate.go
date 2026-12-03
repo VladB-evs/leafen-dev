@@ -306,7 +306,8 @@ func notionMigrationPlanEstimate(ctx context.Context, app core.App, stored store
 	for _, database := range summary.Databases {
 		parts.rows += database.Rows
 	}
-	parts.discussions, parts.discussionBodies, parts.readDiscussions = notionMigrationReadDiscussions(app, stored.ID)
+	parts.discussions, parts.discussionBodies, parts.readDiscussions = notionMigrationReadDiscussions(
+		app, stored.ID, notionMigrationRunAgainOf(stored, nil).lastDone())
 	parts.again, parts.asked = notionMigrationEstimateAgain(app, stored)
 	if parts.again {
 		if took, err := notionMigrationLastRunTook(stored); err == nil {

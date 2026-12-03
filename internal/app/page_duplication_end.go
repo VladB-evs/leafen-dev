@@ -22,6 +22,10 @@ func completePageDuplication(app core.App, job storedPageDuplicationJob) error {
 	if err := keepPageDuplicationCarriedPeople(app, job); err != nil {
 		return err
 	}
+	// A wiki copied with its page is a wiki again (page_duplication_wiki.go).
+	if err := publishDuplicatedWikis(app, job); err != nil {
+		return err
+	}
 	// Until now nobody could open the copy's top, so nobody could be told of a
 	// mention on it.
 	if err := markReminderPagesDirty(context.Background(), app, []string{job.TargetRootPageID}, time.Now().UTC()); err != nil {

@@ -18,6 +18,7 @@ import { suggestionFacts } from "./suggestionModel";
 import { SuggestionSummary } from "./SuggestionSummary";
 import { FilterIcon, MarkReadIcon } from "@/icons/leafen";
 import { PageNotifyBell } from "./PageNotifyBell";
+import { ownWords } from "@/lib/textDirection";
 import { usePopoverListEdges } from "./popoverListEdges";
 import { TouchSheetLayout, useSidebarLayout } from "@/components/shell/AppShell";
 import { PhoneSheet } from "@/components/shell/PhoneSheet";
@@ -134,7 +135,7 @@ function PageDiscussions({
                     onClick={() => openThread(root)}>
                     <span className={`${styles.sheetRow} ${sheetStyles.slotRow}`}>
                       <PersonAvatar className={styles.sheetAvatar} name={author} {...commentAuthorFace(last, actorProfiles)} size={24} />
-                      <span className={styles.sheetText}><span className={styles.sheetAuthor}>{author}</span> <LatestLine root={root} latest={latest} /></span>
+                      <span className={styles.sheetText} {...ownWords()}><span className={styles.sheetAuthor}>{author}</span> <LatestLine root={root} latest={latest} /></span>
                       {root.unread ? <span className={styles.sheetUnread} aria-label={t("discussions.unread")} data-discussion-unread /> : null}
                     </span>
                   </button>
@@ -175,7 +176,7 @@ function PageDiscussions({
                   data-resolved={root.resolved ? "true" : undefined}>
                   <PersonAvatar className={styles.avatar} name={author} {...commentAuthorFace(shown, actorProfiles)} size={22} />
                   <span className={styles.author}>{author}</span>
-                  <span className={styles.line}><LatestLine root={root} latest={latest} /></span>
+                  <span className={styles.line} {...ownWords()}><LatestLine root={root} latest={latest} /></span>
                 </div>
               ) : (
                 <Fragment key={root.id}>
@@ -186,7 +187,7 @@ function PageDiscussions({
                     data-discussion-id={root.id} onClick={() => openThread(root)}>
                     <PersonAvatar className={styles.avatar} name={author} {...commentAuthorFace(shown, actorProfiles)} size={22} />
                     <span className={styles.author}>{author}</span>
-                    <span className={styles.line}><LatestLine root={root} latest={latest} /></span>
+                    <span className={styles.line} {...ownWords()}><LatestLine root={root} latest={latest} /></span>
                     {root.unread ? <span className={styles.rowUnread} aria-label={t("discussions.unread")} data-discussion-unread /> : null}
                   </button>
                 </Fragment>

@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Leden van de organisatie moeten een geverifieerd organisatiedomein gebruiken.",
     "workspaceUrlInUse": "Die workspace-URL is al in gebruik.",
     "mcpConnectionsFull": "Je hebt de limiet voor agentkoppelingen bereikt. Verbreek een koppeling die je niet meer gebruikt in Instellingen → Functies → Agents en probeer het opnieuw.",
+    "automationEmailOff": "Deze server verstuurt nog geen e-mail, dus de e-mailstap kan niet worden uitgevoerd. Een beheerder stelt de mail van de server in via Instellingen → Server → E-mailbezorging, of haal de e-mailstap weg; zet daarna de automatisering aan.",
     "mcpConnectionHttpsRequired": "Het adres van deze server is geen HTTPS, dus agents kunnen er geen verbinding mee maken. Schakel een openbaar adres in of open Leafen op het localhost-adres en maak daar verbinding.",
     "mcpConnectionCodesFull": "Er zijn te veel koppelingscodes die nog niet zijn gebruikt. Codes verlopen na 10 minuten, dus probeer het over een moment opnieuw.",
     "invitationsFull": "Er zijn te veel uitnodigingen in behandeling. Annuleer er eerst een paar.",
     "dlpPolicyBlocked": "Het beleid voor preventie van gegevensverlies van je organisatie blokkeert dit.",
+    "dlpTermInLine": "Het beleid voor gegevensverliespreventie van je organisatie blokkeert een gevoelige term in de regel die begint met “{{line}}”. Haal de term uit die regel en probeer het opnieuw, of vraag een organisatiebeheerder welke termen het beleid blokkeert.",
+    "dlpRuleBlocks": "Het beleid voor gegevensverliespreventie van je organisatie blokkeert dit: “{{rule}}”. Een organisatiebeheerder kan het wijzigen.",
+    "dlpTooMuchToCheck": "Het beleid voor gegevensverliespreventie van je organisatie kan niet zoveel tegelijk controleren en blokkeert dit daarom. Probeer het in kleinere delen.",
     "organizationStorageLimitExceeded": "De opslaglimiet van je organisatie is bereikt, dus dit kon niet worden geüpload. Vraag een beheerder van de organisatie om de limiet te verhogen of bestanden op te ruimen.",
     "appVersionRevoked": "Een appcatalogus heeft deze versie ingetrokken, dus deze is niet geïnstalleerd. Upload een andere versie.",
     "appInTrash": "Deze app staat in de prullenbak, dus is niet bijgewerkt. Herstel hem vanuit de lijst met apps en werk hem daarna bij.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "De gekoppelde workspace moet een van de workspaces van de organisatie zijn.",
     "samlRequiredPerson": "De organisatie van deze persoon staat alleen single sign-on (SSO) toe. Laat die persoon inloggen met het account van het bedrijf.",
     "permissionDenied": "Je toegang hier staat deze wijziging niet toe. Vraag iemand die het kan bewerken om je toegang te geven.",
-    "notionMigrationMovedBefore": "Dit is al naar deze workspace verplaatst, of wordt verplaatst, dus een nieuwe import zou elke pagina dubbel maken. Om alleen over te nemen wat er in Notion is gewijzigd, klik je bij de eerdere verplaatsing op ‘Wijzigingen opnieuw importeren’."
+    "notionMigrationMovedBefore": "Dit is al naar deze workspace verplaatst, of wordt verplaatst, dus een nieuwe import zou elke pagina dubbel maken. Om alleen over te nemen wat er in Notion is gewijzigd, klik je bij de eerdere verplaatsing op ‘Wijzigingen opnieuw importeren’.",
+    "deviceSignInRestricted": "Je organisatie vraagt je om in te loggen met je e-mailadres, wachtwoord en tweestapscode, niet met een apparaatcode: log op die manier in op het nieuwe apparaat."
   }
 }

@@ -73,6 +73,8 @@
       "inProgress": "בתהליך"
     },
     "workspaceName": "סביבת העבודה של {{name}}",
+    "organizationName": "הארגון של {{name}}",
+    "organizationUnnamed": "ארגון אישי",
     "welcomePage": {
       "title": "להתחיל לעבוד",
       "intro": "ברוכים הבאים ל-Leafen! הדף הזה שלכם: אפשר להשאיר אותו, לשנות אותו או למחוק אותו.",
@@ -417,6 +419,7 @@
     "tooShort_other": "יש להזין לפחות {{count}} תווים.",
     "check": "יש לבדוק את מה שהוזן."
   },
+  "serverAddressUnreadable": "זו אינה כתובת. יש להזין את הכתובת או את קישור ההזמנה כפי שקיבלתם אותם.",
   "dontAskAgain": "לא לשאול שוב",
   "listNames": {
     "two": "{{first}} וגם {{second}}",

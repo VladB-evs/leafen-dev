@@ -140,9 +140,11 @@ func readRowCommentCounts(app core.App, readerID, pageID string) ([]rowDiscussio
 	return rows, nil
 }
 
-// readPropertyDiscussionMarks counts the open discussions started on each
-// row's whole value, by row and property, leaving out rows the reader can't
-// see; one on some words of a text marks those words in the text itself.
+// readPropertyDiscussionMarks counts the comments, replies too, in the open
+// discussions started on each row's whole value, by row and property, leaving
+// out rows the reader can't see — the value's "💬 N", as Notion's (seen
+// 2026-12-03: a discussion answered once shows 2); one on some words of a
+// text marks those words in the text itself.
 func readPropertyDiscussionMarks(app core.App, readerID, pageID string) ([]propertyDiscussionMark, error) {
 	found := []struct {
 		RowID      string `db:"row_id"`
@@ -152,11 +154,19 @@ func readPropertyDiscussionMarks(app core.App, readerID, pageID string) ([]prope
 		First      string `db:"first"`
 	}{}
 	err := app.DB().NewQuery(`
+		WITH [[replies]] AS (
+			SELECT [[reply]].[[parent_id]] AS [[thread_id]], COUNT(*) AS [[count]]
+			FROM {{leafen_comments}} [[reply]]
+			WHERE [[reply]].[[page_id]] = {:page} AND COALESCE([[reply]].[[parent_id]], '') <> ''
+			GROUP BY [[reply]].[[parent_id]]
+		)
 		SELECT [[comment]].[[target_id]] AS [[row_id]], [[row]].[[data_source_id]] AS [[source_id]],
-			json_extract([[comment]].[[body_json]], '$.propertyId') AS [[property_id]], COUNT(*) AS [[count]],
+			json_extract([[comment]].[[body_json]], '$.propertyId') AS [[property_id]],
+			SUM(1 + COALESCE([[replies]].[[count]], 0)) AS [[count]],
 			MIN([[comment]].[[created_at]] || char(31) || [[comment]].[[id]]) AS [[first]]
 		FROM {{leafen_comments}} [[comment]]
 		JOIN {{leafen_database_rows}} [[row]] ON [[row]].[[id]] = [[comment]].[[target_id]]
+		LEFT JOIN [[replies]] ON [[replies]].[[thread_id]] = [[comment]].[[id]]
 		WHERE [[comment]].[[page_id]] = {:page} AND [[comment]].[[target_kind]] = {:kind}
 			AND COALESCE([[comment]].[[parent_id]], '') = '' AND [[comment]].[[resolved]] = 0
 			AND json_extract([[comment]].[[body_json]], '$.propertyId') IS NOT NULL

@@ -12,6 +12,7 @@ import (
 const (
 	publicMutationOtherAccessTeamspace = "teamspace"
 	publicMutationOtherAccessPage      = "page"
+	publicMutationOtherAccessWorkspace = "workspace"
 )
 
 // publicMutationRoleFor names a page access role as a share's role.
@@ -32,8 +33,10 @@ func publicMutationRoleFor(role pageAccessRole) string {
 
 // populatePublicMutationAccessSources adds what the share list shows beside
 // its own shares, as Notion's does: the teamspace a page belongs to, with
-// how many people it holds and the role it gives them, and for each person
-// shared with whether they would still open the page without that share.
+// how many people it holds and the role it gives them, for each person
+// shared with whether they would still open the page without that share,
+// and for whoever manages the window what gives them the page besides a
+// share of their own — their own line's menu names it.
 func populatePublicMutationAccessSources(
 	ctx context.Context,
 	app core.App,
@@ -68,7 +71,9 @@ func populatePublicMutationAccessSources(
 				count, owners = summaries[0].MemberCount, summaries[0].OwnerCount
 			}
 			openRole := ""
-			if role := teamspaceOutsideRole(stored); role != teamspacePageRoleNone {
+			if role, err := pageTeamspaceOutsideRole(app, state.WorkspaceID, stored, authorization.Page.Id); err != nil {
+				return err
+			} else if role != teamspacePageRoleNone {
 				openRole = role
 			}
 			ownerRole, memberRole, err := pageTeamspaceGroupRoles(app, state.WorkspaceID, stored, authorization.Page.Id)
@@ -90,22 +95,43 @@ func populatePublicMutationAccessSources(
 	if err != nil {
 		return err
 	}
+	// A page whose sharing is cut from the page above's takes nothing from it:
+	// a share there gives no other access here, so taking a person's own share
+	// away asks nothing, as Notion's does (seen 2026-12-03 in Chrome, two tabs
+	// at two times: a guest lowered on a sub-page, then removed — no question;
+	// they could no longer open it).
+	if unlinked, err := unlinkedPageIDs(app, []string{authorization.Page.Id}); err != nil {
+		return err
+	} else if unlinked[authorization.Page.Id] {
+		parentID = ""
+	}
 	chain, err := loadPageAccessAncestorIDs(app, state.WorkspaceID, authorization.Page.Id)
 	if err != nil {
 		return err
+	}
+	place := publicMutationAccessPlace{
+		Teamspace: teamspace, WorkspaceName: state.WorkspaceName,
+		Parent: publicMutationParent{ID: parentID, Title: parentTitle, Database: parentDatabase},
+	}
+	if state.Teamspace != nil {
+		place.OpenRole = state.Teamspace.OpenRole
 	}
 	for index, permission := range state.Permissions {
 		if permission.PrincipalType != publicMutationPrincipalUser {
 			continue
 		}
-		other, err := publicMutationOtherAccessFor(
-			app, state.WorkspaceID, teamspace, authorization.Page.Id,
-			publicMutationParent{ID: parentID, Title: parentTitle, Database: parentDatabase}, permission.PrincipalID,
-		)
+		other, err := publicMutationOtherAccessFor(app, state.WorkspaceID, authorization.Page.Id, place, permission.PrincipalID)
 		if err != nil {
 			return err
 		}
 		state.Permissions[index].OtherAccess = other
+	}
+	if authorization.AccessRole >= pageAccessRoleFullAccess {
+		viewer, err := publicMutationOtherAccessFor(app, state.WorkspaceID, authorization.Page.Id, place, authorization.Workspace.PrincipalID)
+		if err != nil {
+			return err
+		}
+		state.ViewerAccess = viewer
 	}
 	return populatePublicMutationWorkspaceAccess(ctx, app, authorization, chain, state)
 }
@@ -117,21 +143,36 @@ type publicMutationParent struct {
 	Database  bool
 }
 
+// publicMutationAccessPlace is where a page stands, for what gives a person
+// access to it besides a share of their own: its teamspace and the role that
+// teamspace gives everyone in the workspace (OpenRole), the workspace's
+// name, and the page above it.
+type publicMutationAccessPlace struct {
+	Teamspace     *storedTeamspace
+	OpenRole      string
+	WorkspaceName string
+	Parent        publicMutationParent
+}
+
 // publicMutationOtherAccessFor is the widest access a person has to a page
 // besides its own shares: their teamspace's, or a share on a page above it.
 // That page says whether it is a database, which an untitled one is called
-// by ("새 데이터베이스").
+// by ("새 데이터베이스"). What an open teamspace gives everyone in the
+// workspace is named as everyone's, also where the person's own group in it
+// gives no more, as Notion's person menus name "<workspace>의 모든 사용자"
+// over the teamspace then (seen 2026-12-02 in Chrome at 1440 on two pages at
+// a default teamspace's top, as their maker and as the workspace owner, at
+// different times; and on a closed teamspace's pages "<teamspace> 팀스페이스").
 func publicMutationOtherAccessFor(
 	app core.App,
 	workspaceID string,
-	teamspace *storedTeamspace,
 	pageID string,
-	parent publicMutationParent,
+	place publicMutationAccessPlace,
 	principalID string,
 ) (*publicMutationOtherAccess, error) {
 	var other *publicMutationOtherAccess
 	best := pageAccessRoleNone
-	if teamspace != nil {
+	if teamspace := place.Teamspace; teamspace != nil {
 		_, role, err := effectiveTeamspaceRoleOnPage(app, principalID, workspaceID, teamspace.ID, pageID)
 		if err != nil && !isPermissionDenied(err) {
 			return nil, err
@@ -141,9 +182,12 @@ func publicMutationOtherAccessFor(
 			other = &publicMutationOtherAccess{
 				Source: publicMutationOtherAccessTeamspace, Label: teamspace.Name, Role: publicMutationRoleFor(role),
 			}
+			if place.OpenRole != "" && pageAccessRoleFromTeamspaceRole(place.OpenRole) >= role {
+				other.Source, other.Label = publicMutationOtherAccessWorkspace, place.WorkspaceName
+			}
 		}
 	}
-	if parent.ID != "" {
+	if parent := place.Parent; parent.ID != "" {
 		role, err := effectiveUserPageAccessRole(app, workspaceID, parent.ID, principalID)
 		if err != nil && !isPermissionDenied(err) {
 			return nil, err

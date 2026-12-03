@@ -81,6 +81,33 @@ export async function readPageOutsideList(session: Session, pageId: string, chan
   if (from && from !== page.workspaceId) await readList?.();
 }
 
+// How many pages a list's changes took away at once are asked after (readWholeWhereMoved).
+const movedAwayReads = 5;
+
+/**
+ * The pages a list's changes took away, asked after behind the screen: one
+ * that now reads in another workspace of the person's was moved there — by
+ * an agent, another screen — while this one followed the first, whose
+ * changes don't follow the other's part of the list, so the list is read
+ * again whole once and the page stands in that workspace's sidebar as the
+ * person goes there (2026-12-02: the app's sidebar of the workspace a page
+ * was moved to lacked it till the app was reloaded). A page put in the
+ * trash, or no longer the person's, reads in the same workspace or not at
+ * all and asks nothing more.
+ */
+export function readWholeWhereMoved(session: Session, pageIds: readonly string[], from: string,
+  workspaces: ReadonlySet<string>, readWhole: () => Promise<unknown>) {
+  void (async () => {
+    for (const id of pageIds.slice(0, movedAwayReads)) {
+      const page = await readPastHold(session, id).catch(() => null);
+      if (page && page.workspaceId !== from && workspaces.has(page.workspaceId)) {
+        await readWhole();
+        return;
+      }
+    }
+  })().catch(() => undefined);
+}
+
 async function readPastHold(session: Session, pageId: string) {
   for (let tries = 1; ; tries += 1) {
     try {
@@ -138,4 +165,18 @@ export function withPagesOutsideList(list: Bootstrap, shown: readonly Page[]): B
   const workspaces = new Set(list.workspaces.map(({ id }) => id));
   const adding = shown.filter((page) => kept.has(page.id) && workspaces.has(page.workspaceId));
   return adding.length ? { ...list, pages: [...list.pages, ...adding] } : list;
+}
+
+/**
+ * A list read afresh, as the shown parts it is the same as made it
+ * (bootstrapSameParts.ts), new where a page kept here went into it as it was
+ * read (withPagesOutsideList, the kept pages' changes `since` before it): what
+ * is worked out once for a list — the sidebar's trees — left that page out
+ * while it was kept, and is worked out again for it to stand in its section
+ * (2026-12-02: a page moved to another organization's workspace, read
+ * while its move held it, was missing from that workspace's sidebar till
+ * the app was reloaded).
+ */
+export function withPagesLetIn(list: Bootstrap, shown: Bootstrap, since: number): Bootstrap {
+  return since !== keptChanges && list.pages === shown.pages ? { ...list, pages: [...list.pages] } : list;
 }

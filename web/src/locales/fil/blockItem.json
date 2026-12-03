@@ -65,7 +65,7 @@
     "suggestionCount_other": "{{count}} mungkahing pag-edit",
     "unresolvedSuggestionsOnBlock_one": "{{count}} bukas na mungkahing pag-edit sa {{type}} block",
     "unresolvedSuggestionsOnBlock_other": "{{count}} bukas na mungkahing pag-edit sa {{type}} block",
-    "reactionThread": "{{emoji}} na reaksyon sa text, {{people}}"
+    "reactionThread": "{{emoji}} na reaksyon sa teksto, {{people}}"
   },
   "toggle": {
     "close": "Isara ang toggle",
@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Error {{status}})",
     "back": "Bumalik",
     "next": "Susunod",
+    "share": "Ibahagi",
     "place_one": "{{position}} sa {{count}}",
     "place_other": "{{position}} sa {{count}}"
   },

@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { GraphView } from "@/contentGraph";
 import { CheckIcon, PaintRollerIcon, Plus, Trash } from "@/icons/leafen";
 import type { DbProperty, FilterGroup, ViewFilter } from "@/lib/types";
-import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
+import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow, PhoneSheetTone, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
 import { COLOR_NAMES } from "./colors";
 import { conditionalColorName, Swatch } from "./ConditionalColorCard";
 import { PhoneAdvancedFilter } from "./DatabasePhoneAdvancedFilter";
@@ -81,62 +81,65 @@ export function ConditionalColorSheet({ view, settings, dbProperties, addable, f
   }));
   const picked = picking && "id" in picking ? settings.find(({ id }) => id === picking.id) : undefined;
   const pickedIndex = picked ? settings.indexOf(picked) : -1;
+  // Drawn in a rule's tone, its "›" in the second grey where the settings' are in the third (PhoneSheetTone).
   return (
-    <div className={styles.stack} data-conditional-color-sheet>
-      {settings.map((setting, index) => {
-        const property = byId.get(setting.propertyId);
-        const applyLabel = setting.applyTo === "property"
-          ? labels.conditionalColorApplyProperty : labels.conditionalColorApplyRow;
-        return (
-          <PhoneSheetGroup key={setting.id} label={labels.conditionalColorSetting(index + 1)}>
-            <div className={sheetStyles.row} data-conditional-color-property={setting.propertyId}>
-              <span className={sheetStyles.rowIcon} aria-hidden="true">{property ? <PropertyIcon property={property} size="wide" /> : null}</span>
-              <span className={sheetStyles.rowLabel}>{property?.name ?? labels.untitled}</span>
-            </div>
-            {property && conditionalColorHasOneCondition(setting) ? (
-              <PhoneFilterRuleRows filter={setting.filterGroup.filters[0]} properties={dbProperties} snapshot={filterSnapshot} showProperty={false}
-                onChange={(patch) => setFilter(setting.id, patch)} />
-            ) : (
-              <PhoneSheetRow indent label={conditionSummary(setting.filterGroup, dbProperties, labels.sheetAnd, labels.sheetOr) || labels.sheetFilters(0)}
-                data={{ "data-conditional-color-condition": "" }} onPress={() => setPicking({ kind: "condition", id: setting.id })} />
-            )}
-            <PhoneSheetRow icon={setting.color === "auto" ? <PaintRollerIcon size="regular" /> : <Swatch color={setting.color} phone />}
-              label={colorLabel(setting.color)} data={{ "data-conditional-color-color": setting.color }}
-              onPress={() => setPicking({ kind: "color", id: setting.id })} />
-            {view.type === "table" && (
-              <PhoneSheetRow label={labels.conditionalColorApplyTo} value={<span className={styles.applyValue}>{applyLabel}</span>}
-                data={{ "data-conditional-color-apply": setting.applyTo ?? "row" }}
-                onPress={() => setPicking({ kind: "apply", id: setting.id })} />
-            )}
-            <PhoneSheetRow icon={<Trash size="regular" />} label={labels.conditionalColorDeleteSetting} danger more={false}
-              data={{ "data-conditional-color-delete": "" }} onPress={() => onCommit(settings.filter(({ id }) => id !== setting.id))} />
-          </PhoneSheetGroup>
-        );
-      })}
-      <button type="button" className={styles.addMore} data-conditional-color-add disabled={!addable.length} onClick={() => setPicking({ kind: "add" })}>
-        <Plus size="regular" aria-hidden="true" />{labels.conditionalColorAddMore}
-      </button>
-      {picking?.kind === "add" && <ConditionalColorPropertySheet properties={addable} onPick={onAdd} onClose={close} />}
-      {picked && picking?.kind === "condition" && (
-        <PhoneSheet title={labels.conditionalColorSetting(pickedIndex + 1)} onClose={close} onBack={close}
-          data={{ "data-conditional-color-conditions": "" }}>
-          <PhoneAdvancedFilter root={picked.filterGroup} properties={dbProperties} snapshot={filterSnapshot}
-            onCommit={(next) => change(picked.id, (current) => ({ ...current, filterGroup: next }))} />
-        </PhoneSheet>
-      )}
-      {picked && picking?.kind === "color" && (
-        <ColorSheet setting={picked} property={byId.get(picked.propertyId)} onClose={close}
-          onPick={(color) => change(picked.id, (current) => ({ ...current, color }))} />
-      )}
-      {picked && picking?.kind === "apply" && (
-        <PhoneChoiceSheet title={labels.conditionalColorApplyTo} onClose={close}
-          choices={[
-            { key: "row", label: labels.conditionalColorApplyRow },
-            { key: "property", label: labels.conditionalColorApplyProperty },
-          ]}
-          onPick={(applyTo) => change(picked.id, (current) => applyTo === "property" ? { ...current, applyTo: "property" } : { ...current, applyTo: undefined })} />
-      )}
-    </div>
+    <PhoneSheetTone tone="rules">
+      <div className={styles.stack} data-conditional-color-sheet>
+        {settings.map((setting, index) => {
+          const property = byId.get(setting.propertyId);
+          const applyLabel = setting.applyTo === "property"
+            ? labels.conditionalColorApplyProperty : labels.conditionalColorApplyRow;
+          return (
+            <PhoneSheetGroup key={setting.id} label={labels.conditionalColorSetting(index + 1)}>
+              <div className={sheetStyles.row} data-indent="true" data-conditional-color-property={setting.propertyId}>
+                <span className={sheetStyles.rowIcon} aria-hidden="true">{property ? <PropertyIcon property={property} size="wide" /> : null}</span>
+                <span className={sheetStyles.rowLabel}>{property?.name ?? labels.untitled}</span>
+              </div>
+              {property && conditionalColorHasOneCondition(setting) ? (
+                <PhoneFilterRuleRows filter={setting.filterGroup.filters[0]} properties={dbProperties} snapshot={filterSnapshot} showProperty={false}
+                  onChange={(patch) => setFilter(setting.id, patch)} />
+              ) : (
+                <PhoneSheetRow indent label={conditionSummary(setting.filterGroup, dbProperties, labels.sheetAnd, labels.sheetOr) || labels.sheetFilters(0)}
+                  data={{ "data-conditional-color-condition": "" }} onPress={() => setPicking({ kind: "condition", id: setting.id })} />
+              )}
+              <PhoneSheetRow icon={setting.color === "auto" ? <PaintRollerIcon size="regular" /> : <Swatch color={setting.color} phone />}
+                label={colorLabel(setting.color)} data={{ "data-conditional-color-color": setting.color }}
+                onPress={() => setPicking({ kind: "color", id: setting.id })} />
+              {view.type === "table" && (
+                <PhoneSheetRow label={labels.conditionalColorApplyTo} value={<span className={styles.applyValue}>{applyLabel}</span>}
+                  data={{ "data-conditional-color-apply": setting.applyTo ?? "row" }}
+                  onPress={() => setPicking({ kind: "apply", id: setting.id })} />
+              )}
+              <PhoneSheetRow icon={<Trash size="regular" />} label={labels.conditionalColorDeleteSetting} danger more={false}
+                data={{ "data-conditional-color-delete": "" }} onPress={() => onCommit(settings.filter(({ id }) => id !== setting.id))} />
+            </PhoneSheetGroup>
+          );
+        })}
+        <button type="button" className={styles.addMore} data-conditional-color-add disabled={!addable.length} onClick={() => setPicking({ kind: "add" })}>
+          <Plus size="regular" aria-hidden="true" />{labels.conditionalColorAddMore}
+        </button>
+        {picking?.kind === "add" && <ConditionalColorPropertySheet properties={addable} onPick={onAdd} onClose={close} />}
+        {picked && picking?.kind === "condition" && (
+          <PhoneSheet title={labels.conditionalColorSetting(pickedIndex + 1)} onClose={close} onBack={close}
+            data={{ "data-conditional-color-conditions": "" }}>
+            <PhoneAdvancedFilter root={picked.filterGroup} properties={dbProperties} snapshot={filterSnapshot}
+              onCommit={(next) => change(picked.id, (current) => ({ ...current, filterGroup: next }))} />
+          </PhoneSheet>
+        )}
+        {picked && picking?.kind === "color" && (
+          <ColorSheet setting={picked} property={byId.get(picked.propertyId)} onClose={close}
+            onPick={(color) => change(picked.id, (current) => ({ ...current, color }))} />
+        )}
+        {picked && picking?.kind === "apply" && (
+          <PhoneChoiceSheet title={labels.conditionalColorApplyTo} value={picked.applyTo === "property" ? "property" : "row"} onClose={close}
+            choices={[
+              { key: "row", label: labels.conditionalColorApplyRow },
+              { key: "property", label: labels.conditionalColorApplyProperty },
+            ]}
+            onPick={(applyTo) => change(picked.id, (current) => applyTo === "property" ? { ...current, applyTo: "property" } : { ...current, applyTo: undefined })} />
+        )}
+      </div>
+    </PhoneSheetTone>
   );
 }
 

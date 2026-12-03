@@ -15,7 +15,7 @@ import { noteServerAnswered, noteServerAway } from "./lib/serverAnswers";
 import { ADDRESS_NOT_LEAFEN_CODE, answerIsNotLeafen, noteAddressNotLeafen } from "./lib/addressNotLeafen";
 import { noteAnswerAfterUncertainWrite, noteUncertainWrite } from "./lib/uncertainWrites";
 import { isReadRequest } from "./lib/readRequests";
-import { reportSignedOutResponse } from "./lib/signedOutResponse";
+import { reportSignInAnswer } from "./lib/signedOutResponse";
 import { noteServerMovedTo, serverChosenForPage, serverPath } from "./lib/serverOrigin";
 import { askWhetherServerMoved, forwardedTo } from "./lib/serverMoveCheck";
 import { reloadWhenAtRest } from "./lib/reloadAtRest";
@@ -305,18 +305,19 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
       // The app keeps a renewed sign-in's token, so its requests may renew it.
       headers.set("x-leafen-session-renew", "1");
     }
-    // Writes name the history this device's copies are from; a restored
+    // Writes name the history the account's copies here are from; a restored
     // server refuses them (lib/dataEpoch.ts).
-    const epoch = session?.user?.id ? dataEpochFor(session.user.id) : null;
+    const userId = session?.user?.id ?? "";
+    const epoch = userId ? dataEpochFor(userId) : null;
     if (epoch && !headers.has("x-leafen-data-epoch")) headers.set("x-leafen-data-epoch", epoch);
-    // Once the server is known to be restored, a write naming that epoch is
-    // refused here as the server would refuse it, without going out
+    // Once the server is known to be restored for the account, a write naming
+    // that epoch is refused here as the server would refuse it, without going out
     // (2026-10-29: a tab left on "나중에" asked the server every ten seconds,
-    // each refusal a line of the server's log); taking the server's anew
-    // names the new epoch. Asking for a file's link changes nothing, and the
-    // page left to copy from shows its images.
+    // each refusal a line of the server's log); taking the server's anew names the new
+    // epoch. A read goes, a POST's too, as the server answers it whatever the epoch
+    // (lib/readRequests.ts): an invite opens, the page left to copy from shows its images.
     const method = (init.method ?? "GET").toUpperCase();
-    if (epoch && serverWasRestored() && method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && !/^\/files\/[^/]+\/capability$/u.test(path)) {
+    if (epoch && serverWasRestored(userId) && !isReadRequest(method, path)) {
       throwResponseError({ error: { code: workspaceMembershipErrorCodes.dataEpochChanged } }, 409);
     }
 
@@ -455,10 +456,10 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
     if (!response.ok) {
       const body = responseBodyJSON(text) as ErrorEnvelope | null;
       if (toldByBody && !answerIsNotLeafen(status, text)) noteAnswer(typeof body?.error?.code === "string");
-      if (response.status === 409 && body?.error?.code === workspaceMembershipErrorCodes.dataEpochChanged) {
-        reportServerRestored(null);
-      }
-      reportSignedOutResponse(requestToken, response.status, body?.error?.code);
+      // A refusal of the history the account let go meanwhile (its question answered, the page opening afresh) is past; it tells of that account alone.
+      const pastHistory = !epoch || epoch !== dataEpochFor(userId);
+      if (response.status === 409 && body?.error?.code === workspaceMembershipErrorCodes.dataEpochChanged && !pastHistory) reportServerRestored(userId, null);
+      reportSignInAnswer(requestToken, response.status, body?.error?.code);
       const retryAfter = Number(response.headers.get("retry-after"));
       throwResponseError(body, response.status, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined, text);
     }

@@ -92,8 +92,10 @@
     "label_one": "Gün üzrə baxışlar, cəmi {{count}}",
     "label_other": "Gün üzrə baxışlar, cəmi {{count}}",
     "on": "{{date}} tarixində",
-    "total": "Ümumi baxış {{count}}",
-    "unique": "Unikal baxış {{count}}"
+    "total_one": "Ümumi baxış {{count}}",
+    "total_other": "Ümumi baxış {{count}}",
+    "unique_one": "Unikal baxış {{count}}",
+    "unique_other": "Unikal baxış {{count}}"
   },
   "viewers": "Baxanlar",
   "organizationShowsEveryone": "Təşkilatınız baxan hər kəsi göstərir",

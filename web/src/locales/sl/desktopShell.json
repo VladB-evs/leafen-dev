@@ -105,6 +105,7 @@
     "appMenu": "Meni aplikacije",
     "inbox": "Prejeto",
     "compose": "Novo",
+    "newPage": "Nova stran",
     "untitledGroup": "Neimenovana skupina",
     "groupHead_one": "{{name}}, {{count}} zavihek",
     "groupHead_two": "{{name}}, {{count}} zavihka",

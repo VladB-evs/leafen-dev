@@ -60,25 +60,62 @@ export type SettingsWindowState = {
   importArrival?: "agent" | "token" | "direct";
 };
 
+/**
+ * The parts of 조직 a person sees: those of the organization's settings
+ * their admin roles cover, or, for a workspace's owner with none of those
+ * roles, that workspace's lines of the organization's audit log alone.
+ */
+export type OrganizationParts = {
+  /** The person reads the organization's settings by an admin role of theirs, an owner's included. */
+  admin: boolean;
+  /** Its name and the person's role in it, which any admin role reads. */
+  name: boolean;
+  /** The person owns it: they rename it, which others only read. */
+  owner: boolean;
+  /** Its members and groups. */
+  people: boolean;
+  /** Its admin roles and who holds them, which its owner gives (the organization module's). */
+  roles: boolean;
+  /** Its audit log: all of it, or the lines of the workspace the person owns. */
+  audit: "organization" | "workspace" | null;
+  /** How long its analytics are kept. */
+  analytics: boolean;
+};
+
 /** What the signed-in person may see; null while it is still being read. */
 export type SettingsAccess = {
   /** A workspace the person is in, a member or a guest (`guest`). */
   workspace: boolean;
-  /** A restricted member, who has no "연결", agents or developer settings, as Notion's "제한된 멤버" (seen 2026-11-05). */
+  /**
+   * A restricted member, who has no "연결" or developer settings, as Notion's "제한된 멤버" (seen 2026-11-05),
+   * but has 에이전트: their agents work as they do, and are seen and disconnected there.
+   */
   restricted?: boolean;
   /**
    * A guest of the workspace, whose workspace items are 일반 and 가져오기
    * alone, as Notion's guest's (seen 2026-12-01 in Chrome, two tabs at
    * different times): 가져오기 brings files into a database shared with them
-   * to edit, and 일반 is where they leave the workspace.
+   * to edit, and 일반 is where they leave the workspace. Unlike Notion's, a
+   * guest's agent connects, working on the pages shared with them, so their
+   * features are 에이전트 alone, where they connect it, see it and disconnect
+   * it — the place every way an agent connects names.
    */
   guest?: boolean;
   canManage: boolean;
   canUseImports: boolean;
   canViewEnterprise: boolean | null;
-  /** The organization's security and identity items, which are the IT admin's (Notion's admin roles). */
-  enterpriseItems: { security: boolean; identity: boolean };
+  /**
+   * The organization's security and identity items, which are the IT admin's
+   * (Notion's admin roles); whether the person owns the organization, whose
+   * sign-in rows 보안 shows its owner alone; and the organization's name,
+   * which its items say under their title (one person may run several).
+   */
+  enterpriseItems: { security: boolean; identity: boolean; owner?: boolean; organization?: string };
   canReadOrganization: boolean | null;
+  /** What 조직 shows the person, which its line and its search follow; absent while that is read. */
+  organizationParts?: OrganizationParts | null;
+  /** The person manages the organization's billing, its owner or a billing admin: 사용량 shows the organization's usage and storage limit. */
+  organizationBilling?: boolean;
   administrator: boolean;
   /** Whether the server's apps section shows: it has the app platform, or says why not (a certified build has none). */
   appPlatform?: boolean;
@@ -92,6 +129,8 @@ export type SettingsAccess = {
    * "/가져오기"'s import open, the tablet's only way in.
    */
   touchList?: boolean;
+  /** The signed-in person, whose own state a row may follow (the first run's steps left for later). */
+  userId?: string;
   /** The person's workspaces are still being read: an address opened the window as the product started. */
   workspacePending?: boolean;
   /** Whether the person administers the server is still being read, as above. */
@@ -107,6 +146,7 @@ export function settingsGroups(access: SettingsAccess): SettingsGroup[] {
   }];
   if (access.workspace && access.guest) {
     groups.push({ id: "workspace", sections: ["general", ...(access.canUseImports ? ["import" as const] : [])] });
+    groups.push({ id: "features", sections: ["connections"] });
   } else if (access.workspace) {
     groups.push({
       id: "workspace",
@@ -124,7 +164,7 @@ export function settingsGroups(access: SettingsAccess): SettingsGroup[] {
     });
     const emoji = access.touchList ? [] : ["emoji" as const];
     groups.push({ id: "features", sections: access.restricted
-      ? ["verified-pages", "public-pages", ...emoji]
+      ? ["connections", "verified-pages", "public-pages", ...emoji]
       : ["integrations", "connections", "verified-pages", "public-pages", ...emoji, "developer"] });
     const admin: SettingsSection[] = [
       ...(access.canManage ? ["teamspaces" as const] : []),

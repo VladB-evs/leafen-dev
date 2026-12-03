@@ -398,6 +398,13 @@ func restoreDeletedDatabaseBlock(
 					},
 				}}}, nil
 			},
+			// Back under its own ID, it keeps its making (block_trash_restore_makers.go).
+			AfterApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {
+				if newBlockID != stored.BlockID {
+					return nil
+				}
+				return keepRestoredBlockHistoryMaker(txApp, stored.PageID, newBlockID)
+			},
 		},
 	)
 	return newBlockID, err

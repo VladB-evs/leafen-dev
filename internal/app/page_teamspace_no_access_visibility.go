@@ -7,7 +7,8 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A page a teamspace's owners or members have no access to
+// A page a teamspace's owners or members, or everyone else an open
+// teamspace lets in (page_teamspace_open_role.go), have no access to
 // (schema_baseline.json) leaves their sidebar, as it leaves
 // Notion's (seen 2026-10-13: its parent showed "하위 페이지 없음"). The
 // sidebar's visibility index lists a teamspace's pages to everyone in it;
@@ -32,7 +33,7 @@ func teamspaceNoAccessPageIDs(app core.App, principalID string, pageIDs []string
 			AND EXISTS (
 				SELECT 1 FROM {{leafen_page_teamspace_roles}} [[roles]]
 				WHERE [[roles]].[[workspace_id]] = [[page]].[[workspace]] AND [[roles]].[[teamspace_id]] = [[page]].[[teamspace_id]]
-					AND ([[roles]].[[owner_role]] = 'none' OR [[roles]].[[member_role]] = 'none'))
+					AND ([[roles]].[[owner_role]] = 'none' OR [[roles]].[[member_role]] = 'none' OR [[roles]].[[open_role]] = 'none'))
 	`).Bind(dbx.Params{"ids": string(encoded)}).Column(&candidates); err != nil {
 		return nil, err
 	}
@@ -47,9 +48,19 @@ func teamspaceNoAccessPageIDs(app core.App, principalID string, pageIDs []string
 }
 
 // listedPagesHidden are those of some pages listed by where they are that
-// the person can't open: in a teamspace where a group has no access.
+// the person can't open: in a teamspace where a group has no access, or of
+// their own private pages where their access was taken off
+// (page_private_owner_role.go).
 func listedPagesHidden(app core.App, principalID string, pageIDs []string) (map[string]bool, error) {
-	return teamspaceNoAccessPageIDs(app, principalID, pageIDs)
+	hidden, err := teamspaceNoAccessPageIDs(app, principalID, pageIDs)
+	if err != nil {
+		return nil, err
+	}
+	own, err := privateOwnerNoAccessPageIDs(app, principalID, pageIDs)
+	for id := range own {
+		hidden[id] = true
+	}
+	return hidden, err
 }
 
 // withoutHiddenBootstrapPages keeps of a bootstrap window the pages the

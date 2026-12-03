@@ -10,7 +10,6 @@
   "connect": "Jatka",
   "scanCode": "Skannaa QR-koodi",
   "scanUnavailable": "Kameraa ei voi käyttää täällä. Liitä sen sijaan kutsulinkki tai osoite.",
-  "invalidAddress": "Syötä kutsulinkki tai Leafen-osoite",
   "notLeafen": "Kyseisessä osoitteessa ei vastaa Leafen",
   "plainAddressRefused": "Täällä Leafen yhdistää vain turvalliseen osoitteeseen (https://). Syötä palvelimen https-osoite tai skannaa QR-koodi tai avaa palvelimen näytöllä näkyvä kutsulinkki.",
   "choiceHead": "Miten haluaisit aloittaa?",

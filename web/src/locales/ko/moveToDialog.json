@@ -32,7 +32,7 @@
     "moveFailed": "페이지를 이동할 수 없습니다",
     "copied": "{{workspace}}에 {{title}} 복제 완료",
     "copyFailed": "페이지를 복제할 수 없습니다",
-    "copyBlockedByOrganization": "조직 설정에서 다른 워크스페이스로 페이지 복제를 허용하지 않습니다",
+    "copyBlockedByOrganization": "이 워크스페이스의 보안 설정이 다른 워크스페이스로 페이지를 옮기거나 복제하지 못하게 막습니다",
     "movedCountTo_other": "페이지 {{count}}개를 {{place}}에 옮겼습니다.",
     "movedTo": "{{title}}을(를) {{place}}에 옮겼습니다.",
     "go": "이동",
@@ -40,6 +40,10 @@
   },
   "privateConfirm": "이 페이지를 개인 페이지로 바꾸시겠습니까?",
   "privateConfirmDetail": "이 페이지는 나만 열 수 있게 됩니다.",
+  "intoTeamspaceConfirm": "이 페이지를 {{teamspace}}(으)로 옮길까요?",
+  "intoTeamspaceConfirmDetail": "옮기면 이 페이지의 공유 설정 대신 {{teamspace}} 멤버의 사용 권한이 적용됩니다.",
+  "intoTeamspaceConfirmAction": "옮기기",
+  "intoTeamspaceFallback": "이 팀스페이스",
   "tree": {
     "expand": "열기",
     "collapse": "닫기",
@@ -70,6 +74,7 @@
     "cutLinks_other": "공개 링크와 초대 링크 {{count}}개가 끝납니다.",
     "cutFavorites_other": "다른 사람의 즐겨찾기 {{count}}개가 빠집니다.",
     "across_other": "여기 남는 페이지와 서로 가리키는 멘션과 링크 {{count}}개는 두 워크스페이스를 모두 볼 수 있는 사람에게만 열립니다.",
+    "acrossSynced_other": "원본과 사본이 서로 다른 워크스페이스에 놓이는 동기화 블록 {{count}}개는 두 워크스페이스를 모두 볼 수 있는 사람에게만 내용이 보입니다.",
     "cutLinkedViews_other": "다른 워크스페이스의 데이터베이스를 보여 주던 링크된 데이터베이스 {{count}}개는 데이터 소스가 끊깁니다.",
     "sharedFiles_other": "다른 페이지와 함께 쓰는 파일 {{count}}개는 이 워크스페이스에 남습니다.",
     "confirmAction": "옮기기",
@@ -77,7 +82,8 @@
   },
   "workspace": {
     "label": "워크스페이스: {{name}}",
-    "menuLabel": "워크스페이스"
+    "menuLabel": "워크스페이스",
+    "pagesStayIn": "이 워크스페이스의 보안 설정이 다른 워크스페이스로 페이지를 옮기거나 복제하지 못하게 막습니다."
   },
   "privateConfirmAction": "개인 페이지로 옮기기"
 }

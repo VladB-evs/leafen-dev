@@ -10,7 +10,6 @@
   "connect": "繼續",
   "scanCode": "掃描 QR 碼",
   "scanUnavailable": "此處無法使用相機。請改為貼上邀請連結或地址。",
-  "invalidAddress": "請輸入邀請連結或 Leafen 地址",
   "notLeafen": "該地址沒有 Leafen 回應",
   "plainAddressRefused": "此處 Leafen 只會連線至安全地址（https://）。請輸入伺服器的 https 地址，或掃描 QR 碼，或開啟伺服器畫面上顯示的邀請連結。",
   "choiceHead": "你想要如何開始？",

@@ -26,6 +26,14 @@
   "exported": "Dışa aktarım indirildi",
   "printing": "Yazdırma penceresi açıldı",
   "failed": "Bu sayfa dışa aktarılamadı. Tekrar deneyin.",
+  "failure": {
+    "changed": "Bu sayfa veya içindeki bir dosya dışa aktarılırken değişti. Tekrar deneyin.",
+    "storage": "Sunucu bu sayfanın bir dosyasını okuyamadığı için sayfa dışa aktarılamadı. Sunucunuzun yöneticisine bildirin.",
+    "busy": "Sunucu başka işlerle meşguldü, bu yüzden sayfa dışa aktarılamadı. Biraz sonra tekrar deneyin.",
+    "permission": "Bu sayfayı veya içindeki bir sayfayı dışa aktarma erişiminiz yok.",
+    "save": "Dosya oluşturuldu, ancak bu tarayıcı onu kaydedemedi. Boş alanı kontrol edip tekrar deneyin.",
+    "reference": "Hata referansı: {{reference}}"
+  },
   "linkOutside": "Bu sayfadaki bağlantılı bir veritabanı veya ilişki, sayfa dışındaki bir veritabanına işaret ediyor; bu yüzden bu sayfa tek başına Leafen arşivi olarak dışa aktarılamaz. Kaynağıyla birlikte almak için çalışma alanı arşivi dışa aktarımını kullanın.",
   "turnedOff": "Dışa aktarımlar kuruluşunuz veya bu sayfanın ekip alanı tarafından kapatıldı. Gerekirse bir çalışma alanı yöneticisine sorun.",
   "includeDatabases": "Veritabanı görünümleri",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Sunucuya yeniden bağlandığınızda dışa aktarabilirsiniz."
 }

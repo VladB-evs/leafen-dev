@@ -120,6 +120,15 @@
 :global([data-touch="true"]) .title:has(.controls) {
   padding-top: 16px;
 }
+/* A phone's has no options' row, they are rows of the page's "…" sheet
+   (usePageHeadSheet), and its name or icon stands 30 under the head's
+   top, a full-page database's place (PageHeader.module.css --head-top), as
+   Notion's Android app shows a guest an inline database opened alone (seen
+   2026-12-02 on the Galaxy A90 twice: the name's words 28 under a page
+   title's, as a full-page database's). */
+:global([data-phone="true"]) .title[data-options-in-sheet="true"]:not([data-nameless="true"]):not(:has(.controls)) {
+  padding-top: 30px;
+}
 :global([data-touch="true"]) .controls {
   gap: 0;
   height: auto;

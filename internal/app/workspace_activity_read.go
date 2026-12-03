@@ -222,7 +222,10 @@ func readWorkspaceActivityTurn(ctx context.Context, app core.App, user *core.Rec
 	for _, profile := range profiles {
 		response.ActorProfiles = append(response.ActorProfiles, workspaceActivityActorProfile(profile))
 	}
-	return response, nil
+	// An address a permission line names is its invitee's (page_share_invitee_notices.go).
+	invitees, err := pageShareInviteeProfiles(app, scope.WorkspaceID, actors)
+	response.ActorProfiles = append(response.ActorProfiles, invitees...)
+	return response, err
 }
 
 // Use the existing change snapshot, whose revision triggers cover shares,

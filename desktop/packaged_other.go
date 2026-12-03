@@ -6,3 +6,7 @@ package main
 // a store's package, which the store updates; the others update themselves
 // where they are installed.
 func packagedApp() bool { return appStoreEdition }
+
+// storePageURL is the App Store's updates, where the Mac App Store edition
+// takes a newer version.
+func storePageURL() string { return "macappstore://showUpdatesPage" }

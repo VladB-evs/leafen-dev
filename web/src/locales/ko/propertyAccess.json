@@ -14,6 +14,7 @@
   "fullAccessEveryone": "전체 허용 권한이 있는 모든 사용자",
   "fullAccess": "전체 허용",
   "fullAccessTip": "데이터베이스에 전체 허용 권한이 있는 사람은 이 속성에서도 늘 전체 허용입니다.",
+  "fullAccessStays": "데이터베이스에 전체 허용 권한이 있는 {{who}}에게는 이 속성이 계속 보이고 편집됩니다. 숨기려면 데이터베이스 공유에서 그 권한을 낮추세요.",
   "holderWorkspace": "모든 워크스페이스 멤버",
   "holderTeamspaceMembers": "팀스페이스 멤버",
   "holderTeamspaceOwners": "팀스페이스 소유자",

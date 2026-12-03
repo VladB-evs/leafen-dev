@@ -255,7 +255,8 @@ type pagesReadTogetherMemoKey struct{ pageID string }
 
 // rememberPagesReadTogether keeps, in a read scope's memo, that one read took
 // these pages' records together. A database item's page is judged through
-// the page above it (authorizeRowPageRecord), never by its own gone.
+// the page above it (authorizeRowPageRecord), by its own life only where its
+// own shares or its own rule admit it.
 func rememberPagesReadTogether(memo map[any]accessMemoEntry, records []*core.Record) {
 	group := &pagesReadTogether{}
 	for _, record := range records {

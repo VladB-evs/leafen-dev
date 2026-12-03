@@ -20,6 +20,7 @@ import { treeMenuPoint } from "./pageTreeModel";
 import { onRowContextMenu } from "./sidebarRowPress";
 import { styles as treeStyles } from "./sidebarStyles";
 import { SidebarViewRows } from "./SidebarViewRows";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * People among favorites, as Notion's sidebar lists a starred People (seen
@@ -59,8 +60,8 @@ export function SidebarFavoritePeopleRow({ page, link, session }: { page: Page; 
     try {
       const current = database ?? await readPeopleDatabase(session, page.workspaceId);
       await setPeopleDatabaseFavorite(session, page.workspaceId, page.id, false, current.favoriteRevision);
-    } catch {
-      toast?.notify(t("rowMenu:toast.couldntUpdateFavorites"), "error");
+    } catch (error) {
+      toast?.notify(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateFavorites"), "error");
     }
   }
   const open = (to: string, newTab: boolean) => (newTab ? window.open(to, "_blank", "noopener") : pushRoute(to));

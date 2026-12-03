@@ -125,7 +125,7 @@ func textAsItStands(text *crdt.YText) string {
 func graphTextSpansAsTheyStand(spans []graphTextSpan, keepSuggested bool) []graphTextSpan {
 	result := make([]graphTextSpan, 0, len(spans))
 	for _, span := range spans {
-		if span.Suggestion == "" && span.SuggestionID == "" && span.SuggestionBefore == "" {
+		if span.Suggestion == "" && span.SuggestionID == "" && span.SuggestionBefore == "" && span.SuggestionAlso == "" {
 			result = append(result, span)
 			continue
 		}
@@ -156,7 +156,7 @@ func graphTextSpansAsTheyStand(spans []graphTextSpan, keepSuggested bool) []grap
 				}
 			}
 		}
-		span.Suggestion, span.SuggestionID, span.SuggestionBefore = "", "", ""
+		span.Suggestion, span.SuggestionID, span.SuggestionBefore, span.SuggestionAlso = "", "", "", ""
 		result = append(result, span)
 	}
 	return result

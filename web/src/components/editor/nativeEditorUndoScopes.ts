@@ -31,7 +31,16 @@ export type NativeEditorHistoryScope = {
   joinNext(step: (forward: boolean) => void, within: number, takes?: (graph: ContentGraph) => boolean): void;
   /** Once the ⌘Z and ⌘⇧Z pressed so far have begun: at once, or as the last of those waiting their turn goes. */
   begun(): Promise<void>;
+  /** The history's latest step, which a change coming later may join (follow); null with none. */
+  latestStep(): unknown;
+  /** A change that comes later to a step: one ⌘Z with it while it is the latest, else a step of its own; null when it was undone. */
+  follow(step: unknown, change: () => void): unknown;
 };
+
+/** The history a page's editor keeps for its reader, by workspace, page and person. */
+export function nativeEditorScopeKey(page: { workspaceId: string; pageId: string; session?: { user: { id: string } } | null }) {
+  return `${page.workspaceId}/${page.pageId}/${page.session?.user.id ?? ""}`;
+}
 
 const scopes = new Map<string, NativeEditorHistoryScope>();
 

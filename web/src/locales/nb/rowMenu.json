@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "En gjest uten full tilgang kan ikke kopiere innholdet på denne siden.",
     "export": "En gjest uten full tilgang kan ikke eksportere denne siden.",
+    "copyContentsOff": "Organisasjonen din eller teamområdet til denne siden har slått av eksport, så innholdet kan heller ikke kopieres.",
+    "exportsOff": "Organisasjonen din eller teamområdet til denne siden har slått av eksport.",
     "move": "Å flytte denne siden krever full tilgang til den.",
+    "moveAbove": "Å flytte denne siden krever redigeringstilgang til siden over den.",
     "trash": "Å flytte denne siden til papirkurven krever redigeringstilgang til siden over den."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Kopierte sideinnhold",
     "couldntCopyContents": "Kunne ikke kopiere sideinnholdet",
     "nothingToCopy": "Det er ingenting å kopiere på denne siden",
-    "alreadyDuplicatingPage": "Denne siden dupliseres allerede. Kopien vises i sidestolpen når den er ferdig."
+    "alreadyDuplicatingPage": "Denne siden dupliseres allerede. Kopien vises i sidestolpen når den er ferdig.",
+    "couldntConvertToTeamspace": "Kunne ikke gjøre siden til et teamområde"
   },
   "notify": {
     "label": "Varsle meg",
@@ -214,5 +218,12 @@
     "customize": "Tilpass side",
     "updates": "Sideoppdateringer",
     "pageLocked": "Siden er låst"
+  },
+  "convert": {
+    "teamspace": "Teamområde",
+    "teamspaceNote": "Et område med egne medlemmer og egen tilgang",
+    "wiki": "Wiki",
+    "question": "Vil du gjøre denne siden til et teamområde?",
+    "detail": "Siden og undersidene flyttes til et nytt teamområde sammen med medlemmene den er delt med."
   }
 }

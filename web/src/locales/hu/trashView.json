@@ -56,13 +56,14 @@
     "searchPages": "Oldalak keresése"
   },
   "retention": "A Lomtárban lévő oldalak 30 nap után automatikusan törlődnek.",
+  "retentionHeld": "— kivéve azokat az oldalakat, amelyeket aktív jogi zárolás véd; ezek a zárolás feloldásáig megmaradnak.",
   "phone": {
     "nothingToShow": "Nincs megjeleníthető találat",
     "searchClear": "Keresés törlése",
     "noResults": "Nincs találat",
     "searchPages": "Oldalak keresése",
     "searchTeamspaces": "Csapatterek keresése",
-    "meMark": "(Ön)",
+    "meMark": "(te)",
     "removeChoice": "{{name}} eltávolítása"
   },
   "deleteForeverNotAllowed": "Az oldal végleges törléséhez olyan jogosultság szükséges, amellyel nem rendelkezik."

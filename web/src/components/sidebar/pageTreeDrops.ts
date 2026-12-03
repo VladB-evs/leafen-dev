@@ -6,14 +6,17 @@ import { lockedForMeHere } from "@/lib/pageUnlockSession";
 import type { PageNameReader } from "@/lib/pageNames";
 import type { useProductToast } from "@/lib/productToast";
 import type { Page } from "@/types";
-import { confirmMovePrivate } from "../movePrivateConfirm";
+import { confirmMoveUnder, confirmPlaceMove, readMoveReachAhead } from "../movePrivateConfirm";
 import type { PageTreeRowContextValue } from "./pageTreeContext";
 import { pageDropPlan, type PageTreeDropIntent } from "./pageTreeModel";
 import type { SectionOrder } from "./sidebarSectionOrder";
+import { editsInHope, editsOrUnread, movesOrUnread, movesPage, settleDragReads } from "./sidebarDragAccess";
+
+export { editsOrUnread };
 
 /** What a sidebar row's drops read and do, as the row has them. */
 export type PageTreeRowDrops = {
-  context: Pick<PageTreeRowContextValue, "store" | "pageAccess" | "canCreateRoot" | "privateRootClosed" | "onDuplicatePage" | "onPageMetadataChange"
+  context: Pick<PageTreeRowContextValue, "session" | "store" | "pageAccess" | "canCreateRoot" | "privateRootClosed" | "onDuplicatePage" | "onPageMetadataChange"
     | "onPageChange" | "onTransferBlock">;
   page: Page;
   depth: number;
@@ -40,14 +43,21 @@ export function pageTreeRowDrops(row: PageTreeRowDrops) {
   const { context, page, notify, t } = row;
   const { store, pageAccess } = context;
   const pageId = page.id;
-  const plan = (draggedId: string, intent: PageTreeDropIntent, copy: boolean, pages = store.get().pages) => pageDropPlan({
+  const plan = (draggedId: string, intent: PageTreeDropIntent, copy: boolean, pages = store.get().pages, canEditPage = pageAccess.canEdit,
+    canMovePage = (id: string) => movesPage(pageAccess, id)) => pageDropPlan({
     copy, draggedPageId: draggedId, intent, pages, targetPageId: pageId, targetSharedRoot: row.sharedRoot,
-    canEditPage: pageAccess.canEdit, canCreateRoot: context.canCreateRoot, privateRootClosed: context.privateRootClosed,
+    canEditPage, canMovePage, canCreateRoot: context.canCreateRoot, privateRootClosed: context.privateRootClosed,
   });
+  // A page whose access isn't read yet takes a drag over it as one it may edit, and may move; the drop waits and judges (sidebarDragAccess).
 
-  // A drag reads the page list as it is then.
+  // A drag reads the page list as it is then, and what the move's question will read where it would land
+  // (readMoveReachAhead), so its drop lands at once.
   function canDropPage(draggedId: string, intent: PageTreeDropIntent, copy: boolean) {
-    return plan(draggedId, intent, copy);
+    const { pagesById } = store.get(), dragged = pagesById[draggedId], planned = plan(draggedId, intent, copy, undefined, editsInHope(pageAccess, dragged),
+      (id) => movesOrUnread(pageAccess, id));
+    if (planned && dragged && !copy) readMoveReachAhead(context.session, dragged, planned.teamspaceId,
+      planned.teamspaceId === undefined && planned.parentId ? pagesById[planned.parentId] : undefined);
+    return planned;
   }
 
   function canDropBlocks(sourcePageId: string, copy: boolean) {
@@ -57,6 +67,8 @@ export function pageTreeRowDrops(row: PageTreeRowDrops) {
   }
 
   async function dropPage(draggedId: string, intent: PageTreeDropIntent, copy: boolean) {
+    // The pages the move asks about, read by now unless the drop came first (settleDragReads).
+    await settleDragReads(pageAccess, [draggedId, store.get().pagesById[draggedId]?.parentId, pageId, page.parentId]);
     const { pages, pagesById } = store.get();
     const planned = plan(draggedId, intent, copy, pages);
     const dragged = pagesById[draggedId];
@@ -64,8 +76,12 @@ export function pageTreeRowDrops(row: PageTreeRowDrops) {
       notify(t(copy ? "pageTreeItem:cantCopyPageHere" : "pageTreeItem:cantMovePageHere"));
       return;
     }
-    // A page moved to the top of private pages is shared with no one.
-    if (!copy && planned.teamspaceId === "" && dragged.teamspaceId && !await confirmMovePrivate(row.pageNames.title(dragged))) {
+    // A page moved to the top of private pages, or under a private page, is shared with no one; one that reaches others,
+    // to a teamspace's top, takes its sharing.
+    const title = row.pageNames.title(dragged);
+    if (!copy && !(planned.teamspaceId === undefined && planned.parentId
+      ? await confirmMoveUnder(context.session, dragged, title, pagesById[planned.parentId])
+      : await confirmPlaceMove(context.session, dragged, title, planned.teamspaceId))) {
       return;
     }
     // Put by hand among the top rows of the private or shared pages, sorted by

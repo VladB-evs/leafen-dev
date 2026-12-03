@@ -17,8 +17,11 @@ func registerEnterpriseDLPRoutes(event *core.ServeEvent) {
 		Bind(apis.BodyLimit(leafen.DLPMaxBodyBytes))
 }
 
+// getDLPPolicy answers the policy to whoever manages it, and to a
+// compliance admin, who reads its rules without changing them: a refusal
+// names a rule, and someone looking into one finds which.
 func getDLPPolicy(event *core.RequestEvent) error {
-	authorization, ok := authorizeDLPManagement(event)
+	authorization, ok := authorizeDLP(event, true)
 	if !ok {
 		return nil
 	}
@@ -30,7 +33,7 @@ func getDLPPolicy(event *core.RequestEvent) error {
 }
 
 func updateDLPPolicy(event *core.RequestEvent) error {
-	authorization, ok := authorizeDLPManagement(event)
+	authorization, ok := authorizeDLP(event, false)
 	if !ok {
 		return nil
 	}
@@ -56,18 +59,27 @@ func updateDLPPolicy(event *core.RequestEvent) error {
 	return event.JSON(http.StatusOK, policy)
 }
 
-func authorizeDLPManagement(event *core.RequestEvent) (leafen.OrganizationAuthorization, bool) {
+// authorizeDLP admits who manages the policy and, to read it, a compliance
+// admin; a member who is neither is told both roles read it.
+func authorizeDLP(event *core.RequestEvent, read bool) (leafen.OrganizationAuthorization, bool) {
 	user, ok := leafen.AuthenticatedUser(event)
 	if !ok {
 		_ = leafen.APIError(event, http.StatusUnauthorized, leafen.ErrorCodeUnauthorized, "Login required.")
 		return leafen.OrganizationAuthorization{}, false
 	}
 	organizationID := strings.TrimSpace(event.Request.PathValue("organizationId"))
-	authorization, err := leafen.AuthorizeOrganization(
-		event.App, user.Id, organizationID, leafen.PermissionOrganizationSecurityAdmin,
-	)
+	authorization, err := leafen.AuthorizeOrganization(event.App, user.Id, organizationID, leafen.PermissionOrganizationSecurityAdmin)
+	if read && leafen.IsPermissionDenied(err) {
+		var compliance error
+		authorization, compliance = leafen.AuthorizeOrganization(event.App, user.Id, organizationID, leafen.PermissionOrganizationAuditLog)
+		if leafen.IsPermissionDenied(compliance) {
+			err = errors.Join(err, compliance)
+		} else {
+			err = compliance
+		}
+	}
 	if leafen.IsPermissionDenied(err) {
-		_ = leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		_ = leafen.OrganizationRefused(event, err)
 		return leafen.OrganizationAuthorization{}, false
 	}
 	if err != nil {
@@ -91,7 +103,7 @@ func dlpManagementError(event *core.RequestEvent, err error, stage string) error
 	if errors.Is(err, leafen.ErrDLPPolicyInvalid) {
 		status, code, message = http.StatusBadRequest, leafen.ErrorCodeDLPPolicyInvalid, "Check the DLP policy."
 	} else if leafen.IsPermissionDenied(err) {
-		status, code, message = http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = leafen.OrganizationRefusal(err)
 	}
 	return leafen.APIErrorWithCause(event, status, code, message, "enterprise_dlp", stage, code, err)
 }

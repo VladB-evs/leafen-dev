@@ -1,0 +1,97 @@
+package app
+
+import (
+	"strings"
+
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// What an organization's audit line says beyond who and when, for an
+// auditor's questions — who read the price envelope before the deadline,
+// when was the form closed, who turned the DLP rule off — to be answered
+// from the log and its CSV: the way a change came in, what a query read, a
+// form's audience before and after.
+
+// auditConnectionMetadata names, on a line written while a change goes
+// through a connection — an agent's (MCP) or a Notion-compatible one's
+// (API) — that way in and the connection, as the read log's lines name
+// theirs ("via", "client"). A line that names its way already keeps it; a
+// change made in the app's own screens names none.
+func auditConnectionMetadata(app core.App, metadata map[string]any) {
+	if _, named := metadata["via"]; named {
+		return
+	}
+	connection := pageHistoryConnectionOf(app)
+	if connection.Name == "" {
+		return
+	}
+	via := contentReadViaAPI
+	if pageHistoryConnectionKind(connection.ID) == "agent" {
+		via = contentReadViaMCP
+	}
+	metadata["via"] = via
+	if _, named := metadata["client"]; !named {
+		metadata["client"] = connection.Name
+	}
+}
+
+// databaseSQLAuditSources names the databases an agent's query read, as the
+// line's name and its sources: their titles now, each by its id too.
+func databaseSQLAuditSources(app core.App, sources []databaseSQLAuthorizedSource) (string, []map[string]string) {
+	named := make([]map[string]string, 0, len(sources))
+	titles := make([]string, 0, len(sources))
+	for _, source := range sources {
+		title := ""
+		// dropped read: names the database on the audit line only; unread, it is named by its id
+		_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]]={:id}`).
+			Bind(dbx.Params{"id": source.ID}).Row(&title)
+		title = strings.TrimSpace(title)
+		named = append(named, map[string]string{"id": source.ID, "pageId": source.PageID, "name": title})
+		if title != "" {
+			titles = append(titles, title)
+		}
+	}
+	return strings.Join(titles, ", "), named
+}
+
+// recordFormAudienceAudit puts a form's audience changed — opened to the
+// workspace or the web, or closed — in the organization's audit log with
+// the audience before and after.
+func recordFormAudienceAudit(
+	txApp core.App, authorization pageAuthorization, principalID, viewID, viewName, from, to string,
+) error {
+	if from == to || authorization.Workspace.Organization.OrganizationID == "" {
+		return nil
+	}
+	if from == "" {
+		from = formAudienceNone
+	}
+	return recordOrganizationAuditEvent(txApp, organizationAuditEvent{
+		OrganizationID: authorization.Workspace.Organization.OrganizationID,
+		WorkspaceID:    authorization.Workspace.WorkspaceID, ActorID: principalID,
+		Action: "database.form.audience_changed", TargetType: "view", TargetID: viewID,
+		Metadata: map[string]any{"name": viewName, "pageId": authorization.Page.Id, "from": from, "to": to},
+	})
+}
+
+// DLPPolicyAuditChanges are the settings a DLP policy save changed, before
+// and after: a switch on or off, the content check's mode, and the number
+// of sensitive terms — never the terms, which the log must not spread.
+func DLPPolicyAuditChanges(current dlpPolicyResponse, next dlpPolicyInput) []map[string]any {
+	changes := []map[string]any{}
+	add := func(setting string, from, to any, changed bool) {
+		if changed {
+			changes = append(changes, map[string]any{"setting": setting, "from": from, "to": to})
+		}
+	}
+	add("enabled", current.Enabled, next.Enabled, current.Enabled != next.Enabled)
+	add("contentScanMode", current.ContentScanMode, next.ContentScanMode, current.ContentScanMode != next.ContentScanMode)
+	add("sensitiveTerms", len(current.SensitiveTerms), len(next.SensitiveTerms),
+		strings.Join(current.SensitiveTerms, "\x00") != strings.Join(next.SensitiveTerms, "\x00"))
+	add("blockPublicSharing", current.BlockPublicSharing, next.BlockPublicSharing, current.BlockPublicSharing != next.BlockPublicSharing)
+	add("blockExternalSharing", current.BlockExternalSharing, next.BlockExternalSharing, current.BlockExternalSharing != next.BlockExternalSharing)
+	add("blockFileDownloads", current.BlockFileDownloads, next.BlockFileDownloads, current.BlockFileDownloads != next.BlockFileDownloads)
+	add("blockExports", current.BlockExports, next.BlockExports, current.BlockExports != next.BlockExports)
+	return changes
+}

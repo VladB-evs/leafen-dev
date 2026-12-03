@@ -11,10 +11,13 @@ import (
 
 // The pages in a workspace's trash that an active legal hold keeps from
 // permanent deletion, for the trashed page's band and the trash's lines to
-// say so before the press instead of a refusal after it. Only the workspace's
-// owners read it, the ones who may delete forever, as only they see
-// 보안 › 데이터 보존's held pages, and of those only the pages they read
-// (owner_listed_pages.go).
+// say so before the press instead of a refusal after it. The workspace's
+// owners read it, the ones who may delete forever, as they see
+// 보안 › 데이터 보존's held pages, and so do the organization's people who
+// manage its legal holds: a compliance admin who can't delete forever was
+// told only "no permission" and couldn't tell the hold kept the page. Of
+// those, only the pages they read (owner_listed_pages.go). Anyone else
+// reading the workspace is answered none: a hold isn't theirs to know of.
 //
 // A line is held when its page or a page under it is covered — the whole
 // organization, the workspace, the page or its owner as custodian — as the
@@ -31,8 +34,16 @@ func readPageTrashLegalHolds(event *core.RequestEvent) error {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
-	if _, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceOwner); err != nil {
+	authorization, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceRead)
+	if err != nil {
 		return pagePermanentDeleteError(event, err, "trash-legal-holds-authorize")
+	}
+	reader, err := trashLegalHoldsReader(event.App, user.Id, authorization)
+	if err != nil {
+		return pagePermanentDeleteError(event, err, "trash-legal-holds-authorize")
+	}
+	if !reader {
+		return event.JSON(http.StatusOK, pageTrashLegalHoldsResponse{PageIDs: []string{}, DatabaseIDs: []string{}})
 	}
 	pageIDs, err := trashedPagesKeptByLegalHold(event.App, workspaceID)
 	if err == nil {
@@ -46,6 +57,25 @@ func readPageTrashLegalHolds(event *core.RequestEvent) error {
 		return pagePermanentDeleteError(event, errors.Join(errPagePermanentDeleteUnavailable, err), "trash-legal-hold-databases")
 	}
 	return event.JSON(http.StatusOK, pageTrashLegalHoldsResponse{PageIDs: pageIDs, DatabaseIDs: databaseIDs})
+}
+
+// trashLegalHoldsReader is whether the person may know which of the
+// workspace's trashed pages a legal hold keeps: its owners and the
+// organization's legal hold managers.
+func trashLegalHoldsReader(app core.App, userID string, authorization workspaceAuthorization) (bool, error) {
+	if authorization.Role == workspaceRoleOwner {
+		return true, nil
+	}
+	organizationID := authorization.Workspace.GetString("organization")
+	if organizationID == "" {
+		return false, nil
+	}
+	if _, err := authorizeOrganization(app, userID, organizationID, permissionOrganizationLegalHolds); isPermissionDenied(err) {
+		return false, nil
+	} else if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 func trashedPagesKeptByLegalHold(app core.App, workspaceID string) ([]string, error) {
@@ -72,18 +102,24 @@ func trashedPagesKeptByLegalHold(app core.App, workspaceID string) ([]string, er
 	} else if active == 0 {
 		return pageIDs, nil
 	}
-	// The pages in the trash with the pages under them, each with the one
+	// The pages in the trash with the pages under them — the database pages
+	// that go with them too (page_permanent_delete_database_pages.go), and a
+	// database page with the one whose trash it went with — each with the one
 	// above it there; then the held ones and every trashed page above them.
 	err := app.DB().NewQuery(`
 		WITH RECURSIVE [[trashed]] ([[id]], [[above]]) AS (
 			SELECT [[page]].[[id]], '' FROM {{leafen_pages}} AS [[page]]
 			WHERE [[page]].[[workspace]] = {:workspaceId} AND [[page]].[[data_source_id]] = '' AND [[page]].[[in_trash]] = 1
 			UNION
-			SELECT [[row_trash]].[[row_id]], '' FROM {{leafen_database_row_trash}} AS [[row_trash]]
+			SELECT [[row_trash]].[[row_id]], CASE WHEN [[row_trash]].[[root_row_id]] != [[row_trash]].[[row_id]]
+				THEN [[row_trash]].[[root_row_id]] ELSE '' END FROM {{leafen_database_row_trash}} AS [[row_trash]]
 			WHERE [[row_trash]].[[workspace_id]] = {:workspaceId} AND [[row_trash]].[[deleting]] = 0
 			UNION
 			SELECT [[child]].[[id]], [[trashed]].[[id]] FROM [[trashed]]
 			JOIN {{leafen_pages}} AS [[child]] ON [[child]].[[parent_id]] = [[trashed]].[[id]]
+			UNION
+			SELECT [[row]].[[id]], [[trashed]].[[id]] FROM [[trashed]]
+			JOIN {{leafen_database_rows}} AS [[row]] ON [[row]].[[page_id]] = [[trashed]].[[id]]
 		),
 		[[kept]] ([[id]], [[above]]) AS (
 			SELECT [[trashed]].[[id]], [[trashed]].[[above]] FROM [[trashed]] WHERE ` + held + `

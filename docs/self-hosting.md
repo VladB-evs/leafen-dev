@@ -48,7 +48,7 @@ The published image is a release build (`LEAFEN_BUILD_TAGS=leafen_release` and
 the release's version): it trusts only the production signing keys, reads the
 update notice and sponsor list from Leafen's list address and lists the
 official app catalog. An image built from the source is a development build
-(version `0.7.1-dev`), which does none of these by itself:
+(version `0.7.2-dev`), which does none of these by itself:
 
 ```sh
 docker build -t leafen:local .
@@ -582,7 +582,9 @@ is reached from outside:
 - Under **Other ways**, **Use my own domain**: an https address your own
   reverse proxy or port forwarding already serves (decrypted there or on this
   server), or a tunnel of your own Cloudflare account (decrypted at
-  Cloudflare) — in Settings → Server → Access from outside. Its **HTTPS** row
+  Cloudflare), whose token goes in the same form or in Settings → Server →
+  Access from outside. The server then checks that it is this Leafen
+  answering at the address, not only that a certificate does. Its **HTTPS** row
   says who takes HTTPS there: **My own proxy** (Leafen takes no port, as an
   address saved before stays), or **Leafen gets the certificate** (see
   [A certificate Leafen gets itself](#a-certificate-leafen-gets-itself)).
@@ -609,7 +611,8 @@ a few seconds, then less often, up to once a minute, and at once when the
 computer's network comes back; a tunnel that only lost its connection keeps
 running and gets it back by itself. Meanwhile Settings → Server → Access from
 outside and an administrator's agent say it is down and why. A check of your
-own domain that found no answer is made again the same way.
+own domain that found no answer, or something other than this server
+answering, is made again the same way.
 
 Change or turn off remote access in Settings → Server → Access from outside.
 The address chosen there is the server's address everywhere: page, share and
@@ -684,7 +687,19 @@ address that still forwards. The old address's push subscription ends with
 it, and the new address offers to turn notifications on again and, where the
 person's passkeys were made for the old address, to make one for the new.
 Requests other than page loads are redirected as before. A quick tunnel's
-address isn't forwarded, so nothing carries over from it.
+address isn't forwarded, so nothing carries over from it by itself; a page
+still open there — or opened there again from the browser's offline copy —
+says the address no longer reaches Leafen and takes the new one in its band.
+Entered there, the page first checks that the address is this same server:
+the server answers a fresh question with the person's own login, which no other
+server can, and only at an address of its own, so nothing — the login least of
+all — goes to an address that merely answers like Leafen. Then the page sends
+what it kept of the person's edits there and opens the same page at the new
+address logged in, with a one-time device code. Either way, how the browser
+shows the app — its theme, contrast, the sidebar's width and fold, a side peek's
+width — goes along in the fragment too, as it does from the band offering a
+server's proper address; what a person keeps in the browser beyond that (recent
+searches and the like) stays at the old address.
 
 When an address you chose changes, everyone on the server is told of the
 new address in their inbox, with what of theirs keeps the old one: bookmarks;
@@ -695,8 +710,10 @@ written at outside services.
 A quick tunnel's new address reaches no one at the old one, so only the
 administrators are told, in their inbox, what it cut off — devices and phones
 logged in at the old address, invitations and page links sent with it, and
-outside agents — and how people come back: send them the new address, and a
-device code from Settings › Server › Users to someone without a password; the
+outside agents — and how people come back: send them the new address, which
+someone with a page still open at the old one enters in its band to go on there
+with their edits and login, and a device code from Settings › Server › Users
+to someone with no such page and no password; the
 people whose agents came through the old address are told to connect them
 again. A fixed address (your own domain or Cloudflare tunnel, or Tailscale)
 stays the same across restarts.
@@ -816,7 +833,10 @@ IPv6, whether its router opens ports by itself). The same ways, by hand:
   [frp](https://github.com/fatedier/frp), or a tunnel service that works where
   you are — and a domain name pointing there, with a certificate Leafen gets
   itself (below) or one from Let's Encrypt on your proxy. Weigh what each
-  costs, what it exposes and how long it lasts.
+  costs, what it exposes and how long it lasts. A port forward is reached only
+  when the router holds the public IP itself, not behind a modem or the
+  carrier's shared IP (how to tell is
+  [below](#a-certificate-leafen-gets-itself)).
 - **Rules**: HTTPS only; never open Leafen's admin pages without login;
   don't turn off security settings.
 - **Last**: make the address the server's own — "Use my own domain" in the
@@ -876,12 +896,24 @@ Choosing it accepts Let's Encrypt's terms of service.
   directory, such as a company's own CA, and `LEAFEN_ACME_ROOTS` a PEM file of
   the roots its own HTTPS is trusted by.
 
+Doing the two steps by hand, check two things. With the domain's DNS at
+Cloudflare, turn that record's proxy off (DNS only): proxied, Let's Encrypt's
+check reaches Cloudflare instead of the server. And compare the WAN IP on the
+router's admin page with the network's public IP: if they differ, a modem or
+another router is in front (double NAT) or the carrier shares one IP among its
+customers (CGNAT), and a port forward on the router alone isn't reached from
+outside — forward on the modem too or put it in bridge mode, and with CGNAT
+use [Tailscale](#tailscale) or your own Cloudflare tunnel.
+
 ## Server settings
 
 After setup, Leafen administrators can configure SMTP email delivery, required
 email verification, Google login, and a discovery-based OIDC provider from the
 Leafen server console. These settings do not require rebuilding the binary or
-container.
+container. Moving the OIDC login to another issuer address (a new tenant or
+host) keeps everyone's account: a person who logs in through the new issuer
+lands in the account the old one opened, as long as the new issuer vouches for
+the same email address.
 
 Keep service credentials out of command history and source files. Back up the
 data directory after changing server settings.
@@ -905,7 +937,8 @@ backup). An email invitation's account takes the address it was sent to,
 already confirmed, and is a member at once. A workspace's or teamspace's
 invite link makes an account with no email, which then asks to join; an
 owner approves it in Requests while the link is on. Accounts made this way
-are limited to ten an hour from one address. Someone who already has an
+are limited to ten an hour from one address, except where the link's maker
+is logged in from (an office behind one address). Someone who already has an
 account here logs in instead and the invitation is theirs.
 
 Workspace members can read the workspace's People list. When member additions
@@ -927,13 +960,18 @@ An organization's login rules come before device registration. Where its
 SAML single sign-on is required, its members log in only through it: a
 device code is refused, when made and when used, with that reason. Its owner
 may instead require a password and 2-step verification in Security → Members
-& guests → Login: the devices its members joined with a code are signed
-out, and codes for them are refused, but for the administrator's one-time link
-of an account whose password nobody knows yet (above). A member without 2-step verification —
-one who never turned it on, or whose administrator turned it off — turns it
-on right after logging in with a password, before the workspace opens: the
-authenticator's code, then recovery codes to keep. Owners and guests are not
-asked, so no owner is locked out.
+& guests → Login: codes for its members are refused, but for the
+administrator's one-time link of an account whose password nobody knows yet
+(above), and turning it on logs no one out. A member's login that hasn't gone
+through both — a device joined with a code, a password's login without 2-step
+verification — opens nothing but those steps until it has, there on the
+device in hand: choosing a password where the account has none, turning on
+2-step verification (the authenticator's code, then recovery codes to keep),
+or, where it's on, confirming the login with the authenticator's code. The
+setting says how many members still have those steps ahead, and the
+organization's member list (Settings → Organization) and the server's user
+list say "2-step verification on" beside each person who has it. Owners and
+guests are not asked, so no owner is locked out.
 
 ### Request log
 
@@ -1119,7 +1157,9 @@ address can be set there.
 ## Reverse proxy
 
 Proxy one public origin to the Leafen listener and preserve the original host,
-scheme, and WebSocket upgrade headers. If the proxy cannot preserve the public
+scheme, and WebSocket upgrade headers, `Sec-WebSocket-Protocol` among them: the
+app's live connections carry their sign-in there rather than in their address,
+which logs keep. If the proxy cannot preserve the public
 origin, set it explicitly for MCP OAuth metadata, view links and the link
 previews of shared pages and sites (their title and cover, read by chat apps
 and search engines without running a browser). Passkeys always require an
@@ -1364,8 +1404,10 @@ same key.
 The restored server takes the replica over and goes on replicating to it. The
 server it replaced, if it comes back, reads that and takes no more changes:
 everyone logged in there sees a band pointing to the new server's address
-(`LEAFEN_PUBLIC_URL`). An administrator can keep it apart as a server of its
-own, with replication off, in the same settings.
+(`LEAFEN_PUBLIC_URL`), and its refusals (`503 LEAFEN_SERVER_MOVED`) name that
+address. Its Notion-compatible API (`/v1`) refuses reads the same way, as what
+it holds is from before the move. An administrator can keep it apart as a
+server of its own, with replication off, in the same settings.
 
 From the command line, into a fresh data root:
 
@@ -1404,8 +1446,12 @@ server of your own.
    Standby server → **Become a standby server**, paste the code. The standby follows the
    replica (the database through Litestream's following restore, the files
    through the replica's list) into `backups/.leafen-standby/` and shows how
-   far it has followed. Its own data is replaced when it takes over; a band
-   says so to everyone logged in there.
+   far it has followed. From then on it takes no changes of its own — logging
+   in, its backup settings and its own **Access from outside** aside: a band
+   says so to everyone logged in there, with the primary to open, and its
+   refusals (`503 LEAFEN_SERVER_STANDBY`) name the primary's address. When it
+   takes over, its own data, accounts and administrators included, is
+   replaced by the primary's.
 
 The two never compare clocks. The primary raises a beat in
 `Leafen backups/replica/lease.json` every 2 seconds, and the standby its own
@@ -1415,7 +1461,11 @@ in `standby.json`:
   the standby takes over (a switch turns this off). It names itself the
   replica's owner, applies the last changes and starts again as the primary
   with the followed data, as a restore does. It then replicates to the same
-  place. Administrators get a mail.
+  place, and its scheduled backups keep the primary's times. Administrators
+  get a mail. Its Standby server page says when and from where it took over,
+  and, for the minute or two a tunnel or Tailscale address takes to connect
+  there, that the public address is connecting again. A standby's own
+  backups wait while it follows, so it shows no suggestion to turn them on.
 - If the primary can't raise its beat for 10 seconds, it stops taking changes
   until it can (everyone sees a band), so a primary cut off from the place
   never goes on writing while the standby takes over. The changes it took in
@@ -1423,7 +1473,11 @@ in `standby.json`:
   over; with no standby, a server keeps working when its place is unreachable.
 - The two also ask each other directly, at the address each has (the
   primary's in the code, the standby's in its beat), signed with a secret only
-  the pair holds. A primary that can't reach the place but hears its standby
+  the pair holds. Each beat also carries the server's other addresses — the one
+  on its network its administrators open it at, and the one it listens at —
+  which the other asks too: an old primary paired again as the standby still
+  names the tunnel address that followed the data to the new primary, and the
+  primary never asks its own address. A primary that can't reach the place but hears its standby
   goes on taking changes, and administrators hear that the replica is behind
   (if the primary then fails too, what it took meanwhile isn't in the replica);
   a standby takes over only when it reads the place, the primary's beat stood
@@ -1624,7 +1678,8 @@ Any restore, from Settings or with the command, and undoing one, gives the
 server's data a new epoch. A device that held copies from before (an open
 tab, the desktop or mobile app, edits made offline) names the old epoch, so
 the server refuses its writes and live edits instead of letting them carry
-the replaced history back in. The device says the server was restored, counts
+the replaced history back in; its reads still go through, so it still shows
+its pages and opens invite links. The device says the server was restored, counts
 the changes it never sent, and lets its copies go and takes the restored
 content once its person agrees; until then the copies stay on the device.
 
@@ -1675,33 +1730,65 @@ an empty workspace there:
    General → Move to another server → Move a workspace here → **Create a
    code**. The code lasts an hour and opens that workspace only.
 2. On the old server, the workspace's owner: **Move this workspace**, paste
-   the code, **Check the code**. Each person in the workspace is offered the
-   account on the new server with the same email; pair the rest or leave them
-   unpaired, then **Move the workspace**.
+   the code, **Check the code**. Each person in the workspace — its guests
+   too, the people its pages are shared with who aren't members — is offered
+   the account on the new server with the same email; pair the rest or leave
+   them unpaired, then **Move the workspace**.
 
 The old server checks that the new one answers and is of the same version or
-newer, then makes a [bundle](bundle.md) of the workspace with its files and
-sends it, then the edit history of the pages in it, then the people and their
+newer, then makes a [bundle](bundle.md) of the workspace with its files — the
+pages its owner opens, and the private pages of each person paired, which go
+to that person's account there — and sends it, then the edit history of the pages in it, then who could open
+what (each share, place role and access rule a line of a file, however many there are), then the people and their
 pairs, to `/api/leafen/v1/workspace-move/in/<id>/`, which only the code's
-secret opens. The new server checks the bundle's SHA-256 and imports it as
+secret opens. A move the new server refuses at the last of these as too large says so on the old server, and the workspace
+stays where it was. The new server checks the bundle's SHA-256 and imports it as
 Settings → Import does, except that pages, databases, files and comments keep
-the IDs they had: mentions, person values, comments and who made each page
-follow the pairs. A server that already has the workspace's pages
+the IDs they had: mentions, person values, comments, and who made and last
+changed each page and database page follow the pairs, with a database page's
+times. A server that already has the workspace's pages
 (it was moved or imported there before) refuses it before writing anything.
 Once the pages are in, their history goes in place of what the import wrote:
 the same versions, at the same times, by the same people — paired, or by name
 — each version still opens and restores, and edits on the new server carry on
 from the last one. Files only the history names — a picture deleted since, a
 file replaced — come after it with the IDs they had, so an old version shows
-them and restoring it brings them back. Paired people join the workspace as members. Someone not
+them and restoring it brings them back. Paired people join the workspace as members, in
+the teamspaces they were in, with the pages' shares to them; the new workspace's owner
+stays in a teamspace only as the person paired with them was, while a paired owner keeps
+it. The workspace's groups come too, with their paired people, shared with the same pages
+and in the same teamspaces, and so do its default teamspaces, whether only its owners make
+teamspaces, and which paired members are restricted. A paired owner of the workspace, the
+one it names or another, owns it there too. A paired guest stays a guest there, with the
+pages shared with them; a guest left unpaired keeps those pages by email — the page's
+sharing there shows the address, and the account that proves it comes in as a guest with
+them, at once if one already has where the organization takes guests and outside
+addresses. Nobody sees more there than they did
+on the old server: a teamspace page's roles for its owners, members and everyone
+else, a private page's owner's own role, a page's sharing kept apart from its parent's,
+and a database property's access with its exceptions for paired people and groups go with the
+pages, before anyone opens them. Someone not
 paired comes in by name and email, to pair under Settings → People → Imported
-people once they have an account there. Both sides then show what they counted — pages, files and
-comments.
+people once they have an account there; their comments open with their name,
+and their reactions, and the pages they made or last changed, show it. Pairing
+them there later makes all of it theirs, as pairing them at the move would
+have: their comments (which keep the line naming them), their reactions, the
+pages they made or last changed, and their versions in the pages' history.
+Moved again before they are paired, they go with the workspace as they are —
+so do the Notion people a migration kept by name — and read by name on the
+next server too, to pair there.
+Both sides then show what they counted — pages, files and comments.
 
 From the start of the move the workspace takes no changes on the old server,
 live edits included: open pages turn reading only and say why, and a band over
-the workspace points to the new server once it has moved. Pages only other
-members can read stay there with it; deleting it is the owner's to do. If the move stops, the workspace takes changes again. If
+the workspace points to the new server once it has moved. The bundle that
+carries other people's private pages goes only from server to server: the
+owner can't download it, as they don't open those pages. The private pages of
+someone left unpaired stay on the old server with the workspace, where they
+still open them: **Check the code** names each person whose private pages the
+owner doesn't open and how many each has, saying whose go and whose stay as
+people are paired, before the move starts.
+Deleting the old workspace is the owner's to do. If the move stops, the workspace takes changes again. If
 the new server's import fails or is cancelled, what the move made there goes
 too, and the same empty workspace takes the next code. An
 owner's agent follows a move with `leafen_workspace_move`; the code is always
@@ -1815,6 +1902,13 @@ A file that fails any check is thrown away. A checked version waits until the
 app next starts, or until the person presses **Restart now** on the band at
 the top of the window. A security release says so more plainly.
 
+On the app's own server, a security release that server's daily check found
+is said by the app's band, not the server's, as updating the app is what
+updates that server: before the app has fetched it, **Download now** fetches it
+and the band then offers **Restart now**; with updating turned off, **Open
+update settings** opens the switch. A server the app runs, seen in a browser
+elsewhere, asks its administrators to update the Leafen app on that computer.
+
 The switch keeps the data safe:
 
 1. The app ends as it does when closed, so its server stops cleanly.
@@ -1838,8 +1932,11 @@ Windows updates only through the Microsoft Store, which updates its app.
 Leafen has no Windows code signing certificate, so the Windows zip installs
 nothing by itself: when the list names a newer version, the band at the top
 of the window says so (a security release more plainly) with **Open download
-page**, which opens its release page, and **Check for Updates…** in the app
-menu says the same. The person quits the app and unzips the new zip in place
+page**, which opens its release page (first checking the list, when its own
+server found a security release before the app did), and **Check for
+Updates…** in the app menu says the same. The Microsoft Store's app says a
+security release its own server found with **Open Microsoft Store**, which
+opens its page in the store: the store updates it once it has that version. The person quits the app and unzips the new zip in place
 of the old folder; the data stays in `%APPDATA%\Leafen`. The zip shows no
 update switch; `LEAFEN_DESKTOP_AUTO_UPDATE=off` turns the notice off.
 
@@ -1895,8 +1992,9 @@ outside**: the built-in Tailscale, a tunnel or the server's own address).
 There it answers as any server does:
 
 - **This computer's browser.** Settings → Account → **Open in a browser**
-  opens the server in the browser here, at its address on this computer,
-  logged in to the account as a new device by a one-time device code.
+  opens the server in the browser here, at its address on this computer and
+  at the page the app shows, logged in to the account as a new device by a
+  one-time device code (a browser already logged in to it just goes there).
 - **A phone or another computer.** The workspace menu's **Add a device** (also in
   Settings → Account) shows
   a QR code of the outside address with a one-time code, which the phone's

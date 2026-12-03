@@ -57,6 +57,7 @@ import { databaseStandingNow, noteDatabaseTurned } from "./databaseTurnStanding"
 import { isPageBlock } from "./pageBlock";
 import { keepTextTurnedIntoPages, turnedPageTitles } from "./turnedPageOperations";
 import { localGraphChanges } from "./localGraphChanges";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 const textBlockTypes = new Set<string>(graphTextBlockTypes);
 
@@ -252,8 +253,8 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
       if (!(await sync.flush())) { await refresh(); return; }
       if (openPageId && database && input.session) {
         const started = await startFullPageDatabase(input.session, openPageId, database.title, [], database.view, input.signal)
-          .catch(() => {
-            input.moveContext?.onStatus?.(i18next.t("syncStatusBadge:status.databaseStartFailed"), "error");
+          .catch((error: unknown) => {
+            input.moveContext?.onStatus?.(heldRefusalReason(error) || i18next.t("syncStatusBadge:status.databaseStartFailed"), "error");
             return null;
           });
         // Its page opens with Notion's "새 데이터베이스" panel, this once
@@ -388,8 +389,8 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
         standing = databaseStandingNow(standing);
         const now = (store?.get() ?? current).blocks.find((candidate) => candidate.id === standing);
         const back = (now ? now.type !== "inline_database" : way === "page") ? "inline" : "page";
-        try { standing = await go(back, standing, true); way = back; return true; } catch {
-          status?.(blockItemText("database.turnFailed"), "error");
+        try { standing = await go(back, standing, true); way = back; return true; } catch (error) {
+          status?.(heldRefusalReason(error) || blockItemText("database.turnFailed"), "error");
           return false;
         }
       });

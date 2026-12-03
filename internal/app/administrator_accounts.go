@@ -180,8 +180,8 @@ func resetAdministratorManagedAccountPassword(event *core.RequestEvent) error {
 			replayed = true
 			return nil
 		}
-		if state.Revision != input.ExpectedRevision || state.Status == administratorAccountStatusDeleting || state.Status == administratorAccountStatusDeleted {
-			return errAdministratorAccountRevision
+		if refused := administratorAccountRevisionRefusal(state, input.ExpectedRevision); refused != nil {
+			return refused
 		}
 		hashed.set(current)
 		if saveErr := txApp.Save(current); saveErr != nil {
@@ -264,6 +264,10 @@ func resetAdministratorManagedAccountPassword(event *core.RequestEvent) error {
 		return administratorAccountMutationError(event, err, "password-reset-read")
 	}
 	answer := administratorAccountMutation{Account: managed, Replayed: replayed}
+	if replayed {
+		// The same request sent again changed nothing more.
+		administratorRequestChangedNothing(event)
+	}
 	if !replayed && target != nil {
 		administratorAccountLink(event, target, administrator, true, &answer)
 	}

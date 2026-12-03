@@ -24,7 +24,7 @@ import { useLocalFirstContentGraph } from "./useLocalFirstContentGraph";
 import { readAfterTrashMoves, useTrashMoveAccess } from "./useTrashMoveAccess";
 import { usePageDatabaseAdapters } from "./usePageDatabaseAdapters";
 import { usePropertyConversionNotice } from "./usePropertyConversionNotice";
-import { useLockRefusedKeptNotice, useRefusedEditsNotice } from "./refusedEditsNotice";
+import { useDLPHeldEditsNotice, useLockRefusedKeptNotice, useRefusedEditsNotice } from "./refusedEditsNotice";
 import { useDatabaseDateCommandHistory } from "./useDatabaseDateCommandHistory";
 import { request } from "@/apiTransport";
 import { pageBusyCopyingDatabases, pageBusyNoticeKey, pageHeldByOwnOperation, sayWhenHeldLong, setPageBusy, usePageBusy } from "@/lib/pageBusy";
@@ -265,8 +265,8 @@ export function usePageBodyEditing(input: {
   // A page moved to or out of the trash is read again once the move landed (useTrashMoveAccess.ts).
   const restoredReading = useTrashMoveAccess({ pageId, trashed: page?.inTrash === true, readPageId, reread });
   const onRefusedEdits = useRefusedEditsNotice(readGraph);
-  // The DLP policy's refusal says so; what was written is offered to copy alike.
-  const onDLPRefusedEdits = useRefusedEditsNotice(readGraph, "syncStatusBadge:dlpRefusedEdits");
+  // The DLP policy's refusal says so while what was written stays unsent; the page is offered to copy alike.
+  const onDLPRefusedEdits = useDLPHeldEditsNotice(readGraph);
   const busy = usePageBusy(pageId);
   // Its own databases being copied into it after the rest of its body, for a
   // copy asked for here or as its read says: its body shows as being filled

@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Ufupishaji hufikia kikomo cha sehemu 12 za desimali, kwa hivyo {{precision}} haiwezi kutumika.",
     "toNumberList": "Orodha haiwezi kuingizwa kwenye toNumber(); tumia first() au at() kwa kipengee kimoja, au map() kwa kila kimoja.",
     "durationUnit": "“{{unit}}” si kipimo cha muda kinachotambulika na {{name}}().",
+    "workdayCalendar": "“{{calendar}}” si kalenda ambayo {{name}}() inaijua. Leafen ina: {{calendars}}.",
     "numberFormat": "Umbizo la nambari “{{format}}” si sahihi.",
     "unsafePattern": "Misemo ya kawaida haiwezi kurudia kikundi ambacho tayari kinarudia, kama vile (a+)+.",
     "libraryCall": "{{name}}() haikuweza kuendeshwa."
@@ -183,8 +184,8 @@
     "now": "Tarehe na saa ya sasa hivi.",
     "today": "Tarehe ya leo, bila saa.",
     "parseDate": "Husoma tarehe iliyoandikwa kwa muundo wa ISO 8601, kama vile 2022-01-01.",
-    "nextWorkday": "Tarehe kama ni siku ya kazi, la sivyo inayofuata: hakuna siku ya wikendi au sikukuu ya umma (ya Korea, au msimbo wa kalenda).",
-    "addWorkdays": "Tarehe iliyosogezwa kwa idadi ya siku za kazi, ikiruka wikendi na sikukuu za umma (za Korea, au msimbo wa kalenda).",
+    "nextWorkday": "Tarehe ikiwa ni siku ya kazi, vinginevyo inayofuata, ikipita mwisho wa wiki na sikukuu za umma za kalenda iliyotajwa (“KR”, ya Korea Kusini, kalenda pekee ambayo Leafen inayo hadi sasa). Bila kalenda, hutumia ya nafasi ya kazi: ya Korea Kusini wakati mmiliki wake yuko katika ukanda wa saa wa Seoul, vinginevyo mwisho wa wiki pekee.",
+    "addWorkdays": "Tarehe iliyosogezwa kwa idadi ya siku za kazi, ikipita mwisho wa wiki na sikukuu za umma za kalenda iliyotajwa (“KR”, ya Korea Kusini, kalenda pekee ambayo Leafen inayo hadi sasa). Bila kalenda, hutumia ya nafasi ya kazi: ya Korea Kusini wakati mmiliki wake yuko katika ukanda wa saa wa Seoul, vinginevyo mwisho wa wiki pekee.",
     "formatDate": "Huandika tarehe kama maandishi kwa muundo uliotolewa, na kwa eneo la saa lingine ikiwa limeainishwa. Katika muundo, “YYYY” ni mwaka, “MM” mwezi, “DD” siku, “HH” saa na “mm” dakika.",
     "dateAdd": "Tarehe iliyoongezwa vitengo num. unit ni mojawapo ya “years”, “quarters”, “months”, “weeks”, “days”, “hours” na “minutes”.",
     "dateSubtract": "Tarehe iliyopunguzwa vitengo num. unit ni mojawapo ya “years”, “quarters”, “months”, “weeks”, “days”, “hours” na “minutes”.",

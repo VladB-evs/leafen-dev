@@ -26,6 +26,14 @@
   "exported": "Izvoz je preuzet",
   "printing": "Otvoren je prozor za ispis",
   "failed": "Nije moguće izvesti ovu stranicu. Pokušajte ponovno.",
+  "failure": {
+    "changed": "Ova se stranica ili neka datoteka u njoj promijenila tijekom izvoza. Pokušajte ponovno.",
+    "storage": "Poslužitelj nije mogao pročitati datoteku ove stranice pa ona nije izvezena. Obavijestite administratora poslužitelja.",
+    "busy": "Poslužitelj je bio zauzet drugim poslom pa stranica nije izvezena. Pokušajte ponovno za koji trenutak.",
+    "permission": "Nemate pristup izvozu ove stranice ni stranice unutar nje.",
+    "save": "Datoteka je stvorena, ali ju ovaj preglednik nije mogao spremiti. Provjerite slobodan prostor i pokušajte ponovno.",
+    "reference": "Referenca pogreške: {{reference}}"
+  },
   "linkOutside": "Povezana baza podataka ili relacija na ovoj stranici upućuje na bazu podataka izvan nje, pa se ova stranica ne može zasebno izvesti kao Leafen arhiva. Upotrijebite izvoz arhive radnog prostora da biste je izvezli zajedno s izvorom.",
   "turnedOff": "Izvoz je isključen u vašoj organizaciji ili timskom prostoru ove stranice. Ako vam je izvoz potreban, obratite se administratoru radnog prostora.",
   "includeDatabases": "Prikazi baze podataka",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Izvoz je moguć kad se ponovno povežete na poslužitelj."
 }

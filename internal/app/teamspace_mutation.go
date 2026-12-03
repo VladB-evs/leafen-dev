@@ -60,47 +60,11 @@ func executeTeamspaceMutation(
 		if err != nil {
 			return err
 		}
-		response.WorkspaceID, response.RequestID, response.Action = workspaceID, input.RequestID, input.Action
-		response.PermissionCursor, err = advanceWorkspacePermissionCursor(txApp, workspaceID, now)
-		if err != nil {
-			return err
-		}
-		turn.ReceiptID = security.RandomString(15)
-		response.PublicationPending = true
-		encoded, err := json.Marshal(response)
-		if err != nil {
-			return err
-		}
-		if err = insertOrganizationAuditEvent(txApp, organizationAuditEvent{
-			ID: turn.ReceiptID, OrganizationID: authority.Workspace.Organization.OrganizationID,
-			WorkspaceID: workspaceID, ActorID: actorID, Action: "teamspace." + input.Action,
-			TargetType: "teamspace", TargetID: response.TeamspaceID,
-			Metadata: teamspaceMutationAuditMetadata(input, response), OccurredAt: now,
-		}); err != nil {
-			return err
-		}
-		if _, err = txApp.DB().NewQuery(`
-			INSERT INTO {{leafen_teamspace_mutation_receipts}}
-				([[id]],[[workspace_id]],[[actor_id]],[[request_id]],[[request_hash]],[[response_json]],[[created_at]])
-			VALUES ({:id},{:workspaceId},{:actorId},{:requestId},{:requestHash},{:response},{:now})
-		`).Bind(dbx.Params{
-			"id": turn.ReceiptID, "workspaceId": workspaceID, "actorId": actorID,
-			"requestId": input.RequestID, "requestHash": requestHash, "response": string(encoded), "now": now,
-		}).Execute(); err != nil {
-			return err
-		}
-		if _, err = txApp.DB().NewQuery(`
-			INSERT INTO {{leafen_teamspace_publication_jobs}}
-				([[id]],[[workspace_id]],[[teamspace_id]],[[receipt_id]],[[status]],[[attempts]],[[created_at]],[[updated_at]])
-			VALUES ({:id},{:workspaceId},{:teamspaceId},{:receiptId},'pending',0,{:now},{:now})
-		`).Bind(dbx.Params{
-			"id": security.RandomString(15), "workspaceId": workspaceID,
-			"teamspaceId": response.TeamspaceID, "receiptId": turn.ReceiptID, "now": now,
-		}).Execute(); err != nil {
-			return err
-		}
-		turn.Response, turn.Created = response, true
-		return nil
+		response.Action = input.Action
+		turn.ReceiptID, err = keepTeamspaceMutationTurn(txApp, authority, input.RequestID, requestHash, &response,
+			teamspaceMutationAuditMetadata(input, response), now)
+		turn.Response, turn.Created = response, err == nil
+		return err
 	})
 	if err != nil {
 		return teamspaceMutationResponse{}, false, err
@@ -108,6 +72,57 @@ func executeTeamspaceMutation(
 	settled, _ := settleTeamspacePublication(ctx, app, roomInvalidator, turn.ReceiptID)
 	turn.Response.PublicationPending = !settled
 	return turn.Response, turn.Created, nil
+}
+
+// keepTeamspaceMutationTurn keeps a teamspace change made in the transaction
+// as every way of making one keeps it — a teamspace's own change and a page
+// turned into one (teamspace_page_conversion.go): the workspace's permission
+// cursor moved on, the audit log's line, the receipt that answers the same
+// request again, and the job that tells the workspace's screens. It gives
+// the receipt's ID; the response's action is the caller's.
+func keepTeamspaceMutationTurn(
+	txApp core.App, authority teamspaceAuthority, requestID, requestHash string,
+	response *teamspaceMutationResponse, metadata map[string]any, now int64,
+) (string, error) {
+	workspaceID, actorID := authority.Workspace.WorkspaceID, authority.Workspace.PrincipalID
+	response.WorkspaceID, response.RequestID = workspaceID, requestID
+	var err error
+	response.PermissionCursor, err = advanceWorkspacePermissionCursor(txApp, workspaceID, now)
+	if err != nil {
+		return "", err
+	}
+	receiptID := security.RandomString(15)
+	response.PublicationPending = true
+	encoded, err := json.Marshal(response)
+	if err != nil {
+		return "", err
+	}
+	if err = insertOrganizationAuditEvent(txApp, organizationAuditEvent{
+		ID: receiptID, OrganizationID: authority.Workspace.Organization.OrganizationID,
+		WorkspaceID: workspaceID, ActorID: actorID, Action: "teamspace." + response.Action,
+		TargetType: "teamspace", TargetID: response.TeamspaceID, Metadata: metadata, OccurredAt: now,
+	}); err != nil {
+		return "", err
+	}
+	if _, err = txApp.DB().NewQuery(`
+		INSERT INTO {{leafen_teamspace_mutation_receipts}}
+			([[id]],[[workspace_id]],[[actor_id]],[[request_id]],[[request_hash]],[[response_json]],[[created_at]])
+		VALUES ({:id},{:workspaceId},{:actorId},{:requestId},{:requestHash},{:response},{:now})
+	`).Bind(dbx.Params{
+		"id": receiptID, "workspaceId": workspaceID, "actorId": actorID,
+		"requestId": requestID, "requestHash": requestHash, "response": string(encoded), "now": now,
+	}).Execute(); err != nil {
+		return "", err
+	}
+	_, err = txApp.DB().NewQuery(`
+		INSERT INTO {{leafen_teamspace_publication_jobs}}
+			([[id]],[[workspace_id]],[[teamspace_id]],[[receipt_id]],[[status]],[[attempts]],[[created_at]],[[updated_at]])
+		VALUES ({:id},{:workspaceId},{:teamspaceId},{:receiptId},'pending',0,{:now},{:now})
+	`).Bind(dbx.Params{
+		"id": security.RandomString(15), "workspaceId": workspaceID,
+		"teamspaceId": response.TeamspaceID, "receiptId": receiptID, "now": now,
+	}).Execute()
+	return receiptID, err
 }
 
 func loadTeamspaceReceipt(app core.App, actorID, requestID string) (storedTeamspaceReceipt, error) {

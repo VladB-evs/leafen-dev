@@ -25,7 +25,7 @@ import { AppEmbedBlock } from "./AppEmbedBlock";
 import { HtmlEmbedEmpty, HtmlEmbedFrame } from "./HtmlEmbedBlock";
 import { normalizedFileContentType } from "@/lib/fileSecurity";
 import { sandboxedHtmlContentType } from "@/fileSecurityPolicy.generated";
-import { ManagedFileBlock } from "./ManagedFileBlock";
+import { fileActionsInMenu, ManagedFileBlock } from "./ManagedFileBlock";
 import { fileKindIcon, fileRowKindOf } from "./fileKindIcon";
 import { useBlockDocumentApp } from "./useBlockDocumentApp";
 import { emptyText, MediaUploadForm, missingFileRow, UploadingMedia } from "./MediaUploadForm";
@@ -51,6 +51,7 @@ import { useCaptionUnder } from "./mediaCaptionPlace";
 import { useBlockFileActions } from "./useBlockFileActions";
 import { BlockEmptyRow } from "./BlockEmptyPopover";
 import { BlockImagePreview } from "./BlockImagePreview";
+import { pressShowsPicture } from "./pictureViewPress";
 import { BookmarkBlock, LinkPreviewBlock } from "./BookmarkBlock";
 export { safeMediaUrl, useMediaBlockUrl } from "./mediaBlockUrl";
 
@@ -124,10 +125,10 @@ export function ImageBlock({ adapter, block, nested = false }: { adapter: Native
   // size before the first paint.
   const [loadedUrl, setLoadedUrl] = useState("");
   const [altOpen, setAltOpen] = useState(false);
-  // Where the page can't be edited, a single press on the picture shows it full screen, as Notion's
-  // (seen 2026-11-15 on a locked page, at its middle and its edge; the caption opens nothing). Where it
-  // can, the press chooses the block (seen the same day, twice).
-  const [readerPreview, setReaderPreview] = useState(false);
+  // A single press on the picture shows it full screen where the page can't be edited, and a phone's tap
+  // where it can (pressShowsPicture; the caption opens nothing, seen 2026-11-15 on a locked page). Elsewhere
+  // where it can be edited, the press chooses the block (seen the same day, twice).
+  const [pictureShown, setPictureShown] = useState(false);
   const altBadgeRef = useRef<HTMLButtonElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   useLayoutEffect(() => {
@@ -172,8 +173,8 @@ export function ImageBlock({ adapter, block, nested = false }: { adapter: Native
   const alt = String(block.content.altText ?? block.content.alt ?? "");
   const link = typeof block.content.imageLink === "string" ? safeMediaUrl(block.content.imageLink) : "";
   const places = imageAlignPlaces({ sized: imageWidth, ownSize, shown: naturalShown, column: figureRef.current?.clientWidth ?? 0 });
-  const image = url && previewWidth ? <img ref={imageRef} src={url} alt={alt} onError={failure.fail}
-    onClick={adapter.readOnly && !link ? () => setReaderPreview(true) : undefined}
+  const image = url && previewWidth ? <img ref={imageRef} src={url} alt={alt} onError={failure.fail} data-picture-view={link ? undefined : ""}
+    onClick={link ? undefined : () => { if (pressShowsPicture(Boolean(adapter.readOnly))) setPictureShown(true); }}
     onLoad={(event) => { setNaturalWidth(event.currentTarget.naturalWidth); setLoadedUrl(url); keepPixelSize(event.currentTarget); }}
     style={!imageWidth && naturalShown ? { width: naturalShown } : undefined} /> : null;
   return <figure ref={figureRef} className={styles.imageBlock} data-sized={imageWidth ? "true" : undefined} data-align={imageAlign}
@@ -196,12 +197,12 @@ export function ImageBlock({ adapter, block, nested = false }: { adapter: Native
           if (live) adapter.updateBlock(live, { altText: text.trim() || undefined });
         }} /> : null}
       {image && !failure.failed ? <CoverCredit cover={url} /> : null}
-      {readerPreview && url && adapter.readOnly ? <BlockImagePreview adapter={adapter} block={block} opener={() => figureRef.current} url={url}
-        onClose={() => setReaderPreview(false)} /> : null}
-      {url && !adapter.readOnly ? <>
-        {/* Its side pills size it, its block's px kept once the drag ends (BlockCornerHandles, keptBlockWidth);
-            a picture that couldn't be loaded has none, its tools alone, as Notion's (seen 2026-11-14 and 2026-11-15). */}
-        {failure.failed ? null : <BlockCornerHandles kind="image" figureRef={figureRef} boxRef={frameRef} grips="sides"
+      {pictureShown && url ? <BlockImagePreview adapter={adapter} block={block} opener={() => figureRef.current} url={url}
+        onClose={() => setPictureShown(false)} /> : null}
+      {url && (!adapter.readOnly || adapter.session) ? <>
+        {/* Its side pills size it, its block's px kept once the drag ends (BlockCornerHandles, keptBlockWidth); a picture
+            that couldn't be loaded or a reader's has none, its tools alone, as Notion's (seen 2026-11-14, 2026-11-15, 2026-12-03). */}
+        {failure.failed || adapter.readOnly ? null : <BlockCornerHandles kind="image" figureRef={figureRef} boxRef={frameRef} grips="sides"
           onSize={(size) => setDraggedWidth(size.width)} onEnd={(size) => {
             setDraggedWidth(null);
             const patch = keptWidthPatch(size, block.content); if (patch) adapter.updateBlock(block, patch);
@@ -376,9 +377,9 @@ export function MediaBlock({ adapter, block, nested = false }: { adapter: Native
         {playbackError === "format" ? audioFormatFailure(mediaExtension(url, block.content.name), true)
           : blockItemText("media.audioPlaybackFailed")}</div> : null}
       {video ? <PictureHandlePlace align={align} /> : null}
-      {/* Audio has no tools over its player, whose sound and menu they would cover, as Notion's (seen 2026-11-05). */}
+      {/* Audio has no tools over its player, whose sound and menu they would cover, as Notion's (seen 2026-11-05), nor a reader's open button where its menu has the original (fileActionsInMenu). */}
       {/* A streaming site's player across the column has no fit to set, as a service's own embed; an uploaded video keeps it (Notion's, seen 2026-11-06). */}
-      {video && !adapter.readOnly ? <ImageBlockTools adapter={adapter} block={block} align={align} mode="video"
+      {video && (!adapter.readOnly || adapter.session) ? <ImageBlockTools adapter={adapter} block={block} align={align} mode="video"
         canAlign={!streamed || (width !== undefined && width < 100)} /> : null}
       {/* Notion's side pills on a video (seen 2026-11-01): its width alone, the picture keeping its shape. */}
       {video && !adapter.readOnly ? <BlockCornerHandles kind="video" figureRef={playerFigureRef} boxRef={frameRef} grips="sides"
@@ -386,7 +387,7 @@ export function MediaBlock({ adapter, block, nested = false }: { adapter: Native
           setDraggedWidth(null);
           const patch = keptWidthPatch(size, block.content); if (patch) adapter.updateBlock(block, patch);
         }} /> : null}
-      {adapter.readOnly ? <div className={styles.mediaActions} data-reader-file-actions><button type="button"
+      {adapter.readOnly && !(video && adapter.session) && !fileActionsInMenu(adapter.readOnly, adapter.session) ? <div className={styles.mediaActions} data-reader-file-actions><button type="button"
         aria-label={blockItemText(video ? "media.openVideo" : "media.openAudio")} onClick={fileActions.open}>{blockItemText("common.open")}</button></div> : null}
       {fileActions.error ? <span role="alert">{blockItemText(fileActions.blocked ? "file.downloadBlocked" : "file.loadFailed")}</span> : null}
     </div>
@@ -438,7 +439,7 @@ function FileBlock({ adapter, block }: { adapter: NativeEditorGraphAdapter; bloc
     const LinkedKindIcon = fileKindIcon(linkedKind, FileText);
     return <figure className={styles.fileBlock} contentEditable={false} data-file-source="external">
       <div className={styles.fileCard}>
-        {/* Its icon and name alone, as Notion's (seen 2026-11-05); its mark by its kind, as an uploaded one's. */}
+        {/* Its icon and name alone, as Notion's (seen 2026-11-05), a reader's too where its menu holds them (fileActionsInMenu); its mark by its kind, as an uploaded one's. */}
         <span className={styles.fileIcon} data-kind={linkedKind ?? undefined}><LinkedKindIcon size="wide" aria-hidden="true" /></span>
         <span className={styles.fileInfo}>
           {url ? <a className={styles.fileName} href={url} target="_blank" rel="noopener noreferrer" data-file-row-link>{name}</a>
@@ -448,9 +449,9 @@ function FileBlock({ adapter, block }: { adapter: NativeEditorGraphAdapter; bloc
           {!adapter.readOnly ? <button type="button" aria-label={blockItemText("file.replaceNamed", { fileName: name })} data-editor-file-action
             onClick={event => requestEditorBlockCommand(block.id, "mediaReplace", undefined, event.currentTarget)}>{blockItemText("common.replace")}</button> : null}
           {url ? <><a href={url} target="_blank" rel="noreferrer" aria-label={blockItemText("file.openNamed", { fileName: name })}
-            data-editor-file-action={adapter.readOnly ? undefined : "true"}>{blockItemText("common.open")}</a>
+            data-editor-file-action={fileActionsInMenu(adapter.readOnly, adapter.session) ? "true" : undefined}>{blockItemText("common.open")}</a>
           <a href={url} download aria-label={blockItemText("file.downloadNamed", { fileName: name })}
-            data-editor-file-action={adapter.readOnly ? undefined : "true"}>{blockItemText("common.download")}</a></> : null}
+            data-editor-file-action={fileActionsInMenu(adapter.readOnly, adapter.session) ? "true" : undefined}>{blockItemText("common.download")}</a></> : null}
         </span>
       </div>
     </figure>;

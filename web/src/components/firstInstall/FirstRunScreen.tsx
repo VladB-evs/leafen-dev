@@ -10,9 +10,10 @@ import { pageMarkSource } from "@/lib/pageMark";
  * screen's panel — the mark and "Leafen" over the
  * step — on a layer of its own over the whole window (FirstRunLayer), wide as
  * the server step where its content is, with no close; the step's own
- * "나중에" passes it. It names the window and its tab after its title.
+ * "나중에" passes it, and Escape as well where the step gives it (`onLater`).
+ * It names the window and its tab after its title.
  */
-export function FirstRunScreen({ step, name, view = step, wide = true, children }: {
+export function FirstRunScreen({ step, name, view = step, wide = true, onLater, children }: {
   /** The step, as data-first-run-screen. */
   step: string;
   /** Its title, which names the window and its tab while it shows. */
@@ -20,11 +21,13 @@ export function FirstRunScreen({ step, name, view = step, wide = true, children 
   /** What the step shows now, where it has more than one view: a new one takes the focus in. */
   view?: string;
   wide?: boolean;
+  /** The step's way past it — "나중에", or going on once it is done — which Escape takes too. */
+  onLater?: () => void;
   children?: ReactNode;
 }) {
   useLayoutEffect(() => coverDocumentChrome(name), [name]);
   return (
-    <FirstRunLayer view={view} data={{ "data-first-run-screen": step }}>
+    <FirstRunLayer view={view} data={{ "data-first-run-screen": step }} onEscape={onLater}>
       <main className={auth.screen}>
         <section className={`${auth.panel} ${wide ? css.wide : ""}`}>
           <div className={auth.brand}>

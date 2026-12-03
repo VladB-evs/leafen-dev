@@ -105,6 +105,7 @@
     "appMenu": "Nabídka aplikace",
     "inbox": "Doručená pošta",
     "compose": "Nový",
+    "newPage": "Nová stránka",
     "untitledGroup": "Skupina bez názvu",
     "groupHead_one": "{{name}}, {{count}} karta",
     "groupHead_few": "{{name}}, {{count}} karty",

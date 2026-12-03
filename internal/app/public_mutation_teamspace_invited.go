@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"strconv"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -34,25 +35,67 @@ func populatePublicMutationTeamspaceInvited(
 	if _, held, err := pageTeamspaceRoles(app, state.WorkspaceID, teamspace.ID, state.PageID); err != nil || held {
 		return err
 	}
-	people, err := loadTeamspaceRolePeople(ctx, app, state.WorkspaceID, teamspace.ID, publicMutationInheritedPeopleWindow)
+	people, err := loadTeamspaceRolePeople(ctx, app, state.WorkspaceID, teamspace.ID,
+		teamspaceRolePeopleRead{Limit: publicMutationInheritedPeopleWindow})
 	if err != nil || len(people) == 0 {
 		return err
 	}
+	// Its count and role are all of them's; its first window is named, and the
+	// rest read on from it as the group opens (readInheritedSharePeople).
 	group := publicMutationInheritedGroup{
 		PageID: teamspace.ID, PageTitle: teamspace.Name, Count: people[0].Total, Teamspace: true,
-		People: []publicMutationInheritedPerson{},
+		Role: publicMutationRoleFor(pageAccessRole(people[0].TopRank)), People: teamspaceRolePeopleShown(people),
 	}
-	top := 0
+	state.InheritedGroups = append(state.InheritedGroups, group)
+	return nil
+}
+
+// teamspaceRolePeopleShown names members with roles of their own as a share
+// window's group names the people it gives the page.
+func teamspaceRolePeopleShown(people []storedTeamspaceRolePerson) []publicMutationInheritedPerson {
+	shown := make([]publicMutationInheritedPerson, 0, len(people))
 	for _, person := range people {
-		top = max(top, pageShareRoleRank(person.PageRole))
-		group.People = append(group.People, publicMutationInheritedPerson{
+		shown = append(shown, publicMutationInheritedPerson{
 			PrincipalType: person.PrincipalType, PrincipalID: person.PrincipalID, Label: person.PrincipalLabel,
 			Email: person.PrincipalEmail, UserID: person.PrincipalUser, Role: person.PageRole, Guest: person.Guest, Restricted: person.Restricted,
 		})
 	}
-	group.Role = publicMutationRoleFor(pageAccessRole(top))
-	state.InheritedGroups = append(state.InheritedGroups, group)
-	return nil
+	return shown
+}
+
+// readTeamspaceInheritedPeople is the next window of a teamspace's members
+// with roles of their own, for its group opened in the share window of a
+// page that follows its sharing, from the cursor (the last one's join time
+// and id): the group names its first window, and the rest read on here.
+func readTeamspaceInheritedPeople(
+	ctx context.Context, app core.App, authorization pageAuthorization, afterAt int64, afterID string,
+) (publicMutationInheritedPeopleResponse, error) {
+	workspaceID, teamspaceID := authorization.Workspace.WorkspaceID, authorization.Page.GetString("teamspace_id")
+	people, err := loadTeamspaceRolePeople(ctx, app, workspaceID, teamspaceID,
+		teamspaceRolePeopleRead{AfterAt: afterAt, AfterID: afterID, Limit: publicMutationInheritedPeoplePage + 1})
+	if err != nil {
+		return publicMutationInheritedPeopleResponse{}, err
+	}
+	response := publicMutationInheritedPeopleResponse{}
+	if len(people) > publicMutationInheritedPeoplePage {
+		people = people[:publicMutationInheritedPeoplePage]
+		last := people[len(people)-1]
+		response.NextCursor = strconv.FormatInt(last.CreatedAt, 10) + ":" + last.MemberID
+	}
+	response.People = teamspaceRolePeopleShown(people)
+	return response, nil
+}
+
+// teamspaceInheritedFrom says whether a share window's group named by from is
+// its page's teamspace's members with roles of their own: the page is a
+// teamspace's, not a database item's, and follows the teamspace's sharing.
+func teamspaceInheritedFrom(app core.App, authorization pageAuthorization, from string) (bool, error) {
+	teamspaceID := authorization.Page.GetString("teamspace_id")
+	if teamspaceID == "" || from != teamspaceID || isDatabaseRowPageRecord(authorization.Page) {
+		return false, nil
+	}
+	_, held, err := pageTeamspaceRoles(app, authorization.Workspace.WorkspaceID, teamspaceID, authorization.Page.Id)
+	return err == nil && !held, err
 }
 
 // setPageTeamspacePersonRole gives a member with a role of their own on the
@@ -97,8 +140,8 @@ func setPageTeamspacePersonRole(app core.App, authorization pageAuthorization, i
 	}
 	if _, err := app.DB().NewQuery(`
 		INSERT INTO {{leafen_page_teamspace_roles}}
-			([[page_id]],[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],[[updated_by]],[[updated_at]])
-		VALUES ({:pageId},{:workspaceId},{:teamspaceId},{:ownerRole},{:memberRole},{:actorId},{:now})
+			([[page_id]],[[workspace_id]],[[teamspace_id]],[[owner_role]],[[member_role]],[[open_role]],[[updated_by]],[[updated_at]])
+		VALUES ({:pageId},{:workspaceId},{:teamspaceId},{:ownerRole},{:memberRole},'',{:actorId},{:now})
 		ON CONFLICT ([[page_id]]) DO NOTHING
 	`).Bind(dbx.Params{
 		"pageId": pageID, "workspaceId": workspaceID, "teamspaceId": teamspaceID, "ownerRole": ownerRole, "memberRole": memberRole,

@@ -82,8 +82,8 @@
       "editIcon": "แก้ไขไอคอน",
       "copyLink": "คัดลอกลิงค์",
       "delete": "ลบ",
-      "linkCopied": "คัดลอกลิงก์ไปยังแท็บแล้ว",
-      "linkNotCopied": "คัดลอกลิงก์ไม่ได้"
+      "linkCopied": "คัดลอกลิงค์ไปยังแท็บแล้ว",
+      "linkNotCopied": "คัดลอกลิงค์ไม่ได้"
     }
   },
   "columns": {
@@ -130,7 +130,7 @@
     "closePreview": "ปิดการดูตัวอย่างภาพ",
     "closeKey": "esc",
     "editLink": "แก้ไขลิงค์",
-    "invalidLink": "วางลิงก์รูปภาพที่ถูกต้อง",
+    "invalidLink": "วางลิงค์รูปภาพที่ถูกต้อง",
     "preview": "ตัวอย่างรูปภาพ",
     "previewControls": "การควบคุมตัวอย่างรูปภาพ",
     "zoomIn": "ซูมเข้า",
@@ -164,6 +164,7 @@
     "failedAt": "{{host}} (ข้อผิดพลาด {{status}})",
     "back": "ย้อนกลับ",
     "next": "ถัดไป",
+    "share": "แชร์",
     "place_other": "{{position}} จาก {{count}}"
   },
   "media": {
@@ -361,7 +362,7 @@
     "setAssignee": "กำหนดผู้รับมอบหมาย",
     "mentionOnly": "กล่าวถึงเท่านั้น",
     "closeMenu": "ปิดเมนูการกล่าวถึง",
-    "closePageLinkMenu": "ปิดเมนูลิงก์หน้า",
+    "closePageLinkMenu": "ปิดเมนูลิงค์หน้า",
     "label": "การกล่าวถึง",
     "noPages": "ไม่มีหน้า",
     "noResults": "ไม่พบผลการค้นหา",
@@ -469,7 +470,7 @@
     "createImage": "ฝังภาพ",
     "miroBoard": "บอร์ด Miro",
     "namedEmbed": "ฝัง {{name}}",
-    "options": "ตัวเลือกของลิงก์ที่วาง",
+    "options": "ตัวเลือกของลิงค์ที่วาง",
     "pasteAs": "วางเป็น",
     "url": "URL"
   },
@@ -609,7 +610,7 @@
       "row": "อัพโหลดหรือฝังไฟล์",
       "placeholder": "วางลิงค์ไฟล์…",
       "submit": "ฝังลิงค์",
-      "hint": "รองรับลิงก์ PDF, Google Drive, Google Maps, CodePen และอื่นๆ"
+      "hint": "รองรับลิงค์ PDF, Google Drive, Google Maps, CodePen และอื่นๆ"
     },
     "pdf": {
       "row": "ฝัง PDF",

@@ -36,8 +36,8 @@ import { columnListBlocks, holdsIndented, isColumnList, pageLinkBlock } from "./
  * words, and [](leafen-block:table_of_contents) alone an export's table of
  * contents (contentsLine); a line opening with [](leafen-caption:) right
  * after a code block, an image, a file or such a block is that block's
- * caption; words opening with [](leafen-spaces:) keep the spaces at their
- * ends (keptLines);
+ * caption; a picture's ending with [](leafen-width:<px or %>) is that wide;
+ * words opening with [](leafen-spaces:) keep their ends' spaces (keptLines);
  * and, in an export, words opening with [](leafen-color:<color>) are a block
  * of that color, and ![](leafen-text-color:<color>,<background>) gives the
  * words after it those colors, and an underline too with ",underline" after
@@ -363,7 +363,7 @@ function asideBlocks(aside: Element, indent: number, blocks: Block[], context: H
 function asideLines(nodes: Iterable<Node>, context: HtmlContext, lines: string[]) {
   let inline: Node[] = [];
   const flush = () => {
-    lines.push(...withoutWordMarks(inline.map((node) => inlineHtmlText(node, context)).join("")).split("\n").map(collapse).filter(Boolean));
+    for (const line of withoutWordMarks(inline.map((node) => inlineHtmlText(node, context)).join("")).split("\n").map(collapse)) if (line) lines.push(line);
     inline = [];
   };
   for (const node of nodes) {
@@ -373,11 +373,11 @@ function asideLines(nodes: Iterable<Node>, context: HtmlContext, lines: string[]
     }
     flush();
     const tag = node.tagName;
-    if (/^H[1-6]$/.test(tag)) lines.push(...asideLines(node.childNodes, context, []).map((line) => wrapInline(line, "**")));
+    if (/^H[1-6]$/.test(tag)) asideLines(node.childNodes, context, []).forEach((line) => lines.push(wrapInline(line, "**")));
     else if (tag === "UL" || tag === "OL") listLines(node, 0, context, lines);
     else if (tag === "PRE") {
       const code = (node.textContent ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
-      lines.push(...code.map((line) => (line.includes("`") ? escapeImportMarkdown(line) : `\`${line}\``)));
+      for (const line of code) lines.push(line.includes("`") ? escapeImportMarkdown(line) : `\`${line}\``);
     } else if (tag === "TABLE") {
       for (const row of Array.from(node.querySelectorAll("tr"))) {
         const cells = Array.from(row.children).map((cell) => asideLines(cell.childNodes, context, []).join(""));

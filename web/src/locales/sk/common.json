@@ -73,6 +73,8 @@
       "inProgress": "Prebieha"
     },
     "workspaceName": "Priestor {{name}}",
+    "organizationName": "Organizácia {{name}}",
+    "organizationUnnamed": "Osobná organizácia",
     "welcomePage": {
       "title": "Prvé kroky",
       "intro": "Vitajte v aplikácii Leafen! Túto stránku si môžete ponechať, upraviť alebo vymazať.",
@@ -424,6 +426,7 @@
     "tooShort_other": "Zadajte aspoň {{count}} znakov.",
     "check": "Skontrolujte zadané údaje."
   },
+  "serverAddressUnreadable": "Toto nie je adresa. Zadajte adresu alebo pozvánkový odkaz tak, ako ste ho dostali.",
   "dontAskAgain": "Nepýtať sa znova",
   "listNames": {
     "two": "{{first}} a {{second}}",

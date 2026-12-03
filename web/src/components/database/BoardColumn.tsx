@@ -21,7 +21,7 @@ import { chipStyle } from "./colors";
 import { GroupPageGlyph } from "./GroupPageGlyph";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { PersonBadge } from "./PersonBadge";
-import { statusGroupTitle } from "./StatusGroupLabel";
+import { GroupWords, statusGroupTitle } from "./StatusGroupLabel";
 import { conditionalColorBackground, type ConditionalColorMatch } from "./conditionalColorModel";
 import { DotsHorizontal, LayoutIcon, Plus } from "../icons";
 import { FileBlank } from "@/icons/leafen";
@@ -403,7 +403,7 @@ export function BoardColumn(props: BoardColumnProps) {
       value: props.personGroups ? <PersonBadge id={option.id} /> :
         statusGroupTitle(column, option.name) ??
           (option.color ? <span className={styles.chip} style={chipStyle(option.color)}>
-          <span className={styles.chipText}>{option.name}</span>
+          <GroupWords className={styles.chipText}>{option.name}</GroupWords>
           </span> :
             option.name) } :
       undefined };
@@ -497,10 +497,10 @@ export function BoardColumn(props: BoardColumnProps) {
             {props.personGroups ?
               <span className={styles.boardValueGroup}>
                 <PersonAvatar className={styles.personAvatar} userId={option.id} name={option.name} size={20} />
-                <span className={styles.boardColName}>{option.name}</span>
+                <GroupWords className={styles.boardColName}>{option.name}</GroupWords>
               </span>
-              : statusGroupTitle(column, option.name) ?? (option.color ? <span className={styles.chip} style={chipStyle(option.color)}><span className={styles.chipText}>{option.name}</span></span>
-              : <span className={styles.boardValueGroup}><GroupPageGlyph page={column.page} pixels={18} /><span className={styles.boardColName}>{option.name}</span></span>)}
+              : statusGroupTitle(column, option.name) ?? (option.color ? <span className={styles.chip} style={chipStyle(option.color)}><GroupWords className={styles.chipText}>{option.name}</GroupWords></span>
+              : <span className={styles.boardValueGroup}><GroupPageGlyph page={column.page} pixels={18} /><GroupWords className={styles.boardColName}>{option.name}</GroupWords></span>)}
           </button>
         ) : column.checked !== undefined ? (
           <span className={styles.boardCheckboxGroup} data-board-checkbox-group={column.checked ? "checked" : "unchecked"}>

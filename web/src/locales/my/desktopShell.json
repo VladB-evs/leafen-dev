@@ -105,6 +105,7 @@
     "appMenu": "အက်ပ်မီနူး",
     "inbox": "ဝင်စာ",
     "compose": "အသစ်",
+    "newPage": "စာမျက်နှာအသစ်",
     "untitledGroup": "အမည်မဲ့အုပ်စု",
     "groupHead_other": "{{name}}၊ တဘ် {{count}} ခု",
     "expandGroup": "{{name}} ကို ချဲ့ရန်",

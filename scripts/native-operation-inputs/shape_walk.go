@@ -9,20 +9,23 @@ import (
 // record of it or a field to (shapes.go).
 
 // walk reads one function: what its variables hold, then its checks, then
-// what it hands on.
+// what it hands on — past shapeDepth, only what it hands on, to find the
+// validators below it.
 func (scope *shapeScope) walk(body *ast.BlockStmt, seen map[string]bool) {
 	scope.hold(body)
-	scope.checks(body, seen)
+	if !scope.searching {
+		scope.checks(body, seen)
+	}
 	scope.walkCalls(body, seen)
 }
 
 // walkCalls reads the functions a body hands the input, a record of it or a
-// field to, shapeDepth calls deep — not those a switch on a field's cases call,
-// which caseChecks reads case by case.
+// field to, shapeDepth calls deep and a validator with its helpers however
+// deep — not those a switch on a field's cases call, which caseChecks reads
+// case by case.
 func (scope *shapeScope) walkCalls(body ast.Node, seen map[string]bool) {
-	if scope.depth >= shapeDepth {
-		return
-	}
+	caller, _ := body.(*ast.BlockStmt)
+	validator := validatorsOf(caller)
 	ast.Inspect(body, func(node ast.Node) bool {
 		if choice, isSwitch := node.(*ast.SwitchStmt); isSwitch && node != body {
 			if _, known := scope.subject(choice.Tag); choice.Tag != nil && known {
@@ -51,6 +54,16 @@ func (scope *shapeScope) walkCalls(body ast.Node, seen map[string]bool) {
 			inner.validator = strings.HasPrefix(strings.ToLower(name), "valid")
 			inner.validating = validatingName(name) || answersOK(function)
 			inner.problems = answersProblem(name, function)
+			// A validator's helper is read as the validator itself.
+			inner.within = scope.within || validator(name)
+			if scope.within {
+				inner.depth = scope.depth
+			}
+			inner.searching = !inner.within && (scope.searching || inner.depth > shapeDepth)
+			if inner.searching {
+				// What it goes through is not read: nothing it reads opens a field.
+				inner.mention = nil
+			}
 			key := ""
 			if record := scope.recordOf(argument); record != "" {
 				inner.vars[parameter], key = record, name+"|"+record
@@ -70,6 +83,9 @@ func (scope *shapeScope) walkCalls(body ast.Node, seen map[string]bool) {
 						inner.made[parameter+"."+rest], key = held, name+"|"+made.Name
 					}
 				}
+			}
+			if key != "" && inner.searching {
+				key = "search " + key
 			}
 			if key == "" || seen[key] {
 				continue

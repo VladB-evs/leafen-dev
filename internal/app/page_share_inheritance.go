@@ -97,13 +97,15 @@ func mutatePageShareInheritance(event *core.RequestEvent) error {
 		now := time.Now().UTC()
 		switch input.Action {
 		case pageShareInheritanceUnlink:
-			err = unlinkPageShareInheritance(txApp, current, input, now)
+			err = unlinkPageShareNotingEdit(ctx, txApp, user.Id, current, input, now)
 		case pageShareInheritanceTeamspace:
 			err = setPageTeamspaceRole(txApp, current, input, now)
 		case pageShareInheritanceTeamspacePerson:
 			err = setPageTeamspacePersonRole(txApp, current, input, now)
 		case pageShareInheritanceWebRole:
 			err = setInheritedWebLinkRole(txApp, current, input, now)
+		case pageShareInheritancePrivateOwner:
+			err = setPagePrivateOwnerRole(txApp, current, input, now)
 		default:
 			err = relinkPageShareInheritance(txApp, current, now)
 		}
@@ -144,7 +146,7 @@ func mutatePageShareInheritance(event *core.RequestEvent) error {
 	if err != nil {
 		return publicMutationRouteError(event, err, "inheritance")
 	}
-	return event.JSON(http.StatusOK, response)
+	return event.JSON(http.StatusOK, publicMutationStateResponse{State: withShareInvitationLinks(event, response.State)})
 }
 
 // pageShareInheritanceInputRefusal is why a change of where a page takes
@@ -160,6 +162,8 @@ func pageShareInheritanceInputRefusal(input publicMutationShareInheritanceInput)
 		}
 	case pageShareInheritanceUnlink:
 		switch {
+		case input.PrincipalType == "" && input.PrincipalID == "": // whose, said (page_share_unlink_refusal.go)
+			return pageShareUnlinkNamesNoOne()
 		case !validPublicMutationPrincipal(input.PrincipalType):
 			return publicMutationRefused("principalType is user, email, group, integration or workspace, not %q", input.PrincipalType)
 		case input.PrincipalID == "" || len(input.PrincipalID) > 255:
@@ -187,15 +191,20 @@ func pageShareInheritanceInputRefusal(input publicMutationShareInheritanceInput)
 			return publicMutationRefused("role is left out (no access) or %s", publicMutationRoles)
 		}
 	case pageShareInheritanceTeamspace:
-		// A group may also have no access to the page, as Notion's "사용 권한 없음".
+		// A group may also have no access to the page, as Notion's "사용 권한 없음"; everyone
+		// outside an open teamspace only that (page_teamspace_open_role.go).
 		switch {
-		case input.PrincipalType != "" || input.PrincipalID != pageTeamspaceGroupOwner && input.PrincipalID != pageTeamspaceGroupMember:
-			return publicMutationRefused("teamspace_role names the teamspace's group in principalId, owner or member, with no principalType")
+		case input.PrincipalType != "" || input.PrincipalID != pageTeamspaceGroupOwner && input.PrincipalID != pageTeamspaceGroupMember &&
+			input.PrincipalID != pageTeamspaceGroupEveryone:
+			return publicMutationRefused("teamspace_role names the teamspace's group in principalId, owner, member or everyone, with no principalType")
+		case input.PrincipalID == pageTeamspaceGroupEveryone && input.Role != teamspacePageRoleNone:
+			return publicMutationRefused("role is none for everyone: only those invited keep the page, as general access's invited only")
 		case !validPublicMutationRole(input.Role) && input.Role != teamspacePageRoleNone:
 			return publicMutationRefused("role is none or %s", publicMutationRoles)
 		}
+	case pageShareInheritancePrivateOwner: // checked against the page (page_private_owner_role.go)
 	default:
-		return publicMutationRefused("action is unlink, relink, web_role, teamspace_role or teamspace_person, not %q", input.Action)
+		return publicMutationRefused("action is unlink, relink, web_role, teamspace_role, teamspace_person or private_owner, not %q", input.Action)
 	}
 	return nil
 }
@@ -279,9 +288,11 @@ func unlinkPageShareInheritance(
 	if err != nil {
 		return err
 	}
+	// One whose share of the page's own gives no more than the pages above is
+	// in their group (ownShareCoveredSQL), and goes from it the same way.
 	for _, row := range own {
-		if (sharePrincipalKey{row.PrincipalType, row.PrincipalID}) == target && pageAccessRoleFromTeamspaceRole(row.Role) >= current {
-			return publicMutationRefused("principalId has that access on the page itself already")
+		if (sharePrincipalKey{row.PrincipalType, row.PrincipalID}) == target && pageAccessRoleFromTeamspaceRole(row.Role) > current {
+			return publicMutationRefused("principalId has more access on the page itself already")
 		}
 	}
 	if err := cutPageShareInheritance(app, authorization, now); err != nil {

@@ -5,7 +5,7 @@ import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { koreanWithAnd } from "@/lib/pageUpdates";
 import { unansweredReadText } from "@/lib/unansweredRead";
 import { LockIcon, MailIcon } from "@/icons/leafen";
-import { activeDateLocale } from "@/lib/i18n";
+import { activeDateLocale, languageIntlLocale } from "@/lib/i18n";
 import { koreanActorSubject, KOREAN_OBJECT_PAIR } from "@/lib/koreanParticles";
 import { inboxAge } from "./updatesPanelModel";
 import type { WorkspaceActivityPlace, WorkspaceActivityRecord } from "@/workspaceActivityWire.generated";
@@ -16,10 +16,11 @@ import { ActivityViewIcon } from "./ActivityViewIcon";
 import type { GraphValueType } from "@/contentGraphWire.generated";
 import type { useWorkspaceActivityController } from "./useWorkspaceActivityController";
 import { WorkspaceActivityChanges } from "./WorkspaceActivityChanges";
-import { InboxPermissionChange } from "./InboxPermissionChange";
+import { InboxPermissionChanges } from "./InboxPermissionChange";
 import { ActivityTarget, followActivityLink } from "./ActivityTarget";
 import styles from "../UpdatesPanelFeed.module.css";
 import rowStyles from "./WorkspaceActivityRow.module.css";
+import markStyles from "./InboxPageMark.module.css";
 import { untitledActivityName, untitledPageName } from "./activityNames";
 import { listedPageNameKind } from "@/lib/pageTitle";
 import { permissionLineContext, permissionLineSentence } from "./permissionLine";
@@ -56,7 +57,7 @@ function ActivityActor({ parts, children }: { parts: ActivityActorParts; childre
 function ActivityDatabasePart({ entityType, kind, href, onOpen, children }: {
   entityType: string; kind: string; href?: string; onOpen?: (href: string) => void; children?: ReactNode;
 }) {
-  const part = <span className={`${styles.pageMark} ${rowStyles.partName}`}>{entityType === "view" ? <ActivityViewIcon kind={kind} size="tiny"/>
+  const part = <span className={`${markStyles.pageMark} ${rowStyles.partName}`}>{entityType === "view" ? <ActivityViewIcon kind={kind} size="tiny"/>
     : kind ? <PropertyTypeIcon type={kind as GraphValueType} size="tiny"/> : null}{children}</span>;
   return href && onOpen ? <a className={rowStyles.part} href={href} onClick={followActivityLink(href, onOpen)}>{part}</a> : part;
 }
@@ -65,11 +66,14 @@ function ActivityDatabasePart({ entityType, kind, href, onOpen, children }: {
  * Where an update's thing is (workspace_activity_location.go), after its time
  * as Notion's workspace updates say it (seen 2026-11-13): "· 〈top〉 / ... /
  * 〈last〉", the first piece and the last with "..." for those between, two or
- * fewer whole, each a link to where it opens; the line is cut at its end, no
+ * fewer whole, each a link to where it opens — a database at the view its
+ * reader last chose there (pagePathPlaceHref); the line is cut at its end, no
  * name shrinking to "…".
  */
-function ActivityPlace({ place, untitled, onOpen }: {
+function ActivityPlace({ place, userId, untitled, onOpen }: {
   place: WorkspaceActivityPlace[];
+  /** The reader. */
+  userId: string;
   /** What a piece with no name is called (activityNames.ts). */
   untitled: (piece: WorkspaceActivityPlace) => string;
   onOpen: (href: string) => void;
@@ -81,7 +85,7 @@ function ActivityPlace({ place, untitled, onOpen }: {
       {index ? <span className={styles.activityPlaceSlash}>/</span> : null}
       {/* A page's teamspace leads by name alone, no link (workspace_activity_location.go). */}
       {!piece ? <span>...</span> : piece.kind === "teamspace" ? <span className={rowStyles.placeTeamspace}>{piece.title}</span>
-        : <a className={styles.activityPlacePiece} href={pagePathPlaceHref(piece as PagePathPlace)} onClick={followActivityLink(pagePathPlaceHref(piece as PagePathPlace), onOpen)}>
+        : <a className={styles.activityPlacePiece} href={pagePathPlaceHref(piece as PagePathPlace, userId)} onClick={followActivityLink(pagePathPlaceHref(piece as PagePathPlace, userId), onOpen)}>
           {pagePathPlaceTitle(piece as PagePathPlace) || untitled(piece)}</a>}
     </Fragment>)}
   </span>;
@@ -151,7 +155,7 @@ export function WorkspaceActivityFeed({ controller, pages, actorId, now, onOpen 
         const ko = i18n.language.startsWith("ko");
         // Other people and integrations are named in the page's weight, the reader
         // in the line's: "나와 〈integration〉님", "june lee, 〈integration〉님" (Notion, seen 2026-11-06).
-        const joiner = new Intl.ListFormat(i18n.language, { type: "conjunction" }).formatToParts(["a", "b"]).find((part) => part.type === "literal")?.value ?? ", ";
+        const joiner = new Intl.ListFormat(languageIntlLocale(i18n.language), { type: "conjunction" }).formatToParts(["a", "b"]).find((part) => part.type === "literal")?.value ?? ", ";
         // Made through an app or an agent, its person is named with it, as
         // the page's history names them ("내가 〈app〉을 통해").
         const through = item.through ?? "";
@@ -235,12 +239,12 @@ export function WorkspaceActivityFeed({ controller, pages, actorId, now, onOpen 
               </span>
               <span className={rowStyles.trail}>
                 <span>{activityTime(item.occurredAt, now, (key, options) => t(`updatesPanel:${key}`, options))}</span>
-                {item.location?.length ? <ActivityPlace place={item.location} untitled={untitledPlace} onOpen={(href) => onOpen(item, href)}/> : null}
+                {item.location?.length ? <ActivityPlace place={item.location} userId={actorId} untitled={untitledPlace} onOpen={(href) => onOpen(item, href)}/> : null}
               </span>
               {/* Each share the line changed, in the order first changed (page_share_permission_groups.go). */}
-              {permission ? (item.permissions?.length ? item.permissions : [item]).map((change, at) => <InboxPermissionChange key={at}
-                reader={change.entityType === "generalAccess" ? t("updatesPanel:inbox.activity.everyoneInWorkspace", { name: workspaceName })
-                  : profiles.get(change.entityId)?.displayName ?? ""} from={change.fromRole ?? ""} to={change.toRole ?? ""}/>) : null}
+              {permission ? <InboxPermissionChanges changes={(item.permissions?.length ? item.permissions : [item]).map((change) => ({
+                reader: change.entityType === "generalAccess" ? t("updatesPanel:inbox.activity.everyoneInWorkspace", { name: workspaceName })
+                  : profiles.get(change.entityId)?.displayName ?? "", from: change.fromRole ?? "", to: change.toRole ?? "" }))}/> : null}
             </span>
             {/* The filled lock at the end of the sentence's first line while only the reader opens the page now,
                 as its share button's lock (workspace_activity_only_reader.go; Notion's, seen 2026-11-16 and 2026-11-17). */}

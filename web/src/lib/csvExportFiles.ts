@@ -2,6 +2,7 @@ import { readCSVRecords } from "./csvImportModel";
 import { escapeImportMarkdown } from "./importMarkdownText";
 import { isRelativeImportHref, resolveArchivePath, type ImportLeftOut, type ImportReference } from "./importReferences";
 import { namedWithExportId } from "./pageMarkdownImportModel";
+import { appendEach } from "./longLists";
 
 /**
  * An export's CSV writes a files property's value as each file's place in the
@@ -62,7 +63,7 @@ export function csvFileColumns(records: readonly string[][], fileAt: (href: stri
     });
     if (isFiles && named.length) {
       columns.push(column);
-      files.push(...named);
+      appendEach(files, named);
     }
   }
   return { columns, files };

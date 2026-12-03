@@ -1,4 +1,5 @@
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
+import { keepKeyboardUpInTap } from "@/lib/keyboardInTap";
 
 /**
  * A thread's reply box a press opens — its "↩", the thread pressed or
@@ -10,7 +11,21 @@ import { focusOpenedField } from "@/components/editor/openedFieldCaret";
  * caret a render on, the box lost the letters typed meanwhile). The box is
  * the one in `within` — a thread's card, a margin card — the page left where
  * it is. Called in the press itself; gives what calls it off.
+ * On a phone its keyboard comes with the caret at the first tap, as the
+ * Notion Android app's "↩" (seen 2026-12-02 on the Galaxy A90, the box and
+ * the keyboard at once; Android Chrome raises it a frame on too): an iPhone's
+ * is kept up from the tap (keepKeyboardUpInTap) — focused a frame on, the box
+ * took the caret with the keyboard down, a second tap needed.
+ * A box drawn only once its thread is read is looked for each frame up to
+ * `frames` frames, what is typed held all the while.
  */
-export function focusReplyBox(within: () => Element | null | undefined): () => void {
-  return focusOpenedField(() => within()?.querySelector<HTMLElement>("[data-comment-reply-input]"), { scroll: false });
+export function focusReplyBox(within: () => Element | null | undefined, { frames = 1 }: { frames?: number } = {}): () => void {
+  const keyboard = keepKeyboardUpInTap();
+  const stop = focusOpenedField(() => within()?.querySelector<HTMLElement>("[data-comment-reply-input]"), { scroll: false, frames });
+  // Let go once the box has had its frame to take the focus (focusOpenedField looks one frame on).
+  let frame = window.requestAnimationFrame(() => { frame = window.requestAnimationFrame(() => { frame = 0; keyboard(); }); });
+  return () => {
+    stop();
+    if (frame) { window.cancelAnimationFrame(frame); frame = 0; keyboard(); }
+  };
 }

@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "ページ本文を読み込み中",
     "pageBodyUnavailable": "このページを開けませんでした。接続が戻ると開きます。",
+    "pageBodyAddressGone": "このページを開けませんでした。このアドレスではもうLeafenに届きません。上部の帯に新しいアドレスを入力すると、そこで開けます。",
     "pageBody": "ページ本文"
   },
   "colors": {

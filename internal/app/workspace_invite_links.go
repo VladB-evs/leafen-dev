@@ -20,7 +20,9 @@ import (
 // a member at once, as Notion's does (2026-11-03 audit; it was a request an
 // owner admitted), admitted by the owner who turned it on. Turning it off,
 // or making a new link, ends the old one, and turning it on again makes a new
-// one. The link's key rides after "#", so no server or proxy log keeps it.
+// one. The link's key rides after "#", so no server or proxy log keeps it,
+// and the database keeps only its hash and its seal
+// (invitation_codes_at_rest.go).
 // Adding members turned off for the server closes the link too.
 
 var errWorkspaceInviteLinkInvalid = errors.New(errorCodeWorkspaceInviteLinkInvalid)
@@ -85,13 +87,14 @@ func serveWorkspaceInviteLink(
 
 type storedWorkspaceInviteLink struct {
 	WorkspaceID string `db:"workspace_id"`
-	Token       string `db:"token"`
+	TokenHash   string `db:"token_hash"`
+	Sealed      string `db:"token_cipher"`
 	Enabled     bool   `db:"enabled"`
 }
 
 func loadWorkspaceInviteLink(app core.App, workspaceID string) (storedWorkspaceInviteLink, bool, error) {
 	stored := storedWorkspaceInviteLink{}
-	err := app.DB().NewQuery(`SELECT [[workspace_id]],[[token]],[[enabled]] FROM {{leafen_workspace_invite_links}}
+	err := app.DB().NewQuery(`SELECT [[workspace_id]],[[token_hash]],[[token_cipher]],[[enabled]] FROM {{leafen_workspace_invite_links}}
 		WHERE [[workspace_id]]={:workspace}`).Bind(dbx.Params{"workspace": workspaceID}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) {
 		return stored, false, nil
@@ -106,7 +109,11 @@ func readWorkspaceInviteLink(app core.App, workspaceID string) (workspaceInviteL
 	if err != nil || !found || !stored.Enabled {
 		return workspaceInviteLink{}, err
 	}
-	return workspaceInviteLink{Enabled: true, Token: stored.Token}, nil
+	token, err := openInvitationCode(app, stored.Sealed)
+	if err != nil {
+		return workspaceInviteLink{}, err
+	}
+	return workspaceInviteLink{Enabled: true, Token: token}, nil
 }
 
 func newWorkspaceInviteToken() (string, error) {
@@ -117,6 +124,19 @@ func newWorkspaceInviteToken() (string, error) {
 	return base64.RawURLEncoding.EncodeToString(random), nil
 }
 
+// newSealedInviteLinkKey makes a workspace's or teamspace's link a new key,
+// as its hash and its seal.
+func newSealedInviteLinkKey(app core.App) (hash, sealed string, err error) {
+	key, err := newWorkspaceInviteToken()
+	if err != nil {
+		return "", "", err
+	}
+	if sealed, err = sealInvitationCode(app, key); err != nil {
+		return "", "", err
+	}
+	return invitationCodeHash(key), sealed, nil
+}
+
 // setWorkspaceInviteLink turns the link on or off; turning it on from off,
 // or rotate, makes a new key, which ends the old one.
 func setWorkspaceInviteLink(app core.App, workspaceID, ownerID string, enabled, rotate bool) (workspaceInviteLink, error) {
@@ -124,21 +144,24 @@ func setWorkspaceInviteLink(app core.App, workspaceID, ownerID string, enabled, 
 	if err != nil {
 		return workspaceInviteLink{}, err
 	}
-	token := stored.Token
 	if !found || rotate || (enabled && !stored.Enabled) {
-		if token, err = newWorkspaceInviteToken(); err != nil {
+		if stored.TokenHash, stored.Sealed, err = newSealedInviteLinkKey(app); err != nil {
 			return workspaceInviteLink{}, err
 		}
 	}
+	if !enabled {
+		// One that is off is never shown again: turning it on makes a new key.
+		stored.Sealed = ""
+	}
 	now := time.Now().UTC().UnixMilli()
 	_, err = app.DB().NewQuery(`
-		INSERT INTO {{leafen_workspace_invite_links}} ([[workspace_id]],[[token]],[[enabled]],[[updated_by]],[[updated_at]])
-		VALUES ({:workspace},{:token},{:enabled},{:owner},{:now})
+		INSERT INTO {{leafen_workspace_invite_links}} ([[workspace_id]],[[token_hash]],[[token_cipher]],[[enabled]],[[updated_by]],[[updated_at]])
+		VALUES ({:workspace},{:hash},{:sealed},{:enabled},{:owner},{:now})
 		ON CONFLICT ([[workspace_id]]) DO UPDATE SET
-			[[token]]=excluded.[[token]], [[enabled]]=excluded.[[enabled]],
+			[[token_hash]]=excluded.[[token_hash]], [[token_cipher]]=excluded.[[token_cipher]], [[enabled]]=excluded.[[enabled]],
 			[[updated_by]]=excluded.[[updated_by]], [[updated_at]]=excluded.[[updated_at]]
 	`).Bind(dbx.Params{
-		"workspace": workspaceID, "token": token, "enabled": enabled, "owner": ownerID, "now": now,
+		"workspace": workspaceID, "hash": stored.TokenHash, "sealed": stored.Sealed, "enabled": enabled, "owner": ownerID, "now": now,
 	}).Execute()
 	if err != nil {
 		return workspaceInviteLink{}, err
@@ -193,8 +216,8 @@ func serveWorkspaceInvite(event *core.RequestEvent, join bool) error {
 
 func workspaceInvite(app core.App, requesterID, token string, join bool) (workspaceInviteResponse, error) {
 	stored := storedWorkspaceInviteLink{}
-	err := app.DB().NewQuery(`SELECT [[workspace_id]],[[token]],[[enabled]] FROM {{leafen_workspace_invite_links}}
-		WHERE [[token]]={:token} AND [[enabled]]=1`).Bind(dbx.Params{"token": token}).One(&stored)
+	err := app.DB().NewQuery(`SELECT [[workspace_id]],[[token_hash]],[[token_cipher]],[[enabled]] FROM {{leafen_workspace_invite_links}}
+		WHERE [[token_hash]]={:hash} AND [[enabled]]=1`).Bind(dbx.Params{"hash": invitationCodeHash(token)}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) {
 		return workspaceInviteResponse{}, errWorkspaceInviteLinkInvalid
 	}
@@ -240,7 +263,9 @@ func workspaceInviteMembership(app core.App, requesterID, workspaceID string, jo
 			Bind(dbx.Params{"workspace": workspaceID}).Row(&turnedOnBy); err != nil {
 			return response, err
 		}
-		_, err := admitWorkspaceMember(app, workspaceMemberAdmissionRequest{ActorID: turnedOnBy, WorkspaceID: workspaceID, UserID: requesterID})
+		_, err := admitWorkspaceMember(app, workspaceMemberAdmissionRequest{
+			ActorID: turnedOnBy, WorkspaceID: workspaceID, UserID: requesterID, JoinedByLink: true,
+		})
 		if isPermissionDenied(err) {
 			// An owner no longer: the link lets no one in.
 			return workspaceInviteResponse{}, errWorkspaceInviteLinkInvalid

@@ -33,8 +33,8 @@ type workspaceAgentKeyResponse struct {
 	// An OAuth connection renews itself while its agent uses it, and has no end said.
 	OAuth      bool  `json:"oauth"`
 	CreatedAt  int64 `json:"createdAt"`
-	LastUsedAt int64 `json:"lastUsedAt,omitempty"`
-	ExpiresAt  int64 `json:"expiresAt,omitempty"`
+	LastUsedAt int64 `json:"lastUsedAt,omitzero"`
+	ExpiresAt  int64 `json:"expiresAt,omitzero"`
 	// "active", or "expired" for a key past its end.
 	Status string `json:"status"`
 }

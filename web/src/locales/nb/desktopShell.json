@@ -105,6 +105,7 @@
     "appMenu": "Appmeny",
     "inbox": "Innboks",
     "compose": "Ny",
+    "newPage": "Ny side",
     "untitledGroup": "Gruppe uten navn",
     "groupHead_one": "{{name}}, {{count}} fane",
     "groupHead_other": "{{name}}, {{count}} faner",

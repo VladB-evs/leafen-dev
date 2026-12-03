@@ -444,10 +444,19 @@
       "uploading": "Chargement en cours",
       "accepting": "Envoi"
     },
-    "needsEmptyTitle": "Un fichier Leafen s’importe dans un espace de travail vide",
-    "needsEmptyBody": "Cet espace de travail contient déjà des pages. Créez-en un nouveau : le fichier y sera importé directement.",
-    "needsEmptyBodyChoose": "Cet espace de travail a déjà des pages. Créez un nouvel espace de travail, puis choisissez-y le fichier.",
-    "newWorkspace": "Créer un nouvel espace de travail"
+    "intoWorkspaceTitle": "Importer sous une page",
+    "intoWorkspaceBody": "Cet espace de travail contient déjà des pages : {{name}} est donc importé comme un déplacement. Choisissez la page sous laquelle il va et vérifiez ce qui est déplacé ; ses relations et ses fichiers suivent. Pour le restaurer intégralement comme un espace de travail à part, créez un nouvel espace de travail.",
+    "intoWorkspaceBodyChoose": "Cet espace de travail contient déjà des pages : un fichier Leafen est donc importé comme un déplacement, sous une page que vous choisissez, avec ses relations et ses fichiers. Pour en restaurer un intégralement comme un espace de travail à part, créez un nouvel espace de travail.",
+    "intoWorkspace": "Importer",
+    "moveTitle": "Importer un fichier Leafen",
+    "moveRefused": "Impossible de lire le fichier Leafen. Exportez-le à nouveau depuis Leafen et réessayez.",
+    "moveRefusedWhy": "Impossible de lire le fichier Leafen — {{detail}}. Exportez-le à nouveau depuis Leafen et réessayez.",
+    "moveEarlierFailed": "Impossible de charger ce qui avait été importé depuis des fichiers Leafen.",
+    "newWorkspace": "Créer un nouvel espace de travail",
+    "sourceName": "Fichier Leafen",
+    "moveScanFailed": "La lecture du fichier Leafen s’est arrêtée. Exportez-le à nouveau depuis Leafen et réessayez.",
+    "moveFileFailed": "Un fichier contenu dans le fichier Leafen n’a pas pu être copié. Réessayez ; si cela échoue encore, exportez-le à nouveau depuis Leafen et réimportez-le.",
+    "moveAgain": "Pour importer à nouveau, exportez les mêmes pages depuis Leafen et choisissez ce fichier sur la carte Leafen dans Importer."
   },
   "csvWindow": {
     "location": "Emplacement d’importation",
@@ -492,7 +501,10 @@
     "dayOrderMixed": "Dans « {{column}} », certaines dates sont écrites en jour/mois et d’autres en mois/jour. Chacune est lue dans le seul ordre qui convient, et celles qui conviennent aux deux sont lues au format {{order}}.",
     "dayFirst": "jour/mois",
     "monthFirst": "mois/jour",
-    "dayOrderHint": "Avec un format de date Jour/mois/année ou Mois/jour/année, les dates sont lues dans cet ordre."
+    "dayOrderHint": "Avec un format de date Jour/mois/année ou Mois/jour/année, les dates sont lues dans cet ordre.",
+    "numbersUnread_one": "{{count}} cellule de « {{column}} » n’est pas reconnue comme un nombre : elle restera vide.",
+    "numbersUnread_many": "{{count}} cellules de « {{column}} » ne sont pas reconnues comme des nombres : elles resteront vides.",
+    "numbersUnread_other": "{{count}} cellules de « {{column}} » ne sont pas reconnues comme des nombres : elles resteront vides."
   },
   "tabs": {
     "browse": "Découvrir",
@@ -908,7 +920,7 @@
     "bundleRefusedWhy": "Impossible d’importer le paquet — {{detail}}. Corrigez-le dans l’application et recréez-le.",
     "chooseRoot": "Sélectionnez la page de premier niveau à déplacer",
     "again": "Nouvelle importation depuis le nouveau paquet",
-    "againLead": "Relance le dernier plan : ce qui est nouveau est importé, ce qui a changé dans l’outil est mis à jour et vos modifications dans Leafen sont conservées.",
+    "againLead": "Relance le dernier plan : les nouveautés sont importées, ce qui a changé dans {{name}} est mis à jour et ce que vous avez modifié dans cet espace de travail est conservé.",
     "earlier": "Vous avez déjà déplacé du contenu de cet outil vers cet espace de travail. Déplacer à nouveau le même contenu poursuit cette importation ; tout le reste est déplacé séparément.",
     "earlierFailed": "Impossible de charger ce qui a été déplacé depuis cet outil auparavant",
     "staging": {

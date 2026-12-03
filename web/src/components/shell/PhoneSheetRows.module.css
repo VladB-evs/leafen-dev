@@ -13,8 +13,13 @@
 /* A list of a database's properties — a filter's, with its "정렬" and "고급 필터", a sort's, a grouping's, a
    colour rule's — gives each icon a 26px box 12 in and 10 before its name, the 22px icon 14 in and the name 48
    (Notion's, measured 2026-11-14 at 402: icon x30, name x64), where a sheet's other rows keep the 24px box
-   (icon x29, name x62, as its view settings). The box reaches a pixel past either side of the row's own. */
-.propertyRows .rowIcon {
+   (icon x29, name x62, as its view settings). The box reaches a pixel past either side of the row's own. So does a
+   group's row that starts where a property's name does (`indent`): an advanced rule's or a colour setting's property
+   and its part, condition and value rows, a sort's property and direction, a group's "및" — words at x64, where its
+   "제거", "복제" and "삭제" keep x62 (Notion's phone, seen 2026-12-02 on a Galaxy A90 at 411: Chrome's page twice,
+   and Notion's app in pixels, those rows' words 2 further in than "제거"'s). */
+.propertyRows .rowIcon,
+.group .row[data-indent="true"] .rowIcon {
   width: 26px;
   margin-inline: -1px;
 }
@@ -43,6 +48,11 @@
 .sheet:not([data-phone-sheet="screen"], [data-plain="true"]) .group > :last-child > .row:last-child,
 .sheet:not([data-phone-sheet="screen"], [data-plain="true"]) .group [data-window-line-last] > .row {
   min-height: 44px;
+}
+
+/* A screen with a tone of its own (PhoneSheetTone) lays out as its rows would without it. */
+.toned {
+  display: contents;
 }
 
 /* A white sheet of flat rows (PhoneSheet's plain). */
@@ -103,7 +113,7 @@
 
 /* A database's settings and filters draw their icons in the words' colour (PhoneSheet's tone), rgb(44,44,43), dark rgb(240,239,237), as
    "보기 옵션", "데이터 소스 작업" (2026-11-15, A90, iPhone); an applied row its blue, a property or search its own (DatabasePropertyPicker). */
-.sheet:is([data-tone="settings"], [data-tone="views"]) :where(.row:not([data-applied="true"])) .rowIcon:where(:not([data-icon-own])) {
+.sheet:is([data-tone="settings"], [data-tone="views"], [data-tone="rules"]) :where(.row:not([data-applied="true"])) .rowIcon:where(:not([data-icon-own])) {
   color: var(--text-default);
 }
 
@@ -156,16 +166,28 @@
   margin-top: 11px;
 }
 
+/* A whole screen's groups (the screen's own 28 apart) are lined on top only, the line in the gap over them, and
+   each row keeps its own line, the last one's too, so a group takes its rows' height alone, as Notion's: "속성" and
+   its search, a select's options under their field (none under the field), a filter group's screen and a checkbox's
+   values (seen 2026-12-02 on a Galaxy A90 at 411 in Chrome's page and Notion's app: the options 155 down, where
+   lines over and under each group put Leafen's at 157), and an automation condition's screens (2026-11-17). */
 .sheet[data-phone-sheet="screen"] .group {
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
   border-radius: 0;
+  box-shadow: 0 -1px 0 var(--border-subtle);
 }
 
+.sheet[data-phone-sheet="screen"] .group > .row:last-child,
+.sheet[data-phone-sheet="screen"] .group > :last-child > .row:last-child,
+.sheet[data-phone-sheet="screen"] .group [data-window-line-last] > .row {
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+/* A whole screen's rows keep a group's 45px pitch, their line inside it, as Notion's "속성", a select's options, a
+   filter group's screen and a checkbox's values (seen 2026-12-02 on a Galaxy A90 at 411: Chrome's page, every row
+   45 apart, and Notion's app in pixels, 118 device px); only a bottom list's are 46. */
 .sheet[data-phone-sheet="screen"] .row,
 .menu .row {
   gap: 14px;
-  min-height: 46px;
   padding-block: 0;
   padding-inline: calc(20px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
   font-size: 16px;
@@ -176,12 +198,34 @@
    white and a 2px rgb(240,239,237) line on light; on dark a 1px #191919 parting, 43px #252525 and a 2px
    rgb(55,55,54) line). */
 .menu .row {
+  min-height: 46px;
   border-top: 1px solid var(--bg-app);
   border-bottom: 2px solid var(--border-subtle);
 }
 
+/* A row without an icon starts its words 16px in there too, as a sheet's (Notion's: a bottom list's, and a whole
+   screen's, a checkbox's "체크 표시되지 않음" and "체크 표시됨" — seen 2026-12-02 on a Galaxy A90 at 411 in Chrome's page
+   and Notion's app — and an automation condition's states). */
+.sheet[data-phone-sheet="screen"] .row[data-bare="true"],
 .menu .row[data-bare="true"] {
   padding-inline-start: calc(16px + var(--phone-safe-start, 0px));
+}
+
+/* A rule's rows in a whole screen (a filter group's) start where Notion's do there: its property's icon 24 in and
+   its name at 60, as the "속성" screen's rows, and the rows under it — its date part, condition, relative date, day,
+   value and "및" or "또는" — at 48, 16 in and 32 on, where a group's both come to 64 (Notion's, seen 2026-12-02 on a
+   Galaxy A90 at 411, Chrome's page twice; its "제거" and "복제" keep the screen's 56). */
+.sheet[data-phone-sheet="screen"] .group .row[data-indent="true"] {
+  padding-inline-start: calc(24px + var(--phone-safe-start, 0px));
+}
+
+.sheet[data-phone-sheet="screen"] .group .row[data-indent="true"] .rowIcon {
+  width: 22px;
+  margin-inline: 0;
+}
+
+.sheet[data-phone-sheet="screen"] .group .row[data-indent="true"] .rowIcon:empty {
+  width: 10px;
 }
 
 /* A bottom list's marks are its words' colour, their box and other colours by what the list holds

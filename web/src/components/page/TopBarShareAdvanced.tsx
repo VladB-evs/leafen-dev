@@ -17,6 +17,7 @@ import access from "./TopBarShareAccess.module.css";
 import advanced from "./TopBarShareAdvanced.module.css";
 import { useMenuButtonTrigger } from "@/lib/menuButtonTrigger";
 import { useOpenedFromKeyboard } from "@/lib/openedFromKeyboard";
+import { joinSentences } from "@/lib/sentenceGap";
 
 /**
  * "고급" in the share tab, as Notion's (seen 2026-10-11, its sections placed
@@ -69,8 +70,12 @@ export function TopBarShareAdvanced({ state, loadApps, database, disabled, pageR
     const permission = state?.permissions.find(item => item.principalType === "user" && item.principalId === app.userId);
     return permission ? [{ app, role: permission.role }] : [];
   });
-  // People's pages hold People's own rule, its database's and each person's (people_database_page_rule.go).
-  const rules = (database || state?.workspaceOwnersHold === true) && state?.canManage !== false;
+  // People's pages hold People's own rule, its database's and each person's (people_database_page_rule.go). A wiki
+  // takes no new rule, as Notion's share window offers none, but one given before shows here to change or delete
+  // (database_page_rules_wiki.go): a page that is no database shows the section only while it holds a rule of its own
+  // (an inline database's are in the database's own window, useShareRules).
+  const held = !database && state?.workspaceOwnersHold !== true;
+  const rules = (!held || (state?.pageRuleCount ?? 0) > 0) && state?.canManage !== false;
   const agentScope = shownAgentScope(state);
   const agentSection = <>
     <div className={phone ? phoneCss.advancedLabel : advanced.advancedLabel}>{t("agentAccess")}</div>
@@ -81,12 +86,12 @@ export function TopBarShareAdvanced({ state, loadApps, database, disabled, pageR
       <span className={styles.sharePermission}>{sharePermissionLabel(role, t)}</span>
     </div>)}
     {apps !== null && !agents.length ? <p className={phone ? phoneCss.advancedNote : advanced.advancedNote} data-share-no-agents>
-      {t(database ? "noAgentsInDatabase" : "noAgentsInPage")} {t("agentScopeNote")}
+      {joinSentences([t(database ? "noAgentsInDatabase" : "noAgentsInPage"), t("agentScopeNote")])}
     </p> : null}
   </>;
   if (phone) return <div className={`${styles.sharePanel} ${phoneCss.advancedScreen}`} data-share-panel="advanced">
     {rules ? <div className={phoneCss.advancedSection} data-share-advanced-section="page-rules">
-      <TopBarSharePageRules rules={pageRules} disabled={disabled || !state} canAdd={database} />
+      <TopBarSharePageRules rules={pageRules} disabled={disabled || !state} canAdd={database} heldOnly={held} />
     </div> : null}
     {rules && propertyRules ? <div className={phoneCss.advancedSection} data-share-advanced-section="property-rules">{propertyRules}</div> : null}
     <div className={phoneCss.advancedSection} data-share-advanced-section="agents">{agentSection}</div>
@@ -103,7 +108,7 @@ export function TopBarShareAdvanced({ state, loadApps, database, disabled, pageR
     </div>
     <div className={advanced.advancedBody}>
       {rules ? <div className={`${advanced.advancedSection} ${advanced.advancedRules}`} data-share-advanced-section="page-rules">
-        <TopBarSharePageRules rules={pageRules} disabled={disabled || !state} canAdd={database} />
+        <TopBarSharePageRules rules={pageRules} disabled={disabled || !state} canAdd={database} heldOnly={held} />
       </div> : null}
       {rules && propertyRules ? <div className={`${advanced.advancedSection} ${advanced.advancedRules}`} data-share-advanced-section="property-rules">{propertyRules}</div> : null}
       <div className={advanced.advancedSection} data-share-advanced-section="agents">{agentSection}</div>

@@ -33,7 +33,7 @@ import { MoveDatabaseOption } from "./MoveDatabaseOption";
 import { moveDatabaseLocation, rankedAmongPages } from "./moveSearchOrder";
 import { rememberMoveTarget, useMoveSuggestions } from "./moveSuggestions";
 import { notePageChangeStep } from "./editor/pageUndo";
-import { MoveWorkspacePicker, moveWorkspaces } from "./MoveWorkspacePicker";
+import { MoveWorkspacePicker, moveWorkspaceRefusal, moveWorkspaces } from "./MoveWorkspacePicker";
 import { useMoveToWorkspace } from "./useMoveToWorkspace";
 import { putPageBackShown, useDatabasePageMove } from "./useDatabasePageMove";
 import { databasePageSourceShown, movePagesIntoDatabaseShown, showRowAsPage, withPagesUnder } from "./pagesIntoDatabase";
@@ -43,7 +43,7 @@ import { useMovePlaces } from "./useMovePlaces";
 import styles from "./MoveToDialog.module.css";
 import { useNativeAutocomplete } from "@/lib/nativeAutocomplete";
 import { confirmAction } from "./ConfirmActionDialog";
-import { confirmMovePrivate } from "./movePrivateConfirm";
+import { confirmMoveUnder, confirmPlaceMove, useMoveQuestion } from "./movePrivateConfirm";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { pushRoute } from "@/lib/router";
@@ -249,6 +249,8 @@ export function MoveToDialog({
       return back instanceof HTMLElement ? back : null;
     }, unlessOpened: true });
   }, [anchor, onClose]);
+  // A question asked at a press hides the popover meanwhile and closes it on a no (useMoveQuestion).
+  const { asking, ask } = useMoveQuestion(session, movingPage, close);
 
   const toast = useOptionalProductToast();
   // A phone's "옮기기" is a whole sheet (MoveToPhoneSheet).
@@ -306,7 +308,7 @@ export function MoveToDialog({
     for (const id of alsoPageIds) {
       const other = localPagesById[id];
       let inside = false;
-      for (let at = searchablePagesById[parentId]; at && !inside; at = searchablePagesById[at.parentId]) inside = at.id === id;
+      for (let at = searchablePagesById[parentId], seen = new Set<string>(); at && !inside && !seen.has(at.id); seen.add(at.id), at = searchablePagesById[at.parentId]) inside = at.id === id;
       if (!other || inside || id === pageId) continue;
       const change = { parentId, ...place, position: positionBetween(previous, undefined) };
       previous = change.position;
@@ -464,10 +466,10 @@ export function MoveToDialog({
       } else if (destination.type === "place") {
         // At a place's top it goes to the place chosen: a teamspace, or the
         // private pages, asked first from a teamspace as a page is (Notion's, seen 2026-11-13).
-        if (!destination.place.teamspaceId && movingPage.teamspaceId
-          && !await confirmMovePrivate(plainTitleOf(movingPage) || untitledPageDisplayTitle(movingPage))) return;
+        if (!await ask(confirmPlaceMove(session, movingPage, plainTitleOf(movingPage) || untitledPageDisplayTitle(movingPage),
+          destination.place.teamspaceId ?? "", destination.label))) return;
         moveRow({ kind: "page", id: "", teamspaceId: destination.place.teamspaceId }, { label: destination.label, pageId: "", top: true });
-      } else {
+      } else if (await ask(confirmMoveUnder(session, movingPage, plainTitleOf(movingPage) || untitledPageDisplayTitle(movingPage), destination.page))) {
         moveRow({ kind: "page", id: destination.id }, { label: destination.label, pageId: destination.id });
       }
       return;
@@ -489,11 +491,10 @@ export function MoveToDialog({
       onStatus?.(t("moveToDialog:toast.locked"), "error");
       return;
     }
-    // A page moved to the top of private pages is shared with no one.
-    if (destination.type === "place" && !destination.place.teamspaceId && movingPage.teamspaceId
-      && !await confirmMovePrivate(plainTitleOf(movingPage) || untitledPageDisplayTitle(movingPage))) {
-      return;
-    }
+    // A page moved to the top of private pages, or under a private page, is shared with no one; one that reaches others, to a teamspace's top, takes its sharing.
+    const asked = (title: string) => destination.type === "place" ? confirmPlaceMove(session, movingPage, title, destination.place.teamspaceId ?? "", destination.label)
+      : confirmMoveUnder(session, movingPage, title, destination.page);
+    if (!await ask(asked(plainTitleOf(movingPage) || untitledPageDisplayTitle(movingPage)))) return;
     const parentId = destination.type === "place" ? "" : destination.id;
     if (destination.type === "page" && !localPagesById[destination.id]) {
       onPageChange(destination.page);
@@ -531,20 +532,18 @@ export function MoveToDialog({
     } catch (error) {
       onStatus?.(moveFailure(error, t("moveToDialog:toast.moveFailed")), "error");
     }
-  }, [alsoPageIds, chooseDatabase, close, copyTo, copying, finishMove, localPagesById, moveRow, movingPage, onPageChange,
+  }, [alsoPageIds, ask, chooseDatabase, close, copyTo, copying, finishMove, localPagesById, moveRow, movingPage, onPageChange,
     onStatus, pageId, productPages, row, searchablePagesById, session, showRest, sourceParentLocked, store, t, toast,
     workspaceId]);
 
-  // A modal layer: Escape closes it once nothing opened over it (the
-  // workspace menu) takes the key.
+  // A modal layer: Escape closes it once nothing opened over it (the workspace menu) takes the key.
   const closeRef = useRef<() => void>(() => undefined);
   closeRef.current = () => close();
-  const { zIndex } = useOverlayLayer(Boolean(movingPage), {
+  const { zIndex } = useOverlayLayer(Boolean(movingPage) && !asking, {
     kind: "dialog", ref: dialogRef, modalOwned: () => [dialogRef.current?.parentElement], restoreFocus: false, onEscape: () => closeRef.current(),
   });
 
-  // The search takes the keys as soon as the dialog shows, so none typed
-  // right after choosing "Move to" are lost.
+  // The search takes the keys as soon as the dialog shows, so none typed right after choosing "Move to" are lost.
   useLayoutEffect(() => {
     inputRef.current?.focus();
     return () => {
@@ -573,12 +572,12 @@ export function MoveToDialog({
       else if (choice.key === MOVE_LOAD_MORE_KEY) loadMore();
     } });
 
-  if (!movingPage) return null;
+  if (!movingPage || asking) return null;
   // A just-made page's "추가 대상" has no other workspace to go to at its foot, as Notion's (seen 2026-11-13).
   const workspacePicker = workspaces.length > 1 && alsoPageIds.length === 0 && !addTo ? (
     <MoveWorkspacePicker
       workspaces={workspaces}
-      workspaceId={listWorkspaceId}
+      workspaceId={listWorkspaceId} refusal={(to) => moveWorkspaceRefusal(workspaces, workspaceId, to, t("moveToDialog:workspace.pagesStayIn"))}
       onChange={(id) => {
         setTargetWorkspaceId(id);
         setQuery("");

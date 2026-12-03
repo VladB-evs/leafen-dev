@@ -7,8 +7,8 @@ import { PropertyIcon } from "./PropertyIcon";
 import styles from "./DatabasePropertyPicker.module.css";
 import { NativePickerOption, useNativeAutocomplete } from "@/lib/nativeAutocomplete";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
-import { CheckIcon, ChevronRight, FilterIcon } from "@/icons/leafen";
-import { PhoneSheetGroup, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
+import { CheckIcon, FilterIcon } from "@/icons/leafen";
+import { PhoneSheetGroup, PhoneSheetRow, PhoneSheetRowMore, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
 import { useEdgeFadeAsSized } from "@/lib/edgeFade";
 import { SearchClearButton } from "@/components/PageActionSearch";
 
@@ -126,7 +126,7 @@ export function DatabasePropertyPicker({ placeholder, properties, keepOrder, lea
                 <span {...labelProps} className={sheetStyles.rowLabel}>{row.label}</span>
                 {state?.value ? <span className={sheetStyles.rowValue}>{state.value}</span> : null}
                 {checked !== undefined && checked === row.property?.id ? check : null}
-                {sheetOpensMore ? <ChevronRight size="page" className={sheetStyles.rowMore} aria-hidden="true" /> : null}
+                {sheetOpensMore ? <PhoneSheetRowMore /> : null}
               </>}</NativePickerOption>
               );
             })}

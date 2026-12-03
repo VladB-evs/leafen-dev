@@ -1,8 +1,6 @@
 import type { PopoverRect } from "@/lib/popoverPlacement";
 import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
-import { AlarmIcon, CalendarIcon, CheckIcon, InfinityIcon, VerifiedIcon, X } from "@/icons/leafen";
 import { useTranslation } from "react-i18next";
-import { activeDateLocale } from "@/lib/i18n";
 import { useRouter } from "@/lib/router";
 import { buttonResultRequiresConfirmation, type ButtonConfirmationChallenge } from "@/lib/buttonExecutionContract";
 import { buttonActionsRefused, buttonRunNoticeText, buttonTargetMissing, dispatchButtonClientOutcomes } from "@/lib/buttonExecution";
@@ -17,28 +15,22 @@ import { rollupShownFunction } from "./rollupPolicy";
 import { chipStyle } from "./colors";
 import { rollupShownText } from "./rollupDateDisplay";
 import { rollupFormatProperty, rollupGivesNumber, rollupNumberShown, rollupNumberText } from "./rollupNumberDisplay";
-import { placePropertySummary, placePropertyValue, unverifiedPropertyValue, verificationPropertySummary, verificationPropertyValue, verifiedPropertyValue } from "./structuredPropertyValues";
+import { placePropertySummary, placePropertyValue } from "./structuredPropertyValues";
 import { CellMenuPortal, propertyValueCell, valueCellFoot } from "./PropertyCellMenu";
 import { PlacePicker } from "./PlacePicker";
 import { abortWhileRunning, capturePropertyCellRequest, type PropertyCellEnvironment } from "./propertyCellTypes";
 import { useDatabaseStructureLocked } from "./databaseStructureLock";
 import { FormulaEditorDialog } from "./FormulaEditorDialog";
+import { formulaRelatedReady, formulaRelatedSources } from "./formulaRelatedSources";
 import styles from "./databaseSheet";
 import { NumberValueDisplay } from "./NumberValueDisplay";
-import { getLocalTimeZone, today, type CalendarDate } from "@internationalized/date";
-import { useWeekStartDay } from "@/lib/displayPreferences";
-import { NativeDateCalendar } from "@/lib/nativeDateCalendar";
 import { usePeopleDirectoryRevision } from "@/lib/workspacePeopleDirectory";
-import { parseDateDraftIn } from "./dateUtils";
-import { personLabel } from "./people";
-import editorStyles from "./PropertyDateEditor.module.css";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
-import { restoreFocusUnlessChosen } from "./tableCellKeys";
 import { RollupPageLinks } from "./RollupPageLinks";
 import { PersonBadge } from "./PersonBadge";
 import { readOnlyStop, useCellReadOnly } from "./cellReadOnly";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
-import { verificationDays, verificationEnd, verificationEndIn } from "@/lib/verificationEnd";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * A place shows as it does everywhere (placePropertySummary); pressed, its
@@ -81,177 +73,6 @@ export function PlaceCell({ row, prop, value, onInput, context, operations }: Pr
   );
 }
 
-// Longest first, each with the day it ends, as Notion's "페이지 인증" menu (seen 2026-11-03).
-const VERIFICATION_PRESET_DAYS = [90, 30, 7] as const;
-
-export function VerificationCell({ prop, value, currentUserId, onCommit }: {
-  prop: DbProperty;
-  value: unknown;
-  currentUserId?: string | null;
-  onCommit: (value: unknown) => void;
-}) {
-  const { t } = useTranslation(["propertyCell", "tableView", "topBar", "wikiView"]);
-  const [open, setOpen] = useState(false);
-  const readOnly = useCellReadOnly();
-  const [typed, setTyped] = useState("");
-  const [focusedDay, setFocusedDay] = useState<CalendarDate | null>(null);
-  const weekStart = useWeekStartDay();
-  usePeopleDirectoryRevision();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [picking, setPicking] = useState(false);
-  const labels = {
-    verified: t("tableView:verified"),
-    expired: t("topBar:expired"),
-    verifiedUntil: (date: string) => t("tableView:verifiedUntil", { date }),
-  };
-  // The day a verification for so many days ends: its year only when not this one ("12월 3일", "2027년 2월 1일").
-  const endsOn = (days: number) => {
-    const end = new Date();
-    end.setDate(end.getDate() + days);
-    return end.toLocaleDateString(activeDateLocale(), { month: "long", day: "numeric",
-      ...(end.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
-  };
-  const current = verificationPropertyValue(value);
-  const currentState = current?.state ?? "unverified";
-  // Who verified it and on which day, at the foot of the menu, as Notion's (seen 2026-11-05).
-  const verifier = typeof current?.verified_by === "string" ? personLabel(current.verified_by, currentUserId ?? undefined, false) : "";
-  const verifiedOn = current?.date && typeof current.date === "object" && current.date.start
-    ? new Date(current.date.start).toLocaleDateString(activeDateLocale(), { year: "numeric", month: "long", day: "numeric" }) : "";
-  // The length it was verified for is ticked: indefinitely, or a preset's days
-  // from when it was verified; a day picked is none of them (Notion, seen 2026-11-11).
-  const chosen = (() => {
-    if (currentState === "unverified" || !current?.date || typeof current.date !== "object") return null;
-    if (!current.date.end) return "indefinite";
-    const length = verificationDays(current.date.start, current.date.end);
-    return VERIFICATION_PRESET_DAYS.find((days) => days === length) ?? null;
-  })();
-  const tick = <CheckIcon size="small" className={styles.verificationTick} aria-hidden="true" />;
-  const ariaLabel = t("propertyCell:edit", { name: prop.name });
-
-  function close() {
-    setOpen(false);
-    setTyped("");
-    setPicking(false);
-    restoreFocusUnlessChosen(triggerRef.current);
-  }
-
-  function commit(next: unknown) {
-    onCommit(next);
-    close();
-  }
-
-  // Tomorrow is the first day it can end on; today and before can't be picked (Notion, seen 2026-11-11).
-  const firstDay = () => { const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() + 1); return day; };
-  // Until the day chosen begins, as every verification ends (verificationEnd): it reads "… 6일까지".
-  function verifyUntilDay(day: Date) {
-    verify(verificationEnd(day));
-  }
-
-  // A verification runs from now until a time or indefinitely, as a Notion
-  // page is verified, the same value its page's "인증됨" menu writes.
-  function verify(end: Date | null) {
-    commit(verifiedPropertyValue(end, currentUserId));
-  }
-
-  function verifyForDays(days: number) {
-    verify(verificationEndIn(days));
-  }
-
-  return (
-    <div className={styles.verificationCell} data-structured-property="verification">
-      <button
-        ref={triggerRef}
-        type="button"
-        className={styles.numberDisplay}
-        aria-label={ariaLabel}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        {...readOnlyStop(readOnly)}
-        onClick={() => setOpen((current) => !current && !readOnly)}
-      >
-        {currentState === "verified" ? <VerifiedIcon size="small" weight="fill" className={styles.verifiedBadge} aria-hidden="true" /> : null}
-        {verificationPropertySummary(value, labels)}
-      </button>
-      {open && !readOnly && (
-        <CellMenuPortal
-          triggerRef={triggerRef}
-          onClose={() => setOpen(false)}
-          ariaLabel={ariaLabel}
-          className={styles.selectMenu}
-          // 265px over a narrower column, as Notion's (seen 2026-11-11), so "… 까지 인증 유효" stays on one line.
-          width={265}
-          backdropClassName={styles.menuBackdrop}
-          scroll={false}
-          rise
-          onKeyDown={(event) => {
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            setOpen(false);
-            restoreFocusUnlessChosen(triggerRef.current);
-          }}
-        >
-          {picking ? (
-            // "날짜 선택": a day from tomorrow on ends it, as Notion's (seen
-            // 2026-11-11); a day before typed closes it unchanged.
-            <div className={styles.verificationPick} data-verification-calendar>
-              <input className={styles.verificationDayInput} autoFocus value={typed} placeholder={t("wikiView:verifyPickDate")}
-                aria-label={t("wikiView:verifyPickDate")} onChange={(event) => setTyped(event.currentTarget.value)}
-                onKeyDown={(event) => {
-                  if (!fieldEnter(event)) return;
-                  const day = parseDateDraftIn(typed);
-                  if (!day) return;
-                  if (day.getTime() >= firstDay().getTime()) verifyUntilDay(day);
-                  else close();
-                }} />
-              <NativeDateCalendar value={null} focusedValue={focusedDay ?? today(getLocalTimeZone())} onFocusChange={setFocusedDay}
-                weekStart={weekStart} label={t("wikiView:verifyPickDate")} previousLabel={t("propertyCell:prevMonth")} nextLabel={t("propertyCell:nextMonth")}
-                min={today(getLocalTimeZone()).add({ days: 1 })}
-                classes={{ head: editorStyles.calendarHead, weekdays: styles.dateWeekdays, grid: styles.dateGrid }}
-                onPick={(picked) => verifyUntilDay(new Date(picked.year, picked.month - 1, picked.day))} />
-            </div>
-          ) : (
-          <div className={styles.selectList} data-verification-list>
-            {currentState !== "unverified" ? (
-              <div className={styles.verificationNow} data-verification-now>
-                {currentState === "verified" ? <VerifiedIcon size="small" weight="fill" className={styles.verifiedBadge} aria-hidden="true" /> : null}
-                <span>{verificationPropertySummary(value, labels)}</span>
-              </div>
-            ) : null}
-            <div className={styles.verificationHead}>{t(currentState === "unverified" ? "wikiView:verifyPage" : "wikiView:verifyAgain")}</div>
-            {VERIFICATION_PRESET_DAYS.map((days, index) => (
-              <button type="button" className={`${styles.summaryMenuItem} ${styles.verificationChoice}`} key={days} data-verification-choice={days}
-                autoFocus={index === 0} onClick={() => verifyForDays(days)}>
-                <AlarmIcon size="small" aria-hidden="true" />
-                <span className={styles.verificationChoiceText}>
-                  <span>{t("wikiView:verifyForDays", { count: days })}</span>
-                  <small>{t("wikiView:verifyEndsOn", { date: endsOn(days) })}</small>
-                </span>
-                {chosen === days ? tick : null}
-              </button>
-            ))}
-            <button type="button" className={`${styles.summaryMenuItem} ${styles.verificationPlain}`} data-verification-choice="indefinite"
-              onClick={() => verify(null)}><InfinityIcon size="small" aria-hidden="true" /><span>{t("wikiView:verifyForever")}</span>
-              {chosen === "indefinite" ? tick : null}</button>
-            <button type="button" className={`${styles.summaryMenuItem} ${styles.verificationPlain}`} data-verification-choice="pick"
-              onClick={() => setPicking(true)}><CalendarIcon size="small" aria-hidden="true" /><span>{t("wikiView:verifyPickDate")}</span></button>
-            {currentState !== "unverified" ? (
-              <button type="button" className={`${styles.summaryMenuItem} ${styles.verificationPlain} ${styles.verificationRemove}`} data-verification-choice="remove"
-                onClick={() => commit(unverifiedPropertyValue())}><X size="small" aria-hidden="true" /><span>{t("wikiView:removeVerification")}</span></button>
-            ) : null}
-            {currentState !== "unverified" && verifier ? (
-              <div className={styles.verificationFoot} data-verification-foot>
-                <span>{t("wikiView:lastVerifiedBy", { name: verifier })}</span>
-                {verifiedOn ? <span>{verifiedOn}</span> : null}
-              </div>
-            ) : null}
-          </div>
-          )}
-        </CellMenuPortal>
-      )}
-    </div>
-  );
-}
-
 export function DatabaseButtonCell({ row, prop, operations, context }: {
   row: Page;
   prop: DbProperty;
@@ -287,7 +108,7 @@ export function DatabaseButtonCell({ row, prop, operations, context }: {
         // Not to the page one is on, as Notion's on the row's own page (seen 2026-11-05).
         ...(first && !window.location.href.includes(first) ? [{ icon: "open" as const, label: t("blockItem:button.open"), onClick: () => router.push(pageHref(first)) }] : []),
         ...(notice?.canUndo && result ? [{ icon: "undo" as const, label: t("blockItem:undo"), onClick: () => operations.undoButton(row.id, prop.id, result.executionId)
-          .catch(() => operations.notify(t("propertyCell:buttonUndoFailed"), "error")) }] : []),
+          .catch((error: unknown) => operations.notify(heldRefusalReason(error) || t("propertyCell:buttonUndoFailed"), "error")) }] : []),
       ]);
       if (!request.isCurrent() || !result) return;
       if (!result.replayed) dispatchButtonClientOutcomes(result.clientOutcomes ?? [], { navigate: router.push });
@@ -341,6 +162,16 @@ export function FormulaCell({ row, prop, snapshot, operations, context }: {
   const [editorAnchor, setEditorAnchor] = useState<PopoverRect | null>(null);
   const props = snapshot.propertiesByDataSourceId[prop.databaseId] ?? [];
   usePeopleDirectoryRevision(); // A person a text cell mentions reads by their name now, drawn again as it changes.
+  // The pages its relations name, with their values, asked for as a rollup's are (formulaRelatedSources.ts).
+  const relatedSources = formulaRelatedSources(prop, props).join("\u0000");
+  useEffect(() => {
+    if (!relatedSources) return undefined;
+    const request = capturePropertyCellRequest(context);
+    return abortWhileRunning(request, relatedSources.split("\u0000").map((id) =>
+      operations.loadRelation(id, { rows: false, values: true, signal: request.signal }, context)));
+  }, [context, operations, relatedSources]);
+  const relatedReady = !relatedSources || formulaRelatedReady(row, prop, props, { propsByDb: snapshot.propertiesByDataSourceId,
+    pagesById: snapshot.pagesById, hydrated: snapshot.hydratedRelationTargetIds, bounds: snapshot.formulaBounds.rollup });
   const display = formulaDisplay(row, prop, snapshot.formulaBounds, untitledPageDisplayTitle("page"), () => evaluateFormula({
     row,
     prop,
@@ -380,6 +211,8 @@ export function FormulaCell({ row, prop, snapshot, operations, context }: {
       onClose={() => setEditorAnchor(null)}
     />
   ) : null;
+  // Until the pages it reads are known, the wait mark a rollup's shows, not a value worked out without them.
+  if (!relatedReady) return <span className={styles.rollupValue} {...trigger}><span className={styles.cellEmpty}>…</span>{editor}</span>;
   // A true or false result is a checkbox a formula alone sets.
   if (display.checked !== undefined) {
     return (

@@ -34,3 +34,19 @@ export function usePickerCellsDrawn(total: number, restart: string, first = FIRS
     : afterNextPaint(() => startTransition(() => setDrawn((count) => count + MORE_CELLS))), [drawn, allDrawn]);
   return { drawn, allDrawn, drawAll: () => setDrawn(Number.POSITIVE_INFINITY) };
 }
+
+/**
+ * Whether a phone's whole-screen picker card (TouchPickerCard: a page's icon
+ * and its cover) draws its body yet: the card — its head and its tabs — is
+ * drawn in the frame of the press that opened it, and what fills it (the
+ * emoji with their filter and bar, the covers) after that frame is painted,
+ * so the press answers on the next frame on a slow phone too. Drawn with the
+ * card, the body held a Galaxy A90's press 152–256 ms (2026-12-02), most of
+ * it the emoji panel worked out and its first emoji laid out. Elsewhere — a
+ * wider screen, a desk's popover — the body is drawn with the card.
+ */
+export function usePickerBodyDrawn(phoneCard: boolean) {
+  const [drawn, setDrawn] = useState(!phoneCard);
+  useEffect(() => drawn ? undefined : afterNextPaint(() => setDrawn(true)), [drawn]);
+  return drawn;
+}

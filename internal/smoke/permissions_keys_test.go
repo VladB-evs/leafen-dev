@@ -77,7 +77,7 @@ func (r *realm) agentKeyIsItsPersons(t *testing.T) {
 	revision := r.shareState(t, r.owner, agent.page).Revision
 	s.call(t, agent.key, http.MethodPost, "/pages/"+agent.page+"/public-mutations", map[string]any{
 		"requestId": accessRequestID("key-share"), "expectedRevision": revision, "action": "set_web_sharing", "enabled": true,
-	}).want(t, "the key publishing a page its person only views", "LEAFEN_PUBLIC_MUTATION_NOT_FOUND", http.StatusNotFound)
+	}).want(t, "the key publishing a page its person only views", "LEAFEN_PUBLIC_MUTATION_DENIED", http.StatusForbidden)
 	if r.shareState(t, r.owner, agent.page).WebSharingEnabled {
 		t.Fatal("the page's web link is on after the key tried")
 	}

@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Gość bez pełnego dostępu nie może kopiować zawartości tej strony.",
     "export": "Gość bez pełnego dostępu nie może wyeksportować tej strony.",
+    "copyContentsOff": "Eksport jest wyłączony przez twoją organizację lub przestrzeń zespołu tej strony, więc nie można również skopiować jej zawartości.",
+    "exportsOff": "Eksportowanie jest wyłączone przez Twoją organizację lub przestrzeń zespołu tej strony.",
     "move": "Przeniesienie tej strony wymaga pełnego dostępu do niej.",
+    "moveAbove": "Przeniesienie tej strony wymaga dostępu do edycji strony powyżej.",
     "trash": "Przeniesienie tej strony do kosza wymaga uprawnień do edycji strony nadrzędnej."
   },
   "customize": {
@@ -119,7 +122,8 @@
     "copiedContents": "Skopiowano zawartość strony",
     "couldntCopyContents": "Nie udało się skopiować zawartości strony",
     "nothingToCopy": "Na tej stronie nie ma nic do skopiowania",
-    "alreadyDuplicatingPage": "Trwa już duplikowanie tej strony. Kopia pojawi się na pasku bocznym po zakończeniu."
+    "alreadyDuplicatingPage": "Trwa już duplikowanie tej strony. Kopia pojawi się na pasku bocznym po zakończeniu.",
+    "couldntConvertToTeamspace": "Nie udało się zmienić strony w przestrzeń zespołu"
   },
   "notify": {
     "label": "Powiadamiaj mnie",
@@ -218,5 +222,12 @@
     "customize": "Dostosuj stronę",
     "updates": "Aktualizacje strony",
     "pageLocked": "Strona zablokowana"
+  },
+  "convert": {
+    "teamspace": "Przestrzeń zespołu",
+    "teamspaceNote": "Przestrzeń z własnymi członkami i własnym dostępem",
+    "wiki": "Wiki",
+    "question": "Zmienić tę stronę w przestrzeń zespołu?",
+    "detail": "Ta strona, jej podstrony i członkowie, którym jest udostępniona, zostaną przeniesieni do nowej przestrzeni zespołu."
   }
 }

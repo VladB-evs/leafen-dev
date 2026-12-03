@@ -148,7 +148,7 @@ export function PageHistoryDialog({
   );
   serviceRef.current = service;
   const groups = useMemo(() => groupPageHistoryVersions(versions, grouping), [versions, grouping]);
-  const bookmarks = usePageHistoryBookmarks(session, page.id, setError);
+  const bookmarks = usePageHistoryBookmarks(session, page.id, setError, error);
   // A bookmark whose save went without the server's answer and that the
   // list, read again once it answers, shows as made needs no dialog left
   // open to save it again (lib/uncertainWrites.ts).

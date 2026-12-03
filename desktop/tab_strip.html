@@ -142,11 +142,11 @@
   /* Folded with its tabs out of sight, the head reaches over its chevron. */
   .gtitle.shut { padding-inline-end: 19px; margin-inline-end: -17px; }
   .gtitle:hover, .gtitle.pressed { background: var(--hover); }
-  /* What a closing menu gives the keys back to — a tab, a group's head, the
-     back or forward button — ringed as the page's keyboard ring
-     (tab_strip_ring.js); no ring of the web view's own. */
-  .tab:focus, .gtitle:focus, .button:focus { outline: none; }
-  .tab.ring, .gtitle.ring, .button.ring { box-shadow: var(--m-keyRing, 0 0 0 2px var(--page), 0 0 0 4px #2383e2); }
+  /* What has the keys on the strip — what a closing menu gives them back
+     to, or what Tab goes over (tab_strip_keys.js) — ringed as the page's
+     keyboard ring (tab_strip_ring.js); no ring of the web view's own. */
+  .tab:focus, .gtitle:focus, .button:focus, .close:focus, .chevron:focus { outline: none; }
+  .tab.ring, .gtitle.ring, .button.ring, .close.ring, .chevron.ring { box-shadow: var(--m-keyRing, 0 0 0 2px var(--page), 0 0 0 4px #2383e2); }
   .glabel { display: flex; align-items: center; gap: 4px; }
   .gicon { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex-shrink: 0; line-height: 0; }
   .gicon.folded { opacity: 0.75; }
@@ -202,18 +202,28 @@
      Windows app 2026-11-24 and 2026-11-25). */
   .sdivider { height: 1px; background: var(--m-menuDivider, var(--line)); margin: var(--m-menuDividerMargin, 4px 8px); }
   /* A group's menu (tab_strip_group_menu.js), in the page's field and
-     button looks: its icon and name in a row 28 high, 12 in from the menu's
-     sides and its top, then its colors 10 under them in five columns 28
-     wide and 6 apart, 8 over the line, and under the line its lines as
-     every menu's above (Notion 7.44.1's, measured by pixel in its Windows
-     app 2026-11-24).
+     button looks: its color and icon buttons and its name in a row 28 high,
+     12 in from the menu's sides and its top, the buttons 4 apart and the
+     name 8 after them; "탭" 11 under them, a line's height in the page's
+     small secondary words, 2 over the group's tabs; then the line and its
+     actions as every menu's above (Notion 7.44.1's, measured by pixel in its
+     Windows app 2026-12-03). Its colors open over it under the color button:
+     five columns 28 wide and 6 apart, 8 in from their box's edges.
      Where the page's picker stands over it, it shows nothing. */
   .sgroup, .sgroup * { box-sizing: border-box; }
-  .gnamerow { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 8px; }
+  .gnamerow { display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 8px 8px 11px; }
+  .gnamerow .gname-input { margin-inline-start: 4px; }
   .giconbutton, .gcell { display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px;
     padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
   .giconbutton { border-radius: 6px; box-shadow: inset 0 0 0 1px var(--m-buttonOutline, var(--line)); }
   .gcell { border-radius: 50%; }
+  .gdot { width: 14px; height: 14px; border-radius: 50%; }
+  .gheading { display: flex; align-items: center; min-height: 28px; margin-bottom: 2px; padding-inline: 8px; font-size: 12px;
+    line-height: 16px; font-weight: 500; color: var(--text-secondary); }
+  .smark.gtabmark svg { width: 14px; height: 18px; }
+  .gtabmark img { width: 18px; height: 18px; object-fit: contain; }
+  .gpalette { position: absolute; z-index: 2; padding: 8px; background: var(--m-menuGround, var(--page));
+    border-radius: var(--m-menuRadius, 10px); box-shadow: var(--m-menuShadow, 0 0 0 1px var(--line)); }
   /* Under the pointer, or the keys on it, the icon on the secondary ground
      and a color on the hover ground; the keys on it while they lead ring it
      as the page's keyboard ring (tab_strip_menu.js ringLit), the icon
@@ -246,14 +256,14 @@
     -webkit-user-select: text; user-select: text; cursor: text; }
   .gname-input::placeholder { color: var(--m-placeholder, var(--text-secondary)); opacity: 1; }
   .gname-input:focus { box-shadow: var(--m-fieldRingFocus, 0 0 0 2px #2383e2); }
-  .gcolors { display: grid; grid-template-columns: repeat(5, 28px); justify-content: center; gap: 6px; padding: 2px 0 4px; }
+  .gcolors { display: grid; grid-template-columns: repeat(5, 28px); gap: 6px; }
   /* A group's drag picture: its icon and name on its ground. */
   .gdrag { display: flex; align-items: center; box-sizing: border-box; height: 28px; padding-inline: 6px; border-radius: 6px; white-space: nowrap; }
 </style>
 </head>
 <body>
 <div id="bar"><div id="lead" class="section"></div><div id="nav" class="section"></div>
-<div id="list"><div id="box"><div id="tabs"></div><div id="add"></div></div></div><div id="trail" class="section"></div></div>
+<div id="list"><div id="box"><div id="tabs" role="tablist"></div><div id="add"></div></div></div><div id="trail" class="section"></div></div>
 <div id="shade"></div>
 <div id="menus"></div>
 <script src="tab_strip_groups.js"></script>
@@ -262,6 +272,8 @@
 <script src="tab_strip_group_menu.js"></script>
 <script src="tab_strip_ring.js"></script>
 <script src="tab_strip_hover.js"></script>
+<script src="tab_strip_press.js"></script>
+<script src="tab_strip_keys.js"></script>
 <script src="tab_strip_drag.js"></script>
 <script src="tab_strip.js"></script>
 </body>

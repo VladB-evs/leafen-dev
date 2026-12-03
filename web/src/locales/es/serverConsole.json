@@ -186,7 +186,6 @@
     "resourceWorkspace": "Espacio de trabajo",
     "resourceOrganization": "Organización",
     "chooseOwner": "Selecciona un nuevo propietario",
-    "ownsOrganization": "ya es propietario de una organización",
     "moreResources": "Mostrar más recursos propios",
     "transferAndDelete": "Transferir y eliminar cuenta",
     "retryCleanup": "Reintentar limpieza",
@@ -204,7 +203,8 @@
     "firstLinkExpired": "El enlace para {{email}} caducó después de 7 días. Restablece la contraseña para crear uno nuevo.",
     "confirmResetLinkDetail": "Se cerrará su sesión en todos los navegadores y apps, sus conexiones de IA terminarán y su contraseña dejará de funcionar. Recibirás un enlace para que elijan una nueva.",
     "passwordResetLink": "Se cerraron todas las sesiones y conexiones de IA de {{name}} y se creó un enlace para elegir una nueva contraseña.",
-    "twoStepTurnedOff": "Se desactivó la verificación en dos pasos de {{name}}. Si este servidor envía correo, recibirán un aviso por correo electrónico."
+    "twoStepTurnedOff": "Se desactivó la verificación en dos pasos de {{name}}. Si este servidor envía correo, recibirán un aviso por correo electrónico.",
+    "deviceCodeRestricted": "La organización de esta persona pide a su gente iniciar sesión con contraseña y verificación en dos pasos, no con un código de dispositivo. Debe iniciar sesión con su correo electrónico, su contraseña y su código de verificación en dos pasos; si no tiene contraseña, restablécesela para darle un enlace con el que elegir una."
   },
   "backup": {
     "title": "Archivo de copia de seguridad",
@@ -294,6 +294,7 @@
     "meta": "La versión de este servidor y la comprobación de si hay versiones nuevas.",
     "currentTitle": "Versión actual",
     "securityBand": "Ya está disponible la actualización de seguridad {{version}}. Actualiza este servidor.",
+    "securityBandApp": "Ya está disponible la actualización de seguridad {{version}}. Actualiza la app de Leafen en el equipo que ejecuta este servidor.",
     "securityBandOpen": "Ver la actualización",
     "checkOutwardOff": "Desactivada mientras las conexiones externas de este servidor estén desactivadas (Acceso desde el exterior), así que solo se usa la información incluida en la versión."
   },
@@ -346,7 +347,7 @@
     "save": "Guardar",
     "saving": "Guardando…",
     "saved": "Se guardó la programación de copias de seguridad",
-    "runNow": "Hacer copia ahora",
+    "runNow": "Hacer copia de seguridad ahora en el lugar de copias",
     "running": "Haciendo copia…",
     "requested": "Se inició una copia de seguridad",
     "done": "La copia de seguridad está lista",
@@ -535,7 +536,7 @@
   },
   "readLog": {
     "title": "Registro de lecturas",
-    "meta": "El servidor registra cada página, elemento y archivo que entrega (quién leyó qué, cuándo y cómo) para quienes tienen acceso completo y los administradores de cumplimiento de la organización. Si se desactiva, no se registra nada más; lo ya registrado se conserva.",
+    "meta": "El servidor registra cada página, elemento y archivo que entrega —quién leyó qué, cuándo y cómo— para quienes tienen acceso completo y para los administradores de cumplimiento de la organización, que lo abren desde ⋯ → Más → Registro de lectura de una página. Si se desactiva, no se registra nada más; lo ya registrado se conserva.",
     "keep": "Registrar lecturas"
   },
   "restore": {
@@ -678,6 +679,7 @@
       "permissionsTitle": "Lo que esta app puede hacer",
       "noPermissions": "No accede a los datos de las personas ni a direcciones externas",
       "unreviewedWarning": "Confío en quien hizo esta app (ningún catálogo de apps la ha revisado).",
+      "acknowledgeFirst": "Para instalarla, marca \"Confío en quien creó esta aplicación\" abajo.",
       "install": "Instalar",
       "update": "Actualizar",
       "permissionsAdded": "Lo que ahora puede hacer",
@@ -1311,6 +1313,7 @@
     "setByStart": "La configuración de inicio de este servidor define su dirección (LEAFEN_PUBLIC_URL). Para usar otra, quítala de la configuración de inicio y vuelve a iniciar el servidor.",
     "off": "Desactivada",
     "offDescription": "Solo se puede acceder desde esta computadora o red.",
+    "offThisComputer": "Solo accesible desde esta computadora.",
     "offReached": "Leafen no abre ningún acceso por sí mismo, pero este servidor se abrió desde fuera en {{origin}}: lo sirve un proxy o una redirección de puertos del router que tiene delante.",
     "offRailway": "Dirección de Railway",
     "offRailwayDescription": "Railway mantiene este servidor abierto desde fuera. Leafen no abre ningún acceso propio, así que no hay nada más que configurar.",
@@ -1318,7 +1321,7 @@
     "quick": "Probar un rato, sin cuenta",
     "quickDescription": "Un túnel rápido de Cloudflare que se abre en segundos y sin cuenta. Su dirección cambia cada vez que se inicia.",
     "quickLimits": "Admite hasta 200 solicitudes a la vez, sin garantía.",
-    "token": "Seguir usando: tu propio túnel de Cloudflare",
+    "token": "Tu propio túnel de Cloudflare",
     "tokenDescription": "Ingresa el token de un túnel que creaste en Cloudflare y la dirección que sirve su ruta. Se vuelve a conectar automáticamente cuando se inicia el servidor.",
     "tokenField": "Token del túnel",
     "tokenPlaceholder": "Token de Cloudflare",
@@ -1534,15 +1537,16 @@
     "takeOverConfirm": "Tomar el control",
     "takeOverQuestion": "¿Quieres tomar el control como servidor principal ahora?",
     "cancel": "Cancelar",
-    "takeOverWarning": "Este servidor toma el control a partir de la réplica y se reinicia como servidor principal. Si el antiguo principal sigue en ejecución, deja de aceptar cambios.",
+    "takeOverWarning": "Este servidor toma el relevo de la réplica y se reinicia como principal, con sus propios datos, cuentas y administradores reemplazados por los del principal. Si el antiguo principal sigue en ejecución, deja de aceptar cambios.",
     "leave": "Dejar de ser servidor en espera",
     "help": "Para actualizar el par con solo una pausa breve: actualiza primero este servidor en espera, toma el control, luego actualiza el antiguo principal y agrégalo como el nuevo servidor en espera.",
     "joinTitle": "Convertirse en servidor en espera",
     "joinLabel": "Código de conexión del principal",
     "join": "Convertirse en servidor en espera",
-    "joinHelp": "Los datos propios de este servidor se reemplazan por los del principal cuando toma el control.",
+    "joinHelp": "Una vez que se une, este servidor no acepta cambios propios. Cuando tome el relevo, sus datos —cuentas y administradores incluidos— se reemplazan por los del principal: inicia sesión allí con una cuenta del principal.",
     "tookOver": "Tomó el control desde {{address}} a las {{time}}",
     "tookOverPrimary": "Tomó el control del principal a las {{time}}",
+    "outsideReconnecting": "Se está conectando de nuevo la dirección pública a este servidor… normalmente tarda unos dos minutos. Mientras tanto, abre este servidor en su dirección de la red.",
     "codeInvalid": "Este código de conexión no se puede usar. Crea uno nuevo en el servidor principal y pégalo.",
     "notFresh": "Este servidor replica sus propios datos; desactiva esa opción primero.",
     "versionOlder": "Este servidor es más antiguo que el principal; actualízalo primero.",
@@ -1574,6 +1578,9 @@
     "tailscaleFact": "Las conexiones pasan por Tailscale, pero se descifran en este servidor.",
     "domain": "Usar mi propio dominio",
     "domainBody": "Una dirección que ya tienes, un túnel de Cloudflare propio o la redirección de puertos.",
+    "domainDescription": "Una dirección https de tu propio dominio que tu proxy inverso, tu reenvío de puertos o tu túnel de Cloudflare traen a este servidor. Leafen la usa en todas partes.",
+    "tunnelToken": "¿Llega a través de un túnel de Cloudflare tuyo?",
+    "tunnelTokenBody": "Pega el token que Cloudflare dio para ese túnel: Leafen ejecuta el túnel en esta computadora y lo vuelve a conectar cada vez que se inicia el servidor.",
     "domainRecommended": "Recomendado para servidores de empresa y del hogar",
     "directHint": "Para el servidor de una empresa, o para uno que ya tiene una forma de entrada desde fuera (redirección de puertos o tu propio dominio), se recomienda <way>Usar mi propio dominio</way>.",
     "quick": "Probar un rato, sin cuenta",
@@ -1621,7 +1628,8 @@
       "unreachable": "Comprobado: nada responde por HTTPS en esta dirección todavía. Revisa el proxy, el reenvío de puertos o el firewall.",
       "name": "Comprobado: el certificado que responde en esta dirección es para otro nombre.",
       "expired": "Comprobado: el certificado que responde en esta dirección ha caducado.",
-      "untrusted": "Comprobado: esta computadora no confía en el emisor del certificado, y los dispositivos que no confían en él también lo rechazan."
+      "untrusted": "Comprobado: esta computadora no confía en el emisor del certificado, y los dispositivos que no confían en él también lo rechazan.",
+      "elsewhere": "Comprobado: en esta dirección responde algo que no es este Leafen. Comprueba que tu proxy, tu reenvío de puertos o tu túnel de Cloudflare lleven aquí; Leafen lo vuelve a comprobar por su cuenta."
     },
     "prompt": {
       "yes": "Sí",
@@ -1687,6 +1695,7 @@
     "skipCost": "Si omites esto, los teléfonos y las apps de IA en internet no podrán entrar. Puedes activarlo más tarde en Configuración.",
     "skipCostNetwork": "Si omites este paso, solo podrán entrar los dispositivos de la misma red, no los teléfonos de otros lugares ni las apps de IA en internet. Puedes activarlo más tarde en Configuración.",
     "domainChecking": "Comprobando {{address}}…",
+    "tunnelStarting": "Conectando tu túnel de Cloudflare para {{address}}…",
     "tailscaleChoice": "Crear una dirección con Tailscale",
     "otherWays": "Otras formas",
     "details": "Detalles"

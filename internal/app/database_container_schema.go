@@ -73,6 +73,12 @@ func deleteDatabaseContainerMembers(app core.App, containerID string) error {
 // a move, a copy, a restored version — and an archive refuses a database
 // whose place isn't its block's (workspace_import_archive_database_containers.go).
 // A database whose block is in the trash keeps the place its trash keeps.
+//
+// A database takes its block's last change as its own, never one before it
+// was made: its row is made just after its block is written, and a copy's
+// blocks keep their originals' times, so the block's alone read as changed
+// before made — a new database by a few milliseconds, a page's copy by as
+// long as the original stood before it was copied (2026-12-02).
 func refreshDatabaseContainerPlacements(app core.App, owner, pageID string) error {
 	// Only the containers whose block moved are written: every block written
 	// on a page rewrote all its databases' rows, each with its triggers
@@ -81,7 +87,8 @@ func refreshDatabaseContainerPlacements(app core.App, owner, pageID string) erro
 		UPDATE {{leafen_database_containers}}
 		SET [[parent_block_id]] = [[block]].[[parent_id]], [[position]] = [[block]].[[position]],
 			[[updated]] = [[block]].[[updated]]
-		FROM (SELECT {{leafen_database_containers}}.[[id]] AS [[container_id]], [[blocks]].[[parent_id]], [[blocks]].[[position]], [[blocks]].[[updated]]
+		FROM (SELECT {{leafen_database_containers}}.[[id]] AS [[container_id]], [[blocks]].[[parent_id]], [[blocks]].[[position]],
+				MAX([[blocks]].[[updated]], {{leafen_database_containers}}.[[created]]) AS [[updated]]
 			FROM {{leafen_database_containers}} JOIN {{leafen_blocks}} [[blocks]] ON [[blocks]].[[id]] = {{leafen_database_containers}}.[[block_id]]
 			WHERE {{leafen_database_containers}}.[[owner]] = {:owner} AND {{leafen_database_containers}}.[[page_id]] = {:pageId}) AS [[block]]
 		WHERE {{leafen_database_containers}}.[[id]] = [[block]].[[container_id]]

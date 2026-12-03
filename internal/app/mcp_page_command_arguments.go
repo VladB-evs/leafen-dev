@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -27,6 +29,16 @@ import (
 var mcpPageCommandArguments = map[string]string{
 	"replace_content": "new_str", "insert_content": "content", "update_content": "content_updates",
 	"apply_template": "template_id", "update_verification": "verification_status",
+}
+
+// The two commands that write Markdown take it under different names, as
+// Notion's do, and an agent sends one the other's often (2026-12-02: seven
+// people's agents gave insert_content new_str, or replace_content content):
+// such a refusal says first which command the name given belongs to, then
+// Notion's words, so the next call is the right one.
+var mcpPageCommandOtherName = map[string]string{
+	"insert_content new_str":  "new_str is what replace_content takes; insert_content takes the Markdown to add as content.",
+	"replace_content content": "content is what insert_content takes; replace_content takes the page's whole new Markdown as new_str.",
 }
 
 // update_properties needs a change to one of its arguments, properties: {}
@@ -60,7 +72,13 @@ func mcpPageCommandRefusal(arguments json.RawMessage, command string) error {
 		return nil
 	}
 	if len(raw) == 0 || string(raw) == "null" || name == "content_updates" && json.Unmarshal(raw, &updates) == nil && len(updates) == 0 {
-		return mcpInvalid("The %q command requires a %q parameter.", command, name)
+		words := fmt.Sprintf("The %q command requires a %q parameter.", command, name)
+		for other := range given {
+			if hint, mistaken := mcpPageCommandOtherName[command+" "+other]; mistaken {
+				words = hint + " " + words
+			}
+		}
+		return mcpInvalid("%s", words)
 	}
 	if text := ""; name == "content" && json.Unmarshal(raw, &text) == nil && text == "" {
 		return mcpInvalid(`The "insert_content" command's "content" is empty. Provide the Markdown to insert.`)
@@ -85,6 +103,9 @@ func updateNotionMCPPage(ctx context.Context, app core.App, input notionMCPUpdat
 	if err := mcpPageCommandRefusal(arguments, input.Command); err != nil {
 		return notionMCPPageOutput{}, err
 	}
+	if err := mcpPageBodyOfDatabase(ctx, app, input); err != nil {
+		return notionMCPPageOutput{}, err
+	}
 	if strings.TrimSpace(input.Command) == "insert_content" && input.Position != nil && notionMarkdownAnchored(input.Position.Type) {
 		return insertMCPPageAnchored(ctx, app, input)
 	}
@@ -107,10 +128,46 @@ func updateNotionMCPPage(ctx context.Context, app core.App, input notionMCPUpdat
 			Status: input.VerificationStatus, ExpiryDays: input.VerificationExpiryDays, ExpiresOn: strings.TrimSpace(input.VerificationExpiresOn),
 		},
 		AllowDeletingContent: input.AllowDeletingContent, Icon: input.Icon, Cover: input.Cover,
-		TemplateID: input.TemplateID, FullWidth: input.FullWidth, SmallText: input.SmallText, Font: input.Font,
+		TemplateID: input.TemplateID, FullWidth: input.FullWidth, SmallText: input.SmallText, Font: input.Font, PageOnly: true,
 	})
 	if err != nil {
 		return notionMCPPageOutput{}, err
 	}
 	return notionPageOutputFromMutation(output), nil
+}
+
+// mcpPageBodyCommands are the commands that write a page's body.
+var mcpPageBodyCommands = map[string]bool{"replace_content": true, "insert_content": true, "update_content": true}
+
+// mcpPageBodyOfDatabase refuses a body command given a database's ID, which
+// fetch and search name a database by, in words that say what to write to
+// instead: a database has no body of its own, its rows have theirs (2026-12-02:
+// an agent's insert_content into a database its person made heard "this
+// account can't change it", as if it weren't theirs). Only one the
+// connection reaches is said to be a database; any other ID goes on.
+func mcpPageBodyOfDatabase(ctx context.Context, app core.App, input notionMCPUpdatePageInput) error {
+	if !mcpPageBodyCommands[strings.TrimSpace(input.Command)] {
+		return nil
+	}
+	authority, err := mcpAuthorityFromContext(ctx)
+	if err != nil {
+		return nil
+	}
+	databaseID := mcpLocalID(app, input.PageID)
+	// dropped read: a database's words only; unread, the ID goes on as a page's
+	if _, err := app.FindRecordById(pagesCollection, databaseID); err == nil || !mcpDatabaseContainerExists(app, databaseID) {
+		return nil
+	}
+	holder := ""
+	// dropped read: a database's words only; unread, the ID goes on as a page's
+	if app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_database_containers}} WHERE [[id]]={:id}`).
+		Bind(dbx.Params{"id": databaseID}).Row(&holder) != nil || holder == "" || !mcpAuthorityReachesPageID(app, authority, holder) {
+		return nil
+	}
+	if _, err := authorizePage(app, authority.PrincipalID, holder, permissionWorkspaceRead); err != nil {
+		return nil
+	}
+	return mcpInvalid("that ID is a database's, and a database has no body of its own to write: its rows are pages with " +
+		"bodies of their own — notion-create-pages with parent data_source_id adds one, and notion-update-page with a row's " +
+		"page_id writes its body; notion-update-data-source changes the database's properties")
 }

@@ -174,6 +174,7 @@
     "dlp": "Pravidlá pre údaje vašej organizácie zablokovali akciu. Zmeňte akciu a potom automatizáciu znova zapnite.",
     "delivery": "Upozornenie, e-mail alebo webhook sa nepodarilo odoslať ani po niekoľkých pokusoch. Skontrolujte, kam sa odosiela, a potom automatizáciu znova zapnite.",
     "webhooks_off": "Webhooky z automatizácií sú v nastaveniach tohto pracovného priestoru vypnuté. Zapnite ich a potom znova zapnite túto automatizáciu.",
+    "email_off": "Tento server zatiaľ neodosiela e-maily. Správca nastaví jeho poštu v časti Nastavenia → Server → Doručovanie e-mailov; prípadne odstráňte krok s e-mailom a potom to znova zapnite.",
     "unknown": "Zastavila sa po chybe. Otvorte ju, skontrolujte a potom ju znova zapnite."
   },
   "automationSaveFailed": "Automatizáciu sa nepodarilo uložiť",
@@ -193,6 +194,9 @@
   "cancelLabelForAction": "Text zrušenia pre akciu {{number}}",
   "connectionForAction": "Pripojenie pre akciu {{number}}",
   "emailForAction": "E-mail pre akciu {{number}}",
+  "emailToLabel": "Komu",
+  "emailSubjectLabel": "Predmet",
+  "emailServerOff": "Tento server zatiaľ neodosiela e-maily. Správca musí v časti Nastavenia → Server → Doručovanie e-mailov nastaviť jeho poštu, aby tento krok mohol odosielať.",
   "falseValue": "nezačiarknuté",
   "filterForAction": "Filter pre akciu {{number}}",
   "latitudeForAction": "Zemepisná šírka pre akciu {{number}}",
@@ -853,6 +857,7 @@
   "loadMoreCards": "Načítať ďalšie",
   "dateFilter": {
     "datePartFor": "Dátum {{name}} na filtrovanie",
+    "partsTitle": "Možnosti dátumu",
     "parts": {
       "start": "Dátum začiatku",
       "end": "Dátum ukončenia"

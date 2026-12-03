@@ -225,9 +225,10 @@ export async function runEnterpriseOperation<T>(
   return result;
 }
 
+/** One entry on each line, as the form says: a comma belongs to its entry (2026-12-02: a term with commas was saved as its pieces). */
 export function enterpriseSplitLines(value: string): string[] {
   return Array.from(new Set(
-    value.split(/[\n,]/u).map((entry) => entry.trim()).filter(Boolean),
+    value.split(/\r?\n/u).map((entry) => entry.trim()).filter(Boolean),
   ));
 }
 

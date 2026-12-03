@@ -75,13 +75,15 @@ type workspaceImportStagedPage struct {
 	Teamspace *workspaceImportStagedTeamspace `json:"teamspace,omitempty"`
 	// Reactions are the page's own, put back once the page is.
 	Reactions []workspaceImportArchiveReaction `json:"reactions,omitempty"`
-	// CreatedBy is the account here a moved workspace's page was made by
-	// (workspace_import_archive_people.go); without one it is the importer.
-	CreatedBy string `json:"createdBy,omitempty"`
+	// Who made and last changed a moved workspace's page here
+	// (workspace_import_archive_page_maker.go); without them the importer.
+	workspaceImportArchiveAuthors
 	// EditedAt is when the page was last edited where it was exported from,
 	// which it keeps, so the sidebar lists the pages last edited first as
 	// there; none from an archive without it, and the page is edited now.
+	// MadeAt is when it was made there, kept the same way.
 	EditedAt string `json:"editedAt,omitempty"`
+	MadeAt   string `json:"madeAt,omitempty"`
 }
 
 type workspaceImportStagedRowPresentation struct {
@@ -100,6 +102,9 @@ type workspaceImportStagedRowPresentation struct {
 	SubPageIDs []string `json:"subPageIds,omitempty"`
 	// Reactions are the row page's own, put back with its presentation.
 	Reactions []workspaceImportArchiveReaction `json:"reactions,omitempty"`
+	// Stamps are who made and last changed it, and when
+	// (workspace_import_archive_row_stamps.go).
+	Stamps *workspaceImportStagedRowStamps `json:"stamps,omitempty"`
 }
 
 type workspaceImportStagedComment struct {
@@ -116,8 +121,10 @@ type workspaceImportStagedComment struct {
 	Reactions   []workspaceImportArchiveReaction `json:"reactions,omitempty"`
 	ThreadState *workspaceImportThreadState      `json:"threadState,omitempty"`
 	// AuthorID is the account here a moved workspace's comment was written
-	// by; without one it is the person importing.
-	AuthorID string `json:"authorId,omitempty"`
+	// by; without one it is the person importing, and KeptAuthor the stand-in
+	// of the person not paired who wrote it (imported_comment_authors.go).
+	AuthorID   string `json:"authorId,omitempty"`
+	KeptAuthor string `json:"keptAuthor,omitempty"`
 }
 
 type workspaceImportStagedTemplate struct {
@@ -188,9 +195,16 @@ type archivePageValue struct {
 	ArchivedAt        *string `json:"archivedAt,omitempty"`
 	// Reactions are the page's own, as a feed post's.
 	Reactions []workspaceImportArchiveReaction `json:"reactions,omitempty"`
-	// CreatedBy is who made it on the Leafen server it was exported from.
-	CreatedBy string `json:"createdBy,omitempty"`
-	// UpdatedAt is when it was last edited there.
+	// CreatedBy and LastEditedBy are who made it and who last changed it on
+	// the Leafen server it was exported from; beside them, those of the people
+	// it kept by name (workspace_move_kept_people.go).
+	CreatedBy    string `json:"createdBy,omitempty"`
+	LastEditedBy string `json:"lastEditedBy,omitempty"`
+	archiveKeptAuthors
+	// PrivateOwnerID is whose private page it was there, by that server's ID.
+	PrivateOwnerID string `json:"privateOwnerId,omitempty"`
+	// CreatedAt and UpdatedAt are when it was made and last edited there.
+	CreatedAt string `json:"createdAt,omitempty"`
 	UpdatedAt string `json:"updatedAt,omitempty"`
 	// CustomEmoji is its workspace emoji icon's picture, in a page's archive
 	// (workspace_archive_custom_emoji_icon.go).
@@ -205,6 +219,12 @@ type archiveBlockValue struct {
 	BodyPosition *int            `json:"bodyPosition,omitempty"`
 	Type         string          `json:"type"`
 	Content      json.RawMessage `json:"content"`
+	// CreatedAt and UpdatedAt are when it was made and last changed, in
+	// milliseconds (workspace_import_archive_database_times.go), and beside
+	// them by whom (workspace_import_archive_block_people.go).
+	CreatedAt int64 `json:"createdAt,omitempty"`
+	UpdatedAt int64 `json:"updatedAt,omitempty"`
+	archiveBlockPeople
 }
 
 type archiveBlockTrashValue struct {
@@ -243,6 +263,10 @@ type archiveDataSourceValue struct {
 	// CustomEmoji is its workspace emoji icon's picture, in a page's archive
 	// (workspace_archive_custom_emoji_icon.go).
 	CustomEmoji *archiveCustomEmojiPicture `json:"customEmoji,omitempty"`
+	// CreatedAt and UpdatedAt are when it was made and last changed, in
+	// milliseconds (workspace_import_archive_database_times.go).
+	CreatedAt int64 `json:"createdAt,omitempty"`
+	UpdatedAt int64 `json:"updatedAt,omitempty"`
 }
 
 type archiveTaskFeatures struct {
@@ -267,6 +291,10 @@ type archiveDatabaseContainerValue struct {
 	SourceContainerID *string  `json:"sourceContainerId"`
 	DataSourceIDs     []string `json:"dataSourceIds"`
 	ViewIDs           []string `json:"viewIds"`
+	// CreatedAt and UpdatedAt are when the database was made and last
+	// changed, in milliseconds (workspace_import_archive_database_times.go).
+	CreatedAt int64 `json:"createdAt,omitempty"`
+	UpdatedAt int64 `json:"updatedAt,omitempty"`
 }
 
 type archiveViewValue struct {
@@ -309,6 +337,15 @@ type archiveRowValue struct {
 	// CustomEmoji is its workspace emoji icon's picture, in a page's archive
 	// (workspace_archive_custom_emoji_icon.go).
 	CustomEmoji *archiveCustomEmojiPicture `json:"customEmoji,omitempty"`
+	// CreatedBy and LastEditedBy are who made and last changed its page on
+	// the Leafen server it was exported from, CreatedAt and UpdatedAt when
+	// (milliseconds; workspace_import_archive_row_stamps.go), and the people
+	// kept by name among them.
+	CreatedBy    string `json:"createdBy,omitempty"`
+	LastEditedBy string `json:"lastEditedBy,omitempty"`
+	archiveKeptAuthors
+	CreatedAt int64 `json:"createdAt,omitempty"`
+	UpdatedAt int64 `json:"updatedAt,omitempty"`
 }
 
 type archiveRowPageBlockValue struct {
@@ -321,6 +358,7 @@ type archiveRowPageBlockValue struct {
 	Content   json.RawMessage `json:"content"`
 	CreatedAt int64           `json:"createdAt"`
 	UpdatedAt int64           `json:"updatedAt"`
+	archiveBlockPeople
 }
 
 type archiveRowBlockTrashBlock struct {
@@ -375,8 +413,10 @@ type archiveCommentValue struct {
 	// Author names who wrote it in another tool; its Leafen author is the
 	// person importing.
 	Author string `json:"author,omitempty"`
-	// AuthorID is who wrote it on the Leafen server it was exported from.
-	AuthorID string `json:"authorId,omitempty"`
+	// AuthorID is who wrote it on the Leafen server it was exported from,
+	// KeptAuthorID the person kept by name who did (imported_comment_authors.go).
+	AuthorID     string `json:"authorId,omitempty"`
+	KeptAuthorID string `json:"keptAuthorId,omitempty"`
 }
 
 // workspaceImportArchiveReaction is one person's emoji on a comment; the

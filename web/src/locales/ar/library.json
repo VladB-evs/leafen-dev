@@ -114,6 +114,7 @@
   "noJoinedTeamspaces": "لم ينضم إلى أي مساحات فريق",
   "noTeamspacesToJoin": "لا توجد مساحات فريق للانضمام إليها",
   "moreTeamspaceSettings": "الانضمام أو عرض الأعضاء أو تكرار {{name}}",
+  "moreClosedTeamspaceSettings": "طلب الانضمام أو عرض الأعضاء أو تكرار {{name}}",
   "editView": "تحرير طريقة العرض",
   "hideSidebarSection": "إخفاء قسم في الشريط الجانبي",
   "showSidebarSection": "إظهار القسم في الشريط الجانبي",

@@ -94,6 +94,22 @@
   "auditInstanceUserSessionRevoke": "用户在一台设备上登出",
   "auditLoginAttempt": "登录尝试",
   "auditSettingsUpdate": "设置更改",
+  "auditSwitcherListsUpdate": "开启或关闭其他服务器的帐号列表",
+  "auditStandbyTakeover": "备用服务器已接管为主服务器",
+  "auditAdministratorAgentConnection": "代理以管理员权限连接",
+  "auditAdministratorChange": "服务器更改",
+  "auditChangeOutsideAccess": "外部访问已更改",
+  "auditChangeApps": "应用策略或某个应用已更改",
+  "auditChangeReplication": "连续复制已更改",
+  "auditChangeStandbyCode": "已生成备用服务器连接代码",
+  "auditChangeStandbyPaired": "已添加备用服务器",
+  "auditChangeStandbyUnpaired": "已移除备用服务器",
+  "auditChangeStandbyAuto": "自动接管已更改",
+  "auditChangeStandbyTakeoverByHand": "已手动将备用服务器设为主服务器",
+  "auditChangeBackupRun": "手动执行备份",
+  "auditChangeBackupProtection": "备份保护已更改",
+  "auditChangeRestore": "已从备份恢复",
+  "auditChangeWorkspaceContent": "管理员更改了工作空间内容",
   "auditSignupPolicyRef": "注册策略 {{policy}}",
   "changePassphrase": "更改密码短语",
   "changePasswordButton": "更改密码",
@@ -166,6 +182,7 @@
   "errLoadAuditLog": "无法加载审计日志",
   "errLoadMembers": "无法加载成员",
   "errLoadOrganization": "无法加载组织",
+  "errChangeOrganization": "无法更改组织设置",
   "errLoadStorageReport": "无法加载存储空间报告",
   "errLoadWorkspaces": "无法加载工作空间",
   "errRevokeMcpConnection": "无法撤销 MCP 连接",
@@ -213,7 +230,7 @@
   "manageRecoveryTitle": "管理恢复代码",
   "manualKeyLabel": "手动输入密钥",
   "manualTokenCreated": "密钥已创建。你可以在开发者工具 → MCP 令牌中再次查看。",
-  "manualTokensDesc": "手动创建的密钥，每个都是一个 MCP 令牌：用于没有 OAuth 的程序，或把代理限定在一个工作空间及其页面上选定的工具和页面。",
+  "manualTokensDesc": "手动创建的密钥，每个都是 MCP 令牌：用于不支持 OAuth 的程序，或将代理限定在一个工作空间及其页面上选定的工具和页面。创建的密钥会列在上方“已连接的代理”中；通过其“…”菜单中的“打开其页面”可前往该页面。",
   "manualTokensTitle": "你创建的密钥",
   "mcpServerUrlDesc": "将此地址添加到 ChatGPT、Claude、Cursor 等 MCP 客户端。自行打开标准登录（OAuth）的客户端会在浏览器中要求登录 Leafen 并征得你的同意。",
   "mcpServerUrlTitle": "MCP 服务器 URL",
@@ -292,6 +309,11 @@
   "orgSecurityAdminRequired": "只有组织所有者或 IT 管理员可以更改这些设置。",
   "orgUsageTitle": "组织使用情况",
   "organizationAdminTitle": "组织管理员",
+  "organizationNameField": "组织名称",
+  "organizationNameHint": "组织成员、应用和审计日志读取的名称。初始为所有者的名称。",
+  "organizationNameOwnerOnly": "仅组织所有者可以更改组织名称。",
+  "organizationNameLeave": "要保存你输入的组织名称吗？",
+  "organizationYourRole": "你的角色",
   "organizationFallback": "组织",
   "ownerTransferFailed": "无法转移工作空间所有者",
   "passphraseChangedNotice": "本地锁定密码短语已更改",
@@ -349,6 +371,9 @@
   "searchPeoplePlaceholder": "输入并搜索…",
   "searchWorkspacesPlaceholder": "搜索工作空间",
   "serverAuditTitle": "服务器审计日志",
+  "serverAuditOrganizationPointer": "工作空间成员和所有权变更记录在组织的审计日志中",
+  "serverAuditOrganizationReaders": "组织的所有者及其合规管理员可以查看该日志，各工作空间的所有者可以在其中查看该工作空间的记录。",
+  "serverAuditOrganizationOpen": "打开组织审计日志",
   "serverWorkspacesTitle": "服务器工作空间",
   "serverWorkspacesSubtitle": "此服务器上的所有工作空间。",
   "setupInProgress": "设置进行中",
@@ -443,7 +468,7 @@
   "enterpriseContentMode": "敏感词条检查",
   "enterpriseBlock": "匹配时阻止保存",
   "enterpriseSensitiveTerms": "敏感词条",
-  "enterpriseSensitiveTermsHelp": "每行一个",
+  "enterpriseSensitiveTermsHelp": "每行一个。各项按原样匹配，不区分大小写；不会读取正则表达式等模式。",
   "enterprise_blockPublicSharing": "阻止公开网页共享",
   "enterprise_blockExternalSharing": "阻止外部共享",
   "enterprise_blockFileDownloads": "阻止文件下载",
@@ -464,6 +489,8 @@
   "enterpriseCustodianIds": "保管人（可选）",
   "enterpriseExportDiscovery": "创建证据导出",
   "enterpriseDiscoveryExported_other": "已导出 {{count}} 个发现项",
+  "enterpriseDiscoveryVersions": "各页面在版本历史中的早期文字也会一并包含，并注明时间和修改者。",
+  "enterpriseDiscoveryEmpty": "没有内容与搜索匹配，因此未保存任何文件。",
   "enterpriseLegalTitle": "依法保留",
   "enterpriseHoldStatusReleased": "释放",
   "enterpriseHoldScopeOtherWorkspace": "一个工作空间",
@@ -478,6 +505,7 @@
   "enterprisePages": "所选页面",
   "enterpriseScopeSearch": "按名称搜索",
   "enterpriseScopeNone": "暂无结果",
+  "enterpriseScopePagesElsewhere": "当此组织的某个工作空间打开时，该组织的页面会显示在此处。",
   "enterpriseScopePeopleLoadFailed": "无法加载人员",
   "enterpriseScopeRemove": "移除 {{name}}",
   "enterpriseCreateHold": "创建依法保留状态",
@@ -572,9 +600,12 @@
     "outHelp": "在接收服务器上新建一个工作空间，并以“从另一台服务器移动”开始，即可获得代码，然后将其粘贴到此处。该服务器的版本需不低于此版本。",
     "codeLabel": "来自其他服务器的代码",
     "check": "检查代码",
-    "pairsHelp": "将这里的每个人与 {{address}} 上的一个帐号匹配。匹配后，其撰写的内容和评论会转移到该帐号。未匹配的人只保留姓名，之后可在设置 → 人员 → 导入的人员中进行匹配。",
+    "pairsHelp": "为此处的每个人匹配一个 {{address}} 上的帐号。随后，他们撰写的文字、评论和私人页面会转移到该帐号。未匹配的人仅保留姓名，之后可在 设置 → 人员 → 导入的人员 中匹配。",
     "notPaired": "未匹配",
-    "stays": "移动开始后，任何人都无法在这里更改此工作空间。仅其他人可阅读的页面会留在这里。",
+    "stays": "移动开始后，任何人都无法在此处更改此工作空间。",
+    "goPages_other": "你无法打开的 {{pages}} 个私人页面将移至对应人员在新服务器上的帐号：{{people}}。",
+    "staysPages_other": "未匹配人员的 {{pages}} 个私人页面会留在这里，这些人仍可在此处打开：{{people}}。",
+    "staysPerson": "{{name}}（{{count}} 个）",
     "start": "移动工作空间",
     "cancel": "取消",
     "failed": "移动已中止，工作空间已像之前一样恢复接受更改。若要重试，请再次粘贴同一个代码。如果代码未被接受，请在另一台服务器上新建一个。",
@@ -585,7 +616,7 @@
       "bring-in": "{{address}} 正在导入…"
     },
     "moved": "此工作空间已移至 {{address}}，此处不再接受更改。",
-    "pagesLeft": "仅有其他人可阅读的页面未移动，仍留在此处。",
+    "pagesLeft": "未匹配人员的私人页面未移动，仍留在这里。",
     "notCarried": "已与那里的帐号匹配的人员保留其成员身份和页面共享。其他人员会列在那里以便邀请；公共链接和网站会以关闭状态到达，可在新地址重新开启。",
     "movedPeopleTitle_other": "{{count}} 人未与此处的帐号匹配",
     "movedPeopleHelp": "他们曾在旧服务器上使用此工作空间。邀请他们重新协作，然后重新共享此前共享给他们的页面。",
@@ -714,7 +745,7 @@
   "connectionsEmpty": "尚无连接",
   "connectionAddedBy": "{{name}} 于 {{date}} 添加",
   "connectionUnknownPerson": "未知",
-  "connectionAllPages": "所有页面",
+  "connectionNoPages": "无页面访问权限",
   "connectionSomePages_other": "{{count}} 页",
   "connectionInstalled": "已安装",
   "connectionDisconnect": "解除连接",
@@ -1029,8 +1060,8 @@
   "passkeyNear": "你还可以再添加一个密钥（最多 {{limit}} 个）。",
   "passkeyUnavailable": "密钥只能在 https 地址上使用。",
   "passkeyUnavailableNoAddress": "此服务器尚无自己的地址，因此无法保存通行密钥。设置固定地址后即可使用。",
-  "passkeyUnavailableTemporaryAddress": "此地址会在每次重新启动 Leafen 时变化，因此无法保存通行密钥。服务器设置固定地址后即可使用。",
-  "passkeyUnavailableIPAddress": "此服务器的地址是 127.0.0.1 这样的数字地址，无法保存通行密钥。使用有名称的地址（localhost 或 https 地址）即可使用。",
+  "passkeyUnavailableTemporaryAddress": "此服务器的公开地址是临时地址，每次重启 Leafen 时都会变化，因此无法保存密钥。服务器拥有固定地址后即可使用。",
+  "passkeyUnavailableIPAddress": "此服务器的公开地址是 127.0.0.1 这样的数字地址，无法保存密钥。公开地址为命名地址（localhost 或 https 地址）后即可使用。",
   "passkeySSO": "你的组织要求使用单点登录 (SSO)。请使用 SSO 登录。",
   "passkeyDeviceUnsupported": "请在支持密钥的浏览器中打开该服务器的安全公开地址。",
   "continueWithPasskey": "使用密钥继续",
@@ -1080,6 +1111,12 @@
   "sharingSecuritySaveFailed": "无法保存共享安全设置",
   "auditConnectionRequest": "通过 {{connection}} 更改",
   "auditKeyRequest": "通过密钥更改",
+  "auditThrough": "{{person}}（通过{{connection}}）",
+  "auditFormAudience": {
+    "none": "已关闭",
+    "workspace": "拥有链接的工作空间成员",
+    "web": "任何拥有链接的人"
+  },
   "auditCallTarget": {
     "page": "页面",
     "block": "区块",
@@ -1372,6 +1409,7 @@
   "cancelInvitation": "取消邀请",
   "invitationCancelFailed": "无法取消邀请",
   "auditUnknownPerson": "未知人员",
+  "auditShareEveryone": "{{workspace}} 中的所有人",
   "auditRoles": {
     "view": "可以查看",
     "comment": "可以评论",
@@ -1405,6 +1443,7 @@
       "saml_signin": "公司帐号",
       "passkey_signin": "密钥",
       "device_code": "登录码",
+      "agent_sign_in": "由代理批准",
       "invitation_join": "通过邀请加入",
       "setup": "服务器设置",
       "other": "其他方式"
@@ -1419,7 +1458,8 @@
     },
     "reason": "原因：{{reason}}",
     "masked": "无法打开的内容",
-    "by": "由 {{name}}"
+    "by": "由 {{name}}",
+    "administratorCodeAsked": "服务器网络中的登录页面要求提供管理员的一次性验证码"
   },
   "signInHistory": {
     "title": "登录历史",
@@ -1439,6 +1479,7 @@
   "auditExportFailedRange": "导出范围无效。请检查日期和筛选条件，然后重新导出。",
   "auditExportNotSaved": "无法在此设备上保存审计日志文件。请重新导出。",
   "auditLoadFailed": "无法加载审计日志",
+  "auditWorkspaceScope": "仅包含此工作空间的记录。组织其余部分的审计日志由组织的所有者及其合规管理员查看。",
   "auditLoading": "正在加载…",
   "auditMore": "更多",
   "auditScopedView": "拥有团队协作区或页面全部权限的人员，可以在某人的历史记录中看到该人员在那里进行的操作。",
@@ -1487,7 +1528,8 @@
       "member_role": "成员角色已更新",
       "owner_transfer": "所有权已转移",
       "admin_role_add": "已分配管理员角色",
-      "admin_role_remove": "管理员角色已移除"
+      "admin_role_remove": "管理员角色已移除",
+      "rename": "组织已重命名"
     },
     "organization": {
       "guest_mfa": {
@@ -1593,7 +1635,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "工作空间所有权已转移"
+      "transfer": "工作空间所有权已转移",
+      "add": "已添加工作空间所有者",
+      "remove": "工作空间所有者已改为成员"
     },
     "workspace_guest": {
       "remove": "访客已移除"
@@ -1773,7 +1817,11 @@
         "record": "代理对话的工作已记录"
       },
       "command": "代理已运行命令",
-      "approval": "代理审批已回答"
+      "approval": "代理审批已回答",
+      "connection": {
+        "request_allowed": "已允许代理连接",
+        "request_declined": "已拒绝代理连接"
+      }
     },
     "database": {
       "page_rule": {
@@ -1783,6 +1831,9 @@
       },
       "property": {
         "access_changed": "属性访问权限已更改"
+      },
+      "form": {
+        "audience_changed": "表单访问权限已更改"
       }
     },
     "agent_policy": {
@@ -1870,8 +1921,10 @@
   "nameInviteDaysLeft_other": "还剩 {{count}} 天",
   "nameInviteFailed": "无法处理按名称发出的邀请",
   "signInPolicyTitle": "登录",
-  "signInPolicyDescription": "成员使用已注册的设备登录，并通过二维码或代码添加更多设备。如果你改为要求密码和两步验证，通过代码添加的设备将被登出；所有者和访客不受影响。如果只想使用单点登录，请在 SAML SSO 中将其设为必需。",
+  "signInPolicyDescription": "成员使用已注册的设备登录，并通过二维码或验证码添加更多设备。如果你改为要求密码和两步验证，没有人会被登出：使用通过验证码添加的设备、或未设置两步验证的成员，会先补齐所缺的设置再继续。所有者与访客不受影响。如果仅使用单点登录，请在 SAML SSO 中要求。",
   "signInPolicyPasswordTwoStep": "要求密码和两步验证",
+  "signInPolicyMembersAhead_other": "开启后，{{count}} 位成员将在下次使用 Leafen 时设置密码或两步验证。",
+  "signInPolicyMembersToSetUp_other": "{{count}} 位成员仍将在下次使用 Leafen 时设置密码或两步验证。",
   "signInPolicyFailed": "无法处理登录设置",
   "agents": {
     "meta": "将 Claude Code 和 Codex 等 AI 代理连接到 Leafen，让它们可以读取你在此处的工作，并保存重要内容。",
@@ -1913,7 +1966,7 @@
       "placeCountry": "{{address}}（{{country}}）",
       "placeHidden": "{{address}}（在 Docker 网络之外；真实地址已隐藏）",
       "placeUnknown": "未知地址",
-      "effect": "它会以你的身份运行，并且可以在你的所有工作空间中做你在 Leafen 能做的所有事情。它会一直保持连接，直到你在 Leafen 的“{{screen}}”中将其断开。",
+      "effect": "它会以你的身份行事，可以在你的所有工作空间中完成你在 Leafen 里能做的所有事情。它会保持连接直到 {{date}}，除非你在此之前于 Leafen 的“{{screen}}”中断开连接。",
       "own": "仅当你亲自在你的另一台计算机上开始此连接时，才允许它。"
     },
     "connectorHint": "在 Claude（自定义 → 连接器 → 添加 → 添加自定义连接器）或 ChatGPT（插件 → + → 添加自定义 MCP 服务器）中使用此地址添加连接器，然后在出现提示时登录 Leafen。",
@@ -1927,7 +1980,7 @@
     "copyText": "拷贝文本",
     "pasteHint": "拷贝文本并粘贴到 Claude Code 或 Codex 等代理中：它便会自行连接。",
     "keyLine": "代理获得的密钥：我的权限 · 直到 {{date}}（聊天应用连接器在使用期间会自行续订）",
-    "narrowLineGuest": "作为这里的访客，你的代理只能访问与你共享的页面，并在其中做你有权做的事。要断开连接，只需让代理断开即可。",
+    "narrowLineGuest": "作为此处的访客，你的代理只能访问与你共享的页面，并在其中做你权限内可做的事。设置 → 功能 → 代理会在“已连接的代理”下列出它，你可以在那里断开连接。",
     "narrowLine": "代理默认可以触达你能触达的所有内容。若要给它更少的权限，请改为创建 MCP 令牌（设置 → 功能 → 代理 → MCP 地址和密钥 → 创建密钥）：仅限一个工作空间，以及你在其页面上选择的页面和工具。",
     "workspacesLegend": "要连接的工作空间",
     "defaultWorkspaceLine": "默认工作空间：代理未指明工作空间时在此工作",
@@ -1968,7 +2021,9 @@
     "capacityNear_other": "在所有工作空间中，你已使用 {{count}} 个代理连接中的 {{active}} 个。还可再连接 {{left}} 个，请断开不再使用的连接。",
     "capacityFull_other": "你已达到代理连接上限（所有工作空间中共 {{count}} 个连接）。连接新代理前，请先断开不再使用的连接。",
     "move": "迁移到新服务器：先备份，在新服务器上恢复，然后在此处重新连接你的代理。",
-    "advanced": "MCP 地址和密钥"
+    "advanced": "MCP 地址和密钥",
+    "openPage": "打开其页面",
+    "openPageNewKey": "重命名密钥、选择它使用的工具和可访问的页面，之后还可以再次查看该密钥。"
   },
   "accountSubtitle": "管理你的档案、登录信息和设备",
   "generalSubtitle": "管理工作空间名称、域名等",
@@ -2045,6 +2100,7 @@
   "addDeviceExpires_other": "只能使用一次，还剩 {{count}} 分钟。到期前会出现新的验证码。点击“完成”即可结束此验证码。",
   "addDeviceQRAlt": "用于在另一台设备上登录的二维码",
   "addDeviceRetrying": "无法生成验证码。服务器响应后，验证码会自动显示在这里。",
+  "addDeviceAddressGone": "此地址已无法访问 Leafen，因此无法在这里生成验证码。请在顶部的横条中输入管理员提供的新地址：此设备会在那里保持登录，并在那里生成验证码。",
   "addDeviceJoined": "新设备已登录。在此设备上登出不会让新设备登出。要将其登出，请在设置 → 帐号 → 设备中选择它旁边的“登出”。",
   "openInBrowser": "在浏览器中打开",
   "openInBrowserDesc": "在此处用浏览器打开这台电脑上的 Leafen，并以新设备身份登录此帐号。",
@@ -2236,11 +2292,9 @@
   "guestLeaveDetail": "此工作空间中与你共享的每个页面都将不再与你共享。",
   "memberLeaveManaged": "你所在的组织管理此工作空间的成员。请联系管理员将你移除。",
   "memberLeaveAction": "移除",
-  "memberOwnerStays": "一个工作空间只有一位所有者，因此你暂时无法更改角色或离开。",
-  "memberOwnerStaysDetail": "请先将另一位成员设为所有者。之后你会成为成员。",
+  "memberOwnerStays": "你是此工作空间的唯一所有者，因此暂时无法卸任或离开。",
+  "memberOwnerStaysDetail": "请先将另一位成员设为所有者，之后你才能成为成员或离开。",
   "memberOwnerStaysOk": "好的",
-  "memberOwnerConfirm": "将 {{name}} 设为工作空间所有者？",
-  "memberOwnerConfirmDetail": "一个工作空间只有一位所有者，因此你会成为成员。",
   "memberRemoveConfirm": "确定要从此工作空间中移除成员 {{name}} 吗？",
   "memberRemoveConfirmDetail": "他们将失去此工作空间页面的访问权限。直接与其共享的页面仍会共享，身份为访客。",
   "tokenRevokeConfirm": "撤销令牌 {{name}}？",
@@ -2413,6 +2467,7 @@
       "revokeNow": "立即撤销",
       "revokeNowNote": "刷新后，当前的 API 令牌将立即停止工作。此连接的所有 API 请求都将被拒绝，直到其使用新令牌为止。",
       "tokenOnce": "此令牌无法再次显示。刷新令牌即可查看新令牌。",
+      "tokenExpires": "于 {{date}} 结束，因为此工作空间的组织为密钥设定了有效期。届时刷新即可获得新的令牌。",
       "capabilities": "功能",
       "capabilitiesDescription": "设置使用此连接的 API 令牌发出的请求可以执行哪些操作",
       "contentGroup": "内容功能",
@@ -2479,7 +2534,7 @@
         "subscribed": "已订阅的事件",
         "subscribedNote": "这些类型的事件将发送到 Webhook 网址。",
         "events": "选择要收听的活动",
-        "allEvents": "活动（{{count}} 个）",
+        "allEvents_other": "活动（{{count}} 个）",
         "groupCount_other": "{{count}} 个活动",
         "groupChosen_other": "{{chosen}}/{{count}} 个活动",
         "commentsNeedRead": "这些事件需要开启读取评论功能",
@@ -2785,7 +2840,8 @@
   "enterpriseSensitiveTermsCount_other": "已添加 {{count}} 个",
   "enterpriseSensitiveTermsNone": "未添加词条",
   "enterpriseSensitiveTermsEdit": "编辑敏感词条",
-  "enterprise_blockPublicSharingDescription": "页面无法发布到网络。",
+  "enterpriseSensitiveTermsView": "查看敏感条款",
+  "enterprise_blockPublicSharingDescription": "页面和表单无法发布到网络，已发布的内容也会下线。",
   "enterprise_blockExternalSharingDescription": "页面无法与组织外部的人员共享。",
   "enterprise_blockFileDownloadsDescription": "页面上的文件无法下载。",
   "enterprise_blockExportsDescription": "页面和工作空间无法导出。",
@@ -2817,6 +2873,7 @@
   "removeOwnsWorkspace": "请先转让其拥有的工作空间。",
   "organizationGroupsRow": "组织群组",
   "organizationGroupsDescription": "将整个组织中的人员分组。身份提供商通过 SCIM 发送的群组也会显示在这里。",
+  "organizationGroupsSharing": "页面与各工作空间自己的群组（其设置 → 人员 → 群组）共享，而不是与这些群组共享。",
   "organizationGroupScim": "此群组由身份提供商通过 SCIM 管理。请在那里更改其名称和成员。",
   "adminRoleColumn": "角色",
   "adminRoleHoldersColumn": "担任者",
@@ -2844,6 +2901,8 @@
   "enterpriseLinkedNewAccountsHere": "在此添加新帐号",
   "enterpriseLinkedNewAccountsGone": "新帐号加入的工作空间已被删除。首次登录的人员在被邀请前无法进入工作空间。请在下方表格中选择新帐号要加入的工作空间。",
   "organizationSubtitle": "管理组织的成员、群组、管理员角色和数据保留",
+  "organizationWorkspaceAuditSubtitle": "在审计日志中查看谁在此工作空间中做了什么",
+  "organizationMembersSearchDescription": "查看组织中的人员及其角色，并停用或移除他们。",
   "auditSettingOn": "开启",
   "auditSettingOff": "关闭",
   "auditSettingChanged": "已更改",

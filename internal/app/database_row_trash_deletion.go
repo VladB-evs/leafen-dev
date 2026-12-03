@@ -118,20 +118,27 @@ func deleteHeldDatabaseRowTrashEvent(app core.App, workspaceID, rootRowID string
 // deleted for good keeps the pages under it, to come back with it.
 
 // admitDatabaseRowSubPagesDeletion hands each page right under the rows'
-// pages to the page deletion lifecycle, behind its job's fence from this
-// step on: one in its own 30 days ends them here and goes with the rows,
-// and one a deletion job has already goes on with it.
+// pages, or under the database pages of the databases on them at any depth
+// (pagePermanentDeleteDatabasePagesSQL), which go with the rows, to the page
+// deletion lifecycle, behind its job's fence from this step on: one in its
+// own 30 days ends them here and goes with the rows, and one a deletion job
+// has already goes on with it. A legal hold on one of those database pages
+// refuses the rows' deletion, as one on the rows does.
 func admitDatabaseRowSubPagesDeletion(app core.App, subject pageAccessSubject, workspaceID string, rowIDs []string) error {
 	for _, rowID := range rowIDs {
+		if err := assertNoLegalHoldOnDatabasePages(app, workspaceID, "", rowID); err != nil {
+			return err
+		}
 		pages := []struct {
 			ID            string `db:"id"`
 			DeletionJobID string `db:"deletion_job_id"`
 		}{}
-		if err := app.DB().NewQuery(`
+		if err := app.DB().NewQuery(pagePermanentDeleteDatabasePagesSQL() + `
 			SELECT [[id]], [[deletion_job_id]] FROM {{leafen_pages}}
-			WHERE [[parent_id]] = {:rowId} AND [[workspace]] = {:workspaceId} AND [[data_source_id]] = ''
+			WHERE [[parent_id]] IN (SELECT {:parentId} UNION ALL SELECT [[id]] FROM [[database_pages]])
+				AND [[workspace]] = {:workspaceId} AND [[data_source_id]] = ''
 			ORDER BY [[id]]
-		`).Bind(dbx.Params{"rowId": rowID, "workspaceId": workspaceID}).All(&pages); err != nil {
+		`).Bind(dbx.Params{"parentId": rowID, "workspaceId": workspaceID}).All(&pages); err != nil {
 			return err
 		}
 		for _, page := range pages {

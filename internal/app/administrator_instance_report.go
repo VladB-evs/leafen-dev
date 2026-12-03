@@ -131,10 +131,14 @@ func refreshAdministratorInstanceReport(event *core.RequestEvent) error {
 		return apiError(event, http.StatusConflict, errorCodeAdministratorReportIdentityReused, "The report request ID was used for a different request.")
 	}
 	if conflict {
-		return apiError(event, http.StatusConflict, errorCodeAdministratorReportConflict, "The report changed. Check its current state again.")
+		return apiError(event, http.StatusConflict, errorCodeAdministratorReportConflict, revisionMovedMessage("The report changed since it was read", revisionReadAdminReport))
 	}
 	if err != nil {
 		return apiErrorWithCause(event, http.StatusInternalServerError, errorCodeAdministratorReportReadFailed, "Couldn't create the report.", "administrator-report.refresh", "snapshot", errorCodeAdministratorReportReadFailed, err)
+	}
+	if replayed {
+		// The same request sent again made no new report.
+		administratorRequestChangedNothing(event)
 	}
 	return event.JSON(http.StatusOK, administratorInstanceReportResult{
 		Replayed: replayed,

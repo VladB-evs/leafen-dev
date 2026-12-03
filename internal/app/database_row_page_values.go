@@ -56,21 +56,12 @@ func databaseRowPageMutationAuthorization(
 	return authority, page, nil
 }
 
-// databaseRowRelationsWritable is whether the person writes a row's
-// relations: they edit the database's page itself, so the rows a relation
-// reaches are theirs to reach.
-func databaseRowRelationsWritable(app core.App, principalID, containerPageID string) (bool, error) {
-	_, err := authorizePageBody(app, principalID, containerPageID, permissionWorkspaceWrite)
-	if storageFailure(err) {
-		return false, err
-	}
-	return err == nil, nil
-}
-
 // planDatabaseRowPageValues checks the values a request writes against the
-// row's properties; relations only when relations says so.
+// row's properties. Its relations are written by whoever may change the row,
+// the rows they name being ones the writer may open
+// (database_relation_target_authority.go).
 func planDatabaseRowPageValues(
-	app core.App, authority databaseRowPageAuthority, values map[string]graphRowValue, relations bool,
+	app core.App, authority databaseRowPageAuthority, values map[string]graphRowValue,
 ) (map[string]graphRowValue, error) {
 	if len(values) == 0 || len(values) > databaseRowPageValuesLimit {
 		return nil, refuse(errDatabaseRowPageValuesInvalid, "values holds 1–%d properties, by property name or ID", databaseRowPageValuesLimit)
@@ -96,7 +87,7 @@ func planDatabaseRowPageValues(
 		case value.Type != propertyType:
 			return nil, refuse(errDatabaseRowPageValuesInvalid, "values.%s (column %q).type is %q, the property's type",
 				propertyID, names[propertyID], propertyType)
-		case databaseRowPageComputedValueTypes[propertyType] && !(relations && propertyType == graphValueTypeRelation):
+		case databaseRowPageComputedValueTypes[propertyType] && propertyType != graphValueTypeRelation:
 			return nil, refuse(errDatabaseRowPageValuesInvalid, "values.%s (column %q) is a %s property, which isn't written here",
 				propertyID, names[propertyID], propertyType)
 		}
@@ -169,11 +160,7 @@ func writeDatabaseRowPageValues(ygo *pocketBaseYgoPersistence) func(*core.Reques
 						return contentGraphMutationPreparation{}, err
 					}
 				}
-				relationsWritable, err := databaseRowRelationsWritable(txApp, user.Id, current.ContainerPageID)
-				if err != nil {
-					return contentGraphMutationPreparation{}, err
-				}
-				values, err := planDatabaseRowPageValues(txApp, current, input.Values, relationsWritable)
+				values, err := planDatabaseRowPageValues(txApp, current, input.Values)
 				if err != nil {
 					return contentGraphMutationPreparation{}, err
 				}

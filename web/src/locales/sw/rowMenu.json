@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Mgeni asiye na ufikiaji kamili hawezi kunakili yaliyomo ya ukurasa huu.",
     "export": "Mgeni asiye na ufikiaji kamili hawezi kusafirisha ukurasa huu.",
+    "copyContentsOff": "Uhamishaji umezimwa na shirika lako au nafasi ya timu ya ukurasa huu, kwa hiyo maudhui yake hayawezi kunakiliwa pia.",
+    "exportsOff": "Uhamishaji umezimwa na shirika lako au nafasi ya timu ya ukurasa huu.",
     "move": "Kuhamisha ukurasa huu kunahitaji ufikiaji kamili.",
+    "moveAbove": "Kuhamisha ukurasa huu kunahitaji ufikiaji wa kuhariri kwenye ukurasa ulio juu yake.",
     "trash": "Kuhamisha ukurasa huu hadi kwenye tupio kunahitaji ruhusa ya kuhariri ukurasa ulio juu yake."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Maudhui ya ukurasa yamenakiliwa",
     "couldntCopyContents": "Imeshindwa kunakili maudhui ya ukurasa",
     "nothingToCopy": "Hakuna cha kunakili kwenye ukurasa huu",
-    "alreadyDuplicatingPage": "Ukurasa huu tayari unanakiliwa. Nakala itaonekana kwenye upau wa kando ikikamilika."
+    "alreadyDuplicatingPage": "Ukurasa huu tayari unanakiliwa. Nakala itaonekana kwenye upau wa kando ikikamilika.",
+    "couldntConvertToTeamspace": "Imeshindikana kuufanya ukurasa kuwa nafasi ya timu"
   },
   "notify": {
     "label": "Nijulishe",
@@ -214,5 +218,12 @@
     "customize": "Binafsisha ukurasa",
     "updates": "Masasisho ya ukurasa",
     "pageLocked": "Ukurasa umefungwa"
+  },
+  "convert": {
+    "teamspace": "Nafasi ya timu",
+    "teamspaceNote": "Nafasi yenye wanachama na ufikiaji wake yenyewe",
+    "wiki": "Wiki",
+    "question": "Uufanye ukurasa huu kuwa nafasi ya timu?",
+    "detail": "Ukurasa, kurasa zake ndogo na wanachama wanaoshirikiwa nao huhamia kwenye nafasi mpya ya timu."
   }
 }

@@ -19,6 +19,7 @@ import phoneStyles from "./PhonePageLayoutBuilder.module.css";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
 import { SearchClearButton } from "@/components/PageActionSearch";
 import { PropertyTypeSearchToggle } from "./PropertyTypeSearchToggle";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 
 // The types offered before "더 보기", as Notion's: files, number, text, person, select.
@@ -83,6 +84,8 @@ export function PageLayoutAddMenu({ button, slot, label, candidates, canCreate, 
   const newSource = source ? newPropertySource(source.dataSourceId, source.properties) : undefined;
   // The phone's sheet lists the types itself; a desktop's NewPropertyMenu follows the same rule.
   const { leftOut } = useNewPropertyTypeRule(newSource, phone && createOnly);
+  // The types' English names (propertyTypeFound), asked for as a search is typed: it is drawn again as they come.
+  useEnglishAlsoRead(Boolean(typeQuery?.trim()));
   const newTypes = NEW_TYPES.filter((type) => !leftOut.includes(type) && (!typeQuery || propertyTypeFound(type, typeQuery)));
   const typeHead = (className: string) => (
     <div className={className}>

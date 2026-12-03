@@ -1,19 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "@/api";
 import { onCommentRevision } from "@/lib/commentRevisionEvents";
+import { keyCameLast } from "@/lib/lastPress";
 import type { TextSpan } from "@/lib/types";
 import type { Session } from "@/types";
 import { commentPropertyId, quoteRange } from "../comments/commentModel";
 import { keepCommentDraft, startNewComment } from "../comments/keptDraftQuestion";
 import { marginShowsThread, openComments } from "../comments/commentPanelEvents";
 import { usePageCommentSummary } from "../page/usePageCommentSummary";
-import { CellCommentsContext, type CellComments } from "./cellCommentsContext";
+import { CellCommentsContext, cellCommentsShownStore, type CellComments, type CellCommentsShown } from "./cellCommentsContext";
 import { CellCommentMarks } from "./CellCommentMarks";
+import { useCellThreadReadAhead } from "./cellThreadReadAhead";
 import { RowPropertyCommentsPopover } from "./RowPropertyComments";
 
 type CellProperty = { id: string; name: string; type?: string; config?: unknown };
+
+// A window opened from a table stands 4px under what it opens from, its
+// middle under that one's middle, moved in from the window's edge as far as
+// it needs: a value's under its cell's own room inside the cell's end and
+// bottom borders, some words' under them, a row's under its count. Notion's
+// (seen 2026-12-03 in Chrome at 1440, dpr 1, in two tabs at different times:
+// under a 199-wide and a 129-wide room, one at the window's end, a word
+// chosen, a word marked and a row's count). A row's page opens its line's the
+// same (rowPropertyDiscussion.ts).
+const WINDOW_GAP = 4;
+
+/** A cell's own room: its box inside its borders. */
+function ownRoom(cell: HTMLElement) {
+  const box = cell.getBoundingClientRect();
+  return new DOMRect(box.left + cell.clientLeft, box.top + cell.clientTop, cell.clientWidth, cell.clientHeight);
+}
 
 type NewThread = { kind: "new"; rowId: string; property: CellProperty; quote: string; range: { start: number; end: number }; rect: DOMRect;
   /** Its draft put away before, back in its field. */
@@ -21,7 +39,9 @@ type NewThread = { kind: "new"; rowId: string; property: CellProperty; quote: st
 
 type Active =
   | NewThread
-  | { kind: "property"; rowId: string; property: CellProperty; quote: string; rect: DOMRect }
+  | { kind: "property"; rowId: string; property: CellProperty; quote: string; rect: DOMRect; replyCaret: boolean;
+    /** The value had no open discussion as it was pressed: its new thread's field shows at once. */
+    fresh: boolean }
   | { kind: "thread"; rowId: string; property: CellProperty; commentId: string; rect: DOMRect }
   | { kind: "row"; rowId: string; rect: DOMRect };
 
@@ -64,6 +84,23 @@ export function CellCommentsProvider({ session, containerPageId, workspaceId, ca
   // The words of the comment last sent from here stay marked until the
   // value they are in brings the thread's own mark.
   const [sentAt, setSentAt] = useState<NewThread | null>(null);
+  // Whether something on the page had the focus — a chosen cell, a field —
+  // as the last press went down: a value's discussion opened by its cell's
+  // "💬 N" then gives its first thread's reply box the caret, and with
+  // nothing focused none, the next letter going nowhere, as Notion's (seen
+  // 2026-12-03 in Chrome at 1440, dpr 1, judged after the press by one
+  // letter typed: none in three tabs at different times with nothing
+  // focused, the reply box in two with a cell chosen). Opened by a key, the
+  // focus was on what the key pressed.
+  const focusedAtPress = useRef(false);
+  useEffect(() => {
+    const note = () => {
+      const focused = document.activeElement;
+      focusedAtPress.current = focused instanceof HTMLElement && focused !== document.body && focused.isConnected;
+    };
+    document.addEventListener("pointerdown", note, true);
+    return () => document.removeEventListener("pointerdown", note, true);
+  }, []);
   const begin = useCallback((next: Active) => {
     setSentAt(null);
     startNewComment(() => setActive(next));
@@ -75,6 +112,8 @@ export function CellCommentsProvider({ session, containerPageId, workspaceId, ca
   // The open threads on some of a value's words, whose marks show.
   const [wordThreads, setWordThreads] = useState<readonly string[]>([]);
   const [marksTurn, setMarksTurn] = useState(0);
+  // Whether the open discussions have been read once, so a value without one is known to have none.
+  const [marksRead, setMarksRead] = useState(false);
   const own = useRowDiscussionMarks(session, rowId);
   useEffect(() => {
     if (!session || !containerPageId || rowId) return;
@@ -83,6 +122,7 @@ export function CellCommentsProvider({ session, containerPageId, workspaceId, ca
       setMarks(new Map(result.marks.map((mark) => [`${mark.rowId}:${mark.propertyId}`, { count: mark.count, commentId: mark.commentId }])));
       setRowCounts(new Map((result.rows ?? []).map(({ rowId, count }) => [rowId, count])));
       setWordThreads(result.threads ?? []);
+      setMarksRead(true);
     }, () => undefined);
     return () => controller.abort();
   }, [containerPageId, marksTurn, rowId, session]);
@@ -91,29 +131,65 @@ export function CellCommentsProvider({ session, containerPageId, workspaceId, ca
   }), [containerPageId]);
   const shownMarks = own?.marks ?? marks;
   const shownWordThreads = own?.wordThreads ?? wordThreads;
+  // A new comment written on a value in its row's page over the view marks
+  // the value's cell as its own discussion does: a text's words darker, the
+  // page's own words not; its draft kept, as a discussed value is (Notion's,
+  // seen 2026-12-03 in two tabs, rowPropertyDiscussion.ts).
+  const [draftedBeside, setDraftedBeside] = useState<{ rowId: string; propertyId: string; kept: boolean } | null>(null);
   // The words a new comment is being written on, or its kept draft's.
   const writing = active?.kind === "new" ? active : null;
   const pendingAt = writing ?? keptAt ?? sentAt;
-  const value = useMemo<CellComments | null>(() => session ? {
+  // What the cells show, each cell reading its own (cellCommentsContext.ts):
+  // a press that opens a value's discussion redraws that cell and the window,
+  // not the table (2026-12-03: every row and cell of the table drew again,
+  // some 1,400 parts in a table of 30 rows by 8 properties).
+  const shown = useMemo<CellCommentsShown>(() => {
+    const discussedIn = new Map<string, string>();
+    for (const key of shownMarks.keys()) {
+      const at = key.indexOf(":");
+      const rowId = key.slice(0, at), propertyId = key.slice(at + 1);
+      const before = discussedIn.get(rowId);
+      discussedIn.set(rowId, before ? `${before}\n${propertyId}` : propertyId);
+    }
+    return {
+      active: active?.kind === "property" ? { rowId: active.rowId, propertyId: active.property.id } : draftedBeside,
+      pending: pendingAt ? { rowId: pendingAt.rowId, propertyId: pendingAt.property.id, start: pendingAt.range.start, end: pendingAt.range.end,
+        kept: !writing && pendingAt === keptAt, sent: pendingAt === sentAt } : null,
+      marks: shownMarks,
+      discussedIn,
+      rowCounts,
+    };
+  }, [active, draftedBeside, keptAt, pendingAt, rowCounts, sentAt, shownMarks, writing]);
+  const [store] = useState(() => cellCommentsShownStore(shown));
+  useLayoutEffect(() => store.set(shown), [shown, store]);
+  // The ways in stay the same while discussions open and close, reading what they need as it is now.
+  const now = useRef({ marksRead, own, shownMarks, shownWordThreads });
+  now.current = { marksRead, own, shownMarks, shownWordThreads };
+  // A discussed row's threads read as the pointer comes onto it, for its window to show them at the press.
+  const openWordThreads = useCallback(() => now.current.shownWordThreads, []);
+  useCellThreadReadAhead(session, store, openWordThreads);
+  const signedIn = Boolean(session);
+  const value = useMemo<CellComments | null>(() => signedIn ? {
     start: (at) => begin({ kind: "new", rowId: at.rowId, property: at.property, quote: at.quote, range: { start: at.start, end: at.end }, rect: at.rect }),
-    property: (at) => begin({ kind: "property", ...at }),
-    active: active?.kind === "property" ? { rowId: active.rowId, propertyId: active.property.id } : null,
-    pending: pendingAt ? { rowId: pendingAt.rowId, propertyId: pendingAt.property.id, start: pendingAt.range.start, end: pendingAt.range.end,
-      kept: !writing && pendingAt === keptAt, sent: pendingAt === sentAt } : null,
+    property: ({ cell, ...at }) => {
+      const { marksRead, own, shownMarks } = now.current;
+      begin({ kind: "property", ...at, rect: ownRoom(cell), replyCaret: keyCameLast() || focusedAtPress.current,
+        fresh: marksRead && !own && !shownMarks.has(`${at.rowId}:${at.property.id}`) });
+    },
+    drafting: setDraftedBeside,
     // A resolved or deleted thread's words keep its mark unseen: pressed, they
     // open the open thread they share, or nothing.
     // On a wide database page the thread's card beside it is marked instead
     // of a window opening under the words (Notion's, seen 2026-11-12).
     open: ({ commentIds, ...at }) => {
-      const commentId = commentIds.find((id) => shownWordThreads.includes(id));
+      const commentId = commentIds.find((id) => now.current.shownWordThreads.includes(id));
       if (commentId && marginShowsThread(commentId)) openComments({ pageId: at.rowId, threadIds: [commentId], pressedOnly: true });
       else if (commentId) setActive({ kind: "thread", ...at, commentId });
     },
-    discussed: (rowId, propertyId) => shownMarks.get(`${rowId}:${propertyId}`),
-    rowComments: (rowId) => rowCounts.get(rowId) ?? 0,
     openRow: (at) => setActive({ kind: "row", ...at }),
     canComment,
-  } : null, [active, begin, canComment, keptAt, pendingAt, rowCounts, sentAt, session, shownMarks, shownWordThreads, writing]);
+    shown: store,
+  } : null, [begin, canComment, signedIn, store]);
   return (
     <CellCommentsContext.Provider value={value}>
       <CellCommentMarks threadIds={shownWordThreads} />
@@ -123,9 +199,9 @@ export function CellCommentsProvider({ session, containerPageId, workspaceId, ca
           : active.kind === "property" ? `${active.rowId}:${active.property.id}` : active.kind === "row" ? active.rowId : active.commentId}
           comments={{ containerPageId, rowId: active.rowId, session, workspaceId, canEditPage, canComment, openByProperty: new Map() }}
           property={active.kind === "row" ? undefined : active.property} quote={active.kind === "thread" || active.kind === "row" ? "" : active.quote}
-          anchor={{ left: active.rect.left + active.rect.width / 2, top: active.rect.bottom }} centered
+          anchor={{ left: active.rect.left + active.rect.width / 2, top: active.rect.bottom + WINDOW_GAP }} centered
           range={active.kind === "new" ? active.range : undefined} threadId={active.kind === "thread" ? active.commentId : undefined}
-          fromWords={active.kind === "thread"}
+          fromWords={active.kind === "thread"} replyCaret={active.kind !== "property" || active.replyCaret} fresh={active.kind === "property" && active.fresh}
           initialDraft={active.kind === "new" ? active.draft : undefined}
           onSent={active.kind === "new" ? () => setSentAt({ ...active, draft: undefined }) : undefined}
           onKeepDraft={active.kind === "new" ? (draft) => {
@@ -158,8 +234,8 @@ function useRowDiscussionMarks(session: Session | null, rowId: string | undefine
       }
       const key = `${rowId}:${commentPropertyId(thread.body)}`;
       const mark = marks.get(key);
-      marks.set(key, { count: (mark?.count ?? 0) + 1, commentId: mark?.commentId ?? thread.id });
+      marks.set(key, { count: (mark?.count ?? 0) + 1 + (summary.replies.get(thread.id)?.length ?? 0), commentId: mark?.commentId ?? thread.id });
     }
     return { marks: marks as ReadonlyMap<string, { count: number; commentId: string }>, wordThreads: wordThreads as readonly string[] };
-  }, [rowId, summary.threads]);
+  }, [rowId, summary.replies, summary.threads]);
 }

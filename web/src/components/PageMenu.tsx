@@ -4,12 +4,14 @@ import { CheckIcon } from "@/icons/leafen";
 import { afterNextPaint } from "@/lib/afterPress";
 import { NativeActionMenu, NativeActionMenuItem, NativeMenuHeader, NativeMenuSection, NativeMenuSeparator } from "@/lib/nativeActionMenu";
 import { menuRowLine, menuRowSearchWords } from "@/lib/menuEnglishNames";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import { actionMenuScore } from "@/lib/menuSearch";
 import { pointerMoved, pointerStill } from "@/lib/pointerHover";
 import { keyCameLast } from "@/lib/lastPress";
 import { lastPointerMoveAt } from "@/lib/menuInputLead";
 import { keepLayerKeys } from "@/lib/overlayLayer";
 import { arrivalHoldsLight, besideListOf, pointerHeadsFor, SUBMENU_SETTLE_MS } from "@/lib/submenuHoverHold";
+import { useBesideListLeftUnused } from "@/lib/besideListLeftUnused";
 import { BadgedLabel } from "./BadgedLabel";
 import { RowMenuBesideSubmenu, RowMenuSubmenuRow } from "./RowMenuSubmenus";
 import styles from "./RowMenu.module.css";
@@ -172,8 +174,16 @@ export function menuCheck(checked: boolean) {
  * Chrome at 1440 in three tabs, a select and a status column). One the keys
  * opened, or any move or key since, opens nothing there (⌘/ under a still
  * pointer, seen 2026-11-07; useNativeSubmenu).
+ *
+ * Rows opened by the pointer resting on their row go as it leaves the row
+ * straight out over the page (useBesideListLeftUnused).
  */
 export function useSubmenuHover(open: string | null, onOpen: (kind: string, row: HTMLElement) => void, onClose: () => void) {
+  // The row whose rows the pointer's rest opened, by their kind.
+  const rested = useRef<{ kind: string; row: HTMLElement } | null>(null);
+  const restOpen = (kind: string, row: HTMLElement) => () => { rested.current = { kind, row }; onOpen(kind, row); };
+  const restedRow = open !== null && rested.current?.kind === open ? rested.current.row : null;
+  useBesideListLeftUnused(restedRow, { list: () => besideListOf(restedRow), keysOpened: keyCameLast, close: onClose });
   // The row the pointer is on, decided as it came onto it, and what it does once the pointer has rested there.
   const came = useRef<Element | null>(null);
   const settling = useRef<number | undefined>(undefined);
@@ -194,19 +204,19 @@ export function useSubmenuHover(open: string | null, onOpen: (kind: string, row:
     if (arrivalHoldsLight(row)) return settle();
     const kind = kindOf(row);
     if ((kind ?? null) === open) return settle();
-    if (!open) return settle(kind ? () => onOpen(kind, row) : undefined);
+    if (!open) return settle(kind ? restOpen(kind, row) : undefined);
     // The row whose rows are open, in the list the pointer came into (drawn apart from what hears it, a list beside a list).
     const opened = row.closest("[data-native-menu]")?.querySelector('[data-page-submenu-row][aria-expanded="true"]');
     const list = besideListOf(opened);
     if (list && pointerHeadsFor(list, event.clientX, event.clientY)) return settle();
-    settle(kind ? () => onOpen(kind, row) : onClose);
+    settle(kind ? restOpen(kind, row) : onClose);
   };
   const onPointerOver = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType === "touch" || !pointerStill(event) || keyCameLast() || lastPointerMoveAt() > openedAt) return;
     const row = rowOf(event.target), kind = row ? kindOf(row) : undefined;
     if (!row || !kind || row === came.current || kind === open) return;
     came.current = row;
-    settle(() => onOpen(kind, row));
+    settle(restOpen(kind, row));
   };
   return { onPointerMove, onPointerOver, hold };
 }
@@ -254,6 +264,8 @@ function nestedEntries(entry: PageMenuSubmenu): PageMenuEntry[] {
 export function usePageMenu(query: string) {
   // As Notion's action menus read a search: trimmed, in lower case, without a "/" before it.
   const needle = query.trim().toLowerCase().replace(/^\//u, "");
+  // Its rows' English names (menuEnglishNames), asked for as a search is typed: it is drawn again as they come.
+  useEnglishAlsoRead(needle !== "");
   const [open, setOpen] = useState<Opened>(null);
   const [inner, setInner] = useState<Opened>(null);
   const openOuter = useCallback((kind: string, row: HTMLElement) => {

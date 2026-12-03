@@ -186,7 +186,7 @@
   "propertyAccessRestricted": "Limitado ang access",
   "propertyNoAccess": "Walang access",
   "typeTips": {
-    "rich_text": "Text na maaari mong i-format. Bagay para sa mga buod, tala at paglalarawan.",
+    "rich_text": "Teksto na maaari mong i-format. Bagay para sa mga buod, tala at paglalarawan.",
     "number": "Nagtatago ng numero, na ipinapakita nang simple, bilang currency o bilang progress bar. Bagay para sa mga bilang, presyo at progreso.",
     "select": "Pumili ng isang tag mula sa isang listahan. Mainam para sa pag-uuri ng mga item sa mga kategorya.",
     "multi_select": "Pumili ng anumang bilang ng mga tag mula sa isang listahan. Mainam para sa mga item na nabibilang sa maraming kategorya.",

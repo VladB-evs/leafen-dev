@@ -353,6 +353,10 @@ func (leave databaseRowPageMoveLeave) finish(app core.App, actorID, mutationID, 
 			return err
 		}
 	}
+	// Its mover keeps the full access the move asked of them (page_mover_full_access.go).
+	if err := keepMoverFullAccess(app, actorID, leave.authority.WorkspaceID, leave.authority.RowID, true, time.Now().UnixMilli()); err != nil {
+		return err
+	}
 	return admitDatabaseRelationPairWork(
 		app, leave.authority.OwnerID, leave.authority.WorkspaceID, actorID, "row-page-move:"+mutationID, leave.pairWork,
 	)

@@ -22,8 +22,11 @@
     "ungroup": "Qrupu ləğv et",
     "closeGroup": "Qrupu bağla",
     "changeIcon": "İkonu dəyiş",
+    "changeColor": "Rəngi dəyiş",
     "name": "Qrup adı",
     "namePlaceholder": "Bu qrupa ad ver",
+    "tabs": "Tablar",
+    "tabsInGroup": "Bu qrupdakı tablar",
     "colors": {
       "default": "Standart",
       "gray": "Boz",

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ConfirmCard } from "@/components/ConfirmActionDialog";
 import type { PendingSignOutPrompt } from "@/lib/productSignOut";
 import { giveFocusBack } from "@/lib/focusGiveBack";
+import { joinSentences } from "@/lib/sentenceGap";
 
 // The preserved sidebar's discard confirmation: sign-out waits here while
 // this device still holds unsynced changes, or cannot tell whether it does.
@@ -31,7 +32,7 @@ export function SidebarPendingSignOut({
       detail={nothingWaiting ? t("sidebar:logOutNoEmailBody")
         : pending.count === null
           ? `${t("sidebar:pendingSignOutReadFailedDescription")}${wayBack}`
-          : `${t("sidebar:pendingSignOutCount", { count: pending.count })} ${t("sidebar:pendingSignOutDescription")}${wayBack}`}
+          : `${joinSentences([t("sidebar:pendingSignOutCount", { count: pending.count }), t("sidebar:pendingSignOutDescription")])}${wayBack}`}
       confirmLabel={nothingWaiting ? t("sidebar:logOut") : t("sidebar:pendingSignOutConfirm")} cancelLabel={t("common:actions.cancel")}
       markers={{ dialog: { "data-sidebar-pending-sign-out": "" } }}
       onAnswer={(answer) => {

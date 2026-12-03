@@ -16,6 +16,19 @@ export function titleFromFileName(name: string, untitled: string, exported = fal
 }
 
 /**
+ * A page's title as an export names its file by it, Notion's and Leafen's
+ * alike (workspace_export_document_paths.go): each of / \ : * ? " < > | and .
+ * a space, as is each space, tab or line break, any other control character
+ * gone, runs of spaces one, the edges trimmed, its first 50 characters. A
+ * page brought back is matched to its row and its title heading by it
+ * (2026-12-02: a row titled "KWCAG 2.2" split from its page "KWCAG 2 2").
+ */
+export function exportedFileTitle(title: string) {
+  const words = title.replace(/[\\/:*?"<>|.\s]/gu, " ").replace(/\p{Cc}/gu, "").split(" ").filter(Boolean).join(" ");
+  return Array.from(words).slice(0, 50).join("");
+}
+
+/**
  * Whether names are an export's, each ending in its page's ID: a Notion
  * export's 32 characters or UUID, or a Leafen export's 15, which may then be
  * letters alone (2026-11-05: about one page in 130 kept its ID as words).

@@ -350,6 +350,7 @@
         { "goName": "PendingPrivatePages", "jsonName": "pendingPrivatePages", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Restricted", "jsonName": "restricted", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "NoPrivatePages", "jsonName": "noPrivatePages", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "PagesStayIn", "jsonName": "pagesStayIn", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "MemberCount", "jsonName": "memberCount", "goType": "int", "tsType": "number", "optional": true, "keepsZero": true },
         { "goName": "LandingPageID", "jsonName": "landingPageId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "AppInstallID", "jsonName": "appInstallId", "goType": "string", "tsType": "string", "optional": true },
@@ -357,7 +358,9 @@
         { "goName": "Staging", "jsonName": "staging", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "PageAnalyticsEnabled", "jsonName": "pageAnalyticsEnabled", "goType": "*bool", "tsType": "boolean", "optional": true },
         { "goName": "PageAnalyticsAnonymousTrackingEnabled", "jsonName": "pageAnalyticsAnonymousTrackingEnabled", "goType": "*bool", "tsType": "boolean", "optional": true },
-        { "goName": "TeamspaceRevision", "jsonName": "teamspaceRevision", "goType": "*int", "tsType": "number", "optional": true }
+        { "goName": "TeamspaceRevision", "jsonName": "teamspaceRevision", "goType": "*int", "tsType": "number", "optional": true },
+        { "goName": "PermissionCursor", "jsonName": "permissionCursor", "goType": "*int", "tsType": "number", "optional": true },
+        { "goName": "WorkdayCalendar", "jsonName": "workdayCalendar", "goType": "*string", "tsType": "string", "optional": true }
       ]
     },
     {
@@ -429,7 +432,8 @@
         { "goName": "CanSuggest", "jsonName": "canSuggest", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Busy", "jsonName": "busy", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "CopyPercent", "jsonName": "copyPercent", "goType": "*int", "tsType": "number", "optional": true },
-        { "goName": "CopyTopWritten", "jsonName": "copyTopWritten", "goType": "bool", "tsType": "boolean", "optional": true }
+        { "goName": "CopyTopWritten", "jsonName": "copyTopWritten", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "AboveClosed", "jsonName": "aboveClosed", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {
@@ -757,6 +761,7 @@
         { "goName": "Email", "jsonName": "email", "goType": "string", "tsType": "string" },
         { "goName": "CreatedAt", "jsonName": "createdAt", "goType": "int64", "tsType": "number" },
         { "goName": "SignupToken", "jsonName": "signupToken", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "URL", "jsonName": "url", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "MailFailed", "jsonName": "mailFailed", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Restricted", "jsonName": "restricted", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
@@ -856,7 +861,8 @@
       "goName": "workspaceMemberAddInput",
       "tsName": "WorkspaceMemberAddInput",
       "fields": [
-        { "goName": "Email", "jsonName": "email", "goType": "string", "tsType": "string" },
+        { "goName": "Email", "jsonName": "email", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "UserID", "jsonName": "userId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Role", "jsonName": "role", "goType": "string", "tsType": "WorkspaceMemberRole" },
         { "goName": "Message", "jsonName": "message", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Restricted", "jsonName": "restricted", "goType": "bool", "tsType": "boolean", "optional": true }
@@ -869,7 +875,8 @@
         { "goName": "WorkspaceID", "jsonName": "workspaceId", "goType": "string", "tsType": "string" },
         { "goName": "Accepted", "jsonName": "accepted", "goType": "bool", "tsType": "boolean" },
         { "goName": "Invited", "jsonName": "invited", "goType": "bool", "tsType": "boolean", "optional": true, "keepsZero": true },
-        { "goName": "InviteEmail", "jsonName": "inviteEmail", "goType": "bool", "tsType": "boolean", "optional": true, "keepsZero": true }
+        { "goName": "InviteEmail", "jsonName": "inviteEmail", "goType": "bool", "tsType": "boolean", "optional": true, "keepsZero": true },
+        { "goName": "URL", "jsonName": "url", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {

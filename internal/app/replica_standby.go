@@ -110,10 +110,10 @@ type standbySession struct {
 	applied   map[string]string
 	// The pair's direct check (replica_pair_check.go): the secret, the
 	// primary's address from the code, the last check and what it found.
-	pairSecret    string
-	primaryOrigin string
-	lastAsk       time.Time
-	direct        string
+	pairSecret        string
+	primaryOrigin     string
+	lastAsk           time.Time
+	direct, primaryAt string
 }
 
 func (runner *replicationRunner) startStandby(ctx context.Context, stored storedScheduledBackup) (*standbySession, error) {
@@ -199,7 +199,7 @@ func (session *standbySession) tick(ctx context.Context, now time.Time) (bool, e
 			session.followed, session.followedAt = uint64(followed), now
 		}
 		if err := writeReplicaJSON(session.store, replicaStandbyName, replicaStandbyBeat{Holder: session.holder, Beat: session.beat,
-			Version: ReleaseVersion(), Origin: configuredPublicOrigin(), Followed: uint64(followed), PairedAt: now.UnixMilli()}); err != nil {
+			Version: ReleaseVersion(), Origin: configuredPublicOrigin(), Reach: pairReach(session.runner.app), Followed: uint64(followed), PairedAt: now.UnixMilli()}); err != nil {
 			return false, err
 		}
 	}
@@ -372,12 +372,10 @@ func (runner *replicationRunner) takeOver(ctx context.Context, session *standbyS
 	for _, name := range []string{replicaHandoverName, replicaHandoverReadyName} {
 		_ = store404(session.store.RemoveAll(scheduledBackupStoreJoin(replicaRoot(), name)))
 	}
-	holder, err := loadReplicaHolder(app.DataDir())
-	if err != nil {
-		return err
-	}
-	holder.Claimed, holder.Paired = replicaPlace(stored), false
-	if err := saveReplicaHolder(app.DataDir(), holder); err != nil {
+	if _, err := updateReplicaHolder(app.DataDir(), func(holder *replicaHolder) error {
+		holder.Claimed, holder.Paired = replicaPlace(stored), false
+		return nil
+	}); err != nil {
 		return err
 	}
 	// Follow on until the handed-over transaction is here, or, from a
@@ -430,7 +428,7 @@ func (runner *replicationRunner) takeOver(ctx context.Context, session *standbyS
 		Kind: restoreKindRestore, Phase: restorePhaseReady, Snapshot: "standby-" + now.UTC().Format("20060102T150405Z"),
 		Source: restoreStagedName, Keep: restoreBeforePrefix + restoreStamp(now), RequestedAt: now.UnixMilli(), TakesOver: true,
 	}, func() error {
-		return writeRestoreFile(work, standbyTakeoverName, map[string]any{"at": now.UnixMilli(), "from": session.primary.Origin})
+		return writeRestoreFile(work, standbyTakeoverName, map[string]any{"at": now.UnixMilli(), "from": session.primary.Origin, "reach": session.primary.Reach})
 	}); err != nil {
 		return err
 	}
@@ -475,11 +473,12 @@ func announceTakeover(app core.App) {
 	if err := os.Rename(marker, filepath.Join(work, "announced-"+standbyTakeoverName)); err != nil {
 		return
 	}
+	recordStandbyTakeoverAudit(app, takeoverFrom(takeover))
 	settings, err := loadAdministratorSettings(app)
 	if err != nil || !notificationEmailConfigured(settings) { // dropped read: a mail only; unread, none is sent this time and the takeover stands
 		return
 	}
-	from, _ := takeover["from"].(string)
+	from := takeoverFrom(takeover)
 	_ = mailServerAdministrators(app, settings, "standby-takeover-alert-failed", func(recipient, language string) []byte {
 		var subject, body string
 		if language == accountLanguageKo {

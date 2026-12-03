@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Tam giriş hüququ olmayan qonaq bu səhifənin məzmununu kopyalaya bilməz.",
     "export": "Tam giriş hüququ olmayan qonaq bu səhifəni ixrac edə bilməz.",
+    "copyContentsOff": "İxrac təşkilatınız və ya bu səhifənin komanda sahəsi tərəfindən deaktiv edilib, ona görə məzmunu da kopyalana bilməz.",
+    "exportsOff": "İxrac təşkilatınız və ya bu səhifənin komanda məkanı tərəfindən deaktiv edilib.",
     "move": "Bu səhifəni köçürmək üçün tam giriş hüququ lazımdır.",
+    "moveAbove": "Bu səhifəni köçürmək üçün ondan yuxarıdakı səhifəni redaktə etmək lazımdır.",
     "trash": "Bu səhifəni zibil qutusuna köçürmək onun üstündəki səhifəyə redaktə icazəsi tələb edir."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Səhifə məzmunu kopyalandı",
     "couldntCopyContents": "Səhifə məzmunu kopyalana bilmədi",
     "nothingToCopy": "Bu səhifədə kopyalamaq üçün heç nə yoxdur",
-    "alreadyDuplicatingPage": "Bu səhifənin dublikatı artıq yaradılır. Kopya hazır olduqda yan paneldə görünəcək."
+    "alreadyDuplicatingPage": "Bu səhifənin dublikatı artıq yaradılır. Kopya hazır olduqda yan paneldə görünəcək.",
+    "couldntConvertToTeamspace": "Səhifəni komanda sahəsinə çevirmək alınmadı"
   },
   "notify": {
     "label": "Mənə bildir",
@@ -214,5 +218,12 @@
     "customize": "Səhifəni fərdiləşdir",
     "updates": "Səhifə yeniləmələri",
     "pageLocked": "Səhifə kilidləndi"
+  },
+  "convert": {
+    "teamspace": "Komanda sahəsi",
+    "teamspaceNote": "Öz üzvləri və giriş icazələri olan sahə",
+    "wiki": "Viki",
+    "question": "Bu səhifəni komanda sahəsinə çevirək?",
+    "detail": "Səhifə, onun alt səhifələri və onunla paylaşılan üzvlər yeni komanda sahəsinə köçürülür."
   }
 }

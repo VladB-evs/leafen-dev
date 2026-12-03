@@ -6,6 +6,8 @@
   "addPageCover": "Добави корица",
   "addPageComment": "Добавяне на коментар",
   "addVerification": "Добави проверка",
+  "changeCover": "Смени корицата",
+  "showPath": "Покажи пътя",
   "changeIcon": "Промени иконата на страницата",
   "openAll": "Отвори всички",
   "pageOptions": "Опции на страницата",
@@ -16,6 +18,7 @@
   "untitled": "Нова страница",
   "verify": {
     "title": "Проверка на страницата",
+    "again": "Повторна проверка",
     "indefinitely": "Безсрочно",
     "forDays_one": "За {{count}} ден",
     "forDays_other": "За {{count}} дни",

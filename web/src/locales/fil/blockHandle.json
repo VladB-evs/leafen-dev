@@ -46,8 +46,8 @@
     "turnIntoInline": "Gawing inline na database",
     "turnIntoDatabase": "Gawing database",
     "searchActions": "Maghanap ng mga aksyon…",
-    "textColorNamed": "{{color}} na text",
-    "textDirection": "Direksyon ng text",
+    "textColorNamed": "{{color}} na teksto",
+    "textDirection": "Direksyon ng teksto",
     "suggestEdits": "Magmungkahi ng mga edit",
     "headerRow": "Header na row",
     "headerColumn": "Header na column",
@@ -76,7 +76,7 @@
     "fullScreen": "Buong screen",
     "addImageLink": "Magdagdag ng link sa larawan",
     "editImageLink": "I-edit ang link ng larawan",
-    "altText": "Alt text",
+    "altText": "Alt na teksto",
     "replace": "Palitan",
     "copyImage": "Kopyahin ang larawan",
     "caption": "Caption",
@@ -97,11 +97,11 @@
     "right": "Kanan"
   },
   "altText": {
-    "title": "Alt text",
-    "badgeHint": "I-click upang tingnan at i-edit ang alt text",
-    "windowHelp": "Inilalarawan ng alt text ang larawan para sa mga taong bulag o mahina ang paningin, upang magamit din nila ang pahina.",
-    "windowPlaceholder": "Magdagdag ng alt text",
-    "add": "Magdagdag ng alt text",
+    "title": "Alt na teksto",
+    "badgeHint": "I-click upang tingnan at i-edit ang alt na teksto",
+    "windowHelp": "Inilalarawan ng alt na teksto ang larawan para sa mga taong bulag o mahina ang paningin, upang magamit din nila ang pahina.",
+    "windowPlaceholder": "Magdagdag ng alt na teksto",
+    "add": "Magdagdag ng alt na teksto",
     "addShort": "ALT"
   },
   "footer": {

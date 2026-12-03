@@ -339,10 +339,7 @@ func listNativeOperations() ([]nativeOperation, error) {
 		names := nativeOperationNames(routes)
 		for index, route := range routes {
 			rule, _ := userKeyRuleOfRoute(route.Method, route.Path)
-			// A route closed with its reason is listed with it, so a key
-			// learns what it can't do and why; SCIM's protocol and what needs
-			// no sign-in aren't.
-			if rule.scope == userKeyScopeClosed && rule.reason == "" || rule.place == userKeyPlacePublic {
+			if !nativeOperationListedRule(rule) {
 				continue
 			}
 			operation := nativeOperation{

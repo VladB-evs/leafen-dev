@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> විසින් <page>{{title}}</page> සංස්කරණය කර ඇත",
       "wikiExpired": "<page>{{title}}</page> සඳහා විකි සත්‍යාපනය කල් ඉකුත් වී ඇත",
       "automation": "<name>{{title}}</name> විසින් පණිවිඩයක් යවා ඇත",
+      "automationPaused": "<name>{{title}}</name> දෝෂයකින් පසු නතර විය",
       "agentReconnect": "Leafen හි පොදු ලිපිනය <page>{{title}}</page> වෙත වෙනස් වී ඇත: ඔබේ ඒජන්තයන් නැවත සම්බන්ධ කරන්න",
       "quickAddressChanged": "Leafen හි තාවකාලික පොදු ලිපිනය <page>{{title}}</page> වෙත වෙනස් විය: පැරණි ලිපිනයෙන් විවෘත කළ හෝ යැවූ දේ තවදුරටත් එයට ළඟා නොවේ",
       "addressMoveSoon": "Leafen හි පැරණි පොදු ලිපිනය ළඟදීම යොමු කිරීම නවත්වයි: තවම එය භාවිතා කරන සම්බන්ධතා <page>{{title}}</page> වෙත ගෙනයන්න.",

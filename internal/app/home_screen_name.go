@@ -1,0 +1,68 @@
+package app
+
+import (
+	"encoding/json"
+	"html"
+	"io/fs"
+	"net/http"
+	"strings"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"leafen.org/leafen/web"
+)
+
+// A server added to a phone's home screen goes by the server's name, as its
+// people read it (linkPreviewNaming.title: its administrators' name, or its
+// alias in their language), under Leafen's icon: two servers added from one
+// phone were two icons named "Leafen" alike (2026-12-02). The web app's
+// manifests (light and dark, web/public) are served with that name, and the
+// app's document tells Safari the same, which names a home screen icon by
+// its own head.
+
+var homeScreenManifests = []string{"/manifest.webmanifest", "/manifest-dark.webmanifest"}
+
+func registerHomeScreenNameRoutes(event *core.ServeEvent) {
+	for _, path := range homeScreenManifests {
+		event.Router.GET(path, serveHomeScreenManifest)
+	}
+}
+
+// homeScreenNames are the manifest's short name — the server's name alone,
+// which a home screen has room for — and its whole name, the server's and
+// Leafen's.
+func homeScreenNames(naming linkPreviewNaming) (short, whole string) {
+	short = naming.title()
+	if short == "" || short == "Leafen" {
+		return "Leafen", "Leafen"
+	}
+	return short, short + " — Leafen"
+}
+
+// serveHomeScreenManifest serves the build's manifest named for this server.
+func serveHomeScreenManifest(event *core.RequestEvent) error {
+	raw, err := fs.ReadFile(web.Dist(), strings.TrimPrefix(event.Request.URL.Path, "/"))
+	if err != nil {
+		return event.NotFoundError("", nil)
+	}
+	manifest := map[string]any{}
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		return event.Blob(http.StatusOK, "application/manifest+json", raw)
+	}
+	short, whole := homeScreenNames(loadLinkPreviewNaming(event.App, event.Request))
+	manifest["short_name"], manifest["name"] = short, whole
+	named, err := json.Marshal(manifest)
+	if err != nil {
+		return event.Blob(http.StatusOK, "application/manifest+json", raw)
+	}
+	// Read anew as the server is renamed.
+	event.Response.Header().Set("Cache-Control", "no-cache")
+	return event.Blob(http.StatusOK, "application/manifest+json", named)
+}
+
+// appDocumentWithHomeScreenName tells Safari the name a home screen icon of
+// this server takes.
+func appDocumentWithHomeScreenName(document string, naming linkPreviewNaming) string {
+	short, _ := homeScreenNames(naming)
+	meta := `<meta name="apple-mobile-web-app-title" content="` + html.EscapeString(short) + `" />`
+	return strings.Replace(document, "</head>", "    "+meta+"\n  </head>", 1)
+}

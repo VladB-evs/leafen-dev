@@ -99,10 +99,9 @@ type databaseComputedResolver struct {
 	now time.Time
 	// leaves are the related values, one by one, of the rollup just evaluated.
 	leaves []any
-	// unstored are the formula results that hold a number that is not finite,
-	// which their stored values can't (databaseFormulaOutput), by row and
-	// property: another formula reads them as they are (prop() of
-	// 1e308 * 10 is Infinity, as Notion's).
+	// unstored are the formula results holding a number that is not finite,
+	// which their stored values can't (databaseFormulaOutput), by row and property:
+	// another formula reads them as they are (prop() of 1e308 * 10 is Infinity, as Notion's).
 	unstored map[string]any
 	// failed are the formulas that failed, by row and property, with what
 	// failed them: another formula reading one fails too, as Notion's (seen
@@ -111,14 +110,15 @@ type databaseComputedResolver struct {
 }
 
 func (resolver *databaseComputedResolver) formulaEnvironment(row storedDatabaseQueryRow, property storedDatabaseQueryProperty) *databaseFormulaEnvironment {
+	clock := resolver.context.FormulaTime
 	if resolver.now.IsZero() {
-		resolver.now = resolver.context.FormulaTime.Now
+		resolver.now = clock.Now
 		if resolver.now.IsZero() {
 			resolver.now = time.Now().UTC()
 		}
 	}
 	return &databaseFormulaEnvironment{
-		location: resolver.context.FormulaTime.Location, now: resolver.now, language: resolver.context.FormulaTime.Language, pageID: row.ID,
+		location: clock.Location, now: resolver.now, language: clock.Language, pageID: row.ID, workdays: clock.Workdays,
 		property: func(name string) (any, error) {
 			reference, ok := resolver.context.formulaPropertyNamed(property.DataSourceID, name)
 			if !ok {

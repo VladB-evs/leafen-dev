@@ -13,6 +13,7 @@ import type { WorkspaceMemberDirectorySnapshot } from "@/lib/workspaceMemberDire
 import { nativeNotionImportBounds } from "@/notionImportWire.generated";
 import type { Session, Workspace } from "@/types";
 import { workspaceMembershipBounds } from "@/workspaceMembershipWire.generated";
+import { setWorkspaceMemberOwner } from "@/lib/workspaceOwners";
 
 type PeopleState = {
   contextKey: string;
@@ -272,6 +273,10 @@ export function useWorkspacePeople({
       current, userId, restricted, (signal) => restrict(current.session, current.workspaceId, userId, restricted, signal)));
   }, [peopleService, runRosterAction, t]);
 
+  const setOwner = useCallback((userId: string, owner: boolean) => runRosterAction(`owner:${userId}`, t("memberRoleFailed"),
+    (current) => peopleService.setMemberOwner(current, userId, owner,
+      (signal) => setWorkspaceMemberOwner(current.session, current.workspaceId, userId, owner, signal))), [peopleService, runRosterAction, t]);
+
   const transferOwner = useCallback(async (targetUserId: string) => {
     const snapshot = state.contextKey === contextKey ? state.snapshot : null;
     if (!snapshot) return false;
@@ -322,6 +327,7 @@ export function useWorkspacePeople({
     refresh: loadMembers,
     removeMember,
     restrictMember,
+    setOwner,
     transferOwner,
   };
 }

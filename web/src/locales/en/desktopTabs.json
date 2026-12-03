@@ -22,8 +22,11 @@
     "ungroup": "Ungroup",
     "closeGroup": "Close group",
     "changeIcon": "Change icon",
+    "changeColor": "Change color",
     "name": "Group name",
     "namePlaceholder": "Name this group",
+    "tabs": "Tabs",
+    "tabsInGroup": "Tabs in this group",
     "colors": {
       "default": "Default",
       "gray": "Gray",

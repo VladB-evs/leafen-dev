@@ -37,7 +37,10 @@ function groupRead(value: unknown): Record_ | null {
  * agent's OR, written as a group of groups alone, kept "filters": null, and
  * every screen of its database failed to open — and a date filter on this
  * day, week, month or year without a count (filterRead). The same settings
- * when there is nothing to read otherwise.
+ * when there is nothing to read otherwise. A view change names the view as
+ * read so, and the server reads the kept one the same way before comparing
+ * the two (internal/app/database_view_config_read.go); the two change
+ * together.
  */
 export function viewConfigRead<Config>(config: Config): Config {
   const record = recordOf(config);

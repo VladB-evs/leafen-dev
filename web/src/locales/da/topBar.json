@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Føj {{pageTitle}} til favoritter",
   "canComment": "Kan kommentere",
   "canEdit": "Kan redigere",
   "canView": "Kan se",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Offline brug er slået fra.",
   "openSidebar": "Åbn sidemenu",
   "moreActions": "Flere handlinger for {{pageTitle}}",
-  "openComments_one": "Åbn {{count}} kommentar for {{pageTitle}}",
-  "openComments_other": "Åbn {{count}} kommentarer for {{pageTitle}}",
-  "organizationPeople": "Personer i organisationen",
   "publish": "Udgiv",
-  "removeFavorite": "Fjern {{pageTitle}} fra favoritter",
   "removeAccess": "Fjern",
   "share": "Del",
   "shareDialog": "Del {{pageTitle}}",
-  "sharePage": "Del {{pageTitle}}",
   "member": "Medlem",
   "toast": {
     "couldntCopyLink": "Kunne ikke kopiere linket",
     "couldntUpdateFavorites": "Kunne ikke opdatere favoritter",
-    "removedFromAccessList": "Fjernet fra adgangslisten",
     "sharedWith": "Delt med {{name}}",
     "inviteSentTo": "Invitation sendt til {{name}}",
     "sharedWithMore_one": "Delt med {{name}} og {{count}} anden person",
@@ -117,6 +110,10 @@
     "view": "Vis side",
     "settings": "Indstillinger for websted"
   },
+  "siteReach": {
+    "loopback": "Kun computeren, som Leafen kører på, åbner denne server, så ingen andre kan se den endnu.",
+    "home": "Kun dets eget netværk åbner denne server, så ingen uden for det kan se den endnu."
+  },
   "webLinkBanner": {
     "text": "Delt på nettet: Alle, der har linket, kan se denne side.",
     "editorsTip": "Navne på redaktører kan være synlige for alle, der kan se denne side."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Ejere af {{name}}",
   "anyoneOnWeb": "Enhver på nettet med link",
   "generalAccessMenu": "Skift generel adgang",
+  "generalOffTeamspace": "{{name}} er et åbent teamområde, så alle i arbejdsområdet åbner denne side. Det kan ændres i teamområdets indstillinger.",
+  "generalOffPeople": "Reglen for databasen Personer giver alle medlemmer af arbejdsområdet læseadgang. Det kan ikke slås fra her.",
+  "generalOffAbove": "En side ovenover er åben for alle i arbejdsområdet, så det kan ikke slås fra her.",
+  "generalOffWorkspace": "Gæster kan ikke dele med alle i arbejdsområdet.",
+  "generalOffWeb": "Deling på nettet er slået fra i sikkerhedsindstillingerne.",
   "teamspaceMembers": "Medlemmer af {{name}}",
   "teamspacePeople_one": "Teamområde · {{count}} person",
   "teamspacePeople_other": "Teamområde · {{count}} personer",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Indstillinger for teamområde og medlemmer...",
   "teamspaceJoin": "Deltag",
   "teamspaceRequest": "Anmod",
+  "teamspaceRequested": "Anmodet",
   "ownerAccessVia": "via <b>ejere af {{name}}</b>",
+  "ownerKeepsFullAccess": "Du er den eneste med fuld adgang til denne side. Giv en anden fuld adgang, før du sænker eller fjerner din egen.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Vil du sænke din egen adgang til denne side?",
+  "lowerOwnAccess": "Sænk",
+  "removeOwnAccessTitle": "Vil du fjerne din egen adgang til denne side?",
+  "removeOwnAccess": "Fjern",
+  "everyoneAccessVia": "via <b>Alle i {{name}}</b>",
+  "teamspaceAccessVia": "via <b>teamområdet {{name}}</b>",
   "personAccess": "Brugeradgang",
   "unlinkConfirmTitle": "Vil du ændre adgangen og stoppe med at følge den overordnede sides deling?",
   "unlinkConfirmDetail": "Denne side holder op med at følge den overordnede sides delingsindstillinger og beholder sine egne. En administrator kan stadig genskabe den overordnede sides indstillinger senere.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Ikke delt med",
   "alreadyShared": "Allerede delt med",
   "inviteTypeEmail": "Fortsæt med at skrive en e-mail for at invitere",
+  "inviteNoAddress": "En person uden e-mail",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "\"{{name}}\" er ikke en gyldig e-mail",
   "inviteInvalidEmails_one": "Ugyldige e-mailadresser: “{{name}}” og {{count}} anden",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Tilbage",
-  "goForward": "Fremad"
+  "goForward": "Fremad",
+  "linkedClosed": {
+    "title": "Nogle linkede sider vises ikke",
+    "body": "{{names}} kan ikke åbne nogle af de sider eller databaser, som denne side linker til. Siden er allerede delt. Hvis du giver adgang, kan alle, du netop har inviteret, læse elementerne nedenfor.",
+    "listHead": "Du kan give læseadgang til",
+    "allow": "Giv læseadgang",
+    "ok": "OK",
+    "refused": "Nogle elementer kunne ikke åbnes for dem."
+  },
+  "shareOffline": {
+    "title": "Ingen forbindelse til serveren",
+    "body": "Deling og udgivelse kan ændres, når du igen har forbindelse."
+  }
 }

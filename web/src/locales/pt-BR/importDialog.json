@@ -444,10 +444,19 @@
       "uploading": "Carregando",
       "accepting": "Enviando"
     },
-    "needsEmptyTitle": "Arquivo do Leafen entra em espaço de trabalho vazio",
-    "needsEmptyBody": "Este espaço de trabalho já tem páginas. Crie um novo espaço de trabalho e o arquivo entra direto nele.",
-    "needsEmptyBodyChoose": "Este espaço de trabalho já tem páginas. Crie um novo espaço de trabalho e escolha o arquivo lá.",
-    "newWorkspace": "Criar novo espaço de trabalho"
+    "intoWorkspaceTitle": "Trazer para uma página daqui",
+    "intoWorkspaceBody": "Este espaço de trabalho já tem páginas, então {{name}} entra como uma movimentação: escolha a página abaixo da qual ele entra e confira o que é movido, e ele vem com suas relações e arquivos. Para restaurá-lo inteiro como um espaço de trabalho próprio, crie um novo espaço de trabalho.",
+    "intoWorkspaceBodyChoose": "Este espaço de trabalho já tem páginas, então um arquivo do Leafen entra como uma movimentação, sob uma página que você escolher, com suas relações e arquivos. Para restaurar um inteiro como um espaço de trabalho próprio, crie um novo espaço de trabalho.",
+    "intoWorkspace": "Trazer",
+    "moveTitle": "Trazer um arquivo do Leafen",
+    "moveRefused": "Não foi possível ler o arquivo do Leafen. Exporte-o do Leafen novamente e tente mais uma vez.",
+    "moveRefusedWhy": "Não foi possível ler o arquivo do Leafen — {{detail}}. Exporte-o do Leafen novamente e tente mais uma vez.",
+    "moveEarlierFailed": "Não foi possível carregar o que já foi importado de arquivos do Leafen",
+    "newWorkspace": "Criar novo espaço de trabalho",
+    "sourceName": "Arquivo do Leafen",
+    "moveScanFailed": "A leitura do arquivo do Leafen parou. Exporte-o do Leafen novamente e tente mais uma vez.",
+    "moveFileFailed": "Não foi possível copiar um arquivo dentro do arquivo do Leafen. Tente novamente; se continuar falhando, exporte do Leafen novamente e traga o novo arquivo.",
+    "moveAgain": "Para importar novamente, exporte as mesmas páginas do Leafen outra vez e escolha esse arquivo no cartão do Leafen em Importar."
   },
   "csvWindow": {
     "location": "Local da importação",
@@ -492,7 +501,10 @@
     "dayOrderMixed": "“{{column}}” tem datas escritas com o dia primeiro e outras com o mês primeiro. Cada uma é lida do jeito que faz sentido, e as que servem para os dois são lidas como {{order}}.",
     "dayFirst": "dia/mês",
     "monthFirst": "mês/dia",
-    "dayOrderHint": "Um formato de data Dia/Mês/Ano ou Mês/Dia/Ano lê as datas nessa ordem."
+    "dayOrderHint": "Um formato de data Dia/Mês/Ano ou Mês/Dia/Ano lê as datas nessa ordem.",
+    "numbersUnread_one": "{{count}} célula em “{{column}}” não é lida como número, então ficará vazia.",
+    "numbersUnread_many": "{{count}} células em “{{column}}” não são lidas como números, então ficarão vazias.",
+    "numbersUnread_other": "{{count}} células em “{{column}}” não são lidas como números, então ficarão vazias."
   },
   "tabs": {
     "browse": "Descobrir",
@@ -908,7 +920,7 @@
     "bundleRefusedWhy": "Não foi possível importar o pacote — {{detail}}. Corrija no aplicativo e crie-o novamente.",
     "chooseRoot": "Selecione a página de nível superior a mover",
     "again": "Importando novamente a partir do novo pacote",
-    "againLead": "Executa o último plano novamente: o que é novo entra, o que mudou na ferramenta é atualizado e o que você mudou no Leafen permanece.",
+    "againLead": "Executa o último plano novamente: o que é novo entra, o que mudou em {{name}} é atualizado e o que você alterou neste espaço de trabalho permanece.",
     "earlier": "Você já moveu conteúdo desta ferramenta para este espaço de trabalho antes. Mover o mesmo conteúdo novamente continua essa importação; o restante é movido separadamente.",
     "earlierFailed": "Não foi possível carregar o que foi movido desta ferramenta antes",
     "staging": {

@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> ने <page>{{title}}</page> को संपादित किया",
       "wikiExpired": "<page>{{title}}</page> का विकी सत्यापन समाप्त हो गया",
       "automation": "<name>{{title}}</name> ने एक संदेश भेजा",
+      "automationPaused": "<name>{{title}}</name> एक त्रुटि के बाद रुक गया",
       "agentReconnect": "Leafen का सार्वजनिक पता बदलकर <page>{{title}}</page> हो गया: अपने एजेंट फिर से कनेक्ट करें",
       "quickAddressChanged": "Leafen का अस्थायी सार्वजनिक पता बदलकर <page>{{title}}</page> हो गया: पुराने पते पर जो खोला या भेजा गया था, वह अब इस तक नहीं पहुँचता",
       "addressMoveSoon": "Leafen का पुराना सार्वजनिक पता जल्द ही फ़ॉरवर्ड होना बंद कर देगा: उसे अब भी इस्तेमाल करने वाले कनेक्शन को <page>{{title}}</page> पर ले जाएं",

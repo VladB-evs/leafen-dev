@@ -29,7 +29,7 @@ func applyDatabaseDependencyRecord(
 			currentRevision = current.Revision
 		}
 		if binding.ExpectedRevision != currentRevision {
-			return graphConflictError(errorCodeDatabaseDependencyStale, "The dependency configuration changed. Try again.")
+			return graphConflictError(errorCodeDatabaseDependencyStale, revisionMovedMessage(dependencyMovedLead, revisionReadDependency))
 		}
 		// Only this page's own configuration of the source changes: one
 		// another owner's or page's record holds is left as it is and the
@@ -128,7 +128,7 @@ func requireDatabaseDependencyRecordRevision(
 		return binding, graphInputError(errorCodeGraphReferenceInvalid, "Dependency configuration not found.")
 	}
 	if binding.Revision != expectedRevision {
-		return binding, graphConflictError(errorCodeDatabaseDependencyStale, "The dependency configuration changed. Try again.")
+		return binding, graphConflictError(errorCodeDatabaseDependencyStale, revisionMovedMessage(dependencyMovedLead, revisionReadDependency))
 	}
 	return binding, nil
 }

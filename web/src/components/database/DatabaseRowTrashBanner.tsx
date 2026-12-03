@@ -57,7 +57,7 @@ function daysLeft(trashedAt: string) {
 export function useRowTrashDeletion(session: Session | undefined, workspaceId: string, rowId: string, trashedAt: string) {
   const workspace = useProductPagesSelect((pages) => pages?.workspaces?.find((candidate) => candidate.id === workspaceId));
   const canDeleteForever = workspace ? canManageNativeWorkspace(workspace) : true;
-  const held = useTrashLegalHolds(session, workspaceId, Boolean(trashedAt) && canDeleteForever, trashedAt);
+  const held = useTrashLegalHolds(session, workspaceId, Boolean(trashedAt), trashedAt);
   return { canDeleteForever, keptByHold: held.has(rowId) };
 }
 
@@ -118,7 +118,8 @@ export function DatabaseRowTrashBanner({
   };
   const actor = trashMoverName(trashedBy, currentUserId, currentUserName);
   const moved = movedWhen(trashedAt);
-  const refused = canDeleteForever ? t("confirm.legalHoldError") : t("deleteForeverNotAllowed");
+  // The hold first: it keeps the page from everyone, its owners too (a compliance admin is told of it).
+  const refused = keptByHold ? t("confirm.legalHoldError") : t("deleteForeverNotAllowed");
   const when = moved.count === undefined ? t(moved.key) : t(moved.key, { count: moved.count });
   return (
     <div className={`${styles.banner} ${styles.trash}`} role="status" data-row-trash-banner>
@@ -143,7 +144,7 @@ export function DatabaseRowTrashBanner({
         ) : onDeleteForever ? (
           <HoverTip label={refused} wide>
             <button type="button" className={styles.action} data-row-delete-forever aria-disabled="true"
-              aria-description={refused} data-kept-by-hold={keptByHold && canDeleteForever ? "" : undefined}>
+              aria-description={refused} data-kept-by-hold={keptByHold ? "" : undefined}>
               <Trash size="tiny" aria-hidden="true" />
               {t("rowBanner.deleteForever")}
             </button>

@@ -105,6 +105,7 @@
     "appMenu": "Menu aplikacji",
     "inbox": "Skrzynka odbiorcza",
     "compose": "Nowy",
+    "newPage": "Nowa strona",
     "untitledGroup": "Grupa bez tytułu",
     "groupHead_one": "{{name}}, {{count}} karta",
     "groupHead_few": "{{name}}, {{count}} karty",

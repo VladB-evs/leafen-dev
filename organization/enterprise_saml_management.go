@@ -19,7 +19,7 @@ func getSAMLManagementSnapshot(event *core.RequestEvent) error {
 	organizationID := strings.TrimSpace(event.Request.PathValue("organizationId"))
 	response, err := loadSAMLManagementSnapshot(event.App, user.Id, organizationID)
 	if leafen.IsPermissionDenied(err) {
-		return leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		return leafen.OrganizationRefused(event, err)
 	}
 	if err != nil {
 		return samlAPIError(event, err, "management-read")

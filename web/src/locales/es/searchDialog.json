@@ -68,7 +68,7 @@
   "resultsHead": "Resultados de la búsqueda",
   "resultsCount": "Resultados de búsqueda ({{count}})",
   "resultsCountMore": "Resultados de búsqueda (más de {{count}})",
-  "editedAt": "Editado a las {{time}}",
+  "editedAt": "Editado: {{time}}",
   "editedTime": {
     "now": "ahora mismo",
     "minutes": "Hace {{minutes}} min",

@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Tam girişi olan hər kəs",
   "fullAccess": "Tam giriş",
   "fullAccessTip": "Bu xüsusiyyət verilənlər bazasını izləyir: orada tam giriş burada da tam giriş deməkdir.",
+  "fullAccessStays": "Verilənlər bazasına tam giriş {{who}} üçün bu xüsusiyyətin görünməsini və redaktə edilə bilməsini təmin edir. Bu xüsusiyyəti gizlətmək üçün verilənlər bazasının paylaşımında həmin girişi azaldın.",
   "holderWorkspace": "İş sahəsinin bütün üzvləri",
   "holderTeamspaceMembers": "Komanda sahəsi üzvləri",
   "holderTeamspaceOwners": "Komanda sahəsi sahibləri",

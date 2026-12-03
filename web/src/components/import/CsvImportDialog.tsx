@@ -26,6 +26,8 @@ import { readBoundedMarkdownImportText, utf8ByteLength } from "@/lib/pageMarkdow
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { usePageNames } from "@/lib/pageNames";
 import { productErrorMessage, productErrorReceiptPresentation } from "@/lib/productErrorPresentation";
+import { longestLength } from "@/lib/longLists";
+import { LocalizedError } from "@/lib/settingsErrors";
 import { pushRoute } from "@/lib/router";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { useEffect, useId, useRef, useState } from "react";
@@ -44,6 +46,7 @@ import {
   type WorkspaceImportUnreadColumn,
 } from "../../workspaceImportWire.generated";
 import { configForType } from "../database/propertyTypes";
+import { writesDecimalComma } from "../database/numberFormat";
 import { useProductPages } from "../product/productPagesContext";
 import { CsvImportColumnsStep } from "./CsvImportColumnsStep";
 import { CsvDatabasePicker, CsvLocationPicker, importDatabaseLabel, type CsvImportPlace } from "./CsvImportPlacePicker";
@@ -166,16 +169,21 @@ export function CsvImportDialog({
     setError("");
     setStep("source");
     if (!next) return;
-    const read = await readBoundedMarkdownImportText(next, workspaceImportBounds.rawTextBytes);
-    if (!read.ok) {
-      setError(t("importDialog:job.fileTooLarge", { kind: "CSV" }));
-      return;
+    // A file that can't be read says so on the window's line, not only in the console.
+    try {
+      const read = await readBoundedMarkdownImportText(next, workspaceImportBounds.rawTextBytes);
+      if (!read.ok) {
+        setError(t("importDialog:job.fileTooLarge", { kind: "CSV" }));
+        return;
+      }
+      const records = readCSVRecords(read.text);
+      const width = longestLength(records);
+      // An empty file stays chosen and the window's button stays off, as Notion's (seen 2026-11-05).
+      if (records.length === 0 || width === 0) return;
+      setCSV({ text: read.text, records, width });
+    } catch (caught) {
+      setError(productErrorMessage(caught, "workspaceImport.start"));
     }
-    const records = readCSVRecords(read.text);
-    const width = Math.max(0, ...records.map((record) => record.length));
-    // An empty file stays chosen and the window's button stays off, as Notion's (seen 2026-11-05).
-    if (records.length === 0 || width === 0) return;
-    setCSV({ text: read.text, records, width });
   }
 
   async function chooseDatabase(dataSourceId: string) {
@@ -197,6 +205,8 @@ export function CsvImportDialog({
   // A date column whose days of two numbers fit either order reads them as
   // the screen writes a day, and the server is told so (csvColumnDayOrder).
   const screenDayFirst = dayOrderOf(activeDateLocale()) === "dmy";
+  // Its numbers read in the person's decimal mark, the server told so too (csvNumbers.ts).
+  const decimalComma = writesDecimalComma();
 
   function openColumns() {
     if (!csv) return;
@@ -220,8 +230,11 @@ export function CsvImportDialog({
     // as one that ended while away (2026-11-06: a CSV opened as its database
     // came back on the import page as "Import complete" under an empty title).
     clearRememberedDirectWorkspaceImport(session.user.id, workspaceId);
+    // How it ended, and the request too large to send below, are said in
+    // words written for the reader (LocalizedError), which the window's line
+    // shows as written (productErrorMessage).
     if (done.status !== workspaceImportStatuses.completed) {
-      throw new Error(done.errorCode
+      throw new LocalizedError(done.errorCode
         ? productErrorReceiptPresentation({ code: done.errorCode, reference: done.diagnosticReference, status: 500 }, "workspaceImport.job").message
         : t("importDialog:csvWindow.failed"));
     }
@@ -258,9 +271,10 @@ export function CsvImportDialog({
           }),
           ...(header ? {} : { keepFirstRow: true }),
           ...(screenDayFirst ? { dayFirst: true } : {}),
+          ...(decimalComma ? { decimalComma: true } : {}),
         };
         if (utf8ByteLength(JSON.stringify(input)) > workspaceImportBounds.requestBytes) {
-          throw new Error(t("importDialog:job.requestTooLarge", { kind: "CSV" }));
+          throw new LocalizedError(t("importDialog:job.requestTooLarge", { kind: "CSV" }));
         }
         job = await api.mergeCSVIntoDatabase(session, workspaceId, target.dataSourceId, input);
       } else {
@@ -276,11 +290,12 @@ export function CsvImportDialog({
           csvViewName: databaseViewLabels().viewTypes.table,
           ...(header ? {} : { csvKeepFirstRow: true }),
           ...(screenDayFirst ? { csvDayFirst: true } : {}),
+          ...(decimalComma ? { csvDecimalComma: true } : {}),
           ...(place.kind === "page" ? { parentPageId: place.pageId } : {}),
           ...(place.kind === "teamspace" ? { teamspaceId: place.teamspaceId } : {}),
         };
         if (utf8ByteLength(JSON.stringify(input)) > workspaceImportBounds.requestBytes) {
-          throw new Error(t("importDialog:job.requestTooLarge", { kind: "CSV" }));
+          throw new LocalizedError(t("importDialog:job.requestTooLarge", { kind: "CSV" }));
         }
         job = await api.createWorkspaceImport(session, workspaceId, input);
       }
@@ -394,7 +409,7 @@ export function CsvImportDialog({
               )}
               {step === "source" && error ? <p className={styles.error} role="alert">{error}</p> : null}
             </div>
-            <CsvImportPreview title={previewTitle} columns={previewColumns} rows={rows} />
+            <CsvImportPreview title={previewTitle} columns={previewColumns} rows={rows} decimalComma={decimalComma} />
           </>
         )}
         {picker?.kind === "location" ? (

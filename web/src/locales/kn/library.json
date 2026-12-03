@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "ಸೇರಿದ ಟೀಮ್ಸ್ಪೇಸ್ಗಳಿಲ್ಲ",
   "noTeamspacesToJoin": "ಸೇರಲು ಟೀಮ್ಸ್ಪೇಸ್ಗಳಿಲ್ಲ",
   "moreTeamspaceSettings": "{{name}} ಸೇರಿಕೊಳ್ಳಿ, ಸದಸ್ಯರನ್ನು ವೀಕ್ಷಿಸಿ ಅಥವಾ ನಕಲಿಸಿ",
+  "moreClosedTeamspaceSettings": "ಸೇರಲು ಕೇಳಿ, ಸದಸ್ಯರನ್ನು ನೋಡಿ ಅಥವಾ {{name}} ನಕಲಿಸಿ",
   "editView": "ವೀಕ್ಷಣೆ ಸಂಪಾದಿಸಿ",
   "hideSidebarSection": "ಸೈಡ್ಬಾರ್ನಲ್ಲಿ ವಿಭಾಗವನ್ನು ಮರೆಮಾಡಿ",
   "showSidebarSection": "ಸೈಡ್ಬಾರ್ನಲ್ಲಿ ವಿಭಾಗವನ್ನು ತೋರಿಸಿ",

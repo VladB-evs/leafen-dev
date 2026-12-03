@@ -276,7 +276,7 @@ func updateNotionDatabaseRowPageRest(
 	}
 	err := writeNotionDatabaseRowPageValues(
 		event.Request.Context(), ygo, admission.Identity, admission.Authority,
-		"notion-public-row-update:"+newDiagnosticReference(),
+		"notion-public-row-update:"+newDiagnosticReference(), false,
 		func(txApp core.App, current notionDatabaseRowPageAuthorization) (notionRequestProperties, error) {
 			return notionRowRequestValues(txApp, current, input.Properties)
 		},
@@ -383,7 +383,7 @@ func serveNotionDatabaseRowPageMove(
 				}
 				// No confirmation step: like Notion's (seen 2026-10-31), a move brings the properties
 				// the target lacks, by access alone (database_move_lock.go), dropping what can't come.
-				current.Authority.mover = databaseMover{lock: pageLockIgnored}
+				current.Authority.mover = databaseMover{admission.Identity.PrincipalID, pageLockIgnored}
 				plan, err = planDatabaseRowPageMove(
 					txApp, current.Authority, targetCurrent.Container.DataSource,
 					func(string) bool { return true },

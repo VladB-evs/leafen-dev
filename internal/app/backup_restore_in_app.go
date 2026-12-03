@@ -86,6 +86,9 @@ func registerPendingRestore(pb *pocketbase.PocketBase) {
 		Priority: -1000,
 		Func: func(event *core.BootstrapEvent) error {
 			now := time.Now()
+			// A takeover's data is the primary's own, schedule and all (settleScheduledBackupAfterRestore).
+			waiting, _, _ := readRestoreStatus(event.App.DataDir()) // dropped read: unread, the restore below says why it can't go on
+			tookOver := waiting != nil && waiting.TakesOver
 			applied, err := applyPendingRestore(event.App.DataDir(), now)
 			if err != nil {
 				return fmt.Errorf("finishing the restore asked for before the server stopped: %w", err)
@@ -100,8 +103,8 @@ func registerPendingRestore(pb *pocketbase.PocketBase) {
 			// folder snapshot restored by the command line backed up again
 			// the moment its server first started.
 			if applied || takeRestoreEpochMarker(event.App.DataDir()) {
-				settleScheduledBackupAfterRestore(event.App, now)
-				if _, err := renewDataEpoch(event.App, now); err != nil {
+				settleScheduledBackupAfter(event.App, now, applied && tookOver)
+				if _, err := renewDataEpoch(event.App, now, dataEpochCauseOf(event.App.DataDir(), applied, waiting)); err != nil {
 					return fmt.Errorf("marking the restored data's new history: %w", err)
 				}
 				event.App.Store().Set(dataRestoredAtStartStoreKey, true)
@@ -269,14 +272,23 @@ func applyPendingRestore(dataDir string, now time.Time) (bool, error) {
 // snapshot — so the restored data's own next runs tell whether backups fail
 // (2026-11-21: a snapshot made right after two failed runs came back with
 // the band saying they kept failing). A backup refused for want of
-// protection is no run and stays, as it is.
+// protection is no run and stays, as it is. A replica taken over — a standby,
+// or a server restored from the continuous replica — holds the primary's data
+// as it was a moment before, not a snapshot partway through its backup: the
+// next backup keeps the primary's time (2026-12-02: started anew from the
+// takeover, the next one came about 11 hours later than the primary's).
 func settleScheduledBackupAfterRestore(app core.App, now time.Time) {
+	settleScheduledBackupAfter(app, now, false)
+}
+
+func settleScheduledBackupAfter(app core.App, now time.Time, tookOver bool) {
 	if _, err := app.DB().NewQuery(`UPDATE {{leafen_scheduled_backups}} SET [[running_since]] = 0, [[run_requested]] = 0,
-		[[next_run_at]] = {:now} + [[interval_hours]] * 3600000, [[failure_count]] = 0, [[alerted_at]] = 0,
+		[[next_run_at]] = CASE WHEN {:tookOver} AND [[next_run_at]] > 0 THEN [[next_run_at]]
+			ELSE {:now} + [[interval_hours]] * 3600000 END, [[failure_count]] = 0, [[alerted_at]] = 0,
 		[[replication_alerted_at]] = 0,
 		[[last_error_code]] = CASE WHEN [[last_error_code]] = {:refused} THEN [[last_error_code]] ELSE '' END
 		WHERE [[id]] = 'default'`).
-		Bind(dbx.Params{"now": now.UnixMilli(), "refused": errorCodeBackupProtectionRequired}).Execute(); err != nil {
+		Bind(dbx.Params{"now": now.UnixMilli(), "refused": errorCodeBackupProtectionRequired, "tookOver": tookOver}).Execute(); err != nil {
 		logDurableJobDiagnostic(app, errorCodeScheduledBackupRestoreFailed, newDiagnosticReference(), "",
 			"scheduled-backup", "restore-settle", err)
 	}

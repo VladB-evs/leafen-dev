@@ -62,13 +62,16 @@ func recordExportReads(app core.App, userID string, job workspaceExportJob) {
 		tops := []string{}
 		// The top pages are read by their parent, the row and import marks
 		// after the row (+): SQLite, which has no statistics, took the
-		// (workspace, import) index and read the workspace's every page.
+		// (workspace, import) index and read the workspace's every page. Those
+		// of teamspaces the exporter is in and their own private ones are those
+		// the export took by itself, the rest it opens among its scope's.
 		failed = queryColumn(app.DB().NewQuery(`
-			SELECT 'page:' || [[id]] FROM {{leafen_pages}}
-			WHERE [[workspace]] = {:workspaceId} AND [[parent_id]] = '' AND +[[data_source_id]] = '' AND +[[notion_import_staging]] = FALSE
-				AND ([[teamspace_id]] != '' OR [[private_owner_id]] = {:userId})
+			SELECT 'page:' || [[top]].[[id]] FROM {{leafen_pages}} [[top]]
+			WHERE [[top]].[[workspace]] = {:workspaceId} AND [[top]].[[parent_id]] = '' AND +[[top]].[[data_source_id]] = ''
+				AND +[[top]].[[notion_import_staging]] = FALSE
+				AND (`+workspaceExportJoinedTeamspacePageSQL("[[top]]")+` OR `+workspaceExportOwnPageSQL("[[top]]")+`)
 			UNION SELECT 'page:' || [[page_id]] FROM {{leafen_workspace_export_scope_pages}} WHERE [[job_id]] = {:jobId}
-		`).Bind(dbx.Params{"workspaceId": job.WorkspaceID, "userId": userID, "jobId": job.ID}), &tops)
+		`).Bind(dbx.Params{"workspaceId": job.WorkspaceID, "actorId": userID, "jobId": job.ID}), &tops)
 		reads = sortedReadIDs("scope", contentReadOpen, tops)
 	default:
 		pages := []struct {

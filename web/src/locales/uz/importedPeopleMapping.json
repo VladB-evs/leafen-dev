@@ -23,7 +23,7 @@
   "appliedPages_other": "{{count}} qator/sahifa",
   "appliedBlocks_one": "{{count}} blok",
   "appliedBlocks_other": "{{count}} blok",
-  "skipped": "Siz ocha olmaydigan sahifalardagi odamlar ({{pages}}) o'z holicha qoldirildi.",
+  "skipped": "Siz ocha olmaydigan sahifalardagi odamlar ({{pages}}) o‘z holicha qoldirildi.",
   "suggested": "tavsiya",
-  "mapAria": "{{label}}ni bog'lash"
+  "mapAria": "{{label}}ni bog‘lash"
 }

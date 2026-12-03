@@ -331,11 +331,10 @@ func (scope *shapeScope) givenCheck(condition ast.Expr) bool {
 // false in a function that validates a value.
 func (scope *shapeScope) refuses(block *ast.BlockStmt) bool {
 	for _, statement := range block.List {
-		// A plan's checker that notes a problem (c.problem(…)).
-		if step, isCall := statement.(*ast.ExprStmt); isCall {
-			if call, isCall := step.X.(*ast.CallExpr); isCall && calledName(call) == "problem" {
-				return true
-			}
+		// A fault kept for a refusal said at once, or a plan checker's
+		// problem (gathered_faults.go).
+		if gathersFault(statement) {
+			return true
 		}
 		returned, isReturn := statement.(*ast.ReturnStmt)
 		if !isReturn {

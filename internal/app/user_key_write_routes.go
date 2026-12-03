@@ -212,6 +212,8 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/access-requests/{requestId}/decline", userKeyScopeStructure, userKeyPlacePerson, ""),
 	userKeyRoute("POST", "/pages/{pageId}/visit", userKeyScopeRead, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/wiki-mutations", userKeyScopeStructure, userKeyPlacePageParam, "pageId"),
+	// A page turned into a teamspace makes the teamspace in the page's workspace (teamspace_page_conversion.go).
+	userKeyRoute("POST", "/pages/{pageId}/teamspace-conversion", userKeyScopeStructure, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/wiki-page", userKeyScopeStructure, userKeyPlacePageParam, "pageId").reaching("parentId"),
 	userKeyRoute("POST", "/pages/{sourcePageId}/blocks/{blockId}/move", userKeyScopeContent, userKeyPlacePageParam, "sourcePageId").reaching("destinationPageId"),
 	// A part of a move too large for one request, kept till the move names it (block_move_parts.go).
@@ -222,6 +224,8 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/pages/{pageId}/blocks/{blockId}/file-copy", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("PUT", "/pages/{pageId}/properties/{propertyId}/files/{fileId}/file", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/properties/{propertyId}/files/{fileId}/file-copy", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
+	// A file of another workspace copied into a page's, for blocks pasted from there (page_file_bring.go).
+	userKeyRoute("POST", "/pages/{pageId}/file-copies", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	// Image-provider requests use the operator's key, never the caller's.
 	userKeyRoute("GET", "/cover-images/unsplash", userKeyScopeRead, userKeyPlacePerson, ""),
 	userKeyRoute("POST", "/cover-images/unsplash/{photoId}/selection", userKeyScopeContent, userKeyPlacePerson, ""),
@@ -269,6 +273,7 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/workspaces/{workspaceId}/member-requests", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("DELETE", "/workspaces/{workspaceId}/members/{userId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").askedWhereItActs(),
 	userKeyRoute("PUT", "/workspaces/{workspaceId}/members/{userId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").askedWhereItActs(),
+	userKeyRoute("PUT", "/workspaces/{workspaceId}/members/{userId}/owner", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").askedWhereItActs(),
 	userKeyRoute("PUT", "/workspaces/{workspaceId}/members/{userId}/restriction", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").askedWhereItActs(),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/notification-read-settlements/{settlementId}/continue", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/notifications/archive", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId"),

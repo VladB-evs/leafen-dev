@@ -164,6 +164,7 @@
     "failedAt": "{{host}} (Ralat {{status}})",
     "back": "Kembali",
     "next": "Seterusnya",
+    "share": "Kongsi",
     "place_other": "{{position}} daripada {{count}}"
   },
   "media": {

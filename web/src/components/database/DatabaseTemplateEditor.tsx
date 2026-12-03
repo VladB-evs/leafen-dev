@@ -22,7 +22,7 @@ import { keepTemplateDraft, keptTemplateDraft, sendTemplateDraftNow, templateDra
 import { templateMadeHere, templateTitleAskedAtPress } from "@/lib/templatesMadeHere";
 import { useRowTemplateChangedHere } from "@/lib/rowTemplateHere";
 import { keptIconPicture } from "../teamspace/KeptIconGlyph";
-import { CommentsPanel } from "../CommentsPanel";
+import { RowPageCommentsPanel } from "./RowPageCommentsPanel";
 import { PageAnalyticsObserver } from "../page/PageAnalyticsObserver";
 import { openWholeWithUpdates } from "../page/usePageSidePanel";
 import type { OpenCommentsDetail } from "../comments/commentPanelEvents";
@@ -46,6 +46,7 @@ import { useRowPageDockedPanel } from "./useRowPageDockedPanel";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { useNamedPage } from "@/lib/pageNames";
 import { useSidebarLayout } from "@/components/shell/AppShell";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * What a template keeps for a picked icon. Its icon is one bare value, read
@@ -417,7 +418,7 @@ export function DatabaseTemplateEditor({
         onFavorite: (favorite) => void setDatabaseRowPageFavorite(session, template.id,
           { favorite, expectedAuthorityRevision: snapshot.row.authorityRevision })
           .then(() => readDatabaseRowPage(session, template.id)).then(setSnapshot)
-          .catch(() => notify(t("rowMenu:toast.couldntUpdateFavorites"), "error")),
+          .catch((error: unknown) => notify(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateFavorites"), "error")),
         onChangeMode: changeMode, onCopyLink: () => void copyText(serverUrl(templateAddress(template.id))).then((copied) =>
         notify(copied ? t("rowMenu:toast.copiedLink") : t("rowMenu:toast.couldntCopyLink"), copied ? "success" : "error")) }}
       onClose={close} containerTitle={databaseTitle}
@@ -462,13 +463,8 @@ export function DatabaseTemplateEditor({
       </Suspense>
     ) : null}
     {comments ? (
-      <CommentsPanel key={`${comments.detail?.all ? "all" : comments.detail?.blockId ?? ""}:${comments.detail?.activeCommentId ?? ""}:${comments.detail?.compose ? "new" : ""}`}
-        pageId={snapshot.row.containerPageId} rowId={template.id} blockId={comments.detail?.blockId} compose={comments.detail?.compose}
-        all={comments.detail?.all} docked={sidePanel.discussionsDocked} workspaceId={workspaceId}
-        activeCommentId={comments.detail?.activeCommentId} initialQuote={comments.detail?.initialQuote}
-        threadIds={comments.detail?.threadIds} initialQuoteStart={comments.detail?.initialQuoteStart} initialQuoteEnd={comments.detail?.initialQuoteEnd}
-        initialQuotePlaces={comments.detail?.initialQuotePlaces}
-        session={session} canEditPage={editable} canComment={snapshot.accessRole !== "view" && !snapshot.row.trashedAt}
+      <RowPageCommentsPanel detail={comments.detail} pageId={snapshot.row.containerPageId} rowId={template.id}
+        docked={sidePanel.discussionsDocked} workspaceId={workspaceId} session={session} canEditPage={editable} canComment={snapshot.accessRole !== "view" && !snapshot.row.trashedAt}
         onClose={() => setComments(null)} onStatus={(message) => notify(message, "error")} />
     ) : null}
   </>);

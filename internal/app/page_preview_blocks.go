@@ -425,7 +425,7 @@ func pagePreviewTableCells(app core.App, pageID string, ids []string, closes sea
 		}
 		cells := make([]string, 0, pagePreviewTableColumns)
 		for _, spans := range row.Cells[:min(len(row.Cells), pagePreviewTableColumns)] {
-			text, _ := spansAsRead(closes, spans)
+			text, _ := spansAsRead(closes, graphTextSpansAsTheyStand(spans, false))
 			cells = append(cells, pagePreviewLine(text))
 		}
 		rows = append(rows, cells)

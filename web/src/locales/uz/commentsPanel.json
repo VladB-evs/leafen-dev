@@ -21,12 +21,12 @@
     "onABlock": "Blokda"
   },
   "composer": {
-    "addBlockComment": "Izoh qo'shish",
-    "addPageComment": "Izoh qo'shish",
-    "blockPlaceholder": "Izoh qo'shish…",
-    "pagePlaceholder": "Izoh qo'shish…",
+    "addBlockComment": "Izoh qo‘shish",
+    "addPageComment": "Izoh qo‘shish",
+    "blockPlaceholder": "Izoh qo‘shish…",
+    "pagePlaceholder": "Izoh qo‘shish…",
     "submit": "Izoh qoldirish",
-    "pageInlinePlaceholder": "Izoh qo'shish…"
+    "pageInlinePlaceholder": "Izoh qo‘shish…"
   },
   "mention": {
     "trigger": "Odamlarni belgilash",
@@ -48,7 +48,7 @@
     "edited": "(tahrirlangan)",
     "emptyComment": "(bo‘sh izoh)",
     "emptyReply": "(bo‘sh javob)",
-    "unread": "O'qilmagan",
+    "unread": "O‘qilmagan",
     "reactedSelf": "<name>Siz</name> reaksiya bildirdingiz",
     "reacted": "reaksiya bildirdi",
     "newLine": "Yangi",
@@ -57,7 +57,7 @@
     "resolvedNote": "Yana javob berish uchun qayta oching."
   },
   "actions": {
-    "showInPage": "Sahifada koʻrsatish",
+    "showInPage": "Sahifada ko‘rsatish",
     "open": "Ochish",
     "reply": "Javob berish",
     "resolve": "Hal qilish",
@@ -69,7 +69,7 @@
   },
   "reply": {
     "placeholder": "Javob yozish…",
-    "addComment": "Izoh qo'shish…",
+    "addComment": "Izoh qo‘shish…",
     "send": "Izohni yuborish",
     "discardConfirm": "Yozayotgan javobingizni bekor qilasizmi?",
     "discard": "Voz kechish"
@@ -77,16 +77,18 @@
   "edit": {
     "aria": "Izohni tahrirlash",
     "cancel": "Tahrirlashni bekor qilish",
-    "save": "Izohni yangilash"
+    "save": "Izohni yangilash",
+    "discardConfirm": "Bu izohdagi o‘zgarishlaringiz tashlansinmi?",
+    "discard": "Tashlash"
   },
   "delete": {
-    "commentConfirm": "Bu izoh oʻchirilsinmi?"
+    "commentConfirm": "Bu izoh o‘chirilsinmi?"
   },
   "suggestion": {
-    "insert": "Qoʻshish: “{{text}}”",
-    "lineBreak": "Qoʻshish: yangi qator",
+    "insert": "Qo‘shish: “{{text}}”",
+    "lineBreak": "Qo‘shish: yangi qator",
     "block": "Qo‘shish: blok",
-    "delete": "Oʻchirish: “{{text}}”",
+    "delete": "O‘chirish: “{{text}}”",
     "replaceOld": "Almashtirish: “{{text}}”",
     "replaceNew": "O‘rniga: “{{text}}”",
     "bold": "Qalin: “{{text}}”",
@@ -94,20 +96,17 @@
     "underline": "Tagiga chizish: “{{text}}”",
     "strikethrough": "Ustidan chizish: “{{text}}”",
     "code": "Kod: “{{text}}”",
-    "format": "Format: “{{text}}”",
-    "accepted": "Qabul qilindi",
-    "rejected": "Rad etilgan",
-    "withdrawn": "Qaytarib olingan"
+    "format": "Format: “{{text}}”"
   },
   "errors": {
-    "notAllowed": "Muhokamaga bu o'zgarishni kirita olmaysiz.",
-    "changed": "Bu orada muhokama o'zgardi. Qayta urinib ko'ring.",
-    "failed": "Muhokamani o'zgartirib bo'lmadi. Qayta urinib ko'ring.",
-    "suggestFailed": "Taklifni qoldirib bo'lmadi. Qayta urinib ko'ring.",
-    "loadFailed": "Izohlarni yuklab bo'lmadi. Qayta urinib ko'ring."
+    "notAllowed": "Muhokamaga bu o‘zgarishni kirita olmaysiz.",
+    "changed": "Bu orada muhokama o‘zgardi. Qayta urinib ko‘ring.",
+    "failed": "Muhokamani o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.",
+    "suggestFailed": "Taklifni qoldirib bo‘lmadi. Qayta urinib ko‘ring.",
+    "loadFailed": "Izohlarni yuklab bo‘lmadi. Qayta urinib ko‘ring."
   },
   "reactions": {
-    "add": "Reaksiya qo'shish",
+    "add": "Reaksiya qo‘shish",
     "chip": "{{emoji}} reaksiyasi, {{count}} ta",
     "customEmoji": "ish maydoni emojisi",
     "resolve": "Hal qilish",
@@ -115,30 +114,30 @@
     "tip": "{{names}} <dim>reaksiya bildirdi</dim> <emoji/>"
   },
   "menu": {
-    "markUnread": "O'qilmagan deb belgilash",
-    "markRead": "O'qilgan deb belgilash",
+    "markUnread": "O‘qilmagan deb belgilash",
+    "markRead": "O‘qilgan deb belgilash",
     "edit": "Tahrirlash",
     "copyLink": "Havolani nusxalash",
     "copyThreadLink": "Muhokamaga havolani nusxalash",
-    "muteReplies": "Javoblar bildirishnomasini o'chirish",
+    "muteReplies": "Javoblar bildirishnomasini o‘chirish",
     "unmuteReplies": "Javoblar bildirishnomasini yoqish",
-    "delete": "O'chirish"
+    "delete": "O‘chirish"
   },
   "toast": {
     "linkCopied": "Havola buferga nusxalandi",
-    "linkCopyFailed": "Havolani nusxalab bo'lmadi",
-    "repliesMuted": "Bu muhokamaga javoblar bildirishnomasi o'chirildi",
+    "linkCopyFailed": "Havolani nusxalab bo‘lmadi",
+    "repliesMuted": "Bu muhokamaga javoblar bildirishnomasi o‘chirildi",
     "repliesUnmuted": "Bu muhokamaga javoblar bildirishnomasi yoqildi"
   },
   "discussions": {
     "title": "Muhokamalar",
     "all": "Barcha muhokamalar",
     "notifications": "Sahifa bildirishnomalari sozlamalari",
-    "viewAll": "Barchasini ko'rish",
+    "viewAll": "Barchasini ko‘rish",
     "newSection": "Yangi",
     "earlierSection": "Avvalroq",
     "replyPrefix": "Javob:",
-    "caughtUp": "Hammasini ko'rib chiqdingiz",
+    "caughtUp": "Hammasini ko‘rib chiqdingiz",
     "noOpen": "Ochiq muhokamalar yo‘q",
     "noMatch": "Filtrga mos muhokamalar yo‘q",
     "applyFilter": "Muhokamalarni ko‘rish uchun filtrlarni qo‘llang",
@@ -149,8 +148,8 @@
     "suggestions": "Takliflar",
     "status": "Holat",
     "open": "Ochiq",
-    "unread": "O'qilmagan",
-    "read": "O'qilgan",
+    "unread": "O‘qilmagan",
+    "read": "O‘qilgan",
     "resolved": "Hal qilingan",
     "people": "Odamlar",
     "everyone": "Hamma",
@@ -170,20 +169,22 @@
     "limit_other": "Bir izohga {{count}} tagacha fayl biriktirish mumkin.",
     "limitOk": "OK",
     "file": "Fayl",
-    "delete": "O'chirish",
-    "viewOriginal": "Asl nusxani ko'rish",
+    "image": "Rasm",
+    "delete": "O‘chirish",
+    "viewOriginal": "Asl nusxani ko‘rish",
     "downloadItem": "Yuklab olish",
     "download": "{{name}} faylini yuklab olish",
-    "more": "{{name}} uchun ko'proq",
+    "more": "{{name}} uchun ko‘proq",
     "morePictures_one": "yana {{count}} ta rasm",
     "morePictures_other": "yana {{count}} ta rasm"
   },
   "margin": {
     "label": "Sahifa yonidagi muhokamalar",
     "open": "{{author}} muhokamasini ochish",
-    "more": "Ko'proq ko'rish",
-    "moreReplies_one": "{{count}} ta javobni ko'rsatish",
-    "moreReplies_other": "{{count}} ta javobni ko'rsatish"
+    "more": "Ko‘proq ko‘rish",
+    "unfold": "Yoyish",
+    "moreReplies_one": "{{count}} ta javobni ko‘rsatish",
+    "moreReplies_other": "{{count}} ta javobni ko‘rsatish"
   },
   "thread": {
     "showReplies": "Javoblarni ko‘rsatish",
@@ -191,10 +192,12 @@
   },
   "draft": {
     "unfinished": "Izoh qoralamangizni tugatishni xohlaysizmi?",
-    "unfinishedDetail": "Yangi izoh yozayotgan qoralamangizni almashtiradi va u oʻchiriladi.",
-    "back": "Qoralamaga qaytish"
+    "unfinishedDetail": "Yangi izoh yozayotgan qoralamangizni almashtiradi va u o‘chiriladi.",
+    "back": "Qoralamaga qaytish",
+    "commentingEnded": "Bu sahifaga endi izoh qoldira olmaysiz",
+    "copyWords": "Yozganingizni nusxalash"
   },
   "property": {
-    "title": "{{name}} bo'yicha izohlar"
+    "title": "{{name}} bo‘yicha izohlar"
   }
 }

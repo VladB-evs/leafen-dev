@@ -3,6 +3,8 @@
   "invalidTitle": "Kiungo hiki cha mwaliko hakiwezi kufunguliwa",
   "invalidBody": "Kiungo kilizimwa au kubadilishwa na kingine. Omba kiungo kipya kwa mmiliki wa nafasi ya kazi.",
   "failed": "Imeshindwa kuangalia mwaliko. Jaribu tena baada ya muda mfupi.",
+  "joinFailed": "Imeshindwa kujiunga. Jaribu tena baada ya muda mfupi.",
+  "requestFailed": "Imeshindwa kutuma ombi. Jaribu tena baada ya muda mfupi.",
   "title": "Jiunge na {{name}}",
   "teamspaceTitle": "Jiunge na nafasi ya timu ya {{name}}",
   "teamspaceBody": "Jiunge ili kuona kurasa zake kwenye upau wako wa kando",

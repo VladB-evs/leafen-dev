@@ -390,10 +390,19 @@
       "uploading": "Wird hochgeladen",
       "accepting": "Wird übermittelt"
     },
-    "needsEmptyTitle": "Eine Leafen-Datei kommt in einen leeren Workspace",
-    "needsEmptyBody": "Dieser Workspace enthält bereits Seiten. Erstelle einen neuen Workspace, und die Datei landet direkt darin.",
-    "needsEmptyBodyChoose": "Dieser Workspace enthält bereits Seiten. Erstelle einen neuen Workspace und wähle die Datei dort aus.",
-    "newWorkspace": "Neuen Workspace erstellen"
+    "intoWorkspaceTitle": "Unter einer Seite hierher holen",
+    "intoWorkspaceBody": "Dieser Workspace hat bereits Seiten, daher wird {{name}} als Verschiebung importiert: Wähle die Seite, unter die es kommt, und prüfe, was verschoben wird – Verknüpfungen und Dateien kommen mit. Um es vollständig als eigenen Workspace wiederherzustellen, erstelle einen neuen Workspace.",
+    "intoWorkspaceBodyChoose": "Dieser Workspace hat bereits Seiten, daher wird eine Leafen-Datei als Verschiebung unter eine Seite deiner Wahl importiert, zusammen mit ihren Verknüpfungen und Dateien. Um eine vollständig als eigenen Workspace wiederherzustellen, erstelle einen neuen Workspace.",
+    "intoWorkspace": "Hierher holen",
+    "moveTitle": "Leafen-Datei hierher holen",
+    "moveRefused": "Die Leafen-Datei konnte nicht gelesen werden. Exportiere sie erneut aus Leafen und versuche es noch einmal.",
+    "moveRefusedWhy": "Die Leafen-Datei konnte nicht gelesen werden – {{detail}}. Exportiere sie erneut aus Leafen und versuche es noch einmal.",
+    "moveEarlierFailed": "Was zuvor aus Leafen-Dateien importiert wurde, konnte nicht geladen werden",
+    "newWorkspace": "Neuen Workspace erstellen",
+    "sourceName": "Leafen-Datei",
+    "moveScanFailed": "Das Lesen der Leafen-Datei wurde gestoppt. Exportiere sie erneut aus Leafen und versuche es noch einmal.",
+    "moveFileFailed": "Eine Datei in der Leafen-Datei konnte nicht kopiert werden. Versuche es erneut; wenn es weiterhin fehlschlägt, exportiere sie erneut aus Leafen und importiere diese.",
+    "moveAgain": "Um erneut zu importieren, exportiere dieselben Seiten erneut aus Leafen und wähle diese Datei auf der Leafen-Karte unter Importieren aus."
   },
   "csvWindow": {
     "location": "Import-Speicherort",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "„{{column}}“ enthält Datumsangaben, die teils Tag zuerst und teils Monat zuerst geschrieben sind. Jede wird so gelesen, wie sie eindeutig passt, und die, die zu beidem passen, werden als {{order}} gelesen.",
     "dayFirst": "Tag/Monat",
     "monthFirst": "Monat/Tag",
-    "dayOrderHint": "Ein Datumsformat Tag/Monat/Jahr oder Monat/Tag/Jahr liest sie in dieser Reihenfolge."
+    "dayOrderHint": "Ein Datumsformat Tag/Monat/Jahr oder Monat/Tag/Jahr liest sie in dieser Reihenfolge.",
+    "numbersUnread_one": "{{count}} Zelle in „{{column}}“ liest sich nicht als Zahl und bleibt daher leer.",
+    "numbersUnread_other": "{{count}} Zellen in „{{column}}“ lesen sich nicht als Zahlen und bleiben daher leer."
   },
   "tabs": {
     "browse": "Entdecken",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Das Bundle konnte nicht importiert werden – {{detail}}. Behebe das Problem in der App und erstelle es erneut.",
     "chooseRoot": "Wähle die oberste Seite zum Verschieben aus.",
     "again": "Erneuter Import aus dem neuen Bundle",
-    "againLead": "Führt den letzten Plan erneut aus: Neues wird übernommen, im Tool Geändertes wird aktualisiert und was du in Leafen geändert hast, bleibt erhalten.",
+    "againLead": "Führt den letzten Plan erneut aus: Neues wird übernommen, was sich in {{name}} geändert hat, wird aktualisiert, und was du in diesem Workspace geändert hast, bleibt erhalten.",
     "earlier": "Du hast bereits aus diesem Tool in diesen Workspace verschoben. Wenn du denselben Inhalt erneut verschiebst, wird dieser Import fortgesetzt; alles andere wird separat verschoben.",
     "earlierFailed": "Was zuvor aus diesem Tool verschoben wurde, konnte nicht geladen werden",
     "staging": {

@@ -32,7 +32,7 @@
     "moveFailed": "Tidak dapat memindahkan halaman",
     "copied": "Menduplikasi {{title}} ke {{workspace}}",
     "copyFailed": "Tidak dapat menduplikasi halaman",
-    "copyBlockedByOrganization": "Organisasi Anda tidak mengizinkan halaman diduplikasi ke ruang kerja lain",
+    "copyBlockedByOrganization": "Pengaturan keamanan ruang kerja ini mencegah halamannya dipindahkan atau diduplikatkan ke ruang kerja lain",
     "movedCountTo_other": "Memindahkan {{count}} halaman ke {{place}}",
     "movedTo": "Memindahkan {{title}} ke {{place}}",
     "go": "Mengunjungi",
@@ -40,6 +40,10 @@
   },
   "privateConfirm": "Jadikan halaman ini privat?",
   "privateConfirmDetail": "Tidak ada orang selain Anda yang dapat membuka halaman ini.",
+  "intoTeamspaceConfirm": "Pindahkan halaman ini ke {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Pengaturan berbagi halaman ini digantikan oleh akses anggota {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Pindahkan",
+  "intoTeamspaceFallback": "ruang tim ini",
   "tree": {
     "expand": "Perluas",
     "collapse": "Ciutkan",
@@ -70,6 +74,7 @@
     "cutLinks_other": "{{count}} tautan publik atau undangan berakhir.",
     "cutFavorites_other": "{{count}} favorit orang lain dihapus.",
     "across_other": "{{count}} sebutan dan tautan antara halaman ini dan halaman yang tetap di sini hanya terbuka bagi orang yang dapat membuka kedua ruang kerja.",
+    "acrossSynced_other": "{{count}} blok yang disinkronkan yang asli dan salinannya berakhir di ruang kerja berbeda hanya menampilkan isinya kepada orang yang dapat membuka keduanya.",
     "cutLinkedViews_other": "{{count}} database tertaut yang menampilkan database dari kedua ruang kerja kehilangan sumber datanya.",
     "sharedFiles_other": "{{count}} file yang juga dipakai halaman lain tetap di ruang kerja ini.",
     "confirmAction": "Pindahkan",
@@ -77,7 +82,8 @@
   },
   "workspace": {
     "label": "Ruang kerja: {{name}}",
-    "menuLabel": "Ruang kerja"
+    "menuLabel": "Ruang kerja",
+    "pagesStayIn": "Pengaturan keamanan ruang kerja ini mencegah halamannya dipindahkan atau diduplikatkan ke ruang kerja lain."
   },
   "privateConfirmAction": "Pindahkan ke Privat"
 }

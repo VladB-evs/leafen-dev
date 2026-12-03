@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "正在載入頁面內文",
     "pageBodyUnavailable": "無法開啟此頁面。連線恢復後即可開啟。",
+    "pageBodyAddressGone": "無法開啟此頁面：這個地址已無法連上 Leafen。請在頂端橫幅輸入新地址，即可從該處開啟。",
     "pageBody": "頁面內文"
   },
   "colors": {

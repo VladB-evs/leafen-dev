@@ -160,6 +160,9 @@ func loadMCPConnectionListPage(
 			return err
 		}
 		response.ConnectionLimit = maxActiveMCPConnectionsPerOwner
+		if response.KeyDays, err = heldKeyDaysOf(txApp, principalID); err != nil {
+			return err
+		}
 		hasMore := len(rows) > limit
 		if hasMore {
 			rows = rows[:limit]

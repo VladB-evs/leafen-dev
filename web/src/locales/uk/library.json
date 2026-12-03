@@ -112,6 +112,7 @@
   "noJoinedTeamspaces": "Не приєднано командних просторів",
   "noTeamspacesToJoin": "Немає командних просторів для приєднання",
   "moreTeamspaceSettings": "Приєднатися, переглянути учасників або дублювати {{name}}",
+  "moreClosedTeamspaceSettings": "Запит на приєднання, учасники, дублювання {{name}}",
   "editView": "Редагувати подання",
   "hideSidebarSection": "Приховати розділ на бічній панелі",
   "showSidebarSection": "Показати розділ на бічній панелі",

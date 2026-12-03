@@ -105,7 +105,7 @@ func authorizeNotionAdminTokenManagement(
 		permissionOrganizationOwner,
 	)
 	if isPermissionDenied(err) {
-		_ = apiError(event, http.StatusNotFound, errorCodeOrganizationNotFound, "Organization not found.")
+		_ = organizationRefused(event, err)
 		return organizationAuthorization{}, false
 	}
 	if err != nil {
@@ -148,8 +148,7 @@ func writeNotionAdminTokenError(event *core.RequestEvent, err error, stage strin
 		status, code, message = http.StatusConflict,
 			errorCodeNotionAdminTokenRequestReused, "The request ID was used for a different token operation."
 	case isPermissionDenied(err):
-		status, code, message = http.StatusNotFound,
-			errorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = organizationRefusal(err)
 	}
 	return apiErrorWithCause(
 		event, status, code, message, "notion_admin_token", stage, code, err,

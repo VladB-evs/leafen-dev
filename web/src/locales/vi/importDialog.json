@@ -336,10 +336,19 @@
       "uploading": "Đang tải lên",
       "accepting": "Đang gửi"
     },
-    "needsEmptyTitle": "Tệp Leafen được nhập vào không gian làm việc trống",
-    "needsEmptyBody": "Không gian làm việc này đã có trang. Hãy tạo không gian làm việc mới và tệp sẽ được nhập thẳng vào đó.",
-    "needsEmptyBodyChoose": "Không gian làm việc này đã có trang. Hãy tạo không gian làm việc mới rồi chọn tệp ở đó.",
-    "newWorkspace": "Tạo không gian làm việc mới"
+    "intoWorkspaceTitle": "Đưa vào dưới một trang ở đây",
+    "intoWorkspaceBody": "Không gian làm việc này đã có trang, nên {{name}} được đưa vào dưới dạng di chuyển: chọn trang mà nó sẽ nằm dưới và kiểm tra những gì được chuyển, và nó đi kèm các quan hệ và tệp. Để khôi phục nguyên vẹn thành một không gian làm việc riêng, hãy tạo không gian làm việc mới.",
+    "intoWorkspaceBodyChoose": "Không gian làm việc này đã có trang, nên tệp Leafen được đưa vào dưới dạng di chuyển, nằm dưới trang bạn chọn, cùng với các quan hệ và tệp. Để khôi phục nguyên vẹn thành một không gian làm việc riêng, hãy tạo không gian làm việc mới.",
+    "intoWorkspace": "Đưa vào",
+    "moveTitle": "Đưa tệp Leafen vào",
+    "moveRefused": "Không đọc được tệp Leafen. Hãy xuất lại từ Leafen và thử lại lần nữa.",
+    "moveRefusedWhy": "Không đọc được tệp Leafen — {{detail}}. Hãy xuất lại từ Leafen và thử lại lần nữa.",
+    "moveEarlierFailed": "Không tải được nội dung đã nhập từ các tệp Leafen trước đó",
+    "newWorkspace": "Tạo không gian làm việc mới",
+    "sourceName": "Tệp Leafen",
+    "moveScanFailed": "Quá trình đọc tệp Leafen đã dừng. Hãy xuất lại từ Leafen và thử lại lần nữa.",
+    "moveFileFailed": "Không sao chép được một tệp bên trong tệp Leafen. Hãy thử lại; nếu vẫn lỗi, hãy xuất lại từ Leafen rồi nhập tệp đó vào.",
+    "moveAgain": "Để nhập lại, hãy xuất lại các trang đó từ Leafen và chọn tệp đó trên thẻ Leafen trong mục Nhập."
   },
   "csvWindow": {
     "location": "Vị trí nhập",
@@ -380,7 +389,8 @@
     "dayOrderMixed": "“{{column}}” có những ngày được viết theo ngày trước và những ngày khác viết theo tháng trước. Mỗi ngày được đọc theo cách duy nhất phù hợp với nó, còn những ngày đọc được cả hai cách thì đọc theo thứ tự {{order}}.",
     "dayFirst": "ngày trước",
     "monthFirst": "tháng trước",
-    "dayOrderHint": "Định dạng ngày Ngày/Tháng/Năm hoặc Tháng/Ngày/Năm sẽ đọc chúng theo đúng thứ tự đó."
+    "dayOrderHint": "Định dạng ngày Ngày/Tháng/Năm hoặc Tháng/Ngày/Năm sẽ đọc chúng theo đúng thứ tự đó.",
+    "numbersUnread_other": "{{count}} ô trong “{{column}}” không đọc được thành số nên sẽ được để trống."
   },
   "tabs": {
     "browse": "Khám phá",
@@ -690,7 +700,7 @@
     "bundleRefusedWhy": "Không thể nhập gói — {{detail}}. Hãy sửa trong ứng dụng và tạo lại gói.",
     "chooseRoot": "Chọn trang trên cùng để di chuyển",
     "again": "Đang nhập lại từ gói mới",
-    "againLead": "Chạy lại kế hoạch gần nhất: nội dung mới sẽ được đưa vào, những gì đã thay đổi trong công cụ sẽ được cập nhật, và những gì bạn đã thay đổi trong Leafen sẽ được giữ nguyên.",
+    "againLead": "Chạy lại kế hoạch gần nhất: nội dung mới sẽ được đưa vào, những gì thay đổi trong {{name}} sẽ được cập nhật, và những gì bạn đã thay đổi trong không gian làm việc này sẽ được giữ nguyên.",
     "earlier": "Bạn đã từng chuyển nội dung từ công cụ này vào không gian làm việc này. Chuyển lại cùng nội dung sẽ tiếp tục lần nhập đó; mọi thứ khác sẽ được chuyển riêng.",
     "earlierFailed": "Không thể tải những gì đã được chuyển từ công cụ này trước đó",
     "staging": {

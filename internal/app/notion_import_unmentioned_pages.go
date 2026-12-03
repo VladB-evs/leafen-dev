@@ -164,7 +164,17 @@ func (r *durableJobRunner) sweepNotionImportUnmentionedPages(
 		HasMore    bool              `json:"has_more"`
 		NextCursor *string           `json:"next_cursor"`
 	}{}
-	if err := client.request(ctx, http.MethodPost, "/v1/search", request, &found); err != nil {
+	// A staged bundle's search in the older version gives only its top pages
+	// (notion_bundle_transport.go), so a Leafen file going into a workspace
+	// with pages left such a page in the file (2026-12-02); the data source
+	// version's gives every page, each hanging as the older's says.
+	var err error
+	if client.readsDataSources() {
+		err = client.request(ctx, http.MethodPost, "/v1/search", request, &found)
+	} else {
+		err = client.requestVersion(ctx, notionProviderDataSourceAPIVersion, http.MethodPost, "/v1/search", request, &found)
+	}
+	if err != nil {
 		if !notionProviderRefused(err) {
 			return err
 		}

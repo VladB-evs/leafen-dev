@@ -13,6 +13,13 @@
 .editable:focus-visible {
   outline: none;
 }
+/* A heading's line is an h2 to h5 (NativeTiptapTextView): its size and
+   weight are its block's (Headings, below), never the element's own. */
+:is(h2, h3, h4, h5).editable {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
 /* A touch screen's text runs on 22px lines, as Notion's (seen 2026-10-31 at
    390px; 2026-11-12 on an iPad at 834): a text block 38px, a list item 40, a
    quote 38, a callout 80. */

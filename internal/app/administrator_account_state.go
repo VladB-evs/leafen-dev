@@ -130,8 +130,8 @@ func applyAdministratorAccountMutation(
 			replayed = true
 			return nil
 		}
-		if state.Revision != expected || state.Status == administratorAccountStatusDeleting || state.Status == administratorAccountStatusDeleted {
-			return errAdministratorAccountRevision
+		if refused := administratorAccountRevisionRefusal(state, expected); refused != nil {
+			return refused
 		}
 		status, err := change(txApp, targetID, state)
 		if err != nil {
@@ -175,6 +175,10 @@ func applyAdministratorAccountMutation(
 	if err != nil {
 		return administratorAccountMutationError(event, err, action+"-read")
 	}
+	if replayed {
+		// The same request sent again changed nothing more.
+		administratorRequestChangedNothing(event)
+	}
 	return event.JSON(http.StatusOK, administratorAccountMutation{Account: account, Replayed: replayed})
 }
 
@@ -199,10 +203,8 @@ func administratorAccountRequestRefusal(targetID, requestID string, expected int
 
 // The revisions an administrator's change is made at, each as its list reads it.
 var (
-	errAdministratorAccountRevisionMissing = refuse(errAdministratorAccountInvalid,
-		"expectedRevision is the account's revision as GET /admin/accounts lists it, 1 or more")
-	errAdministratorCleanupRevisionMissing = refuse(errAdministratorAccountInvalid,
-		"expectedRevision is the cleanup's revision as GET /admin/accounts/{accountId}/cleanup/{jobId} reads it, 1 or more")
+	errAdministratorAccountRevisionMissing = refuse(errAdministratorAccountInvalid, "%s, 1 or more", revisionReadAdminAccount)
+	errAdministratorCleanupRevisionMissing = refuse(errAdministratorAccountInvalid, "%s, 1 or more", revisionReadAdminCleanup)
 )
 
 func loadAdministratorAccountState(app core.App, userID string) (storedAdministratorAccountState, error) {
@@ -268,7 +270,7 @@ func administratorAccountMutationError(event *core.RequestEvent, err error, stag
 	case errors.Is(err, errAdministratorAccountInvalid):
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput, refusalMessage("Check the account change.", refusalReason(err)))
 	case errors.Is(err, errAdministratorAccountRevision):
-		return apiError(event, http.StatusConflict, errorCodeAdministratorAccountRevisionConflict, "The account state changed. Check it again.")
+		return apiError(event, http.StatusConflict, errorCodeAdministratorAccountRevisionConflict, administratorAccountRevisionMessage(err))
 	case errors.Is(err, errAdministratorAccountSessionNotFound):
 		return authSessionNotFoundAPIError(event)
 	case errors.Is(err, errAdministratorAccountTwoStepOff):

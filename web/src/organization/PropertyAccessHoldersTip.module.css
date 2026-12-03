@@ -32,3 +32,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Who keeps the property, under the exceptions' card in the section's own secondary words (FullAccessStaysNote). */
+.stays {
+  margin: 8px 4px 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}

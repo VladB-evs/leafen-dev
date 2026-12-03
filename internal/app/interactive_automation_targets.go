@@ -19,7 +19,7 @@ type interactiveAutomationTargetDatabase struct {
 	Icon       string          `json:"icon,omitempty"`
 	IconType   string          `json:"iconType,omitempty"`
 	Properties []graphProperty `json:"properties"`
-	Tasks      bool            `json:"tasks,omitempty"`
+	Tasks      bool            `json:"tasks,omitzero"`
 	// UntitledRowName is what its rows without a title are called
 	// (databaseUntitledRowName), as a relation's picker names them.
 	UntitledRowName string `json:"untitledRowName,omitempty"`

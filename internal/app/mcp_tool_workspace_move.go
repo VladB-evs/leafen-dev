@@ -24,16 +24,20 @@ type leafenMCPWorkspaceMoveInput struct {
 // leafenMCPWorkspaceMoveOutput counts the workspace's people by role, and
 // lists them only with list people (mcp_answer_lists.go).
 type leafenMCPWorkspaceMoveOutput struct {
-	WorkspaceID  string                 `json:"workspace_id"`
-	Release      string                 `json:"release"`
-	PeopleTotal  int                    `json:"people_total"`
-	PeopleByRole []mcpAnswerGroup       `json:"people_by_role"`
-	People       []workspaceMovePerson  `json:"people,omitempty"`
-	NextCursor   string                 `json:"next_cursor,omitempty"`
-	Holds        workspaceMoveCounts    `json:"holds"`
-	Sending      workspaceMoveOutStatus `json:"sending"`
-	Receiving    workspaceMoveInStatus  `json:"receiving"`
-	Instructions string                 `json:"instructions"`
+	WorkspaceID  string                `json:"workspace_id"`
+	Release      string                `json:"release"`
+	PeopleTotal  int                   `json:"people_total"`
+	PeopleByRole []mcpAnswerGroup      `json:"people_by_role"`
+	People       []workspaceMovePerson `json:"people,omitempty"`
+	NextCursor   string                `json:"next_cursor,omitempty"`
+	Holds        workspaceMoveCounts   `json:"holds"`
+	// PrivatePages names whose private pages the owner doesn't open, and how
+	// many each: a person matched takes theirs along, one not matched leaves
+	// them here (workspace_move_kept_pages.go).
+	PrivatePages []workspaceMoveKeptPages `json:"private_pages"`
+	Sending      workspaceMoveOutStatus   `json:"sending"`
+	Receiving    workspaceMoveInStatus    `json:"receiving"`
+	Instructions string                   `json:"instructions"`
 }
 
 // leafenMCPWorkspaceMoveInstructions guide a workspace's move, the screens
@@ -44,8 +48,12 @@ func leafenMCPWorkspaceMoveInstructions(language string) string {
 		", and pastes the code into this workspace's " + mcpScreen(language, "workspaceMoveOut") + " themselves: never ask for the code in the chat. " +
 		"The screen offers each person here the account there with the same email; someone not matched is added by name and email, to be matched under " +
 		mcpScreen(language, "settings", "workspace", "import") + " once they have an account there. Left to do: matching the rest with the person, and that to them. " +
+		"A guest (people role 'guest', someone pages here are shared with who isn't a member) matched stays a guest there with those pages; one not matched " +
+		"keeps them by their email there, and comes in as a guest once an account there proves that address. " +
 		"From the start of the move the workspace accepts no changes here. Its pages, files, comments, mentions, who made what and its pages' edit history go, " +
-		"with the IDs they have here; pages only someone else can read stay here. A server the workspace was moved or imported to before refuses it, " +
+		"with the IDs they have here. private_pages names whose private pages the person doesn't open, and how many: those of someone matched go to " +
+		"their account there, those of someone not matched stay here, where they still open them. Left to do before the move: which go and which stay, " +
+		"said to the person. A server the workspace was moved or imported to before refuses it, " +
 		"and a code made on this same server is refused when it is checked, since the workspace is already here. sending.report compares the counts on both " +
 		"sides once it has moved. On the new server, receiving.state 'importing' with jobStatus 'completed' means the workspace has moved in, with its counts; " +
 		"'failed' means it did not. The workspace stays here, read-only; deleting it is the person's own decision."
@@ -80,11 +88,15 @@ func registerMCPWorkspaceMoveTool(server *mcp.Server, app core.App) {
 		if err != nil {
 			return nil, leafenMCPWorkspaceMoveOutput{}, err
 		}
+		stays, err := workspaceMoveKeptPagesOf(app, workspace)
+		if err != nil {
+			return nil, leafenMCPWorkspaceMoveOutput{}, err
+		}
 		output := leafenMCPWorkspaceMoveOutput{
 			WorkspaceID: workspace.WorkspaceID, Release: ReleaseVersion(), PeopleTotal: len(people),
 			PeopleByRole: mcpAnswerGroupsOf(people, func(person workspaceMovePerson) string { return person.Role }, nil),
 			People:       window.Items, NextCursor: window.NextCursor,
-			Holds:   workspaceMoveCounts{Pages: pages, Files: files, Comments: comments},
+			Holds: workspaceMoveCounts{Pages: pages, Files: files, Comments: comments}, PrivatePages: stays,
 			Sending: readWorkspaceMoveOut(app, workspace.WorkspaceID), Instructions: leafenMCPWorkspaceMoveInstructions(mcpScreenLanguage(app, authority.owner())),
 		}
 		jobs, ok := app.Store().Get(durableJobRunnerStoreKey).(*durableJobRunner)

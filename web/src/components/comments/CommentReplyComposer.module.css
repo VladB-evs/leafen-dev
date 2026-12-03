@@ -32,24 +32,34 @@
   padding: 4px 4px 3px;
 }
 
+/* Its files 8 under the words' 24px line, at the words' start: 1 past the
+   row's 3, then their own 4 for the "×" (Notion's, seen 2026-12-02 at 1440:
+   a reply's and a new comment's pictures 32 under their line's top). */
 .box [data-comment-pending-attachments] {
-  padding: 2px 4px 0;
+  padding: 1px 4px 0;
 }
 
 .attach {
   display: inline-flex;
 }
 
-/* Its words stop 5px inside their box, 11px short of the 📎, as a new
-   comment's (CommentsPanel .commentField; Notion's, seen 2026-11-12). */
+/* Its box runs 2.5px round its words, their 20px line 2 under its top, 27
+   high, and ends 8.5px before the tools, the words 11px short of the 📎, as a
+   new comment's (CommentsPanel .commentField) and Notion's reply box in a
+   value's thread, under a page's title and on a margin card (seen 2026-12-03
+   in Chrome at 1440, dpr 1, two tabs; the words' place seen 2026-11-12). It
+   stands out of its row by those 2.5 and 3, the words and the row where they
+   were. */
 .field {
-  min-height: 24px;
-  padding: 2px 0;
-  padding-inline-end: 5px;
+  min-height: 27px;
+  margin-block-end: -3px;
+  margin-inline: -2.5px 2.5px;
+  padding: 2px 2.5px 5px;
   font-size: 14px;
   line-height: 20px;
 }
 :global([data-phone="true"]) .field {
+  margin-inline-end: 0;
   padding-inline-end: 0;
 }
 

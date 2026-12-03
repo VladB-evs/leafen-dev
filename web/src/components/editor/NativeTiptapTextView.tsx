@@ -49,7 +49,13 @@ export function NativeTiptapTextView(props: NodeViewProps) {
   // Code takes its wrapping from its block (off: one long line that scrolls),
   // not the pre-wrap Tiptap puts on every node view's text (2026-11-09: wrap
   // off still wrapped while edited, and showed through the resting copy).
-  const editable = <NodeViewContent<"code" | "div"> as={code ? "code" : "div"} className={styles.editable}
+  // A heading's line is a heading of the page, a level under its title's
+  // (h1), as Notion's are h2 to h5 for headings 1 to 4, toggle headings too
+  // (seen 2026-12-02, two tabs): a screen reader goes from one to the next,
+  // here and on a published page alike.
+  const level = block ? /^(?:toggle_)?heading_([1-4])$/u.exec(block.type)?.[1] : undefined;
+  const tag = code ? "code" : level ? `h${Number(level) + 1}` as "h2" | "h3" | "h4" | "h5" : "div";
+  const editable = <NodeViewContent<"code" | "div" | "h2" | "h3" | "h4" | "h5"> as={tag} className={styles.editable}
     id={block.type === "to_do" ? textId : undefined}
     style={code ? { whiteSpace: "inherit" } : undefined}
     data-native-code={code ? "true" : undefined} data-native-text={code ? undefined : "true"}

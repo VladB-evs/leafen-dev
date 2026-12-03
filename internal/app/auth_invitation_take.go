@@ -20,7 +20,20 @@ import (
 // the inviter sent or handed to that address: the token proves the address,
 // as it does at sign-up (signup_invitations.go), and the account joins what
 // the address was invited to. An account that doesn't hold the address hears
-// the invitation isn't for it.
+// the invitation isn't for it, unless it holds no address at all: an account
+// made with a name only — a server's first administrator, someone who joined
+// by a link — takes the address with the invitation, as the account the link
+// would make has it (2026-12-03: a first administrator invited by their own
+// address met "새 계정을 만드는 초대" and was told to open it in another
+// browser, which would have made them a second account). The one who sent
+// the invitation never takes it: it is for someone else. An invitation by
+// name is taken by the account it names (auth_invitation_take_name.go). A workspace's invitation the
+// account took already — signing up with one invitation takes every other
+// to its address (admitVerifiedEmailInvitations) — lets it in again, its
+// workspace opening, as a link opens the workspace for a member: never "used",
+// on a card for making a new account (2026-12-03: someone invited to two
+// workspaces of one server joined both through the first link and met that
+// card at the second, though already in).
 
 type invitationTakeInput struct {
 	Token string `json:"token"`
@@ -30,6 +43,9 @@ type invitationTakeResponse struct {
 	WorkspaceID string `json:"workspaceId"`
 	// The page a page's invitation shares, which opens next.
 	PageID string `json:"pageId,omitempty"`
+	// The address an account with none took with the invitation, which its
+	// security notice names.
+	addressTaken string
 }
 
 func takeInvitationSignedIn(event *core.RequestEvent) error {
@@ -52,6 +68,10 @@ func takeInvitationSignedIn(event *core.RequestEvent) error {
 			response, err = takePageGuestLink(event.Request.Context(), txApp, user.Id, token, time.Now())
 			return asSignupInvitationInvalid(err)
 		}
+		if strings.HasPrefix(token, nameInvitationTokenPrefix) {
+			response, err = takeNameInvitationSignedIn(txApp, user, token, time.Now())
+			return err
+		}
 		response, err = takeEmailInvitation(txApp, user, token, time.Now())
 		return err
 	})
@@ -59,14 +79,21 @@ func takeInvitationSignedIn(event *core.RequestEvent) error {
 		if errors.Is(err, errSignupInvitationInvalid) {
 			return signupPolicyAPIError(event, err)
 		}
+		if errors.Is(err, errExternalWorkspacesDisabled) || errors.Is(err, errOrganizationMemberInactive) {
+			return apiError(event, http.StatusForbidden, errorCodeExternalWorkspacesDisabled,
+				"This account's organization doesn't let it join workspaces outside it, so the invitation was left unused.")
+		}
 		if held, ok := guestLinkHeldFailure(event, err); ok {
 			return apiErrorWithCause(event, held.Status, held.Code, held.Message, diagnosticOperation(event), held.Stage, held.CauseCode, err)
 		}
 		return apiErrorWithCause(event, http.StatusInternalServerError, errorCodeSignupPolicyUnavailable,
 			"Couldn't take the invitation.", diagnosticOperation(event), "invitation-take", errorCodeSignupPolicyUnavailable, err)
 	}
-	if strings.HasPrefix(token, pageGuestLinkTokenPrefix) {
+	if strings.HasPrefix(token, pageGuestLinkTokenPrefix) || strings.HasPrefix(token, nameInvitationTokenPrefix) {
 		recheckCollaborationAccessAfterCommit(event.App)
+	}
+	if response.addressTaken != "" {
+		noticeAccountSecurityChange(event, user.Id, securityChangeEmailAdded, response.addressTaken)
 	}
 	event.Response.Header().Set("Cache-Control", "no-store")
 	return event.JSON(http.StatusOK, response)
@@ -78,12 +105,9 @@ func takeEmailInvitation(app core.App, user *core.Record, token string, now time
 	if !strings.HasPrefix(token, signupInvitationTokenPrefix) {
 		return invitationTakeResponse{}, errSignupInvitationInvalid
 	}
-	stored := struct {
-		Email    string `db:"email"`
-		SourceID string `db:"source_id"`
-	}{}
-	err := app.DB().NewQuery(`SELECT [[email]], [[source_id]] FROM {{leafen_signup_invitations}} WHERE [[token]] = {:token}`).
-		Bind(dbx.Params{"token": token}).One(&stored)
+	stored := takenInvitation{}
+	err := app.DB().NewQuery(`SELECT [[kind]], [[email]], [[source_id]] FROM {{leafen_signup_invitations}} WHERE [[token_hash]] = {:hash}`).
+		Bind(dbx.Params{"hash": invitationCodeHash(token)}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) {
 		return invitationTakeResponse{}, errSignupInvitationInvalid
 	}
@@ -91,6 +115,15 @@ func takeEmailInvitation(app core.App, user *core.Record, token string, now time
 		return invitationTakeResponse{}, err
 	}
 	admission, err := resolveSignupAdmission(app, token, stored.Email, now)
+	if errors.Is(err, errSignupInvitationInvalid) {
+		workspaceID, joinErr := workspaceInvitationJoinedBy(app, user.Id, stored)
+		if joinErr != nil {
+			return invitationTakeResponse{}, joinErr
+		}
+		if workspaceID != "" {
+			return invitationTakeResponse{WorkspaceID: workspaceID}, nil
+		}
+	}
 	if err != nil {
 		return invitationTakeResponse{}, err
 	}
@@ -99,8 +132,12 @@ func takeEmailInvitation(app core.App, user *core.Record, token string, now time
 		Bind(dbx.Params{"userId": user.Id, "email": stored.Email}).Row(&held); err != nil {
 		return invitationTakeResponse{}, err
 	}
+	addressTaken := false
 	if held == 0 {
-		return invitationTakeResponse{}, errSignupInvitationInvalid
+		if user, err = takeInvitedAddress(app, user, stored.Email, admission.Join.InviterID); err != nil {
+			return invitationTakeResponse{}, err
+		}
+		addressTaken = true
 	}
 	if _, err := app.DB().NewQuery(`DELETE FROM {{leafen_unproven_account_emails}} WHERE [[email]] = {:email} AND [[user_id]] = {:userId}`).
 		Bind(dbx.Params{"email": stored.Email, "userId": user.Id}).Execute(); err != nil {
@@ -112,10 +149,16 @@ func takeEmailInvitation(app core.App, user *core.Record, token string, now time
 			return invitationTakeResponse{}, err
 		}
 	}
-	if err := admitVerifiedEmailInvitations(app, user); err != nil {
-		return invitationTakeResponse{}, err
+	// An address just taken was let into what it is invited to with the account's other changes (takeInvitedAddress).
+	if !addressTaken {
+		if err := admitVerifiedEmailInvitations(app, user); err != nil {
+			return invitationTakeResponse{}, err
+		}
 	}
 	response := invitationTakeResponse{WorkspaceID: admission.Join.WorkspaceID}
+	if addressTaken {
+		response.addressTaken = stored.Email
+	}
 	if admission.Join.Kind == accountJoinPageEmail {
 		err := app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_page_permissions}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": stored.SourceID}).Row(&response.PageID)
@@ -124,4 +167,70 @@ func takeEmailInvitation(app core.App, user *core.Record, token string, now time
 		}
 	}
 	return response, nil
+}
+
+// takenInvitation is an email invitation's row as its link's token finds it.
+type takenInvitation struct {
+	Kind     string `db:"kind"`
+	Email    string `db:"email"`
+	SourceID string `db:"source_id"`
+}
+
+// workspaceInvitationJoinedBy is the workspace a workspace's email invitation
+// let this account into, while it stays a member there: the invitation joined,
+// its address the account's own, its workspace not being deleted — or "" for
+// any other invitation, which stays refused as used, withdrawn or past its days.
+func workspaceInvitationJoinedBy(app core.App, userID string, stored takenInvitation) (string, error) {
+	if stored.Kind != signupInvitationWorkspace {
+		return "", nil
+	}
+	workspaceID := ""
+	err := app.DB().NewQuery(`SELECT [[invitation]].[[workspace_id]] FROM {{leafen_workspace_invitations}} [[invitation]]
+		JOIN {{leafen_workspace_memberships}} [[membership]] ON [[membership]].[[workspace_id]] = [[invitation]].[[workspace_id]]
+			AND [[membership]].[[user_id]] = {:user} AND [[membership]].[[role]] IN ({:member}, {:owner})
+		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[invitation]].[[workspace_id]] AND [[workspace]].[[deletion_job_id]] = ''
+		WHERE [[invitation]].[[id]] = {:id} AND [[invitation]].[[email]] = {:email} AND [[invitation]].[[status]] = 'joined'
+			AND EXISTS (SELECT 1 FROM {{leafen_account_emails}} [[held]] WHERE [[held]].[[user_id]] = {:user} AND [[held]].[[email]] = {:email})`).
+		Bind(dbx.Params{
+			"id": stored.SourceID, "email": stored.Email, "user": userID,
+			"member": workspaceRoleMember, "owner": workspaceRoleOwner,
+		}).Row(&workspaceID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return workspaceID, err
+}
+
+// takeInvitedAddress gives an account that holds no address the one an
+// email invitation was sent to, its token proving it as it does at sign-up,
+// and answers the account as it now stands: never to the one who sent the
+// invitation, nor where another account holds the address.
+func takeInvitedAddress(app core.App, user *core.Record, email, inviterID string) (*core.Record, error) {
+	if user.Id == inviterID || normalizePageShareEmail(user.Email()) != "" {
+		return nil, errSignupInvitationInvalid
+	}
+	addresses := 0
+	if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_account_emails}} WHERE [[user_id]] = {:userId}`).
+		Bind(dbx.Params{"userId": user.Id}).Row(&addresses); err != nil {
+		return nil, err
+	}
+	if addresses > 0 {
+		return nil, errSignupInvitationInvalid
+	}
+	if _, err := findAccountByEmail(app, email); err == nil {
+		return nil, errSignupInvitationInvalid
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return nil, err
+	}
+	if err := addVerifiedAccountEmail(app, user, email); err != nil {
+		return nil, err
+	}
+	if err := auditAccountEmailChange(app, user, email, "add"); err != nil {
+		return nil, err
+	}
+	user, err := app.FindRecordById("users", user.Id)
+	if err != nil {
+		return nil, err
+	}
+	return user, accountEmailsChanged(app, user)
 }

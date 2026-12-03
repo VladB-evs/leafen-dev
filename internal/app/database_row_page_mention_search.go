@@ -60,7 +60,7 @@ type databaseRowMentionCandidate struct {
 	RowTitle   string `json:"rowTitle,omitempty" db:"-"`
 	// Archived says the row is archived itself or with a page above it,
 	// which the menu marks as Notion's "@" marks an archived page.
-	Archived bool `json:"archived,omitempty" db:"-"`
+	Archived bool `json:"archived,omitzero" db:"-"`
 	// PeopleDatabase marks People itself, DatabaseID its database (database_row_page_mention_people.go).
 	PeopleDatabase bool `json:"peopleDatabase,omitzero" db:"-"`
 	// SourceID marks one source of a database holding several, named by

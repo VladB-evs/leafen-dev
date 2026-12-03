@@ -78,7 +78,9 @@
   "edit": {
     "aria": "עריכת התגובה",
     "cancel": "ביטול עריכת התגובה",
-    "save": "עדכון התגובה"
+    "save": "עדכון התגובה",
+    "discardConfirm": "לבטל את השינויים בתגובה הזו?",
+    "discard": "כן, לבטל"
   },
   "delete": {
     "commentConfirm": "למחוק את התגובה הזו?"
@@ -95,10 +97,7 @@
     "underline": "קו תחתון: “{{text}}”",
     "strikethrough": "קו חוצה: “{{text}}”",
     "code": "קוד: “{{text}}”",
-    "format": "פורמט: “{{text}}”",
-    "accepted": "אושר",
-    "rejected": "נדחה",
-    "withdrawn": "בוטל"
+    "format": "פורמט: “{{text}}”"
   },
   "errors": {
     "notAllowed": "אין הרשאה לבצע את השינוי הזה בדיון.",
@@ -172,6 +171,7 @@
     "limit_other": "אפשר לצרף לתגובה עד {{count}} קבצים",
     "limitOk": "אישור",
     "file": "קובץ",
+    "image": "תמונה",
     "delete": "מחיקה",
     "viewOriginal": "הצג מקור",
     "downloadItem": "הורדה",
@@ -185,6 +185,7 @@
     "label": "דיונים לצד הדף",
     "open": "פתיחת הדיון של {{author}}",
     "more": "להציג עוד",
+    "unfold": "הרחבה",
     "moreReplies_one": "הצגת {{count}} תשובה",
     "moreReplies_two": "הצגת {{count}} תשובות",
     "moreReplies_other": "הצגת {{count}} תשובות"
@@ -196,7 +197,9 @@
   "draft": {
     "unfinished": "לסיים את טיוטת התגובה?",
     "unfinishedDetail": "תגובה חדשה מחליפה את הטיוטה שכתבתם, והיא נמחקת.",
-    "back": "חזרה לטיוטה"
+    "back": "חזרה לטיוטה",
+    "commentingEnded": "כבר לא ניתן להוסיף תגובות בדף הזה",
+    "copyWords": "העתקת מה שכתבתם"
   },
   "property": {
     "title": "תגובות על {{name}}"

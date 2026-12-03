@@ -21,6 +21,16 @@ import { nodeViewPlace, useNativeTiptapNode, useNativeTiptapUi } from "./nativeT
 import styles from "./editorStyles.generated.module.css";
 import engineStyles from "./NativeTiptap.module.css";
 
+/**
+ * The cells a simple table lays out whole, out of view too: past them its
+ * rows out of view are laid out only as they come near (NativeTiptap.module.css),
+ * which a reader of the page — a screen reader in Safari, a script reading its
+ * words — finds empty (seen 2026-12-02: a 33-row table read as one empty row
+ * till it was scrolled to). Up to here a letter typed lays them all out in a
+ * few ms (30,000 took 0.1 s).
+ */
+const LAID_OUT_TABLE_CELLS = 1_000;
+
 export function NativeTiptapBlockView(props: NodeViewProps) {
   const context = useNativeTiptapNode(props);
   const { block, adapter, graphIndex, selection, setSelection, depth, occurrenceId, attrs, setActiveTabs } = context;
@@ -65,7 +75,7 @@ export function NativeTiptapBlockView(props: NodeViewProps) {
     return <NodeViewWrapper data-native-tab-item={block.id} role="tabpanel" id={`tabpanel-${parent.id}-${block.id}`}
       aria-labelledby={`tab-${parent.id}-${block.id}`} style={{ display: active ? undefined : "none" }}>
       {content}
-      {!children.length && <button type="button" contentEditable={false} className={styles.tabEmptyHint} disabled={adapter.readOnly}
+      {!children.length && <button type="button" contentEditable={false} className={styles.tabEmptyHint} disabled={adapter.readOnly} data-empty-hint
         aria-label={blockItemText("tabs.addBlockInsideEmpty")} onClick={() => focusMadeLine(() => adapter.insertChild(block.id), occurrenceId)}>{blockItemText("tabs.empty")}</button>}
     </NodeViewWrapper>;
   }
@@ -76,15 +86,19 @@ export function NativeTiptapBlockView(props: NodeViewProps) {
       ? <SyncedEmptyContent adapter={adapter} originalId={source.blockId} at={occurrenceId} drawsOriginal={source.copy} /> : null}</>} />
     : block.type === "table" ? <StructuredTableBlock adapter={adapter} block={block}
       rowsContent={<div role="table" className={engineStyles.table} aria-rowcount={children.length}
-        aria-colcount={Number(block.content.tableWidth) || 1} data-table-merged={tableHasMergedCells(children) ? "true" : undefined}>{content}</div>} />
+        aria-colcount={Number(block.content.tableWidth) || 1} data-table-merged={tableHasMergedCells(children) ? "true" : undefined}
+        data-table-large={children.length * (Number(block.content.tableWidth) || 1) > LAID_OUT_TABLE_CELLS ? "true" : undefined}>{content}</div>} />
     : block.type === "tab" ? <div className={styles.tabBox}><div contentEditable={false}><TabBlockContent adapter={adapter} block={block}
       items={children} panels={new Map()} renderPanel={false} onActiveTabChange={selectTab}
       onRename={() => setSelection(current => current.size ? new Set() : current)} /></div>
       <div>{content}</div></div>
     : content;
   const collapsed = TOGGLE_BLOCK_TYPES.has(block.type) && block.content.collapsed === true;
-  // A sub-page its reader may not open isn't drawn, as Notion's (seen
-  // 2026-11-09, a guest); the server says so (content_graph_reader_mentions.go).
+  // A sub-page its reader may not open isn't drawn, as Notion's: no row, no
+  // height (seen 2026-11-09 for a guest; 2026-12-03 for a member and for an
+  // owner who took themselves off it, after a reload — Notion's open tab
+  // keeps the old title until then); the server says so
+  // (content_graph_reader_mentions.go).
   const closedPage = block.type === "child_page" && block.content.pageLinkUnavailable === true;
   // Nor is a copy syncing from no block (SYNCED_SOURCELESS), as Notion's.
   const sourceless = block.type === "synced_block" && source.blockId === SYNCED_SOURCELESS;
@@ -96,9 +110,9 @@ export function NativeTiptapBlockView(props: NodeViewProps) {
     hidden={closedPage || sourceless || undefined} data-page-closed={closedPage ? "true" : undefined}>
     <SyncedMirror.Provider value={Boolean(attrs.sourceId)}>
       <BlockFrame adapter={adapter} block={block} depth={depth} selection={selection} setSelection={setSelection} selected={selected}
-        run={blockRun(block.type, words)} occurrence={occurrenceId || block.id}>
+        run={blockRun(block.type, words, block.content)} occurrence={occurrenceId || block.id}>
         {body}
-        {TOGGLE_BLOCK_TYPES.has(block.type) && !collapsed && !children.length && !adapter.readOnly ? <button type="button" contentEditable={false}
+        {TOGGLE_BLOCK_TYPES.has(block.type) && !collapsed && !children.length && !adapter.readOnly ? <button type="button" contentEditable={false} data-empty-hint
           className={styles.toggleEmptyHint} data-heading={block.type.startsWith("toggle_heading") ? "true" : undefined}
           onClick={() => focusMadeLine(() => adapter.insertChild(block.id), occurrenceId)}>
           {blockItemText("emptyTogglePrompt")}</button> : null}

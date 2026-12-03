@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "페이지 본문 불러오는 중",
     "pageBodyUnavailable": "이 페이지를 열지 못했습니다. 연결이 돌아오면 엽니다.",
+    "pageBodyAddressGone": "이 페이지를 열지 못했습니다. 이 주소로는 이제 리펜에 닿지 않습니다. 맨 위 띠에 새 주소를 넣으면 그 주소에서 엽니다.",
     "pageBody": "페이지 본문"
   },
   "colors": {

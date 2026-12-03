@@ -22,8 +22,11 @@
     "ungroup": "જૂથમાંથી અલગ કરો",
     "closeGroup": "જૂથ બંધ કરો",
     "changeIcon": "આઇકન બદલો",
+    "changeColor": "રંગ બદલો",
     "name": "જૂથનું નામ",
     "namePlaceholder": "આ જૂથને નામ આપો",
+    "tabs": "ટૅબ્સ",
+    "tabsInGroup": "આ જૂથની ટૅબ્સ",
     "colors": {
       "default": "ડિફૉલ્ટ",
       "gray": "ગ્રે",

@@ -105,6 +105,7 @@
     "appMenu": "アプリメニュー",
     "inbox": "受信トレイ",
     "compose": "新規",
+    "newPage": "新規ページ",
     "untitledGroup": "無題のグループ",
     "groupHead_other": "{{name}}、{{count}}個のタブ",
     "expandGroup": "{{name}}を展開",

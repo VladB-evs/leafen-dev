@@ -77,7 +77,9 @@
   "edit": {
     "aria": "I-edit ang komento",
     "cancel": "Kanselahin ang pag-edit ng komento",
-    "save": "I-update ang komento"
+    "save": "I-update ang komento",
+    "discardConfirm": "Itapon ang mga pagbabago mo sa komentong ito?",
+    "discard": "Itapon"
   },
   "delete": {
     "commentConfirm": "Tanggalin ang komentong ito?"
@@ -88,16 +90,13 @@
     "block": "Idagdag: block",
     "delete": "Burahin: “{{text}}”",
     "replaceOld": "Palitan: “{{text}}”",
-    "replaceNew": "ng: “{{text}}”",
+    "replaceNew": "Gawing: “{{text}}”",
     "bold": "Bold: “{{text}}”",
     "italic": "Pahilig: “{{text}}”",
     "underline": "Salungguhit: “{{text}}”",
     "strikethrough": "Ekis: “{{text}}”",
     "code": "Code: “{{text}}”",
-    "format": "Format: “{{text}}”",
-    "accepted": "Tinanggap",
-    "rejected": "Tinanggihan",
-    "withdrawn": "Binawi"
+    "format": "Format: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Hindi mo magagawa ang pagbabagong ito sa talakayan.",
@@ -170,6 +169,7 @@
     "limit_other": "Maaaring maglaman ang isang komento ng hanggang {{count}} file.",
     "limitOk": "OK",
     "file": "File",
+    "image": "Larawan",
     "delete": "Burahin",
     "viewOriginal": "Tingnan ang orihinal",
     "downloadItem": "I-download",
@@ -182,6 +182,7 @@
     "label": "Mga talakayan sa tabi ng pahina",
     "open": "Buksan ang talakayan ng {{author}}",
     "more": "Tingnan pa",
+    "unfold": "Palawakin",
     "moreReplies_one": "Ipakita ang {{count}} sagot",
     "moreReplies_other": "Ipakita ang {{count}} sagot"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Tapusin ang draft ng iyong komento?",
     "unfinishedDetail": "Papalitan ng bagong komento ang draft na sinusulat mo, at mabubura ito.",
-    "back": "Bumalik sa draft"
+    "back": "Bumalik sa draft",
+    "commentingEnded": "Hindi ka na makakapagkomento sa page na ito.",
+    "copyWords": "Kopyahin ang isinulat mo"
   },
   "property": {
     "title": "Mga komento sa {{name}}"

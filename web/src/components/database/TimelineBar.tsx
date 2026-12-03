@@ -48,10 +48,11 @@ export type TimelineBarWays = {
   click(rowId: string, event: ReactMouseEvent<HTMLElement>): void;
   open(rowId: string, mode: TimelineRowOpenMode): void;
   contextMenu(rowId: string, event: ReactMouseEvent<HTMLElement>): void;
-  dependencyStart(rowId: string): void;
+  /** Its end handle pressed by a pointer, at the press's point (useTimelineSuccessorChoice). */
+  dependencyStart(rowId: string, at: { clientX: number; clientY: number }): void;
   dependencyToggle(rowId: string): void;
-  dependencyDrop(rowId: string): void;
-  dependencyPick(rowId: string): void;
+  /** Its start handle taking the link being drawn, by a release on it or the keyboard. */
+  dependencyTake(rowId: string): void;
   /** `byKey`: closed with Enter or Esc, which leaves its bar chosen (useTimelineNewBarChoice). */
   commitTitle(row: Page, value: string, byKey?: boolean): void;
   subitemControls(item: TimelineRenderedRow): ReactNode;
@@ -142,12 +143,13 @@ export const TimelineBar = memo(function TimelineBar({ item, title, dateStart, d
           <button
             type="button"
             className={depStyles.depSourceHandle}
+            data-timeline-dependency-handle="from"
             data-active={dependencyFrom === id ? "true" : undefined}
             aria-label={ways.t("timelineView:dependencies.startFrom", { title })}
             onPointerDown={(event) => {
               event.preventDefault();
               event.stopPropagation();
-              ways.dependencyStart(id);
+              ways.dependencyStart(id, event);
             }}
             onClick={(event) => {
               event.preventDefault();
@@ -159,17 +161,18 @@ export const TimelineBar = memo(function TimelineBar({ item, title, dateStart, d
             <button
               type="button"
               className={depStyles.depTargetHandle}
+              data-timeline-dependency-handle="to"
               aria-label={ways.t("timelineView:dependencies.makeDependOn", { predecessor: ways.titleOf(dependencyFrom), title })}
               onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
               onPointerUp={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                ways.dependencyDrop(id);
+                ways.dependencyTake(id);
               }}
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                if (event.detail === 0) ways.dependencyPick(id);
+                if (event.detail === 0) ways.dependencyTake(id);
               }}
             />
           )}

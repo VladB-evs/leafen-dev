@@ -26,6 +26,10 @@ version before data sources, which the JavaScript SDK 4.x and older, the Python 
 send: a database there is its one data source, and a database of more than one
 data source is refused with the reason, as Notion refuses it), and `2026-06-01`
 for the admin API; any other version is refused with the versions it takes.
+Like Notion's, it takes only an integration's token — a personal access token,
+an API token connection's or a Notion-compatible app's OAuth token; a login's
+token, an MCP key or an app's Leafen token is refused `401` with what it is for
+and which token to make instead.
 New programs should use the native API and MCP.
 It counts requests in windows of a minute: 600 public API requests for each
 connection, and 600 MCP tool calls for each person (`notion-search` and
@@ -61,7 +65,8 @@ teamspaces, sharing, webhooks); `admin` (members, workspace, organization and
 server settings) — an MCP token's tools turned off hold its key to what the
 tools left on need. A registered app asks for one of these scopes. An
 organization can turn keys off, hold what they may do lower and require them
-to expire. A Notion-compatible internal integration token (`/v1`) is a bot
+to expire — its workspaces' Notion-compatible tokens too, which are then made
+with an expiry within its days. A Notion-compatible internal integration token (`/v1`) is a bot
 of its own — only the pages shared with it, its name in history — and
 Leafen's MCP doesn't take it.
 

@@ -331,7 +331,10 @@ func personalAccessTokenView(stored storedNotionPersonalAccessToken, now int64) 
 func personalAccessTokenError(event *core.RequestEvent, err error, stage string) error {
 	status, code, message := http.StatusInternalServerError,
 		errorCodePersonalAccessTokenFailed, "Couldn't complete the personal access token request."
+	var policyDenial userKeyPolicyError
 	switch {
+	case errors.As(err, &policyDenial):
+		status, code, message = http.StatusForbidden, errorCodeUserKeyPolicy, policyDenial.reason
 	case errors.Is(err, errPersonalAccessTokenInvalid):
 		status, code, message = http.StatusBadRequest,
 			errorCodePersonalAccessTokenInvalid, refusalMessage("Check the token's name and expiry.", refusalReason(err))
@@ -382,11 +385,17 @@ func issuePersonalAccessToken(
 	if active >= personalAccessTokenMaxActive {
 		return created, errPersonalAccessTokenLimit
 	}
+	// It lives as chosen, within what the workspace's organization holds keys
+	// to, as an MCP token does (organization_key_policy_tokens.go).
+	expiresAt, err := notionTokenHeldExpiry(txApp, workspaceID, now.UnixMilli(), lifetime(now).UnixMilli())
+	if err != nil {
+		return created, err
+	}
 	created = storedNotionPersonalAccessToken{
 		ID: core.GenerateDefaultRandomId(), WorkspaceID: workspaceID, CreatorID: userID,
 		TokenHash: notionPersonalAccessTokenHash(secret), TokenPrefix: secret[:12],
 		Name: name, Status: "active", CapabilitiesJSON: `["notion-api"]`, CredentialGeneration: 1,
-		CreatedAt: now.UnixMilli(), ExpiresAt: lifetime(now).UnixMilli(), UpdatedAt: now.UnixMilli(),
+		CreatedAt: now.UnixMilli(), ExpiresAt: expiresAt, UpdatedAt: now.UnixMilli(),
 	}
 	if _, err := txApp.DB().Insert(notionPersonalAccessTokensTable, dbx.Params{
 		"id": created.ID, "workspace_id": created.WorkspaceID, "creator_id": created.CreatorID,

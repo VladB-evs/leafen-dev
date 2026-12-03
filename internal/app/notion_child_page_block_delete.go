@@ -40,12 +40,6 @@ func deleteNotionChildPageBlock(event *core.RequestEvent, publicPageID string) e
 		if err != nil {
 			return err
 		}
-		response, err = notionChildPageBlockObject(
-			txApp, current.Page, parent, hasChildren[current.Page.Id],
-		)
-		if err != nil {
-			return err
-		}
 		metadata := pageMetadataInput{
 			Title: current.Page.GetString("title"), ParentID: current.Page.GetString("parent_id"),
 			InTrash: true, MutationID: "notion-public-child-page-delete:" + newDiagnosticReference(),
@@ -63,7 +57,16 @@ func deleteNotionChildPageBlock(event *core.RequestEvent, publicPageID string) e
 				errorCodeGraphPageCursorConflict, "The child page could not be deleted in its current state.",
 			)
 		}
-		return nil
+		// Answered as it stands in the trash, last edited as it went there by
+		// the one sending it, as Notion's API answers (seen 2026-12-02 through
+		// its API, twice: the answer and the read after alike) and as a read
+		// of it after says (notion_block_trash_answer.go has the same for a block).
+		trashed, err := txApp.FindRecordById(pagesCollection, current.Page.Id)
+		if err != nil {
+			return err
+		}
+		response, err = notionChildPageBlockObject(txApp, trashed, parent, hasChildren[current.Page.Id])
+		return err
 	})
 	if isPermissionDenied(err) {
 		return notionBlockNotFound(event)

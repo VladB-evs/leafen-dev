@@ -1,5 +1,7 @@
 import { api } from "@/api";
 import { addLookedUpPeople, directoryPeopleCount } from "@/lib/peopleDirectory";
+import { setWorkspaceWorkdayCalendar } from "@/components/database/formulaWorkdays";
+import { takePublicFirstRead } from "@/lib/publicFirstRead";
 import {
   publicContentActions,
   publicContentSourceKinds,
@@ -22,6 +24,8 @@ type SiteSearchWindow = Omit<PublicContentSearchRequest, "action" | "siteSlug">;
  */
 async function withItsPeople(read: Promise<PublicContentSnapshotResult>) {
   const snapshot = await read;
+  // Its formulas count working days on its workspace's calendar, as the server does (formulaWorkdays.ts).
+  if (snapshot.workdayCalendar !== undefined) setWorkspaceWorkdayCalendar(snapshot.workdayCalendar);
   const people = snapshot.people ?? [];
   if (people.length) {
     addLookedUpPeople(directoryPeopleCount() + people.length, people.map((person) => ({
@@ -42,8 +46,9 @@ export function createSharedPageContentService(token: string) {
         ...(cursor ? { cursor } : {}),
       }, options)
     ),
+    // The first read of the whole source, asked for as the page loaded (publicFirstRead.ts), is taken once.
     snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => withItsPeople(
-      api.publicContentSnapshot({
+      (Object.keys(input).length ? null : takePublicFirstRead({ share: token })) ?? api.publicContentSnapshot({
         action: publicContentActions.snapshot,
         sourceKind: publicContentSourceKinds.share,
         token,
@@ -79,7 +84,7 @@ export function createPublicSiteContentService(siteSlug?: string) {
       api.checkPublicContent({ action: publicContentActions.check, sourceKind: publicContentSourceKinds.site, ...siteRoute, pageId }, options)
     ),
     snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => withItsPeople(
-      api.publicContentSnapshot({
+      (siteSlug && !Object.keys(input).length ? takePublicFirstRead({ site: siteSlug }) : null) ?? api.publicContentSnapshot({
         action: publicContentActions.snapshot,
         sourceKind: publicContentSourceKinds.site,
         ...siteRoute,

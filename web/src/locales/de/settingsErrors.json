@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Mitglieder der Organisation müssen eine verifizierte Domain der Organisation verwenden.",
     "workspaceUrlInUse": "Diese Workspace-URL wird bereits verwendet.",
     "mcpConnectionsFull": "Du hast das Limit für Agentenverbindungen erreicht. Trenne in Einstellungen → Funktionen → Agenten eine Verbindung, die du nicht mehr verwendest, und versuche es dann erneut.",
+    "automationEmailOff": "Dieser Server versendet noch keine E-Mails, daher kann der E-Mail-Schritt nicht ausgeführt werden. Ein Admin richtet den Mailversand des Servers unter Einstellungen → Server → E-Mail-Zustellung ein, oder entferne den E-Mail-Schritt; schalte die Automatisierung dann ein.",
     "mcpConnectionHttpsRequired": "Die Adresse dieses Servers verwendet kein HTTPS, daher können Agenten keine Verbindung zu ihr herstellen. Aktiviere eine öffentliche Adresse oder öffne Leafen unter seiner localhost-Adresse und stelle dort eine Verbindung her.",
     "mcpConnectionCodesFull": "Zu viele Verbindungscodes sind noch unbenutzt. Codes verfallen nach 10 Minuten, versuche es daher in Kürze erneut.",
     "invitationsFull": "Es stehen zu viele Einladungen aus. Brich zuerst einige ab.",
     "dlpPolicyBlocked": "Die Richtlinie deiner Organisation zur Datenverlustprävention blockiert dies.",
+    "dlpTermInLine": "Die Richtlinie zur Datenverlustprävention deiner Organisation blockiert einen sensiblen Begriff in der Zeile, die mit „{{line}}“ beginnt. Entferne den Begriff aus dieser Zeile und versuche es erneut, oder frage einen Organisationsadmin, welche Begriffe sie blockiert.",
+    "dlpRuleBlocks": "Die Richtlinie zur Datenverlustprävention deiner Organisation blockiert dies: „{{rule}}“. Ein Organisationsadmin kann sie ändern.",
+    "dlpTooMuchToCheck": "Die Richtlinie zur Datenverlustprävention deiner Organisation kann nicht so viel auf einmal prüfen und blockiert es deshalb. Versuche es in kleineren Teilen.",
     "organizationStorageLimitExceeded": "Das Speicherlimit deiner Organisation ist erreicht, daher konnte dies nicht hochgeladen werden. Bitte einen Admin deiner Organisation, das Limit zu erhöhen oder Dateien zu löschen.",
     "appVersionRevoked": "Ein App-Katalog hat diese Version widerrufen, daher wurde sie nicht installiert. Lade eine andere Version hoch.",
     "appInTrash": "Diese App befindet sich im Papierkorb, daher wurde sie nicht aktualisiert. Stelle sie aus der App-Liste wieder her und aktualisiere sie dann.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Der verknüpfte Workspace muss einer der Workspaces der Organisation sein.",
     "samlRequiredPerson": "Die Organisation dieser Person erlaubt nur Single Sign-On (SSO). Sag der Person, sie soll sich mit ihrem Firmenkonto anmelden.",
     "permissionDenied": "Dein Zugriff hier erlaubt diese Änderung nicht. Bitte jemanden, der sie bearbeiten kann, dir Zugriff zu gewähren.",
-    "notionMigrationMovedBefore": "Dies wurde bereits in diesen Workspace verschoben oder wird gerade verschoben. Ein neuer Import würde jede Seite doppelt anlegen. Um nur die Änderungen aus Notion zu übernehmen, klicke beim früheren Verschieben auf „Änderungen erneut importieren“."
+    "notionMigrationMovedBefore": "Dies wurde bereits in diesen Workspace verschoben oder wird gerade verschoben. Ein neuer Import würde jede Seite doppelt anlegen. Um nur die Änderungen aus Notion zu übernehmen, klicke beim früheren Verschieben auf „Änderungen erneut importieren“.",
+    "deviceSignInRestricted": "Deine Organisation verlangt die Anmeldung mit E-Mail-Adresse, Passwort und 2-Schritt-Code, nicht mit einem Gerätecode: Melde dich auf dem neuen Gerät so an."
   }
 }

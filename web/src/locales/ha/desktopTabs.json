@@ -22,8 +22,11 @@
     "ungroup": "Raba rukuni",
     "closeGroup": "Rufe ƙungiya",
     "changeIcon": "Canza alama",
+    "changeColor": "Canza launi",
     "name": "Sunan rukuni",
     "namePlaceholder": "Saka wa wannan ƙungiya suna",
+    "tabs": "Shafuka",
+    "tabsInGroup": "Shafukan wannan rukuni",
     "colors": {
       "default": "Na asali",
       "gray": "Toka",

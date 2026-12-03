@@ -6,6 +6,7 @@ import { api } from "../../api";
 import { administratorErrorCodes, type AdministratorScheduledBackup as Schedule } from "../../administratorWire.generated";
 import { LeafenApiError } from "../../apiTransport";
 import { displayDateTime } from "@/lib/displayDate";
+import { activeDateLocale } from "@/lib/i18n";
 import { followAcrossTabs, tellTabs } from "@/lib/followAcrossTabs";
 import { productErrorMessage } from "../../lib/productErrorPresentation";
 import type { Session } from "../../types";
@@ -112,11 +113,19 @@ export function StandbySetting({ session, schedule, onSchedule }: {
     }
   }
 
+  // For a while after a takeover, the way out the data brought along connects
+  // again, and the outside address doesn't answer until it has (2026-12-02:
+  // two minutes went by with nothing said).
   const tookOver = standby.tookOverAt ? (
-    <p className={styles.emailProviderMeta} role="status" data-standby-took-over>
-      {standby.tookOverFrom ? t("standby.tookOver", { time: formatTime(standby.tookOverAt), address: standby.tookOverFrom })
-        : t("standby.tookOverPrimary", { time: formatTime(standby.tookOverAt) })}
-    </p>
+    <>
+      <p className={styles.emailProviderMeta} role="status" data-standby-took-over>
+        {standby.tookOverFrom ? t("standby.tookOver", { time: formatTime(standby.tookOverAt), address: standby.tookOverFrom })
+          : t("standby.tookOverPrimary", { time: formatTime(standby.tookOverAt) })}
+      </p>
+      {standby.outsideReconnecting ? (
+        <p className={styles.settingNote} role="status" data-standby-outside-reconnecting>{t("standby.outsideReconnecting")}</p>
+      ) : null}
+    </>
   ) : null;
   const errorLine = error ? <div id="standby-error" className={dataStyles.live} data-error="true" role="alert">{error}</div> : null;
 
@@ -137,7 +146,7 @@ export function StandbySetting({ session, schedule, onSchedule }: {
           </div>
           <div className={dataStyles.summaryRow}>
             <span>{t("standby.followedLabel")}</span>
-            <strong>{standby.followedAt ? t("standby.followedAt", { time: formatTime(standby.followedAt) }) : t("standby.starting")}</strong>
+            <strong>{standby.followedAt ? t("standby.followedAt", { time: formatMoment(standby.followedAt) }) : t("standby.starting")}</strong>
           </div>
           {directRow(standby.directCheck, t)}
           {standby.peerVersion ? (
@@ -264,6 +273,16 @@ function directRow(direct: string, t: Translate) {
 function formatTime(value: string) {
   // The screen's own way of writing a moment, as everywhere else (lib/displayDate).
   return displayDateTime(value) || value;
+}
+
+// How far the standby has followed is a matter of seconds, as the replica's
+// own state says it (ReplicationSetting): today's to the second, an earlier
+// day's as any moment (2026-12-02: shown to the minute, it couldn't tell a
+// lag of seconds).
+function formatMoment(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString(activeDateLocale()) : formatTime(value);
 }
 
 function standbyMessage(error: unknown, t: Translate) {

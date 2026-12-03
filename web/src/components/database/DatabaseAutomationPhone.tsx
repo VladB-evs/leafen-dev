@@ -1,4 +1,5 @@
 "use client";
+import { useRuntimeConfig } from "@/lib/useRuntimeConfig";
 
 import { DatabaseAutomationReaderNote } from "./DatabaseAutomationReaderNote";
 import { SwitchInput } from "@/components/Switch";
@@ -211,8 +212,10 @@ export function PhoneAutomationEditor({ isNew, changed, readOnly, broken, busy, 
   const conditions = triggerConditions(draftTrigger);
   const has = (condition: ConditionKind) => hasTriggerCondition(draftTrigger, condition);
   const labelOf = (propertyId: string) => triggerPropertyLabels[properties.findIndex(({ id }) => id === propertyId)] ?? t("databaseView:untitled");
+  // A server whose mail isn't set up holds back an email step (AutomationEmailFields says why).
+  const serverMail = useRuntimeConfig()?.emailRecoveryAvailable !== false;
   const valid = (isNew || changed) && !broken && Boolean(serializedDraftTrigger)
-    && automationEditorActionsValid(draftActions, draftSurface, databaseAutomationEditorBounds, properties) && !busy;
+    && automationEditorActionsValid(draftActions, draftSurface, databaseAutomationEditorBounds, properties, serverMail) && !busy;
   const addCondition = (condition: ConditionKind) => setDraftTrigger((current) => withTriggerCondition(current, condition));
   const removeCondition = (id: string) => setDraftTrigger((current) => withoutTriggerCondition(current, id));
   // What "+ 조건 추가" offers: "편집된 모든 속성" first, a page added once,

@@ -390,10 +390,19 @@
       "uploading": "Inapakia",
       "accepting": "Inawasilisha"
     },
-    "needsEmptyTitle": "Faili ya Leafen huingia kwenye nafasi ya kazi tupu",
-    "needsEmptyBody": "Nafasi hii ya kazi tayari ina kurasa. Unda nafasi mpya ya kazi na faili itaingia moja kwa moja humo.",
-    "needsEmptyBodyChoose": "Nafasi hii ya kazi tayari ina kurasa. Unda nafasi mpya ya kazi, kisha chagua faili hapo.",
-    "newWorkspace": "Unda nafasi mpya ya kazi"
+    "intoWorkspaceTitle": "Ilete chini ya ukurasa hapa",
+    "intoWorkspaceBody": "Nafasi hii ya kazi tayari ina kurasa, kwa hiyo {{name}} inaingia kama uhamisho: chagua ukurasa itakaoingia chini yake na angalia kinachohamishwa, na itakuja na mahusiano na faili zake. Ili kuirejesha yote kama nafasi ya kazi yake yenyewe, unda nafasi mpya ya kazi.",
+    "intoWorkspaceBodyChoose": "Nafasi hii ya kazi tayari ina kurasa, kwa hiyo faili ya Leafen inaingia kama uhamisho, chini ya ukurasa unaochagua, pamoja na mahusiano na faili zake. Ili kuirejesha yote kama nafasi ya kazi yake yenyewe, unda nafasi mpya ya kazi.",
+    "intoWorkspace": "Ilete ndani",
+    "moveTitle": "Leta faili ya Leafen",
+    "moveRefused": "Imeshindwa kusoma faili ya Leafen. Ihamishe kutoka Leafen tena na ujaribu tena.",
+    "moveRefusedWhy": "Imeshindwa kusoma faili ya Leafen — {{detail}}. Ihamishe kutoka Leafen tena na ujaribu tena.",
+    "moveEarlierFailed": "Imeshindwa kupakia kile kilichoingizwa kutoka faili za Leafen awali",
+    "newWorkspace": "Unda nafasi mpya ya kazi",
+    "sourceName": "Faili ya Leafen",
+    "moveScanFailed": "Kusoma faili ya Leafen kumesimama. Ihamishe tena kutoka Leafen kisha ujaribu tena.",
+    "moveFileFailed": "Faili iliyo ndani ya faili ya Leafen haikuweza kunakiliwa. Jaribu tena; ikiendelea kushindwa, ihamishe tena kutoka Leafen na uingize hiyo.",
+    "moveAgain": "Ili kuingiza tena, hamisha kurasa zilezile kutoka Leafen tena na uchague faili hilo kwenye kadi ya Leafen katika Ingiza."
   },
   "csvWindow": {
     "location": "Mahali pa uingizaji",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "Safu wima ya “{{column}}” ina tarehe zilizoandikwa siku kwanza na zingine mwezi kwanza. Kila tarehe inasomwa kwa njia inayoifaa, na zile zinazofaa zote mbili zinasomwa {{order}}.",
     "dayFirst": "siku kwanza",
     "monthFirst": "mwezi kwanza",
-    "dayOrderHint": "Mfumo wa tarehe wa Siku/Mwezi/Mwaka au Mwezi/Siku/Mwaka husoma tarehe kwa mpangilio huo."
+    "dayOrderHint": "Mfumo wa tarehe wa Siku/Mwezi/Mwaka au Mwezi/Siku/Mwaka husoma tarehe kwa mpangilio huo.",
+    "numbersUnread_one": "Seli {{count}} katika “{{column}}” haisomwi kama nambari, kwa hiyo itaachwa tupu.",
+    "numbersUnread_other": "Seli {{count}} katika “{{column}}” hazisomwi kama nambari, kwa hiyo zitaachwa tupu."
   },
   "tabs": {
     "browse": "Gundua",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Imeshindwa kuingiza kifurushi — {{detail}}. Kirekebishe kwenye programu na ukitengeneze tena.",
     "chooseRoot": "Chagua ukurasa wa juu wa kuhamisha",
     "again": "Inaingiza tena kutoka kwenye kifurushi kipya",
-    "againLead": "Inaendesha mpango wa mwisho tena: kilicho kipya huingia, kilichobadilika kwenye zana husasishwa, na ulichobadilisha katika Leafen hubaki.",
+    "againLead": "Inaendesha mpango wa mwisho tena: vipya huingia, kilichobadilika katika {{name}} husasishwa, na ulichobadilisha katika nafasi hii ya kazi kinabaki.",
     "earlier": "Umehamisha kutoka zana hii hadi kwenye nafasi hii ya kazi hapo awali. Kuhamisha maudhui yale yale tena kunaendeleza uingizaji huo; chochote kingine huhamishwa kivyake.",
     "earlierFailed": "Imeshindwa kupakia yaliyohamishwa kutoka zana hii awali",
     "staging": {

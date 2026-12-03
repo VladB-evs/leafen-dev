@@ -198,7 +198,7 @@ func authenticateUserKey(event *core.RequestEvent) error {
 	if rule.byOperations && userKeyBodyChangesStructure(body) {
 		required = max(required, userKeyScopeStructure)
 	}
-	if authority.Scope < required {
+	if authority.ownScope() < required {
 		return apiError(event, http.StatusForbidden, errorCodeUserKeyScope, userKeyScopeRefusal(event.App, authority, required))
 	}
 	// The fields a key's checks read, as its handler will; a body they need and can't read is refused.
@@ -231,8 +231,7 @@ func authenticateUserKey(event *core.RequestEvent) error {
 	if effective, err := userKeyEffectiveScope(event.App, authority, workspaces); err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeUserKeyFailed, "Couldn’t check the key.", err)
 	} else if effective < required {
-		return apiError(event, http.StatusForbidden, errorCodeUserKeyPolicy,
-			"This workspace’s organization allows keys up to the "+userKeyScopeNames[effective]+" scope; this needs "+userKeyScopeNames[required]+".")
+		return apiError(event, http.StatusForbidden, errorCodeUserKeyPolicy, userKeyPolicyCapRefusal(event.App, authority, workspaces, effective, required))
 	}
 	if denial, err := userKeyPolicyDenial(event.App, authority, required, workspaces); err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeUserKeyFailed, "Couldn’t check the key.", err)

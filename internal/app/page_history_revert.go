@@ -145,16 +145,22 @@ func revertPageHistoryVersion(
 	}
 
 	explicitStarts := map[string]struct{}{}
+	// Blocks it brings back keep their making (page_history_restore_returning_blocks.go).
+	returning := map[string]pageBlockMaker{}
 	_, err := ygo.applyStoredContentGraphMutationContext(ctx, actorID, pageID, graphMutationInput{
 		MutationID: "page-history-revert:" + requestHash[:32],
 	}, contentGraphMutationHooks{
-		PrepareInput: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc, change graphMutationInput) (graphMutationInput, error) {
+		PrepareInput: func(txApp core.App, authorization pageAuthorization, _ *crdt.Doc, change graphMutationInput) (graphMutationInput, error) {
 			if err := makePlan(txApp); err != nil {
 				return change, err
 			}
 			operations, texts, starts := pageHistoryRevertOperations(&plan)
 			if len(operations) == 0 {
 				return change, errPageHistoryRevertNoBlocks
+			}
+			var err error
+			if returning, err = pageHistoryRevertReturningMakers(txApp, authorization.Workspace.WorkspaceID, pageID, operations); err != nil {
+				return change, err
 			}
 			for id := range starts {
 				explicitStarts[id] = struct{}{}
@@ -165,7 +171,7 @@ func revertPageHistoryVersion(
 		ExplicitStartBlockIDs: explicitStarts,
 		ReplaceExistingText:   true,
 		EnforcePageLock:       true,
-		AfterApply:            settlingReturnedBlockTrash(actorID, finish),
+		AfterApply:            keepingPageHistoryReturningMakers(pageID, &returning, settlingReturnedBlockTrash(actorID, finish)),
 	})
 	if errors.Is(err, errPageHistoryRevertNoBlocks) {
 		err = app.RunInTransaction(func(txApp core.App) error {

@@ -88,7 +88,7 @@ func grantPageGuestLinkPage(ctx context.Context, txApp core.App, link storedPage
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return false, err
 	}
-	_, _, err = executePublicMutationTransaction(ctx, txApp, link.CreatedBy, pageID, publicMutationInput{
+	_, _, err = executePublicMutationTransaction(sharesKeepLastEdit(ctx), txApp, link.CreatedBy, pageID, publicMutationInput{
 		RequestID: "guest-link:" + link.ID + ":" + userID + ":" + pageID, Action: publicMutationActionGrantPermission,
 		PrincipalType: publicMutationPrincipalUser, PrincipalID: userID, Role: link.Role, ExpectedRevision: state.Revision,
 	})

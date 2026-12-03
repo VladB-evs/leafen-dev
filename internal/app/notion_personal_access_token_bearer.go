@@ -64,6 +64,10 @@ func resolveNotionPersonalAccessTokenBearer(
 	if err != nil || !authorized {
 		return notionOAuthBearerIdentity{}, false, err
 	}
+	// Its organization's key policy holds it as every key there.
+	if refused, err := notionTokenPolicyRefuses(event, stored.WorkspaceID, stored.CreatedAt, stored.ExpiresAt); err != nil || refused {
+		return notionOAuthBearerIdentity{}, false, err
+	}
 	noteNotionPersonalAccessTokenUse(event.App, stored.ID, stored.LastUsedAt)
 	return notionOAuthBearerIdentity{
 		PrincipalID: stored.CreatorID, ClientID: "personal-access-token",

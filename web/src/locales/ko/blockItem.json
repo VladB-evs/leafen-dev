@@ -164,6 +164,7 @@
     "failedAt": "{{host}}(오류 {{status}})",
     "back": "뒤로",
     "next": "다음",
+    "share": "공유하기",
     "place_other": "{{count}}개 중 {{position}}번째"
   },
   "media": {

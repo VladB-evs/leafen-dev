@@ -102,6 +102,10 @@ var nativeOperationByteInputs = withServerMoveDAV(map[string]nativeOperationByte
 		Body:        fmt.Sprintf("The moving workspace's history, one JSON record a line, of at most %d bytes, %s", workspaceMoveBundleBytes, nativeOperationMoveSender),
 		ContentType: "application/x-ndjson",
 	},
+	"PUT /workspace-move/in/{id}/access": {
+		Body:        fmt.Sprintf("Who could open what in the moving workspace, one JSON record a line, of at most %d bytes, %s", workspaceMoveBundleBytes, nativeOperationMoveSender),
+		ContentType: "application/x-ndjson",
+	},
 	"PUT /workspace-move/in/{id}/history-files/{file}": {
 		Body:        fmt.Sprintf("A file only the moving workspace's history names, of at most %d bytes, %s", workspaceMoveBundleBytes, nativeOperationMoveSender),
 		ContentType: "application/octet-stream",

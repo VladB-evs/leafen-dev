@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} ফেভারিটে যোগ করুন",
   "canComment": "মন্তব্য করতে পারবেন",
   "canEdit": "সম্পাদনা করতে পারবেন",
   "canView": "দেখতে পারবেন",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "অফলাইন ব্যবহার বন্ধ করা হয়েছে।",
   "openSidebar": "সাইডবার খুলুন",
   "moreActions": "{{pageTitle}}-এর জন্য আরও অ্যাকশন",
-  "openComments_one": "{{pageTitle}}-এর {{count}}টি মন্তব্য খুলুন",
-  "openComments_other": "{{pageTitle}}-এর {{count}}টি মন্তব্য খুলুন",
-  "organizationPeople": "সংস্থার সদস্যরা",
   "publish": "প্রকাশ করুন",
-  "removeFavorite": "{{pageTitle}} ফেভারিট থেকে সরান",
   "removeAccess": "সরান",
   "share": "শেয়ার",
   "shareDialog": "{{pageTitle}} শেয়ার করুন",
-  "sharePage": "{{pageTitle}} শেয়ার করুন",
   "member": "সদস্য",
   "toast": {
     "couldntCopyLink": "লিঙ্ক কপি করা যায়নি",
     "couldntUpdateFavorites": "ফেভারিট আপডেট করা যায়নি",
-    "removedFromAccessList": "অ্যাক্সেস তালিকা থেকে সরানো হয়েছে",
     "sharedWith": "{{name}}-এর সাথে শেয়ার করা হয়েছে",
     "inviteSentTo": "{{name}}-কে আমন্ত্রণ পাঠানো হয়েছে",
     "sharedWithMore_one": "{{name}} এবং আরও {{count}} জন ব্যক্তির সাথে শেয়ার করা হয়েছে",
@@ -117,6 +110,10 @@
     "view": "সাইট দেখুন",
     "settings": "সাইট সেটিংস"
   },
+  "siteReach": {
+    "loopback": "শুধু যে কম্পিউটারে Leafen চলছে সেটি থেকেই এই সার্ভার খোলা যায়, তাই অন্য কেউ এখনো এটি দেখতে পায় না।",
+    "home": "শুধু নিজের নেটওয়ার্ক থেকেই এই সার্ভার খোলা যায়, তাই নেটওয়ার্কের বাইরের কেউ এখনো এটি দেখতে পায় না।"
+  },
   "webLinkBanner": {
     "text": "ওয়েবে শেয়ার করা হয়েছে: লিংকটি যার কাছে আছে, তিনি এই পেজটি দেখতে পারবেন।",
     "editorsTip": "এই পৃষ্ঠাটি যারা দেখতে পারেন, তাদের কাছে সম্পাদকের নাম দেখা যেতে পারে।"
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}}-এর মালিকরা",
   "anyoneOnWeb": "লিঙ্কসহ ওয়েবের যে কেউ",
   "generalAccessMenu": "সাধারণ অ্যাক্সেস পরিবর্তন করুন",
+  "generalOffTeamspace": "{{name}} একটি উন্মুক্ত টিমস্পেস, তাই ওয়ার্কস্পেসের সবাই এই পৃষ্ঠাটি খুলতে পারে। এর সেটিংস থেকে এটি বদলানো যায়।",
+  "generalOffPeople": "People ডেটাবেসের নিয়ম অনুযায়ী ওয়ার্কস্পেসের প্রতিটি সদস্য এটি পড়তে পারে। এখান থেকে এটি বন্ধ করা যায় না।",
+  "generalOffAbove": "উপরের একটি পৃষ্ঠা ওয়ার্কস্পেসের সবার জন্য খোলা, তাই এখান থেকে এটি বন্ধ করা যায় না।",
+  "generalOffWorkspace": "গেস্টরা ওয়ার্কস্পেসের সবার সঙ্গে শেয়ার করতে পারে না।",
+  "generalOffWeb": "নিরাপত্তা সেটিংসে ওয়েবে শেয়ারিং বন্ধ করা আছে।",
   "teamspaceMembers": "{{name}}-এর সদস্যরা",
   "teamspacePeople_one": "টিমস্পেস · {{count}} জন",
   "teamspacePeople_other": "টিমস্পেস · {{count}} জন",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "টিমস্পেস সেটিংস ও সদস্য...",
   "teamspaceJoin": "যোগ দিন",
   "teamspaceRequest": "অনুরোধ",
+  "teamspaceRequested": "অনুরোধ করা হয়েছে",
   "ownerAccessVia": "<b>{{name}}-এর মালিক</b>দের মাধ্যমে",
+  "ownerKeepsFullAccess": "এই পেজে পূর্ণ অ্যাক্সেস শুধু আপনার আছে। নিজের অ্যাক্সেস কমানো বা সরানোর আগে অন্য কাউকে পূর্ণ অ্যাক্সেস দিন।",
+  "ownerKeepsFullAccessOk": "ঠিক আছে",
+  "lowerOwnAccessTitle": "এই পেজে আপনার নিজের অ্যাক্সেস কমাবেন?",
+  "lowerOwnAccess": "কমান",
+  "removeOwnAccessTitle": "এই পেজ থেকে আপনার নিজের অ্যাক্সেস সরাবেন?",
+  "removeOwnAccess": "সরান",
+  "everyoneAccessVia": "<b>{{name}}-এর সবাই</b> এর মাধ্যমে",
+  "teamspaceAccessVia": "<b>{{name}} টিমস্পেস</b> এর মাধ্যমে",
   "personAccess": "ব্যবহারকারীর অ্যাক্সেস",
   "unlinkConfirmTitle": "অ্যাক্সেস পরিবর্তন করে প্যারেন্ট পেজের শেয়ারিং অনুসরণ বন্ধ করবেন?",
   "unlinkConfirmDetail": "এই পৃষ্ঠা আর প্যারেন্ট পৃষ্ঠার শেয়ার সেটিংস অনুসরণ করবে না এবং নিজের সেটিংস রাখবে। একজন অ্যাডমিন পরে প্যারেন্ট পৃষ্ঠার সেটিংস আবার ফিরিয়ে আনতে পারবেন।",
@@ -246,6 +257,7 @@
   "notSharedYet": "শেয়ার করা হয়নি",
   "alreadyShared": "ইতিমধ্যে শেয়ার করা হয়েছে",
   "inviteTypeEmail": "আমন্ত্রণ দিতে ইমেল লিখতে থাকুন",
+  "inviteNoAddress": "ইমেল ছাড়া কেউ",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” একটি বৈধ ইমেল নয়",
   "inviteInvalidEmails_one": "অবৈধ ইমেল ঠিকানা: “{{name}}” এবং আরও {{count}}টি",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "ঠিক আছে"
   },
   "goBack": "ফিরে যান",
-  "goForward": "সামনে"
+  "goForward": "সামনে",
+  "linkedClosed": {
+    "title": "কিছু লিঙ্ক করা পৃষ্ঠা দেখানো হবে না",
+    "body": "{{names}} এই পৃষ্ঠা যে পৃষ্ঠা বা ডেটাবেসে লিঙ্ক করে সেগুলোর কিছু খুলতে পারছেন না। পৃষ্ঠাটি ইতিমধ্যে শেয়ার করা হয়েছে। অ্যাক্সেসের অনুমতি দিলে আপনি এইমাত্র যাদের আমন্ত্রণ জানিয়েছেন তারা সবাই নিচের আইটেমগুলো পড়তে পারবেন।",
+    "listHead": "আপনি যাদের পড়ার অ্যাক্সেস দিতে পারেন",
+    "allow": "পড়ার অ্যাক্সেস দিন",
+    "ok": "ঠিক আছে",
+    "refused": "কিছু আইটেম তাদের জন্য খোলা যায়নি।"
+  },
+  "shareOffline": {
+    "title": "সার্ভারে সংযোগ নেই",
+    "body": "আবার সংযোগ হলে শেয়ার ও প্রকাশনা বদলাতে পারবেন।"
+  }
 }

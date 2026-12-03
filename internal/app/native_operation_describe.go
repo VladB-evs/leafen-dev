@@ -262,8 +262,15 @@ func nativeOperationBodyRecords(output *leafenMCPOperationsOutput, operation nat
 		} else {
 			next.fields = []leafenMCPOperationRecordField{}
 			for _, field := range fields {
+				// A field its shape says in words (field_shapes) takes what they say: the few
+				// values its checks treat apart aren't all it takes, unless they refuse any
+				// other (2026-12-02: a workspace's language read as "ko" alone).
+				values := field.Values
+				if !field.Closed && nativeOperationFieldShape(name, field.Name) != "" {
+					values = nil
+				}
 				next.fields = append(next.fields, leafenMCPOperationRecordField{
-					Name: field.Name, Type: field.Type, Values: field.Values, Required: field.Required,
+					Name: field.Name, Type: field.Type, Values: values, Required: field.Required,
 					Keys: field.Keys, RequiredKeys: field.RequiredKeys,
 				})
 			}

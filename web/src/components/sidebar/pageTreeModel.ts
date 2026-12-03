@@ -304,7 +304,10 @@ export function pageTreeDropIntent(clientY: number, top: number, height: number)
 // it — locked for the reader, that is: one they unlocked for themselves in
 // this tab takes pages and lets them go (lockedForMeHere), as the server
 // reads it (pageLockedFor). Among the private pages' top ones `privateRootClosed` decides
-// (privateTopClosedTo), `canCreateRoot` the other tops.
+// (privateTopClosedTo), `canCreateRoot` the other tops. A drop that takes the
+// page out of the page or place it is in asks `canMovePage` of it, as its
+// menus' "옮기기" does (sidebarDragAccess's movesPage); one that keeps it among
+// the same pages only reorders it, which its edit allows.
 export function pageDropPlan({
   copy = false,
   draggedPageId,
@@ -313,6 +316,7 @@ export function pageDropPlan({
   targetPageId,
   targetSharedRoot = false,
   canEditPage,
+  canMovePage = canEditPage,
   canCreateRoot,
   privateRootClosed,
 }: {
@@ -323,6 +327,8 @@ export function pageDropPlan({
   targetPageId: string;
   targetSharedRoot?: boolean;
   canEditPage(pageId: string): boolean;
+  /** Whether the page may leave the page or place it is in; its edit, unless told. */
+  canMovePage?(pageId: string): boolean;
   canCreateRoot: boolean;
   privateRootClosed?: (page: Page, copy: boolean) => boolean;
 }): PageDropPlan | null {
@@ -342,6 +348,7 @@ export function pageDropPlan({
 
   if (intent === "inside") {
     if (locked(target) || !canEditPage(target.id)) return null;
+    if (!copy && dragged.parentId !== target.id && !canMovePage(dragged.id)) return null;
     const children = childTreePages(pages, target.id).filter(({ id }) => id !== dragged.id);
     return {
       parentId: target.id,
@@ -359,6 +366,7 @@ export function pageDropPlan({
   }
   const crossesPlace = !parentId && (dragged.teamspaceId ?? "") !== (target.teamspaceId ?? "");
   if (crossesPlace && targetSharedRoot) return null;
+  if (!copy && (crossesPlace || (parentId ?? "") !== (dragged.parentId ?? "")) && !canMovePage(dragged.id)) return null;
   const siblings = pages
     .filter((page) => inPageTree(page) && page.id !== dragged.id && page.parentId === parentId)
     .sort(stablePageOrder);
@@ -378,18 +386,21 @@ export function pageDropPlan({
  * teamspace, above its first page, as Notion's (seen 2026-11-13: a 4px line
  * under the name, where the first page's "before" line falls, and the page
  * lands first there). A locked page, or one under a locked page or a page
- * the reader may not edit, stays where it is, as between rows.
+ * the reader may not edit, stays where it is, as between rows, and so does
+ * one that would leave its page or place without `canMovePage` (pageDropPlan).
  */
-export function teamspaceTopDropPlan({ pages, draggedPageId, teamspaceId, canEditPage }: {
+export function teamspaceTopDropPlan({ pages, draggedPageId, teamspaceId, canEditPage, canMovePage = canEditPage }: {
   pages: readonly Page[];
   draggedPageId: string;
   teamspaceId: string;
   canEditPage(pageId: string): boolean;
+  canMovePage?(pageId: string): boolean;
 }): PageDropPlan | null {
   const pagesById = pageTreeMap(pages);
   const dragged = pagesById[draggedPageId];
   if (!dragged || locked(dragged) || !canEditPage(dragged.id)) return null;
   if (dragged.parentId && (locked(pagesById[dragged.parentId]) || !canEditPage(dragged.parentId))) return null;
+  if ((dragged.parentId || (dragged.teamspaceId ?? "") !== teamspaceId) && !canMovePage(dragged.id)) return null;
   const first = rootTreePages(pages).find((page) => page.teamspaceId === teamspaceId && page.id !== dragged.id);
   if (first && first.workspaceId !== dragged.workspaceId) return null;
   return {
@@ -405,14 +416,16 @@ export function teamspaceTopDropPlan({ pages, draggedPageId, teamspaceId, canEdi
  * to the top of their private pages, a teamspace's page included; the shared
  * pages' heading reorders a page heading that section to its top. A locked
  * page, or one under a locked page or a page the reader may not edit, stays
- * where it is, as between rows.
+ * where it is, as between rows, and so does one that would leave its page or
+ * place without `canMovePage` (pageDropPlan).
  */
-export function sectionTopDropPlan({ section, pages, draggedPageId, sharedPageIds, canEditPage, canCreateRoot, privateRootClosed }: {
+export function sectionTopDropPlan({ section, pages, draggedPageId, sharedPageIds, canEditPage, canMovePage = canEditPage, canCreateRoot, privateRootClosed }: {
   section: "private" | "shared";
   pages: readonly Page[];
   draggedPageId: string;
   sharedPageIds: ReadonlySet<string>;
   canEditPage(pageId: string): boolean;
+  canMovePage?(pageId: string): boolean;
   canCreateRoot: boolean;
   privateRootClosed?: (page: Page, copy: boolean) => boolean;
 }): PageDropPlan | null {
@@ -423,6 +436,7 @@ export function sectionTopDropPlan({ section, pages, draggedPageId, sharedPageId
   if (dragged.parentId && (locked(pagesById[dragged.parentId]) || !canEditPage(dragged.parentId))) return null;
   const shared = sharedPageIds.has(dragged.id);
   if (section === "shared" ? !shared || Boolean(dragged.parentId) : shared && !dragged.parentId) return null;
+  if (section === "private" && (dragged.parentId || dragged.teamspaceId) && !canMovePage(dragged.id)) return null;
   const tops = section === "shared"
     ? sharedTreePages(pages, sharedPageIds).filter((page) => !page.parentId)
     : privateRootPages(pages, sharedPageIds);

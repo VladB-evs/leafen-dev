@@ -22,8 +22,10 @@ import (
 // becomes the account's and joins what it was invited to; a workspace invite
 // link's account has no email and joins the workspace at once. The
 // device is the account's first, signed in until signed out; a password or
-// another address comes later, as a backup. Joins are limited by address,
-// as an invite link can be passed around.
+// another address comes later, as a backup. Joins by a link many may use,
+// which can be passed around, are limited by address, but where the link's
+// maker is signed in from; an invitation made for one person is not
+// (auth_invitation_join_limit.go).
 
 const (
 	invitationJoinsByAddress      = 10
@@ -52,17 +54,21 @@ func joinWithInvitation(event *core.RequestEvent) error {
 	limiter := event.App.Store().GetOrSet(invitationJoinLimiterStoreKey, func() any {
 		return newRequestWindowLimiter(invitationJoinsByAddress, invitationJoinSpan)
 	}).(*requestWindowLimiter)
-	if admitted, _ := limiter.admit("address:"+requestLimitAddress(event.RealIP()), time.Now()); !admitted {
-		event.Response.Header().Set("Retry-After", "3600")
-		return apiError(event, http.StatusTooManyRequests, errorCodeInvitationJoinLimited,
-			"Too many accounts were made from here with invitations. Wait an hour and try again.")
+	// One made for one person by its owner makes one account at most and isn't
+	// counted, nor a link many may use opened where its maker is signed in from.
+	if !invitationForOnePerson(event.App, token, time.Now()) && !invitationFromItsMakersPlace(event.App, token, event.RealIP(), time.Now()) {
+		if admitted, _ := limiter.admit("address:"+requestLimitAddress(event.RealIP()), time.Now()); !admitted {
+			event.Response.Header().Set("Retry-After", "3600")
+			return apiError(event, http.StatusTooManyRequests, errorCodeInvitationJoinLimited,
+				"Too many accounts were made from here with invitations. Wait an hour and try again.")
+		}
 	}
 
 	// An email invitation names its address; an invite link names none.
 	email := ""
 	if strings.HasPrefix(token, signupInvitationTokenPrefix) {
-		err := event.App.DB().NewQuery(`SELECT [[email]] FROM {{leafen_signup_invitations}} WHERE [[token]] = {:token}`).
-			Bind(dbx.Params{"token": token}).Row(&email)
+		err := event.App.DB().NewQuery(`SELECT [[email]] FROM {{leafen_signup_invitations}} WHERE [[token_hash]] = {:hash}`).
+			Bind(dbx.Params{"hash": invitationCodeHash(token)}).Row(&email)
 		if errors.Is(err, sql.ErrNoRows) {
 			err = errSignupInvitationInvalid
 		}

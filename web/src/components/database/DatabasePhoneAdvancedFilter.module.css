@@ -55,9 +55,39 @@ input.typedInput {
   height: 20px;
 }
 
-/* A group's rule count, dark as its rules (Notion's "1 ›"). */
+/* A group's rule count, dark as its rules, 16px before its "›" — 11 on from where a row's value stands (Notion's "1 ›",
+   seen 2026-12-02 on a Galaxy A90 at 411: margin 0 16px 0 0 in Chrome's page, and in Notion's app's pixels). */
 .count {
+  margin-inline-end: 11px;
   color: var(--text-default);
+}
+
+/* A rule's value not yet picked, "날짜 선택", "옵션 선택", "값 선택" and the like: Notion's fixed grey, the same on light
+   and dark (Notion's phone, seen 2026-12-02 on a Galaxy A90 at 411: rgb(165,165,165) written on the words in Chrome's
+   page, on its light page and under a dark one, and the darkest pixel of its words in Notion's app). */
+.rulePlaceholder {
+  color: rgb(165, 165, 165);
+}
+
+/* A checkbox's picked state in its value row: the checkbox cell's 16px box, 3px round, blue with its white tick when
+   ticked, a faint edge when not (Notion's phone, seen 2026-12-02 on a Galaxy A90 at 411: 16px, rgb(39,131,222), the
+   unticked edge rgba(27,21,0,0.19)); standing on its own, it keeps to the row's middle. */
+.checkboxValue {
+  display: block;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(27, 21, 0, 0.19);
+  border-radius: 3px;
+}
+
+:global([data-theme="dark"]) .checkboxValue {
+  border-color: rgba(255, 252, 235, 0.306);
+}
+
+.checkboxValue[data-checked="true"] {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue) var(--checkbox-tick) center / calc(100% - 2px) no-repeat border-box;
 }
 
 /* A select's chosen options in its value row, their pills side by side. */
@@ -68,7 +98,35 @@ input.typedInput {
   overflow: hidden;
 }
 
-/* A rule's condition and value rows: 16px, under the property's 17px. */
+/* A rule's date part, condition and relative date parts: 16px, between its property's and its picked value's 17px. */
 .ruleText {
   font-size: 16px;
+}
+
+/* A rule's relative date parts — "지난 ›"·"다음 ›"·"이번 ›", its count, its unit "주 ›" — in a column of their own, 4px
+   of the sheet's ground between each two and none over or under them, each row white with its line under it (Notion's
+   phone, seen 2026-12-02 on a Galaxy A90 at 411: Chrome's page read after the rule was set, a column 4px apart, and
+   Notion's app in pixels, the same). */
+.relativeParts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg-soft);
+}
+
+.relativeParts > * {
+  background: var(--bg-elevated);
+}
+
+/* Its count: a 45px row 6px round, the number field 16px in and 6px short of the end, its "ⓧ" running 4px past it
+   (PhoneFilterValueClear), the row's line under it as the others'. */
+.relativeCount {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 45px;
+  padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(6px + var(--phone-safe-end, 0px));
+  border-bottom: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  cursor: text;
 }

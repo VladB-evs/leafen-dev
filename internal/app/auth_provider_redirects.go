@@ -214,8 +214,10 @@ func setAuthProviderReturnAdded(event *core.RequestEvent) error {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
 	current := authProviderRedirectURI(authProviderReturnOrigin(event), provider)
+	changedNothing := false
 	err := event.App.RunInTransaction(func(txApp core.App) error {
 		kept, changed, err := setKeptReturnAdded(txApp, provider, current, input.Added)
+		changedNothing = err == nil && !changed
 		if err != nil || !changed {
 			return err
 		}
@@ -242,6 +244,9 @@ func setAuthProviderReturnAdded(event *core.RequestEvent) error {
 	}
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the administrator settings.", err)
+	}
+	if changedNothing {
+		administratorRequestChangedNothing(event)
 	}
 	settings, err := loadAdministratorSettings(event.App)
 	if err != nil {

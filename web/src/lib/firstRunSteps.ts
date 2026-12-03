@@ -2,8 +2,12 @@ import { request } from "@/apiTransport";
 import type { Session } from "@/types";
 import { wakeTabsBehind } from "./desktopTabs";
 import { desktopFirstRun } from "./desktopFirstRun";
+import { errorField } from "./errorField";
 import { WAITING_BEHIND_MS, followAcrossTabs, hearTabs, tellTabs } from "./followAcrossTabs";
+import { forgetFirstRunWrite, noteFirstRunWrite, unsentFirstRunWrites, type FirstRunWrite } from "./firstRunUnsent";
 import { isPackagedClient } from "./packagedClient";
+import { isServerUnreachable, retryWhenServerMayAnswer } from "./serverReach";
+import { isUncertainWrite } from "./uncertainWrites";
 
 // The first run's steps after the name and the language, one flow in the app
 // and in a browser: the outside address, then how outside agents connect
@@ -14,7 +18,10 @@ import { isPackagedClient } from "./packagedClient";
 // server's, for whoever set it up (internal/app/first_run_state.go), so an
 // agent's `leafen setup` and the screens go
 // through the same ones: which are left, which were left for later and which
-// are done are read and written there, through here alone. A phone's own
+// are done are read and written there, through here alone — a press through
+// the list this browser keeps until the server has it (firstRunUnsent.ts),
+// so one made while the server couldn't be reached goes once it answers
+// again, and the screens go on as pressed meanwhile. A phone's own
 // Leafen, a trial, has no address to give and asks none. Settings brings back
 // what was left for later.
 
@@ -32,6 +39,8 @@ export type FirstRunState = {
   steps: FirstRunStep[];
   skipped: FirstRunStep[];
   done: boolean;
+  // How many times Settings brought them back: a press names the round it was made in.
+  round?: number;
   // Whether this is the setup person's, whether an agent goes through the
   // first run by commands now, and the screen its last command asked to open.
   owner?: boolean;
@@ -70,6 +79,7 @@ async function phoneApp(): Promise<boolean> {
 
 function keep(session: Session, answer: FirstRunState): FirstRunState {
   const steps = { steps: only(answer.steps), skipped: only(answer.skipped), done: answer.done === true,
+    round: typeof answer.round === "number" ? answer.round : undefined,
     owner: answer.owner === true, follow: answer.follow === true, open: answer.open };
   known = { userId: session.user.id, state: steps, at: Date.now() };
   tellTabs(topic(session.user.id), steps);
@@ -89,9 +99,12 @@ function readSteps(session: Session, anew = false): Promise<FirstRunState> {
   const userId = session.user.id;
   if (!anew && known?.userId === userId && Date.now() - known.at < ANSWER_SERVES_MS) return Promise.resolve(known.state);
   if (reading?.userId === userId && reading.token === session.token) return reading.answer;
-  const since = writes;
   const answer = (async () => {
     if (await phoneApp()) return keep(session, NONE);
+    // Presses kept while the server couldn't be reached go first: what is
+    // read has them. Not sent yet, the read fails as one without its server.
+    if (unsentFirstRunWrites(userId).length > 0) await sendUnsent(session);
+    const since = writes;
     const read = await request<FirstRunState>("/first-run", { method: "GET" }, session);
     // Written meanwhile, the steps are as the write answered.
     return writes === since || known?.userId !== userId ? keep(session, read) : known.state;
@@ -104,6 +117,27 @@ function readSteps(session: Session, anew = false): Promise<FirstRunState> {
 /** The steps still to show where they're known already, else null (firstRunStepsLeft reads them). */
 export function firstRunStepsLeftNow(userId: string): FirstRunStep[] | null {
   return known?.userId === userId ? known.state.steps : null;
+}
+
+/**
+ * Whether Settings' Preferences draws "설치 때 건너뛴 것 마저 하기" for the
+ * account now: steps left for later as last known, with the presses this
+ * browser keeps for the server counted in (firstRunStepsSkipped).
+ */
+export function firstRunStepsSkippedNow(userId: string): boolean {
+  return skippedNow(userId).length > 0;
+}
+
+// The steps left for later as last known here, each press kept for the
+// server laid over them: a step left for later is among them, one done is not.
+function skippedNow(userId: string): FirstRunStep[] {
+  let skipped = known?.userId === userId ? known.state.skipped : [];
+  for (const write of unsentFirstRunWrites(userId)) {
+    if ("finish" in write || !FIRST_RUN_STEPS.includes(write.step)) continue;
+    skipped = skipped.filter((step) => step !== write.step);
+    if (!write.done) skipped = [...skipped, write.step];
+  }
+  return skipped;
 }
 
 /** The steps still to show, in order: none once over, or where none began. */
@@ -154,23 +188,130 @@ export function readFirstRunStepsAhead(session: Session): void {
   void readSteps(session).catch(() => undefined);
 }
 
-/** The steps left for later, which Settings can bring back. */
-export async function firstRunStepsSkipped(session: Session): Promise<FirstRunStep[]> {
-  return (await readSteps(session)).skipped;
+/**
+ * The steps left for later, which Settings can bring back. While the server
+ * can't be reached they are as last known here, with the presses kept for
+ * it counted in: one left for later offline is offered as well.
+ */
+export async function firstRunStepsSkipped(session: Session, anew = false): Promise<FirstRunStep[]> {
+  try {
+    return (await readSteps(session, anew)).skipped;
+  } catch (error) {
+    if (notReached(error)) return skippedNow(session.user.id);
+    throw error;
+  }
 }
 
 /** A step done, or left for later. */
-export async function passFirstRunStep(session: Session, step: FirstRunStep, done: boolean) {
-  wrote(session, await request<FirstRunState>("/first-run/steps", { method: "POST", body: JSON.stringify({ step, done }) }, session));
+export function passFirstRunStep(session: Session, step: FirstRunStep, done: boolean): Promise<void> {
+  return press(session, { step, done });
 }
 
 /** The steps are over: they don't show again until Settings brings back what was left. */
-export async function finishFirstRun(session: Session) {
-  wrote(session, await request<FirstRunState>("/first-run/finish", { method: "POST" }, session));
+export function finishFirstRun(session: Session): Promise<void> {
+  return press(session, { finish: true });
 }
 
 /** Brings back the steps left for later, which the window then shows. */
 export async function reopenFirstRun(session: Session) {
   wrote(session, await request<FirstRunState>("/first-run/reopen", { method: "POST" }, session));
   window.dispatchEvent(new Event(FIRST_RUN_REOPEN_EVENT));
+}
+
+// The session each account's kept presses go with: the latest any call here
+// was given, its token renewed meanwhile.
+const sessions = new Map<string, Session>();
+// The sending of each account's kept presses, one after another.
+const sending = new Map<string, Promise<void>>();
+// The wait for the server to answer again, while presses are kept unsent.
+const waiting = new Map<string, () => void>();
+
+// A press is kept to send again when it didn't reach the server, or no answer came back.
+const notReached = (error: unknown) => isServerUnreachable(error) || isUncertainWrite(error);
+
+/**
+ * A press goes through the list (firstRunUnsent.ts): noted at once, in the
+ * round of the steps it was made in, then sent. One the server couldn't be
+ * reached for stays and goes once the server answers again; meanwhile the
+ * steps are as pressed, here and in the person's other tabs. It ends once
+ * the server has it or the press is kept; a refusal goes on.
+ */
+async function press(session: Session, change: FirstRunWrite) {
+  const userId = session.user.id;
+  const round = known?.userId === userId ? known.state.round : undefined;
+  noteFirstRunWrite(userId, round === undefined ? change : { ...change, round });
+  try {
+    await sendUnsent(session, true);
+  } catch (error) {
+    if (!notReached(error)) throw error;
+    if (known?.userId === userId) wrote(session, pressed(known.state, change));
+  }
+}
+
+/** The steps as a press leaves them. */
+function pressed(state: FirstRunState, change: FirstRunWrite): FirstRunState {
+  if ("finish" in change) return { ...state, steps: [], done: true };
+  const skipped = state.skipped.filter((step) => step !== change.step);
+  return { ...state, steps: state.steps.filter((step) => step !== change.step), skipped: change.done ? skipped : [...skipped, change.step] };
+}
+
+/**
+ * Sends the account's kept presses, oldest first: a read or a retry joins a
+ * sending still out, and a new press (`again`) goes after it, as that one
+ * may have gone past it. Each leaves the list once the server has answered
+ * it — taken, or turned down, when what the server holds stands. One the
+ * server couldn't be reached for stays with those after it, and they go
+ * again when it may answer (retryWhenServerMayAnswer); signed out, they wait
+ * for the next sign-in. Rejects with that failure.
+ */
+function sendUnsent(session: Session, again = false): Promise<void> {
+  const userId = session.user.id;
+  sessions.set(userId, session);
+  const out = sending.get(userId);
+  if (out && !again) return out;
+  const next = (out ?? Promise.resolve()).catch(() => undefined).then(() => sendKept(userId));
+  sending.set(userId, next);
+  void next.catch(() => undefined).finally(() => { if (sending.get(userId) === next) sending.delete(userId); });
+  return next;
+}
+
+async function sendKept(userId: string) {
+  for (const write of unsentFirstRunWrites(userId)) {
+    const session = sessions.get(userId);
+    if (!session) return;
+    try {
+      wrote(session, await sendPress(session, write));
+    } catch (error) {
+      if (notReached(error)) {
+        waitForServer(userId);
+        throw error;
+      }
+      if (errorField(error, "status") === 401) {
+        stopWaiting(userId);
+        throw error;
+      }
+    }
+    forgetFirstRunWrite(userId, write);
+  }
+  stopWaiting(userId);
+}
+
+function sendPress(session: Session, write: FirstRunWrite) {
+  const { round } = write;
+  return "finish" in write
+    ? request<FirstRunState>("/first-run/finish", { method: "POST", body: JSON.stringify({ round }) }, session)
+    : request<FirstRunState>("/first-run/steps", { method: "POST", body: JSON.stringify({ step: write.step, done: write.done, round }) }, session);
+}
+
+function waitForServer(userId: string) {
+  if (waiting.has(userId)) return;
+  waiting.set(userId, retryWhenServerMayAnswer(() => {
+    const session = sessions.get(userId);
+    if (session) void sendUnsent(session).catch(() => undefined);
+  }));
+}
+
+function stopWaiting(userId: string) {
+  waiting.get(userId)?.();
+  waiting.delete(userId);
 }

@@ -41,6 +41,8 @@ func (background *Background) showMenu(language string) {
 	background.updateItem = nil
 	menu, settings := applicationMenu(background, words, update, percent)
 	background.app.Menu.Set(menu)
+	// The strip leaves these keys to the menu bar (window_tabs_strip_shortcuts_darwin.go).
+	keepMenuBarKeys(menu)
 	// macOS renames an app-menu item titled as its own "Preferences…" to
 	// "Settings…" ("설정…") when the menu bar is set; Notion's app keeps
 	// "환경설정…", so the title is given again after.

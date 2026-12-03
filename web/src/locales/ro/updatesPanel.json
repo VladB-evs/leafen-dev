@@ -277,6 +277,7 @@
       "pageEdit": "<name>{{name}}</name> a editat <page>{{title}}</page>",
       "wikiExpired": "Verificarea Wiki a expirat pentru <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> a trimis un mesaj",
+      "automationPaused": "<name>{{title}}</name> s-a oprit în urma unei erori",
       "agentReconnect": "Adresa publică a Leafen s-a schimbat în <page>{{title}}</page>: reconectează-ți agenții",
       "quickAddressChanged": "Adresa publică temporară a Leafen s-a schimbat în <page>{{title}}</page>: ce s-a deschis sau s-a trimis la adresa veche nu mai ajunge la Leafen",
       "addressMoveSoon": "Vechea adresă publică a Leafen va înceta curând să mai redirecționeze: mută conexiunile care încă o folosesc la <page>{{title}}</page>",

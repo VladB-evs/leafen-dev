@@ -110,6 +110,8 @@
   "sidebarAddMembers": "新增成員",
   "sidebarSettings": "團隊協作區設定",
   "sidebarJoin": "加入團隊協作區",
+  "sidebarRequest": "要求加入團隊協作區",
+  "sidebarRequested": "已申請加入",
   "sidebarViewMembers": "查看成員",
   "sidebarJoinAsMember": "以成員身分加入",
   "sidebarJoinAsOwner": "以擁有者身分加入",

@@ -73,6 +73,8 @@
       "inProgress": "진행 중"
     },
     "workspaceName": "{{name}}님의 워크스페이스",
+    "organizationName": "{{name}}님의 조직",
+    "organizationUnnamed": "개인 조직",
     "welcomePage": {
       "title": "시작하기",
       "intro": "리펜에 오신 것을 환영합니다! 이 페이지는 그대로 두거나 편집하거나 삭제해도 됩니다.",
@@ -403,6 +405,7 @@
     "tooShort_other": "{{count}}자 이상 입력하세요.",
     "check": "입력한 값을 확인하세요."
   },
+  "serverAddressUnreadable": "주소로 읽을 수 없습니다. 받은 주소나 초대 링크를 그대로 넣으세요.",
   "dontAskAgain": "다시 묻지 않기",
   "listNames": {
     "two": "{{first}}, {{second}}",

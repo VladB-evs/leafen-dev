@@ -3,6 +3,7 @@ import type { PageLockForMe } from "@/components/RowMenu";
 import { useProductToast } from "@/lib/productToast";
 import type { Page } from "@/types";
 import { TopBarLock } from "./TopBarLock";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * A locked page's "잠금" in its peek's bar, after "⤢", as Notion's side and
@@ -26,8 +27,8 @@ export function PagePeekLock({ page, lock, canEdit, place, onUnlockForEveryone }
   const changeForMe = async (unlocked: boolean) => {
     try {
       await lock.change(unlocked);
-    } catch {
-      notify(t("rowMenu:toast.couldntChangeLockForMe"), "error");
+    } catch (error) {
+      notify(heldRefusalReason(error) || t("rowMenu:toast.couldntChangeLockForMe"), "error");
     }
   };
   const unlockForEveryone = async () => {

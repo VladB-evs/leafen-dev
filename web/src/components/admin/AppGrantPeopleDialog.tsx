@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { AppGroup, AppInstall, AppTenancy, AppTenancyPerson } from "@/appPlatformWire.generated";
+import type { AppGrant, AppGroup, AppTenancy, AppTenancyPerson } from "@/appPlatformWire.generated";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
-import { listTenancyGroups, listTenancyPeople, setInstalledAppGrants } from "./administratorAppsApi";
+import { listTenancyGroups, listTenancyPeople } from "./administratorAppsApi";
 import styles from "./AdministratorApps.module.css";
 import pickerStyles from "./AppGrantPeopleDialog.module.css";
 import { ReadFailed } from "../ReadFailed";
@@ -13,14 +13,19 @@ import { ReadFailed } from "../ReadFailed";
 /**
  * Who may use an app in one organization instead of everyone: its groups,
  * whose people now may (SCIM's groups follow their directory), and its
- * people one by one, found by name or email, checked or not.
+ * people one by one, found by name or email, checked or not. An installed
+ * app's choice is saved as it closes; an app still to be installed keeps it
+ * for its install (AppPackageReviewDialog.tsx), so no one else may use it
+ * meanwhile.
  */
-export function AppGrantPeopleDialog({ session, install, tenancy, name, onSaved, onClose }: {
+export function AppGrantPeopleDialog({ session, current, tenancy, name, onSave, onClose }: {
   session: Session;
-  install: AppInstall;
+  /** The organization's choice so far. */
+  current: AppGrant | undefined;
   tenancy: AppTenancy;
   name: string;
-  onSaved: (install: AppInstall) => void;
+  /** Keeps the choice; a failure stays in the window to try again. */
+  onSave: (grant: AppGrant) => Promise<void> | void;
   onClose: () => void;
 }) {
   const { t } = useTranslation(["serverConsole", "common"]);
@@ -28,7 +33,6 @@ export function AppGrantPeopleDialog({ session, install, tenancy, name, onSaved,
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const current = install.grants.find((grant) => grant.tenancyKey === tenancy.key);
   const [chosen, setChosen] = useState<Set<string>>(new Set(current?.userIds ?? []));
   const [groups, setGroups] = useState<Set<string>>(new Set(current?.groupIds ?? []));
   const [tenancyGroups, setTenancyGroups] = useState<AppGroup[]>([]);
@@ -78,8 +82,7 @@ export function AppGrantPeopleDialog({ session, install, tenancy, name, onSaved,
     setBusy(true);
     setError("");
     try {
-      onSaved(await setInstalledAppGrants(session, install.installId,
-        [{ tenancyKey: tenancy.key, everyone: false, userIds: [...chosen], groupIds: [...groups] }]));
+      await onSave({ tenancyKey: tenancy.key, everyone: false, userIds: [...chosen], groupIds: [...groups] });
     } catch (failure) {
       setError(settingsErrorMessage(failure, t("apps.changeFailed")));
       setBusy(false);

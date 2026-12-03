@@ -182,13 +182,12 @@ export function RowPageCopyLink({ onCopyLink, session, pageId, onOpenShare }: {
   );
 }
 
-export function RowPageFavorite({ favorite, pageTitle, onFavorite }: {
+export function RowPageFavorite({ favorite, onFavorite }: {
   favorite: boolean;
-  pageTitle: string;
   onFavorite: (favorite: boolean) => void;
 }) {
   const { t } = useTranslation("topBar");
-  const label = t(favorite ? "removeFavorite" : "addFavorite", { pageTitle });
+  const label = t(favorite ? "removeFavoriteTip" : "addFavoriteTip");
   return (
     <button type="button" className={styles.rowPeekIconAction} data-row-peek-favorite
       data-favorite={favorite ? "true" : undefined} aria-label={label} title={t(favorite ? "removeFavoriteTip" : "addFavoriteTip")} aria-pressed={favorite}

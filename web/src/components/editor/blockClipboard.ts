@@ -19,6 +19,8 @@ import type { EditorBlockSpot, NativeEditorGraphAdapter } from "./editorRuntimeT
 import { pastedLineBlocks } from "./pastedLine";
 import { cutRowsPasted } from "./cutPagePaste";
 import { notionCopy, pastesTextOverHtml } from "./pastedHtmlChoice";
+import { queueBroughtFile, withFilesBroughtTo } from "./pastedFileCopies";
+import { pastedSyncedBlock } from "./syncedBlockClipboard";
 import {
   parseInternalPastedBlocks, parsePastedHtml, parsePastedMarkdown, type PastedBlock,
 } from "./markdownPaste";
@@ -181,9 +183,10 @@ function blockClipboard(from: BlockCopySource, blockIds: readonly string[], cut 
       MARKDOWN_BOUNDS, copyId);
     // Words copied over lines carry no blocks: a page takes them back as words (nativeTiptapCopiedWords).
     if (chosen) return { markdown, html, data: "" };
-    // Where the blocks came from, for a paste in another page to sync with or link to them, and on
-    // which server, whose pages and files they name (internalBlockPaste.ts).
-    const source = { pageId: from.pageId, blockIds: roots.map((root) => root.id) };
+    // Where the blocks came from, for a paste in another page to sync with or link to them — its
+    // workspace's own pages alone sync with them — and in which workspace and on which server, whose
+    // pages and files they name (internalBlockPaste.ts).
+    const source = { pageId: from.pageId, workspaceId: from.workspaceId, blockIds: roots.map((root) => root.id) };
     // A line's words copied whole say so, for a field of words to take them as words (richTextCellLines.ts).
     const words = line ? { line: true } : {};
     return { markdown, html, data: JSON.stringify({ version: 2, copyId, text: markdown, blocks, source, server: clipboardServer(), ...words }) };
@@ -279,6 +282,7 @@ function place(plan: Plan, pasted: PastedBlock, where: { after: string | null } 
   const made = withPastedViewCopies({ graph: result.graph, operations: [...result.operations] });
   record(plan, made.graph, made.operations);
   if (textBlockTypes.has(type)) plan.texts.push({ blockId: result.block.id, spans: pastedBlockTextSpans(pasted) ?? [] });
+  queueBroughtFile(result.block.id, pasted);
   for (const child of pasted.children ?? []) place(plan, child, { inside: result.block.id });
   return result.block.id;
 }
@@ -417,6 +421,10 @@ export type SelectionPaste = { blocks: PastedBlock[]; copied: boolean } | { url:
  * link stays a link.
  */
 export function readSelectionPaste(data: DataTransfer): SelectionPaste | null {
+  // A synced block's "copy" pastes a synced copy of its original here too, as at a caret (nativeTiptapProductKeys); read
+  // as its HTML it was a link line named for the block (seen 2026-12-02: pasted onto a chosen block, or with no caret).
+  const synced = pastedSyncedBlock(data);
+  if (synced) return { blocks: [{ type: "synced_block", content: { syncedBlockId: synced.blockId, syncedPageId: synced.pageId } }], copied: true };
   try {
     const internal = parseInternalPastedBlocks(data, PASTE_BOUNDS);
     const html = internal.length === 0 && !pastesTextOverHtml(data) ? data.getData("text/html") : "";
@@ -447,7 +455,7 @@ export function pasteBlocksAfter(adapter: NativeEditorGraphAdapter, afterId: str
   const plan: Plan = { graph: adapter.graph, operations: new Map(), texts: [] };
   const ids: string[] = [];
   let last = afterId;
-  for (const item of pasted) {
+  for (const item of withFilesBroughtTo(pasted, adapter.workspaceId)) {
     last = place(plan, item, { after: last });
     ids.push(last);
   }
@@ -467,7 +475,7 @@ export function replaceSelectedBlocks(adapter: NativeEditorGraphAdapter, selecti
   if (!document || roots.length === 0 || pasted.length === 0) return null;
   const plan: Plan = { graph: adapter.graph, operations: new Map(), texts: [] };
   let last = roots[0]!.id;
-  for (const item of pasted) last = place(plan, item, { after: last });
+  for (const item of withFilesBroughtTo(pasted, adapter.workspaceId)) last = place(plan, item, { after: last });
   const removed = removeEditorBlocks(plan.graph, roots.map((root) => root.id));
   const tidied = tidyColumns(removed.graph, roots.flatMap((root) => root.parentId ? [root.parentId] : []));
   const operations = [...plan.operations.values(), ...removed.operations, ...tidied.operations];

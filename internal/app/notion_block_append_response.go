@@ -156,7 +156,7 @@ func replaceNotionBlockResponseText(
 		if text.Len() > 0 {
 			text.Delete(transaction, 0, text.Len())
 		}
-		insertGraphTextSpans(transaction, text, spans)
+		insertGraphTextSpans(transaction, text, spans, nil)
 	})
 }
 

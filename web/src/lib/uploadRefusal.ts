@@ -5,14 +5,16 @@ import { dlpWriteRefusal } from "@/lib/settingsErrors";
 import { isRefusedForNow } from "@/lib/serverBusy";
 import { serverDiskRefusalText } from "@/lib/serverDiskRefusal";
 import { errorField } from "@/lib/errorField";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * Why the server refused an upload, in the person's words, when it said why:
  * the organization's storage limit is reached, its usage is being counted
  * again, its DLP policy blocks the file, the server's disk is too full or
- * too small for it (lib/serverDiskRefusal.ts), or the server was too busy for
- * it, asked again long enough (lib/serverBusy.ts)
- * — or null for any other failure,
+ * too small for it (lib/serverDiskRefusal.ts), the server was too busy for
+ * it, asked again long enough (lib/serverBusy.ts), or what it goes to is in
+ * the trash or locked, or the server restored since this device's copies
+ * (productErrorHeldMeaning.ts) — or null for any other failure,
  * which keeps the place's own message (2026-10-16: an upload past the
  * organization's storage limit read only "couldn't upload").
  */
@@ -24,5 +26,5 @@ export function uploadRefusalReason(error: unknown): string | null {
   const disk = serverDiskRefusalText(error);
   if (disk !== null) return disk;
   if (isRefusedForNow(error)) return i18next.t("common:serverBusy");
-  return null;
+  return heldRefusalReason(error) || null;
 }

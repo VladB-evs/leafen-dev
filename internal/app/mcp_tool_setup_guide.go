@@ -33,7 +33,12 @@ func registerMCPSetupGuideTools(server *mcp.Server, app core.App, readOnly *mcp.
 		if err != nil {
 			return nil, notionMCPSetupGuideOutput{}, err
 		}
-		return nil, notionMCPSetupGuideOutput{Guide: mcpPersonalizedInstructions(ctx, app, authority, mcpNativeInstructionsIn(mcpScreenLanguage(app, authority.owner())), 0)}, nil
+		guide := mcpPersonalizedInstructions(ctx, app, authority, mcpNativeInstructionsIn(mcpScreenLanguage(app, authority.owner())), 0)
+		// On the Notion-compatible address it says first where Leafen's own tools are (mcp_strict_entrance.go).
+		if surface == mcpToolSurfaceStrict {
+			guide = mcpStrictEntranceLine(authority) + "\n\n" + guide
+		}
+		return nil, notionMCPSetupGuideOutput{Guide: guide}, nil
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-memory-search", Title: "Search what Leafen keeps",

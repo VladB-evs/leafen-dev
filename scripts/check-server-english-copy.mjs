@@ -18,7 +18,13 @@
 // "tell the person …", "tell them …" in any string the server writes — an
 // answer, a tool's or a field's description, an instruction, a command's
 // output —, read across the pieces a Go expression joins with +. What the
-// person has to hear goes in as a fact with "Left to do: …". The text a
+// person has to hear goes in as a fact with "Left to do: …". Nor does it
+// hand over a line for the person as an English sentence in quotes, whatever
+// the verb — "show it to your person: “Enter … on …”", "ask them: “…”" —:
+// such a line reached a Korean speaker in English as it was. Quoted stay
+// what is copied as it is: another screen's button or menu name, a value to
+// type (a number, a code), and a line a Go value fills in with the person's
+// own language. The text a
 // person pastes into their agent — the connection text, the restore
 // sentence — is the person's own message, in which they may well ask their
 // agent to tell them something ("tell me …"); it is written in the web's
@@ -98,6 +104,25 @@ function checkFile(path) {
 // button and menu names quoted as its screen shows them.
 const tellsHowToTalk = /\btell(?:ing)?\s+(?:your|the|their|its)\s+person\b|\btell(?:ing)?\s+them\b|\bin\s+these\s+words\b/iu
 
+// A line handed to the person in quotes: the person (or "them") named in
+// the sentence before a colon and a quote, whatever the verb; the quote
+// read up to its end or to a Go value joined in.
+const toThePerson = /\b(?:(?:your|the|their|its)\s+person|them)\b[^.;“”"]*:\s*[“"]([^”"]*)(?:[”"]|$)/giu
+
+// An English sentence — words with a space between them, in Latin letters
+// only — not a code, a number or a line in another script.
+function englishLine(quoted) {
+  const line = quoted.trim()
+  return /\s/u.test(line) && /[A-Za-z]{2}/u.test(line) && !/[^\p{Script=Latin}\p{Script=Common}]/u.test(line)
+}
+
+// Every way the server's words tell an agent how to talk to its person: an
+// instruction to talk, or an English line in quotes for the person.
+function* talkFindings(text) {
+  yield* text.matchAll(new RegExp(tellsHowToTalk.source, 'giu'))
+  for (const found of text.matchAll(toThePerson)) if (englishLine(found[1])) yield found
+}
+
 // Each string a Go expression joins from literals with +, with where it starts.
 function* joinedStrings(text) {
   let chain = null
@@ -124,13 +149,13 @@ function checkTalk(path) {
   const text = readFileSync(path, 'utf8')
   for (const guide of embeddedGuides(path, text)) {
     const words = readFileSync(guide, 'utf8')
-    for (const found of words.matchAll(new RegExp(tellsHowToTalk.source, 'giu'))) {
+    for (const found of talkFindings(words)) {
       const line = words.slice(0, found.index).split('\n').length
       failures.push(`${relativeSlashPath(root, guide)}:${line}: say what is so and “Left to do: …”, not how to talk to the person (“${found[0]}”)`)
     }
   }
   for (const { index, value } of joinedStrings(text)) {
-    const found = tellsHowToTalk.exec(value)
+    const [found] = talkFindings(value)
     if (!found) continue
     const line = text.slice(0, index).split('\n').length
     failures.push(`${where}:${line}: say what is so and “Left to do: …”, not how to talk to the person (“${found[0]}”): `

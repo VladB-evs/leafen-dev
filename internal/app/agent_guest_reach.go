@@ -146,8 +146,11 @@ func mcpGuestUploadRefusal(app core.App, authority mcpAuthority, err error) erro
 		}
 	}
 	return mcpDenied("an agent working as a guest puts a file only in a page shared with them, as their screen does: by the upload " +
-		"that names that page, POST " + apiRoot + fileTransferDirectUploadPath + " (multipart: file, requestId, workspaceId, and pageId " +
-		"with purpose; leafen_operations gives its form)")
+		"that names that page — with leafen_call, POST " + fileTransferPreparePath + " with workspaceId, pageId, purpose \"page\" " +
+		"(\"comment\" for a comment's file), name, size, contentType and requestId, then each part as body_base64 with its SHA-256 in the " +
+		"X-Leafen-Part-SHA256 header (PUT " + fileTransferPartPath + "), then POST " + fileTransferCompletePath + "; or POST " +
+		apiRoot + fileTransferDirectUploadPath + " (multipart: file, requestId, workspaceId, and pageId with purpose); leafen_operations " +
+		"gives each one's form")
 }
 
 // mcpPersonAsReader is a person of a workspace as the connection's person
@@ -208,5 +211,6 @@ func mcpGuestPeopleListRefusal(app core.App, authority mcpAuthority, err error, 
 		}
 	}
 	return mcpDenied("an agent working as a guest reads no workspace's list of people, as the guest's screen shows none: " +
-		"it reads one person by notion-get-users' user_id — the ID notion-get-comments, notion-fetch and people values name them by — by name and picture")
+		"it reads one person by notion-get-users' user_id — the ID notion-get-comments, notion-fetch and people values name them by — by name and picture, " +
+		"or, with page_id and a name in query, the people the guest's own @ on that page finds by it")
 }

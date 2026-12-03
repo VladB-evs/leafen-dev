@@ -28,9 +28,9 @@
   "restricted": "Tashkilotingiz elektron pochta domeningiz bilan faqat o‘z egalari va administratorlariga yangi ish maydonlarini yaratishga ruxsat beradi. Administratorga sizni ish maydoniga taklif qilishni so‘rang.",
   "join": {
     "title": "Qo‘shilishingiz mumkin bo‘lgan ish maydonlari",
-    "members_one": "{{count}} a'zo",
-    "members_other": "{{count}} a'zo",
-    "join": "Qo'shilish",
+    "members_one": "{{count}} a’zo",
+    "members_other": "{{count}} a’zo",
+    "join": "Qo‘shilish",
     "joining": "Qo‘shilmoqda…",
     "disabled": "Ushbu server siyosati ish maydonlariga a’zo qo‘shishga ruxsat bermaydi.",
     "failed": "Ish maydoniga qo‘shilib bo‘lmadi. Qayta urinib ko‘ring.",

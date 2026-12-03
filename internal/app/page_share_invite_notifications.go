@@ -63,6 +63,16 @@ func pageShareEmailAccount(app core.App, email string) (string, error) {
 // notifyPageShareInvite tells the account a page was newly shared with, by
 // the share it was given.
 func notifyPageShareInvite(app core.App, workspaceID, pageID, actorID, userID, shareID string, now time.Time, messages ...string) error {
+	message := ""
+	if len(messages) > 0 {
+		message = messages[0]
+	}
+	return tellPageShareInvite(app, workspaceID, pageID, actorID, userID, shareID, now, message, false)
+}
+
+// tellPageShareInvite is notifyPageShareInvite; actorTold, the line of
+// whoever shared it is already in their updates (tellShareGivenToMember).
+func tellPageShareInvite(app core.App, workspaceID, pageID, actorID, userID, shareID string, now time.Time, message string, actorTold bool) error {
 	if userID == "" || userID == actorID {
 		return nil
 	}
@@ -70,12 +80,8 @@ func notifyPageShareInvite(app core.App, workspaceID, pageID, actorID, userID, s
 	if err != nil {
 		return err
 	}
-	message := ""
-	if len(messages) > 0 {
-		message = messages[0]
-	}
 	// A member of the workspace has its permission line too, among the workspace's updates (page_share_permission_notices.go).
-	if err := tellShareGivenToMember(app, workspaceID, page, actorID, userID, shareID, now, message); err != nil {
+	if err := tellShareGivenToMember(app, workspaceID, page, actorID, userID, shareID, now, message, actorTold); err != nil {
 		return err
 	}
 	target, err := pageNotificationTarget(app, pageID)
@@ -155,7 +161,8 @@ func notifyEmailSharesOnAdmission(app core.App, user *core.Record) error {
 	}
 	now := time.Now()
 	for _, share := range shares {
-		if err := notifyPageShareInvite(app, share.WorkspaceID, share.PageID, share.ActorID, user.Id, share.ID, now, share.Message); err != nil {
+		// Its line in the updates of whoever shared it was written then (inviteAddressToPage).
+		if err := tellPageShareInvite(app, share.WorkspaceID, share.PageID, share.ActorID, user.Id, share.ID, now, share.Message, true); err != nil {
 			return err
 		}
 	}

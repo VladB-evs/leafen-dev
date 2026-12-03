@@ -78,7 +78,7 @@ func groupMCPPageThreads(records []commentRecord) mcpPageThreads {
 
 // resolveMCPPageDiscussion resolves or reopens a page's own discussion,
 // each of its threads not so yet, as the comment's menu does one: allowed
-// only when it is allowed for each (authorizeCommentMutation).
+// only when it is allowed for each (authorizeCommentResolve).
 func resolveMCPPageDiscussion(
 	app core.App, authority mcpAuthority, row storedComment, target mcpCommentTargetAuthorization, resolved bool,
 ) error {
@@ -91,7 +91,7 @@ func resolveMCPPageDiscussion(
 		if thread.Resolved == resolved {
 			continue
 		}
-		if authorizeCommentMutation(target.Authorization, authority.PrincipalID, thread.AuthorID) != nil {
+		if authorizeCommentResolve(target.Authorization, authority.PrincipalID, thread.AuthorID) != nil {
 			return mcpDenied("only the people who started this page's comments, or someone who can edit the page, resolve or reopen its discussion")
 		}
 		changing = append(changing, thread)

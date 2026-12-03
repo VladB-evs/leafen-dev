@@ -56,6 +56,7 @@
     "searchPages": "Seiten suchen"
   },
   "retention": "Seiten werden nach 30 Tagen im Papierkorb automatisch gelöscht",
+  "retentionHeld": "– jedoch nicht Seiten, die eine aktive rechtliche Sperre schützt; sie bleiben, bis die Sperre aufgehoben wird.",
   "phone": {
     "nothingToShow": "Keine Ergebnisse zum Anzeigen",
     "searchClear": "Suche löschen",

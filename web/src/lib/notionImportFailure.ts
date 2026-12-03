@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import { isDiagnosticReference } from "@/lib/diagnosticTrace";
 import { nativeNotionImportErrorCodes, type NativeNotionImportJob } from "@/notionImportWire.generated";
 import { errorField } from "@/lib/errorField";
+import { bundleSourceWord } from "@/lib/bundleSourceWords";
 
 // Why a Notion import or migration stopped, from the code its job kept, so the
 // window says what happened and what to do instead of only that it stopped
@@ -41,12 +42,15 @@ function failureReason(code: string | undefined, source: string) {
   return source && notionSideReasons.has(reason) ? "leafen" : reason;
 }
 
-/** Another tool's migration (`source`, the tool's name) says its own files
- *  and people where Notion's says Notion's, and Notion's side as Leafen's
- *  own stop; the agent is told the same (notionImportFailureReason). */
-export function notionImportFailureText(t: TFunction, code: string | undefined, source = ""): string {
+/** Another tool's migration (`source`, the tool's name, `sourceTool` its ID)
+ *  says its own files and people where Notion's says Notion's, and Notion's
+ *  side as Leafen's own stop; the agent is told the same
+ *  (notionImportFailureReason). A file it couldn't copy says what to do by
+ *  the kind of source (bundleSourceWord). */
+export function notionImportFailureText(t: TFunction, code: string | undefined, source = "", sourceTool = ""): string {
   const reason = failureReason(code, source);
-  if (source && (reason === "file" || reason === "people")) return t(`importDialog:tools.failure.${reason}`, { name: source });
+  if (source && reason === "file") return t(bundleSourceWord(sourceTool, "fileFailed"), { name: source });
+  if (source && reason === "people") return t("importDialog:tools.failure.people", { name: source });
   return t(`importDialog:migration.failure.${reason}`);
 }
 
@@ -55,8 +59,9 @@ export function notionImportFailure(
   t: TFunction,
   job: Pick<NativeNotionImportJob, "errorCode" | "diagnosticReference"> | null | undefined,
   source = "",
+  sourceTool = "",
 ): { text: string; reference: string } {
-  const text = notionImportFailureText(t, job?.errorCode, source);
+  const text = notionImportFailureText(t, job?.errorCode, source, sourceTool);
   const reference = job?.diagnosticReference;
   const shown = leafenSideReasons.has(failureReason(job?.errorCode, source)) && isDiagnosticReference(reference);
   return { text, reference: shown ? t("importDialog:archive.diagnosticId", { id: reference }) : "" };

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useWorkspaceAIConnections } from "@/components/settings/useWorkspaceAIConnections";
 import { KeyLifetimeRow } from "@/components/settings/KeyLifetimeRow";
 import type { PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
+import { heldKeyDays, keyLifetimeOffered } from "@/lib/heldKeyDays";
 import { connectionKey } from "@/lib/agentConnection";
 import { changeMcpToken, rememberMcpTokenKey } from "@/lib/mcpTokens";
 import { X } from "@/icons/leafen";
@@ -31,6 +32,8 @@ export function DeveloperMcpTokenDialog({ session, workspace, onClose, onMade }:
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [lifetime, setLifetime] = useState<PersonalAccessTokenLifetime>("1y");
+  // Within the days the workspace's organization holds keys to, the longest unless chosen.
+  const heldDays = heldKeyDays(connections.keyDays, workspace.id);
   // The token it sends as its bearer, held for its page to show.
   const made = connectionKey(connections.createdConnectionUri);
   const madeId = connections.createdConnectionId;
@@ -72,11 +75,11 @@ export function DeveloperMcpTokenDialog({ session, workspace, onClose, onMade }:
               data-developer-mcp-token-description onChange={(event) => setDescription(event.target.value)} />
             <span className={dialogStyles.dialogNote}>{t("developerTools.mcpTokenDescriptionHint")}</span>
           </label>
-          <KeyLifetimeRow value={lifetime} onChange={setLifetime} />
+          <KeyLifetimeRow value={lifetime} onChange={setLifetime} heldDays={heldDays} />
           {connections.error ? <div className={dialogStyles.error} role="alert">{connections.error}</div> : null}
           <div className={dialogStyles.dialogActions}>
             <button type="button" className={dialogStyles.primary} disabled={busy || !name.trim()} data-developer-mcp-token-create
-              onClick={() => void connections.createManualConnection({ clientName: name.trim(), expiresIn: lifetime })}>{t("developerTools.mcpTokenCreate")}</button>
+              onClick={() => void connections.createManualConnection({ clientName: name.trim(), expiresIn: keyLifetimeOffered(lifetime, heldDays) })}>{t("developerTools.mcpTokenCreate")}</button>
           </div>
         </div>
       </section>

@@ -3,6 +3,7 @@ package app
 import (
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -16,7 +17,10 @@ import (
 
 // mcpInboxNoticesSaid gives each notice its headline and its line in words;
 // a suggested edit's, what it suggests and how it was settled
-// (suggestion_thread_words.go).
+// (suggestion_thread_words.go), and its address, which the suggested-edit
+// tools take, as notion-get-comments gives its discussion: with only the
+// page's address and the comment's anchor, an agent found it by listing the
+// page's discussions (2026-12-03).
 func mcpInboxNoticesSaid(app core.App, notices []mcpInboxNotice, language string) {
 	items := make([]storedNotificationEmailItem, len(notices))
 	for index, notice := range notices {
@@ -40,6 +44,7 @@ func mcpInboxNoticesSaid(app core.App, notices []mcpInboxNotice, language string
 		notices[index].Preview = mcpInboxLine(language, notice)
 		if suggestion := items[index].Suggestion; suggestion != nil {
 			notices[index].Preview = suggestionThreadLine(language, *suggestion)
+			notices[index].SuggestedEditURL = mcpDiscussionID(app, notice.WorkspaceID, notice.PageID, notice.BlockID, notice.CommentID)
 		}
 	}
 }
@@ -68,4 +73,61 @@ func mcpInboxSystemLine(language string, notice mcpInboxNotice) string {
 		return ""
 	}
 	return systemNoticeLine(language, notice.ActivityKey, notice.Preview)
+}
+
+// mcpInboxAutomationPages puts in where an automation's notice the page it
+// is about, as it is called now: the page a message ran for, the page holding
+// a stopped automation's database. Its title holds the automation's name,
+// which says names (systemNoticeHeadline): an agent reading where got that
+// name, or nothing for one left unnamed (2026-12-02), and not the row.
+func mcpInboxAutomationPages(app core.App, notices []mcpInboxNotice, language string) {
+	wanted := map[string][]int{}
+	ids := []any{}
+	for index, notice := range notices {
+		if notice.PageID == "" || !strings.HasPrefix(notice.ActivityKey, automationNotificationActivityPrefix) &&
+			!strings.HasPrefix(notice.ActivityKey, databaseAutomationPausedActivityPrefix) {
+			continue
+		}
+		if _, seen := wanted[notice.PageID]; !seen {
+			ids = append(ids, notice.PageID)
+		}
+		wanted[notice.PageID] = append(wanted[notice.PageID], index)
+		notices[index].Title = untitledNotificationPageTitle(language)
+	}
+	if len(ids) == 0 {
+		return
+	}
+	named := map[string]string{}
+	// A database item by its title property, as the inbox names one (noticeItemsNow); any other page by its title.
+	rows := []struct {
+		ID    string `db:"id"`
+		Title string `db:"title"`
+	}{}
+	if app.DB().Select("row_id AS id", "value AS title").From("leafen_database_row_values").
+		Where(dbx.In("row_id", ids...)).AndWhere(dbx.HashExp{"type": "title"}).All(&rows) != nil {
+		return
+	}
+	for _, row := range rows {
+		named[row.ID] = databaseRowTitleText(row.Title)
+	}
+	pages := []struct {
+		ID    string `db:"id"`
+		Title string `db:"title"`
+	}{}
+	if app.DB().Select("id", "title").From(pagesCollection).Where(dbx.In("id", ids...)).All(&pages) != nil {
+		return
+	}
+	for _, page := range pages {
+		if _, row := named[page.ID]; !row {
+			named[page.ID] = strings.TrimSpace(page.Title)
+		}
+	}
+	for id, title := range named {
+		if title == "" {
+			continue
+		}
+		for _, index := range wanted[id] {
+			notices[index].Title = title
+		}
+	}
 }

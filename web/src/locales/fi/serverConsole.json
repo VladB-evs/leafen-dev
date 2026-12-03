@@ -183,7 +183,6 @@
     "resourceWorkspace": "Työtila",
     "resourceOrganization": "Organisaatio",
     "chooseOwner": "Valitse uusi omistaja",
-    "ownsOrganization": "omistaa jo organisaation",
     "moreResources": "Näytä lisää omistettuja resursseja",
     "transferAndDelete": "Siirrä ja poista käyttäjätili",
     "retryCleanup": "Yritä siivousta uudelleen",
@@ -201,7 +200,8 @@
     "firstLinkExpired": "{{email}}-osoitteen linkki vanheni 7 päivän jälkeen. Nollaa salasana, niin saat uuden linkin.",
     "confirmResetLinkDetail": "Heidät kirjataan ulos kaikista selaimista ja sovelluksista, heidän tekoäly-yhteytensä katkeavat eikä heidän salasanansa enää toimi. Saat linkin, jolla he voivat valita uuden salasanan.",
     "passwordResetLink": "Katkaistiin kaikki käyttäjän {{name}} kirjautumiset ja tekoäly-yhteydet ja luotiin linkki uuden salasanan valitsemista varten.",
-    "twoStepTurnedOff": "Poistettiin 2-vaiheinen vahvistus käytöstä käyttäjältä {{name}}. Jos tämä palvelin lähettää postia, hän saa siitä ilmoituksen."
+    "twoStepTurnedOff": "Poistettiin 2-vaiheinen vahvistus käytöstä käyttäjältä {{name}}. Jos tämä palvelin lähettää postia, hän saa siitä ilmoituksen.",
+    "deviceCodeRestricted": "Hänen organisaationsa edellyttää, että sen käyttäjät kirjautuvat sisään salasanalla ja kaksivaiheisella todentamisella laitekoodin sijaan. Hän kirjautuu sisään sähköpostillaan, salasanallaan ja kaksivaiheisella koodillaan; jos salasanaa ei ole, nollaa se, jotta hän saa linkin uuden valitsemiseen."
   },
   "backup": {
     "title": "Varmuuskopiotiedosto",
@@ -291,6 +291,7 @@
     "meta": "Tämän palvelimen versio ja uusien versioiden tarkistaminen.",
     "currentTitle": "Nykyinen versio",
     "securityBand": "Tietoturvapäivitys {{version}} on julkaistu. Päivitä tämä palvelin.",
+    "securityBandApp": "Turvapäivitys {{version}} on julkaistu. Päivitä Leafen-sovellus tietokoneella, jolla tämä palvelin toimii.",
     "securityBandOpen": "Näytä päivitys",
     "checkOutwardOff": "Pois käytöstä, kun tämän palvelimen ulkoiset yhteydet ovat pois päältä (Pääsy ulkopuolelta), jolloin käytetään vain julkaisun mukana tulevia tietoja."
   },
@@ -340,7 +341,7 @@
     "save": "Tallenna",
     "saving": "Tallennetaan…",
     "saved": "Varmuuskopioinnin aikataulu tallennettu",
-    "runNow": "Varmuuskopioi nyt",
+    "runNow": "Varmuuskopioi nyt varmuuskopiopaikkaan",
     "running": "Varmuuskopioidaan…",
     "requested": "Varmuuskopiointi aloitettu",
     "done": "Varmuuskopiointi on valmis.",
@@ -520,7 +521,7 @@
   },
   "readLog": {
     "title": "Lukuloki",
-    "meta": "Palvelin tallentaa jokaisen jakamansa sivun, kohteen ja tiedoston – kuka luki mitä, milloin ja miten – täydet käyttöoikeudet omaaville ja organisaation vaatimustenmukaisuuden ylläpitäjille. Kun tämä on pois päältä, uutta ei enää tallenneta; jo tallennettu säilyy.",
+    "meta": "Palvelin tallentaa jokaisen jakamansa sivun, kohteen ja tiedoston – kuka luki mitä, milloin ja miten – niille, joilla on täysi käyttöoikeus, sekä organisaation vaatimustenmukaisuuden ylläpitäjille, jotka avaavat sen sivun ⋯ → Lisää → Lukuloki -valikosta. Kun asetus on pois päältä, uutta ei enää tallenneta; jo tallennettu säilyy.",
     "keep": "Kirjaa lukemiset"
   },
   "restore": {
@@ -661,6 +662,7 @@
       "permissionsTitle": "Mitä tämä sovellus voi tehdä",
       "noPermissions": "Se ei pääse käsiksi henkilöiden tietoihin tai ulkoisiin osoitteisiin",
       "unreviewedWarning": "Luotan tämän sovelluksen tekijään (mikään sovellusluettelo ei ole tarkistanut sitä).",
+      "acknowledgeFirst": "Asenna se valitsemalla alla ”Luotan tämän sovelluksen tekijään”.",
       "install": "Asenna",
       "update": "Päivitä",
       "permissionsAdded": "Uudet toimet",
@@ -1266,6 +1268,7 @@
     "setByStart": "Tämän palvelimen osoite tulee sen käynnistysasetuksista (LEAFEN_PUBLIC_URL). Jos haluat käyttää toista, poista se käynnistysasetuksista ja käynnistä palvelin uudelleen.",
     "off": "Pois päältä",
     "offDescription": "Tavoitettavissa vain tältä tietokoneelta tai tästä verkosta.",
+    "offThisComputer": "Tavoitettavissa vain tällä tietokoneella.",
     "offReached": "Leafen ei avaa itse mitään sisäänkäyntiä, mutta tämä palvelin on avattu ulkopuolelta osoitteesta {{origin}}: sitä välittää sen edessä oleva välityspalvelin tai reitittimen portinohjaus.",
     "offRailway": "Railwayn osoite",
     "offRailwayDescription": "Railway pitää tämän palvelimen avoinna ulkopuolelle. Leafen ei avaa omaa reittiä, joten muita asetuksia ei tarvita.",
@@ -1273,7 +1276,7 @@
     "quick": "Kokeile hetken aikaa ilman käyttäjätiliä",
     "quickDescription": "Cloudflare-pikatunneli, joka avautuu sekunneissa ilman käyttäjätiliä. Sen osoite vaihtuu joka kerta, kun se käynnistetään.",
     "quickLimits": "Se ottaa vastaan jopa 200 pyyntöä kerralla, ilman takeita.",
-    "token": "Jatka käyttöä – oma Cloudflare-tunneli",
+    "token": "Oma Cloudflare-tunneli",
     "tokenDescription": "Syötä Cloudflaressa luomasi tunnelin valtuus ja osoite, jota sen reitti palvelee. Se yhdistää automaattisesti uudelleen, kun palvelin käynnistyy.",
     "tokenField": "Tunnelin valtuus",
     "tokenPlaceholder": "Cloudflaren valtuus",
@@ -1483,15 +1486,16 @@
     "takeOverConfirm": "Siirry ensisijaiseksi",
     "takeOverQuestion": "Siirretäänkö tämä palvelin nyt ensisijaiseksi?",
     "cancel": "Peruuta",
-    "takeOverWarning": "Tämä palvelin siirtyy replikan pohjalta ensisijaiseksi ja käynnistyy uudelleen ensisijaisena palvelimena. Jos vanha ensisijainen palvelin on yhä käynnissä, se lakkaa ottamasta vastaan muutoksia.",
+    "takeOverWarning": "Tämä palvelin ottaa replikan tehtävän ja käynnistyy uudelleen ensisijaisena palvelimena; sen omat tiedot, käyttäjätilit ja ylläpitäjät korvautuvat ensisijaisen palvelimen vastaavilla. Jos vanha ensisijainen palvelin on yhä käynnissä, se ei enää ota vastaan muutoksia.",
     "leave": "Poistu varapalvelimesta",
     "help": "Voit päivittää parin vain hetken keskeytyksellä: päivitä ensin tämä varapalvelin, siirry ensisijaiseksi ja päivitä sitten vanha ensisijainen palvelin ja lisää se uudeksi varapalvelimeksi.",
     "joinTitle": "Ryhdy varapalvelimeksi",
     "joinLabel": "Ensisijaisen palvelimen yhteyskoodi",
     "join": "Ryhdy varapalvelimeksi",
-    "joinHelp": "Kun tämä palvelin ottaa tehtävän haltuunsa, sen omat tiedot korvataan ensisijaisen tiedoilla.",
+    "joinHelp": "Liityttyään tämä palvelin ei ota vastaan omia muutoksia. Kun se ottaa tehtävän vastaan, sen tiedot, käyttäjätilit ja ylläpitäjät mukaan lukien, korvautuvat ensisijaisen palvelimen tiedoilla: kirjaudu sinne ensisijaisen palvelimen tilillä.",
     "tookOver": "Otti tehtävän haltuunsa osoitteesta {{address}} kello {{time}}",
     "tookOverPrimary": "Otti tehtävän haltuunsa ensisijaiselta kello {{time}}",
+    "outsideReconnecting": "Julkista osoitetta yhdistetään uudelleen tähän palvelimeen… se kestää yleensä noin kaksi minuuttia. Siihen asti avaa tämä palvelin sen verkko-osoitteella.",
     "codeInvalid": "Tätä yhteyskoodia ei voi käyttää. Luo uusi ensisijaisella palvelimella ja liitä se tähän.",
     "notFresh": "Tämä palvelin replikoi omia tietojaan; poista se ensin käytöstä.",
     "versionOlder": "Tämä palvelin on ensisijaista vanhempi; päivitä se ensin.",
@@ -1523,6 +1527,9 @@
     "tailscaleFact": "Yhteydet kulkevat Tailscalen kautta, mutta salauksen purku tapahtuu tällä palvelimella.",
     "domain": "Käytä omaa domainia",
     "domainBody": "Osoite, joka sinulla jo on, oma Cloudflare-tunneli tai portinohjaus.",
+    "domainDescription": "Oman verkkotunnuksesi https-osoite, jonka käänteinen välityspalvelin, portinohjaus tai Cloudflare-tunneli tuo tälle palvelimelle. Leafen käyttää sitä kaikkialla.",
+    "tunnelToken": "Tuleeko se oman Cloudflare-tunnelisi kautta?",
+    "tunnelTokenBody": "Liitä tunnus, jonka Cloudflare antoi kyseiselle tunnelille: Leafen ajaa tunnelia tällä tietokoneella ja yhdistää sen uudelleen aina, kun palvelin käynnistyy.",
     "domainRecommended": "Suositeltu yritys- ja kotipalvelimille",
     "directHint": "Yrityksen palvelimelle tai palvelimelle, johon on jo pääsy ulkopuolelta (portinohjaus tai oma domain), suositellaan vaihtoehtoa <way>Käytä omaa domainia</way>.",
     "quick": "Kokeile hetken aikaa ilman käyttäjätiliä",
@@ -1570,7 +1577,8 @@
       "unreachable": "Tarkistettu: mikään ei vielä vastaa HTTPS-pyyntöön tässä osoitteessa. Tarkista välityspalvelin, portinohjaus tai palomuuri.",
       "name": "Tarkistettu: tässä osoitteessa vastaava varmenne kuuluu toiselle nimelle.",
       "expired": "Tarkistettu: tässä osoitteessa vastaava varmenne on vanhentunut.",
-      "untrusted": "Tarkistettu: tämä tietokone ei luota varmenteen myöntäjään, ja myös laitteet, jotka eivät luota siihen, hylkäävät sen."
+      "untrusted": "Tarkistettu: tämä tietokone ei luota varmenteen myöntäjään, ja myös laitteet, jotka eivät luota siihen, hylkäävät sen.",
+      "elsewhere": "Tarkistettu: jokin muu kuin tämä Leafen vastaa tässä osoitteessa. Tarkista, että välityspalvelimesi, portinohjauksesi tai Cloudflare-tunnelisi johtaa tänne; Leafen tarkistaa uudelleen itsestään."
     },
     "prompt": {
       "yes": "Kyllä",
@@ -1636,6 +1644,7 @@
     "skipCost": "Jos ohitat tämän, puhelimet ja internetin tekoälysovellukset eivät pääse sisään. Voit ottaa sen käyttöön myöhemmin asetuksissa.",
     "skipCostNetwork": "Jos ohitat tämän, vain saman verkon laitteet pääsevät sisään – eivät muut puhelimet tai internetin AI-sovellukset. Voit ottaa sen käyttöön myöhemmin asetuksissa.",
     "domainChecking": "Tarkistetaan osoitetta {{address}}…",
+    "tunnelStarting": "Yhdistetään Cloudflare-tunneliasi osoitteelle {{address}}…",
     "tailscaleChoice": "Luo osoite Tailscalella",
     "otherWays": "Muut tavat",
     "details": "Tiedot"

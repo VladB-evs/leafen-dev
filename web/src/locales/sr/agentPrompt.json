@@ -15,7 +15,7 @@
   "commandsFirst": "Линије користе прву адресу; ако јој не можете приступити, упишите у њих порекло друге адресе.",
   "inPowerShell": "У Windows PowerShell-у:",
   "claudeCode": "Claude Code (исто у терминалу или у Claude апликацији):",
-  "codex": "Кодекс:",
+  "codex": "Codex:",
   "nameHint": "<ваше име, на пример Claude Code или Codex>",
   "otherAgentSteps": "Други агент: {{command}} (у Windows PowerShell-у: {{powerShell}}) даје кораке за самостално повезивање.",
   "whatItDoes": "Leafen pravi skriptu koju pokreće svaka linija, za ovaj kod; ista linija bez „| sh” ili „| iex” samo je prikazuje. Zadržava vezu ka ovom Leafenu koju drže vaša podešavanja i koja već radi u moje ime, i tada ništa ne menja. U suprotnom menja kod za vaš ključ i stavlja Leafen u vaša MCP podešavanja za svaki folder, pored svake veze koja tamo postoji i nikada na njeno mesto, a ključ se ne pojavljuje ni u jednom izlazu. Zatim kaže šta je preostalo: linije koje od vas traže da pretražite Leafen pre nego što odgovorite o mom radu i da trajno znanje čuvate tamo — prvo me pitajte da li idu u sve moje projekte (vaša sopstvena datoteka sa uputstvima na nivou korisnika, koju god da čitate: AGENTS.md, CLAUDE.md i slično) ili samo u ovaj projekat (ta ista datoteka u folderu ovog projekta), i upišite ih samo tamo gde ja izaberem — i kako da nastavite u ovom razgovoru.",
@@ -25,5 +25,5 @@
   "startInChat": "Затим ме питајте како да почнемо: премештањем мог Notion радног простора овде — у истом питању ми реците како то иде, овим речима: „{{firstWords}}“ — и да ћете, ако кажем „премести ме са Notion-а“, направити Notion везу овде у овом разговору такође; или од празног радног простора. Ако изаберем премештање, прочитајте водич за миграцију (leafen_notion_migration_guide), позовите leafen_notion_migration_sources и пратите га.",
   "notionMove": "Реците ми и да, ако желим да променим структуру током премештања из Notion-а, само треба то да вам кажем.",
   "connectedOnly": "Затим ми у једној реченици реците да сте повезани и да могу да користим Leafen у овом разговору. Не питајте ме како да почнем и не нудите да овамо преместите било шта; помозите са оним што тражим.",
-  "thisComputer": "Повежите се са Leafen-ом помоћу његовог програма на овом рачунару: покрените {{command}} и поступите како вам каже. Програм је {{mac}} за Mac апликацију, {{windows}} у његовој фасцикли за Windows апликацију, {{docker}} за Docker, а {{source}} са --dir=<фасцикла са подацима> из изворног кода."
+  "thisComputer": "Повежите се са Leafen-ом помоћу његовог програма на овом рачунару: покрените {{command}} и урадите шта вам каже. Програм је {{mac}} за Mac апликацију; за Windows апликацију, {{windows}} из било које фасцикле ако је стигла из Microsoft Store, а .\\\\{{windows}} у њеној фасцикли ако је стигла као zip (не {{windows}}.exe тамо, на који терминал не чека); {{docker}} за Docker; и {{source}} са --dir=<његова фасцикла са подацима> из изворног кода."
 }

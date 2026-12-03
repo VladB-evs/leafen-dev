@@ -16,10 +16,12 @@ import (
 // it (console/main.go); elsewhere the program's full path, as on a Mac,
 // where no folder a terminal looks in holds it. On Windows a path with
 // anything PowerShell reads as its own syntax goes single-quoted after "&"
-// (commandline.PowerShellPlainPath, commandline.PowerShellQuoted).
+// (commandline.PowerShellPlainPath, commandline.PowerShellQuoted). The
+// Microsoft Store's app is typed by its alias, its name alone, from any
+// folder: Windows runs no program inside a package by its path.
 func typedProgram() string {
 	program, err := os.Executable()
-	if err != nil {
+	if err != nil || runtime.GOOS == "windows" && packagedApp() {
 		return desktopProgram
 	}
 	if runtime.GOOS == "windows" {

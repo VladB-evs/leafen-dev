@@ -115,11 +115,22 @@ export function holdFocusIn(owner: HTMLElement): () => void {
  * over the window is drawn into the box before it is a layer of its own, and
  * a field it focuses as it is drawn could take no focus in a shut box
  * (2026-11-13: the CSV window's type menu kept the focus on its button, so
- * Escape closed nothing and the next press only closed the menu).
+ * Escape closed nothing and the next press only closed the menu). The body
+ * says the page is shut (data-modal-open): what the page draws over itself at
+ * a fixed place — a phone page's round foot buttons (PhoneFoot.module.css),
+ * the connection notice at the window's foot (SyncStatusBadge.module.css),
+ * the developer bar (DeveloperBar.module.css) — stands with the page under
+ * the window then, not over it, so it neither shows over nor takes a press
+ * meant for a window that draws lower than it, whether it was drawn before
+ * the window or came after (2026-12-02, iPhone Safari and a Galaxy A90: over
+ * the first run's full-window steps they covered the step's "나중에" line and
+ * opened search, a new page or an ID's copy over it; over a peek in the
+ * middle too).
  */
 export function isolateBodyForModal(ownedNodes: Array<HTMLElement | null>) {
   const given = ownedNodes.filter((node): node is HTMLElement => node instanceof HTMLElement);
   if (!given.length) return () => {};
+  document.body.setAttribute("data-modal-open", "");
   // What they opened on the body (PopoverLayer) is theirs too: a block's upload window opened in a center peek was
   // drawn there shut, and its "파일 업로드" press went to the page under it, the window closing with no file chooser.
   const owned = [...given, ...[...document.querySelectorAll<HTMLElement>("[data-popover-layer]")]
@@ -138,5 +149,6 @@ export function isolateBodyForModal(ownedNodes: Array<HTMLElement | null>) {
     stopKeeping();
     restore();
     for (const child of shut) child.inert = false;
+    document.body.removeAttribute("data-modal-open");
   };
 }

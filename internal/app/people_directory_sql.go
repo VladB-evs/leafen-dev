@@ -12,7 +12,7 @@ func peopleDirectorySQL(shown string) string {
 			COALESCE([[profile]].[[about]], '') AS [[about]],
 			CASE WHEN [[person]].[[suspended]] != 0 THEN 'deactivated'
 				WHEN [[person]].[[guest]] = 1 THEN 'guest'
-				WHEN [[person]].[[user_id]] = {:ownerId} THEN 'owner'
+				WHEN [[person]].[[user_id]] = {:ownerId} OR ` + workspaceOwnerMemberSQL("{:workspaceId}", "[[person]].[[user_id]]") + ` THEN 'owner'
 				WHEN ` + workspaceRestrictedMemberSQL("{:workspaceId}", "[[person]].[[user_id]]") + ` THEN 'restricted'
 				ELSE 'member' END AS [[membership]]
 		FROM (

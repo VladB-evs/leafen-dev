@@ -1,7 +1,7 @@
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { requestPageAccess } from "@/lib/accessRequests";
+import { accessRequestWords, requestPageAccess } from "@/lib/accessRequests";
 import type { Page, Session } from "@/types";
 import { styles } from "./topBarStyles";
 
@@ -22,7 +22,7 @@ export function TopBarEditRequest({ page, session, onStatus, className }: {
     setState("busy");
     void requestPageAccess(session, page.id, "edit").then((outcome) => {
       setState(outcome === "requested" ? "requested" : "idle");
-      onStatus?.(t(`editRequest_${outcome}`), outcome === "requested" ? "default" : "error");
+      onStatus?.(accessRequestWords(outcome, (kind) => t(`editRequest_${kind}`)), outcome === "requested" ? "default" : "error");
     });
   }
   const label = state === "requested" ? t("editRequested") : t("requestEdit");

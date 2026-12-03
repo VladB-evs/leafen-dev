@@ -127,7 +127,11 @@ func loadNotionTrashedBlockRead(
 		return notionTrashedBlockRead{}, false, err
 	}
 	if len(tombstones) == 0 {
-		return loadNotionDeletedDatabaseBlockRead(app, identity, blockID)
+		// A deleted database's block, or one the editor took away (notion_block_taken_away.go).
+		if read, deleted, err := loadNotionDeletedDatabaseBlockRead(app, identity, blockID); err != nil || deleted {
+			return read, deleted, err
+		}
+		return loadNotionTakenAwayBlockRead(app, identity, blockID)
 	}
 	tombstone := tombstones[0]
 	snapshot, err := parseRecoverableBlockTrashSnapshot(tombstone)

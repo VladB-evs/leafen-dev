@@ -46,6 +46,17 @@ type contentGraphMutationHooks struct {
 	// authorship around its writes (connection_authorship.go).
 	StepsKeepGraph   bool
 	TextSourceCopies map[string]string
+	// RowsPassFence says the change was planned on the page's body as its
+	// own read gave it, which holds none of its databases' rows: changes
+	// saved since that read that changed only those rows don't hold it back
+	// (content_graph_as_held.go).
+	RowsPassFence bool
+	// TrashedRelationsShown says the write's relation values were made from
+	// a read that names a relation's rows in the trash — an agent's
+	// notion-fetch, as Notion's MCP names them: a row in the trash such a
+	// value leaves out is taken out, its writer having seen it, where every
+	// other write keeps it (keepTrashedRelationTargets).
+	TrashedRelationsShown bool
 	// StepsChangeGraph, given with steps beside a write's operations that
 	// change the page's graph for some writes only, says once they ran
 	// whether this one's did — a data source's change sending a property to
@@ -68,6 +79,12 @@ type contentGraphMutationHooks struct {
 	// content (content_graph_block_text_lift.go): text the page already has wins.
 	LiftedTextBlockIDs  map[string]struct{}
 	ReplaceExistingText bool
+	// KeepSuggestedText says the texts the change replaces were read as
+	// the page stands, its open suggestions' words left out, so they keep
+	// those suggestions where the words around them stay
+	// (graph_text_suggestions_kept.go): page Markdown and the
+	// Notion-compatible API's block update.
+	KeepSuggestedText bool
 	// TextPieces are texts the write leaves as they are but for the piece
 	// marks that keep them in the pieces given (graphTextKeptPieceFormats).
 	TextPieces []graphTextUpdate
@@ -137,6 +154,9 @@ type contentGraphMutationHooks struct {
 	// trash through the Notion-compatible API, a request doing nothing else:
 	// the page's last edited time and editor stay as they were, a database
 	// page's and its table's too, as Notion's API leaves them (noteGraphPageEdited).
+	// An imported person's mapping keeps them so too, being part of the move
+	// (applyImportedPeopleMappingPage), and what the editor reads once for a
+	// block and keeps on it (content_graph_block_fills.go).
 	KeepsEditTime bool
 	// PagesMadeRows are the pages a change makes its database's pages as they
 	// are — a page's pages turned into its wiki's (wiki_database_job.go):
@@ -150,6 +170,10 @@ type contentGraphMutationHooks struct {
 	// SkipRelationPairSync keeps a mirrored two-way relation change from
 	// recording work back to the side it came from.
 	SkipRelationPairSync bool
+	// FileRestore marks a Leafen file's restore writing what the file holds:
+	// no one's edit now, as its pages, databases and data sources are given
+	// back the times the file carried (workspace_import_archive_database_times.go).
+	FileRestore bool
 	// RelationPairsAsWritten writes two-way relations as the change has both
 	// their sides, with no work on the other side: an archive's import carries
 	// each side as it was, even one a copy left naming a side that doesn't

@@ -254,7 +254,7 @@ func readPublicContentSnapshotTransaction(
 		Page: pageResponse, Pages: pages, PagesNextCursor: pagesNextCursor,
 		PagesHasMore: pagesHasMore, Graph: graph.Items,
 		GraphNextCursor: graphNextCursor, GraphHasMore: graph.HasMore, View: view, CustomEmoji: customEmoji,
-		PageLayout: pageLayout, People: people,
+		PageLayout: pageLayout, People: people, WorkdayCalendar: publicWorkdayCalendar(app, page),
 	}
 	if input.SourceKind == publicContentSourceSite {
 		response.Site, err = loadPublicSiteConfiguration(app, authorization)

@@ -53,8 +53,12 @@ type appTab struct {
 	group *tabGroup
 	// shade is the shade a window over its page lays on it, as its page last
 	// told, which its window's strip takes while it shows.
-	shade  string
-	window *application.WebviewWindow
+	shade string
+	// history is the way of the history menu its page has open, "back" or
+	// "forward", as its page last told; its window's strip takes a press on
+	// that way's button as only closing it (tab_strip_press.js).
+	history string
+	window  *application.WebviewWindow
 	// host is the frame its web view is in.
 	host *tabFrame
 	// searchReady says its page opens search for a new tab (⌘T).
@@ -112,6 +116,9 @@ type tabFrame struct {
 	// hidden when it started behind them (opened at login, or by the
 	// updater in place of such a start) until it is asked for.
 	atStart bool
+	// keysOnStrip: a tab shown now leaves the keys on the strip, which a key
+	// pressed there showed it with (selectTabByKey).
+	keysOnStrip bool
 }
 
 // windowTabs is every frame the app has open, front ones first by when they
@@ -315,7 +322,7 @@ func (t *windowTabs) selectTab(frame *tabFrame, tab *appTab) {
 	tab.shown = t.choices
 	if frame.adopted {
 		if window := t.tabWindow(frame, tab); window != nil {
-			showTabView(frame, tab, true)
+			showTabView(frame, tab, !frame.keysOnStrip)
 			titleWindow(frame)
 		}
 	}

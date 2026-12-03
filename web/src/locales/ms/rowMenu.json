@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Tetamu tanpa akses penuh tidak boleh menyalin kandungan halaman ini.",
     "export": "Tetamu tanpa akses penuh tidak boleh mengeksport halaman ini.",
+    "copyContentsOff": "Eksport dimatikan oleh organisasi anda atau ruang pasukan halaman ini, jadi kandungannya juga tidak boleh disalin.",
+    "exportsOff": "Eksport dimatikan oleh organisasi anda atau ruang pasukan halaman ini.",
     "move": "Memindahkan halaman ini memerlukan akses penuh.",
+    "moveAbove": "Memindahkan halaman ini memerlukan akses sunting pada halaman di atasnya.",
     "trash": "Memindahkan halaman ini ke tong sampah memerlukan akses edit pada halaman di atasnya."
   },
   "customize": {
@@ -116,7 +119,8 @@
     "copiedContents": "Kandungan halaman disalin",
     "couldntCopyContents": "Gagal menyalin kandungan halaman",
     "nothingToCopy": "Tiada apa-apa untuk disalin pada halaman ini",
-    "alreadyDuplicatingPage": "Halaman ini sedang diduplikasi. Salinan akan muncul di bar sisi setelah selesai."
+    "alreadyDuplicatingPage": "Halaman ini sedang diduplikasi. Salinan akan muncul di bar sisi setelah selesai.",
+    "couldntConvertToTeamspace": "Tidak dapat menjadikan halaman itu sebagai ruang pasukan"
   },
   "notify": {
     "label": "Beritahu saya",
@@ -212,5 +216,12 @@
     "customize": "Sesuaikan halaman",
     "updates": "Kemas kini halaman",
     "pageLocked": "Halaman dikunci"
+  },
+  "convert": {
+    "teamspace": "Ruang pasukan",
+    "teamspaceNote": "Ruang dengan ahli dan akses tersendiri",
+    "wiki": "Wiki",
+    "question": "Jadikan halaman ini sebagai ruang pasukan?",
+    "detail": "Halaman itu, subhalamannya dan ahli yang berkongsi dengannya akan dipindahkan ke ruang pasukan baharu."
   }
 }

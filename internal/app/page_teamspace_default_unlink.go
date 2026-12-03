@@ -39,7 +39,7 @@ func pageAtTeamspaceTop(app core.App, workspaceID string, page *core.Record) (bo
 func pageOwnTeamspaceRoles(app core.App, workspaceID, teamspaceID, pageID string) (storedPageTeamspaceRoles, bool, error) {
 	roles := storedPageTeamspaceRoles{}
 	err := app.DB().NewQuery(`
-		SELECT [[page_id]],[[owner_role]],[[member_role]] FROM {{leafen_page_teamspace_roles}}
+		SELECT [[page_id]],[[owner_role]],[[member_role]],[[open_role]] FROM {{leafen_page_teamspace_roles}}
 		WHERE [[page_id]]={:pageId} AND [[workspace_id]]={:workspaceId} AND [[teamspace_id]]={:teamspaceId}
 	`).Bind(dbx.Params{"pageId": pageID, "workspaceId": workspaceID, "teamspaceId": teamspaceID}).One(&roles)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -88,6 +88,11 @@ func populatePublicMutationTeamspaceUnlink(app core.App, authorization pageAutho
 	if roles.MemberRole != teamspace.MemberPageRole {
 		changes = append(changes, publicMutationTeamspaceRelinkChange{
 			Group: pageTeamspaceGroupMember, FromRole: roles.MemberRole, ToRole: teamspace.MemberPageRole,
+		})
+	}
+	if outside := teamspaceOutsideRole(teamspace); roles.OpenRole != "" && roles.OpenRole != outside {
+		changes = append(changes, publicMutationTeamspaceRelinkChange{
+			Group: pageTeamspaceGroupEveryone, FromRole: roles.OpenRole, ToRole: outside,
 		})
 	}
 	state.ShareUnlink = &publicMutationShareUnlink{

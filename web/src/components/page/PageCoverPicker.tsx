@@ -9,6 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
 import { PageCoverGallery } from "./PageCoverGallery";
+import { usePickerBodyDrawn } from "./pickerCellsDrawn";
 import { PageCoverUnsplash, UnsplashTabMark } from "./PageCoverUnsplash";
 import { createFocusManager } from "@react-aria/focus";
 import { FocusScope, useDialog } from "react-aria";
@@ -26,7 +27,7 @@ import { safeExternalPresentationImage } from "./pagePresentation";
 import styles from "./PageCover.module.css";
 import { uploadRefusalReason } from "@/lib/uploadRefusal";
 import { waitingNoteText } from "@/lib/pendingChoice";
-import { TouchPickerHead, touchPickerCard, useTouchPickerCard } from "@/components/shell/TouchPickerCard";
+import { TouchPickerHead, touchPickerCard, usePhonePickerCard, useTouchPickerCard } from "@/components/shell/TouchPickerCard";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
 type CoverTab = "gallery" | "upload" | "link" | "unsplash";
@@ -94,6 +95,12 @@ export function PageCoverPicker({
   // before it), Notion's iPad Pro 11 Safari (two tabs 11 minutes apart): the cover's "변경하기" tapped, the card
   // showed with no caret and the keyboard down (Leafen the same).
   const card = useTouchPickerCard();
+  // A gallery tile keeps the picker open to try another, as Notion's computer does, but a phone's whole-screen
+  // card closes on it, as Notion's Android app's (seen 2026-12-02 on the A90 twice, a color's tile and another's),
+  // at the press: the cover shows at once and saves behind it.
+  const phoneCard = usePhonePickerCard(), galleryKeepsOpen = !phoneCard;
+  // A phone's card is drawn at the press, its gallery after that frame (pickerCellsDrawn.ts).
+  const bodyDrawn = usePickerBodyDrawn(phoneCard);
   const entered = useRef(false);
   useEffect(() => {
     if ((!place && !card) || entered.current) return;
@@ -238,8 +245,8 @@ export function PageCoverPicker({
         </button>}
         </div>
         <TabPanel className={styles.panel} key={tab} id={tab} ref={panelRef} data-cover-panel>
-      {tab === "gallery" && <PageCoverGallery currentCover={currentCover} busy={applying || busy || Boolean(uploadProgress)}
-        onApplyCover={cover => void applyCover(cover, true)} />}
+      {bodyDrawn && tab === "gallery" && <PageCoverGallery currentCover={currentCover} busy={applying || busy || Boolean(uploadProgress)}
+        onApplyCover={cover => { void applyCover(cover, galleryKeepsOpen); if (!galleryKeepsOpen) onClose(); }} />}
       {tab === "unsplash" && <PageCoverUnsplash currentCover={currentCover} busy={applying || busy || Boolean(uploadProgress)} onApplyCover={cover => applyCover(cover, true)} />}
 
       {tab === "upload" && (

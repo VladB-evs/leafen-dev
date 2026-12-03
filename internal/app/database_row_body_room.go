@@ -90,7 +90,7 @@ func graphTextSpansFromDelta(deltas []crdt.Delta) []graphTextSpan {
 			DateFormat: value("dateFormat"), DateTimeFormat: value("dateTimeFormat"), UserID: value("userId"), IconURL: value("iconUrl"),
 			Provider: value("provider"), Description: value("description"), ImageURL: value("imageUrl"), Equation: value("equation"),
 			Template: value("template"), Suggestion: value("suggestion"), SuggestionID: value("suggestionId"),
-			SuggestionBefore: value("suggestionBefore"), EmptyPiece: empty,
+			SuggestionBefore: value("suggestionBefore"), SuggestionAlso: value(textSuggestionAlso), EmptyPiece: empty,
 		})
 	}
 	return spans

@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Almal met volle toegang",
   "fullAccess": "Volle toegang",
   "fullAccessTip": "Hierdie eienskap volg die databasis: volle toegang daar beteken volle toegang hier",
+  "fullAccessStays": "Volle toegang tot die databasis hou hierdie eienskap sigbaar en wysigbaar vir {{who}}. Om dit vir hulle te versteek, verlaag daardie toegang in die databasis se deling.",
   "holderWorkspace": "Alle werkruimtelede",
   "holderTeamspaceMembers": "Spanruimtelede",
   "holderTeamspaceOwners": "Spanruimte-eienaars",

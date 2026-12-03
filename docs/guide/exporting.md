@@ -48,8 +48,22 @@ The workspace owner and administrators (not members or guests) open Settings →
 plus **Include private pages**. The workspace is packaged on the server
 first, which takes longer for a large workspace, then downloads.
 
+An export holds the pages you can open: of a teamspace you aren't in, only
+what it opens to anyone outside it (nothing of a private one); other
+people's private pages only where they are shared with you; and none that
+your access was taken off — your own private page too
+([sharing](sharing-and-permissions.md)) — nor the pages under it, in a page's
+export with its subpages as well.
+
 A **Leafen archive** of a workspace goes into another Leafen through Settings →
-**Import** → **Leafen**, keeping its pages, databases, files and comments.
+**Import** → **Leafen**, keeping its pages, databases, files and comments. It
+comes in whole into a workspace with no pages. Into one that already has pages
+— a page's archive brought into another workspace, say — **Bring it in** moves
+it there as a bundle from another tool moves ([bundle](../bundle.md#moving-from-another-tool)):
+choose the page it goes under and check what moves, and it comes with its
+relations and files. The same pages exported again and brought in the same way
+run that move again: what is new in the Leafen file comes in, what changed in
+it is updated, and what you changed in the workspace stays.
 
 **Members** → **Export** on the same page, or the download button beside the
 search on Settings → **People**, saves a CSV of every member and guest in the
@@ -107,10 +121,12 @@ See [Backups](backups.md).
 
 ## When exports are turned off
 
-An organization can turn page exports off for its workspaces, and a teamspace
-can turn them off for its pages. The export window then says **Exports are
-turned off by your organization or this page's teamspace.** Ask a workspace
-administrator.
+An organization can turn page exports off for its workspaces (in its security
+settings, or with its data loss prevention's **Block exports**), and a
+teamspace can turn them off for its pages. The page's **⋯** menu then shows
+**Export** and **Copy page contents** dimmed, saying why beside them, and the
+export window, opened another way, says **Exports are turned off by your
+organization or this page's teamspace.** Ask a workspace administrator.
 
 ## Names, limits and defaults
 
@@ -122,6 +138,7 @@ administrator.
 | Database views | Current view | Or the default view. |
 | Export comments | On | |
 | Members export | CSV | Every member and guest. |
+| File names | A page's title and ID | In UTF-8, marked as such in the ZIP. |
 
 ## For agents and the API
 

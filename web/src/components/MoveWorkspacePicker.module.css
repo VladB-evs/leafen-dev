@@ -101,6 +101,16 @@
   background: var(--bg-hover);
 }
 
+/* One the page can't go to, dimmed as a menu's dimmed row, its reason beside it on hover. */
+.item[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.item[aria-disabled="true"]:hover {
+  background: transparent;
+}
+
 .icon {
   display: inline-flex;
   flex: 0 0 auto;

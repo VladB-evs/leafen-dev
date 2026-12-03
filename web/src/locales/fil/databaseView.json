@@ -160,6 +160,7 @@
     "dlp": "Hinarang ng mga patakaran sa data ng iyong organisasyon ang isang aksyon. Baguhin ang aksyon, pagkatapos ay i-on muli ito.",
     "delivery": "Hindi naipadala ang isang notification, email, o webhook matapos ang ilang pagsubok. Suriin kung saan ito ipinapadala, pagkatapos ay i-on muli ito.",
     "webhooks_off": "Naka-off ang mga webhook mula sa automation sa mga setting ng workspace na ito. I-on ang mga ito, pagkatapos ay i-on muli ito.",
+    "email_off": "Hindi pa nagpapadala ng email ang server na ito. Kailangang i-set up ng administrator ang mail nito sa Mga Setting → Server → Paghahatid ng email, o alisin ang hakbang na email; pagkatapos, i-on ito muli.",
     "unknown": "Huminto ito pagkatapos ng isang error. Buksan ito para suriin, pagkatapos ay i-on muli ito."
   },
   "automationSaveFailed": "Hindi nai-save ang automation",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Label ng pagkansela para sa aksyon {{number}}",
   "connectionForAction": "Koneksyon para sa aksyon {{number}}",
   "emailForAction": "Email para sa aksyon {{number}}",
+  "emailToLabel": "Para sa",
+  "emailSubjectLabel": "Paksa",
+  "emailServerOff": "Hindi pa nagpapadala ng email ang server na ito. Kailangang i-set up ng administrator ang mail nito sa Mga Setting → Server → Paghahatid ng email bago makapagpadala ang hakbang na ito.",
   "falseValue": "hindi naka-check",
   "filterForAction": "Filter para sa aksyon {{number}}",
   "latitudeForAction": "Latitude para sa aksyon {{number}}",
@@ -792,7 +796,7 @@
     "discard": "Itapon ang mga hindi na-save na pagbabago?",
     "discardConfirm": "Itapon"
   },
-  "groupTextBy": "Ayon sa text",
+  "groupTextBy": "Ayon sa teksto",
   "groupTextExact": "Eksakto",
   "groupTextLetter": "Alpabetiko",
   "groups": "Mga grupo",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Mag-load pa",
   "dateFilter": {
     "datePartFor": "Petsa ng {{name}} na gagamitin sa filter",
+    "partsTitle": "Mga opsyon sa petsa",
     "parts": {
       "start": "Petsa ng simula",
       "end": "Petsa ng pagtatapos"
@@ -1091,7 +1096,7 @@
   "messageFormulaButton": "Formula",
   "messageMention": "Pagbanggit",
   "messageToText": "I-edit bilang teksto",
-  "messageToTextConfirm": "Gawing plain text ang formula ng variable na ito?",
+  "messageToTextConfirm": "Gawing payak na teksto ang formula ng variable na ito?",
   "messageToTextDetail": "Mawawala ang nilalaman ng kasalukuyang formula",
   "messageToTextAction": "I-convert",
   "triggerPageProperties": "Mga property ng trigger page",

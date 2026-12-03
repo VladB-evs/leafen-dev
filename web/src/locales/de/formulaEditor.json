@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Runden ist bis 12 Dezimalstellen möglich, {{precision}} funktioniert daher nicht.",
     "toNumberList": "Eine Liste kann nicht an toNumber() übergeben werden. Verwende first() oder at() für ein einzelnes Element oder map() für jedes.",
     "durationUnit": "„{{unit}}“ ist keine Zeiteinheit, die {{name}}() kennt.",
+    "workdayCalendar": "„{{calendar}}“ ist kein Kalender, den {{name}}() kennt. Leafen hat: {{calendars}}.",
     "numberFormat": "Ungültiges Zahlenformat „{{format}}“.",
     "unsafePattern": "Reguläre Ausdrücke können keine Gruppe wiederholen, die bereits wiederholt wird, etwa (a+)+.",
     "libraryCall": "{{name}}() konnte nicht ausgeführt werden."
@@ -183,8 +184,8 @@
     "now": "Das aktuelle Datum und die aktuelle Uhrzeit.",
     "today": "Das heutige Datum, ohne Uhrzeit.",
     "parseDate": "Liest ein Datum im ISO-8601-Format, etwa 2022-01-01.",
-    "nextWorkday": "Das Datum, wenn es ein Arbeitstag ist, sonst der nächste Werktag: Wochenendtage und Feiertage (in Korea oder laut Kalendercode) werden übersprungen.",
-    "addWorkdays": "Ein Datum, um eine Anzahl von Arbeitstagen verschoben; Wochenendtage und Feiertage (in Korea oder laut Kalendercode) werden übersprungen.",
+    "nextWorkday": "Das Datum, wenn es ein Arbeitstag ist, sonst der nächste – unter Überspringen von Wochenenden und gesetzlichen Feiertagen des genannten Kalenders („KR“, Südkoreas, der bisher einzige in Leafen). Ohne Kalender gilt der des Workspace: Südkoreas, wenn sein Besitzer/-in in der Zeitzone von Seoul ist, sonst nur Wochenenden.",
+    "addWorkdays": "Ein Datum, verschoben um eine Anzahl von Arbeitstagen – unter Überspringen von Wochenenden und gesetzlichen Feiertagen des genannten Kalenders („KR“, Südkoreas, der bisher einzige in Leafen). Ohne Kalender gilt der des Workspace: Südkoreas, wenn sein Besitzer/-in in der Zeitzone von Seoul ist, sonst nur Wochenenden.",
     "formatDate": "Schreibt das Datum als Text im angegebenen Format und in einer anderen Zeitzone, falls eine genannt wird. Im Format steht „YYYY“ für das Jahr, „MM“ für den Monat, „DD“ für den Tag, „HH“ für die Stunde und „mm“ für die Minute.",
     "dateAdd": "Das Datum, um num Einheiten erhöht. unit ist eines von „years“, „quarters“, „months“, „weeks“, „days“, „hours“ und „minutes“.",
     "dateSubtract": "Das Datum, um num Einheiten verringert. unit ist eines von „years“, „quarters“, „months“, „weeks“, „days“, „hours“ und „minutes“.",

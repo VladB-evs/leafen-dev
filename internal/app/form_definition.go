@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -12,6 +13,12 @@ import (
 )
 
 var errFormAuthenticationRequired = errors.New(errorCodeUnauthorized)
+
+// errFormClosed is a form's own link its maker closed: it takes no answers,
+// and says so — not that it isn't public, nor to log in (2026-12-02: a closed
+// form told outsiders and members alike to log in to submit it). It is a form
+// not found to everything else.
+var errFormClosed = fmt.Errorf("%w: closed", errFormNotFound)
 
 func loadStoredFormLinkByToken(app core.App, token string) (storedFormLink, error) {
 	if !validFormToken(token) {
@@ -22,7 +29,7 @@ func loadStoredFormLinkByToken(app core.App, token string) (storedFormLink, erro
 		SELECT [[id]], [[owner]], [[workspace_id]], [[page_id]], [[data_source_id]], [[view_id]],
 			[[token_digest]], [[audience]], [[enabled]], [[submitter_access]], [[created_by]], [[created_at]], [[updated_at]]
 		FROM {{leafen_form_links}}
-		WHERE [[token_digest]] = {:tokenDigest} AND [[enabled]] = 1
+		WHERE [[token_digest]] = {:tokenDigest}
 		LIMIT 2
 	`).Bind(dbx.Params{"tokenDigest": formTokenDigest(token)}).All(&rows)
 	if err != nil {
@@ -37,6 +44,10 @@ func loadStoredFormLinkByToken(app core.App, token string) (storedFormLink, erro
 	}
 	if !hmac.Equal([]byte(expected), []byte(token)) {
 		return storedFormLink{}, errFormNotFound
+	}
+	// Its own link, closed: only one who holds the link learns it was a form.
+	if !rows[0].Enabled {
+		return storedFormLink{}, errFormClosed
 	}
 	return rows[0], nil
 }
@@ -57,7 +68,8 @@ func authorizeFormDefinition(
 		if member, err := formWorkspaceMember(app, principalID, link); err != nil {
 			return err
 		} else if member {
-			return formPageOpen(app, link)
+			_, err := formAnswerAuthority(app, link)
+			return err
 		}
 		authorization, err := authorizePage(app, principalID, link.PageID, permissionWorkspaceRead)
 		if err != nil || authorization.Workspace.OwnerID != link.Owner ||
@@ -72,21 +84,15 @@ func authorizeFormDefinition(
 	if link.Audience != formAudienceWeb {
 		return errFormNotFound
 	}
-	if err := formPageOpen(app, link); err != nil {
+	// It opens as its answer goes in (formAnswerAuthority): a form that
+	// would refuse the answer says so before it is filled in.
+	authority, err := formAnswerAuthority(app, link)
+	if err != nil {
 		return err
-	}
-	workspaceAuthorization, err := authorizeWorkspace(
-		app, link.Owner, link.WorkspaceID, permissionWorkspaceRead,
-	)
-	if err != nil || workspaceAuthorization.OwnerID != link.Owner {
-		if err != nil && !isPermissionDenied(err) {
-			return err
-		}
-		return refusedUnlessStorage(errFormNotFound, err)
 	}
 	// A form open to anyone with its link is published to the web, and stays
 	// down while the organization has publishing turned off.
-	turnedOff, err := publicSharingTurnedOff(app, workspaceAuthorization.Organization.OrganizationID)
+	turnedOff, err := publicSharingTurnedOff(app, authority.Workspace.Organization.OrganizationID)
 	if err != nil {
 		return err
 	}

@@ -111,6 +111,8 @@
   "sidebarAddMembers": "Lisää jäseniä",
   "sidebarSettings": "Tiimitilan asetukset",
   "sidebarJoin": "Liity tiimitilaan",
+  "sidebarRequest": "Pyydä liittymistä tiimitilaan",
+  "sidebarRequested": "Pyydetty liittymään",
   "sidebarViewMembers": "Näytä jäsenet",
   "sidebarJoinAsMember": "Liity jäsenenä",
   "sidebarJoinAsOwner": "Liity omistajana",

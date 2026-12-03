@@ -294,12 +294,18 @@ func dependencyNotFoundError() error {
 	}
 }
 
+// dependencyStaleError refuses a read at a dependency revision the
+// timeline's dependencies have left, saying where it is read again.
 func dependencyStaleError() error {
 	return &databaseDependencyRequestError{
 		status: http.StatusConflict, code: errorCodeDatabaseDependencyStale,
-		message: "The dependency configuration changed. Restart the read.",
+		message: revisionMovedReadMessage(dependencyMovedLead, revisionReadDependency),
 	}
 }
+
+// dependencyMovedLead is what a refusal for a moved dependency revision says
+// changed, a read's or a change's.
+const dependencyMovedLead = "The timeline's dependencies changed since they were read"
 
 func writeDatabaseDependencyError(event *core.RequestEvent, err error) error {
 	var requestError *databaseDependencyRequestError

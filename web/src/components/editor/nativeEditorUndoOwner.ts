@@ -7,7 +7,8 @@ import {
 } from "./editorHistoryModel";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { noteChoiceStepped } from "@/lib/steppedChoiceShift";
-import { holdNativeEditorScope, letGoOfNativeEditorScope, nativeEditorScope, recordInNativeEditorScope, type CommandHanded, type NativeEditorHistoryScope } from "./nativeEditorUndoScopes";
+import { holdNativeEditorScope, letGoOfNativeEditorScope, nativeEditorScope, nativeEditorScopeKey, recordInNativeEditorScope, type CommandHanded,
+  type NativeEditorHistoryScope } from "./nativeEditorUndoScopes";
 
 type TextStackItem = ReturnType<typeof blockTextUndoManager>["undoStack"][number];
 type Action<Selection> = {
@@ -64,7 +65,7 @@ export function createNativeEditorUndoOwner<Selection>(
   if (!initialDocument) throw new Error("Native editor Undo requires its collaborative document.");
   const document = initialDocument;
   const adapter = getAdapter();
-  const scope = `${adapter.workspaceId}/${adapter.pageId}/${adapter.session?.user.id ?? ""}`;
+  const scope = nativeEditorScopeKey(adapter);
   const previous = documentHistory.get(document);
   previous?.detach();
   const textUndo = blockTextUndoManager(document);
@@ -441,7 +442,8 @@ export function createNativeEditorUndoOwner<Selection>(
   const outside: NativeEditorHistoryScope = { command, drop, latest, join, refuse, adopt: adoptCommandBlocks,
     keepOut: (ids) => { for (const id of ids) keptOut.add(id); }, forget,
     holds: (key) => undo.some((action) => action.commandId === key), back: () => { (replay ?? step)(false); }, undoable: () => undo.length > 0,
-    joinNext: (step, within, takes) => withNext(step, within, takes),
+    joinNext: (step, within, takes) => withNext(step, within, takes), latestStep: () => undo.at(-1) ?? null,
+    follow: (action, change) => follow(action as Action<Selection>, change),
     begun: () => pressed.length ? new Promise<void>((go) => { waiting.push(go); }) : Promise.resolve() };
   function dispose() {
     disposed = true; stopGraph(); stopFills(); detach(); document.off("destroy", dispose); pressed.length = 0; letWaitingGo();

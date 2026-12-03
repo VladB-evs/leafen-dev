@@ -56,6 +56,7 @@
     "searchPages": "Maghanap ng page"
   },
   "retention": "Awtomatikong nabubura ang mga page pagkatapos ng 30 araw sa Basurahan",
+  "retentionHeld": "— pero hindi ang mga page na pinoprotektahan ng aktibong legal hold, na nananatili hanggang maalis ito.",
   "phone": {
     "nothingToShow": "Walang resultang maipapakita",
     "searchClear": "Burahin ang paghahanap",

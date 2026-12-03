@@ -26,7 +26,8 @@ import (
 // the row's own side of a two-way pair stays. What Notion's API does with a
 // page its integration can't see couldn't be made under the test page; it
 // was seen dropping a trashed page a PATCH left out (2026-11-10), where
-// Leafen keeps it (keepTrashedRelationTargets).
+// Leafen keeps it unless its writer's read named it, as an agent's fetch
+// does (keepTrashedRelationTargets).
 
 // relationReach is whether an agent's token reaches a row's page; nil
 // reaches every page its person may open.

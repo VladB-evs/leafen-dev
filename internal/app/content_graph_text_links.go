@@ -369,12 +369,17 @@ func graphWrittenCellTextLink(value string) bool {
 	return graphWrittenWebHost(host[:space], false)
 }
 
+// graphLinkBreaks are the tabs and line breaks a written address reads
+// without. Made once: made per call, its table was most of what reading a
+// long page's Markdown allocated, once for each piece of its text.
+var graphLinkBreaks = strings.NewReplacer("\t", "", "\n", "", "\r", "")
+
 // graphWrittenTextLink is whether a "v1" write links an address as written.
 func graphWrittenTextLink(value string) bool {
 	if len(value) > maxGraphExternalFileURLBytes {
 		return false
 	}
-	address := strings.TrimSpace(strings.NewReplacer("\t", "", "\n", "", "\r", "").Replace(value))
+	address := strings.TrimSpace(graphLinkBreaks.Replace(value))
 	if address == "" {
 		return false
 	}

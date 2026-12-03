@@ -42,37 +42,31 @@ func deviceCodeSignInMethod(app core.App, ownerID, issuedBy string, lifetime int
 	return authSessionMethodAccountLink, nil
 }
 
-// accountLinkSessionHeld says whether a sign-in by the account's first link
-// still waits for its first steps; a failed read holds it.
-func accountLinkSessionHeld(app core.App, method, userID string) bool {
-	if method != authSessionMethodAccountLink {
-		return false
+// signInHeld says whether a sign-in reaches only its first steps: the
+// account's first link until its password is chosen, and any sign-in its
+// organization's login rule still holds (account_two_step_enrolment.go).
+func signInHeld(app core.App, method, sessionID, userID string) (bool, error) {
+	if method == authSessionMethodAccountLink {
+		if known, err := accountPasswordKnown(app, userID); err != nil || !known {
+			return true, err
+		}
 	}
-	// dropped read: unread, the sign-in stays held, the narrower side
-	if known, err := accountPasswordKnown(app, userID); err != nil || !known {
-		return true
-	}
-	asked := organizationPolicy.PasswordTwoStep
-	if asked == nil {
-		return false
-	}
-	if on, err := accountHasTwoStepVerification(app, userID); err != nil || on {
-		return err != nil
-	}
-	held, err := asked(app, userID)
-	return held || err != nil
+	steps, err := organizationSignInRuleSteps(app, method, sessionID, userID)
+	return steps.held(), err
 }
 
 // accountLinkFirstStep is what a held sign-in may call: reading its own
 // account and the first run's steps, choosing its password, turning on 2-step
-// verification, its language, and signing out.
+// verification or confirming this sign-in with its code, its language, and
+// signing out.
 func accountLinkFirstStep(method, path string) bool {
 	route := strings.TrimPrefix(path, apiRoot)
 	switch method {
 	case http.MethodGet:
 		return strings.HasPrefix(route, "/account/") || route == "/first-run"
 	case http.MethodPost:
-		return route == "/account/password" || route == "/account/mfa/totp/enroll" || route == "/account/mfa/totp/confirm"
+		return route == "/account/password" || route == "/account/mfa/totp/enroll" || route == "/account/mfa/totp/confirm" ||
+			route == "/account/sessions/current/second-factor"
 	case http.MethodPut:
 		return route == "/account/language"
 	case http.MethodDelete:
@@ -83,13 +77,23 @@ func accountLinkFirstStep(method, path string) bool {
 
 const errorCodeAccountFirstStepsRequired = "LEAFEN_ACCOUNT_FIRST_STEPS_REQUIRED"
 
-// refuseHeldAccountLinkCall answers a held sign-in's call outside its first
-// steps (true), or lets it go on.
-func refuseHeldAccountLinkCall(event *core.RequestEvent, method string) (bool, error) {
-	if method != authSessionMethodAccountLink || accountLinkFirstStep(event.Request.Method, event.Request.URL.Path) ||
-		!accountLinkSessionHeld(event.App, method, event.Auth.Id) {
+// refuseHeldSignInCall answers a held sign-in's call outside its first steps
+// (true), or lets it go on.
+func refuseHeldSignInCall(event *core.RequestEvent, method, sessionID string) (bool, error) {
+	if !signInRuleMethod(method) || accountLinkFirstStep(event.Request.Method, event.Request.URL.Path) {
+		return false, nil
+	}
+	held, err := signInHeld(event.App, method, sessionID, event.Auth.Id)
+	if err != nil {
+		return true, apiErrorWithCause(
+			event, http.StatusServiceUnavailable, errorCodeAuthSessionUnavailable,
+			"Couldn't check the login state.", diagnosticOperation(event),
+			"session-first-steps", "SESSION_AUTHORITY_READ_FAILED", err,
+		)
+	}
+	if !held {
 		return false, nil
 	}
 	return true, apiError(event, http.StatusForbidden, errorCodeAccountFirstStepsRequired,
-		"This login opens nothing until the account's password is chosen and, where its organization asks, 2-step verification is on.")
+		"This login opens nothing until its first steps are done: the account's password chosen and, where its organization asks for a password and 2-step verification, 2-step verification on and this login confirmed with its code.")
 }

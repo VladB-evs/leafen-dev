@@ -10,7 +10,6 @@
   "connect": "Tiếp tục",
   "scanCode": "Quét mã QR",
   "scanUnavailable": "Không thể dùng camera ở đây. Thay vào đó, hãy dán liên kết mời hoặc địa chỉ.",
-  "invalidAddress": "Nhập liên kết mời hoặc địa chỉ Leafen",
   "notLeafen": "Không có Leafen nào phản hồi tại địa chỉ đó",
   "plainAddressRefused": "Ở đây Leafen chỉ kết nối với địa chỉ bảo mật (https://). Hãy nhập địa chỉ https của máy chủ, hoặc quét mã QR hay mở liên kết mời hiển thị trên màn hình của máy chủ.",
   "choiceHead": "Bạn muốn bắt đầu như thế nào?",

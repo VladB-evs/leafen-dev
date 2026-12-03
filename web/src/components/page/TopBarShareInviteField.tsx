@@ -2,7 +2,7 @@ import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createFocusManager } from "@react-aria/focus";
 import { useTranslation } from "react-i18next";
-import { ArrowUpLeftIcon, CheckIcon, GlobeIcon, PersonInviteIcon, XMarkIcon } from "@/icons/leafen";
+import { ArrowUpLeftIcon, CheckIcon, GlobeIcon, LinkIcon, PersonInviteIcon, XMarkIcon } from "@/icons/leafen";
 import { NativePickerOption, useNativeAutocomplete } from "@/lib/nativeAutocomplete";
 import type { PublicMutationPrincipalOption, PublicMutationRole } from "@/publicMutationWire.generated";
 import { TopBarSharePermissionPicker } from "./TopBarSharePermissionPicker";
@@ -54,7 +54,7 @@ export function InviteChip({ chip, disabled, onRemove }: { chip: SelectedPrincip
  * has it. Choosing only prepares the invite; the caller's submit shares. */
 export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, chips, onRemoveChip, candidates, onToggle, addressRows, invalidInvites,
   alreadyShared, alreadySharedRole, inviting, disabled, busy, visible, focusRequest, role, onRole, onSubmit, onOpen, hasMore, onMore, message, onMessage,
-  lockedReason }: {
+  lockedReason, onGuestLink }: {
   inputRef: RefObject<HTMLInputElement | null>; dialogRef: RefObject<HTMLDivElement | null>; query: string; onQuery(next: string): void;
   chips: SelectedPrincipal[]; onRemoveChip(chip: SelectedPrincipal): void;
   candidates: PublicMutationPrincipalOption[]; onToggle(option: PublicMutationPrincipalOption): void;
@@ -71,6 +71,12 @@ export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, ch
    * on the row's, after about 0.18 s) — dimmedRowTip's rule for a dimmed row.
    */
   lockedReason?: string;
+  /**
+   * Opens "고급"'s guest invite link, offered under words that find no one
+   * and are no address: someone with no address is invited by a link
+   * (Leafen's own; 2026-12-02 people looked two days for it in "고급").
+   */
+  onGuestLink?(): void;
 }) {
   const { t } = useTranslation(["topBar", "siteBuilder"]);
   const listRef = useRef<HTMLDivElement>(null), ready = useRef(false);
@@ -153,7 +159,10 @@ export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, ch
       {candidates.length ? <>
         <div className={addressRows ? `${access.sectionLabel} ${address.hint}` : access.sectionLabel}>
           {t(addressRows ? "topBar:inviteTypeEmail" : query.trim() ? "topBar:notSharedYet" : "topBar:suggested")}</div>
-        <div {...picker.listBoxProps} ref={listRef} aria-label={t("topBar:organizationPeople")}
+        {/* The list is named by the words over it, which say what it holds: a typed address's row, the people
+            found, or those suggested. Notion's menu here has no name (seen 2026-12-03 in two tabs). */}
+        <div {...picker.listBoxProps} ref={listRef}
+          aria-label={t(addressRows ? "topBar:inviteTypeEmail" : query.trim() ? "topBar:notSharedYet" : "topBar:suggested")}
           onPointerDownCapture={() => { pointerPick.current = true; }}>
           {candidates.map(option => <NativePickerOption key={keyOf(option)} state={picker.state} itemKey={keyOf(option)} element="div"
             className={addressRows ? address.row : access.candidate} data-share-principal-option={option.principalType}>
@@ -177,6 +186,13 @@ export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, ch
       </> : null}
       {hasMore ? <button type="button" className={styles.shareAccessLoadMore} disabled={busy} onClick={onMore}>
         {t("siteBuilder:navigationLoadMore")}</button> : null}
+      {onGuestLink && query.trim() && !query.includes("@") && (addressRows || !candidates.length) ? <>
+        <div className={access.sectionLabel}>{t("topBar:inviteNoAddress")}</div>
+        <button type="button" className={address.offer} data-share-guest-link-offer
+          disabled={disabled} onClick={onGuestLink}>
+          <LinkIcon size="regular" aria-hidden="true" /><span>{t("topBar:guestLinkNew")}</span>
+        </button>
+      </> : null}
     </div> : null}
     {askMessage ? <textarea className={access.inviteMessage} aria-label={t("topBar:inviteMessage")} placeholder={t("topBar:inviteMessage")}
       value={message} onChange={event => onMessage(event.currentTarget.value)} maxLength={2000} rows={2} disabled={disabled} data-share-invite-message /> : null}

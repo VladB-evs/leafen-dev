@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { request } from "@/apiTransport";
 import { serverUrl } from "@/lib/serverOrigin";
@@ -12,7 +12,7 @@ import { useCopyNotice } from "@/lib/copyNotice";
 import { useAccessRevision } from "@/lib/workspaceChangeCheck";
 import { unitsLeft } from "@/lib/serverClock";
 
-type NameInvitation = { id: string; name: string; token: string; expiresAt: number; createdAt: number };
+type NameInvitation = { id: string; name: string; token: string; expiresAt: number; createdAt: number; restricted?: boolean };
 
 const invitationsPath = (workspaceId: string) => `/workspaces/${encodeURIComponent(workspaceId)}/name-invitations`;
 const DAY = 24 * 60 * 60 * 1000;
@@ -21,12 +21,18 @@ const linkOf = (token: string) => serverUrl(`/#invitation=${encodeURIComponent(t
 /**
  * Inviting by name, for the workspace's owner (internal/app/workspace_name_invitations.go):
  * one link for one person, used once, for seven days, with no email; opening
- * it asks only a name, filled with this one. The waiting ones are listed with
+ * it asks only a name, filled with this one. The role it brings is the one the
+ * window has chosen (WorkspaceAddMembersRole), shown over the name where there
+ * is more than one; the waiting ones are listed with their role there and
  * their days left, to copy again or cancel.
  */
-export function WorkspaceNameInvitations({ session, workspaceId, memberNames = [], phone = false }: {
+export function WorkspaceNameInvitations({ session, workspaceId, memberNames = [], phone = false, restricted = false, role = null }: {
   session: Session;
   workspaceId: string;
+  /** The invitation brings a restricted member. */
+  restricted?: boolean;
+  /** The window's role choice, where it has more than one role to give; each waiting one then says its role. */
+  role?: ReactNode;
   /** The names of the people here, to say when the one typed is already one of them. */
   memberNames?: readonly string[];
   /** On a touch screen's "멤버 추가" screen: its rows and side room (WorkspaceNameInvitationsPhone.module.css). */
@@ -65,7 +71,7 @@ export function WorkspaceNameInvitations({ session, workspaceId, memberNames = [
     setBusy(true);
     setError("");
     const making = request<NameInvitation>(invitationsPath(workspaceId), {
-      method: "POST", body: JSON.stringify({ name: name.trim() }),
+      method: "POST", body: JSON.stringify({ name: name.trim(), restricted }),
     }, session);
     // Safari lets a click copy only what it starts copying during the click,
     // so the link still being made is handed to the clipboard as a promise.
@@ -104,6 +110,7 @@ export function WorkspaceNameInvitations({ session, workspaceId, memberNames = [
   return (
     <div className={css.nameInvite} role="region" aria-label={t("nameInviteTitle")} data-name-invitations>
       <p className={css.hint}>{t("nameInviteDescription")}</p>
+      {role}
       <form className={css.nameInviteForm} onSubmit={(event) => void invite(event)}>
         <div className={css.field}>
           <input value={name} placeholder={t("nameInvitePlaceholder")} aria-label={t("nameInvitePlaceholder")} autoComplete="off"
@@ -122,7 +129,7 @@ export function WorkspaceNameInvitations({ session, workspaceId, memberNames = [
               <PersonAvatar userId={invitation.id} name={invitation.name} size={24} />
               <span className={css.nameInviteWho}>
                 <span>{invitation.name}</span>
-                <span>{t("nameInviteDaysLeft", { count: days })}</span>
+                <span>{role ? `${t(invitation.restricted ? "memberRoleRestricted" : "memberRoleMember")} · ` : ""}{t("nameInviteDaysLeft", { count: days })}</span>
               </span>
               <button type="button" disabled={busy} onClick={() => void copy(invitation)}>{t("nameInviteCopy")}</button>
               <button type="button" disabled={busy} onClick={() => void cancel(invitation)}>{t("nameInviteCancel")}</button>

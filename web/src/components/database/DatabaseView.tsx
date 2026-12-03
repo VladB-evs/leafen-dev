@@ -13,6 +13,7 @@ import type {
 } from "@/contentGraph";
 import { DatabaseSprintRowContext } from "./databaseSprintContext";
 import { DatabaseViewTabs } from "./DatabaseViewTabs";
+import { DatabaseTitleToolsSlotContext } from "./DatabaseTitleTools";
 import { viewPanelId } from "./viewPanel";
 import { useViewSwitchGivesNoFocusBack } from "./useViewSwitchGivesNoFocusBack";
 import { useViewSwitchOpensAtStart } from "./useViewSwitchOpensAtStart";
@@ -130,15 +131,17 @@ export function DatabaseView({
   if (snapshot.placement === "loading") {
     return <>{title}<div className={styles.dbLoading} data-database-loading role="status" /></>;
   }
-  const titleRow = !wiki && viewToolsInTitleRow({ placement: snapshot.placement, viewCount: snapshot.views.length,
-    titleShown: Boolean(title) && !ownPage && snapshot.activeView.config.showDataSourceTitle !== false });
+  const titleShown = Boolean(title) && !ownPage && snapshot.activeView.config.showDataSourceTitle !== false;
+  const titleRow = !wiki && viewToolsInTitleRow({ placement: snapshot.placement, viewCount: snapshot.views.length, titleShown });
+  // Over several tabs the title's "⋯" stands right after it, as Notion's (seen 2026-12-02): its slot (DatabaseTitleToolsSlot).
+  const titleMenu = !wiki && !touch && !titleRow && titleShown && snapshot.placement === "inline";
   return (
     // The database's own pages and blocks are no wiki's.
     <WikiViewsContext.Provider value={null}>
     <DatabaseSprintRowContext.Provider value={sprintRow}>
     {titleRow || wiki ? null : title && touch && snapshot.placement === "inline" ? (
       <div className={styles.phoneTitleRow} data-phone-title-row>{title}<span ref={setTitleSlot} className={styles.phoneTitleSlot} /></div>
-    ) : title}
+    ) : titleMenu ? <DatabaseTitleToolsSlotContext.Provider value={setTitleSlot}>{title}</DatabaseTitleToolsSlotContext.Provider> : title}
     <section
       ref={rowDrop.ref}
       className={styles.db}
@@ -152,7 +155,7 @@ export function DatabaseView({
         {titleRow ? title : null}
         <DatabaseViewTabs snapshot={snapshot} operations={operations} panelId={panelId} onNewViewSettings={onNewViewSettings}
           onViewSettings={onViewSettings} onCopyViewLink={onCopyViewLink} titleRow={titleRow}
-          titleActionsSlot={touch && !titleRow ? titleSlot : null} wiki={wiki ?? undefined} />
+          titleActionsSlot={!titleRow && (touch || titleMenu) ? titleSlot : null} wiki={wiki ?? undefined} />
         {databaseToolbar}
       </div>
       <div className={styles.filterRow} data-filter-row>

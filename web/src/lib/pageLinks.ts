@@ -1,15 +1,18 @@
 import { pageIdFromPageHref as sharedPageIdFromPageHref } from "./pageReferencePath.mjs";
 import { blockIsPageItself, blockLinkTarget } from "./blockAddress";
 import { fullPageDatabasePage } from "./inlineDatabaseAddress";
-import { isActiveServerOrigin } from "./serverOrigin";
+import { isActiveServerOrigin, isLinkedServerOrigin } from "./serverOrigin";
 
 /**
  * Whether a web address's origin is this server's: the page's own, the
  * server's public address or an earlier one that forwards to it, so a link
- * copied on another of one's own devices names the same page.
+ * copied on another of one's own devices names the same page — or another
+ * a link names it by: a quick tunnel's it had before, which a link pasted
+ * then still names, or its computer's 127.0.0.1 (isLinkedServerOrigin).
  */
 function ownOrigin(origin: string) {
-  return (typeof window !== "undefined" && origin === window.location.origin) || isActiveServerOrigin(origin);
+  return (typeof window !== "undefined" && origin === window.location.origin) || isActiveServerOrigin(origin)
+    || isLinkedServerOrigin(origin);
 }
 
 /**
@@ -52,6 +55,24 @@ export function ownLinkInApp(href: string): URL | null {
   try {
     const address = new URL(leafenPagePath(href) ?? href, window.location.href);
     return ownOrigin(address.origin) ? new URL(`${address.pathname}${address.search}${address.hash}`, window.location.href) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Where a text link written as a page's whole address at one of this
+ * server's addresses (ownOrigin) opens: the page's path in the app, its query
+ * and anchor kept, at the address the server has now — a link pasted at a
+ * quick tunnel's address before a restart, or at the app's 127.0.0.1, led to
+ * an address that answered nothing (2026-12-02). Null for any other link,
+ * a path in the app among them; the link stays stored as written.
+ */
+export function ownPageLinkPath(href: string): string | null {
+  if (!/^https?:\/\//iu.test(href.trim()) || !pageIdFromPageHref(href)) return null;
+  try {
+    const address = new URL(href.trim());
+    return `${address.pathname}${address.search}${address.hash}`;
   } catch {
     return null;
   }

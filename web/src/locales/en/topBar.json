@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Add {{pageTitle}} to favorites",
   "canComment": "Can comment",
   "canEdit": "Can edit",
   "canView": "Can view",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Offline use turned off.",
   "openSidebar": "Open sidebar",
   "moreActions": "More actions for {{pageTitle}}",
-  "openComments_one": "Open {{count}} comment for {{pageTitle}}",
-  "openComments_other": "Open {{count}} comments for {{pageTitle}}",
-  "organizationPeople": "Organization people",
   "publish": "Publish",
-  "removeFavorite": "Remove {{pageTitle}} from favorites",
   "removeAccess": "Remove",
   "share": "Share",
   "shareDialog": "Share {{pageTitle}}",
-  "sharePage": "Share {{pageTitle}}",
   "member": "Member",
   "toast": {
     "couldntCopyLink": "Couldn’t copy link",
     "couldntUpdateFavorites": "Couldn’t update Favorites",
-    "removedFromAccessList": "Removed from access list",
     "sharedWith": "Shared with {{name}}",
     "inviteSentTo": "Invite sent to {{name}}",
     "sharedWithMore_one": "Shared with {{name}} and {{count}} other person",
@@ -117,6 +110,10 @@
     "view": "View site",
     "settings": "Site settings"
   },
+  "siteReach": {
+    "loopback": "Only the computer Leafen runs on opens this server, so no one else can see it yet.",
+    "home": "Only its own network opens this server, so no one outside it can see it yet."
+  },
   "webLinkBanner": {
     "text": "Shared on the web: whoever has the link can view this page.",
     "editorsTip": "Editor names may show to anyone who can view this page."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Owners of {{name}}",
   "anyoneOnWeb": "Anyone on the web with link",
   "generalAccessMenu": "Change general access",
+  "generalOffTeamspace": "{{name}} is an open teamspace, so everyone in the workspace opens this page. Its settings can change that.",
+  "generalOffPeople": "The People database’s rule lets every workspace member read this. It can’t be turned off here.",
+  "generalOffAbove": "A page above is open to everyone in the workspace, so it can’t be turned off here.",
+  "generalOffWorkspace": "Guests can’t share with everyone in the workspace.",
+  "generalOffWeb": "Sharing on the web is turned off in security settings.",
   "teamspaceMembers": "Members of {{name}}",
   "teamspacePeople_one": "Teamspace · {{count}} person",
   "teamspacePeople_other": "Teamspace · {{count}} people",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Teamspace settings and members...",
   "teamspaceJoin": "Join",
   "teamspaceRequest": "Request",
+  "teamspaceRequested": "Requested",
   "ownerAccessVia": "via <b>Owners of {{name}}</b>",
+  "ownerKeepsFullAccess": "You are the only one with full access to this page. Give someone else full access before you lower or remove your own.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Lower your own access to this page?",
+  "lowerOwnAccess": "Lower",
+  "removeOwnAccessTitle": "Remove your own access to this page?",
+  "removeOwnAccess": "Remove",
+  "everyoneAccessVia": "via <b>Everyone at {{name}}</b>",
+  "teamspaceAccessVia": "via <b>{{name}} teamspace</b>",
   "personAccess": "User access",
   "unlinkConfirmTitle": "Change access and stop following the parent page’s sharing?",
   "unlinkConfirmDetail": "This page will stop following its parent’s share settings and keep its own. An admin can still bring the parent’s settings back later.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Not shared with",
   "alreadyShared": "Already shared with",
   "inviteTypeEmail": "Keep typing an email to invite",
+  "inviteNoAddress": "Someone without an email",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” is not a valid email",
   "inviteInvalidEmails_one": "Not valid email addresses: “{{name}}” and {{count}} other",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Back",
-  "goForward": "Forward"
+  "goForward": "Forward",
+  "linkedClosed": {
+    "title": "Some linked pages won’t show",
+    "body": "{{names}} can’t open some of the pages or databases this page links to. The page is already shared. Allowing access lets everyone you just invited read the items below.",
+    "listHead": "You can give read access to",
+    "allow": "Give read access",
+    "ok": "OK",
+    "refused": "Some items couldn’t be opened to them."
+  },
+  "shareOffline": {
+    "title": "No connection to the server",
+    "body": "Sharing and publishing can change once you’re connected again."
+  }
 }

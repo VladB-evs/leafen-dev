@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Ana lodawa jikin shafi",
     "pageBodyUnavailable": "Ba a iya buɗe wannan shafin ba. Zai buɗe idan haɗin ya dawo.",
+    "pageBodyAddressGone": "Ba a iya buɗe wannan shafin ba: wannan adireshin ba ya ƙara isa Leafen. Shigar da sabon adireshin a yankin da ke sama don buɗe shi a can.",
     "pageBody": "Jikin shafi"
   },
   "colors": {

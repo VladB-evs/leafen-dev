@@ -1,5 +1,4 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { TFunction } from "i18next";
 import { api } from "@/api";
 import { authErrorCodes, type AuthMFAChallenge, type PasskeyCapability } from "@/authWire.generated";
 import { completeAuthenticationOnce } from "@/lib/authCompletionService";
@@ -10,8 +9,8 @@ import { appServerEntry } from "@/lib/appServerEntry";
 import { answerWaitMs } from "@/lib/serverAnswers";
 import { isServerUnreachable } from "@/lib/serverReach";
 import { settleEarlierOwner } from "@/lib/packagedClient";
-import { phoneBrowser } from "@/lib/openInApp";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
+import { leaveForSignInProvider } from "@/lib/reauthReturnPath";
 import { signupClosedNotice } from "@/lib/signupInvitation";
 import { tabSuggestedName } from "@/lib/suggestedNames";
 import { i18next, returnToDeviceLanguage } from "@/i18n";
@@ -38,7 +37,6 @@ type Set<T> = Dispatch<SetStateAction<T>>;
 
 /** What the sign-in page's start reads and sets of the page (AuthGate). */
 export type AuthGateStart = {
-  translate: TFunction;
   onReturn?: () => void;
   /** The address's invitation (useSignupInvitation.ts). */
   invitation: SignupInvitationState;
@@ -60,7 +58,8 @@ export type AuthGateStart = {
   setEmailRecoveryAvailable: Set<boolean>;
   setCompanySignIn: Set<boolean>;
   setSignupPolicy: Set<{ closed: boolean; contact: string; mail: boolean }>;
-  setDisplayName: Set<string>;
+  /** The name the setup or invitation step suggests, sent when the person types none (AuthGateScreen.tsx). */
+  setSuggestedName: Set<string>;
   setEmail: Set<string>;
   setSessionCapacityOffered: Set<boolean>;
   setSetupCode: Set<string>;
@@ -81,9 +80,9 @@ export type AuthGateStart = {
  */
 export function startAuthGate(gate: AuthGateStart): () => void {
   const {
-    translate, onReturn, invitation, capacityOfferOpened, startAgain, acceptSession, finishProviderAuthentication,
+    onReturn, invitation, capacityOfferOpened, startAgain, acceptSession, finishProviderAuthentication,
     setStep, setBusy, setError, setDeviceCode, setPassword, setPasswordConfirm, setResetLinkDead, setProviders,
-    setPasskeyCapability, setEmailRecoveryAvailable, setCompanySignIn, setSignupPolicy, setDisplayName, setEmail,
+    setPasskeyCapability, setEmailRecoveryAvailable, setCompanySignIn, setSignupPolicy, setSuggestedName, setEmail,
     setSessionCapacityOffered, setSetupCode, setSetupCodeNeeded,
   } = gate;
   const signupInvitation = invitation.token;
@@ -161,13 +160,12 @@ export function startAuthGate(gate: AuthGateStart): () => void {
       let deviceFailure: AuthText = "";
       // At the account's sign-in limit the step offers to end the oldest one.
       let deviceAtCapacity = false;
-      // A phone's browser asks first: this browser, or the app with the
-      // code.
-      let deviceChoice = false;
-      if (entry.pathname === "/device" && phoneBrowser()) {
-        setDeviceCode(entry.credential);
-        deviceChoice = true;
-      } else if (entry.pathname === "/device") {
+      // A QR's code signs in at once, a phone's browser too, as the window
+      // that shows the QR says; the app is offered on the page it opens,
+      // signing in there through this browser (OpenInAppBand) — 2026-12-02:
+      // a phone met the code's step to press "계속" on after "찍으면 바로
+      // 로그인됩니다".
+      if (entry.pathname === "/device") {
         const code = entry.credential;
         setDeviceCode(code);
         try {
@@ -194,12 +192,17 @@ export function startAuthGate(gate: AuthGateStart): () => void {
         if (live()) await acceptSession(session);
         return;
       }
-      if (entry.pathname === "/auth/saml") {
+      if (entry.pathname === "/auth/saml" && !entry.organization) {
+        // An address naming no organization has no sign-in to go to: the
+        // sign-in page the rest of the start opens says so, in its own words
+        // held as what to say (lib/authLine.ts), as a refused provider
+        // return does above.
+        setError(authWords("authGate:providerNotReady"));
+      } else if (entry.pathname === "/auth/saml") {
         errorContext = "auth.providerExchange";
-        if (!entry.organization) throw new Error(translate("authGate:providerNotReady"));
         // Sign-in comes back to the address it started at, which takes the
         // way back as a path (2026-10-20: a whole address was refused).
-        window.location.assign(api.authSAMLStartURL(entry.organization, "/auth/saml/callback"));
+        leaveForSignInProvider(api.authSAMLStartURL(entry.organization, "/auth/saml/callback"));
         return;
       }
       if (entry.pathname === "/reset-password") {
@@ -244,12 +247,12 @@ export function startAuthGate(gate: AuthGateStart): () => void {
       // address where it is an email invitation, as Notion's link does.
       if (!status?.setupAvailable && signupInvitation) {
         // An invitation asks only a name.
-        setDisplayName((current) => current || tabSuggestedName(i18next.language));
+        setSuggestedName((current) => current || tabSuggestedName(i18next.language));
         setStep("invitation");
         api.signupInvitation(signupInvitation).then((found) => {
           if (!live()) return;
           // An invitation by name starts with the name its inviter wrote.
-          if (found.name) setDisplayName(found.name);
+          if (found.name) setSuggestedName(found.name);
           invitation.setDetails({ inviterName: found.inviterName, workspaceName: found.workspaceName,
             pageTitle: found.pageTitle, message: found.message, asksToJoin: found.asksToJoin, pageId: found.pageId });
           if (!found.email) return;
@@ -258,11 +261,11 @@ export function startAuthGate(gate: AuthGateStart): () => void {
         }, (caught: unknown) => {
           // One used, withdrawn or old makes no account and leaves (useSignupInvitation.ts): its
           // person may have one. Another failure says what it was, the invitation kept to try again.
-          if (!live() || invitation.end(caught, { suggestedName: true })) return;
+          if (!live() || invitation.end(caught)) return;
           setStep("signin");
           setError(authErrorLine(caught, "auth.signUp"));
         });
-      } else if ((deviceFailure || deviceChoice || deviceAtCapacity) && !status?.setupAvailable) {
+      } else if ((deviceFailure || deviceAtCapacity) && !status?.setupAvailable) {
         setStep("device-code");
         setError(deviceFailure);
         capacityOfferOpened.current = deviceAtCapacity;
@@ -276,7 +279,7 @@ export function startAuthGate(gate: AuthGateStart): () => void {
         // the code comes from the setup link or is typed.
         // In the app's window, the person's name on the device and the
         // code its shell handed.
-        setDisplayName((current) => current || appServer.name || tabSuggestedName(i18next.language));
+        setSuggestedName((current) => current || appServer.name || tabSuggestedName(i18next.language));
         const linked = entry.pathname === "/setup" ? entry.credential : appServer.setupCode ?? "";
         setSetupCode(linked);
         setSetupCodeNeeded(status.setupAuthorizationRequired && !linked);

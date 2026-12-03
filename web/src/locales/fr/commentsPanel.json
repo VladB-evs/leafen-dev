@@ -78,7 +78,9 @@
   "edit": {
     "aria": "Modifier le commentaire",
     "cancel": "Annuler la modification du commentaire",
-    "save": "Modifier le commentaire"
+    "save": "Modifier le commentaire",
+    "discardConfirm": "Abandonner vos modifications de ce commentaire ?",
+    "discard": "Ignorer"
   },
   "delete": {
     "commentConfirm": "Supprimer ce commentaire ?"
@@ -95,10 +97,7 @@
     "underline": "Souligné : « {{text}} »",
     "strikethrough": "Barré : « {{text}} »",
     "code": "Code : « {{text}} »",
-    "format": "Format : « {{text}} »",
-    "accepted": "Accepté",
-    "rejected": "Refusée",
-    "withdrawn": "Retirée"
+    "format": "Format : « {{text}} »"
   },
   "errors": {
     "notAllowed": "Impossible d’apporter cette modification à la discussion.",
@@ -172,6 +171,7 @@
     "limit_other": "Un commentaire peut contenir jusqu’à {{count}} fichiers",
     "limitOk": "OK",
     "file": "Fichier",
+    "image": "Image",
     "delete": "Supprimer",
     "viewOriginal": "Voir l’original",
     "downloadItem": "Télécharger",
@@ -185,6 +185,7 @@
     "label": "Discussions en marge de la page",
     "open": "Ouvrir la discussion de {{author}}",
     "more": "Afficher plus",
+    "unfold": "Agrandir",
     "moreReplies_one": "Afficher {{count}} réponse",
     "moreReplies_many": "Afficher {{count}} réponses",
     "moreReplies_other": "Afficher {{count}} réponses"
@@ -196,7 +197,9 @@
   "draft": {
     "unfinished": "Terminer votre brouillon de commentaire ?",
     "unfinishedDetail": "Un nouveau commentaire remplace le brouillon que vous étiez en train d’écrire, qui est supprimé.",
-    "back": "Revenir au brouillon"
+    "back": "Revenir au brouillon",
+    "commentingEnded": "Vous ne pouvez plus commenter cette page.",
+    "copyWords": "Copier ce que vous avez écrit"
   },
   "property": {
     "title": "Commentaires sur {{name}}"

@@ -23,5 +23,5 @@
   "startInChat": "接著問我想怎麼開始：把 Notion 工作空間移轉到這裡——並在同一個問題中用這段話告訴我移轉會怎麼進行：「{{firstWords}}」——也要告訴我，如果我說「幫我從 Notion 移轉過來」，你同樣要在這個對話中建立 Notion 連接；或是從空白工作空間開始。如果我選擇移轉，請閱讀移轉指南（leafen_notion_migration_guide），呼叫 leafen_notion_migration_sources 並依照指示進行。",
   "notionMove": "也請告訴我，如果我在從 Notion 移轉的過程中想調整結構，只要跟你說一聲就好。",
   "connectedOnly": "然後用一句話告訴我你已連接，而且我可以在這段對話中使用 Leafen。不要問我想怎麼開始，也不要提議把任何東西移到這裡；幫我處理我請你做的事。",
-  "thisComputer": "用這台電腦上的 Leafen 程式把自己連上 Leafen：執行 {{command}}，然後照它的說明操作。程式的位置：Mac 應用程式是 {{mac}}，Windows 應用程式是它資料夾裡的 {{windows}}，Docker 是 {{docker}}，從原始碼執行則是 {{source}} 並加上 --dir=<資料資料夾>。"
+  "thisComputer": "在這台電腦上用 Leafen 的程式把你自己連接到 Leafen：執行 {{command}}，然後照它的指示操作。Mac 應用程式的程式是 {{mac}}；Windows 應用程式若來自 Microsoft Store，可在任何資料夾執行 {{windows}}，若是 zip 版本，則在其所在資料夾執行 .\\{{windows}}（在那裡不能用 {{windows}}.exe，因為終端機不會等待它）；Docker 用 {{docker}}；從原始碼執行則用 {{source}} 並加上 --dir=<其資料資料夾>。"
 }

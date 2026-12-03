@@ -227,7 +227,12 @@ func finishProductFileUpload(
 func normalizeProductFileUploadInput(input *fileUploadPrepareInput) error {
 	input.RequestID = strings.TrimSpace(input.RequestID)
 	input.WorkspaceID = strings.TrimSpace(input.WorkspaceID)
-	input.Name = strings.TrimSpace(input.Name)
+	// A file's name is read whatever bytes it comes in, and kept composed — a
+	// macOS name spells Hangul letter by letter; one that doesn't read is kept
+	// by a stand-in, never refused (file_sent_name.go).
+	if input.Name = strings.TrimSpace(input.Name); input.Name != "" {
+		input.Name, _ = settledFileName(input.Name, "", input.ContentType)
+	}
 	input.ContentType = strings.TrimSpace(input.ContentType)
 	input.PageID = strings.TrimSpace(input.PageID)
 	input.Purpose = strings.TrimSpace(input.Purpose)
@@ -421,6 +426,15 @@ func fileUploadError(event *core.RequestEvent, err error, stage string) error {
 	case errors.Is(err, errProductFileIntegrity):
 		status, code, message = http.StatusConflict,
 			errorCodeFileIntegrityFailed, "Couldn't verify the stored file's integrity."
+	case errors.Is(err, errFileUploadUnavailable):
+		message = "Couldn't continue the file upload: another request is storing it, or what it stored no longer matches it. " +
+			"Send the same file again in a moment."
+	default:
+		// Any other failure says why (file_upload_failure_words.go).
+		if answered, ok := fileUploadStorageFailure(event, err, stage); ok {
+			return answered
+		}
+		message = fileUploadFailureWords("Couldn't continue the file upload", stage)
 	}
 	return writeAPIError(
 		event, status, code, message, "file_upload", stage, code, err,

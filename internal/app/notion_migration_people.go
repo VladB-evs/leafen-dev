@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 
@@ -11,7 +12,8 @@ import (
 )
 
 // The scan lists the Notion people and integrations an import names: in
-// person values and mentions, and as who made and last changed a page or row.
+// person values and mentions, and as who made and last changed a page, row
+// or block.
 // The plan says what becomes of each: a person is mapped to a workspace
 // member, or
 // kept by their Notion name — the default for anyone the plan leaves out —
@@ -158,6 +160,74 @@ func notionMigrationPeopleTarget(person notionMigrationPlanPerson, emails map[st
 		}
 	}
 	return ""
+}
+
+// notionMigrationPeoplePair is a Notion person a migration's run maps, by
+// their Notion ID as canonicalNotionID writes it, and what to; Index is their
+// place among the plan's people, after them for one the plan doesn't name.
+type notionMigrationPeoplePair struct {
+	Index    int
+	NotionID string
+	Target   string
+}
+
+// notionMigrationPeoplePairs is the one rule for what a migration's run maps
+// its Notion people to: what a mapping made of a person since the plan last
+// said something new of them (rememberedNotionPeoplePairs) — the latest word
+// on them — else the plan's choice (notionMigrationPeopleTarget). A person the
+// plan keeps by their Notion name and no mapping names isn't mapped.
+func notionMigrationPeoplePairs(people []notionMigrationPlanPerson, emails, remembered map[string]string) []notionMigrationPeoplePair {
+	pairs := make([]notionMigrationPeoplePair, 0, len(people)+len(remembered))
+	named := make(map[string]bool, len(people))
+	for index, person := range people {
+		id := canonicalNotionID(person.NotionUserID)
+		named[id] = true
+		target := remembered[id]
+		if target == "" {
+			target = notionMigrationPeopleTarget(person, emails)
+		}
+		if target != "" {
+			pairs = append(pairs, notionMigrationPeoplePair{Index: index, NotionID: id, Target: target})
+		}
+	}
+	others := make([]string, 0, len(remembered))
+	for id := range remembered {
+		if !named[id] {
+			others = append(others, id)
+		}
+	}
+	slices.Sort(others)
+	for offset, id := range others {
+		pairs = append(pairs, notionMigrationPeoplePair{Index: len(people) + offset, NotionID: id, Target: remembered[id]})
+	}
+	return pairs
+}
+
+// notionMigrationPlanPeopleChanged is the Notion people a plan saved over
+// another says something new of: another choice, or another member.
+func notionMigrationPlanPeopleChanged(before, after []notionMigrationPlanPerson) []string {
+	said := func(people []notionMigrationPlanPerson) map[string]string {
+		choices := make(map[string]string, len(people))
+		for _, person := range people {
+			choices[canonicalNotionID(person.NotionUserID)] = notionMigrationPersonChoice(person) + "\x00" + strings.TrimSpace(person.MemberID)
+		}
+		return choices
+	}
+	old, now := said(before), said(after)
+	keep := notionMigrationChoiceKeep + "\x00"
+	changed := []string{}
+	for id, choice := range now {
+		if was, listed := old[id]; (listed && was != choice) || (!listed && choice != keep) {
+			changed = append(changed, id)
+		}
+	}
+	for id, was := range old {
+		if _, listed := now[id]; !listed && was != keep {
+			changed = append(changed, id)
+		}
+	}
+	slices.Sort(changed)
+	return changed
 }
 
 // notionMigrationInviteEmails is the scanned e-mail of each person the plan

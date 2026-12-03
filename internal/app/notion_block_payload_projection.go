@@ -172,15 +172,18 @@ func notionBlockColor(content map[string]any) string {
 	return "default"
 }
 
+// notionBlockColors are the colors a block takes, as Notion names them.
+var notionBlockColors = map[string]struct{}{
+	"default": {}, "gray": {}, "brown": {}, "orange": {}, "yellow": {},
+	"green": {}, "blue": {}, "purple": {}, "pink": {}, "red": {},
+	"default_background": {},
+	"gray_background":    {}, "brown_background": {}, "orange_background": {},
+	"yellow_background": {}, "green_background": {}, "blue_background": {},
+	"purple_background": {}, "pink_background": {}, "red_background": {},
+}
+
 func validNotionBlockColor(color string) bool {
-	_, valid := map[string]struct{}{
-		"default": {}, "gray": {}, "brown": {}, "orange": {}, "yellow": {},
-		"green": {}, "blue": {}, "purple": {}, "pink": {}, "red": {},
-		"default_background": {},
-		"gray_background":    {}, "brown_background": {}, "orange_background": {},
-		"yellow_background": {}, "green_background": {}, "blue_background": {},
-		"purple_background": {}, "pink_background": {}, "red_background": {},
-	}[color]
+	_, valid := notionBlockColors[color]
 	return valid
 }
 

@@ -240,6 +240,11 @@ func notionMentionRequestGraphSpan(mention notionMentionRequest) (graphTextSpan,
 		}
 		// Its ID in either case names the person (notionKeptUUID).
 		publicID := strings.TrimSpace(mention.User.ID)
+		// Someone a move kept, by the ID a read gives them; whether the
+		// page holds them the mention's check finds (notion_block_person_mention.go).
+		if validImportedPeopleSourceID(publicID) {
+			return graphTextSpan{Text: "@" + publicID, Mention: "person", UserID: publicID}, nil
+		}
 		normalized, isUUID := normalizeNotionUUIDRequest(publicID)
 		resolvable := publicID
 		if isUUID {

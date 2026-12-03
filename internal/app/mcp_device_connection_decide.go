@@ -14,17 +14,20 @@ import (
 // are asked, and their answer kept with its record in the audit.
 
 // mcpDevicePlan is what the person allows: an agent connection as whom, in
-// all their workspaces (connection_person_rights.go), as they are when asked.
+// all their workspaces (connection_person_rights.go), as they are when asked,
+// with the key's life they chose on Leafen's screen ("" for the default;
+// one asked in the conversation takes the default).
 type mcpDevicePlan struct {
 	OwnerID      string
 	WorkspaceIDs []string
+	Lifetime     string
 }
 
 // checkMCPDevicePlan refuses now, where the person hears it, what the
 // connection's making would refuse.
 func checkMCPDevicePlan(app core.App, request mcpDeviceConnection, plan mcpDevicePlan) error {
 	now := time.Now().UnixMilli()
-	expiresAt, err := mcpTokenExpiry(app, plan.WorkspaceIDs, now, "")
+	expiresAt, err := mcpTokenExpiry(app, plan.WorkspaceIDs, now, plan.Lifetime)
 	if err != nil {
 		return err
 	}
@@ -56,10 +59,11 @@ func decideMCPDeviceConnection(app core.App, request mcpDeviceConnection, yes bo
 	}
 	result, err := app.DB().NewQuery(`UPDATE {{leafen_mcp_device_connections}} SET [[status]] = {:status}, [[owner_id]] = {:owner},
 		[[workspace_ids]] = {:workspaces}, [[scope]] = {:scope}, [[decided_by_connection]] = {:by}, [[decided_in]] = {:in},
-		[[decided_at]] = {:now}, [[expires_at]] = {:until}
+		[[decided_at]] = {:now}, [[expires_at]] = {:until}, [[key_days]] = {:days}
 		WHERE [[id]] = {:id} AND [[status]] = 'pending' AND [[expires_at]] > {:now}`).Bind(dbx.Params{
 		"id": request.ID, "status": status, "owner": plan.OwnerID, "workspaces": string(workspaces), "scope": scope,
-		"by": byConnection, "in": in, "now": now, "until": now + mcpDeviceConnectionLifetime.Milliseconds(),
+		"days": mcpTokenLifetimeDays[plan.Lifetime],
+		"by":   byConnection, "in": in, "now": now, "until": now + mcpDeviceConnectionLifetime.Milliseconds(),
 	}).Execute()
 	if err != nil {
 		return err

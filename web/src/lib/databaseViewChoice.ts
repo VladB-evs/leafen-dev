@@ -84,6 +84,28 @@ export function readDatabaseViewChoice(userId: string | undefined, blockId: stri
   return stored ?? null;
 }
 
+/**
+ * A database's address (`href`) at the view this person last chose on its
+ * block here (readDatabaseViewChoice), in place of the one it names; as it is
+ * where they chose none. Notion's links to a database name the view their
+ * reader last opened on it in that browser: a path's piece, a database item's
+ * share band, a sidebar row, a link to it and the parent key name or open it,
+ * and a mention opens there (seen twice 2026-12-03 in Chrome, two tabs at
+ * different times: once its second view was opened each went to that one,
+ * and to the first again once that was opened; another tab of the same
+ * browser the same; another person, and the same person on a phone, its
+ * first until they opened another there; also 2026-11-30, a database of two
+ * sources: its piece going to the view last chosen on it, of either source).
+ */
+export function chosenViewHref(href: string, blockId: string, userId: string | undefined) {
+  const viewId = readDatabaseViewChoice(userId, blockId);
+  if (!viewId) return href;
+  const [path, query = ""] = href.split("?");
+  const search = new URLSearchParams(query);
+  search.set("v", viewId);
+  return `${path}?${search}`;
+}
+
 /** Keeps the view this person chose on a database block, and tells the views showing it. */
 export function writeDatabaseViewChoice(userId: string | undefined, blockId: string, viewId: string) {
   // Kept for this visit whatever the browser keeps, and on the browser for the person.

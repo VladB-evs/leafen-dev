@@ -22,8 +22,11 @@
     "ungroup": "Csoportosítás feloldása",
     "closeGroup": "Csoport bezárása",
     "changeIcon": "Ikon módosítása",
+    "changeColor": "Szín módosítása",
     "name": "Csoport neve",
     "namePlaceholder": "Nevezd el a csoportot",
+    "tabs": "Lapok",
+    "tabsInGroup": "Csoport lapjai",
     "colors": {
       "default": "Alapértelmezett",
       "gray": "Szürke",

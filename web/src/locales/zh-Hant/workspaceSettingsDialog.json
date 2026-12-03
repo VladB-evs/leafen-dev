@@ -94,6 +94,22 @@
   "auditInstanceUserSessionRevoke": "使用者已從一台裝置登出",
   "auditLoginAttempt": "登入嘗試",
   "auditSettingsUpdate": "設定變更",
+  "auditSwitcherListsUpdate": "其他伺服器的帳號清單開啟或關閉",
+  "auditStandbyTakeover": "備用伺服器已接手成為主要伺服器",
+  "auditAdministratorAgentConnection": "代理程式已以管理員權限連接",
+  "auditAdministratorChange": "伺服器變更",
+  "auditChangeOutsideAccess": "外部存取變更",
+  "auditChangeApps": "應用程式政策或應用程式變更",
+  "auditChangeReplication": "連續複寫變更",
+  "auditChangeStandbyCode": "已建立備用伺服器連接代碼",
+  "auditChangeStandbyPaired": "已新增備用伺服器",
+  "auditChangeStandbyUnpaired": "已移除備用伺服器",
+  "auditChangeStandbyAuto": "自動接手設定變更",
+  "auditChangeStandbyTakeoverByHand": "已手動將備用伺服器設為主要伺服器",
+  "auditChangeBackupRun": "手動執行備份",
+  "auditChangeBackupProtection": "備份保護變更",
+  "auditChangeRestore": "已從備份還原",
+  "auditChangeWorkspaceContent": "管理員已變更工作空間內容",
   "auditSignupPolicyRef": "註冊政策 {{policy}}",
   "changePassphrase": "變更密碼短語",
   "changePasswordButton": "變更密碼",
@@ -166,6 +182,7 @@
   "errLoadAuditLog": "無法載入稽核記錄",
   "errLoadMembers": "無法載入成員",
   "errLoadOrganization": "無法載入組織",
+  "errChangeOrganization": "無法變更組織設定",
   "errLoadStorageReport": "無法載入儲存空間報告",
   "errLoadWorkspaces": "無法載入工作空間",
   "errRevokeMcpConnection": "無法撤銷 MCP 連接",
@@ -213,7 +230,7 @@
   "manageRecoveryTitle": "管理復原代碼",
   "manualKeyLabel": "手動輸入金鑰",
   "manualTokenCreated": "金鑰已建立。你可以在開發人員工具 → MCP 權杖中再次查看。",
-  "manualTokensDesc": "手動建立的鍵，每個都是 MCP 權杖：供沒有 OAuth 的程式使用，或將代理程式限制在單一工作空間及其頁面所選的工具和頁面。",
+  "manualTokensDesc": "手動建立的金鑰，每個都是一個 MCP 權杖：供沒有 OAuth 的程式使用，或把代理程式限定在單一工作空間及其頁面上選定的工具和頁面。你建立的金鑰會列在上方的「已連接的代理程式」中；在其「…」選單中選取「開啟其頁面」即可前往。",
   "manualTokensTitle": "你建立的金鑰",
   "mcpServerUrlDesc": "將此地址新增至 ChatGPT、Claude、Cursor 等 MCP 用戶端。會自行開啟標準登入 (OAuth) 的用戶端，會在瀏覽器中要求登入 Leafen 並徵求你的同意。",
   "mcpServerUrlTitle": "MCP 伺服器網址",
@@ -292,6 +309,11 @@
   "orgSecurityAdminRequired": "只有組織擁有者或 IT 管理員可以變更這些設定。",
   "orgUsageTitle": "組織使用量",
   "organizationAdminTitle": "組織管理員",
+  "organizationNameField": "組織名稱",
+  "organizationNameHint": "組織成員、應用程式和稽核記錄所讀取的名稱。最初採用組織擁有者的名稱。",
+  "organizationNameOwnerOnly": "只有組織擁有者可以變更組織名稱。",
+  "organizationNameLeave": "要儲存你輸入的組織名稱嗎？",
+  "organizationYourRole": "你的角色",
   "organizationFallback": "組織",
   "ownerTransferFailed": "無法轉移工作空間擁有者",
   "passphraseChangedNotice": "本機鎖定密碼短語已變更",
@@ -349,6 +371,9 @@
   "searchPeoplePlaceholder": "輸入以搜尋…",
   "searchWorkspacesPlaceholder": "搜尋工作空間",
   "serverAuditTitle": "伺服器稽核記錄",
+  "serverAuditOrganizationPointer": "工作空間成員與擁有權的變更記錄在組織的稽核記錄中",
+  "serverAuditOrganizationReaders": "組織擁有者與其合規管理員可以查看，各工作空間擁有者則可在其中查看該工作空間的記錄。",
+  "serverAuditOrganizationOpen": "打開組織稽核記錄",
   "serverWorkspacesTitle": "伺服器工作空間",
   "serverWorkspacesSubtitle": "此伺服器上的所有工作空間。",
   "setupInProgress": "設定進行中",
@@ -443,7 +468,7 @@
   "enterpriseContentMode": "敏感詞彙檢查",
   "enterpriseBlock": "相符時封鎖儲存",
   "enterpriseSensitiveTerms": "敏感詞彙",
-  "enterpriseSensitiveTermsHelp": "每行一個",
+  "enterpriseSensitiveTermsHelp": "每行一個。每項會按原樣尋找（不分大小寫），不會解讀正規表達式之類的模式。",
   "enterprise_blockPublicSharing": "封鎖公開網路分享",
   "enterprise_blockExternalSharing": "封鎖外部分享",
   "enterprise_blockFileDownloads": "封鎖檔案下載",
@@ -464,6 +489,8 @@
   "enterpriseCustodianIds": "保管人（選填）",
   "enterpriseExportDiscovery": "建立佐證資料匯出",
   "enterpriseDiscoveryExported_other": "已匯出 {{count}} 個探索項目",
+  "enterpriseDiscoveryVersions": "每個頁面在版本紀錄中的較早內容也會一併納入，並附上時間與人員。",
+  "enterpriseDiscoveryEmpty": "沒有符合搜尋條件的項目，因此未儲存任何檔案。",
   "enterpriseLegalTitle": "依法保留措施",
   "enterpriseHoldStatusReleased": "已釋出",
   "enterpriseHoldScopeOtherWorkspace": "一個工作空間",
@@ -478,6 +505,7 @@
   "enterprisePages": "已選取的頁面",
   "enterpriseScopeSearch": "依名稱搜尋",
   "enterpriseScopeNone": "沒有結果",
+  "enterpriseScopePagesElsewhere": "此組織的頁面會在其任一工作空間開啟時顯示於此。",
   "enterpriseScopePeopleLoadFailed": "無法載入人員",
   "enterpriseScopeRemove": "移除 {{name}}",
   "enterpriseCreateHold": "建立法務保存措施",
@@ -572,9 +600,12 @@
     "outHelp": "在接收的伺服器上建立新工作空間，並選擇「從其他伺服器移動」作為開始方式以取得代碼，再將代碼貼到此處。該伺服器必須是此版本或更新的版本。",
     "codeLabel": "其他伺服器的代碼",
     "check": "檢查代碼",
-    "pairsHelp": "請為這裡的每個人配對 {{address}} 上的帳號。配對後，他們撰寫的內容和留言會轉移到該帳號。未配對的人會保留為名稱，之後可在「設定」→「人員」→「匯入的人員」中配對。",
+    "pairsHelp": "在此為每個人配對 {{address}} 上的帳號。他們撰寫的內容、留言和私人頁面會一併轉移到該帳號。未配對的人只會保留名稱，之後可在「設定」→「人員」→「匯入的人員」中配對。",
     "notPaired": "未配對",
-    "stays": "移動開始後，任何人都無法在此變更此工作空間。只有其他人可閱讀的頁面會留在這裡。",
+    "stays": "從開始移動起，任何人都無法在此變更此工作空間。",
+    "goPages_other": "{{pages}} 個你無法開啟的私人頁面會移至其擁有者在新伺服器上的帳號：{{people}}。",
+    "staysPages_other": "{{pages}} 個未配對人員的私人頁面會留在這裡，他們仍可在此開啟：{{people}}。",
+    "staysPerson": "{{name}}（{{count}}）",
     "start": "移動工作空間",
     "cancel": "取消",
     "failed": "移動已停止，此工作空間已恢復接受變更。如要再試一次，請再次貼上相同的代碼。若代碼未被接受，請在另一台伺服器上建立新的代碼。",
@@ -585,7 +616,7 @@
       "bring-in": "{{address}} 正在匯入…"
     },
     "moved": "此工作空間已移至 {{address}}，不再於此接受變更。",
-    "pagesLeft": "只有其他人可閱讀的頁面未移動，仍留在這裡。",
+    "pagesLeft": "未配對人員的私人頁面未被移動，仍留在這裡。",
     "notCarried": "已與當地帳號配對的人員會保留其成員身分和頁面分享。其他人員會列在那裡供邀請，公開連結和網站則會以關閉狀態移入，可在新網址重新開啟。",
     "movedPeopleTitle_other": "{{count}} 位人員未與此處的帳號配對",
     "movedPeopleHelp": "他們曾在舊伺服器上於此工作空間協作。邀請他們再次一起工作，然後重新分享曾分享給他們的頁面。",
@@ -714,7 +745,7 @@
   "connectionsEmpty": "尚無連接",
   "connectionAddedBy": "{{name}} 於 {{date}} 新增",
   "connectionUnknownPerson": "未知",
-  "connectionAllPages": "所有頁面",
+  "connectionNoPages": "無頁面存取權限",
   "connectionSomePages_other": "{{count}} 頁",
   "connectionInstalled": "已安裝",
   "connectionDisconnect": "解除連接",
@@ -1029,8 +1060,8 @@
   "passkeyNear": "你可以再新增一個通行金鑰（最多 {{limit}} 個）。",
   "passkeyUnavailable": "通行金鑰僅能在 https 網址上使用。",
   "passkeyUnavailableNoAddress": "此伺服器目前還沒有自己的地址，因此無法保存通行金鑰。等到有固定地址後即可使用。",
-  "passkeyUnavailableTemporaryAddress": "這個地址會在每次重新啟動 Leafen 時改變，因此無法保存通行金鑰。等到伺服器有固定地址後即可使用。",
-  "passkeyUnavailableIPAddress": "此伺服器的地址是像 127.0.0.1 這樣的數字，無法保存通行金鑰。在有名稱的地址（localhost 或 https 地址）即可使用。",
+  "passkeyUnavailableTemporaryAddress": "此伺服器的公開地址是每次 Leafen 重新啟動就會變更的臨時地址，因此無法保存通行金鑰。待伺服器有了固定地址後即可使用。",
+  "passkeyUnavailableIPAddress": "此伺服器的公開地址是像 127.0.0.1 這樣的數字，因此無法保存通行金鑰。待其公開地址為具名地址（localhost 或 https 地址）後即可使用。",
   "passkeySSO": "你的組織要求使用 SSO。請以 SSO 登入。",
   "passkeyDeviceUnsupported": "請在支援通行金鑰的瀏覽器中開啟伺服器的安全公開網址。",
   "continueWithPasskey": "使用通行金鑰繼續",
@@ -1080,6 +1111,12 @@
   "sharingSecuritySaveFailed": "無法儲存分享安全性設定",
   "auditConnectionRequest": "透過 {{connection}} 變更",
   "auditKeyRequest": "透過金鑰變更",
+  "auditThrough": "{{person}}（透過{{connection}}）",
+  "auditFormAudience": {
+    "none": "關閉",
+    "workspace": "具有連結的工作空間成員",
+    "web": "任何擁有此連結的人"
+  },
   "auditCallTarget": {
     "page": "頁面",
     "block": "區塊",
@@ -1372,6 +1409,7 @@
   "cancelInvitation": "取消邀請",
   "invitationCancelFailed": "無法取消邀請",
   "auditUnknownPerson": "未知人員",
+  "auditShareEveryone": "{{workspace}}中的所有人",
   "auditRoles": {
     "view": "可以查看",
     "comment": "可以評論",
@@ -1405,6 +1443,7 @@
       "saml_signin": "公司帳號",
       "passkey_signin": "通行金鑰",
       "device_code": "登入碼",
+      "agent_sign_in": "由代理程式核准",
       "invitation_join": "透過邀請加入",
       "setup": "伺服器設定",
       "other": "其他方式"
@@ -1419,7 +1458,8 @@
     },
     "reason": "原因：{{reason}}",
     "masked": "無法打開的項目",
-    "by": "由 {{name}}"
+    "by": "由 {{name}}",
+    "administratorCodeAsked": "伺服器網路上的登入頁面要求管理員的一次性驗證碼"
   },
   "signInHistory": {
     "title": "登入紀錄",
@@ -1439,6 +1479,7 @@
   "auditExportFailedRange": "匯出範圍無效。請檢查日期和篩選條件，然後重新匯出。",
   "auditExportNotSaved": "無法將稽核記錄檔案儲存到這部裝置。請重新匯出。",
   "auditLoadFailed": "無法載入稽核記錄",
+  "auditWorkspaceScope": "僅限此工作空間的記錄。組織稽核記錄的其餘部分由組織擁有者與其合規管理員查看。",
   "auditLoading": "載入中…",
   "auditMore": "更多",
   "auditScopedView": "對團隊協作區或頁面擁有完整存取權限的人員，可能會在某人的歷史紀錄中，看到該人員在該處做了什麼。",
@@ -1487,7 +1528,8 @@
       "member_role": "成員角色已更新",
       "owner_transfer": "擁有權已轉移",
       "admin_role_add": "已指派管理員角色",
-      "admin_role_remove": "已移除管理員角色"
+      "admin_role_remove": "已移除管理員角色",
+      "rename": "已重新命名組織"
     },
     "organization": {
       "guest_mfa": {
@@ -1593,7 +1635,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "工作空間擁有權已轉移"
+      "transfer": "工作空間擁有權已轉移",
+      "add": "工作空間擁有者已新增",
+      "remove": "工作空間擁有者已改為成員"
     },
     "workspace_guest": {
       "remove": "訪客已移除"
@@ -1773,7 +1817,11 @@
         "record": "已記錄代理程式對話的工作"
       },
       "command": "代理程式已執行命令",
-      "approval": "已回覆代理程式核准"
+      "approval": "已回覆代理程式核准",
+      "connection": {
+        "request_allowed": "已允許代理程式連接",
+        "request_declined": "已拒絕代理程式連接"
+      }
     },
     "database": {
       "page_rule": {
@@ -1783,6 +1831,9 @@
       },
       "property": {
         "access_changed": "已變更屬性存取權限"
+      },
+      "form": {
+        "audience_changed": "已變更表單存取權限"
       }
     },
     "agent_policy": {
@@ -1870,8 +1921,10 @@
   "nameInviteDaysLeft_other": "剩 {{count}} 天",
   "nameInviteFailed": "無法處理以名稱發出的邀請",
   "signInPolicyTitle": "登入",
-  "signInPolicyDescription": "成員會以已註冊的裝置登入，並透過 QR 碼或代碼新增裝置。如果你改為要求密碼和兩步驟驗證，以代碼新增的裝置會遭到登出；擁有者和訪客不受影響。如果只想使用單一登入，請在 SAML SSO 底下要求。",
+  "signInPolicyDescription": "成員會用自己註冊的裝置登入，並可透過 QR 碼或代碼新增更多裝置。如果你改為要求密碼和雙重認證，沒有人會被登出：以代碼新增裝置的成員，或未設定雙重認證的成員，會先設定好缺少的部分再繼續使用。擁有者和訪客不受影響。若只想採用單一登入，請在 SAML SSO 中加以要求。",
   "signInPolicyPasswordTwoStep": "要求密碼和雙重驗證",
+  "signInPolicyMembersAhead_other": "開啟後，{{count}} 位成員下次使用 Leafen 時會設定密碼或雙重認證。",
+  "signInPolicyMembersToSetUp_other": "{{count}} 位成員下次使用 Leafen 時仍須設定密碼或雙重認證。",
   "signInPolicyFailed": "無法處理登入設定",
   "agents": {
     "meta": "將 Claude Code、Codex 等 AI 代理程式連接到 Leafen，讓它們可以讀取你在這裡的工作內容，並儲存重要事項。",
@@ -1913,7 +1966,7 @@
       "placeCountry": "{{address}}（{{country}}）",
       "placeHidden": "{{address}}（位於 Docker 網路之外；實際位址已隱藏）",
       "placeUnknown": "未知的位址",
-      "effect": "它會以你的身分運作，在你的所有工作空間中，可以執行你在 Leafen 裡能做的所有事。在你於 Leafen 的「{{screen}}」中中斷連接之前，它會一直保持連接。",
+      "effect": "它會以你的身分運作，並可在你所有的工作空間中，做你在 Leafen 能做的所有事。它會保持連接直到 {{date}}，除非你先在 Leafen 的「{{screen}}」中解除連接。",
       "own": "只有在你自己於另一台電腦上開始這個連接時，才允許。"
     },
     "connectorHint": "在 Claude（自訂 → 連接器 → 新增 → 新增自訂連接器）或 ChatGPT（外掛程式 → + → 新增自訂 MCP 伺服器）中，以這個位址新增連接器，然後在系統要求時登入 Leafen。",
@@ -1927,7 +1980,7 @@
     "copyText": "複製文字",
     "pasteHint": "複製文字並貼到 Claude Code 或 Codex 等代理程式，它會自行連接。",
     "keyLine": "代理程式取得的金鑰：我自己的權限 · 直到 {{date}}（聊天應用程式連接器會在使用期間自行續約）",
-    "narrowLineGuest": "你在這裡是訪客，因此你的代理程式只能觸及分享給你的頁面，並在其中執行你有權限做的事。如要中斷連接，請要求代理程式自行中斷。",
+    "narrowLineGuest": "由於你是這裡的訪客，你的代理程式只能觸及與你共享的頁面，並在那些頁面上做你權限內可做的事。設定 → 功能 → 代理程式會把它列在「已連接的代理程式」底下，你可以在那裡解除連接。",
     "narrowLine": "代理程式預設可以觸及你能觸及的一切。若要縮小範圍，請改為建立 MCP 權杖（設定 → 功能 → 代理程式 → MCP 位址與金鑰 → 建立金鑰）：只能觸及一個工作空間，以及你在其頁面上選擇的頁面和工具。",
     "workspacesLegend": "要連接的工作空間",
     "defaultWorkspaceLine": "預設工作空間：代理程式未指定工作空間時所使用的工作空間",
@@ -1968,7 +2021,9 @@
     "capacityNear_other": "在所有工作空間中，你已使用 {{count}} 個代理程式連接中的 {{active}} 個。還可再連接 {{left}} 個，請解除不再使用的連接。",
     "capacityFull_other": "你已達到代理程式連接上限（所有工作空間合計 {{count}} 個連接）。如要連接新的代理程式，請先解除不再使用的連接。",
     "move": "要移到新伺服器時：先備份，在新伺服器上還原，然後在這裡重新連接你的代理程式。",
-    "advanced": "MCP 地址與金鑰"
+    "advanced": "MCP 地址與金鑰",
+    "openPage": "打開其頁面",
+    "openPageNewKey": "重新命名金鑰、選擇它使用的工具和可觸及的頁面，之後還能再查看金鑰。"
   },
   "accountSubtitle": "管理你的個人檔案、登入資訊和裝置",
   "generalSubtitle": "管理工作空間名稱、網域等",
@@ -2045,6 +2100,7 @@
   "addDeviceExpires_other": "僅可使用一次，有效期限還有 {{count}} 分鐘。到期前會自動顯示新代碼。按下「完成」即可結束此代碼。",
   "addDeviceQRAlt": "用於在其他裝置登入的 QR 碼",
   "addDeviceRetrying": "無法產生代碼。伺服器回應後，代碼會自動顯示在這裡。",
+  "addDeviceAddressGone": "這個地址已無法連上 Leafen，因此無法在這裡產生代碼。請在最上方的橫幅輸入管理員提供給你的新地址：這部裝置會保持登入並在那裡繼續使用，代碼也會在那裡產生。",
   "addDeviceJoined": "新裝置已登入。在此裝置登出不會讓新裝置登出。如要讓新裝置登出，請在設定 → 帳號 → 裝置中，選擇該裝置旁邊的「登出」。",
   "openInBrowser": "在瀏覽器中開啟",
   "openInBrowserDesc": "在這台電腦的瀏覽器中開啟這台電腦的 Leafen，並以新裝置的身分登入此帳號。",
@@ -2236,11 +2292,9 @@
   "guestLeaveDetail": "此工作空間與你共用的所有頁面將不再與你共用。",
   "memberLeaveManaged": "你的組織管理此工作空間的成員。請要求管理員將你移除。",
   "memberLeaveAction": "移除",
-  "memberOwnerStays": "每個工作空間只有一位擁有者，因此你目前無法卸任或離開。",
-  "memberOwnerStaysDetail": "請先將另一位成員設為擁有者，你就會成為成員。",
+  "memberOwnerStays": "你是此工作空間唯一的擁有者，因此目前無法卸任或離開。",
+  "memberOwnerStaysDetail": "請先將另一位成員設為擁有者，之後你才能成為成員或離開。",
   "memberOwnerStaysOk": "好的",
-  "memberOwnerConfirm": "要將 {{name}} 設為工作空間擁有者嗎？",
-  "memberOwnerConfirmDetail": "每個工作空間只有一位擁有者，因此你將成為成員。",
   "memberRemoveConfirm": "要將成員 {{name}} 從此工作空間中移除嗎？",
   "memberRemoveConfirmDetail": "對方將失去此工作空間頁面的存取權限。直接與對方分享的頁面仍會保持分享，對方會以訪客身分保留。",
   "tokenRevokeConfirm": "要撤銷權杖 {{name}} 嗎？",
@@ -2413,6 +2467,7 @@
       "revokeNow": "立即撤銷",
       "revokeNowNote": "重新整理後，目前的 API 權杖會立即停止運作。此連接的所有 API 要求都會遭到拒絕，直到改用新權杖為止。",
       "tokenOnce": "此權杖無法再次顯示。如要查看，請重新產生權杖。",
+      "tokenExpires": "於 {{date}} 結束，因為此工作空間的組織會為金鑰設定存續期限。屆時重新整理，即可再取得一段新的期限。",
       "capabilities": "功能",
       "capabilitiesDescription": "設定使用此連接 API 權杖的請求可以執行哪些操作",
       "contentGroup": "內容功能",
@@ -2479,7 +2534,7 @@
         "subscribed": "已訂閱事件",
         "subscribedNote": "這些類型的事件會傳送到 Webhook 網址。",
         "events": "選取要接聽的事件",
-        "allEvents": "事件（{{count}} 個）",
+        "allEvents_other": "事件（{{count}} 個）",
         "groupCount_other": "{{count}} 個事件",
         "groupChosen_other": "{{chosen}}/{{count}} 個事件",
         "commentsNeedRead": "這些事件需要開啟讀取留言功能",
@@ -2785,7 +2840,8 @@
   "enterpriseSensitiveTermsCount_other": "已新增 {{count}} 個",
   "enterpriseSensitiveTermsNone": "尚未新增詞彙",
   "enterpriseSensitiveTermsEdit": "編輯敏感詞彙",
-  "enterprise_blockPublicSharingDescription": "頁面無法發布到網路。",
+  "enterpriseSensitiveTermsView": "檢視敏感條款",
+  "enterprise_blockPublicSharingDescription": "頁面和表單無法發布到網路上，已發布的內容也會下線。",
   "enterprise_blockExternalSharingDescription": "頁面無法與組織外部人員分享。",
   "enterprise_blockFileDownloadsDescription": "頁面上的檔案無法下載。",
   "enterprise_blockExportsDescription": "頁面和工作空間無法匯出。",
@@ -2817,6 +2873,7 @@
   "removeOwnsWorkspace": "請先轉移對方擁有的工作空間。",
   "organizationGroupsRow": "組織群組",
   "organizationGroupsDescription": "將整個組織的人員分組。身分識別提供者透過 SCIM 傳送的群組也會顯示在這裡。",
+  "organizationGroupsSharing": "頁面會與各工作空間自己的群組（其「設定」→「人員」→「群組」）共享，而不是與這些群組共享。",
   "organizationGroupScim": "此群組由身分識別提供者透過 SCIM 管理。請在該處變更名稱和成員。",
   "adminRoleColumn": "角色",
   "adminRoleHoldersColumn": "持有者",
@@ -2844,6 +2901,8 @@
   "enterpriseLinkedNewAccountsHere": "在此加入新帳號",
   "enterpriseLinkedNewAccountsGone": "新帳號加入的工作空間已刪除。首次登入的人員在被邀請前無法進入工作空間。請在下方表格中選擇新帳號要加入的位置。",
   "organizationSubtitle": "管理組織的成員、群組、管理員角色和資料保留",
+  "organizationWorkspaceAuditSubtitle": "透過稽核記錄查看誰在此工作空間做了什麼",
+  "organizationMembersSearchDescription": "查看組織的人員及其角色，並停用或移除他們。",
   "auditSettingOn": "開啟",
   "auditSettingOff": "關閉",
   "auditSettingChanged": "已變更",

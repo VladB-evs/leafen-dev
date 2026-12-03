@@ -97,10 +97,12 @@ func publicPropertyShown(
 }
 
 // storedPropertyAccessRow is what a rule reads of a stored database page: who
-// made it and the people its person values name.
+// made it, as its "Created by" reads (database_row_kept_authors.go), and the
+// people its person values name.
 func storedPropertyAccessRow(app core.App, rowID string) (*databasePropertyAccessRow, error) {
 	createdBy := ""
-	if _, err := queryRow(app.DB().NewQuery(`SELECT [[created_by]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
+	if _, err := queryRow(app.DB().NewQuery(`SELECT `+keptCreatedBySQL("[[row_record]].[[id]]", "[[row_record]]")+`
+		FROM {{leafen_pages}} [[row_record]] WHERE [[row_record]].[[id]] = {:id}`).
 		Bind(dbx.Params{"id": rowID}), &createdBy); err != nil {
 		return nil, err
 	}

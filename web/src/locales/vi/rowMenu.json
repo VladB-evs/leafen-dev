@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Khách không có quyền truy cập đầy đủ không thể sao chép nội dung của trang này.",
     "export": "Khách không có quyền truy cập đầy đủ không thể xuất trang này.",
+    "copyContentsOff": "Tổ chức của bạn hoặc không gian nhóm của trang này đã tắt tính năng xuất nên cũng không thể sao chép nội dung của trang.",
+    "exportsOff": "Tổ chức của bạn hoặc không gian nhóm của trang này đã tắt tính năng xuất.",
     "move": "Di chuyển trang này cần có quyền truy cập đầy đủ vào trang.",
+    "moveAbove": "Để di chuyển trang này, bạn cần quyền chỉnh sửa trang ở phía trên.",
     "trash": "Để chuyển trang này vào Thùng rác, bạn cần quyền chỉnh sửa trang ở trên."
   },
   "customize": {
@@ -116,7 +119,8 @@
     "copiedContents": "Đã sao chép nội dung trang",
     "couldntCopyContents": "Không thể sao chép nội dung trang",
     "nothingToCopy": "Không có gì trên trang này để sao chép",
-    "alreadyDuplicatingPage": "Trang này đang được nhân bản. Bản sao sẽ xuất hiện trong thanh bên khi hoàn tất."
+    "alreadyDuplicatingPage": "Trang này đang được nhân bản. Bản sao sẽ xuất hiện trong thanh bên khi hoàn tất.",
+    "couldntConvertToTeamspace": "Không thể đặt trang làm không gian nhóm"
   },
   "notify": {
     "label": "Thông báo cho tôi",
@@ -212,5 +216,12 @@
     "customize": "Tùy chỉnh trang",
     "updates": "Cập nhật trang",
     "pageLocked": "Trang đã bị khóa"
+  },
+  "convert": {
+    "teamspace": "Không gian nhóm",
+    "teamspaceNote": "Không gian có thành viên và quyền truy cập riêng",
+    "wiki": "Wiki",
+    "question": "Đặt trang này làm không gian nhóm?",
+    "detail": "Trang này, các trang phụ và những thành viên được chia sẻ trang sẽ được chuyển vào một không gian nhóm mới."
   }
 }

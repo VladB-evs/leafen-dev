@@ -160,6 +160,7 @@
     "dlp": "Dokokin bayanai na ƙungiyarku sun hana wani aiki. Canja aikin, sannan sake kunna shi.",
     "delivery": "Ba a iya aika sanarwa, imel ko webhook ba bayan gwaje-gwaje da yawa. Duba inda ake aika shi, sannan sake kunna shi.",
     "webhooks_off": "An kashe webhook ɗin atomatik a cikin saitunan wannan wurin aiki. Kunna su, sannan sake kunna wannan.",
+    "email_off": "Wannan sabar ba ta aika imel tukuna. Mai gudanarwa yana saita wasiƙunta a Saituna → Sabar → Isar da imel, ko kuma cire matakin imel; sannan a sake kunna wannan.",
     "unknown": "Ya tsaya bayan kuskure. Buɗe shi don dubawa, sannan sake kunna shi."
   },
   "automationSaveFailed": "Ba a iya ajiye atomatik ɗin ba",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Lakabin sokewa don aiki {{number}}",
   "connectionForAction": "Haɗi don aiki {{number}}",
   "emailForAction": "Imel don aiki {{number}}",
+  "emailToLabel": "Zuwa",
+  "emailSubjectLabel": "Batu",
+  "emailServerOff": "Wannan sabar ba ta aika imel tukuna. Dole mai gudanarwa ya saita wasiƙunta a Saituna → Sabar → Isar da imel kafin wannan mataki ya iya aikawa.",
   "falseValue": "ba a yi alama ba",
   "filterForAction": "Tace don aiki {{number}}",
   "latitudeForAction": "Latitude don aiki {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Loda ƙari",
   "dateFilter": {
     "datePartFor": "Ranar {{name}} don tacewa",
+    "partsTitle": "Zaɓuɓɓukan kwanan wata",
     "parts": {
       "start": "Ranar farawa",
       "end": "Ranar ƙarewa"

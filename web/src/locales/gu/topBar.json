@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} ને મનપસંદમાં ઉમેરો",
   "canComment": "ટિપ્પણી કરી શકાય",
   "canEdit": "સંપાદિત કરી શકાય",
   "canView": "જોઈ શકાય",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "ઑફલાઇન વપરાશ બંધ કર્યો.",
   "openSidebar": "સાઇડબાર ખોલો",
   "moreActions": "{{pageTitle}} માટે વધુ ક્રિયાઓ",
-  "openComments_one": "{{pageTitle}} માટે {{count}} ટિપ્પણી ખોલો",
-  "openComments_other": "{{pageTitle}} માટે {{count}} ટિપ્પણીઓ ખોલો",
-  "organizationPeople": "સંસ્થાના લોકો",
   "publish": "પ્રકાશિત કરો",
-  "removeFavorite": "{{pageTitle}}ને મનપસંદમાંથી દૂર કરો",
   "removeAccess": "દૂર કરો",
   "share": "શેર કરો",
   "shareDialog": "{{pageTitle}} શેર કરો",
-  "sharePage": "{{pageTitle}} શેર કરો",
   "member": "સભ્ય",
   "toast": {
     "couldntCopyLink": "લિંક કૉપી કરી શકાઈ નથી",
     "couldntUpdateFavorites": "મનપસંદ અપડેટ કરી શકાયાં નથી",
-    "removedFromAccessList": "એક્સેસ સૂચિમાંથી દૂર કર્યું",
     "sharedWith": "{{name}} સાથે શેર કર્યું",
     "inviteSentTo": "{{name}}ને આમંત્રણ મોકલ્યું",
     "sharedWithMore_one": "{{name}} અને અન્ય {{count}} વ્યક્તિ સાથે શેર કર્યું",
@@ -117,6 +110,10 @@
     "view": "સાઇટ જુઓ",
     "settings": "સાઇટ સેટિંગ્સ"
   },
+  "siteReach": {
+    "loopback": "ફક્ત જે કમ્પ્યુટર પર Leafen ચાલે છે તે જ આ સર્વર ખોલે છે, તેથી બીજું કોઈ હજી તેને જોઈ શકતું નથી.",
+    "home": "ફક્ત તેનું પોતાનું નેટવર્ક આ સર્વર ખોલે છે, તેથી તેની બહારનું કોઈ હજી તેને જોઈ શકતું નથી."
+  },
   "webLinkBanner": {
     "text": "વેબ પર શેર કરેલું: લિંક ધરાવનાર કોઈપણ વ્યક્તિ આ પેજ જોઈ શકે છે.",
     "editorsTip": "આ પેજ જોઈ શકનાર કોઈપણને એડિટરના નામ દેખાઈ શકે છે."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}}ના માલિકો",
   "anyoneOnWeb": "લિંક સાથે વેબ પર કોઈપણ",
   "generalAccessMenu": "સામાન્ય એક્સેસ બદલો",
+  "generalOffTeamspace": "{{name}} ખુલ્લું ટીમસ્પેસ છે, તેથી વર્કસ્પેસમાંના બધા આ પૃષ્ઠ ખોલે છે. તેની સેટિંગ્સ તેને બદલી શકે છે.",
+  "generalOffPeople": "લોકો ડેટાબેઝનો નિયમ વર્કસ્પેસના દરેક સભ્યને આ વાંચવા દે છે. તેને અહીં બંધ કરી શકાતું નથી.",
+  "generalOffAbove": "ઉપરનું એક પૃષ્ઠ વર્કસ્પેસના બધા માટે ખુલ્લું છે, તેથી તેને અહીં બંધ કરી શકાતું નથી.",
+  "generalOffWorkspace": "અતિથિઓ વર્કસ્પેસના બધા સાથે શેર કરી શકતા નથી.",
+  "generalOffWeb": "સુરક્ષા સેટિંગ્સમાં વેબ પર શેર કરવું બંધ છે.",
   "teamspaceMembers": "{{name}}ના સભ્યો",
   "teamspacePeople_one": "ટીમસ્પેસ · {{count}} વ્યક્તિ",
   "teamspacePeople_other": "ટીમસ્પેસ · {{count}} વ્યક્તિઓ",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "ટીમસ્પેસ સેટિંગ્સ અને સભ્યો…",
   "teamspaceJoin": "જોડાઓ",
   "teamspaceRequest": "વિનંતી કરો",
+  "teamspaceRequested": "વિનંતી કરી",
   "ownerAccessVia": "<b>{{name}}ના માલિકો</b> દ્વારા",
+  "ownerKeepsFullAccess": "આ પેજ પર પૂરી ઍક્સેસ ફક્ત તમારી પાસે છે. તમારી પોતાની ઍક્સેસ ઘટાડતા કે દૂર કરતા પહેલાં બીજા કોઈને પૂરી ઍક્સેસ આપો.",
+  "ownerKeepsFullAccessOk": "બરાબર",
+  "lowerOwnAccessTitle": "આ પેજ પર તમારી ઍક્સેસ ઘટાડવી છે?",
+  "lowerOwnAccess": "ઘટાડો",
+  "removeOwnAccessTitle": "આ પેજ પરથી તમારી ઍક્સેસ દૂર કરવી છે?",
+  "removeOwnAccess": "દૂર કરો",
+  "everyoneAccessVia": "<b>{{name}}માંના બધા</b> દ્વારા",
+  "teamspaceAccessVia": "<b>{{name}} ટીમસ્પેસ</b> દ્વારા",
   "personAccess": "વપરાશકર્તા એક્સેસ",
   "unlinkConfirmTitle": "ઍક્સેસ બદલીને પેરેન્ટ પેજનું શેરિંગ અનુસરવાનું બંધ કરવું?",
   "unlinkConfirmDetail": "આ પેજ તેના પેરેન્ટની શેર સેટિંગ્સ અનુસરવાનું બંધ કરી પોતાની સેટિંગ્સ રાખશે. એડમિન પછી પણ પેરેન્ટની સેટિંગ્સ પાછી લાવી શકે છે.",
@@ -246,6 +257,7 @@
   "notSharedYet": "શેર ન કરેલા",
   "alreadyShared": "પહેલેથી શેર કરેલા",
   "inviteTypeEmail": "આમંત્રિત કરવા માટે ઈમેલ લખવાનું ચાલુ રાખો",
+  "inviteNoAddress": "ઈમેલ વગરની વ્યક્તિ",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” માન્ય ઇમેઇલ નથી",
   "inviteInvalidEmails_one": "અમાન્ય ઇમેઇલ સરનામાં: “{{name}}” અને {{count}} અન્ય",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "ઠીક છે"
   },
   "goBack": "પાછળ જાઓ",
-  "goForward": "આગળ જાઓ"
+  "goForward": "આગળ જાઓ",
+  "linkedClosed": {
+    "title": "કેટલાંક લિંક કરેલાં પૃષ્ઠ દેખાશે નહીં",
+    "body": "{{names}} આ પૃષ્ઠ જે પૃષ્ઠો કે ડેટાબેઝ સાથે લિંક કરે છે તેમાંનાં કેટલાંક ખોલી શકતા નથી. આ પૃષ્ઠ પહેલેથી શેર કરેલું છે. એક્સેસ આપવાથી તમે હમણાં જ આમંત્રિત કરેલા દરેક વ્યક્તિ નીચેની વસ્તુઓ વાંચી શકશે.",
+    "listHead": "વાંચન એક્સેસ આપી શકાય તેવી વસ્તુઓ",
+    "allow": "વાંચન એક્સેસ આપો",
+    "ok": "બરાબર",
+    "refused": "કેટલીક વસ્તુઓ તેમના માટે ખોલી શકાઈ નહીં."
+  },
+  "shareOffline": {
+    "title": "સર્વર સાથે કનેક્શન નથી",
+    "body": "ફરી કનેક્ટ થયા પછી શેરિંગ અને પ્રકાશન બદલી શકાશે."
+  }
 }

@@ -43,7 +43,8 @@ type workspaceConnectionResponse struct {
 	Name        string                    `json:"name"`
 	InstalledBy workspaceConnectionPerson `json:"installedBy"`
 	CreatedAt   int64                     `json:"createdAt"`
-	// The pages chosen when it was added; 0 means every page its person reaches.
+	// The pages it reaches: those chosen for it, in its page menus' "연결"
+	// too, and those it made (notionOAuthIdentityAllowsPage); 0 reaches none.
 	Pages         int  `json:"pages"`
 	CanDisconnect bool `json:"canDisconnect"`
 }

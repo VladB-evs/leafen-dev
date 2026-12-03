@@ -54,6 +54,21 @@
   border-radius: 0 !important;
   background: var(--bg-soft) !important;
   box-shadow: none;
+  animation: phoneCardRise 210ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* It rises from the screen's foot over the page as the shade comes on, as
+   Notion's Android app brings its icon and cover cards (seen 2026-12-02 on
+   the Galaxy A90, screen recordings of two sessions, six of each card in
+   all: the "작업" sheet gone at the press, then the page darkening and the
+   card sliding up whole to the top, slowing to a stop some 200 ms after it
+   shows — an ease-out cubic over 210 ms fits its frames best, some 3% of
+   the screen off on average). The page shows under the shade, not through the card. */
+:global([data-phone="true"]) .shade { animation: phoneShadeOn 210ms ease-out; }
+@keyframes phoneCardRise { from { transform: translateY(100%); } }
+@keyframes phoneShadeOn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :global([data-phone="true"]) :is(.card, .shade) { animation: none; }
 }
 
 /* The head across the card on the soft ground, its line a shadow taking no

@@ -24,7 +24,8 @@ var userKeyKeylessRules = slices.Concat(
 		return userKeyRoute(methods, path, userKeyScopeClosed, userKeyPlacePerson, "").
 			closedBecause("A key can't do this; it's done logged in.")
 	},
-		"POST /account/device-codes", "DELETE /account/device-codes/{codeId}", "POST /admin/accounts/{accountId}/device-codes",
+		"POST /account/device-codes", "DELETE /account/device-codes/{codeId}", "POST /account/device-codes/retire",
+		"POST /admin/accounts/{accountId}/device-codes",
 		"POST /account/address-handoff", "POST /account/app-sign-in",
 		"POST /local-owner/settled"),
 	// What acts on a browser's own sign-in — a passkey made on it or taken
@@ -72,7 +73,7 @@ var userKeyCodeRules = userKeyEach(func(methods, path string) userKeyRule {
 },
 	// A workspace or server moving here: only the server given its code calls.
 	"GET /workspace-move/in/{id}/accounts", "GET /workspace-move/in/{id}/status",
-	"PUT /workspace-move/in/{id}/bundle", "PUT /workspace-move/in/{id}/history",
+	"PUT /workspace-move/in/{id}/bundle", "PUT /workspace-move/in/{id}/history", "PUT /workspace-move/in/{id}/access",
 	"PUT /workspace-move/in/{id}/history-files/{file}", "POST /workspace-move/in/{id}/finish",
 	"POST /workspace-move/in/{id}/public",
 	"GET /server-move/in/{id}", "POST /server-move/in/{id}/finish",

@@ -51,6 +51,7 @@ func updateAccountHistoryPolicyRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodeOrganizationAuditInvalid, "Check the account history policy.")
 	}
 	var response accountHistoryPolicyResponse
+	unchanged := false
 	change := func(txApp core.App) error {
 		current, err := accountHistoryPolicyOf(txApp, authorization.OrganizationID)
 		if err != nil {
@@ -58,6 +59,12 @@ func updateAccountHistoryPolicyRoute(event *core.RequestEvent) error {
 		}
 		if current.Revision != input.Revision {
 			return errOrganizationPolicyRevisionChanged
+		}
+		// The policy it has already is no change: no new revision and no line, as an organization settings
+		// change that leaves its settings as they are (organization_settings_unchanged.go).
+		if unchanged = current.ScopedView == input.ScopedView; unchanged {
+			response = current
+			return nil
 		}
 		now := time.Now().UnixMilli()
 		response = accountHistoryPolicyResponse{OrganizationID: authorization.OrganizationID, ScopedView: input.ScopedView, Revision: current.Revision + 1}
@@ -76,9 +83,12 @@ func updateAccountHistoryPolicyRoute(event *core.RequestEvent) error {
 		})
 	}
 	// A key's call asks its person only for a change that would be made
-	// (user_key_acting_ask.go).
+	// (user_key_acting_ask.go), none for the policy it has already.
 	err := rehearseBeforeAsking(event, change)
 	if err == nil {
+		if unchanged {
+			askingNoOne(event)
+		}
 		if asked, askErr := askBeforeActing(event); asked {
 			return askErr
 		}

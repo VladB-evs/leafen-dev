@@ -180,7 +180,6 @@
     "resourceWorkspace": "Không gian làm việc",
     "resourceOrganization": "Tổ chức",
     "chooseOwner": "Chọn chủ sở hữu mới",
-    "ownsOrganization": "đã sở hữu một tổ chức",
     "moreResources": "Xem thêm tài nguyên sở hữu",
     "transferAndDelete": "Chuyển và xóa tài khoản",
     "retryCleanup": "Thử lại dọn dẹp",
@@ -198,7 +197,8 @@
     "firstLinkExpired": "Liên kết cho {{email}} đã hết hạn sau 7 ngày. Hãy đặt lại mật khẩu để tạo liên kết mới.",
     "confirmResetLinkDetail": "Họ bị đăng xuất khỏi mọi trình duyệt và ứng dụng, các kết nối AI của họ kết thúc và mật khẩu của họ không còn dùng được. Bạn sẽ nhận được liên kết để họ chọn mật khẩu mới.",
     "passwordResetLink": "Đã chấm dứt mọi đăng nhập và kết nối AI của {{name}} và tạo liên kết để chọn mật khẩu mới.",
-    "twoStepTurnedOff": "Đã tắt xác minh 2 bước cho {{name}}. Nếu máy chủ này có gửi thư, họ sẽ nhận được email thông báo."
+    "twoStepTurnedOff": "Đã tắt xác minh 2 bước cho {{name}}. Nếu máy chủ này có gửi thư, họ sẽ nhận được email thông báo.",
+    "deviceCodeRestricted": "Tổ chức của người này yêu cầu mọi người đăng nhập bằng mật khẩu và xác minh 2 bước, không dùng mã thiết bị. Họ đăng nhập bằng email, mật khẩu và mã 2 bước; nếu chưa có mật khẩu, hãy đặt lại mật khẩu để gửi cho họ liên kết chọn mật khẩu."
   },
   "backup": {
     "title": "Tệp sao lưu",
@@ -288,6 +288,7 @@
     "meta": "Phiên bản của máy chủ này và việc kiểm tra phiên bản mới.",
     "currentTitle": "Phiên bản hiện tại",
     "securityBand": "Đã có bản cập nhật bảo mật {{version}}. Hãy cập nhật máy chủ này.",
+    "securityBandApp": "Đã có bản cập nhật bảo mật {{version}}. Hãy cập nhật ứng dụng Leafen trên máy tính chạy máy chủ này.",
     "securityBandOpen": "Xem bản cập nhật",
     "checkOutwardOff": "Tắt khi kết nối bên ngoài của máy chủ này đang tắt (Truy cập từ bên ngoài), nên chỉ thông tin đi kèm bản phát hành được dùng."
   },
@@ -334,7 +335,7 @@
     "save": "Lưu",
     "saving": "Đang lưu…",
     "saved": "Đã lưu lịch sao lưu",
-    "runNow": "Sao lưu ngay",
+    "runNow": "Sao lưu ngay vào địa điểm sao lưu",
     "running": "Đang sao lưu…",
     "requested": "Đã bắt đầu sao lưu",
     "done": "Bản sao lưu đã hoàn tất.",
@@ -505,7 +506,7 @@
   },
   "readLog": {
     "title": "Lịch sử đọc",
-    "meta": "Máy chủ ghi lại mọi trang, mục và tệp mà nó cung cấp — ai đọc gì, khi nào và bằng cách nào — cho những người có toàn quyền truy cập và quản trị viên tuân thủ của tổ chức. Khi tắt, sẽ không ghi thêm gì nữa; những gì đã ghi vẫn được giữ lại.",
+    "meta": "Máy chủ ghi lại mọi trang, mục và tệp mà nó cung cấp — ai đọc nội dung gì, khi nào và bằng cách nào — cho những người có quyền truy cập đầy đủ và quản trị viên tuân thủ của tổ chức, những người mở nhật ký này từ ⋯ → Thêm → Nhật ký đọc của một trang. Khi tắt, sẽ không ghi thêm gì nữa; những gì đã ghi vẫn được giữ lại.",
     "keep": "Ghi lượt đọc"
   },
   "restore": {
@@ -644,6 +645,7 @@
       "permissionsTitle": "Những gì ứng dụng này có thể làm",
       "noPermissions": "Ứng dụng không truy cập dữ liệu của mọi người hay địa chỉ bên ngoài",
       "unreviewedWarning": "Tôi tin tưởng nguồn đã tạo ứng dụng này (chưa được danh mục ứng dụng nào xem xét).",
+      "acknowledgeFirst": "Để cài đặt, hãy đánh dấu vào ô “Tôi tin tưởng người tạo ứng dụng này” bên dưới.",
       "install": "Cài đặt",
       "update": "Cập nhật",
       "permissionsAdded": "Những gì mới được phép làm",
@@ -1221,6 +1223,7 @@
     "setByStart": "Cài đặt khởi động của máy chủ này quy định địa chỉ của nó (LEAFEN_PUBLIC_URL). Muốn dùng địa chỉ khác, hãy xóa nó khỏi cài đặt khởi động rồi khởi động lại máy chủ.",
     "off": "Tắt",
     "offDescription": "Chỉ truy cập được từ máy tính hoặc mạng này.",
+    "offThisComputer": "Chỉ có thể truy cập trên máy tính này.",
     "offReached": "Bản thân Leafen không mở lối vào nào, nhưng máy chủ này đã được mở từ bên ngoài tại {{origin}}: một proxy hoặc chuyển tiếp cổng của bộ định tuyến đặt phía trước đang phục vụ nó.",
     "offRailway": "Địa chỉ Railway",
     "offRailwayDescription": "Railway mở máy chủ này ra bên ngoài. Leafen không mở đường riêng nào nên bạn không cần thiết lập gì thêm.",
@@ -1228,7 +1231,7 @@
     "quick": "Dùng thử một lúc, không cần tài khoản",
     "quickDescription": "Đường hầm nhanh của Cloudflare mở trong vài giây mà không cần tài khoản. Địa chỉ của nó thay đổi mỗi lần khởi động.",
     "quickLimits": "Nó nhận tối đa 200 yêu cầu cùng lúc, không có gì bảo đảm.",
-    "token": "Tiếp tục dùng — đường hầm Cloudflare của riêng bạn",
+    "token": "Đường hầm Cloudflare của riêng bạn",
     "tokenDescription": "Nhập token của đường hầm bạn đã tạo trong Cloudflare và địa chỉ mà tuyến đường của nó phục vụ. Nó tự động kết nối lại khi máy chủ khởi động.",
     "tokenField": "Token đường hầm",
     "tokenPlaceholder": "Token từ Cloudflare",
@@ -1432,15 +1435,16 @@
     "takeOverConfirm": "Tiếp quản",
     "takeOverQuestion": "Tiếp quản làm máy chủ chính ngay bây giờ?",
     "cancel": "Hủy",
-    "takeOverWarning": "Máy chủ này tiếp quản từ bản sao và khởi động lại thành máy chủ chính. Nếu máy chủ chính cũ vẫn đang chạy, máy chủ đó sẽ ngừng nhận thay đổi.",
+    "takeOverWarning": "Máy chủ này tiếp quản từ bản sao và khởi động lại thành máy chủ chính; dữ liệu, tài khoản và quản trị viên của chính nó sẽ được thay bằng của máy chủ chính. Nếu máy chủ chính cũ vẫn đang chạy, nó sẽ ngừng nhận thay đổi.",
     "leave": "Ngừng làm máy chủ dự phòng",
     "help": "Để cập nhật cặp máy chủ chỉ với một khoảng dừng ngắn: cập nhật máy chủ dự phòng này trước, tiếp quản, sau đó cập nhật máy chủ chính cũ và thêm máy chủ đó làm máy chủ dự phòng mới.",
     "joinTitle": "Trở thành máy chủ dự phòng",
     "joinLabel": "Mã kết nối của máy chủ chính",
     "join": "Trở thành máy chủ dự phòng",
-    "joinHelp": "Dữ liệu riêng của máy chủ này sẽ được thay bằng dữ liệu của máy chủ chính khi máy chủ này tiếp quản.",
+    "joinHelp": "Khi đã tham gia, máy chủ này không nhận thay đổi của riêng mình. Khi tiếp quản, dữ liệu, tài khoản và quản trị viên của nó sẽ được thay bằng của máy chủ chính: hãy đăng nhập ở đó bằng một tài khoản của máy chủ chính.",
     "tookOver": "Đã tiếp quản từ {{address}} lúc {{time}}",
     "tookOverPrimary": "Đã tiếp quản từ máy chủ chính lúc {{time}}",
+    "outsideReconnecting": "Đang kết nối lại địa chỉ công khai với máy chủ này… việc này thường mất khoảng hai phút. Trong lúc đó, hãy mở máy chủ này tại địa chỉ của nó trên mạng.",
     "codeInvalid": "Không thể dùng mã kết nối này. Hãy tạo mã mới trên máy chủ chính rồi dán vào.",
     "notFresh": "Máy chủ này đang sao chép dữ liệu của chính nó; hãy tắt tính năng đó trước.",
     "versionOlder": "Máy chủ này cũ hơn máy chủ chính; hãy cập nhật nó trước.",
@@ -1472,6 +1476,9 @@
     "tailscaleFact": "Các kết nối đi qua Tailscale nhưng được giải mã trên máy chủ này.",
     "domain": "Dùng miền của riêng tôi",
     "domainBody": "Một địa chỉ bạn đã có, đường hầm Cloudflare của riêng bạn, hoặc chuyển tiếp cổng.",
+    "domainDescription": "Địa chỉ https thuộc miền của bạn mà proxy ngược, chuyển tiếp cổng hoặc đường hầm Cloudflare của bạn dẫn đến máy chủ này. Leafen dùng địa chỉ này ở mọi nơi.",
+    "tunnelToken": "Đi qua đường hầm Cloudflare của riêng bạn?",
+    "tunnelTokenBody": "Dán token Cloudflare đã cấp cho đường hầm đó: Leafen chạy đường hầm trên máy tính này và kết nối lại mỗi khi máy chủ khởi động.",
     "domainRecommended": "Đề xuất cho máy chủ công ty & gia đình",
     "directHint": "Với máy chủ của công ty, hoặc máy chủ đã có đường vào từ bên ngoài (chuyển tiếp cổng hoặc miền riêng), nên dùng <way>Dùng miền riêng của tôi</way>.",
     "quick": "Dùng thử một lúc, không cần tài khoản",
@@ -1519,7 +1526,8 @@
       "unreachable": "Đã kiểm tra: chưa có gì phản hồi HTTPS tại địa chỉ này. Hãy kiểm tra proxy, chuyển tiếp cổng hoặc tường lửa.",
       "name": "Đã kiểm tra: chứng chỉ phản hồi tại địa chỉ này thuộc về một tên khác.",
       "expired": "Đã kiểm tra: chứng chỉ phản hồi tại địa chỉ này đã hết hạn.",
-      "untrusted": "Đã kiểm tra: máy tính này không tin tưởng nhà phát hành của chứng chỉ, và những thiết bị không tin tưởng nhà phát hành đó cũng từ chối chứng chỉ này."
+      "untrusted": "Đã kiểm tra: máy tính này không tin tưởng nhà phát hành của chứng chỉ, và những thiết bị không tin tưởng nhà phát hành đó cũng từ chối chứng chỉ này.",
+      "elsewhere": "Đã kiểm tra: có thứ gì đó không phải Leafen này trả lời tại địa chỉ này. Hãy kiểm tra xem proxy, chuyển tiếp cổng hoặc đường hầm Cloudflare của bạn có dẫn đến đây không; Leafen sẽ tự kiểm tra lại."
     },
     "prompt": {
       "yes": "Có",
@@ -1585,6 +1593,7 @@
     "skipCost": "Nếu bạn bỏ qua bước này, điện thoại và các ứng dụng AI trên internet sẽ không vào được. Bạn có thể bật lại sau trong Cài đặt.",
     "skipCostNetwork": "Nếu bỏ qua, chỉ các thiết bị trong cùng mạng mới vào được — không phải điện thoại ở nơi khác hay ứng dụng AI trên internet. Bạn có thể bật lại sau trong Cài đặt.",
     "domainChecking": "Đang kiểm tra {{address}}…",
+    "tunnelStarting": "Đang kết nối đường hầm Cloudflare của bạn cho {{address}}…",
     "tailscaleChoice": "Tạo địa chỉ bằng Tailscale",
     "otherWays": "Cách khác",
     "details": "Chi tiết"

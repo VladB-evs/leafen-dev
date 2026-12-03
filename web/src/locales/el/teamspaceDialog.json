@@ -111,6 +111,8 @@
   "sidebarAddMembers": "Προσθήκη μελών",
   "sidebarSettings": "Ρυθμίσεις χώρου ομάδας",
   "sidebarJoin": "Συμμετοχή σε χώρο ομάδας",
+  "sidebarRequest": "Αίτημα συμμετοχής στον χώρο ομάδας",
+  "sidebarRequested": "Ζητήθηκε συμμετοχή",
   "sidebarViewMembers": "Προβολή μελών",
   "sidebarJoinAsMember": "Συμμετοχή ως μέλος",
   "sidebarJoinAsOwner": "Συμμετοχή ως ιδιοκτήτης",

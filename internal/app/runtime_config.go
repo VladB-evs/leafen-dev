@@ -37,17 +37,22 @@ func readPublicRuntimeConfig(event *core.RequestEvent) error {
 		emailRecovery = settings.SMTPEnabled && settings.SMTPHost != "" && settings.SenderAddress != ""
 	}
 	event.Response.Header().Set("Cache-Control", "no-store")
-	// A server whose data moved elsewhere says so, and where (replica_runner.go).
-	moved := readReplicaFence(event.App.DataDir())
-	movedTo := ""
-	if moved != nil {
-		movedTo = moved.MovedTo
-	}
 	// A standby says whose; it takes the primary's data when it takes over.
 	standbyOf := ""
 	backups, backupsErr := loadScheduledBackup(event.App)
 	if backupsErr == nil && backups.StandbyEnabled {
 		standbyOf = firstNonEmpty(backups.StandbyPrimaryOrigin, "standby")
+	}
+	// A server whose data moved elsewhere says so, and where
+	// (replica_runner.go); one that follows the server that took its data, as
+	// its standby, is a standby (server_changes_elsewhere.go).
+	moved := readReplicaFence(event.App.DataDir())
+	movedTo := ""
+	if moved != nil && standbyOf != "" {
+		moved = nil
+	}
+	if moved != nil {
+		movedTo = moved.MovedTo
 	}
 	// The server's code names Leafen's entry in an agent's settings with its
 	// name (agent_entry_names.go); it is on the sign-in screens already.
@@ -68,6 +73,7 @@ func readPublicRuntimeConfig(event *core.RequestEvent) error {
 		PublicAddressUnreached: startAddressUnreached(event.App) != "",
 		TailscaleAddress:       tailscaleAddressServed(event.App),
 		EarlierAddresses:       earlierServerAddresses(),
+		LinkedAddresses:        linkedServerAddresses(event.App), // others a link may name it by (server_own_origins.go)
 		CompanySignIn:          CompanySignInAvailable != nil && CompanySignInAvailable(event.App),
 		ServerMoved:            moved != nil,
 		MovedTo:                movedTo,

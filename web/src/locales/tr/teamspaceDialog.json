@@ -111,6 +111,8 @@
   "sidebarAddMembers": "Üye ekle",
   "sidebarSettings": "Ekip alanı ayarları",
   "sidebarJoin": "Ekip alanına katıl",
+  "sidebarRequest": "Ekip alanına katılmayı iste",
+  "sidebarRequested": "Katılma istendi",
   "sidebarViewMembers": "Üyeleri görüntüle",
   "sidebarJoinAsMember": "Üye olarak katıl",
   "sidebarJoinAsOwner": "Sahip olarak katıl",

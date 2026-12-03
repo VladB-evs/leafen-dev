@@ -151,7 +151,8 @@
         { "goName": "LinkRole", "jsonName": "linkRole", "goType": "string", "tsType": "\"comment\" | \"edit\"", "optional": true },
         { "goName": "CustomEmoji", "jsonName": "customEmoji", "goType": "map[string]string", "tsType": "Record<string, string>", "optional": true },
         { "goName": "PageLayout", "jsonName": "pageLayout", "goType": "*databasePageLayout", "tsType": "DatabasePageLayout", "optional": true },
-        { "goName": "People", "jsonName": "people", "goType": "[]commentActorProfile", "tsType": "CommentActorProfile[]", "optional": true }
+        { "goName": "People", "jsonName": "people", "goType": "[]commentActorProfile", "tsType": "CommentActorProfile[]", "optional": true },
+        { "goName": "WorkdayCalendar", "jsonName": "workdayCalendar", "goType": "*string", "tsType": "string", "optional": true }
       ]
     },
     {

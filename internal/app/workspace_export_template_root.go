@@ -50,11 +50,11 @@ func loadWorkspaceExportScopedTemplateRootWindow(app core.App, authorization wor
 			WHERE `+workspaceExportTemplateRootSQL+` AND [[template]].[[workspace_id]] = {:workspaceId}
 				AND [[template]].[[owner]] = {:ownerId}
 			UNION ALL
-			SELECT 'rowPageBlock', '1', [[items]].[[id]], '11:1:' || [[items]].[[id]], [[template]].[[page_id]], json_object(
+			SELECT 'rowPageBlock', '1', [[items]].[[id]], '11:1:' || [[items]].[[id]], [[template]].[[page_id]], json_patch(json_object(
 					'id', [[items]].[[id]], 'pageId', [[template]].[[page_id]], 'rowId', [[template]].[[id]],
 					'parentId', [[items]].[[parent_id]], 'position', [[items]].[[position]],
 					'type', [[items]].[[type]], 'content', json([[items]].[[content]]),
-					'createdAt', [[items]].[[created]], 'updatedAt', [[items]].[[updated]])
+					'createdAt', [[items]].[[created]], 'updatedAt', [[items]].[[updated]]), `+workspaceExportBlockPeoplePatch("[[items]]")+`)
 			FROM {{leafen_blocks}} AS [[items]]
 			JOIN {{leafen_database_templates}} AS [[template]] ON [[template]].[[id]] = [[items]].[[page_id]]
 				AND [[template]].[[workspace_id]] = [[items]].[[workspace_id]]

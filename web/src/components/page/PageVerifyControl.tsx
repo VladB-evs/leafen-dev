@@ -8,6 +8,7 @@ import type { Session } from "@/types";
 import headerStyles from "./PageHeader.module.css";
 import styles from "./PageVerification.module.css";
 import { useVerifyOffered } from "./verifyOffered";
+import { usePhoneVerifySheet } from "./PagePhoneVerifySheet";
 import { AppDateField } from "@/components/database/ScheduleFieldPickers";
 import { type PageVerificationChange, type PageVerificationFields, useVerificationWrite, verifiedNow } from "./pageVerificationWrite";
 import { localDayAfter, periodText, verifiedUntilDay, VERIFY_PERIODS, VerifyPeriodRows } from "./verifyPeriods";
@@ -18,7 +19,8 @@ import { localDayAfter, periodText, verifiedUntilDay, VERIFY_PERIODS, VerifyPeri
  * verified with its wiki's Verification property instead. A touch screen's
  * head and a workspace guest's leave it out, as Notion's (verifyOffered.ts:
  * "아이콘 추가 · 커버 추가 · 댓글 추가" there; a member's mouse head keeps it at
- * every width, 640 to 1440, with a side peek open or not).
+ * every width, 640 to 1440, with a side peek open or not); a phone's is a row
+ * of the page's "…" sheet (usePhoneVerifySheet), verified or not.
  */
 export function PageVerifyControl({
   page,
@@ -38,6 +40,7 @@ export function PageVerifyControl({
   const wrapRef = useRef<HTMLDivElement>(null), menuRef = useRef<HTMLDivElement>(null), periodsRef = useRef<HTMLDivElement>(null);
   const { failed, write } = useVerificationWrite(session, page, onChange);
   const offered = useVerifyOffered(page.workspaceId);
+  const phoneSheet = usePhoneVerifySheet(page, session, onChange);
   const verified = verifiedNow(page);
   const close = () => { setOpen(false); setChoosing(false); };
   usePopoverAppear(open && !verified, menuRef, () => wrapRef.current);
@@ -56,7 +59,7 @@ export function PageVerifyControl({
       if (key === "choose") setChoosing(current => !current);
       else verify(key === "indefinite" ? undefined : verifiedUntilDay(localDayAfter(Number(key))));
     } });
-  if (verified || !offered) return null;
+  if (verified || !offered) return phoneSheet;
   return (
     <div ref={wrapRef} className={styles.verifyWrap}>
       <button type="button" className={className} data-page-header-control data-page-verify

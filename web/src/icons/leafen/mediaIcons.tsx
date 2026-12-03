@@ -96,3 +96,30 @@ export const AspectRatioIcon = (p: LeafenIconProps) => (
 export const ExclamationCircleFillIcon = (p: LeafenIconProps) => (
   <PhosphorIconSvg weight="fill" {...p} icon={PhosphorWarningCircle} />
 );
+
+// A phone's picture view's marks, as Notion's Android app draws them (seen
+// 2026-12-02 on a Galaxy A90 at 411 wide): a thin × 11.8 across in its head,
+// and in its foot share's three filled nodes 14.1 by 15.6 and download's
+// arrow onto a line 13.3 by 15.6.
+export const PictureCloseIcon = (p: LeafenIconProps) => (
+  <IconSvg {...p} glyph="picture-close">
+    <path d="M5.3 5.3l9.4 9.4M14.7 5.3l-9.4 9.4" />
+  </IconSvg>
+);
+
+export const PictureShareIcon = (p: LeafenIconProps) => (
+  <IconSvg {...p} glyph="picture-share">
+    <path d="M13.75 5.62L6.25 10l7.5 4.38" />
+    <g fill="currentColor" stroke="none">
+      <circle cx="13.75" cy="5.62" r="1.87" />
+      <circle cx="6.25" cy="10" r="1.87" />
+      <circle cx="13.75" cy="14.38" r="1.87" />
+    </g>
+  </IconSvg>
+);
+
+export const PictureDownloadIcon = (p: LeafenIconProps) => (
+  <IconSvg {...p} glyph="picture-download">
+    <path d="M10 4.3v9.3M6 9.6l4 4 4-4M5.2 15.7h9.6" />
+  </IconSvg>
+);

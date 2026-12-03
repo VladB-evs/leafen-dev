@@ -77,7 +77,7 @@ backups:
 
 The first backup starts as soon as you save. **Backup status** then shows the
 **Last backup** — with its size, its files, what it sent new and how long it
-took — the **Next backup** and how many **Backups kept**, and **Back up now**
+took — the **Next backup** and how many **Backups kept**, and **Back up to the backup place now**
 makes one at once (while one runs, it says so and starts nothing more) and
 leaves the **Next backup** where it was. Saving
 says when it starts a backup: turning backups on or choosing another place
@@ -102,7 +102,13 @@ did not change are stored once and shared between snapshots.
 
 In the desktop app, **Backups** first lists **Cloud folders on this
 computer**: the folders of Google Drive, iCloud Drive, Dropbox and OneDrive
-that it finds. **Back up here** on one turns scheduled backups on into that
+that it finds, each named by where its drive keeps the backups, such as
+`My Drive › Leafen backups`, so a shared screen doesn't show the computer
+account's name in a folder path; the path shows when you point at the row.
+The backup folder's field names a folder in a cloud drive the same way,
+such as `OneDrive`, until you click into it, where it shows the path to read
+or change.
+**Back up here** on one turns scheduled backups on into that
 folder, every day, keeping the last 7, and starts the first backup. A synced
 folder leaves this computer, so with no recovery code or password yet it
 first makes a recovery code for you to keep (see below). Keep the server's
@@ -171,9 +177,12 @@ succeeds, or for 7 days, **Undo the restore (until …)** then **Undo restore**
 brings it back.
 
 Devices that were open during the restore show **The server's data
-changed**. **Reload from server** loads the restored data; **Later** keeps the
-device's copies, and the device sends none of its unsent changes to the
-restored server. People may need to log in again.
+changed**, with what happened and when: a restore, a restore undone, a standby
+or replica taking over, or another server's data moved in. Until it is
+answered, nothing typed goes into a page, and it says so. **Reload from
+server** loads the restored data; **Later** keeps the device's copies, and the
+device sends none of its unsent changes to the restored server. People may
+need to log in again.
 
 ## Start a new server from a lost server's backups
 

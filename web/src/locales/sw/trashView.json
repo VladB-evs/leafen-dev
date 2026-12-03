@@ -56,6 +56,7 @@
     "searchPages": "Tafuta kurasa"
   },
   "retention": "Kurasa hufutwa kiotomatiki baada ya siku 30 kwenye Tupio",
+  "retentionHeld": "— lakini si kurasa zinazolindwa na zuio la kisheria linalotumika, ambazo hubaki hadi litakapoondolewa.",
   "phone": {
     "nothingToShow": "Hakuna matokeo ya kuonyesha",
     "searchClear": "Futa utafutaji",

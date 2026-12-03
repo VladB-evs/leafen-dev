@@ -8,7 +8,7 @@ import { civilDate, civilAtInstant, civilDateFromParts, civilDays, civilMonth, c
   localDate, readWallDateTime, clockAtInstant, readClock } from "@/lib/nativeDate";
 import { toCalendarDate } from "@internationalized/date";
 import { shortMonthDay } from "./dateShapes";
-import { dayFieldText, plainDateDraft, plainTimeDraft, readFieldDay, readShortMonthDay, shortTime, twelveHourTime, type DayOrder } from "../../lib/dateWords";
+import { chosenTwelveHourTime, dayFieldText, plainDateDraft, plainTimeDraft, readFieldDay, readShortMonthDay, shortTime, twelveHourTime, type DayOrder } from "../../lib/dateWords";
 
 const pad2 = (value: number) => String(value).padStart(2, "0");
 
@@ -70,12 +70,10 @@ export function parseDateDraft(value: string, fallbackYear = new Date().getFullY
   const raw = plainDateDraft(value).trim();
   if (!raw) return null;
 
-  // Korean display formats round-trip through the date-cell draft inputs ("2026. 7. 9.", "2026년 7월 9일"),
-  // parsed explicitly — Date.parse support for these is engine-dependent.
-  const koreanDraft = /^(\d{4})(?:\.|년)\s*(\d{1,2})(?:\.|월)\s*(\d{1,2})(?:\.|일)?\s*$/.exec(raw);
-  if (koreanDraft) {
-    return makeDate(Number(koreanDraft[1]), Number(koreanDraft[2]), Number(koreanDraft[3]));
-  }
+  // A year-first day — "2026-12-07", "2026/12/07" as Japanese and Chinese write one, Korean "2026. 7. 9." and
+  // "2026년 7월 9일" — parsed explicitly: Date.parse support for these is engine-dependent.
+  const yearFirst = /^(\d{4})(?:[./-]|년)\s*(\d{1,2})(?:[./-]|월)\s*(\d{1,2})(?:\.|일)?\s*$/.exec(raw);
+  if (yearFirst) return makeDate(Number(yearFirst[1]), Number(yearFirst[2]), Number(yearFirst[3]));
 
   // Numeric drafts must win before parseDate(): its new Date() fallback would consume "7/4" with V8's
   // default year (2001) and "1/2/99" as 1999, bypassing fallbackYear and the two-digit-year expansion below.
@@ -86,12 +84,13 @@ export function parseDateDraft(value: string, fallbackYear = new Date().getFullY
     return makeDate(year, Number(numeric[1]), Number(numeric[2]));
   }
 
-  // Only with its year written: the engine makes one up otherwise ("Mar 5" is 2001's, "5" May 1, 2001).
-  if (!/\d{4}/u.test(raw)) return null;
-  const iso = parseDate(raw);
-  if (iso) return iso;
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return null;
+  if (/^\d{4}-\d{2}-\d{2}[T ]/u.test(raw)) return parseDate(raw);
+  // Only with its year written ("Mar 5" is 2001's to the engine) and a day it writes ("2026" is January 1 to V8, and a
+  // range's stored reading takes one from it), and no time after it: Notion's date field refuses "07/12/2026 11:45" red,
+  // its time shown or not (seen 2026-12-03 in two tabs), which the engine read month first — July 12 on a day/month screen.
+  if (!/\d{4}/u.test(raw) || /\d:\d{2}/u.test(raw)) return null;
+  const parsed = new Date(raw), written = new Set(raw.match(/\d+/gu)?.map(Number));
+  if (Number.isNaN(parsed.getTime()) || !written.has(parsed.getFullYear()) || !written.has(parsed.getDate())) return null;
   return makeDate(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
 }
 
@@ -123,9 +122,9 @@ export function parseDateDraftIn(value: string, dateFormat?: string, shown?: Dat
 }
 const PROPERTY_DAY_ORDERS: Readonly<Record<string, DayOrder>> = { month_day_year: "mdy", day_month_year: "dmy", year_month_day: "ymd" };
 
-/** A time as the date editor's input writes it, in the property's time format. */
+/** A time as the date editor's input writes it, in the property's time format; hidden, as unset (formatClock). */
 export function formatTimeDraft(time: string, timeFormat?: string) {
-  return formatClock(time, { timeFormat: timeFormat === "24" ? "24" : "12" });
+  return formatClock(time, { timeFormat: timeFormat === "24" || timeFormat === "12" ? timeFormat : undefined });
 }
 
 export function startOfMonth(date: Date) {
@@ -255,7 +254,7 @@ type DateDisplayOptions = {
   locale?: string;
   /** The property's date format, as Notion's date editor sets it for the property. */
   dateFormat?: string;
-  /** The property's time format: "12" (the default), "24" or "hidden". */
+  /** The property's time format: none (the default), "12", "24" or "hidden". */
   timeFormat?: string;
 };
 
@@ -327,15 +326,13 @@ function fullDay(date: Date, locale: string) {
 // in any of its cells (2026-11-12).
 const fullDayFormats = new Map<string, Intl.DateTimeFormat>();
 
-/**
- * A time in the property's time format; "" when the format hides times. Its
- * default ("12") is Notion's unset one, the language's short time (shortTime).
- */
+/** A time in the property's time format, as Notion's: unset, the language's short time ("17:00" in Japanese); "12"
+ *  its 12-hour format in the language (chosenTwelveHourTime: "午後 5:00"); "24" "17:00"; "" hidden. */
 function formatClock(time: string, options: DateDisplayOptions) {
   if (options.timeFormat === "hidden") return "";
   const [hour, minute] = time.split(":").map(Number);
   if (Number.isNaN(hour) || Number.isNaN(minute)) return time;
-  return options.timeFormat === "24" ? `${hour}:${pad2(minute)}` : shortTime(hour, minute);
+  return options.timeFormat === "24" ? `${hour}:${pad2(minute)}` : options.timeFormat === "12" ? chosenTwelveHourTime(hour, minute) : shortTime(hour, minute);
 }
 
 // A date part's own clock: the instant of a time kept on a clock of its own

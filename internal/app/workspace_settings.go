@@ -46,80 +46,6 @@ func boolPointer(value bool) *bool {
 	return &value
 }
 
-func (response workspaceResponse) MarshalJSON() ([]byte, error) {
-	if response.SettingsRevision == 0 {
-		return json.Marshal(struct {
-			ID                                    string `json:"id"`
-			OrganizationID                        string `json:"organizationId"`
-			Name                                  string `json:"name"`
-			Role                                  string `json:"role,omitempty"`
-			Guest                                 bool   `json:"guest,omitempty"`
-			PendingPrivatePages                   bool   `json:"pendingPrivatePages,omitzero"`
-			Restricted                            bool   `json:"restricted,omitempty"`
-			NoPrivatePages                        bool   `json:"noPrivatePages,omitzero"`
-			MemberCount                           int    `json:"memberCount,omitempty"`
-			AppInstallID                          string `json:"appInstallId,omitempty"`
-			AppSlug                               string `json:"appSlug,omitempty"`
-			Staging                               bool   `json:"staging,omitzero"`
-			PageAnalyticsEnabled                  *bool  `json:"pageAnalyticsEnabled,omitempty"`
-			PageAnalyticsAnonymousTrackingEnabled *bool  `json:"pageAnalyticsAnonymousTrackingEnabled,omitempty"`
-			TeamspaceRevision                     *int   `json:"teamspaceRevision,omitempty"`
-		}{
-			ID: response.ID, OrganizationID: response.OrganizationID,
-			Name: response.Name, Role: response.Role, Guest: response.Guest, PendingPrivatePages: response.PendingPrivatePages,
-			Restricted: response.Restricted, NoPrivatePages: response.NoPrivatePages, MemberCount: response.MemberCount,
-			AppInstallID:                          response.AppInstallID,
-			AppSlug:                               response.AppSlug,
-			Staging:                               response.Staging,
-			PageAnalyticsEnabled:                  response.PageAnalyticsEnabled,
-			PageAnalyticsAnonymousTrackingEnabled: response.PageAnalyticsAnonymousTrackingEnabled,
-			TeamspaceRevision:                     response.TeamspaceRevision,
-		})
-	}
-	icon, domain := "", ""
-	if response.Icon != nil {
-		icon = *response.Icon
-	}
-	if response.Domain != nil {
-		domain = *response.Domain
-	}
-	// The landing page is always said, empty when none, so a reader keeping
-	// the workspace merges one let go rather than keeping the old one.
-	return json.Marshal(struct {
-		ID                                    string `json:"id"`
-		OrganizationID                        string `json:"organizationId"`
-		Name                                  string `json:"name"`
-		Icon                                  string `json:"icon"`
-		Domain                                string `json:"domain"`
-		SettingsRevision                      int    `json:"settingsRevision"`
-		Role                                  string `json:"role,omitempty"`
-		Guest                                 bool   `json:"guest,omitempty"`
-		PendingPrivatePages                   bool   `json:"pendingPrivatePages,omitzero"`
-		Restricted                            bool   `json:"restricted,omitempty"`
-		NoPrivatePages                        bool   `json:"noPrivatePages,omitzero"`
-		MemberCount                           int    `json:"memberCount,omitempty"`
-		LandingPageID                         string `json:"landingPageId"`
-		AppInstallID                          string `json:"appInstallId,omitempty"`
-		AppSlug                               string `json:"appSlug,omitempty"`
-		Staging                               bool   `json:"staging,omitzero"`
-		PageAnalyticsEnabled                  *bool  `json:"pageAnalyticsEnabled,omitempty"`
-		PageAnalyticsAnonymousTrackingEnabled *bool  `json:"pageAnalyticsAnonymousTrackingEnabled,omitempty"`
-		TeamspaceRevision                     *int   `json:"teamspaceRevision,omitempty"`
-	}{
-		ID: response.ID, OrganizationID: response.OrganizationID, Name: response.Name,
-		Icon: icon, Domain: domain, SettingsRevision: response.SettingsRevision, Role: response.Role,
-		Guest: response.Guest, PendingPrivatePages: response.PendingPrivatePages, Restricted: response.Restricted,
-		NoPrivatePages: response.NoPrivatePages, MemberCount: response.MemberCount,
-		LandingPageID:                         response.LandingPageID,
-		AppInstallID:                          response.AppInstallID,
-		AppSlug:                               response.AppSlug,
-		Staging:                               response.Staging,
-		PageAnalyticsEnabled:                  response.PageAnalyticsEnabled,
-		PageAnalyticsAnonymousTrackingEnabled: response.PageAnalyticsAnonymousTrackingEnabled,
-		TeamspaceRevision:                     response.TeamspaceRevision,
-	})
-}
-
 // workspaceSettingsRefused refuses a workspace settings change for the reason
 // given (request_refusal.go).
 func workspaceSettingsRefused(format string, args ...any) error {
@@ -132,7 +58,7 @@ func normalizeWorkspaceSettingsInput(input *workspaceSettingsInput, request *htt
 	case input.RequestID == "" || len([]rune(input.RequestID)) > maxWorkspaceSettingsRequestIDLength:
 		return workspaceSettingsRefused("requestId is a new id of yours, 1–%d characters, so the same change sent again isn't made twice", maxWorkspaceSettingsRequestIDLength)
 	case input.BaseRevision < 0:
-		return workspaceSettingsRefused("baseRevision is the settings' revision as GET reads it, 0 or more")
+		return workspaceSettingsRefused("baseRevision is the workspace's settingsRevision as GET /bootstrap reads it (workspaces[], left out while it is 0), 0 or more")
 	case input.Patch.Name == nil && input.Patch.Icon == nil && input.Patch.Domain == nil && input.Patch.LandingPageID == nil:
 		return workspaceSettingsRefused("patch is empty: name at least one of name, icon, domain and landingPageId")
 	}
@@ -466,7 +392,8 @@ func updateWorkspaceSettings(event *core.RequestEvent) error {
 		return apiError(event, http.StatusConflict, errorCodeWorkspaceSettingsIdentityReused, "The same settings request can't be reused with different content.")
 	}
 	if errors.Is(err, errWorkspaceSettingsRevisionConflict) {
-		return apiError(event, http.StatusConflict, errorCodeWorkspaceSettingsRevisionConflict, "The workspace settings already changed.")
+		return apiError(event, http.StatusConflict, errorCodeWorkspaceSettingsRevisionConflict, "The workspace settings changed since they were read: "+
+			"baseRevision is the workspace's settingsRevision as GET /bootstrap reads it now (workspaces[], left out while it is 0). Read it again, then send the change.")
 	}
 	if errors.Is(err, errWorkspaceSettingsDomainInUse) {
 		return apiError(event, http.StatusConflict, errorCodeWorkspaceSettingsDomainInUse, "This workspace domain is already in use.")

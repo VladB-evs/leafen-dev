@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "የገጽ ይዘት በመጫን ላይ",
     "pageBodyUnavailable": "ይህን ገጽ መክፈት አልተቻለም። ግንኙነት ሲመለስ ይከፈታል።",
+    "pageBodyAddressGone": "ይህን ገጽ መክፈት አልተቻለም፦ ይህ አድራሻ ከእንዲህ ወዲያ ወደ Leafen አይደርስም። እዚያ ለመክፈት አዲሱን አድራሻ በላይኛው ሰሌዳ ላይ ያስገቡ።",
     "pageBody": "የገጽ ይዘት"
   },
   "colors": {

@@ -35,11 +35,15 @@ export function barCommentsPress(docked: BarDockedPanel, act: {
  * dark) while its "토론" list is open or "모든 토론" is docked beside the
  * page, the pointer away; its tip "모든 토론 닫기" over docked discussions,
  * "모든 토론 보기" over another docked panel, which it turns into them, and
- * "모든 새 토론 보기" otherwise. The tint is the bar's (TopBarPanel.module.css
- * `panelButton`), the tip a topBar key.
+ * "모든 새 토론 보기" otherwise. Its name is "댓글" in every state, never
+ * the page's title or a count, as Notion's bar names it (seen 2026-12-02 in
+ * Chrome at 1440, two tabs at different times: with nothing docked, its list
+ * open, and all discussions docked). The tint is the bar's
+ * (TopBarPanel.module.css `panelButton`), the tip and name topBar keys.
  */
 export function barCommentsLook(docked: BarDockedPanel, listOpen: boolean) {
   return {
+    name: "topBar:comment",
     open: listOpen || docked === "discussions",
     tip: docked === "discussions" ? "topBar:closeDiscussionsTip" : docked ? "topBar:viewAllDiscussionsTip" : "topBar:discussionsTip",
   } as const;

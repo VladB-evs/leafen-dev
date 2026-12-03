@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"sort"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -92,7 +93,8 @@ func childPagesMayMoveTo(app core.App, actorID string, pageIDs []string, sourceP
 }
 
 // reparentChildPage puts a sub-page under the page its block now sits in,
-// as a change the page's readers take up.
+// as a change the page's readers take up; its mover keeps the full access
+// they held (page_mover_full_access.go).
 func reparentChildPage(app core.App, ownerID, workspaceID, actorID, pageID, parentPageID string) error {
 	page, err := app.FindRecordById(pagesCollection, pageID)
 	if err != nil {
@@ -100,6 +102,10 @@ func reparentChildPage(app core.App, ownerID, workspaceID, actorID, pageID, pare
 	}
 	if page.GetString("parent_id") == parentPageID {
 		return nil
+	}
+	held, err := moverHoldsFullAccess(app, actorID, pageID, true)
+	if err != nil {
+		return err
 	}
 	// The page's history starts from what it was before its first change.
 	if err := ensurePageHistoryBaseline(app, pageID); err != nil {
@@ -130,7 +136,7 @@ func reparentChildPage(app core.App, ownerID, workspaceID, actorID, pageID, pare
 	}
 	// Sockets open on the page, or under it, turn read-only or editable.
 	recheckCollaborationAccessAfterCommit(app)
-	return nil
+	return keepMoverFullAccess(app, actorID, workspaceID, pageID, held, time.Now().UnixMilli())
 }
 
 // A wiki's pages are its database's, so their page blocks can't stay page

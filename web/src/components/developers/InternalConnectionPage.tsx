@@ -42,7 +42,7 @@ const TABS: readonly Tab[] = ["config", "access", "webhooks"];
  * 콘텐츠 사용 권한 (the pages it reaches, "편집 권한" to choose them) and
  * 웹훅 (InternalConnectionWebhooks); who manages it is under the bar's
  * "공유" (InternalConnectionShare), as Notion's since 2026-11-21. Its token
- * shows only as it is made (notion_internal_connections.go). Notion's 에이전트
+ * shows masked, its eye showing it (notion_internal_connections.go). Notion's 에이전트
  * 사용 권한 tab (the Notion agents the connection may act for) and the 기능
  * card's "에이전트 기능" group aren't here: Leafen holds no agent.
  */
@@ -52,7 +52,10 @@ export function InternalConnectionPage({ session, connectionId }: { session: Ses
   const workspace = useMemo(() => pages?.workspaces?.find((candidate) => candidate.id === pages.workspaceId), [pages?.workspaces, pages?.workspaceId]);
   const [connection, setConnection] = useState<InternalConnection | null | undefined>(undefined);
   const [secret, setSecret] = useState(() => takeInternalConnectionSecret(connectionId));
-  const [shown, setShown] = useState(Boolean(secret));
+  // Masked until its eye is pressed, made just now too, as an MCP token's key
+  // and Notion's token field are: a screen shared or captured shows dots. One
+  // made again on purpose (renew) shows, to be copied.
+  const [shown, setShown] = useState(false);
   const [unsealed, setUnsealed] = useState(false);
   const [tab, setTab] = useState<Tab>("config");
   const [error, setError] = useState("");
@@ -197,6 +200,8 @@ export function InternalConnectionPage({ session, connectionId }: { session: Ses
                     </span>
                   </span>
                   {unsealed ? <small className={own.note}>{t("developerTools.internal.tokenOnce")}</small> : null}
+                  {connection.expiresAt ? <small className={own.note} data-connection-token-expires>{t("developerTools.internal.tokenExpires",
+                    { date: new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" }).format(connection.expiresAt) })}</small> : null}
                 </div>
               </div>
             </section>

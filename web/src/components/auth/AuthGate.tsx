@@ -20,13 +20,14 @@ import { useWayBackToDevice } from "./useWayBackToDevice";
 import { packagedAppName, signInThroughApp } from "@/lib/appSignIn";
 import { onBrowserSignInAsked, openInAppLink, takeBrowserSignIn } from "@/lib/openInApp";
 import { PackagedLinkOpener } from "@/components/sidebar/PackagedLinkOpener";
-import { signInReturnPath } from "@/lib/reauthReturnPath";
+import { leaveForSignInProvider, signInReturnPath } from "@/lib/reauthReturnPath";
 import { standaloneConsentPath } from "@/lib/standaloneConsent";
 import { signupClosedStepNotice, signupRefusal } from "@/lib/signupInvitation";
 import { takeSignupInvitationSigningIn } from "./takeSignupInvitation";
 import type { Session } from "@/types";
 import { AuthGateScreen, type AuthGateStep } from "./AuthGateScreen";
 import { useSignupInvitation } from "./useSignupInvitation";
+import { useSignupAddress } from "./signupAddress";
 import { usePasskeyAuthentication } from "./usePasskeyAuthentication";
 import { browserPasskeysAvailable } from "@/lib/passkeys";
 import { serverIdentity, serverOrigin } from "@/lib/serverOrigin";
@@ -73,7 +74,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
   // and a tab signed in to that account no longer offers its workspace (the
   // reset ended its sign-in, 2026-10-26).
   const [passwordReset, setPasswordReset] = useState<{ ended: boolean } | null>(null);
-  const [displayName, setDisplayName] = useState("");
+  const [displayName, setDisplayName] = useState(""), [suggestedName, setSuggestedName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -93,19 +94,17 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
   const mfaPassword = useRef("");
   const [sessionCapacityOffered, setSessionCapacityOffered] = useState(false);
   // The address's invitation, until the server says it can't be used (useSignupInvitation.ts).
-  const invitation = useSignupInvitation({ setStep, setError, setDisplayName });
+  const invitation = useSignupInvitation({ setStep, setError, setSuggestedName });
   const signupInvitation = invitation.token;
   const [signupPolicy, setSignupPolicy] = useState({ closed: false, contact: "", mail: false });
+  useSignupAddress(step, () => switchStep("signup"), !inWindow && !addingAccount && !signedInAs);
   const loginRequestId = useRef("");
   const operationLane = useRef(createAuthOperationLane());
-  // Once a session is handed on the screen stays up, still busy, while the
-  // signed-in app gets ready behind it (App keeps it in place): its button is
-  // not offered again then.
+  // Once a session is handed on the screen stays up, still busy, while the signed-in app
+  // gets ready behind it (App keeps it in place): its button is not offered again then.
   const handedOver = useRef(false);
-  // Where a reset asked or a second step goes back to: the email step it came
-  // from, the email kept (2026-10-28: both went to the first screen).
+  // Where a reset asked or a second step goes back to: the email step it came from, the email kept (2026-10-28: both went to the first screen).
   const backTo = useRef<AuthGateStep>("signin");
-  const initialTranslate = useRef(t);
   // The packaged app signing in on another server.
   const otherServer = isPackagedClient() && activeProfileId() !== LOCAL_PROFILE_ID;
   const wayBack = useWayBackToDevice(otherServer && !inWindow);
@@ -144,22 +143,22 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
   useEffect(() => { if (step !== "checking") markAppInteractiveForOfflineWarm(); }, [step]);
 
   useEffect(() => startAuthGate({
-    translate: initialTranslate.current, onReturn, invitation, capacityOfferOpened, startAgain, acceptSession, finishProviderAuthentication,
+    onReturn, invitation, capacityOfferOpened, startAgain, acceptSession, finishProviderAuthentication,
     setStep, setBusy, setError, setDeviceCode, setPassword, setPasswordConfirm, setResetLinkDead, setProviders,
-    setPasskeyCapability, setEmailRecoveryAvailable, setCompanySignIn, setSignupPolicy, setDisplayName, setEmail,
+    setPasskeyCapability, setEmailRecoveryAvailable, setCompanySignIn, setSignupPolicy, setSuggestedName, setEmail,
     setSessionCapacityOffered, setSetupCode, setSetupCodeNeeded,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the screen opens
   }), []);
 
-  async function acceptSession(session: Session) {
+  async function acceptSession(session: Session, madeByInvitation = false) {
     spendAuthEntry();
     const generation = operationLane.current.current();
     const keep = addingAccount || signedInAs ? addAccountSession : saveSession; // joins whoever is signed in here, as Notion
     if (!await keep(session, () => operationLane.current.isCurrent(generation))) return;
     if (!operationLane.current.isCurrent(generation)) return;
     const returnPath = addingAccount || signedInAs ? serverAccountPath(session.user.id) : signInReturnPath(session.user.id);
-    // An invitation's link an account signed in through is its own where it holds the address (takeSignupInvitation.ts).
-    if (signupInvitation && !addingAccount && !signedInAs && await takeSignupInvitationSigningIn(session, signupInvitation, returnPath)) return;
+    // An invitation's link an account signed in through is its own where it holds the address (takeSignupInvitation.ts); not one it was made by.
+    if (signupInvitation && !madeByInvitation && !addingAccount && !signedInAs && await takeSignupInvitationSigningIn(session, signupInvitation, returnPath)) return;
     // A consent the address asks for is answered first.
     window.history.replaceState(null, "", standaloneConsentPath(window.location.href) ?? returnPath);
     handedOver.current = true;
@@ -247,7 +246,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
 
   async function submitInstanceSetup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = displayName.trim();
+    const name = displayName.trim() || suggestedName;
     if (!name) {
       setError(authWords("authGate:enterName"));
       return;
@@ -270,7 +269,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
 
   async function submitInvitationJoin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = displayName.trim();
+    const name = displayName.trim() || suggestedName;
     if (!name) {
       setError(authWords("authGate:enterName"));
       return;
@@ -280,7 +279,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       async (session) => {
         invitation.leaveAddress();
         markFreshAccount(session.user.id);
-        await acceptSession(session);
+        await acceptSession(session, true);
       },
       "auth.signUp",
       (caught) => {
@@ -320,7 +319,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
         async (result) => {
           if ("token" in result) {
             invitation.leaveAddress();
-            await acceptSession(result);
+            await acceptSession(result, Boolean(signupInvitation));
           } else {
             // The account waits for its address to be proven: the mail's link finishes it.
             setNotice(authWords("authGate:signupConfirmationSent", { email: email.trim().toLowerCase() }));
@@ -504,7 +503,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
     }
     setBusy(true);
     try {
-      authProviderService.start(provider);
+      leaveForSignInProvider(authProviderService.startURL(provider));
     } catch (caught) {
       setError(authErrorLine(caught, "auth.providerExchange"));
       setBusy(false);
@@ -526,7 +525,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       step={step} busy={busy} error={sayAuthLine(error)} notice={sayAuthLine(notice)} resetLinkDead={resetLinkDead}
       // Without mail an invited address can't be proven, so only the invitation's link lets one in.
       signupFormClosed={signupPolicy.closed && !signupPolicy.mail && !signupInvitation}
-      displayName={displayName} email={email} password={password} passwordConfirm={passwordConfirm}
+      displayName={displayName} suggestedName={suggestedName} email={email} password={password} passwordConfirm={passwordConfirm}
       mfaCode={mfaCode} mfaMode={mfaMode} sessionCapacityOffered={sessionCapacityOffered}
       emailRecoveryAvailable={emailRecoveryAvailable} providers={providers}
       companySignIn={companySignIn} company={company}
@@ -538,7 +537,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       leaveServerLabel={onReturn && !passwordReset?.ended ? t("authGate:returnToWorkspace") : wayBack.toStart ? t("authGate:backToStart") : undefined}
       signedIn={!!onReturn && !passwordReset?.ended}
       passwordReset={Boolean(passwordReset)}
-      setDisplayName={(value) => { setDisplayName(value); typedAgain("name"); }} setNameForLanguage={setDisplayName} setEmail={(value) => { setEmail(value); typedAgain("email"); }}
+      setDisplayName={(value) => { setDisplayName(value); typedAgain("name"); }} setSuggestedName={setSuggestedName} setEmail={(value) => { setEmail(value); typedAgain("email"); }}
       setPassword={(value) => { setPassword(value); typedAgain("password"); }} setPasswordConfirm={(value) => { setPasswordConfirm(value); typedAgain("confirm"); }}
       setupCode={setupCode} setupCodeNeeded={setupCodeNeeded} setSetupCode={(value) => { setSetupCode(value); setError(""); }}
       deviceCode={deviceCode} setDeviceCode={(value) => { setDeviceCode(value); setError(""); }}

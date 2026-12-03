@@ -92,8 +92,10 @@
     "label_one": "Mga view bawat araw, {{count}} sa kabuuan",
     "label_other": "Mga view bawat araw, {{count}} sa kabuuan",
     "on": "Noong {{date}}",
-    "total": "Kabuuang view {{count}}",
-    "unique": "Natatanging view {{count}}"
+    "total_one": "Kabuuang view {{count}}",
+    "total_other": "Kabuuang view {{count}}",
+    "unique_one": "Natatanging view {{count}}",
+    "unique_other": "Natatanging view {{count}}"
   },
   "viewers": "Mga tumingin",
   "organizationShowsEveryone": "Ipinapakita ng iyong organisasyon ang lahat ng tumingin",

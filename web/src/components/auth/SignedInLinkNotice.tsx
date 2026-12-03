@@ -18,7 +18,7 @@ import { takeSignupInvitation } from "./takeSignupInvitation";
 /**
  * Someone else's invitation or device link opened in a browser signed in to
  * an account (initialAuthEntry.ts) — an invitation for an address the account
- * holds is taken instead (takeSignupInvitation.ts): it isn't used here, and the app says
+ * holds (or for any address, by an account holding none), or by the account's name, is taken instead (takeSignupInvitation.ts): it isn't used here, and the app says
  * whose link it is, which account this browser holds, and where to open it —
  * the invited person's device, or another browser — with the link to copy.
  * A browser holds one account a server, so it offers no second one here.
@@ -55,7 +55,9 @@ export function SignedInLinkNotice({ session, link, onClose }: {
     void takeSignupInvitation(session, link.token, (caught) => { held = guestLinkHeldText(caught, t); }).then((taken) => {
       if (!current) return;
       if (taken) {
-        window.location.assign(taken.pageId ? pageHref(taken.pageId) : `${window.location.pathname}${window.location.search}`);
+        // A workspace's invitation opens that workspace (takeSignupInvitation.ts), not the page shown before.
+        window.location.assign(taken.pageId ? pageHref(taken.pageId)
+          : taken.workspaceId ? "/" : `${window.location.pathname}${window.location.search}`);
         return;
       }
       if (held) {

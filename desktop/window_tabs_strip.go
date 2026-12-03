@@ -95,7 +95,7 @@ func (t *windowTabs) drawStrip(frame *tabFrame) {
 		"window": frame.window.Name(), "dark": t.look.Dark, "rtl": t.look.RTL, "colors": t.look.Colors, "groupLooks": t.look.Groups,
 		"sidebar": sidebar, "lights": frame.lights, "fullscreen": frame.fullscreen,
 		"unread": t.unread, "labels": tabWords(), "platform": stripPlatform, "maximized": frameMaximized(frame.window),
-		"strip": stripCSSHeight(), "words": t.look.Words,
+		"strip": stripCSSHeight(), "words": t.look.Words, "menuKeys": stripMenuKeys(),
 	}
 	tabs := make([]stripTab, 0, len(frame.section.tabs))
 	for _, tab := range frame.section.tabs {
@@ -116,6 +116,7 @@ func (t *windowTabs) drawStrip(frame *tabFrame) {
 	if tab := frame.active; tab != nil && tab.window != nil {
 		state["back"], state["forward"] = tabCanGo(tab)
 		state["shade"] = tab.shade
+		state["history"] = tab.history
 	}
 	data, err := json.Marshal(state)
 	if err != nil {
@@ -154,6 +155,8 @@ type stripMessage struct {
 	// Name and Color are what a group's menu says of its group as it changes.
 	Name  string `json:"name"`
 	Color string `json:"color"`
+	// Press is a shortcut pressed while the strip held the keys (tab_strip_keys.js).
+	Press stripKeyPress `json:"press"`
 }
 
 // windowMessage takes a frame's strip's messages; other pages say nothing
@@ -181,24 +184,34 @@ func (t *windowTabs) stripSaid(window application.Window, said stripMessage) {
 		return
 	}
 	tab := frame.tabByID(said.ID)
-	// Anything else done on the strip closes its menu, the keys staying.
+	// Anything else done on the strip closes its menu, the keys staying, but
+	// what a press on its drag places asks for — the window's move, size,
+	// zoom or its own menu (Windows) — as Notion's tab's and group's menus
+	// stay open over them (its Windows app 2026-12-03).
 	switch said.Do {
-	case "ready", "focus", "hover", "unhover", "menu", "group-menu", "menu-room", "group-say", "group-icon", "picker-close",
-		"menu-pick", "menu-closed":
+	case "ready", "focus", "hover", "unhover", "menu", "group-menu", "menu-room", "group-say", "group-icon", "group-show",
+		"picker-close", "menu-pick", "menu-closed", "press", "maximize", "resize", "systemmenu":
 	default:
 		t.closeStripMenu(frame, keysStay)
 	}
 	switch said.Do {
 	case "ready":
 		t.drawStrip(frame)
+	case "press":
+		t.stripPressed(frame, said.From)
 	case "focus":
 		if frame.active != nil {
 			focusTabView(frame, frame.active)
 		}
 	case "select":
-		if tab != nil {
+		// By Enter or Space on the tab (keys), its tab keeping the keys.
+		if tab != nil && said.Keys {
+			t.selectTabByKey(frame, tab)
+		} else if tab != nil {
 			t.selectTab(frame, tab)
 		}
+	case "key":
+		t.stripShortcut(frame, said.Press)
 	case "close":
 		if tab != nil {
 			t.closeTabs(frame, []*appTab{tab})
@@ -256,13 +269,17 @@ func (t *windowTabs) stripSaid(window application.Window, said stripMessage) {
 		}
 	case "menu-room":
 		if frame.menu != nil {
-			growStrip(frame, true, stripRoom{rects: said.Rects, holes: said.Holes, shadows: said.Shadows, through: frame.menu.kind == "tab"})
+			frame.menu.room = stripRoom{rects: said.Rects, holes: said.Holes, shadows: said.Shadows, through: frame.menu.kind == "tab"}
+			growStrip(frame, true, frame.menu.room)
 		}
 	case "group-say":
 		// A group's menu changed its name or color as it goes, still open.
 		if frame.menu != nil && frame.menu.kind == "group" {
 			t.stripMenuSaid(frame, stripMenuMessage{Do: said.ID, Group: said.Group, Name: said.Name, Color: said.Color})
 		}
+	case "group-show":
+		// A tab its group's menu lists, pressed there.
+		t.showFromGroupMenu(frame, tab)
 	case "group-icon":
 		if len(said.Rects) > 0 {
 			t.openGroupPicker(frame, said.Rects[0])
@@ -273,13 +290,9 @@ func (t *windowTabs) stripSaid(window application.Window, said stripMessage) {
 		// The tab's menu chose (its "id" what, "from" the tab; keys, by Enter), and closed.
 		t.stripMenuSaid(frame, stripMenuMessage{Do: said.ID, Tab: said.From, Group: said.Group, Keys: said.Keys})
 	case "menu-closed":
-		// Escape, Enter in a group's name or a press outside it: what it
-		// opened from takes the keys; the window going behind, the page.
-		keys := keysToOpener
-		if said.ID == "blur" {
-			keys = keysToPage
-		}
-		t.closeStripMenu(frame, keys)
+		// Escape, Enter in a group's name, a press outside it or its window
+		// going behind (closedKeys).
+		t.closeStripMenu(frame, closedKeys(said.ID))
 	case "insert":
 		t.insertFrom(frame, said)
 	case "insert-group":

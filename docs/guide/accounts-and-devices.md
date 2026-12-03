@@ -54,10 +54,11 @@ The login screen offers its ways in this order:
    Google), and **Log in with your company account** when an organization on
    the server logs its people in with its own identity provider.
 
-**Create account** is at the bottom. A server set up now lets in only invited
-people, people from a workspace's allowed email domains and people logging in
-with their organization's SSO; anyone else is told that sign-up is closed and
-whom to ask.
+**Create account** is at the bottom, and opens at the server's address followed
+by `/signup` too, so that step can be bookmarked or sent as a link. A server
+set up now lets in only invited people, people from a workspace's allowed
+email domains and people logging in with their organization's SSO; anyone
+else is told that sign-up is closed and whom to ask.
 
 In the desktop app and the iPhone app (once released), the login page of the app's own
 server first offers **Log in as this device's owner** (Touch ID, Face ID,
@@ -81,8 +82,9 @@ A code works once, for 10 minutes. A device that joins stays logged in until
 it is logged out, or until an organization's session length ends it. While
 **Add a device** stays open, a new
 code appears before the old one runs out; **Done** ends the code. While the
-server has no outside address, **Add a device** says that only this computer
-can open its address, with a link to **Turn on outside access** (see
+server has no outside address, **Add a device** says that its address opens
+only on the computer Leafen runs on, so other people and devices can't open
+it, with a link to **Turn on outside access** (see
 [Outside address](outside-address.md)). If your organization allows only
 single sign-on, **Add a device** says so, and the new device logs in with the
 company account.
@@ -141,13 +143,22 @@ code of its own: it only approves the code on a login screen, one it opened
 with your yes or one you sent it. Turn this off with **Login approval by
 agents** in Settings → Account → **Devices**.
 
+An organization can keep agents from approving its people's logins: its key
+policy lets keys do less than **Everything**, or it requires single sign-on,
+or a password with 2-step verification. Then, as soon as your agent tries,
+the screen says "This account’s organization doesn’t let agents approve its
+logins" and offers **Log in another way**.
+
 ### With email and password
 
 **Log in with email** takes the account's email and password. **Forgot your
 password?** mails a reset link when the server sends mail; the link works once,
 for 1 hour, and a new password logs every device out. A server that sends no
-mail says so and asks you to turn to an administrator, who resets your
-password and gives you a link to choose a new one, as for a new account.
+mail says so and first offers the ways in that need no password, **Log in with
+a code** from another logged-in device and **Log in with AI**; with neither,
+turn to an administrator, who resets your password, which logs every device
+and agent connection out, and gives you a link to choose a new one, as for a
+new account.
 
 Five wrong passwords for one account within 15 minutes make its next
 password login wait 1 minute; each wrong password after a wait doubles it
@@ -192,20 +203,26 @@ in on 25 devices at most: logging in on another asks to log out the one used
 least recently.
 
 **Login history** lists each attempt to log in, newest first, and how it
-logged in.
+logged in: a login an agent approved with **Log in with AI** says
+**Approved by an agent**, apart from a code typed on the screen.
 
 ### More accounts on one device
 
 The workspace menu's **Add account** signs another account of the same server
 in on this device, and each stays logged in. Settings → **Server accounts**
 lists the accounts on other Leafen servers logged in on this device; you work
-on one server at a time.
+on one server at a time. **Add account** → **Add an account on another server**
+takes that server's address or a link it gave you, such as an invitation: the
+link opens there first, so its invitation is the way in, in the language you
+read now, and you land where it leads. A link of this same server opens here,
+where an invitation by your name lets your account in.
 
 ### Deleting your account
 
 **Delete my account** under **Support** deletes your account and the
-workspaces only you own, for good. It is refused while you are a server's last
-administrator.
+workspaces only you own, for good. A workspace you own with another owner stays
+with them, and so does your organization holding it. It is refused while you
+are a server's last administrator.
 
 ## Names, limits and defaults
 

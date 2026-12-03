@@ -17,7 +17,7 @@
   "link": {
     "placeholder": "วางลิงค์รูปภาพ…",
     "hint": "วางที่อยู่ของรูปภาพออนไลน์ใดก็ได้",
-    "unavailable": "ดูเหมือนไม่ใช่ลิงก์รูปภาพ",
+    "unavailable": "ดูเหมือนไม่ใช่ลิงค์รูปภาพ",
     "checking": "กำลังตรวจสอบภาพ...",
     "acknowledge": "ตกลง"
   },
@@ -51,7 +51,7 @@
     "coverSource": "แหล่งที่มาของหน้าปก",
     "uploadFromDevice": "อัพโหลดภาพหน้าปกจากอุปกรณ์นี้",
     "uploadingFile": "กำลังอัพโหลด {{fileName}}",
-    "coverImageLink": "ลิงก์ภาพหน้าปก",
+    "coverImageLink": "ลิงค์ภาพหน้าปก",
     "downloadCoverImage": "ดาวน์โหลดภาพหน้าปก"
   },
   "credit": {

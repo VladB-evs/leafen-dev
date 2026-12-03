@@ -21,10 +21,11 @@ import (
 // before — by an earlier run, or this one before a restart — isn't moved
 // again, even if it was deleted in Leafen since; the ledger keeps each.
 // bundle is the connection of a tool's bundle the comments come from, empty
-// for Notion.
+// for Notion; words are the discussions on words of the page a block's
+// comments stand in (notion_migration_comment_quotes.go), nil for a page's.
 func createNotionMigrationComments(
 	app core.App, job storedJob, migrationID, pageID, blockID string, row bool, comments []notionProviderComment, people func(string) string,
-	members map[string]string, bundle string,
+	members map[string]string, bundle string, words notionMigrationPageDiscussions,
 ) (int, error) {
 	sort.SliceStable(comments, func(i, j int) bool { return comments[i].CreatedTime < comments[j].CreatedTime })
 	comments, keys, err := notionMigrationCommentThreads(app, blockID, bundle, comments)
@@ -38,6 +39,15 @@ func createNotionMigrationComments(
 	threads, started, created := map[string]string{}, map[string]bool{}, 0
 	location := personLocation(app, job.Owner)
 	resolver := &notionImportReferenceResolver{app: app, jobID: job.ID, resolved: map[string]string{}}
+	authorize := func(txApp core.App) (commentAuthorization, error) {
+		return authorizeCommentPage(txApp, job.Owner, pageID, permissionWorkspaceWrite, "")
+	}
+	if row {
+		authorize = func(txApp core.App) (commentAuthorization, error) {
+			authorization, _, err := authorizeDatabaseRowCommentTarget(txApp, job.Owner, pageID, permissionWorkspaceWrite)
+			return authorization, err
+		}
+	}
 	for _, comment := range comments {
 		thread := keys[comment.ID]
 		root := !started[thread]
@@ -52,6 +62,9 @@ func createNotionMigrationComments(
 				}
 				if present > 0 {
 					threads[thread] = native
+					if blockID != "" {
+						markNotionMigrationMovedThread(app, job, pageID, native, comment, words, authorize)
+					}
 				}
 			}
 			continue
@@ -69,41 +82,50 @@ func createNotionMigrationComments(
 		// The body as a comment's own: its text runs under "rich" (2026-10-13:
 		// a list of runs, which nothing reads, showed every moved comment
 		// empty), each with its formatting (notion_migration_comment_spans.go).
-		body, err := json.Marshal(map[string]any{"rich": spans})
-		if err != nil {
-			return created, err
-		}
+		parts := map[string]any{"rich": spans}
 		digest := sha256.Sum256([]byte("notion-migration-comment\x00" + migrationID + "\x00" + comment.ID))
 		id := "notion-" + hex.EncodeToString(digest[:12])
-		input := commentCreateInput{ID: id, RequestID: id, Body: body, ParentID: threads[thread]}
-		// A thread's first comment stands on its block; its replies follow it.
+		input := commentCreateInput{ID: id, RequestID: id, ParentID: threads[thread]}
+		// A thread's first comment stands on its block, and names the words
+		// it was left on there; its replies follow it.
+		anchored := false
 		if input.ParentID == "" {
 			input.BlockID = blockID
+			if place, anchor := notionMigrationThreadWords(app, job.ID, pageID, comment.Parent.BlockID,
+				words[canonicalNotionID(comment.DiscussionID)]); place != "" && blockID != "" {
+				input.BlockID, anchored = place, true
+				for key, value := range anchor {
+					parts[key] = value
+				}
+			}
+		}
+		if input.Body, err = json.Marshal(parts); err != nil {
+			return created, err
 		}
 		var made int
 		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_comments}} WHERE [[id]]={:id}`).
 			Bind(dbx.Params{"id": id}).Row(&made); err != nil {
 			return created, err
 		}
+		response := commentMutationResponse{}
 		switch {
 		case made > 0:
 			// One made before the ledger could keep it is kept now, not made
 			// again.
 		case row:
-			authorization, _, authErr := authorizeDatabaseRowCommentTarget(app, job.Owner, pageID, permissionWorkspaceWrite)
+			authorization, authErr := authorize(app)
 			if authErr != nil {
 				return created, authErr
 			}
-			_, err = createCommentRecordForTarget(app, job.Owner, authorization.Target, input,
-				func(txApp core.App) (commentAuthorization, error) {
-					authorization, _, err := authorizeDatabaseRowCommentTarget(txApp, job.Owner, pageID, permissionWorkspaceWrite)
-					return authorization, err
-				})
+			response, err = createCommentRecordForTarget(app, job.Owner, authorization.Target, input, authorize)
 		default:
-			_, err = createCommentRecord(app, job.Owner, pageID, input)
+			response, err = createCommentRecord(app, job.Owner, pageID, input)
 		}
 		if err != nil {
 			return created, err
+		}
+		if anchored && made == 0 && !response.Duplicate {
+			markNotionMigrationCommentWords(app, job.Owner, response.Comment, authorize)
 		}
 		if _, err := app.DB().NewQuery(`
 			INSERT OR IGNORE INTO {{leafen_notion_migration_ledger}}

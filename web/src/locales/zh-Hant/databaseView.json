@@ -153,6 +153,7 @@
     "dlp": "組織的資料規則封鎖了某個動作。請變更動作，再重新開啟。",
     "delivery": "通知、電子郵件或 Webhook 在多次嘗試後仍無法傳送。請檢查傳送目的地，再重新開啟。",
     "webhooks_off": "此工作空間的設定已關閉自動化的 Webhook。請先開啟 Webhook，再重新開啟此自動化。",
+    "email_off": "此伺服器目前不會傳送電子郵件。管理員可在設定 → 伺服器 → 電子郵件傳送中設定郵件，或移除電子郵件步驟，再重新開啟此功能。",
     "unknown": "發生錯誤後已停止。請開啟檢查，再重新開啟。"
   },
   "automationSaveFailed": "無法儲存自動化",
@@ -172,6 +173,9 @@
   "cancelLabelForAction": "動作 {{number}} 的取消標籤",
   "connectionForAction": "動作 {{number}} 的連接",
   "emailForAction": "動作 {{number}} 的電子郵件",
+  "emailToLabel": "發送至",
+  "emailSubjectLabel": "主旨",
+  "emailServerOff": "此伺服器目前不會傳送電子郵件。管理員須在設定 → 伺服器 → 電子郵件傳送中設定郵件，此步驟才能傳送。",
   "falseValue": "未勾選",
   "filterForAction": "動作 {{number}} 的篩選條件",
   "latitudeForAction": "動作 {{number}} 的緯度",
@@ -787,6 +791,7 @@
   "loadMoreCards": "載入更多",
   "dateFilter": {
     "datePartFor": "依 {{name}} 的日期篩選",
+    "partsTitle": "日期選項",
     "parts": {
       "start": "開始日期",
       "end": "結束日期"

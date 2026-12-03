@@ -22,8 +22,11 @@
     "ungroup": "Разгрупиши",
     "closeGroup": "Затвори групу",
     "changeIcon": "Промени икону",
+    "changeColor": "Промените боју",
     "name": "Назив групе",
     "namePlaceholder": "Именујте ову групу",
+    "tabs": "Картице",
+    "tabsInGroup": "Картице у овој групи",
     "colors": {
       "default": "Подразумевано",
       "gray": "Сива",

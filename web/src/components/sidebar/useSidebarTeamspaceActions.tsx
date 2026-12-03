@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LeafenApiError } from "@/apiTransport";
 import { confirmAction } from "@/components/ConfirmActionDialog";
 import { TeamspaceArchiveConfirm } from "@/components/teamspace/TeamspaceArchiveConfirm";
+import { TeamspaceRequestWindow } from "@/components/teamspace/TeamspaceRequestWindow";
 import { teamspaceLeaveQuestion } from "@/components/teamspace/teamspaceLeaveQuestion";
 import { teamspacePrivilegedQuestion } from "@/components/teamspace/teamspacePrivilegedQuestion";
 import { duplicateTeamspaceName, teamspaceLeaveGroups, type DialogTeamspace } from "@/components/teamspace/teamspaceDialogModel";
@@ -12,12 +13,13 @@ import { createTeamspaceApi } from "@/teamspaceApi";
 import { teamspaceErrorCodes, type TeamspaceMutationInput, type TeamspaceMutationResponse } from "@/teamspaceWire.generated";
 import type { Session, Workspace } from "@/types";
 
-export type SidebarTeamspaceAction = "join" | "joinAsMember" | "joinAsOwner" | "becomeOwner" | "duplicate" | "leave" | "archive";
+export type SidebarTeamspaceAction = "join" | "request" | "joinAsMember" | "joinAsOwner" | "becomeOwner" | "duplicate" | "leave" | "archive";
 
 /**
  * What a teamspace's "…" does without opening its settings, as Notion's (seen
  * 2026-10-06): joining an open one someone is not in, said at the window's
- * foot with its name ("〈팀〉 팀에 참여했습니다.", seen 2026-11-12); a copy of
+ * foot with its name ("〈팀〉 팀에 참여했습니다.", seen 2026-11-12); asking to
+ * join a closed one, by its request window (TeamspaceRequestWindow); a copy of
  * its settings, opened at once; leaving it, which the
  * last owner is told needs another owner first, and someone in it only
  * through a group which groups keep them in, asked first
@@ -34,6 +36,7 @@ export function useSidebarTeamspaceActions({ session, workspace, teamspaces, onC
   const { t } = useTranslation("teamspaceDialog");
   const { notify } = useProductToast();
   const [archiving, setArchiving] = useState<DialogTeamspace | null>(null);
+  const [requesting, setRequesting] = useState<DialogTeamspace | null>(null);
 
   async function mutate(input: Omit<TeamspaceMutationInput, "requestId">): Promise<TeamspaceMutationResponse | null> {
     if (!workspace) return null;
@@ -63,6 +66,10 @@ export function useSidebarTeamspaceActions({ session, workspace, teamspaces, onC
     }
     if (action === "archive") {
       setArchiving(teamspace);
+      return;
+    }
+    if (action === "request") {
+      if (teamspace.canRequest) setRequesting(teamspace);
       return;
     }
     if (action === "join") {
@@ -109,5 +116,15 @@ export function useSidebarTeamspaceActions({ session, workspace, teamspaces, onC
       return true;
     }} /> : null;
 
-  return { act, archiveConfirm };
+  // A request is the server's to take first: the window shows it busy, and closes once it is in.
+  const requestWindow = requesting ? <TeamspaceRequestWindow teamspace={requesting} onClose={() => setRequesting(null)}
+    onRequest={async (message) => {
+      if (!await mutate({ action: "request", teamspaceId: requesting.id, expectedRevision: requesting.revision,
+        ...(message.trim() ? { joinMessage: message.trim() } : {}) })) return false;
+      notify(t("notice.membershipRequested"), "success");
+      onChanged();
+      return true;
+    }} /> : null;
+
+  return { act, archiveConfirm, requestWindow };
 }

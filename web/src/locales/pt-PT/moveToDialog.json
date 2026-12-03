@@ -32,7 +32,7 @@
     "moveFailed": "Não foi possível mover a página",
     "copied": "{{title}} duplicado para {{workspace}}",
     "copyFailed": "Não foi possível duplicar a página",
-    "copyBlockedByOrganization": "A sua organização não permite duplicar páginas para outros espaços de trabalho",
+    "copyBlockedByOrganization": "As definições de segurança deste espaço de trabalho impedem que as suas páginas sejam movidas ou duplicadas para outros espaços de trabalho",
     "movedCountTo_one": "{{count}} página movida para {{place}}",
     "movedCountTo_many": "{{count}} de páginas movidas para {{place}}",
     "movedCountTo_other": "{{count}} páginas movidas para {{place}}",
@@ -42,6 +42,10 @@
   },
   "privateConfirm": "Tornar esta página privada?",
   "privateConfirmDetail": "Ninguém além de si poderá abrir esta página.",
+  "intoTeamspaceConfirm": "Mover esta página para {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "A partilha própria desta página dá lugar ao acesso dos membros de {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Mover",
+  "intoTeamspaceFallback": "este espaço de equipa",
   "tree": {
     "expand": "Expandir",
     "collapse": "Recolher",
@@ -88,6 +92,9 @@
     "across_one": "{{count}} menção ou ligação entre esta página e as páginas que ficam aqui só abre para quem consegue abrir os dois espaços de trabalho.",
     "across_many": "{{count}} menções e ligações entre esta página e as páginas que ficam aqui só abrem para quem consegue abrir os dois espaços de trabalho.",
     "across_other": "{{count}} menções e ligações entre esta página e as páginas que ficam aqui só abrem para quem consegue abrir os dois espaços de trabalho.",
+    "acrossSynced_one": "{{count}} bloco sincronizado cujo original e cópia ficam em espaços de trabalho diferentes mostra o seu conteúdo apenas a quem consegue abrir ambos.",
+    "acrossSynced_many": "{{count}} blocos sincronizados cujos originais e cópias ficam em espaços de trabalho diferentes mostram o seu conteúdo apenas a quem consegue abrir ambos.",
+    "acrossSynced_other": "{{count}} blocos sincronizados cujos originais e cópias ficam em espaços de trabalho diferentes mostram o seu conteúdo apenas a quem consegue abrir ambos.",
     "cutLinkedViews_one": "{{count}} base de dados ligada que mostra uma base de dados entre os dois espaços de trabalho perde a origem de dados.",
     "cutLinkedViews_many": "{{count}} bases de dados ligadas que mostram uma base de dados entre os dois espaços de trabalho perdem a origem de dados.",
     "cutLinkedViews_other": "{{count}} bases de dados ligadas que mostram uma base de dados entre os dois espaços de trabalho perdem a origem de dados.",
@@ -99,7 +106,8 @@
   },
   "workspace": {
     "label": "Espaço de trabalho: {{name}}",
-    "menuLabel": "Espaços de trabalho"
+    "menuLabel": "Espaços de trabalho",
+    "pagesStayIn": "As definições de segurança deste espaço de trabalho impedem que as suas páginas sejam movidas ou duplicadas para outros espaços de trabalho."
   },
   "privateConfirmAction": "Mover para Privado"
 }

@@ -100,8 +100,14 @@
     "label_many": "Просмотры по дням, всего {{count}}",
     "label_other": "Просмотры по дням, всего {{count}}",
     "on": "{{date}}",
-    "total": "Всего просмотров: {{count}}",
-    "unique": "Уникальных просмотров: {{count}}"
+    "total_one": "Всего просмотров: {{count}}",
+    "total_few": "Всего просмотров: {{count}}",
+    "total_many": "Всего просмотров: {{count}}",
+    "total_other": "Всего просмотров: {{count}}",
+    "unique_one": "Уникальных просмотров: {{count}}",
+    "unique_few": "Уникальных просмотров: {{count}}",
+    "unique_many": "Уникальных просмотров: {{count}}",
+    "unique_other": "Уникальных просмотров: {{count}}"
   },
   "viewers": "Посетители",
   "organizationShowsEveryone": "Ваша организация показывает всех, кто просматривал",

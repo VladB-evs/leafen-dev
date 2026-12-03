@@ -22,6 +22,7 @@ import styles from "./editorStyles.generated.module.css";
 import emptyStyles from "./BlockEmptyPopover.module.css";
 import { emptyRowMark } from "./emptyRowMarks";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 // A math block shows its formula, or a grey "Add a TeX equation" row when
 // empty, and is edited in a panel under it, as Notion's (seen 2026-10-16):
@@ -140,7 +141,7 @@ function SimpleTableBlock({ adapter, block, rowsContent }: StructuredTableProps)
   return <div ref={wrapRef} className={styles.simpleTableWrap} role="region" aria-label={blockTypeLabel("table")} data-structured-table
     style={simpleTableColumnStyle(shownWidths) as CSSProperties}>
     {/* Read-only, keys scroll it; editing, a press in a cell must give that cell the caret, not this box focus. */}
-    <div ref={scrollerRef} className={styles.simpleTableScroller} tabIndex={adapter.readOnly ? 0 : undefined} aria-label={blockItemText("simpleTable.scrollRegion")}>
+    <div ref={scrollerRef} className={styles.simpleTableScroller} data-simple-table-scroller tabIndex={adapter.readOnly ? 0 : undefined} aria-label={blockItemText("simpleTable.scrollRegion")}>
       <div ref={canvasRef} className={styles.simpleTableCanvas} {...resize.canvasProps}>
         {rowsContent}
         {resize.edge ? <div className={styles.simpleTableColumnEdge} contentEditable={false} aria-hidden="true"
@@ -175,9 +176,9 @@ function LegacyTemplateBlock({ adapter, block }: { adapter: NativeEditorGraphAda
       const added = blockItemText("legacyTemplate.added");
       setStatus(added);
       adapter.moveContext?.onStatus?.(added, "success");
-    } catch {
+    } catch (error) {
       if (!adapter.isCurrent() || adapter.signal.aborted) return;
-      const failed = blockItemText("legacyTemplate.failed");
+      const failed = heldRefusalReason(error) || blockItemText("legacyTemplate.failed");
       setStatus(failed);
       adapter.moveContext?.onStatus?.(failed, "error");
     } finally {

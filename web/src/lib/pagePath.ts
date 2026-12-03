@@ -14,16 +14,17 @@ function pathPage(id: string, pagesById: Record<string, Page>): Page | undefined
 /**
  * The titles of a page and the pages above it, from its top-level page down,
  * through the database pieces and database pages the server named above it;
- * a piece that opens elsewhere than a page's address says where.
+ * a piece that opens elsewhere than a page's address says where — an inline
+ * database at the view its reader (`userId`) last chose there (knownPathHref).
  */
-export function pagePathLinks(pageId: string | null | undefined, pagesById: Record<string, Page>) {
+export function pagePathLinks(pageId: string | null | undefined, pagesById: Record<string, Page>, userId?: string) {
   const links: Array<{ id: string; title: string; href?: string }> = [];
   const seen = new Set<string>();
   let current = pageId ? pathPage(pageId, pagesById) : undefined;
   while (current && !seen.has(current.id)) {
     seen.add(current.id);
     if (!isSyntheticNotionImportRootPage(current)) {
-      const href = knownPathHref(current.id);
+      const href = knownPathHref(current.id, userId);
       links.unshift({ id: current.id, title: pageNamesNow.title(current), ...(href ? { href } : {}) });
     }
     current = pathParent(current, (id) => pagesById[id]);

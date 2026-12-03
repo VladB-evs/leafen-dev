@@ -45,8 +45,10 @@ func mcpSuggestedEditBlockWords(app core.App, document *crdt.Doc, edit mcpSugges
 	words := make([]suggestionSettledBlock, 0, len(blocks))
 	for _, blockID := range blocks {
 		before, line := strings.Builder{}, strings.Builder{}
-		for _, span := range graphTextSpansFromYText(document.GetText(ygoBlockTextRootPrefix + blockID)) {
-			mine := slices.Contains(ids, span.SuggestionID)
+		for _, span := range edit.cellSpans(app, document, blockID) {
+			// Words suggested away that this edit shares are its own too (page_suggestion_shared.go).
+			mine := slices.Contains(ids, span.SuggestionID) ||
+				slices.ContainsFunc(strings.Fields(span.SuggestionAlso), func(id string) bool { return slices.Contains(ids, id) })
 			switch span.Suggestion {
 			case textSuggestionInsert:
 				if mine {
@@ -99,7 +101,7 @@ func mcpSuggestedEditWordsOf(app core.App, document *crdt.Doc, edit mcpSuggested
 // blocks as they stand, as one settled before they were kept.
 func suggestionSettledWordsOf(app core.App, row storedComment) []suggestionSettledBlock {
 	thread := commentRecord{ID: row.ID, PageID: row.PageID, BlockID: row.BlockID, AuthorID: row.AuthorID, Revision: row.Revision}
-	edit := mcpSuggestedEdit{pageID: row.PageID, blockID: row.BlockID, threads: []commentRecord{thread}}
+	edit := mcpSuggestedEdit{pageID: row.PageID, blockID: row.BlockID, threads: []commentRecord{thread}, cell: suggestionThreadCell([]byte(row.BodyJSON))}
 	// dropped errors: unread, the suggestion keeps no words, as one settled before they were kept
 	document, err := loadPageTextDocument(app, row.PageID)
 	if err != nil {

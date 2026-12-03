@@ -8,6 +8,7 @@ import { usePeopleDirectoryRevision } from "@/lib/workspacePeopleDirectory";
 import { HtmlSpanWithCustomEmoji, InlineCustomEmoji } from "../editor/InlineCustomEmoji";
 import editorStyles from "../editor/editorStyles.generated.module.css";
 import { CELL_RICHTEXT_BOUNDS, cellSpans } from "./richTextCellModel";
+import { ownWords } from "@/lib/textDirection";
 import styles from "./databaseSheet";
 import { ArchivedRowTitle } from "./DatabaseArchivedRowsMode";
 
@@ -95,6 +96,8 @@ export function RowTitleText({ row, title }: { row: Page; title: string }) {
   const spans = cellSpans(row.titleSpans, row.title);
   const text = spans ? <RichTextCellText spans={spans} /> : <>{title}</>;
   // An archived row, shown while its view shows the archived ones, is faint
-  // with the archive mark after it, as Notion's (seen 2026-10-12).
-  return <ArchivedRowTitle archived={Boolean(row.archivedAt)}><span data-search-text>{text}</span></ArchivedRowTitle>;
+  // with the archive mark after it, as Notion's (seen 2026-10-12). Its words
+  // read their own way under a right-to-left screen, cut at their own end
+  // where they are the box that is cut (a list's title), as a cell's (ownWords).
+  return <ArchivedRowTitle archived={Boolean(row.archivedAt)}><span data-search-text {...ownWords()}>{text}</span></ArchivedRowTitle>;
 }

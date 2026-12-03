@@ -111,6 +111,7 @@
   "noJoinedTeamspaces": "Nu te-ai alăturat niciunui spațiu de echipă",
   "noTeamspacesToJoin": "Niciun spațiu de echipă la care să te alături",
   "moreTeamspaceSettings": "Alătură-te, vezi membrii sau duplică {{name}}",
+  "moreClosedTeamspaceSettings": "Cereți aderarea, vedeți membrii sau duplicați {{name}}",
   "editView": "Editează vizualizarea",
   "hideSidebarSection": "Ascunde secțiunea în bara laterală",
   "showSidebarSection": "Afișează secțiunea în bara laterală",

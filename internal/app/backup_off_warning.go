@@ -15,14 +15,15 @@ import (
 // says nothing once they are on (2026-11-16: a server holding a company's
 // pages and files ran with backups off, and nothing had told its person):
 // the first run's setup screen and every start of the server, a Notion
-// migration's start and its one confirmation, and the server's settings
-// (web: BackupOffLine).
+// migration's one confirmation (its start's answer says it too, as a fact),
+// and the server's settings (web: BackupOffLine).
 
-// scheduledBackupsOff says whether scheduled backups are off on this server.
+// scheduledBackupsOff says whether scheduled backups are off on this server;
+// a standby's are its primary's, which it follows.
 func scheduledBackupsOff(app core.App) bool {
 	stored, err := loadScheduledBackup(app)
 	// dropped read: a warning only; unread, it isn't shown this time
-	return err == nil && !stored.Enabled
+	return err == nil && !stored.Enabled && !stored.StandbyEnabled
 }
 
 // serverHoldsCounts is the pages and files the server holds now: its
@@ -88,13 +89,24 @@ func warnBackupsOff(app core.App) {
 	fmt.Println("Warning: " + message)
 }
 
-// notionMigrationBackupsOffLine is what a Notion migration's start and its
-// one confirmation say while backups are off, "" once they are on: what is
-// left to do is a line to the person with the recommendation, in the
-// message the step goes in, and whoever administers the server turns them
-// on in the screen, which takes the place and its keys. The move doesn't
-// wait for it.
+// notionMigrationBackupsOffLine is what a Notion migration's one
+// confirmation says while backups are off, "" once they are on: what is left
+// to do is a line to the person with the recommendation, in the one question,
+// and whoever administers the server turns them on in the screen, which takes
+// the place and its keys. The move doesn't wait for it.
 func notionMigrationBackupsOffLine(app core.App, personID string) string {
+	facts := notionMigrationBackupsOffFacts(app, personID)
+	if facts == "" {
+		return ""
+	}
+	// Said as facts and what is left to do, as every answer is (mcp_answer_rule.go).
+	return facts + " Left to do, in the one question: that, with the recommendation to turn them on first. The move runs either way."
+}
+
+// notionMigrationBackupsOffFacts is that scheduled backups are off on this
+// server, what it holds on it alone and who turns them on where, "" once they
+// are on.
+func notionMigrationBackupsOffFacts(app core.App, personID string) string {
 	if !scheduledBackupsOff(app) {
 		return ""
 	}
@@ -109,14 +121,14 @@ func notionMigrationBackupsOffLine(app core.App, personID string) string {
 	if holds := serverHoldsWords(pages, files); holds != "" {
 		alone = "its " + holds + ", and everything this move brings, are on it alone, and a broken disk loses them"
 	}
-	// Said as facts and what is left to do, as every answer is (mcp_answer_rule.go).
 	return fmt.Sprintf("Scheduled backups are off on this server: %s; %s, choosing the place and entering its keys there — the screen takes them, "+
-		"not a conversation. Left to do, in the message this step's line goes in: that, with the recommendation to turn them on first. "+
-		"The move runs either way.", alone, who)
+		"not a conversation.", alone, who)
 }
 
-// notionMigrationStartNoted puts the backups line before a started
-// migration's next step.
+// notionMigrationStartNoted puts that backups are off before a started
+// migration's next step, as a fact: the start's answer comes while the
+// agent's turn goes on, and the one question carries it to the person
+// (notion_migration_person_lines.go).
 type notionMigrationStartNoted struct {
 	app core.App
 	ctx context.Context
@@ -131,8 +143,8 @@ func (noted notionMigrationStartNoted) with(result *mcp.CallToolResult, output l
 	if failed != nil {
 		return result, output, err
 	}
-	if line := notionMigrationBackupsOffLine(noted.app, authority.owner()); line != "" {
-		output.Next = line + " " + output.Next
+	if facts := notionMigrationBackupsOffFacts(noted.app, authority.owner()); facts != "" {
+		output.Next = facts + " The one question says it, with the recommendation to turn them on first (confirm.backups); the move runs either way. " + output.Next
 	}
 	return result, output, err
 }

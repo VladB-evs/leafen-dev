@@ -71,8 +71,9 @@ minutes. [Accounts and devices](accounts-and-devices.md) has every way to
 log in.
 
 To open the desktop app's workspace in a browser on the same computer, use
-Settings → Account (the row with your name) → **Open in a browser**. That browser logs in as a new
-device of your account.
+Settings → Account (the row with your name) → **Open in a browser**. It opens at the page the app
+shows, and that browser logs in as a new device of your account; a browser already logged in to it
+just goes there.
 
 ## Log in as this device's owner
 

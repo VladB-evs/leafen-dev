@@ -155,6 +155,8 @@ func saveNetworkProxy(event *core.RequestEvent) error {
 		}
 		return "set"
 	}
+	// Every value the save writes has its line; with none, it changed nothing.
+	kept := false
 	err = event.App.RunInTransaction(func(tx core.App) error {
 		if _, err := tx.DB().NewQuery(`UPDATE {{leafen_network_proxy_settings}} SET [[mode]] = {:mode}, [[url]] = {:url},
 			[[no_proxy]] = {:noProxy}, [[username]] = {:username}, [[password_cipher]] = {:password}, [[revision]] = {:revision}
@@ -179,11 +181,15 @@ func saveNetworkProxy(event *core.RequestEvent) error {
 			}).Execute(); err != nil {
 				return err
 			}
+			kept = true
 		}
 		return nil
 	})
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the network proxy.", err)
+	}
+	if !kept {
+		administratorRequestChangedNothing(event)
 	}
 	if err := applyNetworkProxy(event.App); err != nil {
 		event.App.Logger().Warn("network proxy: couldn't apply the administrator's proxy", "error", err)

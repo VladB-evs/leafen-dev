@@ -390,10 +390,19 @@
       "uploading": "Lähetetään",
       "accepting": "Lähetetään"
     },
-    "needsEmptyTitle": "Leafen-tiedosto tuodaan tyhjään työtilaan",
-    "needsEmptyBody": "Tässä työtilassa on jo sivuja. Luo uusi työtila, niin tiedosto tuodaan suoraan sinne.",
-    "needsEmptyBodyChoose": "Tässä työtilassa on jo sivuja. Luo uusi työtila ja valitse tiedosto siellä.",
-    "newWorkspace": "Luo uusi työtila"
+    "intoWorkspaceTitle": "Tuo se tänne sivun alle",
+    "intoWorkspaceBody": "Tässä työtilassa on jo sivuja, joten {{name}} tuodaan siirtona. Valitse sivu, jonka alle se sijoitetaan, ja tarkista siirrettävät kohteet; se tulee mukaan relaatioineen ja tiedostoineen. Jos haluat palauttaa sen kokonaisena omana työtilanaan, luo uusi työtila.",
+    "intoWorkspaceBodyChoose": "Tässä työtilassa on jo sivuja, joten Leafen-tiedosto tuodaan siirtona valitsemasi sivun alle relaatioineen ja tiedostoineen. Jos haluat palauttaa sen kokonaisena omana työtilanaan, luo uusi työtila.",
+    "intoWorkspace": "Tuo se",
+    "moveTitle": "Tuo Leafen-tiedosto",
+    "moveRefused": "Leafen-tiedoston lukeminen epäonnistui. Vie tiedosto Leafenistä uudelleen ja yritä vielä kerran.",
+    "moveRefusedWhy": "Leafen-tiedoston lukeminen epäonnistui – {{detail}}. Vie tiedosto Leafenistä uudelleen ja yritä vielä kerran.",
+    "moveEarlierFailed": "Aiemmin Leafen-tiedostoista tuodun lataaminen epäonnistui.",
+    "newWorkspace": "Luo uusi työtila",
+    "sourceName": "Leafen-tiedosto",
+    "moveScanFailed": "Leafen-tiedoston lukeminen pysähtyi. Vie tiedosto Leafenistä uudelleen ja yritä vielä kerran.",
+    "moveFileFailed": "Leafen-tiedoston sisällä olevaa tiedostoa ei voitu kopioida. Yritä uudelleen; jos se ei onnistu, vie tiedosto Leafenistä uudelleen ja tuo se.",
+    "moveAgain": "Jos haluat tuoda uudelleen, vie samat sivut Leafenistä uudelleen ja valitse kyseinen tiedosto Tuonnin Leafen-kortista."
   },
   "csvWindow": {
     "location": "Tuontisijainti",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "Sarakkeessa ”{{column}}” osa päivämääristä on kirjoitettu päivä ensin ja osa kuukausi ensin. Kukin luetaan sillä tavalla kuin se sopii, ja molempiin sopivat luetaan järjestyksessä {{order}}.",
     "dayFirst": "päivä ensin",
     "monthFirst": "kuukausi ensin",
-    "dayOrderHint": "Päivä/kuukausi/vuosi- tai kuukausi/päivä/vuosi-muodossa olevat päivämäärät luetaan siinä järjestyksessä."
+    "dayOrderHint": "Päivä/kuukausi/vuosi- tai kuukausi/päivä/vuosi-muodossa olevat päivämäärät luetaan siinä järjestyksessä.",
+    "numbersUnread_one": "{{count}} solu sarakkeessa ”{{column}}” jätetään tyhjäksi, koska sitä ei tulkita numeroksi.",
+    "numbersUnread_other": "{{count}} solua sarakkeessa ”{{column}}” jätetään tyhjiksi, koska niitä ei tulkita numeroiksi."
   },
   "tabs": {
     "browse": "Tutustu",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Paketin tuonti epäonnistui – {{detail}}. Korjaa se sovelluksessa ja luo se uudelleen.",
     "chooseRoot": "Valitse siirrettävä ylätason sivu",
     "again": "Tuodaan uudelleen uudesta paketista",
-    "againLead": "Suorittaa viimeisimmän suunnitelman uudelleen: uusi sisältö tuodaan, työkalussa muuttunut päivitetään ja Leafenissä tekemäsi muutokset säilyvät.",
+    "againLead": "Suorittaa edellisen suunnitelman uudelleen: uudet asiat tuodaan, kohteessa {{name}} muuttuneet päivitetään ja tässä työtilassa tekemäsi muutokset säilyvät.",
     "earlier": "Olet aiemmin siirtänyt tästä työkalusta sisältöä tähän työtilaan. Saman sisällön siirtäminen uudelleen jatkaa kyseistä tuontia; muu sisältö siirretään erikseen.",
     "earlierFailed": "Tästä työkalusta aiemmin siirrettyjen kohteiden lataaminen epäonnistui.",
     "staging": {

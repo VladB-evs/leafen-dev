@@ -21,7 +21,7 @@ import { giveNewCommentCaret } from "../editor/openedFieldCaret";
  * back with its words if the comment is refused. Its draft put away (`kept`,
  * MarginDiscussions) marks its text fainter (Notion's, seen 2026-11-12).
  */
-export function MarginCommentDraft({ detail, pageId, rowId, session, workspaceId, onStatus, kept, focusTurn, onFilledChange, onEscapeDraft, onClose }: {
+export function MarginCommentDraft({ detail, pageId, rowId, session, workspaceId, onStatus, canComment, kept, focusTurn, onFilledChange, onEscapeDraft, onClose }: {
   detail: OpenCommentsDetail;
   pageId: string;
   /** A database page's own discussions, which its row keeps. */
@@ -29,6 +29,8 @@ export function MarginCommentDraft({ detail, pageId, rowId, session, workspaceId
   session: Session;
   workspaceId?: string;
   onStatus?: ProductStatusSink;
+  /** Whether the reader may comment on the page. */
+  canComment: boolean;
   /** Its draft is put away: the field is left, its card resting. */
   kept: boolean;
   /** Gives the field the caret again each time it changes. */
@@ -39,7 +41,7 @@ export function MarginCommentDraft({ detail, pageId, rowId, session, workspaceId
   onEscapeDraft(): void;
   onClose(): void;
 }) {
-  const controller = useCommentsPanelController({ pageId, rowId, blockId: detail.blockId, session, workspaceId, onStatus,
+  const controller = useCommentsPanelController({ pageId, rowId, blockId: detail.blockId, session, workspaceId, onStatus, canComment,
     initialQuote: detail.initialQuote, initialQuoteStart: detail.initialQuoteStart, initialQuoteEnd: detail.initialQuoteEnd,
     initialQuotePlaces: detail.initialQuotePlaces });
   usePendingCommentMark(detail.blockId && detail.initialQuoteStart !== undefined && detail.initialQuoteEnd !== undefined

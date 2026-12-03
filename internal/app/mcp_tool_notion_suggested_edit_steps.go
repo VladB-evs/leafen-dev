@@ -37,15 +37,23 @@ type mcpSuggester struct {
 	pageID      string
 	threads     []string
 	workspaceID string
+	// cell is the table row's cell (from 1) the edit is in, 0 for a block's text.
+	cell int
+	// last is the thread the last step made or grew.
+	last string
 }
 
-// text is a block's text as it is now and its length in UTF-16 units.
+// text is a block's text, or the edit's cell's, as it is now and its length in UTF-16 units.
 func (s *mcpSuggester) text(blockID string) (string, int, error) {
 	document, err := loadPageTextDocument(s.app, s.pageID)
 	if err != nil {
 		return "", 0, failedBecause(errMCPToolFailed, err)
 	}
 	text := document.GetText(ygoBlockTextRootPrefix + blockID).ToString()
+	if s.cell > 0 {
+		text = suggestionCellDocument(mcpSuggestedEdit{pageID: s.pageID, blockID: blockID, cell: s.cell}.cellSpans(s.app, document, blockID)).
+			GetText(suggestionCellRoot).ToString()
+	}
 	return text, len(utf16.Encode([]rune(text))), nil
 }
 
@@ -55,6 +63,9 @@ func (s *mcpSuggester) step(input suggestionCreateInput) error {
 		return err
 	}
 	input.ID, input.RequestID, input.ExpectedText = uuid.NewString(), "mcp-suggest:"+newDiagnosticReference(), text
+	if s.cell > 0 {
+		input.Field = commentQuoteCellField(s.cell)
+	}
 	if input.Kind == textSuggestionBlock {
 		input.Offset = units
 	}
@@ -72,8 +83,26 @@ func (s *mcpSuggester) step(input suggestionCreateInput) error {
 	if !slices.Contains(s.threads, made.Comment.ID) {
 		s.threads = append(s.threads, made.Comment.ID)
 	}
-	s.workspaceID = made.Comment.WorkspaceID
+	s.workspaceID, s.last = made.Comment.WorkspaceID, made.Comment.ID
 	return nil
+}
+
+// cellCaret is where typing goes on in the edit's cell after its last step,
+// as the screen's caret stands: just after that step's thread's last words
+// there, struck or new (page_suggestion_cell_kept.go); -1 for none.
+func (s *mcpSuggester) cellCaret(blockID string) (int, error) {
+	document, err := loadPageTextDocument(s.app, s.pageID)
+	if err != nil {
+		return 0, failedBecause(errMCPToolFailed, err)
+	}
+	spans := mcpSuggestedEdit{pageID: s.pageID, blockID: blockID, cell: s.cell}.cellSpans(s.app, document, blockID)
+	caret := -1
+	for _, run := range suggestionTextRuns(suggestionCellDocument(spans).GetText(suggestionCellRoot)) {
+		if _, id := run.suggestion(); id == s.last {
+			caret = run.End
+		}
+	}
+	return caret, nil
 }
 
 // insert suggests words in at a block's offset, a piece after another.
@@ -116,9 +145,18 @@ func (s *mcpSuggester) suggest(place mcpSuggestionPlace, mode string, text mcpSu
 		at -= before - after
 		if replaced {
 			// The new words' other pieces go on after the first, before the
-			// struck words; the edit's line breaks go after those.
-			words := len(utf16.Encode([]rune(text.first[0].text)))
-			if err := s.insert(place.BlockID, place.Offset+words, text.first[1:]); err != nil {
+			// struck words — in a table cell where the caret stands after
+			// the first step, past the struck words (cellCaret); the edit's
+			// line breaks go after those.
+			next := place.Offset + len(utf16.Encode([]rune(text.first[0].text)))
+			if s.cell > 0 {
+				if next, err = s.cellCaret(place.BlockID); err != nil {
+					return err
+				} else if next < 0 {
+					next = place.Offset + place.Length + after - before
+				}
+			}
+			if err := s.insert(place.BlockID, next, text.first[1:]); err != nil {
 				return err
 			}
 			for _, piece := range text.first[1:] {

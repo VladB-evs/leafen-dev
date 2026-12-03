@@ -6,6 +6,8 @@
   "addPageCover": "Kapak ekle",
   "addPageComment": "Yorum ekle",
   "addVerification": "Doğrulama ekle",
+  "changeCover": "Kapağı değiştir",
+  "showPath": "Yolu göster",
   "changeIcon": "Sayfa simgesini değiştir",
   "openAll": "Tümünü aç",
   "pageOptions": "Sayfa seçenekleri",
@@ -16,6 +18,7 @@
   "untitled": "Yeni sayfa",
   "verify": {
     "title": "Sayfayı doğrula",
+    "again": "Yeniden doğrula",
     "indefinitely": "Süresiz",
     "forDays_one": "{{count}} gün boyunca",
     "forDays_other": "{{count}} gün boyunca",

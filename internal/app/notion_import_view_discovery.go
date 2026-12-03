@@ -39,6 +39,9 @@ type notionImportViewPlan struct {
 	SourceFirst   bool   `json:"sourceFirst,omitzero"`
 	// LinkedBlock is the block of the linked database that owns the view.
 	LinkedBlock string `json:"linkedBlock,omitempty"`
+	// TitleHidden is a view of a database whose title Notion hides
+	// (notion_import_title_hidden.go).
+	TitleHidden bool `json:"titleHidden,omitempty"`
 }
 
 // notionImportViewPlanBytes bounds the settings the import stages for one view.
@@ -180,7 +183,7 @@ func stageNotionImportView(
 	}
 	plan := notionImportViewPlan{
 		ID: view.ID, Name: notionImportViewGivenName(view.Name), Type: view.Type, DataSourceKey: dataSourceKey,
-		Filter: notionImportPresentJSON(view.Filter), Sorts: notionImportPresentJSON(view.Sorts),
+		TitleHidden: payload.DatabaseTitleHidden, Filter: notionImportPresentJSON(view.Filter), Sorts: notionImportPresentJSON(view.Sorts),
 		QuickFilters:  notionImportPresentJSON(view.QuickFilters),
 		Configuration: notionImportPresentJSON(view.Configuration),
 	}

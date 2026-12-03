@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (virhe {{status}})",
     "back": "Takaisin",
     "next": "Seuraava",
+    "share": "Jaa",
     "place_one": "{{position}}/{{count}}",
     "place_other": "{{position}}/{{count}}"
   },

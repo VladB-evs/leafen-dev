@@ -78,7 +78,7 @@ import { databaseAutomationEditorPages, databaseAutomationEditorProperties, data
 import { graphRowsIdentity, type DatabaseFilterGraph } from "./databaseFilterSnapshot";
 import { useDatabaseMountValueSnapshot } from "./useDatabaseMountValueSnapshot";
 import { createPageAnalyticsPanelService } from "@/lib/pageAnalyticsPanelService";
-import { CommentsPanel } from "../CommentsPanel";
+import { RowPageCommentsPanel } from "./RowPageCommentsPanel";
 import type { OpenCommentsDetail } from "../comments/commentPanelEvents";
 import { PageAnalyticsObserver } from "../page/PageAnalyticsObserver";
 import { PublicDatabaseRowPage } from "./PublicDatabaseRowPage";
@@ -652,13 +652,8 @@ export function NativeDatabaseViewMount({
         onDeleteForever={rowWritable && trashedRow ? () => deleteRowForever(trashedRow.id) : undefined} />
       {rowMenu.rowPageActionsMenu}
       {session && rowPageSnapshot && commentsRow?.rowId === rowPageSnapshot.row.id ? (
-        <CommentsPanel key={`${commentsRow.rowId}:${commentsRow.detail?.all ? "all" : commentsRow.detail?.blockId ?? ""}:${commentsRow.detail?.activeCommentId ?? ""}:${commentsRow.detail?.compose ? "new" : ""}`}
-          pageId={rowPageSnapshot.row.containerPageId} rowId={commentsRow.rowId} blockId={commentsRow.detail?.blockId} compose={commentsRow.detail?.compose}
-          all={commentsRow.detail?.all} docked={sidePanel.discussionsDocked} workspaceId={workspaceId}
-          activeCommentId={commentsRow.detail?.activeCommentId} initialQuote={commentsRow.detail?.initialQuote}
-          threadIds={commentsRow.detail?.threadIds} initialQuoteStart={commentsRow.detail?.initialQuoteStart} initialQuoteEnd={commentsRow.detail?.initialQuoteEnd}
-          initialQuotePlaces={commentsRow.detail?.initialQuotePlaces}
-          session={session} canEditPage={rowPageSnapshot.accessRole === "edit" || rowPageSnapshot.accessRole === "full_access"}
+        <RowPageCommentsPanel detail={commentsRow.detail} pageId={rowPageSnapshot.row.containerPageId} rowId={commentsRow.rowId}
+          docked={sidePanel.discussionsDocked} workspaceId={workspaceId} session={session} canEditPage={rowPageSnapshot.accessRole === "edit" || rowPageSnapshot.accessRole === "full_access"}
           canComment={rowPageSnapshot.accessRole !== "view" && !rowPageSnapshot.row.trashedAt}
           onClose={() => setCommentsRow(null)} onStatus={(message) => notify(message, "error")} />
       ) : null}

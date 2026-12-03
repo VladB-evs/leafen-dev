@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Rediger kommentar",
     "cancel": "Avbryt redigeringskommentar",
-    "save": "Oppdater kommentar"
+    "save": "Oppdater kommentar",
+    "discardConfirm": "Vil du forkaste endringene i denne kommentaren?",
+    "discard": "Forkast"
   },
   "delete": {
     "commentConfirm": "Slette denne kommentaren?"
@@ -94,10 +96,7 @@
     "underline": "Understrek: «{{text}}»",
     "strikethrough": "Gjennomstreking: «{{text}}»",
     "code": "Kode: «{{text}}»",
-    "format": "Format: «{{text}}»",
-    "accepted": "Godtatt",
-    "rejected": "Avvist",
-    "withdrawn": "Trukket tilbake"
+    "format": "Format: «{{text}}»"
   },
   "errors": {
     "notAllowed": "Du kan ikke gjøre denne endringen i diskusjonen.",
@@ -170,6 +169,7 @@
     "limit_other": "En kommentar kan ha opptil {{count}} filer",
     "limitOk": "OK",
     "file": "Fil",
+    "image": "Bilde",
     "delete": "Slett",
     "viewOriginal": "Vis original",
     "downloadItem": "Last ned",
@@ -182,6 +182,7 @@
     "label": "Diskusjoner ved siden av siden",
     "open": "Åpne diskusjonen til {{author}}",
     "more": "Se mer",
+    "unfold": "Utvid",
     "moreReplies_one": "Vis {{count}} svar",
     "moreReplies_other": "Vis {{count}} svar"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Fullfør kommentarutkastet?",
     "unfinishedDetail": "En ny kommentar erstatter utkastet du skrev, som slettes.",
-    "back": "Tilbake til utkastet"
+    "back": "Tilbake til utkastet",
+    "commentingEnded": "Du kan ikke lenger kommentere denne siden",
+    "copyWords": "Kopier det du skrev"
   },
   "property": {
     "title": "Kommentarer på {{name}}"

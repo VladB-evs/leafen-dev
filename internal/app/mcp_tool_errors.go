@@ -226,12 +226,14 @@ var (
 	errMCPGoneOrUnreached   = mcpDenied("it is gone, or isn't one this connection reaches")
 )
 
-// mcpDLPError is a DLP decision as the bare refusal mcpToolReasons words.
+// mcpDLPError is a DLP decision as a refusal that says which rule refused
+// and, for a sensitive term, in which line (enterprise_dlp_refusal.go).
 func mcpDLPError(err error) error {
 	if errors.Is(err, errDLPPolicyUnavailable) {
 		return errDLPPolicyUnavailable
 	}
-	return errDLPPolicyBlocked
+	_, _, sentence := dlpRefusalSaid(err)
+	return fmt.Errorf("%w: %s", errDLPPolicyBlocked, sentence)
 }
 
 // mcpReasoned passes on a refusal that says why; anything else, a failure.

@@ -1,4 +1,4 @@
-import { useContext, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import type { DbProperty, Page } from "@/lib/types";
 import { primaryModifier } from "@/lib/keyboardShortcuts";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
@@ -14,7 +14,7 @@ import { PropertyCell } from "./PropertyCell";
 import { PropValue, type PropertyValueReadContext } from "./PropValue";
 import type { PropertyCellEnvironment, PropertyCellSnapshot } from "./propertyCellTypes";
 import { RowCommentCount } from "./RowCommentCount";
-import { CellCommentsContext } from "./cellCommentsContext";
+import { useCellDiscussed, useCellDiscussing, useRowCommentCount } from "./cellCommentsContext";
 import { TableRowOpenButton } from "./TableRowOpenButton";
 import { rowOpenModeOfClick } from "./rowOpenClick";
 import type { TimelineRowOpenMode } from "./TimelineRows";
@@ -78,7 +78,7 @@ export function TimelineTableCell({ row, property, column, title, editable, read
 } & Pick<HTMLAttributes<HTMLDivElement>, "onContextMenu"> & { "data-row-id"?: string; "data-row-commented"?: string }) {
   const style: CSSProperties | undefined = width === undefined ? undefined : { width };
   // Its value marked while its discussion is open or being written, as a table cell's (DatabaseTableRows.module.css).
-  const comments = useContext(CellCommentsContext);
+  const discussing = useCellDiscussing(row.id, property.id), discussed = useCellDiscussed(row.id, property.id);
   return (
     <div {...rest} ref={secondTapStaysATap} className={`${styles.timelineTableCell} ${className ?? ""}`} style={style} role="gridcell" tabIndex={0}
       data-table-cell data-timeline-table-cell={title ? undefined : property.id} data-col-index={column}
@@ -87,8 +87,8 @@ export function TimelineTableCell({ row, property, column, title, editable, read
       data-cell-clears={editable && cellClears(property.type) ? "true" : undefined}
       data-cell-opens={editable && cellOpensFromRoom(property.type) ? "true" : undefined}
       data-cell-inert={readOnly ? "true" : undefined}
-      data-cell-discussing={comments?.active?.rowId === row.id && comments.active.propertyId === property.id ? "true" : undefined}
-      data-property-discussed={comments?.discussed(row.id, property.id) ? "true" : undefined}
+      data-cell-discussing={discussing}
+      data-property-discussed={discussed ? "true" : undefined}
       onPointerDown={(event) => { if (!event.shiftKey) caretAtEndOfPressedText(event); }}
       // A press on its room writes as a press on its value does; ⌘ held too on a name, which opens nothing here.
       onClick={(event) => { if (event.button === 0 && !event.shiftKey && !event.altKey) openCellFromRoom(event.currentTarget, event.target); }}
@@ -169,7 +169,7 @@ export function TimelineTableNameCell({ row, property, column, snapshot, cellWay
   closes: boolean;
   before?: ReactNode;
 }) {
-  const commented = (useContext(CellCommentsContext)?.rowComments(row.id) ?? 0) > 0;
+  const commented = useRowCommentCount(row.id) > 0;
   const labels = { open: ways.t("tableView:openRowLabel"), close: ways.t("tableView:closeRowLabel"),
     openAria: openIn === "center" || openIn === "full" ? ways.t(`databaseView:peekModes.${openIn}`) : ways.t("tableView:openInSidePeek") };
   return (

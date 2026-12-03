@@ -476,7 +476,7 @@ func databaseQueryValueStrings(value any) []string {
 	if values, ok := value.([]any); ok {
 		result := make([]string, 0, len(values))
 		for _, item := range values {
-			text := strings.TrimSpace(fmt.Sprint(item))
+			text := strings.TrimSpace(databaseQueryItemText(item))
 			if text != "" {
 				result = append(result, text)
 			}

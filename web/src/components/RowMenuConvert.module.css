@@ -1,0 +1,27 @@
+/* "전환 ›"'s "팀스페이스" row, as Notion's (seen 2026-12-03 in Chrome at
+   1443, dpr 1): 45 tall where its plain neighbour is 28 — its mark and name
+   on the first line, the mark's top with the name's, and what it makes under
+   the name, 12px grey, both lines 1.2 high and 2 apart, the rest shared
+   evenly above and below. */
+.noted.noted {
+  align-items: flex-start;
+  padding-block: calc((45px - 2 * 16.8px - 2px) / 2);
+}
+
+.words.words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 16.8px;
+}
+
+.words > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  color: var(--text-secondary);
+  font-size: 12px;
+}

@@ -6,6 +6,8 @@
   "addPageCover": "Ƙara murfi",
   "addPageComment": "Ƙara sharhi",
   "addVerification": "Ƙara tabbaci",
+  "changeCover": "Canza murfi",
+  "showPath": "Nuna hanya",
   "changeIcon": "Canza alamar shafi",
   "openAll": "Buɗe duka",
   "pageOptions": "Zaɓuɓɓukan shafi",
@@ -16,6 +18,7 @@
   "untitled": "Sabon shafi",
   "verify": {
     "title": "Tabbatar da shafi",
+    "again": "Sake tabbatarwa",
     "indefinitely": "Ba iyaka",
     "forDays_one": "Tsawon kwana {{count}}",
     "forDays_other": "Tsawon kwanaki {{count}}",

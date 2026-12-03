@@ -10,20 +10,19 @@ import (
 // What a migration's scan, settings reading or run says while it goes on:
 // where the person watches it live — Leafen's import window
 // (notion_migration_live.go), with its stage, the names passing and the
-// counts — and that the call goes on with it; the stage it starts is the
-// moment to tell (an agent once ended its turn on "Notion's structure is
-// being read now" and the person had to say "go on" for the one question to
-// come; the window shows the counts an agent relayed about once a minute
-// before). Said as facts, not as orders for the agent's turn
-// (mcp_answer_rule.go).
+// counts — and that the call goes on with it (an agent once ended its turn on
+// "Notion's structure is being read now" and the person had to say "go on"
+// for the one question to come; the window shows the counts an agent relayed
+// about once a minute before). Said as facts, not as orders for the agent's
+// turn (mcp_answer_rule.go): such an answer comes while the agent's turn goes
+// on, and Leafen tells the person of the stage itself
+// (notion_migration_person_lines.go).
 
-// notionMigrationLiveWords is what an answer that starts a stage says is
-// left to do with its link, named by its address (notionMigrationNamesLink;
+// notionMigrationLiveWords is where an answer that starts a stage says the
+// person watches it, named by its address (notionMigrationNamesLink;
 // 2026-11-23: told "a line to the person with link", five agents sent the
-// line without the address); the answer gives it as its stage's line in
-// the person's language where it knows them (notionMigrationStageLineNext).
-const notionMigrationLiveWords = "Left to do as this stage starts, once for it: a line to the person with their own view of it, " +
-	"live in Leafen's import window with its counts — " + notionMigrationLinkMark
+// line without the address).
+const notionMigrationLiveWords = "Leafen's import window shows it to the person live, with its counts: " + notionMigrationLinkMark
 
 // notionMigrationLinkMark stands for an answer's link in its next, until
 // the answer names it by its address (notionMigrationNamesLink).
@@ -38,18 +37,10 @@ func notionMigrationNamesLink(next, link string) string {
 	return strings.ReplaceAll(next, notionMigrationLinkMark, link)
 }
 
-// notionMigrationStartedNext is a started migration's next.
-const notionMigrationStartedNext = "Leafen reads the Notion structure now. " + notionMigrationLiveWords + ". leafen_notion_migration_scan with this migration_id goes on with it " +
-	"while its status is scanning; the one question comes once it is scanned."
-
-// notionMigrationWithStageLine is an answer's next with its stage's line in
-// the person's language in place of the general words (notionMigrationLiveWords).
-func notionMigrationWithStageLine(next, language, stage string) string {
-	if line := notionMigrationStageLineNext(language, stage); line != "" {
-		return strings.Replace(next, notionMigrationLiveWords, line, 1)
-	}
-	return next
-}
+// notionMigrationStartedNext is a started migration's next: the one
+// question that ends the scan carries the window's address.
+const notionMigrationStartedNext = "Leafen reads the Notion structure now. " + notionMigrationLiveWords + "; the one question gives them that address. " +
+	"leafen_notion_migration_scan with this migration_id goes on with it while its status is scanning; the one question comes once it is scanned."
 
 // notionMigrationScanningNext is a scan's next while it reads.
 func notionMigrationScanningNext(pages, databases, rows int) string {

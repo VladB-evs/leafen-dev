@@ -15,6 +15,8 @@ export type WorkspaceTransferPollingError = Error & {
     | "LEAFEN_WORKSPACE_TRANSFER_TIMEOUT";
   stage: "start" | "status" | "terminal" | "poll";
   causeCode?: string;
+  /** A failed job's reference, which its screen names so its cause can be found in the server's log. */
+  diagnosticReference?: string;
 };
 
 function pollingError(
@@ -22,11 +24,13 @@ function pollingError(
   stage: WorkspaceTransferPollingError["stage"],
   message: string,
   causeCode?: string,
+  diagnosticReference?: string | null,
 ): WorkspaceTransferPollingError {
   const error = Object.assign(new Error(message), {
     code,
     stage,
     ...(causeCode ? { causeCode } : {}),
+    ...(diagnosticReference ? { diagnosticReference } : {}),
   });
   error.name = "WorkspaceTransferPollingError";
   return error;
@@ -113,6 +117,7 @@ export async function waitForWorkspaceTransferJob(
           || job.errorCode
           || `${operation} ended with status ${job.status}.`,
         job.errorCode ?? undefined,
+        job.diagnosticReference,
       );
     }
     if (!workspaceTransferJobIsActive(job)) {

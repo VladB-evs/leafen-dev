@@ -37,7 +37,12 @@ has a title.
 ## Title, icon and cover
 
 Hover over the space above the title to show **Add icon**, **Add cover**,
-**Add verification** and **Add comment**.
+**Add verification** and **Add comment**. On a phone there is no row above
+the title: the page's **⋯** menu has **Add icon**, **Add cover** (**Change
+cover** once there is one) and **Add comment** instead — on a database,
+**Add description** too — **Show path**, which lists the pages above it
+(also there for someone who may only read the page), and, for the
+workspace's members, **Add verification**.
 
 - **Title** — type it in the large field. Enter moves into the page's body. A
   title holds up to 200,000 characters; a longer paste goes to the start of
@@ -48,9 +53,11 @@ Hover over the space above the title to show **Add icon**, **Add cover**,
   Choose the icon to change it.
 - **Add cover** gives the page a cover from the gallery. Hover over the cover
   for **Change**, **Reposition** (drag the picture, then **Save position**)
-  and download. **Change** opens:
+  and download (on a phone, change it from the **⋯** menu instead).
+  **Change** opens:
   - **Gallery** — **Color & Gradient**, **Leafen landscapes**, **Leafen
-    patterns** and **Leafen space**;
+    patterns** and **Leafen space**; on a phone, choosing one closes the
+    picker;
   - **Upload** — a picture from your device; pictures wider than 1500 pixels
     work best;
   - **Link** — the address of any picture on the web;
@@ -58,7 +65,10 @@ Hover over the space above the title to show **Add icon**, **Add cover**,
     ([Self-hosting](../self-hosting.md#cover-image-search));
   - **Remove** takes the cover away.
 - **Add verification** marks the page as verified, for a number of days or
-  indefinitely, with its owners; Settings › **Verified pages** lists them.
+  indefinitely, with its owners; Settings › **Verified pages** lists them. On
+  a phone it opens **Verification settings**: **Expiration** lists the
+  periods, and choosing one verifies the page; **Remove verification** takes
+  it away.
 - **Add comment** starts a comment on the whole page
   ([Mentions and comments](mentions-and-comments.md)).
 
@@ -76,7 +86,9 @@ parent's sharing until its own is changed
   to put this page under. **Suggested** places come first, then
   **Teamspaces**; the workspace name at the foot moves it to another of your
   workspaces. A notice says where it went, with **Visit** and **Undo**.
-  Dragging the page's row in the sidebar moves it too.
+  Dragging the page's row in the sidebar moves it too, by the same rule: a
+  drag lights only the places the page may go, so without its full access it
+  only changes its order among the pages beside it.
 - **Duplicate** — copies the page, with its sub-pages, next to it, named
   with "(1)" after the title, and opens the copy. A database page's copy
   goes into its database beside it, and the page you are on stays open.
@@ -89,12 +101,37 @@ parent's sharing until its own is changed
   too. Search's **Content** filter finds archived pages.
 - **Move to Trash** — see [Trash](trash.md).
 
+Moving a page, or putting it in the trash, takes its full access and edit
+access to the page it is in — moving it into a database as its row too, even
+one in the same teamspace, and a database's row likewise takes its full access
+to leave its database or go into another. A page shared with you under someone else's page
+you can't edit has **Move to** and **Move to Trash** dimmed, their tips saying
+why, and goes into no database as its row either, dragged there from the
+sidebar or moved by an agent; whoever edits the page above moves it. A guest's page at the top of what
+is shared with them has no page above they edit, so it stays where it is,
+whether a guest or their agent asks.
+
 ## The sidebar's page menu
 
 ⋯ on a page's row in the sidebar offers **Add to Favorites**, **Copy link**,
 **Duplicate**, **Rename** (Cmd+Shift+R), **Move to**, **Archive**, **Move to
 Trash**, **Turn into wiki**, **Open in new tab** (Cmd+Shift+Enter) and **Open
-in side peek** (Option-click the row).
+in side peek** (Option-click the row). **Move to** is dimmed there as in the
+page menu, with the same tip: without the page's full access — a member given
+only edit too — or under a page above you can't edit. **Turn into wiki**, and
+undoing a wiki, likewise takes the page's full access: without it neither
+menu offers it.
+
+For an owner of the teamspace the page is in, the sidebar's **Turn into
+wiki** is **Turn into** › **Teamspace** | **Wiki** instead. **Teamspace**
+asks first, then makes an invite-only teamspace named after the page and
+wearing its icon, with you as its owner and the members the page is shared
+with as its members; its members and the rest of the workspace keep the
+access they had to the page. The page moves to the new teamspace's top with
+its sub-pages, the page it was under no longer holds it, and the new
+teamspace's settings open on **Members**. It happens all at once or not at
+all: if the page can't move (it is locked, or the page above it is), no
+teamspace is made.
 
 ## The page menu
 

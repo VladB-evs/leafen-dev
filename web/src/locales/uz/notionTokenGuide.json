@@ -1,5 +1,5 @@
 {
-  "region": "Notion tokeni qo'llanmasi",
+  "region": "Notion tokeni qo‘llanmasi",
   "steps": [
     {
       "title": "Leafen'dan token sahifasini ochish",
@@ -60,7 +60,7 @@
     "integrationName": "Leafen",
     "authMethod": "Autentifikatsiya usuli",
     "apiToken": "API tokeni",
-    "apiTokenDesc": "Bitta ish maydoni uchun doimiy API token; hamkorlar uni birgalikda ishlatadi va uning oʻz kirish sozlamalari bor. Uni Marketplace’ga qoʻyib boʻlmaydi.",
+    "apiTokenDesc": "Bitta ish maydoni uchun doimiy API token; hamkorlar uni birgalikda ishlatadi va uning o‘z kirish sozlamalari bor. Uni Marketplace’ga qo‘yib bo‘lmaydi.",
     "oauth": "OAuth",
     "oauthDesc": "Har bir foydalanuvchi uchun OAuth 2.0 — faqat tizimga kirgan foydalanuvchi yeta oladigan narsalarni qamrab oladi. U bir nechta ish maydonlarida ishlaydi va Marketplace’da joylashishi mumkin.",
     "terms": "Ulanish yaratish Notionning Dasturchi shartlarini qabul qilishni anglatadi.",
@@ -72,11 +72,11 @@
       "Webhooklar",
       "Egalar"
     ],
-    "contentAccessDesc": "Bu ulanish foydalana oladigan sahifalar va maʼlumotlar bazalari",
+    "contentAccessDesc": "Bu ulanish foydalana oladigan sahifalar va ma’lumotlar bazalari",
     "editAccess": "Kirishni tahrirlash",
     "contentSearch": "Sahifalar yoki jamoa maydonlarini qidirish",
     "pageAccessTitle": "Sahifa kirishini boshqarish",
-    "pageAccessDesc": "Bu ulanish qaysi sahifalarga yeta olishini belgilang. Bogʻlanmagan sahifalarni qidiruv orqali qoʻshish mumkin.",
+    "pageAccessDesc": "Bu ulanish qaysi sahifalarga yeta olishini belgilang. Bog‘lanmagan sahifalarni qidiruv orqali qo‘shish mumkin.",
     "pagePick": "Sahifalarni tanlash",
     "pageSearch": "Sahifalarni qidirish",
     "privatePages": "Shaxsiy",
@@ -89,8 +89,8 @@
     "cancel": "Bekor qilish",
     "save": "Saqlash",
     "tokenSectionTitle": "Integratsiya tokeni",
-    "tokenSectionDesc": "Ushbu ish maydoniga yuboriladigan API so'rovlari shu token orqali autentifikatsiya qilinadi. Tokenga ega har kim bu ulanish sifatida harakat qilishi mumkin, shuning uchun uni maxfiy saqlang.",
-    "wsLabel": "O'rnatish mumkin:",
+    "tokenSectionDesc": "Ushbu ish maydoniga yuboriladigan API so‘rovlari shu token orqali autentifikatsiya qilinadi. Tokenga ega har kim bu ulanish sifatida harakat qilishi mumkin, shuning uchun uni maxfiy saqlang.",
+    "wsLabel": "O‘rnatish mumkin:",
     "tokenDots": "••••••••••••••••••••••••••••",
     "capabilitiesTitle": "Imkoniyatlar",
     "capabilitiesDesc": "Bu ulanish API tokeni bilan chaqirilganda bajara oladigan amallar",

@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Du er ikke med i noen teamområder",
   "noTeamspacesToJoin": "Ingen teamområder å bli med i",
   "moreTeamspaceSettings": "Bli med, vis medlemmer eller dupliser {{name}}",
+  "moreClosedTeamspaceSettings": "Be om å bli med, se medlemmer eller dupliser {{name}}",
   "editView": "Rediger visning",
   "hideSidebarSection": "Skjul seksjon i sidestolpe",
   "showSidebarSection": "Vis seksjon i sidestolpe",

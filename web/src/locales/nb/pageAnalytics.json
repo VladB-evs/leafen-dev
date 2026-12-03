@@ -92,8 +92,10 @@
     "label_one": "Visninger per dag, {{count}} totalt",
     "label_other": "Visninger per dag, {{count}} totalt",
     "on": "Den {{date}}",
-    "total": "{{count}} visninger totalt",
-    "unique": "Unike visninger {{count}}"
+    "total_one": "{{count}} visning totalt",
+    "total_other": "{{count}} visninger totalt",
+    "unique_one": "{{count}} unik visning",
+    "unique_other": "{{count}} unike visninger"
   },
   "viewers": "Seere",
   "organizationShowsEveryone": "Organisasjonen din viser alle som har sett",

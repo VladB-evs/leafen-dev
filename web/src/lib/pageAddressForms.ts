@@ -2,8 +2,14 @@
 // app's address it opens as.
 
 const OLD_PAGE_PATH = /^\/pages\/([^/?#]+)\/?$/;
-// Notion's link to a page, its ID with no dashes, as its API takes one.
-const NOTION_PAGE_PATH = /^\/([0-9a-f]{32})$/;
+// Notion's link to a page, as Notion's servers answer each (seen 2026-12-02):
+// notion.so takes the path's last piece — the page's ID with its dashes or
+// without, or a title, a dash and the 32 digits — after the workspace's name
+// or alone, and moves it to its app's /p/ with the same path, which its app
+// opens. Read only where the path is none of the app's own screens
+// (appAddressForm's `ownScreen`): a share's, a form's or a person's address
+// may end in an ID too.
+const NOTION_PAGE_PATH = /^(?:\/p)?(?:\/[^/]+)?\/((?:[^/]*-)?[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/u;
 // A /p/ address naming its page by the UUID's 32 hexadecimal digits without
 // dashes alone — as this server's API names a page or a database (a
 // mention's url, MCP's) and as Notion's links do. One with a title before
@@ -27,9 +33,13 @@ function withUuidDashes(id: string) {
 
 /**
  * The app's path for a page named as agents' answers and page Markdown name
- * it (/pages/ID), or as a link in Notion's form names it (/ID or /p/ID with
- * the ID's dashes left out), or null for any other path (2026-10-16: an
- * agent's link to a page didn't open). The ID takes its dashes back from the
+ * it (/pages/ID), or as a link in Notion's form names it (/ID, /Title-ID,
+ * /workspace/ID and the same after /p/, the ID with or without its dashes),
+ * or null for any other path (2026-10-16: an agent's link to a page didn't
+ * open; 2026-12-02: /ID with the dashes said the page was not found). A
+ * title before the digits stays, as /p/Title-ID does (NOTION_FORM_PAGE_PATH).
+ * `ownScreen` tells a path that is one of the app's own screens, which keeps
+ * its meaning. The ID takes its dashes back from the
  * start, before the page has loaded: the browser keeps a page's icon for the
  * addresses it had while it loaded, and one the app moved from afterwards —
  * the page link route's answer, which names the page by its dashed ID —
@@ -38,8 +48,9 @@ function withUuidDashes(id: string) {
  * link route asks the server which page a public ID opens, which the dashed
  * ID answers as the 32 digits did.
  */
-export function pagePathForOldPath(pathname: string): string | null {
-  const match = OLD_PAGE_PATH.exec(pathname) ?? NOTION_PAGE_PATH.exec(pathname) ?? NOTION_FORM_PAGE_PATH.exec(pathname);
+export function pagePathForOldPath(pathname: string, ownScreen: (pathname: string) => boolean = () => false): string | null {
+  const match = OLD_PAGE_PATH.exec(pathname) ?? NOTION_FORM_PAGE_PATH.exec(pathname)
+    ?? (ownScreen(pathname) ? null : NOTION_PAGE_PATH.exec(pathname));
   return match ? `/p/${withUuidDashes(match[1])}` : null;
 }
 
@@ -58,8 +69,8 @@ const ADDRESS_ID_PARAMS = ["p", "v"];
  * chosen. A block's anchor is read in either form where it is read
  * (blockLinkTarget).
  */
-export function appAddressForm(url: URL): URL {
-  url.pathname = pagePathForOldPath(url.pathname) ?? url.pathname;
+export function appAddressForm(url: URL, ownScreen?: (pathname: string) => boolean): URL {
+  url.pathname = pagePathForOldPath(url.pathname, ownScreen) ?? url.pathname;
   for (const name of ADDRESS_ID_PARAMS) {
     const id = url.searchParams.get(name);
     if (id && id !== withUuidDashes(id)) url.searchParams.set(name, withUuidDashes(id));

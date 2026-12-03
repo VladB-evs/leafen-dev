@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Ładowanie treści strony",
     "pageBodyUnavailable": "Nie udało się otworzyć tej strony. Otworzy się, gdy połączenie wróci.",
+    "pageBodyAddressGone": "Nie udało się otworzyć tej strony: ten adres nie prowadzi już do Leafen. Wpisz nowy adres na pasku u góry, aby otworzyć ją w nowym miejscu.",
     "pageBody": "Treść strony"
   },
   "colors": {

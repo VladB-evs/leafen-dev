@@ -74,8 +74,10 @@ func notionImportRowStampOf(text string) notionImportRowStamp {
 }
 
 // stampNotionImportRowsChunk sets a window of imported rows' Notion history,
-// and ends the import once every row has it and the templates it made have
-// their copies of their bodies' databases (notion_import_template_copies_wait.go).
+// then of its databases' times once every row has it and the templates it
+// made have their copies of their bodies' databases
+// (notion_import_template_copies_wait.go), then of its blocks', and ends the
+// import after them.
 func (r *durableJobRunner) stampNotionImportRowsChunk(job storedJob, payload notionImportJobPayload) error {
 	terminal, reportBehind, copying := false, false, false
 	err := r.app.RunInTransaction(func(txApp core.App) error {
@@ -146,6 +148,18 @@ func (r *durableJobRunner) stampNotionImportRowsChunk(job storedJob, payload not
 				return err
 			}
 			terminal = !copying
+		}
+		// Then the databases take theirs, and then the blocks, a window a
+		// turn (notion_import_database_stamps.go, notion_import_block_stamps.go).
+		if terminal {
+			if terminal, err = stampNotionImportDatabasesWindow(txApp, current, &payload, runPlan); err != nil {
+				return err
+			}
+		}
+		if terminal {
+			if terminal, err = stampNotionImportBlocksWindow(txApp, current, &payload, runPlan); err != nil {
+				return err
+			}
 		}
 		if terminal {
 			if reportBehind, err = finishNotionMigrationRun(txApp, payload, current.ID); err != nil {

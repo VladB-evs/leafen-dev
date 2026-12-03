@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Ei liittynyt yhteenkään tiimitilaan",
   "noTeamspacesToJoin": "Ei liityttäviä tiimitiloja",
   "moreTeamspaceSettings": "Liity, näytä jäsenet tai kopioi {{name}}",
+  "moreClosedTeamspaceSettings": "Pyydä liittyä, näytä jäsenet tai kopioi {{name}}",
   "editView": "Muokkaa näkymää",
   "hideSidebarSection": "Piilota osio sivupalkista",
   "showSidebarSection": "Näytä osio sivupalkissa",

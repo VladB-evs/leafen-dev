@@ -92,8 +92,10 @@
     "label_one": "Näyttökerrat päivittäin, yhteensä {{count}}",
     "label_other": "Näyttökerrat päivittäin, yhteensä {{count}}",
     "on": "{{date}}",
-    "total": "Näyttökerrat yhteensä {{count}}",
-    "unique": "Yksilölliset näyttökerrat {{count}}"
+    "total_one": "Katselukerrat yhteensä {{count}}",
+    "total_other": "Katselukerrat yhteensä {{count}}",
+    "unique_one": "Yksilölliset katselukerrat {{count}}",
+    "unique_other": "Yksilölliset katselukerrat {{count}}"
   },
   "viewers": "Katselijat",
   "organizationShowsEveryone": "Organisaatiosi näyttää, ketkä ovat katsoneet",

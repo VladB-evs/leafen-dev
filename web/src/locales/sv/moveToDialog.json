@@ -32,7 +32,7 @@
     "moveFailed": "Det gick inte att flytta sidan",
     "copied": "Duplicerade {{title}} till {{workspace}}",
     "copyFailed": "Det gick inte att duplicera sidan",
-    "copyBlockedByOrganization": "Din organisation tillåter inte att sidor kopieras till andra arbetsytor",
+    "copyBlockedByOrganization": "Den här arbetsytans säkerhetsinställningar hindrar dess sidor från att flyttas eller kopieras till andra arbetsytor.",
     "movedCountTo_one": "Flyttade {{count}} sida till {{place}}",
     "movedCountTo_other": "Flyttade {{count}} sidor till {{place}}",
     "movedTo": "Flyttade {{title}} till {{place}}",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Vill du göra den här sidan privat?",
   "privateConfirmDetail": "Ingen utom du kommer att kunna öppna den här sidan.",
+  "intoTeamspaceConfirm": "Vill du flytta den här sidan till {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Sidans egen delning ersätts av den åtkomst som medlemmarna i {{teamspace}} har.",
+  "intoTeamspaceConfirmAction": "Flytta",
+  "intoTeamspaceFallback": "det här teamutrymmet",
   "tree": {
     "expand": "Expandera",
     "collapse": "Dölj",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "{{count}} av andras favoriter tas bort.",
     "across_one": "{{count}} omnämnande eller länk mellan den och sidor som stannar här öppnas bara för personer som kan öppna båda arbetsytorna.",
     "across_other": "{{count}} omnämnanden och länkar mellan den och sidor som stannar här öppnas bara för personer som kan öppna båda arbetsytorna.",
+    "acrossSynced_one": "{{count}} synkroniserat block vars original och kopia hamnar i olika arbetsytor visar bara sitt innehåll för dem som kan öppna båda.",
+    "acrossSynced_other": "{{count}} synkroniserade block vars original och kopior hamnar i olika arbetsytor visar bara sitt innehåll för dem som kan öppna båda.",
     "cutLinkedViews_one": "{{count}} länkad databas som visar en databas i den andra arbetsytan förlorar sin datakälla.",
     "cutLinkedViews_other": "{{count}} länkade databaser som visar en databas i den andra arbetsytan förlorar sin datakälla.",
     "sharedFiles_one": "{{count}} fil som andra sidor också använder stannar kvar i den här arbetsytan.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Arbetsyta: {{name}}",
-    "menuLabel": "Arbetsytor"
+    "menuLabel": "Arbetsytor",
+    "pagesStayIn": "Den här arbetsytans säkerhetsinställningar hindrar dess sidor från att flyttas eller kopieras till andra arbetsytor."
   },
   "privateConfirmAction": "Flytta till Privat"
 }

@@ -21,9 +21,19 @@ export function serverOrigin(): string {
   return chosen ?? movedTo ?? pageOrigin();
 }
 
+const movedListeners = new Set<() => void>();
+
 /** Sends this page's own requests to where its server now answers. */
 export function noteServerMovedTo(origin: string): void {
+  if (movedTo === origin) return;
   movedTo = origin;
+  for (const listener of [...movedListeners]) listener();
+}
+
+/** Hears this page's server answer at another address (noteServerMovedTo): its live connections open there. */
+export function onServerMovedTo(listener: () => void): () => void {
+  movedListeners.add(listener);
+  return () => { movedListeners.delete(listener); };
 }
 
 /** Whether the app window was pointed at its server, rather than being served by it. */
@@ -96,6 +106,29 @@ export function setEarlierAddresses(addresses: readonly string[]): void {
     }
   });
   earlier = origins.length ? { server: serverOrigin(), addresses: origins } : null;
+}
+
+// Other addresses a link may name the active server by (server_own_origins.go):
+// the quick tunnels' it had before, which nothing answers at any more, and
+// its computer's own names (127.0.0.1) at its port. A link written at one
+// names one of its pages all the same.
+let linked: { server: string; addresses: string[] } | null = null;
+
+/** Records the addresses a link may name the active server by, from its runtime settings. */
+export function setLinkedAddresses(addresses: readonly string[]): void {
+  const origins = addresses.flatMap((address) => {
+    try {
+      return [new URL(address).origin];
+    } catch {
+      return [];
+    }
+  });
+  linked = origins.length ? { server: serverOrigin(), addresses: origins } : null;
+}
+
+/** Whether a link at an origin may name the active server's page: one of its addresses besides its own (setLinkedAddresses). */
+export function isLinkedServerOrigin(origin: string): boolean {
+  return origin !== "" && linked?.server === serverOrigin() && linked.addresses.includes(origin);
 }
 
 /**

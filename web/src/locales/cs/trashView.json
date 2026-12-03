@@ -64,6 +64,7 @@
     "searchPages": "Hledat stránky"
   },
   "retention": "Stránky se z koše automaticky mažou po 30 dnech",
+  "retentionHeld": "— ale ne stránky, které chrání aktivní právní úschova a které zůstanou až do jejího zrušení.",
   "phone": {
     "nothingToShow": "Žádné výsledky k zobrazení",
     "searchClear": "Vymazat hledání",

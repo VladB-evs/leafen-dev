@@ -28,8 +28,10 @@ type DatabasePagePropertyAccessRule struct {
 }
 
 // loadDatabasePagePropertyAccess lists them for someone with full access to
-// the page; a wiki's sources take no rule.
-func loadDatabasePagePropertyAccess(app core.App, actorID, pageID string) (DatabasePagePropertyAccess, error) {
+// the page; a wiki's sources take no rule. With a database block, those of
+// that one of the page's databases alone, as its own share window reads them
+// (database_page_rules_scope.go).
+func loadDatabasePagePropertyAccess(app core.App, actorID, pageID, blockID string) (DatabasePagePropertyAccess, error) {
 	access := DatabasePagePropertyAccess{Properties: []DatabasePagePropertyAccessProperty{}, Rules: []DatabasePagePropertyAccessRule{}}
 	if _, err := authorizePageAccessRole(app, actorID, pageID, pageAccessRoleFullAccess); isPermissionDenied(err) {
 		return access, errDatabasePropertyAccessNotFound
@@ -45,8 +47,9 @@ func loadDatabasePagePropertyAccess(app core.App, actorID, pageID string) (Datab
 		JOIN {{leafen_data_sources}} [[source]] ON [[source]].[[id]] = [[property]].[[data_source_id]]
 			AND [[source]].[[page_id]] = {:pageId} AND [[source]].[[wiki]] = 0
 		WHERE [[property]].[[page_id]] = {:pageId} AND ` + databasePropertyNotTrashedSQL("[[property]].[[id]]") + `
+			AND ({:blockId} = '' OR [[source]].[[id]] IN (` + databaseBlockSourceIDsSQL + `))
 		ORDER BY [[source]].[[id]], [[property]].[[position]], [[property]].[[id]]
-	`).Bind(dbx.Params{"pageId": pageID}).All(&properties); err != nil {
+	`).Bind(dbx.Params{"pageId": pageID, "blockId": blockID}).All(&properties); err != nil {
 		return access, err
 	}
 	sources := []string{}

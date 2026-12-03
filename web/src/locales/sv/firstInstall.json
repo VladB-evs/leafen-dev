@@ -10,7 +10,6 @@
   "connect": "Fortsätt",
   "scanCode": "Skanna QR-kod",
   "scanUnavailable": "Kameran kan inte användas här. Klistra in inbjudningslänken eller adressen i stället.",
-  "invalidAddress": "Ange en inbjudningslänk eller en Leafen-adress",
   "notLeafen": "Ingen Leafen svarar på den adressen",
   "plainAddressRefused": "Här ansluter Leafen bara till en säker adress (https://). Ange serverns https-adress, skanna QR-koden eller öppna inbjudningslänken som visas på serverns skärm.",
   "choiceHead": "Hur vill du börja?",

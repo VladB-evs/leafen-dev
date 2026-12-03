@@ -6,6 +6,8 @@
   "addPageCover": "Додати обкладинку",
   "addPageComment": "Додати коментар",
   "addVerification": "Додати підтвердження",
+  "changeCover": "Змінити обкладинку",
+  "showPath": "Показати шлях",
   "changeIcon": "Змінити іконку сторінки",
   "openAll": "Відкрити все",
   "pageOptions": "Параметри сторінки",
@@ -18,6 +20,7 @@
   "untitled": "Нова сторінка",
   "verify": {
     "title": "Підтвердити сторінку",
+    "again": "Підтвердити ще раз",
     "indefinitely": "Безстроково",
     "forDays_one": "На {{count}} день",
     "forDays_few": "На {{count}} дні",

@@ -22,11 +22,12 @@ import {
 import { AccessPopover, LevelMenu, levelCardRow, levelText, PrincipalIcon, PrincipalPicker, propertyAccessLevels } from "./PropertyAccessParts";
 import { LevelPicture } from "./PropertyAccessLevelPicture";
 import { PreviewPersonPicker } from "./PropertyAccessPreviewPerson";
-import { PropertyAccessHoldersTip } from "./PropertyAccessHoldersTip";
+import { FullAccessStaysNote, PropertyAccessHoldersTip } from "./PropertyAccessHoldersTip";
 import { PreviewResult } from "./PropertyAccessPreviewResult";
 import styles from "./PropertyAccessDialog.module.css";
 import phoneCss from "./PropertyAccessPhone.module.css";
 import { PhoneLevelSheet, PhonePrincipalSheet, PhonePropertySheet } from "./PropertyAccessPhoneSheets";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 type LevelMenuState = { anchor: PopoverRect; index: number | null };
 
@@ -159,8 +160,8 @@ export function PropertyAccessDialog({ session, workspaceId, dataSourceId, prope
       notify(t("saved", { name: property.name }), "success");
       onSaved?.();
       onClose();
-    } catch {
-      setError(t("saveFailed"));
+    } catch (error) {
+      setError(heldRefusalReason(error) || t("saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -253,6 +254,7 @@ export function PropertyAccessDialog({ session, workspaceId, dataSourceId, prope
               <span aria-hidden="true"><Plus size={phone ? "wide" : "regular"} /></span>{t("addException")}
             </button>
           </div>
+          <FullAccessStaysNote rule={draft} viewerId={session.user.id} />
         </section>
       </div>
       {failed.rule || failed.principals ? (

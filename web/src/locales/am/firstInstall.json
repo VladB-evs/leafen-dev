@@ -10,7 +10,6 @@
   "connect": "ይቀጥሉ",
   "scanCode": "QR ኮድ ይቃኙ",
   "scanUnavailable": "ካሜራ እዚህ መጠቀም አይቻልም። በምትኩ የግብዣ አገናኙን ወይም አድራሻውን ይለጥፉ።",
-  "invalidAddress": "የግብዣ አገናኝ ወይም የLeafen አድራሻ ያስገቡ",
   "notLeafen": "በዚያ አድራሻ Leafen መልስ አይሰጥም",
   "plainAddressRefused": "እዚህ Leafen የሚገናኘው ደህንነቱ የተጠበቀ አድራሻ (https://) ብቻ ነው። የሰርቨሩን https አድራሻ ያስገቡ፣ ወይም በሰርቨሩ ማያ ገጽ ላይ የሚታየውን QR ኮድ ስካን ያድርጉ ወይም የግብዣ አገናኙን ይክፈቱ።",
   "choiceHead": "እንዴት መጀመር ይፈልጋሉ?",

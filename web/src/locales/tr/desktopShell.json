@@ -105,6 +105,7 @@
     "appMenu": "Uygulama Menüsü",
     "inbox": "Gelen Kutusu",
     "compose": "Yeni",
+    "newPage": "Yeni sayfa",
     "untitledGroup": "Başlıksız grup",
     "groupHead_one": "{{name}}, {{count}} sekme",
     "groupHead_other": "{{name}}, {{count}} sekme",

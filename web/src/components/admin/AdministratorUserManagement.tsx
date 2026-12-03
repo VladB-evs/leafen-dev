@@ -476,7 +476,7 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
             <span className={userStyles.memberText}><strong>{account.name || account.email}</strong><span className={userStyles.memberMetaWrap}>{[
               // An account may have no email (one that came in by name, 2026-10-20). Active goes without saying.
               account.email || personDistinction(account.id), account.status === "active" ? "" : tc(accountStatusKey(account.status)),
-              account.organizationSuspended ? tc("users.organizationSuspended") : "", account.administrator ? t("instanceAdminBadge") : "",
+              account.organizationSuspended ? tc("users.organizationSuspended") : "", account.administrator ? t("instanceAdminBadge") : "", account.twoStep ? t("mfaOn") : "",
               ...accountPlaces(account, tc), account.ownedOrganizationCount ? tc("users.organizationCount", { count: account.ownedOrganizationCount }) : "",
             ].filter(Boolean).join(" · ")}</span></span>
             <span className={userStyles.memberControls}>
@@ -542,13 +542,11 @@ function CleanupPanel({ cleanup, label, accounts, successors, busy, onSuccessor,
         onChange={(event) => onSuccessor(assignmentKey(assignment), event.target.value)}>
         <option value="">{tc("users.chooseOwner")}</option>
         {accounts.map((account) => {
-          // One person owns one organization at most: someone who owns one
-          // already can't take this one, and says why.
-          const ownsOne = assignment.resourceType === "organization" && account.organizationCount > 0;
           // Name and email, each once: email is optional, so a person without
           // one shows the name alone and one without a name the email alone.
-          const words = [account.name || account.email, account.name && account.email, ownsOne && tc("users.ownsOrganization")];
-          return <option key={account.id} value={account.id} disabled={ownsOne}>{words.filter(Boolean).join(" · ")}</option>;
+          // Anyone may take an organization, one who owns others too.
+          const words = [account.name || account.email, account.name && account.email];
+          return <option key={account.id} value={account.id}>{words.filter(Boolean).join(" · ")}</option>;
         })}
       </AppSelect>
     </label>)}

@@ -73,8 +73,13 @@ export function PdfBlock({ adapter, block, nested = false }: { adapter: NativeEd
           if (size && (patch || size.height !== storedHeight)) adapter.updateBlock(block, { ...patch, height: size.height });
         }} />
       </> : null}
-      {previewURL && adapter.readOnly ? <div className={styles.pdfActions} data-reader-file-actions><button type="button"
-        onClick={fileActions.open}>{blockItemText("common.openNewTab")}</button></div> : null}
+      {/* A signed-in reader has the tools that change nothing, as Notion's guests' PDF (ImageBlockTools); a
+          published page's visitor, who has no menu or full screen, opens it in a tab or saves it by its name. */}
+      {previewURL && adapter.readOnly && adapter.session ? <ImageBlockTools adapter={adapter} block={block} mode="pdf" align={align} /> : null}
+      {previewURL && adapter.readOnly && !adapter.session ? <div className={styles.pdfActions} data-reader-file-actions><button type="button"
+        onClick={fileActions.open}>{blockItemText("common.openNewTab")}</button>{managed ? <>{" "}<button type="button"
+        aria-label={blockItemText("image.tools.download")} data-reader-file-download
+        onClick={fileActions.download}>{blockItemText("common.download")}</button></> : null}</div> : null}
     </div>
 
     {statusText && previewURL ? <span className={styles.pdfStatus} role="status" aria-live="polite">{statusText}</span> : null}

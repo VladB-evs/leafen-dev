@@ -320,8 +320,9 @@ func populateMCPCommentMention(
 		if !ok || publicID == "" {
 			return mcpInvalid("a user mention names the user: {\"user\":{\"id\":\"…\"}}, an ID from notion-get-users")
 		}
-		internalID, err := resolveNotionCompatibleUserID(publicID)
-		if err != nil {
+		// Its Notion-compatible ID, or its Leafen ID as Leafen's own API names people.
+		internalID := leafenPersonReference(publicID)
+		if !validNotionCompatibleInternalID(internalID) {
 			return mcpInvalid("that user ID isn't one notion-get-users gives")
 		}
 		person, found, err := mcpPersonAsReader(app, authority, workspaceID, internalID)

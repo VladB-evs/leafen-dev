@@ -26,6 +26,14 @@
   "exported": "Exportação transferida",
   "printing": "Janela de impressão aberta",
   "failed": "Não foi possível exportar esta página. Tente novamente.",
+  "failure": {
+    "changed": "Esta página ou um ficheiro nela contido mudou enquanto estava a ser exportada. Tente novamente.",
+    "storage": "O servidor não conseguiu ler um ficheiro desta página, por isso não foi exportada. Informe o administrador do servidor.",
+    "busy": "O servidor estava ocupado com outro trabalho, por isso a página não foi exportada. Tente novamente daqui a pouco.",
+    "permission": "Não tem acesso para exportar esta página nem uma página dentro dela.",
+    "save": "O ficheiro foi criado, mas este navegador não conseguiu guardá-lo. Verifique o espaço livre e tente novamente.",
+    "reference": "Referência de erro: {{reference}}"
+  },
   "linkOutside": "Uma base de dados vinculada ou uma relação nesta página aponta para uma base de dados fora dela, pelo que esta página não pode ser exportada isoladamente como arquivo Leafen. Utilize Exportar arquivo do espaço de trabalho para a exportar com a respetiva origem.",
   "turnedOff": "As exportações foram desativadas pela sua organização ou pelo espaço de equipa desta página. Se precisar de uma, peça a um administrador do espaço de trabalho.",
   "includeDatabases": "Vistas de bases de dados",
@@ -39,5 +47,6 @@
     "Letter": "Carta",
     "Legal": "Ofício",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Pode exportar assim que estiver novamente ligado ao servidor."
 }

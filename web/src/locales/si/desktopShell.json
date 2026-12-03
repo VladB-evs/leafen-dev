@@ -105,6 +105,7 @@
     "appMenu": "යෙදුම් මෙනුව",
     "inbox": "එන ලිපි",
     "compose": "නව",
+    "newPage": "නව පිටුව",
     "untitledGroup": "නම නැති කණ්ඩායම",
     "groupHead_one": "{{name}}, ටැබ {{count}}ක්",
     "groupHead_other": "{{name}}, ටැබ {{count}}ක්",

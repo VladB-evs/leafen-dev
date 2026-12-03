@@ -164,6 +164,7 @@
     "failedAt": "{{host}}（错误 {{status}}）",
     "back": "返回",
     "next": "下一步",
+    "share": "共享",
     "place_other": "第 {{position}} 个，共 {{count}} 个"
   },
   "media": {

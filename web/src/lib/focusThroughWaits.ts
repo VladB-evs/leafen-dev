@@ -300,6 +300,18 @@ function press(event: MouseEvent) {
   if (turned) changed = turned;
 }
 
+// The next press or key begins: a field marked invalid from here on was not
+// refused by the last press. A field that checks its text as it is left marks
+// itself as the next press or key takes the focus from it, before any click:
+// a date filter's range end holding "q", its "ⓧ" pressed within a moment of a
+// day picked in its calendar, was taken for that pick's refusal and got the
+// caret back, so the next letter went into the field the "ⓧ" had just emptied
+// (Notion's lets the caret go, seen 2026-12-03 in Chrome), and a Tab out of
+// it then came back to it.
+function pressBegins() {
+  pressed = null;
+}
+
 // A field marked invalid right after a press in its form or dialog, while
 // the focus stays on the pressed control or went nowhere.
 function refused(field: HTMLElement) {
@@ -425,6 +437,8 @@ export function watchFocusThroughWaits() {
   window.addEventListener("beforeinput", textWithoutFocus, { capture: true });
   document.addEventListener("focusin", remember, true);
   document.addEventListener("input", typed, true);
+  document.addEventListener("pointerdown", pressBegins, true);
+  document.addEventListener("keydown", pressBegins, true);
   document.addEventListener("click", press, true);
   document.addEventListener("submit", submitted, true);
   new MutationObserver(watch).observe(document.documentElement, { attributes: true, attributeFilter: ["disabled", "aria-invalid"], subtree: true });

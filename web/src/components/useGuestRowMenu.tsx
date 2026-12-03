@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { request } from "@/apiTransport";
 import { PUBLIC_CONTENT_CHANGED_EVENT } from "@/components/page/pageShareEvents";
-import { useGuestEditsPageAbove } from "@/lib/pageActionAccessContext";
+import { usePageMoveRow } from "@/lib/dimmedRowTips";
+import { useGuestEditsPageAbove, usePageLeavesAbove } from "@/lib/pageActionAccessContext";
 import { pageMenuGuestRows } from "@/lib/pageReaderChrome";
 import { useProductToast } from "@/lib/productToast";
 import type { Page, Session } from "@/types";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 type GuestRowMenuInput = {
   session: Session;
@@ -12,7 +14,7 @@ type GuestRowMenuInput = {
   pages: readonly Page[];
   /** Whether the reader is a guest in the page's workspace. */
   guest: boolean;
-  /** Whether they edit the page, and whether they have its full access (usePageFullAccess). */
+  /** Whether they edit the page, and whether they have its full access (usePageFullAccess); outside the product, their edit. */
   canEdit: boolean;
   fullAccess: boolean | null;
   /** The favorites' copy of the page. */
@@ -27,19 +29,16 @@ type GuestRowMenuInput = {
  * given each access to a page topping what is shared with them and to pages
  * under one they edit): "복제" under a page above they edit, and no copy into
  * another workspace anywhere (pageMenuGuestRows; seen again 2026-11-29: the
- * page topping what is shared with them has no "복제 대상 ›"); "옮기기" lit
- * only with full access under a page they edit; "휴지통으로 이동" lit under a
- * page they edit; "위키로 전환" with full access. Reading or
+ * page topping what is shared with them has no "복제 대상 ›"); "휴지통으로
+ * 이동" lit under a page they edit. Their "옮기기" is anyone's
+ * (usePageMoveRow): lit only with full access under a page they edit; so is
+ * "위키로 전환" (`turnsWiki`): offered with full access alone. Reading or
  * commenting, the foot "이 블록은 제한되어 있어…" shows only on a page whose
  * access is cut below the page above's, one under a page they edit.
  */
 export type GuestSidebarRows = {
   duplicate: boolean;
-  /** Whether they hold the page's full access, which "옮기기" asks first: false, its dimmed row says so; left out, it says nothing. */
-  full?: boolean;
-  move: boolean;
   trash: boolean;
-  wiki: boolean;
   restrictedFoot: boolean;
 };
 
@@ -49,20 +48,24 @@ export type GuestSidebarRows = {
  * goes into another workspace (pageMenuGuestRows), the page topping what is
  * shared with them has "나가기" (useGuestLeavePage),
  * and their sidebar menus' rows follow their access (GuestSidebarRows).
+ * Anyone's "옮기기" in those menus follows the one rule of every menu of the
+ * page (usePageMoveRow), read with their full access (outside the product,
+ * with their edit).
  */
 export function useGuestRowMenu({ session, page, pages, guest, canEdit, fullAccess, favoritesList, close }: GuestRowMenuInput) {
   const editsAbove = useGuestEditsPageAbove(page.parentId, guest);
+  // Anyone's page leaves the page it is in — moved or thrown away — only if they edit that page (usePageLeavesAbove).
+  const leavesAbove = usePageLeavesAbove(page.id);
+  const move = usePageMoveRow(page, guest, fullAccess ?? canEdit);
   const leave = useGuestLeavePage({ session, page, pages, guest, favoritesList, close });
-  const full = canEdit && fullAccess === true;
+  // Turning it into a wiki, or back, is anyone's with full access alone, as the server asks (wiki_guest.go).
+  const turnsWiki = pageMenuGuestRows(guest, canEdit && (fullAccess ?? canEdit)).wiki;
   const rows: GuestSidebarRows | undefined = guest ? {
     duplicate: canEdit && editsAbove,
-    full,
-    move: full && editsAbove,
-    trash: canEdit && editsAbove,
-    wiki: pageMenuGuestRows(guest, full).wiki,
+    trash: canEdit && editsAbove && leavesAbove,
     restrictedFoot: !canEdit && editsAbove,
   } : undefined;
-  return { editsAbove, leave, rows };
+  return { editsAbove, leavesAbove, move, leave, rows, turnsWiki };
 }
 
 /**
@@ -90,8 +93,8 @@ function useGuestLeavePage({ session, page, pages, guest, favoritesList, close }
     void (async () => {
       try {
         await request<void>(`/pages/${encodeURIComponent(page.id)}/leave`, { method: "POST" }, session);
-      } catch {
-        notify(t("toast.couldntLeavePage"), "error");
+      } catch (error) {
+        notify(heldRefusalReason(error) || t("toast.couldntLeavePage"), "error");
         return;
       }
       // Who has a page decides where the sidebar shows it, so the list is read again.

@@ -2,14 +2,15 @@ const OWN_SUGGESTION_EVENT = "leafen:own-suggestion";
 
 /**
  * A suggestion the person made from here: the page or row it is on, its
- * discussion, and whether they pressed somewhere since it was asked for —
+ * discussion, whether they pressed somewhere since it was asked for —
  * typed, or picked from a menu or the toolbar —, its card then staying as
  * that press left it (2026-11-22: a press away right after typing closed the
  * card, and the last letters' suggestion, answered after it, opened it
  * again), as a caret asked for gives way to a press meanwhile
- * (caretOnceAnswered).
+ * (caretOnceAnswered), and whether it is in a simple table's cell (its
+ * field "cell:<n>").
  */
-export type OwnSuggestion = { pageId: string; threadId: string; pressedSinceAsked: boolean };
+export type OwnSuggestion = { pageId: string; threadId: string; pressedSinceAsked: boolean; inCell: boolean };
 
 /** A suggestion's edit with when it was asked for (pressMark), which the page's route doesn't take. */
 export type PressMarked<T> = T & { askedAtPress?: number };
@@ -31,10 +32,12 @@ export function pressMark(): number {
  * discussion (CommentService.suggest), whose card opens beside its block
  * (MarginDiscussions); gives the comment back.
  */
-export function announceOwnSuggestion<T extends { id: string; parentId?: string | null }>(pageId: string, comment: T, askedAtPress?: number): T {
+export function announceOwnSuggestion<T extends { id: string; parentId?: string | null; body?: unknown }>(pageId: string, comment: T, askedAtPress?: number): T {
   if (typeof window !== "undefined") {
+    const field = (comment.body as { suggestion?: { field?: unknown } } | null | undefined)?.suggestion?.field;
     window.dispatchEvent(new CustomEvent<OwnSuggestion>(OWN_SUGGESTION_EVENT, {
-      detail: { pageId, threadId: comment.parentId || comment.id, pressedSinceAsked: askedAtPress !== undefined && presses > askedAtPress },
+      detail: { pageId, threadId: comment.parentId || comment.id, pressedSinceAsked: askedAtPress !== undefined && presses > askedAtPress,
+        inCell: typeof field === "string" && field.startsWith("cell:") },
     }));
   }
   return comment;

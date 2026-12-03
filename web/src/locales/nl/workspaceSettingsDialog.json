@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Gebruiker uitgelogd op één apparaat",
   "auditLoginAttempt": "Inlogpoging",
   "auditSettingsUpdate": "Instellingswijziging",
+  "auditSwitcherListsUpdate": "Accountlijsten van andere servers aan- of uitgezet",
+  "auditStandbyTakeover": "Standby-server heeft de primaire rol overgenomen",
+  "auditAdministratorAgentConnection": "Agent gekoppeld met beheerdersrechten",
+  "auditAdministratorChange": "Serverwijziging",
+  "auditChangeOutsideAccess": "Externe toegang gewijzigd",
+  "auditChangeApps": "App-beleid of een app gewijzigd",
+  "auditChangeReplication": "Continue replicatie gewijzigd",
+  "auditChangeStandbyCode": "Verbindingscode voor standby-server aangemaakt",
+  "auditChangeStandbyPaired": "Standby-server toegevoegd",
+  "auditChangeStandbyUnpaired": "Standby-server verwijderd",
+  "auditChangeStandbyAuto": "Automatische overname gewijzigd",
+  "auditChangeStandbyTakeoverByHand": "Standby-server handmatig als primair ingesteld",
+  "auditChangeBackupRun": "Back-up handmatig uitgevoerd",
+  "auditChangeBackupProtection": "Back-upbescherming gewijzigd",
+  "auditChangeRestore": "Hersteld uit een back-up",
+  "auditChangeWorkspaceContent": "Inhoud van workspace gewijzigd door een beheerder",
   "auditSignupPolicyRef": "Aanmeldbeleid {{policy}}",
   "changePassphrase": "Wachtwoordzin wijzigen",
   "changePasswordButton": "Wachtwoord wijzigen",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Kon het auditlogboek niet laden",
   "errLoadMembers": "Kan leden niet laden",
   "errLoadOrganization": "Kan organisatie niet laden",
+  "errChangeOrganization": "Kan de instellingen van de organisatie niet wijzigen. Probeer het opnieuw.",
   "errLoadStorageReport": "Kan opslagrapport niet laden",
   "errLoadWorkspaces": "Kan de workspaces niet laden",
   "errRevokeMcpConnection": "Kan MCP-koppeling niet intrekken",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Herstelcodes beheren",
   "manualKeyLabel": "Handmatige invoersleutel",
   "manualTokenCreated": "Sleutel aangemaakt. Je kunt hem terugvinden bij Ontwikkelaarstools → MCP-tokens.",
-  "manualTokensDesc": "Handmatig gemaakte sleutels, elk een MCP-token: voor een programma zonder OAuth, of om een agent te beperken tot één workspace en de tools en pagina's die op zijn pagina zijn gekozen.",
+  "manualTokensDesc": "Sleutels die je met de hand maakt, elk een MCP-token: voor een programma zonder OAuth, of om een agent aan één workspace te binden en aan de tools en pagina's die op zijn pagina zijn gekozen. Een sleutel die je maakt, staat hierboven bij Verbonden agents; ‘Open de pagina’ in het menu ‘…’ brengt je erheen.",
   "manualTokensTitle": "Sleutels die je maakt",
   "mcpServerUrlDesc": "Voeg dit adres toe aan MCP-clients zoals ChatGPT, Claude en Cursor. Een client die zelf de standaardlogin (OAuth) opent, vraagt in de browser om Leafen-login en je toestemming.",
   "mcpServerUrlTitle": "URL van MCP-server",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Alleen de organisatie-eigenaar of een IT-beheerder kan deze instellingen wijzigen.",
   "orgUsageTitle": "Organisatiegebruik",
   "organizationAdminTitle": "Organisatiebeheerder",
+  "organizationNameField": "Naam van organisatie",
+  "organizationNameHint": "De naam die de mensen en apps van de organisatie en het auditlogboek te zien krijgen. In het begin is het de naam van de eigenaar.",
+  "organizationNameOwnerOnly": "Alleen de eigenaar van de organisatie kan de naam wijzigen.",
+  "organizationNameLeave": "De ingevoerde naam van de organisatie opslaan?",
+  "organizationYourRole": "Je rol",
   "organizationFallback": "Organisatie",
   "ownerTransferFailed": "Kan de workspace-eigenaar niet overdragen",
   "passphraseChangedNotice": "Wachtwoordzin voor lokale vergrendeling is gewijzigd.",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Typ om te zoeken…",
   "searchWorkspacesPlaceholder": "Zoek workspaces",
   "serverAuditTitle": "Serverauditlogboek",
+  "serverAuditOrganizationPointer": "Wijzigingen in leden en eigenaarschap van de workspace staan in het auditlogboek van de organisatie",
+  "serverAuditOrganizationReaders": "De eigenaar van de organisatie en de compliance-beheerders lezen het, en de eigenaar van elke workspace leest daar de records van die workspace.",
+  "serverAuditOrganizationOpen": "Auditlogboek van organisatie openen",
   "serverWorkspacesTitle": "Serverworkspaces",
   "serverWorkspacesSubtitle": "Elke workspace op deze server.",
   "setupInProgress": "Bezig met instellen",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Controle op gevoelige termen",
   "enterpriseBlock": "Opslaan bij overeenkomst blokkeren",
   "enterpriseSensitiveTerms": "Gevoelige termen",
-  "enterpriseSensitiveTermsHelp": "Eén per regel",
+  "enterpriseSensitiveTermsHelp": "Eén per regel. Elk wordt gevonden zoals het er staat, ongeacht hoofdletters; patronen zoals reguliere expressies worden niet gelezen.",
   "enterprise_blockPublicSharing": "Openbaar delen op het web blokkeren",
   "enterprise_blockExternalSharing": "Extern delen blokkeren",
   "enterprise_blockFileDownloads": "Bestandsdownloads blokkeren",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Bewijsmateriaal exporteren",
   "enterpriseDiscoveryExported_one": "{{count}} discovery-item geëxporteerd",
   "enterpriseDiscoveryExported_other": "{{count}} discovery-items geëxporteerd",
+  "enterpriseDiscoveryVersions": "Van elke pagina gaat de eerdere tekst uit de versiegeschiedenis mee, met wanneer en door wie.",
+  "enterpriseDiscoveryEmpty": "Niets kwam overeen met de zoekopdracht, dus er is geen bestand opgeslagen.",
   "enterpriseLegalTitle": "Bewaarplichten",
   "enterpriseHoldStatusReleased": "Vrijgegeven",
   "enterpriseHoldScopeOtherWorkspace": "Een workspace",
@@ -491,6 +518,7 @@
   "enterprisePages": "Geselecteerde pagina's",
   "enterpriseScopeSearch": "Zoeken op naam",
   "enterpriseScopeNone": "Geen resultaten",
+  "enterpriseScopePagesElsewhere": "De pagina's van deze organisatie verschijnen hier zolang een van haar workspaces open is.",
   "enterpriseScopePeopleLoadFailed": "Kon de personen niet laden",
   "enterpriseScopeRemove": "{{name}} verwijderen",
   "enterpriseCreateHold": "Wettelijke reservering maken",
@@ -590,9 +618,14 @@
     "outHelp": "Maak op de ontvangende server een nieuwe workspace en kies bij het starten ‘Verplaatsen vanaf een andere server’ om een code te krijgen. Plak die code vervolgens hier. Die server moet deze versie of een nieuwere hebben.",
     "codeLabel": "Code van de andere server",
     "check": "Code controleren",
-    "pairsHelp": "Koppel elke persoon hier aan een account op {{address}}. Diens teksten en opmerkingen gaan dan mee naar dat account. Wie niet is gekoppeld, blijft als naam staan en kan later worden gekoppeld in Instellingen → Personen → Geïmporteerde personen.",
+    "pairsHelp": "Koppel elke persoon hier aan een account op {{address}}. Wat die persoon heeft geschreven, opmerkingen en privépagina's gaan dan mee naar dat account. Wie niet is gekoppeld, blijft als naam staan en kan later worden gekoppeld in Instellingen → Personen → Geïmporteerde personen.",
     "notPaired": "Niet gekoppeld",
-    "stays": "Zodra de verplaatsing begint, kan niemand deze workspace hier nog wijzigen. Pagina's die alleen iemand anders kan lezen, blijven hier.",
+    "stays": "Vanaf het begin van de verplaatsing kan niemand deze workspace hier nog wijzigen.",
+    "goPages_one": "{{pages}} privépagina die je niet kunt openen, gaat naar het account van die persoon op de nieuwe server: {{people}}.",
+    "goPages_other": "{{pages}} privépagina's die je niet kunt openen, gaan naar de accounts van die mensen op de nieuwe server: {{people}}.",
+    "staysPages_one": "{{pages}} privépagina van iemand die niet is gekoppeld, blijft hier, waar die persoon hem nog kan openen: {{people}}.",
+    "staysPages_other": "{{pages}} privépagina's van mensen die niet zijn gekoppeld, blijven hier, waar die mensen ze nog kunnen openen: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Workspace verplaatsen",
     "cancel": "Annuleren",
     "failed": "De verplaatsing is gestopt en de workspace accepteert weer wijzigingen zoals voorheen. Plak dezelfde code opnieuw om het nog eens te proberen. Als die niet wordt aangenomen, maak dan een nieuwe code op de andere server.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} importeert het…"
     },
     "moved": "Deze workspace is verplaatst naar {{address}}. Hier worden geen wijzigingen meer geaccepteerd.",
-    "pagesLeft": "Pagina's die alleen anderen kunnen lezen, zijn niet verplaatst en blijven hier.",
+    "pagesLeft": "Privépagina's van mensen die niet zijn gekoppeld, zijn niet verplaatst en blijven hier.",
     "notCarried": "Mensen die daar aan een account zijn gekoppeld, behouden hun lidmaatschap en de pagina's die met hen zijn gedeeld. Anderen staan daar in de lijst om uit te nodigen, en openbare links en sites komen uitgeschakeld aan, om ze op het nieuwe adres weer aan te zetten.",
     "movedPeopleTitle_one": "{{count}} persoon is hier niet aan een account gekoppeld",
     "movedPeopleTitle_other": "{{count}} personen zijn hier niet aan een account gekoppeld",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Nog geen koppelingen",
   "connectionAddedBy": "Toegevoegd door {{name}} op {{date}}",
   "connectionUnknownPerson": "Onbekend",
-  "connectionAllPages": "Alle pagina's",
+  "connectionNoPages": "Geen toegang tot pagina",
   "connectionSomePages_one": "{{count}} pagina",
   "connectionSomePages_other": "{{count}} pagina's",
   "connectionInstalled": "Geïnstalleerd",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Je kunt nog één toegangssleutel toevoegen (maximaal {{limit}}).",
   "passkeyUnavailable": "Toegangssleutels werken alleen op een https-adres.",
   "passkeyUnavailableNoAddress": "Deze server heeft nog geen eigen adres en kan daarom geen passkeys opslaan. Ze werken zodra de server een vast adres heeft.",
-  "passkeyUnavailableTemporaryAddress": "Dit adres verandert elke keer dat Leafen opnieuw wordt opgestart, dus er kunnen geen passkeys worden opgeslagen. Ze werken zodra de server een vast adres heeft.",
-  "passkeyUnavailableIPAddress": "Het adres van deze server is een nummer zoals 127.0.0.1, waar geen passkeys kunnen worden opgeslagen. Ze werken bij een adres met een naam: localhost of een https-adres.",
+  "passkeyUnavailableTemporaryAddress": "Het openbare adres van deze server is een tijdelijk adres dat verandert telkens wanneer Leafen opnieuw start, dus er kunnen geen toegangssleutels worden bewaard. Ze werken zodra de server een vast adres heeft.",
+  "passkeyUnavailableIPAddress": "Het openbare adres van deze server is een nummer zoals 127.0.0.1, dat geen toegangssleutels kan bewaren. Ze werken zodra het openbare adres een naam heeft: localhost of een https-adres.",
   "passkeySSO": "Je organisatie vereist SSO. Log in met SSO.",
   "passkeyDeviceUnsupported": "Open het beveiligde openbare adres van de server in een browser die toegangssleutels ondersteunt.",
   "continueWithPasskey": "Doorgaan met toegangssleutel",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Kan de beveiligingsinstellingen voor delen niet opslaan.",
   "auditConnectionRequest": "Wijziging via {{connection}}",
   "auditKeyRequest": "Wijziging via een sleutel",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Gesloten",
+    "workspace": "Workspace-leden met de link",
+    "web": "Iedereen met de link"
+  },
   "auditCallTarget": {
     "page": "Pagina",
     "block": "Blok",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Uitnodiging annuleren",
   "invitationCancelFailed": "Kan de uitnodiging niet annuleren.",
   "auditUnknownPerson": "Onbekende persoon",
+  "auditShareEveryone": "Iedereen bij {{workspace}}",
   "auditRoles": {
     "view": "Kan weergeven",
     "comment": "Kan opmerkingen plaatsen",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Bedrijfsaccount",
       "passkey_signin": "Toegangssleutel",
       "device_code": "Inlogcode",
+      "agent_sign_in": "Goedgekeurd door een agent",
       "invitation_join": "Lid via uitnodiging",
       "setup": "Serverconfiguratie",
       "other": "Andere manier"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Reden: {{reason}}",
     "masked": "Iets wat je niet kunt openen",
-    "by": "Door {{name}}"
+    "by": "Door {{name}}",
+    "administratorCodeAsked": "Een inlogpagina op het netwerk van de server vroeg om de eenmalige code van de beheerder"
   },
   "signInHistory": {
     "title": "Inloggeschiedenis",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Het exportbereik is ongeldig. Controleer de datums en filters en exporteer opnieuw.",
   "auditExportNotSaved": "Kon het bestand van het auditlogboek niet op dit apparaat opslaan. Exporteer het opnieuw.",
   "auditLoadFailed": "Kon het auditlogboek niet laden",
+  "auditWorkspaceScope": "Alleen de records van deze workspace. De eigenaar van de organisatie en de compliance-beheerders lezen de rest van het auditlogboek van de organisatie.",
   "auditLoading": "Laden…",
   "auditMore": "Meer",
   "auditScopedView": "Personen met volledige toegang tot een teamspace of een pagina kunnen in iemands geschiedenis zien wat die persoon daar heeft gedaan.",
@@ -1534,7 +1577,8 @@
       "member_role": "Rol van lid bijgewerkt",
       "owner_transfer": "Eigendom overgedragen",
       "admin_role_add": "Beheerdersrol toegewezen",
-      "admin_role_remove": "Beheerdersrol verwijderd"
+      "admin_role_remove": "Beheerdersrol verwijderd",
+      "rename": "Organisatie hernoemd"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Eigendom van workspace overgedragen"
+      "transfer": "Eigendom van workspace overgedragen",
+      "add": "Workspace-eigenaar toegevoegd",
+      "remove": "Workspace-eigenaar is lid geworden"
     },
     "workspace_guest": {
       "remove": "Gast verwijderd"
@@ -1820,7 +1866,11 @@
         "record": "Werk in agentchat vastgelegd"
       },
       "command": "Agent heeft een opdracht uitgevoerd",
-      "approval": "Agentgoedkeuring beantwoord"
+      "approval": "Agentgoedkeuring beantwoord",
+      "connection": {
+        "request_allowed": "Agentkoppeling toegestaan",
+        "request_declined": "Agentkoppeling afgewezen"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Eigenschaptoegang gewijzigd"
+      },
+      "form": {
+        "audience_changed": "Formuliertoegang gewijzigd"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "Nog {{count}} dagen",
   "nameInviteFailed": "Kan de uitnodiging op naam niet verwerken.",
   "signInPolicyTitle": "Inloggen",
-  "signInPolicyDescription": "Leden loggen in met hun geregistreerde apparaten en voegen er meer toe met een QR-code of een code. Als je in plaats daarvan een wachtwoord en tweestapsverificatie vereist, worden apparaten die met een code zijn toegevoegd uitgelogd; voor eigenaren en gasten geldt dit niet. Wil je alleen single sign-on, vereis dat dan onder SAML SSO.",
+  "signInPolicyDescription": "Leden loggen in met hun geregistreerde apparaten en voegen er meer toe met een QR-code of een code. Als je in plaats daarvan een wachtwoord en tweestapsverificatie vereist, wordt niemand uitgelogd: een lid op een met een code toegevoegd apparaat, of een lid zonder tweestapsverificatie, stelt in wat nog ontbreekt voordat het verdergaat. Eigenaren en gasten worden hierdoor niet geraakt. Wil je alleen single sign-on, vereis dat dan onder SAML SSO.",
   "signInPolicyPasswordTwoStep": "Wachtwoord en tweestapsverificatie vereisen",
+  "signInPolicyMembersAhead_one": "Als dit aanstaat, stelt {{count}} lid bij het volgende gebruik van Leafen een wachtwoord of tweestapsverificatie in.",
+  "signInPolicyMembersAhead_other": "Als dit aanstaat, stellen {{count}} leden bij het volgende gebruik van Leafen een wachtwoord of tweestapsverificatie in.",
+  "signInPolicyMembersToSetUp_one": "{{count}} lid moet bij het volgende gebruik van Leafen nog een wachtwoord of tweestapsverificatie instellen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} leden moeten bij het volgende gebruik van Leafen nog een wachtwoord of tweestapsverificatie instellen.",
   "signInPolicyFailed": "Kan de inloginstelling niet verwerken.",
   "agents": {
     "meta": "Koppel AI-agents zoals Claude Code en Codex aan Leafen, zodat ze je werk hier kunnen lezen en kunnen opslaan wat belangrijk is.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (buiten het Docker-netwerk; het echte adres is verborgen)",
       "placeUnknown": "een onbekend adres",
-      "effect": "Het treedt op als jij en mag alles doen wat jij in Leafen kunt, in al je workspaces. Het blijft verbonden tot je het loskoppelt op het scherm “{{screen}}” van Leafen.",
+      "effect": "Het werkt namens jou en kan alles doen wat jij in Leafen kunt, in al je workspaces. Het blijft verbonden tot {{date}}, tenzij je het eerder loskoppelt in “{{screen}}” van Leafen.",
       "own": "Sta het alleen toe als je deze verbinding zelf op je andere computer hebt gestart."
     },
     "connectorHint": "Voeg een connector met dit adres toe in Claude (Aanpassen → Connectors → Toevoegen → Aangepaste connector toevoegen) of in ChatGPT (Plug-ins → + → Aangepaste MCP-server toevoegen), en log daarna in bij Leafen wanneer daarom wordt gevraagd.",
@@ -1982,7 +2039,7 @@
     "copyText": "Tekst kopiëren",
     "pasteHint": "Kopieer de tekst en plak deze in een agent zoals Claude Code of Codex: die maakt zelf verbinding.",
     "keyLine": "De sleutel die een agent krijgt: mijn eigen machtigingen · tot {{date}} (connectors van chat-apps vernieuwen zichzelf tijdens gebruik)",
-    "narrowLineGuest": "Als gast hier bereikt je agent alleen de pagina's die met je zijn gedeeld, en doet hij daar wat jij mag. Vraag de agent om de verbinding te verbreken.",
+    "narrowLineGuest": "Als gast hier bereikt je agent alleen de pagina's die met je zijn gedeeld, en doet daar wat jij mag. Onder Instellingen → Functies → Agents staat hij bij Gekoppelde agents, waar je hem kunt loskoppelen.",
     "narrowLine": "Standaard bereikt een agent alles wat jij ook bereikt. Wil je er een minder geven, maak er dan in plaats daarvan een MCP-token van (Instellingen → Functies → Agents → MCP-adres en sleutels → Sleutel maken): één workspace, met de pagina's en tools die je op de pagina ervan kiest.",
     "workspacesLegend": "Workspaces om te koppelen",
     "defaultWorkspaceLine": "Standaardworkspace: waar de agent werkt als hij geen workspace noemt",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Je hebt de limiet voor agentverbindingen bereikt ({{count}} verbinding in alle workspaces). Verbreek een verbinding die je niet meer gebruikt voordat je een nieuwe maakt.",
     "capacityFull_other": "Je hebt de limiet voor agentverbindingen bereikt ({{count}} verbindingen in alle workspaces). Verbreek een verbinding die je niet meer gebruikt voordat je een nieuwe maakt.",
     "move": "Naar een nieuwe server verhuizen: maak een back-up, herstel deze op de nieuwe server en verbind je agents hier daarna opnieuw.",
-    "advanced": "MCP-adres en sleutels"
+    "advanced": "MCP-adres en sleutels",
+    "openPage": "Pagina openen",
+    "openPageNewKey": "Wijzig de naam van de sleutel, kies de tools die hij gebruikt en de pagina's die hij bereikt, en bekijk de sleutel later opnieuw."
   },
   "accountSubtitle": "Je profiel, inloginformatie en apparaten beheren",
   "generalSubtitle": "Beheer de naam van je workspace, domeinen en nog veel meer",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Werkt één keer, nog {{count}} minuten. Vóór het verlopen verschijnt een nieuwe code. Met Gereed beëindig je deze code.",
   "addDeviceQRAlt": "QR-code om op een ander apparaat in te loggen",
   "addDeviceRetrying": "Kan geen code maken. Zodra de server antwoordt, verschijnt deze hier vanzelf.",
+  "addDeviceAddressGone": "Dit adres bereikt Leafen niet meer, dus hier kan geen code worden gemaakt. Voer het nieuwe adres dat een beheerder je geeft in de balk bovenaan in: dit apparaat gaat daar ingelogd verder en maakt daar de code.",
   "addDeviceJoined": "Het nieuwe apparaat is ingelogd. Uitloggen op dit apparaat logt het nieuwe apparaat niet uit. Om het uit te loggen, kies je ‘Uitloggen’ ernaast in Instellingen → Account → Apparaten.",
   "openInBrowser": "Openen in browser",
   "openInBrowserDesc": "Opent de Leafen-app van deze computer hier in je browser, ingelogd op dit account als een nieuw apparaat.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Alle pagina's van deze workspace die met je zijn gedeeld, worden niet meer met je gedeeld.",
   "memberLeaveManaged": "Je organisatie beheert wie er in deze workspace zit. Vraag een beheerder om je te verwijderen.",
   "memberLeaveAction": "Verwijderen",
-  "memberOwnerStays": "Een workspace heeft één eigenaar, dus je kunt je rol nog niet opgeven of vertrekken.",
-  "memberOwnerStaysDetail": "Maak eerst een ander lid eigenaar. Je wordt dan lid.",
+  "memberOwnerStays": "Je bent de enige eigenaar van deze workspace, dus je kunt je rol nog niet opgeven of de workspace verlaten.",
+  "memberOwnerStaysDetail": "Maak eerst een ander lid eigenaar; daarna kun je lid worden of de workspace verlaten.",
   "memberOwnerStaysOk": "Oké",
-  "memberOwnerConfirm": "{{name}} de eigenaar van de workspace maken?",
-  "memberOwnerConfirmDetail": "Een workspace heeft één eigenaar, dus je wordt lid.",
   "memberRemoveConfirm": "{{name}} als lid van deze workspace verwijderen?",
   "memberRemoveConfirmDetail": "Ze hebben dan geen toegang meer tot de pagina's van de workspace. Pagina's die rechtstreeks met hen zijn gedeeld, blijven gedeeld, als gast.",
   "tokenRevokeConfirm": "Het token {{name}} intrekken?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Nu intrekken",
       "revokeNowNote": "Bij vernieuwen stopt het huidige API-token meteen. Elk API-verzoek van deze koppeling wordt geweigerd totdat het het nieuwe token gebruikt.",
       "tokenOnce": "Dit token kan niet opnieuw worden getoond. Vernieuw het om er een te zien.",
+      "tokenExpires": "Eindigt op {{date}}, omdat de organisatie van deze workspace een maximale levensduur voor sleutels aanhoudt. Vernieuw de sleutel dan voor een nieuwe periode.",
       "capabilities": "Mogelijkheden",
       "capabilitiesDescription": "Bepaal wat een verzoek met het API-token van deze koppeling mag doen",
       "contentGroup": "Mogelijkheden voor content",
@@ -2548,7 +2607,8 @@
         "subscribed": "Geabonneerde gebeurtenissen",
         "subscribedNote": "Dit soort gebeurtenissen worden naar de webhook-URL gestuurd.",
         "events": "Selecteer de gebeurtenissen om naar te luisteren",
-        "allEvents": "Gebeurtenissen ({{count}})",
+        "allEvents_one": "Gebeurtenis ({{count}})",
+        "allEvents_other": "Gebeurtenissen ({{count}})",
         "groupCount_one": "{{count}} gebeurtenis",
         "groupCount_other": "{{count}} gebeurtenissen",
         "groupChosen_one": "{{chosen}}/{{count}} gebeurtenis",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} toegevoegd",
   "enterpriseSensitiveTermsNone": "Geen termen toegevoegd",
   "enterpriseSensitiveTermsEdit": "Gevoelige termen bewerken",
-  "enterprise_blockPublicSharingDescription": "Pagina's kunnen niet op het web worden gepubliceerd.",
+  "enterpriseSensitiveTermsView": "Gevoelige termen bekijken",
+  "enterprise_blockPublicSharingDescription": "Pagina's en formulieren kunnen niet op het web worden gepubliceerd en wat al gepubliceerd is, gaat offline.",
   "enterprise_blockExternalSharingDescription": "Pagina's kunnen niet worden gedeeld met personen buiten de organisatie.",
   "enterprise_blockFileDownloadsDescription": "Bestanden op pagina's kunnen niet worden gedownload.",
   "enterprise_blockExportsDescription": "Pagina's en workspaces kunnen niet worden geëxporteerd.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Draag eerst de workspace over die ze bezitten.",
   "organizationGroupsRow": "Organisatiegroepen",
   "organizationGroupsDescription": "Bundelt mensen in de hele organisatie. Groepen die een identiteitsprovider via SCIM verstuurt, staan hier ook.",
+  "organizationGroupsSharing": "Pagina's worden gedeeld met de eigen groepen van een workspace (via Instellingen → Personen → Groepen), niet met deze.",
   "organizationGroupScim": "Een identiteitsprovider beheert deze groep via SCIM. Wijzig de naam en de leden daar.",
   "adminRoleColumn": "Rol",
   "adminRoleHoldersColumn": "In handen van",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Hier nieuwe accounts toevoegen",
   "enterpriseLinkedNewAccountsGone": "De workspace waar nieuwe accounts lid van worden, is verwijderd. Mensen die voor het eerst inloggen, kunnen pas lid worden van een workspace als ze zijn uitgenodigd. Kies in de onderstaande tabel bij welke workspace nieuwe accounts lid worden.",
   "organizationSubtitle": "Beheer de leden, groepen, beheerdersrollen en het bewaren van gegevens van de organisatie",
+  "organizationWorkspaceAuditSubtitle": "Bekijk in het auditlogboek wie wat in deze workspace heeft gedaan",
+  "organizationMembersSearchDescription": "Bekijk de mensen en rollen van de organisatie en deactiveer of verwijder ze",
   "auditSettingOn": "Aan",
   "auditSettingOff": "Uit",
   "auditSettingChanged": "gewijzigd",

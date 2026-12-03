@@ -418,11 +418,11 @@ func (scope notionViewFilterScope) nativeViewCondition(
 		if kind == "p" {
 			resolve = scope.rowToNative
 		}
-		// Each names a page or a person by a UUID as Notion's bodies take
-		// one (notionBodyUUID), or someone as "me" (seen 2026-11-12).
+		// Each names a page or a person by a UUID as Notion's bodies take one
+		// (notionBodyUUID), someone as "me" (seen 2026-11-12) or as a move kept them.
 		for _, item := range values {
 			text := item.(string)
-			if !notionBodyUUID.MatchString(text) && !leafenOwnObjectID(text) && (kind == "p" || text != "me") {
+			if !notionBodyUUID.MatchString(text) && !leafenOwnObjectID(text) && (kind == "p" || !notionFilterPersonWord(text)) {
 				return databaseQueryFilter{}, invalid
 			}
 		}

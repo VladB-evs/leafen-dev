@@ -35,7 +35,7 @@ export function NotionMigrationStopLines({ compact = false, job, migration, sour
 }) {
   const { t } = useTranslation("importDialog");
   const Line = compact ? "small" : "p";
-  const failure = notionImportFailure(t, job, source);
+  const failure = notionImportFailure(t, job, source, migration.sourceTool);
   const stop = migration.runReport.failure;
   const cause = stop && stop.code === "LEAFEN_JOB_RUNNER_FAILED" ? causeKeys[stop.causeCode] : undefined;
   const text = cause ? t(`migration.failure.${cause}`) : failure.text;

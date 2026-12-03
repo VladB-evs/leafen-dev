@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Loading page body",
     "pageBodyUnavailable": "Couldn’t open this page. It opens once the connection is back.",
+    "pageBodyAddressGone": "Couldn’t open this page: this address no longer reaches Leafen. Enter the new address in the band at the top to open it there.",
     "pageBody": "Page body"
   },
   "colors": {

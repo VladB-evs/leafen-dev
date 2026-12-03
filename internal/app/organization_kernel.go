@@ -538,6 +538,8 @@ var (
 	OrganizationAuditExportFromStored                 = organizationAuditExportFromStored
 	OrganizationAuditID                               = organizationAuditID
 	OrganizationSettingsTime                          = organizationSettingsTime
+	OrganizationRefusal                               = organizationRefusal
+	OrganizationRefused                               = organizationRefused
 	ParseAuthAppReturn                                = parseAuthAppReturn
 	ParseNotionUserUUID                               = parseNotionUserUUID
 	PermissionDenied                                  = permissionDenied

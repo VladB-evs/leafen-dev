@@ -6,7 +6,7 @@
     "analytics": "Analitika"
   },
   "updates": {
-    "description": "Ushbu sahifadagi batafsil tahrirlar va faoliyatni versiyalar tarixida koʻrib chiqing.",
+    "description": "Ushbu sahifadagi batafsil tahrirlar va faoliyatni versiyalar tarixida ko‘rib chiqing.",
     "now": "Hozir",
     "minutesAgo": "{{minutes}} daq. oldin",
     "hoursAgo": "{{hours}} soat oldin",
@@ -46,24 +46,24 @@
     "untrashedThroughByOne": "<who>{{name}}</who> <page>{{page}}</page> sahifasini {{connection}} orqali tikladi",
     "titleLabel": "Sarlavha",
     "loading": "Yangilanishlar yuklanmoqda…",
-    "loadError": "Bu sahifadagi yangilanishlarni yuklab boʻlmadi",
-    "empty": "Bu sahifada hali hech narsa o'zgarmagan.",
-    "viewVersion": "Versiyani koʻrish",
+    "loadError": "Bu sahifadagi yangilanishlarni yuklab bo‘lmadi",
+    "empty": "Bu sahifada hali hech narsa o‘zgarmagan.",
+    "viewVersion": "Versiyani ko‘rish",
     "commented": "<page>{{page}}</page> sahifasiga izoh qoldirildi",
     "reply": "Javob berish",
     "database": {
       "self": "Siz",
       "honorific": "",
       "page": "<actor>{{name}}</actor> tomonidan <item>{{title}}</item> sahifasi {{verb}}",
-      "view": "<actor>{{name}}</actor> tomonidan <db>{{database}}</db> bazasidagi <icon></icon> <item>{{title}}</item> koʻrinishi {{verb}}",
+      "view": "<actor>{{name}}</actor> tomonidan <db>{{database}}</db> bazasidagi <icon></icon> <item>{{title}}</item> ko‘rinishi {{verb}}",
       "property": "<actor>{{name}}</actor> tomonidan <db>{{database}}</db> bazasidagi <icon></icon> <item>{{title}}</item> xususiyati {{verb}}",
-      "dataSource": "<actor>{{name}}</actor> tomonidan <db>{{database}}</db> to'plami {{verb}}",
+      "dataSource": "<actor>{{name}}</actor> tomonidan <db>{{database}}</db> to‘plami {{verb}}",
       "verbs": {
         "create": "yaratildi",
         "edit": "tahrirlandi",
-        "delete": "o'chirildi",
+        "delete": "o‘chirildi",
         "restore": "tiklandi",
-        "move": "ko'chirildi"
+        "move": "ko‘chirildi"
       }
     }
   },
@@ -76,24 +76,26 @@
   },
   "loading": "Analitika yuklanmoqda…",
   "empty": {
-    "heading": "Hozircha sahifa analitikasi yoʻq",
-    "description": "Ko'rinishlar bu yerda paydo bo'lishi uchun biroz vaqt kerak bo'lishi mumkin."
+    "heading": "Hozircha sahifa analitikasi yo‘q",
+    "description": "Ko‘rinishlar bu yerda paydo bo‘lishi uchun biroz vaqt kerak bo‘lishi mumkin."
   },
-  "noRecentViewers": "Bu davrda aniqlangan koʻruvchilar yoʻq.",
-  "viewersHidden": "Tashkilotingiz kim koʻrganini koʻrsatmaydi; faqat koʻrishlar soni hisoblanadi.",
-  "memberFallback": "Ish maydoni a'zosi",
+  "noRecentViewers": "Bu davrda aniqlangan ko‘ruvchilar yo‘q.",
+  "viewersHidden": "Tashkilotingiz kim ko‘rganini ko‘rsatmaydi; faqat ko‘rishlar soni hisoblanadi.",
+  "memberFallback": "Ish maydoni a’zosi",
   "anonymousSummary_one": "{{count}} ta anonim noyob tashrif ko‘ruvchi shaxsi ko‘rsatilmagan holda kiritilgan.",
   "anonymousSummary_other": "{{count}} ta anonim noyob tashrif ko‘ruvchi shaxsi ko‘rsatilmagan holda kiritilgan.",
   "pageIdentifiedHistory": "Ko‘rish tarixingizni ko‘rsatish",
-  "pageIdentifiedHistoryDescription": "Bu sahifani tahrirlay oladigan odamlar uni qachon ko’rganingizni ko’radi.",
+  "pageIdentifiedHistoryDescription": "Bu sahifani tahrirlay oladigan odamlar uni qachon ko‘rganingizni ko‘radi.",
   "views": "Ko‘rishlar",
   "viewsTotal": "(jami {{total}} ta)",
   "chart": {
-    "label_one": "Kunlar boʻyicha koʻrishlar, jami {{count}} ta",
-    "label_other": "Kunlar boʻyicha koʻrishlar, jami {{count}} ta",
+    "label_one": "Kunlar bo‘yicha ko‘rishlar, jami {{count}} ta",
+    "label_other": "Kunlar bo‘yicha ko‘rishlar, jami {{count}} ta",
     "on": "{{date}} kuni",
-    "total": "Jami ko‘rishlar {{count}} ta",
-    "unique": "Noyob ko‘rishlar {{count}} ta"
+    "total_one": "Jami ko‘rishlar {{count}}",
+    "total_other": "Jami ko‘rishlar {{count}}",
+    "unique_one": "Noyob ko‘rishlar {{count}}",
+    "unique_other": "Noyob ko‘rishlar {{count}}"
   },
   "viewers": "Ko‘ruvchilar",
   "organizationShowsEveryone": "Tashkilotingiz kim ko‘rganini hammaga ko‘rsatadi",

@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./editorStyles.generated.module.css";
 import { usePageBodyReading } from "./usePageBodyReading";
+import { PageBodyUnavailable } from "./PageBodyUnavailable";
 
 type EditorSurfaceProps = {
   pageId: string;
@@ -47,7 +48,7 @@ export function EditorSurface({
       data-loading={loading || unavailable ? "true" : undefined}
     >
       {unavailable ? (
-        <p className={styles.editorContentUnavailable} data-page-body-unavailable>{t("content.pageBodyUnavailable")}</p>
+        <PageBodyUnavailable className={styles.editorContentUnavailable} />
       ) : loading ? (
         <div className={styles.editorContentLoading} aria-label={t("content.loadingPageBody")} data-page-body-reading-lines>
           <div className={styles.editorContentLoadingTextLine} aria-hidden="true" />

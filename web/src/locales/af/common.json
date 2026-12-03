@@ -73,6 +73,8 @@
       "inProgress": "In uitvoering"
     },
     "workspaceName": "{{name}} se ruimte",
+    "organizationName": "{{name}} se organisasie",
+    "organizationUnnamed": "Persoonlike organisasie",
     "welcomePage": {
       "title": "Aan die slag",
       "intro": "Welkom by Leafen! Hierdie bladsy is joune; jy kan dit hou, verander of uitvee.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Voer ten minste {{count}} karakters in.",
     "check": "Kontroleer wat jy ingevoer het."
   },
+  "serverAddressUnreadable": "Dit is nie ’n adres nie. Voer die adres of uitnodigingskakel in soos dit aan jou gegee is.",
   "dontAskAgain": "Nie weer vra nie",
   "listNames": {
     "two": "{{first}} en {{second}}",

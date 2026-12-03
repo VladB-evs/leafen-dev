@@ -211,15 +211,10 @@ func openWorkspaceImportArchiveEnvelope(
 		}
 		entries[entry.Name] = entry
 	}
-	descriptorBytes, err := readWorkspaceImportArchiveEntry(
-		entries[workspaceExportDescriptorPath], workspaceImportArchiveDescriptorBytes,
-	)
-	descriptor := workspaceExportArchiveDescriptor{}
-	if err != nil || json.Unmarshal(descriptorBytes, &descriptor) != nil ||
-		!validWorkspaceImportArchiveDescriptor(descriptor, entries) {
+	descriptor, err := readWorkspaceImportArchiveDescriptor(entries)
+	if err != nil {
 		archive.Close()
-		return nil, nil, workspaceExportArchiveDescriptor{}, workspaceImportInvalid(workspaceExportDescriptorPath +
-			" isn't a descriptor this Leafen reads: its format, version, streams (records, bytes and SHA-256 of each entry) or counts")
+		return nil, nil, workspaceExportArchiveDescriptor{}, err
 	}
 	return archive, entries, descriptor, nil
 }

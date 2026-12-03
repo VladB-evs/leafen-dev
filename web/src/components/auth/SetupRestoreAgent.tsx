@@ -7,6 +7,7 @@ import { outsideAddress } from "@/lib/addressReach";
 import { copyText } from "@/lib/copyText";
 import { backupPlaceFieldLabel } from "@/lib/backupPlaceFields";
 import { productErrorLine, sayAuthLine, type AuthText } from "@/lib/authErrorPresentation";
+import { usePromiseKeptOnReadAgain } from "@/lib/readAgainPromise";
 import { serverOrigin } from "@/lib/serverOrigin";
 import { keepSetupRestoreSignIn, takeSetupRestoreSignIn, type SetupRestoreAgentOutside, type SetupRestoreAgentSecrets,
   type SetupRestoreAgentState } from "@/lib/setupRestore";
@@ -49,6 +50,8 @@ export function SetupRestoreAgent({ setupCode, onBack, onRestored }: {
   // Its red line, what to say: said in the screen's language when drawn, as
   // the restore's own (SetupRestore.tsx).
   const [error, setError] = useState<AuthText>("");
+  // Secrets typed without the answer show as the restore's state read again: its promise kept.
+  usePromiseKeptOnReadAgain(error ? sayAuthLine(error) : "", () => setError(""));
   const [copied, setCopied] = useState(false);
   const [secrets, setSecrets] = useState<SetupRestoreAgentSecrets>({});
   const restored = useRef(false);

@@ -103,7 +103,8 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
 }
 /* An editor's hovered row shows its background alone, as Notion's (seen
    2026-11-01; its "AI에게 질문하기" is left out): replacing,
-   opening and downloading are the block menu's. A touch screen's row shows
+   opening and downloading are the block menu's — a signed-in reader's on a
+   computer too (fileActionsInMenu). A touch screen's row shows
    none either, a phone's too: a long press opens the block's menu
    (useBlockLongPress), as Notion's iPhone and iPad (seen 2026-11-13: the
    row its 40px, "바꾸기" and "다운로드" in the "작업" sheet). */

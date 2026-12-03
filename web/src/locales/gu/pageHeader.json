@@ -6,6 +6,8 @@
   "addPageCover": "કવર ઉમેરો",
   "addPageComment": "ટિપ્પણી ઉમેરો",
   "addVerification": "ચકાસણી ઉમેરો",
+  "changeCover": "કવર બદલો",
+  "showPath": "પાથ બતાવો",
   "changeIcon": "પેજ આઇકોન બદલો",
   "openAll": "બધું ખોલો",
   "pageOptions": "પેજ વિકલ્પો",
@@ -16,6 +18,7 @@
   "untitled": "નવું પેજ",
   "verify": {
     "title": "પેજ ચકાસો",
+    "again": "ફરી ચકાસો",
     "indefinitely": "અમર્યાદિત",
     "forDays_one": "{{count}} દિવસ માટે",
     "forDays_other": "{{count}} દિવસ માટે",

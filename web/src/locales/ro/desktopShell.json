@@ -105,6 +105,7 @@
     "appMenu": "Meniu aplicație",
     "inbox": "Casetă de intrare",
     "compose": "Nou",
+    "newPage": "Pagină nouă",
     "untitledGroup": "Grup fără titlu",
     "groupHead_one": "{{name}}, {{count}} tab",
     "groupHead_few": "{{name}}, {{count}} taburi",

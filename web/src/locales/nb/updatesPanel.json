@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> redigerte <page>{{title}}</page>",
       "wikiExpired": "Wiki-verifisering er utløpt for <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> sendte deg en melding",
+      "automationPaused": "<name>{{title}}</name> stoppet etter en feil",
       "agentReconnect": "Den offentlige adressen til Leafen er endret til <page>{{title}}</page>: koble til agentene dine på nytt",
       "quickAddressChanged": "Leafens midlertidige offentlige adresse er endret til <page>{{title}}</page>: det som ble åpnet eller sendt på den gamle adressen, når ikke lenger frem",
       "addressMoveSoon": "Leafens gamle offentlige adresse slutter snart å videresende: flytt tilkoblingene som fortsatt bruker den, til <page>{{title}}</page>",

@@ -369,10 +369,13 @@ func (document *workspaceExportDocument) assignPaths(extension, untitled, sectio
 	for _, root := range document.Roots {
 		place(root, section)
 	}
-	// A database page shared on its own stands at the top as a page.
+	// A database page shared on its own stands at the top as a page; a page
+	// of a wiki a page export takes under its root, in the folder of the page
+	// above it (rowFolderUnder).
 	for _, row := range document.sharedRows() {
-		row.Path = workspaceExportFileFolder(section, row.Title) + workspaceExportFileStem(row.Title, row.ID, untitled) + extension
-		placeRow(row, section)
+		folder := document.rowFolderUnder(row, section)
+		row.Path = workspaceExportFileFolder(folder, row.Title) + workspaceExportFileStem(row.Title, row.ID, untitled) + extension
+		placeRow(row, folder)
 	}
 	if document.Payload.Scope.Kind == workspaceExportScopeDatabase {
 		document.placeDatabase(document.Payload.Scope.TargetID, nil, section, extension, untitled)
@@ -391,52 +394,6 @@ func (document *workspaceExportDocument) assignPaths(extension, untitled, sectio
 			placeRowChildren(dataSourceID)
 		}
 	}
-}
-
-// fullPageSource is the database a full-page database's page is, as Notion's
-// export writes one (seen 2026-10-09, a task tracker: "작업 트래커 <id>.csv"
-// and its "_all" file beside "작업 트래커/" of its database pages, and no
-// file of the page's own; its HTML export the database's table in the
-// page's place): the page's own one database with its container, or nil for
-// any other page and in a printable export, which keeps the page.
-func (document *workspaceExportDocument) fullPageSource(page *workspaceExportDocPage) (*workspaceExportDocDataSource, *workspaceExportDocContainer) {
-	source, container := document.fullPageDatabase(page)
-	if source == nil || source.CSVPath != "" {
-		return nil, nil
-	}
-	return source, container
-}
-
-// fullPageDatabase is a full-page database's page's own one database and its
-// container, placed or not (fullPageSource).
-func (document *workspaceExportDocument) fullPageDatabase(page *workspaceExportDocPage) (*workspaceExportDocDataSource, *workspaceExportDocContainer) {
-	if page.Kind != pageKindDatabase || len(page.Children) > 0 || workspaceExportDocumentMode(document.Payload) == workspaceExportModePrint {
-		return nil, nil
-	}
-	containers := document.pageContainers(page.ID)
-	if len(containers) != 1 || containers[0].Kind != databaseContainerKindSource || len(containers[0].DataSourceIDs) != 1 {
-		return nil, nil
-	}
-	source := document.DataSources[containers[0].DataSourceIDs[0]]
-	if source == nil || source.External || source.PageID != page.ID {
-		return nil, nil
-	}
-	return source, containers[0]
-}
-
-// fullPageContainers are the exported full-page databases' own containers
-// by their databases (fullPageDatabase).
-func (document *workspaceExportDocument) fullPageContainers() map[string]*workspaceExportDocContainer {
-	containers := map[string]*workspaceExportDocContainer{}
-	for _, page := range document.Pages {
-		if page.Listed || page.Trashed {
-			continue
-		}
-		if source, container := document.fullPageDatabase(page); source != nil {
-			containers[source.ID] = container
-		}
-	}
-	return containers
 }
 
 // placeDatabase gives a database its CSV next to the first page that shows
@@ -464,16 +421,19 @@ func (document *workspaceExportDocument) placeDatabase(
 	}
 }
 
-// sharedRows are the database pages an export takes without their databases,
-// in title order: those shared with a workspace export's exporter on their
-// own, and a page export's root database page (workspaceExportBesideRootSQL).
+// sharedRows are the database pages an export takes without their databases:
+// those shared with a workspace export's exporter on their own, in title
+// order, and a page export's root database page with the pages of its wiki
+// under it (pageExportRows).
 func (document *workspaceExportDocument) sharedRows() []*workspaceExportDocRow {
 	rows, kind := []*workspaceExportDocRow{}, document.Payload.Scope.Kind
-	if kind != workspaceExportScopeWorkspace && kind != workspaceExportScopePage {
+	if kind == workspaceExportScopePage {
+		return document.pageExportRows()
+	} else if kind != workspaceExportScopeWorkspace {
 		return rows
 	}
 	for _, id := range workspaceExportSortedKeys(document.RowByID) {
-		if row := document.RowByID[id]; document.DataSources[row.DataSourceID] == nil && (kind != workspaceExportScopePage || id == document.Payload.Scope.TargetID) {
+		if row := document.RowByID[id]; document.DataSources[row.DataSourceID] == nil {
 			rows = append(rows, row)
 		}
 	}

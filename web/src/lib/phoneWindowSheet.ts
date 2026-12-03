@@ -103,7 +103,13 @@ export function sheetPhoneWindow(root: HTMLElement, close: (() => void) | undefi
     root.dataset.phoneWindow = form;
     return undefined;
   }
-  if (coversScreen(root.getBoundingClientRect())) return undefined;
+  // One of the phone's own screens (settings, search, the inbox) is drawn its
+  // own way; it is marked only to keep the connection notice's room at its
+  // foot as the others do (offlineNoticeRoom.css).
+  if (coversScreen(root.getBoundingClientRect())) {
+    root.dataset.phoneWindow = "own";
+    return undefined;
+  }
   root.dataset.phoneWindow = "sheet";
   root.dataset.apple = appleTouchDevice() ? "true" : "false";
   const untype = typePhoneSheet(root), undrag = close ? dragToClose(root, close) : undefined;

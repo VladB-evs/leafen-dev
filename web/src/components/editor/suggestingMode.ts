@@ -18,6 +18,8 @@ export type SuggestingMode = {
   suggest(edit: SuggestedEdit): Promise<SuggestedReceipt | void>;
   /** Rejects the person's own open suggestion, as their undo takes back one an edit started; false when it is not there. */
   takeBack?(suggestionId: string): Promise<boolean>;
+  /** Whether a suggestion is the person's own open one, whose words their deleting takes out (suggestingCells.ts). */
+  own?(suggestionId: string): boolean;
   /** Turns suggesting on or off, where the person may suggest edits to the page. */
   onChange?(active: boolean): void;
   /** A database page shown in a peek, whose selection toolbar has no suggesting

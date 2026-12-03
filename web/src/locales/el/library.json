@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Δεν έχετε συμμετάσχει σε χώρους ομάδας",
   "noTeamspacesToJoin": "Δεν υπάρχουν χώροι ομάδας για συμμετοχή",
   "moreTeamspaceSettings": "Συμμετοχή, προβολή μελών ή δημιουργία αντιγράφου του {{name}}",
+  "moreClosedTeamspaceSettings": "Αίτηση συμμετοχής, προβολή μελών ή αντιγραφή {{name}}",
   "editView": "Επεξεργασία προβολής",
   "hideSidebarSection": "Απόκρυψη ενότητας στην πλαϊνή γραμμή",
   "showSidebarSection": "Εμφάνιση ενότητας στην πλαϊνή γραμμή",

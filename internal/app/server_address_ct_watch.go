@@ -80,7 +80,7 @@ type addressCTWatch struct {
 
 // addressCTWatchStatus is the watch as the tunnel's screen shows it.
 type addressCTWatchStatus struct {
-	CheckedAt int64 `json:"checkedAt,omitempty"`
+	CheckedAt int64 `json:"checkedAt,omitzero"`
 	FailedAt  int64 `json:"failedAt,omitzero"`
 }
 

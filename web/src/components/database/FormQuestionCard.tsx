@@ -104,7 +104,7 @@ export function FormQuestionCard({
   const [mostOpen, setMostOpen] = useState(false);
   const mostRow = useRef<HTMLButtonElement>(null), mostMenu = useRef<HTMLDivElement>(null);
   const typeRow = useRef<HTMLButtonElement>(null), typeMenu = useRef<HTMLDivElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null), title = useRef<HTMLInputElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null), title = useRef<HTMLTextAreaElement>(null);
   const moveRow = useRef<HTMLButtonElement>(null), moveMenu = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null);
   // A question just made opens its options with its title chosen, as Notion's
   // (measured 2026-11-15 in Chrome only, made by the "+" under the questions
@@ -171,10 +171,12 @@ export function FormQuestionCard({
           input.focus();
           input.setSelectionRange(at, at);
         }}>
-          <input ref={title} className={styles.questionTitle} value={label} aria-label={t("formView:label")}
-            onBlur={() => setTyping(null)}
+          {/* A long name runs on to more lines inside the card, as Notion's (seen 2026-12-02 twice at 1440), staying
+              one line of text, as the form's title does: no Enter, a pasted line break a space. */}
+          <textarea ref={title} rows={1} className={styles.questionTitle} value={label} aria-label={t("formView:label")}
+            onBlur={() => setTyping(null)} onKeyDown={(event) => { if (fieldEnter(event)) event.preventDefault(); }}
             onChange={(event) => {
-              const typed = event.target.value;
+              const typed = event.target.value.replace(/[\r\n]+/gu, " ");
               setTyping(typed);
               // In step with its property, as a new question starts: the property takes the title too, as
               // Notion's (seen 2026-11-07); a title cleared, another property's name or no way to rename goes its own way.

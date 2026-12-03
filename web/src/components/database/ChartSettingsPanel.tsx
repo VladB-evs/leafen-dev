@@ -90,7 +90,7 @@ export function ChartSettingsPanel({ view, properties, disabled, subitemsRow, on
   const type: ChartType = normalizedChartType(config.chartType) ?? "bar";
   const groupable = props.filter(isChartGroupableProperty);
   const groupProp = groupable.find((prop) => prop.id === config.chartGroupBy)
-    ?? chartFirstAxis(groupable)?.property ?? groupable[0];
+    ?? chartFirstAxis(groupable)?.property;
   const settings = chartSettings(config, chartAxisKind(groupProp, props));
   const stackProp = groupable.find((prop) => prop.id === settings.stackBy);
   const aggregate = normalizedChartAggregate(config.chartAggregate) ?? "count";

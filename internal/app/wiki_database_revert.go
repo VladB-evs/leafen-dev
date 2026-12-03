@@ -74,7 +74,7 @@ func (p *pocketBaseYgoPersistence) revertWikiDatabaseWindow(
 					if authority.DataSourceID != sourceID || authority.ContainerPageID != job.TargetPageID {
 						return contentGraphMutationPreparation{}, errWikiConflict
 					}
-					leave, err := databaseRowLeaveOperations(txApp, authority)
+					leave, err := databaseRowLeaveOperations(txApp, authority, nil)
 					if err != nil {
 						return contentGraphMutationPreparation{}, err
 					}

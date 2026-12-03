@@ -60,6 +60,7 @@
     "searchPages": "Pretraži stranice"
   },
   "retention": "Stranice se automatski brišu nakon 30 dana u smeću",
+  "retentionHeld": "— ali ne stranice koje štiti aktivna pravna obveza čuvanja, koje ostaju dok se ona ne ukine.",
   "phone": {
     "nothingToShow": "Nema rezultata za prikaz",
     "searchClear": "Očisti pretragu",

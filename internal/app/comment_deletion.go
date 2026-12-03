@@ -326,7 +326,7 @@ func deleteCommentRecordForTarget(
 		if err != nil {
 			return err
 		}
-		if err := authorizeCommentMutation(authorization, actorID, root.AuthorID); err != nil {
+		if err := authorizeCommentDeletion(authorization, actorID, root.AuthorID); err != nil {
 			return err
 		}
 		// An open suggestion's thread goes when the suggestion is settled.

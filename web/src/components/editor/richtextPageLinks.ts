@@ -1,4 +1,5 @@
 import { blockAnchor } from "@/lib/blockAddress";
+import { ownPageLinkPath } from "@/lib/pageLinks";
 import type { TextSpan } from "@/lib/types";
 import { dataSourceMentionAddress, dataSourceMentionId } from "@/lib/dataSourceMentionNames";
 import { escapeHtml } from "./richtextHtmlEscaping";
@@ -32,9 +33,12 @@ function pageMentionHref(pageId: string, links?: RichtextPageLinks, blockId?: st
   return page + blockAnchor(pageId, blockId);
 }
 
-/** Where a link opens; on a published page an app page path opens there. */
+/**
+ * Where a link opens; on a published page an app page path, or a page's
+ * whole address at one of the server's addresses, opens there.
+ */
 export function richtextLinkHref(href: string, links?: RichtextPageLinks) {
-  const linkedPage = links ? APP_PAGE_PATH.exec(href)?.[1] : undefined;
+  const linkedPage = links ? APP_PAGE_PATH.exec(ownPageLinkPath(href) ?? href)?.[1] : undefined;
   return linkedPage && links ? links.pageHref(decodedPathPart(linkedPage)) : href;
 }
 

@@ -34,6 +34,10 @@ type notionCommentOriginals struct {
 	discussions map[string]bool
 	// names are the names discussions go out under (describe).
 	names map[string]string
+	// joined are the discussions a line join took away (joinedAway), and
+	// marks the discussions marked in each room's standing blocks.
+	joined map[string]bool
+	marks  map[string]map[string]bool
 }
 
 // deleted is whether the discussion a comment is in lost what it was left
@@ -161,7 +165,8 @@ func notionCommentAttachmentsNow(
 // longer with its block's (seen 2026-11-11, words typed over and a block
 // deleted alike); the list of a block that is gone still gives the block's,
 // and a block's list gives those whose marks stand in it now
-// (notion_comment_marked_blocks.go).
+// (notion_comment_marked_blocks.go) — one a line join took away only there
+// (notion_comment_joined_away.go).
 
 // placed lists a page's or a block's comments where Notion's list puts
 // them: at most pageSize from a place in the list, the one after them that
@@ -179,7 +184,14 @@ func (originals *notionCommentOriginals) placed(
 		var err error
 		lost, err = notionCommentsKept(afterCreated, afterID, including, pageSize+1, func(afterCreated, afterID string, including bool, limit int) ([]storedComment, error) {
 			return listNotionBlockCommentsAfter(app, target, afterCreated, afterID, including, limit)
-		}, func(row storedComment) (bool, error) { return originals.deleted(app, row) })
+		}, func(row storedComment) (bool, error) {
+			// One a line join took away is the joined line's (joinedAway).
+			if deleted, err := originals.deleted(app, row); err != nil || !deleted {
+				return false, err
+			}
+			joined, err := originals.joinedAway(app, row)
+			return !joined, err
+		})
 		if err != nil {
 			return nil, nil, false, err
 		}
@@ -191,7 +203,12 @@ func (originals *notionCommentOriginals) placed(
 			return nil, nil, false, err
 		}
 		blockGone = stands == 0
-		if !blockGone {
+		if blockGone {
+			keep = func(row storedComment) (bool, error) {
+				joined, err := originals.joinedAway(app, row)
+				return !joined, err
+			}
+		} else {
 			keep = func(row storedComment) (bool, error) {
 				deleted, err := originals.deleted(app, row)
 				return !deleted, err
@@ -201,7 +218,9 @@ func (originals *notionCommentOriginals) placed(
 			if lost, err = notionCommentsMarkedInto(app, target, afterCreated, afterID, including, pageSize+1); err != nil {
 				return nil, nil, false, err
 			}
-			originals.standing(lost)
+			if err := originals.standing(app, lost); err != nil {
+				return nil, nil, false, err
+			}
 		}
 	}
 	rows, err := notionCommentsKept(afterCreated, afterID, including, pageSize+1, listed, keep)

@@ -3,7 +3,7 @@ import { withCsvExportFiles } from "./csvExportFiles";
 import { readCSVRecords } from "./csvImportModel";
 import { csvTitleAsPageName, withCsvPageMentions } from "./csvPageMentions";
 import { readImportText } from "./importText";
-import { exportedFileNames, namedWithExportId, titleFromFileName } from "./pageMarkdownImportModel";
+import { exportedFileNames, exportedFileTitle, namedWithExportId, titleFromFileName } from "./pageMarkdownImportModel";
 import { FileImportTooLargeError } from "./importOutputBudget";
 import { htmlReferenceHrefs, htmlToImportMarkdown } from "./importDocumentConverters";
 import { withNotionDatabaseLinks } from "./htmlImportDatabases";
@@ -147,7 +147,14 @@ function withoutTitleHeading(markdown: string, title: string, row = false) {
   const named = mentioned === heading ? heading : mentioned.replace(/\\(.)/g, "$1");
   // A converted document's heading is escaped to read as written (importMarkdownText.ts).
   const own = heading === title.trim() || heading.replace(/\\(.)/g, "$1") === title.trim() || row && named.trim() === title.trim();
-  return own ? markdown.slice(match[0].length).replace(/^\s*\n/, "") : markdown;
+  const rest = markdown.slice(match[0].length).replace(/^\s*\n/, "");
+  if (own) return rest;
+  // A title its file's name can't spell, its dots and colons spaces there
+  // (exportedFileTitle), is the heading's: a row's goes, as its CSV gives it,
+  // a page's stays without its icon for the server to take as the title
+  // (workspace_import_field_pages.go).
+  if (exportedFileTitle(named.replace(/\\(.)/g, "$1")) !== title.trim()) return markdown;
+  return row ? rest : `# ${heading}\n\n${rest}`;
 }
 
 /**

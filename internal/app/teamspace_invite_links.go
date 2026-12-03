@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"crypto/subtle"
 	"database/sql"
 	"errors"
 	"net/http"
@@ -21,7 +22,8 @@ import (
 // invite-only one; anyone else asks an owner to let them into the workspace
 // first. Turning it off ends the link and turning it on again makes a
 // new one. The key rides after "#" with a prefix that tells it from a
-// workspace link's (workspace_invite_links.go).
+// workspace link's (workspace_invite_links.go), and the database keeps only
+// its hash and its seal (invitation_codes_at_rest.go).
 
 const teamspaceInviteTokenPrefix = "t."
 
@@ -93,13 +95,14 @@ func serveTeamspaceInviteLink(
 type storedTeamspaceInviteLink struct {
 	TeamspaceID string `db:"teamspace_id"`
 	WorkspaceID string `db:"workspace_id"`
-	Token       string `db:"token"`
+	TokenHash   string `db:"token_hash"`
+	Sealed      string `db:"token_cipher"`
 	Enabled     bool   `db:"enabled"`
 }
 
 func loadTeamspaceInviteLink(app core.App, teamspaceID string) (storedTeamspaceInviteLink, bool, error) {
 	stored := storedTeamspaceInviteLink{}
-	err := app.DB().NewQuery(`SELECT [[teamspace_id]],[[workspace_id]],[[token]],[[enabled]] FROM {{leafen_teamspace_invite_links}}
+	err := app.DB().NewQuery(`SELECT [[teamspace_id]],[[workspace_id]],[[token_hash]],[[token_cipher]],[[enabled]] FROM {{leafen_teamspace_invite_links}}
 		WHERE [[teamspace_id]]={:teamspace}`).Bind(dbx.Params{"teamspace": teamspaceID}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) {
 		return stored, false, nil
@@ -120,7 +123,11 @@ func readTeamspaceInviteLink(app core.App, teamspace storedTeamspace, actorID st
 	if !stored.Enabled {
 		return workspaceInviteLink{}, nil
 	}
-	return workspaceInviteLink{Enabled: true, Token: teamspaceInviteTokenPrefix + stored.Token}, nil
+	key, err := openInvitationCode(app, stored.Sealed)
+	if err != nil {
+		return workspaceInviteLink{}, err
+	}
+	return workspaceInviteLink{Enabled: true, Token: teamspaceInviteTokenPrefix + key}, nil
 }
 
 // setTeamspaceInviteLink turns the link on or off; turning it on from off
@@ -130,28 +137,35 @@ func setTeamspaceInviteLink(app core.App, teamspace storedTeamspace, actorID str
 	if err != nil {
 		return workspaceInviteLink{}, err
 	}
-	token := stored.Token
 	if !found || enabled && !stored.Enabled {
-		if token, err = newWorkspaceInviteToken(); err != nil {
+		if stored.TokenHash, stored.Sealed, err = newSealedInviteLinkKey(app); err != nil {
 			return workspaceInviteLink{}, err
 		}
 	}
+	if !enabled {
+		// One that is off is never shown again: turning it on makes a new key.
+		stored.Sealed = ""
+	}
 	if _, err := app.DB().NewQuery(`
-		INSERT INTO {{leafen_teamspace_invite_links}} ([[teamspace_id]],[[workspace_id]],[[token]],[[enabled]],[[updated_by]],[[updated_at]])
-		VALUES ({:teamspace},{:workspace},{:token},{:enabled},{:actor},{:now})
+		INSERT INTO {{leafen_teamspace_invite_links}} ([[teamspace_id]],[[workspace_id]],[[token_hash]],[[token_cipher]],[[enabled]],[[updated_by]],[[updated_at]])
+		VALUES ({:teamspace},{:workspace},{:hash},{:sealed},{:enabled},{:actor},{:now})
 		ON CONFLICT ([[teamspace_id]]) DO UPDATE SET
-			[[token]]=excluded.[[token]], [[enabled]]=excluded.[[enabled]],
+			[[token_hash]]=excluded.[[token_hash]], [[token_cipher]]=excluded.[[token_cipher]], [[enabled]]=excluded.[[enabled]],
 			[[updated_by]]=excluded.[[updated_by]], [[updated_at]]=excluded.[[updated_at]]
 	`).Bind(dbx.Params{
-		"teamspace": teamspace.ID, "workspace": teamspace.WorkspaceID, "token": token, "enabled": enabled,
-		"actor": actorID, "now": time.Now().UTC().UnixMilli(),
+		"teamspace": teamspace.ID, "workspace": teamspace.WorkspaceID, "hash": stored.TokenHash, "sealed": stored.Sealed,
+		"enabled": enabled, "actor": actorID, "now": time.Now().UTC().UnixMilli(),
 	}).Execute(); err != nil {
 		return workspaceInviteLink{}, err
 	}
 	if !enabled {
 		return workspaceInviteLink{}, nil
 	}
-	return workspaceInviteLink{Enabled: true, Token: teamspaceInviteTokenPrefix + token}, nil
+	key, err := openInvitationCode(app, stored.Sealed)
+	if err != nil {
+		return workspaceInviteLink{}, err
+	}
+	return workspaceInviteLink{Enabled: true, Token: teamspaceInviteTokenPrefix + key}, nil
 }
 
 // teamspaceInviteAdmits is whether the key is the teamspace's open link.
@@ -161,7 +175,8 @@ func teamspaceInviteAdmits(app core.App, teamspaceID, token string) (bool, error
 		return false, nil
 	}
 	stored, found, err := loadTeamspaceInviteLink(app, teamspaceID)
-	return err == nil && found && stored.Enabled && stored.Token == key, err
+	return err == nil && found && stored.Enabled &&
+		subtle.ConstantTimeCompare([]byte(stored.TokenHash), []byte(invitationCodeHash(key))) == 1, err
 }
 
 // teamspaceInvite reads the teamspace a link invites to, or joins it. A
@@ -171,8 +186,8 @@ func teamspaceInviteAdmits(app core.App, teamspaceID, token string) (bool, error
 func teamspaceInvite(ctx context.Context, app core.App, requesterID, token string, join bool) (workspaceInviteResponse, error) {
 	key := strings.TrimPrefix(token, teamspaceInviteTokenPrefix)
 	link := storedTeamspaceInviteLink{}
-	err := app.DB().NewQuery(`SELECT [[teamspace_id]],[[workspace_id]],[[token]],[[enabled]] FROM {{leafen_teamspace_invite_links}}
-		WHERE [[token]]={:token} AND [[enabled]]=1`).Bind(dbx.Params{"token": key}).One(&link)
+	err := app.DB().NewQuery(`SELECT [[teamspace_id]],[[workspace_id]],[[token_hash]],[[token_cipher]],[[enabled]] FROM {{leafen_teamspace_invite_links}}
+		WHERE [[token_hash]]={:hash} AND [[enabled]]=1`).Bind(dbx.Params{"hash": invitationCodeHash(key)}).One(&link)
 	if errors.Is(err, sql.ErrNoRows) {
 		return workspaceInviteResponse{}, errWorkspaceInviteLinkInvalid
 	}

@@ -1,5 +1,4 @@
 {
-  "addFavorite": "إضافة {{pageTitle}} إلى المفضّلات",
   "canComment": "يستطيع التعليق",
   "canEdit": "يستطيع التحرير",
   "canView": "يستطيع العرض",
@@ -58,24 +57,14 @@
   "offlinePinRemoved": "تم إيقاف الاستخدام دون اتصال.",
   "openSidebar": "فتح الشريط الجانبي",
   "moreActions": "مزيد من الإجراءات لـ {{pageTitle}}",
-  "openComments_zero": "فتح {{count}} من التعليقات لـ{{pageTitle}}",
-  "openComments_one": "فتح {{count}} تعليق لـ{{pageTitle}}",
-  "openComments_two": "فتح {{count}} من التعليقات لـ{{pageTitle}}",
-  "openComments_few": "فتح {{count}} من التعليقات لـ{{pageTitle}}",
-  "openComments_many": "فتح {{count}} من التعليقات لـ{{pageTitle}}",
-  "openComments_other": "فتح {{count}} من التعليقات لـ{{pageTitle}}",
-  "organizationPeople": "أشخاص المؤسسة",
   "publish": "نشر",
-  "removeFavorite": "إزالة {{pageTitle}} من المفضّلات",
   "removeAccess": "إزالة",
   "share": "مشاركة",
   "shareDialog": "مشاركة {{pageTitle}}",
-  "sharePage": "مشاركة {{pageTitle}}",
   "member": "عضو",
   "toast": {
     "couldntCopyLink": "تعذّر نسخ الرابط",
     "couldntUpdateFavorites": "تعذّر تحديث المفضّلات",
-    "removedFromAccessList": "تمت الإزالة من قائمة الوصول",
     "sharedWith": "تمت المشاركة مع {{name}}",
     "inviteSentTo": "تم إرسال دعوة إلى {{name}}",
     "sharedWithMore_zero": "تمت المشاركة مع {{name}} و{{count}} من الأشخاص الآخرين",
@@ -137,6 +126,10 @@
     "view": "عرض الموقع",
     "settings": "إعدادات الموقع"
   },
+  "siteReach": {
+    "loopback": "لا يُفتح هذا الخادم إلا من الحاسوب الذي يعمل عليه Leafen، لذا لا يمكن لأي شخص آخر رؤيته بعد.",
+    "home": "لا يُفتح هذا الخادم إلا من شبكته الخاصة، لذا لا يمكن لأي شخص خارجها رؤيته بعد."
+  },
   "webLinkBanner": {
     "text": "تمت المشاركة على الويب: يمكن لأي شخص لديه الرابط عرض هذه الصفحة.",
     "editorsTip": "قد تظهر أسماء المحررين لأي شخص يمكنه عرض هذه الصفحة."
@@ -165,6 +158,11 @@
   "ownersOfWorkspace": "مالكو {{name}}",
   "anyoneOnWeb": "أي شخص على الويب لديه الرابط",
   "generalAccessMenu": "تغيير الوصول العام",
+  "generalOffTeamspace": "{{name}} مساحة فريق مفتوحة، لذا يفتح كل شخص في مساحة العمل هذه الصفحة. يمكن تغيير ذلك من إعداداتها.",
+  "generalOffPeople": "تسمح قاعدة بيانات الأشخاص لكل عضو في مساحة العمل بقراءة هذه الصفحة. لا يمكن إيقاف ذلك من هنا.",
+  "generalOffAbove": "صفحة أعلى مفتوحة لكل شخص في مساحة العمل، لذا لا يمكن إيقاف ذلك من هنا.",
+  "generalOffWorkspace": "لا يمكن للضيوف المشاركة مع كل شخص في مساحة العمل.",
+  "generalOffWeb": "المشاركة على الويب معطّلة في إعدادات الأمان.",
   "teamspaceMembers": "أعضاء {{name}}",
   "teamspacePeople_zero": "مساحة الفريق · {{count}} من الأشخاص",
   "teamspacePeople_one": "مساحة الفريق · {{count}} شخص",
@@ -210,7 +208,16 @@
   "teamspaceSettingsAndMembers": "إعدادات مساحة الفريق والأعضاء...",
   "teamspaceJoin": "انضمام",
   "teamspaceRequest": "طلب",
+  "teamspaceRequested": "تم الطلب",
   "ownerAccessVia": "عبر <b>مالكي {{name}}</b>",
+  "ownerKeepsFullAccess": "أنت الوحيد الذي يملك وصولاً كاملاً إلى هذه الصفحة. امنح شخصاً آخر وصولاً كاملاً قبل أن تخفض وصولك أو تزيله.",
+  "ownerKeepsFullAccessOk": "موافق",
+  "lowerOwnAccessTitle": "هل تريد خفض وصولك إلى هذه الصفحة؟",
+  "lowerOwnAccess": "خفض",
+  "removeOwnAccessTitle": "هل تريد إزالة وصولك إلى هذه الصفحة؟",
+  "removeOwnAccess": "إزالة",
+  "everyoneAccessVia": "عبر <b>جميع أعضاء {{name}}</b>",
+  "teamspaceAccessVia": "عبر <b>مساحة فريق {{name}}</b>",
   "personAccess": "صلاحية وصول المستخدم",
   "unlinkConfirmTitle": "هل تريد تغيير الوصول وإيقاف اتباع مشاركة الصفحة الأصلية؟",
   "unlinkConfirmDetail": "ستتوقف هذه الصفحة عن اتباع إعدادات مشاركة الصفحة الأصلية وتحتفظ بإعداداتها. لا يزال بإمكان المسؤول إعادة إعدادات الصفحة الأصلية لاحقاً.",
@@ -294,6 +301,7 @@
   "notSharedYet": "لم تتم المشاركة مع",
   "alreadyShared": "تمت المشاركة بالفعل مع",
   "inviteTypeEmail": "مواصلة كتابة رسالة بريد إلكتروني لتوجيه الدعوات",
+  "inviteNoAddress": "شخص بدون بريد إلكتروني",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "\"{{name}}\" ليس بريداً إلكترونياً صالحاً",
   "inviteInvalidEmails_zero": "عناوين بريد إلكتروني غير صالحة: \"{{name}}\" و{{count}} من العناوين الأخرى",
@@ -394,5 +402,17 @@
     "blockRefusedOk": "موافق"
   },
   "goBack": "رجوع",
-  "goForward": "إلى الأمام"
+  "goForward": "إلى الأمام",
+  "linkedClosed": {
+    "title": "بعض الصفحات المرتبطة لن تظهر",
+    "body": "ليس بإمكان {{names}} فتح بعض الصفحات أو قواعد البيانات التي ترتبط بها هذه الصفحة. هذه الصفحة مشتركة بالفعل. ويتيح منح الوصول لجميع من دعوتهم الآن قراءة العناصر أدناه.",
+    "listHead": "يمكنك منح صلاحية القراءة إلى",
+    "allow": "منح صلاحية القراءة",
+    "ok": "موافق",
+    "refused": "تعذّر منح الوصول إلى بعض العناصر لهم."
+  },
+  "shareOffline": {
+    "title": "لا يوجد اتصال بالخادم",
+    "body": "يمكن أن تتغير المشاركة والنشر بمجرد إعادة الاتصال."
+  }
 }

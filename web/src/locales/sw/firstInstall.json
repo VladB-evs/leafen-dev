@@ -10,7 +10,6 @@
   "connect": "Endelea",
   "scanCode": "Changanua msimbo wa QR",
   "scanUnavailable": "Kamera haiwezi kutumika hapa. Badala yake, bandika kiungo cha mwaliko au anwani.",
-  "invalidAddress": "Weka kiungo cha mwaliko au anwani ya Leafen",
   "notLeafen": "Hakuna Leafen inayojibu kwenye anwani hiyo",
   "plainAddressRefused": "Hapa Leafen huunganisha tu na anwani salama (https://). Weka anwani ya https ya seva, au changanua msimbo wa QR au fungua kiungo cha mwaliko kinachoonyeshwa kwenye skrini yake.",
   "choiceHead": "Ungependa kuanza vipi?",

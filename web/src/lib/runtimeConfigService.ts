@@ -3,7 +3,7 @@ import { outsideAddress } from "./addressReach";
 import { isServerUnreachable } from "./serverReach";
 import { DEFAULT_LEGAL_LINKS, type LegalLinks } from "./legalLinks";
 import { DISABLED_MAP_TILES, normalizeMapConfig } from "./mapTileConfig";
-import { serverOrigin, serverScopedName, setEarlierAddresses, setPublishedAddress } from "./serverOrigin";
+import { serverOrigin, serverScopedName, setEarlierAddresses, setLinkedAddresses, setPublishedAddress } from "./serverOrigin";
 import { normalizeSponsorCredits } from "./sponsorCredit";
 import {
   runtimeEmailRecoveryAvailable,
@@ -122,6 +122,10 @@ function normalizeRuntimeConfig(value: unknown): PublicRuntimeConfig {
     earlierAddresses: Array.isArray(record.earlierAddresses)
       ? record.earlierAddresses.filter((address): address is string => typeof address === "string" && /^https?:\/\/[^/\s]+$/u.test(address)).slice(0, 16)
       : [],
+    // Other addresses a link may name it by: quick tunnels' it had, 127.0.0.1 at its port (server_own_origins.go).
+    linkedAddresses: Array.isArray(record.linkedAddresses)
+      ? record.linkedAddresses.filter((address): address is string => typeof address === "string" && /^https?:\/\/[^/\s]+$/u.test(address)).slice(0, 24)
+      : [],
     appPlatform: record.appPlatform === true,
     appWorkers: record.appWorkers === "process" ? record.appWorkers : "none",
     // Why a build has no app platform, which its screens say where apps would be.
@@ -164,6 +168,7 @@ export function createRuntimeConfigLoader(transport: RuntimeConfigTransport, ser
           if (server() !== from) return load();
           setPublishedAddress(config.publicAddress ?? "", config.publicAddressUnreached === true);
           setEarlierAddresses(config.earlierAddresses ?? []);
+          setLinkedAddresses(config.linkedAddresses ?? []);
           keepRuntimeConfig(config);
           return config;
         })
@@ -190,6 +195,7 @@ export function createRuntimeConfigLoader(transport: RuntimeConfigTransport, ser
         if (kept) {
           setPublishedAddress(kept.publicAddress ?? "", kept.publicAddressUnreached === true);
           setEarlierAddresses(kept.earlierAddresses ?? []);
+          setLinkedAddresses(kept.linkedAddresses ?? []);
         }
         return { config: kept ?? fallbackRuntimeConfig(), degradation: null, unreachable: true } satisfies RuntimeConfigLoadResult;
       }

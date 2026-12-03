@@ -53,7 +53,8 @@ export type DatabasePageSourceWrites = {
 };
 
 /** What a database page shows of its database's description: its button over the title and its field under it. */
-export type DatabaseDescriptionParts = { control: ReactNode; field: ReactNode };
+/** Its head's control, its field, and the control's words and press for a phone's sheet (usePageHeadSheet). */
+export type DatabaseDescriptionParts = { control: ReactNode; field: ReactNode; sheet?: { label: string; toggle(): void } };
 
 /**
  * The database a page shows as its own, whose description sits under its
@@ -194,7 +195,7 @@ export function useDatabaseDescription({ source, readOnly, locked = false, onCha
   const field = shown ? <DescriptionField key={sourceId} text={text} spans={source?.descriptionSpans as TextSpan[] | undefined} editable={editable} autoFocus={adding}
     label={t("databaseDescription")} placeholder={t("descriptionPlaceholder")}
     onChange={onChange} saveField={saveField} /> : null;
-  return { control, field };
+  return { control, field, sheet: toggles && source ? { label, toggle } : undefined };
 }
 
 /**

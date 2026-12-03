@@ -22,14 +22,27 @@ const (
 	organizationAuditEventsTable      = "leafen_organization_audit_events"
 )
 
-// ensureOwnerOrganization is the owner's organization, made where they have
-// none and named in the language given (defaultOrganizationName).
+// ensureOwnerOrganization is the organization a workspace its owner makes
+// goes to: the first one they made of those they own (a person may own
+// several — one they made and ones passed to them), else the oldest they
+// own, else a new one named in the language given (defaultOrganizationName).
 func ensureOwnerOrganization(app core.App, ownerID, language string) (*core.Record, error) {
 	organizations, err := app.FindCollectionByNameOrId(organizationsCollection)
 	if err != nil {
 		return nil, err
 	}
-	organization, err := app.FindFirstRecordByData(organizations, "owner", ownerID)
+	var organization *core.Record
+	var organizationID string
+	err = app.DB().NewQuery(`SELECT [[organization]].[[id]] FROM {{leafen_organizations}} [[organization]]
+		WHERE [[organization]].[[owner]] = {:owner}
+		ORDER BY EXISTS (SELECT 1 FROM {{leafen_organization_audit_events}} [[event]]
+				WHERE [[event]].[[organization_id]] = [[organization]].[[id]] AND [[event]].[[action]] = 'organization.created'
+					AND [[event]].[[actor_id]] = {:owner}) DESC,
+			[[organization]].[[created]], [[organization]].[[id]]
+		LIMIT 1`).Bind(dbx.Params{"owner": ownerID}).Row(&organizationID)
+	if err == nil {
+		organization, err = app.FindRecordById(organizations, organizationID)
+	}
 	created := false
 	if errors.Is(err, sql.ErrNoRows) {
 		owner, findErr := app.FindRecordById("users", ownerID)
@@ -79,27 +92,31 @@ func ensureOwnerOrganization(app core.App, ownerID, language string) (*core.Reco
 	return organization, nil
 }
 
-// defaultOrganizationName names a new organization after its owner in the
-// language the server names things in (generatedNameLanguage), as their first
-// workspace is ("〈이름〉님의 워크스페이스"; 2026-10-19: "〈이름〉
-// Organization" stood in Korean settings; 2026-10-27: the first setup made
-// it before the chosen language was saved, in English).
+// defaultOrganizationName names a new organization after its owner in a
+// language's own words, as their first workspace is (workspaceFirstNames):
+// "〈이름〉님의 조직" in Korean, "〈name〉’s Organization" in English, and in
+// any language whose catalog has them, its words; one with none yet takes
+// English's. The language is the one the first workspace is made in, else
+// the one the server writes to its owner in (2026-10-27: the first setup
+// made it before the chosen language was saved, in English; 2026-12-02: a
+// Portuguese or Vietnamese workspace's organization read in English).
 func defaultOrganizationName(owner *core.Record, language string) string {
 	name := strings.TrimSpace(owner.GetString("name"))
 	if name == "" {
 		name = strings.TrimSpace(strings.SplitN(owner.GetString("email"), "@", 2)[0])
 	}
-	korean := language == accountLanguageKo
-	switch {
-	case korean && name == "":
-		return "개인 조직"
-	case korean:
-		return name + "님의 조직"
-	case name == "":
-		return "Personal Organization"
-	default:
-		return name + "’s Organization"
+	code := leafenLanguageOfTag(language)
+	if name == "" {
+		if unnamed, ok := organizationUnnamedNames[code]; ok {
+			return unnamed
+		}
+		return organizationUnnamedNames[accountLanguageEn]
 	}
+	template, ok := organizationFirstNames[code]
+	if !ok {
+		template = organizationFirstNames[accountLanguageEn]
+	}
+	return strings.ReplaceAll(template, "{{name}}", name)
 }
 
 func ensureOrganizationMembership(app core.App, organizationID, userID, role, status string) error {

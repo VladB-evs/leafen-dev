@@ -92,8 +92,10 @@
     "label_one": "రోజువారీ వీక్షణలు, మొత్తం {{count}}",
     "label_other": "రోజువారీ వీక్షణలు, మొత్తం {{count}}",
     "on": "{{date}}న",
-    "total": "మొత్తం వీక్షణలు {{count}}",
-    "unique": "ప్రత్యేక వీక్షణలు {{count}}"
+    "total_one": "మొత్తం వీక్షణ {{count}}",
+    "total_other": "మొత్తం వీక్షణలు {{count}}",
+    "unique_one": "ప్రత్యేక వీక్షణ {{count}}",
+    "unique_other": "ప్రత్యేక వీక్షణలు {{count}}"
   },
   "viewers": "వీక్షకులు",
   "organizationShowsEveryone": "మీ సంస్థ వీక్షించిన వారందరినీ చూపిస్తుంది",

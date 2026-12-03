@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Kullanıcı bir cihazda oturumu kapattı",
   "auditLoginAttempt": "Oturum açma girişimi",
   "auditSettingsUpdate": "Ayar değişikliği",
+  "auditSwitcherListsUpdate": "Diğer sunucuların hesap listeleri açıldı veya kapatıldı",
+  "auditStandbyTakeover": "Yedek sunucu birincil sunucu olarak devraldı",
+  "auditAdministratorAgentConnection": "Aracı yönetici haklarıyla bağlandı",
+  "auditAdministratorChange": "Sunucu değişikliği",
+  "auditChangeOutsideAccess": "Dış erişim değişti",
+  "auditChangeApps": "Uygulama ilkesi veya bir uygulama değişti",
+  "auditChangeReplication": "Sürekli çoğaltma değişti",
+  "auditChangeStandbyCode": "Yedek sunucu bağlantı kodu oluşturuldu",
+  "auditChangeStandbyPaired": "Yedek sunucu eklendi",
+  "auditChangeStandbyUnpaired": "Yedek sunucu kaldırıldı",
+  "auditChangeStandbyAuto": "Otomatik devralma değişti",
+  "auditChangeStandbyTakeoverByHand": "Yedek sunucu elle birincil sunucu yapıldı",
+  "auditChangeBackupRun": "Yedekleme elle çalıştırıldı",
+  "auditChangeBackupProtection": "Yedekleme koruması değişti",
+  "auditChangeRestore": "Yedekten geri yüklendi",
+  "auditChangeWorkspaceContent": "Çalışma alanı içeriği bir yönetici tarafından değiştirildi",
   "auditSignupPolicyRef": "Kayıt politikası {{policy}}",
   "changePassphrase": "Parolayı değiştir",
   "changePasswordButton": "Şifreyi değiştir",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Denetim günlüğü yüklenemedi",
   "errLoadMembers": "Üyeler yüklenemedi",
   "errLoadOrganization": "Kuruluş yüklenemedi",
+  "errChangeOrganization": "Kuruluşun ayarları değiştirilemedi",
   "errLoadStorageReport": "Depolama raporu yüklenemedi",
   "errLoadWorkspaces": "Çalışma alanları yüklenemedi",
   "errRevokeMcpConnection": "MCP bağlantısı iptal edilemedi",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Kurtarma kodlarını yönet",
   "manualKeyLabel": "Manuel giriş anahtarı",
   "manualTokenCreated": "Anahtar oluşturuldu. Geliştirici araçları → MCP belirteçleri bölümünde tekrar görebilirsiniz.",
-  "manualTokensDesc": "Her biri MCP token'ı olan elle oluşturulmuş anahtarlar: OAuth'suz bir program için veya bir ajanı tek bir çalışma alanına ve kendi sayfasında seçilen araç ve sayfalara bağlı tutmak için.",
+  "manualTokensDesc": "Elle oluşturulan anahtarların her biri bir MCP token'ıdır: OAuth olmayan bir program için veya bir ajanı tek bir çalışma alanına ve ajanın sayfasında seçilen araçlara ve sayfalara bağlamak için kullanılır. Oluşturduğunuz anahtar yukarıdaki “Bağlı ajanlar” bölümünde listelenir; “…” menüsündeki “Sayfasını aç” sizi oraya götürür.",
   "manualTokensTitle": "Oluşturduğunuz anahtarlar",
   "mcpServerUrlDesc": "Bu adresi ChatGPT, Claude ve Cursor gibi MCP istemcilerine ekleyin. Standart oturum açmayı (OAuth) kendi başına başlatan istemci, tarayıcıda Leafen oturumunu ve onayınızı ister.",
   "mcpServerUrlTitle": "MCP sunucu URL'si",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Bu ayarları yalnızca kuruluş sahibi veya bir BT yöneticisi değiştirebilir.",
   "orgUsageTitle": "Kuruluş kullanımı",
   "organizationAdminTitle": "Kuruluş yönetimi",
+  "organizationNameField": "Kuruluş adı",
+  "organizationNameHint": "Kuruluştaki kişilerin, uygulamaların ve denetim günlüğünün gördüğü addır. Başlangıçta sahibinin adını alır.",
+  "organizationNameOwnerOnly": "Kuruluşun adını yalnızca sahibi değiştirebilir.",
+  "organizationNameLeave": "Yazdığınız kuruluş adı kaydedilsin mi?",
+  "organizationYourRole": "Rolünüz",
   "organizationFallback": "Kuruluş",
   "ownerTransferFailed": "Çalışma alanı sahibi devredilemedi",
   "passphraseChangedNotice": "Yerel kilit parolası değiştirildi",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Aramak için yazın…",
   "searchWorkspacesPlaceholder": "Çalışma alanlarında ara",
   "serverAuditTitle": "Sunucu denetim günlüğü",
+  "serverAuditOrganizationPointer": "Çalışma alanı üyeliği ve sahiplik değişiklikleri kuruluşun denetim günlüğünde",
+  "serverAuditOrganizationReaders": "Bunu kuruluşun sahibi ve uyumluluk yöneticileri okur; her çalışma alanının sahibi de orada kendi çalışma alanının kayıtlarını okur.",
+  "serverAuditOrganizationOpen": "Kuruluş denetim günlüğünü aç",
   "serverWorkspacesTitle": "Sunucu çalışma alanları",
   "serverWorkspacesSubtitle": "Bu sunucudaki tüm çalışma alanları.",
   "setupInProgress": "Kurulum sürüyor",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Hassas terim denetimi",
   "enterpriseBlock": "Eşleşmeyi kaydetmeyi engelle",
   "enterpriseSensitiveTerms": "Hassas terimler",
-  "enterpriseSensitiveTermsHelp": "Her satıra bir tane",
+  "enterpriseSensitiveTermsHelp": "Her satıra bir tane yazın. Her biri büyük/küçük harf farkı gözetilmeksizin yazıldığı gibi bulunur; düzenli ifadeler gibi kalıplar okunmaz.",
   "enterprise_blockPublicSharing": "Herkese açık web paylaşımını engelle",
   "enterprise_blockExternalSharing": "Dış paylaşımı engelle",
   "enterprise_blockFileDownloads": "Dosya indirmelerini engelle",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Kanıt dışa aktarımı oluştur",
   "enterpriseDiscoveryExported_one": "{{count}} eDiscovery öğesi dışa aktarıldı",
   "enterpriseDiscoveryExported_other": "{{count}} eDiscovery öğesi dışa aktarıldı",
+  "enterpriseDiscoveryVersions": "Her sayfanın sürüm geçmişindeki eski metni, ne zaman ve kim tarafından yazıldığıyla birlikte gelir.",
+  "enterpriseDiscoveryEmpty": "Aramayla eşleşen bir şey olmadığından hiçbir dosya kaydedilmedi.",
   "enterpriseLegalTitle": "Yasal saklama",
   "enterpriseHoldStatusReleased": "Kaldırıldı",
   "enterpriseHoldScopeOtherWorkspace": "Bir çalışma alanı",
@@ -491,6 +518,7 @@
   "enterprisePages": "Seçili sayfalar",
   "enterpriseScopeSearch": "Ada göre ara",
   "enterpriseScopeNone": "Sonuç yok",
+  "enterpriseScopePagesElsewhere": "Bu kuruluşun sayfaları, çalışma alanlarından biri açıkken burada görünür.",
   "enterpriseScopePeopleLoadFailed": "Kişiler yüklenemedi",
   "enterpriseScopeRemove": "{{name}} öğesini kaldır",
   "enterpriseCreateHold": "Yasal saklama oluştur",
@@ -590,9 +618,14 @@
     "outHelp": "Alıcı sunucuda yeni bir çalışma alanı oluşturun ve kod almak için “Başka bir sunucudan taşı” ile başlatın, ardından kodu buraya yapıştırın. O sunucuda bu sürüm veya daha yenisi gerekir.",
     "codeLabel": "Diğer sunucunun kodu",
     "check": "Kodu kontrol et",
-    "pairsHelp": "Buradaki her kişiyi {{address}} üzerindeki bir hesapla eşleştirin. Böylece yazdıkları ve yorumları o hesaba aktarılır. Eşleştirilmeyen herkes ad olarak kalır ve daha sonra Ayarlar → Kişiler → İçe aktarılan kişiler bölümünden eşleştirilebilir.",
+    "pairsHelp": "Buradaki her kişiyi {{address}} üzerinde bir hesapla eşleştirin. Kişilerin yazdıkları, yorumları ve özel sayfaları ardından o hesaba aktarılır. Eşleştirilmeyen kişiler ad olarak kalır ve daha sonra Ayarlar → Kişiler → İçe aktarılan kişiler bölümünde eşleştirilebilir.",
     "notPaired": "Eşleştirilmedi",
-    "stays": "Taşıma başladığında burada kimse bu çalışma alanını değiştiremez. Yalnızca başkalarının okuyabildiği sayfalar burada kalır.",
+    "stays": "Taşıma başladığından itibaren burada kimse bu çalışma alanını değiştiremez.",
+    "goPages_one": "Açamadığınız {{pages}} özel sayfa, yeni sunucudaki kişisinin hesabına taşınır: {{people}}.",
+    "goPages_other": "Açamadığınız {{pages}} özel sayfa, yeni sunucudaki kişilerinin hesaplarına taşınır: {{people}}.",
+    "staysPages_one": "Eşleştirilmeyen bir kişinin {{pages}} özel sayfası burada kalır ve o kişi onu hâlâ açabilir: {{people}}.",
+    "staysPages_other": "Eşleştirilmeyen kişilerin {{pages}} özel sayfası burada kalır ve o kişiler bunları hâlâ açabilir: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Çalışma alanını taşı",
     "cancel": "İptal",
     "failed": "Taşıma durdu ve çalışma alanı yine eskisi gibi değişiklik kabul ediyor. Yeniden denemek için aynı kodu tekrar yapıştırın. Kod kabul edilmezse diğer sunucuda yeni bir kod oluşturun.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} içe aktarıyor…"
     },
     "moved": "Bu çalışma alanı {{address}} adresine taşındı. Artık burada değişiklik kabul etmiyor.",
-    "pagesLeft": "Yalnızca başkalarının okuyabildiği sayfalar taşınmadı ve burada kaldı.",
+    "pagesLeft": "Eşleştirilemeyen kişilerin özel sayfaları taşınmadı ve burada kalıyor.",
     "notCarried": "Orada bir hesapla eşleştirilen kişiler üyeliklerini ve sayfa paylaşımlarını korur. Diğerleri davet edilmek üzere orada listelenir; herkese açık bağlantılar ve siteler ise yeni adreste yeniden açılmak üzere kapalı olarak gelir.",
     "movedPeopleTitle_one": "{{count}} kişi burada bir hesapla eşleştirilemedi",
     "movedPeopleTitle_other": "{{count}} kişi burada bir hesapla eşleştirilemedi",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Henüz bağlantı yok",
   "connectionAddedBy": "{{name}} tarafından {{date}} tarihinde eklendi",
   "connectionUnknownPerson": "Bilinmiyor",
-  "connectionAllPages": "Tüm sayfalar",
+  "connectionNoPages": "Sayfa erişimi yok",
   "connectionSomePages_one": "{{count}} sayfa",
   "connectionSomePages_other": "{{count}} sayfa",
   "connectionInstalled": "Yüklü",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Bir geçiş anahtarı daha ekleyebilirsiniz (en fazla {{limit}}).",
   "passkeyUnavailable": "Geçiş anahtarları yalnızca https adresinde çalışır.",
   "passkeyUnavailableNoAddress": "Bu sunucunun henüz kendine ait bir adresi yok, bu yüzden geçiş anahtarlarını saklayamaz. Sabit bir adresi olduğunda çalışırlar.",
-  "passkeyUnavailableTemporaryAddress": "Bu adres Leafen her yeniden başlatıldığında değişir, bu yüzden geçiş anahtarlarını saklayamaz. Sunucunun sabit bir adresi olduğunda çalışırlar.",
-  "passkeyUnavailableIPAddress": "Bu sunucunun adresi 127.0.0.1 gibi bir sayıdır ve geçiş anahtarlarını saklayamaz. Adlandırılmış bir adreste çalışırlar: localhost veya bir https adresi.",
+  "passkeyUnavailableTemporaryAddress": "Bu sunucunun genel adresi, Leafen her yeniden başlatıldığında değişen geçici bir adres olduğundan geçiş anahtarlarını tutamaz. Sunucunun sabit bir adresi olduğunda çalışırlar.",
+  "passkeyUnavailableIPAddress": "Bu sunucunun genel adresi 127.0.0.1 gibi bir sayı olduğundan geçiş anahtarlarını tutamaz. Genel adresi localhost ya da bir https adresi gibi adlandırılmış bir adres olduğunda çalışırlar.",
   "passkeySSO": "Kuruluşunuz SSO gerektiriyor. SSO ile oturum açın.",
   "passkeyDeviceUnsupported": "Geçiş anahtarlarını destekleyen bir tarayıcıda sunucunun güvenli genel adresini açın.",
   "continueWithPasskey": "Geçiş anahtarıyla devam et",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Paylaşım güvenliği ayarları kaydedilemedi",
   "auditConnectionRequest": "{{connection}} üzerinden değişiklik",
   "auditKeyRequest": "Anahtar üzerinden değişiklik",
+  "auditThrough": "{{person}}, {{connection}} üzerinden",
+  "auditFormAudience": {
+    "none": "Kapalı",
+    "workspace": "Bağlantıya sahip çalışma alanı üyeleri",
+    "web": "Bağlantıya sahip herkes"
+  },
   "auditCallTarget": {
     "page": "Sayfa",
     "block": "Blok",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Daveti iptal et",
   "invitationCancelFailed": "Davet iptal edilemedi",
   "auditUnknownPerson": "Bilinmeyen kişi",
+  "auditShareEveryone": "{{workspace}} içindeki herkes",
   "auditRoles": {
     "view": "Görüntüleyebilir",
     "comment": "Yorum yapabilir",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Şirket hesabı",
       "passkey_signin": "Geçiş anahtarı",
       "device_code": "Giriş kodu",
+      "agent_sign_in": "Ajan onayı",
       "invitation_join": "Davetle katılım",
       "setup": "Sunucu kurulumu",
       "other": "Başka bir yol"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Neden: {{reason}}",
     "masked": "Açamadığınız bir şey",
-    "by": "{{name}} tarafından"
+    "by": "{{name}} tarafından",
+    "administratorCodeAsked": "Sunucunun ağındaki bir giriş sayfası yöneticinin tek kullanımlık kodunu istedi"
   },
   "signInHistory": {
     "title": "Giriş geçmişi",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Dışa aktarma aralığı geçerli değil. Tarihleri ve filtreleri kontrol edip yeniden dışa aktarın.",
   "auditExportNotSaved": "Denetim günlüğü dosyası bu cihaza kaydedilemedi. Yeniden dışa aktarın.",
   "auditLoadFailed": "Denetim günlüğü yüklenemedi",
+  "auditWorkspaceScope": "Yalnızca bu çalışma alanının kayıtları. Kuruluşun denetim günlüğünün geri kalanını kuruluşun sahibi ve uyumluluk yöneticileri okur.",
   "auditLoading": "Yükleniyor…",
   "auditMore": "Daha fazla",
   "auditScopedView": "Bir ekip alanına veya sayfaya tam erişimi olan kişiler, birinin geçmişinde o kişinin orada neler yaptığını görebilir.",
@@ -1534,7 +1577,8 @@
       "member_role": "Üye rolü güncellendi",
       "owner_transfer": "Sahiplik devredildi",
       "admin_role_add": "Yönetici rolü atandı",
-      "admin_role_remove": "Yönetici rolü kaldırıldı"
+      "admin_role_remove": "Yönetici rolü kaldırıldı",
+      "rename": "Kuruluş yeniden adlandırıldı"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Çalışma alanı sahipliği devredildi"
+      "transfer": "Çalışma alanı sahipliği devredildi",
+      "add": "Çalışma alanı sahibi eklendi",
+      "remove": "Çalışma alanı sahibi üye yapıldı"
     },
     "workspace_guest": {
       "remove": "Konuk kaldırıldı"
@@ -1820,7 +1866,11 @@
         "record": "Ajan sohbetinin çalışması kaydedildi"
       },
       "command": "Ajan bir komut çalıştırdı",
-      "approval": "Ajan onayı yanıtlandı"
+      "approval": "Ajan onayı yanıtlandı",
+      "connection": {
+        "request_allowed": "Ajan bağlantısına izin verildi",
+        "request_declined": "Ajan bağlantısı reddedildi"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Özellik erişimi değişti"
+      },
+      "form": {
+        "audience_changed": "Form erişimi değişti"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} gün kaldı",
   "nameInviteFailed": "İsimle yapılan davet işlenemedi",
   "signInPolicyTitle": "Giriş",
-  "signInPolicyDescription": "Üyeler kayıtlı cihazlarıyla giriş yapar ve QR kod ya da kodla yenilerini ekler. Bunun yerine parola ve iki adımlı doğrulama isterseniz, kodla eklenen cihazların oturumu kapatılır; sahipler ve konuklar etkilenmez. Yalnızca tek oturum açma kullanacaksanız, bunu SAML SSO altında zorunlu kılın.",
+  "signInPolicyDescription": "Üyeler kayıtlı cihazlarıyla oturum açar ve QR kod ya da kodla yeni cihaz ekler. Bunun yerine şifre ve iki adımlı doğrulama zorunlu kılarsanız kimsenin oturumu kapatılmaz: kodla eklenen bir cihazdaki ya da iki adımlı doğrulaması olmayan bir üye, devam etmeden önce eksiğini ayarlar. Sahipler ve konuklar etkilenmez. Yalnızca tek oturum açma kullanacaksanız bunu SAML SSO altında zorunlu kılın.",
   "signInPolicyPasswordTwoStep": "Şifre ve 2 adımlı doğrulamayı zorunlu tut",
+  "signInPolicyMembersAhead_one": "Etkinleştirildiğinde, {{count}} üye Leafen'i bir sonraki kullanışında şifre veya iki adımlı doğrulama ayarlar.",
+  "signInPolicyMembersAhead_other": "Etkinleştirildiğinde, {{count}} üye Leafen'i bir sonraki kullanışlarında şifre veya iki adımlı doğrulama ayarlar.",
+  "signInPolicyMembersToSetUp_one": "{{count}} üyenin, Leafen'i bir sonraki kullanışında hâlâ şifre veya iki adımlı doğrulama ayarlaması gerekiyor.",
+  "signInPolicyMembersToSetUp_other": "{{count}} üyenin, Leafen'i bir sonraki kullanışlarında hâlâ şifre veya iki adımlı doğrulama ayarlaması gerekiyor.",
   "signInPolicyFailed": "Giriş ayarı işlenemedi",
   "agents": {
     "meta": "Claude Code ve Codex gibi yapay zeka ajanlarını Leafen'e bağlayın; böylece buradaki çalışmalarınızı okuyup önemli olanları kaydedebilirler.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (Docker ağının ötesinde; gerçek adres gizli)",
       "placeUnknown": "bilinmeyen bir adres",
-      "effect": "Sizin adınıza çalışır ve Leafen'de yapabildiğiniz her şeyi tüm çalışma alanlarınızda yapabilir. Siz onu Leafen'in “{{screen}}” bölümünden ayırana kadar bağlı kalır.",
+      "effect": "Sizin olarak çalışır ve tüm çalışma alanlarınızda Leafen'de yapabildiğiniz her şeyi yapabilir. Leafen'in “{{screen}}” bölümünde daha erken bağlantısını kesmediğiniz sürece {{date}} tarihine kadar bağlı kalır.",
       "own": "Bu bağlantıyı diğer bilgisayarınızda kendiniz başlattıysanız izin verin."
     },
     "connectorHint": "Claude'da (Özelleştir → Bağlayıcılar → Ekle → Özel bağlayıcı ekle) veya ChatGPT'de (Eklentiler → + → Özel MCP sunucusu ekle) bu adresle bir bağlayıcı ekleyin, ardından Leafen sizden istediğinde giriş yapın.",
@@ -1982,7 +2039,7 @@
     "copyText": "Metni kopyala",
     "pasteHint": "Metni kopyalayıp Claude Code veya Codex gibi bir ajana yapıştırın: kendi kendine bağlanır.",
     "keyLine": "Ajanın aldığı anahtar: kendi izinlerim · {{date}} tarihine kadar (sohbet uygulaması bağlayıcıları kullanılırken kendini yeniler)",
-    "narrowLineGuest": "Burada misafir olduğunuz için ajanınız yalnızca sizinle paylaşılan sayfalara erişir ve orada sizin yapabildiklerinizi yapar. Bağlantıyı kesmek için ajandan bunu yapmasını isteyin.",
+    "narrowLineGuest": "Burada konuk olduğunuz için ajanınız yalnızca sizinle paylaşılan sayfalara erişir ve orada sizin yapabildiklerinizi yapar. Ayarlar → Özellikler → Ajanlar bölümünde “Bağlı ajanlar” altında listelenir; bağlantısını oradan kesersiniz.",
     "narrowLine": "Bir ajan varsayılan olarak sizin erişebildiğiniz her yere erişir. Daha azını vermek için bunun yerine bir MCP belirteci oluşturun (Ayarlar → Özellikler → Ajanlar → MCP adresi ve anahtarları → Anahtar oluştur): tek bir çalışma alanı, sayfasında seçtiğiniz sayfalar ve araçlarla.",
     "workspacesLegend": "Bağlanacak çalışma alanları",
     "defaultWorkspaceLine": "Varsayılan çalışma alanı: ajanın çalışma alanı belirtmediği durumda çalıştığı yer",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Ajan bağlantı sınırına ulaştınız (tüm çalışma alanlarında {{count}} bağlantı). Yeni bir bağlantı kurmadan önce artık kullanmadığınız bir bağlantıyı kesin.",
     "capacityFull_other": "Ajan bağlantı sınırına ulaştınız (tüm çalışma alanlarında {{count}} bağlantı). Yeni bir bağlantı kurmadan önce artık kullanmadığınız bir bağlantıyı kesin.",
     "move": "Yeni bir sunucuya taşınma: yedekleyin, yeni sunucuda geri yükleyin, ardından ajanlarınızı burada yeniden bağlayın.",
-    "advanced": "MCP adresi ve anahtarlar"
+    "advanced": "MCP adresi ve anahtarlar",
+    "openPage": "Sayfasını aç",
+    "openPageNewKey": "Anahtarı yeniden adlandırın, kullandığı araçları ve eriştiği sayfaları seçin; anahtarı daha sonra tekrar görebilirsiniz."
   },
   "accountSubtitle": "Profilinizi, oturum açma bilgilerinizi ve cihazlarınızı yönetin",
   "generalSubtitle": "Çalışma alanınızın adını, alan adlarını ve daha fazlasını yönetin",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Bir kez geçerlidir ve {{count}} dakika daha kullanılabilir. Süresi dolmadan yeni bir kod belirir. \"Bitti\" bu kodu sonlandırır.",
   "addDeviceQRAlt": "Başka bir cihazda giriş yapmak için QR kod",
   "addDeviceRetrying": "Kod oluşturulamadı. Sunucu yanıt verdiğinde burada kendiliğinden görünür.",
+  "addDeviceAddressGone": "Bu adres artık Leafen'e ulaşmıyor, bu yüzden burada kod oluşturulamaz. Yöneticinin size verdiği yeni adresi en üstteki şeride girin: bu cihaz oturum açmış olarak orada devam eder ve kodu orada oluşturur.",
   "addDeviceJoined": "Yeni cihaz giriş yaptı. Bu cihazda oturumu kapatmanız yeni cihazın oturumunu kapatmaz. Oturumunu kapatmak için Ayarlar → Hesap → Cihazlar bölümünde yanındaki “Oturumu kapat” seçeneğini seçin.",
   "openInBrowser": "Tarayıcıda aç",
   "openInBrowserDesc": "Bu bilgisayardaki Leafen'i tarayıcınızda açar; bu hesaba yeni bir cihaz olarak giriş yapar.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Bu çalışma alanında seninle paylaşılan tüm sayfalar artık seninle paylaşılmayacak.",
   "memberLeaveManaged": "Kuruluşunuz bu çalışma alanında kimlerin bulunacağını yönetir. Sizi kaldırması için bir yöneticiye başvurun.",
   "memberLeaveAction": "Kaldır",
-  "memberOwnerStays": "Bir çalışma alanının yalnızca bir sahibi olur; bu nedenle henüz sahipliği bırakamaz veya ayrılamazsınız.",
-  "memberOwnerStaysDetail": "Önce başka bir üyeyi sahip yapın. Böylece siz de üye olursunuz.",
+  "memberOwnerStays": "Bu çalışma alanının tek sahibi sizsiniz; bu yüzden henüz rolünüzü bırakamaz veya ayrılamazsınız.",
+  "memberOwnerStaysDetail": "Önce başka bir üyeyi sahip yapın; sonra üye olabilir veya ayrılabilirsiniz.",
   "memberOwnerStaysOk": "Tamam",
-  "memberOwnerConfirm": "{{name}} çalışma alanının sahibi yapılsın mı?",
-  "memberOwnerConfirmDetail": "Bir çalışma alanının yalnızca bir sahibi olur; bu nedenle siz de üye olursunuz.",
   "memberRemoveConfirm": "{{name}} çalışma alanından üye olarak çıkarılsın mı?",
   "memberRemoveConfirmDetail": "Çalışma alanının sayfalarına erişimini kaybeder. Doğrudan kendisiyle paylaşılan sayfalar konuk olarak paylaşılmaya devam eder.",
   "tokenRevokeConfirm": "{{name}} belirteci iptal edilsin mi?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Şimdi iptal et",
       "revokeNowNote": "Yenileme, mevcut API belirtecini anında geçersiz kılar. Bu bağlantının tüm API istekleri, yeni belirteç kullanılana kadar reddedilir.",
       "tokenOnce": "Bu belirteç bir daha gösterilemez. Yeni bir belirteç görmek için yenileyin.",
+      "tokenExpires": "Bu çalışma alanının kuruluşu anahtarların ömrünü belirlediği için {{date}} tarihinde sona erer. Yeni bir süre için o zaman yenileyin.",
       "capabilities": "Yetenekler",
       "capabilitiesDescription": "Bu bağlantının API belirteciyle yapılan bir isteğin neler yapabileceğini belirleyin",
       "contentGroup": "İçerik yetenekleri",
@@ -2548,7 +2607,8 @@
         "subscribed": "Abone olunan olaylar",
         "subscribedNote": "Bu tür olaylar webhook URL'sine gönderilir.",
         "events": "Dinlenecek olayları seçin",
-        "allEvents": "Olaylar ({{count}})",
+        "allEvents_one": "Etkinlik ({{count}})",
+        "allEvents_other": "Etkinlik ({{count}})",
         "groupCount_one": "{{count}} olay",
         "groupCount_other": "{{count}} olay",
         "groupChosen_one": "{{chosen}}/{{count}} olay",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} eklendi",
   "enterpriseSensitiveTermsNone": "Terim eklenmedi",
   "enterpriseSensitiveTermsEdit": "Hassas terimleri düzenle",
-  "enterprise_blockPublicSharingDescription": "Sayfalar web'de yayınlanamaz.",
+  "enterpriseSensitiveTermsView": "Hassas terimleri görüntüle",
+  "enterprise_blockPublicSharingDescription": "Sayfalar ve formlar web’de yayımlanamaz ve yayımlanmış olanlar çevrimdışı olur.",
   "enterprise_blockExternalSharingDescription": "Sayfalar kuruluş dışındaki kişilerle paylaşılamaz.",
   "enterprise_blockFileDownloadsDescription": "Sayfalardaki dosyalar indirilemez.",
   "enterprise_blockExportsDescription": "Sayfalar ve çalışma alanları dışa aktarılamaz.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Önce sahip oldukları çalışma alanını devretmeleri gerekir.",
   "organizationGroupsRow": "Kuruluş grupları",
   "organizationGroupsDescription": "Kuruluş genelinde kişileri gruplar. Kimlik sağlayıcısının SCIM ile gönderdiği gruplar da burada görünür.",
+  "organizationGroupsSharing": "Sayfalar bu gruplarla değil, her çalışma alanının kendi gruplarıyla (Ayarlar → Kişiler → Gruplar) paylaşılır.",
   "organizationGroupScim": "Bu grubu bir kimlik sağlayıcı SCIM üzerinden yönetir. Adını ve üyelerini oradan değiştirin.",
   "adminRoleColumn": "Rol",
   "adminRoleHoldersColumn": "Sahip olan",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Yeni hesapları buraya ekle",
   "enterpriseLinkedNewAccountsGone": "Yeni hesapların katıldığı çalışma alanı silindi. İlk kez giriş yapan kişiler, davet edilene kadar bir çalışma alanına giremez. Yeni hesapların nereye katılacağını aşağıdaki tablodan seçin.",
   "organizationSubtitle": "Kuruluşun üyelerini, gruplarını, yönetici rollerini ve veri saklamayı yönetin",
+  "organizationWorkspaceAuditSubtitle": "Bu çalışma alanında kimin ne yaptığını denetim günlüğünde görün",
+  "organizationMembersSearchDescription": "Organizasyondaki kişileri ve rollerini görün, devre dışı bırakın veya çıkarın.",
   "auditSettingOn": "açık",
   "auditSettingOff": "kapalı",
   "auditSettingChanged": "değişti",

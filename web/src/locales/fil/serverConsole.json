@@ -183,7 +183,6 @@
     "resourceWorkspace": "Workspace",
     "resourceOrganization": "Organisasyon",
     "chooseOwner": "Pumili ng bagong may-ari",
-    "ownsOrganization": "may-ari na ng organisasyon",
     "moreResources": "Ipakita ang iba pang resource",
     "transferAndDelete": "Ilipat at burahin ang account",
     "retryCleanup": "Muling linisin",
@@ -201,7 +200,8 @@
     "firstLinkExpired": "Nag-expire ang link para kay {{email}} pagkalipas ng 7 araw. I-reset ang password para makagawa ng bago.",
     "confirmResetLinkDetail": "Ma-la-log out siya sa bawat browser at app, matatapos ang kanyang mga koneksyon sa AI, at hindi na gagana ang kanyang password. Makakakuha ka ng link para makapili siya ng bagong password.",
     "passwordResetLink": "Tinapos ang lahat ng pag-log in at koneksyon sa AI ni {{name}} at gumawa ng link para makapili siya ng bagong password.",
-    "twoStepTurnedOff": "Na-off ang 2-step verification para kay {{name}}. Kung nagpapadala ng mail ang server na ito, makakatanggap siya ng email na nagsasabi nito."
+    "twoStepTurnedOff": "Na-off ang 2-step verification para kay {{name}}. Kung nagpapadala ng mail ang server na ito, makakatanggap siya ng email na nagsasabi nito.",
+    "deviceCodeRestricted": "Hinihiling ng organisasyon nila na mag-log in ang mga tao nito gamit ang password at 2-step verification, hindi device code. Mag-log in sila gamit ang email, password at 2-step code; kung wala silang password, i-reset ito para mabigyan sila ng link para pumili ng password."
   },
   "backup": {
     "title": "Backup file",
@@ -291,6 +291,7 @@
     "meta": "Ang bersyon ng server na ito, at ang pagsusuri para sa mga bagong bersyon.",
     "currentTitle": "Kasalukuyang bersyon",
     "securityBand": "Lumabas na ang update sa seguridad na {{version}}. I-update ang server na ito.",
+    "securityBandApp": "Lumabas na ang security update {{version}}. I-update ang Leafen app sa computer na nagpapatakbo ng server na ito.",
     "securityBandOpen": "Tingnan ang update",
     "checkOutwardOff": "Naka-off habang naka-off ang panlabas na koneksyon ng server na ito (Pag-access mula sa labas), kaya ang impormasyong kasama lang ng release ang ginagamit."
   },
@@ -340,7 +341,7 @@
     "save": "I-save",
     "saving": "Nagse-save…",
     "saved": "Nai-save na ang iskedyul ng backup",
-    "runNow": "I-back up ngayon",
+    "runNow": "I-back up ngayon sa backup na lokasyon",
     "running": "Nagba-back up…",
     "requested": "Sinimulan ang backup",
     "done": "Tapos na ang backup",
@@ -520,7 +521,7 @@
   },
   "readLog": {
     "title": "Talaan ng pagbasa",
-    "meta": "Itinatala ng server ang bawat page, item at file na ibinibigay nito — kung sino ang nagbasa ng ano, kailan at paano — para sa mga may buong access at sa mga compliance administrator ng organisasyon. Kapag naka-off, wala nang itinatala; mananatili ang mga naitala.",
+    "meta": "Itinatala ng server ang bawat page, item at file na ibinibigay nito — kung sino ang nagbasa ng ano, kailan at paano — para sa mga may full access at sa mga compliance administrator ng organisasyon, na nagbubukas nito mula sa ⋯ → Higit pa → Talaan ng pagbasa ng isang page. Kapag naka-off, wala nang itatala; mananatili ang mga naitala na.",
     "keep": "Itala ang pagbasa"
   },
   "restore": {
@@ -661,6 +662,7 @@
       "permissionsTitle": "Ano ang maaaring gawin ng app na ito",
       "noPermissions": "Hindi ito nag-a-access sa data ng mga tao o sa mga panlabas na address",
       "unreviewedWarning": "Pinagkakatiwalaan ko ang gumawa ng app na ito (wala pang app catalog na nakasuri rito).",
+      "acknowledgeFirst": "Para i-install ito, i-check ang “Pinagkakatiwalaan ko ang gumawa ng app na ito” sa ibaba.",
       "install": "I-install",
       "update": "I-update",
       "permissionsAdded": "Ano ang bago nitong maaaring gawin",
@@ -1266,6 +1268,7 @@
     "setByStart": "Ang address ng server na ito ay itinatakda ng mga setting nito sa pag-start (LEAFEN_PUBLIC_URL). Para gumamit ng iba, alisin ito sa mga setting sa pag-start at simulan muli ang server.",
     "off": "Off",
     "offDescription": "Maa-access lamang mula sa computer na ito o sa network.",
+    "offThisComputer": "Maa-access lamang ito sa computer na ito.",
     "offReached": "Walang daang binubuksan ang Leafen mismo, pero nabuksan ang server na ito mula sa labas sa {{origin}}: may proxy o port forward ng router sa harap nito na naglilingkod dito.",
     "offRailway": "Address ng Railway",
     "offRailwayDescription": "Pinananatiling bukas ng Railway ang server na ito mula sa labas. Walang sariling daan na binubuksan ang Leafen, kaya wala nang iba pang kailangang i-set up.",
@@ -1273,7 +1276,7 @@
     "quick": "Subukan nang saglit, walang account",
     "quickDescription": "Isang Cloudflare quick tunnel na bumubukas sa ilang segundo nang walang account. Nagbabago ang address nito sa tuwing sisimulan ito.",
     "quickLimits": "Tumatanggap ito ng hanggang 200 kahilingan nang sabay, na walang garantiya.",
-    "token": "Magpatuloy — sarili mong Cloudflare tunnel",
+    "token": "Sarili mong Cloudflare tunnel",
     "tokenDescription": "Ilagay ang token ng tunnel na ginawa mo sa Cloudflare at ang address na pinaglilingkuran ng ruta nito. Kusa itong muling kumokonekta kapag nagsimula ang server.",
     "tokenField": "Token ng tunnel",
     "tokenPlaceholder": "Token mula sa Cloudflare",
@@ -1473,7 +1476,7 @@
     "standbyRow": "Standby na server",
     "following": "Sinusundan ng server na ito ang {{address}} at pumapalit kapag tumigil itong tumugon.",
     "followingPlace": "Sinusundan ng server na ito ang pangunahing server sa pamamagitan ng lokasyon ng backup at pumapalit kapag tumigil itong tumugon.",
-    "primaryBeat": "Pangunahin",
+    "primaryBeat": "Estado",
     "followedLabel": "Sinundan",
     "followedAt": "Hanggang {{time}}",
     "starting": "Nagsisimula…",
@@ -1483,15 +1486,16 @@
     "takeOverConfirm": "Pumalit",
     "takeOverQuestion": "Pumalit bilang pangunahing server ngayon?",
     "cancel": "Kanselahin",
-    "takeOverWarning": "Pumapalit ang server na ito mula sa replica at muling magsisimula bilang pangunahing server. Kung tumatakbo pa ang dating pangunahing server, hihinto ito sa pagtanggap ng mga pagbabago.",
+    "takeOverWarning": "Papalitan ng server na ito ang replica at muling magsisimula ito bilang primary; kasama ang sarili nitong data, account at administrator, na papalitan ng sa primary. Kung tumatakbo pa ang dating primary, hihinto ito sa pagtanggap ng mga pagbabago.",
     "leave": "Umalis sa standby",
     "help": "Para ma-update ang dalawang server nang may sandaling paghinto lang: i-update muna ang standby na ito, pumalit, pagkatapos i-update ang dating pangunahing server at idagdag ito bilang bagong standby.",
     "joinTitle": "Maging standby na server",
     "joinLabel": "Connection code ng pangunahing server",
     "join": "Maging standby",
-    "joinHelp": "Ang sariling data ng server na ito ay pinapalitan ng sa pangunahing server kapag pumalit ito.",
+    "joinHelp": "Kapag sumali na ito, wala nang sariling pagbabagong tatanggapin ang server na ito. Kapag pumalit ito, ang data, account at administrator nito ay papalitan ng sa primary: mag-log in doon gamit ang account ng primary.",
     "tookOver": "Pumalit mula sa {{address}} noong {{time}}",
     "tookOverPrimary": "Pumalit mula sa pangunahing server noong {{time}}",
+    "outsideReconnecting": "Muling ikinokonekta ang pampublikong address sa server na ito… karaniwang tumatagal ito ng mga dalawang minuto. Hanggang sa panahong iyon, buksan ang server na ito sa address nito sa network.",
     "codeInvalid": "Hindi magagamit ang connection code na ito. Gumawa ng bago sa pangunahing server at i-paste ito.",
     "notFresh": "Nire-replicate ng server na ito ang sarili nitong data; patayin muna iyon.",
     "versionOlder": "Mas luma ang server na ito kaysa sa pangunahing server; i-update muna ito.",
@@ -1523,6 +1527,9 @@
     "tailscaleFact": "Dumadaan sa Tailscale ang mga koneksyon pero dini-decrypt ang mga ito sa server na ito.",
     "domain": "Gamitin ang domain ko",
     "domainBody": "Isang address na mayroon ka na, sarili mong Cloudflare tunnel, o port forwarding.",
+    "domainDescription": "Isang https address ng sarili mong domain na dinadala ng reverse proxy, port forwarding o Cloudflare tunnel mo sa server na ito. Ginagamit ito ng Leafen sa lahat ng dako.",
+    "tunnelToken": "Dumadaan ba ito sa sarili mong Cloudflare tunnel?",
+    "tunnelTokenBody": "I-paste ang token na ibinigay ng Cloudflare para sa tunnel na iyon: pinapatakbo ng Leafen ang tunnel sa computer na ito at muling ikinokonekta ito sa tuwing magsisimula ang server.",
     "domainRecommended": "Inirerekomenda para sa mga server sa kumpanya at sa bahay",
     "directHint": "Para sa server ng kumpanya, o sa server na may paraan nang makapasok mula sa labas (port forwarding o sarili mong domain), <way>Gamitin ang domain ko</way> ang inirerekomenda.",
     "quick": "Subukan nang saglit, walang account",
@@ -1570,7 +1577,8 @@
       "unreachable": "Nasuri: wala pang sumasagot sa HTTPS sa address na ito. Tingnan ang proxy, port forwarding o firewall.",
       "name": "Nasuri: ang certificate na sumasagot sa address na ito ay para sa ibang pangalan.",
       "expired": "Nasuri: nag-expire na ang certificate na sumasagot sa address na ito.",
-      "untrusted": "Nasuri: hindi pinagkakatiwalaan ng computer na ito ang nagbigay ng certificate, at tinatanggihan din ito ng mga device na hindi ito pinagkakatiwalaan."
+      "untrusted": "Nasuri: hindi pinagkakatiwalaan ng computer na ito ang nagbigay ng certificate, at tinatanggihan din ito ng mga device na hindi ito pinagkakatiwalaan.",
+      "elsewhere": "Nasuri: iba sa Leafen na ito ang sumasagot sa address na ito. Tiyaking papunta rito ang proxy, port forwarding o Cloudflare tunnel mo; muling magsusuri ang Leafen nang mag-isa."
     },
     "prompt": {
       "yes": "oo",
@@ -1636,6 +1644,7 @@
     "skipCost": "Kapag nilaktawan mo ito, hindi makakapasok ang mga telepono at AI app sa internet. Puwede mong i-on ito mamaya sa Settings.",
     "skipCostNetwork": "Kung lalaktawan mo ito, mga device lang sa parehong network ang makakapasok — hindi ang mga phone sa ibang lugar o ang mga AI app sa internet. Puwede mo itong i-on mamaya sa Settings.",
     "domainChecking": "Sinusuri ang {{address}}…",
+    "tunnelStarting": "Kinokonekta ang Cloudflare tunnel mo para sa {{address}}…",
     "tailscaleChoice": "Gumawa ng address gamit ang Tailscale",
     "otherWays": "Ibang paraan",
     "details": "Detalye"
@@ -1676,7 +1685,7 @@
     "movedInTitle": "Inilipat dito",
     "movedIn": "Natanggap ng server na ito ang data ng {{address}} noong {{time}}",
     "anotherServer": "isa pang server",
-    "movedInHelp": "Ilipat ang mga app at telepono mo sa address ng server na ito, at ibigay sa mga panlabas na agent ang connection text sa ilalim ng Mga Setting → Mga Feature → Mga Agent. Suriin ang mga setting ng backup: maaaring wala ang backup folder sa computer na ito.",
+    "movedInHelp": "Ilipat ang mga app at telepono mo sa address ng server na ito, at ibigay sa mga panlabas na agent ang connection na teksto sa ilalim ng Mga Setting → Mga Feature → Mga Agent. Suriin ang mga setting ng backup: maaaring wala ang backup folder sa computer na ito.",
     "dismiss": "Tapos na",
     "count": {
       "people": "Mga tao",

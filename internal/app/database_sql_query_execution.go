@@ -122,6 +122,8 @@ func executeDatabaseSQLQuery(
 	}).Execute(); err != nil {
 		return job, err
 	}
+	// The databases it read, by name (organization_audit_what.go).
+	sourcesName, sourcesRead := databaseSQLAuditSources(app, authorized.Sources)
 	if err := recordOrganizationAuditEvent(app, organizationAuditEvent{
 		ID: organizationAuditID(
 			authorized.OrganizationID, "mcp.data_source_sql_query", job.ID,
@@ -131,7 +133,7 @@ func executeDatabaseSQLQuery(
 		TargetType: "database_sql_query", TargetID: job.ID,
 		Metadata: map[string]any{
 			"queryHash": job.QueryHash, "sourceCount": len(authorized.Sources),
-			"scanned": job.Scanned, "resultCount": resultCount,
+			"scanned": job.Scanned, "resultCount": resultCount, "name": sourcesName, "sources": sourcesRead,
 		},
 		OccurredAt: now.UnixMilli(),
 	}); err != nil {

@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Afronden gaat tot 12 decimalen, dus {{precision}} werkt niet.",
     "toNumberList": "Een lijst kan niet in toNumber(); gebruik first() of at() voor één item, of map() voor elk item.",
     "durationUnit": "“{{unit}}” is geen tijdseenheid die {{name}}() kent.",
+    "workdayCalendar": "“{{calendar}}” is geen kalender die {{name}}() kent. Leafen heeft: {{calendars}}.",
     "numberFormat": "Ongeldig getalformat '{{format}}'.",
     "unsafePattern": "Reguliere expressies kunnen geen groep herhalen die al wordt herhaald, zoals (a+)+.",
     "libraryCall": "{{name}}() kon niet worden uitgevoerd."
@@ -183,8 +184,8 @@
     "now": "De huidige datum en tijd.",
     "today": "De datum van vandaag, zonder tijdstip.",
     "parseDate": "Leest een datum in ISO 8601-notatie, zoals 2022-01-01.",
-    "nextWorkday": "De datum als die een werkdag is, anders de volgende: geen weekenddag of feestdag (van Korea, of van de code van een kalender).",
-    "addWorkdays": "Een datum opgeschoven met een aantal werkdagen, waarbij weekenden en feestdagen (van Korea, of van de code van een kalender) worden overgeslagen.",
+    "nextWorkday": "De datum als die een werkdag is, anders de eerstvolgende, waarbij weekends en de feestdagen van de genoemde kalender worden overgeslagen (“KR”, die van Zuid-Korea, de enige die Leafen tot nu toe heeft). Zonder kalender wordt die van de workspace gebruikt: die van Zuid-Korea als de eigenaar in de tijdzone van Seoul zit, anders alleen weekends.",
+    "addWorkdays": "Een datum die met een aantal werkdagen wordt opgeschoven, waarbij weekends en de feestdagen van de genoemde kalender worden overgeslagen (“KR”, die van Zuid-Korea, de enige die Leafen tot nu toe heeft). Zonder kalender wordt die van de workspace gebruikt: die van Zuid-Korea als de eigenaar in de tijdzone van Seoul zit, anders alleen weekends.",
     "formatDate": "Schrijft de datum als tekst in de opgegeven notatie, en in een andere tijdzone als er een is opgegeven. In de notatie staat “YYYY” voor het jaar, “MM” voor de maand, “DD” voor de dag, “HH” voor het uur en “mm” voor de minuut.",
     "dateAdd": "De datum, vermeerderd met num eenheden. unit is een van “years”, “quarters”, “months”, “weeks”, “days”, “hours” en “minutes”.",
     "dateSubtract": "De datum, verminderd met num eenheden. unit is een van “years”, “quarters”, “months”, “weeks”, “days”, “hours” en “minutes”.",

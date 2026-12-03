@@ -377,7 +377,7 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
           onClose={() => setMenu(null)}
           onUnfavorite={() => {
             setMenu(null);
-            void setFavorite?.(database, !database.favorite).catch(() => toast?.notify(t("rowMenu:toast.couldntUpdateFavorites"), "error"));
+            void setFavorite?.(database, !database.favorite).catch((error: unknown) => toast?.notify(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateFavorites"), "error"));
           }}
           onCopyLink={() => {
             setMenu(null);

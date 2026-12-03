@@ -63,6 +63,20 @@ func workspaceImportCSVTitleName(value string) string {
 	return strings.TrimSpace(workspaceImportExportedName(spans))
 }
 
+// workspaceImportExportFileTitle is a title as an export names its file by
+// it, Notion's and Leafen's alike (workspaceExportFileStem): its dots,
+// slashes, colons and the like spaces, cut to 50 characters. A page an export
+// brought back is matched to its row and its title heading by it, its
+// file's name having lost what the title held (2026-12-02: a row titled
+// "KWCAG 2.2 AA" split from its page "KWCAG 2 2 AA").
+func workspaceImportExportFileTitle(title string) string {
+	stem := workspaceExportNameText(title)
+	if runes := []rune(stem); len(runes) > workspaceExportNameLength {
+		stem = string(runes[:workspaceExportNameLength])
+	}
+	return strings.TrimSpace(stem)
+}
+
 // workspaceImportCSVTextValue is a title or text cell with page mentions as
 // its cell holds it: its words, a title's ends trimmed, and the spans that
 // spell them, none once the words are cut.

@@ -103,6 +103,11 @@ func (r *durableJobRunner) applyWorkspaceArchiveTemplates(
 			if err != nil {
 				return workspaceImportStateErrorAt("archive-template-body")
 			}
+			// A mention of someone kept takes the record its span carries
+			// (graph_text_span_kept_people.go).
+			for index := range blocks {
+				blocks[index].Kept = graphTextSpansKeptPeople(blocks[index].Content["rich"])
+			}
 			if err := writeRowPageBody(txApp, template.ID, current.Owner, blocks, r.clock.now().UTC().UnixMilli(), false); err != nil {
 				return workspaceImportFailureAt(err, "archive-template-body-write")
 			}

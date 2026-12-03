@@ -63,7 +63,11 @@ func beginAuthProviderSignIn(event *core.RequestEvent) error {
 	// After an address change the provider may hold only the old return
 	// address, which forwards here (auth_provider_redirects.go).
 	redirectURI := authProviderReturnFor(event.App, config, authProviderRedirectURI(origin, provider))
-	state, nonce, verifier, err := createAuthProviderState(event.App, config, redirectURI, appReturn)
+	// The place the sign-in started from comes back on its return address
+	// (auth_provider_place.go).
+	state, nonce, verifier, err := createAuthProviderState(
+		event.App, config, redirectURI, appReturn, query.Get(authProviderPlaceParam),
+	)
 	if err != nil {
 		return recordRejectedAuthAttemptWithCause(
 			event, "", "", authAuditMethodOAuthSignin, authAuditPhaseRequest,
@@ -257,6 +261,7 @@ func authProviderCompletionDestination(request *http.Request, state storedAuthPr
 		return "", err
 	}
 	destination.RawQuery = url.Values{"code": []string{code}}.Encode()
+	withSignInReturnPlace(destination, state.ReturnPlace)
 	return destination.String(), nil
 }
 
@@ -344,6 +349,10 @@ func returnAuthProviderFailures(step func(*core.RequestEvent) error) func(*core.
 		query := url.Values{"error": {refusal.Error.Code}}
 		if refusal.Error.Reference != "" {
 			query.Set("reference", refusal.Error.Reference)
+		}
+		// A try again from there goes on to the same place (auth_provider_place.go).
+		if place := authProviderFailurePlace(event.App, event.Request.URL.Query()); place != "" {
+			query.Set(authProviderPlaceParam, place)
 		}
 		return event.Redirect(http.StatusFound, origin+"/auth/callback?"+query.Encode())
 	}

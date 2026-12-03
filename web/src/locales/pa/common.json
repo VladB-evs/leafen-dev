@@ -73,6 +73,8 @@
       "inProgress": "ਪ੍ਰਗਤੀ ਵਿੱਚ"
     },
     "workspaceName": "{{name}} ਦਾ ਸਪੇਸ",
+    "organizationName": "{{name}} ਦੀ ਸੰਸਥਾ",
+    "organizationUnnamed": "ਨਿੱਜੀ ਸੰਸਥਾ",
     "welcomePage": {
       "title": "ਸ਼ੁਰੂਆਤ",
       "intro": "Leafen ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ! ਇਹ ਪੰਨਾ ਤੁਹਾਡਾ ਹੈ; ਇਸਨੂੰ ਰੱਖੋ, ਬਦਲੋ ਜਾਂ ਮਿਟਾ ਦਿਓ।",
@@ -410,6 +412,7 @@
     "tooShort_other": "ਘੱਟੋ-ਘੱਟ {{count}} ਅੱਖਰ ਦਰਜ ਕਰੋ।",
     "check": "ਦਰਜ ਕੀਤੀ ਜਾਣਕਾਰੀ ਦੀ ਜਾਂਚ ਕਰੋ।"
   },
+  "serverAddressUnreadable": "ਇਹ ਕੋਈ ਪਤਾ ਨਹੀਂ ਹੈ। ਪਤਾ ਜਾਂ ਸੱਦਾ ਲਿੰਕ ਉਵੇਂ ਹੀ ਦਰਜ ਕਰੋ ਜਿਵੇਂ ਤੁਹਾਨੂੰ ਦਿੱਤਾ ਗਿਆ ਸੀ।",
   "dontAskAgain": "ਦੁਬਾਰਾ ਨਾ ਪੁੱਛੋ",
   "listNames": {
     "two": "{{first}} ਅਤੇ {{second}}",

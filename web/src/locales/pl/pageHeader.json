@@ -6,6 +6,8 @@
   "addPageCover": "Dodaj okładkę",
   "addPageComment": "Dodaj komentarz",
   "addVerification": "Dodaj weryfikację",
+  "changeCover": "Zmień okładkę",
+  "showPath": "Pokaż ścieżkę",
   "changeIcon": "Zmień ikonę strony",
   "openAll": "Otwórz wszystko",
   "pageOptions": "Opcje strony",
@@ -18,6 +20,7 @@
   "untitled": "Nowa strona",
   "verify": {
     "title": "Zweryfikuj stronę",
+    "again": "Zweryfikuj ponownie",
     "indefinitely": "Bezterminowo",
     "forDays_one": "Przez {{count}} dzień",
     "forDays_few": "Przez {{count}} dni",

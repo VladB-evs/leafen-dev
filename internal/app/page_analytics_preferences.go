@@ -211,7 +211,7 @@ func getPageAnalyticsPreferences(
 			AnonymousTrackingEnabled:     policy.AnonymousTrackingEnabled,
 			IdentifiedHistoryEnabled:     privacy.IdentifiedHistoryEnabled,
 			PageIdentifiedHistoryEnabled: !optedOut,
-			CanManagePolicy:              authorization.WorkspaceOwnerID == user.Id,
+			CanManagePolicy:              authorization.Role == workspaceRoleOwner,
 			ViewDisplay:                  privacy.Display,
 		}
 		return nil

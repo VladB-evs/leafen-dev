@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Organisasielede moet 'n geverifieerde organisasiedomein gebruik.",
     "workspaceUrlInUse": "Daardie werkruimte-URL word reeds gebruik.",
     "mcpConnectionsFull": "Jy het die limiet vir agentverbindings bereik. Ontkoppel een wat jy nie meer gebruik nie in Instellings → Funksies → Agente en probeer dan weer.",
+    "automationEmailOff": "Hierdie server stuur nog nie e-pos nie, so die e-posstap kan nie loop nie. ’n Administrateur stel die server se e-pos by Instellings → Server → E-posaflewering in, of haal die e-posstap uit; skakel dan die outomatisering aan.",
     "mcpConnectionHttpsRequired": "Hierdie bediener se adres is nie HTTPS nie, so agente kan nie daaraan koppel nie. Skakel 'n publieke adres aan, of maak Leafen oop by sy localhost-adres en koppel daar.",
     "mcpConnectionCodesFull": "Te veel verbindingskodes is nog nie gebruik nie. Kodes verval ná 10 minute, so probeer oor 'n rukkie weer.",
     "invitationsFull": "Te veel uitnodigings hang nog. Kanselleer eers 'n paar.",
     "dlpPolicyBlocked": "Jou organisasie se dataverliesvoorkomingsbeleid blokkeer dit.",
+    "dlpTermInLine": "Jou organisasie se beleid teen dataverlies blokkeer ’n sensitiewe term in die reël wat met “{{line}}” begin. Haal die term uit daardie reël en probeer weer, of vra ’n organisasie-administrateur watter terme dit blokkeer.",
+    "dlpRuleBlocks": "Jou organisasie se beleid teen dataverlies blokkeer dit: “{{rule}}”. ’n Organisasie-administrateur kan dit verander.",
+    "dlpTooMuchToCheck": "Jou organisasie se beleid teen dataverlies kan nie soveel op ’n slag nagaan nie, so dit blokkeer dit. Probeer dit in kleiner dele.",
     "organizationStorageLimitExceeded": "Jou organisasie se bergingslimiet is bereik, so dit kon nie opgelaai word nie. Vra 'n organisasie-admin om die limiet te verhoog of lêers skoon te maak.",
     "appVersionRevoked": "'n Appkatalogus het hierdie weergawe herroep, so dit is nie geïnstalleer nie. Laai 'n ander weergawe op.",
     "appInTrash": "Hierdie app is in die asblik, so dit is nie bygewerk nie. Herstel dit uit die lys van apps en werk dit dan by.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Die gekoppelde werkruimte moet een van die organisasie se werkruimtes wees.",
     "samlRequiredPerson": "Hierdie persoon se organisasie laat slegs enkelmeld (SSO) toe. Sê vir hulle om met hul maatskappyrekening aan te meld.",
     "permissionDenied": "Jou toegang hier laat nie hierdie verandering toe nie. Vra iemand wat dit kan wysig om vir jou toegang te gee.",
-    "notionMigrationMovedBefore": "Dit is reeds na hierdie werkruimte geskuif, of word tans geskuif, so 'n nuwe invoer sal elke bladsy twee keer laat verskyn. Om net die veranderinge in Notion in te bring, druk “Voer veranderinge weer in” by die vroeëre skuif."
+    "notionMigrationMovedBefore": "Dit is reeds na hierdie werkruimte geskuif, of word tans geskuif, so 'n nuwe invoer sal elke bladsy twee keer laat verskyn. Om net die veranderinge in Notion in te bring, druk “Voer veranderinge weer in” by die vroeëre skuif.",
+    "deviceSignInRestricted": "Jou organisasie vra jou om met jou e-pos, wagwoord en tweestapkode aan te meld, nie met ’n toestelkode nie: meld so op die nuwe toestel aan."
   }
 }

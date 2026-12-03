@@ -3,6 +3,8 @@
   "invalidTitle": "Ovu poveznicu za pozivnicu nije moguće otvoriti",
   "invalidBody": "Poveznica je isključena ili zamijenjena novom. Zatražite novu poveznicu od vlasnika radnog prostora.",
   "failed": "Nije moguće provjeriti pozivnicu. Pokušajte ponovno za trenutak.",
+  "joinFailed": "Nije bilo moguće pridružiti se. Pokušajte ponovno za trenutak.",
+  "requestFailed": "Zahtjev nije bilo moguće poslati. Pokušajte ponovno za trenutak.",
   "title": "Pridružite se {{name}}",
   "teamspaceTitle": "Pridružite se timskom prostoru {{name}}",
   "teamspaceBody": "Pridružite se da biste vidjeli njegove stranice u bočnoj traci",

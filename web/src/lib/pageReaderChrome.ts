@@ -70,10 +70,13 @@ export function archivesPages(guest: boolean): boolean {
  * it takes (read_log_routes.go). "더 보기 › 실행 취소" is a guest's given edit
  * as anyone's, while the page holds a step (pageHoldsUndo). "옮기기" is dimmed
  * without full access, a guest's or a member's, as the server's move asks it.
- * "더 보기 › 위키로 전환" and its undoing are a guest's with full access alone,
- * a page's (a row's page has none), as Notion's (seen 2026-11-28 in Chrome, two
- * tabs at different times: it made the wiki, and undid it) and the server's
- * (wiki_guest.go). No guest's menu copies the page into another workspace, a
+ * "더 보기 › 위키로 전환" and its undoing, and the sidebar row's, take full
+ * access, a guest's or a member's — a page's (a row's page has none) — as
+ * Notion's (seen 2026-11-28 in Chrome, two tabs at different times: a guest
+ * given full access made the wiki and undid it; 2026-12-03: a member given
+ * edit had it in neither menu, in two sidebar tabs and a page's "더 보기",
+ * while one with full access had it in both) and the server's (wiki_guest.go).
+ * No guest's menu copies the page into another workspace, a
  * workspace of their own included — no "페이지 복제 ›" in a page's "⋯", a
  * row's page's, the phone's sheet or a sidebar row's, and no other workspace
  * at the foot of their "옮기기" — as Notion's guest menus no longer offer it
@@ -81,11 +84,16 @@ export function archivesPages(guest: boolean): boolean {
  * given edit or full access, a sidebar row's on the page topping what is shared
  * with them and on a page under one they edit); the page stays with the
  * workspace that shares it, as its contents and export do, and the server
- * refuses such a copy (page_duplication_guest.go).
+ * refuses such a copy (page_duplication_guest.go). On a phone the "작업"
+ * sheet's "연결 ›" is a guest's with full access alone — a page's, a
+ * full-page database's and a row's page's — as Notion's Android app shows
+ * it (seen 2026-12-02 on the Galaxy A90, each access twice in two app
+ * starts: given full access the row was there, given edit, comment or read
+ * it was not), where the desk's "더 보기 › 연결" is a guest's given edit too.
  */
 export function pageMenuGuestRows(guest: boolean, fullAccess: boolean) {
   return { archive: archivesPages(guest), readLog: !guest || fullAccess, move: movesFromPage(fullAccess),
-    contents: copiesPageContents(guest, fullAccess), wiki: !guest || fullAccess, copyElsewhere: !guest };
+    contents: copiesPageContents(guest, fullAccess), wiki: fullAccess, copyElsewhere: !guest, phoneConnections: !guest || fullAccess };
 }
 
 /**

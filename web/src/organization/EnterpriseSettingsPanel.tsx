@@ -165,7 +165,8 @@ export function EnterpriseSettingsPanel({
       <section id="enterprise" className={chromeStyles.section}>
         <SettingsSectionTitle className={chromeStyles.sectionTitle} restates>{t("enterpriseTitle")}</SettingsSectionTitle>
       </section>
-      {areas.security ? <EnterpriseDataLossPrevention {...shared} policy={snapshot.dlp} /> : null}
+      {areas.security || areas.auditLog
+        ? <EnterpriseDataLossPrevention {...shared} policy={snapshot.dlp} readOnly={!areas.security} /> : null}
       {areas.auditLog ? <EnterpriseAuditExports {...shared} setNotice={setNotice} onOpenAuditLog={onOpenAuditLog} /> : null}
       {areas.contentSearch ? <EnterpriseDiscovery {...shared} setNotice={setNotice} organizationId={organizationId} /> : null}
       {areas.legalHolds ? <EnterpriseLegalHolds {...shared} organizationId={organizationId} /> : null}

@@ -6,8 +6,9 @@ import {
   OrganizationIcon, Settings as Gear, GroupPeopleIcon, SlidersIcon, SmileIcon, TeamspaceIcon, Upload, UserGearIcon, VerifiedIcon,
   Search,
 } from "@/icons/leafen";
-import type { SettingsGroupId, SettingsSection } from "./settingsWindowModel";
+import type { SettingsAccess, SettingsGroupId, SettingsSection } from "./settingsWindowModel";
 import styles from "./SettingsWindow.module.css";
+import organizationStyles from "./SettingsOrganizationName.module.css";
 
 const GROUP_KEYS: Record<SettingsGroupId, string> = {
   account: "navAccountGroup",
@@ -33,8 +34,14 @@ export function useSettingsLabels(touchList = false) {
     noResults: (query: string) => t("settingsSearchEmpty", { query }),
     newVersion: tc("nav.newVersion"),
     group: (id: SettingsGroupId) => t(GROUP_KEYS[id]),
-    /** The line under a section's title, as Notion's (seen 2026-10-11); its own sections have none. */
-    subtitle(section: SettingsSection): string | undefined {
+    /**
+     * The line under a section's title, as Notion's (seen 2026-10-11); its
+     * own sections have none. 조직's says what the person does there: the
+     * organization's owner and admins manage its parts; a workspace's owner
+     * whose admin roles cover none of them reads that workspace's audit lines
+     * (WorkspaceOrganizationAudit). It says nothing while that is read.
+     */
+    subtitle(section: SettingsSection, access: SettingsAccess): string | undefined {
       switch (section) {
         case "account": return t("accountSubtitle");
         case "preferences": return t("preferencesSubtitle");
@@ -54,7 +61,8 @@ export function useSettingsLabels(touchList = false) {
         case "sharing-security": return t("securitySubtitle");
         case "identity": return t("identitySubtitle");
         case "enterprise": return t("enterpriseSubtitle");
-        case "organization": return t("organizationSubtitle");
+        case "organization": return !access.organizationParts ? undefined
+          : t(access.organizationParts.admin ? "organizationSubtitle" : "organizationWorkspaceAuditSubtitle");
         case "requests": return t("requestsSubtitle");
         case "usage": return t("usageLead");
         case "servers": return t("serverAccountsDescription");
@@ -126,6 +134,23 @@ export function SettingsSearchMark({ wide }: { wide: boolean }) {
   return (
     <span className={styles.searchMark}>
       <Search size={wide ? "page" : "small"} trim aria-hidden="true" />
+    </span>
+  );
+}
+
+/**
+ * Which organization an organization's items set, under the line below
+ * their title — 보안, 신원 and 엔터프라이즈 제어 —: one person may own or
+ * run several organizations, and these screens named none of them
+ * (2026-12-02, a server's administrator who owned two). 조직 names its own
+ * in its first row. The name alone, beside the organization's mark.
+ */
+export function SettingsOrganizationName({ section, access }: { section: SettingsSection; access: SettingsAccess }) {
+  const name = access.enterpriseItems.organization;
+  if (!name || (section !== "sharing-security" && section !== "identity" && section !== "enterprise")) return null;
+  return (
+    <span className={organizationStyles.organization} data-settings-organization>
+      <OrganizationIcon size="small" aria-hidden="true" />{name}
     </span>
   );
 }

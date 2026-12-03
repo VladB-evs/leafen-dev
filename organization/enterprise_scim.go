@@ -120,7 +120,7 @@ func authorizeSCIMManagement(event *core.RequestEvent) (leafen.OrganizationAutho
 		event.App, user.Id, organizationID, leafen.PermissionOrganizationIdentityAdmin,
 	)
 	if leafen.IsPermissionDenied(err) {
-		_ = leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		_ = leafen.OrganizationRefused(event, err)
 		return leafen.OrganizationAuthorization{}, false
 	}
 	if err != nil {

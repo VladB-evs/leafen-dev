@@ -60,6 +60,7 @@
     "searchPages": "Pesquisar páginas"
   },
   "retention": "As páginas são excluídas automaticamente após 30 dias na lixeira",
+  "retentionHeld": "— mas não as páginas protegidas por uma retenção legal ativa, que permanecem até que ela seja liberada.",
   "phone": {
     "nothingToShow": "Nenhum resultado para mostrar",
     "searchClear": "Limpar busca",

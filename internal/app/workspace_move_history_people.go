@@ -21,13 +21,14 @@ type workspaceMoveHistoryPeople map[string]string
 func workspaceMoveHistoryPeopleOf(people []workspaceImportPerson) workspaceMoveHistoryPeople {
 	named := workspaceMoveHistoryPeople{}
 	for _, person := range people {
-		if person.SourceID == "" {
+		// One the workspace kept by name keeps the ID the history names.
+		if person.SourceID == "" || person.TargetID == "" && workspaceImportKeptPerson(person.SourceID) {
 			continue
 		}
 		if person.TargetID != "" {
 			named[person.SourceID] = person.TargetID
 		} else {
-			named[person.SourceID] = workspaceImportPersonPrefix + person.SourceID
+			named[person.SourceID] = workspaceImportStandInID(person.SourceID)
 		}
 	}
 	return named
@@ -179,15 +180,26 @@ func (people workspaceMoveHistoryPeople) event(payload []byte) ([]byte, error) {
 }
 
 // keepWorkspaceMovedPeople keeps the names of a moved workspace's people
-// who weren't paired, by the stand-in IDs its content and history give them.
+// who weren't paired, by the stand-in IDs its content and history give them;
+// a Notion person it kept by name as its migration did
+// (workspace_move_kept_people.go).
 func keepWorkspaceMovedPeople(app core.App, workspaceID string, people []workspaceImportPerson) error {
 	for _, person := range people {
 		if person.SourceID == "" || person.TargetID != "" {
 			continue
 		}
+		if strings.HasPrefix(person.SourceID, importedPeopleSourcePrefix) {
+			if strings.TrimSpace(person.Name) == "" {
+				continue
+			}
+			if err := keepWorkspaceMovedNotionPerson(app, workspaceID, person); err != nil {
+				return err
+			}
+			continue
+		}
 		if _, err := app.DB().NewQuery(`INSERT OR REPLACE INTO {{leafen_workspace_moved_people}}
 			([[workspace_id]], [[person_id]], [[name]], [[email]]) VALUES ({:workspace}, {:person}, {:name}, {:email})`).Bind(dbx.Params{
-			"workspace": workspaceID, "person": workspaceImportPersonPrefix + person.SourceID,
+			"workspace": workspaceID, "person": workspaceImportStandInID(person.SourceID),
 			"name": strings.TrimSpace(person.Name), "email": strings.ToLower(strings.TrimSpace(person.Email)),
 		}).Execute(); err != nil {
 			return err
@@ -196,26 +208,32 @@ func keepWorkspaceMovedPeople(app core.App, workspaceID string, people []workspa
 	return nil
 }
 
-// workspaceMovedPeopleProfiles are the stand-ins among actorIDs, by the
-// names their moved workspaces keep.
-func workspaceMovedPeopleProfiles(app core.App, actorIDs []string, known map[string]bool) ([]pageHistoryActorProfile, error) {
-	profiles := []pageHistoryActorProfile{}
-	if !tableKnown(app, "leafen_workspace_moved_people") {
-		return profiles, nil
-	}
-	for _, actorID := range actorIDs {
-		if known[actorID] || !strings.HasPrefix(actorID, workspaceImportPersonPrefix) {
-			continue
+// lookupWorkspaceMovedPeople names the stand-ins among ids by the names and
+// emails the workspace's move kept, as a mention of them and their person
+// values carry them: an agent reading one in a page asks notion-get-users by
+// that ID, and the imported people scan lists them so.
+func lookupWorkspaceMovedPeople(app core.App, workspaceID string, ids []string) ([]keptImportedPerson, error) {
+	people := []keptImportedPerson{}
+	wanted := []string{}
+	for _, id := range ids {
+		if strings.HasPrefix(id, workspaceImportPersonPrefix) {
+			wanted = append(wanted, id)
 		}
-		name := ""
-		if _, err := queryRow(app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_workspace_moved_people}} WHERE [[person_id]] = {:person} LIMIT 1`).
-			Bind(dbx.Params{"person": actorID}), &name); err != nil {
-			return nil, err
-		} else if name == "" {
-			continue
-		}
-		known[actorID] = true
-		profiles = append(profiles, pageHistoryActorProfile{UserID: actorID, DisplayName: name})
 	}
-	return profiles, nil
+	if len(wanted) == 0 || !tableKnown(app, "leafen_workspace_moved_people") {
+		return people, nil
+	}
+	encoded, err := json.Marshal(wanted)
+	if err != nil {
+		return nil, err
+	}
+	if err := app.DB().NewQuery(`
+		SELECT [[person_id]] AS [[source_id]], [[name]] AS [[display_name]], [[email]], '' AS [[kind]]
+		FROM {{leafen_workspace_moved_people}}
+		WHERE [[workspace_id]] = {:workspace} AND [[name]] != '' AND [[person_id]] IN (SELECT [[value]] FROM json_each({:ids}))
+		ORDER BY [[person_id]]
+	`).Bind(dbx.Params{"workspace": workspaceID, "ids": string(encoded)}).All(&people); err != nil {
+		return nil, err
+	}
+	return people, nil
 }

@@ -39,10 +39,16 @@ type SheetHead = { title?: ReactNode; onBack?(): void };
  * 402pt, light and dark), its icons in the words' colour and "›" in the third
  * grey; or a view's options, "보기 옵션" and "데이터 소스 작업", its icons in
  * the words' colour and "›" in the second grey (seen 2026-11-15: A90 Chrome
- * light rgb(44,44,43) and rgb(142,139,134), iPhone dark rgb(240,239,237)). A
- * sheet opened over another takes the one under it.
+ * light rgb(44,44,43) and rgb(142,139,134), iPhone dark rgb(240,239,237)); or
+ * a database's rules — its advanced filter, sorts and colour settings, drawn
+ * inside the settings' sheets (PhoneSheetTone) — its icons in the words'
+ * colour and "›" in the second grey, as Notion's "고급 필터", "정렬" and
+ * "조건부 색상" and the filter group screen (seen 2026-12-02 on a Galaxy A90
+ * at 411: Chrome's page, rgb(142,139,134) where "필터" and "설정" draw
+ * rgb(173,169,163), and Notion's app in pixels, the same). A sheet opened over
+ * another takes the one under it.
  */
-type SheetTone = "actions" | "settings" | "views";
+type SheetTone = "actions" | "settings" | "views" | "rules";
 
 /**
  * What a bottom list's rows lead with, which sets their mark's box and colour
@@ -52,7 +58,12 @@ type SheetTone = "actions" | "settings" | "views";
  */
 type SheetMarks = "properties" | "pages";
 
-const SheetContext = createContext<{ layer: number; tone: SheetTone; marks?: SheetMarks; nameHead(key: symbol, head: SheetHead | null): void } | null>(null);
+/** Its rows' "›": a sheet's 18px one, or "wide", Notion's larger one in a 22px box (PhoneSheetWideMore). */
+type SheetMore = "wide";
+
+const SheetContext = createContext<{
+  layer: number; tone: SheetTone; marks?: SheetMarks; more?: SheetMore; nameHead(key: symbol, head: SheetHead | null): void;
+} | null>(null);
 
 /**
  * A screen drawn inside a sheet names the sheet's head while it shows, as
@@ -209,7 +220,7 @@ export function PhoneSheet({ title, label, size = "full", head = true, start, ti
   label?: string;
   /** "half" for a sheet over another, as Notion's choices and short lists; "screen" for a whole screen's pick. */
   size?: "full" | "half" | "screen";
-  /** The head's left side in place of "‹", such as "⋯" or "뒤로가기". */
+  /** The head's left side in place of "‹", such as "⋯", "뒤로가기" or the share sheet's "?"; a screen inside naming its own "‹" takes it (usePhoneSheetHead). */
   start?: ReactNode;
   /** A round ✕ at the head's right (PhoneSheetClose): the share sheets' 32px one, or "small", the discussions' 24px one ("모든 토론", "필터"). */
   closeButton?: boolean | "small";
@@ -256,7 +267,8 @@ export function PhoneSheet({ title, label, size = "full", head = true, start, ti
   const inner = heads.at(-1)?.head;
   const layerIndex = useSheetLayer(zIndex);
   const layer: CSSProperties | undefined = layerIndex === undefined ? undefined : { zIndex: layerIndex };
-  const shownTitle = inner?.title ?? title, back = inner?.onBack ?? onBack;
+  // A screen's own "‹" takes the head's start from the sheet's, as Notion's "고급" from "공유 설정"'s "?" (seen 2026-12-03).
+  const shownTitle = inner?.title ?? title, back = inner?.onBack ?? onBack, lead = inner?.onBack ? undefined : start;
   const underTone = useContext(SheetContext)?.tone;
   const rowTone = tone ?? underTone ?? "actions";
   const context = useMemo(() => ({ layer: layerIndex ?? 1000, tone: rowTone, nameHead }), [layerIndex, rowTone, nameHead]);
@@ -282,9 +294,9 @@ export function PhoneSheet({ title, label, size = "full", head = true, start, ti
         {size !== "screen" && !windowed ? <div className={styles.grip} aria-hidden="true" {...edgeDrag} /> : null}
         {head ? <div className={[styles.head, closes ? closeStyles.head : "", titleFit ? headFit[titleFit] : ""].join(" ")} data-title-fit={titleFit}
           data-title-large={titleLarge ? "true" : undefined} data-close={closes ? "true" : undefined}
-          data-even={headEven ? "true" : undefined} data-back={!start && back ? "true" : undefined} {...edgeDrag}>
+          data-even={headEven ? "true" : undefined} data-back={!lead && back ? "true" : undefined} {...edgeDrag}>
           <span className={styles.headSide}>
-            {start ?? (back ? (
+            {lead ?? (back ? (
               <button type="button" className={`${styles.headButton} ${styles.headBack}`} aria-label={t("actions.back")} data-phone-sheet-back onClick={back}>
                 <ChevronLeft size="regular" aria-hidden="true" />
               </button>
@@ -303,6 +315,40 @@ export function PhoneSheet({ title, label, size = "full", head = true, start, ti
     </SheetContext.Provider>
   );
   return typeof document === "undefined" ? sheet : createPortal(sheet, document.body);
+}
+
+/**
+ * A screen inside a sheet whose rows take a tone of their own (SheetTone), as
+ * a database's rules inside the filter and settings sheets: its rows, and the
+ * sheets and screens they open, are drawn in it; the screen lays out as if
+ * this were not there.
+ */
+export function PhoneSheetTone({ tone, children }: { tone: SheetTone; children: ReactNode }) {
+  const sheet = useContext(SheetContext);
+  const context = useMemo(() => sheet && { ...sheet, tone, more: undefined }, [sheet, tone]);
+  return (
+    <SheetContext.Provider value={context}>
+      <div className={styles.toned} data-tone={tone}>{children}</div>
+    </SheetContext.Provider>
+  );
+}
+
+/**
+ * Rows whose "›" is Notion's larger one, in a 22px box (arrowChevronSingleRight) where its other sheets draw an 18px
+ * one, as a database's filter list, "필터 없음" and the settings' "필터" (seen 2026-12-02 on a Galaxy A90 at 411:
+ * Chrome's page, the glyph 22 wide 16 from the row's end, and Notion's app, its ink 19 by 34 device pixels against a
+ * rule row's 16 by 29). Sheets opened from them keep their own.
+ */
+export function PhoneSheetWideMore({ children }: { children: ReactNode }) {
+  const sheet = useContext(SheetContext);
+  const context = useMemo(() => sheet && { ...sheet, more: "wide" as const }, [sheet]);
+  return <SheetContext.Provider value={context}>{children}</SheetContext.Provider>;
+}
+
+/** A sheet row's "›", at the size its rows take (PhoneSheetWideMore). */
+export function PhoneSheetRowMore() {
+  const wide = useContext(SheetContext)?.more === "wide";
+  return <SheetChevronRight size={wide ? "wide" : "page"} className={parts.rowMore} data-more={wide ? "wide" : undefined} aria-hidden="true" />;
 }
 
 /** A head's text button, as a screen's blue "뒤로가기" (seen 2026-10-21). */
@@ -382,7 +428,9 @@ function tickAtSheetSize(value: ReactNode): ReactNode {
  * an 18px "›" where it opens more, each drawn at its size rather than blown
  * up (iconAtSize), their lines as thin as Notion's; an adding row ("+ 새 템플릿") is gray throughout (`muted`), a
  * removing one red (`danger`); a row without an icon may still start where
- * the others' labels do (`indent`), and one may say more under its label.
+ * a database property's name does (`indent`: a rule's or a sort's property
+ * and the rows under it, PhoneSheetRows.module.css), and one may say more
+ * under its label.
  * A row that ticks starts with Notion's box (`checked`), a choice under
  * another's 8px further in (`sub`).
  */
@@ -411,7 +459,8 @@ export function PhoneSheetRow({ icon, label, value, more = true, muted, danger, 
   return (
     <button type="button" className={styles.row} disabled={disabled} data-muted={muted ? "true" : undefined} data-danger={danger ? "true" : undefined}
       role={checked === undefined ? undefined : "checkbox"} aria-checked={checked} data-sub={sub ? "true" : undefined}
-      data-small={small ? "true" : undefined} data-described={description ? "true" : undefined} data-marked={icon || indent ? "true" : undefined} data-own-mark={ownMark ? "true" : undefined}
+      data-small={small ? "true" : undefined} data-described={description ? "true" : undefined} data-marked={icon || indent ? "true" : undefined}
+      data-indent={indent ? "true" : undefined} data-own-mark={ownMark ? "true" : undefined}
       data-bare={icon || indent || checked !== undefined ? undefined : "true"} onClick={onPress} {...data}>
       {checked !== undefined ? (
         <span className={parts.rowCheck} data-on={checked === false ? undefined : String(checked)} aria-hidden="true">
@@ -426,7 +475,7 @@ export function PhoneSheetRow({ icon, label, value, more = true, muted, danger, 
         </span>
       ) : <span className={styles.rowLabel}>{label}</span>}
       {value !== undefined ? <span className={parts.rowValue}>{tickAtSheetSize(value)}</span> : null}
-      {more ? <SheetChevronRight size="page" className={parts.rowMore} aria-hidden="true" /> : null}
+      {more ? <PhoneSheetRowMore /> : null}
     </button>
   );
 }

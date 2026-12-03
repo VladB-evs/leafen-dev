@@ -189,6 +189,7 @@
     "failedAt": "{{host}} (خطأ {{status}})",
     "back": "رجوع",
     "next": "التالي",
+    "share": "مشاركة",
     "place_zero": "{{position}} من {{count}}",
     "place_one": "{{position}} من {{count}}",
     "place_two": "{{position}} من {{count}}",

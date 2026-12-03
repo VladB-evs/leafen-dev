@@ -9,6 +9,7 @@ import { useAppUpdateNotice } from "./AppUpdateNotice";
 import { useProperAddressOffer } from "./ProperAddressOffer";
 import { useSteadyBand } from "@/components/shell/useSteadyBand";
 import { useAppFullWindow } from "@/lib/appFullWindow";
+import { serverOnThisComputer } from "@/lib/deviceFolder";
 
 /**
  * The one band over the app. A server whose data moved elsewhere comes
@@ -16,8 +17,12 @@ import { useAppFullWindow } from "@/lib/appFullWindow";
  * which says so once and offers what that address held (2026-11-07: a
  * standing band, such as backups being off, kept it from showing at all);
  * organization policies the server doesn't enforce come before a security
- * release, and that before a failing backup. A restored version says so in
- * its page (PageRestoredNotice). An app's full window keeps only its own bar:
+ * release, and that before a failing backup. A security release found by the
+ * desktop app's own server is the app's band to say, as only updating the
+ * app updates that server (the server's band there, whose button only
+ * opened the version settings, hid the app's "restart to apply"); a server
+ * elsewhere keeps its own band for its administrators. A restored version
+ * says so in its page (PageRestoredNotice). An app's full window keeps only its own bar:
  * advice waits until it gives the window back, and only a band saying
  * changes aren't kept stays over it.
  */
@@ -31,15 +36,19 @@ export function useProductTopNotice({ session, administratorSettings, administra
   serverMovedNotice: ReactNode;
 }): ReactNode {
   const backupNotice = useBackupNotice(session, administratorSettings !== null, openServerData, administratorKnown);
-  const securityNotice = useSecurityUpdateNotice(administratorSettings, () => openServerData("updates"));
-  const appUpdateNotice = useAppUpdateNotice();
+  const openUpdates = () => openServerData("updates");
+  const ownServer = serverOnThisComputer();
+  const updates = administratorSettings?.updates;
+  const securityNotice = useSecurityUpdateNotice(ownServer ? null : administratorSettings, openUpdates);
+  const appUpdate = useAppUpdateNotice(ownServer && updates?.newer && updates.security && updates.latestVersion
+    ? { version: updates.latestVersion } : null, openUpdates);
   const handoffNotice = useAddressHandoffNotice(session);
   const properAddressOffer = useProperAddressOffer(session);
   // What only advises comes in and goes with a page (useSteadyBand); what
   // says changes aren't kept comes at once.
   const advice = useSteadyBand(handoffNotice ?? (administratorSettings?.unenforcedOrganizationPolicies?.length
     ? <UnenforcedPoliciesNotice policies={administratorSettings.unenforcedOrganizationPolicies} />
-    : securityNotice ?? backupNotice ?? properAddressOffer ?? appUpdateNotice), pathname);
+    : securityNotice ?? (appUpdate.urgent ? appUpdate.notice : null) ?? backupNotice ?? properAddressOffer ?? appUpdate.notice), pathname);
   const fullWindow = useAppFullWindow();
   return serverMovedNotice ?? (fullWindow ? null : advice);
 }

@@ -40,9 +40,9 @@ func readAccountPasswordState(event *core.RequestEvent) error {
 			"storage-read", errorCodeAccountStateReadFailed, err,
 		)
 	}
-	// An organization asking for 2-step verification asks a member without
-	// it to turn it on after a password's sign-in (account_two_step_enrolment.go).
-	twoStepRequired, err := accountTwoStepEnrolmentAsked(event.App, user.Id, currentBrowserSessionID(event))
+	// An organization asking for a password and 2-step verification asks a
+	// member's sign-in for what it hasn't gone through (account_two_step_enrolment.go).
+	steps, err := currentSignInRuleSteps(event, user.Id)
 	if err != nil {
 		return apiErrorWithCause(
 			event, http.StatusInternalServerError, errorCodeAccountStateReadFailed,
@@ -72,8 +72,9 @@ func readAccountPasswordState(event *core.RequestEvent) error {
 				"storage-read", errorCodeAccountStateReadFailed, err,
 			)
 		}
-		return event.JSON(http.StatusOK, accountPasswordStateResponse{Administrator: administrator, PasswordSet: known, WayBack: wayBack,
-			TwoStepRequired: twoStepRequired})
+		return event.JSON(http.StatusOK, accountPasswordStateResponse{MustChangePassword: steps.Password,
+			Administrator: administrator, PasswordSet: known, WayBack: wayBack,
+			TwoStepRequired: steps.TwoStep, TwoStepConfirmRequired: steps.Code})
 	}
 	if err != nil {
 		return apiErrorWithCause(
@@ -117,8 +118,8 @@ func readAccountPasswordState(event *core.RequestEvent) error {
 		)
 	}
 	return event.JSON(http.StatusOK, accountPasswordStateResponse{
-		MustChangePassword: mustChange, Administrator: administrator, PasswordSet: known, WayBack: wayBack,
-		TwoStepRequired: twoStepRequired,
+		MustChangePassword: mustChange || steps.Password, Administrator: administrator, PasswordSet: known, WayBack: wayBack,
+		TwoStepRequired: steps.TwoStep, TwoStepConfirmRequired: steps.Code,
 	})
 }
 

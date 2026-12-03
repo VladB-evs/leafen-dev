@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "组织成员必须使用经过验证的组织域名。",
     "workspaceUrlInUse": "该工作空间 URL 已在使用中。",
     "mcpConnectionsFull": "你已达到代理连接数上限。请在设置 → 功能 → 代理中断开不再使用的连接，然后再试一次。",
+    "automationEmailOff": "此服务器尚未发送电子邮件，因此电子邮件步骤无法运行。请管理员在设置 → 服务器 → 电子邮件发送中设置服务器的邮件，或移除电子邮件步骤；然后开启自动化。",
     "mcpConnectionHttpsRequired": "此服务器的地址不是 HTTPS，因此代理无法连接到它。请开启公开地址，或在 localhost 地址上打开 Leafen 并在那里连接。",
     "mcpConnectionCodesFull": "尚未使用的连接代码太多。代码会在 10 分钟后过期，请稍后再试。",
     "invitationsFull": "待处理的邀请太多。请先取消一些。",
     "dlpPolicyBlocked": "你所在组织的数据丢失防护策略阻止了此操作。",
+    "dlpTermInLine": "你组织的数据丢失防护策略阻止了以“{{line}}”开头的那一行中的敏感词。请从该行中删除该词后重试，或向组织管理员询问它阻止哪些词。",
+    "dlpRuleBlocks": "你组织的数据丢失防护策略阻止了此操作：“{{rule}}”。组织管理员可以更改它。",
+    "dlpTooMuchToCheck": "你组织的数据丢失防护策略无法一次检查这么多内容，因此阻止了此操作。请分成更小的部分重试。",
     "organizationStorageLimitExceeded": "你所在组织的存储空间限额已达到，因此无法上传。请让组织管理员提高限额或清理文件。",
     "appVersionRevoked": "应用目录已撤销此版本，因此未能安装。请上传其他版本。",
     "appInTrash": "此应用位于垃圾箱中，因此未能更新。请从应用列表中恢复它，然后再更新。",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "链接的工作空间必须是该组织的工作空间之一。",
     "samlRequiredPerson": "此人所在的组织仅允许使用单点登录（SSO）。请告知其使用公司帐号登录。",
     "permissionDenied": "你当前的访问权限不允许进行此更改。请让拥有编辑权限的人员授予你访问权限。",
-    "notionMigrationMovedBefore": "此内容已移入此工作空间，或正在移入，因此重新导入会让每个页面出现两份。若只想导入 Notion 中更改的内容，请在之前的移动操作中点击“再次导入更改”。"
+    "notionMigrationMovedBefore": "此内容已移入此工作空间，或正在移入，因此重新导入会让每个页面出现两份。若只想导入 Notion 中更改的内容，请在之前的移动操作中点击“再次导入更改”。",
+    "deviceSignInRestricted": "你的组织要求你使用电子邮件、密码和两步验证码登录，而不是设备代码：请在新设备上以这种方式登录。"
   }
 }

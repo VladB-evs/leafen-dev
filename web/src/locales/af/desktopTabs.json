@@ -22,8 +22,11 @@
     "ungroup": "Ontgroepeer",
     "closeGroup": "Sluit groep",
     "changeIcon": "Verander ikoon",
+    "changeColor": "Verander kleur",
     "name": "Groepsnaam",
     "namePlaceholder": "Noem hierdie groep",
+    "tabs": "Oortjies",
+    "tabsInGroup": "Oortjies in hierdie groep",
     "colors": {
       "default": "Standaard",
       "gray": "Grys",

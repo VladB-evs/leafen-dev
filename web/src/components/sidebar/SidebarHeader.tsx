@@ -155,7 +155,7 @@ export function SidebarHeader({
   const enteredFromSwitcher = useEnteredFromSwitcher(workspace?.id);
   // "새 기기 로그인" and "AI 에이전트 연결" one press from the menu (WorkspaceMenuConnectRows);
   // a guest's agent works on the pages shared with them, as they do.
-  const connect = useWorkspaceMenuConnect({ session, workspace, mayConnectAgents: !restricted });
+  const connect = useWorkspaceMenuConnect({ session, workspace });
   // Signing out asks first only where the account has no way back without this browser (lib/signOutWayBack.ts).
   const [noWayBack, setNoWayBack] = useState(false);
   const signOutAsking = () => {
@@ -326,7 +326,7 @@ export function SidebarHeader({
                 {iconKind === "letter" ? nameInitial(workspaceName, { asWritten: true }) : <WorkspaceIconGlyph icon={workspace?.icon} size={36} fallback="" />}
               </span>
               <span>
-                <strong>{workspaceName}</strong>
+                <strong {...ownWords()}>{workspaceName}</strong>
                 {/* A guest's head says "게스트" under the name, as Notion's (seen 2026-11-12). */}
                 <span data-workspace-member-count={memberCount}>
                   {memberCount ? t("memberCount", { count: memberCount }) : t(guest ? "profiles.guest" : "workspaces")}

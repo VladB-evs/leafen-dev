@@ -68,6 +68,7 @@ import { InlineDatabaseMoveDialog } from "../useRowMenuDatabaseBlock";
 import { usePageReach } from "@/lib/usePageOnlyReader";
 import { pageOpened } from "@/lib/typingFade";
 import type { TextSpan } from "@/lib/types";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 const MoveToDialog = lazyScreen(() => import("@/components/MoveToDialog").then(({ MoveToDialog: Dialog }) => ({ default: Dialog })), { typedOnOpen: true });
 
@@ -283,8 +284,8 @@ export function TopBar({
     if (!lockForMe) return;
     try {
       await lockForMe.change(unlocked);
-    } catch {
-      notify(t("rowMenu:toast.couldntChangeLockForMe"), "error");
+    } catch (error) {
+      notify(heldRefusalReason(error) || t("rowMenu:toast.couldntChangeLockForMe"), "error");
     }
   }
 
@@ -330,9 +331,10 @@ export function TopBar({
     setFavoriteBusy(true);
     try {
       await onFavoriteChange(!favorite);
-    } catch {
-      notify(t("topBar:toast.couldntUpdateFavorites"), "error");
-      onStatus?.(t("topBar:toast.couldntUpdateFavorites"), "error");
+    } catch (error) {
+      const failed = heldRefusalReason(error) || t("topBar:toast.couldntUpdateFavorites");
+      notify(failed, "error");
+      onStatus?.(failed, "error");
     } finally {
       setFavoriteBusy(false);
     }
@@ -412,7 +414,7 @@ export function TopBar({
               className={`${styles.action} ${styles.shareAction}`}
               data-topbar-share-action
               data-private={onlyReader === true ? "true" : undefined}
-              aria-label={t("topBar:sharePage", { pageTitle })}
+              aria-label={t("topBar:share")}
               {...shareTip(reach)}
               aria-haspopup="dialog"
               aria-expanded={shareOpen}
@@ -470,9 +472,7 @@ export function TopBar({
                 aria-haspopup="dialog"
                 aria-expanded={discussionsOpen}
                 title={t(commentsLook.tip)}
-                aria-label={comments.open
-                  ? t("topBar:openComments", { count: comments.open, pageTitle })
-                  : t("topBar:comment")}
+                aria-label={t(commentsLook.name)}
                 onClick={() => {
                   setMenuOpen(false); setShareOpen(false);
                   // Over its docked "모든 토론" it closes it ("모든 토론 닫기"); over another docked panel it turns it into "모든 토론".
@@ -494,9 +494,7 @@ export function TopBar({
               className={styles.iconAction}
               data-topbar-favorite-action
               data-favorite={favorite ? "true" : undefined}
-              aria-label={favorite
-                ? t("topBar:removeFavorite", { pageTitle })
-                : t("topBar:addFavorite", { pageTitle })}
+              aria-label={favorite ? t("topBar:removeFavoriteTip") : t("topBar:addFavoriteTip")}
               title={favorite ? t("topBar:removeFavoriteTip") : t("topBar:addFavoriteTip")}
               aria-pressed={favorite}
               aria-busy={favoriteBusy || undefined}
@@ -511,7 +509,7 @@ export function TopBar({
               className={styles.iconAction}
               data-page-menu-trigger
               data-focus-return={page?.id ? `page-menu:${page.id}` : undefined}
-              aria-label={t("topBar:moreActions", { pageTitle })}
+              aria-label={t("topBar:pageActionsTip")}
               title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
               aria-haspopup="menu"
               aria-expanded={menuOpen === "menu"}

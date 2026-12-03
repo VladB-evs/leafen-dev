@@ -115,7 +115,8 @@ Access to a page is one of four levels, from least to most:
 
 A page's access comes from where it is and from what is shared:
 
-- A **private page** gives its owner full access and nobody else anything.
+- A **private page** gives its owner full access and nobody else anything;
+  someone with full access can lower the owner's own row on it or below it.
 - A **teamspace page** gives its teamspace's owners, its members and the rest
   of the workspace the levels the teamspace sets.
 - A **share** gives one person, group or the whole workspace a level on one

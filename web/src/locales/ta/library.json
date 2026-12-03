@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "சேர்ந்த டீம்ஸ்பேஸ்கள் இல்லை",
   "noTeamspacesToJoin": "சேர்வதற்கு டீம்ஸ்பேஸ்கள் இல்லை",
   "moreTeamspaceSettings": "{{name}} இல் சேரவும், உறுப்பினர்களைப் பார்க்கவும் அல்லது நகலெடுக்கவும்",
+  "moreClosedTeamspaceSettings": "சேரக் கேள், உறுப்பினர்களைப் பார் அல்லது {{name}}-ஐ நகலெடு",
   "editView": "காட்சியைத் திருத்து",
   "hideSidebarSection": "பக்கப்பட்டியில் பகுதியை மறை",
   "showSidebarSection": "பக்கப்பட்டியில் பகுதியைக் காட்டு",

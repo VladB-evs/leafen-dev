@@ -117,10 +117,13 @@ func saveOrganizationDLPPolicy(
 		if err := leafen.BumpOrganizationPolicy(txApp, organization.OrganizationID, now); err != nil {
 			return err
 		}
-		if err := leafen.RecordOrganizationAudit(
-			txApp, organization.OrganizationID, currentAuthorization.PrincipalID,
-			"organization.dlp.updated", "dlp_policy", organization.OrganizationID+":"+strconv.Itoa(revision),
-		); err != nil {
+		// What it changed, before and after, the terms by their number only.
+		if err := leafen.RecordOrganizationAuditEvent(txApp, leafen.OrganizationAuditEvent{
+			OrganizationID: organization.OrganizationID, ActorID: currentAuthorization.PrincipalID,
+			Action: "organization.dlp.updated", TargetType: "dlp_policy",
+			TargetID: organization.OrganizationID + ":" + strconv.Itoa(revision),
+			Metadata: map[string]any{"changes": leafen.DLPPolicyAuditChanges(current, normalized)},
+		}); err != nil {
 			return err
 		}
 		response = leafen.DLPPolicyResponse{
@@ -184,12 +187,29 @@ func (scanner dlpContentScanner) Enforce(values ...any) error {
 		if err := json.Unmarshal(encoded, &decoded); err != nil {
 			return leafen.ErrDLPPolicyBlocked
 		}
-		blocked, err := dlpValueContainsSensitiveTerm(decoded, scanner.terms, &visited)
-		if err != nil || blocked {
-			return leafen.ErrDLPPolicyBlocked
+		matched, blocked, err := dlpValueContainsSensitiveTerm(decoded, scanner.terms, &visited)
+		if err != nil {
+			return err
+		}
+		if blocked {
+			// The refusal names the line that holds the term, never the term.
+			return &leafen.DLPContentRefusal{Line: leafen.DLPRefusedLine(matched, func(line string) bool {
+				return dlpTextHoldsTerm(line, scanner.terms)
+			})}
 		}
 	}
 	return nil
+}
+
+// dlpTextHoldsTerm says whether text holds one of the folded terms.
+func dlpTextHoldsTerm(text string, terms []string) bool {
+	folded := leafen.DLPFold().String(norm.NFKC.String(text))
+	for _, term := range terms {
+		if strings.Contains(folded, term) {
+			return true
+		}
+	}
+	return false
 }
 
 func (scanner dlpContentScanner) RequireCurrentPolicy(app core.App, organizationID string) error {
@@ -206,31 +226,30 @@ func (scanner dlpContentScanner) RequireCurrentPolicy(app core.App, organization
 	return nil
 }
 
-func dlpValueContainsSensitiveTerm(value any, terms []string, visited *int) (bool, error) {
+// dlpValueContainsSensitiveTerm says whether the value holds a sensitive
+// term, with the text that holds it.
+func dlpValueContainsSensitiveTerm(value any, terms []string, visited *int) (string, bool, error) {
 	*visited++
 	// Past what a change the server takes can hold — a thousand operations,
 	// a whole 100 x 300 table's cells among them (2026-11-10: ten thousand
 	// refused such a paste with no sensitive term in it) — it can't be
 	// checked, so it is blocked.
 	if *visited > leafen.DLPMaxScannedValues {
-		return false, leafen.ErrDLPPolicyBlocked
+		return "", false, &leafen.DLPContentRefusal{Unchecked: true}
 	}
 	switch typed := value.(type) {
 	case string:
 		if utf8.RuneCountInString(typed) > leafen.DLPMaxScannedStringRunes {
-			return false, leafen.ErrDLPPolicyBlocked
+			return "", false, &leafen.DLPContentRefusal{Unchecked: true}
 		}
-		text := leafen.DLPFold().String(norm.NFKC.String(typed))
-		for _, term := range terms {
-			if strings.Contains(text, term) {
-				return true, nil
-			}
+		if dlpTextHoldsTerm(typed, terms) {
+			return typed, true, nil
 		}
 	case []any:
 		for _, item := range typed {
-			blocked, err := dlpValueContainsSensitiveTerm(item, terms, visited)
+			matched, blocked, err := dlpValueContainsSensitiveTerm(item, terms, visited)
 			if err != nil || blocked {
-				return blocked, err
+				return matched, blocked, err
 			}
 		}
 	case map[string]any:
@@ -238,13 +257,13 @@ func dlpValueContainsSensitiveTerm(value any, terms []string, visited *int) (boo
 			if _, ignored := dlpIgnoredContentKeys[key]; ignored {
 				continue
 			}
-			blocked, err := dlpValueContainsSensitiveTerm(item, terms, visited)
+			matched, blocked, err := dlpValueContainsSensitiveTerm(item, terms, visited)
 			if err != nil || blocked {
-				return blocked, err
+				return matched, blocked, err
 			}
 		}
 	}
-	return false, nil
+	return "", false, nil
 }
 
 func dlpOutbound(app core.App, organizationID, action string) error {
@@ -266,7 +285,7 @@ func dlpOutbound(app core.App, organizationID, action string) error {
 		return leafen.ErrDLPPolicyBlocked
 	}
 	if denied {
-		return leafen.ErrDLPPolicyBlocked
+		return &leafen.DLPOutboundRefusal{Action: action}
 	}
 	return nil
 }

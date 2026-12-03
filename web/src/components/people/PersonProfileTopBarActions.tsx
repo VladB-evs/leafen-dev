@@ -19,6 +19,7 @@ import { useProductToast } from "@/lib/productToast";
 import { usePageLinkCopyNotice } from "@/lib/usePageLinkCopyNotice";
 import { usePageReach } from "@/lib/usePageOnlyReader";
 import type { Session } from "@/types";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * A profile's bar is its person's page's, as Notion's person page is a
@@ -69,9 +70,9 @@ export function PersonProfileTopBarActions({ session, rowPageId, title, restrict
       await setDatabaseRowPageFavorite(session, rowPageId, { favorite: next, expectedAuthorityRevision: snapshot.row.authorityRevision });
       setSnapshot(await readDatabaseRowPage(session, rowPageId, { limit: 1 }));
       setFavorite(null);
-    } catch {
+    } catch (error) {
       setFavorite(null);
-      notify(t("topBar:toast.couldntUpdateFavorites"), "error");
+      notify(heldRefusalReason(error) || t("topBar:toast.couldntUpdateFavorites"), "error");
     }
   }
 
@@ -80,7 +81,7 @@ export function PersonProfileTopBarActions({ session, rowPageId, title, restrict
       <TopBarEditedTime updatedAt={snapshot.row.updatedAt} data-person-profile-edited-time />
       {restricted ? null : <><span style={{ position: "relative", display: "inline-flex" }}>
         <button ref={shareRef} type="button" className={`${styles.action} ${styles.shareAction}`} data-person-profile-share
-          aria-haspopup="dialog" aria-label={t("topBar:sharePage", { pageTitle: title })} {...shareTip(reach)}
+          aria-haspopup="dialog" aria-label={t("topBar:share")} {...shareTip(reach)}
           data-private={reach === "private" ? "true" : undefined} aria-expanded={shareOpen}
           onClick={() => { setMenuOpen(false); setShareOpen((open) => !open); }}>
           <TopBarShareFace reach={reach} phone={phone} />
@@ -96,13 +97,13 @@ export function PersonProfileTopBarActions({ session, rowPageId, title, restrict
         <LinkIcon size="regular" aria-hidden="true" />
       </button></>}
       <button type="button" className={styles.iconAction} data-person-profile-favorite data-favorite={shown ? "true" : undefined}
-        aria-label={t(shown ? "topBar:removeFavorite" : "topBar:addFavorite", { pageTitle: title })}
+        aria-label={t(shown ? "topBar:removeFavoriteTip" : "topBar:addFavoriteTip")}
         title={t(shown ? "topBar:removeFavoriteTip" : "topBar:addFavoriteTip")} aria-pressed={shown}
         onClick={() => void changeFavorite(!shown)}>
         {shown ? <StarFilled size="regular" aria-hidden="true" /> : <Star size="regular" aria-hidden="true" />}
       </button>
       <button ref={menuRef} type="button" className={styles.iconAction} data-person-profile-menu
-        aria-label={t("topBar:moreActions", { pageTitle: title })} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
+        aria-label={t("topBar:pageActionsTip")} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
         aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setShareOpen(false); setMenuOpen((open) => !open); }}>
         <DotsHorizontal size="wide" aria-hidden="true" />
       </button>

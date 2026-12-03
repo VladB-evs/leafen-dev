@@ -28,7 +28,8 @@ import (
 // and the roles at its key's end,
 // "page-permission:<page>:<time>:<old role>:<new role>" (no old role when
 // the share was given, no new one when it went), its person's id after them
-// on the line of whoever changed it; no email tells it. A share
+// on the line of whoever changed it — for an address no account has proved,
+// its invitee's (page_share_invitee_notices.go); no email tells it. A share
 // given anyone is also an invitation in their inbox, "〈누가〉 다음에 초대됨
 // 〈page〉" with its email (page_share_invite_notifications.go): the second
 // account, a member of the test workspace, had one for each page shared
@@ -100,8 +101,10 @@ func updateSharedPermissionTelling(
 // their own updates, as Notion's names a guest given a share there (seen
 // 2026-11-16 and 2026-11-17 in pages' updates, the second account a guest of
 // the workspace: "june lee / 전체 허용" on the added band). A share with a
-// message has none (Notion's member share with one not seen).
-func tellShareGivenToMember(app core.App, workspaceID string, page *core.Record, actorID, userID, shareID string, now time.Time, message string) error {
+// message has none (Notion's member share with one not seen). actorTold: the
+// share is an address's an account has just proved, whose line of whoever
+// shared it was written when it was given (inviteAddressToPage).
+func tellShareGivenToMember(app core.App, workspaceID string, page *core.Record, actorID, userID, shareID string, now time.Time, message string, actorTold bool) error {
 	if strings.TrimSpace(message) != "" {
 		return nil
 	}
@@ -116,10 +119,13 @@ func tellShareGivenToMember(app core.App, workspaceID string, page *core.Record,
 		Bind(dbx.Params{"id": shareID}).Row(&role); err != nil {
 		return err
 	}
+	if member && actorTold {
+		return upsertPagePermissionLine(app, workspaceID, page, actorID, userID, "", shareID, "", role, now)
+	}
 	if member {
 		return upsertPagePermissionNotice(app, workspaceID, page, actorID, userID, shareID, "", role, now)
 	}
-	if actorID == "" || actorID == userID {
+	if actorTold || actorID == "" || actorID == userID {
 		return nil
 	}
 	return upsertPagePermissionLine(app, workspaceID, page, actorID, actorID, userID, shareID, "", role, now)
@@ -155,6 +161,10 @@ func notifyPageSharePermissionChange(
 		account, err := pageShareEmailAccount(app, share.PrincipalID)
 		if err != nil {
 			return err
+		}
+		// An address no account has proved: its invitee's line (page_share_invitee_notices.go).
+		if account == "" {
+			return tellInviteeShareChange(app, authorization, share, role, now)
 		}
 		userID = account
 	}

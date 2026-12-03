@@ -19,6 +19,7 @@ import { useSidebarLayout } from "@/components/shell/AppShell";
 import { PhoneMenuHeader } from "./PhoneMenuHeader";
 import phoneStyles from "./PhoneMenu.module.css";
 import { i18next } from "@/i18n";
+import { englishAlsoReadComing, useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import { shortcutCompactLabel } from "@/lib/keyboardShortcuts";
 import { placeRowTip, popoverBackdropStyle, type PopoverPlacement, type PopoverRect, rowTipStyle, samePopoverRect, usePopoverPlacement } from "@/lib/popoverPlacement";
 import {
@@ -184,6 +185,9 @@ export function SlashMenu({
   // still on their way (the server not yet saying it has apps, or their list).
   const { defs: appBlocks, reading } = useAppBlockDefs(appPlatform && !templateMode);
   const appRowsReading = !templateMode && (appPlatformKnown === null || reading);
+  // The English words a block is found by too, on a screen in another language,
+  // and whether they are still on their way (englishAlsoRead).
+  const englishWords = useEnglishAlsoRead(), englishComing = englishAlsoReadComing(englishWords);
   const menuId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   useMenuLineHandlesAway(ownerBlockId);
@@ -199,7 +203,7 @@ export function SlashMenu({
       if (error instanceof RangeError) return [];
       throw error;
     }
-  }, [appBlocks, appPlatform, bounds.search, lineCommands, phone, query, suggesting, syncedBlocks]);
+  }, [appBlocks, appPlatform, bounds.search, englishWords, lineCommands, phone, query, suggesting, syncedBlocks]);
   const trimmedQuery = query.trim();
   const sections = useMemo((): Array<{ label: string; items: MenuDef[] }> => {
     // Typed, the matches sit under "필터링된 결과", as Notion's (seen 2026-10-07),
@@ -278,7 +282,10 @@ export function SlashMenu({
   // As Notion's (seen 2026-10-01), a query that finds nothing leaves the menu
   // open and empty; the fourth letter typed after the last find closes it.
   // App rows still being read are not "nothing": it waits for them, then
-  // closes only if the query finds none (2026-11-17, an app's row typed fast).
+  // closes only if the query finds none (2026-11-17, an app's row typed fast);
+  // so with the English words still coming ("/image" typed at once on a page
+  // just opened in Korean, whose start had not settled: "/" opened it, the
+  // words came after "image", and it closed with the line left "/image").
   // Letters an input method still composes are not typed yet: they close
   // nothing, nor count as a find — a reading's first kana find rows by their
   // readings (あ, あっぷろーど) and its whole may find none — and what it
@@ -288,8 +295,8 @@ export function SlashMenu({
   useEffect(() => {
     if (composing) return;
     if (visibleItems.length > 0) foundAt.current = query.length;
-    else if (!appRowsReading && query.length - foundAt.current >= 4) onClose();
-  }, [appRowsReading, composing, onClose, query, visibleItems.length]);
+    else if (!appRowsReading && !englishComing && query.length - foundAt.current >= 4) onClose();
+  }, [appRowsReading, composing, englishComing, onClose, query, visibleItems.length]);
 
   // The chosen row's description follows that row, and goes while the row
   // is scrolled out of the menu.
@@ -386,6 +393,7 @@ export function SlashMenu({
     const menu = frame(
       <div id={emptyId} className={templateMode ? styles.slashEmpty : styles.srOnly} role="status">
         {appRowsReading ? t("common:appPeople.loading")
+          : trimmedQuery && englishComing ? null
           : trimmedQuery ? t("slashMenu:noBlocksFor", { query: trimmedQuery })
           : t("slashMenu:noBlocks")}
       </div>,

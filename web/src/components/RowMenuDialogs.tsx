@@ -60,7 +60,7 @@ export function RowMenuDialogs({
   const pagesById = pagesByIdOf(pages);
   // A row page's, and a page's under one, path the server names (Notion's).
   usePathsAboveShown([page], pagesById);
-  const pathLinks = pagePathLinks(page.parentId, pagesById);
+  const pathLinks = pagePathLinks(page.parentId, pagesById, session.user.id);
   return (
     <Suspense fallback={null}>
       {exportOpen ? <PageExportDialog policyFor={{ session, workspaceId: page.workspaceId, pageId: page.id }}

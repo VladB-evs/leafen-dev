@@ -36,9 +36,20 @@ export function formulaPropertyTypes(
     const config = (property.config ?? {}) as Record<string, unknown>;
     if (property.type === "rollup") {
       const calculation = String(config.rollupFunction || config.function || "show_original");
+      if (DATE_ROLLUP_FUNCTIONS.has(calculation)) return { type: "date" };
       // One showing its related values is a list (rollupShowsValues), a share or count of a status group a number.
-      return { type: DATE_ROLLUP_FUNCTIONS.has(calculation) ? "date"
-        : rollupShowsValues({ ...config, rollupFunction: calculation }) ? "array" : "number" };
+      if (!rollupShowsValues({ ...config, rollupFunction: calculation })) return { type: "number" };
+      // Its items are the rolled-up property's values as prop() reads them there, a list's items each
+      // (formulaRollupOriginals.ts): a rollup of numbers is a list of numbers, as Notion's editor reads it.
+      const relation = among.find((candidate) => candidate.id === config.rollupRelationPropertyId);
+      const source = String((relation?.config as Record<string, unknown> | undefined)?.relationDatabaseId ?? relation?.databaseId ?? "");
+      const targets = source && source === own ? properties : source ? related?.[source] : undefined;
+      const target = reading.has(property.id) ? undefined : targets?.find((candidate) => candidate.id === config.rollupTargetPropertyId);
+      reading.add(property.id);
+      const value = target && targets ? typeOf(target, targets) : undefined;
+      reading.delete(property.id);
+      const item = value?.type === "array" ? value.item : value;
+      return { type: "array", ...(item && item.type !== "unknown" ? { item } : {}) };
     }
     if (property.type === "relation") return formulaPropertyShape("relation", String(config.relationDatabaseId ?? property.databaseId ?? ""));
     if (property.type !== "formula") return formulaPropertyShape(property.type);

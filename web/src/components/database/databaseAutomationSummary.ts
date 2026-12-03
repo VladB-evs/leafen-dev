@@ -21,6 +21,7 @@ import {
 } from "./databaseAutomationPanelModel";
 import { triggerPropertyOptions, triggerSentence, triggerSentenceText } from "./automationTriggerConditions";
 import { automationDocumentActions, labelKey } from "@/components/automation/automationActionModel";
+import { languageIntlLocale } from "@/lib/i18n";
 
 /** What an automation's trigger and actions name in its own database. */
 export type DatabaseAutomationReferences = {
@@ -127,7 +128,7 @@ function literalText(target: DbProperty, value: unknown, summary: Summary): stri
     if (!Array.isArray(value) || !value.length) return null;
     const names = value.map((id) => optionName(target, id));
     return names.every((name): name is string => name !== null)
-      ? new Intl.ListFormat(i18next.language, { type: "conjunction" }).format(names) : null;
+      ? new Intl.ListFormat(languageIntlLocale(i18next.language), { type: "conjunction" }).format(names) : null;
   }
   if (typeof value === "number") return String(value);
   if (typeof value === "string") return target.type === "date" ? value.slice(0, 10) : value;
@@ -147,7 +148,7 @@ function peopleText(value: unknown, summary: Summary): string | null {
     }
   }
   if (!names.length || !names.every((name): name is string => name !== null)) return null;
-  return new Intl.ListFormat(i18next.language, { type: "conjunction" }).format(names);
+  return new Intl.ListFormat(languageIntlLocale(i18next.language), { type: "conjunction" }).format(names);
 }
 
 function valueText(target: DbProperty, value: AutomationValueExpression, summary: Summary) {

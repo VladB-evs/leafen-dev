@@ -6,13 +6,14 @@ import { PhoneSheetGroup, PhoneSheetRow, phoneSheetStyles as sheetStyles } from 
 import { DatabaseFilterValueInput } from "./DatabaseFilterValueInput";
 import { filterOperatorChange } from "./DatabaseFilterEditors";
 import { NumberTextInput } from "./NumberTextInput";
+import { useRelativeDateCount } from "./relativeDateCount";
 import { chosenFilterOptionList, PhoneChoiceSheet, PhoneFilterOptionsScreen, PhoneOptionPill, PhonePropertyScreen } from "./DatabasePhonePickers";
-import { PhoneDateFilterValue, PhoneFilterValueScreen, PhonePagesFilterValue, PhonePeopleFilterValue } from "./DatabasePhoneFilterValues";
+import { PhoneFilterChoiceMenu, PhoneFilterValueClear, PhoneFilterValueScreen, PhonePagesFilterValue, PhonePeopleFilterValue } from "./DatabasePhoneFilterValues";
+import { PhoneRuleDayScreen, PhoneRuleRangeScreen } from "./PhoneRuleDateScreens";
 import { PropertyIcon } from "./PropertyIcon";
 import { isRelativeFilterDay, RELATIVE_FILTER_DAYS } from "@/shared/database/queryRelativeDate.mjs";
-import { DateFilterCalendar, dateFilterShowsPart, isDateFilterProperty } from "./DateFilterEditor";
+import { dateFilterShowsPart, isDateFilterProperty } from "./DateFilterEditor";
 import { relativeFilterDayText } from "./DateFilterDayChoice";
-import { DateTextInput } from "./DateTextInput";
 import { dateRangeFilterText } from "./DateRangeFilterField";
 import { activeDateLocale } from "@/lib/i18n";
 import { dateKey, parseDate } from "./dateUtils";
@@ -53,9 +54,21 @@ function ruleDayText(key: string) {
   return parseDate(key)?.toLocaleDateString(activeDateLocale(), { year: "numeric", month: "long", day: "numeric" }) ?? key;
 }
 
-/** A rule's condition and value in 16px under its 17px property, as Notion's (seen 2026-10-24). */
+/**
+ * A rule's date part, condition and relative date parts in 16px between its 17px property and value, as Notion's
+ * (seen 2026-10-24; 2026-12-02 on a Galaxy A90 at 411, Chrome's page and Notion's app in pixels: "시작일", "값과 동일한
+ * 데이터", "이번" and "주" 16, "오늘", "날짜 선택", "옵션 선택" and "원하는 만큼 선택" 17 as the property).
+ */
 function ruleText(text: string) {
   return <span className={styles.ruleText}>{text}</span>;
+}
+
+/**
+ * A rule's value not yet picked ("날짜 선택", "범위 선택", "옵션 선택", "값 선택", "원하는 만큼 선택"), in Notion's
+ * fixed grey (rulePlaceholder in DatabasePhoneAdvancedFilter.module.css).
+ */
+function rulePlaceholder(text: string) {
+  return <span className={styles.rulePlaceholder}>{text}</span>;
 }
 
 /**
@@ -65,9 +78,10 @@ function ruleText(text: string) {
  * left out where the rule's property is fixed), a date's part, its condition
  * ("값을 포함하는 데이터 ›", picked in the "비교 연산자" half sheet), a
  * relative date's parts and its value (typed in the row with "편집", or "옵션
- * 선택 ›" on a screen of options), these in 16px under the property's 17px —
- * each with the picker it opens. A rule's day condition picked from "오늘
- * 기준" or "범위 내" starts "오늘", in both as Notion's phone (seen
+ * 선택 ›" on a screen of options) — each with the picker it opens. The
+ * part, condition and relative parts are 16px between the property's 17px and
+ * a picked value's (ruleText), a typed value 16px too. A rule's day condition
+ * picked from "오늘 기준" or "범위 내" starts "오늘", in both as Notion's phone (seen
  * 2026-11-11, dateFilterOperatorChange).
  */
 export function PhoneFilterRuleRows({ filter, properties, snapshot, showProperty = true, onChange }: {
@@ -111,31 +125,29 @@ export function PhoneFilterRuleRows({ filter, properties, snapshot, showProperty
       <PhoneSheetRow indent label={ruleText(filterOperatorLabel(operator, property))} onPress={() => setPicking("operator")}
         data={{ "data-filter-rule-operator": operator }} />
       {relative ? (
-        <>
+        // Its parts in a column of their own, 4px of the sheet's ground between them (Notion's phone, seen 2026-12-02).
+        <div className={styles.relativeParts} data-filter-rule-relative="">
           <PhoneSheetRow indent label={ruleText(labels.relativeDateDirections[relative.direction])} onPress={() => setPicking("direction")}
             data={{ "data-filter-rule-direction": relative.direction }} />
           {relative.direction !== "this" ? (
-            <PhoneRuleValue filter={{ ...filter, value: relative.count }} property={{ ...property, type: "number" } as DbProperty} operator="equals"
-              properties={properties} snapshot={snapshot} onOptions={() => undefined}
-              onChange={(count) => {
-                if (typeof count === "number" && Number.isSafeInteger(count) && count > 0) onChange({ operator, value: { ...relative, count } });
-              }} />
+            <PhoneRelativeCount count={relative.count} label={labels.relativeDateCountFor(property.name)}
+              onChange={(count) => onChange({ operator, value: { ...relative, count } })} />
           ) : null}
           <PhoneSheetRow indent label={ruleText(relativeDateUnitLabels(relative)[relative.unit])}
             onPress={() => setPicking("unit")} data={{ "data-filter-rule-unit": relative.unit }} />
-        </>
+        </div>
       ) : dayRule ? (
         <>
-          <PhoneSheetRow indent label={ruleText(relativeFilterDayText(filter.value) || dateFilterLabels().customDay)}
+          <PhoneSheetRow indent label={relativeFilterDayText(filter.value) || dateFilterLabels().customDay}
             onPress={() => setPicking("day")} data={{ "data-filter-rule-day": namedDay ? String(filter.value) : CUSTOM_DAY }} />
           {namedDay ? null : (
-            <PhoneSheetRow indent muted={!customDay} onPress={() => setPicking("date")} data={{ "data-filter-rule-value": "" }}
-              label={ruleText(customDay ? ruleDayText(customDay) : dateFilterLabels().pickDay)} />
+            <PhoneSheetRow indent onPress={() => setPicking("date")} data={{ "data-filter-rule-value": "" }}
+              label={customDay ? ruleDayText(customDay) : rulePlaceholder(dateFilterLabels().pickDay)} />
           )}
         </>
       ) : rangeText !== null ? (
-        <PhoneSheetRow indent muted={!rangeText} onPress={() => setPicking("range")} data={{ "data-filter-rule-value": "" }}
-          label={ruleText(rangeText || dateFilterLabels().pickRange)} />
+        <PhoneSheetRow indent onPress={() => setPicking("range")} data={{ "data-filter-rule-value": "" }}
+          label={rangeText || rulePlaceholder(dateFilterLabels().pickRange)} />
       ) : NO_VALUE_FILTERS.has(operator) ? null : (
         <PhoneRuleValue filter={filter} property={property} operator={operator} properties={properties} snapshot={snapshot}
           onChange={(value) => onChange({ operator, value })}
@@ -177,22 +189,25 @@ export function PhoneFilterRuleRows({ filter, properties, snapshot, showProperty
           choices={rollupMatchChoices()} onPick={(key) => onChange(rollupMatchPatch(key))} />
       ) : null}
       {picking === "part" ? (
-        <PhoneChoiceSheet title="" onClose={close} data={{ "data-filter-parts": "" }}
+        // Headed "날짜 옵션" whatever the property's name, where a quick filter's part list has no head (Notion's phone,
+        // seen 2026-12-02 on a Galaxy A90 at 411 for two date properties).
+        <PhoneChoiceSheet title={dateFilterLabels().partsTitle} onClose={close} data={{ "data-filter-parts": "" }}
           choices={(["start", "end"] as const).map((key) => ({ key, label: dateFilterLabels().parts[key] }))}
           onPick={(key) => onChange({ datePart: key === "end" ? "end" : undefined })} />
       ) : null}
       {picking === "direction" || picking === "unit" ? (() => {
-        // A fixed "이번 주" becomes the relative date it names once its parts change.
+        // A fixed "이번 주" becomes the relative date it names once its parts change. Its parts are picked from the
+        // list a quick filter's relative date boxes rise, under no head, the current one ticked (PhoneFilterChoiceMenu).
         const current = dateFilterRelativeValue(filter);
         const relativeOperator = "relative_to_today" as const;
         return picking === "direction" ? (
-          <PhoneChoiceSheet title="" onClose={close} data={{ "data-filter-directions": "" }}
-            choices={DIRECTIONS.map((key) => ({ key, label: labels.relativeDateDirections[key] }))}
+          <PhoneFilterChoiceMenu label={labels.relativeDateDirectionFor(property.name)} value={current.direction} onClose={close}
+            options={DIRECTIONS.map((key) => ({ value: key, label: labels.relativeDateDirections[key] }))}
             onPick={(direction) => onChange({ operator: relativeOperator, value: direction === "this" ? { direction, unit: current.unit }
               : { direction, count: current.direction === "this" ? 1 : current.count, unit: current.unit } })} />
         ) : (
-          <PhoneChoiceSheet title="" onClose={close} data={{ "data-filter-units": "" }}
-            choices={UNITS.map((key) => ({ key, label: relativeDateUnitLabels(current)[key] }))}
+          <PhoneFilterChoiceMenu label={labels.relativeDateUnitFor(property.name)} value={current.unit} onClose={close}
+            options={UNITS.map((key) => ({ value: key, label: relativeDateUnitLabels(current)[key] }))}
             onPick={(unit) => onChange({ operator: relativeOperator, value: { ...current, unit } })} />
         );
       })() : null}
@@ -206,29 +221,34 @@ export function PhoneFilterRuleRows({ filter, properties, snapshot, showProperty
           }} />
       ) : null}
       {picking === "date" ? (
-        <PhoneFilterValueScreen property={property} onClose={close}>
-          <PhoneSheetGroup>
-            <label className={sheetStyles.row}>
-              <DateTextInput className={styles.typedInput} value={customDay} placeholder={dateFilterLabels().dayPlaceholder}
-                ariaLabel={labels.filterValueFor(property.name)} onChange={(next) => onChange({ operator, value: next ?? undefined })} />
-            </label>
-          </PhoneSheetGroup>
-          <PhoneSheetGroup>
-            <DateFilterCalendar phone start={customDay || undefined} end={customDay || undefined}
-              onPick={(day) => onChange({ operator, value: day })} />
-          </PhoneSheetGroup>
-        </PhoneFilterValueScreen>
+        <PhoneRuleDayScreen property={property} day={customDay} onClose={close} onChange={(day) => onChange({ operator, value: day })} />
       ) : null}
       {picking === "range" ? (
-        <PhoneFilterValueScreen property={property} onClose={close}>
-          <PhoneDateFilterValue filter={{ ...filter, operator }} property={property} onChange={onChange} />
-        </PhoneFilterValueScreen>
+        <PhoneRuleRangeScreen filter={{ ...filter, operator }} property={property} onClose={close} onChange={onChange} />
       ) : null}
       {picking === "options" ? (
         <PhoneFilterOptionsScreen property={property} value={filter.value} onClose={close}
           onChange={(value) => onChange({ operator, value })} />
       ) : null}
     </>
+  );
+}
+
+/**
+ * A relative date's count, a number field in a white row 6px round, 16px in, its "ⓧ" at the end (Notion's phone, seen
+ * 2026-12-02 on a Galaxy A90 at 411, Chrome's page and Notion's app): a whole count over 0 is the rule's as it is
+ * typed. "ⓧ" empties the field and leaves the caret in it with the number keys up — looked at after the press, in
+ * Chrome and in the app; a field left empty shows the count the rule still keeps, as the desktop's count field.
+ */
+function PhoneRelativeCount({ count, label, onChange }: { count: number; label: string; onChange(count: number): void }) {
+  const field = useRef<HTMLInputElement>(null);
+  const typed = useRelativeDateCount(count, onChange);
+  return (
+    <div className={styles.relativeCount} data-filter-rule-value="" data-filter-rule-count="">
+      <input ref={field} type="number" min={1} step={1} className={styles.typedInput} aria-label={label} value={typed.draft}
+        onChange={(event) => typed.type(event.target.value)} onBlur={typed.leave} />
+      <PhoneFilterValueClear onClear={() => { typed.clear(); field.current?.focus(); }} />
+    </div>
   );
 }
 
@@ -256,28 +276,35 @@ function PhoneRuleValue({ filter, property, operator, properties, snapshot, onCh
   if (OPTION_TYPES.has(property.type)) {
     const chosen = chosenFilterOptionList(property, filter.value);
     return (
-      <PhoneSheetRow indent muted={!chosen.length} onPress={onOptions} data={{ "data-filter-rule-value": "" }}
+      <PhoneSheetRow indent onPress={onOptions} data={{ "data-filter-rule-value": "" }}
         label={chosen.length ? (
           <span className={styles.pills}>{chosen.map((option) => <PhoneOptionPill key={option.id ?? option.name} option={option} />)}</span>
-        ) : ruleText(labels.sheetPickOptions)} />
+        ) : rulePlaceholder(labels.sheetPickOptions)} />
+    );
+  }
+  if (property.type === "checkbox" && typeof filter.value === "boolean") {
+    // A picked state is its box, as a checkbox cell draws it, ticked or not (Notion's phone, seen 2026-12-02 on a
+    // Galaxy A90 at 411, Chrome's page and Notion's app: a 16px box where the row's words start).
+    return (
+      <PhoneSheetRow indent onPress={onOptions} data={{ "data-filter-rule-value": "", "data-filter-rule-checkbox": String(filter.value) }}
+        label={<span className={styles.checkboxValue} role="img" aria-label={filter.value ? labels.checked : labels.unchecked}
+          data-checked={filter.value ? "true" : undefined} />} />
     );
   }
   if (SCREEN_TYPES.has(property.type)) {
-    const chosen = property.type === "checkbox"
-      ? typeof filter.value === "boolean" ? filter.value ? labels.checked : labels.unchecked : ""
-      : filterValueText(filter.value, property, (id) => {
-        const page = snapshot.pagesById[id];
-        return page ? pageNames.title(page) : "";
-      });
+    const chosen = property.type === "checkbox" ? "" : filterValueText(filter.value, property, (id) => {
+      const page = snapshot.pagesById[id];
+      return page ? pageNames.title(page) : "";
+    });
     const pick = property.type === "checkbox" ? labels.sheetPickValue : property.type === "relation" ? labels.sheetPickPage
       : labels.sheetPickPeople;
-    return <PhoneSheetRow indent muted={!chosen} label={ruleText(chosen || pick)} onPress={onOptions} data={{ "data-filter-rule-value": "" }} />;
+    return <PhoneSheetRow indent label={chosen || rulePlaceholder(pick)} onPress={onOptions} data={{ "data-filter-rule-value": "" }} />;
   }
   const typed = TEXT_TYPES.has(property.type) || NUMBER_TYPES.has(property.type);
   const value = operator === "relative_to_today" && isDateFilterProperty(property) ? dateFilterRelativeValue(filter) : filter.value;
   const empty = value === undefined || value === null || value === "";
   return (
-    <div ref={rowRef} className={`${sheetStyles.row} ${styles.value}`} data-filter-rule-value="" data-typed={typed ? "true" : undefined}
+    <div ref={rowRef} className={`${sheetStyles.row} ${styles.value}`} data-indent="true" data-filter-rule-value="" data-typed={typed ? "true" : undefined}
       onFocus={(event) => { if (event.target instanceof HTMLInputElement) setEditing(true); }}
       onBlur={(event) => { if (event.target instanceof HTMLInputElement) setEditing(false); }}>
       <span className={sheetStyles.rowIcon} aria-hidden="true" />

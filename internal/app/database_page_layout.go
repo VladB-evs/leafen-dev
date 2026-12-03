@@ -131,7 +131,7 @@ type databasePageLayoutResponse struct {
 	Revision     int                 `json:"revision"`
 	Layout       *databasePageLayout `json:"layout"`
 	UpdatedBy    string              `json:"updatedBy,omitempty"`
-	UpdatedAt    int64               `json:"updatedAt,omitempty"`
+	UpdatedAt    int64               `json:"updatedAt,omitzero"`
 }
 
 type databasePageLayoutInput struct {

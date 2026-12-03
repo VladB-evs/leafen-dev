@@ -15,6 +15,7 @@ import styles from "./databaseSheet";
 import { inlineSign } from "@/lib/readingDirection";
 import { columnWidthAfterKey } from "./columnWidthKeys";
 import { tableColumnWidth } from "./tableViewModel";
+import { ownWords } from "@/lib/textDirection";
 
 type TablePropertyHeaderProps = {
   property: GraphProperty;
@@ -152,7 +153,7 @@ const KeptPropertyHeader = memo(function KeptPropertyHeader({
         <span className={styles.headGlyph} aria-hidden="true">
           <span className={styles.headGlyphIcon}><PropertyIcon property={property} size="regular" /></span>
         </span>
-        <span className={styles.headName}>{property.name}</span>
+        <span className={styles.headName} {...ownWords()}>{property.name}</span>
         <ButtonPropertyHeadMark property={property} />
         {property.access?.restricted ? <PropertyAccessLock /> : null}
         {description && <span className={styles.headInfo} aria-hidden="true" data-property-described><InfoIcon size="tiny" /></span>}

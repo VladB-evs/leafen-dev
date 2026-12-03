@@ -20,7 +20,7 @@ type leafenMCPCreatePagesInput struct {
 	AllowAsync    *bool                           `json:"allow_async,omitempty" jsonschema:"Leafen creates the pages within the call and answers with them, so true and false answer the same"`
 	CreationMode  string                          `json:"creation_mode,omitempty" jsonschema:"draft makes private pages at the workspace's top, as leaving the parent out does; not with a parent"`
 	LeaveDatabase bool                            `json:"leave_database,omitzero" jsonschema:"true to let a page's <unknown url=\"…\"/> line naming a database's item move that item into the new page, out of its database as a page of its own; without it such a call is refused and nothing is made"`
-	Position      *notionMCPInsertPosition        `json:"position,omitempty" jsonschema:"Where the pages go in a page parent's content, in the order given: start or end (the default) for its top or bottom; after_content or before_content with an anchor to put them after the block where the anchor ends or before the block where it starts, at that block's level. Only for a page_id parent"`
+	Position      *notionMCPInsertPosition        `json:"position,omitempty" jsonschema:"Where the pages go in a page parent's content, in the order given; at its end when left out. Only for a page_id parent"`
 }
 
 func registerMCPPageCreateTool(server *mcp.Server, app core.App, surface mcpToolSurface) {

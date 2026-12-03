@@ -6,6 +6,8 @@
   "addPageCover": "Додај насловну слику",
   "addPageComment": "Додај коментар",
   "addVerification": "Додај верификацију",
+  "changeCover": "Промени коверту",
+  "showPath": "Прикажи путању",
   "changeIcon": "Промени икону странице",
   "openAll": "Отвори све",
   "pageOptions": "Опције странице",
@@ -17,6 +19,7 @@
   "untitled": "Нова страница",
   "verify": {
     "title": "Верификуј страницу",
+    "again": "Потврдите поново",
     "indefinitely": "Неодређено",
     "forDays_one": "За {{count}} дан",
     "forDays_few": "За {{count}} дана",

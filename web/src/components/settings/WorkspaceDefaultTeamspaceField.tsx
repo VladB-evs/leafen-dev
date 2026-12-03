@@ -6,6 +6,7 @@ import { type DialogTeamspace } from "@/components/teamspace/teamspaceDialogMode
 import { teamspaceGlyph } from "@/components/teamspace/KeptIconGlyph";
 import styles from "./WorkspaceTeamspacesSection.module.css";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * "기본 팀스페이스" at the head of the settings teamspaces, as Notion's (seen
@@ -67,7 +68,7 @@ export function WorkspaceDefaultTeamspaceField({ teamspaces, defaultIds, busy, o
             {chosen.map((teamspace) => (
               <span key={teamspace.id} className={styles.defaultChip} data-default-teamspace-chip={teamspace.id}>
                 <span className={styles.defaultChipIcon} aria-hidden="true">{teamspaceGlyph(teamspace)}</span>
-                <span className={styles.defaultChipName}>{teamspace.name}</span>
+                <span className={styles.defaultChipName} {...ownWords()}>{teamspace.name}</span>
                 {chosen.length === 1 ? (
                   <HoverTip label={t("workspaceSettingsDialog:teamspacesDefaultKeepOne")} placement="top">
                     <button type="button" aria-label={t("workspaceSettingsDialog:teamspacesDefaultRemove", { name: teamspace.name })}
@@ -97,7 +98,7 @@ export function WorkspaceDefaultTeamspaceField({ teamspaces, defaultIds, busy, o
                   className={styles.defaultChoice} data-lit={index === shownLit ? "true" : undefined}
                   onMouseEnter={() => setLit(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => pick(teamspace)}>
                   <span className={styles.defaultChipIcon} aria-hidden="true">{teamspaceGlyph(teamspace)}</span>
-                  <span>{teamspace.name}</span>
+                  <span {...ownWords()}>{teamspace.name}</span>
                 </div>
               ))}
             </div>

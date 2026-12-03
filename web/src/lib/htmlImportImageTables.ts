@@ -1,6 +1,7 @@
 import { escapeImportMarkdown } from "./importMarkdownText";
 import type { Block } from "./importMarkdownBlocks";
 import { oneLine, paragraphText, type HtmlContext } from "./htmlImportText";
+import { longestLength } from "./longLists";
 
 /**
  * A table holding a picture anywhere — a cell, its head, a link, bold, a
@@ -32,7 +33,7 @@ export function imageTableBlocks(table: Element, indent: number, blocks: Block[]
   if (!rows.length) return;
   const named = rows.length > 1;
   const body = named ? rows.slice(1) : rows;
-  const columns = Math.max(...rows.map((cells) => cells.length));
+  const columns = longestLength(rows);
   const linkless = Array.from({ length: columns }, (_, column) => column).findIndex((column) => body.every((cells) => !cells[column]?.linked));
   const title = linkless < 0 ? columns : linkless;
   const width = Math.max(columns, title + 1);

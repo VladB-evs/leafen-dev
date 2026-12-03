@@ -56,6 +56,7 @@
     "searchPages": "Search pages"
   },
   "retention": "Pages are deleted automatically after 30 days in Trash",
+  "retentionHeld": "— but not pages an active legal hold protects, which stay until it’s released.",
   "phone": {
     "nothingToShow": "No results to show",
     "searchClear": "Clear search",

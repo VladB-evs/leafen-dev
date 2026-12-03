@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "참여한 팀스페이스 없음",
   "noTeamspacesToJoin": "참여할 팀스페이스 없음",
   "moreTeamspaceSettings": "{{name}} 참여·멤버 보기·복제",
+  "moreClosedTeamspaceSettings": "{{name}} 참여 요청·멤버 보기·복제",
   "editView": "보기 편집",
   "hideSidebarSection": "사이드바에서 섹션 숨기기",
   "showSidebarSection": "사이드바에 섹션 표시하기",

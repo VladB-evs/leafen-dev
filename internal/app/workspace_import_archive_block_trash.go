@@ -20,6 +20,9 @@ type workspaceImportStagedBlockTrash struct {
 	Snapshot      recoverableBlockTrashSnapshot `json:"snapshot"`
 	DeletedAt     int64                         `json:"deletedAt"`
 	ExpiresAt     int64                         `json:"expiresAt"`
+	// DatabaseTimes are when its databases were made and last changed, by
+	// their IDs (workspace_import_archive_database_times.go).
+	DatabaseTimes map[string]workspaceImportArchiveTimes `json:"databaseTimes,omitempty"`
 }
 
 func decodeWorkspaceImportArchiveBlockTrash(
@@ -114,6 +117,7 @@ func workspaceImportArchiveStagedTrash(
 	mapped := recoverableBlockTrashSnapshot{Format: value.Snapshot.Format, RootID: rootID}
 	mapped.Blocks = make([]recoverableBlockTrashBlock, 0, len(value.Snapshot.Blocks))
 	blockIDs := map[string]string{}
+	var databaseTimes map[string]workspaceImportArchiveTimes
 	// Views a database owns travel with the entry, including a mixed
 	// database's views of the sources it links.
 	ownedViewContainers := map[string]string{}
@@ -166,6 +170,11 @@ func workspaceImportArchiveStagedTrash(
 			ID: id, ParentID: mappedParent, AfterID: mappedAfter, Position: source.Position,
 			Type: source.Type, Content: content, Text: text,
 		})
+		if source.Type == graphBlockTypeInlineDatabase {
+			if databaseTimes, err = withWorkspaceImportArchiveDatabaseTimes(db, databaseTimes, source.ID, id); err != nil {
+				return nil, err
+			}
+		}
 	}
 	if err := workspaceImportArchiveTrashLinkedViews(db, value.Snapshot, &mapped, blockIDs); err != nil {
 		return nil, err
@@ -177,7 +186,7 @@ func workspaceImportArchiveStagedTrash(
 	return &workspaceImportStagedBlockTrash{
 		RootBlockID: rootID, ParentID: parentID, PredecessorID: predecessorID,
 		SuccessorID: successorID, Snapshot: mapped,
-		DeletedAt: value.DeletedAt, ExpiresAt: value.ExpiresAt,
+		DeletedAt: value.DeletedAt, ExpiresAt: value.ExpiresAt, DatabaseTimes: databaseTimes,
 	}, nil
 }
 

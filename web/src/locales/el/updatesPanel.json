@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> επεξεργάστηκε το <page>{{title}}</page>",
       "wikiExpired": "Έληξε η επαλήθευση του Wiki για <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> έστειλε μήνυμα",
+      "automationPaused": "<name>{{title}}</name> σταμάτησε μετά από σφάλμα",
       "agentReconnect": "Η δημόσια διεύθυνση του Leafen άλλαξε σε <page>{{title}}</page>: επανασυνδέστε τους πράκτορές σας",
       "quickAddressChanged": "Η προσωρινή δημόσια διεύθυνση του Leafen άλλαξε σε <page>{{title}}</page>: ό,τι άνοιξε ή στάλθηκε με την παλιά δεν φτάνει πλέον σε αυτό",
       "addressMoveSoon": "Η παλιά δημόσια διεύθυνση του Leafen θα σταματήσει σύντομα να προωθεί: μετακινήστε τις συνδέσεις που τη χρησιμοποιούν ακόμη στο <page>{{title}}</page>",

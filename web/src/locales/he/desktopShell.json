@@ -105,6 +105,7 @@
     "appMenu": "תפריט האפליקציה",
     "inbox": "תיבת דואר נכנס",
     "compose": "חדש",
+    "newPage": "דף חדש",
     "untitledGroup": "קבוצה ללא שם",
     "groupHead_one": "{{name}}, {{count}} כרטיסייה",
     "groupHead_two": "{{name}}, {{count}} כרטיסיות",

@@ -136,7 +136,10 @@ func notionMCPSearchUsers(raw []string, principalID string) ([]string, error) {
 	for _, value := range raw {
 		value = strings.TrimSpace(value)
 		userID := principalID
-		if value != "self" {
+		// Someone a move kept reads by the ID it kept them by, as notion-get-users gives it.
+		if kept := notionPersonReferenceID(value); validImportedPeopleSourceID(kept) {
+			userID = kept
+		} else if value != "self" {
 			internalID, err := resolveNotionCompatibleUserID(value)
 			if err != nil {
 				return nil, mcpInvalid("a user filter takes user IDs from notion-get-users, or self")

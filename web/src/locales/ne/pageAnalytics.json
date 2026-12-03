@@ -92,8 +92,10 @@
     "label_one": "दिनअनुसार भ्युहरू, जम्मा {{count}}",
     "label_other": "दिनअनुसार भ्युहरू, जम्मा {{count}}",
     "on": "{{date}} मा",
-    "total": "कुल हेराइ {{count}}",
-    "unique": "अद्वितीय हेराइ {{count}}"
+    "total_one": "कुल दृश्य {{count}}",
+    "total_other": "कुल दृश्य {{count}}",
+    "unique_one": "अद्वितीय दृश्य {{count}}",
+    "unique_other": "अद्वितीय दृश्य {{count}}"
   },
   "viewers": "हेर्नेहरू",
   "organizationShowsEveryone": "तपाईंको संस्थाले हेर्ने सबैलाई देखाउँछ।",

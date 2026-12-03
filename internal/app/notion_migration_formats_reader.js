@@ -2,12 +2,12 @@
 // say (notion_migration_formats_read.go). Run in a tab where the person is
 // signed in to Notion, it reads with Notion's own web API, read-only and only
 // these settings — no page text: each page's, row's and template's full
-// width, small text and font; each database's page layout (its properties'
-// order and visibility) and the title its block keeps apart from its
-// sources' names; each view's groups as set by hand (their order,
-// which are hidden, whether empty ones hide, a board's column colors, whether
-// they show their counts), its
-// wrap, the order people put its rows in, its own default template and its
+// width, small text and font; each picture's, video's and PDF's size and
+// alignment; each database's page layout (its properties' order and
+// visibility) and the title its block keeps apart from its sources' names;
+// each view's groups as set by hand (their order, which are hidden, whether
+// empty ones hide, a board's column colors, whether they show their counts),
+// its wrap, the order people put its rows in, its own default template and its
 // conditions on deleted properties; each form's title, description,
 // questions (a checkbox's label among them) and who may answer; and which
 // blocks have comments, with how many of their discussions are resolved —
@@ -69,7 +69,7 @@
   const value = (record) => record && record.value && (record.value.value || record.value);
   const style = (format) => [!!(format && format.page_full_width), !!(format && format.page_small_text), (format && format.page_font) || ""];
   const plain = (format) => !format || (!format.page_full_width && !format.page_small_text && !format.page_font);
-  const out = { format: 1, pages: {}, databases: {}, views: {}, unread: [], discussions: { bodies: [], blocks: [], resolved: {}, unknown: 0 } };
+  const out = { format: 1, pages: {}, databases: {}, views: {}, media: {}, unread: [], discussions: { bodies: [], blocks: [], resolved: {}, unknown: 0 } };
   const seen = new Set();
   const queue = [];
   const push = (kind, id, block, of) => {
@@ -340,6 +340,10 @@
       if (!found) return;
     }
   };
+  // A picture's, video's or PDF's size and alignment as Notion keeps them, none for one its API made
+  // (notion_migration_formats_media.go), found by the walk below that finds which blocks have comments.
+  const framed = { image: true, video: true, pdf: true }, sized = ({ type, format = {} }) => ({ type, width: format.block_width,
+    height: format.block_height, ratio: format.block_aspect_ratio, full: format.block_full_width || undefined, page: format.block_page_width || undefined, align: format.block_alignment });
   // Which blocks have comments, so the run asks only those (Notion's API
   // lists a block's comments by the block alone; settleResolved keeps those
   // with a discussion still open): a page's or row's body counts as read
@@ -352,6 +356,7 @@
         if (!block) { whole = false; continue; }
         if (block.alive === false) continue;
         if (Array.isArray(block.discussions) && block.discussions.length) out.discussions.blocks.push(id);
+        if (framed[block.type]) out.media[id] = sized(block);
         if (block.type !== "page" && block.type !== "collection_view_page" && block.type !== "collection_view") walk(block.content);
       }
     };

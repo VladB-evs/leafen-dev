@@ -57,6 +57,8 @@ export function popoverOrigin(side: string, edge: string | undefined, rtl: boole
 }
 
 function kindOf(root: HTMLElement, asked: PopoverAppear | undefined): PopoverAppear {
+  // A phone's picker card rises from the screen's foot by its own style (TouchPickerCard.module.css), however it opens.
+  if (root.matches('[data-phone="true"] [data-touch-card="true"]')) return "none";
   if (asked) return asked;
   if (root.getAttribute("role") === "tooltip") return "none";
   return isBesideList(root) ? "fade" : "grow";

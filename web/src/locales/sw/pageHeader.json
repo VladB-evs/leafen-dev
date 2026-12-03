@@ -6,6 +6,8 @@
   "addPageCover": "Ongeza jalada",
   "addPageComment": "Ongeza maoni",
   "addVerification": "Ongeza uthibitisho",
+  "changeCover": "Badilisha jalada",
+  "showPath": "Onyesha njia",
   "changeIcon": "Badilisha aikoni ya ukurasa",
   "openAll": "Fungua zote",
   "pageOptions": "Chaguo za ukurasa",
@@ -16,6 +18,7 @@
   "untitled": "Ukurasa mpya",
   "verify": {
     "title": "Thibitisha ukurasa",
+    "again": "Thibitisha tena",
     "indefinitely": "Bila kikomo",
     "forDays_one": "Kwa siku {{count}}",
     "forDays_other": "Kwa siku {{count}}",

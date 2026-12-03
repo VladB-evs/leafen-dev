@@ -19,8 +19,9 @@ import (
 // another is a condition, not a need, and marks nothing.
 
 // required marks the fields of a body's record its handler, or the
-// functions it hands the body to, refuses the request without.
-func (code source) required(body *ast.BlockStmt, variable string, fields []field, seen map[string]bool, depth int, validator bool) {
+// functions it hands the body to, refuses the request without; within is a
+// validator's, or a helper's of one, read however deep (validator_scope.go).
+func (code source) required(body *ast.BlockStmt, variable string, fields []field, seen map[string]bool, depth int, validator, within bool) {
 	mark := func(name string) {
 		for index := range fields {
 			if fields[index].named(name) && !fields[index].defaulted {
@@ -85,7 +86,9 @@ func (code source) required(body *ast.BlockStmt, variable string, fields []field
 				mark(name)
 			}
 		case *ast.AssignStmt:
-			mark(code.handedAloneNeeded(statement, variable))
+			if !answeredOnlyWithOthers(steps, statement, flags) {
+				mark(code.handedAloneNeeded(statement, variable))
+			}
 		case *ast.SwitchStmt:
 			// switch input.Kind { case …: default: return refusal }
 			mark(code.neededBySwitch(statement, variable, scalars))
@@ -108,6 +111,10 @@ func (code source) required(body *ast.BlockStmt, variable string, fields []field
 			}
 		}
 	}
+	// A fault it answers unless a check holds (required_fault_unless.go).
+	for _, name := range faultUnlessNeeds(body, variable) {
+		mark(name)
+	}
 	// A number checked against the server's in any refusing branch.
 	for _, name := range code.heldNeeds(admitted, reads, held, flags, func(name string) bool { return numericField(fields, name) }) {
 		mark(name)
@@ -121,7 +128,7 @@ func (code source) required(body *ast.BlockStmt, variable string, fields []field
 			for key := range from {
 				made = append(made, field{Name: key})
 			}
-			code.required(body, alias, made, map[string]bool{}, depth+1, false)
+			code.required(body, alias, made, map[string]bool{}, depth+1, false, within)
 			for _, entry := range made {
 				if entry.Required {
 					mark(from[entry.Name])
@@ -131,6 +138,10 @@ func (code source) required(body *ast.BlockStmt, variable string, fields []field
 	}
 	validators := refusedUnless(steps, flags) // required_refused_unless.go
 	refused := refusingBranches(steps, flags)
+	searched, ownCalls := map[string]bool{}, map[*ast.CallExpr]bool{}
+	for _, call := range stepCalls(body) {
+		ownCalls[call] = true
+	}
 	ast.Inspect(body, func(node ast.Node) bool {
 		switch node := node.(type) {
 		case *ast.FuncLit:
@@ -139,18 +150,24 @@ func (code source) required(body *ast.BlockStmt, variable string, fields []field
 		case *ast.BlockStmt:
 			return !refused[node]
 		case *ast.CallExpr:
-			if depth >= 2 {
-				return true
-			}
-			name := ""
-			switch fun := node.Fun.(type) {
-			case *ast.SelectorExpr:
-				name = fun.Sel.Name
-			case *ast.Ident:
-				name = fun.Name
-			}
+			name := calledName(node)
 			function := code.functions[name]
 			if function == nil || function.Body == nil || seen[name] {
+				return true
+			}
+			// Past handedOnDepth, a validator its steps reach is read, and
+			// what a validator's own steps hand the body to as the validator
+			// itself (validator_scope.go); a helper a branch of it calls holds
+			// for that branch alone.
+			if depth >= handedOnDepth && !within && ownCalls[node] {
+				code.searchValidators(node, variable, body, searched, func(found *ast.FuncDecl, name, parameter string) {
+					if !seen[name] {
+						seen[name] = true
+						code.required(found.Body, parameter, fields, seen, handedOnDepth, true, true)
+					}
+				})
+			}
+			if depth >= handedOnDepth && !(within && ownCalls[node]) {
 				return true
 			}
 			for index, argument := range node.Args {
@@ -174,7 +191,12 @@ func (code source) required(body *ast.BlockStmt, variable string, fields []field
 				if ident, isIdent := argument.(*ast.Ident); isIdent && ident.Name == variable {
 					if parameter := parameterName(function, index); parameter != "" {
 						seen[name] = true
-						code.required(function.Body, parameter, fields, seen, depth+1, strings.Contains(strings.ToLower(name), "valid") || validators[name])
+						checks := strings.Contains(strings.ToLower(name), "valid") || validators[name]
+						if within && ownCalls[node] {
+							code.required(function.Body, parameter, fields, seen, depth, checks, true)
+							continue
+						}
+						code.required(function.Body, parameter, fields, seen, depth+1, checks, checks)
 					}
 				}
 			}

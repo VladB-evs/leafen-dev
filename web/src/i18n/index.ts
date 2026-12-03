@@ -17,7 +17,7 @@ import i18next, { type BackendModule, type PostProcessorModule, type ReadCallbac
 import { initReactI18next } from "react-i18next";
 import { HIDDEN_LANGUAGES, LANGUAGE_OPTIONS } from "./languages";
 import { fetchAhead } from "@/lib/startSettled";
-import { englishAlsoRead } from "./englishAlsoRead";
+import { englishAllHere, loadEnglishAlsoRead } from "./englishAlsoRead";
 import { declareLocaleFontFaces } from "@/lib/localeFontFaces";
 import { carriedLanguage, carryLanguage, firstRunLanguage } from "@/lib/firstRunLanguage";
 import { loadPageAgainBeforeDrawn } from "@/lib/appFileAgain";
@@ -263,19 +263,10 @@ const COMPLETE_LANGUAGES = new Set(["en", "ko"]);
 
 // The English a screen in another complete language reads by name
 // (englishAlsoRead.ts) follows alone, over the network once the page's start
-// has settled (startSettled.ts) — not English's whole catalog, which a Korean
-// page fetched (775 KB of script) and kept (4 MB of its memory) with no line
-// to show from it (2026-11-14).
-let englishPart: Promise<void> | null = null;
+// has settled (startSettled.ts), or sooner for a search that reads it — not
+// English's whole catalog, which a Korean page fetched (775 KB of script) and
+// kept (4 MB of its memory) with no line to show from it (2026-11-14).
 let englishFallback: Promise<void> | null = null;
-
-function loadEnglishAlsoRead() {
-  englishPart ??= Promise.all(Object.entries(englishAlsoRead).map(async ([path, load]) => {
-    const namespace = /\/([^/]+)\.json$/u.exec(path)?.[1] ?? "";
-    i18next.addResourceBundle("en", namespace, await load(), true, true);
-  })).then(() => undefined, () => { englishPart = null; });
-  return englishPart;
-}
 
 async function startI18n(language: string): Promise<unknown> {
   // Both catalogs a screen needs are fetched in parallel and seeded into
@@ -324,7 +315,8 @@ async function startI18n(language: string): Promise<unknown> {
       // language's words or the key, as before i18next 27 made it false.
       returnEmptyString: true,
     });
-  if (!sourceCatalogs) fetchAhead(() => void loadEnglishAlsoRead());
+  if (sourceCatalogs) englishAllHere();
+  else fetchAhead(() => void loadEnglishAlsoRead());
   return started;
 }
 
@@ -333,6 +325,7 @@ function loadEnglishFallback() {
     for (const [namespace, strings] of Object.entries(catalogs)) {
       i18next.addResourceBundle("en", namespace, strings, true, true);
     }
+    englishAllHere();
   }, () => { englishFallback = null; });
   return englishFallback;
 }

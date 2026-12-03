@@ -18,6 +18,7 @@ import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { holdRowsGone, holdRowsShown, rowsDrawn, withRowsArchived, withRowsAsDrawn, writeRowPage } from "@/lib/rowsShownAtPress";
 import { keepPageBlockHaloUntilPress, showPageBlockHalo } from "@/lib/pageBlockHalo";
 import { archivesPages } from "@/lib/pageReaderChrome";
+import { type PageMoveRow, usePageMoveRow } from "@/lib/dimmedRowTips";
 import { sendRowValues } from "@/lib/rowValuesKept";
 import { rowTitleKept } from "@/lib/typedDraftSender";
 import { renameShowing, rowNameShown } from "@/lib/renameShownAtPress";
@@ -164,8 +165,8 @@ function FavoriteRowPage({ page, template, href, link, person, session, sharedFa
     try {
       const current = snapshot ?? await readDatabaseRowPage(session, page.id, { limit: 1 });
       await setDatabaseRowPageFavorite(session, page.id, { favorite: !favorite, expectedAuthorityRevision: current.row.authorityRevision });
-    } catch {
-      toast?.notify(t("rowMenu:toast.couldntUpdateFavorites"), "error");
+    } catch (error) {
+      toast?.notify(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateFavorites"), "error");
     }
   }
   // A rename keeps the mentions its box still holds, written with the title,
@@ -324,8 +325,9 @@ function FavoriteRowPage({ page, template, href, link, person, session, sharedFa
 
 type RowName = { title: string; titleSpans: readonly TextSpan[] };
 
-// A guest's database page moves in no list of theirs: its "옮기기" dimmed, as their other rows' (useGuestRowMenu).
-const GUEST_ROW_PAGE_ROWS: GuestSidebarRows = { duplicate: false, move: false, trash: false, wiki: false, restrictedFoot: false };
+const GUEST_ROW_PAGE_ROWS: GuestSidebarRows = { duplicate: false, trash: false, restrictedFoot: false };
+// A guest's database page moves in no list of theirs: its "옮기기" dimmed, with no tip.
+const GUEST_ROW_PAGE_MOVE: PageMoveRow = { moves: false };
 
 function sameRowName(left: RowName, right: RowName) {
   return sameTitle({ title: left.title, spans: left.titleSpans }, { title: right.title, spans: right.titleSpans });
@@ -341,6 +343,8 @@ function FavoriteRowPageMenu({ anchor, page, canEdit, snapshot, favorite, guest,
   const place = usePopoverPlacement(menuRef, (size, viewport) => placeAtPoint(anchor, size, viewport), [anchor], undefined,
     { kind: "menu", onEscape: onClose, onOutsidePress: onClose });
   const editorId = snapshot?.row.lastEditedBy || snapshot?.row.createdBy || null;
+  // Anyone else's "옮기기" is the one of every menu of a page (usePageMoveRow): a row page's moves with its full access, as its "⋯".
+  const move = usePageMoveRow(page, false, snapshot?.accessRole === "full_access");
   return createPortal(
     <>
       <button type="button" className={styles.backdrop} style={popoverBackdropStyle(place)} tabIndex={-1} aria-label={t("aria.closePageActions")} onClick={onClose} />
@@ -348,7 +352,7 @@ function FavoriteRowPageMenu({ anchor, page, canEdit, snapshot, favorite, guest,
         style={{ "--menu-x": `${anchor.x}px`, "--menu-y": `${anchor.y}px`, ...(place ? popoverPlacementStyle(place) : {}) } as CSSProperties}
         onClick={(event) => event.stopPropagation()}>
         <RowMenuSidebarActions busy={false} canEdit={canEdit} favorite={favorite} favoritesList lockedForMe={false} page={page} guest={guest}
-          guestRows={guest ? GUEST_ROW_PAGE_ROWS : undefined}
+          guestRows={guest ? GUEST_ROW_PAGE_ROWS : undefined} move={guest ? GUEST_ROW_PAGE_MOVE : move}
           edited={editorId ? { name: personName(editorId) || "", editorId, at: snapshot?.row.updatedAt } : undefined}
           archiveState={snapshot?.row.archivedAt ? "archived" : "active"} onArchive={onArchive}
           onCopyLink={onCopyLink} onDuplicate={() => {}} onFavorite={onFavorite} onMove={() => onMove(movePopoverAnchorOf(menuRef.current))}

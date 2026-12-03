@@ -190,8 +190,9 @@ var (
 	agentConnectAskQuestion = mcpWords{"리펜에 에이전트 “%s”를 연결할까요? (계정: %s)", "Connect the agent “%s” to Leafen? (account: %s)"}
 	// What an agent connection may do: everything its person may, in all
 	// their workspaces (connection_person_rights.go).
-	agentConnectAskDoes  = mcpWords{"내 이름으로, 내가 리펜에서 할 수 있는 모든 일을 내 모든 워크스페이스에서 할 수 있습니다.", "It works as you, and may do everything you can in Leafen, in all your workspaces."}
-	agentConnectAskLasts = mcpWords{"리펜의 %s에서 끊을 때까지 이어집니다.", "It stays connected until you disconnect it in Leafen’s %s."}
+	agentConnectAskDoes = mcpWords{"내 이름으로, 내가 리펜에서 할 수 있는 모든 일을 내 모든 워크스페이스에서 할 수 있습니다.", "It works as you, and may do everything you can in Leafen, in all your workspaces."}
+	// Its key's end, as the key's life sets it (mcp_token_lifetime.go), and where it is ended sooner.
+	agentConnectAskLasts = mcpWords{"%s까지, 또는 그 전에 리펜의 %s에서 끊을 때까지 이어집니다.", "It stays connected until %s, unless you disconnect it sooner in Leafen’s %s."}
 	// The settings list where a person sees and disconnects their agents.
 	agentConnectConnectedScreen = []string{"settings", "features", "agents", "agentsConnected"}
 )
@@ -209,18 +210,32 @@ func agentConnectAsk(app core.App, plan agentConnectPlan) personAsk {
 	if user, err := app.FindRecordById("users", plan.OwnerID); err == nil {
 		account = firstNonempty(strings.TrimSpace(user.GetString("name")), user.Email(), plan.OwnerID)
 	}
+	workspaceIDs := make([]string, 0, len(plan.Workspaces))
+	for _, workspace := range plan.Workspaces {
+		workspaceIDs = append(workspaceIDs, workspace.ID)
+	}
 	return personAsk{Question: fmt.Sprintf(agentConnectAskQuestion.in(language), plan.Name, appOneLine(account, 80)),
-		Effect: agentConnectEffect(app, plan.OwnerID, language), Language: language}
+		Effect: agentConnectEffect(app, plan.OwnerID, workspaceIDs, "", language), Language: language}
 }
 
 // agentConnectEffect is what allowing an agent's connection gives, in the
-// person's language: everything they may, in all their workspaces, until
-// they disconnect it on their own screen, named in its words. Every way an
-// agent asks to connect asks with it (2026-11-23: an agent's request from
-// another computer said "Leafen's %s", its screen left out).
-func agentConnectEffect(app core.App, ownerID, language string) string {
+// person's language: everything they may, in all their workspaces, until its
+// key ends — its life from now, within its organizations' days — or they
+// disconnect it on their own screen, named in its words. Every way an agent
+// asks to connect asks with it (2026-11-23: an agent's request from another
+// computer said "Leafen's %s", its screen left out); its end is the one the
+// connection's row then shows (2026-12-02: the ask said it lasted until
+// disconnected while the key ended in a year).
+func agentConnectEffect(app core.App, ownerID string, workspaceIDs []string, lifetime, language string) string {
 	disconnect := mcpScreen(mcpScreenLanguage(app, ownerID), agentConnectConnectedScreen...)
-	return agentConnectAskDoes.in(language) + " " + fmt.Sprintf(agentConnectAskLasts.in(language), disconnect)
+	now := time.Now()
+	ends, err := mcpTokenExpiry(app, workspaceIDs, now.UnixMilli(), lifetime)
+	// dropped read: the day only; unread, the default life's is said
+	if err != nil {
+		ends = personalAccessTokenLifetimes[mcpTokenDefaultLifetime](now).UnixMilli()
+	}
+	day := mcpKeyEndDate(time.UnixMilli(ends).In(accountLocation(app, ownerID)), language)
+	return agentConnectAskDoes.in(language) + " " + fmt.Sprintf(agentConnectAskLasts.in(language), day, disconnect)
 }
 
 // writeAgentConnectAsk tells the agent to ask its person the one question,

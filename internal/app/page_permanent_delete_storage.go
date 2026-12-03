@@ -55,6 +55,22 @@ func admitPagePermanentDelete(
 	subject pageAccessSubject,
 	pageID, requestID string,
 ) (pagePermanentDeleteAdmission, error) {
+	judgement, err := judgePageTreeHoldsBefore(app, subject, pageID, requestID)
+	if err != nil {
+		return pagePermanentDeleteAdmission{}, err
+	}
+	return admitJudgedPagePermanentDelete(app, subject, pageID, requestID, judgement)
+}
+
+// admitJudgedPagePermanentDelete is admitPagePermanentDelete with the legal
+// holds of the page's tree read before its transaction
+// (judgePageTreeHoldsBefore), for a caller that holds its own transaction.
+func admitJudgedPagePermanentDelete(
+	app core.App,
+	subject pageAccessSubject,
+	pageID, requestID string,
+	judgement pageTreeHoldJudgement,
+) (pagePermanentDeleteAdmission, error) {
 	actorID := subject.actorID()
 	requestHash := pagePermanentDeleteRequestHash(pageID)
 	result := pagePermanentDeleteAdmission{}
@@ -127,6 +143,13 @@ func admitPagePermanentDelete(
 				WorkspaceID: authorization.Workspace.WorkspaceID,
 				PageIDs:     []string{pageID}, CustodianUserIDs: []string{authorization.Page.GetString("owner")},
 			},
+		); err != nil {
+			return err
+		}
+		// And so does one on a page of the tree it takes, read before this
+		// write when it could be (page_permanent_delete_legal_holds.go).
+		if err := assertNoLegalHoldInPageTree(
+			txApp, judgement, authorization.Workspace.WorkspaceID, authorization.Workspace.Organization.OrganizationID, pageID,
 		); err != nil {
 			return err
 		}
@@ -249,27 +272,51 @@ func pendingPagePermanentDeleteForWorkspace(app core.App, workspaceID string) (b
 	return found == 1, err
 }
 
+// pagePermanentDeleteTurnReads is what a deletion's turn read before its
+// write transaction, and whether the step is the turn's first.
+type pagePermanentDeleteTurnReads struct {
+	judgements databasePageHoldJudgements
+	findings   pagePermanentDeleteFindings
+	first      bool
+}
+
 func advancePagePermanentDelete(
 	app core.App,
 	jobID string,
 ) (storedPagePermanentDeleteJob, error) {
-	err := app.RunInTransaction(func(txApp core.App) error {
+	// What the pages this turn judges keep under them, and the pages it
+	// finds, are read before it (page_permanent_delete_hold_judgements.go,
+	// page_permanent_delete_findings.go).
+	judgements, err := judgeDatabasePageHoldsBefore(app, jobID)
+	if err != nil {
+		return storedPagePermanentDeleteJob{}, err
+	}
+	findings, err := readPagePermanentDeleteFindingsBefore(app, jobID)
+	if err != nil {
+		return storedPagePermanentDeleteJob{}, err
+	}
+	err = app.RunInTransaction(func(txApp core.App) error {
 		for step := 0; step < maxPagePermanentDeleteItemsPerRequest; step++ {
 			job, err := loadPagePermanentDeleteJobByID(txApp, jobID)
 			if err != nil {
 				return err
 			}
-			if job.Status == pagePermanentDeleteStatusCompleted {
+			if job.Status == pagePermanentDeleteStatusCompleted ||
+				job.Phase == pagePermanentDeletePhaseAuthorizing && !judgements.mayJudge {
 				return nil
 			}
-			if err := advancePagePermanentDeleteStep(txApp, job); err != nil {
+			turn := pagePermanentDeleteTurnReads{judgements: judgements, findings: findings, first: step == 0}
+			if err := advancePagePermanentDeleteStep(txApp, job, turn); errors.Is(err, errPagePermanentDeleteTurnEnds) {
+				return nil
+			} else if err != nil {
 				return err
 			}
 		}
 		return nil
 	})
 	if err != nil {
-		return storedPagePermanentDeleteJob{}, err
+		// One a legal hold refused before any page went ends here.
+		return storedPagePermanentDeleteJob{}, endRefusedPagePermanentDelete(app, jobID, err)
 	}
 	return loadPagePermanentDeleteJobByID(app, jobID)
 }

@@ -114,9 +114,12 @@ export function TableAddProperty({ onAdd, omit, idSource, onMore, labeled = fals
     focusAfterAdd.current = window.setTimeout(giveFocusBack, 400);
   }
 
+  // The head cell takes no name of its own: "속성 추가" names its "+" alone,
+  // as Notion's head names nothing but its buttons (seen 2026-12-03 in two
+  // tabs). Named so too, the cell was a second "속성 추가" whose middle is
+  // its "⋯", so pressing it by that name opened "속성 표시 또는 숨기기".
   return (
-    <div ref={cellRef} className={styles.cell} role="columnheader" data-table-add-property data-open={open || undefined} data-labeled={labeled || undefined}
-      aria-label={t("addProperty")}>
+    <div ref={cellRef} className={styles.cell} role="columnheader" data-table-add-property data-open={open || undefined} data-labeled={labeled || undefined}>
       {open ? null : (
         <>
           {/* Their tips go above them, as Notion's (seen 2026-11-17 in two tabs). */}

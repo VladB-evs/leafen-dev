@@ -192,9 +192,12 @@ func notionDataSourceObject(
 	if err != nil {
 		return nil, err
 	}
-	createdBy, lastEditedBy, err := connectionAuthorIDs(
-		app, connectionAuthoredDatabase, databaseContainer.ID, notionBlockEditMark(databaseContainer.Updated),
-		databasePage.GetString("created_by"), databasePage.GetString("last_edited_by"),
+	createdBy, lastEditedBy, err := notionPageKeptAuthors(app, databasePage)
+	if err != nil {
+		return nil, err
+	}
+	createdBy, lastEditedBy, err = connectionAuthorIDs(
+		app, connectionAuthoredDatabase, databaseContainer.ID, notionBlockEditMark(databaseContainer.Updated), createdBy, lastEditedBy,
 	)
 	if err != nil {
 		return nil, err

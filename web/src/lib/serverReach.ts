@@ -25,6 +25,17 @@ export function isServerUnreachable(error: unknown): boolean {
       || error.code === ADDRESS_NOT_LEAFEN_CODE);
 }
 
+/**
+ * Whether a read failed only for the server not answering, which waiting
+ * mends: isServerUnreachable, but for an address that answers with something
+ * other than Leafen, which no wait brings back. A screen a visitor opens says
+ * then that it opens once the connection is back, and reads again by itself
+ * (retryWhenServerMayAnswer) — not that its link or address is wrong.
+ */
+export function serverAnswersLater(error: unknown): boolean {
+  return isServerUnreachable(error) && !(error instanceof LeafenApiError && error.code === ADDRESS_NOT_LEAFEN_CODE);
+}
+
 /** A read's failure as nothing read (null) when the server just couldn't be reached; any other failure goes on. */
 export function nothingWhileAway(error: unknown): null {
   if (isServerUnreachable(error)) return null;

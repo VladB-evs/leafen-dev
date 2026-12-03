@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Қате {{status}})",
     "back": "Артқа",
     "next": "Келесі",
+    "share": "Бөлісу",
     "place_one": "{{count}} ішінен {{position}}",
     "place_other": "{{count}} ішінен {{position}}"
   },

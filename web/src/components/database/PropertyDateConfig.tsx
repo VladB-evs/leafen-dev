@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ALL_DAY_REMINDER_MINUTES } from "@/lib/dateReminders";
 import type { DbProperty, PropertyConfig } from "@/lib/types";
 import { NotionSelect } from "./NotionSelect";
-import { DATE_FORMATS, TIME_FORMATS } from "./PropertyDateEditorOptions";
+import { DATE_FORMATS, TIME_FORMATS, shownTimeFormat } from "./PropertyDateEditorOptions";
 import { AlarmIcon, CalendarViewIcon, ClockIcon } from "../icons";
 
 /**
@@ -34,9 +34,10 @@ export function PropertyDateConfig({ prop, reminder = true, onConfig }: {
     {row("dateFormat", t("propertyCell:dateFormat.label"), config.dateFormat || "full",
       DATE_FORMATS.map((format) => ({ value: format, label: t(`propertyCell:dateFormat.${format}`) })),
       (value) => update({ dateFormat: value === "full" ? undefined : value }))}
-    {row("timeFormat", t("propertyCell:timeFormat.label"), config.timeFormat || "12",
+    {row("timeFormat", t("propertyCell:timeFormat.label"), shownTimeFormat(config.timeFormat),
       TIME_FORMATS.map((format) => ({ value: format, label: t(`propertyCell:timeFormat.${format}`) })),
-      (value) => update({ timeFormat: value === "12" ? undefined : value }))}
+      // "12시간" chosen is kept apart from none: in a language whose short time counts 24 hours it writes the 12-hour form.
+      (value) => update({ timeFormat: value }))}
     {reminder && row("defaultReminder", t("propertyCell:defaultReminder"), config.defaultReminder ?? "", [
       { value: "", label: t("propertyCell:reminderNone") },
       ...ALL_DAY_REMINDER_MINUTES.map((minutes) => ({ value: String(minutes), label: t(`blockItem:dateMention.reminder.allDay.${minutes}`) })),

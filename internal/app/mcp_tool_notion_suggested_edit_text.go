@@ -99,13 +99,16 @@ func readMCPSuggestedText(
 		return read, nil
 	}
 	site := mcpValueSitePages(app, authority, current)
-	// Its lines, a block's tag over lines one of them (mcpSuggestedTagLines).
-	cut := mcpSuggestedTagLines(mcpSuggestedBackslashBreaks(newText))
-	line, broken := cut[0], len(cut) > 1
 	at := place.Offset
 	if mode != "insert_before" {
 		at += place.Length
 	}
+	// Whole lines of blocks at the block's edge are blocks beside it
+	// (mcpSuggestedLinesAtEdge).
+	newText = mcpSuggestedLinesAtEdge(newText, mode, at, len(utf16.Encode([]rune(place.Text))))
+	// Its lines, a block's tag over lines one of them (mcpSuggestedTagLines).
+	cut := mcpSuggestedTagLines(mcpSuggestedBackslashBreaks(newText))
+	line, broken := cut[0], len(cut) > 1
 	tail := broken && at < len(utf16.Encode([]rune(place.Text)))
 	read := mcpSuggestedText{before: tail && at == 0}
 	// A break moves the words after it, which an open suggestion's words

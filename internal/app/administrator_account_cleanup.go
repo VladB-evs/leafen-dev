@@ -103,8 +103,8 @@ func startAdministratorAccountCleanup(event *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		if state.Revision != input.ExpectedRevision || state.Status == administratorAccountStatusDeleting || state.Status == administratorAccountStatusDeleted {
-			return errAdministratorAccountRevision
+		if refused := administratorAccountRevisionRefusal(state, input.ExpectedRevision); refused != nil {
+			return refused
 		}
 		if err := assertNoLegalHoldOnAccount(txApp, targetID); err != nil {
 			return err
@@ -215,9 +215,14 @@ func assignAdministratorAccountCleanupSuccessors(event *core.RequestEvent) error
 			return err
 		}
 		payload, err := decodeAdministratorAccountCleanupPayload(current)
-		if err != nil || current.Status != administratorAccountCleanupWaitingStatus ||
-			payload.Phase != administratorAccountCleanupPhaseAssignments || payload.Revision != input.ExpectedRevision {
-			return errAdministratorAccountRevision
+		if err != nil {
+			return errAdministratorCleanupRevision
+		}
+		if refused := administratorCleanupStateRefusal(current, payload, true); refused != nil {
+			return refused
+		}
+		if payload.Revision != input.ExpectedRevision {
+			return errAdministratorCleanupRevision
 		}
 		for _, assignment := range input.Assignments {
 			if err := validateAdministratorAccountCleanupSuccessor(txApp, payload.TargetUserID, assignment); err != nil {
@@ -271,8 +276,14 @@ func commitAdministratorAccountCleanup(event *core.RequestEvent) error {
 			return err
 		}
 		payload, err := decodeAdministratorAccountCleanupPayload(current)
-		if err != nil || current.Status != administratorAccountCleanupWaitingStatus || payload.Revision != input.ExpectedRevision {
-			return errAdministratorAccountRevision
+		if err != nil {
+			return errAdministratorCleanupRevision
+		}
+		if refused := administratorCleanupStateRefusal(current, payload, false); refused != nil {
+			return refused
+		}
+		if payload.Revision != input.ExpectedRevision {
+			return errAdministratorCleanupRevision
 		}
 		var unassigned int
 		if err := txApp.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_administrator_account_cleanup_assignments}}
@@ -340,13 +351,14 @@ func retryAdministratorAccountCleanup(event *core.RequestEvent) error {
 		}
 		payload, err := decodeAdministratorAccountCleanupPayload(current)
 		if err != nil || payload.Revision != input.ExpectedRevision {
-			return errAdministratorAccountRevision
+			return errAdministratorCleanupRevision
 		}
 		if current.Status == durableJobStatusQueued {
 			return nil
 		}
 		if current.Status != durableJobStatusFailed {
-			return errAdministratorAccountRevision
+			return refuse(errAdministratorCleanupRevision, "only a failed cleanup is retried; this one is %s",
+				administratorCleanupStatus(current))
 		}
 		nextStatus := durableJobStatusQueued
 		nextPayload := current.PayloadJSON
@@ -378,7 +390,7 @@ func retryAdministratorAccountCleanup(event *core.RequestEvent) error {
 		}
 		changed, err := result.RowsAffected()
 		if err != nil || changed != 1 {
-			return refusedUnlessStorage(errAdministratorAccountRevision, err)
+			return refusedUnlessStorage(errAdministratorCleanupRevision, err)
 		}
 		return nil
 	})
@@ -454,7 +466,7 @@ func updateAdministratorAccountCleanupPayload(app core.App, job storedJob, paylo
 	}
 	changed, err := result.RowsAffected()
 	if err != nil || changed != 1 {
-		return refusedUnlessStorage(errAdministratorAccountRevision, err)
+		return refusedUnlessStorage(errAdministratorCleanupRevision, err)
 	}
 	return nil
 }

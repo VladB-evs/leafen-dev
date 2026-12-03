@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (లోపం {{status}})",
     "back": "వెనుకకు",
     "next": "తదుపరి",
+    "share": "షేర్ చేయండి",
     "place_one": "{{count}}లో {{position}}",
     "place_other": "{{count}}లో {{position}}"
   },

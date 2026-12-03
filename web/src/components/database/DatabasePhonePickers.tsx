@@ -5,10 +5,12 @@ import { SearchClearButton } from "@/components/PageActionSearch";
 import type { DbProperty } from "@/lib/types";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetMenu, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
 import { PhoneSheetChoices } from "./PhoneSheetChoices";
+import { PhoneSheetTick } from "./TablePropertyPhoneSheet";
 import { PhoneSheetNoResults } from "../shell/PhoneSheetNoResults";
 import { chipStyle } from "./colors";
 import { PropertyIcon } from "./PropertyIcon";
 import { databaseViewLabels } from "./databaseViewLabels";
+import { RULE_PROPERTY_SEARCH_FROM } from "./databaseFilterPolicy";
 import { statusGroupColumns, statusGroupForOption, statusGroupLabelKey, statusOptionsByOption, statusOptionsInGroupOrder } from "./propertyStatusPolicy";
 import { statusFilterFolded } from "./statusRowOptions";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
@@ -20,7 +22,11 @@ type PickerProperty = Pick<DbProperty, "id" | "name" | "type" | "config">;
 /**
  * A phone's property pick on a screen of its own, as Notion's "속성" from a
  * sort's or a filter's property (seen 2026-10-21 at 375px): "취소" at the
- * head's right, the properties in flat rows of icon and name.
+ * head's right, the properties in flat rows of icon and name, the icon 24 in
+ * and the name at 60 (DatabasePhonePickers.module.css). From seven properties
+ * on, a search of its own over them, "속성을 검색하세요" 16 in, in a group a
+ * screen's gap above theirs (RULE_PROPERTY_SEARCH_FROM; Notion's, seen
+ * 2026-12-02 on a Galaxy A90 at 411 in Chrome's page and Notion's app).
  */
 export function PhonePropertyScreen({ properties, onPick, onClose }: {
   properties: readonly PickerProperty[];
@@ -28,15 +34,26 @@ export function PhonePropertyScreen({ properties, onPick, onClose }: {
   onClose(): void;
 }) {
   const labels = databaseViewLabels();
+  const [search, setSearch] = useState("");
+  const searches = properties.length >= RULE_PROPERTY_SEARCH_FROM;
+  const query = searches ? search.trim().toLocaleLowerCase() : "";
+  const shown = query ? properties.filter((property) => property.name.toLocaleLowerCase().includes(query)) : properties;
   return (
     <PhoneSheet size="screen" title={labels.sheetProperty} onClose={onClose} action={{ label: labels.sheetCancel, onPress: onClose }}
       data={{ "data-phone-property-screen": "" }}>
-      <PhoneSheetGroup>
-        {properties.map((property) => (
-          <PhoneSheetRow key={property.id} icon={<PropertyIcon property={property} size="regular" />} label={property.name} more={false}
-            onPress={() => onPick(property)} data={{ "data-picker-property": property.id }} />
-        ))}
-      </PhoneSheetGroup>
+      {searches ? (
+        <PhoneSheetGroup>
+          <PhoneSheetSearch value={search} placeholder={labels.searchProperties} aria-label={labels.searchProperties} onValueChange={setSearch} />
+        </PhoneSheetGroup>
+      ) : null}
+      {shown.length ? (
+        <PhoneSheetGroup className={styles.propertyScreen}>
+          {shown.map((property) => (
+            <PhoneSheetRow key={property.id} icon={<PropertyIcon property={property} size="regular" />} label={property.name} more={false}
+              onPress={() => onPick(property)} data={{ "data-picker-property": property.id }} />
+          ))}
+        </PhoneSheetGroup>
+      ) : <PhoneSheetNoResults>{labels.noSearchResults}</PhoneSheetNoResults>}
     </PhoneSheet>
   );
 }
@@ -66,25 +83,33 @@ export function PhonePropertyMenu({ label, properties, onPick, onClose }: {
 }
 
 /**
- * A short choice in a half sheet with "완료", as Notion's sort direction,
- * filter condition and "연산자" (seen 2026-10-21): no mark on the current
- * one; picking one closes it.
+ * A short choice in a half sheet, as Notion's sort direction, filter
+ * condition and "연산자" (seen 2026-10-21): "완료" at its head's right and no
+ * mark on the current one; or, where the list marks its current one
+ * (`value`), that one ticked and no "완료", as a colour setting's "적용
+ * 대상:" (seen 2026-12-02 on a Galaxy A90 at 411, Chrome's page twice).
+ * Picking one closes it.
  */
-export function PhoneChoiceSheet<Key extends string>({ title, choices, onPick, onClose, data }: {
+export function PhoneChoiceSheet<Key extends string>({ title, choices, value, onPick, onClose, data }: {
   title: ReactNode;
   choices: ReadonlyArray<{ key: Key; label: string; description?: string }>;
+  /** The current one, ticked; the sheet then has no "완료". */
+  value?: Key;
   onPick(key: Key): void;
   onClose(): void;
   data?: Record<`data-${string}`, string | undefined>;
 }) {
   const labels = databaseViewLabels();
+  const marked = value !== undefined;
   return (
     <PhoneSheet size="half" title={title} label={typeof title === "string" && title ? title : labels.filterCondition} onClose={onClose}
-      action={{ label: labels.sheetDone, onPress: onClose }} data={data}>
+      action={marked ? undefined : { label: labels.sheetDone, onPress: onClose }} data={data}>
       <PhoneSheetGroup>
         {choices.map((choice) => (
           <PhoneSheetRow key={choice.key} label={choice.label} description={choice.description} more={false}
-            onPress={() => { onPick(choice.key); onClose(); }} data={{ "data-phone-choice": choice.key }} />
+            value={marked && choice.key === value ? <PhoneSheetTick /> : undefined}
+            onPress={() => { onPick(choice.key); onClose(); }}
+            data={{ "data-phone-choice": choice.key, "data-chosen": marked && choice.key === value ? "true" : undefined }} />
         ))}
       </PhoneSheetGroup>
     </PhoneSheet>

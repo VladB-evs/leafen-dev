@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Rotunjirea se oprește la 12 zecimale, așa că {{precision}} nu funcționează.",
     "toNumberList": "O listă nu poate fi dată funcției toNumber(); folosiți first() sau at() pentru un singur element, ori map() pentru fiecare.",
     "durationUnit": "„{{unit}}” nu este o unitate de timp cunoscută de {{name}}().",
+    "workdayCalendar": "„{{calendar}}” nu este un calendar cunoscut de {{name}}(). Leafen are: {{calendars}}.",
     "numberFormat": "Format numeric nevalid „{{format}}”.",
     "unsafePattern": "Expresiile regulate nu pot repeta un grup care se repetă deja, ca (a+)+.",
     "libraryCall": "{{name}}() nu a putut rula."
@@ -183,8 +184,8 @@
     "now": "Data și ora din acest moment.",
     "today": "Data de astăzi, fără oră.",
     "parseDate": "Citește o dată scrisă în formatul ISO 8601, de exemplu 2022-01-01.",
-    "nextWorkday": "Data respectivă dacă este o zi lucrătoare; altfel, următoarea zi lucrătoare, fără a lua în calcul zilele de weekend sau sărbătorile legale (cele din Coreea sau cele indicate de codul unui calendar).",
-    "addWorkdays": "O dată deplasată cu un număr de zile lucrătoare, fără a lua în calcul weekendurile și sărbătorile legale (cele din Coreea sau cele indicate de codul unui calendar).",
+    "nextWorkday": "Data, dacă este o zi lucrătoare, altfel următoarea zi lucrătoare, sărind peste weekenduri și sărbătorile publice ale calendarului numit („KR”, cel al Coreei de Sud, singurul pe care Leafen îl are deocamdată). Fără un calendar, se folosește cel al spațiului de lucru: cel al Coreei de Sud când proprietarul său este în fusul orar al Seulului, altfel doar weekendurile.",
+    "addWorkdays": "O dată deplasată cu un număr de zile lucrătoare, sărind peste weekenduri și sărbătorile publice ale calendarului numit („KR”, cel al Coreei de Sud, singurul pe care Leafen îl are deocamdată). Fără un calendar, se folosește cel al spațiului de lucru: cel al Coreei de Sud când proprietarul său este în fusul orar al Seulului, altfel doar weekendurile.",
     "formatDate": "Scrie data ca text în formatul specificat și într-un alt fus orar, dacă este indicat. În format, „YYYY” este anul, „MM” luna, „DD” ziua, „HH” ora, iar „mm” minutul.",
     "dateAdd": "Data la care se adaugă num unități. unit poate fi unul dintre „years”, „quarters”, „months”, „weeks”, „days”, „hours” și „minutes”.",
     "dateSubtract": "Data din care se scad num unități. unit poate fi unul dintre „years”, „quarters”, „months”, „weeks”, „days”, „hours” și „minutes”.",

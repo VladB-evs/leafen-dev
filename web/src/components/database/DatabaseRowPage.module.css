@@ -141,15 +141,13 @@
 /* A value's text 10px into its cell and 6px short of its end, as Notion's (seen 2026-10-17, 2026-11-16 at
    1440 and 606: "memo1" stacked a letter a line at 606); not "속성 추가" or the hidden properties' toggle. */
 .rowPropertyValueInset { --row-value-inset: 10px; padding-inline: var(--row-value-inset) 6px; }
-/* A property with open threads: "댓글 N개" ends its line and its value is
-   marked as commented text is (Notion's, seen 2026-10-01). */
-.rowProperty[data-property-comments="true"] {
-  grid-template-columns: var(--row-property-name-width, 160px) minmax(0, 1fr) auto;
-}
-.rowPropertyValue[data-property-commented="true"] > * {
-  border-bottom: 2px solid rgba(255, 203, 0, 0.35);
-  background: rgba(255, 203, 0, 0.12);
-}
+/* A property with open threads or a new comment has its "💬 N" past its line's end (RowPropertyComments .chipPlace) — on a phone at its end — and
+   its value marked in these colors, a text's words darker while it is written; any other value not (Notion's, 2026-10-01, 2026-12-03). Which box
+   of each kind of value takes the mark is the database sheet's (DatabaseRowPeekBody.module.css), where the value's own parts are named. */
+.rowProperty[data-property-comments="true"] { position: relative; }
+:global([data-phone="true"]) .rowProperty[data-property-comments="true"] { grid-template-columns: var(--row-property-name-width, 160px) minmax(0, 1fr) auto; }
+.rowPropertyValue[data-property-commented] { --commented-line: rgba(255, 203, 0, 0.35); --commented-ground: rgba(255, 203, 0, 0.12); }
+.rowPropertyValue[data-property-commented="writing"] > [data-rich-cell-editor] { --commented-line: rgb(255, 203, 0); --commented-ground: rgba(255, 203, 0, 0.24); }
 
 .block {
   margin: 0;
@@ -273,8 +271,11 @@
   gap: 4px;
   padding: 0;
 }
-:global([data-phone="true"]) .rowPageCommentsHeading {
-  margin-top: 16px;
+/* A phone's discussion has no head: it starts 24 under the properties, its first line 57 under "속성 추가"'s
+   middle, as Notion's Android app (seen 2026-12-03 on the A90: "Add a property" to "댓글 추가", or to a
+   comment's author, 150 device pixels at 2.625). */
+:global([data-phone="true"]) .rowPageComments {
+  margin-top: 24px;
 }
 :global([data-phone="true"]) .rowPropertyGlyph > * { scale: 0.96; }
 :global([data-phone="true"]) .rowAddProperty > svg {

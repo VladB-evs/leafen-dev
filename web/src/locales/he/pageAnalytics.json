@@ -96,8 +96,12 @@
     "label_two": "צפיות לפי יום, {{count}} בסך הכול",
     "label_other": "צפיות לפי יום, {{count}} בסך הכול",
     "on": "ב-{{date}}",
-    "total": "סה\"כ צפיות {{count}}",
-    "unique": "צפיות ייחודיות {{count}}"
+    "total_one": "{{count}} צפייה סה\"כ",
+    "total_two": "{{count}} צפיות סה\"כ",
+    "total_other": "{{count}} צפיות סה\"כ",
+    "unique_one": "{{count}} צפייה ייחודית",
+    "unique_two": "{{count}} צפיות ייחודיות",
+    "unique_other": "{{count}} צפיות ייחודיות"
   },
   "viewers": "צופים",
   "organizationShowsEveryone": "הארגון שלכם מציג את כל מי שצפה",

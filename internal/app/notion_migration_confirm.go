@@ -196,33 +196,84 @@ func withNotionMigrationConfirm(app core.App, ownerID, workspaceID string, outpu
 	}
 	output.Confirm = confirm
 	if output.Next == "" && (output.Check == nil || output.Check.OK) {
-		// The road in Leafen's words opens the message (2026-11-23: named as
-		// confirm.first_words alone, three agents left it out).
-		output.Next = strings.Replace(notionMigrationConfirmNext, notionMigrationFirstWordsMark, "“"+confirm.FirstWords+"”", 1)
-		// The run's first line goes with the yes that starts it: an agent says
-		// the stage as it calls the run (notion_migration_stage_lines.go).
-		language, _ := serverTextLanguage(app, ownerID, nil) // dropped read: words only; unread, they take the default language
-		output.Next += " On their yes, as the run starts, its line to the person, in Leafen's words: “" +
-			notionMigrationStageLine(language, notionMigrationStageReading) + "”"
+		// The road opens the message (2026-11-23: named as confirm.first_words
+		// alone, three agents left it out), each of its points as it stands at
+		// the question (notionMigrationConfirmRoad).
+		language := personLanguageCode(app, ownerID, nil)
+		output.Next = strings.Replace(notionMigrationConfirmNext, notionMigrationFirstWordsMark, notionMigrationConfirmRoadOf(language), 1)
+		output.Next += notionMigrationRunLineNext(language, output.Estimate)
 	}
 	return output
 }
 
+// notionMigrationRunLineNext is the run's first line to the person, with the
+// time it takes and the address of their live view, left to do on their yes
+// ahead of the first call it makes — the settings reading's, where a browser
+// reads it first, else the run's: an agent speaks to the person as its turn
+// answers them, and goes on in its own thinking once a call's answer is in —
+// the run's answer leaving the line to do now, quoted, and their own word in
+// the one question that the line would come, isolated agents still composed
+// it in their thinking and followed the run to its report (2026-12-01, in
+// Korean and Japanese), while ahead of the call they said that the move
+// starts. From there Leafen tells them of each stage itself
+// (notion_migration_person_lines.go).
+func notionMigrationRunLineNext(language string, estimate *notionMigrationEstimate) string {
+	minutes := 0
+	if estimate != nil {
+		minutes = estimate.MaxMinutes
+	}
+	line := notionMigrationStageLineLeft(language, notionMigrationStageReading, minutes)
+	return " Left to do on their yes, ahead of its first call (leafen_notion_migration_formats where the settings reading comes first, else leafen_notion_migration_run), " +
+		"as the move starts: the run's first line to them, " +
+		notionMigrationLineQuoted(language, notionMigrationStageLinesLanguage(language), "", line) + " — " + notionMigrationStageLineHolds +
+		"; after it, Leafen tells them itself, in their inbox and by push, as each stage ends."
+}
+
 const notionMigrationConfirmNext = "Left to do: the one question to the person, in one message, opening with the road their move takes, which their yes agrees to, " +
-	"in Leafen's words (confirm.first_words): " + notionMigrationFirstWordsMark + " Then confirm's destination, people and scope, each with its recommendation; " +
+	notionMigrationFirstWordsMark + " Then confirm's destination, people and scope, each with its recommendation; " +
 	"each relation it gathers with the rows that fill both (confirm.gathered, its recommendation), " +
 	"each name its option values give to options Notion keeps apart, with the rows that change (confirm.merged_options, its recommendation), " +
-	"what the plan changes and what can't come (the agenda) — in their words; map, preserve, report, merge, into, memberId and the reason codes are the plan's — how long the whole move takes: estimate.say, Leafen's reckoning from the scan; " +
+	"what the plan changes and what can't come (the agenda) — in their words; map, preserve, report, merge, into, memberId and the reason codes are the plan's; " +
 	"when confirm.backups is there, that scheduled backups are off, with its recommendation to turn them on first; " +
-	"and where they will watch the move live once it runs, Leafen's import window: " + notionMigrationLinkMark + ". " +
+	"and that, as the run starts, a line from you tells them its time left and where they watch it live, Leafen's import window: " + notionMigrationLinkMark + ". " +
 	"With a browser to run it in, the same message says, before Notion opens for it, " + notionMigrationReadingAsk + ". " +
 	"Their answer goes into the plan (destinationPageId, people); on their yes, first the settings reading (leafen_notion_migration_formats), " +
-	"then leafen_notion_migration_run with its revision: " +
-	"the run goes to the end on its own — content, formats, templates and comments, then the check against Notion — and nothing waits on them."
+	"then leafen_notion_migration_run with its revision. " +
+	"The run goes to the end on its own — content, formats, templates and comments, then the check against Notion — and nothing waits on them."
 
-// notionMigrationFirstWordsMark stands for the first words in the one
-// question's next until it quotes them.
+// notionMigrationFirstWordsMark stands for the road in the one question's
+// next until it names its points (notionMigrationConfirmRoadOf).
 const notionMigrationFirstWordsMark = "the road in confirm.first_words."
+
+// notionMigrationConfirmRoadOf is the road the one question opens with, for a
+// person who reads Leafen in language: every point of the first words, each
+// as it stands at the question, as facts the question carries in their
+// words. The first words are said as a move starts — connect Notion, the time
+// comes once Leafen has read the structure, two times the person is needed —
+// so at the question no agent sent them as they were: each wrote them anew
+// and left points out, the last time it needs the person in all of them, that
+// nothing moves before the yes and the inbox in half (2026-12-01, isolated
+// agent runs in Korean and Japanese, told to open with them in Leafen's
+// words).
+func notionMigrationConfirmRoadOf(language string) string {
+	words := "in the person's language"
+	if !notionMigrationLineOwn(language, notionMigrationFirstWordsIn(language)) {
+		words = "in English: Leafen's import screen has none in the person's language"
+	}
+	return "carrying every point of confirm.first_words — the words a move starts with, " + words + " — as each stands at this question: " +
+		notionMigrationConfirmRoad
+}
+
+// notionMigrationConfirmRoad is each point of the first words as it stands at
+// the one question.
+const notionMigrationConfirmRoad = "the road from here — this one question; on their yes Leafen moves it all, content, formats, templates and comments, and checks it against Notion; " +
+	"then one report from you, all in this conversation; " +
+	"why the look comes as it does — some of it isn't in what Notion gives other programs (full width, page layouts, board columns, rows put in order by hand and the like): " +
+	"matched where you can see their Notion in a browser, else at Leafen's defaults this time, each listed in the report; " +
+	"that nothing moves before their yes, and reading Notion changed nothing there; " +
+	"how long the whole move takes: estimate.say, Leafen's reckoning from the scan; " +
+	"and that their answer is the last time the move needs them, the Notion connection, where there was one, the first: " +
+	"meanwhile they can do other things, and Leafen tells them in its inbox as each stage ends."
 
 // withNotionMigrationConfirmLink gives a plan answer's one question the
 // address where the person will watch the move live, in its confirm and its

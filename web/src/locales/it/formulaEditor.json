@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "L'arrotondamento si ferma a 12 cifre decimali, quindi {{precision}} non è valido.",
     "toNumberList": "Un elenco non può essere passato a toNumber(); usa first() o at() per un singolo elemento, oppure map() per ciascuno.",
     "durationUnit": "\"{{unit}}\" non è un'unità di tempo riconosciuta da {{name}}().",
+    "workdayCalendar": "\"{{calendar}}\" non è un calendario che {{name}}() conosce. Leafen ha: {{calendars}}.",
     "numberFormat": "Formato numerico non valido \"{{format}}\".",
     "unsafePattern": "Le espressioni regolari non possono ripetere un gruppo che si ripete già, come (a+)+.",
     "libraryCall": "Impossibile eseguire {{name}}()."
@@ -183,8 +184,8 @@
     "now": "La data e l'ora attuali.",
     "today": "La data di oggi, senza l'ora.",
     "parseDate": "Legge una data scritta in formato ISO 8601, ad esempio 2022-01-01.",
-    "nextWorkday": "La data se cade in un giorno lavorativo, altrimenti quella successiva: esclude i giorni del fine settimana e i giorni festivi (della Corea o di un calendario indicato tramite codice).",
-    "addWorkdays": "Una data spostata di un certo numero di giorni lavorativi, saltando i fine settimana e i giorni festivi (della Corea o di un calendario indicato tramite codice).",
+    "nextWorkday": "La data se è un giorno lavorativo, altrimenti la successiva, saltando i fine settimana e i giorni festivi del calendario indicato (\"KR\", quello della Corea del Sud, l'unico che Leafen ha finora). Senza calendario, quello dello spazio di lavoro: quello della Corea del Sud se il proprietario è nel fuso orario di Seul, altrimenti solo i fine settimana.",
+    "addWorkdays": "Una data spostata di un numero di giorni lavorativi, saltando i fine settimana e i giorni festivi del calendario indicato (\"KR\", quello della Corea del Sud, l'unico che Leafen ha finora). Senza calendario, quello dello spazio di lavoro: quello della Corea del Sud se il proprietario è nel fuso orario di Seul, altrimenti solo i fine settimana.",
     "formatDate": "Scrive la data come testo nel formato indicato e in un altro fuso orario, se ne viene indicato uno. Nel formato, “YYYY” è l'anno, “MM” il mese, “DD” il giorno, “HH” l'ora e “mm” il minuto.",
     "dateAdd": "La data a cui vengono aggiunte num unità. unit è uno tra “years”, “quarters”, “months”, “weeks”, “days”, “hours” e “minutes”.",
     "dateSubtract": "La data a cui vengono sottratte num unità. unit è uno tra “years”, “quarters”, “months”, “weeks”, “days”, “hours” e “minutes”.",

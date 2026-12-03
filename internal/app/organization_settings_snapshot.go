@@ -33,6 +33,7 @@ type storedOrganizationSettingsMember struct {
 	CreatedAt   string `db:"created_at"`
 	UpdatedAt   string `db:"updated_at"`
 	OwnsContent int    `db:"owns_content"`
+	TwoStep     int    `db:"two_step"`
 }
 
 func registerOrganizationSettingsRoutes(event *core.ServeEvent) {
@@ -76,7 +77,7 @@ func organizationSettingsSnapshot(event *core.RequestEvent) error {
 		if cursor.Revision == 0 && strings.TrimSpace(event.Request.URL.Query().Get("cursor")) == "" {
 			cursor.Revision = summary.Revision
 		} else if cursor.Revision != summary.Revision {
-			return errors.New(errorCodeOrganizationSettingsConflict)
+			return errOrganizationSettingsPagesMoved
 		}
 		response.Organization = summary
 		// Each admin role sees only the parts of the settings it covers.
@@ -174,7 +175,7 @@ func loadOrganizationSettingsMembers(
 		EXISTS(SELECT 1 FROM {{leafen_workspaces}} [[workspace]]
 			WHERE [[workspace]].[[organization]]=[[membership]].[[organization]]
 				AND [[workspace]].[[workspace_owner]]=[[membership]].[[user]]
-				AND [[workspace]].[[deletion_job_id]]='') AS [[owns_content]]
+				AND [[workspace]].[[deletion_job_id]]='' AND ` + workspaceOwnedAloneSQL("[[workspace]]") + `) AS [[owns_content]], ` + organizationMemberTwoStepSQL + `
 		FROM {{leafen_organization_memberships}} [[membership]]
 		JOIN {{users}} [[user]] ON [[user]].[[id]]=[[membership]].[[user]]
 		WHERE [[membership]].[[organization]]={:organizationId} AND [[membership]].[[id]]>{:afterId}
@@ -200,8 +201,8 @@ func loadOrganizationSettingsMembers(
 			ID: row.ID, UserID: row.UserID, DisplayName: row.DisplayName, Email: row.Email,
 			Avatar: row.Avatar, Role: row.Role, Status: row.Status,
 			AdminRoles:                  effectiveOrganizationAdminRoles(row.Role, adminRoles[row.UserID]),
-			RequiresContentReassignment: row.OwnsContent == 1,
-			CreatedAt:                   row.CreatedAt, UpdatedAt: row.UpdatedAt,
+			RequiresContentReassignment: row.OwnsContent == 1, TwoStep: row.TwoStep == 1,
+			CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt,
 		}
 		applyOrganizationSettingsMemberCapabilities(&member, authorization)
 		members = append(members, member)
@@ -222,7 +223,7 @@ func organizationSettingsError(event *core.RequestEvent, err error, stage string
 		errorCodeOrganizationSettingsStateInvalid, "Couldn't process the organization settings."
 	switch {
 	case isPermissionDenied(err):
-		status, code, message = http.StatusNotFound, errorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = organizationRefusal(err)
 	case errors.Is(err, errOrganizationSettingsInvalid):
 		status, code, message = http.StatusBadRequest, errorCodeOrganizationSettingsInvalid,
 			refusalMessage("Check the organization settings request.", refusalReason(err))
@@ -230,8 +231,13 @@ func organizationSettingsError(event *core.RequestEvent, err error, stage string
 		status, code, message = http.StatusBadRequest, errorCodeOrganizationSettingsCursorInvalid, "The organization settings query position is invalid."
 	case strings.Contains(err.Error(), errorCodeOrganizationSettingsRequestIDReused):
 		status, code, message = http.StatusConflict, errorCodeOrganizationSettingsRequestIDReused, "The same change ID can't be used for a different request."
+	case errors.Is(err, errOrganizationSettingsPagesMoved):
+		status, code, message = http.StatusConflict, errorCodeOrganizationSettingsConflict, pagesMovedMessage(
+			"The organization settings changed since their first page was read",
+			"GET /organizations/{organizationId}/settings-snapshot without cursor", "nextCursor")
 	case strings.Contains(err.Error(), errorCodeOrganizationSettingsConflict):
-		status, code, message = http.StatusConflict, errorCodeOrganizationSettingsConflict, "The organization settings changed. Refresh, then try again."
+		status, code, message = http.StatusConflict, errorCodeOrganizationSettingsConflict,
+			revisionMovedMessage("The organization settings changed since they were read", revisionReadOrganization)
 	case strings.Contains(err.Error(), errorCodeOrganizationSettingsGroupConflict):
 		status, code, message = http.StatusConflict, errorCodeOrganizationSettingsGroupConflict, "A group with the same name already exists."
 	case strings.Contains(err.Error(), errorCodeOrganizationSettingsVerificationFailed):

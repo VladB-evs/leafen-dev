@@ -153,13 +153,20 @@ func refuseCommentsDuringDeletion(app core.App, pageID, allowedDeletionJobID str
 	return nil
 }
 
+// validateCommentAnchor checks where a new comment stands — a block it is
+// sent with on its page, a thread it replies in on its page — and puts a
+// reply where its thread's first comment stands (comment_reply_place.go). A
+// reply's own block isn't asked after, as the screen sends none: a thread
+// whose block a line join took away, its words standing in the line above,
+// took the screen's replies, while the public API, sending the thread's
+// block with one, heard "The block isn't on this page." (2026-12-02).
 func validateCommentAnchor(
 	app core.App,
 	authorization commentAuthorization,
-	blockID, parentID string,
+	blockID *string, parentID string,
 ) error {
-	if blockID != "" {
-		if !validCommentIdentifier(blockID) {
+	if *blockID != "" && parentID == "" {
+		if !validCommentIdentifier(*blockID) {
 			return errCommentBlockScope
 		}
 		// A database page's blocks are its page's, under the row's ID.
@@ -168,7 +175,7 @@ func validateCommentAnchor(
 			SELECT COUNT(*) FROM {{leafen_blocks}}
 			WHERE [[id]]={:id} AND [[workspace_id]]={:workspaceId} AND [[page_id]]={:targetId}
 		`).Bind(dbx.Params{
-			"id": blockID, "workspaceId": authorization.Page.Workspace.WorkspaceID,
+			"id": *blockID, "workspaceId": authorization.Page.Workspace.WorkspaceID,
 			"targetId": authorization.Target.ID,
 		}).Row(&count)
 		if err != nil {
@@ -188,9 +195,10 @@ func validateCommentAnchor(
 		WorkspaceID string `db:"workspace_id"`
 		TargetKind  string `db:"target_kind"`
 		TargetID    string `db:"target_id"`
+		BlockID     string `db:"block_id"`
 	}
 	err := app.DB().NewQuery(`
-		SELECT [[workspace_id]],[[target_kind]],[[target_id]]
+		SELECT [[workspace_id]],[[target_kind]],[[target_id]],[[block_id]]
 		FROM {{leafen_comments}} WHERE [[id]]={:id}
 	`).Bind(dbx.Params{"id": parentID}).One(&parent)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -203,14 +211,50 @@ func validateCommentAnchor(
 		parent.TargetKind != authorization.Target.Kind || parent.TargetID != authorization.Target.ID {
 		return errCommentParentScope
 	}
+	*blockID = parent.BlockID
 	return nil
 }
 
-func authorizeCommentMutation(
+// Who may change what of a comment, as Notion's (seen 2026-12-02 in Chrome,
+// a Business workspace's owner, a member with full access who made the page,
+// a member who may edit and a guest, two tabs): its words and its files are
+// its writer's alone — no one else is offered its edit, and Notion's own
+// server refuses taking a file out of another's comment where its menu offers
+// that to the workspace's owner; resolving or reopening its discussion is its
+// writer's or one's who may edit the page; deleting it is its writer's or the
+// workspace owner's at any role that may comment there — a member with full
+// access, the page's maker too, can't delete another's. The comment's screens
+// offer the same (web/src/components/comments/commentPermissions.ts).
+
+// authorizeCommentChange answers an edit of a comment: its words and files
+// for its writer alone, its resolved state also for one who may edit the page.
+func authorizeCommentChange(
+	authorization commentAuthorization, actorID, authorID string, input commentUpdateInput,
+) error {
+	if len(input.Body) != 0 && actorID != authorID {
+		return permissionDenied()
+	}
+	if input.Resolved != nil {
+		return authorizeCommentResolve(authorization, actorID, authorID)
+	}
+	return nil
+}
+
+func authorizeCommentResolve(
 	authorization commentAuthorization,
 	actorID, authorID string,
 ) error {
 	if actorID == authorID || authorization.Page.AccessRole >= pageAccessRoleEdit {
+		return nil
+	}
+	return permissionDenied()
+}
+
+func authorizeCommentDeletion(
+	authorization commentAuthorization,
+	actorID, authorID string,
+) error {
+	if actorID == authorID || authorization.Page.Workspace.Role == workspaceRoleOwner {
 		return nil
 	}
 	return permissionDenied()

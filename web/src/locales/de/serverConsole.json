@@ -183,7 +183,6 @@
     "resourceWorkspace": "Workspace",
     "resourceOrganization": "Organisation",
     "chooseOwner": "Neue/-n Besitzer/-in auswählen",
-    "ownsOrganization": "bereits Organisations-Besitzer/-in",
     "moreResources": "Mehr eigene Ressourcen anzeigen",
     "transferAndDelete": "Übertragen und Konto löschen",
     "retryCleanup": "Erneut versuchen",
@@ -201,7 +200,8 @@
     "firstLinkExpired": "Der Link für {{email}} ist nach 7 Tagen abgelaufen. Setze das Passwort zurück, um einen neuen zu erstellen.",
     "confirmResetLinkDetail": "Die Person wird aus jedem Browser und jeder App abgemeldet, ihre KI-Verbindungen enden, und ihr Passwort funktioniert nicht mehr. Du erhältst einen Link, über den sie ein neues Passwort wählen kann.",
     "passwordResetLink": "Alle Anmeldungen und KI-Verbindungen von {{name}} wurden beendet; außerdem wurde ein Link zum Wählen eines neuen Passworts erstellt.",
-    "twoStepTurnedOff": "Die Zwei-Faktor-Authentisierung für {{name}} wurde deaktiviert. Wenn dieser Server E-Mails versendet, erhält die Person eine entsprechende E-Mail."
+    "twoStepTurnedOff": "Die Zwei-Faktor-Authentisierung für {{name}} wurde deaktiviert. Wenn dieser Server E-Mails versendet, erhält die Person eine entsprechende E-Mail.",
+    "deviceCodeRestricted": "Die Organisation dieser Person verlangt, dass sich ihre Mitglieder mit Passwort und Bestätigung in zwei Schritten anmelden, nicht mit einem Gerätecode. Sie melden sich mit E-Mail-Adresse, Passwort und 2-Schritt-Code an; ohne Passwort setze es zurück, um ihnen einen Link zum Festlegen zu schicken."
   },
   "backup": {
     "title": "Backup-Datei",
@@ -291,6 +291,7 @@
     "meta": "Die Version dieses Servers und die Prüfung auf neue Versionen.",
     "currentTitle": "Aktuelle Version",
     "securityBand": "Sicherheitsupdate {{version}} ist verfügbar. Aktualisiere diesen Server.",
+    "securityBandApp": "Sicherheitsupdate {{version}} ist verfügbar. Aktualisiere die Leafen-App auf dem Computer, auf dem dieser Server läuft.",
     "securityBandOpen": "Update ansehen",
     "checkOutwardOff": "Aus, solange die externen Verbindungen dieses Servers ausgeschaltet sind (Zugriff von außen); es werden nur die mit dem Release gebündelten Informationen verwendet."
   },
@@ -340,7 +341,7 @@
     "save": "Speichern",
     "saving": "Wird gespeichert …",
     "saved": "Backup-Zeitplan wurde gespeichert",
-    "runNow": "Jetzt sichern",
+    "runNow": "Jetzt am Backup-Ort sichern",
     "running": "Backup läuft …",
     "requested": "Backup wurde gestartet",
     "done": "Das Backup ist fertig",
@@ -520,7 +521,7 @@
   },
   "readLog": {
     "title": "Leseprotokoll",
-    "meta": "Der Server zeichnet jede Seite, jeden Eintrag und jede Datei auf, die er herausgibt – wer was, wann und wie gelesen hat –, für alle mit Vollzugriff und die Compliance-Admins der Organisation. Ist die Funktion aus, wird nichts mehr aufgezeichnet; was bereits aufgezeichnet wurde, bleibt erhalten.",
+    "meta": "Der Server zeichnet jede Seite, jeden Eintrag und jede Datei auf, die er herausgibt – wer was, wann und wie liest –, für Personen mit Vollzugriff und die Compliance-Administrator/-innen der Organisation, die es über ⋯ → Mehr → Leseprotokoll einer Seite öffnen. Ist die Option deaktiviert, wird nichts mehr aufgezeichnet; bereits Aufgezeichnetes bleibt erhalten.",
     "keep": "Lesen aufzeichnen"
   },
   "restore": {
@@ -661,6 +662,7 @@
       "permissionsTitle": "Was diese App tun darf",
       "noPermissions": "Sie greift nicht auf die Daten von Personen oder externe Adressen zu",
       "unreviewedWarning": "Ich vertraue der Quelle dieser App (kein App-Katalog hat sie geprüft).",
+      "acknowledgeFirst": "Um sie zu installieren, setze unten ein Häkchen bei „Ich vertraue dem Hersteller dieser App“.",
       "install": "Installieren",
       "update": "Aktualisieren",
       "permissionsAdded": "Was sie zusätzlich tun darf",
@@ -1266,6 +1268,7 @@
     "setByStart": "Die Starteinstellungen dieses Servers legen seine Adresse fest (LEAFEN_PUBLIC_URL). Um eine andere zu verwenden, entferne sie aus den Starteinstellungen und starte den Server erneut.",
     "off": "Aus",
     "offDescription": "Nur von diesem Computer oder Netzwerk aus erreichbar.",
+    "offThisComputer": "Nur auf diesem Computer erreichbar.",
     "offReached": "Leafen öffnet selbst keinen Weg nach außen, aber dieser Server wurde von außen unter {{origin}} geöffnet: Ein Proxy oder eine Portweiterleitung des Routers davor stellt ihn bereit.",
     "offRailway": "Railway-Adresse",
     "offRailwayDescription": "Railway hält diesen Server von außen offen. Leafen öffnet keinen eigenen Weg, daher gibt es nichts weiter einzurichten.",
@@ -1273,7 +1276,7 @@
     "quick": "Eine Weile ausprobieren, ohne Konto",
     "quickDescription": "Ein Cloudflare-Quick-Tunnel, der in Sekunden ohne Konto geöffnet ist. Seine Adresse ändert sich bei jedem Start.",
     "quickLimits": "Er nimmt bis zu 200 Anfragen gleichzeitig an, ohne Garantie.",
-    "token": "Weiter nutzen – dein eigener Cloudflare-Tunnel",
+    "token": "Eigener Cloudflare-Tunnel",
     "tokenDescription": "Gib das Token eines Tunnels ein, den du in Cloudflare erstellt hast, sowie die Adresse, die seine Route bereitstellt. Er verbindet sich automatisch wieder, wenn der Server startet.",
     "tokenField": "Tunnel-Token",
     "tokenPlaceholder": "Token von Cloudflare",
@@ -1483,15 +1486,16 @@
     "takeOverConfirm": "Übernehmen",
     "takeOverQuestion": "Soll dieser Server jetzt als Primärserver übernehmen?",
     "cancel": "Abbrechen",
-    "takeOverWarning": "Dieser Server übernimmt vom Replikat und startet als Primärserver neu. Wenn der alte Primärserver noch läuft, nimmt er keine Änderungen mehr an.",
+    "takeOverWarning": "Dieser Server übernimmt vom Replikat und startet als Primärserver neu, wobei seine eigenen Daten – einschließlich Konten und Administratoren – durch die des Primärservers ersetzt werden. Läuft der alte Primärserver noch, nimmt er keine Änderungen mehr an.",
     "leave": "Standby-Server beenden",
     "help": "Um das Paar mit nur einer kurzen Pause zu aktualisieren: Aktualisiere zuerst diesen Standby-Server, übernimm, aktualisiere dann den alten Primärserver und füge ihn als neuen Standby-Server hinzu.",
     "joinTitle": "Standby-Server werden",
     "joinLabel": "Verbindungscode des Primärservers",
     "join": "Zum Standby-Server werden",
-    "joinHelp": "Wenn dieser Server übernimmt, werden seine eigenen Daten durch die des Primärservers ersetzt.",
+    "joinHelp": "Sobald er sich anschließt, nimmt dieser Server keine eigenen Änderungen mehr an. Bei der Übernahme werden seine Daten – einschließlich Konten und Administratoren – durch die des Primärservers ersetzt: Melde dich dort mit einem Konto des Primärservers an.",
     "tookOver": "Um {{time}} von {{address}} übernommen",
     "tookOverPrimary": "Um {{time}} vom Primärserver übernommen",
+    "outsideReconnecting": "Die öffentliche Adresse wird wieder mit diesem Server verbunden … Das dauert in der Regel etwa zwei Minuten. Öffne diesen Server bis dahin unter seiner Adresse im Netzwerk.",
     "codeInvalid": "Dieser Verbindungscode kann nicht verwendet werden. Erstelle auf dem Primärserver einen neuen und füge ihn ein.",
     "notFresh": "Dieser Server repliziert seine eigenen Daten. Deaktiviere das zuerst.",
     "versionOlder": "Dieser Server ist älter als der Primärserver. Aktualisiere ihn zuerst.",
@@ -1523,6 +1527,9 @@
     "tailscaleFact": "Verbindungen laufen über Tailscale, werden aber auf diesem Server entschlüsselt.",
     "domain": "Eigene Domain verwenden",
     "domainBody": "Eine Adresse, die du bereits hast, ein eigener Cloudflare-Tunnel oder Portweiterleitung.",
+    "domainDescription": "Eine https-Adresse deiner eigenen Domain, die dein Reverse-Proxy, deine Portweiterleitung oder dein Cloudflare-Tunnel zu diesem Server führt. Leafen verwendet sie überall.",
+    "tunnelToken": "Läuft über deinen eigenen Cloudflare-Tunnel?",
+    "tunnelTokenBody": "Füge das Token ein, das Cloudflare für diesen Tunnel ausgegeben hat: Leafen startet den Tunnel auf diesem Computer und verbindet ihn bei jedem Serverstart erneut.",
     "domainRecommended": "Empfohlen für Firmen- und Heimserver",
     "directHint": "Für einen Firmenserver oder einen Server, der bereits einen Zugang von außen hat (Portweiterleitung oder eigene Domain), empfiehlt sich <way>Eigene Domain verwenden</way>.",
     "quick": "Eine Weile ausprobieren, ohne Konto",
@@ -1570,7 +1577,8 @@
       "unreachable": "Geprüft: Unter dieser Adresse antwortet noch nichts auf HTTPS. Prüfe den Proxy, die Portweiterleitung oder die Firewall.",
       "name": "Geprüft: Das Zertifikat, das an dieser Adresse antwortet, gilt für einen anderen Namen.",
       "expired": "Geprüft: Das Zertifikat, das an dieser Adresse antwortet, ist abgelaufen.",
-      "untrusted": "Geprüft: Dieser Computer vertraut dem Aussteller des Zertifikats nicht, und Geräte, die ihm nicht vertrauen, lehnen es ebenfalls ab."
+      "untrusted": "Geprüft: Dieser Computer vertraut dem Aussteller des Zertifikats nicht, und Geräte, die ihm nicht vertrauen, lehnen es ebenfalls ab.",
+      "elsewhere": "Geprüft: An dieser Adresse antwortet etwas anderes als dieses Leafen. Überprüfe, ob dein Proxy, deine Portweiterleitung oder dein Cloudflare-Tunnel hierher führt; Leafen prüft von selbst erneut."
     },
     "prompt": {
       "yes": "Ja",
@@ -1636,6 +1644,7 @@
     "skipCost": "Wenn du das überspringst, kommen Telefone und KI-Apps aus dem Internet nicht herein. Du kannst es später in den Einstellungen aktivieren.",
     "skipCostNetwork": "Wenn du das überspringst, kommen nur Geräte im selben Netzwerk herein – keine Telefone anderswo und keine KI-Apps im Internet. Du kannst es später in den Einstellungen aktivieren.",
     "domainChecking": "{{address}} wird überprüft …",
+    "tunnelStarting": "Dein Cloudflare-Tunnel für {{address}} wird verbunden …",
     "tailscaleChoice": "Adresse mit Tailscale erstellen",
     "otherWays": "Weitere Wege",
     "details": "Details"

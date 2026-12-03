@@ -2,11 +2,13 @@ import { blockInPlace, compareGraphOrder } from "@/contentGraph";
 import type { ContentGraph, GraphBlock, GraphOperation, GraphView } from "@/contentGraph";
 import type { DatabaseContainerSource } from "@/lib/databaseContainerPicker";
 import { newId } from "@/lib/ids";
-import { graphPositionBetween } from "@/lib/nativeBoardProductAdapter";
+import { graphPositionBetween } from "@/lib/graphPosition";
 import { beginLinkedViewMaking, linkedStarterViewConfig } from "@/lib/databaseStarterLinked";
 import { viewTakenAfter } from "@/lib/viewTakenAfter";
 import { isDashboardWidget } from "@/lib/dashboardLayout";
+import { configKeepingTitle, newViewTitleConfig } from "@/lib/databaseTitleSetting";
 import { dataSourceDisplayTitle } from "@/components/editor/databaseTitles";
+import { newViewDefaults } from "@/components/database/viewLayoutDefaults";
 
 // A database block lists the sources it owns first and the sources it links
 // from other databases after them. These helpers rewrite that membership the
@@ -111,8 +113,18 @@ export function databaseViewBlock(block: GraphBlock, views: readonly GraphView[]
   if (!own.length) return true;
   const ownView = (view: GraphView) => !view.containerId && own.includes(view.dataSourceId);
   if (views.some((view) => isDashboardWidget(view) && ownView(view))) return false;
-  const tabs = views.filter((view) => !isDashboardWidget(view) && (view.containerId === block.id || ownView(view)));
+  const tabs = databaseBlockTabs(block, views);
   return tabs.length > 0 && tabs.every((view) => view.type === "dashboard" || view.config.linkPending === true);
+}
+
+/**
+ * A database block's tabs in their order: the views of the sources it holds
+ * and those it owns of the sources it links, not its dashboards' widgets.
+ */
+export function databaseBlockTabs(block: GraphBlock, views: readonly GraphView[]) {
+  const { own } = databaseBlockMembers(block);
+  return views.filter((view) => !isDashboardWidget(view)
+    && (view.containerId === block.id || (!view.containerId && own.includes(view.dataSourceId)))).sort(compareGraphOrder);
 }
 
 /**
@@ -174,7 +186,8 @@ export function addDataSourceOperations(
   const { own, linked } = databaseBlockMembers(block);
   const view: GraphView = {
     id: viewId, dataSourceId, type: "table", name: viewName,
-    position: graphPositionBetween(lastDatabaseViewPosition(block, graph), undefined), config: { rowOrder: [] }, // unwrapped beside the others (layoutDefaults)
+    position: graphPositionBetween(lastDatabaseViewPosition(block, graph), undefined), // unwrapped beside the others (layoutDefaults)
+    config: newViewTitleConfig(graph ? databaseBlockTabs(block, graph.views) : [], { rowOrder: [] }),
   };
   return [
     { kind: "upsertDataSource", dataSource: { id: dataSourceId, title } },
@@ -205,12 +218,13 @@ export function linkDataSourceOperations(
   const view: GraphView = starter ? {
     id: starter.viewId, dataSourceId: candidate.dataSourceId, containerId: block.id, type: "table", name: starter.name,
     position: graphPositionBetween(lastDatabaseViewPosition(block, graph), undefined),
-    config: linkedStarterViewConfig(candidate),
+    config: newViewTitleConfig(databaseBlockTabs(block, graph.views), linkedStarterViewConfig(candidate)),
   } : {
     id: newId(), dataSourceId: candidate.dataSourceId, containerId: block.id,
     type: candidate.viewType, name: candidate.viewName,
     position: graphPositionBetween(lastDatabaseViewPosition(block, graph), undefined),
-    config: { ...candidate.viewConfig },
+    // Its source's view's settings, with this database's title setting (databaseTitleSetting.ts).
+    config: newViewTitleConfig(databaseBlockTabs(block, graph.views), { ...candidate.viewConfig }),
   };
   return [
     { kind: "upsertView", view },
@@ -229,19 +243,31 @@ export function linkDataSourceOperations(
  * Notion's start panel links it (seen 2026-10-30): the same block, so one
  * opened alone or in a side peek stays where it is (Notion's, seen
  * 2026-11-09), with a new view that then asks which of the source's views to
- * take. Its own empty sources and the views it owned go.
+ * take. Its own empty sources and the views it owned go. The layout it was
+ * made in stays, with the settings no property names: "/캘린더 보기" asks in
+ * "새 보기" as a calendar ("+ 새 캘린더 보기"), and a chart ("/세로 막대
+ * 차트", "/도넛 차트") stays that chart, named as it was, asking nothing —
+ * its settings open instead (DatabaseStartPanel) — as Notion's (seen
+ * 2026-12-02 in Chrome, a vertical bar chart and a calendar view linked to
+ * one source by "기존 데이터 소스 연결하기").
  */
 export function linkSourceInPlaceOperations(
   block: GraphBlock, graph: ContentGraph, candidate: DatabaseContainerSource,
 ): GraphOperation[] {
   const { own } = databaseBlockMembers(block);
+  const tabs = databaseBlockTabs(block, graph.views);
+  const made = tabs.find(({ id }) => id === block.content.viewId) ?? tabs[0];
+  // A form or a dashboard, which a linked view is not, links as a table.
+  const type = made && made.type !== "form" && made.type !== "dashboard" ? made.type : "table";
+  const kept = made && type !== "table" ? sourceFreeViewConfig(made) : {};
   // Unnamed as stored: "새 보기" only where it asks for its view (askingLinkedViewHere).
   const view: GraphView = {
-    id: newId(), dataSourceId: candidate.dataSourceId, containerId: block.id, type: "table", name: "",
-    position: graphPositionBetween(undefined, undefined), config: linkedStarterViewConfig(candidate),
+    id: newId(), dataSourceId: candidate.dataSourceId, containerId: block.id, type, name: type === "chart" ? made?.name ?? "" : "",
+    position: graphPositionBetween(undefined, undefined),
+    config: type === "chart" ? { ...newViewDefaults("chart", []), ...kept } : { ...kept, ...linkedStarterViewConfig(candidate, type) },
   };
   // Made here, it asks for its view here (beginLinkedViewMaking).
-  beginLinkedViewMaking(view.id);
+  if (type !== "chart") beginLinkedViewMaking(view.id);
   return [
     { kind: "upsertView", view },
     {
@@ -288,7 +314,7 @@ export function linkViewInPlaceOperations(
   // Made here, it asks for its view here (beginLinkedViewMaking).
   beginLinkedViewMaking(view.id);
   return [
-    { kind: "upsertView", view: { ...onCandidate(view, linkedStarterViewConfig(candidate, view.type)), name: "" } },
+    { kind: "upsertView", view: { ...onCandidate(view, configKeepingTitle(view, linkedStarterViewConfig(candidate, view.type))), name: "" } },
     ...waiting.map((other): GraphOperation => ({ kind: "upsertView", view: onCandidate(other, { ...sourceFreeViewConfig(other), linkPending: true }) })),
     { kind: "upsertBlock", block: blockInPlace(withDatabaseBlockMembers(block, keepsOwn ? own : [], members, view.id)) },
     ...(keepsOwn ? [] : own.map((id): GraphOperation => ({ kind: "deleteDataSource", dataSourceDeletion: { id } }))),

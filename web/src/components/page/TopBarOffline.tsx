@@ -14,13 +14,18 @@ import styles from "./TopBarChrome.module.css";
  * "확인하는 중…" in its place meanwhile, as that button did. A phone's bar
  * has none, as Notion's (seen 2026-11-14 in iPhone Safari 402): its drawer's
  * struck-out cloud says it (SidebarOfflineMark), and the notice at the foot.
+ * At an address that no longer reaches Leafen the tip says so, as the band
+ * at the top does.
  */
 export function TopBarOffline({ active }: { active: boolean }) {
   const { t } = useTranslation("syncStatusBadge");
   useOfflineMarkHost(active);
   const pill = useOfflinePill();
   if (!active || !pill) return null;
-  const tip = pill.readOnly ? t("offlinePill.tipReadOnly")
+  // At an address that no longer reaches Leafen it never syncs "once back online": the words are the
+  // notice's that point to the band at the top (SyncStatusBadge).
+  const tip = pill.addressGone ? t(pill.readOnly ? "addressGoneReadOnly" : "addressGone")
+    : pill.readOnly ? t("offlinePill.tipReadOnly")
     : pill.pending > 0 ? t("offlinePill.tipPending", { count: pill.pending })
     : t("offlinePill.tip");
   return (

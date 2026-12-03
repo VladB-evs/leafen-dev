@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (fel {{status}})",
     "back": "Tillbaka",
     "next": "Nästa",
+    "share": "Dela",
     "place_one": "{{position}} av {{count}}",
     "place_other": "{{position}} av {{count}}"
   },

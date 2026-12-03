@@ -149,6 +149,17 @@ func authorizeNotionDatabaseRowPageCurrentState(
 	if isPermissionDenied(err) && requirement != permissionWorkspaceRead {
 		page, err = authorizePageBody(app, identity.PrincipalID, container.PageID, permissionWorkspaceRead)
 	}
+	// A row shared on its own to someone the page holding its database is
+	// closed to — a guest's row — is reached by that share alone, as the
+	// screen reads and writes its values (databaseRowPageMutationAuthorization),
+	// the database's page carried for the work stored there (2026-12-02:
+	// a guest's agent read its row but was told no such page on writing it).
+	if isPermissionDenied(err) {
+		page, err = authorizeDatabaseRowPageGrant(app, identity.PrincipalID, authority, pageAccessRoleForWorkspaceRequirement(requirement))
+		if err == nil {
+			page.Page, err = findRecordRemembered(app, pagesCollection, container.PageID)
+		}
+	}
 	// A connection reaches a row through its database, or the row itself
 	// put in its pages from the row's "연결" menu.
 	if isPermissionDenied(err) || err == nil && (page.Page.GetBool("in_trash") && reach != notionRowAnyTrash ||

@@ -62,19 +62,24 @@ type replicaLease struct {
 	Beat    int64  `json:"beat"`
 	Version string `json:"version"`
 	Origin  string `json:"origin,omitempty"`
-	Echo    string `json:"echo,omitempty"`
+	// Reach is the primary's other addresses (replica_pair_reach.go).
+	Reach []string `json:"reach,omitempty"`
+	Echo  string   `json:"echo,omitempty"`
 	// Refused answers a joining mark made with a connection code made again since.
 	Refused string `json:"refused,omitempty"`
 }
 
 // replicaStandbyBeat is the standby's beat and how far it has followed.
 type replicaStandbyBeat struct {
-	Holder   string `json:"holder"`
-	Beat     int64  `json:"beat"`
-	Version  string `json:"version"`
-	Origin   string `json:"origin,omitempty"`
-	Followed uint64 `json:"followed"`
-	PairedAt int64  `json:"pairedAt"`
+	Holder  string `json:"holder"`
+	Beat    int64  `json:"beat"`
+	Version string `json:"version"`
+	Origin  string `json:"origin,omitempty"`
+	// Reach is the standby's other addresses, where its primary asks it when
+	// its public one is the primary's own (replica_pair_reach.go).
+	Reach    []string `json:"reach,omitempty"`
+	Followed uint64   `json:"followed"`
+	PairedAt int64    `json:"pairedAt"`
 }
 
 func readReplicaJSON(store scheduledBackupStore, name string, target any) (bool, error) {
@@ -153,13 +158,16 @@ type primaryLease struct {
 	// check (replica_pair_check.go): a primary that can't reach the place but
 	// hears its standby goes on; paused, it waits for its beat.
 	heard time.Time
+	// reached is the standby's address its last direct check was answered
+	// at, asked first next time (replica_pair_reach.go).
+	reached string
 }
 
 // beatIfDue raises the primary's beat when a standby is paired, and reads
 // the standby's; owned says the replica was just found still this server's,
 // without which no beat counts. It answers whether the primary should pause:
 // paired, and unable to raise its beat for too long.
-func (lease *primaryLease) beatIfDue(store scheduledBackupStore, holder, joinToken string, now time.Time, owned bool) bool {
+func (lease *primaryLease) beatIfDue(store scheduledBackupStore, holder, joinToken string, reach []string, now time.Time, owned bool) bool {
 	lease.mu.Lock()
 	due := owned && sinceBoth(lease.lastBeat, now) >= replicaBeatEvery
 	lease.mu.Unlock()
@@ -200,7 +208,7 @@ func (lease *primaryLease) beatIfDue(store scheduledBackupStore, holder, joinTok
 		lease.mu.Unlock()
 		if paired || echo != "" || refused != "" {
 			if err := writeReplicaJSON(store, replicaLeaseName, replicaLease{Holder: holder, Beat: beat,
-				Version: ReleaseVersion(), Origin: configuredPublicOrigin(), Echo: echo, Refused: refused}); err == nil {
+				Version: ReleaseVersion(), Origin: configuredPublicOrigin(), Reach: reach, Echo: echo, Refused: refused}); err == nil {
 				lease.mu.Lock()
 				lease.wroteOK = now
 				lease.mu.Unlock()

@@ -84,29 +84,34 @@ func addressReachesThisServer(app core.App, origin string, wait bool) (reaches b
 // askAddressHealth asks origin's health and compares its data's epoch with
 // this server's.
 func askAddressHealth(app core.App, origin string) addressReachAnswer {
-	answer := addressReachAnswer{at: time.Now(), known: true}
 	ctx, cancel := context.WithTimeout(context.Background(), addressReachTimeout)
 	defer cancel()
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, origin+"/api/leafen/v1/health", nil)
+	reaches, known := addressAnswersAs(ctx, origin, currentDataEpoch(app))
+	return addressReachAnswer{at: time.Now(), reaches: reaches, known: known}
+}
+
+// addressAnswersAs asks origin's health: whether the server answering there
+// is the one whose data's epoch is epoch, and whether anything answered.
+func addressAnswersAs(ctx context.Context, origin, epoch string) (reaches bool, known bool) {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(origin, "/")+"/api/leafen/v1/health", nil)
 	if err != nil {
-		return answer
+		return false, true
 	}
 	response, err := addressReachClient().Do(request)
 	if err != nil {
 		// No answer at all: the name is gone, or this server can't reach
 		// out to its own address from inside — not known either way.
-		answer.known = false
-		return answer
+		return false, false
 	}
 	defer response.Body.Close()
 	said := struct {
 		DataEpoch string `json:"dataEpoch"`
 	}{}
 	body, _ := io.ReadAll(io.LimitReader(response.Body, 64<<10))
-	if json.Unmarshal(body, &said) == nil && said.DataEpoch != "" {
-		answer.reaches = said.DataEpoch == currentDataEpoch(app)
+	if json.Unmarshal(body, &said) != nil || said.DataEpoch == "" {
+		return false, true
 	}
-	return answer
+	return said.DataEpoch == epoch, true
 }
 
 // startAddressUnreached is the start settings' address while it is the

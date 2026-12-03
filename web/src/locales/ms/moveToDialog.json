@@ -32,7 +32,7 @@
     "moveFailed": "Tidak dapat memindahkan halaman",
     "copied": "{{title}} diduplikasi ke {{workspace}}",
     "copyFailed": "Tidak dapat menduplikasi halaman",
-    "copyBlockedByOrganization": "Organisasi anda tidak membenarkan halaman diduplikasi ke ruang kerja lain",
+    "copyBlockedByOrganization": "Tetapan keselamatan ruang kerja ini menghalang halaman daripada dipindahkan atau diduplikasi ke ruang kerja lain",
     "movedCountTo_other": "{{count}} halaman dipindahkan ke {{place}}",
     "movedTo": "{{title}} dipindahkan ke {{place}}",
     "go": "Lawati",
@@ -40,6 +40,10 @@
   },
   "privateConfirm": "Jadikan halaman ini peribadi?",
   "privateConfirmDetail": "Tiada sesiapa selain anda boleh membuka halaman ini.",
+  "intoTeamspaceConfirm": "Pindahkan halaman ini ke {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Perkongsian halaman ini akan digantikan dengan akses ahli {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Pindahkan",
+  "intoTeamspaceFallback": "ruang pasukan ini",
   "tree": {
     "expand": "Kembangkan",
     "collapse": "Runtuhkan",
@@ -70,6 +74,7 @@
     "cutLinks_other": "{{count}} pautan awam atau pautan jemputan tamat.",
     "cutFavorites_other": "{{count}} kegemaran orang lain dibuang.",
     "across_other": "{{count}} sebutan dan pautan antara halaman ini dengan halaman yang kekal di sini hanya terbuka kepada orang yang boleh membuka kedua-dua ruang kerja.",
+    "acrossSynced_other": "{{count}} blok segerak yang asal dan salinannya berakhir di ruang kerja yang berbeza hanya memaparkan kandungannya kepada orang yang boleh membuka kedua-duanya.",
     "cutLinkedViews_other": "{{count}} pangkalan data terpaut yang memaparkan pangkalan data merentas kedua-dua ruang kerja kehilangan sumber datanya.",
     "sharedFiles_other": "{{count}} fail yang juga digunakan oleh halaman lain kekal dalam ruang kerja ini.",
     "confirmAction": "Pindahkan",
@@ -77,7 +82,8 @@
   },
   "workspace": {
     "label": "Ruang kerja: {{name}}",
-    "menuLabel": "Ruang kerja"
+    "menuLabel": "Ruang kerja",
+    "pagesStayIn": "Tetapan keselamatan ruang kerja ini menghalang halaman daripada dipindahkan atau diduplikasi ke ruang kerja lain."
   },
   "privateConfirmAction": "Pindahkan ke Peribadi"
 }

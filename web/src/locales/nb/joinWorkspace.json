@@ -3,6 +3,8 @@
   "invalidTitle": "Denne invitasjonslenken kan ikke åpnes",
   "invalidBody": "Lenken ble slått av eller erstattet av en ny. Be en eier av arbeidsområdet om en ny lenke.",
   "failed": "Kunne ikke sjekke invitasjonen. Prøv på nytt om et øyeblikk.",
+  "joinFailed": "Kunne ikke bli med. Prøv på nytt om et øyeblikk.",
+  "requestFailed": "Kunne ikke sende forespørselen. Prøv på nytt om et øyeblikk.",
   "title": "Bli med i {{name}}",
   "teamspaceTitle": "Bli med i {{name}}-teamområdet",
   "teamspaceBody": "Bli med for å se sidene i sidestolpen",

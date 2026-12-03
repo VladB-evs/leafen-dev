@@ -28,7 +28,7 @@ import type { PagePresentationChange } from "../page/pagePresentation";
 import { RowPageVerification, RowPageVerifiedMark, rowPageVerifyControl, useRowPageVerification } from "../page/PageVerification";
 import { TopBarSidebarToggle } from "../page/TopBarSidebarToggle";
 import type { Page as ProductPage, Session } from "@/types";
-import { DatabaseRowArchiveBanner } from "./DatabaseRowArchiveBanner";
+import { RowPageHeadBands } from "./RowPageHeadBands";
 import { RowPageBodyEditor } from "./RowPageBodyEditor";
 import { DatabaseRowTrashBanner, useRowTrashDeletion } from "./DatabaseRowTrashBanner";
 import { PageSiteBand, PageTopBands } from "../page/PageTopBands";
@@ -632,9 +632,8 @@ export function DatabaseRowPage({
         {/* A deleted template's trash banner leads its own, as Notion's (seen 2026-10-30). */}
         {banner ? <>{trashBanner}{banner}</> : null}
         <div className={`${styles.rowPeekScroll} nscroll`} data-page-scroll data-side-panel={sidePanelShown ? "true" : undefined}>
-          {banner ? null : trashBanner}
-          <DatabaseRowArchiveBanner archivedAt={snapshot.row.archivedAt} archivedBy={snapshot.row.archivedBy}
-            currentUserId={currentUserId} workspaceId={snapshot.workspaceId} onUnarchive={onUnarchive} />
+          <RowPageHeadBands session={session} workspaceId={snapshot.workspaceId} trashBanner={banner ? null : trashBanner}
+            archive={{ archivedAt: snapshot.row.archivedAt, archivedBy: snapshot.row.archivedBy, currentUserId, onUnarchive }} />
           <RowPageCover row={presentation} compact={mode !== "full"} onChange={onPresentationChange} />
           <div ref={findRootRef} className={styles.rowPeekDoc} data-has-cover={presentation.cover ? "true" : "false"}
             data-font={pageStyle.font} data-small-text={pageStyle.smallText}

@@ -32,7 +32,7 @@
     "moveFailed": "Kan pagina niet verplaatsen",
     "copied": "{{title}} gedupliceerd naar {{workspace}}",
     "copyFailed": "Kan de pagina niet dupliceren",
-    "copyBlockedByOrganization": "Je organisatie staat niet toe dat pagina's naar andere workspaces worden gedupliceerd",
+    "copyBlockedByOrganization": "De beveiligingsinstellingen van deze werkruimte verhinderen dat de pagina's naar andere werkruimten worden verplaatst of gedupliceerd.",
     "movedCountTo_one": "{{count}} pagina verplaatst naar {{place}}",
     "movedCountTo_other": "{{count}} pagina's verplaatst naar {{place}}",
     "movedTo": "{{title}} verplaatst naar {{place}}",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Deze pagina privé maken?",
   "privateConfirmDetail": "Alleen jij kunt deze pagina openen.",
+  "intoTeamspaceConfirm": "Deze pagina naar {{teamspace}} verplaatsen?",
+  "intoTeamspaceConfirmDetail": "De eigen deelinstellingen wijken voor de toegang van de leden van {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Verplaatsen",
+  "intoTeamspaceFallback": "deze teamspace",
   "tree": {
     "expand": "Uitvouwen",
     "collapse": "Samenvouwen",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "{{count}} favorieten van anderen worden verwijderd.",
     "across_one": "{{count}} vermelding of link tussen deze pagina en pagina's die hier blijven, is alleen te openen voor mensen die beide workspaces kunnen openen.",
     "across_other": "{{count}} vermeldingen en links tussen deze pagina en pagina's die hier blijven, zijn alleen te openen voor mensen die beide workspaces kunnen openen.",
+    "acrossSynced_one": "{{count}} gesynchroniseerd blok waarvan het origineel en de kopie in verschillende werkruimten terechtkomen, toont de inhoud alleen aan mensen die beide kunnen openen.",
+    "acrossSynced_other": "{{count}} gesynchroniseerde blokken waarvan het origineel en de kopie in verschillende werkruimten terechtkomen, tonen de inhoud alleen aan mensen die beide kunnen openen.",
     "cutLinkedViews_one": "{{count}} gekoppelde database die een database in de twee workspaces toont, verliest de gegevensbron.",
     "cutLinkedViews_other": "{{count}} gekoppelde databases die een database in de twee workspaces tonen, verliezen de gegevensbron.",
     "sharedFiles_one": "{{count}} bestand dat andere pagina's ook gebruiken, blijft in deze workspace.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Werkruimte: {{name}}",
-    "menuLabel": "Werkruimten"
+    "menuLabel": "Werkruimten",
+    "pagesStayIn": "De beveiligingsinstellingen van deze werkruimte verhinderen dat de pagina's naar andere werkruimten worden verplaatst of gedupliceerd."
   },
   "privateConfirmAction": "Verplaatsen naar Privé"
 }

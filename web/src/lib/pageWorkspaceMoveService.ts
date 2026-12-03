@@ -28,7 +28,11 @@ export type PageWorkspaceMoveCuts = {
 export type PageWorkspaceMovePlan = {
   pages: number; databases: number; rows: number; comments: number; files: number;
   cut: PageWorkspaceMoveCuts;
-  across: { mentionsOut: number; mentionsIn: number; linkedViewsOut: number; linkedViewsIn: number; sharedFiles: number };
+  across: {
+    mentionsOut: number; mentionsIn: number; linkedViewsOut: number; linkedViewsIn: number; sharedFiles: number;
+    /** Synced copies whose original ends up in the other workspace, either way (a server before them leaves them out). */
+    syncedCopiesOut?: number; syncedCopiesIn?: number;
+  };
 };
 
 export type PageWorkspaceMoveResponse = {

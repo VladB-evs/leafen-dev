@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { PUBLIC_CONTENT_CHANGED_EVENT } from "@/components/page/pageShareEvents";
 import { publicMutationService } from "./publicMutationService";
+import type { PublicMutationState } from "@/publicMutationWire.generated";
 import { LeafenApiError } from "@/apiTransport";
-import { isServerUnreachable } from "./serverReach";
-import { onServerAnswersAgain } from "./serverAnswers";
+import { answeredUnlessAway, isServerUnreachable } from "./serverReach";
+import { onServerAnswersAgain, serverAskSignal } from "./serverAnswers";
+import { usePageSharingRevision } from "./pageSharingEvents";
 import { keepRowPageReads, readKeptRowPage } from "./keptRowPage";
+import { afterNextPaint } from "./afterPress";
 import type { Session } from "@/types";
 
 /** How far a page reaches, for its share button: only its reader, people it is shared with, everyone in its workspace, anyone with a web link, or a published site. */
@@ -15,6 +18,35 @@ export type PageReach = "private" | "people" | "workspace" | "web" | "site";
 // opened without the server (2026-11-11: offline, a page's top bar lost the
 // lock beside "공유" and its "개인 페이지" once the tab was reloaded).
 const lastKnown = new Map<string, PageReach>();
+
+/** A page's reach as its sharing summary says. */
+function reachOf(state: PublicMutationState): PageReach {
+  return state.site?.published ? "site" : state.webSharingEnabled || state.inheritedWebLink ? "web"
+    : state.workspacePermission || state.workspaceInheritedRole ? "workspace" : state.onlyReaderOpens === true ? "private" : "people";
+}
+
+// Pages moved from this tab, counted: a page's reach goes with its place —
+// under a page only its mover opens, only its mover's; at a teamspace's top,
+// its members' — and every page's under it with it, so what shows a page's
+// reach reads it again, as Notion's top bar shows the lock beside "공유" as
+// such a move lands (seen 2026-12-02 in its Business trial, two tabs at two
+// times; before, a teamspace's page moved under a private page kept its
+// teamspace's face until the tab was reloaded).
+let movedHere = 0;
+const moveListeners = new Set<() => void>();
+// The pages' reach as this tab heard it since its last move (movedHere then).
+const heardAt = new Map<string, number>();
+
+/** Says a page's place changed from this tab (lib/pagePlaceEdits.ts tellPlaceEditedHere). */
+export function notePageMovedHere() {
+  movedHere += 1;
+  for (const listener of moveListeners) listener();
+}
+
+const followMoves = (listener: () => void) => {
+  moveListeners.add(listener);
+  return () => { moveListeners.delete(listener); };
+};
 
 /**
  * A page made on this device reaches, until the server says, as far as it
@@ -28,6 +60,7 @@ export function notePageMadeHereReach(session: Session, page: { id: string; pare
   const reach = page.parentId ? lastKnown.get(page.parentId) : page.teamspaceId ? undefined : "private";
   if (!reach || lastKnown.has(page.id)) return;
   lastKnown.set(page.id, reach);
+  heardAt.set(page.id, movedHere);
   keepRowPageReads(session, page.id, { reach });
 }
 
@@ -47,12 +80,19 @@ export function usePageOnlyReader(session: Session | undefined | null, pageId: s
 export function usePageReach(session: Session | undefined | null, pageId: string | undefined, revision = 0) {
   const [onlyReader, setOnlyReaderNow] = useState<{ pageId: string; value: PageReach } | null>(null);
   const setOnlyReader = (answer: { pageId: string; value: PageReach }) => { lastKnown.set(answer.pageId, answer.value); setOnlyReaderNow(answer); };
-  // The server's answer, kept with the page's copy when it says something new.
-  const heard = (session: Session, answer: { pageId: string; value: PageReach }) => {
+  // The server's answer to a read asked after `asked` moves here, kept with the page's copy when it says something new.
+  const heard = (session: Session, answer: { pageId: string; value: PageReach }, asked: number) => {
     if (lastKnown.get(answer.pageId) !== answer.value) keepRowPageReads(session, answer.pageId, { reach: answer.value });
+    heardAt.set(answer.pageId, asked);
     setOnlyReader(answer);
   };
-  // A share or a publish changes the answer at once, with the window still open.
+  // A share or a publish changes the answer at once, with the window still open; one made elsewhere — by an
+  // agent, in another tab or on another device — as the workspace's change socket says (pageSharingEvents.ts).
+  // Read only as the page opened, a page shared with everyone by an agent kept "개인 페이지" and the lock over it
+  // until the tab was reloaded (2026-12-02), while its open share window already followed the change.
+  const sharedElsewhere = usePageSharingRevision();
+  // And once a page moved from this tab (notePageMovedHere).
+  const moved = useSyncExternalStore(followMoves, () => movedHere, () => 0);
   const [changes, setChanges] = useState(0);
   useEffect(() => {
     const changed = () => setChanges(count => count + 1);
@@ -66,6 +106,7 @@ export function usePageReach(session: Session | undefined | null, pageId: string
   useEffect(() => {
     if (!session || !pageId) return undefined;
     const controller = new AbortController();
+    const asked = movedHere;
     let answered = false;
     // Until the server answers, what this device kept.
     if (!lastKnown.has(pageId)) {
@@ -78,17 +119,66 @@ export function usePageReach(session: Session | undefined | null, pageId: string
       ({ state }) => {
         if (controller.signal.aborted) return;
         answered = true;
-        heard(session, { pageId, value: state.site?.published ? "site" : state.webSharingEnabled || state.inheritedWebLink ? "web"
-          : state.workspacePermission || state.workspaceInheritedRole ? "workspace" : state.onlyReaderOpens === true ? "private" : "people" });
+        heard(session, { pageId, value: reachOf(state) }, asked);
       },
       (error: unknown) => {
         if (controller.signal.aborted || isServerUnreachable(error)) return;
         if (error instanceof LeafenApiError && error.status === 429) return;
         answered = true;
-        heard(session, { pageId, value: "people" });
+        heard(session, { pageId, value: "people" }, asked);
       },
     );
     return () => controller.abort();
-  }, [session, pageId, revision, changes]);
+  }, [session, pageId, revision, changes, sharedElsewhere, moved]);
   return onlyReader && onlyReader.pageId === pageId ? onlyReader.value : pageId ? lastKnown.get(pageId) : undefined;
+}
+
+/**
+ * A page's reach for a question asked at a press, as it is now: what this
+ * tab heard from the server since its last move (movedHere), else the
+ * server's summary read now — what was heard before only where the server
+ * doesn't answer, known to be away or silent past a few of its round trips;
+ * undefined where neither says. A move changes the reach of the page and
+ * every page under it (2026-12-02: a teamspace's page moved under a private
+ * page and dragged back to its teamspace was asked about as shared, though
+ * shared with no one, for the reach its top bar had read before the move).
+ * Heard since, it answers at once, as the press asks of it.
+ */
+export async function pageReachNow(session: Session, pageId: string): Promise<PageReach | undefined> {
+  const known = lastKnown.get(pageId);
+  if (known && heardAt.get(pageId) === movedHere) return known;
+  // One read at a time for a page, the one asked ahead (usePageReachAhead) joined by the press.
+  const under = reading.get(pageId);
+  if (under?.asked === movedHere) return under.reach;
+  const asked = movedHere;
+  const reach = readReach(session, pageId, asked, known);
+  reading.set(pageId, { asked, reach });
+  void reach.finally(() => { if (reading.get(pageId)?.reach === reach) reading.delete(pageId); });
+  return reach;
+}
+
+// The reads under way, by page, with the moves here they were asked after.
+const reading = new Map<string, { asked: number; reach: Promise<PageReach | undefined> }>();
+
+async function readReach(session: Session, pageId: string, asked: number, known: PageReach | undefined) {
+  try {
+    const { state } = await answeredUnlessAway(publicMutationService.summary(session, pageId, serverAskSignal(), true));
+    const reach = reachOf(state);
+    lastKnown.set(pageId, reach);
+    heardAt.set(pageId, asked);
+    return reach;
+  } catch {
+    return known;
+  }
+}
+
+/**
+ * Reads a page's reach ahead of a press whose question reads it
+ * (pageReachNow), past the next frame, and again after each move made here
+ * while it is wanted: the move window reads the page it moves as it opens,
+ * so choosing a teamspace there answers at once. Nothing for no page.
+ */
+export function usePageReachAhead(session: Session, pageId: string | undefined) {
+  const moved = useSyncExternalStore(followMoves, () => movedHere, () => 0);
+  useEffect(() => pageId ? afterNextPaint(() => void pageReachNow(session, pageId)) : undefined, [session, pageId, moved]);
 }

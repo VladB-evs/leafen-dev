@@ -22,8 +22,11 @@
     "ungroup": "गट विभक्त करा",
     "closeGroup": "गट बंद करा",
     "changeIcon": "आयकॉन बदला",
+    "changeColor": "रंग बदला",
     "name": "गटाचे नाव",
     "namePlaceholder": "या गटाला नाव द्या",
+    "tabs": "टॅब",
+    "tabsInGroup": "या गटातील टॅब",
     "colors": {
       "default": "डीफॉल्ट",
       "gray": "राखाडी",

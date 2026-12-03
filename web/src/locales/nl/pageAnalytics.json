@@ -92,8 +92,10 @@
     "label_one": "Weergaven per dag, {{count}} in totaal",
     "label_other": "Weergaven per dag, {{count}} in totaal",
     "on": "Op {{date}}",
-    "total": "{{count}} weergaven in totaal",
-    "unique": "{{count}} unieke weergaven"
+    "total_one": "Totaal weergaven {{count}}",
+    "total_other": "Totaal weergaven {{count}}",
+    "unique_one": "Unieke weergaven {{count}}",
+    "unique_other": "Unieke weergaven {{count}}"
   },
   "viewers": "Kijkers",
   "organizationShowsEveryone": "Je organisatie laat iedereen zien die heeft gekeken",

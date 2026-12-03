@@ -29,9 +29,9 @@
     "agents": "Csatlakoztatott ügynökök: {{names}}",
     "copiedConnect": "Másolva. Illessze be az ügynökébe. Itt jelenik meg, amint az ügynök csatlakozik.",
     "connectedNow": "{{names}} csatlakoztatva.",
-    "copiedStart": "Kimásolva. Illessze be az ügynökébe. Az ügynök Önnel együtt létrehozza a Notion-kapcsolatot, és onnan folytatja.",
+    "copiedStart": "Kimásolva. Illeszd be az ügynöködbe. Az ügynök veled együtt létrehozza a Notion-kapcsolatot, és onnan folytatja.",
     "start": "Segítsen átvinni a Notionomat a Leafenembe ({{origin}}), workspace_id: {{id}}. Az erre adott első válaszában — abban, amely a kapcsolódását jelenti, ha előbb kapcsolódik — mondja el, hogyan halad az átvitel, ezekkel a szavakkal: „{{firstWords}}”. Ezután a Leafen eszközeivel olvassa el az áttelepítési útmutatót (leafen_notion_migration_guide), hívja meg a leafen_notion_migration_sources műveletet, és kövesse az útmutatást.",
-    "firstWords": "Így zajlik a Notion áttelepítése: csatlakoztatja a Notiont → a Leafen elolvassa → felteszek egyetlen kérdést a javaslataimmal (hova kerüljön, kiknek nincs itt fiókja, mi kerüljön át) → a Leafen mindent átvisz — tartalmat, formázást, sablonokat és megjegyzéseket —, és összeveti a Notionnal → egyszer számolok be. Mindez ebben a beszélgetésben történik. A megjelenés egy része nincs benne abban, amit a Notion más programoknak ad (teljes szélesség, oldalelrendezések, táblaoszlopok, kézzel sorba rendezett sorok és hasonlók): ha böngészőben látom a Notionját, ezeket hozzáigazítom; ha nem, ezúttal a Leafen alapértelmezéseivel kerülnek be, és a jelentés mindegyiket felsorolja. Az Ön jóváhagyása előtt semmi nem kerül át, és a Notion olvasása semmit nem változtat meg ott. Az idő attól függ, mennyi minden van: a Leafen a struktúra elolvasása után néhány perc alatt kiszámítja, és akkor szólok. Kétszer kérem a segítségét: a Notion csatlakoztatásához, és ahhoz, hogy megválaszolja azt az egy kérdést. Közben más dolgokat is csinálhat — a Leafen a beérkező üzeneteiben értesíti, amikor egy-egy szakasz véget ér.",
+    "firstWords": "Így zajlik a Notion áttelepítése: csatlakoztatod a Notiont → a Leafen elolvassa → felteszek egyetlen kérdést a javaslataimmal (hova kerüljön, kiknek nincs itt fiókja, mi kerüljön át) → a Leafen mindent átvisz — tartalmat, formázást, sablonokat és megjegyzéseket —, és összeveti a Notionnal → egyszer számolok be. Mindez ebben a beszélgetésben történik. A megjelenés egy része nincs benne abban, amit a Notion más programoknak ad (teljes szélesség, oldalelrendezések, táblaoszlopok, kézzel sorba rendezett sorok és hasonlók): ha böngészőben látom a Notionodat, ezeket hozzáigazítom; ha nem, ezúttal a Leafen alapértelmezéseivel kerülnek be, és a jelentés mindegyiket felsorolja. A jóváhagyásod előtt semmi nem kerül át, és a Notion olvasása semmit nem változtat meg ott. Az idő attól függ, mennyi minden van: a Leafen a struktúra elolvasása után néhány perc alatt kiszámítja, és akkor szólok. Kétszer kérem a segítségedet: a Notion csatlakoztatásához, és ahhoz, hogy megválaszold azt az egy kérdést. Közben más dolgokat is csinálhatsz — a Leafen a beérkező üzeneteiben értesít, amikor egy-egy szakasz véget ér.",
     "direct": "Saját importálás",
     "saveToken": "Token mentése",
     "finish": "Fejezze be a Notion-importot, amelyet magam indítottam a Leafenembe ({{origin}}), workspace_id: {{id}}, migration_id: {{migration}}. Olvassa el az áttelepítési útmutatót (leafen_notion_migration_guide) a 6. szakasztól, majd a Leafennel olvastassa be a Notionomból a leafen_notion_migration_formats használatával azt, amit a leafen_notion_migration_status formats_left_groups mezője hátralévőnek jelez (egyenként a list formats_left paranccsal).",
@@ -287,8 +287,8 @@
       "stale_hidden_view_property_setting_ignored_other": "{{count}} „{{blockType}}” nevű nézet olyan tulajdonságokat rejtett el, amelyek nem lettek importálva, ezért ezt a beállítást kihagytuk. Az importált tartalmat ez nem érinti.",
       "view_row_order_unavailable_one": "A Notion API-ja nem adja meg a sorok kézzel kialakított sorrendjét, ezért a „{{blockType}}” adatbázis rendezetlen nézetei a Notion által visszaadott sorrendben jelenítik meg a sorokat.",
       "view_row_order_unavailable_other": "A Notion API-ja nem adja meg a sorok kézzel kialakított sorrendjét, ezért {{count}} „{{blockType}}” nevű adatbázis rendezetlen nézetei a Notion által visszaadott sorrendben jelenítik meg a sorokat.",
-      "object_name_ambiguous_one": "A „{{blockType}}” a terv adatbázisának több sorához is tartozik, ezért nem kapcsoltuk össze; a kapcsolat mellett szövegként marad, hogy Ön eldönthesse, mihez tartozik.",
-      "object_name_ambiguous_other": "{{count}} név – köztük a „{{blockType}}” – a terv adatbázisának több sorához is tartozik, ezért nem kapcsoltuk össze őket; a kapcsolat mellett szövegként maradnak, hogy Ön eldönthesse, mihez tartoznak."
+      "object_name_ambiguous_one": "A „{{blockType}}” a terv adatbázisának több sorához is tartozik, ezért nem kapcsoltuk össze; a kapcsolat mellett szövegként marad, hogy eldönthesd, mihez tartozik.",
+      "object_name_ambiguous_other": "{{count}} név – köztük a „{{blockType}}” – a terv adatbázisának több sorához is tartozik, ezért nem kapcsoltuk össze őket; a kapcsolat mellett szövegként maradnak, hogy eldönthesd, mihez tartoznak."
     },
     "notWhole": {
       "block_one": "{{count}} blokk — {{why}}",
@@ -390,10 +390,19 @@
       "uploading": "Feltöltés",
       "accepting": "Beküldés"
     },
-    "needsEmptyTitle": "A Leafen-fájl üres munkaterületre kerül",
-    "needsEmptyBody": "Ebben a munkaterületben már vannak oldalak. Hozzon létre egy új munkaterületet, és a fájl egyenesen abba kerül.",
-    "needsEmptyBodyChoose": "Ebben a munkaterületben már vannak oldalak. Hozzon létre új munkaterületet, majd ott válassza ki a fájlt.",
-    "newWorkspace": "Új munkaterület létrehozása"
+    "intoWorkspaceTitle": "Behozás egy oldal alá",
+    "intoWorkspaceBody": "Ebben a munkaterületben már vannak oldalak, ezért {{name}} áthelyezésként kerül be: válassza ki, melyik oldal alá kerüljön, és ellenőrizze, mi kerül át; a kapcsolatai és a fájljai is vele jönnek. Ha egyben, saját munkaterületként szeretné visszaállítani, hozzon létre egy új munkaterületet.",
+    "intoWorkspaceBodyChoose": "Ebben a munkaterületben már vannak oldalak, ezért egy Leafen-fájl áthelyezésként kerül be az általad választott oldal alá, a kapcsolataival és fájljaival együtt. Ha egyben, saját munkaterületként szeretnéd visszaállítani, hozz létre egy új munkaterületet.",
+    "intoWorkspace": "Behozás",
+    "moveTitle": "Leafen-fájl behozása",
+    "moveRefused": "Nem sikerült beolvasni a Leafen-fájlt. Exportálja újra a Leafenből, és próbálja meg még egyszer.",
+    "moveRefusedWhy": "Nem sikerült beolvasni a Leafen-fájlt — {{detail}}. Exportálja újra a Leafenből, és próbálja meg még egyszer.",
+    "moveEarlierFailed": "Nem sikerült betölteni a korábban Leafen-fájlokból importált elemeket.",
+    "newWorkspace": "Új munkaterület létrehozása",
+    "sourceName": "Leafen-fájl",
+    "moveScanFailed": "A Leafen-fájl beolvasása megszakadt. Exportálja újra a Leafenből, és próbálja meg még egyszer.",
+    "moveFileFailed": "A Leafen-fájlban lévő egyik fájlt nem sikerült átmásolni. Próbálja újra; ha továbbra sem sikerül, exportálja újra a Leafenből, és importálja azt.",
+    "moveAgain": "Az ismételt importáláshoz exportálja újra ugyanazokat az oldalakat a Leafenből, majd az Importálás nézet Leafen kártyáján válassza ki azt a fájlt."
   },
   "csvWindow": {
     "location": "Importálás helye",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "A „{{column}}” oszlopban egyes dátumok nap/hónap, mások hónap/nap formában vannak írva. Mindegyiket azon az egy módon olvassuk, ahogy értelmezhető, a mindkét módon érthetőket pedig {{order}} sorrendben.",
     "dayFirst": "nap/hónap",
     "monthFirst": "hónap/nap",
-    "dayOrderHint": "A nap/hónap/év vagy hónap/nap/év dátumformátum ebben a sorrendben olvassa be őket."
+    "dayOrderHint": "A nap/hónap/év vagy hónap/nap/év dátumformátum ebben a sorrendben olvassa be őket.",
+    "numbersUnread_one": "A „{{column}}” oszlopban {{count}} cella nem olvasható számként, ezért üresen marad.",
+    "numbersUnread_other": "A „{{column}}” oszlopban {{count}} cella nem olvasható számként, ezért üresen marad."
   },
   "tabs": {
     "browse": "Felfedezés",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "A csomag importálása nem sikerült – {{detail}}. Javítsa az alkalmazásban, majd hozza létre újra.",
     "chooseRoot": "Válassza ki az áthelyezendő legfelső oldalt",
     "again": "Újraimportálás az új csomagból",
-    "againLead": "Újra lefuttatja a legutóbbi tervet: az új elemek bekerülnek, az eszközben módosultak frissülnek, a Leafenben végrehajtott módosítások pedig megmaradnak.",
+    "againLead": "Újra lefuttatja az utolsó tervet: az új elemek bekerülnek, a {{name}} forrásban történt változások frissülnek, a munkaterületen végzett módosítások pedig megmaradnak.",
     "earlier": "Korábban már áthelyezett tartalmat ebből az eszközből ebbe a munkaterületbe. Ha ugyanazt a tartalmat ismét áthelyezi, az folytatja a korábbi importálást; minden más külön kerül áthelyezésre.",
     "earlierFailed": "Nem sikerült betölteni a korábban ebből az eszközből áthelyezett elemeket",
     "staging": {

@@ -1,5 +1,5 @@
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { enterBeingPressed, goOnToWhatWasPressed, keptFocusWhenPressed, keyCameLast, openerOf } from "./lastPress";
+import { enterBeingPressed, goOnToWhatWasPressed, keptFocusWhenPressed, keyCameLast, notePressOutsidePage, openerOf } from "./lastPress";
 import { pressOnOpener, usePopupOpener } from "./openerPress";
 import { useOverlay } from "react-aria";
 import { afterNextPaint } from "./afterPress";
@@ -15,11 +15,12 @@ import { holdsPlaced } from "./popoverLayer";
 import { handRingOn, holdUnderKind, type KindExceptions, type OverlayKind, takeHandedRing, withKind } from "./overlayKinds";
 import { layScreenLayerOnPhonePage } from "./phoneBarGround";
 import { sheetPhoneWindow } from "./phoneWindowSheet";
-import { fieldFocusOnOpen, phoneScreen, raisesKeyboard } from "./screenKind";
+import { phoneScreen, raisesKeyboard } from "./screenKind";
+import { focusLayerItself, nameByHeading, phoneFieldWaits } from "./overlayLayerFocus";
 import { type PageShield, syncPageShield } from "./pageHoverShield";
 import { usePreventPageScroll } from "./preventPageScroll";
 import { sheetLayerTop } from "./sheetLayers";
-import { focusLeftBySheet, sheetPressLeavesPage } from "./sheetPressFocus";
+import { focusLeftBySheet, shadePressLeavesPage, sheetPressLeavesPage } from "./sheetPressFocus";
 import { keyboardPropsEvent, type LayerKey } from "./layerKeyEvent";
 import { fieldEscape, imeComposing } from "./fieldKeyBoundary";
 export { keyboardPropsEvent };
@@ -48,6 +49,8 @@ type Layer = {
   followsText: () => boolean;
   /** Its press outside (OverlayLayerOptions.onOutsidePress), false when it has none, and whether that closes its host too (closesHost). */
   outsidePress: () => boolean; closesHost: () => boolean;
+  /** A side peek or a panel: a surface beside or over the page, not a popup a press outside the page closes (pressOutsidePage). */
+  surface: () => boolean;
 };
 const layers: Layer[] = [];
 // A popover drawn on the body from inside a layer (popoverLayer.tsx) is held by it, as when drawn in it.
@@ -122,24 +125,24 @@ function markedOpener(opener: HTMLElement | null, host: Layer | null) {
   }
   return null;
 }
-// Where a closed layer leaves the focus, as Notion's (seen 2026-11-10 menu by menu, opened by a press or a key,
-// closed by Escape or a press outside): a control of a bar — the top bar, a side peek's bar, the sidebar's head and
-// foot, a database's title, tabs and toolbar, a table head's "+" — takes it back; one that belongs to an item of a
-// page or of the sidebar's tree — a block, a page's property, a database's row, card, bar or column, a tree's page —
-// leaves it on the page, so no ring is left on it and ⌘Z answers at once (the row page's "+ 속성 추가", a bookmark's
-// window, a picture's preview, a sidebar page's "⋯" and its rename). A file's row, itself the control its preview
-// opened from, takes it back though (seen 2026-11-12, and twice on 2026-11-15 in fresh Chrome tabs with no script
-// before the action: × or Escape, then a typed key landing nowhere, the focus on the row, Escape's ringed; a phone's
-// was not compared). Text being edited and a table's cell, which its keys move from, keep it. A database's view
-// counts as its own place, so an inline one's controls answer as a full-page one's. A control of a phone's drawer
-// that closed while what it opened was open leaves it on the page too, as Notion's (seen 2026-11-13 in iPhone
-// Safari: search, or the settings, opened from the drawer and closed, the focus on the body).
+// Where a closed layer leaves the focus, as Notion's (seen 2026-11-10 menu by menu, opened by a press or a key, closed
+// by Escape or a press outside): a control of a bar — the top bar, a side peek's bar, the sidebar's head and foot, a
+// database's title, tabs and toolbar, a table head's "+" — takes it back; one that belongs to an item of a page or of
+// the sidebar's tree — a block, a page's property, a database's row, card, bar or column, a tree's page, a row's comment
+// count in its title cell — leaves it on the page, so no ring is left on it and ⌘Z answers at once (the row page's
+// "+ 속성 추가", a bookmark's window, a picture's preview, a sidebar page's "⋯" and its rename, the discussions a row's
+// count opened: 2026-12-03, two tabs). A file's row, itself the control its preview opened from, takes it back though
+// (seen 2026-11-12, and twice on 2026-11-15 in fresh Chrome tabs with no script before the action: × or Escape, then a
+// typed key landing nowhere, the focus on the row, Escape's ringed), as does a count the keys opened. Text being edited
+// and a table's cell, which its keys move from, keep it. A database's view counts as its own place, so an inline one's
+// controls answer as a full-page one's. A phone's drawer's control that closed while what it opened was open leaves it
+// on the page too (seen 2026-11-13 in iPhone Safari: search or the settings).
 const FOCUS_KEEPER = 'input, textarea, select, [contenteditable="true"], [role="gridcell"]:not([data-table-row-gutter-cell])';
 const FOCUS_BAR = '[data-database-chrome], [data-table-add-property], [data-database-view], [role="toolbar"], [role="tablist"]';
-const FOCUS_ITEM = '[data-block-id], [data-row-property-id], [data-row-add-property-row], [data-table-row-id], [data-timeline-table-row-id], [data-timeline-row-id], [data-list-row-id], [data-row-id], [data-table-head] [role="columnheader"], [role="treeitem"]';
+const FOCUS_ITEM = '[data-block-id], [data-row-property-id], [data-row-add-property-row], [data-table-row-id], [data-timeline-table-row-id], [data-timeline-row-id], [data-list-row-id], [data-row-id], [data-table-head] [role="columnheader"], [role="treeitem"], [data-row-comment-count]';
 const CLOSED_DRAWER = "[data-mobile-sidebar-slot]:not([data-open])";
 export function focusGoesToPage(opener: HTMLElement | null, byKeys = false) { // A files value's chip the keys opened its preview from takes it back, as a page's file row does.
-  if (!opener || opener.isContentEditable || opener.matches("[data-file-open]") && !phoneScreen() || byKeys && opener.matches("[data-attachment-open]") || chosenItemControl(opener)) return false;
+  if (!opener || opener.isContentEditable || opener.matches("[data-file-open]") && !phoneScreen() || byKeys && opener.matches("[data-attachment-open], [data-row-comment-count]") || chosenItemControl(opener)) return false;
   if (opener.closest(CLOSED_DRAWER)) return true;
   const place = opener.closest(`${FOCUS_KEEPER}, ${FOCUS_BAR}, ${FOCUS_ITEM}`);
   return Boolean(place && !place.matches(`${FOCUS_KEEPER}, ${FOCUS_BAR}`)
@@ -215,80 +218,6 @@ function topModalLayer() { return [...layers].reverse().find(layer => layer.moda
  * replaced (focusThroughWaits.ts; 2026-10-28: a profile photo picked, the
  * focus went to the settings search instead of the photo button).
  */
-/**
- * A layer with nothing to focus yet — its content still coming — takes the
- * focus itself, so the page under it doesn't keep it, and gives it to its
- * first control once one comes (2026-10-28: the first run's outside address
- * window showed "살펴보는 중…" four seconds with the focus on the page).
- */
-function focusLayerItself(layer: Layer, root: HTMLElement): () => void {
-  if (!root.hasAttribute("tabindex")) root.tabIndex = -1;
-  // The window is read by its own title (nameByHeading), so it takes the
-  // focus once that is drawn, or after a moment without one (2026-10-28:
-  // drawn with the product's mark alone, it was read as "Leafen", its title
-  // a tenth of a second behind).
-  const nowhere = () => {
-    const active = document.activeElement;
-    return !active || active === document.body || active === document.documentElement;
-  };
-  const enter = () => { if (nowhere()) root.focus({ preventScroll: true }); };
-  if (root.querySelector("h2")) enter();
-  const late = window.setTimeout(enter, 800);
-  // A frame later, so a view's own entry (viewEntryFocus.ts) goes first.
-  let frame = 0;
-  const done = () => { observer.disconnect(); window.clearTimeout(late); };
-  const observer = new MutationObserver(() => {
-    if (frame) return;
-    frame = window.requestAnimationFrame(() => {
-      frame = 0;
-      if (document.activeElement !== root && !nowhere()) done();
-      else if (createFocusManager(layer.ref).focusFirst({ tabbable: true })) done();
-      else if (root.querySelector("h2")) enter();
-    });
-  });
-  observer.observe(root, { childList: true, subtree: true });
-  return () => {
-    done();
-    if (frame) window.cancelAnimationFrame(frame);
-  };
-}
-const FIRST_CONTROL = 'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [contenteditable="true"], [tabindex]';
-/**
- * On a touch screen a window opens with the keyboard down, as Notion's phone
- * settings and trash do (seen 2026-11-10) and its iPad's new token window
- * (seen 2026-11-12, 834 wide): a field it names for the focus waits for a
- * tap (fieldFocusOnOpen, screenKind.ts), and the window itself takes the
- * focus. A window for typing says so (typesOnPhone), as search.
- */
-function phoneFieldWaits(layer: { modal: boolean }, entry: OverlayLayerOptions["initialFocus"], root: HTMLElement | null, types: boolean) {
-  if (!layer.modal || types || !root || fieldFocusOnOpen()) return false;
-  // A window naming no field enters at its first control, a field as well
-  // (2026-11-13: the new token window's name raised the iPad's keyboard).
-  const field = entry === "first" || entry === "opener" || entry === undefined || !entry.current
-    ? [...root.querySelectorAll<HTMLElement>(FIRST_CONTROL)].find((control) => control.tabIndex >= 0 && control.getClientRects().length > 0)
-    : entry.current;
-  return raisesKeyboard(field);
-}
-/**
- * A modal window with no name of its own is named by its heading, as
- * that comes and changes (2026-10-28: the first run's window had none, so
- * the window itself, focused while it loaded, was read as only "dialog").
- */
-let layerHeadings = 0;
-function nameByHeading(root: HTMLElement) {
-  const named = root.hasAttribute("data-layer-named");
-  if (root.getAttribute("role") !== "dialog" || root.hasAttribute("aria-label")
-    || (root.hasAttribute("aria-labelledby") && !named)) return;
-  // A window's own title is its h2; an h1 above it is the product's mark.
-  const heading = root.querySelector<HTMLElement>("h2") ?? root.querySelector<HTMLElement>("h1, h3, [role=heading]");
-  if (!heading) {
-    if (named) { root.removeAttribute("aria-labelledby"); root.removeAttribute("data-layer-named"); }
-    return;
-  }
-  if (!heading.id) heading.id = `layer-heading-${++layerHeadings}`;
-  if (root.getAttribute("aria-labelledby") !== heading.id) root.setAttribute("aria-labelledby", heading.id);
-  root.setAttribute("data-layer-named", "");
-}
 function keepModalFocus(layer: Layer, root: HTMLElement) {
   let held: Element | null = null, frame = 0;
   // Where the focused control went out: what took its place there takes the
@@ -364,6 +293,21 @@ function closeHostsOutside(layer: Layer | null, target: Element | null) {
     const shade = host.outsidePress() ? null : host.modalOwned().find((part): part is HTMLButtonElement => part instanceof HTMLButtonElement);
     if (shade) window.requestAnimationFrame(() => shade.click()); at = host;
   }
+}
+/**
+ * A press outside the page, on the Mac and Windows apps' strip of tabs over it (desktopTabPage.ts): the top menu, list,
+ * picker or card closes as at a press on nothing of the page — its own close or its shade — and the menus it stands
+ * beside with it, as Notion's page menus close at a press on its tab bar's buttons and tabs (its Windows app, seen
+ * 2026-12-03: "⋯", "신규" and the history menu); a window, a side peek, a panel and the text's toolbar stay.
+ */
+export function pressOutsidePage() {
+  notePressOutsidePage();
+  const top = escapeLayer();
+  if (!top || top.modal || top.followsText() || top.surface()) return;
+  pressedAt = { x: -1, y: -1 };
+  const shade = top.outsidePress() ? null : top.modalOwned().find((part): part is HTMLButtonElement => part instanceof HTMLButtonElement);
+  shade?.click();
+  closeHostsOutside(top, document.documentElement);
 }
 // Native ownership picks the top layer and lets a child take a key first.
 // React Aria owns Escape dispatch and outside pointer lifetime; its public
@@ -619,6 +563,7 @@ export function useOverlayLayer(open: boolean, given: OverlayLayerOptions): {
       modalOwned: () => latest.current.modalOwned?.() ?? [],
       opener, host, passive: () => latest.current.passive === true, kind: () => latest.current.kind, followsText: () => latest.current.followsText === true,
       outsidePress: () => (latest.current.onOutsidePress?.(), Boolean(latest.current.onOutsidePress)), closesHost: () => latest.current.closesHost === true,
+      surface: () => latest.current.kind === "side-peek" || latest.current.kind === "panel" || latest.current.closesAfterClick === true,
       shields: () => latest.current.floats === true && Boolean(latest.current.onOutsidePress) && latest.current.passive !== true
         && latest.current.followsText !== true && latest.current.pressGoesOn !== true && latest.current.modal !== true,
     };
@@ -690,8 +635,8 @@ export function useOverlayLayer(open: boolean, given: OverlayLayerOptions): {
       dropped.current = false;
       if (leftOnPage) droppedAt = Date.now(); if (latest.current.ringsAfterPress) handRingOn();
       const drawnRoot = layer.ref.current, closing = document.activeElement, focusWasIn = !closing || closing === document.body || holdsPlaced(drawnRoot, closing);
-      // A phone sheet a press closed leaves the focus where Notion's does (sheetPressFocus.ts).
-      const sheetLeaves = sheetPressLeavesPage(drawnRoot, closing, opener);
+      // A phone sheet a press closed, or a layer a press on its shade closed that asks so, leaves the focus where Notion's does (sheetPressFocus.ts).
+      const sheetLeaves = sheetPressLeavesPage(drawnRoot, closing, opener) || shadePressLeavesPage(latest.current, closing, opener);
       const index = layers.indexOf(layer); if (index >= 0) layers.splice(index, 1);
       if (current.current === layer) current.current = null;
       unlisten(); syncModalIsolation(); tellLayerChange();

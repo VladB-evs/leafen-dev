@@ -11,7 +11,7 @@ import { DateMentionEditor, type DateMentionTarget } from "./DateMentionEditor";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { TodoAssigneePicker } from "./TodoAssigneePicker";
 import {
-  todoAssignees, todoAssigneesChange, todoDue, todoDueChange, todoDueLabel, useTodoMenuPreview, type TodoDue,
+  todoAssignees, todoAssigneesChange, todoDue, todoDueChange, todoDueLabel, todoDueOnReaderClock, useTodoMenuPreview, type TodoDue,
 } from "./todoTask";
 import styles from "./TodoTaskChips.module.css";
 import { inlineStartX } from "@/lib/readingDirection";
@@ -60,13 +60,15 @@ function TodoTaskChips({ adapter, block, run }: TaskProps) {
     run(() => adapter.updateBlock(live(), patch));
   };
   // The date window stays by the button it opened from, and by the date
-  // once "마감일 추가" has made one and gone.
+  // once "마감일 추가" has made one and gone. It edits the date on the
+  // reader's clock, as the button shows it (todoDueOnReaderClock).
   const openDate = (element: Element) => {
     const rect = () => (element.isConnected ? element : rootRef.current?.querySelector("[data-todo-due]") ?? element).getBoundingClientRect();
     const anchor = { contextElement: rootRef.current ?? element,
       get left() { return inlineStartX(rect(), 0, element); }, get top() { return rect().top; }, get bottom() { return rect().bottom; } };
-    setDateTarget({ ordinal: 0, date: due?.date ?? localIsoDate(0), dateEnd: due?.dateEnd, dateTimeZone: due?.dateTimeZone,
-      dateReminder: due?.dateReminder, anchor });
+    const shown = due ? todoDueOnReaderClock(due) : null;
+    setDateTarget({ ordinal: 0, date: shown?.date ?? localIsoDate(0), dateEnd: shown?.dateEnd, dateTimeZone: shown?.dateTimeZone,
+      dateReminder: shown?.dateReminder, anchor });
     setOpen("date");
   };
   const shownPeople = preview?.userId && !assignees.includes(preview.userId) ? [...assignees, preview.userId] : assignees;
@@ -111,7 +113,7 @@ function TodoTaskChips({ adapter, block, run }: TaskProps) {
           snapshot={adapter.mentionSnapshot} session={adapter.session} pageId={adapter.pageId}
           onChange={(next) => change(todoAssigneesChange(next))} onClose={() => setOpen(null)} />
       ) : null}
-      {open === "date" && dateTarget && editable ? createPortal(<DateMentionEditor target={dateTarget} formats={false}
+      {open === "date" && dateTarget && editable ? createPortal(<DateMentionEditor target={dateTarget} formats={false} zones={false}
         onChange={(next) => change(todoDueChange({ date: next.date,
           ...(next.dateEnd ? { dateEnd: next.dateEnd } : {}), ...(next.dateTimeZone ? { dateTimeZone: next.dateTimeZone } : {}),
           ...(next.dateReminder ? { dateReminder: next.dateReminder } : {}) }))}

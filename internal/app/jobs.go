@@ -89,10 +89,13 @@ func newDurableJobRunner(app core.App) *durableJobRunner {
 }
 
 func newDurableJobRunnerWithClock(app core.App, clock durableJobClock) *durableJobRunner {
+	// An automation's email goes out through the server's own mail (database_automation_email.go).
+	deliveries := newNativeDatabaseAutomationDeliveryProvider()
+	deliveries.email = serverDatabaseAutomationEmail{app: app}
 	return &durableJobRunner{
 		app: app, clock: clock, wake: make(chan struct{}, 1),
 		notionProviderAdmission:            newNotionProviderAdmissionOwner(clock),
-		databaseAutomationDeliveryProvider: newNativeDatabaseAutomationDeliveryProvider(),
+		databaseAutomationDeliveryProvider: deliveries,
 	}
 }
 

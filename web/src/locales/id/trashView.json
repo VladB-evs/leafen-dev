@@ -52,6 +52,7 @@
     "searchPages": "Cari halaman"
   },
   "retention": "Halaman dihapus otomatis setelah 30 hari di Sampah",
+  "retentionHeld": "— tetapi bukan halaman yang dilindungi pengamanan dokumen hukum aktif, yang tetap tersimpan sampai pengamanan itu dicabut.",
   "phone": {
     "nothingToShow": "Tidak ada hasil untuk ditampilkan",
     "searchClear": "Hapus pencarian",

@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Ajouter {{pageTitle}} aux favoris",
   "canComment": "Commentaires autorisés",
   "canEdit": "Modifications autorisées",
   "canView": "Lecture seule",
@@ -52,21 +51,14 @@
   "offlinePinRemoved": "Utilisation hors ligne désactivée.",
   "openSidebar": "Ouvrir la barre latérale",
   "moreActions": "Plus d’actions pour {{pageTitle}}",
-  "openComments_one": "Ouvrir {{count}} commentaire pour {{pageTitle}}",
-  "openComments_many": "Ouvrir {{count}} commentaires pour {{pageTitle}}",
-  "openComments_other": "Ouvrir {{count}} commentaires pour {{pageTitle}}",
-  "organizationPeople": "Personnes de l’organisation",
   "publish": "Publier",
-  "removeFavorite": "Supprimer {{pageTitle}} des favoris",
   "removeAccess": "Supprimer",
   "share": "Partager",
   "shareDialog": "Partager {{pageTitle}}",
-  "sharePage": "Partager {{pageTitle}}",
   "member": "Membre",
   "toast": {
     "couldntCopyLink": "Impossible de copier le lien",
     "couldntUpdateFavorites": "Impossible de mettre à jour les favoris",
-    "removedFromAccessList": "Retiré de la liste d’accès",
     "sharedWith": "Partagée avec {{name}}",
     "inviteSentTo": "Invitation envoyée à {{name}}",
     "sharedWithMore_one": "Partagée avec {{name}} et {{count}} autre personne",
@@ -122,6 +114,10 @@
     "view": "Afficher le site",
     "settings": "Paramètres du site"
   },
+  "siteReach": {
+    "loopback": "Seul l’ordinateur sur lequel Leafen s’exécute peut ouvrir ce serveur : personne d’autre ne peut encore le voir.",
+    "home": "Seul son propre réseau peut ouvrir ce serveur : personne à l’extérieur ne peut encore le voir."
+  },
   "webLinkBanner": {
     "text": "Partagée sur le web : toute personne disposant du lien peut consulter cette page.",
     "editorsTip": "Le nom des éditeurs peut être visible par toute personne pouvant consulter cette page."
@@ -150,6 +146,11 @@
   "ownersOfWorkspace": "Propriétaires de {{name}}",
   "anyoneOnWeb": "Toute personne disposant du lien",
   "generalAccessMenu": "Modifier l’accès général",
+  "generalOffTeamspace": "{{name}} est un espace d’équipe ouvert, donc tous les membres de l’espace de travail peuvent ouvrir cette page. Ses paramètres peuvent changer cela.",
+  "generalOffPeople": "La règle de la base de données Personnes permet à tous les membres de l’espace de travail de lire cette page. Impossible de la désactiver ici.",
+  "generalOffAbove": "Une page au-dessus est ouverte à tous les membres de l’espace de travail, ce réglage ne peut donc pas être désactivé ici.",
+  "generalOffWorkspace": "Les invités ne peuvent pas partager avec tous les membres de l’espace de travail.",
+  "generalOffWeb": "Le partage sur le Web est désactivé dans les paramètres de sécurité.",
   "teamspaceMembers": "Membres de {{name}}",
   "teamspacePeople_one": "Espace d’équipe · {{count}} personne",
   "teamspacePeople_many": "Espace d’équipe · {{count}} personnes",
@@ -180,7 +181,16 @@
   "teamspaceSettingsAndMembers": "Paramètres et membres de l’espace d’équipe…",
   "teamspaceJoin": "Rejoindre",
   "teamspaceRequest": "Demander",
+  "teamspaceRequested": "Demandé",
   "ownerAccessVia": "via <b>les propriétaires de {{name}}</b>",
+  "ownerKeepsFullAccess": "Vous êtes la seule personne ayant un accès complet à cette page. Accordez un accès complet à quelqu’un d’autre avant de réduire ou de retirer le vôtre.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Réduire votre propre accès à cette page ?",
+  "lowerOwnAccess": "Réduire",
+  "removeOwnAccessTitle": "Supprimer votre propre accès à cette page ?",
+  "removeOwnAccess": "Supprimer",
+  "everyoneAccessVia": "via <b>Tous les membres de {{name}}</b>",
+  "teamspaceAccessVia": "via <b>l’espace d’équipe {{name}}</b>",
   "personAccess": "Accès utilisateur",
   "unlinkConfirmTitle": "Modifier l’accès et ne plus suivre le partage de la page parente ?",
   "unlinkConfirmDetail": "Cette page ne suivra plus les paramètres de partage de sa page parente et conservera les siens. Un administrateur pourra rétablir ceux de la page parente plus tard.",
@@ -258,6 +268,7 @@
   "notSharedYet": "Non partagée avec",
   "alreadyShared": "Déjà partagée avec",
   "inviteTypeEmail": "Saisissez une adresse e-mail pour inviter une personne",
+  "inviteNoAddress": "Quelqu’un sans e-mail",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "« {{name}} » n’est pas une adresse e-mail valide",
   "inviteInvalidEmails_one": "Adresses e-mail non valides : « {{name}} » et {{count}} autre",
@@ -352,5 +363,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Retour",
-  "goForward": "Suivant"
+  "goForward": "Suivant",
+  "linkedClosed": {
+    "title": "Certaines pages liées ne s’afficheront pas",
+    "body": "{{names}} ne peuvent pas accéder à certaines pages ou bases de données liées sur cette page. Cette page est déjà partagée. Accorder l’accès permettra à toutes les personnes que vous venez d’inviter de consulter les éléments ci-dessous.",
+    "listHead": "Vous pouvez accorder l’accès en lecture à",
+    "allow": "Accorder l’accès en lecture",
+    "ok": "OK",
+    "refused": "Impossible d’accorder l’accès en lecture à certains éléments."
+  },
+  "shareOffline": {
+    "title": "Aucune connexion au serveur",
+    "body": "Le partage et la publication pourront être modifiés dès que vous serez de nouveau connecté."
+  }
 }

@@ -189,26 +189,41 @@ func commentInPageDiscussionSQL(alias string) string {
 			AND `, alias) + commentOnPageItselfSQL("[[root]]") + `)`
 }
 
-// pageDiscussionOpenSQL holds for a comment of {{leafen_comments}}, named
-// alias, whose page — or database page — has an open thread left on the
-// page itself: its page's own discussion is open.
-func pageDiscussionOpenSQL(alias string) string {
-	return fmt.Sprintf(`EXISTS (
+// pageDiscussionOpenSQL holds while the page — or database page — a
+// workspace's target names (each an expression of the query) has an open
+// thread left on the page itself: its own discussion is open. It reads the
+// target's threads, so a query asks it once for its target, never once per
+// row (pageDiscussionOpen): bound to a row's own columns, a page whose own
+// threads were all resolved read every thread of the page again for each
+// of its comments.
+func pageDiscussionOpenSQL(workspaceID, targetKind, targetID string) string {
+	return `EXISTS (
 		SELECT 1 FROM {{leafen_comments}} AS [[standing]] INDEXED BY [[idx_leafen_comments_target_thread]]
-		WHERE [[standing]].[[workspace_id]]=%[1]s.[[workspace_id]]
-			AND [[standing]].[[target_kind]]=%[1]s.[[target_kind]]
-			AND [[standing]].[[target_id]]=%[1]s.[[target_id]]
-			AND [[standing]].[[resolved]]=0 AND `, alias) + commentOnPageItselfSQL("[[standing]]") + `)`
+		WHERE [[standing]].[[workspace_id]]=` + workspaceID + `
+			AND [[standing]].[[target_kind]]=` + targetKind + `
+			AND [[standing]].[[target_id]]=` + targetID + `
+			AND [[standing]].[[resolved]]=0 AND ` + commentOnPageItselfSQL("[[standing]]") + `)`
+}
+
+// pageDiscussionOpen says whether a page's own discussion is open
+// (pageDiscussionOpenSQL).
+func pageDiscussionOpen(app core.App, workspaceID, targetKind, targetID string) (bool, error) {
+	open := false
+	err := app.DB().NewQuery(`SELECT ` + pageDiscussionOpenSQL("{:workspaceId}", "{:targetKind}", "{:targetId}")).
+		Bind(dbx.Params{"workspaceId": workspaceID, "targetKind": targetKind, "targetId": targetID}).Row(&open)
+	return open, err
 }
 
 // notionCommentListedSQL holds for a comment of {{leafen_comments}} that a
 // list gives: one of an open thread, or, in the list of a page itself
-// (pageList), one of the page's own discussion while a thread of it is open.
+// (pageList), one of the page's own discussion while a thread of it is open
+// — asked once of the list's own target, which its query binds as
+// workspaceId, targetKind and targetId.
 func notionCommentListedSQL(pageList bool) string {
 	thread := `[[resolved]]=0 AND ` + notionCommentOpenSQL
 	if !pageList {
 		return thread
 	}
 	return `(CASE WHEN ` + commentInPageDiscussionSQL("{{leafen_comments}}") +
-		` THEN ` + pageDiscussionOpenSQL("{{leafen_comments}}") + ` ELSE (` + thread + `) END)`
+		` THEN ` + pageDiscussionOpenSQL("{:workspaceId}", "{:targetKind}", "{:targetId}") + ` ELSE (` + thread + `) END)`
 }

@@ -28,3 +28,16 @@ export function InboxPermissionChange({ reader, from, to }: { reader: string; fr
     </span>
   );
 }
+
+/**
+ * The shares one line changed, each under the one before with only the gaps
+ * their boxes keep (InboxPermissionChange.module.css), as Notion's updates
+ * stack them — whatever gap the line puts between its own parts.
+ */
+export function InboxPermissionChanges({ changes }: { changes: readonly { reader: string; from: string; to: string }[] }) {
+  return (
+    <span className={styles.changes} data-inbox-permission-changes>
+      {changes.map((change, at) => <InboxPermissionChange key={at} {...change} />)}
+    </span>
+  );
+}

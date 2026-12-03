@@ -309,7 +309,7 @@ func (in *serverMoveIn) finish(event *core.RequestEvent) error {
 	// The mark stays through the restore as this machine's own, so it is
 	// put in place of this server's before.
 	if holder != nil {
-		if err := writeRestoreFile(event.App.DataDir(), replicaHolderName, json.RawMessage(holder)); err != nil {
+		if err := replaceReplicaHolder(event.App.DataDir(), holder); err != nil {
 			return fail(http.StatusInternalServerError, errorCodeServerMoveFailed, "Couldn't keep the replica mark.", err)
 		}
 	}

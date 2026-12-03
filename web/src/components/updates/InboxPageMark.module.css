@@ -1,0 +1,66 @@
+/* The page or workspace an inbox notice's sentence names (InboxRow's
+   PageMark), and a workspace update's database view or property
+   (WorkspaceActivityFeed): its small icon, then its name — out of
+   UpdatesPanelFeed.module.css, the feed's rows, which keeps its size. */
+
+.pageMark {
+  display: inline;
+  font-weight: 500;
+}
+
+.pageMark > svg,
+.pageMark > span:first-child:not(.pageMarkTitle) {
+  display: inline-block;
+  margin-block: 0;
+  margin-inline: 2px 3px;
+  vertical-align: -2px;
+}
+
+/* A page's own icon sits in a box (an emoji is bare text): a drawn one fills
+   it, so it lines up as the bare mark beside it does — inline, at the box's
+   top with no line of its own, as a block in it would break the sentence's
+   words in two where they are read or copied. */
+.pageMarkIcon > svg,
+.pageMarkIcon > img {
+  display: inline-block;
+  vertical-align: top;
+}
+
+/* Its baseline stays its bottom edge, as with the icon a block in it. */
+.pageMarkIcon:has(> svg, > img) {
+  overflow: hidden;
+  line-height: 0;
+}
+
+/* The space after an emoji icon, of no width and no line break: the margins
+   above keep the gap, the space parts the emoji from the title in the
+   sentence's words. */
+.pageMarkGap {
+  font-size: 0;
+  white-space: nowrap;
+}
+
+/* A workspace without an icon of its own goes by its letter on a tint, as at
+   its switcher, drawn rather than written into the sentence. Its box stands
+   where a page's drawn icon does: its baseline is its bottom edge, not its
+   letter's, which sank it 6px below the icons of the other notices' lines;
+   the letter stands in its middle whether the box lays out as a block in the
+   line (a sentence's first mark) or as a flex box. */
+.pageMarkIcon[data-workspace-letter]::before {
+  content: attr(data-workspace-letter);
+}
+
+.pageMarkIcon[data-workspace-letter] {
+  display: inline-flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--letter-icon-bg);
+  color: var(--text-secondary);
+  font-size: 9.5px;
+  line-height: 14px;
+  text-align: center;
+}

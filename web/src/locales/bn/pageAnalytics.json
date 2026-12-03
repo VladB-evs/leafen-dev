@@ -92,8 +92,10 @@
     "label_one": "দিন অনুযায়ী ভিউ, মোট {{count}}টি",
     "label_other": "দিন অনুযায়ী ভিউ, মোট {{count}}টি",
     "on": "{{date}}-এ",
-    "total": "মোট ভিউ {{count}}টি",
-    "unique": "ইউনিক ভিউ {{count}}টি"
+    "total_one": "মোট ভিউ {{count}}",
+    "total_other": "মোট ভিউ {{count}}",
+    "unique_one": "অনন্য ভিউ {{count}}",
+    "unique_other": "অনন্য ভিউ {{count}}"
   },
   "viewers": "দর্শক",
   "organizationShowsEveryone": "আপনার সংস্থা যারা দেখেছেন তাদের সবাইকে দেখায়",

@@ -77,7 +77,9 @@
   "edit": {
     "aria": "አስተያየት አርትዕ",
     "cancel": "የአስተያየት ማርትዕን ሰርዝ",
-    "save": "አስተያየት አዘምን"
+    "save": "አስተያየት አዘምን",
+    "discardConfirm": "በዚህ አስተያየት ላይ ያደረጉትን ለውጦች ይጣሉ?",
+    "discard": "ይጣሉ"
   },
   "delete": {
     "commentConfirm": "ይህን አስተያየት ሰርዝ?"
@@ -94,10 +96,7 @@
     "underline": "ከስር መስመር: “{{text}}”",
     "strikethrough": "የተሰለፈ: “{{text}}”",
     "code": "ኮድ: “{{text}}”",
-    "format": "ቅርጸት: “{{text}}”",
-    "accepted": "ተቀብሏል",
-    "rejected": "ውድቅ የተደረገ",
-    "withdrawn": "ተመልሷል"
+    "format": "ቅርጸት: “{{text}}”"
   },
   "errors": {
     "notAllowed": "በዚህ ውይይት ላይ ይህን ለውጥ ማድረግ አይችሉም።",
@@ -170,6 +169,7 @@
     "limit_other": "አንድ አስተያየት እስከ {{count}} ፋይሎች መያዝ ይችላል",
     "limitOk": "እሺ",
     "file": "ፋይል",
+    "image": "ምስል",
     "delete": "ሰርዝ",
     "viewOriginal": "ዋናውን ተመልከት",
     "downloadItem": "አውርድ",
@@ -182,6 +182,7 @@
     "label": "በገጹ ጎን ያሉ ውይይቶች",
     "open": "የ{{author}} ውይይት ክፈት",
     "more": "ተጨማሪ አሳይ",
+    "unfold": "ይዘርጉ",
     "moreReplies_one": "{{count}} መልስ አሳይ",
     "moreReplies_other": "{{count}} መልስ አሳይ"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "የአስተያየት ረቂቅዎን ማጠናቀቅ ይፈልጋሉ?",
     "unfinishedDetail": "አዲስ አስተያየት እየጻፉት የነበረውን ረቂቅ ይተካዋል፣ ረቂቁም ይሰረዛል።",
-    "back": "ወደ ረቂቅ ተመለስ"
+    "back": "ወደ ረቂቅ ተመለስ",
+    "commentingEnded": "ከእንዲህ ወዲያ በዚህ ገጽ ላይ አስተያየት መስጠት አይችሉም",
+    "copyWords": "የጻፉትን ይቅዱ"
   },
   "property": {
     "title": "በ{{name}} ላይ አስተያየቶች"

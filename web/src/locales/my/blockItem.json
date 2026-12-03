@@ -164,6 +164,7 @@
     "failedAt": "{{host}} (အမှား {{status}})",
     "back": "နောက်သို့",
     "next": "ရှေ့သို့",
+    "share": "မျှဝေရန်",
     "place_other": "{{count}} ပုံအနက် {{position}} ပုံ"
   },
   "media": {

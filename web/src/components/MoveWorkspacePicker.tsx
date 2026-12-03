@@ -7,6 +7,8 @@ import type { Workspace } from "@/types";
 import styles from "./MoveWorkspacePicker.module.css";
 import { NativeMenuItem, useNativeMenu } from "@/lib/nativeMenu";
 import { pageMenuGuestRows } from "@/lib/pageReaderChrome";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * The workspaces the picker offers for a page of `workspaceId`: all the
@@ -20,20 +22,34 @@ export function moveWorkspaces(workspaces: readonly Workspace[] | undefined, wor
 }
 
 /**
+ * Why a page of `workspaceId` can't go to `to`, or "": its workspace's
+ * security settings keep its pages in it (pagesStayIn, the server's
+ * workspace_pages_stay_in.go), which refuses moving it and duplicating it
+ * to any other workspace alike.
+ */
+export function moveWorkspaceRefusal(workspaces: readonly Workspace[], workspaceId: string, to: Workspace, reason: string): string {
+  return to.id !== workspaceId && workspaces.some(({ id, pagesStayIn }) => id === workspaceId && pagesStayIn === true) ? reason : "";
+}
+
+/**
  * The workspace "옮기기" sends a page to, at the foot of the popover as
  * Notion's (seen 2026-10-01 and 2026-11-16): the workspace's icon, name and ⌄, whose menu lists
  * the reader's workspaces with ✓ by the chosen one. A page sent to another
  * workspace is copied there and stays where it is, as Notion's help says
- * (read 2026-10-01).
+ * (read 2026-10-01). One the page can't go to is dimmed, its reason beside
+ * it as a dimmed menu row's (dimmedRowTip), before it is chosen.
  */
 export function MoveWorkspacePicker({
   workspaces,
   workspaceId,
   onChange,
+  refusal = () => "",
 }: {
   workspaces: readonly Workspace[];
   workspaceId: string;
   onChange: (workspaceId: string) => void;
+  /** Why the page can't go to a workspace, or "" (moveWorkspaceRefusal). */
+  refusal?: (workspace: Workspace) => string;
 }) {
   const { t } = useTranslation("moveToDialog");
   const [open, setOpen] = useState(false);
@@ -49,8 +65,9 @@ export function MoveWorkspacePicker({
   const current = workspaces.find((workspace) => workspace.id === workspaceId);
 
   function close() { setOpen(false); }
+  const refused = workspaces.filter((workspace) => refusal(workspace)).map(({ id }) => id);
   const picker = useNativeMenu({ items: [...workspaces], open, menuRef, label: t("moveToDialog:workspace.menuLabel"),
-    keyOf: workspace => workspace.id, textOf: workspace => workspace.name, firstKey: workspaceId,
+    keyOf: workspace => workspace.id, textOf: workspace => workspace.name, firstKey: workspaceId, disabledKeys: refused,
     onAction: workspace => { onChange(workspace.id); close(); } });
 
   return (
@@ -83,15 +100,16 @@ export function MoveWorkspacePicker({
         >
           {workspaces.map((workspace) => {
             const chosen = workspace.id === workspaceId;
+            const why = refusal(workspace);
             return (
               <NativeMenuItem key={workspace.id} state={picker.state} itemKey={workspace.id}
                 className={styles.item} role="menuitemradio" aria-checked={chosen}
-                data-move-workspace-item={workspace.id}>
+                data-move-workspace-item={workspace.id} data-move-workspace-refused={why ? "" : undefined} {...dimmedRowTip(why)}>
                 {({ labelProps }) => <>
                 <span className={styles.icon} aria-hidden="true">
                   <WorkspaceIconGlyph icon={workspace.icon} size={20} fallback={workspaceIconLetter(workspace.name)} />
                 </span>
-                <span {...labelProps} className={styles.itemName}>{workspace.name}</span>
+                <span {...labelProps} className={styles.itemName} {...ownWords()}>{workspace.name}</span>
                 {chosen ? <CheckIcon size="small" aria-hidden="true" /> : null}
                 </>}
               </NativeMenuItem>

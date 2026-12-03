@@ -169,9 +169,11 @@ func startWorkspaceOwnerTransfer(
 	input.TargetUserID = strings.TrimSpace(input.TargetUserID)
 	if workspaceID == "" || len(workspaceID) > maxWorkspacePermissionIdentifierLength ||
 		input.RequestID == "" || len(input.RequestID) > maxWorkspaceOwnerTransferRequestIDLength ||
-		input.TargetUserID == "" || len(input.TargetUserID) > maxWorkspacePermissionIdentifierLength ||
-		input.BasePermissionCursor < 0 {
+		input.TargetUserID == "" || len(input.TargetUserID) > maxWorkspacePermissionIdentifierLength {
 		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceOwnerTransferInvalid, "Check the ownership transfer request.")
+	}
+	if input.BasePermissionCursor < 0 {
+		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceOwnerTransferInvalid, "Check the ownership transfer request: "+revisionReadOwnerTransfer+", 0 or more.")
 	}
 	// A key's call asks its person only for a transfer that would start
 	// (user_key_acting_ask.go).
@@ -196,7 +198,8 @@ func startWorkspaceOwnerTransfer(
 		return apiError(event, http.StatusConflict, errorCodeWorkspaceOwnerTransferIdentityReused, "This request was already used with a different meaning.")
 	}
 	if errors.Is(err, errWorkspaceOwnerTransferRevision) {
-		return apiError(event, http.StatusConflict, errorCodeWorkspaceOwnerTransferRevisionConflict, "The workspace permissions changed. Check them again.")
+		return apiError(event, http.StatusConflict, errorCodeWorkspaceOwnerTransferRevisionConflict,
+			revisionMovedMessage("The workspace's permissions changed since they were read", revisionReadOwnerTransfer))
 	}
 	if err != nil {
 		if storageError, ok := persistentWriteStorageAPIError(event, err, persistentWriteWorkspaceOwnerTransfer, "admission"); ok {

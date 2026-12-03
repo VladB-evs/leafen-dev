@@ -77,7 +77,7 @@ func mcpDeviceAsk(ctx context.Context, app core.App, request mcpDeviceConnection
 	return personAsk{
 		Question: fmt.Sprintf(mcpDeviceAskQuestion.in(language), appOneLine(request.ClientName, 80), appOneLine(account, 80)) + "\n" +
 			fmt.Sprintf(mcpDeviceAskFrom.in(language), from, when),
-		Effect:   agentConnectEffect(app, plan.OwnerID, language) + " " + mcpDeviceAskOwn.in(language),
+		Effect:   agentConnectEffect(app, plan.OwnerID, plan.WorkspaceIDs, plan.Lifetime, language) + " " + mcpDeviceAskOwn.in(language),
 		Language: language,
 	}
 }

@@ -35,6 +35,7 @@ import { fetchRuntimeConfig, subscribeRuntimeConfig } from "@/lib/runtimeConfigS
 import { serverOrigin } from "@/lib/serverOrigin";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
 import { appScreenContext } from "@/lib/leafenAppWords";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 // An installed app's screen (docs/app-platform.md 4): Leafen draws the bar
 // that names the app and holds the app in a frame with no origin of its own.
@@ -292,8 +293,8 @@ export default function AppHost({ slug, subpath }: { slug: string; subpath: stri
       try {
         await consentToApp(session, current.installId, current.tenancyKey, current.consent.permissionsHash);
         setConsented((count) => count + 1);
-      } catch {
-        setConsentError(t("appConsent.failed"));
+      } catch (error) {
+        setConsentError(heldRefusalReason(error) || t("appConsent.failed"));
       } finally {
         setConsentBusy(false);
       }

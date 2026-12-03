@@ -81,7 +81,9 @@
   "edit": {
     "aria": "تحرير التعليق",
     "cancel": "إلغاء تحرير التعليق",
-    "save": "تحديث التعليق"
+    "save": "تحديث التعليق",
+    "discardConfirm": "هل تريد تجاهل تغييراتك على هذا التعليق؟",
+    "discard": "تجاهل"
   },
   "delete": {
     "commentConfirm": "هل تريد حذف هذا التعليق؟"
@@ -98,10 +100,7 @@
     "underline": "تسطير: “{{text}}”",
     "strikethrough": "يتوسطه خط: “{{text}}”",
     "code": "رمز: “{{text}}”",
-    "format": "تنسيق: “{{text}}”",
-    "accepted": "مقبول",
-    "rejected": "مرفوض",
-    "withdrawn": "تم السحب"
+    "format": "تنسيق: “{{text}}”"
   },
   "errors": {
     "notAllowed": "لا يمكنك إجراء هذا التغيير على المناقشة.",
@@ -178,6 +177,7 @@
     "limit_other": "يمكن أن يضم التعليق {{count}} من الملفات كحد أقصى.",
     "limitOk": "موافق",
     "file": "ملف",
+    "image": "صورة",
     "delete": "حذف",
     "viewOriginal": "عرض الأصل",
     "downloadItem": "تنزيل",
@@ -194,6 +194,7 @@
     "label": "المناقشات بجانب الصفحة",
     "open": "فتح مناقشة {{author}}",
     "more": "عرض المزيد",
+    "unfold": "توسيع",
     "moreReplies_zero": "عرض {{count}} من الردود",
     "moreReplies_one": "عرض {{count}} رد",
     "moreReplies_two": "عرض {{count}} من الردود",
@@ -208,7 +209,9 @@
   "draft": {
     "unfinished": "هل تريد إنهاء مسودة التعليق؟",
     "unfinishedDetail": "يحل تعليق جديد محل المسودة التي كنت تكتبها، وتُحذف المسودة.",
-    "back": "رجوع إلى المسودة"
+    "back": "رجوع إلى المسودة",
+    "commentingEnded": "لم يعد بإمكانك التعليق على هذه الصفحة",
+    "copyWords": "نسخ ما كتبته"
   },
   "property": {
     "title": "التعليقات على {{name}}"

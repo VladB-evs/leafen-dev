@@ -16,31 +16,34 @@ import (
 
 const notionProviderDataSourceAPIVersion = "2025-09-03"
 
-func (client notionProviderClient) databaseDataSourceIDs(ctx context.Context, databaseID string) ([]string, error) {
+// databaseDataSourceIDs reads a database's data sources, and whether Notion
+// hides its title (notion_import_title_hidden.go), which this version alone says.
+func (client notionProviderClient) databaseDataSourceIDs(ctx context.Context, databaseID string) ([]string, bool, error) {
 	var database struct {
 		Object      string `json:"object"`
 		ID          string `json:"id"`
 		DataSources []struct {
 			ID string `json:"id"`
 		} `json:"data_sources"`
+		ShowDataSourceTitle *bool `json:"show_data_source_title"`
 	}
 	if err := client.requestVersion(
 		ctx, notionProviderDataSourceAPIVersion, http.MethodGet, "/v1/databases/"+url.PathEscape(databaseID), nil, &database,
 	); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if database.Object != "database" || database.ID != databaseID ||
 		len(database.DataSources) > notionImportProviderPageItems {
-		return nil, errors.New(errorCodeNotionImportProviderFailed)
+		return nil, false, errors.New(errorCodeNotionImportProviderFailed)
 	}
 	ids := make([]string, 0, len(database.DataSources))
 	for _, dataSource := range database.DataSources {
 		if dataSource.ID == "" {
-			return nil, errors.New(errorCodeNotionImportProviderFailed)
+			return nil, false, errors.New(errorCodeNotionImportProviderFailed)
 		}
 		ids = append(ids, dataSource.ID)
 	}
-	return ids, nil
+	return ids, notionTitleHidden(database.ShowDataSourceTitle), nil
 }
 
 func (client notionProviderClient) archivedDataSourceRows(
@@ -72,7 +75,7 @@ func (r *durableJobRunner) discoverNotionArchivedDatabaseRows(
 		ids := []string{payload.DatabaseDataSourceID}
 		if payload.DatabaseDataSourceID == "" {
 			var err error
-			if ids, err = client.databaseDataSourceIDs(ctx, databaseID); err != nil {
+			if ids, payload.DatabaseTitleHidden, err = client.databaseDataSourceIDs(ctx, databaseID); err != nil {
 				return err
 			}
 			if len(ids) > 1 {
@@ -147,6 +150,7 @@ func finishNotionImportDatabase(payload *notionImportJobPayload) {
 	payload.DatabaseViewPosition = 0
 	payload.DatabaseViewPrimary = false
 	payload.DatabaseViewManualOrder = false
+	payload.DatabaseTitleHidden = false
 }
 
 // startNotionImportDatabaseViews moves discovery on from a database's rows to

@@ -249,10 +249,14 @@ func (tunnel *serverTunnel) apply(settings serverTunnelSettings) error {
 	tunnel.appliedUpdated, tunnel.restoreScoped = settings.Updated, settings.RestoreScoped
 	tunnel.mu.Unlock()
 	tunnel.noteSettingsChosen(settings)
-	if settings.Mode == serverTunnelOwnAddress {
+	// An own address is checked at once, a tunnel of one's own once it connects (server_tunnel_cloudflared.go).
+	if settings.Mode == serverTunnelOwnAddress || settings.Mode == serverTunnelToken {
 		tunnel.mu.Lock()
 		tunnel.addressCheck = nil
+		tunnel.addressCheckRound++
 		tunnel.mu.Unlock()
+	}
+	if settings.Mode == serverTunnelOwnAddress {
 		tunnel.checkAddressSoon(settings.Address)
 	}
 	if settings.Mode == serverTunnelOff || settings.Mode == "" ||

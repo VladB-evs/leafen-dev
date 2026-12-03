@@ -1,6 +1,6 @@
 import { clockName, formatDayAs, makeDate, ownClockOf, relativeDayLabel, shownDateParts } from "@/components/database/dateUtils";
 import { clockOffset, formulaTimeZone, validZone, wallFromUtc } from "@/components/database/formulaDates";
-import { shortTime } from "@/lib/dateWords";
+import { chosenTwelveHourTime, shortTime } from "@/lib/dateWords";
 import { activeDateLocale } from "@/lib/i18n";
 import { dateReminderHtmlAttributes } from "@/lib/dateReminders";
 import { escapeHtml } from "./richtextHtmlEscaping";
@@ -23,8 +23,9 @@ export function safeDateMentionFormat(value: unknown): DateMentionFormat | undef
 
 /**
  * How a date mention with a time shows it, as Notion's "시간 형식" (seen
- * 2026-10-05): in 12 hours (the default, kept as no value), 24 hours
- * ("9:00") or not at all.
+ * 2026-10-05): none kept, the language's short time, its row naming that
+ * format (shownTimeFormat); 12 hours chosen, Notion's 12-hour form in the
+ * language (chosenTwelveHourTime); 24 hours ("9:00"); or not at all.
  */
 export const DATE_MENTION_TIME_FORMATS = ["hidden", "12", "24"] as const;
 export type DateMentionTimeFormat = typeof DATE_MENTION_TIME_FORMATS[number];
@@ -63,7 +64,7 @@ function mentionTimeWords(time: string, timeFormat?: string) {
   const [hour, minute] = time.split(":").map(Number);
   if (!time || shown === "hidden" || Number.isNaN(hour) || Number.isNaN(minute)) return "";
   if (shown === "24") return `${hour}:${String(minute).padStart(2, "0")}`;
-  return shortTime(hour, minute);
+  return shown === "12" ? chosenTwelveHourTime(hour, minute) : shortTime(hour, minute);
 }
 
 function mentionDayWords(date: Date, today: Date, format: DateMentionFormat) {

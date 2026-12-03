@@ -182,8 +182,10 @@ func (reader *workspaceImportMarkdownReader) lines(node ast.Node) string {
 }
 
 // media reads a paragraph holding only an image (a web address, an uploaded
-// file or one that didn't come in) or a file's link into its block.
+// file or one that didn't come in), drawn at the width a mark after it
+// names, or a file's link into its block.
 func (reader *workspaceImportMarkdownReader) media(paragraph ast.Node) (string, json.RawMessage, bool) {
+	width := takeWorkspaceImportWidthMark(paragraph)
 	only := paragraph.FirstChild()
 	if only == nil || only.NextSibling() != nil {
 		return "", nil, false
@@ -199,9 +201,11 @@ func (reader *workspaceImportMarkdownReader) media(paragraph ast.Node) (string, 
 			if label == "" {
 				label = "image"
 			}
-			return graphBlockTypeImage, workspaceImportManagedImageContent(fileID, label, strings.TrimSpace(string(node.Title))), true
+			content := workspaceImportManagedImageContent(fileID, label, strings.TrimSpace(string(node.Title)))
+			return graphBlockTypeImage, withWorkspaceImportImageWidth(content, width), true
 		}
-		return workspaceImportImageOrMissing(destination, label)
+		kind, content, image := workspaceImportImageOrMissing(destination, label)
+		return kind, withWorkspaceImportImageWidth(content, width), image
 	case *ast.Link:
 		fileID, uploaded := strings.CutPrefix(string(node.Destination), workspaceImportFileReference)
 		if !uploaded || !workspaceImportReferenceIDPattern.MatchString(fileID) {

@@ -1,8 +1,10 @@
 package app
 
 import (
+	"cmp"
 	"database/sql"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -13,9 +15,10 @@ import (
 
 // A page's editors in its analytics, as Notion's "편집자": who made it and
 // when, and who edited it lately, each once with their last edit. They come
-// from the page's history versions, the newest 500 of them; a page's maker
-// from its record, or else its first version (a database item's page has
-// its versions under the item).
+// from the page's history versions, the newest 500 of them, each by its maker
+// as the history names them; a page's maker as its record's "Created by"
+// reads, or else its first version (a database item's page has its versions
+// under the item). A person a move kept by name is named so.
 
 const pageAnalyticsEditorVersions = 500
 
@@ -35,57 +38,95 @@ func (stored storedPageAnalyticsEditor) wire() pageAnalyticsEditor {
 }
 
 func readPageAnalyticsEditors(app core.App, workspaceID, targetID string, page bool) (*pageAnalyticsEditor, []pageAnalyticsEditor, error) {
-	params := dbx.Params{"workspaceId": workspaceID, "targetId": targetID, "versions": pageAnalyticsEditorVersions,
-		"limit": maxPageAnalyticsRecentEditors}
-	recent := []storedPageAnalyticsEditor{}
+	params := dbx.Params{"workspaceId": workspaceID, "targetId": targetID, "versions": pageAnalyticsEditorVersions}
+	// Each version by its maker as the page's history names them: a kept
+	// Notion person where a move dated a version for them
+	// (page_history_kept_actors.go).
+	versions := []storedPageHistoryVersion{}
 	if err := app.DB().NewQuery(`
-		SELECT [[version]].[[actor_id]] AS [[user_id]], [[user]].[[name]] AS [[display_name]], MAX([[version]].[[created_at]]) AS [[at]]
-		FROM (SELECT [[actor_id]], [[created_at]] FROM {{leafen_page_history_versions}}
-			INDEXED BY [[idx_leafen_page_history_versions_page_frontier]]
-			WHERE [[page_id]] = {:targetId} AND [[workspace_id]] = {:workspaceId} AND ` + pageHistoryEditVersion("") + `
-			ORDER BY [[version_cursor]] DESC LIMIT {:versions}) AS [[version]]
-		JOIN {{users}} AS [[user]] ON [[user]].[[id]] = [[version]].[[actor_id]]
-		GROUP BY [[version]].[[actor_id]] ORDER BY [[at]] DESC, [[user_id]] LIMIT {:limit}
-	`).Bind(params).All(&recent); err != nil {
+		SELECT [[actor_id]], [[created_at]], [[version_cursor]] FROM {{leafen_page_history_versions}}
+		INDEXED BY [[idx_leafen_page_history_versions_page_frontier]]
+		WHERE [[page_id]] = {:targetId} AND [[workspace_id]] = {:workspaceId} AND ` + pageHistoryEditVersion("") + `
+		ORDER BY [[version_cursor]] DESC LIMIT {:versions}
+	`).Bind(params).All(&versions); err != nil {
 		return nil, nil, err
 	}
-	editors := make([]pageAnalyticsEditor, 0, len(recent))
-	for _, stored := range recent {
-		editors = append(editors, stored.wire())
+	if err := namePageHistoryKeptActors(app, targetID, versions); err != nil {
+		return nil, nil, err
 	}
+	latest := map[string]int64{}
+	for _, version := range versions {
+		if version.ActorID != "" && version.CreatedAt >= latest[version.ActorID] {
+			latest[version.ActorID] = version.CreatedAt
+		}
+	}
+	recent := make([]storedPageAnalyticsEditor, 0, len(latest))
+	for actorID, at := range latest {
+		recent = append(recent, storedPageAnalyticsEditor{UserID: actorID, At: at})
+	}
+	slices.SortFunc(recent, func(a, b storedPageAnalyticsEditor) int {
+		return cmp.Or(cmp.Compare(b.At, a.At), cmp.Compare(a.UserID, b.UserID))
+	})
+	// The latest of them are named, enough to fill the list past any no
+	// longer here.
+	recent = recent[:min(len(recent), commentNotificationInboxMaxSize-2)]
+	// A page's maker as its "Created by" reads them (database_row_kept_authors.go).
+	maker := struct {
+		UserID  string `db:"user_id"`
+		Created string `db:"created"`
+	}{}
 	if page {
-		maker := struct {
-			UserID      string         `db:"user_id"`
-			DisplayName sql.NullString `db:"display_name"`
-			Created     string         `db:"created"`
-		}{}
-		err := app.DB().NewQuery(`
-			SELECT [[page]].[[created_by]] AS [[user_id]], [[user]].[[name]] AS [[display_name]], [[page]].[[created]]
-			FROM {{leafen_pages}} AS [[page]] JOIN {{users}} AS [[user]] ON [[user]].[[id]] = [[page]].[[created_by]]
-			WHERE [[page]].[[id]] = {:targetId}
-		`).Bind(params).One(&maker)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		if err := app.DB().NewQuery(`
+			SELECT ` + keptCreatedBySQL("[[page]].[[id]]", "[[page]]") + ` AS [[user_id]], [[page]].[[created]]
+			FROM {{leafen_pages}} AS [[page]] WHERE [[page]].[[id]] = {:targetId}
+		`).Bind(params).One(&maker); err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, nil, err
 		}
-		if created, parsed := types.ParseDateTime(maker.Created); err == nil && parsed == nil && !created.IsZero() {
-			creator := storedPageAnalyticsEditor{UserID: maker.UserID, DisplayName: maker.DisplayName, At: created.Time().UnixMilli()}.wire()
-			return &creator, editors, nil
-		}
 	}
-	first := storedPageAnalyticsEditor{}
-	err := app.DB().NewQuery(`
-		SELECT [[version]].[[actor_id]] AS [[user_id]], [[user]].[[name]] AS [[display_name]], [[version]].[[created_at]] AS [[at]]
-		FROM {{leafen_page_history_versions}} AS [[version]] INDEXED BY [[idx_leafen_page_history_versions_page_frontier]]
-		JOIN {{users}} AS [[user]] ON [[user]].[[id]] = [[version]].[[actor_id]]
-		WHERE [[version]].[[page_id]] = {:targetId} AND [[version]].[[workspace_id]] = {:workspaceId}
-		ORDER BY [[version]].[[version_cursor]] ASC LIMIT 1
-	`).Bind(params).One(&first)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, editors, nil
+	first := storedPageHistoryVersion{}
+	if err := app.DB().NewQuery(`
+		SELECT [[actor_id]], [[created_at]], [[version_cursor]] FROM {{leafen_page_history_versions}}
+		INDEXED BY [[idx_leafen_page_history_versions_page_frontier]]
+		WHERE [[page_id]] = {:targetId} AND [[workspace_id]] = {:workspaceId}
+		ORDER BY [[version_cursor]] ASC LIMIT 1
+	`).Bind(params).One(&first); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, nil, err
 	}
+	firsts := []storedPageHistoryVersion{first}
+	if err := namePageHistoryKeptActors(app, targetID, firsts); err != nil {
+		return nil, nil, err
+	}
+	actors := make([]string, 0, len(recent)+2)
+	for _, editor := range recent {
+		actors = append(actors, editor.UserID)
+	}
+	actors = append(actors, maker.UserID, firsts[0].ActorID)
+	// Named as accounts and kept people are: one with neither is left out.
+	profiles, err := readCanonicalActorProfiles(app, actors)
 	if err != nil {
 		return nil, nil, err
 	}
-	creator := first.wire()
+	names := make(map[string]sql.NullString, len(profiles))
+	for _, profile := range profiles {
+		names[profile.UserID] = sql.NullString{String: profile.DisplayName, Valid: true}
+	}
+	editors := make([]pageAnalyticsEditor, 0, maxPageAnalyticsRecentEditors)
+	for _, editor := range recent {
+		if name, known := names[editor.UserID]; known && len(editors) < maxPageAnalyticsRecentEditors {
+			editor.DisplayName = name
+			editors = append(editors, editor.wire())
+		}
+	}
+	if name, known := names[maker.UserID]; known {
+		if created, parsed := types.ParseDateTime(maker.Created); parsed == nil && !created.IsZero() {
+			creator := storedPageAnalyticsEditor{UserID: maker.UserID, DisplayName: name, At: created.Time().UnixMilli()}.wire()
+			return &creator, editors, nil
+		}
+	}
+	name, known := names[firsts[0].ActorID]
+	if !known {
+		return nil, editors, nil
+	}
+	creator := storedPageAnalyticsEditor{UserID: firsts[0].ActorID, DisplayName: name, At: firsts[0].CreatedAt}.wire()
 	return &creator, editors, nil
 }

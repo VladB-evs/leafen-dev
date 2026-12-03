@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import { X } from "@/icons/leafen";
 import { addressReach, outsideAddress } from "@/lib/addressReach";
+import { deviceValuesFragment } from "@/lib/browserStorage";
 import { isPackagedClient } from "@/lib/packagedClient";
 import { isQuickTunnelAddress } from "@/lib/quickTunnelAddress";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
 import type { Session } from "@/types";
 import styles from "../admin/BackupFailureNotice.module.css";
 import { useOpenInAppBand } from "./OpenInAppBand";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 const dismissedKey = "leafen:proper-address-offer-dismissed";
 
@@ -53,7 +55,7 @@ export function useProperAddressOffer(session: Session) {
   const openInApp = useOpenInAppBand(session);
   const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
 
   // The app has no address bar to move; a browser on a stand-in address is offered the proper one.
   useEffect(() => {
@@ -75,13 +77,15 @@ export function useProperAddressOffer(session: Session) {
   if (!address) return openInApp;
   async function goOn() {
     setBusy(true);
-    setFailed(false);
+    setFailed("");
     try {
       const code = await api.createDeviceCode(session);
       const here = `${window.location.pathname}${window.location.search}`;
-      window.location.assign(`${address}/device/${encodeURIComponent(code.code)}?next=${encodeURIComponent(here)}`);
-    } catch {
-      setFailed(true);
+      // How this browser shows the app goes along (browserStorage.ts).
+      const device = deviceValuesFragment();
+      window.location.assign(`${address}/device/${encodeURIComponent(code.code)}?next=${encodeURIComponent(here)}${device ? `#${device}` : ""}`);
+    } catch (error) {
+      setFailed(heldRefusalReason(error) || t("properAddress.failed"));
       setBusy(false);
     }
   }
@@ -94,7 +98,7 @@ export function useProperAddressOffer(session: Session) {
     setAddress("");
   }
   const temporary = isQuickTunnelAddress(address);
-  const text = failed ? t("properAddress.failed") : t(temporary ? "properAddress.temporaryOffer" : "properAddress.offer", { address });
+  const text = failed || t(temporary ? "properAddress.temporaryOffer" : "properAddress.offer", { address });
   return (
     <div className={styles.suggestion} role="status" data-proper-address-offer>
       <span className={styles.text} title={text}>{text}</span>

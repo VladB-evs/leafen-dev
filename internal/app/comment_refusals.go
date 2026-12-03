@@ -177,23 +177,30 @@ func suggestionCreateProblem(input suggestionCreateInput, units []uint16, validM
 	return ""
 }
 
-// suggestionTextChanged is a suggestion refused because the block's text
-// isn't expectedText, with the text it is, to send again.
+// suggestionTextChanged is a suggestion refused because the text it is made
+// in — its block's, or the table cell's its field names — isn't
+// expectedText, with the text it is, to send again.
 type suggestionTextChanged struct {
 	current string
+	cell    bool
 }
 
 func (changed *suggestionTextChanged) Error() string { return errSuggestionTextChanged.Error() }
 func (changed *suggestionTextChanged) Unwrap() error { return errSuggestionTextChanged }
 
-// suggestionTextChangedMessage is what the refusal says: the block's text as
-// it is, which the request's expectedText sends next time.
+// suggestionTextChangedMessage is what the refusal says: the text as it is
+// — the block's, or the cell's for a suggestion in a table cell — which the
+// request's expectedText sends next time.
 func suggestionTextChangedMessage(err error) string {
 	changed, ok := err.(*suggestionTextChanged)
 	if !ok {
 		return "The text changed. Try the suggestion again."
 	}
+	holder := "block"
+	if changed.cell {
+		holder = "cell"
+	}
 	return refusalMessage("The text changed. Try the suggestion again.", fmt.Sprintf(
-		"the block's text is now %q (%d UTF-16 units, other suggested insertions included); send it as expectedText with offset and length within it",
-		changed.current, len(utf16.Encode([]rune(changed.current)))))
+		"the %s's text is now %q (%d UTF-16 units, other suggested insertions included); send it as expectedText with offset and length within it",
+		holder, changed.current, len(utf16.Encode([]rune(changed.current)))))
 }

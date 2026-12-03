@@ -73,6 +73,8 @@
       "inProgress": "В работе"
     },
     "workspaceName": "Пространство {{name}}",
+    "organizationName": "Организация {{name}}",
+    "organizationUnnamed": "Личная организация",
     "welcomePage": {
       "title": "Начало работы",
       "intro": "Добро пожаловать в Leafen! Эта страница ваша: её можно оставить, изменить или удалить.",
@@ -424,6 +426,7 @@
     "tooShort_other": "Введите не менее {{count}} символа.",
     "check": "Проверьте введённые данные."
   },
+  "serverAddressUnreadable": "Это не адрес. Введите адрес или ссылку-приглашение в том виде, в каком вы их получили.",
   "dontAskAgain": "Больше не спрашивать",
   "listNames": {
     "two": "{{first}} и {{second}}",

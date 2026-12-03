@@ -59,6 +59,22 @@ const STORE = "drafts";
 const TAB_ID = newId();
 const aliveLock = (tabId: string) => `leafen:tab-alive:${tabId}`;
 
+// Held while this document lives: other tabs leave its records to it. It is
+// the document's, taken once for every account's store here: each store
+// asking for it on its own waited behind the first for good once the page
+// held a second account's (a sign-in the server ended, then another account
+// signed in or made by an invitation without a reload) — that account's
+// typing was never kept, and letting its changes go, as taking the server's
+// data anew or signing out does, never finished.
+let alive: Promise<void> | null = null;
+function holdAlive(): Promise<void> {
+  return alive ??= new Promise<void>((held) => {
+    const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+    if (!locks) return held();
+    void locks.request(aliveLock(TAB_ID), () => { held(); return new Promise<void>(() => undefined); }).catch(() => held());
+  });
+}
+
 function request<T>(made: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     made.onsuccess = () => resolve(made.result);
@@ -90,13 +106,6 @@ export function openTypedDrafts(userId: string) {
 }
 
 function createTypedDrafts(name: string, userId: string) {
-  let alive: Promise<void> | null = null;
-  // Held while this document lives: other tabs leave its records to it.
-  const holdAlive = () => alive ??= new Promise<void>((held) => {
-    const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
-    if (!locks) return held();
-    void locks.request(aliveLock(TAB_ID), () => { held(); return new Promise<void>(() => undefined); }).catch(() => held());
-  });
   let database: Promise<IDBDatabase | null> | null = null;
   const open = () => database ??= (async () => {
     if (typeof indexedDB === "undefined") return null;

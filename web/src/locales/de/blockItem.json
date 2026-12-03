@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Fehler {{status}})",
     "back": "Zurück",
     "next": "Weiter",
+    "share": "Teilen",
     "place_one": "{{position}} von {{count}}",
     "place_other": "{{position}} von {{count}}"
   },

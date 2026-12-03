@@ -22,6 +22,8 @@ type AuthenticatedProductShortcutOptions = {
   drawnPage: DrawnPage | null;
   /** The reader's pages, which the parent key opens as pages. */
   pages: readonly Page[];
+  /** The reader: a database the parent key opens is at the view they last chose there (drawnPageParent). */
+  userId: string;
   themePref: ThemePref;
   setThemePref: (pref: ThemePref) => void;
   onOpenSearch: () => void;
@@ -34,6 +36,7 @@ export function useAuthenticatedProductShortcuts({
   quickFindEnabled,
   drawnPage,
   pages,
+  userId,
   themePref,
   setThemePref,
   onOpenSearch,
@@ -90,6 +93,8 @@ export function useAuthenticatedProductShortcuts({
   drawn.current = drawnPage;
   const listed = useRef(pages);
   listed.current = pages;
+  const reader = useRef(userId);
+  reader.current = userId;
   useEffect(() => {
     // The page's link, or its name as a link — Notion's app's Edit › 현재
     // 페이지 링크 복사 (⌘L) and 현재 페이지의 이름 복사 (⌥⌘L), which the Mac
@@ -167,7 +172,7 @@ export function useAuthenticatedProductShortcuts({
     // Up from the page drawn, a database's page too (useDrawnPage.ts drawnPageParent).
     const onOpenParentPage = (event: KeyboardEvent) => {
       if (!matchesKeyboardShortcut("openParentPage", event)) return;
-      const parent = drawnPageParent(drawn.current, listed.current);
+      const parent = drawnPageParent(drawn.current, listed.current, reader.current);
       if (!parent) return;
       event.preventDefault();
       if (parent.page) handlers.current.onOpenPage(parent.page);

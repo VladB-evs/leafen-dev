@@ -32,7 +32,7 @@
     "moveFailed": "Không thể di chuyển trang",
     "copied": "Đã sao chép {{title}} vào {{workspace}}",
     "copyFailed": "Không thể nhân bản trang",
-    "copyBlockedByOrganization": "Tổ chức của bạn không cho phép nhân bản trang sang không gian làm việc khác",
+    "copyBlockedByOrganization": "Cài đặt bảo mật của không gian làm việc này ngăn không cho di chuyển hoặc sao chép trang sang không gian làm việc khác.",
     "movedCountTo_other": "Đã di chuyển {{count}} trang đến {{place}}",
     "movedTo": "Đã chuyển {{title}} vào {{place}}",
     "go": "Truy cập",
@@ -40,6 +40,10 @@
   },
   "privateConfirm": "Đặt trang này thành riêng tư?",
   "privateConfirmDetail": "Chỉ bạn mới có thể mở trang này.",
+  "intoTeamspaceConfirm": "Chuyển trang này vào {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Chế độ chia sẻ riêng của trang sẽ nhường chỗ cho quyền truy cập của các thành viên trong {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Chuyển",
+  "intoTeamspaceFallback": "không gian nhóm này",
   "tree": {
     "expand": "Mở rộng",
     "collapse": "Thu gọn",
@@ -70,6 +74,7 @@
     "cutLinks_other": "{{count}} liên kết công khai hoặc liên kết mời kết thúc.",
     "cutFavorites_other": "{{count}} mục yêu thích của người khác bị xóa.",
     "across_other": "{{count}} lượt nhắc đến và liên kết giữa trang này với các trang ở lại đây chỉ mở được cho những người có thể mở cả hai không gian làm việc.",
+    "acrossSynced_other": "{{count}} thành phần nội dung được đồng bộ có bản gốc và bản sao nằm ở các không gian làm việc khác nhau sẽ chỉ hiển thị nội dung cho những người có thể mở cả hai.",
     "cutLinkedViews_other": "{{count}} cơ sở dữ liệu được liên kết đang hiển thị một cơ sở dữ liệu xuyên hai không gian làm việc sẽ mất nguồn dữ liệu.",
     "sharedFiles_other": "{{count}} tệp mà các trang khác cũng sử dụng sẽ ở lại không gian làm việc này.",
     "confirmAction": "Di chuyển",
@@ -77,7 +82,8 @@
   },
   "workspace": {
     "label": "Không gian làm việc: {{name}}",
-    "menuLabel": "Không gian làm việc"
+    "menuLabel": "Không gian làm việc",
+    "pagesStayIn": "Cài đặt bảo mật của không gian làm việc này ngăn không cho di chuyển hoặc sao chép trang sang không gian làm việc khác."
   },
   "privateConfirmAction": "Di chuyển đến Riêng tư"
 }

@@ -424,7 +424,7 @@ export function PropertyTypeConfig({
     // Notion's formula settings (seen 2026-10-05), a list of numbers the same
     // without decimal places, and any other result nothing more (2026-11-07).
     const formulaConfig = (prop.config ?? {}) as Record<string, unknown>;
-    const numberSettings = formulaNumberSettings(String(formulaConfig.formula ?? formulaConfig.expression ?? ""), sourceProps);
+    const numberSettings = formulaNumberSettings(String(formulaConfig.formula ?? formulaConfig.expression ?? ""), sourceProps, snapshot.propertiesByDatabase);
     return (
       <>
       <div>

@@ -1,0 +1,14 @@
+/* The organization an item's settings belong to, on its own line under the line below its title. */
+.organization {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.organization svg {
+  flex: none;
+}

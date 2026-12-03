@@ -290,6 +290,7 @@
       "pageEdit": "<name>{{name}}</name> edytował(a) <page>{{title}}</page>",
       "wikiExpired": "Weryfikacja wiki wygasła dla <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> wysłał(a) wiadomość",
+      "automationPaused": "<name>{{title}}</name> zatrzymano z powodu błędu",
       "agentReconnect": "Publiczny adres Leafen zmienił się na <page>{{title}}</page>: połącz ponownie swoich agentów",
       "quickAddressChanged": "Tymczasowy publiczny adres Leafen zmienił się na <page>{{title}}</page> — to, co otwarto lub wysłano pod starym, już do niego nie dociera",
       "addressMoveSoon": "Stary publiczny adres Leafen wkrótce przestanie przekierowywać: przenieś połączenia, które nadal go używają, do <page>{{title}}</page>",

@@ -92,8 +92,10 @@
     "label_one": "Dubawa ta rana, jimillar {{count}}",
     "label_other": "Dubawa ta rana, jimillar {{count}}",
     "on": "A {{date}}",
-    "total": "Jimillar dubawa {{count}}",
-    "unique": "Dubawa na dabam {{count}}"
+    "total_one": "Jimillar kallo {{count}}",
+    "total_other": "Jimillar kallo {{count}}",
+    "unique_one": "Kallo na musamman {{count}}",
+    "unique_other": "Kallo na musamman {{count}}"
   },
   "viewers": "Masu dubawa",
   "organizationShowsEveryone": "Ƙungiyar ku tana nuna duk wanda ya duba",

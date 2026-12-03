@@ -59,11 +59,17 @@ export function chartAxisKind(property: DbProperty | undefined, properties: read
  * nine databases, each start read in the views API): the first select,
  * status or multi-select, whatever comes before it; else the first date,
  * person or number, whichever comes first — a date by day, as its settings
- * name it ("Due (일별)", drawn along days with a label a week); checkboxes and
- * text never. "First" is in the order the API lists the properties, by their
- * IDs, which no screen shows (inPublicOrder, seen 2026-11-12: 선택2 of ID
- * "@_mA" before 선택1 and 선택3; 2026-11-18: 담당 "BnSw" before 날짜 "|DOt",
- * 점수 "AKbc" before 담당 and 날짜); those not told it keep the order given.
+ * name it ("Due (일별)", drawn along days with a label a week); else, with
+ * none of those, the first of `properties` at all, which are those a chart
+ * can run along — a checkbox, text, who or when made a row, the title alike
+ * (seen 2026-12-02 in Chrome, seven databases, a new chart from "+" and a
+ * table made a chart, each start read in the views API: a checkbox before
+ * text and "만든 사람" by ID, text before a checkbox, the title alone). "First"
+ * is in the order the API lists the properties, by their IDs, which no
+ * screen shows (inPublicOrder, seen 2026-11-12: 선택2 of ID "@_mA" before
+ * 선택1 and 선택3; 2026-11-18: 담당 "BnSw" before 날짜 "|DOt", 점수 "AKbc"
+ * before 담당 and 날짜) — the title's, of five letters, after every other;
+ * those not told it keep the order given.
  */
 export function chartFirstAxis<T extends { type: string }>(properties: readonly T[]): { property: T; dateBy?: "day" } | undefined {
   const ordered = inPublicOrder(properties);
@@ -71,7 +77,8 @@ export function chartFirstAxis<T extends { type: string }>(properties: readonly 
   if (option) return { property: option };
   const counted = ordered.find((property) => property.type === "date" || property.type === "person" || property.type === "number");
   if (counted?.type === "date") return { property: counted, dateBy: "day" };
-  return counted && { property: counted };
+  const first = counted ?? ordered[0];
+  return first && { property: first };
 }
 
 /** The result family recorded when a formula is picked; rendering reads current computed values. */

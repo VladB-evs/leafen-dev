@@ -135,6 +135,8 @@ func (r *durableJobRunner) createAdministratorBackup(event *core.RequestEvent) e
 	}
 	status := http.StatusAccepted
 	if replayed {
+		// The same request sent again started nothing more.
+		administratorRequestChangedNothing(event)
 		status = http.StatusOK
 	}
 	return event.JSON(status, administratorBackupJobResult{Replayed: replayed, Job: job})

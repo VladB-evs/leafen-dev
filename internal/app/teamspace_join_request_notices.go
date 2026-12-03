@@ -26,13 +26,15 @@ const (
 )
 
 // teamspaceSettingsTarget opens a teamspace's settings, at a tab when named
-// (the web's sidebar reads it).
-func teamspaceSettingsTarget(teamspaceID, tab string) string {
-	values := url.Values{"teamspace-settings": {teamspaceID}}
+// (the web's sidebar reads it), in the teamspace's workspace whichever the
+// app shows (workspacePath; 2026-12-02: from another workspace it opened an
+// empty teamspace window there).
+func teamspaceSettingsTarget(app core.App, teamspace storedTeamspace, tab string) string {
+	values := url.Values{"teamspace-settings": {teamspace.ID}}
 	if tab != "" {
 		values.Set("teamspace-tab", tab)
 	}
-	return "/?" + values.Encode()
+	return workspacePath(app, teamspace.WorkspaceID, "/?"+values.Encode())
 }
 
 // managesTeamspace says whether someone changes a teamspace's settings,
@@ -71,7 +73,7 @@ func requireTeamspaceManager(
 
 // teamspaceJoinRequestApprovers are those who answer the teamspace's join
 // requests (teamspaceAnsweringOwnersSQL), other than the person asking; with
-// none, the workspace's owner, who may answer too (managesTeamspace). A
+// none, the workspace's owners, each of whom may answer too (managesTeamspace). A
 // restricted owner, whom the answer is refused (decision.MembersLocked),
 // hears of none.
 func teamspaceJoinRequestApprovers(app core.App, workspaceID, teamspaceID, requesterID string) ([]string, error) {
@@ -85,7 +87,8 @@ func teamspaceJoinRequestApprovers(app core.App, workspaceID, teamspaceID, reque
 	if len(owners) > 0 {
 		return owners, nil
 	}
-	if err := app.DB().NewQuery(`SELECT [[workspace_owner]] FROM {{leafen_workspaces}} WHERE [[id]]={:workspaceId} AND [[workspace_owner]]!={:requester}`).
+	if err := app.DB().NewQuery(`SELECT [[user_id]] FROM (` + workspaceOwnersSQL("{:workspaceId}") + `)
+		WHERE [[user_id]]!={:requester} ORDER BY 1`).
 		Bind(dbx.Params{"workspaceId": workspaceID, "requester": requesterID}).Column(&owners); err != nil {
 		return nil, err
 	}
@@ -136,7 +139,7 @@ func notifyTeamspaceJoinRequest(app core.App, teamspace storedTeamspace, request
 			ID: appNoticeID("teamspace-join-request", request.ID, revision, userID), EventID: appNoticeID("teamspace-join-request-event", request.ID, revision),
 			WorkspaceID: teamspace.WorkspaceID, UserID: userID, ActivityKey: teamspaceJoinRequestActivityPrefix + request.ID,
 			Kind: "system", PageID: teamspaceNoticePagePrefix + teamspace.ID, ActorID: request.UserID, Title: teamspace.Name,
-			Preview: request.Message, Target: teamspaceSettingsTarget(teamspace.ID, "members"), OccurredAt: now, Personal: true,
+			Preview: request.Message, Target: teamspaceSettingsTarget(app, teamspace, "members"), OccurredAt: now, Personal: true,
 		})
 	}
 	for start := 0; start < len(projections); start += databaseRowNotificationBatch {
@@ -158,7 +161,7 @@ func notifyTeamspaceJoinApproved(app core.App, teamspace storedTeamspace, reques
 		ID: appNoticeID("teamspace-join-approved", request.ID, revision), EventID: appNoticeID("teamspace-join-approved-event", request.ID, revision),
 		WorkspaceID: teamspace.WorkspaceID, UserID: request.UserID, ActivityKey: teamspaceJoinApprovedActivityPrefix + request.ID,
 		Kind: "system", PageID: teamspaceNoticePagePrefix + teamspace.ID, ActorID: deciderID, Title: teamspace.Name,
-		Target: teamspaceSettingsTarget(teamspace.ID, ""), OccurredAt: now, Personal: true,
+		Target: teamspaceSettingsTarget(app, teamspace, ""), OccurredAt: now, Personal: true,
 	}}, now)
 	return err
 }

@@ -7,11 +7,14 @@ import { usePageTreeRowContext } from "./pageTreeContext";
 import { teamspaceTopDropPlan } from "./pageTreeModel";
 import { SidebarTeamspaceMenu } from "./SidebarTeamspaceMenu";
 import { useMovePageToTop } from "./sidebarSectionOrder";
+import { readMoveReachAhead } from "../movePrivateConfirm";
 import { usePageSectionDrop } from "./usePageTreeRowDrag";
 import type { SidebarTeamspaceAction } from "./useSidebarTeamspaceActions";
 import { styles } from "./sidebarStyles";
 import { onRowContextMenu, type RowPressPoint } from "./sidebarRowPress";
+import { editsInHope, movesOrUnread, movesPage, settleDragReads } from "./sidebarDragAccess";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * A teamspace's name row in the sidebar: it folds the teamspace's pages, adds
@@ -44,7 +47,7 @@ export function SidebarTeamspaceHead({
   onTeamspaceAction: (teamspace: DialogTeamspace, action: SidebarTeamspaceAction) => void;
 }) {
   const { t } = useTranslation(["sidebar", "pageTreeItem"]);
-  const { store, pageAccess } = usePageTreeRowContext();
+  const { store, pageAccess, session } = usePageTreeRowContext();
   const moveToTop = useMovePageToTop();
   const [head, setHead] = useState<HTMLElement | null>(null);
   const [dropOver, setDropOver] = useState(false);
@@ -52,12 +55,18 @@ export function SidebarTeamspaceHead({
   // Where a right press on the row opened its menu.
   const [menuAt, setMenuAt] = useState<RowPressPoint | null>(null);
 
-  const planFor = (pageId: string) => teamspaceTopDropPlan({
-    pages: store.get().pages, draggedPageId: pageId, teamspaceId: teamspace.id, canEditPage: pageAccess.canEdit,
+  // A page whose access isn't read yet is taken in hope, its drop judged once read (sidebarDragAccess).
+  const planFor = (pageId: string, canEditPage = pageAccess.canEdit, canMovePage = (id: string) => movesPage(pageAccess, id)) => teamspaceTopDropPlan({
+    pages: store.get().pages, draggedPageId: pageId, teamspaceId: teamspace.id, canEditPage, canMovePage,
   });
   usePageSectionDrop(head, {
-    accepts: (pageId) => canAdd && planFor(pageId) !== null,
-    drop: (pageId) => void moveToTop(pageId, planFor(pageId)),
+    accepts: (pageId) => {
+      const dragged = store.get().pagesById[pageId], plan = canAdd ? planFor(pageId, editsInHope(pageAccess, dragged), (id) => movesOrUnread(pageAccess, id)) : null;
+      // What the question going into this teamspace reads, read as the page passes over it, so its drop lands at once.
+      if (plan && dragged) readMoveReachAhead(session, dragged, teamspace.id);
+      return plan !== null;
+    },
+    drop: (pageId) => void settleDragReads(pageAccess, [pageId, store.get().pagesById[pageId]?.parentId]).then(() => moveToTop(pageId, planFor(pageId))),
   }, setDropOver);
 
   return (
@@ -104,7 +113,7 @@ export function SidebarTeamspaceHead({
             />
           </button>
         </span>
-        <span id={`${treeId}-name`} className={styles.teamspaceName}>{teamspace.name}</span>
+        <span id={`${treeId}-name`} className={styles.teamspaceName} {...ownWords()}>{teamspace.name}</span>
       </div>
       <div
         className={styles.sectionActions}

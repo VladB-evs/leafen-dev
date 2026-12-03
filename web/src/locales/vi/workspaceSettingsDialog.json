@@ -94,6 +94,22 @@
   "auditInstanceUserSessionRevoke": "Người dùng đã đăng xuất trên một thiết bị",
   "auditLoginAttempt": "Lần thử đăng nhập",
   "auditSettingsUpdate": "Thay đổi cài đặt",
+  "auditSwitcherListsUpdate": "Bật hoặc tắt danh sách tài khoản của máy chủ khác",
+  "auditStandbyTakeover": "Máy chủ dự phòng đã trở thành máy chủ chính",
+  "auditAdministratorAgentConnection": "Trợ lý được kết nối với quyền quản trị viên",
+  "auditAdministratorChange": "Thay đổi máy chủ",
+  "auditChangeOutsideAccess": "Thay đổi quyền truy cập từ bên ngoài",
+  "auditChangeApps": "Thay đổi chính sách ứng dụng hoặc ứng dụng",
+  "auditChangeReplication": "Thay đổi sao chép liên tục",
+  "auditChangeStandbyCode": "Đã tạo mã kết nối máy chủ dự phòng",
+  "auditChangeStandbyPaired": "Đã thêm máy chủ dự phòng",
+  "auditChangeStandbyUnpaired": "Đã xóa máy chủ dự phòng",
+  "auditChangeStandbyAuto": "Thay đổi tiếp nhận tự động",
+  "auditChangeStandbyTakeoverByHand": "Chuyển máy chủ dự phòng thành máy chủ chính theo cách thủ công",
+  "auditChangeBackupRun": "Chạy sao lưu thủ công",
+  "auditChangeBackupProtection": "Thay đổi bảo vệ bản sao lưu",
+  "auditChangeRestore": "Đã khôi phục từ bản sao lưu",
+  "auditChangeWorkspaceContent": "Quản trị viên đã thay đổi nội dung không gian làm việc",
   "auditSignupPolicyRef": "Chính sách đăng ký {{policy}}",
   "changePassphrase": "Đổi cụm mật khẩu",
   "changePasswordButton": "Đổi mật khẩu",
@@ -166,6 +182,7 @@
   "errLoadAuditLog": "Không thể tải nhật ký kiểm tra",
   "errLoadMembers": "Không thể tải thành viên",
   "errLoadOrganization": "Không thể tải tổ chức",
+  "errChangeOrganization": "Không thể thay đổi cài đặt của tổ chức",
   "errLoadStorageReport": "Không thể tải báo cáo dung lượng lưu trữ",
   "errLoadWorkspaces": "Không thể tải các không gian làm việc",
   "errRevokeMcpConnection": "Không thể thu hồi kết nối MCP",
@@ -213,7 +230,7 @@
   "manageRecoveryTitle": "Quản lý mã khôi phục",
   "manualKeyLabel": "Khóa nhập thủ công",
   "manualTokenCreated": "Đã tạo khóa. Bạn có thể xem lại trong Công cụ dành cho nhà phát triển → Token MCP.",
-  "manualTokensDesc": "Khóa tạo thủ công, mỗi khóa là một token MCP: dùng cho chương trình không có OAuth, hoặc để giới hạn trợ lý vào một không gian làm việc cùng các công cụ và trang đã chọn trên trang của trợ lý.",
+  "manualTokensDesc": "Khóa tạo thủ công, mỗi khóa là một token MCP: cho chương trình không có OAuth, hoặc để giữ trợ lý trong một không gian làm việc cùng các công cụ và trang đã chọn trên trang của nó. Khóa bạn tạo nằm trong Trợ lý đã kết nối ở trên; “Mở trang của nó” trong menu “…” dẫn tới đó.",
   "manualTokensTitle": "Khóa do bạn tạo",
   "mcpServerUrlDesc": "Thêm địa chỉ này vào các ứng dụng MCP như ChatGPT, Claude và Cursor. Ứng dụng tự mở đăng nhập chuẩn (OAuth) sẽ yêu cầu đăng nhập Leafen và sự đồng ý của bạn trong trình duyệt.",
   "mcpServerUrlTitle": "URL máy chủ MCP",
@@ -292,6 +309,11 @@
   "orgSecurityAdminRequired": "Chỉ chủ sở hữu tổ chức hoặc quản trị viên CNTT mới có thể thay đổi các cài đặt này.",
   "orgUsageTitle": "Mức sử dụng tổ chức",
   "organizationAdminTitle": "Quản trị viên tổ chức",
+  "organizationNameField": "Tên tổ chức",
+  "organizationNameHint": "Tên mà mọi người, các ứng dụng và nhật ký kiểm tra của tổ chức cùng đọc. Ban đầu tên này lấy theo chủ sở hữu.",
+  "organizationNameOwnerOnly": "Chỉ chủ sở hữu tổ chức mới đổi được tên của tổ chức.",
+  "organizationNameLeave": "Bạn có muốn lưu tên tổ chức bạn vừa nhập không?",
+  "organizationYourRole": "Vai trò của bạn",
   "organizationFallback": "Tổ chức",
   "ownerTransferFailed": "Không thể chuyển chủ sở hữu không gian làm việc",
   "passphraseChangedNotice": "Đã thay đổi cụm mật khẩu khóa cục bộ",
@@ -349,6 +371,9 @@
   "searchPeoplePlaceholder": "Nhập để tìm kiếm…",
   "searchWorkspacesPlaceholder": "Tìm kiếm không gian làm việc",
   "serverAuditTitle": "Nhật ký kiểm tra máy chủ",
+  "serverAuditOrganizationPointer": "Thay đổi về thành viên và quyền sở hữu của không gian làm việc nằm trong nhật ký kiểm tra của tổ chức",
+  "serverAuditOrganizationReaders": "Chủ sở hữu tổ chức và các quản trị viên phụ trách tuân thủ đọc nhật ký này; chủ sở hữu từng không gian làm việc đọc bản ghi của không gian mình tại đó.",
+  "serverAuditOrganizationOpen": "Mở nhật ký kiểm tra của tổ chức",
   "serverWorkspacesTitle": "Không gian làm việc máy chủ",
   "serverWorkspacesSubtitle": "Mọi không gian làm việc trên máy chủ này.",
   "setupInProgress": "Đang thiết lập",
@@ -443,7 +468,7 @@
   "enterpriseContentMode": "Kiểm tra thuật ngữ nhạy cảm",
   "enterpriseBlock": "Chặn lưu khi khớp",
   "enterpriseSensitiveTerms": "Thuật ngữ nhạy cảm",
-  "enterpriseSensitiveTermsHelp": "Mỗi dòng một thuật ngữ",
+  "enterpriseSensitiveTermsHelp": "Mỗi dòng một mục. Mỗi mục được tìm đúng như đã viết, không phân biệt chữ hoa chữ thường; các mẫu như biểu thức chính quy sẽ không được đọc.",
   "enterprise_blockPublicSharing": "Chặn chia sẻ công khai lên web",
   "enterprise_blockExternalSharing": "Chặn chia sẻ bên ngoài",
   "enterprise_blockFileDownloads": "Chặn tải tệp xuống",
@@ -464,6 +489,8 @@
   "enterpriseCustodianIds": "Đối tượng bảo quản (không bắt buộc)",
   "enterpriseExportDiscovery": "Tạo bản xuất bằng chứng",
   "enterpriseDiscoveryExported_other": "Đã xuất {{count}} mục khám phá",
+  "enterpriseDiscoveryVersions": "Nội dung trước đây của từng trang từ lịch sử phiên bản cũng được đưa theo, kèm thời gian và người thực hiện.",
+  "enterpriseDiscoveryEmpty": "Không có kết quả nào khớp với tìm kiếm nên không có tệp nào được lưu.",
   "enterpriseLegalTitle": "Lưu giữ pháp lý",
   "enterpriseHoldStatusReleased": "Đã hủy bỏ",
   "enterpriseHoldScopeOtherWorkspace": "Một không gian làm việc",
@@ -478,6 +505,7 @@
   "enterprisePages": "Trang đã chọn",
   "enterpriseScopeSearch": "Tìm kiếm theo tên",
   "enterpriseScopeNone": "Không có kết quả",
+  "enterpriseScopePagesElsewhere": "Các trang của tổ chức này hiện ở đây khi một trong các không gian làm việc của tổ chức đang mở.",
   "enterpriseScopePeopleLoadFailed": "Không thể tải mọi người",
   "enterpriseScopeRemove": "Xóa {{name}}",
   "enterpriseCreateHold": "Tạo lệnh lưu giữ pháp lý",
@@ -572,9 +600,12 @@
     "outHelp": "Trên máy chủ nhận, hãy tạo một không gian làm việc mới và khởi tạo bằng “Di chuyển từ máy chủ khác” để nhận mã, rồi dán mã vào đây. Máy chủ đó cần dùng phiên bản này hoặc mới hơn.",
     "codeLabel": "Mã từ máy chủ khác",
     "check": "Kiểm tra mã",
-    "pairsHelp": "Hãy ghép mỗi người ở đây với một tài khoản trên {{address}}. Nội dung họ viết và bình luận sau đó sẽ được chuyển sang tài khoản đó. Người chưa được ghép vẫn chỉ còn là một tên, và có thể được ghép sau trong Cài đặt → Người → Người đã nhập.",
+    "pairsHelp": "Ghép mỗi người ở đây với một tài khoản trên {{address}}. Nội dung họ viết, bình luận và trang riêng tư sẽ được chuyển sang tài khoản đó. Người chưa được ghép chỉ còn lại tên, và có thể ghép sau trong Cài đặt → Người → Người đã nhập.",
     "notPaired": "Chưa ghép",
-    "stays": "Từ khi bắt đầu di chuyển, không ai có thể thay đổi không gian làm việc này ở đây. Những trang chỉ người khác đọc được sẽ ở lại đây.",
+    "stays": "Từ khi bắt đầu chuyển đi, không ai có thể thay đổi không gian làm việc này ở đây.",
+    "goPages_other": "{{pages}} trang riêng tư bạn không mở được sẽ chuyển sang tài khoản của những người đó trên máy chủ mới: {{people}}.",
+    "staysPages_other": "{{pages}} trang riêng tư của những người chưa được ghép vẫn ở đây, nơi họ vẫn có thể mở chúng: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Di chuyển không gian làm việc",
     "cancel": "Hủy",
     "failed": "Quá trình di chuyển đã dừng và không gian làm việc lại nhận thay đổi như trước. Để thử lại, hãy dán lại chính mã đó. Nếu mã không được nhận, hãy tạo mã mới trên máy chủ kia.",
@@ -585,7 +616,7 @@
       "bring-in": "{{address}} đang nhập dữ liệu…"
     },
     "moved": "Không gian làm việc này đã chuyển đến {{address}}. Tại đây không còn nhận thay đổi nữa.",
-    "pagesLeft": "Những trang chỉ người khác đọc được đã không được di chuyển và vẫn ở lại đây.",
+    "pagesLeft": "Trang riêng tư của những người chưa được ghép không được chuyển đi và vẫn ở đây.",
     "notCarried": "Người đã ghép với tài khoản ở đó vẫn giữ tư cách thành viên và quyền chia sẻ trang. Những người khác được liệt kê ở đó để mời, còn liên kết công khai và trang web sẽ đến ở trạng thái tắt, để bật lại tại địa chỉ mới.",
     "movedPeopleTitle_other": "{{count}} người chưa được khớp với tài khoản ở đây",
     "movedPeopleHelp": "Họ đã làm việc trong không gian làm việc này trên máy chủ cũ. Hãy mời họ làm việc cùng lần nữa, rồi chia sẻ lại những trang đã chia sẻ với họ.",
@@ -714,7 +745,7 @@
   "connectionsEmpty": "Chưa có kết nối nào",
   "connectionAddedBy": "Được thêm bởi {{name}} vào {{date}}",
   "connectionUnknownPerson": "Không xác định",
-  "connectionAllPages": "Tất cả trang",
+  "connectionNoPages": "Không có quyền truy cập trang",
   "connectionSomePages_other": "{{count}} trang",
   "connectionInstalled": "Đã cài đặt",
   "connectionDisconnect": "Ngắt kết nối",
@@ -1029,8 +1060,8 @@
   "passkeyNear": "Bạn có thể thêm một mã khóa nữa (tối đa {{limit}}).",
   "passkeyUnavailable": "Mã khóa chỉ hoạt động trên địa chỉ https.",
   "passkeyUnavailableNoAddress": "Máy chủ này chưa có địa chỉ riêng nên chưa thể lưu passkey. Passkey sẽ hoạt động khi máy chủ có địa chỉ cố định.",
-  "passkeyUnavailableTemporaryAddress": "Địa chỉ này thay đổi mỗi khi Leafen khởi động lại nên chưa thể lưu passkey. Passkey sẽ hoạt động khi máy chủ có địa chỉ cố định.",
-  "passkeyUnavailableIPAddress": "Địa chỉ của máy chủ này là một dãy số như 127.0.0.1 nên chưa thể lưu passkey. Passkey hoạt động với địa chỉ có tên: localhost hoặc một địa chỉ https.",
+  "passkeyUnavailableTemporaryAddress": "Địa chỉ công khai của máy chủ này là địa chỉ tạm thời, thay đổi mỗi lần Leafen khởi động lại, nên không thể lưu mã khóa. Mã khóa sẽ hoạt động khi máy chủ có địa chỉ cố định.",
+  "passkeyUnavailableIPAddress": "Địa chỉ công khai của máy chủ này là một dãy số như 127.0.0.1, nên không thể lưu mã khóa. Mã khóa sẽ hoạt động khi địa chỉ công khai của máy chủ là địa chỉ có tên: localhost hoặc một địa chỉ https.",
   "passkeySSO": "Tổ chức của bạn yêu cầu SSO. Hãy đăng nhập bằng SSO.",
   "passkeyDeviceUnsupported": "Hãy mở địa chỉ công khai an toàn của máy chủ trong trình duyệt hỗ trợ mã khóa.",
   "continueWithPasskey": "Tiếp tục bằng mã khóa",
@@ -1080,6 +1111,12 @@
   "sharingSecuritySaveFailed": "Không thể lưu cài đặt bảo mật chia sẻ",
   "auditConnectionRequest": "Thay đổi qua {{connection}}",
   "auditKeyRequest": "Thay đổi bằng khóa",
+  "auditThrough": "{{person}} qua {{connection}}",
+  "auditFormAudience": {
+    "none": "Đã đóng",
+    "workspace": "Thành viên trong không gian làm việc có liên kết",
+    "web": "Bất kỳ ai có liên kết"
+  },
   "auditCallTarget": {
     "page": "Trang",
     "block": "Thành phần nội dung",
@@ -1372,6 +1409,7 @@
   "cancelInvitation": "Hủy lời mời",
   "invitationCancelFailed": "Không thể hủy lời mời",
   "auditUnknownPerson": "Người dùng không xác định",
+  "auditShareEveryone": "Tất cả mọi người tại {{workspace}}",
   "auditRoles": {
     "view": "Có thể xem",
     "comment": "Có thể bình luận",
@@ -1405,6 +1443,7 @@
       "saml_signin": "Tài khoản công ty",
       "passkey_signin": "Mã khóa",
       "device_code": "Mã đăng nhập",
+      "agent_sign_in": "Được phê duyệt bởi trợ lý",
       "invitation_join": "Tham gia qua lời mời",
       "setup": "Thiết lập máy chủ",
       "other": "Cách khác"
@@ -1419,7 +1458,8 @@
     },
     "reason": "Nguyên nhân: {{reason}}",
     "masked": "Mục bạn không thể mở",
-    "by": "Bởi {{name}}"
+    "by": "Bởi {{name}}",
+    "administratorCodeAsked": "Một trang đăng nhập trên mạng của máy chủ đã yêu cầu mã dùng một lần của quản trị viên"
   },
   "signInHistory": {
     "title": "Lịch sử đăng nhập",
@@ -1439,6 +1479,7 @@
   "auditExportFailedRange": "Phạm vi xuất không hợp lệ. Hãy kiểm tra ngày và bộ lọc, sau đó xuất lại.",
   "auditExportNotSaved": "Không thể lưu tệp nhật ký kiểm tra trên thiết bị này. Hãy xuất lại.",
   "auditLoadFailed": "Không thể tải nhật ký kiểm tra",
+  "auditWorkspaceScope": "Chỉ bản ghi của không gian làm việc này. Chủ sở hữu tổ chức và các quản trị viên phụ trách tuân thủ đọc phần còn lại của nhật ký kiểm tra tổ chức.",
   "auditLoading": "Đang tải…",
   "auditMore": "Thêm",
   "auditScopedView": "Người có quyền truy cập đầy đủ vào một không gian nhóm hoặc một trang có thể thấy, trong lịch sử của ai đó, những gì người đó đã làm ở đó.",
@@ -1487,7 +1528,8 @@
       "member_role": "Vai trò thành viên đã được cập nhật",
       "owner_transfer": "Đã chuyển quyền sở hữu",
       "admin_role_add": "Đã chỉ định vai trò quản trị viên",
-      "admin_role_remove": "Đã xóa vai trò quản trị viên"
+      "admin_role_remove": "Đã xóa vai trò quản trị viên",
+      "rename": "Đã đổi tên tổ chức"
     },
     "organization": {
       "guest_mfa": {
@@ -1593,7 +1635,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Quyền sở hữu không gian làm việc đã được chuyển"
+      "transfer": "Quyền sở hữu không gian làm việc đã được chuyển",
+      "add": "Đã thêm chủ sở hữu không gian làm việc",
+      "remove": "Đã chuyển chủ sở hữu không gian làm việc thành thành viên"
     },
     "workspace_guest": {
       "remove": "Khách đã bị xóa"
@@ -1773,7 +1817,11 @@
         "record": "Đã ghi lại công việc của cuộc trò chuyện với trợ lý"
       },
       "command": "Trợ lý đã chạy lệnh",
-      "approval": "Đã phản hồi phê duyệt của trợ lý"
+      "approval": "Đã phản hồi phê duyệt của trợ lý",
+      "connection": {
+        "request_allowed": "Đã cho phép kết nối Trợ lý",
+        "request_declined": "Đã từ chối kết nối Trợ lý"
+      }
     },
     "database": {
       "page_rule": {
@@ -1783,6 +1831,9 @@
       },
       "property": {
         "access_changed": "Quyền truy cập thuộc tính đã thay đổi"
+      },
+      "form": {
+        "audience_changed": "Đã thay đổi quyền truy cập biểu mẫu"
       }
     },
     "agent_policy": {
@@ -1870,8 +1921,10 @@
   "nameInviteDaysLeft_other": "Còn {{count}} ngày",
   "nameInviteFailed": "Không thể xử lý lời mời bằng tên",
   "signInPolicyTitle": "Đăng nhập",
-  "signInPolicyDescription": "Thành viên đăng nhập bằng các thiết bị đã đăng ký và thêm thiết bị mới bằng mã QR hoặc mã. Nếu bạn yêu cầu mật khẩu và xác thực hai yếu tố thay vào đó, các thiết bị được thêm bằng mã sẽ bị đăng xuất; chủ sở hữu và khách không bị ảnh hưởng. Nếu chỉ dùng đăng nhập một lần (SSO), hãy yêu cầu tại SAML SSO.",
+  "signInPolicyDescription": "Thành viên đăng nhập bằng các thiết bị đã đăng ký và thêm thiết bị khác bằng mã QR hoặc mã. Nếu bạn yêu cầu mật khẩu và xác minh 2 bước thay vào đó, sẽ không ai bị đăng xuất: thành viên dùng thiết bị được thêm bằng mã, hoặc chưa bật xác minh 2 bước, sẽ thiết lập phần còn thiếu trước khi tiếp tục. Chủ sở hữu và khách không bị ảnh hưởng. Nếu chỉ dùng đăng nhập một lần, hãy yêu cầu điều đó trong SAML SSO.",
   "signInPolicyPasswordTwoStep": "Yêu cầu mật khẩu và xác minh 2 bước",
+  "signInPolicyMembersAhead_other": "Khi bật, {{count}} thành viên sẽ thiết lập mật khẩu hoặc xác minh 2 bước trong lần tiếp theo họ dùng Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} thành viên vẫn sẽ thiết lập mật khẩu hoặc xác minh 2 bước trong lần tiếp theo họ dùng Leafen.",
   "signInPolicyFailed": "Không thể xử lý cài đặt đăng nhập",
   "agents": {
     "meta": "Kết nối các trợ lý AI như Claude Code và Codex với Leafen để chúng đọc được công việc của bạn ở đây và lưu lại những gì quan trọng.",
@@ -1913,7 +1966,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (ngoài mạng Docker; địa chỉ thật được ẩn)",
       "placeUnknown": "một địa chỉ không xác định",
-      "effect": "Nó hoạt động với tư cách là bạn và có thể làm mọi thứ bạn có thể làm trong Leafen, ở tất cả không gian làm việc của bạn. Nó vẫn kết nối cho đến khi bạn ngắt kết nối trong mục \"{{screen}}\" của Leafen.",
+      "effect": "Nó hoạt động dưới danh nghĩa của bạn và có thể làm mọi thứ bạn có thể làm trong Leafen, ở tất cả không gian làm việc của bạn. Nó vẫn kết nối đến {{date}}, trừ khi bạn ngắt kết nối sớm hơn trong “{{screen}}” của Leafen.",
       "own": "Chỉ cho phép nếu chính bạn đã bắt đầu kết nối này trên máy tính khác của bạn."
     },
     "connectorHint": "Thêm một trình kết nối với địa chỉ này trong Claude (Tùy chỉnh → Trình kết nối → Thêm → Thêm trình kết nối tùy chỉnh) hoặc ChatGPT (Plugin → + → Thêm máy chủ MCP tùy chỉnh), sau đó đăng nhập vào Leafen khi được yêu cầu.",
@@ -1927,7 +1980,7 @@
     "copyText": "Sao chép văn bản",
     "pasteHint": "Sao chép văn bản rồi dán vào trợ lý như Claude Code hoặc Codex: trợ lý sẽ tự kết nối.",
     "keyLine": "Khóa mà trợ lý nhận được: quyền của chính tôi · đến {{date}} (trình kết nối ứng dụng trò chuyện tự gia hạn khi đang dùng)",
-    "narrowLineGuest": "Vì là khách ở đây, trợ lý của bạn chỉ với tới những trang được chia sẻ với bạn và chỉ làm ở đó những gì bạn được phép. Để ngắt kết nối, hãy bảo trợ lý tự ngắt.",
+    "narrowLineGuest": "Vì bạn là khách ở đây, trợ lý của bạn chỉ truy cập được những trang được chia sẻ với bạn và chỉ làm ở đó những gì bạn được làm. Cài đặt → Tính năng → Trợ lý liệt kê trợ lý này trong Trợ lý đã kết nối, nơi bạn có thể ngắt kết nối.",
     "narrowLine": "Theo mặc định, trợ lý tiếp cận mọi thứ bạn tiếp cận. Để cấp cho trợ lý ít quyền hơn, hãy tạo token MCP thay thế (Cài đặt → Tính năng → Trợ lý → Địa chỉ và khóa MCP → Tạo khóa): một không gian làm việc, với các trang và công cụ bạn chọn trên trang của token.",
     "workspacesLegend": "Không gian làm việc cần kết nối",
     "defaultWorkspaceLine": "Không gian làm việc mặc định: nơi trợ lý làm việc khi không nêu không gian làm việc nào",
@@ -1968,7 +2021,9 @@
     "capacityNear_other": "Bạn đang dùng {{active}} trong {{count}} kết nối trợ lý trên tất cả không gian làm việc. Có thể kết nối thêm {{left}} kết nối, nên hãy ngắt những kết nối bạn không còn dùng.",
     "capacityFull_other": "Bạn đã đạt giới hạn kết nối trợ lý ({{count}} kết nối trên tất cả không gian làm việc). Hãy ngắt một kết nối bạn không còn dùng trước khi kết nối thêm.",
     "move": "Khi chuyển sang máy chủ mới: hãy sao lưu, khôi phục dữ liệu trên máy chủ mới, rồi kết nối lại các trợ lý của bạn tại đây.",
-    "advanced": "Địa chỉ và khóa MCP"
+    "advanced": "Địa chỉ và khóa MCP",
+    "openPage": "Mở trang của khóa",
+    "openPageNewKey": "Đổi tên khóa, chọn các công cụ khóa sử dụng và các trang khóa truy cập, rồi xem lại khóa này sau."
   },
   "accountSubtitle": "Quản lý hồ sơ, thông tin đăng nhập và thiết bị của bạn",
   "generalSubtitle": "Quản lý tên không gian làm việc, miền và nhiều thiết lập khác",
@@ -2045,6 +2100,7 @@
   "addDeviceExpires_other": "Chỉ dùng được một lần, còn {{count}} phút. Mã mới sẽ xuất hiện trước khi mã này hết hạn. Nhấn Hoàn tất để kết thúc mã này.",
   "addDeviceQRAlt": "Mã QR để đăng nhập trên thiết bị khác",
   "addDeviceRetrying": "Không thể tạo mã. Mã sẽ tự hiện ở đây khi máy chủ phản hồi.",
+  "addDeviceAddressGone": "Địa chỉ này không còn truy cập được Leafen nữa nên không thể tạo mã ở đây. Hãy nhập địa chỉ mới mà quản trị viên cung cấp vào dải ở trên cùng: thiết bị này sẽ tiếp tục ở đó trong trạng thái đã đăng nhập và tạo mã tại đó.",
   "addDeviceJoined": "Thiết bị mới đã đăng nhập. Đăng xuất trên thiết bị này không đăng xuất thiết bị mới. Để đăng xuất thiết bị mới, chọn “Đăng xuất” bên cạnh thiết bị đó trong Cài đặt → Tài khoản → Thiết bị.",
   "openInBrowser": "Mở trong trình duyệt",
   "openInBrowserDesc": "Mở Leafen của máy tính này trong trình duyệt ở đây, đăng nhập vào tài khoản này như một thiết bị mới.",
@@ -2236,11 +2292,9 @@
   "guestLeaveDetail": "Mọi trang trong không gian làm việc này được chia sẻ với bạn sẽ không còn được chia sẻ với bạn nữa.",
   "memberLeaveManaged": "Tổ chức của bạn quản lý những người trong không gian làm việc này. Hãy yêu cầu quản trị viên xóa bạn.",
   "memberLeaveAction": "Xóa",
-  "memberOwnerStays": "Không gian làm việc chỉ có một chủ sở hữu, nên bạn chưa thể thay đổi vai trò hoặc rời đi.",
-  "memberOwnerStaysDetail": "Hãy đặt một thành viên khác làm chủ sở hữu trước. Bạn sẽ trở thành thành viên.",
+  "memberOwnerStays": "Bạn là chủ sở hữu duy nhất của không gian làm việc nên chưa thể từ bỏ vai trò hoặc rời đi.",
+  "memberOwnerStaysDetail": "Trước tiên hãy đặt một thành viên khác làm chủ sở hữu; sau đó bạn có thể trở thành thành viên hoặc rời đi.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Đặt {{name}} làm chủ sở hữu không gian làm việc?",
-  "memberOwnerConfirmDetail": "Không gian làm việc chỉ có một chủ sở hữu, nên bạn sẽ trở thành thành viên.",
   "memberRemoveConfirm": "Bạn muốn xóa {{name}} khỏi không gian làm việc này với tư cách thành viên?",
   "memberRemoveConfirmDetail": "Họ sẽ mất quyền truy cập vào các trang của không gian làm việc. Các trang được chia sẻ trực tiếp với họ vẫn được chia sẻ, với tư cách khách.",
   "tokenRevokeConfirm": "Thu hồi token {{name}}?",
@@ -2413,6 +2467,7 @@
       "revokeNow": "Thu hồi ngay",
       "revokeNowNote": "Khi làm mới, token API hiện tại sẽ ngừng hoạt động ngay lập tức. Mọi yêu cầu API của kết nối này sẽ bị từ chối cho đến khi dùng token mới.",
       "tokenOnce": "Token này không thể hiển thị lại. Hãy làm mới để xem token mới.",
+      "tokenExpires": "Kết thúc vào {{date}}, vì tổ chức của không gian làm việc này đặt ra thời hạn cho khóa. Khi đó hãy làm mới để có thêm một kỳ hạn nữa.",
       "capabilities": "Khả năng",
       "capabilitiesDescription": "Quy định yêu cầu dùng token API của kết nối này được phép làm gì",
       "contentGroup": "Khả năng về nội dung",
@@ -2479,7 +2534,7 @@
         "subscribed": "Sự kiện đã đăng ký",
         "subscribedNote": "Các loại sự kiện này được gửi đến URL webhook.",
         "events": "Chọn sự kiện để nhận thông báo",
-        "allEvents": "Sự kiện ({{count}})",
+        "allEvents_other": "Sự kiện ({{count}})",
         "groupCount_other": "{{count}} sự kiện",
         "groupChosen_other": "{{chosen}}/{{count}} sự kiện",
         "commentsNeedRead": "Các sự kiện này cần bật tính năng đọc bình luận",
@@ -2785,7 +2840,8 @@
   "enterpriseSensitiveTermsCount_other": "Đã thêm {{count}}",
   "enterpriseSensitiveTermsNone": "Chưa thêm thuật ngữ nào",
   "enterpriseSensitiveTermsEdit": "Chỉnh sửa thuật ngữ nhạy cảm",
-  "enterprise_blockPublicSharingDescription": "Không thể đăng trang lên web.",
+  "enterpriseSensitiveTermsView": "Xem cụm từ nhạy cảm",
+  "enterprise_blockPublicSharingDescription": "Không thể xuất bản trang và biểu mẫu lên web, và những gì đã xuất bản sẽ bị gỡ xuống.",
   "enterprise_blockExternalSharingDescription": "Không thể chia sẻ trang với những người bên ngoài tổ chức.",
   "enterprise_blockFileDownloadsDescription": "Không thể tải xuống tệp trên trang.",
   "enterprise_blockExportsDescription": "Không thể xuất trang và không gian làm việc.",
@@ -2817,6 +2873,7 @@
   "removeOwnsWorkspace": "Chuyển nhượng không gian làm việc mà họ sở hữu trước.",
   "organizationGroupsRow": "Nhóm tổ chức",
   "organizationGroupsDescription": "Gom nhóm mọi người trong toàn tổ chức. Nhóm do nhà cung cấp danh tính gửi qua SCIM cũng hiện ở đây.",
+  "organizationGroupsSharing": "Trang được chia sẻ với nhóm riêng của từng không gian làm việc (Cài đặt → Người → Nhóm), không phải với các nhóm này.",
   "organizationGroupScim": "Nhóm này được quản lý bởi một nhà cung cấp danh tính qua SCIM. Hãy thay đổi tên và thành viên tại đó.",
   "adminRoleColumn": "Vai trò",
   "adminRoleHoldersColumn": "Người đảm nhiệm",
@@ -2844,6 +2901,8 @@
   "enterpriseLinkedNewAccountsHere": "Thêm tài khoản mới tại đây",
   "enterpriseLinkedNewAccountsGone": "Không gian làm việc mà tài khoản mới tham gia đã bị xóa. Người đăng nhập lần đầu không thể vào không gian làm việc cho đến khi được mời. Hãy chọn nơi tài khoản mới tham gia trong bảng bên dưới.",
   "organizationSubtitle": "Quản lý thành viên, nhóm, vai trò quản trị viên và lưu giữ dữ liệu của tổ chức",
+  "organizationWorkspaceAuditSubtitle": "Xem ai đã làm gì trong không gian làm việc này trong nhật ký kiểm tra",
+  "organizationMembersSearchDescription": "Xem mọi người trong tổ chức và vai trò của họ, rồi vô hiệu hóa hoặc xóa họ khỏi tổ chức.",
   "auditSettingOn": "Bật",
   "auditSettingOff": "Tắt",
   "auditSettingChanged": "đã thay đổi",

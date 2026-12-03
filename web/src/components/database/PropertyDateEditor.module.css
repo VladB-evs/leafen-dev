@@ -203,14 +203,61 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* A row lights under the pointer only, as Notion's (seen 2026-12-02 twice in
+   a table cell's date window at 1440 dark): a switch pressed keeps the focus,
+   and its row goes clear once the pointer leaves. Keyboard focus is ringed
+   where it stands, as Notion's: a row tabbed onto lit and ringed (2px
+   #191919, 4px #2383e2), a switch tabbed onto ringed on its own track
+   (Switch.module.css) with its row clear. */
 .choiceRow:hover,
-.choiceRow:focus-visible,
 .switchRow:hover,
-.switchRow:focus-within,
-.clearRow:hover,
+.clearRow:hover {
+  background: var(--bg-hover);
+}
+.choiceRow:focus-visible,
 .clearRow:focus-visible {
   background: var(--bg-hover);
   outline: none;
+  box-shadow: var(--keyboard-focus-ring);
+}
+/* A switch row's press (DateSwitchRow) holds its words and reaches over the
+   whole row by its ::before, under the words and the switch (the row its
+   own layer), so a press on its edges or between the words and the switch
+   turns it as Notion's row does. Tabbed onto, the whole row is lit and
+   ringed as Notion's (seen 2026-12-02), not the words' box. */
+.switchRow {
+  position: relative;
+  isolation: isolate;
+}
+.switchRowPress {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: inherit;
+}
+.switchRowPress::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  content: "";
+}
+.switchRow > .switchRowPress:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.switchRow > .switchRowPress:focus-visible::before {
+  background: var(--bg-hover);
+  box-shadow: var(--keyboard-focus-ring);
 }
 .choiceRow:disabled,
 .switchRow[data-disabled="true"] {

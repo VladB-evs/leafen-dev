@@ -10,7 +10,6 @@
   "connect": "続行",
   "scanCode": "QRコードを読み取る",
   "scanUnavailable": "ここではカメラを使用できません。代わりに招待リンクまたはアドレスを貼り付けてください。",
-  "invalidAddress": "招待リンクまたはLeafenのアドレスを入力してください。",
   "notLeafen": "そのアドレスではLeafenが応答しません。",
   "plainAddressRefused": "ここでは安全なアドレス（https://）にのみ接続します。サーバーのhttpsアドレスを入力するか、サーバーの画面に表示されるQRコードを読み取るか、招待リンクを開いてください。",
   "choiceHead": "どのように始めますか？",

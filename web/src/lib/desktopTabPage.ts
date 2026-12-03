@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { hasDesktopTabs, onDesktopWindowEvent } from "./desktopMenuCommands";
+import { keyCameLast } from "./lastPress";
+import { pressOutsidePage } from "./overlayLayer";
 
 // What the Mac or Windows app's shown tab draws for its window's strip of tabs
 // (desktop/window_tabs_page.go, window_tabs_strip_menus.go), as Notion's app
@@ -90,8 +92,22 @@ export function startDesktopTabPage(): void {
       if (entries[0]) openInNewDesktopTab(entries[0].path, false);
       return;
     }
-    if (entries.length) update({ history: { forward, entries: entries.slice(0, HISTORY_MENU_ENTRIES) } });
+    // Its button's press on the strip is one outside the page: the page's other menus close as it opens, the other
+    // way's history menu giving it its place (desktop/tab_strip_press.js).
+    const shown = state.history;
+    if (!shown) pressOutsidePage();
+    if (!entries.length) {
+      if (shown) closeTabHistoryMenu();
+      return;
+    }
+    update({ history: { forward, entries: entries.slice(0, HISTORY_MENU_ENTRIES) } });
+    // The strip takes a press on its button then as only closing it (desktop/window_tabs_page.go).
+    tellStripMenu({ do: "historyOpened", forward });
   });
+  // A press on a button or a tab of the strip, outside the page: its menus close as at a press outside them, as
+  // Notion's page menus close at a press on its tab bar's buttons and tabs, not on its empty places, which move the
+  // window (its Windows app, seen 2026-12-03 twice; desktop/tab_strip_press.js).
+  on("leafen:strip-press", () => pressOutsidePage());
   on("leafen:tab-preview", (data) => {
     const preview = data as unknown as TabPreview;
     update({ preview: preview.path ? preview : null });
@@ -105,6 +121,23 @@ export function startDesktopTabPage(): void {
     if (Array.isArray(data.boxes) && typeof data.strip === "number") update({ shadows: { boxes: data.boxes as StripShadows["boxes"], strip: data.strip } });
   });
   on("leafen:tab-pinned", (data) => { pinned = Boolean(data.pinned); });
+  // A shortcut pressed while the Mac strip held the keys, which gave them to the page: pressed here where its focus
+  // is, as if it had been pressed here (desktop/window_tabs_strip_shortcuts_darwin.go).
+  on("leafen:strip-key", (data) => pressStripKey(data));
+}
+
+/** Presses the strip's key where the page's focus is, down and up. */
+function pressStripKey(data: Record<string, unknown>): void {
+  const target = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
+  const keyCode = typeof data.keyCode === "number" ? data.keyCode : 0;
+  for (const type of ["keydown", "keyup"]) {
+    const key = new KeyboardEvent(type, { key: String(data.key ?? ""), code: String(data.code ?? ""), ctrlKey: Boolean(data.ctrl),
+      altKey: Boolean(data.alt), shiftKey: Boolean(data.shift), metaKey: Boolean(data.meta), bubbles: true, cancelable: true, composed: true });
+    // A keymap may read the key's number (w3c-keyname), which a made key lacks.
+    Object.defineProperty(key, "keyCode", { value: keyCode });
+    Object.defineProperty(key, "which", { value: keyCode });
+    target.dispatchEvent(key);
+  }
 }
 
 // ---- How far back a tab's history goes ----
@@ -231,11 +264,12 @@ function ownHistory(forward: boolean): TabHistoryEntry[] {
   });
 }
 
-/** Closes the history menu; its button on the strip takes the keys back, as Notion's (desktop/window_tabs_strip_keys.go). */
+/** Closes the history menu; its button on the strip takes the keys back, as Notion's, ringed when a key closed it
+ *  and quiet for a press (desktop/window_tabs_strip_keys.go). */
 export function closeTabHistoryMenu(): void {
   const shown = state.history;
   update({ history: null });
-  if (shown) tellStripMenu({ do: "historyClosed", forward: shown.forward });
+  if (shown) tellStripMenu({ do: "historyClosed", forward: shown.forward, keys: keyCameLast() });
 }
 
 /** A place of the page, from its top left. */
@@ -245,9 +279,10 @@ type PageRect = { left: number; top: number; right: number; bottom: number };
  * Tells the app what the page under a strip menu said (WindowTabs.StripMenu):
  * that it was pressed, or of a group's icon picker an icon picked, where it
  * stands, or that it closed, which closes it here at once; or that the
- * history menu closed.
+ * history menu opened or closed (keys: by a key).
  */
-export function tellStripMenu(message: { do: "pressed" | "icon" | "picker" | "pickerClosed" | "historyClosed"; group?: string; icon?: string; rect?: PageRect; forward?: boolean }): void {
+export function tellStripMenu(message: { do: "pressed" | "icon" | "picker" | "pickerClosed" | "historyOpened" | "historyClosed"; group?: string;
+  icon?: string; rect?: PageRect; forward?: boolean; keys?: boolean }): void {
   if (message.do === "pickerClosed") update({ menu: { kind: "open" } });
   void import("@wailsio/runtime")
     .then(({ Call }) => Call.ByName("main.WindowTabs.StripMenu", message))

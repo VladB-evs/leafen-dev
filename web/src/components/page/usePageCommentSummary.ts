@@ -102,7 +102,7 @@ export function usePageCommentSummary({
   for (const comment of threads) {
     const propertyId = commentPropertyId(comment.body);
     if (!propertyId || comment.resolved) continue;
-    openByProperty.set(propertyId, (openByProperty.get(propertyId) ?? 0) + 1);
+    openByProperty.set(propertyId, (openByProperty.get(propertyId) ?? 0) + 1 + (replies.get(comment.id)?.length ?? 0));
     if (!quoteRange(comment.body)) wholeValueProperties.add(propertyId);
     else wordThreads.push(comment.id);
   }
@@ -125,7 +125,11 @@ export function usePageCommentSummary({
     latestReplies,
     /** Each discussion's replies, by its first comment. */
     replies,
-    /** How many open threads each of a database page's properties has. */
+    /**
+     * How many comments, replies too, the open threads on each of a database
+     * page's properties hold: its line's "💬 N", as Notion's (seen 2026-12-03:
+     * a thread answered once shows 2).
+     */
     openByProperty,
     /** The properties with an open thread on their whole value, which tints it; a thread on some words marks those. */
     wholeValueProperties: wholeValueProperties as ReadonlySet<string>,

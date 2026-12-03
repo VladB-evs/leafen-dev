@@ -8,7 +8,9 @@ import (
 )
 
 // readablePageIDs keeps, of the pages, those the person may read now: a
-// database item is read through the page that holds its database, or by
+// database item is read through the page that holds its database — a
+// wiki's page under another of the wiki's through that page, the page above
+// it as its own page's decision reads it (databaseRowPageAbove) — or by
 // its own sharing where that is unlinked from the database's
 // (database_row_unlinked_access.go) or where the person can't read the
 // database (a guest given one row finds it, as they open it), a database
@@ -31,8 +33,17 @@ func openablePageIDs(app core.App, principalID string, pageIDs []string) (map[st
 
 func pagesReadableBy(app core.App, principalID string, pageIDs []string, forSearch bool) (map[string]bool, error) {
 	readable := make(map[string]bool, len(pageIDs))
-	// A database item is read through the page that holds its database.
+	// A database item is read through the page that holds its database, a
+	// wiki's page under another through that one.
 	rows, err := loadWorkspaceSearchRowSources(app, pageIDs)
+	if err != nil {
+		return nil, err
+	}
+	rowIDs := make([]string, 0, len(rows))
+	for rowID := range rows {
+		rowIDs = append(rowIDs, rowID)
+	}
+	wikiParents, err := databaseRowWikiParents(app, rowIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -65,9 +76,12 @@ func pagesReadableBy(app core.App, principalID string, pageIDs []string, forSear
 			}
 		} else if row, isRow := rows[pageID]; isRow {
 			trashThrough = append(trashThrough, pageID)
-			if unlinked[pageID] {
+			switch {
+			case unlinked[pageID]:
 				authorizeThrough = append(authorizeThrough, pageID)
-			} else {
+			case wikiParents[pageID] != "":
+				authorizeThrough = append(authorizeThrough, wikiParents[pageID])
+			default:
 				authorizeThrough = append(authorizeThrough, row.ContainerPageID)
 			}
 		} else {

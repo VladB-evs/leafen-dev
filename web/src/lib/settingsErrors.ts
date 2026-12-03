@@ -3,6 +3,7 @@ import { i18next } from "@/i18n";
 import { logProductError } from "@/lib/safeErrorLog";
 import { enterpriseDLPErrorCodes } from "@/enterpriseDLPWire.generated";
 import { nativeNotionImportErrorCodes } from "@/notionImportWire.generated";
+import { databaseAutomationErrorCodes } from "@/databaseAutomationWire.generated";
 import { limitWithWait } from "./retryWait";
 import { isRefusedForNow } from "./serverBusy";
 import { isUncertainWrite } from "./uncertainWrites";
@@ -13,6 +14,7 @@ import { optionRefusalText } from "./productErrorOptionMeaning";
 import { heldRefusalText } from "./productErrorHeldMeaning";
 import { serverDiskRefusalText } from "./serverDiskRefusal";
 import { errorField } from "./errorField";
+import { dlpRuleRefusal } from "./dlpRuleRefusal";
 
 // Well-known backend error messages (thrown as plain Errors by
 // backend/functions/workspace-mutation.ts and collaboration-mutation.ts)
@@ -43,6 +45,8 @@ const KNOWN_BACKEND_ERROR_KEYS: Record<string, string> = {
 // Error codes whose reason the reader should see in their own words.
 const KNOWN_BACKEND_ERROR_CODES: Record<string, string> = {
   LEAFEN_MCP_CONNECTION_CAPACITY: "mcpConnectionsFull",
+  // An organization that asks for a password and 2-step verification makes no device code: said, not "couldn't finish".
+  LEAFEN_DEVICE_SIGN_IN_RESTRICTED: "deviceSignInRestricted",
   LEAFEN_MCP_CONNECTION_CODE_CAPACITY: "mcpConnectionCodesFull",
   LEAFEN_MCP_CONNECTION_HTTPS_REQUIRED: "mcpConnectionHttpsRequired",
   // A refusal of the organization's DLP policy says so, wherever it comes
@@ -72,6 +76,8 @@ const KNOWN_BACKEND_ERROR_CODES: Record<string, string> = {
   // A Notion move of what a move already brought says to run that one again,
   // not that it failed (2026-11-26: a second move made every page twice).
   [nativeNotionImportErrorCodes.migrationMovedBefore]: "notionMigrationMovedBefore",
+  // An automation with an email step on a server whose mail isn't set up says what to do, not that it failed.
+  [databaseAutomationErrorCodes.emailOff]: "automationEmailOff",
 };
 
 // A failure's fields are read as the product's error presentation reads them
@@ -152,6 +158,8 @@ function knownErrorText(error: unknown, readsAgain = false): string | null {
   // A refusal for the server's disk says which — too full or too small — and what to do, to whoever asked.
   const disk = serverDiskRefusalText(error);
   if (disk !== null) return disk;
+  const dlpRule = dlpRuleRefusal(error);
+  if (dlpRule) return dlpRule;
   const codeKey = typeof code === "string" ? KNOWN_BACKEND_ERROR_CODES[code] : undefined;
   if (codeKey) return i18next.t(`settingsErrors:backend.${codeKey}`);
   const knownKey = KNOWN_BACKEND_ERROR_KEYS[messageText(error).trim()];
@@ -242,8 +250,10 @@ export function userFailureText(
  */
 export function dlpWriteRefusal(error: unknown): string | null {
   if (errorField(error, "code") !== enterpriseDLPErrorCodes.policyBlocked) return null;
-  return `${i18next.t("productErrors:meanings.organizationDlpBlocksOperation")} ${i18next.t("productErrors:meanings.takeOutTermOrAskAboutDlp")}`;
+  return dlpRuleRefusal(error)
+    ?? `${i18next.t("productErrors:meanings.organizationDlpBlocksOperation")} ${i18next.t("productErrors:meanings.takeOutTermOrAskAboutDlp")}`;
 }
+
 
 /** userErrorText for a refused write: a DLP refusal says what dlpWriteRefusal does. */
 export function writeRefusalText(error: unknown, fallback: string, readsAgain = false) {
@@ -273,4 +283,14 @@ export function writeUncertainMark(text: string | null | undefined) {
 /** Whether words shown are those of a change whose outcome isn't known. */
 export function isWriteUncertainText(text: string | null | undefined) {
   return Boolean(text) && (text === i18next.t("settingsErrors:writeUncertain") || text === i18next.t("settingsErrors:writeUncertainTryAgain"));
+}
+
+/**
+ * Whether words shown promise the screen reads again once the server answers
+ * (`readsAgain`): when that read lands they are kept, and the screen shows
+ * what it read in their place. A refusal's reason, or the words asking to try
+ * again, are no promise and stay.
+ */
+export function promisesReadAgain(text: string | null | undefined) {
+  return Boolean(text) && text === i18next.t("settingsErrors:writeUncertain");
 }

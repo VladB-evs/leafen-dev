@@ -190,6 +190,12 @@ func (p *pocketBaseYgoPersistence) createContentGraphMutation(event *core.Reques
 		if err != nil {
 			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
 		}
+		// What the editor reads once for a block and keeps on it is no one's
+		// edit (content_graph_block_fills.go).
+		fills, err := graphChangeOnlyFillsBlocks(p.app, pageID, input, words, typing, lifted)
+		if err != nil {
+			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+		}
 		// The typing the page's room took before the change is stored first.
 		storeRoomTypingAhead(event.Request.Context(), p.app, pageID)
 		receipt, err := p.applyContentGraphMutationContext(
@@ -200,8 +206,9 @@ func (p *pocketBaseYgoPersistence) createContentGraphMutation(event *core.Reques
 			// every block read all its siblings while it held the one write
 			// connection).
 			// A column's options are checked against the ones it holds; an agent's key leaves none out that pages hold (database_option_removal.go).
-			contentGraphMutationHooks{EnforcePageLock: true, PersonChange: true, LiftedTextBlockIDs: lifted, SearchFromNamedBlocks: true,
-				StructuralAppend: true, Words: words, Typing: typing, TellRoom: true, CheckOperations: databaseOptionChangesChecked(event.Get(userKeyAuthorityKey) != nil)},
+			contentGraphMutationHooks{EnforcePageLock: true, PersonChange: !fills, LiftedTextBlockIDs: lifted, SearchFromNamedBlocks: true,
+				StructuralAppend: true, Words: words, Typing: typing, TellRoom: true, CheckOperations: databaseOptionChangesChecked(event.Get(userKeyAuthorityKey) != nil),
+				KeepsEditTime: fills, LeafenOwn: fills, SuppressNotifications: fills, SuppressAutomationEvents: fills},
 		)
 		if err != nil {
 			return writeGraphChangeError(event, placed(err), "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")

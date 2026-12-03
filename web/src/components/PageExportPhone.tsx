@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SwitchInput } from "@/components/Switch";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow } from "@/components/shell/PhoneSheet";
+import { OfflineInWindow } from "@/components/shell/OfflineInWindow";
 import { PRINT_PAPER_FORMATS, type PrintPaperFormat } from "@/lib/printExportDocument";
 import type { PageExportChoice, PageExportFormat } from "./PageExportDialog";
 import desktop from "./PageExportDialog.module.css";
@@ -14,7 +15,10 @@ import styles from "./PageExportPhone.module.css";
  * head's end; under it the rows Notion's phone keeps — the format, a PDF's
  * paper, "하위 페이지 포함" — and then a blue "내보내기" row. The format and
  * the paper are chosen in a sheet of their names, unticked. The desktop's
- * other choices keep their first values.
+ * other choices keep their first values. While the server can't be reached
+ * the rows give way to one line under the head saying the export waits for
+ * it, as Notion's phone (OfflineInWindow); the head and its "닫기" stay, the
+ * screen's foot being the connection notice's.
  */
 export function PageExportPhone({
   titleId, choice, formats, busy, turnedOff, error, onFormat, update, onClose, onExport,
@@ -39,6 +43,7 @@ export function PageExportPhone({
       <h2 id={titleId} className={styles.title}>{t("pageExport:title")}</h2>
       <button type="button" className={styles.close} disabled={busy} onClick={onClose}>{t("common:actions.close")}</button>
     </header>
+    <OfflineInWindow look="line" body={t("pageExport:offline")}>
     <fieldset className={styles.body} disabled={busy || turnedOff}>
       <div className={styles.section}>
         <div className={styles.rows}>
@@ -73,6 +78,7 @@ export function PageExportPhone({
         </div>
       </div>
     </fieldset>
+    </OfflineInWindow>
     {picking ? (
       <PhoneSheet title="" label={t(picking === "format" ? "pageExport:format" : "pageExport:pageFormat")} onClose={() => setPicking(null)}>
         <PhoneSheetGroup>

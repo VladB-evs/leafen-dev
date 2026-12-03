@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Hakuna nafasi za timu ulizojiunga",
   "noTeamspacesToJoin": "Hakuna nafasi za timu za kujiunga",
   "moreTeamspaceSettings": "Jiunge, tazama wanachama au nakili {{name}}",
+  "moreClosedTeamspaceSettings": "Omba kujiunga, tazama wanachama au nakili {{name}}",
   "editView": "Hariri mwonekano",
   "hideSidebarSection": "Ficha sehemu kwenye upau wa kando",
   "showSidebarSection": "Onyesha sehemu kwenye upau wa kando",

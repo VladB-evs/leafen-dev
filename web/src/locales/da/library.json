@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Blev ikke tilsluttet nogen teamområder",
   "noTeamspacesToJoin": "Ingen teamområder at tilmelde sig",
   "moreTeamspaceSettings": "Tilmeld dig, se medlemmer eller dupliker {{name}}",
+  "moreClosedTeamspaceSettings": "Anmod om deltagelse, se medlemmer eller dupliker {{name}}",
   "editView": "Rediger visning",
   "hideSidebarSection": "Skjul afsnit i sidemenu",
   "showSidebarSection": "Vis afsnit i sidemenu",

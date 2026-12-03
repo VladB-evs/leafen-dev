@@ -10,8 +10,9 @@ import (
 )
 
 // values finds what a function compares a body's fields with: the values its
-// checks name, in it and in the functions it hands the body to.
-func (code source) values(body *ast.BlockStmt, variable string, fields []field, seen map[string]bool, depth int) {
+// checks name, in it and in the functions it hands the body to; within is a
+// validator's, or a helper's of one, read however deep (validator_scope.go).
+func (code source) values(body *ast.BlockStmt, variable string, fields []field, seen map[string]bool, depth int, within bool) {
 	add := func(selector ast.Expr, value ast.Expr) {
 		name := selectorField(selector, variable)
 		text, ok := code.constant(value)
@@ -25,6 +26,7 @@ func (code source) values(body *ast.BlockStmt, variable string, fields []field, 
 			}
 		}
 	}
+	searched, validator := map[string]bool{}, validatorsOf(body)
 	ast.Inspect(body, func(node ast.Node) bool {
 		switch node := node.(type) {
 		case *ast.BinaryExpr:
@@ -43,18 +45,18 @@ func (code source) values(body *ast.BlockStmt, variable string, fields []field, 
 				}
 			}
 		case *ast.CallExpr:
-			if depth >= 2 {
-				return true
-			}
-			name := ""
-			switch fun := node.Fun.(type) {
-			case *ast.SelectorExpr:
-				name = fun.Sel.Name
-			case *ast.Ident:
-				name = fun.Name
-			}
+			name := calledName(node)
 			function := code.functions[name]
 			if function == nil || function.Body == nil || seen[name] {
+				return true
+			}
+			if depth >= handedOnDepth && !within {
+				code.searchValidators(node, variable, body, searched, func(found *ast.FuncDecl, name, parameter string) {
+					if !seen[name] {
+						seen[name] = true
+						code.values(found.Body, parameter, fields, seen, handedOnDepth, true)
+					}
+				})
 				return true
 			}
 			for index, argument := range node.Args {
@@ -67,7 +69,8 @@ func (code source) values(body *ast.BlockStmt, variable string, fields []field, 
 				}
 				if parameter := parameterName(function, index); parameter != "" {
 					seen[name] = true
-					code.values(function.Body, parameter, fields, seen, depth+1)
+					// A validator's helper is read as the validator itself.
+					code.values(function.Body, parameter, fields, seen, depth+1, within || validator(name))
 				}
 			}
 		}

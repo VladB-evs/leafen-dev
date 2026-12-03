@@ -43,10 +43,12 @@ const RULE_ROLES: PublicMutationRole[] = [publicMutationRoles.edit, publicMutati
  * (soleRuleProperty) — and a role and "규칙 생성하기". Notion's
  * help mark beside the heading is left out.
  */
-export function TopBarSharePageRules({ rules: rulesAccess, disabled, canAdd = true }: {
+export function TopBarSharePageRules({ rules: rulesAccess, disabled, canAdd = true, heldOnly = false }: {
   rules: PageRulesAccess; disabled: boolean;
   /** Whether rules are added here: a database's page; a person's page shows People's own alone, as Notion's. */
   canAdd?: boolean;
+  /** A page that takes no new rule, a wiki's: the section shows only the rules it holds, none of it while it holds none. */
+  heldOnly?: boolean;
 }) {
   const { t } = useTranslation("topBar");
   const parts = useRuleParts();
@@ -80,6 +82,7 @@ export function TopBarSharePageRules({ rules: rulesAccess, disabled, canAdd = tr
   const key = (item: { dataSourceId: string; propertyId: string }) => `${item.dataSourceId}\u0000${item.propertyId}`;
   const used = new Set(rules?.rules.map(key));
   const free = (rules?.properties ?? []).filter(property => !used.has(key(property)));
+  if (heldOnly && !rules?.rules.length && !error) return null;
   return <>
     <div className={parts.label}>{t("pageLevelAccess")}</div>
     {(rules?.rules ?? []).map(rule => {

@@ -15,6 +15,12 @@ export interface OfflinePill {
   pending: number;
   /** The screen shown can only be read here: nothing of its is waiting. */
   readOnly: boolean;
+  /**
+   * This address no longer reaches Leafen (addressNotLeafen.ts): what waits
+   * goes once the new address is entered in the band at the top, never by
+   * the connection coming back here, and the tips say so as the band does.
+   */
+  addressGone: boolean;
   retrying: boolean;
   retry: () => void;
 }

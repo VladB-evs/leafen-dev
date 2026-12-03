@@ -83,21 +83,29 @@ func populatePublicMutationWorkspaceAccess(
 			best = role
 		}
 	}
-	if best == pageAccessRoleNone || len(state.Permissions) == 0 {
+	if best == pageAccessRoleNone {
 		return nil
 	}
 	// A single roster query identifies members who keep workspace access when
-	// their individual share is removed. Guests and restricted members retain
-	// no workspace grant (workspaceShareMemberSQL).
+	// their individual share is removed, and whether the person managing the
+	// window has the page as one of everyone. Guests and restricted members
+	// retain no workspace grant (workspaceShareMemberSQL).
 	params = dbx.Params{"workspace": state.WorkspaceID}
 	keys = nil
-	for i, permission := range state.Permissions {
-		if permission.PrincipalType != publicMutationPrincipalUser {
-			continue
-		}
-		key := fmt.Sprintf("person%d", i)
-		params[key] = permission.PrincipalID
+	person := func(id string) {
+		key := fmt.Sprintf("person%d", len(keys))
+		params[key] = id
 		keys = append(keys, "{:"+key+"}")
+	}
+	for _, permission := range state.Permissions {
+		if permission.PrincipalType == publicMutationPrincipalUser {
+			person(permission.PrincipalID)
+		}
+	}
+	viewerID := ""
+	if authorization.AccessRole >= pageAccessRoleFullAccess {
+		viewerID = authorization.Workspace.PrincipalID
+		person(viewerID)
 	}
 	if len(keys) == 0 {
 		return nil
@@ -113,10 +121,22 @@ func populatePublicMutationWorkspaceAccess(
 	for _, id := range members {
 		known[id] = true
 	}
-	for i, permission := range state.Permissions {
-		if known[permission.PrincipalID] && (permission.OtherAccess == nil || pageAccessRoleFromTeamspaceRole(permission.OtherAccess.Role) < best) {
-			state.Permissions[i].OtherAccess = &publicMutationOtherAccess{Source: "workspace", Label: state.WorkspaceName, Role: publicMutationRoleFor(best)}
+	// Everyone in the workspace is named where it gives as much as another
+	// group does, as Notion's person menus name "<workspace>의 모든 사용자"
+	// over a teamspace that gives the same (publicMutationOtherAccessFor).
+	everyone := func(other *publicMutationOtherAccess) *publicMutationOtherAccess {
+		if other == nil || pageAccessRoleFromTeamspaceRole(other.Role) <= best {
+			return &publicMutationOtherAccess{Source: publicMutationOtherAccessWorkspace, Label: state.WorkspaceName, Role: publicMutationRoleFor(best)}
 		}
+		return other
+	}
+	for i, permission := range state.Permissions {
+		if permission.PrincipalType == publicMutationPrincipalUser && known[permission.PrincipalID] {
+			state.Permissions[i].OtherAccess = everyone(permission.OtherAccess)
+		}
+	}
+	if viewerID != "" && known[viewerID] {
+		state.ViewerAccess = everyone(state.ViewerAccess)
 	}
 	return nil
 }

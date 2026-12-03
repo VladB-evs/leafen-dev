@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -68,6 +69,7 @@ func (r *durableJobRunner) startWorkspaceImport(
 	workspaceID string,
 	admission workspaceImportAdmission,
 ) (string, bool, error) {
+	admission = composedWorkspaceImportAdmission(admission)
 	input := admission.Input
 	requestHash := workspaceImportAdmissionHash(workspaceID, admission)
 	if existing, loadErr := loadStoredJobByRequest(app, ownerID, input.RequestID); loadErr == nil {
@@ -99,7 +101,7 @@ func (r *durableJobRunner) startWorkspaceImport(
 	dayOrders := []workspaceImportCSVDayOrderNote{}
 	reading := &workspaceImportCSVReading{
 		unread: &workspaceImportCSVUnread{}, clock: personLocation(app, ownerID),
-		screenDayFirst: input.CSVDayFirst, dayOrders: &dayOrders,
+		screenDayFirst: input.CSVDayFirst, decimalComma: input.CSVDecimalComma, dayOrders: &dayOrders,
 	}
 	// A CSV merge naming no column's property gets them here, by the
 	// columns' headers, after the request is known by what it sent.
@@ -315,4 +317,30 @@ func (r *durableJobRunner) admitWorkspaceImport(
 		status = http.StatusOK
 	}
 	return event.JSON(status, response)
+}
+
+// composedWorkspaceImportAdmission is an import's words composed, as they
+// are kept (composed_text.go): its title, named after the file the app or an
+// agent read (a macOS name spells Hangul letter by letter), its Markdown or
+// CSV, the names of the properties a CSV adds, and the titles of the pages
+// its rows were given, which its cells name.
+func composedWorkspaceImportAdmission(admission workspaceImportAdmission) workspaceImportAdmission {
+	input := &admission.Input
+	input.Title, input.Markdown, input.CSV = composedText(input.Title), composedText(input.Markdown), composedText(input.CSV)
+	input.CSVViewName = composedText(input.CSVViewName)
+	if len(admission.MergeNewProperties) > 0 {
+		properties := slices.Clone(admission.MergeNewProperties)
+		for index := range properties {
+			properties[index].Name = composedText(properties[index].Name)
+		}
+		admission.MergeNewProperties = properties
+	}
+	if len(admission.ReservedRows) > 0 {
+		rows := slices.Clone(admission.ReservedRows)
+		for index := range rows {
+			rows[index].Title = composedText(rows[index].Title)
+		}
+		admission.ReservedRows = rows
+	}
+	return admission
 }

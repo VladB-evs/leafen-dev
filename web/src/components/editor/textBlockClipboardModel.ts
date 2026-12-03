@@ -26,7 +26,7 @@ export function dispatchPastedUrlMenu(request: PastedUrlMenuRequest) {
  * the blocks they became, and where they came from (PastedBlocksMenu).
  */
 export const PASTED_BLOCKS_MENU_REQUEST = "leafen:pasted-blocks-menu-request";
-export type PastedBlocksMenuRequest = { blockIds: string[]; source: { pageId: string; blockIds: string[] } };
+export type PastedBlocksMenuRequest = { blockIds: string[]; source: { pageId: string; blockIds: string[]; workspaceId?: string } };
 
 export function dispatchPastedBlocksMenu(request: PastedBlocksMenuRequest) {
   window.dispatchEvent(new CustomEvent(PASTED_BLOCKS_MENU_REQUEST, { detail: request }));

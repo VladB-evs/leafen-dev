@@ -76,7 +76,9 @@
   "edit": {
     "aria": "コメントの編集",
     "cancel": "コメントの編集をキャンセル",
-    "save": "コメントを更新"
+    "save": "コメントを更新",
+    "discardConfirm": "このコメントへの変更を破棄しますか？",
+    "discard": "破棄"
   },
   "delete": {
     "commentConfirm": "このコメントを削除しますか？"
@@ -93,10 +95,7 @@
     "underline": "下線：「{{text}}」",
     "strikethrough": "取り消し線：「{{text}}」",
     "code": "コード：「{{text}}」",
-    "format": "形式：「{{text}}」",
-    "accepted": "承認済み",
-    "rejected": "却下",
-    "withdrawn": "取り下げ済み"
+    "format": "形式：「{{text}}」"
   },
   "errors": {
     "notAllowed": "このディスカッションではこの変更を行えません。",
@@ -168,6 +167,7 @@
     "limit_other": "コメントに添付できるファイルは{{count}}件までです。",
     "limitOk": "OK",
     "file": "ファイル",
+    "image": "画像",
     "delete": "削除",
     "viewOriginal": "オリジナルを表示",
     "downloadItem": "ダウンロード",
@@ -179,6 +179,7 @@
     "label": "ページ横のディスカッション",
     "open": "{{author}}のディスカッションを開く",
     "more": "その他",
+    "unfold": "展開",
     "moreReplies_other": "{{count}}件の返信を表示"
   },
   "thread": {
@@ -188,7 +189,9 @@
   "draft": {
     "unfinished": "コメントの下書きを完成させますか？",
     "unfinishedDetail": "新しいコメントを書くと、作成中の下書きは置き換えられ、削除されます。",
-    "back": "下書きに戻る"
+    "back": "下書きに戻る",
+    "commentingEnded": "このページにはコメントできなくなりました",
+    "copyWords": "書いた内容をコピー"
   },
   "property": {
     "title": "{{name}}のコメント"

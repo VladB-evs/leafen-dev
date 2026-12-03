@@ -83,7 +83,7 @@ func normalizeDatabaseTemplateTextSpans(value json.RawMessage, spans []graphText
 				span.Date != "" || span.DateEnd != "" || span.DateTimeZone != "" || span.DateReminder != "" ||
 				span.IconURL != "" || !validGraphLinkMentionPreview(span) || span.Equation != "" || span.Color != "" && !validNotionBlockColor(span.Color) ||
 				span.Background != "" && !validNotionSpanBackground(span.Background) ||
-				span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != "" {
+				span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != "" || span.SuggestionAlso != "" {
 				return nil, databaseToolbarRefused("a template mention span holds only template (now, today or me), text, color and background")
 			}
 		} else if span.Template != "" {

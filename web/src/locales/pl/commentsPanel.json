@@ -79,7 +79,9 @@
   "edit": {
     "aria": "Edytuj komentarz",
     "cancel": "Anuluj edycję komentarza",
-    "save": "Zaktualizuj komentarz"
+    "save": "Zaktualizuj komentarz",
+    "discardConfirm": "Odrzucić zmiany w tym komentarzu?",
+    "discard": "Odrzuć"
   },
   "delete": {
     "commentConfirm": "Usunąć ten komentarz?"
@@ -96,10 +98,7 @@
     "underline": "Podkreślenie: „{{text}}”",
     "strikethrough": "Przekreślenie: „{{text}}”",
     "code": "Kod: „{{text}}”",
-    "format": "Format: „{{text}}”",
-    "accepted": "Zaakceptowano",
-    "rejected": "Odrzucono",
-    "withdrawn": "Wycofano"
+    "format": "Format: „{{text}}”"
   },
   "errors": {
     "notAllowed": "Nie można wprowadzić tej zmiany w dyskusji.",
@@ -174,6 +173,7 @@
     "limit_other": "Komentarz może zawierać maksymalnie {{count}} pliku.",
     "limitOk": "OK",
     "file": "Plik",
+    "image": "Obraz",
     "delete": "Usuń",
     "viewOriginal": "Pokaż oryginał",
     "downloadItem": "Pobierz",
@@ -188,6 +188,7 @@
     "label": "Dyskusje obok strony",
     "open": "Otwórz dyskusję: {{author}}",
     "more": "Pokaż więcej",
+    "unfold": "Rozwiń",
     "moreReplies_one": "Pokaż {{count}} odpowiedź",
     "moreReplies_few": "Pokaż {{count}} odpowiedzi",
     "moreReplies_many": "Pokaż {{count}} odpowiedzi",
@@ -200,7 +201,9 @@
   "draft": {
     "unfinished": "Zakończyć szkic komentarza?",
     "unfinishedDetail": "Nowy komentarz zastąpi szkic, który piszesz, a ten zostanie usunięty.",
-    "back": "Wróć do szkicu"
+    "back": "Wróć do szkicu",
+    "commentingEnded": "Nie możesz już komentować tej strony",
+    "copyWords": "Skopiuj swoją treść"
   },
   "property": {
     "title": "Komentarze do {{name}}"

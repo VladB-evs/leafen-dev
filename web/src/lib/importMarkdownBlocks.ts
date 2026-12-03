@@ -1,5 +1,6 @@
 import { escapeImportHeadingEnd, escapeImportLineStarts } from "./importMarkdownText";
 import { blockColorMark, TEXT_EDGE } from "./htmlImportColors";
+import { longestLength } from "./longLists";
 
 /**
  * The blocks an imported HTML or Word document is read into
@@ -40,7 +41,7 @@ export function wrapInline(inner: string, marker: string) {
  * and a database's title column after "database".
  */
 function tableMarkdown(rows: string[][], headers: TableHeaders, database?: TableDatabase) {
-  const width = Math.max(...rows.map((row) => row.length), 1);
+  const width = longestLength(rows, 1);
   // A pipe inside a cell, even in inline code, is escaped so it stays in the cell.
   const cell = (value: string) => value.replace(/\\?\|/g, (pipe) => (pipe.length === 2 ? pipe : "\\|"));
   const line = (cells: string[]) => `| ${Array.from({ length: width }, (_, column) => cell(cells[column] ?? "")).join(" | ")} |`;

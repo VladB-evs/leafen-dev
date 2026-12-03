@@ -160,6 +160,7 @@
     "dlp": "De dataregels van je organisatie hebben een actie geblokkeerd. Wijzig de actie en schakel de automatisering daarna weer in.",
     "delivery": "Een melding, e-mail of webhook kon na meerdere pogingen niet worden verzonden. Controleer waar deze naartoe gaat en schakel de automatisering daarna weer in.",
     "webhooks_off": "Webhooks van automatiseringen zijn uitgeschakeld in de instellingen van deze workspace. Schakel ze in en schakel de automatisering daarna weer in.",
+    "email_off": "Deze server verstuurt nog geen e-mail. Een beheerder stelt de e-mail in bij Instellingen → Server → E-mailbezorging, of laat de e-mailstap weg; zet dit daarna weer aan.",
     "unknown": "De automatisering is na een fout gestopt. Open deze om de fout te controleren en schakel de automatisering daarna weer in."
   },
   "automationSaveFailed": "Kan de automatisering niet opslaan",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Annuleringslabel voor actie {{number}}",
   "connectionForAction": "Koppeling voor actie {{number}}",
   "emailForAction": "E-mail voor actie {{number}}",
+  "emailToLabel": "Naar",
+  "emailSubjectLabel": "Onderwerp",
+  "emailServerOff": "Deze server verstuurt nog geen e-mail. Een beheerder moet de e-mail instellen bij Instellingen → Server → E-mailbezorging voordat deze stap kan versturen.",
   "falseValue": "niet aangevinkt",
   "filterForAction": "Filter voor actie {{number}}",
   "latitudeForAction": "Breedtegraad voor actie {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Meer laden",
   "dateFilter": {
     "datePartFor": "Filteren op datum van {{name}}",
+    "partsTitle": "Datumopties",
     "parts": {
       "start": "Startdatum",
       "end": "Einddatum"

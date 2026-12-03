@@ -112,6 +112,29 @@ func (updater *Updater) Enabled() (map[string]bool, error) {
 	return map[string]bool{"enabled": settings["enabled"], "managed": false}, nil
 }
 
+// UpdateNow is the app band's button while the app's own server has found a
+// security release this app hasn't taken yet (web AppUpdateNotice): it does
+// what this install can do now. A store's app opens its page in the store,
+// which updates it once it has the version; the others take it their own
+// way (updateNow).
+func (updater *Updater) UpdateNow() error {
+	if packagedApp() {
+		return updater.openURL(storePageURL())
+	}
+	return updater.updateNow(context.Background())
+}
+
+// openURL opens an address in the browser, or the app that takes its scheme.
+func (updater *Updater) openURL(address string) error {
+	updater.mu.Lock()
+	desktop := updater.app
+	updater.mu.Unlock()
+	if desktop == nil {
+		return errors.New("the app's window isn't up yet")
+	}
+	return desktop.Browser.OpenURL(address)
+}
+
 // Run looks for a newer version now and every six hours.
 func (updater *Updater) Run(ctx context.Context) {
 	if packagedApp() {

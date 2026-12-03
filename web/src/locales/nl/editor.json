@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Paginahoofdtekst laden",
     "pageBodyUnavailable": "Kan deze pagina niet openen. Opent zodra de verbinding terug is.",
+    "pageBodyAddressGone": "Kan deze pagina niet openen: dit adres bereikt Leafen niet meer. Voer het nieuwe adres in de balk bovenaan in om de pagina daar te openen.",
     "pageBody": "Paginahoofdtekst"
   },
   "colors": {

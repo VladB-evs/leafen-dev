@@ -373,9 +373,9 @@ func loadMCPDatabaseRowFacts(app core.App, rows []databaseQueryRow) (map[string]
 		}{}
 		if err := app.DB().NewQuery(`
 			SELECT [[page]].[[row_id]], [[page]].[[data_source_id]], [[page]].[[created]], [[page]].[[updated]],
-				[[record]].[[created_by]], [[record]].[[last_edited_by]]
-			FROM {{leafen_database_row_pages}} [[page]]
-			JOIN {{leafen_pages}} [[record]] ON [[record]].[[id]] = [[page]].[[row_id]]
+				` + databaseRowKeptCreatedBySQL + ` AS [[created_by]], ` + databaseRowKeptLastEditedBySQL + ` AS [[last_edited_by]]
+			FROM {{leafen_database_row_pages}} [[page]] JOIN {{leafen_database_rows}} [[row]] ON [[row]].[[id]] = [[page]].[[row_id]]
+			JOIN {{leafen_pages}} [[row_record]] ON [[row_record]].[[id]] = [[page]].[[row_id]]
 			WHERE [[page]].[[row_id]] IN (` + strings.Join(placeholders, ", ") + `)
 		`).Bind(params).All(&stored); err != nil {
 			return nil, err

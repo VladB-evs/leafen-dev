@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -157,21 +156,29 @@ func workspaceDocumentTemplate(app core.App, userID string, input workspaceDocum
 }
 
 // workspaceDocumentsHome is the person's own "문서" page: their private page
-// at the top called so, or one made now.
+// at the top called so that they may add to — someone with full access may
+// have lowered their role on one (page_private_owner_role.go) — or one made
+// now.
 func workspaceDocumentsHome(app core.App, userID, workspaceID string, input workspaceDocumentCreateInput) (string, error) {
-	pageID := ""
+	homes := []string{}
 	err := app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_pages}}
 		WHERE [[workspace]] = {:workspaceId} AND [[private_owner_id]] = {:userId} AND [[parent_id]] = '' AND [[teamspace_id]] = ''
 			AND [[title]] = {:title} AND [[kind]] = {:kind} AND [[data_source_id]] = '' AND [[in_trash]] = FALSE
 			AND [[deletion_job_id]] = '' AND [[notion_import_staging]] = FALSE AND [[database_template]] = FALSE
-		ORDER BY [[created]], [[id]] LIMIT 1
-	`).Bind(dbx.Params{"workspaceId": workspaceID, "userId": userID, "title": input.HomeTitle, "kind": pageKindPage}).Row(&pageID)
-	if err == nil {
-		return pageID, nil
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
+		ORDER BY [[created]], [[id]]
+	`).Bind(dbx.Params{"workspaceId": workspaceID, "userId": userID, "title": input.HomeTitle, "kind": pageKindPage}).Column(&homes)
+	if err != nil {
 		return "", err
+	}
+	// By the role alone: an operation holding the page a while, or its lock,
+	// answers when the document is written there.
+	for _, pageID := range homes {
+		if _, err := pageAccessDespiteHold(authorizePageAccessRole(app, userID, pageID, pageAccessRoleEdit)); err == nil {
+			return pageID, nil
+		} else if !isPermissionDenied(err) {
+			return "", err
+		}
 	}
 	digest := sha256.Sum256([]byte("leafen:documents-home:v1\x00" + userID + "\x00" + input.RequestID))
 	admission := normalizePageCreationAdmissionInput(pageCreationAdmissionInput{

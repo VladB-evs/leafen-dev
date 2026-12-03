@@ -3,9 +3,11 @@ import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NativeComment } from "@/lib/commentService";
+import { useCommentPowers } from "./commentPermissions";
 import type { ProductStatusSink } from "@/lib/productStatus";
 import type { TextSpan } from "@/lib/types";
 import { authorLabel, commentAuthorFace, editedCommentSpans, isReactionThread, renderCommentRichText, richTextSpans } from "./commentModel";
+import { CommentAttachmentList } from "./CommentAttachmentList";
 import { CommentEditComposer, type CommentEditFiles } from "./CommentEditComposer";
 import { CommentReactionChips } from "./CommentReactions";
 import { CommentHoverActions, commentHoverHost, commentUnreadDot, suggestionSettleButtons } from "./CommentHoverActions";
@@ -36,6 +38,13 @@ type CommentsController = ReturnType<typeof useCommentsPanelController>;
  * back or adds it and opens the card as a press on it does; the smiley opens
  * the card and the picker as the 😊 does, the picker centred under where it
  * stood.
+ * Its files stand under its words as an open card's (CommentAttachmentList),
+ * and a comment holding only files shows them with no line of words, as
+ * Notion's resting card (seen 2026-12-02 in Chrome at 1440 dpr 1 in two tabs
+ * at different times: two pictures, one file, words and a picture, five
+ * pictures — each laid out as the open card lays them, at the words' start,
+ * 8 under the name); a picture pressed opens the picture view and a file its
+ * own way, the card staying at rest (MarginDiscussions).
  */
 export function MarginRestingEntry({ comment, thread, controller, userId, canComment, canEditPage, linkTarget, onOpenReactionPicker, onStatus }: {
   comment: NativeComment;
@@ -56,18 +65,18 @@ export function MarginRestingEntry({ comment, thread, controller, userId, canCom
   const first = comment.id === thread.id;
   const suggestion = suggestionFacts(comment);
   const isOwn = comment.authorId === userId;
-  const canManageOwn = canComment && isOwn && !(suggestion && suggestion.state === null);
+  const powers = useCommentPowers(comment, { userId, canComment, openSuggestion: suggestion?.state === null });
   const spans = richTextSpans(comment.body);
   const edit = () => setEditDraft(spans);
   const remove = () => controller.remove(comment);
   const menu = first
     ? threadMenuItems(t, {
       comment,
-      canEdit: canManageOwn && !suggestion && !isReactionThread(comment), canDelete: canManageOwn,
+      canEdit: powers.edit && !suggestion && !isReactionThread(comment), canDelete: powers.remove,
       onEdit: edit, onCopyLink: () => void actions.copyThreadLink(), onThreadState: (change) => void actions.changeThreadState(change), onDelete: remove,
     })
     : replyMenuItems(t, {
-      canManage: canComment && isOwn, repliesMuted: !!thread.repliesMuted, onEdit: edit,
+      canManage: powers.edit, canDelete: powers.remove, repliesMuted: !!thread.repliesMuted, onEdit: edit,
       onCopyThreadLink: () => void actions.copyThreadLink(), onMuteReplies: (muted) => void actions.changeThreadState({ repliesMuted: muted }), onDelete: remove,
     });
   const canResolve = first && canComment && (canEditPage || isOwn) && !suggestion;
@@ -81,6 +90,9 @@ export function MarginRestingEntry({ comment, thread, controller, userId, canCom
   }
 
   const author = authorLabel(comment, userId, controller.actorProfiles);
+  const face = commentAuthorFace(comment, controller.actorProfiles);
+  const words = discussionLine(comment);
+  const filesOnly = !words && !suggestion && Boolean(comment.attachments?.length);
   const keepMoreWidth = useMoreWidth();
   const more = `… ${t("commentsPanel:margin.more")}`;
   return (
@@ -92,22 +104,25 @@ export function MarginRestingEntry({ comment, thread, controller, userId, canCom
         menu={menu} />}
       <span className={styles.meta}>
         {wrapSuggestionFace(suggestion, <PersonAvatar className={styles.avatar} name={author}
-          {...commentAuthorFace(comment, controller.actorProfiles)} size={24} />)}
+          {...face} size={24} />)}
         <span className={styles.author}>{author}</span>
         <CreatedTime className={styles.time} value={comment.createdAt} />
         {first && comment.unread ? <span className={commentUnreadDot} role="img" aria-label={t("commentsPanel:card.unread")} data-comment-unread /> : null}
       </span>
       {/* Under the name, beside the card's avatar; the words take their own direction, as a page's text does. */}
-      <span className={styles.textIndent}>{editDraft ? (
-        <CommentEditComposer draft={editDraft} workspaceId={comment.workspaceId} pageId={comment.pageId} held={comment.attachments}
+      <span className={styles.textIndent} data-files-only={filesOnly || undefined}>{editDraft ? (
+        <CommentEditComposer boxed draft={editDraft} workspaceId={comment.workspaceId} pageId={comment.pageId} held={comment.attachments}
           onAttachError={(message) => actions.say(message, "error")}
           onDraft={setEditDraft} onCancel={() => setEditDraft(null)} onSave={save} />
       ) : <>
         {suggestion ? <span className={styles.text} dir="auto" data-suggestion-summary=""><SuggestionSummary facts={suggestion} /></span>
-          : <RestingWords words={discussionLine(comment)} more={more}>
-            {discussionLine(comment) ? renderCommentRichText(withoutBlankEnds(spans)) : t("commentsPanel:card.emptyComment")}</RestingWords>}
+          : filesOnly ? null : <RestingWords words={words} more={more}>
+            {words ? renderCommentRichText(withoutBlankEnds(spans)) : t("commentsPanel:card.emptyComment")}</RestingWords>}
         {/* A suggestion's closed card ends its line with a faint "… 더 보기", opening it as the card does (Notion's, seen 2026-11-15 twice). */}
         {suggestion ? <span ref={keepMoreWidth} className={styles.suggestionMore} aria-hidden="true">{more}</span> : null}
+        <CommentAttachmentList comment={comment} attachments={comment.attachments} canRemove={powers.edit}
+          editor={{ id: face.userId ?? "", name: author, at: comment.editedAt || comment.createdAt, bot: face.bot }}
+          onRemove={(fileId) => controller.removeAttachment(comment, fileId)} />
       </>}</span>
       {editDraft ? null : <CommentReactionChips reactions={comment.reactions} userId={userId} workspaceId={comment.workspaceId} canReact={canComment}
         className={styles.restReactions} onToggle={(emoji, reacted) => controller.react(comment, emoji, reacted)} onOpenPicker={onOpenReactionPicker} />}

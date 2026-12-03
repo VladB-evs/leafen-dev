@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { activeDateLocale } from "@/lib/i18n";
-import { safeDateReminderValue } from "@/lib/dateReminders";
+import { localTimeZone, safeDateReminderValue } from "@/lib/dateReminders";
+import { shortTime } from "@/lib/dateWords";
+import { dateKey, ownClockOf, shownDateParts } from "@/components/database/dateUtils";
+import { validZone } from "@/components/database/formulaDates";
 import type { MentionItem } from "./blockPickerModel";
 
 /**
@@ -62,28 +65,54 @@ export function todoDueOfMention(item: MentionItem & { kind: "date" }): TodoDue 
     ...(item.dateReminder ? { dateReminder: item.dateReminder } : {}) };
 }
 
-function dayOf(value: string, now: Date) {
-  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  const time = /[T ](\d{2}):(\d{2})/u.exec(value);
+// One end of a due date on the reader's clock, as its "@" mention and a date
+// cell show it (shownDateParts): a time kept in a time zone, or written with
+// an offset, at the moment it names there — a due date set in Seoul at 19:00
+// reads 17:00 in Hanoi, as the mention beside it does; a day, and a time on
+// no clock of its own, as written.
+function dayOf(value: string, zone: string, now: Date) {
+  const shown = shownDateParts(value, zone);
+  if (!shown) return value;
+  const year = shown.date.getFullYear();
   const dayText = new Intl.DateTimeFormat(activeDateLocale(), {
     month: "short", day: "numeric", ...(year !== now.getFullYear() ? { year: "numeric" as const } : {}),
-  }).format(date);
-  if (!time) return dayText;
-  const clock = new Intl.DateTimeFormat(activeDateLocale(), { hour: "numeric", minute: "2-digit" })
-    .format(new Date(2000, 0, 1, Number(time[1]), Number(time[2])));
-  return `${dayText} ${clock}`;
+  }).format(shown.date);
+  if (!shown.time) return dayText;
+  const [hour, minute] = shown.time.split(":").map(Number);
+  return `${dayText} ${shortTime(hour, minute)}`;
+}
+
+/**
+ * A due date as its window edits it: on the reader's clock, as its button
+ * shows it (dayOf). The window offers no time zone, as Notion's to-do due
+ * window keeps the zone of whoever sets it (seen 2026-12-02 twice: 종료일, 시간
+ * 포함, 리마인더 and 삭제 only), so a time kept on another clock — a time zone
+ * not the reader's, or a written offset — comes to it as the moment it names
+ * here, in the reader's zone, which an edit then keeps: a time typed is the
+ * reader's. A due on the reader's zone, a day, and a time on no clock of its
+ * own, as stored.
+ */
+export function todoDueOnReaderClock(due: TodoDue): TodoDue {
+  const zone = due.dateTimeZone && validZone(due.dateTimeZone) ? due.dateTimeZone : "";
+  const here = localTimeZone();
+  if (!ownClockOf(due.date, zone) || (zone && zone === here)) return due;
+  const moved = (value: string) => {
+    const shown = shownDateParts(value, zone);
+    return shown?.time && ownClockOf(value, zone) ? `${dateKey(shown.date)}T${shown.time}` : value;
+  };
+  return { ...due, date: moved(due.date), ...(due.dateEnd ? { dateEnd: moved(due.dateEnd) } : {}), dateTimeZone: here };
 }
 
 /**
  * The due date as the button at the line's end shows it: "11월 9일", its
  * year only when it isn't this year's, its time after it ("11월 10일 오전
- * 9:00"), and its end after an arrow (Notion's, seen 2026-11-09). A date
- * gone by reads the same, not in red.
+ * 9:00"), and its end after an arrow (Notion's, seen 2026-11-09), on the
+ * reader's clock (dayOf). A date gone by reads the same, not in red.
  */
 export function todoDueLabel(due: TodoDue, now = new Date()) {
-  const start = dayOf(due.date, now);
-  return due.dateEnd ? `${start} → ${dayOf(due.dateEnd, now)}` : start;
+  const zone = due.dateTimeZone && validZone(due.dateTimeZone) ? due.dateTimeZone : "";
+  const start = dayOf(due.date, zone, now);
+  return due.dateEnd ? `${start} → ${dayOf(due.dateEnd, zone, now)}` : start;
 }
 
 /**

@@ -99,9 +99,20 @@
 
 /* A picture, set in from the sheet's edges: the arrow stays an arrow over it. */
 .stage {
+  position: relative;
   display: grid;
   padding: 0 6px;
   cursor: default;
+}
+
+/* The "Example" mark on the drawn screen's lower end corner, over whatever
+   the scene draws there; the window bar's end holds another system's
+   buttons. */
+.stageMark {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 14px;
+  pointer-events: none;
 }
 
 /*

@@ -199,9 +199,13 @@ func notionImportCalloutEmptyFirstLine(
 		len(children) == 0 || !notionImportPlainParagraph(children[0]) {
 		return nil, nil
 	}
-	stored := storedNotionSource{}
+	stored := struct {
+		Kind    string `db:"kind"`
+		Text    string `db:"text"`
+		History string `db:"history"`
+	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[source_id]], [[kind]], [[text]] FROM {{leafen_notion_import_sources}}
+		SELECT [[kind]], [[text]], [[history]] FROM {{leafen_notion_import_sources}}
 		WHERE [[job_id]] = {:jobId} AND [[source_id]] = {:sourceId}
 	`).Bind(dbx.Params{"jobId": jobID, "sourceId": discovery.SourceID}).One(&stored)
 	if err != nil {
@@ -211,7 +215,15 @@ func notionImportCalloutEmptyFirstLine(
 	if err != nil || stored.Kind != "block" || plan.BlockType != graphBlockTypeCallout || plan.Text != "" {
 		return nil, nil
 	}
-	return notionImportCalloutLine(discovery.SourceID, notionParagraphSourcePlan{EditedAt: plan.EditedAt}, discovery.Blueprint)
+	line, err := notionImportCalloutLine(discovery.SourceID, notionParagraphSourcePlan{EditedAt: plan.EditedAt}, discovery.Blueprint)
+	if err == nil && stored.History != "" {
+		// The line is the callout's words, as made and changed with it.
+		line.History = &notionImportPageHistory{}
+		if json.Unmarshal([]byte(stored.History), line.History) != nil {
+			line.History = nil
+		}
+	}
+	return line, err
 }
 
 // notionImportPlainParagraph says whether a block is a paragraph in the

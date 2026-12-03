@@ -3,6 +3,8 @@
   "invalidTitle": "無法打開此邀請連結",
   "invalidBody": "此連結已關閉或已被新連結取代。請向工作空間擁有者索取新連結。",
   "failed": "無法確認邀請。請稍後重新嘗試。",
+  "joinFailed": "無法加入。請稍後重新嘗試。",
+  "requestFailed": "無法傳送要求。請稍後重新嘗試。",
   "title": "加入 {{name}}",
   "teamspaceTitle": "加入 {{name}} 團隊協作區",
   "teamspaceBody": "加入後即可在側邊欄中查看其頁面",

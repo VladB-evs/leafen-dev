@@ -3,6 +3,7 @@ import { StatusCompleteIcon, StatusInProgressIcon, StatusToDoIcon } from "@/icon
 import { chipStyle } from "./colors";
 import type { StatusStage } from "./propertyStatusPolicy";
 import styles from "./StatusGroupLabel.module.css";
+import { ownWords } from "@/lib/textDirection";
 
 const MARKS = { todo: StatusToDoIcon, inProgress: StatusInProgressIcon, complete: StatusCompleteIcon };
 
@@ -31,8 +32,17 @@ export function StatusGroupLabel({ stage, color, label }: { stage: StatusStage; 
 function StatusOptionChip({ color, label }: { color?: string; label: string }) {
   return (
     <span className={styles.option} style={{ ...chipStyle(color), "--status-group-color": accent(color) } as CSSProperties}
-      data-status-option-chip="">{label}</span>
+      data-status-option-chip="" {...ownWords()}>{label}</span>
   );
+}
+
+/**
+ * A group's name a person gave it — an option's, a page's — where a view's
+ * head shows it: its words read their own way under a right-to-left screen
+ * and are cut at their own end (ownWords), as a cell's.
+ */
+export function GroupWords({ className, children }: { className?: string; children: ReactNode }) {
+  return <span className={className} {...ownWords()}>{children}</span>;
 }
 
 /** A group's title when it is a status's group or option, else null for the caller's own. */

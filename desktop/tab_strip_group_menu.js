@@ -1,35 +1,36 @@
 // A group's menu, which the strip draws over the window as it draws a tab's
 // (tab_strip_menu.js), as Notion 7.44.1's tab bar draws its "탭 그룹 작업"
-// (its TabGroupMenu, read in its web client's Tabs chunk 2026-11-24, and
-// measured in its Windows app the same day): under the group's head — its
-// top at the head's foot, 34 down the 40 of the strip, its start at the
-// head's — 220 wide: the group's name to type beside its icon, all of it
-// chosen as the menu opens, 80 letters at most and kept as it is typed,
-// Enter closing the menu; the group's ten colors; then "그룹 해제" and "그룹
-// 닫기", off while the group holds every tab of the window — none of them lit
-// as it opens, by a press or a key alike, the name having the keys, and the
-// one the pointer lit staying lit as it leaves (Notion's, seen in its
-// Windows app 2026-11-24). Tab goes round the icon, the name, each color
-// and those two lines, which take the keys at the lit one or the first and
-// leave none lit as they lose them; only while they hold them do ↑ ↓ move
-// over them, Enter act on one and the keys' ring show on the lit one — ↓
-// in the name or on a color does nothing (Notion's TabGroupMenu, its list
-// captureKeyboardOnlyWhenFocused, measured in its Windows app 2026-11-24,
-// twice), Enter on a color picks it (seen once). The keys on the icon or a
-// color draw them as under the pointer — the icon on the secondary ground, a
-// color on the hover ground — with the page's keyboard ring while the keys
-// lead (ringLit, tab_strip_menu.js), a color with its name in a tip under
-// it (tips below; Notion's, measured in its Windows app 2026-11-24, twice).
-// The icon opens
+// (measured in its Windows app 2026-12-03, its 2026-11-24 shape reworked):
+// under the group's head — its top at the head's foot, 34 down the 40 of the
+// strip, its start at the head's — 260 wide: a row of the color button (the
+// group's color in a dot), the icon button and the group's name to type, all
+// of it chosen as the menu opens, 80 letters at most and kept as it is typed,
+// Enter closing the menu; then "탭" over the group's tabs, each by its page's
+// icon and title, a press showing that tab with the menu staying open and
+// its name keeping the keys; then "그룹 해제" and "그룹 닫기", off while the
+// group holds every tab of the window — none of the lines lit as it opens,
+// by a press or a key alike, the name having the keys, and the one the
+// pointer lit staying lit as it leaves. The color button opens the group's
+// ten colors over the menu under it (5 by 2), its first color taking the
+// keys; a color picked, an Escape or a press elsewhere in the menu closes
+// them, the name taking the keys back. Tab goes round the name, the tabs'
+// lines, the actions' lines, the color button and the icon button (the
+// colors round themselves while they are open); each set of lines takes the
+// keys at its lit line or its first and leaves none lit as it loses them;
+// only while one holds them do ↑ ↓ move over it, Enter act on one and the
+// keys' ring show on the lit one (Notion's TabGroupMenu, its lists
+// captureKeyboardOnlyWhenFocused). The keys on a button or a color draw them
+// as under the pointer, with the page's keyboard ring while the keys lead
+// (ringLit, tab_strip_menu.js), a color with its name in a tip under it
+// (tips below; Notion's, measured 2026-11-24, twice). The icon button opens
 // the shown page's icon picker under it, over the menu (Notion's picker
-// stands centered under the icon; DesktopStripMenus.tsx): the menu leaves
-// the picker's place to it (window_tabs_strip_room*), and while the picker is
+// stands centered under it; DesktopStripMenus.tsx): the menu leaves the
+// picker's place to it (window_tabs_strip_room*), and while the picker is
 // open a press outside it closes it alone, as an Escape or a pick does, the
-// name then taking the keys again with all of it chosen (seen in Notion's
-// Windows app 2026-11-24).
+// name then taking the keys again with all of it chosen.
 (function () {
   "use strict";
-  const WIDTH = 220;
+  const WIDTH = 260;
   const MARGIN = 12;
   // A cut out of a box: as far round as its shadow reaches, less the hole.
   const REACH = 48;
@@ -39,6 +40,11 @@
   const UNGROUP = `<svg viewBox="0 0 20 20" ${stroke}><path d="M7.4 5.2 9.1 3.9a1.5 1.5 0 0 1 1.8 0l5.4 4.1a1.2 1.2 0 0 1 0 1.9l-1 .8M12.6 13.2l-1.7 1.3a1.5 1.5 0 0 1-1.8 0L3.7 10.4a1.2 1.2 0 0 1 0-1.9l1.1-.8"/><path d="M3 4.4 17 15.6"/></svg>`;
   const CLOSE = `<svg viewBox="0 0 20 20" ${stroke}><path d="M5.75 5.75l8.5 8.5M14.25 5.75l-8.5 8.5"/></svg>`;
   const COLORS = ["default", "gray", "brown", "yellow", "orange", "green", "blue", "purple", "pink", "red"];
+  // A tab's page with no icon of its own: the app's page sheet with its lines
+  // (web/src/icons/leafen/pageGlyphIcons.tsx), 18 high in its 20 box.
+  const SHEET = '<svg viewBox="2.3 0 15.4 20" width="14" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path stroke-width="1.64" d="M5.1 0.82H10.96L16.88 6.74V17.2A1.98 1.98 0 0 1 14.9 19.18H5.1A1.98 1.98 0 0 1 3.12 17.2V2.8A1.98 1.98 0 0 1 5.1 0.82Z"/>'
+    + '<path stroke-width="1.44" d="M10.64 0.82V5.4A1.6 1.6 0 0 0 12.24 7H16.88"/><path stroke-width="1.44" d="M6.4 12.29H13.6M6.4 15.57H13.6"/></svg>';
 
   // Notion's keyboard mode, which its tips ask of: on at a key but a
   // shortcut or a modifier alone, off at the pointer's next move.
@@ -51,7 +57,8 @@
   document.addEventListener("mousemove", () => { keyboardMode = false; }, true);
 
   // kit: the tab menu's parts (tab_strip_menu.js) — element, rows, light,
-  // step, word, look (a color's), pick, ringLit, send and close.
+  // step, word, look (a color's), pick, ringLit, send, close, the strip's
+  // state (its tabs and words) and tellRoom.
   window.leafenStripGroupMenu = function (kit) {
     const { element, word } = kit;
 
@@ -83,6 +90,13 @@
       circle.style.boxShadow = look.swatchEdge ? `inset 0 0 0 1px ${look.swatchEdge}` : "";
     }
 
+    // The color button's dot: the group's color, as its colors' circles.
+    function paintDot(dot, color) {
+      const look = kit.look(color);
+      dot.style.background = look.swatch || "";
+      dot.style.boxShadow = look.swatchEdge ? `inset 0 0 0 1px ${look.swatchEdge}` : "";
+    }
+
     // Opens the menu of menu.group under menu.head (from the strip's top
     // left); gives back what the tab menu keeps of a menu shown.
     function open(menu) {
@@ -90,35 +104,27 @@
       const box = element("div", "smenu sgroup", { role: "dialog", "aria-label": word("groups.menu", "Tab group actions") });
       box.style.width = `${WIDTH}px`;
       const shown = { kind: "group", group, box, lit: -1, lines: [], picking: false, hole: null, canClose: Boolean(menu.canClose),
+        tabs: { lit: -1, lines: [], drawn: "" }, palette: null,
         tips: { hover: null, keys: null, keyed: null, taken: false, wait: 0, shown: new Map() } };
 
       const head = element("div", "gnamerow");
+      const colorButton = element("button", "giconbutton gcolorbutton", { type: "button", "aria-haspopup": "dialog",
+        "aria-label": word("groups.changeColor", "Change color") });
+      const dot = element("span", "gdot");
+      paintDot(dot, group.color);
+      colorButton.appendChild(dot);
       const iconButton = element("button", "giconbutton", { type: "button", "aria-label": word("groups.changeIcon", "Change icon") });
       iconButton.appendChild(mark(group));
       const input = element("input", "gname-input", { type: "text", maxlength: "80", spellcheck: "false", autocomplete: "off",
         placeholder: word("groups.namePlaceholder", "Name this group"), "aria-label": word("groups.name", "Group name") });
       input.value = group.name || "";
-      head.append(iconButton, input);
-      shown.iconButton = iconButton;
-      shown.input = input;
+      head.append(colorButton, iconButton, input);
+      Object.assign(shown, { colorButton, dot, iconButton, input });
 
-      const grid = element("div", "gcolors", { role: "group" });
-      for (const color of COLORS) {
-        const name = word(`groups.colors.${color}`, color);
-        const cell = element("button", "gcell", { type: "button", "aria-label": name, "data-group-color": color });
-        cell.appendChild(element("span", "gcircle"));
-        paintCell(cell, color === group.color);
-        cell.addEventListener("mouseenter", () => restOn(shown, cell));
-        cell.addEventListener("mouseleave", () => leave(shown, cell));
-        cell.addEventListener("mousedown", () => leave(shown, cell));
-        cell.addEventListener("click", () => {
-          group.color = color;
-          for (const each of grid.children) paintCell(each, each === cell);
-          kit.send({ do: "group-say", id: "color", group: group.id, color });
-        });
-        grid.appendChild(cell);
-      }
-      shown.grid = grid;
+      // The group's tabs under "탭" (drawTabs).
+      const tabList = element("div", "glines gtabs", { role: "menu", tabindex: "-1", "aria-label": word("groups.tabsInGroup", "Tabs in this group") });
+      shown.tabList = tabList;
+      drawTabs(shown);
 
       const list = element("div", "glines", { role: "menu", tabindex: "-1", "aria-label": word("groups.menu", "Tab group actions") });
       shown.list = list;
@@ -132,12 +138,20 @@
           run: () => kit.pick("closeGroup", { group: group.id }) },
       ]], shown);
 
-      box.append(head, grid, element("div", "sdivider", { role: "separator" }), list);
-      // The keys going elsewhere in the menu (a press on a color, the
+      box.append(head, tabList, element("div", "sdivider", { role: "separator" }), list);
+      // The keys going elsewhere in the menu (a press on a button, the
       // name given them back) take the lines' ring with them, and their
       // lit line as they leave the lines.
       box.addEventListener("focusin", kit.ringLit);
       list.addEventListener("blur", () => { if (shown.lit >= 0) kit.light(shown, -1); });
+      tabList.addEventListener("blur", () => { if (shown.tabs.lit >= 0) kit.light(shown.tabs, -1); });
+      // One line lit at a time: the pointer on one set of lines unlights the other's.
+      tabList.addEventListener("mousemove", () => { if (shown.lit >= 0) kit.light(shown, -1); });
+      list.addEventListener("mousemove", () => { if (shown.tabs.lit >= 0) kit.light(shown.tabs, -1); });
+      // A press in the menu outside the colors closes them, and goes on.
+      box.addEventListener("mousedown", (event) => {
+        if (shown.palette && !shown.palette.contains(event.target) && !colorButton.contains(event.target)) closeColors(shown, false);
+      }, true);
 
       input.addEventListener("input", () => {
         group.name = input.value;
@@ -149,15 +163,91 @@
         event.stopPropagation();
         kit.close();
       });
+      colorButton.addEventListener("click", () => {
+        if (shown.palette) closeColors(shown, true);
+        else openColors(shown);
+      });
       // The icon opens the page's picker under it, which the app asks for.
       iconButton.addEventListener("click", () => {
         if (shown.picking) return;
+        closeColors(shown, false);
         const r = iconButton.getBoundingClientRect();
         shown.picking = true;
         kit.send({ do: "group-icon", group: group.id,
           rects: [{ left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) }] });
       });
       return shown;
+    }
+
+    // The group's tabs as lines: its page's icon (or a page sheet) and its
+    // title, a press showing the tab, the menu staying (Notion's: the tab
+    // shown, the name keeping the keys). Drawn again as the strip tells of
+    // its tabs, the lit one kept.
+    function drawTabs(shown) {
+      const state = kit.state() || {};
+      const tabs = (state.tabs || []).filter((tab) => tab.group === shown.group.id);
+      const drawn = JSON.stringify(tabs.map((tab) => [tab.id, tab.title, tab.icon]));
+      if (drawn === shown.tabs.drawn) return false;
+      const litTab = shown.tabs.lit >= 0 ? shown.tabs.lines[shown.tabs.lit].tab : "";
+      const heading = element("div", "gheading", { role: "presentation" });
+      heading.textContent = word("groups.tabs", "Tabs");
+      shown.tabList.replaceChildren(heading);
+      const untitled = (state.labels || {}).untitled || "";
+      shown.tabs = { lit: -1, drawn, lines: [] };
+      shown.tabs.lines = kit.rows(shown.tabList, [tabs.map((tab) => {
+        const icon = element("i", "smark wide gtabmark");
+        if (tab.icon) icon.appendChild(element("img", "", { src: tab.icon, alt: "", draggable: "false" }));
+        else icon.innerHTML = SHEET;
+        return { label: tab.title || untitled, mark: icon, tab: tab.id, run: () => kit.send({ do: "group-show", id: tab.id }) };
+      })], shown.tabs);
+      const at = shown.tabs.lines.findIndex((line) => line.tab === litTab);
+      if (at >= 0) kit.light(shown.tabs, at);
+      return true;
+    }
+
+    // The group's colors over the menu under the color button, its first
+    // color taking the keys (Notion's color popover).
+    function openColors(shown) {
+      const palette = element("div", "gpalette", { role: "dialog", "aria-label": word("groups.changeColor", "Change color") });
+      const grid = element("div", "gcolors", { role: "group" });
+      for (const color of COLORS) {
+        const name = word(`groups.colors.${color}`, color);
+        const cell = element("button", "gcell", { type: "button", "aria-label": name, "data-group-color": color });
+        cell.appendChild(element("span", "gcircle"));
+        paintCell(cell, color === shown.group.color);
+        cell.addEventListener("mouseenter", () => restOn(shown, cell));
+        cell.addEventListener("mouseleave", () => leave(shown, cell));
+        cell.addEventListener("mousedown", () => leave(shown, cell));
+        cell.addEventListener("click", () => {
+          shown.group.color = color;
+          paintDot(shown.dot, color);
+          shown.iconButton.replaceChildren(mark(shown.group));
+          kit.send({ do: "group-say", id: "color", group: shown.group.id, color });
+          closeColors(shown, true);
+        });
+        grid.appendChild(cell);
+      }
+      palette.appendChild(grid);
+      shown.box.appendChild(palette);
+      shown.palette = palette;
+      shown.grid = grid;
+      const button = shown.colorButton;
+      palette.style.insetInlineStart = `${button.offsetLeft}px`;
+      palette.style.top = `${button.offsetTop + button.offsetHeight}px`;
+      if (kit.state() && kit.state().rtl) palette.style.insetInlineStart = `${shown.box.clientWidth - button.offsetLeft - button.offsetWidth}px`;
+      grid.firstChild.focus({ preventScroll: true });
+    }
+
+    // Closes the colors, the name taking the keys back (named).
+    function closeColors(shown, named) {
+      if (!shown.palette) return;
+      shown.tips.hover = null;
+      shown.tips.keys = null;
+      drawTips(shown);
+      shown.palette.remove();
+      shown.palette = null;
+      shown.grid = null;
+      if (named) shown.input.focus({ preventScroll: true });
     }
 
     // Under its head, its start at the head's start (end, right to left),
@@ -181,43 +271,52 @@
       shown.input.select();
     }
 
-    // Whether the menu's lines hold the keys (Tab took them there).
-    function linesHaveKeys(shown) {
-      return document.activeElement === shown.list;
+    // The lines that hold the keys (Tab took them there): the tabs', the
+    // actions' (the menu's own lines), or none.
+    function keysList(shown) {
+      if (document.activeElement === shown.tabList) return shown.tabs;
+      return document.activeElement === shown.list ? shown : null;
     }
 
     // The focusable parts in the order Tab goes, round within the menu
-    // (Notion's trapFocus): the lines last, as one, taking the keys at the
-    // lit one or the first.
+    // (Notion's trapFocus): the name, the tabs' lines and the actions' lines,
+    // each as one taking the keys at its lit line or its first, then the
+    // color and icon buttons; while the colors are open, round them alone.
     function cycle(shown, event) {
-      const parts = [shown.iconButton, shown.input, ...shown.grid.children, shown.list];
+      const parts = shown.palette ? [...shown.grid.children]
+        : [shown.input, ...(shown.tabs.lines.length ? [shown.tabList] : []), shown.list, shown.colorButton, shown.iconButton];
       const at = parts.indexOf(document.activeElement);
       const next = at < 0 ? 0 : (at + (event.shiftKey ? -1 : 1) + parts.length) % parts.length;
       if (parts[next] === shown.list && shown.lit < 0) kit.step(shown, 1);
+      if (parts[next] === shown.tabList && shown.tabs.lit < 0) kit.step(shown.tabs, 1);
       parts[next].focus({ preventScroll: true });
     }
 
     // The menu's keys, but while the page's picker has them: Tab round the
-    // menu; ↑ ↓ over its lines and Enter on one lit while the lines hold the
-    // keys; anything else is the name's or the focused button's own.
+    // menu; ↑ ↓ over a set of lines and Enter on one lit while those lines
+    // hold the keys; Escape closes the colors while they are open, else the
+    // menu; anything else is the name's or the focused button's own.
     function keydown(shown, event) {
       if (shown.picking) return false;
+      const list = keysList(shown);
       if (event.key === "Escape" && shown.tips.keys) {
         // A tip the keys' focus shows takes the Escape alone (Notion's
         // Tooltip captures it while focused), the menu staying.
         shown.tips.taken = true;
         shown.tips.keys = null;
         drawTips(shown);
+      } else if (event.key === "Escape" && shown.palette) {
+        closeColors(shown, true);
       } else if (event.key === "Escape") {
         kit.close("escape");
       } else if (event.key === "Tab") {
         cycle(shown, event);
-      } else if (!linesHaveKeys(shown)) {
+      } else if (!list) {
         return false;
       } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        kit.step(shown, event.key === "ArrowDown" ? 1 : -1);
-      } else if (event.key === "Enter" && shown.lit >= 0 && !shown.lines[shown.lit].off) {
-        shown.lines[shown.lit].run();
+        kit.step(list, event.key === "ArrowDown" ? 1 : -1);
+      } else if (event.key === "Enter" && list.lit >= 0 && !list.lines[list.lit].off) {
+        list.lines[list.lit].run();
       } else return false;
       event.preventDefault();
       event.stopPropagation();
@@ -253,13 +352,15 @@
         shown.group.icon = now.icon;
         shown.iconButton.replaceChildren(mark(shown.group));
       }
+      // Its tabs as the strip has them now (one shown, renamed, moved out).
+      if (drawTabs(shown)) kit.tellRoom();
       return true;
     }
 
-    // The icon or the color the keys are on, or none.
+    // The button or the color the keys are on, or none.
     function keyControl(shown) {
       const at = document.activeElement;
-      return at === shown.iconButton || (at && at.parentNode === shown.grid) ? at : null;
+      return at === shown.iconButton || at === shown.colorButton || (at && shown.grid && at.parentNode === shown.grid) ? at : null;
     }
 
     // Tips: a color's name in the page's dark tip, centered 6 under it
@@ -318,6 +419,6 @@
       }
     }
 
-    return { open, place, focusName, keydown, linesHaveKeys, pickerAt, refresh, keyControl, keyTip };
+    return { open, place, focusName, keydown, keysList, pickerAt, refresh, keyControl, keyTip };
   };
 })();

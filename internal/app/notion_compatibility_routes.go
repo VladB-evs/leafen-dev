@@ -158,14 +158,32 @@ func serveNotionCompatibility(event *core.RequestEvent, ygo *pocketBaseYgoPersis
 // notionUnauthorized answers a request without a usable token as Notion
 // does (seen 2026-10-17): a header that isn't "Bearer <token>" gets the format
 // message, a token that is wrong, revoked or no longer reaches gets "API token
-// is invalid." with the reason token_invalid.
+// is invalid." with the reason token_invalid — and a credential of Leafen's
+// own for another door, which Notion never sees, what it is and what this
+// API takes instead (leafen_credential_kinds.go): this API takes only an
+// integration's token, as Notion's does. One its organization's key policy
+// refuses hears why (organization_key_policy_tokens.go).
 func notionUnauthorized(event *core.RequestEvent) error {
-	if bearerToken(event.Request) == "" {
+	token := bearerToken(event.Request)
+	if token == "" {
 		return notionCompatibilityError(event, http.StatusUnauthorized, notionErrorUnauthorized, notionInvalidAuthorizationFormat)
 	}
-	return notionCompatibilityErrorWithData(event, http.StatusUnauthorized, notionErrorUnauthorized, notionInvalidToken,
+	message := notionInvalidToken
+	if denial := notionTokenRefusalOf(event); denial != "" {
+		// Its organization's key policy refused it, which says what to make instead.
+		message = strings.TrimSuffix(notionInvalidToken, ".") + ": " + denial
+	} else if kind := leafenCredentialKindOf(event.App, token); kind != leafenCredentialNotionToken && kind.use() != "" {
+		message = strings.TrimSuffix(notionInvalidToken, ".") + ": it is " + kind.use() + "; " + notionTokensTaken
+	}
+	return notionCompatibilityErrorWithData(event, http.StatusUnauthorized, notionErrorUnauthorized, message,
 		map[string]any{"reason": "token_invalid"}, nil)
 }
+
+// notionTokensTaken says which tokens this API takes, to a credential of
+// Leafen's own sent to it.
+const notionTokensTaken = "this Notion-compatible API takes an integration's token — a personal access token, " +
+	"or an API token connection's — made in the developer tools (/developers) or by POST " +
+	apiRoot + personalAccessTokenCollectionPath + "."
 
 func notionCompatibilityError(
 	event *core.RequestEvent,

@@ -16,6 +16,8 @@ import {
   principalForTypedAddress, shareDoneNotice, shareIsYou, type SelectedPrincipal, type ShareMutationOutcome,
 } from "./topBarShareModel";
 import { styles } from "./topBarStyles";
+import { readShareLinkedClosed, shareLinkedPagesToRead } from "@/lib/shareLinkedClosed";
+import { ShareLinkedClosedDialog, useShareLinkedClosedState } from "./ShareLinkedClosedDialog";
 
 type Grant = Omit<PublicMutationInput, "requestId" | "expectedRevision">;
 
@@ -49,6 +51,7 @@ export function useShareInviteDraft({ session, pageId, pageTop, initialInvite, s
   // A guest only an owner may invite, whom the person asks an owner to add.
   const [guestRequest, setGuestRequest] = useState<{ principal: SelectedPrincipal; role: PublicMutationRole } | null>(null);
   const focusField = () => setFocusRequest(value => value + 1);
+  const [linked, setLinked] = useShareLinkedClosedState();
 
   // A share an owner must approve offers to ask them (the window's runMutation tells every refusal here).
   function noteRefusal(error: unknown, input: object) {
@@ -98,6 +101,7 @@ export function useShareInviteDraft({ session, pageId, pageTop, initialInvite, s
     refused.current = null;
     if (notice) await notice;
     if (shared.length) {
+      void askLinkedClosed(shared);
       // An invitation whose mail didn't go, or went without its link, says so under it (shareDoneNotice).
       const notice = shareDoneNotice(shared, stateRef.current, t);
       if (notice.detail && toast) toast.notify(notice.message, "default", undefined, undefined, notice.detail);
@@ -109,6 +113,22 @@ export function useShareInviteDraft({ session, pageId, pageTop, initialInvite, s
       if (!left.length) { setMessage(""); setOpened(false); }
     }
     if (inputRef.current?.isConnected) focusField();
+  }
+
+  // Once shared, the pages the page links to that those people still can't open, and the sharer may share,
+  // are offered to open to them to read (ShareLinkedClosedDialog); a read that fails asks nothing.
+  async function askLinkedClosed(shared: readonly SelectedPrincipal[]) {
+    const principals = shared.map(({ principalType, principalId }) => ({ principalType, principalId }));
+    const pages = await readShareLinkedClosed(session, pageId, principals).catch(() => []);
+    if (pages.length) setLinked({ names: shared.map(({ label, principalId }) => label || principalId).join(", "), pages, principals, busy: false });
+  }
+
+  async function allowLinked() {
+    if (!linked || linked.busy) return;
+    setLinked({ ...linked, busy: true });
+    const refusedShares = await shareLinkedPagesToRead(session, linked.pages, linked.principals);
+    setLinked(null);
+    if (refusedShares) onStatus(t("topBar:linkedClosed.refused"), "error");
   }
 
   function changeDraft(next: string) {
@@ -170,13 +190,19 @@ export function useShareInviteDraft({ session, pageId, pageTop, initialInvite, s
   const holder = state?.accessOwner;
   const holdsHere = Boolean(holder?.privatePage && (pageTop || state?.shareUnlink));
   const holderOut = holder && (holder.principalId !== session.user.id || holdsHere) ? holder.principalId : "";
-  const suggestions = matchingPrincipalOptions(state?.principalOptions ?? [], state?.permissions ?? [], draft,
+  // Someone from the person's other workspaces comes in as a guest from outside: not offered where those are kept out.
+  const outsideKept = state?.guestsAllowed === false || state?.externalEmailAllowed === false;
+  const suggestions = matchingPrincipalOptions((state?.principalOptions ?? []).filter(option => !(outsideKept && option.colleague && option.guest)),
+    state?.permissions ?? [], draft,
     phone ? [holderOut] : [session.user.id, holder?.principalId ?? ""], phone ? session.user.id : "");
   const query = draft.trim().toLocaleLowerCase();
+  // The full access row's person once, as the access list draws them (TopBarShareAccessPanel), where someone holds it.
+  const holderId = state?.accessOwner.principalId ?? "";
   const alreadyShared: ShareAlreadyShared[] = !query || !state ? [] : [
-    { key: `owner:${state.accessOwner.principalId}`, label: state.accessOwner.label, email: state.accessOwner.email,
-      roleLabel: t("topBar:fullAccess"), isYou: state.accessOwner.isCurrent, userId: state.accessOwner.principalId },
-    ...state.permissions.map(permission => ({
+    ...(holderId ? [{ key: `owner:${holderId}`, label: state.accessOwner.label, email: state.accessOwner.email,
+      roleLabel: t("topBar:fullAccess"), isYou: state.accessOwner.isCurrent, userId: holderId }] : []),
+    ...state.permissions.filter(permission => !holderId
+      || (permission.principalUserId || (permission.principalType === "user" ? permission.principalId : "")) !== holderId).map(permission => ({
       key: permission.id, label: permission.principalLabel, email: permission.principalEmail,
       roleLabel: sharePermissionLabel(permission.role, t),
       isYou: shareIsYou(permission, session.user),
@@ -203,6 +229,9 @@ export function useShareInviteDraft({ session, pageId, pageTop, initialInvite, s
       role, onRole: setRole, message, onMessage: setMessage,
       onInvite: () => void submit(),
     },
+    /** The question after a share whose linked pages some of them can't open. */
+    linkedClosed: linked ? <ShareLinkedClosedDialog names={linked.names} pages={linked.pages} busy={linked.busy}
+      onAllow={() => void allowLinked()} onClose={() => { if (!linked.busy) setLinked(null); }} /> : null,
     /** Asking an owner to add a guest only they may invite. */
     guestNote: guestRequest ? <div data-share-guest-request>
       <p className={styles.shareSecurityNote} role="alert">{t("topBar:guestInviteNeedsApproval")}</p>

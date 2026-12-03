@@ -21,6 +21,7 @@ import { usePageReach } from "@/lib/usePageOnlyReader";
 import type { Session } from "@/types";
 import { rowPathPage } from "./RowPagePath";
 import { RowPageShareMenu } from "./RowPageShareMenu";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * The right of the bar over one of a database page's own databases opened
@@ -60,7 +61,7 @@ export function RowPageDatabaseAloneActions({ blockId, readOnly, rowTitle, sessi
   const changeFavorite = (next: boolean) => {
     if (!setFavorite) return;
     setMenuOpen(false);
-    void setFavorite(next).catch(() => notify(t("toast.couldntUpdateFavorites"), "error"));
+    void setFavorite(next).catch((error: unknown) => notify(heldRefusalReason(error) || t("toast.couldntUpdateFavorites"), "error"));
   };
   const copyLink = async () => {
     setMenuOpen(false);
@@ -79,7 +80,7 @@ export function RowPageDatabaseAloneActions({ blockId, readOnly, rowTitle, sessi
         onOpenUpdates={roleOpensPageUpdates(snapshot.accessRole) ? () => { setShareOpen(false); setMenuOpen("updates"); } : undefined} />
       {shares ? <><span style={{ position: "relative", display: "inline-flex" }}>
         <button ref={shareRef} type="button" className={`${styles.action} ${styles.shareAction}`} data-topbar-share-action
-          data-private={reach === "private" ? "true" : undefined} aria-label={t("sharePage", { pageTitle: rowTitle })} {...shareTip(reach)}
+          data-private={reach === "private" ? "true" : undefined} aria-label={t("share")} {...shareTip(reach)}
           aria-haspopup="dialog" aria-expanded={shareOpen} onClick={() => { setMenuOpen(false); setShareOpen((open) => !open); }}>
           <TopBarShareFace reach={reach} phone={touch} />
         </button>
@@ -94,13 +95,13 @@ export function RowPageDatabaseAloneActions({ blockId, readOnly, rowTitle, sessi
         <LinkIcon size="regular" aria-hidden="true" />
       </button></> : null}
       <button type="button" className={styles.iconAction} data-topbar-favorite-action data-favorite={favorite ? "true" : undefined}
-        aria-label={t(favorite ? "removeFavorite" : "addFavorite", { pageTitle: title })}
+        aria-label={t(favorite ? "removeFavoriteTip" : "addFavoriteTip")}
         title={t(favorite ? "removeFavoriteTip" : "addFavoriteTip")} aria-pressed={favorite} disabled={!setFavorite}
         onClick={() => changeFavorite(!favorite)}>
         {favorite ? <StarFilled size="regular" aria-hidden="true" /> : <Star size="regular" aria-hidden="true" />}
       </button>
       <button ref={menuRef} type="button" className={styles.iconAction} data-page-menu-trigger data-focus-return={`page-menu:${row.id}`}
-        aria-label={t("moreActions", { pageTitle: title })} title={t("pageActionsTip")} data-tip-wait="pageMenu" aria-haspopup="menu"
+        aria-label={t("pageActionsTip")} title={t("pageActionsTip")} data-tip-wait="pageMenu" aria-haspopup="menu"
         aria-expanded={menuOpen === "menu"} onClick={() => { setShareOpen(false); setMenuOpen((open) => open === "menu" ? false : "menu"); }}>
         <DotsHorizontal size="wide" aria-hidden="true" />
       </button>

@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "එක්වූ කණ්ඩායම් අවකාශ නැත",
   "noTeamspacesToJoin": "එක්වීමට කණ්ඩායම් අවකාශ නැත",
   "moreTeamspaceSettings": "{{name}} වෙත එක්වන්න, සාමාජිකයින් බලන්න හෝ අනුපිටපත් කරන්න",
+  "moreClosedTeamspaceSettings": "සම්බන්ධ වීමට ඉල්ලන්න, සාමාජිකයන් බලන්න හෝ {{name}} අනුපිටපත් කරන්න",
   "editView": "දර්ශනය සංස්කරණය කරන්න",
   "hideSidebarSection": "පැති තීරුවේ කොටස සඟවන්න",
   "showSidebarSection": "පැති තීරුවේ කොටස පෙන්වන්න",

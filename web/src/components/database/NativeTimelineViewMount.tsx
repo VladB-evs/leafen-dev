@@ -240,7 +240,7 @@ export function NativeTimelineViewMount({
       } : undefined,
       createDependency: (successor, predecessor, expectedRevision, context,
         id) => adapter?.createDependency(dataSource, successor, predecessor, expectedRevision, () => isCurrent(context), id) ??
-          Promise.resolve(),
+          Promise.resolve(false),
       deleteDependency: (edgeIds, expectedRevision, context) => adapter?.deleteDependency(dataSource, edgeIds, expectedRevision, () => isCurrent(context)) ?? Promise.resolve(false),
       async loadMoreDependencies(cursor, visibleRowIds, context) {
         if (!adapter || revision < 1 || visibleRowIds.length === 0) {

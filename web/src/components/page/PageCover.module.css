@@ -9,6 +9,10 @@
   max-height: 280px;
   background-repeat: no-repeat;
   background-size: cover;
+  /* Across, the picture keeps its middle and a narrow window cuts both sides
+     alike, as Notion's cover (object-position: center <its place>%); only its
+     height place moves (PageCover's backgroundPositionY). */
+  background-position-x: center;
 }
 /* In a peek 20vh up to 280px, side or center, as Notion's (seen 2026-11-03, 2026-11-05). */
 .cover[data-compact="true"] {

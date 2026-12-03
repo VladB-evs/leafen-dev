@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"strconv"
 	"time"
 
@@ -226,20 +225,14 @@ func (r *durableJobRunner) createWorkspaceArchivePages(
 			page.Set("notion_import_staging", true)
 			definition.workspaceImportPageAnchor.set(page)
 			setNewPageCustodianProvenance(page, current.Owner)
-			if definition.CreatedBy != "" {
-				page.Set("created_by", definition.CreatedBy)
+			if err := setWorkspaceImportPageMaker(txApp, page, authorization.WorkspaceID, definition); err != nil {
+				return err
 			}
 			if err := txApp.Save(page); err != nil {
 				return err
 			}
-			// Saving a page notes it as edited now; it keeps its archived
-			// edit, which the import's writes to its body leave
-			// (notePageContentEdited).
-			if definition.EditedAt != "" {
-				if _, err := txApp.DB().NewQuery(`UPDATE {{leafen_pages}} SET [[updated]] = {:edited} WHERE [[id]] = {:pageId}`).
-					Bind(dbx.Params{"edited": definition.EditedAt, "pageId": page.Id}).Execute(); err != nil {
-					return err
-				}
+			if err := keepWorkspaceImportPageTimes(txApp, page.Id, definition); err != nil {
+				return err
 			}
 			if definition.MovedDatabase != "" {
 				if err := putDatabasePageSignpost(txApp, page.Id, authorization.WorkspaceID, definition.MovedDatabase); err != nil {
@@ -339,40 +332,8 @@ func (r *durableJobRunner) applyWorkspaceArchiveOperations(
 		groups[item.PageID] = append(groups[item.PageID], item)
 	}
 	for _, pageID := range order {
-		items := groups[pageID]
-		operations, err := workspaceImportGraphOperations(workspaceImportFormatNativeArchiveV2, items)
-		if err != nil {
+		if err := r.applyWorkspaceArchivePageOperations(job, payload, pageID, groups[pageID]); err != nil {
 			return err
-		}
-		mutationID := fmt.Sprintf("workspace-archive-import-%s-%d-%s", job.ID, payload.ChunkIndex, pageID)
-		explicitStarts := map[string]struct{}{}
-		for _, item := range items {
-			if item.Start && item.Operation != nil && item.Operation.Block != nil {
-				explicitStarts[item.Operation.Block.ID] = struct{}{}
-			}
-		}
-		batches := workspaceImportGraphOperationBatches(operations, workspaceImportMutationTurnItems)
-		for batchIndex, batch := range batches {
-			batchMutationID := mutationID
-			if len(batches) > 1 {
-				batchMutationID = fmt.Sprintf("%s-%d", mutationID, batchIndex)
-			}
-			hooks := contentGraphMutationHooks{
-				Authorize:             workspaceImportGraphAuthorization(job, pageID),
-				AllowTrashedPage:      true,
-				ExplicitStartBlockIDs: explicitStarts,
-				SuppressNotifications: true,
-				// The archive has both sides of its two-way relations.
-				RelationPairsAsWritten: true,
-			}
-			if batchIndex == len(batches)-1 {
-				hooks.AfterApply = workspaceImportArchiveAfterApply(job, pageID, items)
-			}
-			if _, err := r.ygo.applyStoredContentGraphMutation(job.Owner, pageID, graphMutationInput{
-				MutationID: batchMutationID, Operations: batch,
-			}, hooks); err != nil {
-				return workspaceImportFailureAt(err, "archive-apply-graph")
-			}
 		}
 	}
 	payload.ItemOffset = 0
@@ -465,10 +426,7 @@ func (r *durableJobRunner) publishWorkspaceArchiveImport(
 		payload.RootPageID = roots[0]
 	}
 	payload.RootPageIDs = roots
-	if err := publishWorkspaceArchiveWikis(txApp, current.ID, authorization, r.clock.now()); err != nil {
-		return err
-	}
-	if err := publishWorkspaceArchiveTaskSettings(txApp, current.ID, authorization, r.clock.now()); err != nil {
+	if err := publishWorkspaceArchiveSettings(txApp, current.ID, authorization, *payload, r.clock.now()); err != nil {
 		return err
 	}
 	now := r.clock.now().UnixMilli()
@@ -493,7 +451,7 @@ func (r *durableJobRunner) publishWorkspaceArchiveImport(
 		`).Bind(dbx.Params{"jobId": current.ID}).Execute(); err != nil {
 		return err
 	}
-	if err := settleWorkspaceArchivePageKinds(txApp, current.ID, payload.ArchiveKindsUnknown); err != nil {
+	if err := settleWorkspaceArchivePages(txApp, current, payload.ArchiveKindsUnknown); err != nil {
 		return err
 	}
 	// The imported pages show in their parents' bodies, their sub-pages in

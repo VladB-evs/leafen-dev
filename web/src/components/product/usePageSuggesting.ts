@@ -5,7 +5,7 @@ import { api } from "@/api";
 import { userErrorText } from "@/lib/settingsErrors";
 import type { SuggestingMode } from "@/components/editor/suggestingMode";
 import { commentServiceFor } from "@/lib/commentService";
-import { takeBackOwnSuggestion } from "@/lib/ownSuggestionTakeBack";
+import { isOwnOpenSuggestion, takeBackOwnSuggestion } from "@/lib/ownSuggestionTakeBack";
 import type { Page, Session } from "@/types";
 
 /**
@@ -47,6 +47,7 @@ export function usePageSuggesting(input: {
       }
     },
     takeBack: (suggestionId) => session && pageId ? takeBackOwnSuggestion(commentServiceFor(session, api), pageId, suggestionId) : Promise.resolve(false),
+    own: (suggestionId) => !!session && !!pageId && isOwnOpenSuggestion(commentServiceFor(session, api), pageId, session.user.id, suggestionId),
   }), [active, offered, onStatus, pageId, session]);
 
   const control = available && pageId

@@ -23,5 +23,5 @@
   "startInChat": "次に、どう始めるかを私に尋ねてください：私のNotionワークスペースをここに移す方法 — 同じ質問の中で、移行がどう進むかをこの言葉どおりに伝えてください：「{{firstWords}}」。そして、私が「Notionから移して」と言えばNotionの接続もこの会話で行うことも伝えてください。または空のワークスペースから始める方法です。私が移行を選んだら、移行ガイド（leafen_notion_migration_guide）を読み、leafen_notion_migration_sourcesを呼び出してそれに従ってください。",
   "notionMove": "また、Notionから移行する際に構造を変えたい場合は、あなたにそう言えばよいと私にも伝えてください。",
   "connectedOnly": "次に、接続できたことと、この会話でLeafenを使えることを一文で私に伝えてください。どう始めるか尋ねたり、何かをここへ移すことを提案したりしないでください。私が頼んだことを手伝ってください。",
-  "thisComputer": "このコンピューター上のLeafenのプログラムで、Leafenに自身を接続します。{{command}}を実行し、表示される手順に従ってください。プログラムの場所は、Macアプリが{{mac}}、Windowsアプリがそのフォルダーの{{windows}}、Dockerが{{docker}}、ソースからは{{source}}（--dir=<データフォルダー>を付けて）です。"
+  "thisComputer": "このコンピューター上のLeafenのプログラムを使って、Leafenに接続します。{{command}}を実行し、表示される指示に従ってください。プログラムは、Macアプリでは{{mac}}、WindowsアプリではMicrosoft Storeからインストールした場合はどのフォルダーからでも{{windows}}、zipで入手した場合はそのフォルダーで.\\{{windows}}（ターミナルが待機しない{{windows}}.exeではない）です。Dockerでは{{docker}}、ソースからは{{source}}に--dir=<データフォルダー>を付けて実行します。"
 }

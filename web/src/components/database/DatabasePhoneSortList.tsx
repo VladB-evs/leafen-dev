@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, DotsHorizontal, Plus, ResetIcon, SaveForEveryoneIcon, Trash } from "@/icons/leafen";
 import type { DbProperty, ViewSort } from "@/lib/types";
-import { PhoneSheetGroup, PhoneSheetRow } from "../shell/PhoneSheet";
+import { PhoneSheetGroup, PhoneSheetRow, PhoneSheetTone } from "../shell/PhoneSheet";
 import { PhoneChoiceSheet, PhonePropertyMenu, PhonePropertyScreen } from "./DatabasePhonePickers";
 import { PropertyIcon } from "./PropertyIcon";
 import { databaseViewLabels } from "./databaseViewLabels";
@@ -47,8 +47,9 @@ export function DatabasePhoneSortList({ sorts, properties, save, onCommit }: {
   };
   const directing = direction === null ? undefined : sorts[direction];
   const repicking = picking === null ? undefined : sorts[picking];
+  // Drawn in a rule's tone, its "›" in the second grey where the settings' are in the third (PhoneSheetTone).
   return (
-    <>
+    <PhoneSheetTone tone="rules">
       {sorts.map((sort, index) => {
         const property = properties.find(({ id }) => id === sort.propertyId);
         return (
@@ -102,6 +103,6 @@ export function DatabasePhoneSortList({ sorts, properties, save, onCommit }: {
           onClose={() => setAdding(false)}
           onPick={(property) => { onCommit([...sorts, { propertyId: property.id, direction: "asc" }]); setAdding(false); }} />
       ) : null}
-    </>
+    </PhoneSheetTone>
   );
 }

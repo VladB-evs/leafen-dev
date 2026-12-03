@@ -118,9 +118,16 @@ func readPageChildrenRoute(event *core.RequestEvent) error {
 // with the bootstrap's own membership rules: up to limit read past after,
 // and where the next window starts when more follow ("" when none do).
 func loadPageChildren(app core.App, principalID, workspaceID, parentID string, after pageChildrenCursor, limit int) ([]pageChildWire, string, error) {
+	// Its sub-pages, and a wiki's pages under it (page_children_wiki.go).
+	places, err := pageChildPlaces(app, parentID)
+	if err != nil {
+		return nil, "", err
+	}
 	rows := []pageChildWire{}
 	if !after.Shared {
-		own, err := loadOwnPageChildren(app, principalID, workspaceID, parentID, after, limit+1)
+		own, err := readPlacedPageChildren(places, limit+1, func(place pageChildPlace) ([]pageChildWire, error) {
+			return loadOwnPageChildren(app, principalID, workspaceID, parentID, place, after, limit+1)
+		})
 		if err != nil {
 			return nil, "", err
 		}
@@ -132,7 +139,7 @@ func loadPageChildren(app core.App, principalID, workspaceID, parentID string, a
 	if after.Shared {
 		sharedAfter = after
 	}
-	shared, err := loadSharedPageChildren(app, principalID, workspaceID, parentID, sharedAfter, limit+1-len(rows))
+	shared, err := loadSharedPageChildren(app, principalID, workspaceID, parentID, places, sharedAfter, limit+1-len(rows))
 	if err != nil {
 		return nil, "", err
 	}
@@ -149,9 +156,11 @@ func loadPageChildren(app core.App, principalID, workspaceID, parentID string, a
 }
 
 // loadOwnPageChildren reads up to limit of the pages under a parent in the
-// person's own workspaces, in the sidebar's order, past after when it
-// names one of them.
-func loadOwnPageChildren(app core.App, principalID, workspaceID, parentID string, after pageChildrenCursor, limit int) ([]pageChildWire, error) {
+// person's own workspaces placed there as place says, in the sidebar's
+// order, past after when it names one of them.
+func loadOwnPageChildren(
+	app core.App, principalID, workspaceID, parentID string, place pageChildPlace, after pageChildrenCursor, limit int,
+) ([]pageChildWire, error) {
 	rows := []pageChildWire{}
 	kept, err := pageChildKeptSQL(app, ownPageChildKeptSQL)
 	if err != nil {
@@ -169,7 +178,7 @@ func loadOwnPageChildren(app core.App, principalID, workspaceID, parentID string
 		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[visibility]].[[workspace_id]]
 		JOIN {{leafen_organization_memberships}} [[organization_membership]]
 			ON [[organization_membership]].[[id]] = [[visibility]].[[organization_membership_id]]
-		JOIN {{leafen_pages}} [[page]] ON [[page]].[[workspace]] = [[visibility]].[[workspace_id]] AND [[page]].[[parent_id]] = {:parentId}
+		JOIN {{leafen_pages}} [[page]] ON [[page]].[[workspace]] = [[visibility]].[[workspace_id]] AND ` + place.placed + `
 		WHERE [[visibility]].[[principal_id]] = {:principalId}
 			AND [[visibility]].[[workspace_id]] = {:workspaceId}
 			AND [[page]].[[in_trash]] = FALSE

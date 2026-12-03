@@ -22,8 +22,11 @@
     "ungroup": "Dissocier",
     "closeGroup": "Fermer le groupe",
     "changeIcon": "Modifier l’icône",
+    "changeColor": "Changer la couleur",
     "name": "Nom du groupe",
     "namePlaceholder": "Nommer ce groupe",
+    "tabs": "Onglets",
+    "tabsInGroup": "Onglets de ce groupe",
     "colors": {
       "default": "Par défaut",
       "gray": "Gris",

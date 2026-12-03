@@ -21,6 +21,7 @@ import { PropertyIcon } from "./PropertyIcon";
 import { useWikiSource } from "./wikiSourceShape";
 import { rowWordOf, taskSettingsWords } from "./taskSettingsWords";
 import styles from "./DatabaseTaskSettings.module.css";
+import { languageIntlLocale } from "@/lib/i18n";
 
 type TaskFeature = "subitems" | "dependencies";
 type TaskScreen = "overview" | "taskDatabase" | "sprints" | "subitems" | "subitemsAdvanced" | "dependencies" | "dependenciesAdvanced";
@@ -196,7 +197,7 @@ export function DatabaseTaskSettings({
       message: feature === "subitems" ? labels.turnOffSubitemsQuestion : labels.turnOffDependenciesQuestion,
       choices: [
         { value: "remove", label: labels.removeProperties, description: names.length
-          ? labels.removesProperties(new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(names)) : undefined },
+          ? labels.removesProperties(new Intl.ListFormat(languageIntlLocale(i18n.language), { type: "conjunction" }).format(names)) : undefined },
         { value: "keep", label: labels.keepProperties },
       ],
       confirmLabel: labels.turnOff,

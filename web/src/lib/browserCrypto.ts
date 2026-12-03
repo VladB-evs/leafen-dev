@@ -84,6 +84,17 @@ export async function sha256Hex(data: ArrayBuffer | Uint8Array): Promise<string>
   return bytesHex(await digest("SHA-256", data));
 }
 
+/** The HMAC-SHA256 of data under a key. */
+export async function hmacSha256(key: Uint8Array, data: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
+  const subtle = browserSubtle();
+  if (!subtle) {
+    const { hmac, sha256 } = await script();
+    return owned(hmac(sha256, key, data));
+  }
+  const browserKey = await subtle.importKey("raw", owned(key), { hash: "SHA-256", name: "HMAC" }, false, ["sign"]);
+  return new Uint8Array(await subtle.sign("HMAC", browserKey, owned(data)));
+}
+
 /** AES-CBC over whole blocks, no padding added. */
 export async function aesCbcEncryptBlocks(key: Uint8Array, iv: Uint8Array, data: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
   const subtle = browserSubtle();

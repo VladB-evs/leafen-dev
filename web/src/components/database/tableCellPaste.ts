@@ -81,8 +81,8 @@ export function pasteOnTableCell<Row>(event: ClipboardEvent<HTMLElement>, ways: 
   /** Writes the paste; without it the table takes no paste. */
   write?(rows: Row[], column: number, paste: TablePaste): void;
 }) {
-  // A chosen cell taking an input method's text holds the page's selection
-  // too, where a paste lands (chosenCellComposition.ts): pasted in it, the cell holding the focus.
+  // A chosen cell is handed its paste (chosenCellPaste.ts); one sent inside
+  // the cell holding the focus — its row's, which is not handed one — is its paste too.
   const target = event.target as HTMLElement, chosen = document.activeElement;
   const cell = target.matches("[data-table-cell]") ? target
     : chosen instanceof HTMLElement && chosen.matches("[data-table-cell]") && chosen.contains(target) ? chosen : null;

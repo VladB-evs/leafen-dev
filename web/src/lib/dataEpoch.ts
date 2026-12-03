@@ -15,22 +15,31 @@ const CHECK_INTERVAL_MS = 10_000;
 
 type Listener = (epoch: string | null) => void;
 
-const listeners = new Set<Listener>();
+const listeners = new Map<string, Set<Listener>>();
 const known = new Map<string, string | null>();
-let restored = false;
-let restoredEpoch: string | null = null;
+// The accounts whose copies here the server is known to have moved past,
+// each with the server's epoch once told. It is the account's, not the
+// page's: a sign-in kept here from an earlier server at this address has
+// its writes refused when it sends them, which says nothing of an account
+// that joins this server in the same page (2026-12-02: one joining by an
+// invite link was asked about its copies, and its writes were refused here).
+const restored = new Map<string, string | null>();
 let lastCheck = 0;
 
+const EPOCH_KEY = "leafen:v2:data-epoch:";
+
 function storageKey(userId: string): string {
-  return serverScopedName(`leafen:v2:data-epoch:${userId}`);
+  return serverScopedName(`${EPOCH_KEY}${userId}`);
 }
 
-// Let go in one tab, this device's copies are gone for all of them: the others
-// start anew too, rather than each asking again (2026-11-05).
+// Let go in one tab, an account's copies here are gone for all of them: the
+// others start anew too, rather than each asking again (2026-11-05).
 if (typeof window !== "undefined") {
   window.addEventListener("storage", ({ key, newValue }) => {
-    if (!restored || !newValue || !key?.includes("leafen:v2:data-epoch:")) return;
-    if (restoredEpoch !== null && newValue !== restoredEpoch) return;
+    const userId = key?.startsWith(EPOCH_KEY) ? key.slice(EPOCH_KEY.length).split("@")[0] : "";
+    if (!userId || !newValue || !restored.has(userId)) return;
+    const epoch = restored.get(userId) ?? null;
+    if (epoch !== null && newValue !== epoch) return;
     window.setTimeout(() => window.location.reload(), Math.random() * 3000);
   });
 }
@@ -61,36 +70,35 @@ export function rememberDataEpoch(userId: string, epoch: string): void {
     // A device that can't keep it learns it again at the next start.
   }
   known.set(userId, epoch);
-  restored = false;
-  restoredEpoch = null;
+  restored.delete(userId);
 }
 
-/** Whether the server is known to be in another history than the copies. */
-export function serverWasRestored(): boolean {
-  return restored;
+/** Whether the server is known to be in another history than an account's copies here. */
+export function serverWasRestored(userId: string | null | undefined): boolean {
+  return userId ? restored.has(userId) : false;
 }
 
-/** The server's epoch, once a restore was noticed and it was told. */
-export function restoredServerEpoch(): string | null {
-  return restoredEpoch;
+/** The server's epoch, once a restore was noticed for an account and it was told. */
+export function restoredServerEpoch(userId: string): string | null {
+  return restored.get(userId) ?? null;
 }
 
-/** Tells the listeners that the server's data is in another history. */
-export function reportServerRestored(epoch: string | null): void {
-  const changed = !restored || (epoch !== null && epoch !== restoredEpoch);
-  restored = true;
-  if (epoch !== null) restoredEpoch = epoch;
+/** Tells an account's listeners that the server's data is in another history than its copies. */
+export function reportServerRestored(userId: string, epoch: string | null): void {
+  const before = restored.get(userId) ?? null;
+  const changed = !restored.has(userId) || (epoch !== null && epoch !== before);
+  restored.set(userId, epoch ?? before);
   if (!changed) return;
-  for (const listener of listeners) listener(restoredEpoch);
+  for (const listener of [...listeners.get(userId) ?? []]) listener(epoch ?? before);
 }
 
 /**
- * Brings back the question of what to do with the copies, once its notice
- * was put off ("나중에"), as the paused notice offers it.
+ * Brings back the question of what to do with an account's copies, once
+ * its notice was put off ("나중에"), as the paused notice offers it.
  */
-export function askAboutRestoredServer(): void {
-  if (!restored) return;
-  for (const listener of listeners) listener(restoredEpoch);
+export function askAboutRestoredServer(userId: string): void {
+  if (!restored.has(userId)) return;
+  for (const listener of [...listeners.get(userId) ?? []]) listener(restored.get(userId) ?? null);
 }
 
 // Whether the question about the copies is on screen: the paused notice
@@ -116,10 +124,14 @@ export function onRestoredQuestionShown(listener: (shown: boolean) => void): () 
   };
 }
 
-export function onServerRestored(listener: Listener): () => void {
-  listeners.add(listener);
+/** Listens for the server found in another history than an account's copies here. */
+export function onServerRestored(userId: string, listener: Listener): () => void {
+  const own = listeners.get(userId) ?? new Set<Listener>();
+  listeners.set(userId, own);
+  own.add(listener);
   return () => {
-    listeners.delete(listener);
+    own.delete(listener);
+    if (own.size === 0 && listeners.get(userId) === own) listeners.delete(userId);
   };
 }
 
@@ -135,7 +147,7 @@ export function observeServerDataEpoch(userId: string, epoch: string | undefined
     rememberDataEpoch(userId, epoch);
     return;
   }
-  if (kept !== epoch) reportServerRestored(epoch);
+  if (kept !== epoch) reportServerRestored(userId, epoch);
 }
 
 // The window that had the server restored (or the restore undone) notes the
@@ -185,6 +197,7 @@ export function takeRestoreChosenHere(userId: string): boolean {
   })();
   // A refused write may tell of the restore before the server's epoch is
   // known here: the note's own epoch then stands for it.
+  const restoredEpoch = restoredServerEpoch(userId);
   const chosen = noted?.from === dataEpochFor(userId) && (restoredEpoch === null || noted?.to === restoredEpoch)
     && typeof noted?.to === "string" && typeof noted?.at === "number" && Date.now() - noted.at < RESTORE_CHOSEN_LASTS_MS;
   if (chosen) restoreChosenTaken.add(userId);
@@ -207,10 +220,10 @@ export async function readServerDataEpoch(signal?: AbortSignal): Promise<string 
 export function checkServerDataEpochSoon(userId: string): void {
   const now = Date.now();
   const expected = dataEpochFor(userId);
-  if (!expected || restored || now - lastCheck < CHECK_INTERVAL_MS) return;
+  if (!expected || restored.has(userId) || now - lastCheck < CHECK_INTERVAL_MS) return;
   lastCheck = now;
   void readServerDataEpoch().then((epoch) => {
-    if (epoch && dataEpochFor(userId) === expected && epoch !== expected) reportServerRestored(epoch);
+    if (epoch && dataEpochFor(userId) === expected && epoch !== expected) reportServerRestored(userId, epoch);
   }).catch(() => undefined);
 }
 

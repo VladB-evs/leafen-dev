@@ -3,6 +3,7 @@ import { holderStyle, indicatorStyle } from "@/components/editor/editorDropTarge
 import editorStyles from "@/components/editor/editorStyles.generated.module.css";
 import { useProductPagesNow } from "@/components/product/productPagesStore";
 import { treePageDragId } from "@/components/sidebar/pageTreeModel";
+import { movesPage } from "@/components/sidebar/sidebarDragAccess";
 import { dragCopies } from "@/lib/dragCopyKey";
 import { useOptionalPageActionAccessReader } from "@/lib/pageActionAccessContext";
 import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
@@ -42,7 +43,9 @@ export function useSidebarRowDrop(snapshot: DatabaseViewSnapshot, operations: Da
       if (!body || !box || input.clientY < box.top || input.clientY >= box.bottom) return null;
       const dragged = pages?.pages.find((page) => page.id === pageId);
       if (access) for (const id of [pageId, dragged?.parentId]) if (id) void access.read(id).catch(() => undefined);
-      const page = sidebarRowPage(pages, snapshot, pageId, (id) => access?.canEdit(id) ?? true);
+      // A page the reader may not move — without its full access, or under a page above not theirs to edit — lights
+      // nothing here, as its "옮기기" is dimmed (movesPage), in the database's place too.
+      const page = sidebarRowPage(pages, snapshot, pageId, (id) => access ? movesPage(access, id) : true);
       if (!page) return null;
       const landing = sidebarRowLanding(body, snapshot.activeView.type, input.clientX, input.clientY);
       return landing ? { pages: pages!, page, landing, body } : null;

@@ -9,7 +9,7 @@ import { NotionSelect, NotionSelectCaret } from "./NotionSelect";
 import { NO_VALUE_FILTERS, dateFilterLabels, rollupMatchChoices, rollupMatchPatch } from "./databaseFilterLabels";
 import {
   dateFilterRelativeValue, defaultOperator, defaultValue, effectiveFilterOperator, filterOperatorLabel, filterOperatorsFor,
-  filterAsksRollupMatch, filterPropertyForComparison,
+  filterAsksRollupMatch, filterPropertyForComparison, RULE_PROPERTY_SEARCH_FROM,
 } from "./databaseFilterPolicy";
 import type { DatabaseFilterSnapshot } from "./databaseFilterSnapshot";
 import { filterGroupAt, toolbarListFit, updateFilterGroupAt } from "./databaseToolbarModel";
@@ -27,9 +27,8 @@ import styles from "./DatabaseAdvancedFilterEditor.module.css";
 
 /** A rule's property list, as Notion's (seen 2026-11-16, 1440 dark): 280 wide right under its button, 480 high at
  *  most and slid up to fit, unticked, each property by its icon; "속성을 검색하세요" over it, focused, from seven
- *  properties on (six had none, seven and eight had it), "결과 없음" when nothing answers. */
+ *  properties on (RULE_PROPERTY_SEARCH_FROM), "결과 없음" when nothing answers. */
 const RULE_PROPERTY_MENU = { width: 280, maxHeight: 480, gap: 0 };
-const RULE_PROPERTY_SEARCH_FROM = 7;
 /** Every choice of a rule draws Notion's thin ⌄ (arrowChevronSingleDownSmall) 14 tall and as wide as its 8.64 of ink,
  *  as Notion's join, property, date part, condition and value choices (seen 2026-11-22 at 1440 dark, dpr 2). */
 const RULE_CARET = <CountChevronDown size="tiny" trim aria-hidden="true" />;

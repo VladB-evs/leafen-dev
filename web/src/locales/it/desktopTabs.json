@@ -22,8 +22,11 @@
     "ungroup": "Separa",
     "closeGroup": "Chiudi gruppo",
     "changeIcon": "Modifica icona",
+    "changeColor": "Cambia colore",
     "name": "Nome del gruppo",
     "namePlaceholder": "Assegna un nome a questo gruppo",
+    "tabs": "Schede",
+    "tabsInGroup": "Schede in questo gruppo",
     "colors": {
       "default": "Predefinito",
       "gray": "Grigio",

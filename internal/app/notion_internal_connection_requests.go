@@ -71,7 +71,7 @@ func internalConnectionRefusalWords(stage string) string {
 	head, _, _ := strings.Cut(stage, "-")
 	switch head {
 	case "create", "update":
-		return "Check the connection's name, icon and capabilities."
+		return "Check the connection's name, icon, capabilities and token expiry."
 	case "token":
 		return "Choose when the old token stops."
 	case "owner":
@@ -84,7 +84,10 @@ func internalConnectionRefusalWords(stage string) string {
 
 func internalConnectionError(event *core.RequestEvent, err error, stage string) error {
 	status, code, message := http.StatusInternalServerError, errorCodeInternalConnectionFailed, "Couldn't complete the connection request."
+	var policyDenial userKeyPolicyError
 	switch {
+	case errors.As(err, &policyDenial):
+		status, code, message = http.StatusForbidden, errorCodeUserKeyPolicy, policyDenial.reason
 	case errors.Is(err, errInternalConnectionInvalid):
 		status, code, message = http.StatusBadRequest, errorCodeInternalConnectionInvalid, refusalMessage(internalConnectionRefusalWords(stage), refusalReason(err))
 	case errors.Is(err, errInternalConnectionNotFound), isPermissionDenied(err):

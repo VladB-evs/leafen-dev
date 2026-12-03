@@ -19,6 +19,7 @@ import { usePageReach } from "@/lib/usePageOnlyReader";
 import { PeopleDatabaseMenu } from "./PeopleDatabaseMenu";
 import { setPeopleDatabaseFavorite } from "./peopleFavorite";
 import type { Session, Workspace } from "@/types";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * People's bar is its database page's, as Notion's People page is a
@@ -64,9 +65,9 @@ export function PeopleDatabaseTopBarActions({ session, workspace, database, titl
     try {
       const saved = await setPeopleDatabaseFavorite(session, workspace.id, pageId, next, before.revision);
       setFavorite({ on: saved.favorite, revision: saved.revision });
-    } catch {
+    } catch (error) {
       setFavorite(before);
-      notify(t("topBar:toast.couldntUpdateFavorites"), "error");
+      notify(heldRefusalReason(error) || t("topBar:toast.couldntUpdateFavorites"), "error");
     }
   }
 
@@ -75,7 +76,7 @@ export function PeopleDatabaseTopBarActions({ session, workspace, database, titl
       {editedTime ? <TopBarEditedTime updatedAt={editedAt} data-people-edited-time /> : null}
       <span style={{ position: "relative", display: "inline-flex" }}>
         <button ref={shareRef} type="button" className={`${styles.action} ${styles.shareAction}`} data-people-share
-          aria-haspopup="dialog" aria-label={t("topBar:sharePage", { pageTitle: title })} {...shareTip(reach)}
+          aria-haspopup="dialog" aria-label={t("topBar:share")} {...shareTip(reach)}
           data-private={reach === "private" ? "true" : undefined} aria-expanded={shareOpen}
           onClick={() => { setMenuOpen(false); setShareOpen((open) => !open); }}>
           <TopBarShareFace reach={reach} phone={phone} />
@@ -89,13 +90,13 @@ export function PeopleDatabaseTopBarActions({ session, workspace, database, titl
         <LinkIcon size="regular" aria-hidden="true" />
       </button>
       <button type="button" className={styles.iconAction} data-people-favorite data-favorite={favorite.on ? "true" : undefined}
-        aria-label={t(favorite.on ? "topBar:removeFavorite" : "topBar:addFavorite", { pageTitle: title })}
+        aria-label={t(favorite.on ? "topBar:removeFavoriteTip" : "topBar:addFavoriteTip")}
         title={t(favorite.on ? "topBar:removeFavoriteTip" : "topBar:addFavoriteTip")} aria-pressed={favorite.on}
         onClick={() => void changeFavorite(!favorite.on)}>
         {favorite.on ? <StarFilled size="regular" aria-hidden="true" /> : <Star size="regular" aria-hidden="true" />}
       </button>
       <button ref={menuRef} type="button" className={styles.iconAction} data-people-menu
-        aria-label={t("topBar:moreActions", { pageTitle: title })} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
+        aria-label={t("topBar:pageActionsTip")} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
         aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => { setShareOpen(false); setMenuOpen((open) => !open); }}>
         <DotsHorizontal size="wide" aria-hidden="true" />
       </button>

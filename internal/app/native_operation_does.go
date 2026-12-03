@@ -18,7 +18,10 @@ var nativeOperationDoesNames = map[string]mcpWords{
 		"Merge a CSV file into a database, importing its rows"},
 	"POST /pages/{pageId}/database-starter": {"페이지에 바로 쓸 수 있는 데이터베이스 만들기", "Make a ready-made database on a page"},
 	"POST /admin/accounts":                  {"사람의 계정 만들기", "Make an account for a person"},
-	"GET /account/auth-audit":               {"내 로그인 기록 읽기: 이 계정에 로그인한 시도", "Read your login history: each attempt to log in to this account"},
+	// Named for its email, it takes an account on the server by its userId too.
+	"POST /workspaces/{workspaceId}/members": {"멤버 추가: 이메일로 초대하거나 서버의 계정을 userId로 바로 추가",
+		"Add a member: invite an email, or add an account on the server by its userId at once"},
+	"GET /account/auth-audit": {"내 로그인 기록 읽기: 이 계정에 로그인한 시도", "Read your login history: each attempt to log in to this account"},
 	// Its removal's approval turns 2-step verification off (2026-11-25: "2fa
 	// on" and "2단계 인증 켜기" found no enroll, its name saying no switch).
 	"POST /account/mfa/totp/enroll": {"2단계 인증 켜기: 인증 앱 등록 시작", "Enable 2-step verification: start enrolling an authenticator"},

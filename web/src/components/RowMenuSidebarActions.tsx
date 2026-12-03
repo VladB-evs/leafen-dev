@@ -7,6 +7,7 @@ import { ArchiveIcon, ComposeIcon, Copy, LinkIcon, LogOutIcon, MoveIcon, OpenInN
 import type { Page } from "@/types";
 import type { GuestSidebarRows } from "./useGuestRowMenu";
 import { RowMenuEditedFoot } from "./RowMenuEditedFoot";
+import { RowMenuConvertSubmenu } from "./RowMenuConvertSubmenu";
 import type { PageLastEditVia, EditedFootActivity } from "@/lib/pageEditedActivity";
 import styles from "./RowMenu.module.css";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
@@ -14,7 +15,7 @@ import { titleWithClosedMentions } from "@/lib/closedMentions";
 import { menuKeyHint } from "@/lib/menuKeyHint";
 import { keepLayerKeys } from "@/lib/overlayLayer";
 import { archivesPages } from "@/lib/pageReaderChrome";
-import { type DimmedRowTip, usePageMenuDimmedTips } from "@/lib/dimmedRowTips";
+import { type DimmedRowTip, type PageMoveRow, usePageMenuDimmedTips } from "@/lib/dimmedRowTips";
 
 /**
  * A sidebar page's own short menu, as Notion's "삭제, 복제 등…" (seen
@@ -36,9 +37,15 @@ import { type DimmedRowTip, usePageMenuDimmedTips } from "@/lib/dimmedRowTips";
  * edits: under a page they edit, and the page topping what is shared). The
  * page topping what is shared with a guest has "나가기" under favorite
  * (useGuestRowMenu; Notion, seen 2026-11-16 in two tabs). A guest's other
- * rows follow their access (GuestSidebarRows): with full access, "위키로
- * 전환", a lit "옮기기" under a page they edit, and over none they edit
- * "복제 대상 ›" beside its row, their own workspaces, 220 wide.
+ * rows follow their access (GuestSidebarRows): over none they edit "복제
+ * 대상 ›" beside its row, their own workspaces, 220 wide. Anyone's "옮기기" —
+ * a member's given edit too — is the page's "⋯"'s, lit or dimmed with the
+ * same tip (usePageMoveRow), and "위키로 전환" is anyone's with full access
+ * alone (useGuestRowMenu's turnsWiki, which leaves `onWiki` out without it).
+ * For an owner of the teamspace the page is in, the row is "전환 ›" instead,
+ * its "팀스페이스" and "위키" beside it (RowMenuConvertSubmenu; Notion's, seen
+ * 2026-12-03 in two tabs: the teamspace's members and private pages keep
+ * "위키로 전환"), with the same keys and pointer as "복제 ›".
  */
 export function RowMenuSidebarActions({
   archiveState = "active",
@@ -49,6 +56,8 @@ export function RowMenuSidebarActions({
   favoritesList = false,
   guest = false,
   guestRows,
+  aboveClosed = false,
+  move,
   heldBy = "",
   lockedForMe,
   page,
@@ -64,6 +73,7 @@ export function RowMenuSidebarActions({
   onRename,
   onTrash,
   onWiki,
+  onTeamspace,
   restricted = false,
 }: {
   /** "inherited" when the page is archived with an archived parent page, which has no archive item. */
@@ -81,6 +91,10 @@ export function RowMenuSidebarActions({
   guest?: boolean;
   /** A guest's rows by their access (useGuestRowMenu). */
   guestRows?: GuestSidebarRows;
+  /** The page above isn't theirs to edit, so the page doesn't go to the trash (usePageLeavesAbove). */
+  aboveClosed?: boolean;
+  /** "옮기기" by the rule of every menu of the page (usePageMoveRow); lit when left out. */
+  move?: PageMoveRow;
   /** Why the page takes no changes for now, which is why this menu is short. */
   heldBy?: string;
   lockedForMe: boolean;
@@ -100,6 +114,8 @@ export function RowMenuSidebarActions({
   onRename?: () => void;
   onTrash(): void;
   onWiki?: () => void;
+  /** Turning it into a teamspace of its own, for an owner of its teamspace (usePageTeamspaceConversion). */
+  onTeamspace?: () => void;
 }) {
   const { t } = useTranslation(["rowMenu", "topBar", "common", "blockHandle"]);
   const wikiRoot = page.isWiki && page.wikiRootId === page.id;
@@ -107,6 +123,7 @@ export function RowMenuSidebarActions({
   // A database's "복제 ›" row, its two rows open beside it.
   const [beside, setBeside] = useState<{ kind: string; row: HTMLElement } | null>(null);
   const duplicateRow = beside?.kind === "duplicate" ? beside.row : null;
+  const convertRow = beside?.kind === "convert" ? beside.row : null;
   const besideHover = useSubmenuHover(beside?.kind ?? null, (kind, row) => setBeside({ kind, row }), () => setBeside(null));
   // A guest's rows dimmed by their access say why beside them, as the page's "⋯" (usePageMenuDimmedTips).
   const dimmedTips = usePageMenuDimmedTips();
@@ -123,7 +140,7 @@ export function RowMenuSidebarActions({
     <>
       <div className={styles.sectionLabel}>{database ? t("blockHandle:database.title") : t("rowMenu:sections.page")}</div>
       {heldBy ? <div className={styles.submenuNote} data-row-menu-held>{heldBy}</div> : null}
-      <span className={styles.submenuHost} onPointerMove={database ? besideHover.onPointerMove : undefined}>
+      <span className={styles.submenuHost} onPointerMove={database || onTeamspace ? besideHover.onPointerMove : undefined}>
       <NativeActionMenu aria-label={t("rowMenu:aria.pageActionsFor", { title: titleWithClosedMentions(page.title, page.titleSpans) || untitledPageDisplayTitle(page) })} autoFocus>
       {item("favorite", favorite ? <StarFilled size="regular" aria-hidden="true" /> : <Star size="regular" aria-hidden="true" />,
         favorite ? t("rowMenu:actions.unfavorite") : t("rowMenu:actions.addToFavorites"), onFavorite)}
@@ -140,20 +157,23 @@ export function RowMenuSidebarActions({
         ? item("rename", <ComposeIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.rename"), onRename, menuKeyHint("⌘⇧R"))
         : null}
       {canEdit && onMove && !lockedForMe ? item("move", <MoveIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.moveTo"), onMove, menuKeyHint("⌘⇧P"),
-        guestRows ? !guestRows.move : false, guestRows?.full === false ? dimmedTips.move : undefined) : null}
+        move ? !move.moves : false, move?.tip) : null}
       {canEdit && onArchive && archiveState !== "inherited" && archivesPages(guest)
         ? item("archive", <ArchiveIcon size="regular" aria-hidden="true" />,
           t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onArchive, undefined, lockedForMe)
         : null}
       {canEdit && !favoritesList
-        ? item("trash", <Trash size="regular" aria-hidden="true" />, t("rowMenu:actions.moveToTrash"), onTrash, undefined, lockedForMe || (guestRows ? !guestRows.trash : false),
+        ? item("trash", <Trash size="regular" aria-hidden="true" />, t("rowMenu:actions.moveToTrash"), onTrash, undefined, lockedForMe || aboveClosed || (guestRows ? !guestRows.trash : false),
           lockedForMe ? undefined : dimmedTips.trash)
         : null}
-      {onWiki && canEdit && !lockedForMe && !database && (guestRows?.wiki ?? true) ? (
+      {onWiki && canEdit && !lockedForMe && !database ? (
         <>
           {divider}
           {/* Undoing a wiki asks over the closed menu (confirmWikiUndo). */}
-          {item("wiki", <RepeatIcon size="regular" aria-hidden="true" />, wikiRoot ? t("topBar:undoWiki") : t("topBar:turnIntoWiki"), onWiki)}
+          {onTeamspace
+            ? <RowMenuSubmenuRow key="convert-menu" kind="convert" icon={<RepeatIcon size="regular" aria-hidden="true" />} label={t("blockHandle:menu.turnInto")}
+              value="" open={convertRow !== null} disabled={busy} onOpen={(row) => setBeside({ kind: "convert", row })} data={{ "data-sidebar-page-action": "convert-menu" }} />
+            : item("wiki", <RepeatIcon size="regular" aria-hidden="true" />, wikiRoot ? t("topBar:undoWiki") : t("topBar:turnIntoWiki"), onWiki)}
         </>
       ) : null}
       {divider}
@@ -174,6 +194,8 @@ export function RowMenuSidebarActions({
           </RowMenuBesideSubmenu>
         </span>
       ) : null}
+      {convertRow && onTeamspace && onWiki ? <RowMenuConvertSubmenu row={convertRow} busy={busy} hold={besideHover.hold}
+        wikiLabel={wikiRoot ? t("topBar:undoWiki") : t("rowMenu:convert.wiki")} onTeamspace={onTeamspace} onWiki={onWiki} onClose={() => setBeside(null)} /> : null}
       {restricted && (guestRows?.restrictedFoot ?? true) ? (
         <>
           {divider}

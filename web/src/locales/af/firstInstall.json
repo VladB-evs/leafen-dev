@@ -10,7 +10,6 @@
   "connect": "Gaan voort",
   "scanCode": "Skandeer 'n QR-kode",
   "scanUnavailable": "Die kamera kan hier nie gebruik word nie. Plak eerder die uitnodigingskakel of adres.",
-  "invalidAddress": "Voer 'n uitnodigingskakel of 'n Leafen-adres in",
   "notLeafen": "Geen Leafen antwoord op daardie adres nie",
   "plainAddressRefused": "Hier verbind Leafen net met 'n beveiligde adres (https://). Voer die bediener se https-adres in, of skandeer die QR-kode of maak die uitnodigingskakel oop wat op die bediener se skerm gewys word.",
   "choiceHead": "Hoe wil jy begin?",

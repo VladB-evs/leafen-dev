@@ -73,6 +73,8 @@
       "inProgress": "進行中"
     },
     "workspaceName": "{{name}}さんのスペース",
+    "organizationName": "{{name}}さんの組織",
+    "organizationUnnamed": "個人の組織",
     "welcomePage": {
       "title": "使ってみる",
       "intro": "Leafenへようこそ！このページは、そのまま残すことも、変更することも、削除することもできます。",
@@ -403,6 +405,7 @@
     "tooShort_other": "{{count}}文字以上入力してください。",
     "check": "入力した内容を確認してください。"
   },
+  "serverAddressUnreadable": "アドレスとして認識できません。渡されたとおりのアドレスまたは招待リンクを入力してください。",
   "dontAskAgain": "次回から確認しない",
   "listNames": {
     "two": "{{first}}と{{second}}",

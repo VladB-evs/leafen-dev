@@ -41,6 +41,7 @@ import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { inlineEndX, inlineStartX } from "@/lib/readingDirection";
 import { pageMenuShowsEditedFoot } from "@/lib/pageReaderChrome";
 import type { DimmedRowTip } from "@/lib/dimmedRowTips";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /** A database a row can move to, or a page it can move under as a sub-page. */
 export type DatabaseRowMoveTarget = { id: string; title: string; kind?: "database" | "page" };
@@ -355,8 +356,8 @@ function RowOrPageMenu({
     setNotifyBusy(true);
     try {
       setNotifyLevel(await notifications.save(level));
-    } catch {
-      notify(t("toast.couldntUpdateNotifications"), "error");
+    } catch (error) {
+      notify(heldRefusalReason(error) || t("toast.couldntUpdateNotifications"), "error");
     } finally {
       setNotifyBusy(false);
     }
@@ -448,7 +449,7 @@ function RowOrPageMenu({
   // An open database page's "…" on a phone is Notion's "작업" sheet, as a page's (seen 2026-10-27).
   if (phone && page && pageMenu.phone) return (
     <RowMenuPhoneSheet onClose={onClose} actions={{
-      ...pageMenu.phone,
+      ...pageMenu.phone, headOf: page.id,
       favorite: onFavorite ? { on: favorite, onToggle: () => void onFavorite(!favorite) } : undefined,
       onShare: () => { onClose(); requestRowPageShare(page.id); },
       foot: pageMenuShowsEditedFoot(!readOnly) ? footDrawn("row-page-menu-edited") : undefined,

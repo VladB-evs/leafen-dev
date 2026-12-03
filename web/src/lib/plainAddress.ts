@@ -7,7 +7,12 @@
 //   https://wails.localhost, also lets only 127.0.0.1 through in plain;
 // - the iPhone and iPad app refuses plain addresses at domain names and keeps
 //   a local network's — an IP address, a one-word name, a .local one — as its
-//   App Transport Security does (seen in the iOS Simulator's app).
+//   App Transport Security does (seen in the iOS Simulator's app);
+// - the Mac app does the same, and also lets through a name under localhost,
+//   which its Info.plist excepts as this computer's, as a browser takes it
+//   (2026-12-02: the system refused http://<name>.localhost and http://nas.lan
+//   in an app bundle with no exception while letting 127.0.0.1, localhost, a
+//   one-word name and a .local one through; scripts/package-desktop.mjs).
 
 const ANDROID_APP_ORIGIN = "https://wails.localhost";
 const APPLE_APP_ORIGIN = "wails://localhost";
@@ -31,8 +36,9 @@ export function plainAddressRefused(origin: string): boolean {
   const host = url.hostname.toLowerCase();
   if (window.location.origin === ANDROID_APP_ORIGIN) return host !== "127.0.0.1";
   if (window.location.protocol === "https:") return !THIS_DEVICE.test(host);
-  if (window.location.origin === APPLE_APP_ORIGIN && appleMobile()) {
+  if (window.location.origin === APPLE_APP_ORIGIN) {
     const address = /^\d{1,3}(?:\.\d{1,3}){3}$/u.test(host) || host.startsWith("[");
+    if (!appleMobile() && THIS_DEVICE.test(host)) return false;
     return !address && host.includes(".") && !host.endsWith(".local");
   }
   return false;

@@ -218,7 +218,8 @@ var workspaceSearchInlineDatabaseResultsSQL = `
 			COALESCE(` + dataSourceIconSQL("[[source]]") + `, '') AS [[icon]], COALESCE(` + dataSourceIconTypeSQL("[[source]]") + `, '') AS [[icon_type]],
 			strftime('%Y-%m-%d %H:%M:%fZ', COALESCE([[source]].[[updated]], [[container]].[[updated]]) / 1000.0, 'unixepoch') AS [[updated]],
 			strftime('%Y-%m-%d %H:%M:%fZ', COALESCE([[source]].[[created]], [[container]].[[created]]) / 1000.0, 'unixepoch') AS [[created]],
-			[[holder]].[[created_by]], [[holder]].[[last_edited_by]], '` + pageKindDatabase + `' AS [[kind]],
+			` + keptCreatedBySQL("[[holder]].[[id]]", "[[holder]]") + ` AS [[created_by]],
+			` + keptLastEditedBySQL("[[holder]].[[id]]", keptPageUpdatedSQL("[[holder]]"), "[[holder]]") + ` AS [[last_edited_by]], '` + pageKindDatabase + `' AS [[kind]],
 			'' AS [[preview]], [[projection]].[[partial]], FALSE AS [[passage_later]], TRUE AS [[inline_database]]
 		FROM {{leafen_search_pages_fts}} [[fts]]
 		CROSS JOIN {{leafen_search_pages}} [[projection]] INDEXED BY [[idx_leafen_search_pages_fts_row]]
@@ -241,7 +242,8 @@ var workspaceSearchTemplateResultsSQL = `
 			[[template]].[[page_id]] AS [[parent_id]], [[template]].[[page_id]] AS [[row_container_page_id]],
 			[[template]].[[data_source_id]] AS [[row_data_source_id]],
 			[[record]].[[icon]], [[record]].[[icon_type]], [[record]].[[updated]], [[record]].[[created]],
-			[[record]].[[created_by]], [[record]].[[last_edited_by]],
+			` + keptCreatedBySQL("[[record]].[[id]]", "[[record]]") + ` AS [[created_by]],
+			` + keptLastEditedBySQL("[[record]].[[id]]", keptPageUpdatedSQL("[[record]]"), "[[record]]") + ` AS [[last_edited_by]],
 			` + workspaceSearchPreviewSQL + ` AS [[preview]], [[projection]].[[partial]],
 			` + workspaceSearchPassageLaterSQL + ` AS [[passage_later]], TRUE AS [[template]]
 		FROM {{leafen_search_pages_fts}} [[fts]]
@@ -262,7 +264,8 @@ var workspaceSearchTemplateResultsSQL = `
 func loadSearchInlineDatabaseFacts(app core.App, encodedIDs string) ([]workspaceSearchCandidateFacts, error) {
 	facts := []workspaceSearchCandidateFacts{}
 	err := app.DB().NewQuery(`
-		SELECT [[container]].[[id]], [[holder]].[[created_by]], [[holder]].[[last_edited_by]], [[holder]].[[teamspace_id]],
+		SELECT [[container]].[[id]], ` + keptCreatedBySQL("[[holder]].[[id]]", "[[holder]]") + ` AS [[created_by]],
+			` + keptLastEditedBySQL("[[holder]].[[id]]", keptPageUpdatedSQL("[[holder]]"), "[[holder]]") + ` AS [[last_edited_by]], [[holder]].[[teamspace_id]],
 			CAST(COALESCE([[source]].[[created]], [[container]].[[created]]) AS TEXT) AS [[created]],
 			CAST(COALESCE([[source]].[[updated]], [[container]].[[updated]]) AS TEXT) AS [[updated]],
 			[[container]].[[page_id]] AS [[anchor]], '' AS [[data_source_id]], '' AS [[archived]]

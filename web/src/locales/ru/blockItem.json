@@ -179,6 +179,7 @@
     "failedAt": "{{host}} (ошибка {{status}})",
     "back": "Назад",
     "next": "Далее",
+    "share": "Поделиться",
     "place_one": "{{position}} из {{count}}",
     "place_few": "{{position}} из {{count}}",
     "place_many": "{{position}} из {{count}}",

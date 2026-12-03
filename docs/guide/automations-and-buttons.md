@@ -93,7 +93,7 @@ automation will never run".
 | **Add page to…** | adds a row to a database (this one or another), with property values and optionally a template |
 | **Edit pages in…** | changes rows of a database: all of them, or those matching a filter |
 | **Archive pages…** | archives rows of a database, all or matching a filter |
-| **Send notification to…** | sends a notification in Leafen's inbox to people: specific people (up to 20 by name), the people in a Person property, or a **Custom formula**; with a **Message** |
+| **Send notification to…** | sends a notification in Leafen's inbox to people: specific people (up to 20 by name), the people in a Person property, or a **Custom formula**; with a **Message**. Under the message the inbox names the row it ran for, which a press opens |
 | **Send mail…** | sends an email, with a subject and body, from the server |
 | **Send webhook** | sends the row's properties as JSON to an address, with custom headers |
 | **Send Slack notification to…** | posts a message to a Slack channel |
@@ -113,8 +113,11 @@ workspace's settings (**Allow webhook actions in automations**).
 **Send Slack notification to…** lists the channels of the Slack connections
 the server's administrator set up with the `LEAFEN_AUTOMATION_SLACK_CONNECTIONS`
 setting (a JSON object of connection names and Slack bot tokens). Without
-one, the action has no channel to choose. **Send mail…** needs the server's
-email to be set up.
+one, the action has no channel to choose. **Send mail…** names its **To**,
+**Subject** and **Message** fields and sends through the server's own email
+(**Settings → Server → Email delivery**). On a server whose email isn't set
+up, the step says so in red and the automation can't be turned on until an
+administrator sets it up or the step is taken out.
 
 ### When an action fails
 
@@ -126,7 +129,10 @@ notification, email or webhook couldn't be sent after several tries."
 Notifications, emails and webhooks are tried up to 5 times, waiting from
 30 seconds up to 30 minutes between tries. An automation runs with the
 access of whoever last saved or turned it on; if that person can no longer
-edit the database, it pauses until someone who can turns it back on.
+edit the database, it pauses until someone who can turns it back on. One
+whose email step finds the server's email turned off pauses at once with
+that reason. Whoever last saved or turned on a paused automation gets a
+notice in their inbox naming it, its database and the reason.
 
 ## Buttons
 

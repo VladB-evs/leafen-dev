@@ -11,3 +11,9 @@ export async function takeBackOwnSuggestion(service: CommentService, pageId: str
   await service.settle(pageId, comment, "reject");
   return true;
 }
+
+/** Whether a suggestion the page's comments hold is the person's own and still open. */
+export function isOwnOpenSuggestion(service: CommentService, pageId: string, userId: string, suggestionId: string) {
+  const comment = service.getSnapshot(pageId).comments.find((item) => item.id === suggestionId);
+  return !!comment && !comment.resolved && comment.authorId === userId;
+}

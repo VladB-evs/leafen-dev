@@ -1,5 +1,5 @@
 /* A comment's files, as Notion's (seen 2026-09-30; laid out as seen
-   2026-11-29): 8px under the words, its pictures and then its files' line
+   2026-11-29): 8px under the words, its pictures and then its files' chips
    4 apart (CommentAttachmentList). */
 .list {
   display: flex;
@@ -44,6 +44,64 @@
   outline: none;
   box-shadow: var(--keyboard-focus-ring);
 }
+/* A picture whole within 240 holds its tools: they stand over its top right
+   corner, the box no wider than the picture drawn (CommentPictureTools). */
+.pictureFrame {
+  position: relative;
+  display: block;
+  max-width: min(100%, 240px);
+}
+/* Its tools under the pointer, as Notion's (seen 2026-12-02 in Chrome at
+   1440, dpr 2): 4 inside the picture's top right corner, a group of 24
+   buttons 2 inside its 6 round edge in the page's picture tools' dark and
+   ring (a "⋯" alone 28 square, with full screen and download 76 wide). */
+.pictureTools {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--media-tools-bg);
+  box-shadow: var(--media-tools-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+@media (hover: hover) {
+  .pictureFrame:hover .pictureTools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.pictureTools:focus-within,
+.pictureTools[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pictureTools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  /* The same in both themes, as the page's picture tools. */
+  color: rgb(142, 139, 134);
+  cursor: pointer;
+}
+.pictureTools button:hover,
+.pictureTools button:focus-visible,
+.pictureTools button[aria-expanded="true"] {
+  background: var(--bg-hover);
+  outline: none;
+}
 /* The fourth of five or more under "+N", as Notion's: white 14px bold on a
    40% black veil over the whole square, its corners. */
 .morePictures {
@@ -60,8 +118,13 @@
   line-height: 21px;
   cursor: pointer;
 }
+/* Never smaller than 48 a side: a small picture is drawn up to it whole, as
+   Notion's sent and resting pictures (seen 2026-12-02 in Chrome at 1440 dpr 1,
+   two tabs: 60×40 drawn 71×48, 30×70 48×109). */
 .image {
   display: block;
+  min-width: 48px;
+  min-height: 48px;
   max-width: min(100%, 240px);
   max-height: 240px;
   border: 1px solid var(--border-secondary);
@@ -230,8 +293,7 @@
   font-size: 12px;
 }
 /* A comment being written or edited: what it will hold, 4 under its words,
-   its pictures over its files' sliding line, 4 apart (Notion's, seen
-   2026-11-29). */
+   its pictures over its files' cards, 4 apart (Notion's, seen 2026-11-29). */
 .pending {
   display: flex;
   flex-direction: column;
@@ -251,7 +313,10 @@
   display: block;
   flex: none;
 }
-/* Pressed, it opens in the picture view (CommentDraftPictureView). */
+/* Pressed, it opens in the picture view (CommentDraftPictureView). Never
+   smaller than 48 a side, drawn up to it whole, as Notion's draft pictures
+   (seen 2026-12-02 in Chrome at 1440 dpr 1, two tabs: 60×40 drawn 71×48,
+   30×70 48×109, 20×20 48×48). */
 .pendingPictureOpen {
   display: block;
   padding: 0;
@@ -266,14 +331,20 @@
 }
 .pendingPictureOpen > img {
   display: block;
+  min-width: 48px;
+  min-height: 48px;
   max-width: 120px;
   max-height: 120px;
   border: 1px solid var(--border-secondary);
   border-radius: 8px;
   object-fit: contain;
 }
-/* From four: 48 squares cut to fill, on their own sliding line. */
-.pendingPicture[data-small] .pendingPictureOpen > img {
+/* From four: 48 squares cut to fill, on their own sliding line. On a phone
+   every one is such a square, one or two as well, side by side 4 apart, as
+   Notion's (seen 2026-12-02 in iPhone Safari 402: two pictures 48 × 48,
+   object-fit cover, 8 round), so the send stays a line under them. */
+.pendingPicture[data-small] .pendingPictureOpen > img,
+:global([data-phone="true"]) .pendingPictureOpen > img {
   width: 48px;
   height: 48px;
   object-fit: cover;
@@ -324,6 +395,21 @@
 .pendingPicture:hover .pendingRemove,
 .pendingRemove:focus-visible {
   display: inline-flex;
+}
+/* A touch screen has no pointer resting on it: the "×" always shows, as
+   Notion's phone (seen 2026-12-02 in iPhone Safari 402: 18 round, 4 over and
+   3 past each picture's corner, with no touch on it). */
+:global([data-touch="true"]) .pendingRemove {
+  display: inline-flex;
+}
+/* Three or fewer file cards, one under another, 4 apart (CommentFileCards);
+   each keeps its own width. */
+.cardStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
 }
 /* A line of a comment's files that slides sideways (CommentAttachmentSlider):
    6 of room over it for a "×" and 4 at its end, its scroll bar under it. */

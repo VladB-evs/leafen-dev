@@ -6,6 +6,8 @@
   "addPageCover": "Qapaq əlavə et",
   "addPageComment": "Şərh əlavə et",
   "addVerification": "Təsdiqləmə əlavə et",
+  "changeCover": "Örtüyü dəyiş",
+  "showPath": "Yolu göstər",
   "changeIcon": "Səhifə ikonunu dəyişdir",
   "openAll": "Hamısını aç",
   "pageOptions": "Səhifə seçimləri",
@@ -16,6 +18,7 @@
   "untitled": "Yeni səhifə",
   "verify": {
     "title": "Səhifəni təsdiqlə",
+    "again": "Yenidən təsdiqlə",
     "indefinitely": "Müddətsiz",
     "forDays_one": "{{count}} günlük",
     "forDays_other": "{{count}} günlük",

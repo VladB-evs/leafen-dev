@@ -15,6 +15,7 @@ import type { Page } from "@/types";
 import type { SidebarSectionSort } from "@/workspaceMembershipWire.generated";
 import { PageIconGlyph } from "./PageIcon";
 import menuStyles from "./TopBarCrumbMenu.module.css";
+import { ownWords } from "@/lib/textDirection";
 
 // A path piece's menu opens as the pointer rests on it, as Notion's (seen
 // 2026-10-28): about 0.2s on the piece opens it, 0.12s on a row opens the
@@ -226,7 +227,7 @@ function CrumbMenuPanel({ at, list, pages, currentId, onPath, onStay, onLeave, o
                   ? <span className={menuStyles.glyph}>{teamspaceGlyph(row.teamspace)}</span>
                   : <PageIconGlyph page={row.page!} size={18} />}
               </span>
-              <span className={menuStyles.label}>{row.teamspace ? row.teamspace.name : <PageTitleText page={row.page!} />}</span>
+              <span className={menuStyles.label} {...ownWords()}>{row.teamspace ? row.teamspace.name : <PageTitleText page={row.page!} />}</span>
               {more ? <ChevronRight className={menuStyles.more} size="small" aria-hidden="true" /> : null}
             </a>
           );

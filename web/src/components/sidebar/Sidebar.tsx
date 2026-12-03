@@ -451,7 +451,7 @@ export function Sidebar({
               exiting={inbox.exiting}
               left={width}
               onClose={() => setUpdatesOpen(false)}
-              phoneFoot={phone ? <SidebarPhoneFoot newChoices={newChoices} onOpenSearch={openSearch} /> : undefined}
+              phoneFoot={phone ? <SidebarPhoneFoot guest={guest} newChoices={newChoices} onOpenSearch={openSearch} /> : undefined}
               pinned={mobile || touch ? null : inbox.pinned}
               onPinnedChange={inbox.setPinned}
               width={inbox.width}
@@ -525,7 +525,7 @@ export function Sidebar({
           </PageTreeProvider>
         </>
       )}
-      {phone ? <SidebarPhoneTabBar inboxUnread={inbox.unread} inboxActive={inbox.active} newChoices={newChoices}
+      {phone ? <SidebarPhoneTabBar guest={guest} inboxUnread={inbox.unread} inboxActive={inbox.active} newChoices={newChoices}
         onOpenHome={homeRow ? thenClose(onOpenHome) : undefined}
         onOpenInbox={() => setUpdatesOpen((current) => !current)} onOpenSearch={openSearch} pageFoot={!open && !inbox.active} />
         : <SidebarFooter switcher={switcher} guest={guest} workspace={workspace} session={session} onInviteMembers={() => setInviteOpen(true)} onOpenSettings={onOpenSettings}

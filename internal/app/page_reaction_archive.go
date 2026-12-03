@@ -54,19 +54,22 @@ func insertWorkspaceImportPageReactions(
 
 // workspaceImportArchiveReactions are an archived page's, database page's or
 // comment's reactions here: each by the account its person was paired with
-// (workspace_import_archive_people.go), and a workspace emoji the archive
-// brought named by its ID here, as text that mentions it names it. An emoji
-// it didn't bring keeps the ID it had, as such a mention does.
+// (workspace_import_archive_people.go), or by the stand-in of one not
+// paired, named by the name the move kept for them as their mentions are
+// (2026-12-02: such a reaction kept the old server's ID, which names no one
+// here), and a workspace emoji the archive brought named by its ID here, as
+// text that mentions it names it. An emoji it didn't bring keeps the ID it
+// had, as such a mention does.
 func workspaceImportArchiveReactions(
 	db workspaceImportArchiveQueryer, reactions []workspaceImportArchiveReaction,
 ) error {
 	for index, reaction := range reactions {
-		account, err := workspaceImportArchiveAccount(db, reaction.UserID)
+		person, _, known, err := workspaceImportArchivePerson(db, reaction.UserID)
 		if err != nil {
 			return err
 		}
-		if account != "" {
-			reactions[index].UserID = account
+		if known {
+			reactions[index].UserID = person
 		}
 		emojiID, custom := strings.CutPrefix(reaction.Emoji, commentReactionCustomEmojiPrefix)
 		if !custom || emojiID == "" {

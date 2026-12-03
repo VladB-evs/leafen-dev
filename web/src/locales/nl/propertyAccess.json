@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Iedereen met volledige toegang",
   "fullAccess": "Volledige toegang",
   "fullAccessTip": "Deze eigenschap volgt de database: volledige toegang daar betekent volledige toegang hier",
+  "fullAccessStays": "Volledige toegang tot de database houdt deze eigenschap zichtbaar en bewerkbaar voor {{who}}. Om deze voor hen te verbergen, verlaag je die toegang in de deling van de database.",
   "holderWorkspace": "Alle leden van de workspace",
   "holderTeamspaceMembers": "Leden van de teamspace",
   "holderTeamspaceOwners": "Eigenaren van de teamspace",

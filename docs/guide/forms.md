@@ -105,13 +105,22 @@ no longer open, or it was deleted."
 
 A member opening the link sees "Submitting response as 〈name〉" over the
 questions; someone outside the workspace sees the form only when it is open
-to anyone on the web. **Submit** sends the answers and shows the
+to anyone on the web, or when the page the form is on is shared with them.
+Signed in and refused, they are told which workspace's members the form is
+for and to ask whoever made it to invite them, never to log in. **Submit**
+sends the answers and shows the
 confirmation: by default "Thank you!" and "Your response was
 sent.", with **View my response**.
 
 Each answer becomes a new row of the database, with the answers in its
 properties. **View my response** opens that row, as far as
 **Access to submission** lets the respondent.
+
+A new answer notifies no one by itself, and a form has no notification
+setting of its own. To be told of each answer, add an automation from
+**Settings** › **Automations**: **Page added** with
+**Send notification to…** and the people to tell. It runs for answers sent
+from the web too ([Automations and buttons](automations-and-buttons.md)).
 
 ## Submit screen
 

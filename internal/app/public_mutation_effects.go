@@ -49,6 +49,9 @@ type publicMutationEffectPayload struct {
 	PrincipalType    string `json:"principalType"`
 	PrincipalID      string `json:"principalId"`
 	PageTitle        string `json:"pageTitle"`
+	// AuditShare is whose share a change of who has the page touched, for
+	// the audit line (public_mutation_audit_share.go).
+	AuditShare *publicMutationAuditShare `json:"auditShare,omitempty"`
 }
 
 type publicMutationRoutingCursor struct {
@@ -66,9 +69,10 @@ func admitPublicMutationEffects(
 	operation storedPublicMutationOperation,
 	input publicMutationInput,
 	state storedPublicMutationState,
+	auditShare *publicMutationAuditShare,
 	now time.Time,
 ) error {
-	payload := publicMutationEffectPayload{
+	payload := publicMutationEffectPayload{AuditShare: auditShare,
 		OrganizationID: authorization.Workspace.Organization.OrganizationID,
 		OwnerID:        authorization.Workspace.OwnerID, ActorID: operation.ActorID,
 		Action: input.Action, RequestID: input.RequestID, MutationRevision: operation.Revision,
@@ -387,12 +391,12 @@ func touchPublicMutationEffect(app core.App, effectID, cursor string) error {
 func settlePublicMutationAuditEffect(
 	app core.App, effect storedPublicMutationEffect, payload publicMutationEffectPayload,
 ) error {
+	metadata := map[string]any{"requestId": payload.RequestID, "operationId": effect.OperationID}
+	publicMutationAuditShareMetadata(metadata, payload.AuditShare)
 	return insertOrganizationAuditEvent(app, organizationAuditEvent{
 		ID: effect.ID, OrganizationID: payload.OrganizationID, WorkspaceID: effect.WorkspaceID,
 		ActorID: payload.ActorID, Action: "public_mutation." + payload.Action,
-		TargetType: "page", TargetID: effect.PageID,
-		Metadata:   map[string]any{"requestId": payload.RequestID, "operationId": effect.OperationID},
-		OccurredAt: effect.CreatedAt,
+		TargetType: "page", TargetID: effect.PageID, Metadata: metadata, OccurredAt: effect.CreatedAt,
 	})
 }
 

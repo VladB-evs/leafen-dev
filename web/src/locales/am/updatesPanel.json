@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> በ<page>{{title}}</page> ላይ አርትዖት አደረገ",
       "wikiExpired": "የዊኪ ማረጋገጫ ለ<page>{{title}}</page> ጊዜው አልፏል",
       "automation": "<name>{{title}}</name> መልእክት ላከ",
+      "automationPaused": "<name>{{title}}</name> ከስህተት በኋላ ቆመ",
       "agentReconnect": "የLeafen ይፋዊ አድራሻ ወደ <page>{{title}}</page> ተቀይሯል፦ ኤጀንቶችዎን እንደገና ያገናኙ",
       "quickAddressChanged": "የLeafen ጊዜያዊ የሕዝብ አድራሻ ወደ <page>{{title}}</page> ተቀይሯል፦ በአሮጌው የተከፈተ ወይም የተላከ ከእንግዲህ አይደርስም",
       "addressMoveSoon": "የLeafen የቀድሞው ይፋዊ አድራሻ በቅርቡ ማስተላለፍ ያቆማል፦ አሁንም የሚጠቀሙበትን ግንኙነቶች ወደ <page>{{title}}</page> ያዛውሩ",

@@ -251,6 +251,7 @@
       "pageEdit": "<name>{{name}}</name>が<page>{{title}}</page>を編集しました",
       "wikiExpired": "<page>{{title}}</page>のWiki認証の有効期限が切れています",
       "automation": "<name>{{title}}</name>がメッセージを送信しました",
+      "automationPaused": "<name>{{title}}</name>がエラーで停止しました",
       "agentReconnect": "Leafenの公開アドレスが<page>{{title}}</page>に変更されました。エージェントを再接続してください",
       "quickAddressChanged": "Leafenの一時的な公開アドレスが<page>{{title}}</page>に変わりました：古いアドレスで開いたものや送ったものは、もう届きません",
       "addressMoveSoon": "Leafenの以前の公開アドレスはまもなく転送を停止します。まだそれを使っている接続を<page>{{title}}</page>に移動してください。",

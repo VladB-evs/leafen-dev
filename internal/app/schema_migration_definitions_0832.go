@@ -146,6 +146,66 @@ var productMigrationsFrom0832 = []productMigration{
 	{version: 893, name: "native_teamspace_member_page_role", checksum: nativeTeamspaceMemberPageRoleChecksum,
 		impact: schemaMigrationImpact("BPR-022,BPR-027", "instance-product-export"),
 		up:     ensureNativeTeamspaceMemberPageRoleSchema, validate: validateNativeTeamspaceMemberPageRoleSchema},
+	{version: 894, name: "native_replies_with_their_threads", checksum: nativeRepliesWithTheirThreadsChecksum,
+		impact: schemaMigrationImpact("BPR-010,BPR-021", "instance-product-export"),
+		up:     keepRepliesWithTheirThreads, validate: validateRepliesWithTheirThreads},
+	{version: 895, name: "native_imported_people_pairs", checksum: nativeImportedPeoplePairsChecksum,
+		impact: schemaMigrationImpact("BPR-018,BPR-021", "instance-product-export"),
+		up:     ensureNativeImportedPeoplePairsSchema, validate: validateNativeImportedPeoplePairsSchema},
+	{version: 896, name: "native_name_invitation_role", checksum: nativeNameInvitationRoleChecksum,
+		impact: schemaMigrationImpact("BPR-004", "instance-product-export"),
+		up:     ensureNativeNameInvitationRoleSchema, validate: validateNativeNameInvitationRoleSchema},
+	{version: 897, name: "native_device_connection_key_days", checksum: nativeDeviceConnectionKeyDaysChecksum,
+		impact: schemaMigrationImpact("BPR-020,BPR-021", "instance-product-export"),
+		up:     ensureNativeDeviceConnectionKeyDaysSchema, validate: validateNativeDeviceConnectionKeyDaysSchema},
+	{version: 898, name: "native_imported_comment_authors", checksum: nativeImportedCommentAuthorsChecksum,
+		impact: schemaMigrationImpact("BPR-010,BPR-018,BPR-021", "instance-product-export"),
+		up:     ensureNativeImportedCommentAuthorsSchema, validate: validateNativeImportedCommentAuthorsSchema},
+	{version: 899, name: "native_organization_owners_of_several", checksum: nativeOrganizationOwnersOfSeveralChecksum,
+		impact: schemaMigrationImpact("BPR-021,BPR-027", "instance-product-export"),
+		up:     ensureNativeOrganizationOwnersOfSeveral, validate: validateNativeOrganizationOwnersOfSeveral},
+	{version: 900, name: "native_internal_connection_expiry", checksum: nativeInternalConnectionExpiryChecksum,
+		impact: schemaMigrationImpact("BPR-021", "instance-product-export"),
+		up:     ensureNativeInternalConnectionExpirySchema, validate: validateNativeInternalConnectionExpirySchema},
+	{version: 901, name: "native_auth_audit_agent_sign_in", checksum: nativeAuthAuditAgentSignInChecksum,
+		impact: schemaMigrationImpact("BPR-004", "instance-product-export"),
+		up:     ensureNativeAuthAuditAgentSignInSchema, validate: validateNativeAuthAuditAgentSignInSchema},
+	{version: 902, name: "native_data_epoch_cause", checksum: nativeDataEpochCauseChecksum,
+		impact: schemaMigrationImpact("BPR-037,BPR-041", "instance-product-export"),
+		up:     ensureNativeDataEpochCauseSchema, validate: validateNativeDataEpochCauseSchema},
+	{version: 903, name: "native_invitation_codes_at_rest", checksum: nativeInvitationCodesAtRestChecksum,
+		impact: schemaMigrationImpact("BPR-004", "instance-product-export"),
+		up:     ensureNativeInvitationCodesAtRestSchema, validate: validateNativeInvitationCodesAtRestSchema},
+	{version: 904, name: "native_page_teamspace_open_role", checksum: nativePageTeamspaceOpenRoleChecksum,
+		impact: schemaMigrationImpact("BPR-022,BPR-027", "instance-product-export"),
+		up:     ensureNativePageTeamspaceOpenRoleSchema, validate: validateNativePageTeamspaceOpenRoleSchema},
+	{version: 905, name: "native_auth_provider_state_place", checksum: nativeAuthProviderStatePlaceChecksum,
+		impact: schemaMigrationImpact("BPR-004", "instance-product-export"),
+		up:     ensureNativeAuthProviderStatePlaceSchema, validate: validateNativeAuthProviderStatePlaceSchema},
+	{version: 906, name: "native_notion_import_block_history", checksum: nativeNotionImportBlockHistoryChecksum,
+		impact: schemaMigrationImpact("BPR-018,BPR-021", "instance-product-export"),
+		up:     ensureNativeNotionImportBlockHistorySchema, validate: validateNativeNotionImportBlockHistorySchema},
+	{version: 907, name: "native_wiki_page_place_changes", checksum: nativeWikiPagePlaceChangesChecksum,
+		impact: schemaMigrationImpact("BPR-008,BPR-027", "instance-product-export"),
+		up:     ensureNativeWikiPagePlaceChangesSchema, validate: validateNativeWikiPagePlaceChangesSchema},
+	{version: 908, name: "native_notion_imported_block_authors", checksum: nativeNotionImportedBlockAuthorsChecksum,
+		impact: schemaMigrationImpact("BPR-018,BPR-021", "instance-product-export"),
+		up:     ensureNativeNotionImportedBlockAuthorsSchema, validate: validateNativeNotionImportedBlockAuthorsSchema},
+	{version: 909, name: "native_private_page_owner_role", checksum: nativePrivatePageOwnerRoleChecksum,
+		impact: schemaMigrationImpact("BPR-022,BPR-027", "instance-product-export"),
+		up:     ensureNativePrivatePageOwnerRoleSchema, validate: validateNativePrivatePageOwnerRoleSchema},
+	{version: 910, name: "native_workspace_owner_members", checksum: nativeWorkspaceOwnerMembersChecksum,
+		impact: schemaMigrationImpact("BPR-004,BPR-027", "instance-product-export"),
+		up:     ensureNativeWorkspaceOwnerMembersSchema, validate: validateNativeWorkspaceOwnerMembersSchema},
+	{version: 911, name: "native_organization_audit_workspace_order", checksum: nativeOrganizationAuditWorkspaceOrderChecksum,
+		impact: schemaMigrationImpact("BPR-021,BPR-027", "instance-product-export"),
+		up:     ensureNativeOrganizationAuditWorkspaceOrderSchema, validate: validateNativeOrganizationAuditWorkspaceOrderSchema},
+	{version: 912, name: "native_notion_imported_authors_edited_at", checksum: nativeNotionImportedAuthorsEditedAtChecksum,
+		impact: schemaMigrationImpact("BPR-018,BPR-021", "instance-product-export"),
+		up:     keepNotionImportedEditorsAtStoredTimes, validate: validateNotionImportedEditorsAtStoredTimes},
+	{version: 913, name: "native_notion_migration_format_media", checksum: nativeNotionMigrationFormatMediaChecksum,
+		impact: schemaMigrationImpact("BPR-018,BPR-021", "instance-product-export"),
+		up:     ensureNativeNotionMigrationFormatMediaSchema, validate: validateNativeNotionMigrationFormatMediaSchema},
 }
 
 const (
@@ -209,4 +269,24 @@ const (
 	nativeBlockMovePartsChecksum                  = "22817309d9065a74454ceffc17cb956f04e15e5144b26c6207a3ca25e4c89a8c"
 	nativeAgentSignInNumberChecksum               = "6259d3f4a5ff510cefb7f6923f8b5c7304260d55329a2053992ed48def8fe98f"
 	nativeTeamspaceMemberPageRoleChecksum         = "b9daf77b616cddbe95b39c949bf6970f833c487efc0c584c01dd3e050b8e42f6"
+	nativeRepliesWithTheirThreadsChecksum         = "2594b8854f73e12ce47ae9618006ed8f06ef269b15e93f23d59ad4ef44ad17e2"
+	nativeImportedPeoplePairsChecksum             = "bdd4cc0ab513b54a9fa289745c98c79b7251e568edeec6eaf486bdcca0b38c14"
+	nativeNameInvitationRoleChecksum              = "cb94cae6aa0b0e85e9bf264e4d7d55e2ee6c6eb19c4454ef85b588de312d8093"
+	nativeDeviceConnectionKeyDaysChecksum         = "4cdafed5f1b503823ae4897555168045e04eefcd654e2d2159ee1ab533f6501f"
+	nativeImportedCommentAuthorsChecksum          = "c3ef5e686e0cd4f80e870f1922cdd6c1afebb9269629fbcd9482b6f7b04f732a"
+	nativeOrganizationOwnersOfSeveralChecksum     = "40c062a31ba5db0bff32d6a42540a603672e98df769350a18d1fec4b87f2cb5c"
+	nativeInternalConnectionExpiryChecksum        = "3dff8cec5dda9d288efa4e6552a0d69bebf01e385a8bd5948dc30d8f0b0749d8"
+	nativeAuthAuditAgentSignInChecksum            = "85806c85ea03b11290438d511b75928072c875d8a8bb53409ed25150c2d7f9bc"
+	nativeDataEpochCauseChecksum                  = "3daefca4490296ecc40d448eff88db48c58a33adecd333ba3e432f09b1a2b9b0"
+	nativeInvitationCodesAtRestChecksum           = "1a21dc423dc402ac2192747b5bdbd19d2a122390c58f55202e22bfb929c03ce7"
+	nativePageTeamspaceOpenRoleChecksum           = "4e00da3f08f494e6fb2a355d310177080971659f1e04c97a65953a3ee2b1ee5b"
+	nativeAuthProviderStatePlaceChecksum          = "121741c427adea9d1ad0f43eda6209a30f69be051198bf7b8dad3372922c5fb9"
+	nativeNotionImportBlockHistoryChecksum        = "9e69f79e44985e4bb721bb5bce3ac5164da4e97125311d518d605e0a5ee13b8e"
+	nativeWikiPagePlaceChangesChecksum            = "f6d99be8f650edf7738c02e681a62f86e7b7561709a6e8328d2b5a53dd6e1933"
+	nativeNotionImportedBlockAuthorsChecksum      = "db3a4427f9bcfab559f327ef915dd759d35125c1d92b57dbf0b0089fb239a032"
+	nativePrivatePageOwnerRoleChecksum            = "16db62bbad8928fdb1858de0ba09802b54125a5d8826c3d5f9e13cb6ad2987ca"
+	nativeWorkspaceOwnerMembersChecksum           = "380ad3589ca8d1b9e418e8223b2784ac9556208e933d8b9535cdae298a004be7"
+	nativeOrganizationAuditWorkspaceOrderChecksum = "9956b5e64cd807d149415721e1a536e2cc2aa380473deadb32b75b506295f80f"
+	nativeNotionImportedAuthorsEditedAtChecksum   = "b128e23d873a204e8a4989aa2eb68aca812adb91b5a292d578a32c0b374c284c"
+	nativeNotionMigrationFormatMediaChecksum      = "1cc72de5050ab309084407204191eaeb68b77f7753cc2bee3469d082417ddd66"
 )

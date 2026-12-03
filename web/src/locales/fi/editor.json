@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Ladataan sivun sisältöä",
     "pageBodyUnavailable": "Sivua ei voitu avata. Se avautuu, kun yhteys palaa.",
+    "pageBodyAddressGone": "Tätä sivua ei voitu avata: tämä osoite ei enää johda Leafeniin. Syötä uusi osoite yläreunan palkkiin, niin voit avata sivun siellä.",
     "pageBody": "Sivun sisältö"
   },
   "colors": {

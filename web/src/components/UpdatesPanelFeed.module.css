@@ -198,42 +198,6 @@
   font-weight: 600;
 }
 
-/* The page a sentence names: its small icon, then its title. */
-.pageMark {
-  display: inline;
-  font-weight: 500;
-}
-
-.pageMark > svg,
-.pageMark > span:first-child:not(.pageMarkTitle) {
-  display: inline-block;
-  margin-block: 0;
-  margin-inline: 2px 3px;
-  vertical-align: -2px;
-}
-
-/* A page's own icon sits in a box (an emoji is bare text): a drawn one fills
-   it, so it lines up as the bare mark beside it does. */
-.pageMarkIcon > svg,
-.pageMarkIcon > img {
-  display: block;
-}
-
-/* A workspace without an icon of its own goes by its letter on a tint, as at
-   its switcher. */
-.pageMarkIcon[data-workspace-letter] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  background: var(--letter-icon-bg);
-  color: var(--text-secondary);
-  font-size: 9.5px;
-  line-height: 1;
-}
-
 .trail {
   display: inline-flex;
   flex: 0 0 auto;

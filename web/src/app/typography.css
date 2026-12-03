@@ -147,6 +147,11 @@ html:lang(zh-MO) {
    Emoji", "Segoe UI Symbol"): the mono face's own ☕, a small white outline,
    was drawn in its place. The UI face first keeps the line the default one
    makes (data-emoji-glyph: PageIcon; a mention's: pageMentionIconCss). */
+/* An emoji icon fills its box as Notion's picture does, where the system's
+   emoji font draws wider than its size (lib/emojiFit.ts: an Android phone's). */
+[data-emoji-glyph] {
+  font-size: calc(var(--emoji-fit, 1) * 1em);
+}
 :is([data-font="serif"], [data-font="mono"]) [data-emoji-glyph],
 :is([data-font="serif"], [data-font="mono"]) :is(a[data-mention="page"], span[data-mention="page"][href])::before {
   font-family: var(--font-ui-latin), "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;

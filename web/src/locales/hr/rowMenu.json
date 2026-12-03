@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Gost bez punog pristupa ne može kopirati sadržaj ove stranice.",
     "export": "Gost bez punog pristupa ne može izvesti ovu stranicu.",
+    "copyContentsOff": "Izvoz je isključila vaša organizacija ili timski prostor ove stranice pa se ni njezin sadržaj ne može kopirati.",
+    "exportsOff": "Izvoz je isključila vaša organizacija ili timski prostor ove stranice.",
     "move": "Premještanje ove stranice zahtijeva puni pristup.",
+    "moveAbove": "Premještanje ove stranice zahtijeva pravo uređivanja stranice iznad nje.",
     "trash": "Premještanje ove stranice u smeće zahtijeva pravo uređivanja nadređene stranice."
   },
   "customize": {
@@ -118,7 +121,8 @@
     "copiedContents": "Kopiran sadržaj stranice",
     "couldntCopyContents": "Nije moguće kopirati sadržaj stranice",
     "nothingToCopy": "Na ovoj stranici nema ničega za kopiranje",
-    "alreadyDuplicatingPage": "Ova se stranica već duplicira. Kopija će se pojaviti na bočnoj traci kad završi."
+    "alreadyDuplicatingPage": "Ova se stranica već duplicira. Kopija će se pojaviti na bočnoj traci kad završi.",
+    "couldntConvertToTeamspace": "Nije bilo moguće pretvoriti stranicu u timski prostor"
   },
   "notify": {
     "label": "Obavijesti me",
@@ -216,5 +220,12 @@
     "customize": "Prilagodi stranicu",
     "updates": "Ažuriranja stranice",
     "pageLocked": "Stranica je zaključana"
+  },
+  "convert": {
+    "teamspace": "Timski prostor",
+    "teamspaceNote": "Prostor s vlastitim članovima i pravima pristupa",
+    "wiki": "Wiki",
+    "question": "Pretvoriti ovu stranicu u timski prostor?",
+    "detail": "Stranica, njezine podstranice i članovi s kojima je podijeljena premještaju se u novi timski prostor."
   }
 }

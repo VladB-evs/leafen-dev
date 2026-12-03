@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Läser in sidans brödtext",
     "pageBodyUnavailable": "Det gick inte att öppna den här sidan. Den öppnas när anslutningen är tillbaka.",
+    "pageBodyAddressGone": "Det gick inte att öppna den här sidan: den här adressen når inte längre Leafen. Ange den nya adressen i fältet högst upp för att öppna den där.",
     "pageBody": "Sidans brödtext"
   },
   "colors": {

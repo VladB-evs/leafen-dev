@@ -65,9 +65,9 @@ func blockStandsSQL(alias string) string {
 	return "(NOT json_valid(" + column + ") OR COALESCE(json_extract(" + column + ", '$.suggestionId'), '') = '')"
 }
 
-// graphItemsAsTheyStand are a page's content graph items without its
-// suggested blocks, each block after the one it now follows.
-func graphItemsAsTheyStand(items []graphReadItem) []graphReadItem {
+// graphItemsWithoutSuggestedBlocks are a page's content graph items without
+// its suggested blocks, each block after the one it now follows.
+func graphItemsWithoutSuggestedBlocks(items []graphReadItem) []graphReadItem {
 	removed := map[string]any{}
 	for _, item := range items {
 		content, _ := item.Value["content"].(map[string]any)

@@ -3,6 +3,8 @@
   "invalidTitle": "Bu dəvət linki açıla bilmir",
   "invalidBody": "Keçid söndürülüb və ya yenisi ilə əvəz olunub. Yeni keçid üçün iş sahəsinin sahibindən xahiş edin.",
   "failed": "Dəvət yoxlanıla bilmədi. Bir az sonra yenidən cəhd edin.",
+  "joinFailed": "Qoşulmaq mümkün olmadı. Bir az sonra yenidən cəhd edin.",
+  "requestFailed": "Sorğu göndərmək mümkün olmadı. Bir az sonra yenidən cəhd edin.",
   "title": "{{name}} iş sahəsinə qoşul",
   "teamspaceTitle": "{{name}} komanda sahəsinə qoşul",
   "teamspaceBody": "Qoşulduqda onun səhifələri yan paneldə görünəcək",

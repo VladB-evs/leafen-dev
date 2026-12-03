@@ -361,3 +361,22 @@
   background: none;
   box-shadow: none;
 }
+/* A phone's verification sheets (PagePhoneVerifySheet): who verified it last and on which day across the
+   sheet's foot, in grey, as Notion's Android app (seen 2026-12-03 on the A90); the blue mark of its
+   "인증됨" row. */
+.phoneFoot {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  color: var(--text-tertiary);
+  font-size: 15px;
+  line-height: 22px;
+}
+.phoneVerified {
+  color: var(--accent-blue);
+}
+/* Their rows start right under the head's line, as Notion's "인증 구성" and its "만료일" (seen 2026-12-03 on the
+   A90), where a screen's pick starts 28px under it (PhoneSheet.module.css): its four classes outweigh that rule. */
+.phoneScreen.phoneScreen.phoneScreen.phoneScreen {
+  padding-top: 0;
+}

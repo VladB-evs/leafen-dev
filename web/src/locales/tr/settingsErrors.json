@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Kuruluş üyeleri doğrulanmış bir kuruluş alan adı kullanmalıdır.",
     "workspaceUrlInUse": "Bu çalışma alanı URL'si zaten kullanılıyor.",
     "mcpConnectionsFull": "Ajan bağlantısı sınırına ulaştınız. Ayarlar → Özellikler → Ajanlar bölümünden artık kullanmadığınız bir ajanın bağlantısını kesin, ardından tekrar deneyin.",
+    "automationEmailOff": "Bu sunucu henüz e-posta göndermiyor, bu yüzden e-posta adımı çalıştırılamıyor. Bir yönetici sunucunun e-postasını Ayarlar → Sunucu → E-posta gönderimi bölümünde ayarlasın ya da e-posta adımını çıkarın; sonra otomasyonu açın.",
     "mcpConnectionHttpsRequired": "Bu sunucunun adresi HTTPS değil, bu nedenle aracılar ona bağlanamıyor. Herkese açık bir adresi etkinleştirin veya Leafen'i localhost adresinde açıp oradan bağlanın.",
     "mcpConnectionCodesFull": "Henüz kullanılmamış çok fazla bağlantı kodu var. Kodların süresi 10 dakika sonra dolar, bu yüzden kısa süre sonra tekrar deneyin.",
     "invitationsFull": "Bekleyen çok fazla davet var. Önce bazılarını iptal edin.",
     "dlpPolicyBlocked": "Kuruluşunuzun veri kaybı önleme politikası bunu engelliyor.",
+    "dlpTermInLine": "Kuruluşunuzun veri kaybı önleme ilkesi, “{{line}}” ile başlayan satırdaki hassas bir terimi engelliyor. Terimi o satırdan çıkarıp yeniden deneyin ya da hangi terimleri engellediğini bir kuruluş yöneticisine sorun.",
+    "dlpRuleBlocks": "Kuruluşunuzun veri kaybı önleme ilkesi bunu engelliyor: “{{rule}}”. Bir kuruluş yöneticisi bunu değiştirebilir.",
+    "dlpTooMuchToCheck": "Kuruluşunuzun veri kaybı önleme ilkesi bir seferde bu kadarını kontrol edemiyor, bu yüzden engelliyor. Daha küçük parçalar hâlinde deneyin.",
     "organizationStorageLimitExceeded": "Kuruluşunuzun depolama sınırına ulaşıldığı için bu karşıya yüklenemedi. Bir kuruluş yöneticisinden sınırı yükseltmesini veya dosyaları temizlemesini isteyin.",
     "appVersionRevoked": "Bir uygulama kataloğu bu sürümü geri çektiği için kurulmadı. Başka bir sürüm yükleyin.",
     "appInTrash": "Bu uygulama Çöp Kutusu'nda olduğu için güncellenmedi. Uygulamalar listesinden geri yükleyin, ardından güncelleyin.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Bağlı çalışma alanı, kuruluşun çalışma alanlarından biri olmalıdır.",
     "samlRequiredPerson": "Bu kişinin kuruluşu yalnızca tek oturum açmaya (SSO) izin veriyor. Şirket hesabıyla oturum açmasını söyleyin.",
     "permissionDenied": "Buradaki erişiminiz bu değişikliğe izin vermiyor. Düzenleyebilen birinden size erişim vermesini isteyin.",
-    "notionMigrationMovedBefore": "Bu zaten bu çalışma alanına taşındı ya da taşınıyor; yeni bir içe aktarma her sayfayı ikiye katlar. Notion'da yalnızca değişenleri getirmek için önceki taşımada “Değişiklikleri yeniden içe aktar” düğmesine basın."
+    "notionMigrationMovedBefore": "Bu zaten bu çalışma alanına taşındı ya da taşınıyor; yeni bir içe aktarma her sayfayı ikiye katlar. Notion'da yalnızca değişenleri getirmek için önceki taşımada “Değişiklikleri yeniden içe aktar” düğmesine basın.",
+    "deviceSignInRestricted": "Kuruluşunuz cihaz kodu yerine e-postanız, parolanız ve 2 adımlı doğrulama kodunuzla oturum açmanızı istiyor: yeni cihazda bu şekilde oturum açın."
   }
 }

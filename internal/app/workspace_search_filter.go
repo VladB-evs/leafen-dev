@@ -335,7 +335,9 @@ func workspaceSearchWithin(after, before, at int64) bool {
 }
 
 // loadWorkspaceSearchCandidateFacts reads who made and last edited each
-// candidate, where it is and when it was created and last edited.
+// candidate — a kept maker or editor as its page reads them
+// (database_row_kept_authors.go) — where it is and when it was created and
+// last edited.
 func loadWorkspaceSearchCandidateFacts(app core.App, ids []string) (map[string]workspaceSearchCandidateFacts, error) {
 	encoded, err := json.Marshal(ids)
 	if err != nil {
@@ -343,16 +345,18 @@ func loadWorkspaceSearchCandidateFacts(app core.App, ids []string) (map[string]w
 	}
 	pages := []workspaceSearchCandidateFacts{}
 	if err := app.DB().NewQuery(`
-		SELECT [[id]], [[created_by]], [[last_edited_by]], [[teamspace_id]], [[created]], [[updated]],
-			[[id]] AS [[anchor]], '' AS [[data_source_id]], '' AS [[archived]]
-		FROM {{leafen_pages}} WHERE [[id]] IN (SELECT [[value]] FROM json_each({:ids}))
+		SELECT [[page]].[[id]], ` + keptCreatedBySQL("[[page]].[[id]]", "[[page]]") + ` AS [[created_by]],
+			` + keptLastEditedBySQL("[[page]].[[id]]", keptPageUpdatedSQL("[[page]]"), "[[page]]") + ` AS [[last_edited_by]],
+			[[page]].[[teamspace_id]], [[page]].[[created]], [[page]].[[updated]],
+			[[page]].[[id]] AS [[anchor]], '' AS [[data_source_id]], '' AS [[archived]]
+		FROM {{leafen_pages}} [[page]] WHERE [[page]].[[id]] IN (SELECT [[value]] FROM json_each({:ids}))
 	`).Bind(dbx.Params{"ids": string(encoded)}).All(&pages); err != nil {
 		return nil, err
 	}
 	items := []workspaceSearchCandidateFacts{}
 	if err := app.DB().NewQuery(`
-		SELECT [[item]].[[row_id]] AS [[id]], COALESCE([[row_record]].[[created_by]], '') AS [[created_by]],
-			COALESCE([[row_record]].[[last_edited_by]], '') AS [[last_edited_by]],
+		SELECT [[item]].[[row_id]] AS [[id]], ` + keptCreatedBySQL("[[item]].[[row_id]]", "[[row_record]]") + ` AS [[created_by]],
+			` + keptLastEditedBySQL("[[item]].[[row_id]]", "[[item]].[[updated]]", "[[row_record]]") + ` AS [[last_edited_by]],
 			COALESCE([[page]].[[teamspace_id]], '') AS [[teamspace_id]],
 			CAST([[item]].[[created]] AS TEXT) AS [[created]], CAST([[item]].[[updated]] AS TEXT) AS [[updated]],
 			[[item]].[[row_id]] AS [[anchor]], [[item]].[[data_source_id]],

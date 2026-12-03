@@ -10,7 +10,8 @@ import type { Session } from "@/types";
 // The account's switch says whether its agents may approve such a sign-in.
 
 export type AgentSignInStart = { code: string; token: string; expiresAt: number; interval: number };
-export type AgentSignInWait = { status: "pending" | "approved" | "declined" | "expired"; expiresAt?: number };
+/** reason: "organization" when the account's organization keeps agents from approving its logins. */
+export type AgentSignInWait = { status: "pending" | "approved" | "declined" | "expired"; expiresAt?: number; reason?: "organization" };
 /** A number that signed nothing in: wrong with the tries left, the last wrong one, or the request's wait. */
 export type AgentSignInNumberAnswer = { status: AgentSignInWait["status"] | "wrong" | "ended"; triesLeft?: number; expiresAt?: number };
 

@@ -37,6 +37,10 @@ func pageMetadataPlaceRefusal(
 	if refusal, err := pageMetadataGuestRefusal(app, actorID, authorization, input); err != nil || refusal != nil {
 		return pagePlace{}, refusal, err
 	}
+	// Sent to the trash, it leaves the page it is in (pageLeavingAboveRefusal); moved, below.
+	if refusal, err := pageLeavingAboveRefusal(app, actorID, page, input.InTrash && !page.GetBool("in_trash")); err != nil || refusal != nil {
+		return pagePlace{}, refusal, err
+	}
 	var destinationPage *core.Record
 	// A page goes to its new parent's place, or at the top to the teamspace
 	// or the private pages named; a page moved to the top of private pages is
@@ -79,11 +83,15 @@ func pageMetadataPlaceRefusal(
 		}
 	}
 	placeChanges := destination != pagePlaceOf(page)
+	moving := placeChanges || parentRequested && input.ParentID != page.GetString("parent_id")
+	if refusal, err := pageLeavingAboveRefusal(app, actorID, page, moving); err != nil || refusal != nil {
+		return pagePlace{}, refusal, err
+	}
 	// A page given another parent takes on that parent's sharing, so moving it
 	// asks its full access and leave to add pages to the new parent, as
 	// Notion's move does; only its order among
 	// the same parent's pages is an edit.
-	if placeChanges || parentRequested && input.ParentID != page.GetString("parent_id") {
+	if moving {
 		allowed, err := authorizePagePlaceMove(app, actorID, authorization, input.ParentID, destination)
 		if err == nil && !allowed && input.ParentID != "" {
 			if refusal := pageParentViewOnly(app, actorID, page.Id, input.ParentID); refusal != nil {

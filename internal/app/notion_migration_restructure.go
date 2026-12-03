@@ -69,9 +69,10 @@ func notionMigrationRestructures(app core.App, ownerID string, payload notionImp
 		WorkspaceID  string `db:"workspace_id"`
 		PlanJSON     string `db:"plan_json"`
 		PlanRevision int    `db:"plan_revision"`
+		RunStarted   int64  `db:"run_started_at"`
 	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[workspace_id]],[[plan_json]],[[plan_revision]] FROM {{leafen_notion_migrations}}
+		SELECT [[workspace_id]],[[plan_json]],[[plan_revision]],[[run_started_at]] FROM {{leafen_notion_migrations}}
 		WHERE [[id]]={:id} AND [[owner]]={:owner}
 	`).Bind(dbx.Params{"id": payload.MigrationID, "owner": ownerID}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && stored.PlanRevision != payload.MigrationPlanRevision) {
@@ -138,18 +139,22 @@ func notionMigrationRestructures(app core.App, ownerID string, payload notionImp
 		steps = append(steps, notionMigrationStep{Kind: notionMigrationStepComments})
 	}
 	steps = append(steps, moves...)
-	// The people the plan maps, invites or leaves out (notion_migration_people.go).
+	// The people the plan maps, invites or leaves out, and those a mapping
+	// made someone since, as the run began (notion_migration_people.go).
 	emails, err := notionMigrationInviteEmails(scan, plan.People)
 	if err != nil {
 		return nil, err
 	}
+	remembered, err := rememberedNotionPeoplePairs(app, stored.WorkspaceID, stored.RunStarted)
+	if err != nil {
+		return nil, err
+	}
+	pairs := notionMigrationPeoplePairs(plan.People, emails, remembered)
 	group := map[string]string{}
-	for index, person := range plan.People {
-		if target := notionMigrationPeopleTarget(person, emails); target != "" {
-			group[canonicalNotionID(person.NotionUserID)] = target
-		}
-		if len(group) > 0 && (len(group) == notionImportedPeopleItems || index == len(plan.People)-1) {
-			steps = append(steps, notionMigrationStep{Kind: notionMigrationStepPeople, TargetID: strconv.Itoa(index), People: group})
+	for index, pair := range pairs {
+		group[pair.NotionID] = pair.Target
+		if len(group) == notionImportedPeopleItems || index == len(pairs)-1 {
+			steps = append(steps, notionMigrationStep{Kind: notionMigrationStepPeople, TargetID: strconv.Itoa(pair.Index), People: group})
 			group = map[string]string{}
 		}
 	}

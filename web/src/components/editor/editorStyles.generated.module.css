@@ -1661,6 +1661,13 @@ div.pageStarterMenu {
 .editable:focus-visible {
   outline: none;
 }
+/* A heading's line is an h2 to h5 (NativeTiptapTextView): its size and
+   weight are its block's (Headings, below), never the element's own. */
+:is(h2, h3, h4, h5).editable {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
 /* A touch screen's text runs on 22px lines, as Notion's (seen 2026-10-31 at
    390px; 2026-11-12 on an iPad at 834): a text block 38px, a list item 40, a
    quote 38, a callout 80. */
@@ -2213,6 +2220,13 @@ div.pageStarterMenu {
   opacity: 1;
   pointer-events: auto;
 }
+/* A touch screen has no pointer over the row: a tap in it brings the "+"
+   out as the pointer does, until a tap lands elsewhere (pressShowsWithin.ts,
+   Notion's touch screens showing a hovered part on the tap that lands there). */
+:global(:is([data-touch="true"], [data-phone="true"])) .tabList[data-pressed-within] .tabAddButton {
+  opacity: 1;
+  pointer-events: auto;
+}
 .tabAddButton:hover,
 .tabAddButton:focus-visible {
   background: var(--bg-hover);
@@ -2632,12 +2646,15 @@ div.pageStarterMenu {
 }
 /* When the highlighted overlay is shown, keep the editable present (focusable)
    but invisible and stacked beneath the overlay (it still drives layout height
-   via the overlay, which sits in normal flow). */
+   via the overlay, which sits in normal flow). Its words' colors are painted
+   out too: their tokens' own colors showed through beside the overlay's
+   (2026-12-02, a line typed past the block's edge). */
 .code[data-hidden="true"] {
   position: absolute;
   inset: 0;
   z-index: 0;
   color: transparent;
+  -webkit-text-fill-color: transparent;
   overflow: auto;
 }
 .codeHighlighted {
@@ -4076,7 +4093,8 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
 }
 /* An editor's hovered row shows its background alone, as Notion's (seen
    2026-11-01; its "AI에게 질문하기" is left out): replacing,
-   opening and downloading are the block menu's. A touch screen's row shows
+   opening and downloading are the block menu's — a signed-in reader's on a
+   computer too (fileActionsInMenu). A touch screen's row shows
    none either, a phone's too: a long press opens the block's menu
    (useBlockLongPress), as Notion's iPhone and iPad (seen 2026-11-13: the
    row its 40px, "바꾸기" and "다운로드" in the "작업" sheet). */

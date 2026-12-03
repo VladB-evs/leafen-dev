@@ -3,6 +3,8 @@
   "invalidTitle": "Tento odkaz na pozvánku sa nedá otvoriť",
   "invalidBody": "Odkaz bol vypnutý alebo nahradený novým. Požiadajte vlastníka pracovného priestoru o nový odkaz.",
   "failed": "Pozvánku sa nepodarilo overiť. Skúste to o chvíľu znova.",
+  "joinFailed": "Nepodarilo sa pripojiť. Skúste to znova o chvíľu.",
+  "requestFailed": "Nepodarilo sa odoslať žiadosť. Skúste to znova o chvíľu.",
   "title": "Pripojiť sa k {{name}}",
   "teamspaceTitle": "Pripojiť sa k tímovému priestoru {{name}}",
   "teamspaceBody": "Pripojte sa, aby ste jeho stránky videli v bočnom paneli",

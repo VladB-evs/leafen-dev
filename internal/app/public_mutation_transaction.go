@@ -77,6 +77,10 @@ func executePublicMutationTransaction(
 		if stored.Revision != expectedRevision {
 			return errPublicMutationRevisionConflict
 		}
+		auditShare, err := publicMutationAuditShareBefore(txApp, pageID, input)
+		if err != nil {
+			return err
+		}
 		now := time.Now().UTC()
 		applied, err := applyPublicMutation(
 			ctx, txApp, currentAuthorization, stored, input, expectedRevision+1, now,
@@ -85,6 +89,12 @@ func executePublicMutationTransaction(
 			return err
 		}
 		if err := storePublicMutationState(txApp, stored.Revision, applied.State); err != nil {
+			return err
+		}
+		if auditShare, err = publicMutationAuditShareAfter(txApp, pageID, input, auditShare); err != nil {
+			return err
+		}
+		if err := notePublicMutationPageEdited(ctx, txApp, actorID, pageID, input.Action, auditShare); err != nil {
 			return err
 		}
 		// Who may only take their own share away reads no one they could share with.
@@ -116,7 +126,7 @@ func executePublicMutationTransaction(
 			effectInput.PrincipalType, effectInput.PrincipalID = applied.Changed.PrincipalType, applied.Changed.PrincipalID
 		}
 		if err := admitPublicMutationEffects(
-			txApp, currentAuthorization, operation, effectInput, applied.State, now,
+			txApp, currentAuthorization, operation, effectInput, applied.State, auditShare, now,
 		); err != nil {
 			return err
 		}

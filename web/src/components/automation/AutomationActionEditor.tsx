@@ -54,6 +54,7 @@ import { AutomationActionTypeMenu, AutomationPhoneSheets, actionTypeMenuRoom, fl
 import { useAutomationTargetDatabases } from "./automationTargetDatabases";
 import { GonePropertyGlyph, GonePropertyMenu } from "./AutomationGoneProperty";
 import styles from "./automationActionEditor.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 export * from "./automationActionModel";
 
@@ -332,8 +333,8 @@ export function AutomationActionEditor({
         return;
       }
       const next = [...current.actions]; next.splice(index + 1, 0, cloned); current.onChange(next);
-    } catch {
-      draftContext?.moveContext?.onStatus?.(t("databaseView:automationCopyFailed"), "error");
+    } catch (error) {
+      draftContext?.moveContext?.onStatus?.(heldRefusalReason(error) || t("databaseView:automationCopyFailed"), "error");
     } finally {
       copying.current.delete(action.id);
     }

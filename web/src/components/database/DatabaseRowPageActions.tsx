@@ -95,7 +95,7 @@ export function DatabaseRowPageActions({
         <span style={{ position: "relative", display: "inline-flex" }}>
           {/* The top bar's "공유", as Notion's peek shows it (seen 2026-10-28). */}
           <button ref={shareRef} type="button" className={`${topBarStyles.action} ${topBarStyles.shareAction}`} data-row-peek-share aria-haspopup="dialog"
-            aria-label={t("topBar:sharePage", { pageTitle: title })} {...shareTip(reach)}
+            aria-label={t("topBar:share")} {...shareTip(reach)}
             data-private={onlyReader === true ? "true" : undefined} aria-expanded={shareOpen} onClick={() => setShareOpen((open) => !open)}>
             <TopBarShareFace reach={reach} phone={phone || (touch && mode === "full")} />
           </button>
@@ -110,7 +110,7 @@ export function DatabaseRowPageActions({
       {/* As Notion's, the bar offers the page's comments once it has any. */}
       {onOpenComments && comments.any ? (
         <button ref={commentTriggerRef} type="button" className={`${styles.rowPeekIconAction} ${topBarStyles.panelButton}`} data-row-peek-comments
-          aria-label={t("topBar:comment")} title={t(commentsLook.tip)} aria-haspopup="dialog" aria-expanded={discussionsOpen} data-panel-open={commentsLook.open || undefined}
+          aria-label={t(commentsLook.name)} title={t(commentsLook.tip)} aria-haspopup="dialog" aria-expanded={discussionsOpen} data-panel-open={commentsLook.open || undefined}
           // Over its docked "모든 토론" it closes them, over its docked updates it turns them into "모든 토론" at once (barCommentsPress).
           onClick={() => barCommentsPress(docked, {
             closeDocked: topBar?.onClosePanel, openAll: () => { topBar?.onClosePanel?.(); onOpenComments({ pageId: snapshot.row.id, all: true }); },
@@ -127,11 +127,11 @@ export function DatabaseRowPageActions({
       ) : null}
       {details.panel && !phone ? <RowPageDetailsButton details={details} /> : null}
       {topBar?.onFavorite ? (
-        <RowPageFavorite favorite={snapshot.row.favorite} pageTitle={title} onFavorite={topBar.onFavorite} />
+        <RowPageFavorite favorite={snapshot.row.favorite} onFavorite={topBar.onFavorite} />
       ) : null}
       {onOpenActions ? (
         <button type="button" className={styles.rowPeekIconAction} data-row-page-actions aria-haspopup="menu" data-focus-return={`page-menu:${snapshot.row.id}`}
-          aria-label={t("topBar:moreActions", { pageTitle: title })} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
+          aria-label={t("topBar:pageActionsTip")} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
           onClick={(event) => onOpenActions(event.currentTarget, menuExtras())}>
           <DotsHorizontal size="regular" aria-hidden="true" />
         </button>

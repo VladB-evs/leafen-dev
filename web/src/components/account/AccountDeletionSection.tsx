@@ -20,6 +20,7 @@ import deletionStyles from "./AccountDeletion.module.css";
 import cardStyles from "./AccountCardDialog.module.css";
 import emailStyles from "./AccountEmailManagement.module.css";
 import devices from "./AccountDevices.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 // Deleting one's own account, as Notion's "Delete my account" does: a row
 // under "지원" (seen 2026-10-12) whose button opens a dialog that names the
@@ -93,7 +94,7 @@ function AccountDeletionDialog({ session, onClose, onDeleted }: {
       onDeleted();
     } catch (cause) {
       const code = cause instanceof LeafenApiError ? cause.code : "";
-      setError(t(
+      setError(heldRefusalReason(cause) || t(
         code === authErrorCodes.accountDeletionConfirmationMismatch ? "accountDeletionMismatch"
           : code === authErrorCodes.accountDeletionBlocked ? "accountDeletionFailed"
             : code === "LEAFEN_WORKSPACE_DELETE_CONFLICT" ? "accountDeletionBusy"

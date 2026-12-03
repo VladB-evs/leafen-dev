@@ -6,6 +6,7 @@ import { announceAccessChange, onWorkspaceChangeCheck } from "@/lib/workspaceCha
 import { readPathsAgainThrough } from "@/lib/usePagePathsAbove";
 import { announceNoticeArrival } from "@/lib/noticeArrivals";
 import { announceServerSettingsChanged } from "@/lib/serverSettingsEvents";
+import { refreshRuntimeConfig } from "@/lib/runtimeConfigService";
 import { announceAccountPreferencesChanged } from "@/lib/accountPreferencesEvents";
 import { announcePageSharingChanged } from "@/lib/pageSharingEvents";
 import { announcePeopleChange } from "@/lib/peopleProfiles";
@@ -16,10 +17,20 @@ import { askServer } from "@/lib/serverAnswers";
 import { isLeavingWorkspace } from "@/lib/workspaceLeaving";
 import { readSidebarLayoutAgain } from "@/components/sidebar/useSidebarLayout";
 import { announceGraphsChanged, graphsDrawnBeside, onGraphsDrawnBesideChange } from "@/lib/sidebarGraphFollow";
+import { socketProtocols } from "@/lib/roomParams";
 import { workspaceChangeDecisions, workspaceChangeReasons } from "@/workspaceMembershipWire.generated";
 
 // How often the app asks, while it is in view, whether the workspace changed.
 const WORKSPACE_CHANGE_CHECK_MS = 10_000;
+
+// The server's settings changed elsewhere: an administrator's open settings
+// read again, and so do the server's public settings every screen draws from
+// (subscribeRuntimeConfig) — the sidebar's outside address card goes once an
+// agent turned the address on, not at the next reload (2026-12-02).
+function serverSettingsChanged(missed = false) {
+  announceServerSettingsChanged(missed);
+  void refreshRuntimeConfig().catch(() => undefined);
+}
 // A closed socket is opened again after a pause twice as long each time, up
 // to half a minute, so a server going away isn't asked without end; one that
 // stayed open a while starts again from a second.
@@ -127,7 +138,7 @@ export function useWorkspaceChangeFollow(
       // An administrator's open settings too (lib/serverSettingsEvents.ts), an open share window, and the
       // person's own language and display preferences (lib/accountPreferencesEvents.ts).
       if (listenedBefore) {
-        announceGraphsChanged(graphsDrawnBeside()); announceServerSettingsChanged(true); announcePageSharingChanged();
+        announceGraphsChanged(graphsDrawnBeside()); serverSettingsChanged(true); announcePageSharingChanged();
         announceAccountPreferencesChanged();
       }
       listenedBefore = true;
@@ -203,9 +214,9 @@ export function useWorkspaceChangeFollow(
     };
     const listen = () => {
       if (socket || stopped || document.visibilityState !== "visible" || Date.now() < retryAt || isLeavingWorkspace(workspaceId)) return;
-      const opened = new WebSocket(serverWebSocketUrl(
-        `/api/leafen/v1/workspaces/${encodeURIComponent(workspaceId)}/change-socket?token=${encodeURIComponent(session.token)}`,
-      ));
+      // Its sign-in goes in a subprotocol, out of the address (lib/roomParams.ts).
+      const opened = new WebSocket(serverWebSocketUrl(`/api/leafen/v1/workspaces/${encodeURIComponent(workspaceId)}/change-socket`),
+        socketProtocols(() => session.token));
       socket = opened;
       let openedAt = 0;
       opened.onopen = () => {
@@ -223,7 +234,7 @@ export function useWorkspaceChangeFollow(
         if (said.notified) announceNoticeArrival(workspaceId);
         if (said.people) announcePeopleChange(workspaceId);
         if (said.workspaces) readWorkspaces();
-        if (said.server) announceServerSettingsChanged();
+        if (said.server) serverSettingsChanged();
         if (said.account) announceAccountPreferencesChanged();
         if (said.sharing) announcePageSharingChanged();
         if (typeof said.layout === "number") readSidebarLayoutAgain(session, workspaceId, said.layout);

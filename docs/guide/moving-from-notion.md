@@ -119,7 +119,11 @@ row) stay as Notion names until they are matched to members here.
 3. For each Notion person, choose the member they are, or **Keep as imported
    reference**. Suggestions are marked **suggested**.
 4. Press **Apply mapping**. Every value and mention of that person becomes the
-   member.
+   member, and so do the pages and rows they made or last changed and their
+   reactions, as if they had been matched from the start. Matching is part of
+   the move, not an edit: the pages and rows keep their last edited time, the
+   workspace's updates list nothing, and no one is notified. Page history
+   keeps it as a version by Leafen.
 
 The workspace's owner and administrators map everyone. A member maps the
 people in pages they can edit. Only people named in person values or mentions
@@ -131,7 +135,10 @@ shows their Notion name there, with nothing to map.
 Under **Completed**, a Notion import offers **Import changes again**. It reads
 Notion again from the start and changes only what changed there: new pages
 and rows come, changed ones are updated, and what didn't change keeps its edit
-time and editor. Use it while you still work in Notion during the move, and
+time and editor. A Notion person you matched to a member in **Imported
+people** stays matched: the new and changed pages and rows name the member.
+If the move's plan says something new of that person afterwards, the plan's
+choice counts. Use it while you still work in Notion during the move, and
 once more at the end.
 
 An import that stopped offers **Retry**, which goes on from the step it
@@ -179,8 +186,8 @@ An agent moves a Notion workspace with the `leafen_notion_migration_*` tools:
 `leafen_notion_migration_status` and `leafen_notion_migration_verify`. A token the
 agent made in the person's browser, after their yes, or one they pasted into
 the conversation goes to Leafen with `leafen_notion_migration_connect`. `leafen_notion_migration_formats` reads
-what Notion's API leaves out (page widths, fonts, view groups set by hand,
-forms) in the person's logged-in Notion. The order and the plan format are in
+what Notion's API leaves out (page widths, fonts, picture sizes, view groups
+set by hand, forms) in the person's logged-in Notion. The order and the plan format are in
 the [MCP reference](../../MCP.md#moving-a-notion-workspace-on-the-native-endpoint).
 
 Programs written for Notion's API keep working after the move with only the

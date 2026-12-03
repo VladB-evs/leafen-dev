@@ -32,6 +32,7 @@ func notionMCPDiscussions(
 	records []commentRecord,
 	input notionMCPGetCommentsInput,
 	window *mcpDiscussionWindow,
+	leftOutFrom int,
 ) ([]notionMCPDiscussion, string, error) {
 	threads := groupMCPPageThreads(records)
 	records = threads.records
@@ -56,7 +57,7 @@ func notionMCPDiscussions(
 	if err != nil || wantedRoot != "" {
 		return discussions, "", err
 	}
-	return discussions, mcpCommentsLeftOut(app, target, records, wanted, places), nil
+	return discussions, mcpCommentsLeftOut(app, target, records, wanted, places, leftOutFrom), nil
 }
 
 // mcpPageDiscussions are a page's discussions — its own one of the threads

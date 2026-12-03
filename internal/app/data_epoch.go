@@ -39,15 +39,21 @@ func loadDataEpoch(app core.App) (string, error) {
 	return epoch, nil
 }
 
-// renewDataEpoch gives the data a new epoch, after a restore or its undo.
-func renewDataEpoch(app core.App, now time.Time) (string, error) {
+// renewDataEpoch gives the data a new epoch, after a restore or its undo,
+// noting why (data_epoch_cause.go). A new server's first, given as the
+// baseline is laid down before the migration that keeps causes, has none.
+func renewDataEpoch(app core.App, now time.Time, cause string) (string, error) {
 	random := make([]byte, 16)
 	if _, err := rand.Read(random); err != nil {
 		return "", err
 	}
 	epoch := hex.EncodeToString(random)
-	if _, err := app.DB().NewQuery(`UPDATE {{leafen_data_epoch}} SET [[epoch]] = {:epoch}, [[changed_at]] = {:now}
-		WHERE [[id]] = 'current'`).Bind(dbx.Params{"epoch": epoch, "now": now.UnixMilli()}).Execute(); err != nil {
+	noted := ""
+	if cause != "" {
+		noted = ", [[cause]] = {:cause}"
+	}
+	if _, err := app.DB().NewQuery(`UPDATE {{leafen_data_epoch}} SET [[epoch]] = {:epoch}, [[changed_at]] = {:now}` + noted + `
+		WHERE [[id]] = 'current'`).Bind(dbx.Params{"epoch": epoch, "now": now.UnixMilli(), "cause": cause}).Execute(); err != nil {
 		return "", err
 	}
 	app.Store().Set(dataEpochStoreKey, epoch)
@@ -83,20 +89,18 @@ func takeRestoreEpochMarker(dataDir string) bool {
 
 // guardDataEpoch refuses a write, or a live connection, from a device that
 // names another epoch than the server's: its copies are of another
-// history. A device that names none (older clients, other programs) is
-// let through.
+// history. A read changes nothing, a POST's too (requestReads) — a sign-in
+// from another history still opens an invite link, and a device that put
+// off taking the new data still shows its pages to copy from, images too —
+// so it goes through whatever epoch it names. A device that names none
+// (older clients, other programs) is let through.
 func guardDataEpoch(event *core.RequestEvent) error {
 	request := event.Request
 	if !strings.HasPrefix(request.URL.Path, apiRoot+"/") {
 		return event.Next()
 	}
 	live := strings.HasPrefix(request.URL.Path, apiRoot+"/collaboration/")
-	if !live && (request.Method == http.MethodGet || request.Method == http.MethodHead || request.Method == http.MethodOptions) {
-		return event.Next()
-	}
-	// Asking for a file's link changes nothing, and a device that put off
-	// taking the new data still shows its pages to copy from, images too.
-	if strings.HasPrefix(request.URL.Path, apiRoot+"/files/") && strings.HasSuffix(request.URL.Path, "/capability") {
+	if !live && requestReads(request) {
 		return event.Next()
 	}
 	named := request.Header.Get(dataEpochHeader)
@@ -116,5 +120,6 @@ func registerDataEpochGuard(event *core.ServeEvent) error {
 		return err
 	}
 	event.Router.BindFunc(guardDataEpoch)
+	event.Router.GET(apiRoot+dataEpochChangePath, readDataEpochChange)
 	return nil
 }

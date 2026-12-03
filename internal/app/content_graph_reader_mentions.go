@@ -21,7 +21,8 @@ import (
 // page closed to them keeps neither the page's title nor its icon, only the
 // "pageLinkUnavailable" mark: a page link then reads "사용 권한 없음" by the
 // crossed-out eye, and a sub-page isn't drawn, as in Notion (seen
-// 2026-11-09, a guest).
+// 2026-11-09 for a guest; 2026-12-03 for a member and for an owner who took
+// themselves off the sub-page).
 
 // The block content fields holding spans, and those holding a table row's
 // cells of spans.

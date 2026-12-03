@@ -242,11 +242,12 @@ func seedWorkspaceExportScope(
 }
 
 // workspaceExportRootRowSQL reports whether the row the expression names is a
-// page export's root: a database page exported on its own.
+// page export's root — a database page exported on its own — or a page of its
+// wiki under it, which goes with it (workspaceExportRootWikiPageSQL).
 func workspaceExportRootRowSQL(rowID string) string {
 	return `EXISTS (SELECT 1 FROM {{leafen_workspace_export_scope_pages}} AS [[root_row]]
 		WHERE [[root_row]].[[job_id]] = {:jobId} AND [[root_row]].[[page_id]] = ` + rowID + `
-			AND [[root_row]].[[is_root]] AND [[root_row]].[[row_page]])`
+			AND [[root_row]].[[row_page]] AND ([[root_row]].[[is_root]] OR ` + workspaceExportRootWikiPageSQL(rowID) + `))`
 }
 
 // workspaceExportRootRowSourceSQL reports whether the data source the
@@ -284,13 +285,11 @@ func (r *durableJobRunner) captureWorkspaceExportScopeTurn(job storedJob, payloa
 		}
 		pending := 0
 		switch {
-		case payload.Scope.Kind == workspaceExportScopeWorkspace && workspaceExportLeavesPrivatePagesOut(payload):
-			// Pages shared out of someone's private pages are private pages too.
 		case payload.Scope.Kind == workspaceExportScopeWorkspace:
+			// Leaving private pages out leaves those shared out of someone's too.
 			remaining := false
-			payload.ScopeCursor, remaining, err = discoverWorkspaceExportSharedPages(
-				txApp, current, authorization.Workspace, payload.ScopeCursor,
-			)
+			payload.ScopeCursor, remaining, err = discoverWorkspaceExportSharedPages(txApp, current, authorization.Workspace,
+				payload.ScopeCursor, payload.CarriedPrivateOf, workspaceExportLeavesPrivatePagesOut(payload))
 			if remaining {
 				pending = 1
 			}
@@ -366,6 +365,7 @@ func expandWorkspaceExportPageScope(
 	if parent.Root && workspaceExportDatabaseArchive(payload) {
 		subPages, rows = "FALSE", workspaceExportDatabaseArchiveSourceSQL("[[row]].[[data_source_id]]")
 	}
+	wikiPages := workspaceExportRendersDocuments(payload.Format) && subPages == "TRUE"
 	children := []discoveredWorkspaceExportPage{}
 	if err := app.DB().NewQuery(`
 		SELECT [[id]], [[parent_id]], [[created]], [[row_page]] FROM (
@@ -381,7 +381,7 @@ func expandWorkspaceExportPageScope(
 			JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[row]].[[id]]
 			WHERE [[row]].[[workspace_id]] = {:workspaceId} AND [[row]].[[owner]] = {:ownerId}
 				AND [[row]].[[page_id]] = {:parentId} AND ` + rows + `
-				AND ` + pageWithoutOwnDeletionFenceSQL("[[page]].[[id]]") + `
+				AND ` + pageWithoutOwnDeletionFenceSQL("[[page]].[[id]]") + workspaceExportWikiSubPagesSQL(wikiPages) + `
 		)
 		WHERE [[created]] > {:afterCreated} OR ([[created]] = {:afterCreated} AND [[id]] > {:afterId})
 		ORDER BY [[created]], [[id]] LIMIT {:limit}
@@ -396,18 +396,9 @@ func expandWorkspaceExportPageScope(
 	if len(window) > workspaceExportScopeTurnItems {
 		window = window[:workspaceExportScopeTurnItems]
 	}
-	for _, child := range window {
-		if _, err := app.DB().NewQuery(`
-			INSERT INTO {{leafen_workspace_export_scope_pages}}
-				([[job_id]], [[page_id]], [[parent_id]], [[is_root]], [[expanded]], [[discovered]], [[row_page]])
-			VALUES ({:jobId}, {:pageId}, {:parentId}, FALSE, FALSE, {:discovered}, {:rowPage})
-			ON CONFLICT ([[job_id]], [[page_id]]) DO NOTHING
-		`).Bind(dbx.Params{
-			"jobId": job.ID, "pageId": child.ID, "parentId": parent.PageID,
-			"discovered": parent.Discovered + 1, "rowPage": child.RowPage,
-		}).Execute(); err != nil {
-			return err
-		}
+	// Those the exporter opens (workspace_export_private_opens.go).
+	if err := recordWorkspaceExportChildren(app, job, authorization.Workspace.PrincipalID, parent, window); err != nil {
+		return err
 	}
 	expanded := len(children) <= workspaceExportScopeTurnItems
 	afterCreated, afterID := parent.ChildCreatedCursor, parent.ChildIDCursor

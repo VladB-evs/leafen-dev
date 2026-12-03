@@ -22,6 +22,7 @@ import { nameInitial } from "@/lib/nameInitial";
 import { openOwnSpaceHere, useOwnSpaceOffer } from "@/lib/ownSpaceHere";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { useServerKnownAway } from "@/lib/serverAwayMemory";
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * The workspace menu's account groups, as Notion's: one per signed-in
@@ -93,12 +94,14 @@ export function SidebarProfileGroups({
 
   const ownWorkspaces = useMemo(() => workspaces.filter((item) => !item.appInstallId), [workspaces]);
   const orderedWorkspaces = useWorkspaceOrderDrag(active.id, ownWorkspaces);
-  // A workspace named as one in another group shows its server after it (2026-10-20).
-  const names = [
-    ...workspaces.filter((item) => !item.appInstallId).map((item) => item.name),
-    ...others.flatMap((profile) => profile.workspaces.map((item) => item.name)),
-  ];
-  const repeated = new Set(names.filter((name, index) => names.indexOf(name) !== index));
+  // A workspace named as one on another server shows its server after it (2026-10-20). Two of one name on one
+  // server — in one group, or two accounts' there — have one server to show, which tells them nothing apart:
+  // they show none, as Notion's rows show only icon and name.
+  const serversNamed = new Map<string, Set<string>>();
+  for (const [profile, list] of [[active, ownWorkspaces] as const, ...others.map((other) => [other, other.workspaces] as const)]) {
+    for (const item of list) serversNamed.set(item.name, (serversNamed.get(item.name) ?? new Set<string>()).add(profileServer(profile, t("profiles.thisDevice"))));
+  }
+  const repeated = new Set([...serversNamed].filter(([, servers]) => servers.size > 1).map(([name]) => name));
   // An app the person uses in more than one organization stands once for
   // each, its organization after its name, as a workspace named as one on
   // another server shows its server (2026-11-15: three "팀 퀴즈" rows).
@@ -133,7 +136,7 @@ export function SidebarProfileGroups({
           {marked && !current ? <span className={styles.workspaceUnreadDot} data-workspace-unread={item.id} /> : null}
           <DragHandleIcon className={styles.profileWorkspaceHandle} aria-hidden="true" />
         </span>
-        <span>{item.name}</span>
+        <span {...ownWords()}>{item.name}</span>
         {repeated.has(item.name) && server ? <span className={styles.profileWorkspaceServer} data-workspace-server>{server}</span> : null}
         {item.guest ? <span className={styles.profileGuestBadge}>{t("profiles.guest")}</span> : null}
         {current ? <Check size="regular" className={styles.profileCurrentCheck} aria-hidden="true" /> : null}

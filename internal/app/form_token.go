@@ -5,6 +5,8 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"net/http"
+	"net/url"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -33,4 +35,16 @@ func validFormToken(token string) bool {
 func formTokenDigest(token string) string {
 	digest := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(digest[:])
+}
+
+// formLinkAddress is a form's whole address, as Copy form link copies it: the
+// server's own address, as a page's public_url and the links a person opens
+// name it (outwardServerOrigin), then /form/ and its token. An agent that
+// configured the form hands it on as it is, building none.
+func formLinkAddress(request *http.Request, token string) (string, error) {
+	origin, err := outwardServerOrigin(request)
+	if err != nil {
+		return "", err
+	}
+	return origin + "/form/" + url.PathEscape(token), nil
 }

@@ -54,6 +54,8 @@ func newCollaborationServer(persistence ygowebsocket.PersistenceAdapter) *ygoweb
 	// (ygoRoomAuthorization.ServeHTTP): the server's own page, or the
 	// packaged client's.
 	server.AllowedOrigins = []string{"*"}
+	// The screens' sign-in comes in a subprotocol, out of the address (socket_sign_in.go).
+	server.Subprotocols = socketSubprotocols
 	if nativePersistence, ok := persistence.(*pocketBaseYgoPersistence); ok {
 		nativePersistence.settlement.bindCollaborationServer(server)
 	}

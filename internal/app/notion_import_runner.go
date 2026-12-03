@@ -23,7 +23,8 @@ type stagedNotionSource struct {
 	DiscoveryStatus string `json:"discoveryStatus,omitempty"`
 	// DiscoveryPosition is the place its first child takes: 1 under a
 	// callout whose first line is staged at 0 (notionImportCalloutFirstLine).
-	DiscoveryPosition int `json:"discoveryPosition,omitzero"`
+	DiscoveryPosition int                      `json:"discoveryPosition,omitzero"`
+	History           *notionImportPageHistory `json:"history,omitempty"` // a block's (notion_import_block_stamps.go)
 }
 
 func (r *durableJobRunner) applyNotionImportChunk(ctx context.Context, job storedJob) error {
@@ -127,7 +128,7 @@ func (r *durableJobRunner) discoverNotionImportChunk(ctx context.Context, job st
 			{
 				SourceID: rootID, Kind: "database", ParentSourceID: pageSourceID,
 				ParentKind: "page", Position: 0, Title: notionObjectTitle(database),
-				Text: notionImportPresentationText(database, false),
+				Text: notionImportDatabaseSourceText(database, false),
 			},
 		}
 		properties, propertyCursor, propertiesComplete, propertyFingerprint, err := notionDatabasePropertyChunk(
@@ -262,7 +263,7 @@ func stageNotionPageChildren(
 			))
 			continue
 		}
-		sources = append(sources, staged...)
+		sources = append(sources, withNotionImportBlockHistory(child, staged)...)
 		databaseIDs = append(databaseIDs, childDatabases...)
 		fileIDs = append(fileIDs, childFiles...)
 		for _, reason := range notionImportBlockTextOmissions(child) {

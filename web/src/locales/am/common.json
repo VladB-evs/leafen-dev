@@ -73,6 +73,8 @@
       "inProgress": "በሂደት ላይ"
     },
     "workspaceName": "የ{{name}} ቦታ",
+    "organizationName": "የ{{name}} ድርጅት",
+    "organizationUnnamed": "የግል ድርጅት",
     "welcomePage": {
       "title": "መጀመሪያ እርምጃዎች",
       "intro": "እንኳን ወደ Leafen በደህና መጡ! ይህ ገጽ የእርስዎ ነው፤ እንዳለ ማስቀመጥ፣ መቀየር ወይም መሰረዝ ይችላሉ።",
@@ -410,6 +412,7 @@
     "tooShort_other": "ቢያንስ {{count}} ቁምፊዎች ያስገቡ።",
     "check": "ያስገቡትን ያረጋግጡ።"
   },
+  "serverAddressUnreadable": "ይህ አድራሻ አይደለም። የተሰጠዎትን አድራሻ ወይም የግብዣ አገናኝ በተሰጠዎት መልክ ያስገቡ።",
   "dontAskAgain": "እንደገና አይጠይቁ",
   "listNames": {
     "two": "{{first}} እና {{second}}",

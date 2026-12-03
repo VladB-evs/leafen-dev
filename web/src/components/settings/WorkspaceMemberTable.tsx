@@ -38,7 +38,10 @@ const FILTER_FROM = 6;
  * teamspace in a person's list opens that teamspace's members, as Notion's
  * (seen 2026-11-09).
  */
-export function WorkspaceMemberTable({ members, invitations, emptyText, session, workspace, canManage, restrictable, busyActions, onMakeOwner, onRestrict, onRemove, onCancelInvitation }: {
+export function WorkspaceMemberTable({
+  members, invitations, emptyText, session, workspace, canManage, restrictable, busyActions,
+  onOwner, onRestrict, onRemove, onCancelInvitation,
+}: {
   members: readonly WorkspaceMemberDirectoryItem[];
   invitations: readonly WorkspaceMemberInvitation[];
   /** What the row under the head says when no one is listed (a search that finds no one). */
@@ -49,7 +52,8 @@ export function WorkspaceMemberTable({ members, invitations, emptyText, session,
   /** The organization module offers the restricted member role. */
   restrictable: boolean;
   busyActions: ReadonlySet<string>;
-  onMakeOwner(userId: string): void;
+  /** Makes a member an owner of the workspace, or an owner a member. */
+  onOwner(userId: string, owner: boolean): void;
   onRestrict(userId: string, restricted: boolean): void;
   onRemove(userId: string): void;
   onCancelInvitation(invitationId: string): void;
@@ -92,24 +96,30 @@ export function WorkspaceMemberTable({ members, invitations, emptyText, session,
   };
 
   const busy = (userId: string) => ["owner", "remove", "role"].some((action) => busyActions.has(`${action}:${userId}`));
-  // Leafen's workspace has one owner, so making someone it hands the
-  // workspace over: asked first, unlike Notion's (which keeps its owners).
-  async function confirmOwner(userId: string, name: string) {
-    if (await confirmAction({ message: t("memberOwnerConfirm", { name }), detail: t("memberOwnerConfirmDetail"),
-      confirmLabel: t("makeOwner"), danger: true })) onMakeOwner(userId);
-  }
-  // The owner's own line offers what Notion's does, and says why it can't
-  // be done yet: stepping down is handing the workspace over.
+  // A workspace has as many owners as its owners make, as Notion's (seen 2026-10-08 and 2026-12-02): choosing
+  // "워크스페이스 소유자" on a member's line makes them one at once, with no question, and the one who chose it stays
+  // an owner; another owner's line lowers them the same way. The workspace keeps one owner at least: the last
+  // one's own line says so instead of stepping down or leaving.
+  const owners = members.filter((member) => member.role === "owner" && !member.app).length;
   async function ownerStays() {
     await confirmAction({ message: t("memberOwnerStays"), detail: t("memberOwnerStaysDetail"),
       confirmLabel: t("memberOwnerStaysOk"), cancelLabel: null });
   }
+  // An owner made a member, or restricted: a restricted one is first a member.
+  function changeRole(member: WorkspaceMemberDirectoryItem, next: WorkspaceMemberRole) {
+    if (next === "owner") { onOwner(member.userId, true); return; }
+    if (member.role === "owner") onOwner(member.userId, false);
+    onRestrict(member.userId, next === "restricted");
+  }
   // Removing someone asks first, as Notion's does (seen 2026-10-08); a phone's asks in a whole sheet (WorkspaceMemberRemoveSheet).
+  // An owner leaving from their own row is asked in the words a member leaving from 일반 › 위험 구역 is (WorkspaceMemberGeneral).
   const [removing, setRemoving] = useState<{ userId: string; name: string } | null>(null);
   async function confirmRemove(userId: string, name: string) {
     if (phone) { setRemoving({ userId, name }); return; }
-    if (await confirmAction({ message: t("memberRemoveConfirm", { name }), detail: t("memberRemoveConfirmDetail"),
-      confirmLabel: t("memberRemoveFromWorkspace"), danger: true })) onRemove(userId);
+    const own = userId === session.user.id;
+    if (await confirmAction({ message: own ? t("memberLeaveConfirm") : t("memberRemoveConfirm", { name }),
+      detail: t(own ? "memberLeaveDetail" : "memberRemoveConfirmDetail"),
+      confirmLabel: t(own ? "memberLeaveAction" : "memberRemoveFromWorkspace"), danger: true })) onRemove(userId);
   }
 
   const roleOf = (member: WorkspaceMemberDirectoryItem): WorkspaceMemberRole => member.role === "owner" ? "owner" : member.restricted ? "restricted" : "member";
@@ -119,15 +129,14 @@ export function WorkspaceMemberTable({ members, invitations, emptyText, session,
     const name = label(member), role = roleOf(member);
     const isOwner = member.role === "owner", isCurrent = member.userId === session.user.id;
     const menu = { value: role, label: t("memberRoleMenu", { name }), restrictable };
-    if (canManage && !isOwner && !isCurrent && !member.app) {
+    if (canManage && !isCurrent && !member.app) {
       return <WorkspaceMemberRoleMenu {...menu} disabled={busy(member.userId)} onRemove={() => void confirmRemove(member.userId, name)}
-        onChange={(next) => {
-          if (next === "owner") void confirmOwner(member.userId, name);
-          else onRestrict(member.userId, next === "restricted");
-        }} />;
+        onChange={(next) => changeRole(member, next)} />;
     }
     if (canManage && isOwner && isCurrent) {
-      return <WorkspaceMemberRoleMenu {...menu} own disabled={false} onRemove={() => void ownerStays()} onChange={() => void ownerStays()} />;
+      return <WorkspaceMemberRoleMenu {...menu} own disabled={busy(member.userId)}
+        onRemove={() => void (owners < 2 ? ownerStays() : confirmRemove(member.userId, name))}
+        onChange={(next) => { if (owners < 2) void ownerStays(); else changeRole(member, next); }} />;
     }
     return <span className={tableStyles.role}>{workspaceMemberRoleName(t, role)}</span>;
   }
@@ -137,7 +146,7 @@ export function WorkspaceMemberTable({ members, invitations, emptyText, session,
       <WorkspaceMemberPhoneList members={sorted} invitations={invitations} label={label} roleOf={roleOf} roleControl={roleControl}
         currentUserId={session.user.id} busyActions={busyActions}
         onCopyInvitation={(token) => void copyInvitationLink(token)} onCancelInvitation={onCancelInvitation} />
-      {removing ? <WorkspaceMemberRemoveSheet userId={removing.userId} name={removing.name}
+      {removing ? <WorkspaceMemberRemoveSheet userId={removing.userId} name={removing.name} own={removing.userId === session.user.id}
         avatar={members.find((member) => member.userId === removing.userId)?.avatar}
         onConfirm={() => onRemove(removing.userId)} onClose={() => setRemoving(null)} /> : null}
     </>;

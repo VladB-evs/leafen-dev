@@ -22,8 +22,11 @@
     "ungroup": "සමූහ වෙන් කරන්න",
     "closeGroup": "කණ්ඩායම වසන්න",
     "changeIcon": "අයිකනය වෙනස් කරන්න",
+    "changeColor": "වර්ණය වෙනස් කරන්න",
     "name": "කණ්ඩායමේ නම",
     "namePlaceholder": "මෙම කණ්ඩායම නම් කරන්න",
+    "tabs": "ටැබ්",
+    "tabsInGroup": "මෙම කණ්ඩායමේ ටැබ්",
     "colors": {
       "default": "පෙරනිමි",
       "gray": "අළු",

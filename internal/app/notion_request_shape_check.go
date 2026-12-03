@@ -49,7 +49,7 @@ type notionShape struct {
 	// key has no place there with the keys Notion doesn't take.
 	own bool
 	// said is what a checked string should be: a valid ISO 8601 date, or
-	// what accepts takes.
+	// what accepts takes, which a UUID's place takes beside a UUID.
 	said    string
 	accepts func(text string) bool
 	// truthy is a record that takes no value JavaScript reads as false:
@@ -296,7 +296,7 @@ func (shape *notionShape) check(value *notionValue, path []string) []notionFault
 	}
 	switch shape.kind {
 	case notionUUID:
-		if !notionBodyUUID.MatchString(value.text) && !leafenOwnObjectID(value.text) {
+		if !notionBodyUUID.MatchString(value.text) && !leafenOwnObjectID(value.text) && (shape.accepts == nil || !shape.accepts(value.text)) {
 			return []notionFault{{path: path, expect: shape.with("a valid uuid"), shown: notionShownValue(value)}}
 		}
 	case notionEmoji:

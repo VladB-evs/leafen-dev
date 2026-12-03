@@ -3,6 +3,8 @@
   "invalidTitle": "Einladungslink kann nicht geöffnet werden",
   "invalidBody": "Der Link wurde deaktiviert oder durch einen neuen ersetzt. Frage eine/-n Workspace-Besitzer/-in nach einem neuen Link.",
   "failed": "Einladung konnte nicht geprüft werden. Versuche es in Kürze erneut.",
+  "joinFailed": "Beitreten fehlgeschlagen. Versuche es in Kürze erneut.",
+  "requestFailed": "Deine Anfrage konnte nicht gesendet werden. Versuche es in Kürze erneut.",
   "title": "{{name}} beitreten",
   "teamspaceTitle": "Teamspace {{name}} beitreten",
   "teamspaceBody": "Tritt bei, um die Seiten des Teamspaces in deiner Seitenleiste zu sehen",

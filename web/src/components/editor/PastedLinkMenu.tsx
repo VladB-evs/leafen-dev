@@ -22,9 +22,10 @@ import { keyCameLast } from "@/lib/lastPress";
 import { NativeMenuItem, useNativeMenu } from "@/lib/nativeMenu";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { useOptionalProductToast } from "@/lib/productToast";
-import { pasteSyncedCopy } from "./pastedSyncedCopy";
+import { pasteSyncedCopy, syncsHere } from "./pastedSyncedCopy";
 import { placeAround, popoverPlacementStyle, popoverRectAt, usePopoverPlacement } from "@/lib/popoverPlacement";
 import type { SlashMenuAnchor } from "./SlashMenu";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /** Where an address was pasted, which its menu's choice acts on (NativeTiptapMenus). */
 export type PastedLinkPlace = {
@@ -43,7 +44,7 @@ export type PastedLinkPlace = {
  * "붙여넣기 형식" (seen 2026-10-29; every such place 2026-11-11 — none in a
  * caption or code): a link to one of the server's pages, a database item's
  * among them, is mentioned or kept as its URL, and one to a block on such a
- * page can also be its synced copy; a web link is mentioned, kept,
+ * page of this workspace can also be its synced copy; a web link is mentioned, kept,
  * bookmarked or embedded, and a link to an image is embedded as one in place
  * of the embed; a mail address is too, and a phone number is mentioned or
  * kept, as Notion's (seen 2026-11-11). An
@@ -140,16 +141,18 @@ export function PastedLinkMenu({ adapter, block, url: pasted, place, onClose, an
 
   // A link to a block of a page here can bring a synced copy of the block,
   // the block there becoming its original, as Notion's "동기화된 블록" (seen
-  // 2026-11-11, on another page or the same one).
+  // 2026-11-11, on another page or the same one) — a page of this workspace
+  // alone (syncsHere), the page list naming the page's workspace.
   async function syncLinkedBlock() {
     onClose(false);
     if (!ownPageId || !linkedBlockId || !current()) return;
     const spot = inPlace() ? [block.id] : { after, first: () => current() && place.write([]) };
     const parentId = adapter.graph.blocks.find(candidate => candidate.id === after)?.parentId ?? null;
     const there = new Set(editorBlockChildren(adapter.graph, parentId).map(candidate => candidate.id));
+    let held = "";
     const made = await pasteSyncedCopy(adapter, { pageId: ownPageId, blockIds: [linkedBlockId] }, spot, current, run)
-      .catch(() => "failed" as const);
-    if (made === "failed") toast?.notify(blockItemText("pastedBlocks.syncFailed"), "error");
+      .catch((error: unknown) => { held = heldRefusalReason(error); return "failed" as const; });
+    if (made === "failed") toast?.notify(held || blockItemText("pastedBlocks.syncFailed"), "error");
     if (made === "unreachable") toast?.notify(blockItemText("pastedBlocks.syncUnreachable"), "error");
     // The copy is chosen, as a block made from the menu is (seen 2026-11-11).
     const copy = made === "made" ? editorBlockChildren(adapter.graph, parentId)
@@ -176,7 +179,7 @@ export function PastedLinkMenu({ adapter, block, url: pasted, place, onClose, an
   function option(id: string, label: string, choose: () => void) { actions.push({ id, label, choose }); }
   if (ownPageId) option("page-mention", blockItemText("mention.label"), () => void mentionPage());
   else if (mail || phone || isExternalPastedWebUrl(url)) option("external-mention", blockItemText("mention.label"), () => void mentionWebPage());
-  if (makesBlocks && ownPageId && linkedBlockId) option("synced-block", blockItemText("synced.block"), () => void syncLinkedBlock());
+  if (makesBlocks && ownPageId && linkedBlockId && syncsHere(adapter, page?.workspaceId)) option("synced-block", blockItemText("synced.block"), () => void syncLinkedBlock());
   // The rest as Notion's (seen 2026-11-05): a link to a picture, video, sound or PDF, or a
   // streaming site's, embeds as that block; any other, a zip's too, only as a frame, a named
   // service's under its name. YouTube's, Figma's and Miro's keep URL for last. Escape and "URL" leave the link as it was pasted;

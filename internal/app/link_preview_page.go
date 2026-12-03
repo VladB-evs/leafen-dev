@@ -34,6 +34,7 @@ var (
 func registerLinkPreviewRoutes(event *core.ServeEvent) {
 	event.Router.GET(linkPreviewCardPath, serveLinkPreviewCard)
 	event.Router.GET(linkPreviewPageCoverPath, serveLinkPreviewPageCover)
+	registerHomeScreenNameRoutes(event)
 }
 
 // appDocumentPath says whether a request for path is for the app's own
@@ -51,6 +52,12 @@ func appDocumentPath(path string) bool {
 // serveAppDocument serves the app's document headed with its link preview:
 // the published page its address names, or the server.
 func serveAppDocument(event *core.RequestEvent) error {
+	return serveAppDocumentAs(event, http.StatusOK)
+}
+
+// serveAppDocumentAs serves the app's document with status: 404 for an
+// address no file is at, which the app then says it hasn't (web_build_files.go).
+func serveAppDocumentAs(event *core.RequestEvent, status int) error {
 	// A page named after its title goes to its own address first (page_address_title_form.go).
 	if redirected, err := redirectPageAddressTitleForm(event); redirected || err != nil {
 		return err
@@ -60,15 +67,18 @@ func serveAppDocument(event *core.RequestEvent) error {
 		return err
 	}
 	document := string(index)
+	naming := loadLinkPreviewNaming(event.App, event.Request)
 	if origin, err := publicServerOrigin(event.Request); err == nil {
 		if head, ok := publishedPageDocument(event, document, origin); ok {
 			document = head
 		} else {
-			document = appDocumentWithServerCard(document, origin, loadLinkPreviewNaming(event.App, event.Request))
+			document = appDocumentWithServerCard(document, origin, naming)
 		}
 	}
+	// A home screen icon made from any of its pages goes by the server's name (home_screen_name.go).
+	document = appDocumentWithHomeScreenName(document, naming)
 	event.Response.Header().Set("Cache-Control", "no-cache")
-	return event.HTML(http.StatusOK, document)
+	return event.HTML(status, document)
 }
 
 // linkPreviewPageID is the page an address names, in the form its record

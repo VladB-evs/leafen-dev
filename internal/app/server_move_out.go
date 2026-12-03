@@ -278,7 +278,7 @@ func (out *serverMoveOut) run(code serverMoveCode, from string) {
 	// The mark is the new server's now: kept here too, this server could
 	// later take the replica it no longer holds for its own.
 	if finish.Holder != "" {
-		_ = os.Remove(filepath.Join(app.DataDir(), replicaHolderName))
+		_ = forgetReplicaHolder(app.DataDir())
 	}
 	out.set(func(status *administratorServerMoveOut) { status.State = serverMoveOutMoved })
 	app.Logger().Warn("server move: this server's data moved; it takes no more changes", "movedTo", code.To)

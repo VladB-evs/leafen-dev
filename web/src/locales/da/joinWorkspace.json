@@ -3,6 +3,8 @@
   "invalidTitle": "Invitationslinket kan ikke åbnes",
   "invalidBody": "Linket blev slået fra eller erstattet af et nyt. Bed en arbejdsområdeejer om et nyt link.",
   "failed": "Kunne ikke kontrollere invitationen. Prøv igen om et øjeblik.",
+  "joinFailed": "Kunne ikke tilmelde dig. Prøv igen om et øjeblik.",
+  "requestFailed": "Kunne ikke sende anmodningen. Prøv igen om et øjeblik.",
   "title": "Tilmeld dig {{name}}",
   "teamspaceTitle": "Tilmeld dig teamområdet {{name}}",
   "teamspaceBody": "Tilmeld dig for at se dens sider i din sidemenu",

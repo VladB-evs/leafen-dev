@@ -35,7 +35,7 @@ func mcpHistoryTextWithSuggestions(content json.RawMessage, words string) (json.
 	}
 	marked := false
 	for _, span := range spans {
-		marked = marked || span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != ""
+		marked = marked || span.Suggestion != "" || span.SuggestionID != "" || span.SuggestionBefore != "" || span.SuggestionAlso != ""
 	}
 	if !marked {
 		return content, words

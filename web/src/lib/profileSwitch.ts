@@ -1,5 +1,6 @@
 import type { Session } from "@/types";
-import { forgetSessionOf, otherSessionsIn, sessionFromStored, storedSessionOf } from "./authSessionStore";
+import { carryLanguageToAddedAccount } from "@/i18n";
+import { forgetSessionOf, loadSession, otherSessionsIn, sessionFromStored, storedSessionOf } from "./authSessionStore";
 import { changeKeptSignIn } from "./keptSignIns";
 import { isPackagedClient, startPageOverAt } from "./packagedClient";
 import {
@@ -27,10 +28,16 @@ import { handOffUrl } from "./switcherLists";
  * `addAccount` opens it at signing in another account there, as its own
  * "계정 추가하기" does (serverAccounts.ts): the tab keeps that across its start
  * over, and another server's page takes it with the hand-over.
+ * The screens it meets before an account there has a language — its sign-in,
+ * an invitation, a setup — read in the language of the account signed in
+ * here, not the device's, however it is opened (2026-12-02: another server's
+ * sign-in read in the app's Arabic as the account was added, and in the Mac's
+ * Korean when opened again from the settings' server accounts).
  */
 export function openProfile(profileId: string, workspaceId = "", at = "", create = false, addAccount = false): void {
   if (typeof window === "undefined") return;
   rememberLastPath(serverIdentity(), window.location.pathname);
+  carryLanguageToAddedAccount(loadSession()?.user.id ?? "");
   const target = listProfiles().find((profile) => profile.id === profileId);
   const path = at || (workspaceId ? "/" : target?.lastPath || "/");
   if (isPackagedClient()) {

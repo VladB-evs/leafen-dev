@@ -25,12 +25,14 @@ const (
 	// and verification, so that an archive brings the wiki back; any data
 	// source carries its sub-item, dependency and task settings, its
 	// dependency binding and what it was made as
-	// (data_source_starter_identity.go), so that an archive brings them back
-	// with it. A view names the database that owns it, as a linked database
-	// owns its views, in a page's export as in a workspace's.
+	// (data_source_starter_identity.go), and when it was made and last
+	// changed (workspace_import_archive_database_times.go), so that an archive
+	// brings them back with it. A view names the database that owns it, as a
+	// linked database owns its views, in a page's export as in a workspace's.
 	workspaceExportDataSourceItemSQL = `json_patch(json_patch(json_patch(json_patch(json_patch(json_patch(json_patch(json_object('id',` +
 		` [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'title', [[items]].[[title]], 'icon',` +
-		` [[items]].[[icon]], 'iconType', [[items]].[[icon_type]]), CASE` +
+		` [[items]].[[icon]], 'iconType', [[items]].[[icon_type]], 'createdAt', [[items]].[[created]],` +
+		` 'updatedAt', [[items]].[[updated]]), CASE` +
 		` WHEN [[items]].[[title_spans]] != '' AND json_valid([[items]].[[title_spans]])` +
 		` THEN json_object('titleSpans', json([[items]].[[title_spans]])) ELSE '{}' END), CASE` +
 		` WHEN [[items]].[[description]] != '' OR [[items]].[[description_hidden]] = 1` +
@@ -73,17 +75,26 @@ const (
 // workspaceExportRowItemSQL is a database page as an export carries it, from
 // a workspace or a page alike: its row, its page's icon and style — cover,
 // font, small text, full width, table of contents and inline comment
-// display — its archive and trash marks, and its reactions
-// (page_reaction_archive.go), so that an archive brings it back as it was.
+// display — its archive and trash marks, its reactions
+// (page_reaction_archive.go), and who made and last changed it and when
+// (workspace_import_archive_row_stamps.go) — among the people its workspace
+// keeps by name too (workspace_move_kept_people.go) — so that an archive
+// brings it back as it was.
 var workspaceExportRowItemSQL = withWorkspaceExportPageReactions(`json_patch(json_object(
 		'id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'dataSourceId', [[items]].[[data_source_id]],
 		'subitemParentId', NULLIF([[items]].[[subitem_parent_id]], ''), 'position', [[items]].[[position]],
 		'trashedAt', (SELECT strftime('%Y-%m-%dT%H:%M:%fZ', [[trashed_at]] / 1000.0, 'unixepoch')
 			FROM {{leafen_database_row_trash}} WHERE [[row_id]]=[[items]].[[id]]),
-		'trashRootId', (SELECT [[root_row_id]] FROM {{leafen_database_row_trash}} WHERE [[row_id]]=[[items]].[[id]])),
-	COALESCE((SELECT json_object('icon', [[row_page]].[[icon]], 'iconType', [[row_page]].[[icon_type]],
+		'trashRootId', (SELECT [[root_row_id]] FROM {{leafen_database_row_trash}} WHERE [[row_id]]=[[items]].[[id]]),
+		'createdAt', COALESCE((SELECT [[row_body]].[[created]] FROM {{leafen_database_row_pages}} AS [[row_body]]
+			WHERE [[row_body]].[[row_id]]=[[items]].[[id]]), [[items]].[[created]]),
+		'updatedAt', COALESCE((SELECT [[row_body]].[[updated]] FROM {{leafen_database_row_pages}} AS [[row_body]]
+			WHERE [[row_body]].[[row_id]]=[[items]].[[id]]), [[items]].[[updated]])),
+	COALESCE((SELECT json_patch(json_object('icon', [[row_page]].[[icon]], 'iconType', [[row_page]].[[icon_type]],
 			`+workspaceExportPageLookSQL("[[row_page]]")+`,
-			'archivedAt', NULLIF([[row_page]].[[archived_at]], ''))
+			'archivedAt', NULLIF([[row_page]].[[archived_at]], ''),
+			'createdBy', [[row_page]].[[created_by]], 'lastEditedBy', [[row_page]].[[last_edited_by]]),
+			`+workspaceExportKeptAuthorsPatch("[[row_page]].[[id]]")+`)
 		FROM {{leafen_pages}} AS [[row_page]] WHERE [[row_page]].[[id]]=[[items]].[[id]]),
 		json_object('icon', '', 'iconType', 'none')))`, commentTargetDatabaseRow, "[[items]].[[id]]")
 

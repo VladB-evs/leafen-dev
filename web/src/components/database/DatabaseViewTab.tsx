@@ -11,6 +11,10 @@ import { useCreatingView, viewTabName } from "./creatingView";
 import styles from "./databaseSheet";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { viewTabArrowKey } from "./viewTabChoice";
+import { keysFocusHolder } from "@/lib/lastPress";
+
+// The tabs' row draws its "+" while the keys' focus is in it (data-keys-within), so Tab goes on to it.
+keysFocusHolder(styles.viewTabs);
 
 // The Sprint board's current sprint view names its sprint on its tab
 // (databaseSprintContext).

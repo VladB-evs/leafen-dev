@@ -122,7 +122,7 @@ func countPageWorkspaceMovePlan(app core.App, move storedPageWorkspaceMove, audi
 	plan := pageWorkspaceMovePlan{}
 	params := dbx.Params{
 		"jobId": move.JobID, "workspaceId": move.SourceWorkspaceID, "targetId": move.TargetWorkspaceID,
-		"actorId": move.ActorID,
+		"actorId": move.ActorID, "ownerId": move.SourceOwnerID,
 	}
 	pages, sources, files := pageWorkspaceMoveInBundle(pageWorkspaceMoveItemPage),
 		pageWorkspaceMoveInBundle(pageWorkspaceMoveItemSource), pageWorkspaceMoveInBundle(pageWorkspaceMoveItemFile)
@@ -159,6 +159,10 @@ func countPageWorkspaceMovePlan(app core.App, move storedPageWorkspaceMove, audi
 			WHERE [[workspace_id]] = {:workspaceId} AND [[page_id]] NOT IN ` + pages + ` AND [[data_source_id]] IN ` + sources},
 		{&plan.Across.SharedFiles, `SELECT COUNT(DISTINCT [[file_id]]) FROM {{leafen_file_references}}
 			WHERE [[workspace_id]] = {:workspaceId} AND [[page_id]] IN ` + pages + ` AND [[file_id]] NOT IN ` + files},
+		// Synced copies whose original ends up on the other side
+		// (page_workspace_move_synced_copies.go).
+		{&plan.Across.SyncedCopiesOut, pageWorkspaceMoveSyncedCopiesOutSQL(pages)},
+		{&plan.Across.SyncedCopiesIn, pageWorkspaceMoveSyncedCopiesInSQL(pages)},
 	}
 	var err error
 	for _, count := range counts {

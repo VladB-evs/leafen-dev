@@ -390,10 +390,19 @@
       "uploading": "Laai tans op",
       "accepting": "Indiening"
     },
-    "needsEmptyTitle": "’n Leafen-lêer kom in ’n leë werkruimte",
-    "needsEmptyBody": "Hierdie werkruimte het reeds bladsye. Skep ’n nuwe werkruimte en die lêer kom direk daarin.",
-    "needsEmptyBodyChoose": "Hierdie werkruimte het reeds bladsye. Skep 'n nuwe werkruimte en kies die lêer daar.",
-    "newWorkspace": "Skep nuwe werkruimte"
+    "intoWorkspaceTitle": "Bring dit onder ’n bladsy hier in",
+    "intoWorkspaceBody": "Hierdie werkruimte het reeds bladsye, so {{name}} kom as ’n skuif in: kies die bladsy waaronder dit gaan en kyk wat skuif, en dit kom saam met sy verwantskappe en lêers. Om dit heeltemal as ’n eie werkruimte te herstel, skep ’n nuwe werkruimte.",
+    "intoWorkspaceBodyChoose": "Hierdie werkruimte het reeds bladsye, so ’n Leafen-lêer kom as ’n skuif in, onder ’n bladsy wat jy kies, met sy verwantskappe en lêers. Om een heeltemal as ’n eie werkruimte te herstel, skep ’n nuwe werkruimte.",
+    "intoWorkspace": "Bring dit in",
+    "moveTitle": "Bring ’n Leafen-lêer in",
+    "moveRefused": "Kon nie die Leafen-lêer lees nie. Voer dit weer vanuit Leafen uit en probeer nog ’n keer.",
+    "moveRefusedWhy": "Kon nie die Leafen-lêer lees nie — {{detail}}. Voer dit weer vanuit Leafen uit en probeer nog ’n keer.",
+    "moveEarlierFailed": "Kon nie laai wat vantevore uit Leafen-lêers ingevoer is nie",
+    "newWorkspace": "Skep nuwe werkruimte",
+    "sourceName": "Leafen-lêer",
+    "moveScanFailed": "Die lees van die Leafen-lêer het gestop. Voer dit weer vanuit Leafen uit en probeer nog ’n keer.",
+    "moveFileFailed": "’n Lêer in die Leafen-lêer kon nie gekopieer word nie. Probeer weer; as dit aanhou misluk, voer dit weer vanuit Leafen uit en bring dit in.",
+    "moveAgain": "Om weer in te voer, voer dieselfde bladsye weer vanuit Leafen uit en kies daardie lêer op die Leafen-kaart in Invoer."
   },
   "csvWindow": {
     "location": "Invoerligging",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "“{{column}}” het datums wat dag eerste geskryf is en ander wat maand eerste geskryf is. Elkeen word gelees op die een manier wat pas, en dié wat by albei pas, word {{order}} gelees.",
     "dayFirst": "dag eerste",
     "monthFirst": "maand eerste",
-    "dayOrderHint": "’n Datumformaat van Dag/Maand/Jaar of Maand/Dag/Jaar lees hulle in daardie volgorde."
+    "dayOrderHint": "’n Datumformaat van Dag/Maand/Jaar of Maand/Dag/Jaar lees hulle in daardie volgorde.",
+    "numbersUnread_one": "{{count}} sel in “{{column}}” word nie as ’n getal gelees nie, so dit sal leeg gelaat word.",
+    "numbersUnread_other": "{{count}} selle in “{{column}}” word nie as getalle gelees nie, so hulle sal leeg gelaat word."
   },
   "tabs": {
     "browse": "Ontdek",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Kon nie die bondel invoer nie — {{detail}}. Maak dit in die app reg en skep dit weer.",
     "chooseRoot": "Kies die boonste bladsy om te skuif",
     "again": "Voer weer in uit die nuwe bondel",
-    "againLead": "Voer die vorige plan weer uit: wat nuut is, kom in; wat in die tool verander het, word bygewerk; en wat jy in Leafen verander het, bly soos dit is.",
+    "againLead": "Voer die laaste plan weer uit: wat nuut is, kom in; wat in {{name}} verander het, word bygewerk; en wat jy in hierdie werkruimte verander het, bly.",
     "earlier": "Jy het al vantevore vanaf hierdie tool na hierdie werkruimte geskuif. As jy dieselfde inhoud weer skuif, gaan daardie invoer voort; enigiets anders word apart geskuif.",
     "earlierFailed": "Kon nie die inhoud laai wat vroeër vanaf hierdie instrument oorgedra is nie",
     "staging": {

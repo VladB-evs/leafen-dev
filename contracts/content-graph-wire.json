@@ -1301,6 +1301,13 @@
           "goType": "string",
           "tsType": "string",
           "optional": true
+        },
+        {
+          "goName": "SuggestionAlso",
+          "jsonName": "suggestionAlso",
+          "goType": "string",
+          "tsType": "string",
+          "optional": true
         }
       ]
     },

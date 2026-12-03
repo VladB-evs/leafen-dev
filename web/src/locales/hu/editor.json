@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Oldaltörzs betöltése",
     "pageBodyUnavailable": "Nem sikerült megnyitni ezt az oldalt. A kapcsolat helyreállása után megnyílik.",
+    "pageBodyAddressGone": "Nem sikerült megnyitni ezt az oldalt: ez a cím már nem a Leafenhez vezet. Adja meg az új címet a felső sávban, és nyissa meg onnan.",
     "pageBody": "Oldaltörzs"
   },
   "colors": {

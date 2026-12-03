@@ -183,7 +183,6 @@
     "resourceWorkspace": "Workspace",
     "resourceOrganization": "Organisatie",
     "chooseOwner": "Selecteer een nieuwe eigenaar",
-    "ownsOrganization": "is al eigenaar van een organisatie",
     "moreResources": "Meer bronnen in eigendom tonen",
     "transferAndDelete": "Overdragen en account verwijderen",
     "retryCleanup": "Opnieuw opschonen",
@@ -201,7 +200,8 @@
     "firstLinkExpired": "De link voor {{email}} is na 7 dagen verlopen. Stel het wachtwoord opnieuw in om een nieuwe link te maken.",
     "confirmResetLinkDetail": "Ze worden uitgelogd uit elke browser en app, hun AI-verbindingen worden beëindigd en hun wachtwoord werkt niet meer. Je krijgt een link waarmee ze een nieuw wachtwoord kunnen kiezen.",
     "passwordResetLink": "Alle aanmeldingen en AI-verbindingen van {{name}} zijn beëindigd en er is een link gemaakt om een nieuw wachtwoord te kiezen.",
-    "twoStepTurnedOff": "Tweestapsverificatie voor {{name}} uitgeschakeld. Als deze server e-mail verstuurt, ontvangen ze daar bericht van."
+    "twoStepTurnedOff": "Tweestapsverificatie voor {{name}} uitgeschakeld. Als deze server e-mail verstuurt, ontvangen ze daar bericht van.",
+    "deviceCodeRestricted": "Hun organisatie vraagt haar mensen om in te loggen met een wachtwoord en tweestapsverificatie, niet met een apparaatcode. Ze loggen in met hun e-mailadres, wachtwoord en tweestapscode; zonder wachtwoord reset je het om hen een link te geven om er een te kiezen."
   },
   "backup": {
     "title": "Back-upbestand",
@@ -291,6 +291,7 @@
     "meta": "De versie van deze server en het controleren op nieuwe versies.",
     "currentTitle": "Huidige versie",
     "securityBand": "Beveiligingsupdate {{version}} is beschikbaar. Werk deze server bij.",
+    "securityBandApp": "Er is een beveiligingsupdate {{version}} beschikbaar. Werk de Leafen-app bij op de computer die deze server draait.",
     "securityBandOpen": "De update bekijken",
     "checkOutwardOff": "Uit zolang de externe verbindingen van deze server uit staan (Toegang van buitenaf), zodat alleen de informatie uit de release wordt gebruikt."
   },
@@ -340,7 +341,7 @@
     "save": "Opslaan",
     "saving": "Opslaan...",
     "saved": "Back-upschema opgeslagen",
-    "runNow": "Nu back-uppen",
+    "runNow": "Nu back-uppen naar de back-uplocatie",
     "running": "Back-uppen…",
     "requested": "Back-up gestart",
     "done": "De back-up is klaar",
@@ -520,7 +521,7 @@
   },
   "readLog": {
     "title": "Leeslogboek",
-    "meta": "De server registreert elke pagina, elk item en elk bestand dat hij verstrekt — wie wat las, wanneer en hoe — voor wie volledige toegang heeft en voor de compliancebeheerders van de organisatie. Uitgeschakeld wordt niets meer geregistreerd; wat al is geregistreerd, blijft bewaard.",
+    "meta": "De server registreert elke pagina, elk item en elk bestand dat hij uitgeeft — wie wat, wanneer en hoe heeft gelezen — voor degenen met volledige toegang en de compliance-beheerders van de organisatie, die het openen via het menu ⋯ → Meer → Leeslogboek van een pagina. Als dit is uitgeschakeld, wordt er niets meer geregistreerd; wat al is geregistreerd blijft bewaard.",
     "keep": "Lezen registreren"
   },
   "restore": {
@@ -661,6 +662,7 @@
       "permissionsTitle": "Wat deze app mag doen",
       "noPermissions": "Het heeft geen toegang tot gegevens van personen of externe adressen.",
       "unreviewedWarning": "Ik vertrouw de maker van deze app (geen enkele appcatalogus heeft deze beoordeeld).",
+      "acknowledgeFirst": "Om het te installeren, vink je hieronder “Ik vertrouw de maker van deze app” aan.",
       "install": "Installeren",
       "update": "Bijwerken",
       "permissionsAdded": "Wat het nu ook mag doen",
@@ -1266,6 +1268,7 @@
     "setByStart": "De startinstellingen van deze server bepalen het adres (LEAFEN_PUBLIC_URL). Wil je een ander adres, verwijder het dan uit de startinstellingen en start de server opnieuw.",
     "off": "Uit",
     "offDescription": "Alleen bereikbaar vanaf deze computer of dit netwerk.",
+    "offThisComputer": "Alleen bereikbaar op deze computer.",
     "offReached": "Leafen opent zelf geen toegang van buiten, maar deze server is van buiten geopend op {{origin}}: een proxy of portforwarding op de router ervoor maakt hem bereikbaar.",
     "offRailway": "Railway-adres",
     "offRailwayDescription": "Railway houdt deze server van buitenaf open. Leafen opent zelf geen weg, dus er valt niets meer in te stellen.",
@@ -1273,7 +1276,7 @@
     "quick": "Probeer het even, zonder account",
     "quickDescription": "Een snelle Cloudflare-tunnel die binnen enkele seconden opent, zonder account. Het adres verandert elke keer dat hij start.",
     "quickLimits": "Hij verwerkt tot 200 verzoeken tegelijk, zonder garantie.",
-    "token": "Blijven gebruiken — je eigen Cloudflare-tunnel",
+    "token": "Je eigen Cloudflare-tunnel",
     "tokenDescription": "Voer het token in van een tunnel die je in Cloudflare hebt gemaakt, en het adres dat de route ervan bedient. Hij maakt automatisch opnieuw verbinding wanneer de server start.",
     "tokenField": "Tunneltoken",
     "tokenPlaceholder": "Token van Cloudflare",
@@ -1483,15 +1486,16 @@
     "takeOverConfirm": "Overnemen",
     "takeOverQuestion": "Nu overnemen als primaire server?",
     "cancel": "Annuleren",
-    "takeOverWarning": "Deze server neemt het over van de replica en start opnieuw op als primaire server. Als de oude primaire server nog draait, accepteert die geen wijzigingen meer.",
+    "takeOverWarning": "Deze server neemt het over van de replica en start opnieuw als de primaire, waarbij de eigen gegevens, accounts en beheerders worden vervangen door die van de primaire. Als de oude primaire nog draait, accepteert deze geen wijzigingen meer.",
     "leave": "Stoppen als standby",
     "help": "Om beide servers met slechts een korte onderbreking bij te werken: werk eerst deze stand-by bij, neem over en werk daarna de oude primaire bij en voeg die toe als de nieuwe stand-by.",
     "joinTitle": "Stand-byserver worden",
     "joinLabel": "Verbindingscode van de primaire",
     "join": "Stand-by worden",
-    "joinHelp": "De eigen gegevens van deze server worden vervangen door die van de primaire wanneer die overneemt.",
+    "joinHelp": "Zodra deze server zich aansluit, neemt hij geen eigen wijzigingen meer aan. Bij de overname worden de gegevens, accounts en beheerders van deze server vervangen door die van de primaire: log daar in met een account van de primaire.",
     "tookOver": "Overgenomen van {{address}} om {{time}}",
     "tookOverPrimary": "Overgenomen van de primaire om {{time}}",
+    "outsideReconnecting": "Het openbare adres wordt opnieuw aan deze server gekoppeld… dat duurt meestal ongeveer twee minuten. Open deze server tot die tijd op zijn adres in het netwerk.",
     "codeInvalid": "Deze verbindingscode kan niet worden gebruikt. Maak een nieuwe op de primaire server en plak die.",
     "notFresh": "Deze server repliceert zijn eigen gegevens; schakel dat eerst uit.",
     "versionOlder": "Deze server is ouder dan de primaire; werk die eerst bij.",
@@ -1523,6 +1527,9 @@
     "tailscaleFact": "Verbindingen lopen via Tailscale, maar worden op deze server ontsleuteld.",
     "domain": "Mijn eigen domein gebruiken",
     "domainBody": "Een adres dat je al hebt, je eigen Cloudflare-tunnel of portforwarding.",
+    "domainDescription": "Een https-adres van je eigen domein dat je reverse proxy, portforwarding of Cloudflare-tunnel naar deze server leidt. Leafen gebruikt het overal.",
+    "tunnelToken": "Komt het via je eigen Cloudflare-tunnel?",
+    "tunnelTokenBody": "Plak het token dat Cloudflare voor die tunnel gaf: Leafen draait de tunnel op deze computer en koppelt hem opnieuw zodra de server start.",
     "domainRecommended": "Aanbevolen voor bedrijfs- en thuisservers",
     "directHint": "Voor een server van een bedrijf, of een server waar je al van buiten bij kunt (port forwarding of je eigen domein), is <way>Mijn eigen domein gebruiken</way> aanbevolen.",
     "quick": "Probeer het even zonder account",
@@ -1570,7 +1577,8 @@
       "unreachable": "Gecontroleerd: er antwoordt nog niets op HTTPS op dit adres. Controleer de proxy, port forwarding of firewall.",
       "name": "Gecontroleerd: het certificaat dat op dit adres antwoordt, is voor een andere naam.",
       "expired": "Gecontroleerd: het certificaat dat op dit adres antwoordt, is verlopen.",
-      "untrusted": "Gecontroleerd: deze computer vertrouwt de uitgever van het certificaat niet, en apparaten die die uitgever niet vertrouwen, weigeren het ook."
+      "untrusted": "Gecontroleerd: deze computer vertrouwt de uitgever van het certificaat niet, en apparaten die die uitgever niet vertrouwen, weigeren het ook.",
+      "elsewhere": "Gecontroleerd: op dit adres antwoordt iets anders dan deze Leafen. Controleer of je proxy, portforwarding of Cloudflare-tunnel hierheen leidt; Leafen controleert het zelf opnieuw."
     },
     "prompt": {
       "yes": "Ja",
@@ -1636,6 +1644,7 @@
     "skipCost": "Als je dit overslaat, kunnen telefoons en AI-apps op internet er niet bij. Je kunt het later aanzetten in Instellingen.",
     "skipCostNetwork": "Als je dit overslaat, kunnen alleen apparaten op hetzelfde netwerk binnenkomen — geen telefoons elders of AI-apps op internet. Je kunt het later inschakelen in Instellingen.",
     "domainChecking": "{{address}} controleren…",
+    "tunnelStarting": "Je Cloudflare-tunnel voor {{address}} koppelen…",
     "tailscaleChoice": "Een adres maken met Tailscale",
     "otherWays": "Andere manieren",
     "details": "Details"

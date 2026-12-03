@@ -5,7 +5,6 @@ import (
 	"sort"
 	"time"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -122,6 +121,9 @@ type workspaceExportDocRow struct {
 	Archived bool
 	// Children are the row page's sub-pages.
 	Children []*workspaceExportDocPage
+	// ParentRowID is the database page it sits under as a sub-item: for a
+	// page of a wiki, the page above it in the wiki.
+	ParentRowID string
 	// Created and Updated are the row page's times in milliseconds.
 	Created      int64
 	Updated      int64
@@ -161,8 +163,9 @@ type workspaceExportDocument struct {
 	Files       map[string]workspaceExportFileSnapshot
 	People      map[string]string
 	// WorkspaceID is the workspace exported, whose connections' bots its
-	// person values may name.
+	// person values may name, and workdays its calendar (business_calendar.go).
 	WorkspaceID string
+	workdays    *workspaceWorkdays
 	// SyncedSources are pages holding an original synced block that another
 	// page copies; their text is decoded before any page is rendered.
 	SyncedSources map[string]bool
@@ -184,8 +187,7 @@ type workspaceExportDocument struct {
 	Principal  string
 	ViewTables map[string]workspaceExportViewTable
 	QueryRows  map[string]storedDatabaseQueryRow
-	// Computed holds each row's formula and rollup values by property, for
-	// the databases in ComputedSources.
+	// Computed holds each row's formula and rollup values by property, for ComputedSources' databases.
 	Computed        map[string]map[string]databaseComputedValue
 	ComputedSources map[string]bool
 	// Access applies the databases' property access rules for Principal.
@@ -235,7 +237,7 @@ func collectWorkspaceExportDocument(
 		People: map[string]string{}, SyncedSources: map[string]bool{},
 		Principal: job.Owner, ViewTables: map[string]workspaceExportViewTable{}, WorkspaceID: job.WorkspaceID,
 		Language: language, TimeZone: zone, Location: location,
-		Origin: workspaceExportServerOrigin(app),
+		Origin: workspaceExportServerOrigin(app), workdays: newWorkspaceWorkdays(app, job.WorkspaceID),
 		closes: readerCloser(app, job.Owner),
 		names:  newWorkspaceExportMentionNames(app, job, language),
 	}
@@ -376,7 +378,7 @@ func (document *workspaceExportDocument) add(item workspaceExportInventoryItem) 
 			break
 		}
 		row := &workspaceExportDocRow{
-			ID: mapString(value, "id"), DataSourceID: mapString(value, "dataSourceId"),
+			ID: mapString(value, "id"), DataSourceID: mapString(value, "dataSourceId"), ParentRowID: mapString(value, "subitemParentId"),
 			Position: mapString(value, "position"), Icon: mapString(value, "icon"), IconType: mapString(value, "iconType"),
 			Cover: workspaceExportCoverOf(value), Values: map[string]any{}, Archived: mapString(value, "archivedAt") != "",
 		}
@@ -593,82 +595,4 @@ func (document *workspaceExportDocument) childBlocks(pageID, parentID string) []
 		}
 	}
 	return children
-}
-
-// loadListedSubpages names the direct subpages of a page, or a database page,
-// exported without its subpages, so its body still shows where they sit.
-func (document *workspaceExportDocument) loadListedSubpages(app core.App, job storedJob) error {
-	payload := document.Payload
-	if payload.Scope.Kind != workspaceExportScopePage || payload.Options.IncludeSubpages {
-		return nil
-	}
-	rootID := payload.Scope.TargetID
-	root, row := document.Pages[rootID], document.RowByID[rootID]
-	if root == nil && row == nil {
-		return nil
-	}
-	type listedSubpage struct {
-		ID       string `db:"id"`
-		Title    string `db:"title"`
-		Icon     string `db:"icon"`
-		IconType string `db:"icon_type"`
-		Position string `db:"position"`
-		Created  string `db:"created"`
-	}
-	// Every direct subpage, a thousand at a time in the order they were made.
-	rows := []listedSubpage{}
-	for afterCreated, afterID := "", ""; ; {
-		page := []listedSubpage{}
-		err := app.DB().NewQuery(`
-			SELECT [[pages]].[[id]], [[pages]].[[title]], [[pages]].[[icon]], [[pages]].[[icon_type]], [[pages]].[[position]], [[pages]].[[created]]
-			FROM {{leafen_pages}} AS [[pages]]
-			WHERE [[pages]].[[workspace]] = {:workspaceId} AND [[pages]].[[owner]] = {:ownerId}
-				AND [[pages]].[[parent_id]] = {:parentId} AND [[pages]].[[notion_import_staging]] = FALSE
-				AND [[pages]].[[in_trash]] = FALSE
-				AND ({:afterId} = '' OR [[pages]].[[created]] > {:afterCreated}
-					OR ([[pages]].[[created]] = {:afterCreated} AND [[pages]].[[id]] > {:afterId}))
-			ORDER BY [[pages]].[[created]], [[pages]].[[id]] LIMIT 1000
-		`).Bind(dbx.Params{
-			"workspaceId": job.WorkspaceID, "ownerId": payload.AuthorityOwnerID, "parentId": rootID,
-			"afterCreated": afterCreated, "afterId": afterID,
-		}).All(&page)
-		if err != nil {
-			return err
-		}
-		rows = append(rows, page...)
-		if len(page) < 1000 {
-			break
-		}
-		afterCreated, afterID = page[len(page)-1].Created, page[len(page)-1].ID
-	}
-	var children []*workspaceExportDocPage
-	if root != nil {
-		children = root.Children
-	} else {
-		children = row.Children
-	}
-	for _, listed := range rows {
-		if document.Pages[listed.ID] != nil {
-			continue
-		}
-		child := &workspaceExportDocPage{
-			ID: listed.ID, ParentID: rootID, Title: listed.Title, Icon: listed.Icon, IconType: listed.IconType,
-			Position: listed.Position, Listed: true,
-		}
-		document.Pages[child.ID] = child
-		children = append(children, child)
-	}
-	if root != nil {
-		root.Children = children
-	} else {
-		row.Children = children
-	}
-	sort.SliceStable(children, func(left, right int) bool {
-		if children[left].BodyPosition != children[right].BodyPosition {
-			return children[left].BodyPosition < children[right].BodyPosition
-		}
-		return workspaceExportPositionLess(children[left].Position, children[left].ID,
-			children[right].Position, children[right].ID)
-	})
-	return nil
 }

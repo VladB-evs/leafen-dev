@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Organization members must use a verified organization domain.",
     "workspaceUrlInUse": "That workspace URL is already in use.",
     "mcpConnectionsFull": "You’ve reached the agent connection limit. Disconnect one you no longer use in Settings → Features → Agents, then try again.",
+    "automationEmailOff": "This server doesn’t send email yet, so the email step can’t run. An administrator sets up the server’s mail in Settings → Server → Email delivery, or take out the email step; then turn the automation on.",
     "mcpConnectionHttpsRequired": "This server’s address isn’t HTTPS, so agents can’t connect to it. Turn on a public address, or open Leafen at its localhost address and connect there.",
     "mcpConnectionCodesFull": "Too many connection codes haven’t been used yet. Codes expire after 10 minutes, so try again shortly.",
     "invitationsFull": "Too many invitations are pending. Cancel some first.",
     "dlpPolicyBlocked": "Your organization’s data loss prevention policy blocks this.",
+    "dlpTermInLine": "Your organization’s data loss prevention policy blocks a sensitive term in the line beginning “{{line}}”. Take the term out of that line and try again, or ask an organization administrator which terms it blocks.",
+    "dlpRuleBlocks": "Your organization’s data loss prevention policy blocks this: “{{rule}}”. An organization administrator can change it.",
+    "dlpTooMuchToCheck": "Your organization’s data loss prevention policy can’t check this much at once, so it blocks it. Try it in smaller parts.",
     "organizationStorageLimitExceeded": "Your organization’s storage limit is reached, so this couldn’t be uploaded. Ask an organization admin to raise the limit or clear out files.",
     "appVersionRevoked": "An app catalog revoked this version, so it wasn’t installed. Upload another version.",
     "appInTrash": "This app is in Trash, so it wasn’t updated. Restore it from the list of apps, then update it.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "The linked workspace must be one of the organization’s workspaces.",
     "samlRequiredPerson": "This person’s organization allows only single sign-on (SSO). Tell them to log in with their company account.",
     "permissionDenied": "Your access here doesn’t allow this change. Ask someone who can edit it to give you access.",
-    "notionMigrationMovedBefore": "This was already moved into this workspace, or is being moved, so a new import would make every page twice. To bring only what changed in Notion, press “Import changes again” on the earlier move."
+    "notionMigrationMovedBefore": "This was already moved into this workspace, or is being moved, so a new import would make every page twice. To bring only what changed in Notion, press “Import changes again” on the earlier move.",
+    "deviceSignInRestricted": "Your organization asks you to log in with your email, password and 2-step code, not a device code: log in that way on the new device."
   }
 }

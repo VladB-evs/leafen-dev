@@ -6,6 +6,7 @@ import { enterpriseSAMLErrorCodes } from "@/enterpriseSAMLWire.generated";
 import { signInThroughApp } from "@/lib/appSignIn";
 import { authWords, type AuthLine, type AuthText } from "@/lib/authLine";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
+import { leaveForSignInProvider } from "@/lib/reauthReturnPath";
 import type { Session } from "@/types";
 import styles from "../AuthGate.module.css";
 
@@ -56,14 +57,15 @@ export function useCompanySignIn(options: {
       organizationId = (await api.findCompanySignIn(email.trim())).organizationId;
     } catch (caught) {
       options.setBusy(false);
-      options.setError(caught instanceof LeafenApiError && caught.code === enterpriseSAMLErrorCodes.providerNotFound
-        ? authWords("authGate:companyNotFound") : options.failure(caught));
+      // No company login for the address says so and whom to ask, as the sign-in page does (lib/productErrorSAMLClass.ts).
+      options.setError(options.failure(caught));
       return;
     }
     if (!options.otherServer) {
       // Sign-in comes back to this page's server: the way back is a path
-      // (organization/enterprise_saml_protocol.go validateSAMLRelayState).
-      window.location.assign(api.authSAMLStartURL(organizationId, "/auth/saml/callback"));
+      // (organization/enterprise_saml_protocol.go validateSAMLRelayState),
+      // and the place this screen shows is kept for it (reauthReturnPath.ts).
+      leaveForSignInProvider(api.authSAMLStartURL(organizationId, "/auth/saml/callback"));
       return;
     }
     options.setBusy(false);

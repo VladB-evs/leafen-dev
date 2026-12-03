@@ -19,6 +19,14 @@
   z-index: 110;
 }
 
+/* Shut with the page under a modal window (modalFocus.ts marks the body), it
+   stands with the page under the window and its shade: a window drawn lower
+   than its own place — a first run's full-window step, a peek over the
+   middle — covers it as it covers the page. */
+:global(body[data-modal-open]) .foot[data-phone-foot="page"] {
+  z-index: auto;
+}
+
 .foot > button {
   display: inline-flex;
   align-items: center;
@@ -44,4 +52,24 @@
 
 .foot > button:active {
   background: var(--bg-hover);
+}
+
+/* A guest's foot is search alone, a pill across it, as the app's for a guest
+   (seen 2026-12-02 on the A90 at 411, light, twice): 48 high, its ring and
+   shadow the round buttons', a 26 magnifier 12 in from its edge (its ring
+   among them), in the icons' grey, and 8 after it the word in the third
+   text grey at 16px. */
+.foot > button[data-phone-foot-search="wide"] {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-inline-start: 11px;
+  border-radius: 24px;
+  color: var(--icon-secondary);
+}
+
+.foot > button[data-phone-foot-search="wide"] > span {
+  color: var(--text-tertiary);
+  font-size: 16px;
+  line-height: 24px;
 }

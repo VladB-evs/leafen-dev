@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetHeadButton, PhoneSheetRow } from "@/components/shell/PhoneSheet";
+import { OfflineInWindow } from "@/components/shell/OfflineInWindow";
 import { CheckIcon, ChevronRight, EnvelopeLetterIcon, Search, XMarkIcon } from "@/icons/leafen";
 import { InvalidInviteNote } from "./TopBarShareInviteField";
-import { confirmAction } from "@/components/ConfirmActionDialog";
+import { askDiscardInvite } from "./shareDiscardQuestion";
 import { publicMutationRoles, type PublicMutationPrincipalOption, type PublicMutationRole } from "@/publicMutationWire.generated";
 import { sharePermissionDescription, sharePermissionLabel } from "./TopBarSharePermissionPicker";
 import { isInviteAddress, type SelectedPrincipal } from "./topBarShareModel";
@@ -22,6 +23,17 @@ import { nameInitial } from "@/lib/nameInitial";
 export const sharePhoneStyles = css;
 
 const keyOf = (item: { principalType: string; principalId: string }) => `${item.principalType}:${item.principalId}`;
+
+/**
+ * The share sheet's body, its tabs and all, while the server can be reached;
+ * while it can't, a state under the head saying sharing and publishing wait
+ * for it, as Notion's phone "공유 설정" (OfflineInWindow), the tabs back as
+ * they were once it answers, when `onBack` reads the sharing again.
+ */
+export function SharePhoneOffline({ onBack, children }: { onBack(): void; children: ReactNode }) {
+  const { t } = useTranslation("topBar");
+  return <OfflineInWindow look="state" title={t("shareOffline.title")} body={t("shareOffline.body")} onBack={onBack}>{children}</OfflineInWindow>;
+}
 
 /** The grey field that opens the invite screen. */
 export function SharePhoneSearch({ disabled, onOpen }: { disabled: boolean; onOpen(): void }) {
@@ -84,8 +96,7 @@ export function SharePhoneInvite({ query, onQuery, chips, onRemoveChip, candidat
   // Only people chosen ask before leaving; words typed alone go, as Notion's (seen 2026-10-28).
   const cancel = () => {
     if (!chips.length) { onCancel(); return; }
-    void confirmAction({ message: t("topBar:discardInviteTitle"), confirmLabel: t("topBar:discardInvite"), cancelLabel: t("topBar:keepInvite") })
-      .then(discard => { if (discard) onCancel(); else input.current?.focus(); });
+    void askDiscardInvite(t).then(discard => { if (discard) onCancel(); else input.current?.focus(); });
   };
   const listed = candidates.filter(option => !chosen.has(keyOf(option)));
   // Words that aren't an address yet ask for one over what was typed; a whole address is offered under

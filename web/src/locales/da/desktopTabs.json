@@ -22,8 +22,11 @@
     "ungroup": "Opdel",
     "closeGroup": "Luk gruppe",
     "changeIcon": "Skift ikon",
+    "changeColor": "Skift farve",
     "name": "Gruppenavn",
     "namePlaceholder": "Navngiv denne gruppe",
+    "tabs": "Faner",
+    "tabsInGroup": "Faner i denne gruppe",
     "colors": {
       "default": "Standard",
       "gray": "Grå",

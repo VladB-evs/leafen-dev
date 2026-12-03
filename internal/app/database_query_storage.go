@@ -96,7 +96,7 @@ func loadDatabaseQueryContext(
 		People:           &databaseFormulaPeople{app: app, names: map[string]string{}, workspaceID: job.WorkspaceID, request: job.mentions.request},
 		DataSourceID:     job.DataSourceID,
 		Sprints:          newDatabaseRelativeSprints(app),
-		Mentions:         job.mentions.reading(app, job.PrincipalID),
+		Mentions:         job.mentions.reading(app, job.PrincipalID), FormulaTime: databaseFormulaTime{Workdays: newWorkspaceWorkdays(app, job.WorkspaceID)},
 	}
 	access, err := newDatabasePropertyAccessReader(app, job.PrincipalID, []string{job.DataSourceID})
 	if err != nil {

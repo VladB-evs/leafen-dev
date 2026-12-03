@@ -32,7 +32,7 @@
     "moveFailed": "ገጹን ማንቀሳቀስ አልተቻለም",
     "copied": "{{title}} ወደ {{workspace}} ተባዝቷል",
     "copyFailed": "ገጹን ማባዛት አልተቻለም",
-    "copyBlockedByOrganization": "ድርጅትዎ ገጾች ወደ ሌሎች የስራ ቦታዎች እንዲባዙ አይፈቅድም",
+    "copyBlockedByOrganization": "የዚህ የስራ ቦታ የደህንነት ቅንብሮች ገጾቹ ወደ ሌሎች የስራ ቦታዎች እንዳይንቀሳቀሱ ወይም እንዳይባዙ ይከለክላሉ",
     "movedCountTo_one": "{{count}} ገጽ ወደ {{place}} ተንቀሳቅሷል",
     "movedCountTo_other": "{{count}} ገጾች ወደ {{place}} ተንቀሳቅሰዋል",
     "movedTo": "{{title}} ወደ {{place}} ተንቀሳቅሷል",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "ይህ ገጽ የግል እንዲሆን ይፈልጋሉ?",
   "privateConfirmDetail": "ከእርስዎ በስተቀር ማንም ይህን ገጽ መክፈት አይችልም።",
+  "intoTeamspaceConfirm": "ይህን ገጽ ወደ {{teamspace}} ማንቀሳቀስ ይፈልጋሉ?",
+  "intoTeamspaceConfirmDetail": "የራሱ ማጋራት በ{{teamspace}} አባላት መዳረሻ ይተካል።",
+  "intoTeamspaceConfirmAction": "ያንቀሳቅሱ",
+  "intoTeamspaceFallback": "ይህ የቡድን ቦታ",
   "tree": {
     "expand": "ክፈት",
     "collapse": "ሰብስብ",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "የሌሎች ሰዎች {{count}} ተወዳጆች ይወገዳሉ።",
     "across_one": "በእሱና እዚህ በሚቀሩ ገጾች መካከል ያለ {{count}} ጥቅስ ወይም አገናኝ ሁለቱንም የሥራ ቦታዎች ማየት ለሚችሉ ሰዎች ብቻ ይከፈታል።",
     "across_other": "በእሱና እዚህ በሚቀሩ ገጾች መካከል ያሉ {{count}} ጥቅሶችና አገናኞች ሁለቱንም የሥራ ቦታዎች ማየት ለሚችሉ ሰዎች ብቻ ይከፈታሉ።",
+    "acrossSynced_one": "ዋናውና ቅጂው በተለያዩ የስራ ቦታዎች የሚገኙ {{count}} የተመሳሰለ ብሎክ ይዘቱን ሁለቱንም መክፈት ለሚችሉ ሰዎች ብቻ ያሳያል።",
+    "acrossSynced_other": "ዋናዎቻቸውና ቅጂዎቻቸው በተለያዩ የስራ ቦታዎች የሚገኙ {{count}} የተመሳሰሉ ብሎኮች ይዘታቸውን ሁለቱንም መክፈት ለሚችሉ ሰዎች ብቻ ያሳያሉ።",
     "cutLinkedViews_one": "በሁለቱ የሥራ ቦታዎች መካከል ያለን ዳታቤዝ የሚያሳይ {{count}} የተገናኘ ዳታቤዝ የውሂብ ምንጩን ያጣል።",
     "cutLinkedViews_other": "በሁለቱ የሥራ ቦታዎች መካከል ያለን ዳታቤዝ የሚያሳዩ {{count}} የተገናኙ ዳታቤዞች የውሂብ ምንጫቸውን ያጣሉ።",
     "sharedFiles_one": "ሌሎች ገጾችም የሚጠቀሙበት {{count}} ፋይል በዚህ የሥራ ቦታ ይቀራል።",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "የሥራ ቦታ: {{name}}",
-    "menuLabel": "የስራ ቦታዎች"
+    "menuLabel": "የስራ ቦታዎች",
+    "pagesStayIn": "የዚህ የስራ ቦታ የደህንነት ቅንብሮች ገጾቹ ወደ ሌሎች የስራ ቦታዎች እንዳይንቀሳቀሱ ወይም እንዳይባዙ ይከለክላሉ።"
   },
   "privateConfirmAction": "ወደ የግል አንቀሳቅስ"
 }

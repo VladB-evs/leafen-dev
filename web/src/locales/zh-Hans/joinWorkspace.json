@@ -3,6 +3,8 @@
   "invalidTitle": "无法打开此邀请链接",
   "invalidBody": "此链接已被关闭，或已替换为新链接。请联系工作空间所有者获取新链接。",
   "failed": "无法检查邀请。请稍后再试一次。",
+  "joinFailed": "无法加入。请稍后再试。",
+  "requestFailed": "无法发送请求。请稍后再试。",
   "title": "加入 {{name}}",
   "teamspaceTitle": "加入 {{name}} 团队协作区",
   "teamspaceBody": "加入后即可在侧边栏中看到其页面",

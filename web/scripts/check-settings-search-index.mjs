@@ -27,7 +27,11 @@ const LEFT_OUT = {
     'serverConsole:updates.available', 'serverConsole:standby.versionPair', 'serverConsole:apps.usage.endpointPublic',
     'workspaceAnalytics:viewsCount', 'workspaceSettingsDialog:usageExpiredRow', 'workspaceSettingsDialog:groupsEmptyTitle', 'workspaceSettingsDialog:groupsNoMatchTitle',
     'workspaceSettingsDialog:move.movedPeopleTitle', 'workspaceSettingsDialog:move.movedPublicTitle',
+    // A finished move's report, shown on the new server until it is put away.
+    'serverConsole:serverMove.movedInTitle',
     'firstInstall:agentsConnected',
+    // The reader's own role in the organization, under its name.
+    'workspaceSettingsDialog:organizationYourRole',
   ],
   // An action shown only while a saved secret is there to clear.
   clearSecret: [
@@ -42,7 +46,8 @@ const LEFT_OUT = {
     'workspaceSettingsDialog:keyScopeLabel', 'workspaceSettingsDialog:newManualTokenTitle', 'workspaceSettingsDialog:appAccountName',
     'workspaceSettingsDialog:agents.instructionTitle', 'workspaceSettingsDialog:agents.kind.app', 'workspaceSettingsDialog:agents.promptTitle',
     'workspaceSettingsDialog:agents.thisComputer', 'workspaceSettingsDialog:agents.otherComputer',
-    'workspaceSettingsDialog:personalAccessTokenExpiryLabel',
+    'workspaceSettingsDialog:personalAccessTokenExpiryLabel', 'workspaceSettingsDialog:developerTools.mcpTokenName',
+    'workspaceSettingsDialog:agents.openPage',
   ],
   // One person's or one organization's own panel, opened from a list.
   detailPanel: [
@@ -87,9 +92,14 @@ const missing = []
 for (const path of settingsSources) {
   const text = readFileSync(path, 'utf8')
   const namespace = /useTranslation\(\[?"(\w+)"/u.exec(text)?.[1] ?? DEFAULT_NAMESPACE
+  // Also a block's subhead and an organization policy's switch, whose names a
+  // span holds (2026-12-02: "비밀번호와 2단계 인증 요구" and "게스트 2단계 인증
+  // 요구" weren't found).
   const names = [
     ...text.matchAll(/<strong>\{t\(\s*"([\w.:]+)"/gu),
     ...text.matchAll(/<Setting(?:Row|Field|Switch|RowGroup)\s+title=\{t\(\s*"([\w.:]+)"/gu),
+    ...text.matchAll(/organizationSubhead\}>\s*<span>\{t\(\s*"([\w.:]+)"/gu),
+    ...text.matchAll(/sharingPolicyToggle\}[^<]{0,300}>\s*<span>\{t\(\s*"([\w.:]+)"/gu),
   ].map(([, key]) => (key.includes(':') ? key : `${namespace}:${key}`))
   for (const name of new Set(names)) {
     if (!indexed.has(name) && !leftOut.has(name)) missing.push(`${relative(webRoot, path)}: ${name}`)

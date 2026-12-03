@@ -102,9 +102,13 @@ func mapPageDuplicationBlocks(
 }
 
 // standingBlockContent drops from a block's content the marks of the
-// suggestions it took part in, as a page shows it once they are left out.
+// suggestions it took part in, as a page shows it once they are left out,
+// and a table row's cells read as they stand (page_suggestion_cells.go).
 func standingBlockContent(content map[string]any) bool {
 	changed := false
+	if cells, suggested := graphTableCellsAsTheyStand(content["cells"]); suggested {
+		content["cells"], changed = cells, true
+	}
 	for _, key := range []string{
 		graphBlockSuggestionKey, graphBlockSuggestionAloneKey,
 		graphBlockSplitSuggestionKey, graphBlockSplitBlockKey,

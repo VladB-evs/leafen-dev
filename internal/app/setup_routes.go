@@ -23,9 +23,11 @@ type setupStepsResponse struct {
 	Steps   []string `json:"steps"`
 	Skipped []string `json:"skipped"`
 	Done    bool     `json:"done"`
+	// The steps' round (setupState.Round), which the window's presses name.
+	Round int `json:"round"`
 	// For the setup person (owner): an agent's command was taken a short
 	// while ago, and the screen the last one asked to open.
-	Owner  bool       `json:"owner,omitempty"`
+	Owner  bool       `json:"owner,omitzero"`
 	Follow bool       `json:"follow,omitzero"`
 	Open   *setupOpen `json:"open,omitempty"`
 }
@@ -33,6 +35,22 @@ type setupStepsResponse struct {
 type setupStepInput struct {
 	Step string `json:"step"`
 	Done bool   `json:"done"`
+	// The round the press was made in, where the window names it.
+	Round *int `json:"round,omitempty"`
+}
+
+// setupRoundInput is a step's or the steps' end press's round.
+type setupRoundInput struct {
+	Round *int `json:"round,omitempty"`
+}
+
+// inRound says whether a press belongs to the steps as they stand: one the
+// window kept while the server couldn't be reached goes once it answers
+// again (web/src/lib/firstRunSteps.ts), and steps Settings brought back
+// meanwhile — on another device too — are not passed or ended by it. A press
+// that names no round (an older window, a command) is taken as before.
+func (state setupState) inRound(round *int) bool {
+	return round == nil || *round == state.Round
 }
 
 type setupAgentStartInput struct {
@@ -42,9 +60,9 @@ type setupAgentStartInput struct {
 }
 
 type setupAgentStartResponse struct {
-	Configured bool `json:"configured,omitempty"`
+	Configured bool `json:"configured,omitzero"`
 	// The asking screen's own claim set the server up: nothing elsewhere to follow.
-	Own bool `json:"own,omitempty"`
+	Own bool `json:"own,omitzero"`
 	// A one-time device code that signs the setup screen in.
 	SignIn string `json:"signIn,omitempty"`
 }
@@ -63,7 +81,7 @@ func setupStepsFor(event *core.RequestEvent, state setupState) error {
 	user, _ := authenticatedUser(event)
 	response := setupStepsResponse{Steps: []string{}, Skipped: []string{}, Done: true}
 	if state.SetupBy == user.Id {
-		response = setupStepsResponse{Steps: state.stepsLeft(), Skipped: state.Skipped, Done: state.Done}
+		response = setupStepsResponse{Steps: state.stepsLeft(), Skipped: skippedStillToDo(event.App, state), Done: state.Done, Round: state.Round}
 	}
 	if setupOwner(event.App, state) == user.Id {
 		response.Owner = true
@@ -73,6 +91,22 @@ func setupStepsFor(event *core.RequestEvent, state setupState) error {
 		}
 	}
 	return event.JSON(http.StatusOK, response)
+}
+
+// skippedStillToDo are the steps left for later that are still to do: one
+// done elsewhere since — the outside address an agent or the person turned
+// on, an agent connected — isn't offered again (2026-12-02: Settings still
+// offered to finish "access from outside" after an agent had turned it on).
+func skippedStillToDo(app core.App, state setupState) []string {
+	return slices.DeleteFunc(slices.Clone(state.Skipped), func(step string) bool {
+		switch step {
+		case "address":
+			return outsideOrigin(configuredPublicOrigin())
+		case "agents":
+			return len(setupAgentNames(app, state.SetupBy)) > 0
+		}
+		return false
+	})
 }
 
 func setupSignedIn(event *core.RequestEvent) bool {
@@ -100,8 +134,8 @@ func passSetupStep(event *core.RequestEvent) error {
 	}
 	keeper := setupKeeperOf(event.App)
 	user, _ := authenticatedUser(event)
-	if keeper.read().SetupBy != user.Id {
-		return setupStepsFor(event, keeper.read())
+	if state := keeper.read(); state.SetupBy != user.Id || !state.inRound(input.Round) {
+		return setupStepsFor(event, state)
 	}
 	keeper.pass(event.App, input.Step, input.Done)
 	return setupStepsFor(event, keeper.read())
@@ -112,8 +146,11 @@ func finishSetupSteps(event *core.RequestEvent) error {
 		return nil
 	}
 	user, _ := authenticatedUser(event)
+	// No body, as an older window or a command sends, names no round.
+	input := setupRoundInput{}
+	_ = event.BindBody(&input)
 	state := setupKeeperOf(event.App).change(event.App, func(state *setupState) {
-		if state.SetupBy == user.Id {
+		if state.SetupBy == user.Id && state.inRound(input.Round) {
 			state.Done = true
 		}
 	})
@@ -138,6 +175,7 @@ func reopenSetupSteps(event *core.RequestEvent) error {
 		if state.SetupBy == user.Id {
 			state.Skipped = []string{}
 			state.Done = false
+			state.Round++
 		}
 	})
 	return setupStepsFor(event, state)

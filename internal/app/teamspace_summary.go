@@ -99,6 +99,24 @@ func readTeamspaceSummaries(
 		return nil, err
 	}
 
+	// The roles its members hold of their own on its pages, each once: raising
+	// the members' role past one takes it away, so a settings window asks
+	// first, whichever of its members it has read (2026-12-02: it asked by
+	// the members it had listed, and one past them lost theirs unasked).
+	ownRoleRows := []struct {
+		TeamspaceID string `db:"teamspace_id"`
+		PageRole    string `db:"page_role"`
+	}{}
+	if err := app.DB().NewQuery(`
+		SELECT [[teamspace_id]],[[page_role]] FROM {{leafen_teamspace_members}}
+		WHERE [[workspace_id]]={:workspaceId} AND [[deleted_at]]=0 AND [[role]]='member' AND [[page_role]]!=''
+			AND [[teamspace_id]] IN (` + targets + `)
+		GROUP BY [[teamspace_id]],[[page_role]]
+		ORDER BY [[teamspace_id]],[[page_role]]
+	`).WithContext(ctx).Bind(params).All(&ownRoleRows); err != nil {
+		return nil, err
+	}
+
 	summaries := make(map[string]teamspaceSummaryWire, len(teamspaceIDs))
 	for _, id := range teamspaceIDs {
 		summaries[id] = teamspaceSummaryWire{TeamspaceID: id, OwnerLabels: []string{}, OwnerUserIDs: []string{}}
@@ -113,6 +131,11 @@ func readTeamspaceSummaries(
 		summary.OwnerCount = row.OwnerCount
 		summary.OwnerLabels = append(summary.OwnerLabels, row.Label)
 		summary.OwnerUserIDs = append(summary.OwnerUserIDs, row.UserID)
+		summaries[row.TeamspaceID] = summary
+	}
+	for _, row := range ownRoleRows {
+		summary := summaries[row.TeamspaceID]
+		summary.OwnPageRoles = append(summary.OwnPageRoles, row.PageRole)
 		summaries[row.TeamspaceID] = summary
 	}
 	for _, row := range answeringRows {

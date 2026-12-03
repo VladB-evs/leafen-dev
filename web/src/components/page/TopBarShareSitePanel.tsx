@@ -123,12 +123,15 @@ export function TopBarShareSitePanel({
   // The published site's list, or one of the screens its rows open.
   const [screen, setShownScreen] = useState<"list" | "indexing" | "embed" | "social">("list");
   const setScreen = (next: typeof screen) => { onScreenChange(); setShownScreen(next); };
+  // A server no one outside opens says so where it is published, before and after (LocalAddressHint `purpose`).
+  const reach = <LocalAddressHint session={session} address={siteLink} className={styles.shareSecurityNote} purpose="publish" />;
   if (!published) {
-    return (
+    return (<>
+      {reach}
       <TopBarSitePublishIntro busy={busy} disabled={controlsDisabled} errorCode={errorCode} onPublish={onPublish} page={page}
         publishingAllowed={publishingAllowed} subpages={navigationCandidates.filter((candidate) => candidate.parentId === page.id)}
         untitled={untitled} />
-    );
+    </>);
   }
   if (screen === "embed") return <TopBarSiteEmbed siteLink={siteLink} onBack={() => setScreen("list")} />;
   if (screen === "social") {
@@ -144,6 +147,7 @@ export function TopBarShareSitePanel({
     );
   }
   return (<>
+    {reach}
     {publishingAllowed ? null : (
       <p className={styles.shareSecurityNote} data-share-publishing-off="true">{t("topBar:publishingTurnedOff")}</p>
     )}
@@ -154,6 +158,5 @@ export function TopBarShareSitePanel({
       onEmbed={() => setScreen("embed")} onSocial={() => setScreen("social")} onManage={onManageSites}
       onUnpublish={onUnpublish} />
     <ShareErrorLine text={failure} className={styles.shareError} data-site-failure />
-    <LocalAddressHint session={session} address={siteLink} className={styles.shareSecurityNote} />
   </>);
 }

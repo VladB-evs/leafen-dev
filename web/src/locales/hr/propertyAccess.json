@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Svi s punim pristupom",
   "fullAccess": "Puni pristup",
   "fullAccessTip": "Ovo svojstvo prati bazu podataka: potpuni pristup tamo znači potpuni pristup ovdje",
+  "fullAccessStays": "Potpuni pristup bazi čini ovo svojstvo vidljivim i uredivim za {{who}}. Da biste ga sakrili od njih, smanjite taj pristup u dijeljenju baze.",
   "holderWorkspace": "Svi članovi radnog prostora",
   "holderTeamspaceMembers": "Članovi timskog prostora",
   "holderTeamspaceOwners": "Vlasnici timskog prostora",

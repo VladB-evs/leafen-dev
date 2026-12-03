@@ -22,8 +22,11 @@
     "ungroup": "ដោះក្រុម",
     "closeGroup": "បិទក្រុម",
     "changeIcon": "ប្តូររូបតំណាង",
+    "changeColor": "ប្តូរពណ៌",
     "name": "ឈ្មោះក្រុម",
     "namePlaceholder": "ដាក់ឈ្មោះក្រុមនេះ",
+    "tabs": "ផ្ទាំង",
+    "tabsInGroup": "ផ្ទាំងក្នុងក្រុមនេះ",
     "colors": {
       "default": "លំនាំដើម",
       "gray": "ប្រផេះ",

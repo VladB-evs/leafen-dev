@@ -251,6 +251,7 @@
       "pageEdit": "<name>{{name}}</name> 编辑了 <page>{{title}}</page>",
       "wikiExpired": "<page>{{title}}</page> 的 Wiki 验证已过期",
       "automation": "<name>{{title}}</name> 向你发送了一条消息",
+      "automationPaused": "<name>{{title}}</name> 因出错而停止",
       "agentReconnect": "Leafen 的公开地址已更改为 <page>{{title}}</page>：请重新连接你的代理",
       "quickAddressChanged": "Leafen 的临时公开地址已更改为 <page>{{title}}</page>：在旧地址打开或发送的内容已无法访问",
       "addressMoveSoon": "Leafen 的旧公开地址即将停止转发：请将仍在使用它的连接移至 <page>{{title}}</page>",

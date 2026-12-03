@@ -60,6 +60,7 @@
     "searchPages": "Pesquisar páginas"
   },
   "retention": "As páginas são eliminadas automaticamente após 30 dias no Lixo.",
+  "retentionHeld": "— mas não as páginas protegidas por uma retenção legal ativa, que ficam até ser levantada.",
   "phone": {
     "nothingToShow": "Sem resultados para mostrar",
     "searchClear": "Limpar pesquisa",

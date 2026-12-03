@@ -485,9 +485,8 @@ func organizationSharingSecurityError(event *core.RequestEvent, err error, stage
 			"The organization policy already changed.", "organization_sharing_security", stage,
 			errorCodeOrganizationSharingSecurityConflict, err)
 	case isPermissionDenied(err):
-		return apiErrorWithCause(event, http.StatusNotFound, errorCodeOrganizationNotFound,
-			"Organization not found.", "organization_sharing_security", stage,
-			errorCodeOrganizationNotFound, err)
+		status, code, message := organizationRefusal(err)
+		return apiErrorWithCause(event, status, code, message, "organization_sharing_security", stage, code, err)
 	default:
 		return apiErrorWithCause(event, http.StatusInternalServerError, errorCodeOrganizationSharingSecurityStateInvalid,
 			"Couldn't process the organization sharing security policy.", "organization_sharing_security", stage,

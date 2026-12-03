@@ -7,6 +7,7 @@ import { forwardFromQuickSearch } from "./quickSearchWindow";
 import { holdLeavingPage } from "./pageLeftAfterPaint";
 import { closeWindowsForLink, opensSettingsOver } from "./productWindows";
 import { appAddressForm } from "./pageAddressForms";
+import "./tabFirstDocument"; // read as the document starts: whether it is its tab's first
 
 export const ROUTE_CHANGE_EVENT = "leafen:routechange";
 
@@ -96,7 +97,7 @@ export function homeRouteRedirectForPath(pathname: string): "/" | null {
 /** An old page address, or one naming its IDs as Notion's does, opens as the app's own (appAddressForm), the rest of it kept. */
 export function forwardOldPageAddress() {
   if (typeof window === "undefined") return;
-  const url = appAddressForm(new URL(window.location.href));
+  const url = appAddressForm(new URL(window.location.href), appScreenPath);
   if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
@@ -125,6 +126,12 @@ function decodeRouteSegment(encoded: string): string | null {
     // exception that should fall through to the root error boundary.
     return null;
   }
+}
+
+/** Whether a path is one of the app's own screens, which a page named as Notion's addresses name one never stands for (pagePathForOldPath). */
+function appScreenPath(pathname: string) {
+  const route = routeInfoFromPath(pathname);
+  return route.kind !== "unknown" && !(route.kind === "invalid" && route.routeKind === "page");
 }
 
 export function routeInfoFromPath(pathname: string): RouteInfo {
@@ -349,7 +356,7 @@ function navigate(href: string, replace = false, inPress = false) {
     return;
   }
 
-  appAddressForm(nextUrl);
+  appAddressForm(nextUrl, appScreenPath);
   const nextPath = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
   const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 

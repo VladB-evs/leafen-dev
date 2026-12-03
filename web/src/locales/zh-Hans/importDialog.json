@@ -77,7 +77,7 @@
   "cantStartImport": "无法开始 Notion 导入",
   "connectionSaved": "已保存 Notion 连接",
   "cantSaveConnection": "无法保存 Notion 连接",
-  "tokenRejected": "Notion 未接受此令牌。请从 Notion 开发者工具中的连接（app.notion.com/developers/connections）重新复制令牌，或创建一个新令牌。",
+  "tokenRejected": "Notion 未接受此令牌。请从 Notion 开发者工具中的连接（app.notion.com/developers/connections）重新拷贝令牌，或创建一个新令牌。",
   "savedTokenRejected": "Notion 不再接受此连接的令牌。请添加新令牌。",
   "notionUnreachable": "无法连接 Notion。请检查此服务器能否访问互联网，然后再试一次。",
   "notionLimited": "Notion 要求等待：目前请求过多。请稍后再试一次。",
@@ -336,10 +336,19 @@
       "uploading": "正在上传",
       "accepting": "正在提交"
     },
-    "needsEmptyTitle": "Leafen 文件导入到空白工作空间",
-    "needsEmptyBody": "此工作空间已有页面。创建新工作空间后，文件会直接导入其中。",
-    "needsEmptyBodyChoose": "此工作空间已有页面。请创建新工作空间，然后在那里选择文件。",
-    "newWorkspace": "创建新工作空间"
+    "intoWorkspaceTitle": "导入到此处的页面下",
+    "intoWorkspaceBody": "此工作空间已有页面，因此 {{name}} 将以移动的方式导入：选择它要放入的页面并确认要移动的内容，它会连同其关联关系和文件一起导入。若要将其完整恢复为一个独立的工作空间，请创建新的工作空间。",
+    "intoWorkspaceBodyChoose": "此工作空间已有页面，因此 Leafen 文件将以移动的方式导入到你选择的页面下，并连同其关联关系和文件一起导入。若要将其完整恢复为一个独立的工作空间，请创建新的工作空间。",
+    "intoWorkspace": "导入",
+    "moveTitle": "导入 Leafen 文件",
+    "moveRefused": "无法读取 Leafen 文件。请从 Leafen 重新导出，然后再试一次。",
+    "moveRefusedWhy": "无法读取 Leafen 文件：{{detail}}。请从 Leafen 重新导出，然后再试一次。",
+    "moveEarlierFailed": "无法加载此前从 Leafen 文件导入的内容",
+    "newWorkspace": "创建新工作空间",
+    "sourceName": "Leafen 文件",
+    "moveScanFailed": "读取 Leafen 文件已停止。请从 Leafen 重新导出，然后再试一次。",
+    "moveFileFailed": "无法复制 Leafen 文件中的一个文件。请重试；如果一直失败，请从 Leafen 重新导出后再导入。",
+    "moveAgain": "若要再次导入，请从 Leafen 重新导出相同的页面，并在“导入”中的 Leafen 卡片上选择该文件。"
   },
   "csvWindow": {
     "location": "导入位置",
@@ -380,7 +389,8 @@
     "dayOrderMixed": "“{{column}}”中有的日期日在前，有的月在前。每个日期都按唯一符合它的方式读取，两种都符合的则按{{order}}读取。",
     "dayFirst": "日/月",
     "monthFirst": "月/日",
-    "dayOrderHint": "日期格式为日/月/年或月/日/年时，就会按该顺序读取。"
+    "dayOrderHint": "日期格式为日/月/年或月/日/年时，就会按该顺序读取。",
+    "numbersUnread_other": "“{{column}}”中有 {{count}} 个单元格无法读取为数字，因此将留空。"
   },
   "tabs": {
     "browse": "探索",
@@ -690,7 +700,7 @@
     "bundleRefusedWhy": "无法导入数据包 — {{detail}}。请在应用中修正后重新创建。",
     "chooseRoot": "选择要移动的顶层页面",
     "again": "正在从新数据包重新导入",
-    "againLead": "按上次的方案重新运行：新增的内容会导入，工具中更改过的内容会更新，你在 Leafen 中做的更改会保留。",
+    "againLead": "再次运行上次的计划：新增内容会导入，{{name}} 中发生变化的内容会更新，而你在本工作空间中所做的更改会保持原样。",
     "earlier": "你之前曾将此工具中的内容移入过此工作空间。再次移动相同的内容会继续该导入；其他内容将单独移动。",
     "earlierFailed": "无法加载此前从此工具移动的内容",
     "staging": {

@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (ስህተት {{status}})",
     "back": "ተመለስ",
     "next": "ቀጣይ",
+    "share": "ያጋሩ",
     "place_one": "{{position}} ከ{{count}}",
     "place_other": "{{position}} ከ{{count}}"
   },

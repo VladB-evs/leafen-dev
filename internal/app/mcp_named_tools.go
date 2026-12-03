@@ -20,7 +20,7 @@ type leafenMCPFoundTool struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	InputSchema any    `json:"input_schema,omitempty"`
-	ReadOnly    bool   `json:"readOnly,omitempty"`
+	ReadOnly    bool   `json:"readOnly,omitzero"`
 }
 
 // mcpNamedTools runs a tool leafen_call names as that tool.

@@ -251,6 +251,7 @@
       "pageEdit": "<name>{{name}}</name>{{subject}} <page>{{title}}</page> 페이지를 편집함",
       "wikiExpired": "<page>{{title}}</page>에 대한 위키 인증 만료됨",
       "automation": "<name>{{title}}</name>에서 메시지를 보냈습니다.",
+      "automationPaused": "<name>{{title}}</name>이(가) 오류로 멈춤",
       "agentReconnect": "리펜의 공개 주소가 <page>{{title}}</page>(으)로 바뀜 — 에이전트를 다시 연결해야 함",
       "quickAddressChanged": "리펜의 임시 공개 주소가 <page>{{title}}</page>(으)로 바뀜 — 옛 주소로 열거나 보낸 것은 이제 닿지 않음",
       "addressMoveSoon": "리펜의 옛 공개 주소의 넘김이 곧 끝남 — 아직 그 주소를 쓰는 연결을 <page>{{title}}</page>(으)로 옮겨야 함",

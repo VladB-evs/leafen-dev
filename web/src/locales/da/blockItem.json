@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (fejl {{status}})",
     "back": "Tilbage",
     "next": "Næste",
+    "share": "Del",
     "place_one": "{{position}} af {{count}}",
     "place_other": "{{position}} af {{count}}"
   },

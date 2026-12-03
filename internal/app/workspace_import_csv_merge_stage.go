@@ -82,7 +82,7 @@ func parseWorkspaceCSVMerge(
 		if err != nil {
 			return nil, 0, err
 		}
-		column.clock = reading.importerClock()
+		column.clock, column.decimalComma = reading.importerClock(), reading.decimalCommas()
 		mapped[index], columns[propertyID] = column, column
 	}
 	if len(columns) == 0 {

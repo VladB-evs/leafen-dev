@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "没有完整访问权限的访客无法拷贝此页面的内容。",
     "export": "没有完整访问权限的访客无法导出此页面。",
+    "copyContentsOff": "你的组织或此页面的团队协作区已关闭导出，因此其内容也无法拷贝。",
+    "exportsOff": "你的组织或此页面的团队协作区已关闭导出。",
     "move": "移动此页面需要完整访问权限。",
+    "moveAbove": "移动此页面需要对它上方的页面拥有编辑权限。",
     "trash": "将此页面移至垃圾箱需要拥有对上一级页面的编辑权限。"
   },
   "customize": {
@@ -116,7 +119,8 @@
     "copiedContents": "已拷贝页面内容",
     "couldntCopyContents": "无法拷贝页面内容",
     "nothingToCopy": "此页面上没有可拷贝的内容",
-    "alreadyDuplicatingPage": "已在为此页面创建副本。完成后，副本会显示在侧边栏中。"
+    "alreadyDuplicatingPage": "已在为此页面创建副本。完成后，副本会显示在侧边栏中。",
+    "couldntConvertToTeamspace": "无法将此页面设为团队协作区"
   },
   "notify": {
     "label": "通知我",
@@ -212,5 +216,12 @@
     "customize": "自定义页面",
     "updates": "页面更新",
     "pageLocked": "页面已锁定"
+  },
+  "convert": {
+    "teamspace": "团队协作区",
+    "teamspaceNote": "拥有独立成员和访问权限的空间",
+    "wiki": "Wikis 百科",
+    "question": "将此页面设为团队协作区？",
+    "detail": "此页面及其子页面，以及此页面共享给的成员，都将移入新的团队协作区。"
   }
 }

@@ -11,7 +11,11 @@ already, and you go on with it (part 1). Keep to these principles:
 - **Their language, every line.** Say everything to the person in their
   language — the short lines between tool calls too, from the first one —
   though this guide and Leafen's tool answers are in English: what goes to
-  them from those answers goes in their language too (a `say` already is).
+  them from those answers goes in their language too. Leafen's own lines
+  for them are in it already where Leafen has it — `first_words` in each
+  language its screens speak, a `say` and `stage_line` in Korean and
+  English; for anyone else, what reaches them carries all such a line says,
+  in their language.
 - **All in this conversation.** From the connection to the report, the
   move happens here: never send them to a Leafen screen for a step (the
   token's screen only if they'd rather not paste it here). Leafen's import
@@ -20,7 +24,12 @@ already, and you go on with it (part 1). Keep to these principles:
 - **The person only gets the result.** Ask what only they can decide once,
   all together, with your recommendation for each; do everything else to the
   end yourself, without being told; when the move is done, Leafen checks it
-  against Notion, and you fix what it names and report once. The road is one
+  against Notion, and you fix what it names and report once. Between them,
+  Leafen tells them itself: its import window shows every stage live, and
+  its inbox and push say each stage of the run as the one before it ends.
+  What reaches them from you goes where you answer them: the one question,
+  with the address of their live view, the run's first line on their yes,
+  ahead of your first call, and the report. The road is one
   state machine — connect → scan → one confirmation → run (content, formats,
   templates, comments) → check against Notion → one report → finish — and
   each tool answer's `next` says the step to take; between the steps
@@ -68,7 +77,10 @@ the points below; the words Leafen gives for them carry the same points: the
 import screen's move text has them in the answer that reports your
 connection, the start Leafen has you offer once connected has them in its
 question, and a move's first `leafen_notion_migration_sources` answer leads
-its `next` with them, unless this conversation has had them already. In a conversation that began with something else, such as
+its `next` with them, for your first message to the person about the move —
+the Notion steps with them where there is no connection yet, else the one
+question, which carries every point as it stands then (part 4's "Ask
+once") — unless this conversation has had them already. In a conversation that began with something else, such as
 connecting you to Leafen, what you said then isn't this. Part 1's first
 step, and anything else a tool's answer asks of them, comes after them.
 Don't wait for an answer to them. They say:
@@ -203,12 +215,13 @@ they chose a second, separate copy.
 When the person handed another tool's move to you from Leafen's import screen,
 their first message names the workspace and the migration: it has already
 started with what they chose. Go on with that migration's scan.
-The scan goes to the end of the tree however large it is, on the server. As
-it starts, and as each big stage after it starts — the one question, the
-settings reading, the run and each of its stages, the end — a line to the
-person with the answer's `link` is left to do: their own view of it, live in
-Leafen's import window, the names of what is read or made passing, with the
-counts; between those, their inbox tells them as each stage ends. The scan goes on with each
+The scan goes to the end of the tree however large it is, on the server.
+Leafen's import window — the answer's `link` — shows it to the person live,
+and every stage after it, the settings reading and the run's, the names of
+what is read or made passing, with the counts: its address goes to them with
+the one question, and again with the run's first line on their yes; while
+the run goes, Leafen's inbox and push say each stage to them as it ends, each
+notice opening that view. The scan goes on with each
 `leafen_notion_migration_scan` while its status is `scanning`; nothing waits
 on the person while it scans, nor while the settings reading or the run goes
 on. The person can stop it from Leafen's import screen, or on their word
@@ -511,7 +524,11 @@ the counts that move), with `first_words`, the road their move takes, and
 message, in their language, is the one the person reads whole as you wait
 for their yes:
 
-- first the road (`confirm.first_words`), which their yes agrees to;
+- first the road, which their yes agrees to: every point of
+  `confirm.first_words` as it stands at the question — the road from here,
+  why the look comes as it does, that nothing moves before their yes, how
+  long (`estimate.say`), and that this answer is the last time the move
+  needs them, while Leafen's inbox tells them as each stage ends;
 - where it goes, the people and what moves, each with your recommendation;
 - what changes, if you recommend anything beyond as-is, and each set of
   options the person asked to make one with the rows that change
@@ -527,7 +544,8 @@ for their yes:
   (Notion is then asked about every block). Their yes covers it;
 - while scheduled backups are off (`confirm.backups`), that, with the
   recommendation to turn them on first;
-- where they will watch the move live once it runs: `confirm.link`.
+- that, as the run starts, a line from you tells them its time left and
+  where they watch it live: `confirm.link`.
 
 Say it in the person's words, never the plan's: no `map`, `preserve`,
 `report`, `merge`, `split`, `into`, `object`, `memberId` or reason codes.
@@ -549,8 +567,14 @@ move it all, take your recommendations.
 
 ## 5. Run
 
-When the person says yes, `leafen_notion_migration_run` with the plan
-revision they saw. The run goes to the end on its own: it imports, then
+When the person says yes, your answer to it begins with the run's first
+line to them, as the plan answer's `next` gives it — the move starting, about
+how long it takes and the address of their live view — ahead of your first
+call: the settings reading's, where it comes first, then
+`leafen_notion_migration_run` with the plan revision they saw. From there
+Leafen tells them itself, in their inbox and by push, as each stage ends,
+each notice opening their live view; each answer's `stage_line` says where
+the move is now, for when they ask. The run goes to the end on its own: it imports, then
 renames and converts properties, records reported values, moves and maps
 people and matches what the reading brought; with the content done and in
 its place, it brings comments — the person can look it over meanwhile, and
@@ -572,9 +596,10 @@ run ends — given as they open it (in the Leafen app on their computer, a
 leafen:// link that opens the app's window); `not_whole` counts what hasn't come whole so far as Leafen's
 import screen does — while the run goes by its three counts, once it ends each item in words, with `import_issues` naming it by page and why; `migration` and
 `import` come short, and `detail` true gives them as stored, for a value the short answer leaves out; and `next` says where it is — the stage,
-how far, the time left — in short facts; the stages still to come are said once, in the run's own answer, and with `detail`. The time
-left is one number, the same in Leafen's import window, the person's inbox and `next`; the time said before the run stands, and when the
-time left is far from it — the run's pace ends it later, or well sooner — `runReport.estimate.say` says why, the line the window and the
+and how its time stands against the time said — in short facts; the stages still to come are said once, in the run's own answer, and with
+`detail`. How far it is and the time left show in Leafen's import window as they change, and each stage's notice says the time left then;
+while the run goes, `detail` true gives them here too (`import.progress`, `stage_line`). The time left is one number, the same in each of
+these; the time said before the run stands, and when the time left is far from it — the run's pace ends it later, or well sooner — `runReport.estimate.say` says why, the line the window and the
 inbox show beside the time left. Leafen weighs it once a few minutes into reading, by how fast the bodies come, then as each stage's
 pace says; the counts don't make another time. Leafen tells the person itself, in their inbox and by push, as each stage ends and when
 the move is done or stops; nothing waits on them meanwhile. `wait_seconds` (at most 45) answers as soon as the run ends. The move goes on
@@ -699,6 +724,11 @@ stays in Leafen, and the report names it for the person to keep or trash.
 What Notion didn't change since is left as it is — nothing writes it, so its
 times and the people who made and changed it stay. The run's progress and its
 report count what it made new, changed and left as it was (`runReport.tally`).
+With a browser, read the settings again before it
+(`leafen_notion_migration_formats`, part 2): comments change no edit time in
+Notion, so a run again from a reading older than the last finished run asks
+every block for its comments — about three hours more for 30,000 blocks —
+and a reading made since narrows it to the blocks it names, as at first.
 After a stopped run, the pages, rows and blocks it asked for their comments
 aren't asked again: it is the same move going on.
 

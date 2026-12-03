@@ -11,8 +11,8 @@ import type { Workspace } from "@/types";
  * alone and never sent. A new card is one more line here.
  *
  * Guests and an app's workspace have none of them (the place isn't drawn
- * there); a member who adds no one (restricted) has no agents' settings and
- * no invitation either, so none. The GitHub star that came after seven days
+ * there); a member who adds no one (restricted) has no invitation, and
+ * none of the others either. The GitHub star that came after seven days
  * of use left with the in-app credit: its ask is
  * the workspace menu's one line now (WorkspaceMenuGitHubLine.tsx).
  */

@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Un invité·e sans accès complet ne peut pas copier le contenu de cette page.",
     "export": "Un invité·e sans accès complet ne peut pas exporter cette page.",
+    "copyContentsOff": "Les exportations sont désactivées par votre organisation ou par l’espace d’équipe de cette page, son contenu ne peut donc pas non plus être copié.",
+    "exportsOff": "Les exportations sont désactivées par votre organisation ou par l’espace d’équipe de cette page.",
     "move": "Déplacer cette page nécessite un accès complet à celle-ci.",
+    "moveAbove": "Pour déplacer cette page, il faut l’accès en modification à la page au-dessus.",
     "trash": "Déplacer cette page dans la corbeille nécessite l’accès en modification à la page parente."
   },
   "customize": {
@@ -118,7 +121,8 @@
     "copiedContents": "Contenu de la page copié",
     "couldntCopyContents": "Impossible de copier le contenu de la page",
     "nothingToCopy": "Il n’y a rien à copier sur cette page",
-    "alreadyDuplicatingPage": "Cette page est déjà en cours de duplication. La copie apparaîtra dans la barre latérale une fois terminée."
+    "alreadyDuplicatingPage": "Cette page est déjà en cours de duplication. La copie apparaîtra dans la barre latérale une fois terminée.",
+    "couldntConvertToTeamspace": "Impossible de convertir la page en espace d’équipe"
   },
   "notify": {
     "label": "Notifications",
@@ -216,5 +220,12 @@
     "customize": "Personnaliser la page",
     "updates": "Modifications de pages",
     "pageLocked": "Page verrouillée"
+  },
+  "convert": {
+    "teamspace": "Espace d’équipe",
+    "teamspaceNote": "Un espace avec ses propres membres et droits d’accès",
+    "wiki": "Wiki",
+    "question": "Convertir cette page en espace d’équipe ?",
+    "detail": "La page, ses sous-pages et les membres avec qui elle est partagée sont déplacés dans un nouvel espace d’équipe."
   }
 }

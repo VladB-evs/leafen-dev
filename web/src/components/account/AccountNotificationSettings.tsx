@@ -11,6 +11,7 @@ import { productErrorMessage } from "@/lib/productErrorPresentation";
 import { useServerAdministrator } from "@/lib/serverAdministrator";
 import { useShownChanges } from "@/lib/shownChanges";
 import { useSidebarLayout } from "@/components/shell/AppShell";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * Settings → Notifications: desktop push in this browser (a phone's app
@@ -58,7 +59,7 @@ export function AccountNotificationSettings({ session }: { session: Session }) {
     const next = !slackOn;
     setError(null);
     void pending.change({ slack: next }, async () => setSlack(await api.saveSlackNotificationState(session, next)), "slack")
-      .catch(() => setError(t("notificationsSlackFailed")));
+      .catch((error: unknown) => setError(heldRefusalReason(error) || t("notificationsSlackFailed")));
   }
 
   useEffect(() => {

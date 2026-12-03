@@ -14,7 +14,7 @@ const SHARING_GUIDE = leafenDocsUrl("guide/sharing-and-permissions.md#the-share-
  * window, on either tab), where it opens the help in a new tab — Leafen's
  * opens its own guide's chapter on sharing. The row hides with the tabs while
  * an invite is written or the advanced settings are open. A phone's sheet
- * keeps its two-part switch alone.
+ * keeps its two-part switch alone, its help at the sheet's head (SharePhoneHelp).
  */
 export function TopBarShareHead({ phone, hidden, children }: {
   phone: boolean;
@@ -33,5 +33,22 @@ export function TopBarShareHead({ phone, hidden, children }: {
         {t("shareHelp")}
       </a>
     </div>
+  );
+}
+
+/**
+ * A phone's share sheet's help, a circled "?" at the start of its head, as
+ * Notion's "공유 설정" (seen 2026-12-03 on a Galaxy A90 at 411, in Chrome on
+ * the "공유" and "게시" tabs alike and in Notion's app): it opens the same
+ * help as the computer's "공유 기능 사용법" in a new tab, the sheet staying
+ * open under it — Leafen's, its own guide's chapter on sharing. A screen
+ * inside the sheet with its own "‹" ("고급") takes the head's start (PhoneSheet).
+ */
+export function SharePhoneHelp() {
+  const { t } = useTranslation("topBar");
+  return (
+    <a className={styles.phoneHelp} href={SHARING_GUIDE} target="_blank" rel="noopener noreferrer" aria-label={t("shareHelp")} data-share-help="">
+      <QuestionCircleIcon size="wide" aria-hidden="true" />
+    </a>
   );
 }

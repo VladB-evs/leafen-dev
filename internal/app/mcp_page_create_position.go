@@ -84,7 +84,7 @@ func createMCPPagesPlaced(
 	for _, page := range output.Pages {
 		made = append(made, mcpLocalID(app, page.ID))
 	}
-	_, err = writeMCPPageMarkdownPlaced(ctx, app, parentID, mcpUpdatePageInput{}, func(page mcpPageMarkdownBlocks) (string, error) {
+	_, err = writeMCPPageMarkdownPlaced(ctx, app, parentID, mcpUpdatePageInput{PageOnly: true}, func(page mcpPageMarkdownBlocks) (string, error) {
 		rest, spans, pages, cut := notionMarkdownBlocksCut(page.markdown, page.spans, made)
 		if !cut {
 			return "", pageMarkdownMatchError{message: "The new pages' blocks aren't in the parent page's content."}

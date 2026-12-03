@@ -105,6 +105,7 @@
     "appMenu": "অ্যাপ মেনু",
     "inbox": "ইনবক্স",
     "compose": "নতুন",
+    "newPage": "নতুন পৃষ্ঠা",
     "untitledGroup": "শিরোনামহীন গ্রুপ",
     "groupHead_one": "{{name}}, {{count}}টি ট্যাব",
     "groupHead_other": "{{name}}, {{count}}টি ট্যাব",

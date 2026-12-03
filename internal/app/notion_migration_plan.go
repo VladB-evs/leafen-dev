@@ -123,6 +123,9 @@ func saveNotionMigrationPlan(
 	if input.BaseRevision != stored.PlanRevision {
 		return notionMigrationPlanState{}, errNotionMigrationPlanConflict
 	}
+	before := notionMigrationPlan{}
+	// dropped read: a plan that doesn't read names no one, so all it names is new
+	_ = json.Unmarshal([]byte(stored.PlanJSON), &before)
 	stored.PlanJSON, stored.PlanRevision, stored.UpdatedAt = string(encoded), stored.PlanRevision+1, time.Now().UTC().UnixMilli()
 	result, err := app.DB().NewQuery(`
 		UPDATE {{leafen_notion_migrations}} SET [[plan_json]]={:plan},[[plan_revision]]={:revision},[[updated_at]]={:updatedAt}
@@ -136,6 +139,11 @@ func saveNotionMigrationPlan(
 	}
 	if changed, err := result.RowsAffected(); err != nil || changed != 1 {
 		return notionMigrationPlanState{}, refusedUnlessStorage(errNotionMigrationPlanConflict, err)
+	}
+	// What the plan says new of a person stands over a mapping made of them
+	// before (notionMigrationPeoplePairs).
+	if err := forgetImportedPeoplePairs(app, workspaceID, notionMigrationPlanPeopleChanged(before.People, input.Plan.People)); err != nil {
+		return notionMigrationPlanState{}, err
 	}
 	return notionMigrationPlanStateOf(ctx, app, stored)
 }

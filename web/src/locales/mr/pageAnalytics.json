@@ -92,8 +92,10 @@
     "label_one": "दिवसानुसार दृश्ये, एकूण {{count}}",
     "label_other": "दिवसानुसार दृश्ये, एकूण {{count}}",
     "on": "{{date}} रोजी",
-    "total": "एकूण दृश्ये {{count}}",
-    "unique": "अद्वितीय दृश्ये {{count}}"
+    "total_one": "एकूण दृश्य {{count}}",
+    "total_other": "एकूण दृश्ये {{count}}",
+    "unique_one": "अद्वितीय दृश्य {{count}}",
+    "unique_other": "अद्वितीय दृश्ये {{count}}"
   },
   "viewers": "पाहणारे",
   "organizationShowsEveryone": "तुमची संस्था सर्व पाहणारे दाखवते",

@@ -390,10 +390,19 @@
       "uploading": "Ana lodawa",
       "accepting": "Ana miƙawa"
     },
-    "needsEmptyTitle": "Fayil ɗin Leafen yana zuwa wurin aiki mara komai",
-    "needsEmptyBody": "Wannan wurin aikin yana da shafuka tuni. Ƙirƙiri sabon wurin aiki kuma fayil ɗin zai shigo ciki kai tsaye.",
-    "needsEmptyBodyChoose": "Wannan wurin aikin yana da shafuka tuni. Ƙirƙiri sabon wurin aiki, sannan zaɓi fayil ɗin a can.",
-    "newWorkspace": "Ƙirƙiri sabon wurin aiki"
+    "intoWorkspaceTitle": "Kawo shi ƙarƙashin shafi a nan",
+    "intoWorkspaceBody": "Wannan wurin aiki yana da shafuka tuni, don haka ana shigo da {{name}} a matsayin motsi: zaɓi shafin da zai kasance ƙarƙashinsa kuma duba abin da za a motsa, zai zo da dangantakarsa da fayilolinsa. Don dawo da shi gaba ɗaya a matsayin wurin aiki na kansa, ƙirƙiri sabon wurin aiki.",
+    "intoWorkspaceBodyChoose": "Wannan wurin aiki yana da shafuka tuni, don haka ana shigo da fayil ɗin Leafen a matsayin motsi, ƙarƙashin shafin da kuka zaɓa, tare da dangantakarsa da fayilolinsa. Don dawo da shi gaba ɗaya a matsayin wurin aiki na kansa, ƙirƙiri sabon wurin aiki.",
+    "intoWorkspace": "Kawo shi",
+    "moveTitle": "Kawo fayil ɗin Leafen",
+    "moveRefused": "Ba a iya karanta fayil ɗin Leafen ba. Sake fitar da shi daga Leafen sannan a sake gwadawa.",
+    "moveRefusedWhy": "Ba a iya karanta fayil ɗin Leafen ba — {{detail}}. Sake fitar da shi daga Leafen sannan a sake gwadawa.",
+    "moveEarlierFailed": "Ba a iya loda abin da aka shigo da shi daga fayilolin Leafen a baya ba.",
+    "newWorkspace": "Ƙirƙiri sabon wurin aiki",
+    "sourceName": "Fayil ɗin Leafen",
+    "moveScanFailed": "Karanta fayil ɗin Leafen ya tsaya. Ku sake fitar da shi daga Leafen sannan ku sake gwadawa.",
+    "moveFileFailed": "Ba a iya kwafa wani fayil da ke cikin fayil ɗin Leafen ba. Ku sake gwadawa; idan ya ci gaba da kasawa, ku sake fitar da shi daga Leafen sannan ku shigo da shi.",
+    "moveAgain": "Don sake shigo da su, ku sake fitar da waɗannan shafukan daga Leafen sannan ku zaɓi wannan fayil a kan katin Leafen a cikin Shigo da."
   },
   "csvWindow": {
     "location": "Wurin shigo da shi",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "“{{column}}” na da kwanaki da aka rubuta da rana ta farko, wasu kuma da wata ta farko. Ana karanta kowanne yadda ya dace, kuma waɗanda suka dace da duka ana karanta su da {{order}}.",
     "dayFirst": "rana ta farko",
     "monthFirst": "wata ta farko",
-    "dayOrderHint": "Tsarin kwanan wata na Rana/Wata/Shekara ko Wata/Rana/Shekara yana karanta su a wannan tsarin."
+    "dayOrderHint": "Tsarin kwanan wata na Rana/Wata/Shekara ko Wata/Rana/Shekara yana karanta su a wannan tsarin.",
+    "numbersUnread_one": "Akwai tantani {{count}} a cikin “{{column}}” da ba ya karanta a matsayin lamba, don haka za a bar shi fanko.",
+    "numbersUnread_other": "Akwai tantana {{count}} a cikin “{{column}}” da ba sa karanta a matsayin lambobi, don haka za a bar su fanko."
   },
   "tabs": {
     "browse": "Gano",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Ba a iya shigo da fakitin ba — {{detail}}. A gyara shi a cikin manhaja sannan a sake ƙirƙira shi.",
     "chooseRoot": "Zaɓi babban shafin da za a matsar da shi",
     "again": "Ana sake shigo da shi daga sabon fakitin",
-    "againLead": "Yana sake gudanar da shirin ƙarshe: abubuwan da suka sabu suna shigowa, abin da ya canza a kayan aikin ana sabunta shi, kuma abin da aka canza a Leafen yana nan.",
+    "againLead": "Yana sake gudanar da shirin na ƙarshe: sabbin abubuwa suna shigowa, abin da ya canza a {{name}} ana sabunta shi, kuma abin da kuka canza a wannan wurin aiki yana nan.",
     "earlier": "An taɓa matsawa daga wannan kayan aiki zuwa wannan filin aiki a baya. Sake matsar da abu ɗaya yana ci gaba da wannan shigo da; duk wani abu dabam ana matsar da shi daban.",
     "earlierFailed": "Ba a iya loda abin da aka ƙaura daga wannan kayan aiki a baya ba",
     "staging": {

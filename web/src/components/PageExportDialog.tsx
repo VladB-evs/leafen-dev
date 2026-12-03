@@ -25,6 +25,7 @@ import styles from "./PageExportDialog.module.css";
 import { AppSelect } from "@/components/AppSelect";
 import { PageExportPhone } from "./PageExportPhone";
 import { errorField } from "@/lib/errorField";
+import { pageExportFailureWords } from "./pageExportFailure";
 
 export type PageExportFormat = "pdf" | "html" | "markdown_csv" | "leafen_archive";
 
@@ -222,7 +223,7 @@ export function PageExportDialog({
         // page says so and where to go instead, rather than to try again.
         const linkOutside = [errorField(caught, "causeCode"), errorField(caught, "code")].includes(workspaceExportErrorCodes.linkOutside);
         if (refused) setTurnedOff(true);
-        else setError(t(linkOutside ? "pageExport:linkOutside" : "pageExport:failed"));
+        else setError(linkOutside ? t("pageExport:linkOutside") : pageExportFailureWords(caught, t));
       }
     } finally {
       if (operationRef.current === controller) operationRef.current = null;

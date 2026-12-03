@@ -17,11 +17,10 @@ import { AgentConnect } from "./AgentConnect";
 import { NATIVE_MCP_PATH, connectionKey } from "@/lib/agentConnection";
 import { SettingsSectionTitle } from "@/components/settings/SettingsSectionTitle";
 import { displayDate, displayDateTime } from "@/lib/displayDate";
-import { AppSelect } from "@/components/AppSelect";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { developerMcpTokenHref, pushRoute } from "@/lib/router";
-import { PERSONAL_ACCESS_TOKEN_LIFETIMES, type PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
-import { KEY_LIFETIME_KEYS, keyLifetimeEnd } from "./KeyLifetimeRow";
+import { rememberMcpTokenKey } from "@/lib/mcpTokens";
+import { WorkspaceManualKeys } from "./WorkspaceManualKeys";
 import { useRowNotice } from "@/lib/useNoticeFor";
 import { agentEntryNames, agentServerLatinName } from "@/lib/agentEntryNames";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
@@ -48,6 +47,9 @@ const SECTION_REFRESH_GAP = 2000;
 // long as the code lives (the first run's agents step reads every 3 seconds).
 const AWAIT_CONNECTION_EVERY_MS = 3000;
 const CODE_LIFETIME_MS = 10 * 60_000;
+// While the section shows, the list is read this often, so "last used" follows
+// an agent at work beside it: the server keeps a use at most once a minute.
+const LAST_USED_EVERY_MS = 60_000;
 
 export function WorkspaceAIConnections({
   session,
@@ -63,11 +65,6 @@ export function WorkspaceAIConnections({
   const sectionId = useId();
   const connections = useWorkspaceAIConnections({ session, workspace });
   const copyNotice = useCopyNotice();
-  const [keyFormOpen, setKeyFormOpen] = useState(false);
-  // Closing the key's choices hands focus back to the button that opened them.
-  const keyOpenRef = useRef<HTMLButtonElement>(null);
-  // How long the key lives: a year unless chosen, as Notion's personal access tokens.
-  const [keyLifetime, setKeyLifetime] = useState<PersonalAccessTokenLifetime>("1y");
   const appPlatform = useAppPlatformAvailable();
   const [appsFor, setAppsFor] = useState<{ id: string; name: string } | null>(null);
   const [servicesFor, setServicesFor] = useState<{ id: string; name: string } | null>(null);
@@ -112,11 +109,19 @@ export function WorkspaceAIConnections({
     return copyNotice(value, said);
   }
 
+  // A connection's own page, outside the settings window; the key just made
+  // goes with it, so that page shows it at once as one made there does.
+  const openConnectionPage = (id: string) => {
+    if (id === connections.createdConnectionId && createdKey) rememberMcpTokenKey(id, createdKey);
+    (onNavigate ?? pushRoute)(developerMcpTokenHref(id));
+  };
+
   // A disconnected agent leaves the list; the ones still connected stay.
   const connected = activeConnections(connections.connections);
   // The connections read again when the person comes back to the window,
-  // and every few seconds while a one-time code made here may be used, until
-  // a new connection shows: an agent connects in its own (2026-10-16: a
+  // once a minute while it shows, and every few seconds while a one-time code
+  // made here may be used or an agent allowed here by its code is yet to
+  // connect, until a new connection shows: an agent connects in its own (2026-10-16: a
   // connection made in a terminal showed only after "새로고침"; 2026-11-06:
   // Leafen's own screens have no "새로고침", as the first run's agents step
   // reads them the same way).
@@ -131,9 +136,11 @@ export function WorkspaceAIConnections({
     };
     window.addEventListener("focus", comeBack);
     document.addEventListener("visibilitychange", comeBack);
+    const lastUsed = window.setInterval(() => { if (document.visibilityState === "visible") refreshSection(); }, LAST_USED_EVERY_MS);
     return () => {
       window.removeEventListener("focus", comeBack);
       document.removeEventListener("visibilitychange", comeBack);
+      window.clearInterval(lastUsed);
     };
   }, [refreshSection]);
   const [awaitingUntil, setAwaitingUntil] = useState(0);
@@ -262,6 +269,10 @@ export function WorkspaceAIConnections({
               {/* A row's actions sit behind one "…" button, as the members table keeps them. */}
               <SettingsRowMenu label={t("organizationMemberMenu", { name: connection.clientName || connection.clientId })}
                 data={{ "data-connection-menu": connection.id }} rows={[
+                  // A key's own page — its name, its key again, an MCP token's tools and pages — which
+                  // the refusals of what only its person chooses send them to; an app has none.
+                  ...(connection.kind !== "app" ? [{ key: "page", label: t("agents.openPage"), data: { "data-connection-page-open": "" },
+                    run: () => openConnectionPage(connection.id) }] : []),
                   ...(appPlatform ? [{ key: "apps", label: t("connectionApps.open"), data: { "data-connection-apps-open": "" },
                     run: () => setAppsFor({ id: connection.id, name: connection.clientName || connection.clientId }) }] : []),
                   { key: "services", label: t("connectionServices.open"), data: { "data-connection-services-open": "" },
@@ -301,7 +312,7 @@ export function WorkspaceAIConnections({
         <ConnectionServicesDialog session={session} connectionId={servicesFor.id} name={servicesFor.name} onClose={() => setServicesFor(null)} />
       ) : null}
 
-      <AgentConnect session={session} workspaceId={workspace.id} onCodeMade={awaitConnection}
+      <AgentConnect session={session} workspaceId={workspace.id} onCodeMade={awaitConnection} guest={workspace.guest === true}
         connectedNow={idsWhenCodeMade ? connected.filter((connection) => !idsWhenCodeMade.has(connection.id))
           .map((connection) => connection.clientName || connection.clientId) : []} />
       {connectedList}
@@ -359,89 +370,9 @@ export function WorkspaceAIConnections({
           </div>
         ) : null}
 
-        <div className={styles.plainGroup}>
-          <div className={styles.securityRow}>
-            <div className={styles.securityInstruction}>
-              <strong>{t("manualTokensTitle")}</strong>
-              <span>{t("manualTokensDesc")}</span>
-            </div>
-            {keyFormOpen ? null : (
-              <button ref={keyOpenRef} type="button" className={styles.secondaryButton} data-manual-key-open
-                onClick={() => setKeyFormOpen(true)} disabled={capacityFull}>
-                {t("createToken")}
-              </button>
-            )}
-          </div>
-          {/* The key's choices show once its button is pressed, as a settings list's form does. */}
-          {keyFormOpen ? <>
-          <div className={styles.securityRow}>
-            <label className={styles.securityInstruction}>
-              <strong>{t("personalAccessTokenExpiryLabel")}</strong>
-              <span>{t("personalAccessTokenExpiryNote", { date: keyLifetimeEnd(keyLifetime) })}</span>
-              <AppSelect aria-label={t("personalAccessTokenExpiryLabel")} value={keyLifetime} data-key-lifetime autoFocus
-                onChange={(event) => setKeyLifetime(event.target.value as PersonalAccessTokenLifetime)}>
-                {PERSONAL_ACCESS_TOKEN_LIFETIMES.map((lifetime) => <option key={lifetime} value={lifetime}>{t(KEY_LIFETIME_KEYS[lifetime])}</option>)}
-              </AppSelect>
-            </label>
-          </div>
-          <div className={styles.keyFormActions} data-manual-key-actions>
-            <button type="button" className={styles.secondaryButton}
-              onClick={() => { setKeyFormOpen(false); requestAnimationFrame(() => keyOpenRef.current?.focus()); }}>{t("common:actions.cancel")}</button>
-            <button type="button" className={styles.primaryButton}
-              onClick={() => void connections.createManualConnection({ expiresIn: keyLifetime }).then(() => setKeyFormOpen(false))}
-              disabled={connections.busyActions.has("manual-token") || capacityFull}>
-              {t("createToken")}
-            </button>
-          </div>
-          </> : null}
-          {connections.createdConnectionUri ? (
-            <div className={styles.recoveryCodes}>
-              <div className={styles.recoveryHeader}>
-                <div>
-                  <strong>{t("newManualTokenTitle")}</strong>
-                  <span>{t("newManualTokenDesc")}</span>
-                </div>
-                <span className={styles.recoveryActions}>
-                  <button
-                    type="button"
-                    className={styles.secondaryButton}
-                    onClick={() => void copyMCPText(
-                      connections.createdConnectionUri,
-                      t("mcpSnippetCopied"),
-                    )}
-                  >
-                    {t("copyUri")}
-                  </button>
-                </span>
-              </div>
-              <code>{connections.createdConnectionUri}</code>
-              {createdKey ? <div className={styles.recoveryHeader} data-created-api-key>
-                <div>
-                  <strong>{t("apiKeyTitle")}</strong>
-                  <span>{t("apiKeyDesc")}</span>
-                </div>
-                <span className={styles.recoveryActions}>
-                  <button type="button" className={styles.secondaryButton}
-                    onClick={() => void copyMCPText(createdKey, t("apiKeyCopied"))}>
-                    {t("copyApiKey")}
-                  </button>
-                </span>
-              </div> : null}
-              {appPlatform && connections.createdConnectionId ? <div className={styles.recoveryHeader}>
-                <div>
-                  <strong>{t("connectionApps.open")}</strong>
-                  <span>{t("connectionApps.newKey")}</span>
-                </div>
-                <span className={styles.recoveryActions}>
-                  <button type="button" className={styles.secondaryButton} data-created-connection-apps
-                    onClick={() => setAppsFor({ id: connections.createdConnectionId, name: t("connectionApps.newKeyName") })}>
-                    {t("connectionApps.choose")}
-                  </button>
-                </span>
-              </div> : null}
-            </div>
-          ) : null}
-        </div>
+        <WorkspaceManualKeys connections={connections} workspaceId={workspace.id} capacityFull={capacityFull} copy={copyMCPText}
+          onOpenPage={openConnectionPage}
+          onChooseApps={appPlatform ? (id) => setAppsFor({ id, name: t("connectionApps.newKeyName") }) : undefined} />
       </details>
     </section>
   );

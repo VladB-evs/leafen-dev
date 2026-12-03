@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "చేరిన టీమ్‌స్పేస్‌లు లేవు",
   "noTeamspacesToJoin": "చేరడానికి టీమ్‌స్పేస్‌లు లేవు",
   "moreTeamspaceSettings": "{{name}}లో చేరండి, సభ్యులను చూడండి లేదా నకిలీ చేయండి",
+  "moreClosedTeamspaceSettings": "చేరడానికి అడగండి, సభ్యులను చూడండి లేదా {{name}}ను నకలు చేయండి",
   "editView": "వ్యూను సవరించండి",
   "hideSidebarSection": "సైడ్‌బార్‌లో విభాగాన్ని దాచండి",
   "showSidebarSection": "సైడ్‌బార్‌లో విభాగాన్ని చూపించండి",

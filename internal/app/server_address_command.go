@@ -48,7 +48,9 @@ func addressCommand(pb *pocketbase.PocketBase) *cobra.Command {
 			}
 			out := cmd.OutOrStdout()
 			fmt.Fprintf(out, "%s is this server's address now; the running server takes it within seconds.\n", settings.Address)
-			check := checkOwnAddress(cmd.Context(), settings.Address)
+			// The running server's data, to know it answers there (checkOwnAddress).
+			epoch, _ := loadDataEpoch(pb) // dropped read: unread, the check leaves out only whether this server answers there
+			check := checkOwnAddress(cmd.Context(), settings.Address, epoch)
 			if automatic {
 				kept, _ := addressAutomaticPort(pb, settings.Address)
 				fmt.Fprintf(out, "The server gets its certificate from %s now, once outside port 443 reaches port %d of this computer.\n",
@@ -56,11 +58,11 @@ func addressCommand(pb *pocketbase.PocketBase) *cobra.Command {
 				// Getting it takes a minute or so; nothing answers HTTPS till then.
 				for wait := 0; wait < 30 && check.Problem == "unreachable"; wait++ {
 					time.Sleep(3 * time.Second)
-					check = checkOwnAddress(cmd.Context(), settings.Address)
+					check = checkOwnAddress(cmd.Context(), settings.Address, epoch)
 				}
 			} else {
 				time.Sleep(5 * time.Second)
-				check = checkOwnAddress(cmd.Context(), settings.Address)
+				check = checkOwnAddress(cmd.Context(), settings.Address, epoch)
 			}
 			if len(check.Resolves) > 0 {
 				fmt.Fprintf(out, "Resolves to %s.\n", strings.Join(check.Resolves, ", "))
@@ -87,6 +89,9 @@ func addressCommand(pb *pocketbase.PocketBase) *cobra.Command {
 				fmt.Fprintln(out, "The certificate answering there has expired.")
 			case "untrusted":
 				fmt.Fprintln(out, "This computer doesn't trust the certificate's issuer; devices that don't trust it will refuse it too.")
+			case "elsewhere":
+				fmt.Fprintln(out, "Something other than this server answers there: check that your proxy, port forwarding or Cloudflare tunnel "+
+					"leads here (a Cloudflare tunnel that isn't connected answers its own error); the server checks again by itself.")
 			}
 			// What a Claude connector can't do there, if anything (connector_reach.go).
 			if note := claudeConnectorPortNote(settings.Address); note != "" {

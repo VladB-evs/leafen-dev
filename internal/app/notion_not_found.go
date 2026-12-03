@@ -102,9 +102,10 @@ func notionPathIDRefused(event *core.RequestEvent, asked notionAskedObject) (str
 }
 
 // notionPathIDShapeRefused is Notion's refusal of an ID in the address
-// named name ("view", "query") that is no UUID nor Leafen's own.
+// named name ("view", "query") that is no UUID nor Leafen's own, nor, for a
+// user, the ID a move keeps someone by (notion_public_kept_person_ids.go).
 func notionPathIDShapeRefused(name, id string) (string, bool) {
-	if notionBodyUUID.MatchString(id) || leafenOwnObjectID(id) {
+	if notionBodyUUID.MatchString(id) || leafenOwnObjectID(id) || name == "user" && validImportedPeopleSourceID(id) {
 		return "", false
 	}
 	quoted, _ := json.Marshal(id)

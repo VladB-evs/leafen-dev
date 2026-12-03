@@ -83,6 +83,8 @@ export type OrganizationModule = {
   PropertyAccessDialog?: ComponentType<PropertyAccessDialogProps>;
   /** A database page's share "고급" › "속성 사용 권한": its rules, and "새 규칙 추가". */
   PropertyAccessShareRules?: ComponentType<PropertyAccessShareRulesProps>;
+  /** How many property rules one of a page's databases has, for its own share window's "고급" count. */
+  propertyRuleCount?: (session: Session, pageId: string, databaseId: string, signal?: AbortSignal) => Promise<number>;
 };
 
 /** An exported audit log, checked against its receipt. */
@@ -114,6 +116,8 @@ export type PropertyAccessShareRulesProps = {
   session: Session;
   workspaceId: string;
   pageId: string;
+  /** One of the page's databases opened on its own, whose rules alone are read; none for the page's own. */
+  databaseId?: string;
   disabled: boolean;
   /** The rules changed by this many, for "고급"'s count. */
   onCountChange: (delta: number) => void;

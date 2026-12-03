@@ -61,6 +61,9 @@ export type KindExceptions = {
   handlesUnder?: boolean;
   /** Closed by a press beside it, it gives the focus back ringed, as after a key (Notion's export window). */
   ringsAfterPress?: boolean;
+  /** Closed by a press on its shade (its `modalOwned` part a press beside it lands on), it leaves the focus on the
+   *  page, nothing focused, where its kind gives it back (Notion's inbox lying over the page; its trash gives it back). */
+  shadeLeavesPage?: boolean;
 };
 
 /** What a layer's kind holds of the page under it while it is drawn (pageHoverShield.ts); returns the release. */

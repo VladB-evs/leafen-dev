@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "İstifadəçi bir cihazda çıxış etdi",
   "auditLoginAttempt": "Giriş cəhdi",
   "auditSettingsUpdate": "Ayar dəyişikliyi",
+  "auditSwitcherListsUpdate": "Digər serverlərin hesab siyahıları açıldı və ya bağlandı",
+  "auditStandbyTakeover": "Ehtiyat server əsas serverin yerini aldı",
+  "auditAdministratorAgentConnection": "Agent administrator hüquqları ilə qoşuldu",
+  "auditAdministratorChange": "Server dəyişikliyi",
+  "auditChangeOutsideAccess": "Xarici giriş dəyişdirildi",
+  "auditChangeApps": "Tətbiq siyasəti və ya tətbiq dəyişdirildi",
+  "auditChangeReplication": "Davamlı replikasiya dəyişdirildi",
+  "auditChangeStandbyCode": "Ehtiyat server bağlantı kodu yaradıldı",
+  "auditChangeStandbyPaired": "Ehtiyat server əlavə edildi",
+  "auditChangeStandbyUnpaired": "Ehtiyat server silindi",
+  "auditChangeStandbyAuto": "Avtomatik keçid dəyişdirildi",
+  "auditChangeStandbyTakeoverByHand": "Ehtiyat server əl ilə əsas server edildi",
+  "auditChangeBackupRun": "Ehtiyat nüsxə əl ilə işə salındı",
+  "auditChangeBackupProtection": "Ehtiyat nüsxə qoruması dəyişdirildi",
+  "auditChangeRestore": "Ehtiyat nüsxədən bərpa edildi",
+  "auditChangeWorkspaceContent": "İş sahəsinin məzmunu administrator tərəfindən dəyişdirildi",
   "auditSignupPolicyRef": "Qeydiyyat siyasəti {{policy}}",
   "changePassphrase": "Parol ifadəsini dəyiş",
   "changePasswordButton": "Parolu dəyiş",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Audit jurnalı yüklənə bilmədi",
   "errLoadMembers": "Üzvlər yüklənə bilmədi.",
   "errLoadOrganization": "Təşkilat yüklənə bilmədi",
+  "errChangeOrganization": "Təşkilatın parametrlərini dəyişmək mümkün olmadı",
   "errLoadStorageReport": "Yaddaş hesabatı yüklənə bilmədi",
   "errLoadWorkspaces": "İş sahələri yüklənə bilmədi",
   "errRevokeMcpConnection": "MCP bağlantısı ləğv edilə bilmədi",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Bərpa kodlarını idarə et",
   "manualKeyLabel": "Əl ilə daxiletmə açarı",
   "manualTokenCreated": "Açar yaradıldı. Onu yenidən Tərtibatçı alətləri → MCP tokenləri bölməsində görə bilərsiniz.",
-  "manualTokensDesc": "Əl ilə yaradılan açarlar, hər biri bir MCP tokenidir: OAuth olmayan proqram üçün və ya agenti bir iş məkanına və onun səhifəsində seçilmiş alət və səhifələrə bağlamaq üçün.",
+  "manualTokensDesc": "Əl ilə yaradılan açarlar, hər biri MCP tokenidir: OAuth olmayan proqram üçün və ya agenti bir iş sahəsinə və onun səhifəsində seçilmiş alətlərə və səhifələrə bağlamaq üçün. Yaratdığınız açar yuxarıdakı “Qoşulmuş agentlər”də görünür; onun “…” menyusundakı “Səhifəsini aç” həmin səhifəyə aparır.",
   "manualTokensTitle": "Yaratdığınız açarlar",
   "mcpServerUrlDesc": "Bu ünvanı ChatGPT, Claude və Cursor kimi MCP müştərilərinə əlavə edin. Standart girişi (OAuth) özü açan müştəri brauzerdə Leafen girişini və razılığınızı soruşur.",
   "mcpServerUrlTitle": "MCP server URL-i",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Bu parametrləri yalnız təşkilat sahibi və ya İT administratoru dəyişə bilər.",
   "orgUsageTitle": "Təşkilat istifadəsi",
   "organizationAdminTitle": "Təşkilat idarəetməsi",
+  "organizationNameField": "Təşkilat adı",
+  "organizationNameHint": "Onu təşkilatın şəxsləri, tətbiqləri və audit jurnalı oxuyur. Başlanğıcda sahibinin adı olur.",
+  "organizationNameOwnerOnly": "Təşkilatın adını yalnız sahibi dəyişir.",
+  "organizationNameLeave": "Yazdığınız təşkilat adı yadda saxlanılsın?",
+  "organizationYourRole": "Rolunuz",
   "organizationFallback": "Təşkilat",
   "ownerTransferFailed": "İş sahəsinin sahibini ötürmək mümkün olmadı",
   "passphraseChangedNotice": "Yerli kilidin parol ifadəsi dəyişdirildi",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Axtarmaq üçün yazın…",
   "searchWorkspacesPlaceholder": "İş sahələrini axtar",
   "serverAuditTitle": "Server audit jurnalı",
+  "serverAuditOrganizationPointer": "İş sahəsi üzvü və sahiblik dəyişiklikləri təşkilatın audit jurnalındadır",
+  "serverAuditOrganizationReaders": "Onu təşkilatın sahibi və uyğunluq administratorları oxuyur, hər iş sahəsinin sahibi isə orada öz iş sahəsinin qeydlərini oxuyur.",
+  "serverAuditOrganizationOpen": "Təşkilatın audit jurnalını aç",
   "serverWorkspacesTitle": "Server iş sahələri",
   "serverWorkspacesSubtitle": "Bu serverdəki bütün iş sahələri.",
   "setupInProgress": "Qurulum davam edir",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Həssas termin yoxlaması",
   "enterpriseBlock": "Uyğunluğun saxlanmasını blokla",
   "enterpriseSensitiveTerms": "Həssas terminlər",
-  "enterpriseSensitiveTermsHelp": "Hər sətirdə birini yazın",
+  "enterpriseSensitiveTermsHelp": "Hər sətirdə bir ifadə. Hər biri yazıldığı kimi, böyük-kiçik hərf fərqi nəzərə alınmadan tapılır; müntəzəm ifadələr kimi şablonlar oxunmur.",
   "enterprise_blockPublicSharing": "İctimai veb paylaşımını blokla",
   "enterprise_blockExternalSharing": "Xarici paylaşımı blokla",
   "enterprise_blockFileDownloads": "Fayl endirməsini blokla",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Sübut ixracı yarat",
   "enterpriseDiscoveryExported_one": "{{count}} eDiscovery elementi ixrac edildi",
   "enterpriseDiscoveryExported_other": "{{count}} eDiscovery elementi ixrac edildi",
+  "enterpriseDiscoveryVersions": "Hər səhifənin versiya tarixçəsindəki əvvəlki mətni də nə vaxt və kim tərəfindən yazıldığı ilə birlikdə daxil edilir.",
+  "enterpriseDiscoveryEmpty": "Axtarışa uyğun heç nə tapılmadı, ona görə fayl saxlanmadı.",
   "enterpriseLegalTitle": "Hüquqi saxlamalar",
   "enterpriseHoldStatusReleased": "Azad edildi",
   "enterpriseHoldScopeOtherWorkspace": "Bir iş sahəsi",
@@ -491,6 +518,7 @@
   "enterprisePages": "Seçilmiş səhifələr",
   "enterpriseScopeSearch": "Ada görə axtar",
   "enterpriseScopeNone": "Nəticə yoxdur",
+  "enterpriseScopePagesElsewhere": "Bu təşkilatın səhifələri onun iş sahələrindən biri açıq olduqda burada görünür.",
   "enterpriseScopePeopleLoadFailed": "Şəxslər yüklənə bilmədi",
   "enterpriseScopeRemove": "{{name}} sil",
   "enterpriseCreateHold": "Hüquqi saxlama yarat",
@@ -590,9 +618,14 @@
     "outHelp": "Qəbul edən serverdə yeni iş sahəsi yaradın və kod almaq üçün onu “Başqa serverdən köçür” seçimi ilə başlayın, sonra kodu bura yapışdırın. Həmin server bu versiyada və ya daha yenisində olmalıdır.",
     "codeLabel": "Digər serverdən kod",
     "check": "Kodu yoxla",
-    "pairsHelp": "Buradakı hər bir şəxsi {{address}} ünvanındakı hesabla əlaqələndirin. Bundan sonra onların yazıları və şərhləri həmin hesaba keçir. Əlaqələndirilməyən hər kəs yalnız ad kimi qalır və sonradan Parametrlər → İnsanlar → İdxal edilmiş şəxslər bölməsində əlaqələndirilə bilər.",
+    "pairsHelp": "Buradakı hər şəxsi {{address}} üzərindəki hesabla uyğunlaşdırın. Onların yazıları, şərhləri və şəxsi səhifələri sonra həmin hesaba keçir. Uyğunlaşdırılmayan hər kəs ad kimi qalır və sonradan Parametrlər → Şəxslər → İdxal edilmiş şəxslər bölməsində uyğunlaşdırıla bilər.",
     "notPaired": "Uyğunlaşmayıb",
-    "stays": "Köçürmə başlayan andan burada heç kim bu iş sahəsini dəyişə bilməz. Yalnız başqasının oxuya bildiyi səhifələr burada qalır.",
+    "stays": "Köçürmə başlayandan sonra burada heç kim bu iş sahəsini dəyişə bilməyəcək.",
+    "goPages_one": "Aça bilmədiyiniz {{pages}} şəxsi səhifə yeni serverdə sahibinin hesabına köçür: {{people}}.",
+    "goPages_other": "Aça bilmədiyiniz {{pages}} şəxsi səhifə yeni serverdə sahiblərinin hesablarına köçür: {{people}}.",
+    "staysPages_one": "Uyğunlaşdırılmayan şəxsin {{pages}} şəxsi səhifəsi burada qalır və o, onu hələ də aça bilər: {{people}}.",
+    "staysPages_other": "Uyğunlaşdırılmayan şəxslərin {{pages}} şəxsi səhifəsi burada qalır, onlar onları hələ də aça bilərlər: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "İş sahəsini köçür",
     "cancel": "Ləğv et",
     "failed": "Köçürmə dayandı və iş sahəsi yenidən əvvəlki kimi dəyişiklikləri qəbul edir. Yenidən cəhd etmək üçün eyni kodu bir daha yapışdırın. Əgər kod qəbul edilməzsə, digər serverdə yenisini yaradın.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} onu idxal edir…"
     },
     "moved": "Bu iş sahəsi {{address}} ünvanına köçürüldü. Artıq burada dəyişiklik qəbul etmir.",
-    "pagesLeft": "Yalnız başqalarının oxuya bildiyi səhifələr köçürülmədi və burada qaldı.",
+    "pagesLeft": "Uyğunlaşdırılmayan şəxslərin şəxsi səhifələri köçürülməyib və burada qalır.",
     "notCarried": "Orada hesabla uyğunlaşdırılan şəxslər üzvlüklərini və səhifə paylaşımlarını saxlayır. Digərləri orada dəvət etmək üçün siyahıda göstərilir; ictimai linklər və saytlar isə yeni ünvanda yenidən işə salmaq üçün söndürülmüş halda gəlir.",
     "movedPeopleTitle_one": "Burada {{count}} nəfər hesabla uyğunlaşdırılmadı",
     "movedPeopleTitle_other": "Burada {{count}} nəfər hesabla uyğunlaşdırılmadı",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Hələ bağlantı yoxdur",
   "connectionAddedBy": "{{name}} tərəfindən {{date}} tarixində əlavə edilib",
   "connectionUnknownPerson": "Naməlum",
-  "connectionAllPages": "Bütün səhifələr",
+  "connectionNoPages": "Səhifə girişi yoxdur",
   "connectionSomePages_one": "{{count}} səhifə",
   "connectionSomePages_other": "{{count}} səhifə",
   "connectionInstalled": "Quraşdırılmış",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Daha bir passkey əlavə edə bilərsiniz ({{limit}} passkeyə qədər).",
   "passkeyUnavailable": "Passkeylər yalnız https ünvanında işləyir.",
   "passkeyUnavailableNoAddress": "Bu serverin hələ öz ünvanı yoxdur, ona görə passkey-ləri saxlaya bilmir. Sabit ünvanı olanda işləyirlər.",
-  "passkeyUnavailableTemporaryAddress": "Bu ünvan Leafen hər dəfə yenidən başladıqda dəyişir, ona görə passkey-lər saxlanıla bilmir. Serverin sabit ünvanı olanda işləyirlər.",
-  "passkeyUnavailableIPAddress": "Bu serverin ünvanı 127.0.0.1 kimi bir rəqəmdir və bu ünvanda passkey-lər saxlanıla bilmir. Onlar adı olan ünvanda işləyirlər: localhost və ya https ünvanı.",
+  "passkeyUnavailableTemporaryAddress": "Bu serverin ictimai ünvanı Leafen hər dəfə yenidən başlayanda dəyişən müvəqqəti ünvandır, ona görə passkey-ləri saxlaya bilməz. Server sabit ünvana malik olduqdan sonra onlar işləyəcək.",
+  "passkeyUnavailableIPAddress": "Bu serverin ictimai ünvanı 127.0.0.1 kimi bir rəqəmdir və passkey-ləri saxlaya bilməz. İctimai ünvanı adlı olduqda — localhost və ya https ünvanı — onlar işləyəcək.",
   "passkeySSO": "Təşkilatınız SSO tələb edir. SSO ilə daxil olun.",
   "passkeyDeviceUnsupported": "Serverin təhlükəsiz ictimai ünvanını passkeyləri dəstəkləyən brauzerdə açın.",
   "continueWithPasskey": "Passkey ilə davam et",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Paylaşım təhlükəsizlik ayarları yadda saxlanılmadı",
   "auditConnectionRequest": "{{connection}} vasitəsilə dəyişiklik",
   "auditKeyRequest": "Açar vasitəsilə dəyişiklik",
+  "auditThrough": "{{person}} ({{connection}} vasitəsilə)",
+  "auditFormAudience": {
+    "none": "Bağlı",
+    "workspace": "Linki olan iş sahəsi üzvləri",
+    "web": "Linki olan hər kəs"
+  },
   "auditCallTarget": {
     "page": "Səhifə",
     "block": "Blok",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Dəvəti ləğv et",
   "invitationCancelFailed": "Dəvət ləğv edilə bilmədi",
   "auditUnknownPerson": "Naməlum şəxs",
+  "auditShareEveryone": "{{workspace}} üzrə hər kəs",
   "auditRoles": {
     "view": "Baxa bilər",
     "comment": "Şərh yaza bilər",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Şirkət hesabı",
       "passkey_signin": "Giriş açarı",
       "device_code": "Giriş kodu",
+      "agent_sign_in": "Agent tərəfindən təsdiqləndi",
       "invitation_join": "Dəvətlə qoşuldu",
       "setup": "Server qurulumu",
       "other": "Başqa üsul"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Səbəb: {{reason}}",
     "masked": "Aça bilmədiyiniz obyekt",
-    "by": "{{name}} tərəfindən"
+    "by": "{{name}} tərəfindən",
+    "administratorCodeAsked": "Serverin şəbəkəsindəki giriş səhifəsi administratorun birdəfəlik kodunu tələb etdi"
   },
   "signInHistory": {
     "title": "Giriş tarixçəsi",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "İxrac aralığı düzgün deyil. Tarixləri və filtrləri yoxlayın, sonra yenidən ixrac edin.",
   "auditExportNotSaved": "Audit jurnalı faylını bu cihazda saxlamaq mümkün olmadı. Yenidən ixrac edin.",
   "auditLoadFailed": "Audit jurnalı yüklənə bilmədi",
+  "auditWorkspaceScope": "Yalnız bu iş sahəsinin qeydləri. Təşkilatın audit jurnalının qalan hissəsini təşkilatın sahibi və uyğunluq administratorları oxuyur.",
   "auditLoading": "Yüklənir…",
   "auditMore": "Daha çox",
   "auditScopedView": "Komanda sahəsinə və ya səhifəyə tam girişi olan şəxslər kiminsə tarixçəsində həmin şəxsin orada nə etdiyini görə bilər.",
@@ -1534,7 +1577,8 @@
       "member_role": "Üzv rolu yeniləndi",
       "owner_transfer": "Sahiblik ötürüldü",
       "admin_role_add": "Admin rolu təyin edildi",
-      "admin_role_remove": "Admin rolu ləğv edildi"
+      "admin_role_remove": "Admin rolu ləğv edildi",
+      "rename": "Təşkilatın adı dəyişdirildi"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "İş sahəsinin sahibliyi ötürüldü"
+      "transfer": "İş sahəsinin sahibliyi ötürüldü",
+      "add": "İş sahəsi sahibi əlavə edildi",
+      "remove": "İş sahəsinin sahibi üzvə çevrildi"
     },
     "workspace_guest": {
       "remove": "Qonaq çıxarıldı"
@@ -1820,7 +1866,11 @@
         "record": "Agent söhbətinin işi qeydə alındı"
       },
       "command": "Agent əmr icra etdi",
-      "approval": "Agent təsdiqinə cavab verildi"
+      "approval": "Agent təsdiqinə cavab verildi",
+      "connection": {
+        "request_allowed": "Agent bağlantısına icazə verildi",
+        "request_declined": "Agent bağlantısı rədd edildi"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Xüsusiyyətə giriş dəyişdirildi"
+      },
+      "form": {
+        "audience_changed": "Formaya giriş dəyişdirildi"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} gün qalıb",
   "nameInviteFailed": "Adla dəvəti emal etmək mümkün olmadı",
   "signInPolicyTitle": "Giriş",
-  "signInPolicyDescription": "Üzvlər qeydiyyatdan keçmiş cihazları ilə daxil olur və QR kod və ya kodla yeni cihazlar əlavə edirlər. Əvəzində parol və iki mərhələli təsdiqləmə tələb etsəniz, kodla əlavə edilmiş cihazlar hesabdan çıxarılır; sahiblərə və qonaqlara bu təsir etmir. Yalnız tək giriş (SSO) üçün SAML SSO bölməsində onu tələb edin.",
+  "signInPolicyDescription": "Üzvlər qeydiyyatdan keçmiş cihazları ilə daxil olur və daha çoxunu QR kod və ya kodla əlavə edir. Əvəzində parol və ikiaddımlı doğrulama tələb etsəniz, heç kim sistemdən çıxarılmır: kodla əlavə edilmiş cihazda olan və ya ikiaddımlı doğrulaması olmayan üzv davam etməzdən əvvəl çatışmayanı quraşdırır. Sahiblərə və qonaqlara aid deyil. Yalnız tək giriş (SSO) istəyirsinizsə, onu SAML SSO altında tələb edin.",
   "signInPolicyPasswordTwoStep": "Parol və 2 addımlı doğrulama tələb et",
+  "signInPolicyMembersAhead_one": "Aktiv edildikdə, {{count}} üzv Leafen-dən növbəti istifadə zamanı parol və ya ikiaddımlı doğrulama təyin edəcək.",
+  "signInPolicyMembersAhead_other": "Aktiv edildikdə, {{count}} üzv Leafen-dən növbəti istifadə zamanı parol və ya ikiaddımlı doğrulama təyin edəcək.",
+  "signInPolicyMembersToSetUp_one": "{{count}} üzv hələ də Leafen-dən növbəti istifadə zamanı parol və ya ikiaddımlı doğrulama təyin etməlidir.",
+  "signInPolicyMembersToSetUp_other": "{{count}} üzv hələ də Leafen-dən növbəti istifadə zamanı parol və ya ikiaddımlı doğrulama təyin etməlidir.",
   "signInPolicyFailed": "Giriş ayarını emal etmək mümkün olmadı",
   "agents": {
     "meta": "Claude Code və Codex kimi AI agentlərini Leafen-ə qoşun ki, buradakı işinizi oxuyub vacib olanı saxlaya bilsinlər.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (Docker şəbəkəsindən kənarda; əsl ünvan gizlədilib)",
       "placeUnknown": "naməlum ünvan",
-      "effect": "Sizin adınızdan işləyir və Leafen-də edə bildiyiniz hər şeyi bütün iş sahələrinizdə edə bilər. Leafen-in “{{screen}}” bölməsində onun bağlantısını kəsməyincə qoşulmuş qalır.",
+      "effect": "Sizin adınızdan işləyir və Leafen-də edə bildiyiniz hər şeyi bütün iş sahələrinizdə edə bilər. Leafen-in “{{screen}}” bölməsində daha tez bağlantısını kəsməsəniz, {{date}} tarixinə qədər bağlı qalır.",
       "own": "Yalnız bu bağlantını digər kompüterinizdə özünüz başlatmısınızsa, ona icazə verin."
     },
     "connectorHint": "Bu ünvanla Claude-da (Fərdiləşdirmə → Konnektorlar → Əlavə et → Fərdi konnektor əlavə et) və ya ChatGPT-də (Plaginlər → + → Fərdi MCP server əlavə et) konnektor əlavə edin, sonra Leafen soruşanda ona daxil olun.",
@@ -1982,7 +2039,7 @@
     "copyText": "Mətni kopyala",
     "pasteHint": "Mətni kopyalayıb Claude Code və ya Codex kimi agentə yapışdırın: özü qoşulur.",
     "keyLine": "Agentin aldığı açar: mənim öz icazələrim · {{date}} tarixinə qədər (söhbət tətbiqi konnektorları istifadə olunarkən özlərini yeniləyirlər)",
-    "narrowLineGuest": "Burada qonaq olduğunuz üçün agentiniz yalnız sizinlə paylaşılan səhifələrə çatır və orada sizin edə bildiklərinizi edir. Bağlantısını kəsmək üçün ondan bunu etməsini xahiş edin.",
+    "narrowLineGuest": "Burada qonaq olduğunuz üçün agentiniz yalnız sizinlə paylaşılan səhifələrə çatır və orada sizin edə bildiyiniz işləri görür. Parametrlər → Xüsusiyyətlər → Agentlər onu “Bağlı agentlər” altında göstərir; bağlantısını orada kəsirsiniz.",
     "narrowLine": "Agent standart olaraq sizin çata bildiyiniz hər yerə çatır. Ona daha az imkan vermək üçün əvəzində MCP tokeni yaradın (Ayarlar → Funksiyalar → Agentlər → MCP ünvanı və açarları → Açar yarat): bir iş sahəsi, onun səhifəsində seçdiyiniz səhifə və alətlərlə.",
     "workspacesLegend": "Qoşulacaq iş sahələri",
     "defaultWorkspaceLine": "Standart iş sahəsi: agent heç bir iş sahəsi göstərmədikdə işlədiyi yer",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Agent bağlantısı limitinə çatdınız (bütün iş sahələri üzrə {{count}} bağlantı). Yenisini qoşmazdan əvvəl artıq istifadə etmədiyiniz birinin bağlantısını kəsin.",
     "capacityFull_other": "Agent bağlantısı limitinə çatdınız (bütün iş sahələri üzrə {{count}} bağlantı). Yenisini qoşmazdan əvvəl artıq istifadə etmədiyiniz birinin bağlantısını kəsin.",
     "move": "Yeni serverə köçmə: ehtiyat nüsxəsini yaradın, onu yeni serverdə bərpa edin, sonra agentlərinizi burada yenidən qoşun.",
-    "advanced": "MCP ünvanı və açarlar"
+    "advanced": "MCP ünvanı və açarlar",
+    "openPage": "Səhifəsini aç",
+    "openPageNewKey": "Açarın adını dəyişin, istifadə etdiyi alətləri və çatdığı səhifələri seçin, açarı sonra yenidən görə bilərsiniz."
   },
   "accountSubtitle": "Profilinizi, giriş məlumatlarınızı və cihazlarınızı idarə edin",
   "generalSubtitle": "İş sahənizin adını, domenlərini və daha çoxunu idarə edin",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Daha {{count}} dəqiqə ərzində bir dəfə işləyir. Vaxtı bitməzdən əvvəl yenisi görünür. \"Hazırdır\" düyməsi bu kodu bitirir.",
   "addDeviceQRAlt": "Başqa cihazda daxil olmaq üçün QR kod",
   "addDeviceRetrying": "Kod yaratmaq mümkün olmadı. Server cavab verən kimi burada avtomatik görünəcək.",
+  "addDeviceAddressGone": "Bu ünvan artıq Leafen-ə çatmır, ona görə burada kod yaradıla bilməz. Administratorun sizə verdiyi yeni ünvanı yuxarıdakı zolağa daxil edin: bu cihaz orada daxil olmuş şəkildə davam edir və kodu orada yaradır.",
   "addDeviceJoined": "Yeni cihaz daxil olub. Bu cihazdan çıxış etmək yeni cihazı hesabdan çıxarmır. Onu çıxarmaq üçün Ayarlar → Hesab → Cihazlar bölməsində yanındakı “Çıxış et”i seçin.",
   "openInBrowser": "Brauzerdə aç",
   "openInBrowserDesc": "Bu kompüterdəki Leafeni burada brauzerinizdə açır və onu bu hesaba yeni cihaz kimi daxil edir.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Bu iş sahəsində sizinlə paylaşılan bütün səhifələr artıq sizinlə paylaşılmayacaq.",
   "memberLeaveManaged": "Təşkilatınız bu iş sahəsində kimlərin olduğunu idarə edir. Çıxarılmağınız üçün administratora müraciət edin.",
   "memberLeaveAction": "Çıxar",
-  "memberOwnerStays": "İş sahəsinin bir sahibi olur, buna görə hələ sahiblikdən imtina edə və ya iş sahəsini tərk edə bilməzsiniz.",
-  "memberOwnerStaysDetail": "Əvvəlcə başqa bir üzvü sahib təyin edin. Bundan sonra siz üzv olacaqsınız.",
+  "memberOwnerStays": "Siz bu iş sahəsinin yeganə sahibisiniz, ona görə hələ sahiblikdən imtina edə və ya iş sahəsindən çıxa bilməzsiniz.",
+  "memberOwnerStaysDetail": "Əvvəlcə başqa bir üzvü sahib təyin edin; sonra siz özünüz üzv ola və ya iş sahəsindən çıxa bilərsiniz.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "{{name}} iş sahəsinin sahibi təyin edilsin?",
-  "memberOwnerConfirmDetail": "İş sahəsinin bir sahibi olur, buna görə siz üzv olacaqsınız.",
   "memberRemoveConfirm": "{{name}} bu iş sahəsindən üzv kimi çıxarılsın?",
   "memberRemoveConfirmDetail": "İş sahəsinin səhifələrinə girişi itirəcək. Onunla birbaşa paylaşılan səhifələr qonaq kimi paylaşılmağa davam edəcək.",
   "tokenRevokeConfirm": "{{name}} tokeni ləğv edilsin?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "İndi ləğv et",
       "revokeNowNote": "Yeniləmə cari API tokenini dərhal dayandırır. Bu bağlantının hər API sorğusu yeni tokeni istifadə edənə qədər rədd edilir.",
       "tokenOnce": "Bu token bir daha göstərilə bilməz. Onu görmək üçün yeniləyin.",
+      "tokenExpires": "{{date}} tarixində bitir; bu iş sahəsinin təşkilatı açarlar üçün ömür müddəti müəyyən edib. O zaman yeniləyin ki, yenisini əldə edəsiniz.",
       "capabilities": "İmkanlar",
       "capabilitiesDescription": "Bu bağlantının API tokeni ilə edilən sorğunun nə edə biləcəyini müəyyən edin",
       "contentGroup": "Məzmun imkanları",
@@ -2548,7 +2607,8 @@
         "subscribed": "Abunə olunan hadisələr",
         "subscribedNote": "Bu növdəki hadisələr webhook URL ünvanına göndərilir.",
         "events": "Dinlənəcək hadisələri seçin",
-        "allEvents": "Hadisələr ({{count}})",
+        "allEvents_one": "Hadisələr ({{count}})",
+        "allEvents_other": "Hadisələr ({{count}})",
         "groupCount_one": "{{count}} hadisə",
         "groupCount_other": "{{count}} hadisə",
         "groupChosen_one": "{{chosen}}/{{count}} hadisə",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} əlavə edildi",
   "enterpriseSensitiveTermsNone": "Termin əlavə edilməyib",
   "enterpriseSensitiveTermsEdit": "Həssas terminləri redaktə et",
-  "enterprise_blockPublicSharingDescription": "Səhifələri internetdə dərc etmək olmur.",
+  "enterpriseSensitiveTermsView": "Həssas terminlərə bax",
+  "enterprise_blockPublicSharingDescription": "Səhifələr və formalar vebdə dərc edilə bilməz, əvvəl dərc edilənlər isə əlçatmaz olur.",
   "enterprise_blockExternalSharingDescription": "Səhifələri təşkilatdan kənar şəxslərlə paylaşmaq olmur.",
   "enterprise_blockFileDownloadsDescription": "Səhifələrdəki faylları endirmək olmur.",
   "enterprise_blockExportsDescription": "Səhifələri və iş sahələrini ixrac etmək olmur.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Sahib olduğu iş sahəsini əvvəlcə başqasına ötürməlidir.",
   "organizationGroupsRow": "Təşkilat qrupları",
   "organizationGroupsDescription": "Təşkilat üzrə insanları qruplaşdırır. Kimlik provayderinin SCIM vasitəsilə göndərdiyi qruplar da burada görünür.",
+  "organizationGroupsSharing": "Səhifələr bu qruplarla deyil, hər iş sahəsinin öz qrupları ilə (Parametrlər → İnsanlar → Qruplar) paylaşılır.",
   "organizationGroupScim": "Bu qrupu kimlik provayderi SCIM vasitəsilə idarə edir. Adını və üzvlərini orada dəyişin.",
   "adminRoleColumn": "Rol",
   "adminRoleHoldersColumn": "Kimdədir",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Yeni hesabları buraya əlavə et",
   "enterpriseLinkedNewAccountsGone": "Yeni hesabların qoşulduğu iş sahəsi silindi. İlk dəfə daxil olan şəxslər dəvət alana qədər iş sahəsinə girə bilməzlər. Yeni hesabların hansı iş sahəsinə qoşulacağını aşağıdakı cədvəldə seçin.",
   "organizationSubtitle": "Təşkilatın üzvlərini, qruplarını, admin rollarını və məlumatların saxlanmasını idarə edin",
+  "organizationWorkspaceAuditSubtitle": "Bu iş sahəsində kimin nə etdiyini audit jurnalında görün",
+  "organizationMembersSearchDescription": "Təşkilatdakı şəxsləri və rollarını görün, onları deaktiv edin və ya təşkilatdan çıxarın.",
   "auditSettingOn": "açıq",
   "auditSettingOff": "bağlı",
   "auditSettingChanged": "dəyişdi",

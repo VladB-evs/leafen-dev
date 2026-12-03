@@ -3,6 +3,8 @@
   "invalidTitle": "Pautan jemputan ini tidak boleh dibuka",
   "invalidBody": "Pautan ini telah dimatikan atau diganti dengan pautan baharu. Minta pautan baharu daripada pemilik ruang kerja.",
   "failed": "Tidak dapat menyemak jemputan. Cuba lagi sebentar.",
+  "joinFailed": "Tidak dapat menyertai. Cuba lagi sebentar.",
+  "requestFailed": "Tidak dapat menghantar permintaan. Cuba lagi sebentar.",
   "title": "Sertai {{name}}",
   "teamspaceTitle": "Sertai ruang pasukan {{name}}",
   "teamspaceBody": "Sertai untuk melihat halamannya di bar sisi anda.",

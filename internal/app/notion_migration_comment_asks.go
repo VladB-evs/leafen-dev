@@ -3,6 +3,8 @@ package app
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/url"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -103,4 +105,38 @@ func notionMigrationCommentsWaitAfter(err error) (time.Time, bool) {
 		return limited.retryAt, true
 	}
 	return time.Time{}, false
+}
+
+// A comment as Notion's comments API gives it.
+type notionProviderComment struct {
+	ID           string                   `json:"id"`
+	DiscussionID string                   `json:"discussion_id"`
+	CreatedTime  string                   `json:"created_time"`
+	CreatedBy    notionProviderUser       `json:"created_by"`
+	RichText     []notionProviderRichText `json:"rich_text"`
+	DisplayName  struct {
+		ResolvedName string `json:"resolved_name"`
+	} `json:"display_name"`
+	// Parent is the block a block's discussion stands on: the first of
+	// those its words run into (seen 2026-12-01: words chosen across two
+	// blocks are one discussion, listed by either block, under the first).
+	Parent struct {
+		BlockID string `json:"block_id"`
+	} `json:"parent"`
+}
+
+type notionProviderCommentPage struct {
+	Results    []notionProviderComment `json:"results"`
+	HasMore    bool                    `json:"has_more"`
+	NextCursor *string                 `json:"next_cursor"`
+}
+
+func (client notionProviderClient) comments(ctx context.Context, blockID, cursor string) (notionProviderCommentPage, error) {
+	query := url.Values{"block_id": {blockID}, "page_size": {"100"}}
+	if cursor != "" {
+		query.Set("start_cursor", cursor)
+	}
+	var page notionProviderCommentPage
+	err := client.request(ctx, http.MethodGet, "/v1/comments?"+query.Encode(), nil, &page)
+	return page, err
 }

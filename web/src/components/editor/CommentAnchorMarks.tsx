@@ -47,8 +47,9 @@ export function CommentAnchorMarks({ pageId, openThreads }: { pageId: string; op
     }
   });
   const both = ({ first, second }: { first: string; second: string }) => `${select(first)}[data-comment-id~="${CSS.escape(second)}"]`;
-  // An open card's suggested words: its own edit's, or the edits within a thread's words.
-  const suggested = (id: string) => [`[data-page-id="${CSS.escape(pageId)}"] [data-rt-editable] [data-suggestion-id="${CSS.escape(id)}"]`, select(id)];
+  // An open card's suggested words: its own edit's, words suggested away it shares (page_suggestion_shared.go), or the edits within a thread's words.
+  const suggested = (id: string) => [`[data-page-id="${CSS.escape(pageId)}"] [data-rt-editable] [data-suggestion-id="${CSS.escape(id)}"]`,
+    `[data-page-id="${CSS.escape(pageId)}"] [data-rt-editable] [data-suggestion-also~="${CSS.escape(id)}"]`, select(id)];
   return <style data-comment-anchor-marks>{[
     rule(openThreads.map(({ id }) => plain(select(id))), REST),
     rule(overlaps.map((pair) => plain(both(pair))), OVERLAP),

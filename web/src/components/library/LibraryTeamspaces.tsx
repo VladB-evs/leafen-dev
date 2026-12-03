@@ -27,6 +27,7 @@ import panelStyles from "./LibraryPanel.module.css";
 import selectionStyles from "./LibrarySelection.module.css";
 import styles from "./LibraryView.module.css";
 import teamspaceStyles from "./LibraryTeamspaces.module.css";
+import { ownWords } from "@/lib/textDirection";
 
 type OpenDialog = { view: "create" } | { view: "manage"; teamspaceId: string } | null;
 
@@ -266,7 +267,7 @@ export function LibraryTeamspaces({ session, workspace, views, list, pages, addF
                           <CaretRightFill aria-hidden="true" />
                         </button>
                         <span className={teamspaceStyles.glyph} aria-hidden="true">{teamspaceGlyph(teamspace)}</span>
-                        <span className={teamspaceStyles.name}>{teamspace.name}</span>
+                        <span className={teamspaceStyles.name} {...ownWords()}>{teamspace.name}</span>
                         <button type="button" className={teamspaceStyles.more} aria-label={t("library:teamspaceSettings", { name: teamspace.name })}
                           data-library-teamspace-settings onClick={() => setDialog({ view: "manage", teamspaceId: teamspace.id })}>
                           <DotsHorizontal size="small" aria-hidden="true" />
@@ -304,7 +305,7 @@ export function LibraryTeamspaces({ session, workspace, views, list, pages, addF
           {settingsPanel}
         </div>
       </div>
-      {actions.archiveConfirm}
+      {actions.archiveConfirm}{actions.requestWindow}
       {dialog ? (
         <TeamspaceDialog session={session} workspace={workspace} initialView={dialog.view}
           initialTeamspaceId={dialog.view === "manage" ? dialog.teamspaceId : undefined} onClose={closeDialog} />

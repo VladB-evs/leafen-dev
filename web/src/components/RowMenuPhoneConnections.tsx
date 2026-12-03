@@ -16,10 +16,17 @@ import { nameInitial } from "@/lib/nameInitial";
  * over it with where it comes from, what it may do and "연결 해제", then who
  * made it; then "+ 연결 추가하기", which turns the sheet to "← 연결
  * 추가하기", a search, the connections the page lacks and "개발자 포털".
- * The same lists as the desktop menu's (RowMenuConnections).
+ * The same lists as the desktop menu's (RowMenuConnections). A workspace
+ * guest's, with none, holds "개발자 포털" alone — no "+ 연결 추가하기" — as
+ * Notion's Android app shows a guest given full access (seen 2026-12-02 on
+ * the Galaxy A90, a page's sheet in three app starts: "완료" at its head
+ * and that one row), the phone's form of the desk's guest box, which has
+ * "연결 관리" too (RowMenuConnectionsSubmenu).
  */
-export function RowMenuPhoneConnections({ connections, onLeave, onBack }: {
+export function RowMenuPhoneConnections({ connections, guest = false, onLeave, onBack }: {
   connections: ReturnType<typeof usePageConnections>;
+  /** The reader is a guest of the page's workspace. */
+  guest?: boolean;
   /** Closes the menu, as going elsewhere does. */
   onLeave(): void;
   /** Back to the menu. */
@@ -50,6 +57,13 @@ export function RowMenuPhoneConnections({ connections, onLeave, onBack }: {
     {connections.loaded && !connections.manageable ? <p className={styles.note} data-page-connections-locked>{t("rowMenu:connections.fullAccessOnly")}</p> : null}
     {connections.message ? <p className={styles.note} role="alert">{connections.message}</p> : null}
   </>;
+  const developers = (
+    <PhoneSheetGroup>
+      <PhoneSheetRow more={false} icon={<ArrowUpRightIcon size="regular" />} label={t("rowMenu:connections.developerPortal")}
+        onPress={() => { onLeave(); pushRoute(developerToolsHref("start")); }} data={{ "data-page-connections-developers": "" }} />
+    </PhoneSheetGroup>
+  );
+  const guestAlone = guest && !adding && active.length === 0;
 
   return <>
     <PhoneSheet title="" label={t("rowMenu:actions.connections")} onClose={onBack} action={{ label: done, onPress: onBack }}
@@ -77,10 +91,10 @@ export function RowMenuPhoneConnections({ connections, onLeave, onBack }: {
         {listed.length === 0 ? <p className={styles.note}>{t("rowMenu:connections.empty")}</p> : null}
         {noneFound ? <p className={styles.note} data-page-connections-none>{t("rowMenu:noResults")}</p> : null}
         {notes}
-        <PhoneSheetGroup>
-          <PhoneSheetRow more={false} icon={<ArrowUpRightIcon size="regular" />} label={t("rowMenu:connections.developerPortal")}
-            onPress={() => { onLeave(); pushRoute(developerToolsHref("start")); }} data={{ "data-page-connections-developers": "" }} />
-        </PhoneSheetGroup>
+        {developers}
+      </> : guestAlone ? <>
+        {connections.message ? <p className={styles.note} role="alert">{connections.message}</p> : null}
+        {developers}
       </> : <>
         {active.length ? (
           <PhoneSheetGroup label={t("rowMenu:connections.active")}>

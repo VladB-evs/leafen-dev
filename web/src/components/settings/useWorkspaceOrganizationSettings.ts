@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useProductToast } from "@/lib/productToast";
 
-import { settingsErrorMessage } from "@/lib/settingsErrors";
+import { settingsErrorMessage, userErrorToast } from "@/lib/settingsErrors";
 import {
   loadOrganizationSettingsSnapshot,
   mutateOrganizationSettings,
@@ -31,6 +32,7 @@ export function useWorkspaceOrganizationSettings({
   active,
   view,
   errorFallback,
+  changeFallback,
   session,
   workspace,
 }: {
@@ -42,6 +44,8 @@ export function useWorkspaceOrganizationSettings({
    */
   view: string;
   errorFallback: string;
+  /** What a change that failed without words of its own says. */
+  changeFallback: string;
   session: Session;
   workspace: Workspace;
 }) {
@@ -58,6 +62,11 @@ export function useWorkspaceOrganizationSettings({
     snapshotIdentity.current = "";
   }
   const [refreshGeneration, setRefreshGeneration] = useState(0);
+  // A change the server refused or couldn't make is said as a failure, with
+  // its reason, over the settings, which stay shown; only a failed read
+  // replaces them (error) — a failed owner passing read "Could not load
+  // organization" over the whole page.
+  const { notify } = useProductToast();
   const [state, setState] = useState<OrganizationSettingsState>({
     continuing: false,
     contextKey,
@@ -241,10 +250,35 @@ export function useWorkspaceOrganizationSettings({
       window.clearInterval(timer);
     };
   }, [busy, openView, policyVersion, refresh, session, settingsRevision, workspace.organizationId]);
+  // A change goes by the settings as they are when it is sent, not as they
+  // were when its control was drawn: a confirm window ("소유자로 변경",
+  // "제거") stays open while another change read in the background replaces
+  // what's shown, and the change pressed there did nothing and said nothing
+  // (2026-12-02). A read under way is waited for, and the change is sent
+  // against what it brought; the server refuses one that no longer holds,
+  // and its reason is said.
+  const latest = useRef(visible);
+  latest.current = visible;
+  const readSettled = useRef<Array<() => void>>([]);
+  const reading = visible.loading || visible.refreshing || visible.continuing;
+  useEffect(() => {
+    if (reading) return;
+    for (const resolve of readSettled.current.splice(0)) resolve();
+  }, [reading, visible.snapshot]);
   const mutate = useCallback(async (mutation: OrganizationSettingsMutation) => {
-    const snapshot = visible.snapshot;
+    const place = contextKeyRef.current;
+    const shown = latest.current;
+    if (shown.loading || shown.refreshing || shown.continuing) {
+      await new Promise<void>((resolve) => readSettled.current.push(resolve));
+    }
+    // The window moved on to another organization meanwhile.
+    if (contextKeyRef.current !== place) return;
+    const snapshot = latest.current.snapshot;
     const controller = controllerRef.current;
-    if (visible.continuing || !snapshot || !controller || !isCurrent(snapshot.snapshotIdentity)) return;
+    if (!snapshot || !controller || !isCurrent(snapshot.snapshotIdentity)) {
+      notify(changeFallback, "error");
+      return;
+    }
     setState((current) => ({ ...current, error: "", mutating: true }));
     try {
       await mutateOrganizationSettings(
@@ -257,13 +291,11 @@ export function useWorkspaceOrganizationSettings({
       if (isCurrent(snapshot.snapshotIdentity)) refresh();
     } catch (error) {
       if (!isCurrent(snapshot.snapshotIdentity)) return;
-      setState((current) => ({
-        ...current,
-        error: settingsErrorMessage(error, errorFallback),
-        mutating: false,
-      }));
+      const message = userErrorToast(error, changeFallback);
+      if (message) notify(message, "error");
+      setState((current) => ({ ...current, mutating: false }));
     }
-  }, [errorFallback, isCurrent, refresh, session, visible.continuing, visible.snapshot, workspace.organizationId]);
+  }, [changeFallback, isCurrent, notify, refresh, session, workspace.organizationId]);
 
   return {
     ...visible,

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { HoverTip } from "@/components/IconTipButton";
 import { GlobeIcon, InfoIcon, Settings } from "@/icons/leafen";
-import { serverUrl } from "@/lib/serverOrigin";
+import { WarningIcon } from "@/icons/leafen/automationIcons";
+import { addressReach } from "@/lib/addressReach";
+import { linkOrigin, serverUrl } from "@/lib/serverOrigin";
 import { usePageReach } from "@/lib/usePageOnlyReader";
 import { onWindowReturn } from "@/lib/windowReturn";
 import { CONNECTION_POLICIES_CHANGED_EVENT, readWorkspaceConnectionPolicies } from "@/lib/workspaceConnectionPolicies";
@@ -43,6 +45,12 @@ function forgetWorkspace(userId: string, workspaceId: string) {
  * the page sees its editors' names, as Notion's
  * (seen 2026-11-13); no setting turns that one off. A workspace's guest, who
  * reads none of its settings, has only that one.
+ *
+ * Either bar, on a server only its computer or its network opens, says no one
+ * else sees the page yet, as the share window's publish tab warns
+ * (LocalAddressHint): Notion's are always on the web, and a notice published
+ * on such a server reached no one outside for three days while the bar said
+ * only that it was live (2026-12-02).
  */
 export function PublishedSiteBanner({ session, workspaceId, pageId, guest = false }: {
   session: Session; workspaceId: string; pageId: string; guest?: boolean;
@@ -93,6 +101,7 @@ export function PublishedSiteBanner({ session, workspaceId, pageId, guest = fals
         <HoverTip label={t("webLinkBanner.editorsTip")} wide className={styles.info}>
           <InfoIcon size="tiny" aria-label={t("webLinkBanner.editorsTip")} />
         </HoverTip>
+        <NotOutside origin={linkOrigin()} />
       </div>
     );
   }
@@ -118,6 +127,20 @@ export function PublishedSiteBanner({ session, workspaceId, pageId, guest = fals
         onClick={(event) => openPageShare({ pageId, tab: "publish", opener: event.currentTarget })}>
         <Settings size="small" aria-hidden="true" /> {t("siteBanner.settings")}
       </button>
+      <NotOutside origin={href} />
     </div>
+  );
+}
+
+/** The bar's words for a page at an address no one outside the server's computer or network opens; nothing otherwise. */
+function NotOutside({ origin }: { origin: string }) {
+  const { t } = useTranslation("topBar");
+  const reach = addressReach(origin);
+  if (!reach) return null;
+  return (
+    <span className={styles.notOutside} data-published-not-outside={reach}>
+      <WarningIcon size="tiny" aria-hidden="true" className={styles.notOutsideIcon} />
+      {t(reach === "home" ? "siteReach.home" : "siteReach.loopback")}
+    </span>
   );
 }

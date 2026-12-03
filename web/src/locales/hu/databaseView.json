@@ -160,6 +160,7 @@
     "dlp": "A szervezete adatszabályai megakadályozták egy művelet végrehajtását. Módosítsa a műveletet, majd kapcsolja be újra.",
     "delivery": "Egy értesítést, e-mailt vagy webhookot több próbálkozás után sem sikerült elküldeni. Ellenőrizze a célhelyet, majd kapcsolja be újra.",
     "webhooks_off": "A munkaterület beállításaiban ki vannak kapcsolva az automatizálásokból származó webhookok. Kapcsolja be őket, majd kapcsolja be újra ezt az automatizálást.",
+    "email_off": "Ez a szerver még nem küld e-mailt. A rendszergazda a Beállítások → Szerver → E-mail kézbesítés alatt állíthatja be a levelezést, vagy kiveheti az e-mail lépést; ezután kapcsolja vissza ezt.",
     "unknown": "Hiba után leállt. Nyissa meg, ellenőrizze, majd kapcsolja be újra."
   },
   "automationSaveFailed": "Nem sikerült menteni az automatizálást",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "{{number}}. művelet megszakító gombjának felirata",
   "connectionForAction": "{{number}}. művelet kapcsolata",
   "emailForAction": "{{number}}. művelet e-mail címe",
+  "emailToLabel": "Címzett",
+  "emailSubjectLabel": "Tárgy",
+  "emailServerOff": "Ez a szerver még nem küld e-mailt. A rendszergazdának a Beállítások → Szerver → E-mail kézbesítés alatt be kell állítania a levelezést, hogy ez a lépés küldhessen.",
   "falseValue": "bejelöletlen",
   "filterForAction": "{{number}}. művelet szűrője",
   "latitudeForAction": "{{number}}. művelet szélessége",
@@ -678,7 +682,7 @@
   "quickFilterGroup_other": "{{count}} feltétel",
   "editQuickFilter": "{{name}} szűrő szerkesztése",
   "removeQuickFilter": "{{name}} szűrő eltávolítása",
-  "ownViewQueryHint": "Ezeket a szűrőket és rendezéseket csak Ön látja, amíg nem menti őket mindenki számára.",
+  "ownViewQueryHint": "Ezeket a szűrőket és rendezéseket csak te látod, amíg nem mented őket mindenki számára.",
   "resetOwnViewQuery": "Visszaállítás",
   "saveViewForEveryone": "Mentés mindenkinek",
   "saveOptionsMore": "További mentési lehetőségek",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Továbbiak betöltése",
   "dateFilter": {
     "datePartFor": "{{name}} dátuma a szűréshez",
+    "partsTitle": "Dátumbeállítások",
     "parts": {
       "start": "Kezdő dátum",
       "end": "Befejezés dátuma"
@@ -1015,7 +1020,7 @@
   "tabDisplayBoth": "Szöveg és ikon",
   "tabDisplayText": "Csak szöveg",
   "tabDisplayIcon": "Csak ikon",
-  "tabDisplayOnlyYou": "Csak Önre vonatkozik",
+  "tabDisplayOnlyYou": "Csak rád vonatkozik",
   "groupNumberBy": "Szám szerint",
   "groupNumberUnique": "Egyedi",
   "groupNumberRange": "Tartomány",

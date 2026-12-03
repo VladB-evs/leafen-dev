@@ -20,7 +20,7 @@ import { ScheduledBackupPlaceFields } from "./ScheduledBackupPlaceFields";
 import { useRefusedFieldFocus } from "./useRefusedFieldFocus";
 import { BackupProtection } from "./BackupProtection";
 import { ScheduledBackupStatus } from "./ScheduledBackupStatus";
-import { protectionRequiredText, scheduleMessage, scheduledBackupFolderWords } from "./scheduledBackupFolderWords";
+import { protectionRequiredText, scheduleMessage, scheduledBackupFolderWords, unsavedScheduleText } from "./scheduledBackupFolderWords";
 import { backupRefusalDetails } from "./scheduledBackupFailure";
 import type { Session } from "../../types";
 import styles from "./AdministratorSettingsPage.module.css";
@@ -437,7 +437,7 @@ export function AdministratorScheduledBackup({ session, part = "backup", onSelec
       {changed || (error && !ranHere) || (message && !ranHere) ? (
         <SettingsSaveBar id="scheduled-backup-status" data-error={error ? "true" : undefined}>
           <span role={error ? "alert" : "status"} aria-live="polite">
-            {error || (changed ? (startsOnSave(draft, schedule) ? `${t("shell.unsaved")} ${t("schedule.startsOnSave")}` : t("shell.unsaved")) : message)}
+            {error || (changed ? unsavedScheduleText(t, startsOnSave(draft, schedule)) : message)}
             {error && why.error === error && why.text ? <span data-scheduled-backup-refused-reason> {why.text}</span> : null}</span>
           {error && error === protectionRequiredText(t) && !savePending ? (
             <button type="button" className={styles.secondaryButton} onClick={() => setSavePending(true)} data-scheduled-backup-make-code>

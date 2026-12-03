@@ -73,9 +73,11 @@
       "inProgress": "Folyamatban"
     },
     "workspaceName": "{{name}} munkaterülete",
+    "organizationName": "{{name}} szervezete",
+    "organizationUnnamed": "Személyes szervezet",
     "welcomePage": {
       "title": "Első lépések",
-      "intro": "Üdvözöljük a Leafenben! Ez az oldal az Öné: megtarthatja, módosíthatja vagy törölheti.",
+      "intro": "Üdvözöllek a Leafenben! Ez az oldal a tiéd: megtarthatod, módosíthatod vagy törölheted.",
       "basicsHeading": "Az alapok",
       "slash": "Írjon be egy / jelet bárhol, hogy címsorokat, listákat, teendőket, táblázatokat, képeket és egyebeket adjon hozzá.",
       "pages": "Adjon hozzá oldalakat az oldalsávból, és tegyen oldalakat más oldalakba, hogy rendben tartsa a dolgokat.",
@@ -84,7 +86,7 @@
       "importHeading": "Munkái áthozása",
       "import": "Notion: {{settings}} → {{workspace}} → {{import}}",
       "agentsHeading": "AI-ügynökök csatlakoztatása",
-      "agents": "Kapcsolja össze a Claude Code-ot, a Codexet vagy a Claude- és ChatGPT-alkalmazásokat, hogy a Leafent használják az Ön memóriájaként: az oldalsávban lévő munkaterületnév → {{connectAgent}}"
+      "agents": "Kapcsold össze a Claude Code-ot, a Codexet vagy a Claude- és ChatGPT-alkalmazásokat, hogy a Leafent használják a memóriádként: az oldalsávban lévő munkaterületnév → {{connectAgent}}"
     },
     "notionImportHandoff": {
       "link": "Ha inkább nem illesztené be ide, tegye be a Leafenbe: a Leafen importálási képernyőjén ({{url}}) illessze be a „{{field}}” mezőbe, és nyomja meg a „{{save}}” gombot. A Leafen titkosítva tárolja, és én folytatom, amint bekerült.",
@@ -95,12 +97,12 @@
     "reads": {
       "open": "Beolvasott adatok",
       "title": "{{name}} által beolvasott adatai",
-      "body": "Amit ez az alkalmazás az Ön hozzáférésével az elmúlt 30 napban beolvasott.",
+      "body": "Amit ez az alkalmazás a hozzáféréseddel az elmúlt 30 napban beolvasott.",
       "total_one": "{{count}} olvasás",
       "total_other": "{{count}} olvasás",
       "count_one": "{{count}} olvasás · utoljára {{date}}",
       "count_other": "{{count}} olvasás · utoljára {{date}}",
-      "none": "Ez az alkalmazás az elmúlt 30 napban semmit sem olvasott be az Ön adataiból.",
+      "none": "Ez az alkalmazás az elmúlt 30 napban semmit sem olvasott be az adataidból.",
       "failed": "Nem sikerült beolvasni, mit olvasott az alkalmazás",
       "kind": {
         "account": "Saját fiók",
@@ -133,7 +135,7 @@
       "notGrantedAdd": "Még nem adta hozzá ezt az alkalmazást. Az alkalmazások listájában saját maga is hozzáadhatja.",
       "notGrantedManager": "Még nincs azok között, akik használhatják ezt az alkalmazást. A Szerver → Alkalmazások menüben válassza ki, ki használhatja.",
       "otherOrganization": "Ez az alkalmazás egy másik szervezetében van használatban, nem ebben a munkaterületben.",
-      "guest": "Itt vendég, ezért nem használhatja az alkalmazásokat: azok a munkaterület tagjainak szólnak. Egy rendszergazda előbb tagként felveheti Önt egy munkaterületre.",
+      "guest": "Itt vendég vagy, ezért nem használhatod az alkalmazásokat: azok a munkaterület tagjainak szólnak. Egy rendszergazda előbb tagként felvehet téged egy munkaterületre.",
       "openServerApps": "Szerver → Alkalmazások megnyitása",
       "browseApps": "Alkalmazások böngészése"
     },
@@ -148,7 +150,7 @@
     "approval": "A(z) {{app}} alkalmazás a következőt szeretné futtatni: „{{action}}”. Engedélyezi?",
     "credential": {
       "title": "{{app}}: {{name}}",
-      "sealed": "Amit megad, a Leafen titkosítva tárolja ezen a kiszolgálón. A {{app}} soha nem látja – a Leafen csak akkor tölti ki, amikor az alkalmazás Ön helyett csatlakozik.",
+      "sealed": "Amit megadsz, a Leafen titkosítva tárolja ezen a kiszolgálón. A {{app}} soha nem látja – a Leafen csak akkor tölti ki, amikor az alkalmazás helyetted csatlakozik.",
       "appPassword": "Ha a szolgáltatás alkalmazásjelszót vagy API-tokent kínál, használja azt a fő jelszava helyett. Ezt bármikor eltávolíthatja az Alkalmazásokban.",
       "cancel": "Mégse",
       "save": "Mentés",
@@ -166,9 +168,9 @@
     "approvalDeclined": "Nem történt meg: nem engedélyezte",
     "did": {
       "open": "Amit tett",
-      "title": "Amit a {{name}} Önért tett",
-      "body": "Ezeket tette az alkalmazás nemrég itt, az Ön számára. A módosított oldalakat egyenként visszaállíthatja.",
-      "none": "Az alkalmazás még nem tett semmit itt az Ön számára.",
+      "title": "Amit a {{name}} érted tett",
+      "body": "Ezeket tette az alkalmazás nemrég itt, neked. A módosított oldalakat egyenként visszaállíthatod.",
+      "none": "Az alkalmazás még nem tett semmit itt neked.",
       "failed": "Nem sikerült beolvasni, mit tett az alkalmazás",
       "revert": "Visszavonás",
       "reverted": "Visszavonva",
@@ -226,7 +228,7 @@
     "title": "{{name}} hozzáadása?",
     "againTitle": "{{name}} engedélyei megváltoztak",
     "changed": "A további használathoz járuljon hozzá ismét",
-    "note": "Ha hozzájárul, az alkalmazás elvégezheti Ön helyett ezeket a műveleteket. A rendszergazdák bármikor eltávolíthatják az alkalmazást.",
+    "note": "Ha hozzájárulsz, az alkalmazás elvégezheti helyetted ezeket a műveleteket. A rendszergazdák bármikor eltávolíthatják az alkalmazást.",
     "agreeAdd": "Hozzájárulás és hozzáadás",
     "agreeOpen": "Hozzájárulás és megnyitás",
     "failed": "Nem sikerült menteni a hozzájárulását"
@@ -266,7 +268,7 @@
     "inTrash": "Ez az alkalmazás a kukában van. Kérje meg a rendszergazdát, hogy állítsa vissza.",
     "credentials": {
       "title": "Alkalmazásoknak megadott adatok",
-      "note": "Az alkalmazások soha nem látják ezeket; a Leafen kitölti őket, amikor egy alkalmazás az Ön nevében csatlakozik. Távolítson el egyet, hogy az alkalmazás ne használja tovább.",
+      "note": "Az alkalmazások soha nem látják ezeket; a Leafen kitölti őket, amikor egy alkalmazás a nevedben csatlakozik. Távolíts el egyet, hogy az alkalmazás ne használja tovább.",
       "used": "Utoljára használva: {{when}}",
       "unused": "még nem",
       "remove": "Eltávolítás",
@@ -274,7 +276,7 @@
     },
     "passwords": {
       "title": "Alkalmazásjelszavak",
-      "note": "A Leafen alkalmazáson kívüli programok – egy fájlkezelő, egy jelszókezelő kiterjesztése – ezekkel érik el az alkalmazást a címén. Csak azt teszik, amit Ön is megtehet az alkalmazáson keresztül, és nem tudnak bejelentkezni a Leafenbe.",
+      "note": "A Leafen alkalmazáson kívüli programok – egy fájlkezelő, egy jelszókezelő kiterjesztése – ezekkel érik el az alkalmazást a címén. Csak azt teszik, amit te is megtehetsz az alkalmazáson keresztül, és nem tudnak bejelentkezni a Leafenbe.",
       "copy": "Másolás",
       "item": "Végződés: {{hint}} · létrehozva: {{created}} · utoljára használva: {{used}}",
       "unused": "még nem",
@@ -301,9 +303,9 @@
     },
     "schedules": {
       "title": "Alkalmazások ütemezett futásai",
-      "note": "Ez az, amit egy alkalmazás beállított időpontokban, az Ön hozzáférésével elvégez. Kapcsolja ki, és többé nem fut.",
+      "note": "Ez az, amit egy alkalmazás beállított időpontokban, a hozzáféréseddel elvégez. Kapcsold ki, és többé nem fut.",
       "when": "{{cron}} · {{zone}}",
-      "myZone": "az Ön időzónája",
+      "myZone": "az időzónád",
       "failed": "Nem sikerült módosítani az ütemezést.",
       "cron": {
         "minutes_one": "{{count}} percenként",
@@ -410,6 +412,7 @@
     "tooShort_other": "Adjon meg legalább {{count}} karaktert.",
     "check": "Ellenőrizze a megadott értéket."
   },
+  "serverAddressUnreadable": "Ez nem egy cím. Adja meg a címet vagy a meghívó hivatkozást úgy, ahogy kapta.",
   "dontAskAgain": "Ne kérdezze újra",
   "listNames": {
     "two": "{{first}} és {{second}}",

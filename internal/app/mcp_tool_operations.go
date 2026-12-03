@@ -102,6 +102,9 @@ type leafenMCPOperationsOutput struct {
 }
 
 type leafenMCPCallInput struct {
+	// Operation is an operation's id as leafen_operations gives it, which an
+	// agent sent as it was given (2026-12-02): its method and path.
+	Operation  string `json:"operation,omitempty" jsonschema:"Instead of method and path: the operation's id as leafen_operations gives it, its path's values filled in, such as GET /pages/abc123."`
 	Method     string `json:"method,omitempty" jsonschema:"The operation's HTTP method."`
 	Path       string `json:"path,omitempty" jsonschema:"The operation's path below /api/leafen/v1 with its values filled in, such as /pages/abc123."`
 	Query      string `json:"query,omitempty" jsonschema:"A query string, without the leading ?."`
@@ -129,8 +132,6 @@ const leafenMCPOperationsUsage = "Run one with leafen_call: the method, the path
 	"An operation marked confirm (deleting for good, sharing, permissions, members, administration) first answers 428: with a confirmation, " +
 	"call again with the same request and that confirmation within five minutes; with an approval, ask your person in the conversation in the words it gives, " +
 	"and once they say yes call again with the same request and confirmation set to its approvalId. " +
-	"operation describes one: its body's and query's fields, those it needs marked required, and what it answers with (answer); detail: full adds the rest of its contract. " +
-	"all: true adds what this connection can't run, each with what it lacks. " +
 	"tools are Leafen's tools: give a tool's name as operation for its input, and run it with leafen_call's tool and arguments. " +
 	"An operation whose input is bytes says so (bytes): send them as body_base64 with the headers it names; " +
 	"an answer of bytes comes as body_base64 up to 200 KiB, a larger one as its size and a download_url."
@@ -160,7 +161,7 @@ var graphBlockContentShapes = map[string]string{
 	graphBlockTypeBreadcrumb:      `{}`,
 	graphBlockTypeTableOfContents: `{}`,
 	graphBlockTypeLinkToPage:      `{"childPageId": the page, or "databaseContainerId": a database}`,
-	graphBlockTypeSyncedBlock:     `{} for an original, holding its blocks; {"syncedBlockId": the original's block ID} for a copy, which holds none: it shows the original's, and blocks go under the original; {"syncedBlockId": a page's ID} shows that page's whole body, edited on the page`,
+	graphBlockTypeSyncedBlock:     `{} for an original, holding its blocks; {"syncedBlockId": the original's block ID} for a copy, which holds none: it shows the original's, and blocks go under the original; {"syncedBlockId": a page's ID} shows that page's whole body, edited on the page; an original or page of another workspace is refused`,
 	graphBlockTypeButton:          `{"label": its name, "buttonActionDocument": {"version": 1, "label": its name, "actions": its steps, as POST /pages/{pageId}/databases/{databaseId}/automations' actionDocument sets them out, with a button's own kinds}}; pressed with POST /pages/{pageId}/buttons/{blockId}/execute`,
 	graphBlockTypeInlineDatabase:  `{"dataSourceId": its source, "viewId": its view; "linkedDatabaseSource": true and "sourceContainerId": the database it shows for a linked one; "locked": true locks its views and properties for everyone, as the app's "데이터베이스 잠금" does (left out, unlocked; a full-page database locks with its page, PATCH /pages/{id}/metadata isLocked)}`,
 	graphBlockTypeChildPage:       `{"childPageId": the page, whose ID is the block's}`,
@@ -172,7 +173,7 @@ func registerMCPOperationTools(server *mcp.Server, app core.App, readOnly *mcp.T
 		Description: "Find what this connection can run with leafen_call beyond your list's tools: every native API operation — everything a person saves on screen — " +
 			"and Leafen's tools your list leaves out. Common work goes with your list's tools, Notion's among them: pages and rows, a database's columns, moves, " +
 			"comments, search and the trash. For anything else, call this without arguments for the groups of what Leafen does, a line and examples each; " +
-			"give the task's one as group for its operations and tools, those this connection can run and those only its person does, then one as operation " +
+			"give the task's one as group for its operations and tools, then one as operation " +
 			"for what a call sends it. query takes English words as a shortcut over every group. " +
 			"Look here before you say Leafen can't do something or hand it to your person, and do what this connection can in the task. " +
 			leafenMCPOperationsUsage,
@@ -206,6 +207,9 @@ func registerMCPOperationTools(server *mcp.Server, app core.App, readOnly *mcp.T
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input leafenMCPCallInput) (*mcp.CallToolResult, nativeOperationResult, error) {
 		authority, err := mcpAuthorityFromContext(ctx)
 		if err != nil {
+			return nil, nativeOperationResult{}, err
+		}
+		if err := leafenCallOperationID(&input); err != nil {
 			return nil, nativeOperationResult{}, err
 		}
 		path := strings.TrimSpace(input.Path)
@@ -259,4 +263,28 @@ func registerMCPOperationTools(server *mcp.Server, app core.App, readOnly *mcp.T
 		}
 		return nil, result, err
 	})
+}
+
+// leafenCallOperationID reads a call's operation id as its method and path:
+// one with no values filled in where its path names them ({pageId}) says
+// which to fill in, and one beside a method or path of its own is refused.
+func leafenCallOperationID(input *leafenMCPCallInput) error {
+	id := strings.TrimSpace(input.Operation)
+	if id == "" {
+		return nil
+	}
+	method, path, spaced := strings.Cut(id, " ")
+	path = strings.TrimSpace(path)
+	switch {
+	case !spaced && !strings.Contains(id, "/"):
+		return mcpInvalid("%s is a tool's name: give it as tool, with its input as arguments", id)
+	case !spaced || !strings.HasPrefix(path, "/"):
+		return mcpInvalid("operation is an id as leafen_operations gives it, a method and a path, such as GET /pages/abc123")
+	case strings.TrimSpace(input.Method) != "" || strings.TrimSpace(input.Path) != "":
+		return mcpInvalid("give operation, or method and path, not both")
+	case strings.ContainsAny(path, "{}"):
+		return mcpInvalid("fill in the values its path names: %s", path)
+	}
+	input.Method, input.Path = method, path
+	return nil
 }

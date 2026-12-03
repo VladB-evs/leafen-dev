@@ -290,6 +290,7 @@
       "pageEdit": "<name>{{name}}</name> отредактировал(а) <page>{{title}}</page>",
       "wikiExpired": "Истёк срок проверки вики для <page>{{title}}</page>",
       "automation": "<name>{{title}}</name>: отправлено сообщение",
+      "automationPaused": "Остановлено после ошибки: <name>{{title}}</name>",
       "agentReconnect": "Публичный адрес Leafen изменился на <page>{{title}}</page>: переподключите агентов",
       "quickAddressChanged": "Временный публичный адрес Leafen изменился на <page>{{title}}</page>: то, что было открыто или отправлено по старому, больше не дойдёт",
       "addressMoveSoon": "Старый публичный адрес Leafen скоро перестанет перенаправлять: подключения, которые ещё им пользуются, нужно перенести на <page>{{title}}</page>",

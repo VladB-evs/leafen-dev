@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> ya gyara <page>{{title}}</page>",
       "wikiExpired": "Tabbatarwar Wiki ta ƙare don <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> ya aika da saƙo",
+      "automationPaused": "<name>{{title}}</name> ya tsaya bayan kuskure",
       "agentReconnect": "Adireshin jama'a na Leafen ya canza zuwa <page>{{title}}</page>: sake haɗa wakilanka",
       "quickAddressChanged": "Adireshin jama'a na wucin gadi na Leafen ya canza zuwa <page>{{title}}</page>: abin da aka buɗe ko aka aika da tsohon adireshin ba ya ƙara isa gare shi",
       "addressMoveSoon": "Adireshin jama’a na tsohon Leafen zai daina tura ba da jimawa ba: matsa haɗin da har yanzu ke amfani da shi zuwa <page>{{title}}</page>",

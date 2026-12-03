@@ -64,6 +64,7 @@
     "searchPages": "Szukaj stron"
   },
   "retention": "Strony w koszu są automatycznie usuwane po 30 dniach",
+  "retentionHeld": "— ale nie strony objęte aktywną blokadą prawną, które pozostają do czasu jej zniesienia.",
   "phone": {
     "nothingToShow": "Brak wyników do wyświetlenia",
     "searchClear": "Wyczyść wyszukiwanie",

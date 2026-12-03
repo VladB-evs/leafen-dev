@@ -112,7 +112,7 @@ func loadWorkspaceExportScopedPageWindow(app core.App, authorization workspaceAu
 	params["afterCreated"], params["afterId"] = after[0], after[1]
 	return queryWorkspaceExportStage(app, `
 		SELECT 'page' AS [[kind]], '01:' || [[pages]].[[created]] || ':' || [[pages]].[[id]] AS [[sort_key]],
-			[[pages]].[[id]] AS [[page_id]], json_patch(json_patch(json_patch(json_object(
+			[[pages]].[[id]] AS [[page_id]], json_patch(json_patch(json_patch(json_patch(json_object(
 				'id', [[pages]].[[id]], 'workspaceId', [[pages]].[[workspace]], 'title', [[pages]].[[title]], 'content', [[pages]].[[content]],
 				'revision', [[pages]].[[revision]], 'cursor', [[pages]].[[cursor]], 'parentId',
 				CASE WHEN [[scope]].[[is_root]] THEN '' ELSE [[pages]].[[parent_id]] END,
@@ -130,8 +130,8 @@ func loadWorkspaceExportScopedPageWindow(app core.App, authorization workspaceAu
 				'tableOfContentsDisplay', [[pages]].[[table_of_contents_display]],
 				'inlineCommentsDisplay', [[pages]].[[inline_comments_display]],
 				'kind', [[pages]].[[kind]],
-				'createdBy', [[pages]].[[created_by]], 'lastEditedBy', [[pages]].[[last_edited_by]],
-				'updatedAt', [[pages]].[[updated]]), `+workspaceExportTitleSpansPatch("[[pages]]")+`),
+				'createdBy', [[pages]].[[created_by]], 'lastEditedBy', [[pages]].[[last_edited_by]], 'createdAt', [[pages]].[[created]],
+				'updatedAt', [[pages]].[[updated]]), `+workspaceExportKeptAuthorsPatch("[[pages]].[[id]]")+`), `+workspaceExportTitleSpansPatch("[[pages]]")+`),
 				`+workspaceExportPageReactionsPatch(commentTargetPage, "[[pages]].[[id]]")+`), `+workspaceExportPageAnchorPatch("[[pages]]")+`) AS [[payload]]
 		FROM {{leafen_workspace_export_scope_pages}} AS [[scope]]
 		JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]] = [[scope]].[[page_id]]
@@ -166,9 +166,7 @@ func loadWorkspaceExportScopedBlockWindow(app core.App, authorization workspaceA
 	}
 	return queryWorkspaceExportStage(app, `
 		SELECT 'block' AS [[kind]], '02:' || [[items]].[[page_id]] || ':' || [[items]].[[position]] || ':' || [[items]].[[id]] AS [[sort_key]],
-			[[items]].[[page_id]], json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]],
-				'parentId', NULLIF([[items]].[[parent_id]], ''), 'position', [[items]].[[position]],
-				'type', [[items]].[[type]], 'content', json([[items]].[[content]])) AS [[payload]]
+			[[items]].[[page_id]], `+workspaceExportBlockItemSQL+` AS [[payload]]
 		FROM {{leafen_blocks}} AS [[items]] `+join+`
 		WHERE `+key+` AND [[items]].[[workspace_id]] = {:workspaceId} AND [[items]].[[owner]] = {:ownerId}
 			AND ([[items]].[[page_id]], [[items]].[[position]], [[items]].[[id]]) > ({:afterPage}, {:afterPosition}, {:afterId})
@@ -419,11 +417,11 @@ func loadWorkspaceExportScopedRowPageBlockWindow(app core.App, authorization wor
 	return queryWorkspaceExportStage(app, `
 		SELECT 'rowPageBlock' AS [[kind]],
 			'12:' || [[items]].[[page_id]] || ':' || [[items]].[[id]] AS [[sort_key]],
-			[[rows]].[[page_id]], json_object(
+			[[rows]].[[page_id]], json_patch(json_object(
 				'id', [[items]].[[id]], 'pageId', [[rows]].[[page_id]], 'rowId', [[items]].[[page_id]],
 				'parentId', [[items]].[[parent_id]], 'position', [[items]].[[position]],
 				'type', [[items]].[[type]], 'content', json([[items]].[[content]]),
-				'createdAt', [[items]].[[created]], 'updatedAt', [[items]].[[updated]]) AS [[payload]]
+				'createdAt', [[items]].[[created]], 'updatedAt', [[items]].[[updated]]), `+workspaceExportBlockPeoplePatch("[[items]]")+`) AS [[payload]]
 		FROM {{leafen_blocks}} AS [[items]]
 		JOIN {{leafen_database_rows}} AS [[rows]] ON [[rows]].[[id]]=[[items]].[[page_id]]
 			AND [[rows]].[[workspace_id]]=[[items]].[[workspace_id]]

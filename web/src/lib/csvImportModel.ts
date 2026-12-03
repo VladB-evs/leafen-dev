@@ -8,6 +8,7 @@
  */
 import { asciiDigitsText } from "./typedDigits";
 import { csvAmountsColumn, readCSVAmount } from "./csvAmounts";
+import { csvNumberText } from "./csvNumbers";
 
 import { readCSVExportDateStart } from "./csvExportDates";
 
@@ -181,21 +182,26 @@ export function readCSVDate(value: string): string | null {
 const CURRENCY_NUMBER = /^([+-]?)(?:[A-Z]{0,3}\p{Sc}|[A-Z]{3}[ \u00a0])\s*([+-]?)(\d.*)$/u;
 
 /**
- * A cell's number as an import keeps it: readCSVNumber's, a currency's
- * number as the server reads it (workspace_import_csv_values.go), a percent
- * its number ("12%" is 12, as Notion's import keeps it, seen 2026-11-12).
+ * A cell's number as an import keeps it, in its importer's decimal mark
+ * (csvNumbers.ts): a currency's number as the server reads it
+ * (workspace_import_csv_values.go), a percent its number ("12%" is 12, as
+ * Notion's import keeps it, seen 2026-11-12).
  */
-export function readCSVImportNumber(value: string): number | null {
+export function readCSVImportNumber(value: string, decimalComma = false): number | null {
   // Digits of any script first, so a currency of full-width digits ("₩１９，５００") reads as the server's does.
   let text = asciiDigitsText(value).trim();
-  const amount = readCSVAmount(text);
+  // An amount as a ZIP's currency column writes one, in English; one who writes a decimal comma reads its point as theirs.
+  const amount = decimalComma ? null : readCSVAmount(text);
   if (amount) return amount.number;
   const currency = CURRENCY_NUMBER.exec(text);
   if (currency) {
     if (currency[1] && currency[2]) return null;
     text = `${currency[1]}${currency[2]}${currency[3]}`;
   }
-  return readCSVNumber(text.replace(/%$/u, ""));
+  const number = csvNumberText(text.replace(/%$/u, ""), decimalComma);
+  if (number === null || !NUMBER.test(number)) return null;
+  const parsed = Number(number);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 /** A 24-hour time to the minute ("T09:30"), "" for none, null for one that can't be. */

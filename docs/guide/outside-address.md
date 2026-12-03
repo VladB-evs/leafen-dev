@@ -33,8 +33,10 @@ same computer connect there, and the server's own pages work as usual.
 
 While a server has only that address, places that make a link or a QR code
 for another device, such as **Add a device**, invitations and a page's share
-link, say that only this computer can open it, with a way to turn on outside
-access. Once there is an outside address, they use it.
+link, say that it opens only on the computer Leafen runs on, so other people
+and devices can't open it, with a way to turn on outside access. Publishing a
+site or opening a form to anyone with its link warns the same way, in a box of
+its own. Once there is an outside address, they use it.
 
 ## Choose an address
 
@@ -111,11 +113,18 @@ server.
 
 1. Choose **Use my own domain** (in the window or in **How it connects**),
    type the https address, such as `https://wiki.example.com`, and press
-   **Apply**. The window then says **This address is saved**.
+   **Apply**. The window then says **This address is saved**. In the window,
+   an address a Cloudflare tunnel of your own brings here takes that tunnel's
+   token too, under **Comes through a Cloudflare tunnel of your own?** (see
+   [Your own Cloudflare tunnel](#your-own-cloudflare-tunnel)).
 2. The server checks the address: that its name resolves, which certificate
-   answers there, until when, and whether this computer trusts it. The result
-   reads **Checked: …**, for example that the name doesn't resolve yet or
-   that nothing answers HTTPS there yet.
+   answers there, until when, whether this computer trusts it, and that it is
+   this Leafen answering there. The result reads **Checked: …**, for example
+   that the name doesn't resolve yet, that nothing answers HTTPS there yet, or
+   that something other than this Leafen answers there — a Cloudflare tunnel
+   that isn't connected answers with Cloudflare's own error. Until it is this
+   server, the window offers no phone QR and **Back** returns to the address;
+   the server checks again by itself.
 3. **This server's address: …** in **Access from outside** shows the address
    in use. Open it on a phone to try it.
 
@@ -135,6 +144,15 @@ The **HTTPS** row under the address says who takes HTTPS there:
   for your agent to do while you only log in to the router and the DNS
   provider.
 
+Doing those two steps by hand, check two things. If your domain's DNS is at
+Cloudflare, turn that record's proxy off (DNS only): proxied, Let's Encrypt's
+check reaches Cloudflare instead of your server. And compare the WAN IP your
+router's admin page shows with your public IP (the one a "what is my IP" page
+shows): if they differ, a modem or another router is in front (double NAT) or
+your carrier shares one IP among its customers (CGNAT), and a port forward on
+your router alone isn't reached from outside — forward on the modem too or put
+it in bridge mode, and with CGNAT use Tailscale or your own Cloudflare tunnel.
+
 For the server to take HTTPS itself with a certificate you have, run
 `leafen address --address https://wiki.example.com --cert chain.pem --key key.pem --port 443`.
 More is in [Self-hosting](../self-hosting.md#a-certificate-leafen-gets-itself).
@@ -152,14 +170,20 @@ How to set up a proxy, port forwarding or a closed network is in
 **Try it for a while, no account** opens a Cloudflare quick tunnel in seconds,
 with no account. Its address changes each time the tunnel starts, so agents
 connected through it must connect again and browsers log in again at the new
-address. It takes up to 200 requests at once, with no guarantee, and it is
-decrypted at Cloudflare. Use it to try Leafen from a phone, not for daily use.
+address. A link to one of the server's pages written at an earlier quick
+tunnel's address (for 30 days) or at `127.0.0.1` still opens that page at the
+address in use now, and an export writes it as that page. It takes up to 200
+requests at once, with no guarantee, and it is decrypted at Cloudflare. Use it
+to try Leafen from a phone, not for daily use.
 
 ### Your own Cloudflare tunnel
 
-**Keep using — your own Cloudflare tunnel** in **How it connects** takes the
+**Your own Cloudflare tunnel** in **How it connects** takes the
 **Tunnel token** of a tunnel you made in your Cloudflare account and the
-**Address** its route serves. It reconnects by itself when the server starts.
+**Address** its route serves; in the window, it is **Use my own domain** with
+the token under **Comes through a Cloudflare tunnel of your own?**. Leafen
+runs the tunnel and reconnects it by itself when the server starts. Once it
+connects, the address is checked as your own domain is.
 In Cloudflare, set the tunnel's service to the address the screen shows: the
 server's tunnel port, the port after its own (`LEAFEN_TUNNEL_DOOR_PORT` sets
 another). Only requests through that port carry each person's own IP address;

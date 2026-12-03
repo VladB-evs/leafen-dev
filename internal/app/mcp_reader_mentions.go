@@ -309,7 +309,8 @@ func mcpRowsAsRead(app core.App, authority mcpAuthority, workspaceID string, row
 
 // mcpRelationsAsRead is a relation cell as an agent reads it: the rows it
 // may open (notionRelationRowOpen), one in the trash among them, as Notion's
-// MCP fetch gives a trashed related page (seen 2026-11-10); a row it can't
+// MCP fetch gives a trashed related page (seen 2026-11-10), which its update
+// leaving it out takes out (keepTrashedRelationTargets); a row it can't
 // open stays in the cell when it writes it
 // (database_relation_closed_targets.go). A row moved to another database
 // than the relation propertyID's is left out while it is there

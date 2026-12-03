@@ -1,4 +1,4 @@
-import { leafenPagePath, pageIdFromPageHref } from "@/lib/pageLinks";
+import { leafenPagePath, ownPageLinkPath, pageIdFromPageHref } from "@/lib/pageLinks";
 import { pushRoute } from "@/lib/router";
 import type { Page } from "@/types";
 
@@ -36,10 +36,12 @@ export function opensLink(event: { button: number; detail: number }) {
  * 2026-11-11 and 2026-11-12): an anchor (#block) stays on the page and goes
  * to its block; a page here, by its path or this server's address of it,
  * opens in its place; any other address, or any link pressed with ⌘ or Ctrl,
- * in a new tab. A page's leafen: address opens as its path (leafenPagePath).
+ * in a new tab. A page's leafen: address opens as its path (leafenPagePath),
+ * as does its whole address at any of this server's addresses, in a new tab
+ * too, at the address the server has now (ownPageLinkPath).
  */
 export function openPressedLink(link: string, newTab: boolean, press?: { timeStamp: number }) {
-  const href = leafenPagePath(link) ?? link;
+  const href = leafenPagePath(link) ?? ownPageLinkPath(link) ?? link;
   // One press opens a link once: a database value being edited opens its link as the button comes up
   // (richTextCellEngine), and the click that follows reaches the page's text it may stand in, which
   // opens its own links at a click (NativeTiptapLinkPill) — the same press, by the time it was made.

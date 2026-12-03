@@ -132,7 +132,7 @@ export function TopBarTeamspaceCrumb({ page, pages, session, onOpen }: {
             <span className={teamspaceStyles.headGlyph} aria-hidden="true">{teamspaceGlyph(teamspace)}</span>
             <span className={teamspaceStyles.headText}>
               <span className={teamspaceStyles.headName}>
-                <span className={teamspaceStyles.name}>{teamspace.name}</span>
+                <span className={teamspaceStyles.name} {...ownWords()}>{teamspace.name}</span>
                 {archived ? (
                   <button ref={moreRef} type="button" className={teamspaceStyles.settings} aria-label={t("topBar:teamspaceSettingsAndMembers")}
                     data-icon-tip={t("topBar:teamspaceSettingsAndMembers")} data-tip-on-focus aria-haspopup="menu" aria-expanded={restoreMenu} onClick={() => setRestoreMenu((current) => !current)}>

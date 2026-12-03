@@ -71,6 +71,12 @@
   margin-inline-end: -6px;
 }
 
+/* Before the larger "›" (PhoneSheetWideMore) 4px, as Notion's filter list's "규칙 1개" (seen 2026-12-02 on a Galaxy
+   A90 at 411). */
+.rowValue:has(+ .rowMore[data-more="wide"]) {
+  margin-inline-end: -7px;
+}
+
 /* A switch or a ✓ at a row's end stands in the row's middle, as Notion's
    (seen 2026-11-16 on the A90 at 411: "페이지 잠금" and "페이지 댓글", their
    31px track centred on the row; 2026-11-18 on the A90 in two tabs: the 18px
@@ -127,7 +133,10 @@
 /* "›", drawn at 18px, in the icons' second grey, as Notion's "작업" sheets on
    both phones (seen 2026-11-11: rgb(142,139,134), in dark rgb(173,169,163));
    a database's settings and filters (PhoneSheet's tone) in their third grey,
-   rgb(173,169,163), in dark rgb(125,122,117) (seen 2026-11-11 at 402pt). */
+   rgb(173,169,163), in dark rgb(125,122,117) (seen 2026-11-11 at 402pt), but
+   its rules inside them — the advanced filter, sorts, colour settings — in
+   the second again (the "rules" tone, which comes after; seen 2026-12-02 on
+   a Galaxy A90 at 411 in Chrome's page and Notion's app). */
 .rowMore {
   flex: none;
   color: var(--icon-secondary);
@@ -135,6 +144,10 @@
 
 :global([data-tone="settings"]) .rowMore {
   color: var(--icon-tertiary);
+}
+
+:global([data-tone="rules"]) .rowMore {
+  color: var(--icon-secondary);
 }
 
 /* A label with a line under it, as Notion's described sheet rows (seen
@@ -296,4 +309,13 @@
   padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
   color: var(--text-secondary);
   font-size: 17px;
+}
+
+/* In a whole screen it is a row of the screen's: 16px words on a 45px row, its line under it, as Notion's "속성"
+   search finding nothing (seen 2026-12-02 on a Galaxy A90 at 411, Chrome's page). */
+:global([data-phone-sheet="screen"]) .noResults {
+  box-sizing: border-box;
+  min-height: 45px;
+  border-bottom: 1px solid var(--border-secondary);
+  font-size: 16px;
 }

@@ -6,6 +6,8 @@
   "addPageCover": "Borító hozzáadása",
   "addPageComment": "Megjegyzés hozzáadása",
   "addVerification": "Hitelesítés hozzáadása",
+  "changeCover": "Borító cseréje",
+  "showPath": "Útvonal megjelenítése",
   "changeIcon": "Oldal ikonjának cseréje",
   "openAll": "Összes megnyitása",
   "pageOptions": "Oldalbeállítások",
@@ -16,6 +18,7 @@
   "untitled": "Új oldal",
   "verify": {
     "title": "Oldal ellenőrzése",
+    "again": "Újra hitelesítés",
     "indefinitely": "Határozatlan ideig",
     "forDays_one": "{{count}} napra",
     "forDays_other": "{{count}} napra",

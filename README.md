@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="web/public/icon-192.png" alt="Leafen" width="128" />
+  <img src="web/public/icon-192.png" alt="Leafen" width="112" />
 </p>
 
 <h1 align="center">Leafen</h1>
@@ -91,17 +91,18 @@ More in [Differences from Notion](docs/guide/differences-from-notion.md).
 
 ## Where it is now
 
-This is the 0.7.1 release. My company already runs on it: its Notion
+This is the 0.7.2 release. My company already runs on it: its Notion
 workspace came in through Leafen's Notion import, its staff use it, and
 agents work in it over MCP.
 
-The first two rows are built; the table says how far each area has been
+The first three rows are built; the table says how far each area has been
 finished, and what comes next:
 
 | | |
 | --- | --- |
 | Finished | Editing pages and blocks, files and media, getting around (sidebar, search, links), databases (properties, views, filters and sorts, forms, templates, automations, task management) |
-| Being finished | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing, offline, organization features, apps, document apps, many tabs and dropped connections |
+| Being finished, for 1.0 | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing |
+| Being finished, after 1.0 | Offline, organization features, apps, document apps, many tabs and dropped connections |
 | Next | Phone apps (iOS, Android) and app store releases (Microsoft Store, Mac App Store, Snap Store) |
 
 - It runs as a desktop app (macOS, Windows) and in Docker; on Linux, run it in
@@ -124,14 +125,18 @@ finished, and what comes next:
 
 ## What comes next
 
-1. Finish area by area, in the order above.
-2. Check everything again from the start.
-3. **1.0** — every area finished. Your data already carries over
+1. Finish the areas for 1.0 one by one, in the order above.
+2. Check everything in 1.0 again from the start.
+3. **1.0** — the areas for 1.0 finished. Your data already carries over
    when you update, from 0.7 on, and the Docker image and the Mac app,
    signed and notarized by Apple, are already out; the Windows build is not
    signed yet.
-4. After that — app store releases, the phone apps among them. Until then a
-   phone uses Leafen in its browser.
+4. After that — the other areas finished, and app store releases, the phone
+   apps among them. Until then a phone uses Leafen in its browser.
+
+Notion keeps changing, so the aim is not to match it at one moment but to
+keep catching up, through 1.0 and after it, until the differences are hard to
+notice in daily use, apart from those [made on purpose](#different-from-notion).
 
 ## FAQ
 
@@ -168,6 +173,20 @@ license given in a contract and app store terms for its store editions.
 
 Leafen is developed in a private repository. Each release lands here with its
 notes in the [CHANGELOG](CHANGELOG.md).
+
+</details>
+
+<details>
+<summary>Do Korean or Japanese names survive moving in and exporting?</summary>
+
+macOS spells file names with decomposed letters, a Hangul syllable as its
+separate jamo, which look the same but break search. Leafen stores names and
+imported text composed (Unicode NFC) whichever way they come in: a page's
+title, an uploaded file's name, text pasted or dropped into a page, a
+comment's words however it is written (in the app, by the API or an agent),
+Markdown, HTML, Obsidian or Notion export files imported, and a Notion
+workspace moved in with a Notion token. Exports write their file names in UTF-8, marked as such
+in the ZIP.
 
 </details>
 
@@ -352,11 +371,6 @@ We're also looking for ambassadors, in any country, who introduce Leafen to
 organizations and bring them to a contract with Leafen: the organization pays
 10% less, and the ambassador receives 20% of the list price for every year it
 pays. [Ambassadors](https://leafen.org/ambassadors)
-
-<p align="center"><img src="assets/readme/claudia-leafen.png" alt="Leafen's mascot winking, with an orange streak and a star clip" width="200" /></p>
-
-<p align="center"><sub>Leafen is designed and built by one person, using Claude. The orange streak and star clip are borrowed from
-<a href="https://claudia.gallery">Claudia</a>, an open character by anabology. AI-generated image.</sub></p>
 
 ## License
 

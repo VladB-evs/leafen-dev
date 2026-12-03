@@ -255,11 +255,40 @@ export async function parseNativeArchiveV2(
 
 /** The source a bundle's descriptor names (`source.workspaceId`), read without the rest of it. */
 export async function nativeArchiveSourceId(file: File): Promise<string> {
+  return boundedString((await nativeArchiveDescriptorSource(file)).source.workspaceId, "archive source workspace id", 255);
+}
+
+/**
+ * What a Leafen file holds, as one line: its workspace and the pages it was
+ * made of (`scope`), so the same pages exported again carry on the move they
+ * had, and other pages of the same workspace move on their own. A whole
+ * workspace is its workspace alone: its file once listed its top pages too,
+ * and no longer does (a page made at the top is still the same workspace).
+ */
+export async function nativeArchiveOrigin(file: File): Promise<string> {
+  const { source, scope } = await nativeArchiveDescriptorSource(file);
+  const workspace = boundedString(source.workspaceId, "archive source workspace id", 255);
+  const kind = isRecord(scope) && typeof scope.kind === "string" ? scope.kind : "";
+  const roots = kind !== "workspace" && isRecord(scope) && Array.isArray(scope.rootIds)
+    ? scope.rootIds.filter((id): id is string => typeof id === "string") : [];
+  return [workspace, kind, ...roots].join(":").slice(0, 255);
+}
+
+/**
+ * Whether a move recorded under one origin goes on with a file of another: the
+ * same, or a whole workspace's file and a move a file of that workspace began
+ * when its origin still listed the workspace's top pages.
+ */
+export function sameNativeArchiveOrigin(recorded: string, origin: string): boolean {
+  return recorded === origin || (origin.endsWith(":workspace") && recorded.startsWith(`${origin}:`));
+}
+
+async function nativeArchiveDescriptorSource(file: File): Promise<{ source: Record<string, unknown>; scope: unknown }> {
   const directory = await parseZipDirectory(file);
   const entry = directory.byName.get(NATIVE_ARCHIVE_DESCRIPTOR_PATH);
   if (!entry) throw nativeArchiveError("archive v2 entry is missing.");
   const read = await readEntry(file, entry, NATIVE_ARCHIVE_LIMITS.readerWindowBytes, "archive descriptor");
   const descriptor = canonicalJson(read.bytes, "archive descriptor");
   if (!isRecord(descriptor) || !isRecord(descriptor.source)) throw nativeArchiveError("archive source is invalid.");
-  return boundedString(descriptor.source.workspaceId, "archive source workspace id", 255);
+  return { source: descriptor.source, scope: descriptor.scope };
 }

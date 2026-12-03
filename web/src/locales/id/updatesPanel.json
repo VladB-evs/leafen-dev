@@ -251,6 +251,7 @@
       "pageEdit": "<name>{{name}}</name> mengedit <page>{{title}}</page>",
       "wikiExpired": "Verifikasi wiki kedaluwarsa untuk <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> mengirim pesan",
+      "automationPaused": "<name>{{title}}</name> berhenti karena kesalahan",
       "agentReconnect": "Alamat publik Leafen berubah menjadi <page>{{title}}</page>: hubungkan kembali agen Anda",
       "quickAddressChanged": "Alamat publik sementara Leafen berubah menjadi <page>{{title}}</page>: apa pun yang dibuka atau dikirim dengan alamat lama tidak lagi menjangkaunya",
       "addressMoveSoon": "Alamat publik lama Leafen akan segera berhenti meneruskan: pindahkan koneksi yang masih memakainya ke <page>{{title}}</page>",

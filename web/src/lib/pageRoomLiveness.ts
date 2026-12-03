@@ -1,6 +1,7 @@
 import type { WebsocketProvider } from "y-websocket";
 import { noteConnectionQuietSince } from "./connectionQuiet";
 import { answerWaitMs, noteAnswerTime } from "./serverAnswers";
+import { onServerMovedTo, serverWebSocketUrl } from "./serverOrigin";
 
 // A connection is kept by asking it, not by the clock. y-websocket starts one
 // over once it has heard nothing for 30 seconds, which a page out of sight
@@ -39,7 +40,8 @@ const MESSAGE_PONG = 10;
 
 /**
  * Keeps a page's room connection by asking it, as above, until the returned
- * stop or `stopped` says so, and starts again one that doesn't open in time.
+ * stop or `stopped` says so, and starts again one that doesn't open in time
+ * — at the address the server answers at, when that changed under the page.
  * One started again was in trouble since it was last heard, or since it
  * began opening (connectionQuiet.ts).
  */
@@ -92,9 +94,19 @@ export function keepRoomConnectionAsked(provider: WebsocketProvider, stopped: ()
     }, answerWaitMs(CONNECT_WAIT_MS, CONNECT_ROUND_TRIPS));
   };
   provider.on("status", onStatus);
+  // The page's server answering at another address now (a tab at an earlier
+  // one, lib/addressCarry.ts), the connection opens there: what this tab
+  // keeps of the page goes there, which it never could at the old one.
+  const stopFollowing = onServerMovedTo(() => {
+    provider.serverUrl = serverWebSocketUrl(new URL(provider.serverUrl).pathname);
+    if (stopped()) return;
+    provider.disconnect();
+    provider.connect();
+  });
   return () => {
     window.clearInterval(timer);
     window.clearTimeout(opening);
     provider.off("status", onStatus);
+    stopFollowing();
   };
 }

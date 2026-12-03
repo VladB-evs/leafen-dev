@@ -11,6 +11,7 @@ import {
 } from "./formViewModel";
 import { asciiDigitsText } from "./typedDigits";
 import { dateOnWritersClock } from "./writerClock";
+import { readTypedNumber } from "@/components/database/numberFormat";
 
 export function createDefaultFormViewConfig(
   properties: DbProperty[],
@@ -74,6 +75,27 @@ function normalizedText(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/**
+ * A number question's answer as Notion's form reads it (seen 2026-12-02 in
+ * Chrome, the answers saved and read back): text of digits, points, commas,
+ * minus signs and an exponent's "e" alone, read as a number cell reads what
+ * is typed into it (readTypedNumber) — "5,000,000" 5000000, "1,5" 1.5,
+ * "1.234,56" 1234.56, "1e3" 1000, "5-" 5, "5.000.000" 5 in English as
+ * Notion's, 5000000 for one who writes a decimal comma as the cell reads it.
+ * With anything else in it — a currency's sign or word, a space, a plus, a
+ * slash, a letter — it is no number ("€5000", "5000원", "5 000 000", "+5",
+ * "1/2", "5 Mio", "abc12"), which the form says under it. Digits of any
+ * script read as theirs (asciiDigitsText). Null for nothing typed, undefined
+ * for no number.
+ */
+export function readFormNumberAnswer(raw: unknown): number | null | undefined {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : undefined;
+  const text = normalizedText(raw);
+  if (!text) return null;
+  const typed = asciiDigitsText(text).replace(/[−–]/gu, "-");
+  return /^[\d.,eE-]+$/u.test(typed) ? readTypedNumber(typed) : undefined;
+}
+
 export function buildFormSubmissionAnswers(
   form: FormViewConfig,
   properties: Array<Pick<DbProperty, "id" | "type">>,
@@ -120,10 +142,9 @@ export function buildFormSubmissionAnswers(
       continue;
     }
     if (property.type === "number") {
-      if (raw === "" || raw === undefined || raw === null) continue;
-      // Its digits in any script or full-width, as the form checked it (asciiDigitsText).
-      const number = typeof raw === "number" ? raw : Number(asciiDigitsText(normalizedText(raw)));
-      if (Number.isFinite(number)) answers[property.id] = number;
+      // As the form checked it (readFormNumberAnswer).
+      const number = readFormNumberAnswer(raw);
+      if (typeof number === "number") answers[property.id] = number;
       continue;
     }
     if (property.type === "multi_select" || property.type === "person" || property.type === "relation") {

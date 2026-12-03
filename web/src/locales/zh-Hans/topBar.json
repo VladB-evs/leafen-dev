@@ -1,5 +1,4 @@
 {
-  "addFavorite": "将{{pageTitle}}添加到最爱",
   "canComment": "可以评论",
   "canEdit": "可以编辑",
   "canView": "可以查看",
@@ -48,19 +47,14 @@
   "offlinePinRemoved": "已关闭离线使用。",
   "openSidebar": "打开侧边栏",
   "moreActions": "针对 {{pageTitle}} 的更多操作",
-  "openComments_other": "打开 {{pageTitle}} 的 {{count}} 条评论",
-  "organizationPeople": "组织人员",
   "publish": "发布",
-  "removeFavorite": "将{{pageTitle}}从最爱中移除",
   "removeAccess": "移除",
   "share": "共享",
   "shareDialog": "分享{{pageTitle}}",
-  "sharePage": "分享{{pageTitle}}",
   "member": "成员",
   "toast": {
     "couldntCopyLink": "无法拷贝链接",
     "couldntUpdateFavorites": "无法更新最爱",
-    "removedFromAccessList": "已从访问列表中移除",
     "sharedWith": "已与 {{name}}共享",
     "inviteSentTo": "已向{{name}}发送邀请",
     "sharedWithMore_other": "已与{{name}}和另外 {{count}} 人共享",
@@ -112,6 +106,10 @@
     "view": "查看网站",
     "settings": "网站设置"
   },
+  "siteReach": {
+    "loopback": "只有运行 Leafen 的这台计算机能打开此服务器，因此其他人目前还看不到它。",
+    "home": "只有它所在的网络能打开此服务器，因此网络外的人目前还看不到它。"
+  },
   "webLinkBanner": {
     "text": "已共享到网络：任何拥有链接的人都可以查看此页面。",
     "editorsTip": "任何可以查看此页面的人都可能看到编辑者的姓名。"
@@ -140,6 +138,11 @@
   "ownersOfWorkspace": "{{name}} 的所有者",
   "anyoneOnWeb": "网络上拥有该链接的任何人",
   "generalAccessMenu": "更改通用访问权限",
+  "generalOffTeamspace": "{{name}} 是开放的团队协作区，因此工作空间中的每个人都能打开此页面。可在其设置中更改。",
+  "generalOffPeople": "“人员”数据库的规则允许工作空间的每位成员阅读此页面。无法在此关闭。",
+  "generalOffAbove": "上层页面已对工作空间中的所有人开放，因此无法在此关闭。",
+  "generalOffWorkspace": "访客无法与工作空间中的所有人共享。",
+  "generalOffWeb": "安全设置中已关闭网络共享。",
   "teamspaceMembers": "{{name}} 的成员",
   "teamspacePeople_other": "团队协作区 · {{count}} 人",
   "teamspaceOwners": "所有者",
@@ -160,7 +163,16 @@
   "teamspaceSettingsAndMembers": "团队协作区设置与成员...",
   "teamspaceJoin": "加入",
   "teamspaceRequest": "请求",
+  "teamspaceRequested": "已申请",
   "ownerAccessVia": "通过 <b>{{name}}的所有者</b>",
+  "ownerKeepsFullAccess": "你是唯一拥有此页面完整访问权限的人。在降低或移除你自己的权限之前，请先给其他人完整访问权限。",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "是否降低你对此页面的访问权限？",
+  "lowerOwnAccess": "降低",
+  "removeOwnAccessTitle": "是否移除你对此页面的访问权限？",
+  "removeOwnAccess": "移除",
+  "everyoneAccessVia": "通过<b>{{name}} 中的所有人</b>",
+  "teamspaceAccessVia": "通过<b>{{name}} 团队协作区</b>",
   "personAccess": "用户访问权限",
   "unlinkConfirmTitle": "更改访问权限并停止遵循上级页面的共享设置？",
   "unlinkConfirmDetail": "此页面将不再遵循上级页面的共享设置，而是保留自己的设置。管理员之后仍可恢复上级页面的设置。",
@@ -234,6 +246,7 @@
   "notSharedYet": "未与以下对象共享",
   "alreadyShared": "已与以下对象共享",
   "inviteTypeEmail": "继续输入电子邮件地址以邀请",
+  "inviteNoAddress": "没有电子邮件的人",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}”不是有效的邮件地址",
   "inviteInvalidEmails_other": "电子邮件地址无效：“{{name}}”及另外 {{count}} 个",
@@ -324,5 +337,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "返回",
-  "goForward": "前进"
+  "goForward": "前进",
+  "linkedClosed": {
+    "title": "部分链接页面不会显示",
+    "body": "{{names}} 无法打开此页面链接到的部分页面或数据库。此页面已共享。授予访问权限后，你刚刚邀请的所有人都可以阅读下列项目。",
+    "listHead": "你可以授予阅读权限的项目",
+    "allow": "授予阅读权限",
+    "ok": "OK",
+    "refused": "无法向他们开放部分项目。"
+  },
+  "shareOffline": {
+    "title": "未连接到服务器",
+    "body": "重新连接后即可更改分享和发布设置。"
+  }
 }

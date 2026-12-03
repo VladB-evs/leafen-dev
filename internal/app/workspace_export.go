@@ -45,6 +45,10 @@ type workspaceExportJobPayload struct {
 	// LinkedView is the linked database a database export was asked for by
 	// (workspace_export_linked_view.go).
 	LinkedView *workspaceExportLinkedView `json:"linkedView,omitempty"`
+	// CarriedPrivateOf are the people whose private pages a workspace move's
+	// bundle carries to their accounts there; such a bundle goes only from
+	// server to server, never to its owner (workspaceExportResponse).
+	CarriedPrivateOf []string `json:"carriedPrivateOf,omitempty"`
 }
 
 type workspaceExportAdmissionInput struct {
@@ -58,6 +62,8 @@ type workspaceExportAdmissionInput struct {
 	RequestID   func(sourceRevision string) string
 	NotionAdmin *notionAdminSpaceExportJobMetadata
 	Language    string
+	// CarriedPrivateOf is a move's alone (workspace_move_out_send.go).
+	CarriedPrivateOf []string
 }
 
 type workspaceExportAdmissionResult struct {
@@ -206,7 +212,7 @@ func admitWorkspaceExportInTransaction(
 	// The same person exporting the same thing again while it is still
 	// being made gets that export back rather than a second one queued
 	// behind it (2026-10-18: a new request ID made a new job each time).
-	if input.NotionAdmin == nil {
+	if input.NotionAdmin == nil && len(input.CarriedPrivateOf) == 0 {
 		running, found, err := runningWorkspaceExport(app, input, scope, linkedView)
 		if err != nil {
 			return result, err
@@ -229,7 +235,7 @@ func admitWorkspaceExportInTransaction(
 		Format:           input.Format, Scope: scope, Options: input.Options, SourceRevision: sourceRevision,
 		SourceItems: totalItems,
 		Phase:       workspaceExportPhaseScope, CreatedAt: now.Format(time.RFC3339Nano),
-		NotionAdmin: input.NotionAdmin, Language: input.Language, LinkedView: linkedView,
+		NotionAdmin: input.NotionAdmin, Language: input.Language, LinkedView: linkedView, CarriedPrivateOf: input.CarriedPrivateOf,
 	})
 	if err != nil {
 		return result, err
@@ -297,7 +303,7 @@ func (r *durableJobRunner) getCurrentWorkspaceExport(event *core.RequestEvent) e
 	err := event.App.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_jobs}}
 		WHERE [[owner]] = {:owner} AND [[workspace_id]] = {:workspaceId} AND [[kind]] = {:kind}
-			AND [[page_id]] = ''
+			AND [[page_id]] = '' AND json_extract([[payload_json]], '$.carriedPrivateOf') IS NULL
 		ORDER BY [[updated]] DESC, [[id]] DESC LIMIT 2
 	`).Bind(dbx.Params{"owner": user.Id, "workspaceId": workspaceID, "kind": workspaceExportJobKind}).All(&rows)
 	if err != nil {
@@ -410,6 +416,11 @@ func (r *durableJobRunner) workspaceExportResponse(id, owner, workspaceID string
 	payload := workspaceExportJobPayload{}
 	if err := json.Unmarshal([]byte(job.PayloadJSON), &payload); err != nil {
 		return workspaceExportJob{}, err
+	}
+	// A move's bundle carrying other people's private pages is no export of
+	// its owner's: they neither see it nor download it.
+	if len(payload.CarriedPrivateOf) > 0 {
+		return workspaceExportJob{}, sql.ErrNoRows
 	}
 	normalizeStoredWorkspaceExportPayload(&payload)
 	artifact, artifactErr := loadWorkspaceExportArtifact(r.app, job.ID, owner, workspaceID)

@@ -56,7 +56,9 @@ There are three places to comment:
 Type the comment and press Enter (or **Comment**); Shift+Enter starts a new
 line. With Settings › **Preferences** › **Use Enter to add a new line** on,
 Enter starts a new line and Cmd+Enter (Ctrl+Enter) sends. In a comment you can **@** people, pages and dates,
-use the same text formatting as a page, and attach up to 3 files.
+use the same text formatting as a page, and attach up to 10 files — with
+**Attach file**, by pasting them into the comment, or by dropping them on it.
+Files dropped on an open discussion go to its reply.
 
 Hover a comment for:
 
@@ -64,8 +66,12 @@ Hover a comment for:
   off;
 - **Resolve** (✓) — closes the discussion; **Reopen** brings it back;
 - ⋯ — **Mark as unread**, **Edit** (your own), **Copy link**, **Copy link to
-  discussion**, **Mute replies** and **Delete** (your own; the first comment
-  of a discussion takes its replies with it).
+  discussion**, **Mute replies** and **Delete** (your own; the comment alone
+  goes, its replies staying in the discussion).
+
+**Edit** turns the comment into its box: Enter or **Update comment** saves it,
+and **Cancel editing comment** or Esc closes it — after asking whether to
+discard your changes when you changed its words or files.
 
 **Reply…** under a discussion answers it.
 
@@ -86,11 +92,18 @@ Suggesting turns your edits into suggestions that someone accepts or rejects:
 2. Edit as usual. Added words show in color, removed words struck through,
    and each change opens a discussion such as "Add: “…”" or "Delete: “…”".
    Typing over selected words is one change: the new words go in before
-   the struck old ones, one discussion reading "Replace: “…”" then
-   "with: “…”".
+   the struck old ones (after them in a simple table's cell), one
+   discussion reading "Replace: “…”" then "with: “…”". In a table's cell,
+   a letter typed over words that hold it keeps the first of them: the
+   words around it are struck, and the letters typed next go in just after
+   the last struck one, in the same discussion. Pasted words never keep a
+   letter.
 3. Someone who can edit the page chooses **Accept** or **Reject**; whoever
-   suggested a change may reject it. A decided suggestion reads **Accepted**,
-   **Rejected** or **Withdrawn**.
+   suggested a change may reject it. A decided suggestion, accepted or
+   rejected, is resolved: **Discussions** lists it under **Resolved**, marked
+   **Resolved** and still reading what it suggested. One left with no
+   words — its own taken back, or all taken by another suggestion that was
+   accepted — is withdrawn and leaves the discussion lists.
 
 **Turn off suggesting** in the top bar ends it. Someone with **Can comment**
 access can suggest but not edit.
@@ -99,7 +112,7 @@ access can suggest but not edit.
 
 | Name | Limit or default | Notes |
 | --- | --- | --- |
-| Attachments in a comment | Up to 3 files | |
+| Attachments in a comment | Up to 10 files | 3 through the API and agent tools. |
 | Reminder from **Remind me** | Tomorrow 9 AM | Or a time you type. |
 | Invite from a mention | **Can edit** | |
 | **Page comments** | On | Page menu › **Appearance & layout**. |

@@ -105,6 +105,7 @@
     "appMenu": "App-Menü",
     "inbox": "Posteingang",
     "compose": "Neu",
+    "newPage": "Neue Seite",
     "untitledGroup": "Unbenannte Gruppe",
     "groupHead_one": "{{name}}, {{count}} Tab",
     "groupHead_other": "{{name}}, {{count}} Tabs",

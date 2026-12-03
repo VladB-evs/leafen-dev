@@ -1,6 +1,6 @@
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { withPagesShownAhead } from "@/lib/pagesShownAhead";
-import { recheckPageOutsideList, withPagesOutsideList } from "@/lib/pagesOutsideList";
+import { pagesOutsideListChanges, recheckPageOutsideList, withPagesLetIn, withPagesOutsideList } from "@/lib/pagesOutsideList";
 import { onWorkspaceChangeCheck } from "@/lib/workspaceChangeCheck";
 import { createListFollowReads, withKeptPageChanges } from "./listFollowReads";
 import { onUncertainWritesSettled } from "@/lib/uncertainWrites";
@@ -301,8 +301,9 @@ export function useAuthenticatedBootstrap({
           // A page shown ahead of a change in steps shows so till its last (pagesShownAhead.ts);
           // one open though the list lacks it stays as shown (pagesOutsideList.ts).
           // What is the same as shown stays the same (lib/bootstrapSameParts.ts).
-          const shownNext = await sharingShownParts(withPagesOutsideList(withPagesShownAhead(kept?.size || made.length
-            ? withKeptPageChanges(read, kept, made, activeSession.user.id) : read), shownPages.current), listNow.current);
+          const outside = pagesOutsideListChanges(), drawn = listNow.current;
+          const shownNext = withPagesLetIn(await sharingShownParts(withPagesOutsideList(withPagesShownAhead(kept?.size || made.length
+            ? withKeptPageChanges(read, kept, made, activeSession.user.id) : read), shownPages.current), drawn), drawn, outside);
           if (!isCurrent()) return false;
           // A page read ahead while they were compared stays too, and a database's name typed here (databaseNamesKept.ts).
           applySnapshot(withDatabaseNamesKept(source === "network" ? withPagesReadAhead(shownNext) : shownNext));
@@ -358,7 +359,7 @@ export function useAuthenticatedBootstrap({
   const keptChanges = useRef(keptPageChanges);
   keptChanges.current = keptPageChanges;
   const [follow] = useState(() => createListFollowReads({
-    listNow, readSnapshot, shownPrincipalId, shownPages, keptPageChanges: keptChanges, setData,
+    listNow, readSnapshot, shownPrincipalId, shownPages, keptPageChanges: keptChanges, setData, readWhole: () => refreshRef.current(),
   }));
   const withPagesReadAhead = follow.withPagesReadAhead;
 

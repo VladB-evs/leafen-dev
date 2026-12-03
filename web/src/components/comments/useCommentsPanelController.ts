@@ -21,11 +21,13 @@ import {
 } from "./commentModel";
 import type { CommentFieldHandle } from "./CommentRichField";
 import { useCommentAttachmentDraft } from "./commentAttachmentDraft";
+import { useCommentDraftsKeptOnEnd } from "./commentDraftsKeptOnEnd";
 import { createCommentDraftStore, useCommentDraftStore, type CommentDraftStore } from "./commentDraftStore";
 import { commentChangeRefusal, commentReadGone } from "./commentRefusal";
 import {
   discussionPeople,
   discussionShown,
+  discussionWithdrawn,
   EVERY_DISCUSSION,
   discussionsInScope,
   type DiscussionFilter,
@@ -70,6 +72,8 @@ export type CommentsPanelControllerInput = {
   session: Session;
   /** The page's workspace, where files attached to comments go. */
   workspaceId?: string;
+  /** Whether the reader may comment: its ending keeps the words being written (useCommentDraftsKeptOnEnd). */
+  canComment?: boolean;
 };
 
 export function useCommentsPanelController(input: CommentsPanelControllerInput) {
@@ -108,6 +112,7 @@ export function useCommentsPanelController(input: CommentsPanelControllerInput) 
     return store;
   }
   const [submittingReply, setSubmittingReply] = useState(false);
+  useCommentDraftsKeptOnEnd(input.canComment, () => [draftStore, ...replyDrafts.current.values()]);
   const [commentView, setCommentView] = useState<"open" | "resolved">("open");
   const [filter, setFilter] = useState<DiscussionFilter>(EVERY_DISCUSSION);
   const panelRef = useRef<HTMLElement>(null);
@@ -158,7 +163,7 @@ export function useCommentsPanelController(input: CommentsPanelControllerInput) 
   const ordered = discussionsInScope(topLevel, { all: input.all, propertyId: input.property?.id, blockId: input.blockId,
     pressed: Boolean(input.threadIds), rows: input.tableRowIds });
   const open = ordered.filter((comment) => !comment.resolved);
-  const resolved = ordered.filter((comment) => comment.resolved);
+  const resolved = ordered.filter((comment) => comment.resolved && !discussionWithdrawn(comment));
   const inView = input.all
     ? ordered.filter((comment) => discussionShown(comment, repliesByParent.get(comment.id) ?? [], filter))
     : commentView === "open" ? open : resolved;

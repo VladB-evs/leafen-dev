@@ -52,7 +52,7 @@ type personPageLabel struct {
 	// ViewBlock is a full-page database that is a view block, called
 	// "제목 없음" with no title, and SourceTitles an untitled one's sources
 	// while it holds several, "A 및 B" (page_name_kind.go).
-	ViewBlock    bool                  `json:"viewBlock,omitempty" db:"view_block"`
+	ViewBlock    bool                  `json:"viewBlock,omitzero" db:"view_block"`
 	SourceTitles []databaseSourceTitle `json:"sourceTitles,omitempty" db:"-"`
 }
 

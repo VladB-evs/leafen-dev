@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Adicionar {{pageTitle}} aos favoritos",
   "canComment": "Pode comentar",
   "canEdit": "Pode editar",
   "canView": "Pode ver",
@@ -52,21 +51,14 @@
   "offlinePinRemoved": "Utilização offline desativada.",
   "openSidebar": "Abrir barra lateral",
   "moreActions": "Mais ações para {{pageTitle}}",
-  "openComments_one": "Abrir {{count}} comentário em {{pageTitle}}",
-  "openComments_many": "Abrir {{count}} comentários em {{pageTitle}}",
-  "openComments_other": "Abrir {{count}} comentários em {{pageTitle}}",
-  "organizationPeople": "Pessoas da organização",
   "publish": "Publicar",
-  "removeFavorite": "Remover {{pageTitle}} dos favoritos",
   "removeAccess": "Remover",
   "share": "Partilhar",
   "shareDialog": "Partilhar {{pageTitle}}",
-  "sharePage": "Partilhar {{pageTitle}}",
   "member": "Membro",
   "toast": {
     "couldntCopyLink": "Não foi possível copiar o link",
     "couldntUpdateFavorites": "Não foi possível atualizar os Favoritos",
-    "removedFromAccessList": "Removido da lista de acesso",
     "sharedWith": "Partilhada com {{name}}",
     "inviteSentTo": "Convite enviado para {{name}}",
     "sharedWithMore_one": "Partilhada com {{name}} e mais {{count}} pessoa",
@@ -122,6 +114,10 @@
     "view": "Ver site",
     "settings": "Definições do site"
   },
+  "siteReach": {
+    "loopback": "Só o computador onde o Leafen está a correr abre este servidor, por isso mais ninguém o pode ver ainda.",
+    "home": "Só a própria rede abre este servidor, por isso ninguém de fora o pode ver ainda."
+  },
   "webLinkBanner": {
     "text": "Partilhada na Web: qualquer pessoa com a ligação pode ver esta página.",
     "editorsTip": "Os nomes dos editores podem aparecer a qualquer pessoa que possa ver esta página."
@@ -150,6 +146,11 @@
   "ownersOfWorkspace": "Proprietários de {{name}}",
   "anyoneOnWeb": "Qualquer pessoa com ligação",
   "generalAccessMenu": "Alterar acesso geral",
+  "generalOffTeamspace": "{{name}} é um espaço de equipa aberto, por isso todos os membros do espaço de trabalho abrem esta página. As definições do espaço de equipa podem alterar isso.",
+  "generalOffPeople": "A regra da base de dados Pessoas permite que todos os membros do espaço de trabalho leiam isto. Não pode ser desativada aqui.",
+  "generalOffAbove": "Uma página acima está aberta a todos os membros do espaço de trabalho, por isso não é possível desativá-lo aqui.",
+  "generalOffWorkspace": "Os convidados não podem partilhar com todos no espaço de trabalho.",
+  "generalOffWeb": "A partilha na web está desativada nas definições de segurança.",
   "teamspaceMembers": "Membros de {{name}}",
   "teamspacePeople_one": "Espaço de equipa · {{count}} pessoa",
   "teamspacePeople_many": "Espaço de equipa · {{count}} pessoas",
@@ -180,7 +181,16 @@
   "teamspaceSettingsAndMembers": "Definições e membros do espaço de equipa…",
   "teamspaceJoin": "Aderir",
   "teamspaceRequest": "Pedir",
+  "teamspaceRequested": "Solicitado",
   "ownerAccessVia": "via <b>Proprietários de {{name}}</b>",
+  "ownerKeepsFullAccess": "É a única pessoa com acesso total a esta página. Dê acesso total a outra pessoa antes de reduzir ou remover o seu.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Reduzir o seu acesso a esta página?",
+  "lowerOwnAccess": "Reduzir",
+  "removeOwnAccessTitle": "Remover o seu acesso a esta página?",
+  "removeOwnAccess": "Remover",
+  "everyoneAccessVia": "via <b>Todos em {{name}}</b>",
+  "teamspaceAccessVia": "via <b>espaço de equipa {{name}}</b>",
   "personAccess": "Acesso do utilizador",
   "unlinkConfirmTitle": "Alterar o acesso e deixar de seguir a partilha da página principal?",
   "unlinkConfirmDetail": "Esta página deixa de seguir as definições de partilha da página principal e mantém as suas. Um administrador pode repor as definições da principal mais tarde.",
@@ -258,6 +268,7 @@
   "notSharedYet": "Não partilhado com",
   "alreadyShared": "Já partilhado com",
   "inviteTypeEmail": "Continue a escrever um e-mail para convidar",
+  "inviteNoAddress": "Alguém sem e-mail",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” não é um e-mail válido",
   "inviteInvalidEmails_one": "Endereços de e-mail inválidos: «{{name}}» e mais {{count}}",
@@ -352,5 +363,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Voltar",
-  "goForward": "Avançar"
+  "goForward": "Avançar",
+  "linkedClosed": {
+    "title": "Algumas páginas ligadas não vão aparecer",
+    "body": "{{names}} não conseguem abrir algumas das páginas ou bases de dados para as quais esta página tem ligações. A página já está partilhada. Ao permitir o acesso, todos os que acabou de convidar poderão ler os itens abaixo.",
+    "listHead": "Pode conceder acesso de leitura a",
+    "allow": "Conceder acesso de leitura",
+    "ok": "OK",
+    "refused": "Não foi possível conceder-lhes acesso a alguns itens."
+  },
+  "shareOffline": {
+    "title": "Sem ligação ao servidor",
+    "body": "A partilha e a publicação podem ser alteradas quando estiver novamente ligado."
+  }
 }

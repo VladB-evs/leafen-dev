@@ -33,8 +33,15 @@ import (
 //     sources alone, and part of them when they were for the answer after
 //     the choice);
 //   - a move's first sources answer for a connection in a workspace, once in
-//     notionMigrationFirstWordsAgain, leads its next with them, to say unless
-//     said already in the conversation.
+//     notionMigrationFirstWordsAgain, leads its next with them, for the first
+//     message to the person about the move unless said already in the
+//     conversation: the steps with them to connect Notion where there is no
+//     connection yet, else the one question, which carries every point as it
+//     stands then (notion_migration_confirm.go). Said "first, before the steps
+//     below" with a connection there, nothing came to the person before the
+//     question: the agents kept the words to their own thinking and went on
+//     to start the scan (2026-12-01, isolated agent runs in Korean and
+//     Japanese; notion_migration_person_lines.go).
 // The guide's "Your first words" says the same order.
 
 // notionMigrationFirstWordsNext leads a sources answer's next with the first
@@ -52,11 +59,41 @@ func notionMigrationFirstWords(app core.App, ownerID string) string {
 	return notionImportWords(personLanguageCode(app, ownerID, nil)).FirstWords
 }
 
+// notionMigrationFirstWordsIn is the language a person's first words are in
+// (language is theirs, by personLanguageCode): theirs where the import
+// screen's catalog has them in it, else English, which the generated words
+// give a language without its own.
+func notionMigrationFirstWordsIn(language string) string {
+	words, found := notionImportPersonTexts[language]
+	if found && (language == accountLanguageEn || words.FirstWords != notionImportPersonTexts[accountLanguageEn].FirstWords) {
+		return language
+	}
+	return accountLanguageEn
+}
+
+// notionMigrationFirstWordsNextFor is what a sources answer's next says of
+// its first_words, ahead of its own next, for a person who reads Leafen in
+// language: the words to send where they are in it, else what they say to
+// carry into it (notion_migration_person_lines.go).
+func notionMigrationFirstWordsNextFor(language string) string {
+	in := notionMigrationFirstWordsIn(language)
+	if notionMigrationLineOwn(language, in) {
+		return notionMigrationFirstWordsNext
+	}
+	return "first_words is how a move goes, as Leafen's import screen words it in English: the screen has no words of its own for it in the person's language. " +
+		notionMigrationFirstWordsLeft + notionMigrationFieldToPerson(language, in, "first_words") + ", the road their move takes. Then: "
+}
+
 // notionMigrationFirstWordsNext is what a sources answer's next says of its
-// first_words, ahead of its own next.
+// first_words, ahead of its own next, where they are in the person's
+// language.
 const notionMigrationFirstWordsNext = "first_words is how a move goes, as Leafen's import screen words it in the person's language. " +
-	"Left to do first, before the steps below, unless this conversation told the person already (what was said while connecting to Leafen isn't it): " +
-	"a message to them with first_words, the road their move takes. Then: "
+	notionMigrationFirstWordsLeft + "first_words to the person, the road their move takes. Then: "
+
+// notionMigrationFirstWordsLeft is when the first words are left to do: in
+// the first message to the person about the move.
+const notionMigrationFirstWordsLeft = "Left to do in your first message to the person about the move — the steps below with them where there are any, " +
+	"else the one question, which carries every point as it stands then — unless this conversation told them already (what was said while connecting to Leafen isn't it): "
 
 // How long a connection's first words in a workspace count as said: a move
 // is read, planned and run within it, and one begun later hears them again.

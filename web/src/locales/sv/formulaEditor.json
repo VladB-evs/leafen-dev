@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Avrundning går till högst 12 decimaler, så {{precision}} fungerar inte.",
     "toNumberList": "En lista kan inte läggas i toNumber(); använd first() eller at() för ett objekt, eller map() för var och en.",
     "durationUnit": "”{{unit}}” är inte en tidsenhet som {{name}}() känner till.",
+    "workdayCalendar": "”{{calendar}}” är inte en kalender som {{name}}() känner till. Leafen har: {{calendars}}.",
     "numberFormat": "Ogiltigt sifferformat ”{{format}}”.",
     "unsafePattern": "Reguljära uttryck kan inte upprepa en grupp som redan upprepas, till exempel (a+)+.",
     "libraryCall": "Det gick inte att köra {{name}}()."
@@ -183,8 +184,8 @@
     "now": "Datum och tid just nu.",
     "today": "Dagens datum, utan klockslag.",
     "parseDate": "Läser ett datum skrivet i ISO 8601-form, till exempel 2022-01-01.",
-    "nextWorkday": "Datumet om det är en arbetsdag, annars nästa: ingen helg eller allmän helgdag (Koreas, eller en kalenders kod).",
-    "addWorkdays": "Ett datum som flyttas fram med ett antal arbetsdagar och hoppar över helger och allmänna helgdagar (Koreas, eller en kalenders kod).",
+    "nextWorkday": "Datumet om det är en arbetsdag, annars nästa arbetsdag, förbi helger och de allmänna helgdagarna i den angivna kalendern (”KR”, Sydkoreas, den enda Leafen har än så länge). Utan kalender används arbetsytans: Sydkoreas när ägaren är i Seouls tidszon, annars bara helger.",
+    "addWorkdays": "Ett datum som flyttas med ett antal arbetsdagar, förbi helger och de allmänna helgdagarna i den angivna kalendern (”KR”, Sydkoreas, den enda Leafen har än så länge). Utan kalender används arbetsytans: Sydkoreas när ägaren är i Seouls tidszon, annars bara helger.",
     "formatDate": "Skriver datumet som text i det angivna formatet, och i en annan tidszon om en sådan anges. I formatet är ”YYYY” året, ”MM” månaden, ”DD” dagen, ”HH” timmen och ”mm” minuten.",
     "dateAdd": "Datumet med num enheter tillagda. unit är en av ”years”, ”quarters”, ”months”, ”weeks”, ”days”, ”hours” och ”minutes”.",
     "dateSubtract": "Datumet med num enheter borttagna. unit är en av ”years”, ”quarters”, ”months”, ”weeks”, ”days”, ”hours” och ”minutes”.",

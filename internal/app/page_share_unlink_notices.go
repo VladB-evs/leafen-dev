@@ -31,16 +31,21 @@ const pagePermissionRestricted = "none"
 // the feed tells it by Kind (workspacePermissionActivity).
 const pagePermissionRestored = "restored"
 
-// pagePermissionLinePerson is whom a permission line names for a share's
-// principal: a person, an address's account, or everyone in the workspace
-// (tellGeneralAccessChange names them so); "" for a group, which names no one
-// here.
-func pagePermissionLinePerson(app core.App, principal sharePrincipalKey) (string, error) {
+// pagePermissionLinePerson is whom the line of whoever changed a share
+// (actorID) names for its principal: a person, an address's account or,
+// while no account has proved it, its invitee (page_share_invitee_notices.go),
+// or everyone in the workspace (tellGeneralAccessChange names them so); ""
+// for a group, which names no one here.
+func pagePermissionLinePerson(app core.App, workspaceID, actorID string, principal sharePrincipalKey) (string, error) {
 	switch principal.Type {
 	case publicMutationPrincipalUser:
 		return principal.ID, nil
 	case publicMutationPrincipalEmail:
-		return pageShareEmailAccount(app, principal.ID)
+		account, err := pageShareEmailAccount(app, principal.ID)
+		if err != nil || account != "" || actorID == "" {
+			return account, err
+		}
+		return pageShareInviteePerson(app, workspaceID, actorID, principal.ID)
 	case publicMutationPrincipalWorkspace:
 		return pagePermissionWorkspacePerson, nil
 	}
@@ -56,7 +61,7 @@ func tellInheritedAccessRemoved(
 	app core.App, authorization pageAuthorization, principal sharePrincipalKey, role pageAccessRole, now time.Time,
 ) error {
 	actorID := authorization.Workspace.PrincipalID
-	person, err := pagePermissionLinePerson(app, principal)
+	person, err := pagePermissionLinePerson(app, authorization.Workspace.WorkspaceID, actorID, principal)
 	if err != nil {
 		return err
 	}
@@ -107,7 +112,7 @@ func tellInheritedAccessRestored(
 	})
 	lead, stamp := "", pagePermissionRestored+":"+strconv.FormatInt(now.UnixMilli(), 10)
 	for _, principal := range principals {
-		person, err := pagePermissionLinePerson(app, principal)
+		person, err := pagePermissionLinePerson(app, authorization.Workspace.WorkspaceID, actorID, principal)
 		if err != nil {
 			return err
 		}

@@ -19,7 +19,8 @@ import (
 // hold child_page blocks of their own) and a wiki turned back into pages.
 // Each live sub-page with no block gets one after the body's blocks, the
 // sub-pages in their sidebar order. An earlier child_page block standing
-// for a sub-page becomes its block in place; one naming another page
+// for a sub-page becomes its block in place, keeping its record
+// (child_page_block_kept_record.go); one naming another page
 // becomes a link to that page, and one repeating a sub-page that has its
 // block goes. A child_page block that names no page stays as it is.
 
@@ -209,6 +210,7 @@ func fillChildPageBlocks(app core.App, parentPageID string) error {
 	if err != nil {
 		return err
 	}
+	kept := map[string]childPageBlockRecord{}
 	for _, pageID := range order {
 		if entry, found := metadata[pageID]; found {
 			if isChildPageBlock(pageID, entry) && entry.ParentID == "" {
@@ -229,6 +231,9 @@ func fillChildPageBlocks(app core.App, parentPageID string) error {
 			sort.Strings(stand)
 			replaced := stand[0]
 			earlier[pageID] = stand[1:]
+			if kept[pageID], err = loadChildPageBlockRecord(app, parentPageID, replaced); err != nil {
+				return err
+			}
 			entry := metadata[replaced]
 			siblings, err := structuralOrder(batch.doc, entry.ParentID)
 			if err != nil {
@@ -294,6 +299,9 @@ func fillChildPageBlocks(app core.App, parentPageID string) error {
 		return nil
 	}
 	if err := saveServerStructuralBatch(app, ownerID, parentPageID, ownerID, "child-page-backfill", batch, nil); err != nil {
+		return err
+	}
+	if err := keepChildPageBlockRecords(app, parentPageID, kept); err != nil {
 		return err
 	}
 	// Its history keeps the page blocks it gained as they now stand.

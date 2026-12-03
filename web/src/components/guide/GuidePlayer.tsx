@@ -37,7 +37,7 @@ function prefersReducedMotion(): boolean {
  * a time in a fixed-size frame with the step dots above, and the scene's
  * heading, "Step m of n" and previous / play-pause / next below. It reads as
  * an example, not as the screen itself: an "Example" mark and the line head
- * a sheet of its own look,
+ * a sheet of its own look, the mark stands on the drawn screen's corner too,
  * and nothing drawn in the frame can be pointed at, focused or pressed — the
  * button to press stands outside it. It plays on its own; people who ask for
  * reduced motion get it paused and without the cursor, and scenes show what
@@ -114,6 +114,12 @@ export function GuidePlayer({ label, shows, scenes }: {
           <div className={styles.recording} data-guide-screen="" inert>
             {active.picture}
           </div>
+          {/* The picture carries the mark too, where the eye is when a drawn screen
+              looks like this one, such as an agent shown "connected" (said once
+              to a screen reader, at the head). */}
+          <span className={`${styles.exampleMark} ${styles.stageMark}`} aria-hidden="true" data-guide-stage-mark="">
+            {t("guidePlayer:example")}
+          </span>
         </div>
         <div className={styles.captionRow}>
           <p className={styles.caption}>

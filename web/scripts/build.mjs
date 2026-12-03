@@ -11,7 +11,10 @@
 // (check-module-cycles.mjs), whose API TypeScript 7 gives from 7.1, and its
 // `tsc` keeps the name in node_modules/.bin. That 5.9 `tsc` is not the type
 // check: its older DOM types judge some code otherwise (2026-11-11: it took
-// navigator.locks.request to answer a promise of the callback's promise), so
+// navigator.locks.request to answer a promise of the callback's promise), and
+// it calls a JSX attribute given twice (TS2783) when a later
+// `{...(cond ? props : {})}` may give it again, where 7 calls it only for a
+// spread that always does (a value given in one expression passes both). So
 // the type check is `typeCheck` below, run alone by `npm run typecheck`
 // (node scripts/build.mjs --types).
 //
@@ -47,6 +50,8 @@ export const buildChecks = [
   { command: "go", args: ["run", "./scripts/check-outward-connections"], cwd: ".." },
   // A database read's error is never dropped, nor folded into nothing there.
   { command: "go", args: ["run", "./scripts/check-dropped-reads"], cwd: ".." },
+  // An answer's number or bool leaves its zero out by omitzero, which the answers' JSON takes.
+  { command: "go", args: ["run", "./scripts/check-answer-zero-tags"], cwd: ".." },
   ["../scripts/check-screen-words.mjs"],
   ["../scripts/check-setup-link-directions.mjs"],
   ["../scripts/check-statement-values.mjs"],
@@ -58,6 +63,8 @@ export const buildChecks = [
   // Code isn't packed onto few lines: an import a line, at most 200 characters of code a line.
   ["../scripts/check-packed-lines.mjs"],
   ["scripts/check-raw-error-text.mjs"],
+  // Two translated sentences meet with the gap their language calls for (src/lib/sentenceGap.ts).
+  ["scripts/check-sentence-joins.mjs"],
   // A failure's fields are read so that reading them can't fail (src/lib/errorField.ts).
   ["scripts/check-error-field-reads.mjs"],
   ["scripts/check-menu-edges.mjs"],
@@ -85,6 +92,7 @@ export const buildChecks = [
   ["../scripts/generate-teamspace-wire.mjs", "--check"],
   ["../scripts/generate-file-transfer-wire.mjs", "--check"],
   ["../scripts/generate-network-reach.mjs", "--check"],
+  ["../scripts/generate-reads-sent-as-posts.mjs", "--check"],
   ["../scripts/generate-collaboration-storage-wire.mjs", "--check"],
   ["../scripts/generate-workspace-welcome.mjs", "--check"],
   ["../scripts/generate-desktop-shell-words.mjs", "--check"],

@@ -3,7 +3,7 @@
     "paragraph": {
       "label": "Matn",
       "description": "Oddiy matn bilan yozishni boshlang",
-      "placeholder": "Blok qo'shish uchun / tugmasini bosing"
+      "placeholder": "Blok qo‘shish uchun / tugmasini bosing"
     },
     "child_page": {
       "label": "Sahifa",
@@ -15,7 +15,7 @@
     },
     "heading_1": {
       "label": "Sarlavha 1",
-      "description": "Katta bo'lim sarlavhasi",
+      "description": "Katta bo‘lim sarlavhasi",
       "placeholder": "Sarlavha 1"
     },
     "toggle_heading_1": {
@@ -25,17 +25,17 @@
     },
     "heading_2": {
       "label": "Sarlavha 2",
-      "description": "O'rta bo'lim sarlavhasi",
+      "description": "O‘rta bo‘lim sarlavhasi",
       "placeholder": "Sarlavha 2"
     },
     "toggle_heading_2": {
       "label": "Ochiladigan sarlavha 2",
-      "description": "O'rta sarlavha ichidagi tarkibni yashiring",
+      "description": "O‘rta sarlavha ichidagi tarkibni yashiring",
       "placeholder": "Sarlavha 2"
     },
     "heading_3": {
       "label": "Sarlavha 3",
-      "description": "Kichik bo'lim sarlavhasi",
+      "description": "Kichik bo‘lim sarlavhasi",
       "placeholder": "Sarlavha 3"
     },
     "toggle_heading_3": {
@@ -54,22 +54,22 @@
       "placeholder": "Sarlavha 4"
     },
     "to_do": {
-      "label": "Vazifalar ro'yxati",
+      "label": "Vazifalar ro‘yxati",
       "description": "Vazifalarni ro‘yxat yordamida kuzatib boring",
       "placeholder": "Vazifa"
     },
     "bulleted_list_item": {
-      "label": "Belgili ro'yxat",
+      "label": "Belgili ro‘yxat",
       "description": "Oddiy belgili ro‘yxat yarating",
-      "placeholder": "Ro'yxat"
+      "placeholder": "Ro‘yxat"
     },
     "numbered_list_item": {
-      "label": "Raqamlangan ro'yxat",
+      "label": "Raqamlangan ro‘yxat",
       "description": "Raqamlangan ro‘yxat yarating",
-      "placeholder": "Ro'yxat"
+      "placeholder": "Ro‘yxat"
     },
     "toggle": {
-      "label": "Ochiladigan ro'yxat",
+      "label": "Ochiladigan ro‘yxat",
       "description": "Ochiladigan ro‘yxatlar kontentni yashirishi va ko‘rsatishi mumkin",
       "placeholder": "Ochiladigan"
     },
@@ -113,7 +113,7 @@
       "placeholder": "Varoqlar"
     },
     "breadcrumb": {
-      "label": "Navigatsiya yo'li",
+      "label": "Navigatsiya yo‘li",
       "description": "Joriy sahifa joylashuvini ko‘rsatish"
     },
     "action_copy_link": {
@@ -125,7 +125,7 @@
       "description": ""
     },
     "action_move_to": {
-      "label": "Ko'chirish",
+      "label": "Ko‘chirish",
       "description": ""
     },
     "action_present": {
@@ -172,8 +172,8 @@
       "description": "SoundCloud, Spotify va boshqalardan joylashtirish"
     },
     "bookmark": {
-      "label": "Veb xatchoʻp",
-      "description": "Havolani vizual xatchoʻp sifatida saqlash"
+      "label": "Veb xatcho‘p",
+      "description": "Havolani vizual xatcho‘p sifatida saqlash"
     },
     "embed": {
       "label": "Joylashtirish",
@@ -213,59 +213,59 @@
     },
     "embed_codepen": {
       "label": "CodePen",
-      "description": "CodePen'ni joylashtirish"
+      "description": "CodePen’ni joylashtirish"
     },
     "embed_replit": {
       "label": "Replit",
-      "description": "Repl'ni joylashtirish"
+      "description": "Repl’ni joylashtirish"
     },
     "file": {
       "label": "Fayl",
       "description": "Yuklash yoki havola orqali joylashtirish"
     },
     "child_database": {
-      "label": "Ma'lumotlar bazasi – to'liq sahifa",
-      "description": "Yangi ma'lumotlar bazasini quyi sahifa sifatida qo'shish"
+      "label": "Ma’lumotlar bazasi – to‘liq sahifa",
+      "description": "Yangi ma’lumotlar bazasini quyi sahifa sifatida qo‘shish"
     },
     "inline_database": {
-      "label": "Ma'lumotlar bazasi – ichki",
+      "label": "Ma’lumotlar bazasi – ichki",
       "description": "Shu sahifa ichiga yangi ma’lumotlar bazasini joylashtiradi."
     },
     "inline_database_table": {
-      "label": "Jadval ko'rinishi",
+      "label": "Jadval ko‘rinishi",
       "description": "Yangi yoki allaqachon mavjud ma’lumot manbasining jadval ko‘rinishi."
     },
     "inline_database_board": {
-      "label": "Doska ko'rinishi",
-      "description": "Ma'lumotlar bazasining kanban doskasi ko'rinishini yaratish"
+      "label": "Doska ko‘rinishi",
+      "description": "Ma’lumotlar bazasining kanban doskasi ko‘rinishini yaratish"
     },
     "inline_database_list": {
-      "label": "Ro'yxat ko'rinishi",
-      "description": "Ma'lumotlar bazasining ro'yxat ko'rinishini yaratish"
+      "label": "Ro‘yxat ko‘rinishi",
+      "description": "Ma’lumotlar bazasining ro‘yxat ko‘rinishini yaratish"
     },
     "inline_database_timeline": {
-      "label": "Vaqt chizig'i ko'rinishi",
-      "description": "Ma'lumotlar bazasining vaqt chizig'i ko'rinishini yaratish"
+      "label": "Vaqt chizig‘i ko‘rinishi",
+      "description": "Ma’lumotlar bazasining vaqt chizig‘i ko‘rinishini yaratish"
     },
     "inline_database_calendar": {
-      "label": "Kalendar ko'rinishi",
-      "description": "Ma'lumotlar bazasining kalendar ko'rinishini yaratish"
+      "label": "Kalendar ko‘rinishi",
+      "description": "Ma’lumotlar bazasining kalendar ko‘rinishini yaratish"
     },
     "inline_database_gallery": {
-      "label": "Galereya ko'rinishi",
-      "description": "Ma'lumotlar bazasining galereya ko'rinishini yaratish"
+      "label": "Galereya ko‘rinishi",
+      "description": "Ma’lumotlar bazasining galereya ko‘rinishini yaratish"
     },
     "inline_database_feed": {
-      "label": "Lenta ko'rinishi",
-      "description": "Ma'lumotlar bazasining lenta ko'rinishini yaratish"
+      "label": "Lenta ko‘rinishi",
+      "description": "Ma’lumotlar bazasining lenta ko‘rinishini yaratish"
     },
     "inline_database_dashboard": {
-      "label": "Boshqaruv paneli ko'rinishi",
-      "description": "Ma'lumotlar bazasining boshqaruv paneli ko'rinishini yaratish"
+      "label": "Boshqaruv paneli ko‘rinishi",
+      "description": "Ma’lumotlar bazasining boshqaruv paneli ko‘rinishini yaratish"
     },
     "inline_database_map": {
-      "label": "Xarita ko'rinishi",
-      "description": "Ma'lumotlar bazasining xarita ko'rinishini yaratish"
+      "label": "Xarita ko‘rinishi",
+      "description": "Ma’lumotlar bazasining xarita ko‘rinishini yaratish"
     },
     "chart_bar": {
       "label": "Vertikal ustunli diagramma",
@@ -277,22 +277,22 @@
     },
     "chart_line": {
       "label": "Chiziqli diagramma",
-      "description": "Ma'lumotlar bazasidan chiziqli diagramma yaratish"
+      "description": "Ma’lumotlar bazasidan chiziqli diagramma yaratish"
     },
     "chart_donut": {
       "label": "Halqali diagramma",
-      "description": "Ma'lumotlar bazasidan halqali diagramma yaratish"
+      "description": "Ma’lumotlar bazasidan halqali diagramma yaratish"
     },
     "chart_number": {
       "label": "Raqamli diagramma",
-      "description": "Ma'lumotlar bazasidan raqamli diagramma yaratish"
+      "description": "Ma’lumotlar bazasidan raqamli diagramma yaratish"
     },
     "inline_database_form": {
       "label": "Forma",
       "description": "Formni noldan yaratish"
     },
     "inline_database_linked": {
-      "label": "Ma'lumotlar manbasining bog'langan ko'rinishi",
+      "label": "Ma’lumotlar manbasining bog‘langan ko‘rinishi",
       "description": "Allaqachon mavjud ma’lumot manbasini shu sahifada ko‘rsatadi."
     },
     "color_default": {
@@ -308,7 +308,7 @@
       "description": ""
     },
     "color_orange": {
-      "label": "To'q sariq matn",
+      "label": "To‘q sariq matn",
       "description": ""
     },
     "color_yellow": {
@@ -320,7 +320,7 @@
       "description": ""
     },
     "color_blue": {
-      "label": "Ko'k matn",
+      "label": "Ko‘k matn",
       "description": ""
     },
     "color_purple": {
@@ -348,7 +348,7 @@
       "description": ""
     },
     "color_orange_background": {
-      "label": "To'q sariq fon",
+      "label": "To‘q sariq fon",
       "description": ""
     },
     "color_yellow_background": {
@@ -360,7 +360,7 @@
       "description": ""
     },
     "color_blue_background": {
-      "label": "Ko'k fon",
+      "label": "Ko‘k fon",
       "description": ""
     },
     "color_purple_background": {
@@ -385,7 +385,7 @@
     },
     "inline_page": {
       "label": "Sahifa yoki ma’lumotlar manbasini eslatish",
-      "description": "Matningizga sahifa yoki maʼlumotlar manbasiga havola qo‘ying"
+      "description": "Matningizga sahifa yoki ma’lumotlar manbasiga havola qo‘ying"
     },
     "inline_date": {
       "label": "Sana yoki eslatma",
@@ -405,7 +405,7 @@
     },
     "import_csv": {
       "label": "CSV",
-      "description": "CSV ma'lumotlarini Leafen'ga import qilish"
+      "description": "CSV ma’lumotlarini Leafen’ga import qilish"
     },
     "import_markdown": {
       "label": "Matn va Markdown",
@@ -413,15 +413,15 @@
     },
     "import_word": {
       "label": "Word",
-      "description": "Microsoft Word hujjatlarini Leafen'ga import qilish"
+      "description": "Microsoft Word hujjatlarini Leafen’ga import qilish"
     },
     "import_zip": {
       "label": "ZIP",
-      "description": "Boshqa vositalardan ma'lumotlarni Leafen'ga import qilish"
+      "description": "Boshqa vositalardan ma’lumotlarni Leafen’ga import qilish"
     },
     "import_pdf": {
       "label": "PDF",
-      "description": "PDF ma'lumotlarini Leafen'ga import qilish"
+      "description": "PDF ma’lumotlarini Leafen’ga import qilish"
     }
   }
 }

@@ -3,6 +3,8 @@
   "invalidTitle": "Ez a meghívóhivatkozás nem nyitható meg",
   "invalidBody": "A hivatkozást kikapcsolták vagy lecserélték egy újra. Kérjen új hivatkozást a munkaterület tulajdonosától.",
   "failed": "Nem sikerült ellenőrizni a meghívót. Próbálja újra egy pillanat múlva.",
+  "joinFailed": "Nem sikerült csatlakozni. Próbálja újra egy pillanat múlva.",
+  "requestFailed": "Nem sikerült elküldeni a kérést. Próbálja újra egy pillanat múlva.",
   "title": "Csatlakozás: {{name}}",
   "teamspaceTitle": "Csatlakozás a(z) {{name}} csapattérhez",
   "teamspaceBody": "Csatlakozzon, hogy lássa az oldalait az oldalsávjában.",

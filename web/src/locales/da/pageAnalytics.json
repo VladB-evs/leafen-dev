@@ -92,8 +92,10 @@
     "label_one": "Visninger pr. dag, {{count}} i alt",
     "label_other": "Visninger pr. dag, {{count}} i alt",
     "on": "Den {{date}}",
-    "total": "Visninger i alt {{count}}",
-    "unique": "Unikke visninger {{count}}"
+    "total_one": "{{count}} visning i alt",
+    "total_other": "{{count}} visninger i alt",
+    "unique_one": "{{count}} unik visning",
+    "unique_other": "{{count}} unikke visninger"
   },
   "viewers": "Personer, der har set indholdet",
   "organizationShowsEveryone": "Din organisation viser alle, der har set siden",

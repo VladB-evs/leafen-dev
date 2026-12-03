@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -43,13 +44,42 @@ type guestPageNominee struct {
 // of the page or one above it (pageLinkAccessRole); and the workspace's
 // owner. The rule itself decides each (searchGuestOrganizationPeople).
 func guestPagePeopleSQL(app core.App) string {
+	return pagePeopleReachSQL(`SELECT [[value]] FROM json_each({:pages})`, workspacePermissionOwnerSQL(app, "[[workspace]]"))
+}
+
+// pagePeopleReachSQL is guestPagePeopleSQL for the pages the SQL set pages
+// selects, the workspace's owner read as owner names it: the one reach a
+// guest's pages and a restricted member's (restrictedVisiblePeopleSQL) open
+// to.
+func pagePeopleReachSQL(pages, owner string) string {
+	return pagePeopleReachWith(pages, owner, `
+		SELECT DISTINCT [[anchor]] AS [[page_id]], [[user_id]], '' AS [[workspace]] FROM (%NAMED%) WHERE [[user_id]] != ''
+		UNION SELECT [[anchor]], '', {:workspaceId} FROM [[everyone]]`)
+}
+
+// pagePeopleReachUsersSQL is that reach as people alone, as user_id: those
+// the pages name, and the members a share with the whole workspace reaches
+// (workspaceShareMemberSQL) — one read, as shallow as it can be: a query
+// nested in another and that one in a third is refused past SQLite's depth
+// (2026-12-02: "subqueries nested too deep" in the people directory).
+func pagePeopleReachUsersSQL(pages, owner string) string {
+	return pagePeopleReachWith(pages, owner, `
+		SELECT [[user_id]] FROM (%NAMED%) WHERE [[user_id]] != ''
+		UNION SELECT [[wide_member]].[[user_id]] FROM {{leafen_workspace_memberships}} [[wide_member]]
+		WHERE [[wide_member]].[[workspace_id]] = {:workspaceId} AND EXISTS (SELECT 1 FROM [[everyone]])
+			AND `+workspaceShareMemberSQL("[[wide_member]].[[workspace_id]]", "[[wide_member]].[[user_id]]"))
+}
+
+// pagePeopleReachWith is the reach's tables, then answer, where %NAMED% is
+// the people the pages name, by page (anchor, user_id).
+func pagePeopleReachWith(pages, owner, answer string) string {
 	people := `(SELECT [[page_id]] FROM {{leafen_workspace_people_databases}} WHERE [[workspace_id]] = {:workspaceId})`
 	peopleSources := `(SELECT [[data_source_id]] FROM {{leafen_workspace_people_databases}} WHERE [[workspace_id]] = {:workspaceId})`
 	return `
 		WITH RECURSIVE [[chain]] ([[anchor]], [[id]], [[parent_id]], [[row]], [[reached]], [[access]]) AS (
 			SELECT [[page]].[[id]], [[page]].[[id]], ` + pageAncestryParentSQL("[[page]]") + `, [[page]].[[data_source_id]] != '', 1, 1
 			FROM {{leafen_pages}} [[page]]
-			WHERE [[page]].[[id]] IN (SELECT [[value]] FROM json_each({:pages})) AND [[page]].[[workspace]] = {:workspaceId}
+			WHERE [[page]].[[id]] IN (` + pages + `) AND [[page]].[[workspace]] = {:workspaceId}
 			UNION
 			SELECT [[chain]].[[anchor]], [[page]].[[id]], ` + pageAncestryParentSQL("[[page]]") + `, [[page]].[[data_source_id]] != '',
 				[[chain]].[[reached]] AND NOT EXISTS (
@@ -83,18 +113,18 @@ func guestPagePeopleSQL(app core.App) string {
 			UNION SELECT [[decided]].[[anchor]] FROM [[decided]]
 			WHERE [[decided]].[[id]] IN ` + people + ` OR [[decided]].[[data_source_id]] IN ` + peopleSources + `
 		)
-		SELECT DISTINCT [[anchor]] AS [[page_id]], [[user_id]], '' AS [[workspace]] FROM (
+	` + strings.Replace(answer, "%NAMED%", `
 			SELECT [[shared]].[[anchor]], [[shared]].[[principal_id]] AS [[user_id]] FROM [[shared]]
 			WHERE [[shared]].[[principal_type]] IN ('user', 'integration')
 			UNION SELECT [[shared]].[[anchor]], [[address]].[[user_id]] FROM [[shared]]
 			JOIN {{leafen_account_emails}} [[address]] ON [[address]].[[email]] = lower(trim([[shared]].[[principal_id]]))
-			WHERE [[shared]].[[principal_type]] = 'email' AND ` + provenAccountEmailSQL("[[address]].") + `
+			WHERE [[shared]].[[principal_type]] = 'email' AND `+provenAccountEmailSQL("[[address]].")+`
 			UNION SELECT [[shared]].[[anchor]], [[group_member]].[[user_id]] FROM [[shared]]
 			JOIN {{leafen_workspace_permission_groups}} [[group]] ON [[group]].[[id]] = [[shared]].[[principal_id]]
 			JOIN {{leafen_workspace_permission_group_members}} [[group_member]] ON [[group_member]].[[group_id]] = [[group]].[[id]]
 			WHERE [[shared]].[[principal_type]] = 'group' AND [[group]].[[workspace_id]] = {:workspaceId} AND [[group]].[[deleted_at]] IS NULL
 			UNION SELECT [[decided]].[[anchor]], [[decided]].[[private_owner]] FROM [[decided]]
-			WHERE [[decided]].[[private_owner]] NOT IN ('', '` + leafenSystemAuthorID + `')
+			WHERE [[decided]].[[private_owner]] NOT IN ('', '`+leafenSystemAuthorID+`')
 			UNION SELECT [[decided]].[[anchor]], [[member]].[[principal_id]] FROM [[decided]]
 			JOIN {{leafen_teamspace_members}} [[member]] ON [[member]].[[teamspace_id]] = [[decided]].[[teamspace_id]]
 			WHERE [[member]].[[workspace_id]] = {:workspaceId} AND [[member]].[[deleted_at]] = 0 AND [[member]].[[principal_type]] = 'user'
@@ -109,17 +139,15 @@ func guestPagePeopleSQL(app core.App) string {
 			WHERE [[person]].[[workspace_id]] = {:workspaceId}
 			UNION SELECT [[decided]].[[anchor]], [[app]].[[user_id]] FROM [[decided]]
 			JOIN {{leafen_integration_accounts}} [[app]] ON [[app]].[[workspace_id]] = {:workspaceId} AND [[app]].[[removed_at]] = 0
-			WHERE [[decided]].[[id]] IN ` + people + ` OR [[decided]].[[data_source_id]] IN ` + peopleSources + `
+			WHERE [[decided]].[[id]] IN `+people+` OR [[decided]].[[data_source_id]] IN `+peopleSources+`
 			UNION SELECT [[chain]].[[anchor]], [[visitor]].[[user_id]] FROM [[chain]]
 			JOIN {{leafen_public_share_links}} [[link]] ON [[link]].[[workspace_id]] = {:workspaceId} AND [[link]].[[root_page_id]] = [[chain]].[[id]]
 			JOIN {{leafen_page_link_visitors}} [[visitor]] ON [[visitor]].[[link_id]] = [[link]].[[id]]
 			WHERE [[link]].[[web_enabled]] = 1
-			UNION SELECT [[chain]].[[anchor]], ` + workspacePermissionOwnerSQL(app, "[[workspace]]") + ` FROM [[chain]]
+			UNION SELECT [[chain]].[[anchor]], `+owner+` FROM [[chain]]
 			JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = {:workspaceId}
 			WHERE [[chain]].[[id]] = [[chain]].[[anchor]]
-		) WHERE [[user_id]] != ''
-		UNION SELECT [[anchor]], '', {:workspaceId} FROM [[everyone]]
-	`
+		`, 1)
 }
 
 // guestSharedPages lists the organization's pages out of the trash, with

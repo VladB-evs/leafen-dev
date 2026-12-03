@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Seiteninhalt wird geladen",
     "pageBodyUnavailable": "Seite konnte nicht geöffnet werden. Sie öffnet sich, sobald die Verbindung wiederhergestellt ist.",
+    "pageBodyAddressGone": "Diese Seite konnte nicht geöffnet werden: Diese Adresse führt nicht mehr zu Leafen. Gib oben im Streifen die neue Adresse ein, um sie dort zu öffnen.",
     "pageBody": "Seiteninhalt"
   },
   "colors": {

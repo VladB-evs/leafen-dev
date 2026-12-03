@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "参加しているチームスペースはありません",
   "noTeamspacesToJoin": "参加できるチームスペースはありません",
   "moreTeamspaceSettings": "{{name}}に参加、メンバーを表示、複製",
+  "moreClosedTeamspaceSettings": "{{name}}への参加リクエスト、メンバー表示、複製",
   "editView": "ビューを編集",
   "hideSidebarSection": "サイドバーのセクションを非表示",
   "showSidebarSection": "サイドバーにセクションを表示",

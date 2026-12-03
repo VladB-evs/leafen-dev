@@ -17,7 +17,8 @@ type CommentsController = ReturnType<typeof useCommentsPanelController>;
 /**
  * A thread's first comment's "…", as Notion's: marking the thread unread or
  * read, the person's own edit and the thread's link, then below a line
- * turning its replies' notifications off or on and the person's own delete.
+ * turning its replies' notifications off or on and its delete — the person's
+ * own, or anyone's for the workspace's owner (useCommentPowers).
  * The same wherever the comment shows — an open card, a resting one, the
  * panel (seen 2026-11-16 in a resting margin card).
  */
@@ -45,11 +46,12 @@ export function threadMenuItems(t: TFunction, { comment, canEdit, canDelete, onE
 
 /**
  * A reply's "…": the person's own edit, the thread's link and, below a line,
- * turning the thread's replies off or on and the person's own delete, as
- * Notion's.
+ * turning the thread's replies off or on and its delete — the person's own, or
+ * anyone's for the workspace's owner (useCommentPowers) — as Notion's.
  */
-export function replyMenuItems(t: TFunction, { canManage, repliesMuted, onEdit, onCopyThreadLink, onMuteReplies, onDelete }: {
+export function replyMenuItems(t: TFunction, { canManage, canDelete, repliesMuted, onEdit, onCopyThreadLink, onMuteReplies, onDelete }: {
   canManage: boolean;
+  canDelete: boolean;
   repliesMuted: boolean;
   onEdit: () => void;
   onCopyThreadLink: () => void;
@@ -60,7 +62,7 @@ export function replyMenuItems(t: TFunction, { canManage, repliesMuted, onEdit, 
     ...(canManage ? [editItem(t, onEdit)] : []),
     { key: "copyLink", label: t("commentsPanel:menu.copyThreadLink"), icon: <LinkIcon size="regular" aria-hidden="true" />, onSelect: onCopyThreadLink },
     muteItem(t, repliesMuted, onMuteReplies),
-    ...(canManage ? [deleteItem(t, onDelete)] : []),
+    ...(canDelete ? [deleteItem(t, onDelete)] : []),
   ];
 }
 

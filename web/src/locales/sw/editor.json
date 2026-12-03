@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Inapakia maudhui ya ukurasa",
     "pageBodyUnavailable": "Imeshindwa kufungua ukurasa huu. Utafunguka muunganisho unaporejea.",
+    "pageBodyAddressGone": "Imeshindwa kufungua ukurasa huu: anwani hii haifikii Leafen tena. Weka anwani mpya kwenye ukanda wa juu ili kuufungua huko.",
     "pageBody": "Maudhui ya ukurasa"
   },
   "colors": {

@@ -1,0 +1,5 @@
+/* The tunnel's token under the domain's field opens where the form's lines
+   start, not centered as the screen's other folds are. */
+details.fold > summary.foldSummary {
+  margin-inline: 0;
+}

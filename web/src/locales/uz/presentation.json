@@ -5,9 +5,9 @@
   "count": "{{current}} / {{total}}",
   "copyLink": "Slayd havolasini nusxalash",
   "linkCopied": "Slayd havolasi buferga nusxalandi",
-  "linkCopyFailed": "Slayd havolasini nusxalab bo'lmadi",
-  "fullscreen": "To'liq ekranga o'tish",
-  "exitFullscreen": "To'liq ekrandan chiqish",
+  "linkCopyFailed": "Slayd havolasini nusxalab bo‘lmadi",
+  "fullscreen": "To‘liq ekranga o‘tish",
+  "exitFullscreen": "To‘liq ekrandan chiqish",
   "exit": "Taqdimotdan chiqish",
   "exitHint": "Taqdimotdan chiqish (Esc)"
 }

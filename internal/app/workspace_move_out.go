@@ -7,7 +7,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -24,9 +23,11 @@ import (
 // the workspace stops taking changes (workspace_move_fence.go), its bundle is
 // made as Settings › Export makes one, sent, and handed over with its people;
 // the new server brings it in, and the counts on both sides are compared.
-// The workspace stays here, reading only, pointing to its new place; its
-// edit history, and pages only another member could read, stay here too, as
-// the move says before it starts.
+// The private pages of the people paired go to their accounts there, in the
+// move's bundle, which goes only from server to server. The workspace stays
+// here, reading only, pointing to its new place; so do the private pages of
+// the people not paired, as the move says before it starts, naming whose
+// (workspace_move_kept_pages.go).
 
 const (
 	workspaceMoveOutStoreKey = "leafenWorkspaceMoveOut"
@@ -63,9 +64,11 @@ type workspaceMoveCheck struct {
 	Release  string                 `json:"release"`
 	People   []workspaceMovePerson  `json:"people"`
 	Accounts []workspaceMoveAccount `json:"accounts"`
-	// Kept is what doesn't go: the pages here no one moving reads, and the
-	// edit history.
-	PagesHere int `json:"pagesHere"`
+	// PagesHere are the pages here; Stays, whose private pages the owner
+	// doesn't open, which go with each person paired and otherwise stay here
+	// (workspace_move_kept_pages.go).
+	PagesHere int                      `json:"pagesHere"`
+	Stays     []workspaceMoveKeptPages `json:"stays"`
 }
 
 // workspaceMoveReport is what a move says it carried, here and there.
@@ -232,7 +235,11 @@ func workspaceMoveCheckOf(ctx context.Context, app core.App, authorization works
 	if err != nil {
 		return workspaceMoveCheck{}, "", err
 	}
-	return workspaceMoveCheck{To: reached, Release: answer.Release, People: people, Accounts: answer.Accounts, PagesHere: pages}, reached, nil
+	stays, err := workspaceMoveKeptPagesOf(app, authorization)
+	if err != nil {
+		return workspaceMoveCheck{}, "", err
+	}
+	return workspaceMoveCheck{To: reached, Release: answer.Release, People: people, Accounts: answer.Accounts, PagesHere: pages, Stays: stays}, reached, nil
 }
 
 type workspaceMoveAccountsAnswer struct {
@@ -279,27 +286,6 @@ func workspaceMoveAccountsAt(ctx context.Context, code serverMoveCode, origin st
 	return all, nil
 }
 
-// workspaceMovePeopleOf is the workspace's people: its owner and members.
-func workspaceMovePeopleOf(app core.App, authorization workspaceAuthorization) ([]workspaceMovePerson, error) {
-	people := []workspaceMovePerson{}
-	err := app.DB().NewQuery(`
-		SELECT [[user]].[[id]], [[user]].[[name]], lower([[user]].[[email]]) AS [[email]], 'owner' AS [[role]]
-		FROM {{users}} [[user]] WHERE [[user]].[[id]] = {:owner}
-		UNION
-		SELECT [[user]].[[id]], [[user]].[[name]], lower([[user]].[[email]]) AS [[email]], [[member]].[[role]]
-		FROM {{leafen_workspace_memberships}} [[member]] JOIN {{users}} [[user]] ON [[user]].[[id]] = [[member]].[[user_id]]
-		WHERE [[member]].[[workspace_id]] = {:workspaceId} AND [[member]].[[user_id]] != {:owner}
-	`).Bind(dbx.Params{"owner": authorization.WorkspaceOwnerID, "workspaceId": authorization.WorkspaceID}).All(&people)
-	// The owner first, then by name.
-	sort.SliceStable(people, func(i, j int) bool {
-		if (people[i].Role == "owner") != (people[j].Role == "owner") {
-			return people[i].Role == "owner"
-		}
-		return people[i].Name < people[j].Name
-	})
-	return people, err
-}
-
 // start checks the code again, stops the workspace's changes and moves it.
 func (out *workspaceMoveOut) start(event *core.RequestEvent) error {
 	input := workspaceMoveOutInput{}
@@ -326,11 +312,19 @@ func (out *workspaceMoveOut) start(event *core.RequestEvent) error {
 		if target != "" && !accounts[target] {
 			return apiError(event, http.StatusBadRequest, errorCodeWorkspaceMoveFailed, "A person was matched with an account the new server didn't offer.")
 		}
-		people = append(people, workspaceImportPerson{SourceID: person.ID, TargetID: target, Name: person.Name, Email: person.Email})
-		if target != "" {
+		guest := person.Role == workspaceMoveGuestRole
+		people = append(people, workspaceImportPerson{SourceID: person.ID, TargetID: target, Name: person.Name, Email: person.Email, Guest: guest})
+		// A guest paired stays a guest there, with the pages shared with them.
+		if target != "" && !guest {
 			members = append(members, target)
 		}
 	}
+	// The people it keeps by name go too, not paired (workspace_move_kept_people.go).
+	kept, err := workspaceMoveKeptPeopleOf(event.App, authorization.WorkspaceID)
+	if err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeWorkspaceMoveFailed, "Couldn't read the workspace's people.", err)
+	}
+	people = append(people, kept...)
 	// A key's call asks its person once the new server answered, every
 	// person's account is one it offered and the workspace isn't moving
 	// already (user_key_acting_ask.go).
@@ -395,7 +389,17 @@ func (out *workspaceMoveOut) move(ctx context.Context, authorization workspaceAu
 	fail := func(stage string, err error) { failWith(stage, errorCodeWorkspaceMoveFailed, err) }
 	// Changes on their way when the fence went up land before the bundle.
 	waitUnlessStopped(ctx, serverMoveSettle)
-	jobID, err := out.export(ctx, actorID, workspaceID)
+	// The private pages of the people paired go too, each to its account
+	// there, and every one of the owner's own, those their access was taken
+	// off as well, which an export of theirs leaves out
+	// (workspace_export_private_opens.go).
+	carried := []string{actorID}
+	for _, person := range people {
+		if person.TargetID != "" && person.SourceID != actorID {
+			carried = append(carried, person.SourceID)
+		}
+	}
+	jobID, err := out.export(ctx, actorID, workspaceID, carried)
 	if err != nil {
 		fail("export", err)
 		return
@@ -443,14 +447,14 @@ func (out *workspaceMoveOut) move(ctx context.Context, authorization workspaceAu
 		return
 	}
 	step("bring-in")
-	access, err := collectWorkspaceMoveAccess(app, workspaceID)
+	access, err := out.sendAccessTo(ctx, code, origin, workspaceID, bundlePath)
 	if err != nil {
 		fail("bring-in", err)
 		return
 	}
 	response, err = workspaceMoveAsk(ctx, code, origin, http.MethodPost, "/finish",
 		workspaceMoveFinishInput{SHA256: sent.SHA256, History: history, People: people, Members: members,
-			HistoryFiles: historyFiles, Access: &access}, "", time.Minute)
+			HistoryFiles: historyFiles, Access: access}, "", time.Minute)
 	if err != nil {
 		fail("bring-in", err)
 		return
@@ -458,7 +462,7 @@ func (out *workspaceMoveOut) move(ctx context.Context, authorization workspaceAu
 	if response.StatusCode != http.StatusAccepted {
 		err := workspaceMoveError(response)
 		_ = response.Body.Close()
-		fail("bring-in", err)
+		failWith("bring-in", workspaceMoveRefusalCode(response), err)
 		return
 	}
 	_ = response.Body.Close()

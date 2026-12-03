@@ -1,8 +1,23 @@
-import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Children, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "@/icons/leafen";
 import { inlineSign } from "@/lib/readingDirection";
 import styles from "./CommentAttachments.module.css";
+
+/**
+ * A comment's file cards, being written or sent, as Notion's (seen
+ * 2026-12-02 in Chrome at 1440, dpr 1, two tabs at different times: a page's
+ * new comment, a reply, an edit — its held files counted with the new — and
+ * a block's margin comment, one to five cards, and sent comments of two,
+ * three and five): three or fewer stand one under another, 4 apart, at the
+ * start of the words; four or more stand on one line that slides
+ * (CommentAttachmentSlider). Pictures beside them don't count.
+ */
+export function CommentFileCards({ children }: { children: ReactNode }) {
+  const cards = Children.toArray(children);
+  return cards.length > 3 ? <CommentAttachmentSlider>{cards}</CommentAttachmentSlider>
+    : <div className={styles.cardStack} data-comment-file-stack>{cards}</div>;
+}
 
 /**
  * A comment's files on one line that slides sideways, as Notion's comment

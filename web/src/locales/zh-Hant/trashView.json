@@ -52,6 +52,7 @@
     "searchPages": "搜尋頁面"
   },
   "retention": "頁面在垃圾桶中放置 30 天後會自動刪除",
+  "retentionHeld": "— 但生效中的法務保存所保護的頁面除外，這些頁面會保留至保存解除為止。",
   "phone": {
     "nothingToShow": "沒有可顯示的結果",
     "searchClear": "清除搜尋",

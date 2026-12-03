@@ -5,6 +5,7 @@ import { useConnectedAgents } from "@/lib/useConnectedAgents";
 import type { Session } from "@/types";
 import auth from "../AuthGate.module.css";
 import { FirstRunScreen } from "../firstInstall/FirstRunScreen";
+import { FirstRunLater } from "./FirstRunLater";
 import css from "./FirstSetup.module.css";
 
 /**
@@ -34,7 +35,8 @@ export function AgentConnectStep({ session, workspaceId, onDone }: {
   return (
     // Once one connects the way on is a new view: the focus, left on the gone
     // connect text, enters it.
-    <FirstRunScreen step="agents" name={t("agentsTitle")} view={anyConnected ? "connected" : "connect"}>
+    // Escape goes on as the step's own way past it does: "나중에", or "계속" once one has connected.
+    <FirstRunScreen step="agents" name={t("agentsTitle")} view={anyConnected ? "connected" : "connect"} onLater={() => onDone(anyConnected)}>
       <div className={auth.form} data-first-run-agents={connected.length > 0 ? "connected" : ""}>
         <div className={auth.notice}>
           <strong>{connected.length > 0 ? t("agentsConnected", { names: connected.join(", ") }) : t("agentsTitle")}</strong>
@@ -52,13 +54,16 @@ export function AgentConnectStep({ session, workspaceId, onDone }: {
         ) : (
           <>
             <AgentConnect session={session} workspaceId={workspaceId} firstRun />
-            <div className={css.screenLater}>
-              <button type="button" className={css.laterLink} onClick={() => onDone(false)} data-first-run-agents-later>
+            {/* On a short window the address step's "나중에" stood just where this one
+                comes, at the window's foot: the second press of a double click meant
+                for that one (its click count 2) goes by, not past this step too. */}
+            <FirstRunLater>
+              <button type="button" className={css.laterLink} onClick={(event) => { if (event.detail < 2) onDone(false); }} data-first-run-agents-later>
                 {t("later")}
               </button>
               {/* Later is one press from the workspace menu (WorkspaceMenuConnectRows), not three in the settings. */}
               <p className={css.skipCost}>{t("agentsSkipCost", { connectAgent: t("sidebar:connectAgent") })}</p>
-            </div>
+            </FirstRunLater>
           </>
         )}
       </div>

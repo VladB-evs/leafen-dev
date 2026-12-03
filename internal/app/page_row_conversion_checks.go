@@ -61,34 +61,32 @@ func checkDatabaseRowToPageParent(app core.App, request databaseRowToPageRequest
 
 // checkDatabaseRowToPagePlace admits the place at whose top the database
 // page goes, as a page's move to the top of a place is (authorizePagePlaceMove):
-// a teamspace the mover may edit in, or the mover's private pages; another
-// place than the one it is in only for someone with full access to it.
+// only where the mover may put pages (mayPutPageThere) — a teamspace they edit
+// in, the one it is in too, or their private pages — and only for someone
+// with full access to it, as every move of a page asks. None named is the
+// place it is in. A page of a data source in the trash taken out of it to
+// the person's private pages is that page's restore
+// (database_source_trash_rows.go), asked nothing more here.
 func checkDatabaseRowToPagePlace(app core.App, request databaseRowToPageRequest, authority databaseRowPageAuthority) error {
-	if request.Place == nil {
+	if request.FromTrashedSource {
 		return nil
 	}
 	record, err := app.FindRecordById(pagesCollection, authority.RowID)
 	if err != nil {
 		return err
 	}
-	if *request.Place == pagePlaceOf(record) {
-		return nil
+	field, place := "targetTopLevel", pagePlaceOf(record)
+	if request.Place != nil {
+		field, place = "targetTeamspaceId", *request.Place
 	}
-	if teamspaceID := request.Place.TeamspaceID; teamspaceID != "" {
-		workspace, role, err := effectiveTeamspacePageAccessRole(app, request.PrincipalID, authority.WorkspaceID, teamspaceID)
-		if isPermissionDenied(err) || err == nil && (role < pageAccessRoleEdit || workspace.WorkspaceID != authority.WorkspaceID) {
-			return rowToTopAccessRefused(true)
-		}
-		if err != nil {
-			return err
-		}
-	} else if _, err := authorizeWorkspace(app, request.PrincipalID, authority.WorkspaceID, permissionWorkspaceWrite); isPermissionDenied(err) {
-		return rowToTopAccessRefused(false)
-	} else if err != nil {
+	page := pageAuthorization{Workspace: workspaceAuthorization{WorkspaceID: authority.WorkspaceID}, Page: record}
+	if puts, err := mayPutPageThere(app, request.PrincipalID, page, "", place); err != nil {
 		return err
+	} else if !puts {
+		return rowToTopAccessRefused(place.TeamspaceID != "")
 	}
 	if err := authorizeDatabaseRowPlaceMove(app, request.PrincipalID, authority, nil); errors.Is(err, errDatabaseRowPageMoveDenied) {
-		return rowToPlaceAccessRefused("targetTeamspaceId")
+		return rowToPlaceAccessRefused(field)
 	} else if err != nil {
 		return err
 	}
@@ -96,8 +94,14 @@ func checkDatabaseRowToPagePlace(app core.App, request databaseRowToPageRequest,
 }
 
 // checkPageToDatabaseRow admits a page into a database: a live page of the
-// database's workspace, from another place only for someone with full
-// access to it or as an import's own page (authorizePageToBeRow), into a
+// database's workspace, out of the page it is in only for one who may edit
+// that page, as every move of a page out of it (pageLeavingAboveRefusal) — so
+// a page shared with someone under another's private page doesn't leave it
+// for a database of theirs by any road, the app's, the API's, MCP's or a
+// sidebar drop; only for someone with full access to it, in its own place
+// too, as every move of a page asks (mayMovePageIntoDatabase) — a member
+// given only edit moves it into no database, as Notion's dims their
+// "옮기기" — each but an import's own page (authorizePageToBeRow) — into a
 // database that takes added rows (database_added_rows.go) outside the Trash
 // and outside the page, holding no published site, and, in
 // the app, not under a page locked for the mover, which keeps it (Notion's
@@ -115,11 +119,16 @@ func checkPageToDatabaseRow(
 	if refusal := pageIntoDatabaseStateRefused(record); refusal != nil {
 		return refusal
 	}
-	if pagePlaceOf(record) != pagePlaceOf(container.Page) && !request.Imported {
-		if _, err := authorizePageAccessRole(app, request.PrincipalID, record.Id, pageAccessRoleFullAccess); isPermissionDenied(err) {
-			return pageIntoDatabaseAccessRefused()
-		} else if err != nil {
+	if refusal, err := pageLeavingAboveRefusal(app, request.PrincipalID, record, !request.Imported); err != nil {
+		return err
+	} else if refusal != nil {
+		return pageIntoDatabaseAboveRefused(record, refusal)
+	}
+	if !request.Imported {
+		if moves, err := mayMovePageIntoDatabase(app, request, record); err != nil {
 			return err
+		} else if !moves {
+			return pageIntoDatabaseAccessRefused()
 		}
 	}
 	if err := pageIntoDatabaseSourceRefused(app, request.DataSourceID, request.ContainerPageID); err != nil {
@@ -148,6 +157,26 @@ func checkPageToDatabaseRow(
 		return pageIntoDatabaseLockedRefused(record)
 	}
 	return nil
+}
+
+// mayMovePageIntoDatabase reports whether the mover may take the page into a
+// database: by its full access, as every move of a page (mayMoveFromPage);
+// or, a page a block move made where its block stood (MadeFromBlock), going
+// in as that block, whose leaving was asked as the blocks' — one the mover
+// made and that has no sharing of its own, so the move takes from it nothing
+// but what the page above gave it. Another page named so is asked as any.
+func mayMovePageIntoDatabase(app core.App, request pageToDatabaseRowRequest, page *core.Record) (bool, error) {
+	if request.MadeFromBlock && page.GetString("created_by") == request.PrincipalID {
+		var shared bool
+		err := app.DB().NewQuery(`
+			SELECT EXISTS(SELECT 1 FROM {{leafen_page_permissions}} WHERE [[page_id]] = {:page})
+				OR EXISTS(SELECT 1 FROM {{leafen_page_share_unlinks}} WHERE [[page_id]] = {:page})
+		`).Bind(dbx.Params{"page": page.Id}).Row(&shared)
+		if err != nil || !shared {
+			return err == nil, err
+		}
+	}
+	return mayMoveFromPage(app, request.PrincipalID, page.Id)
 }
 
 // authorizePageToBeRow is the page a move into a database takes: one the

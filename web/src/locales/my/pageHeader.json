@@ -6,6 +6,8 @@
   "addPageCover": "ကာဗာ ထည့်ရန်",
   "addPageComment": "မှတ်ချက် ထည့်ရန်",
   "addVerification": "အတည်ပြုချက် ထည့်ရန်",
+  "changeCover": "ကာဗာပြောင်းရန်",
+  "showPath": "လမ်းကြောင်းပြရန်",
   "changeIcon": "စာမျက်နှာ အိုင်ကွန် ပြောင်းရန်",
   "openAll": "အားလုံး ဖွင့်ရန်",
   "pageOptions": "စာမျက်နှာ ရွေးချယ်စရာများ",
@@ -15,6 +17,7 @@
   "untitled": "စာမျက်နှာအသစ်",
   "verify": {
     "title": "စာမျက်နှာ အတည်ပြုရန်",
+    "again": "ထပ်မံအတည်ပြုရန်",
     "indefinitely": "အကန့်အသတ်မရှိ",
     "forDays_other": "{{count}} ရက်ကြာ",
     "pickDate": "ရက်စွဲ ရွေးရန်",

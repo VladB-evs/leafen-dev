@@ -96,10 +96,14 @@ type agentSignInRequest struct {
 	OwnerID   string `db:"owner_id"`
 	// The hash of the number the approval gave (agent_sign_in_number.go).
 	NumberHash string `db:"number_hash"`
+	// The connection that decided it; none for one declined by its person's
+	// organization, whose rules keep agents from approving their logins
+	// (declineAgentSignInForOrganization).
+	DecidedBy string `db:"decided_by_connection"`
 }
 
 const agentSignInColumns = `[[id]], [[request_ip]], [[request_user_agent]], [[request_origin]], [[status]], [[created_at]], [[expires_at]], ` +
-	`[[owner_id]], [[number_hash]]`
+	`[[owner_id]], [[number_hash]], [[decided_by_connection]]`
 
 type agentSignInStart struct {
 	Code      string `json:"code"`
@@ -118,6 +122,8 @@ type agentSignInTokenInput struct {
 type agentSignInWait struct {
 	Status    string `json:"status"`
 	ExpiresAt int64  `json:"expiresAt,omitzero"`
+	// Declined by the account's organization, not by the person: "organization".
+	Reason string `json:"reason,omitempty"`
 }
 
 // agentSignInCodeShown is a code as the screen shows it, in threes.
@@ -232,6 +238,8 @@ func answerAgentSignInWait(event *core.RequestEvent, stored agentSignInRequest) 
 	switch {
 	case stored.Status == "used":
 		return deviceCodeAPIError(event, errDeviceCodeInvalid)
+	case stored.Status == "declined" && stored.DecidedBy == "":
+		return event.JSON(http.StatusOK, agentSignInWait{Status: "declined", Reason: agentSignInRefusedByOrganization})
 	case stored.Status == "declined":
 		return event.JSON(http.StatusOK, agentSignInWait{Status: "declined"})
 	case stored.ExpiresAt <= time.Now().UnixMilli():
@@ -245,6 +253,8 @@ func answerAgentSignInWait(event *core.RequestEvent, stored agentSignInRequest) 
 // sign-in's making and the request's use commit together. At the
 // account's limit the request stays approved and the browser may end the
 // account's oldest sign-in for it, as signing in by a device code does.
+// The sign-in log records it as an agent's approval, its own way, so who
+// reads the log sees an agent let that browser in, not a code typed there.
 func claimAgentSignIn(event *core.RequestEvent, stored agentSignInRequest, replaceOldest bool) error {
 	metadata := browserSessionMetadataFromEvent(event)
 	session := sessionResponse{}
@@ -268,12 +278,12 @@ func claimAgentSignIn(event *core.RequestEvent, stored agentSignInRequest, repla
 			return refusedUnlessStorage(errDeviceCodeInvalid, err)
 		}
 		return recordAuthAttemptInTransactionSuccessWithMetadata(
-			txApp, user.Id, user.Email(), authAuditMethodDeviceCode, authAuditPhaseVerify, metadata,
+			txApp, user.Id, user.Email(), authAuditMethodAgentSignIn, authAuditPhaseVerify, metadata,
 		)
 	})
 	if err != nil {
 		if _, auditErr := recordAuthAttempt(event.App, authAuditAttempt{
-			OwnerID: stored.OwnerID, Method: authAuditMethodDeviceCode, Phase: authAuditPhaseVerify,
+			OwnerID: stored.OwnerID, Method: authAuditMethodAgentSignIn, Phase: authAuditPhaseVerify,
 			Outcome: authAuditOutcomeFailure, ReasonCode: deviceCodeFailureCode(err), ReasonStatus: deviceCodeFailureStatus(err),
 			Metadata: metadata,
 		}); auditErr != nil {

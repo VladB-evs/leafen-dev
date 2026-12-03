@@ -105,6 +105,14 @@ func importedPeopleMappingResult(app core.App, job storedImportedPeopleMappingJo
 	return result, nil
 }
 
+// applyImportedPeopleMappingPage maps one page's imported people. Mapping
+// an imported person to a member is part of the move that brought them, as
+// an invitee becoming their account is (people_value_invitee_runner.go), not
+// anyone's edit of the pages and rows naming them. Their last edited time and editor stay as the move
+// left them — Notion's — and the workspace's updates list no edit; no one is
+// notified and no automation runs. The page's history keeps the change as
+// Leafen's version, so its current version reads as the page does
+// (2026-12-01: an outside tester's mapped rows all read as edited just then).
 func applyImportedPeopleMappingPage(
 	ygo *pocketBaseYgoPersistence,
 	principalID string,
@@ -123,8 +131,12 @@ func applyImportedPeopleMappingPage(
 		MutationID: "imported-people:" + job.ID + ":" + item.PageID,
 	}, contentGraphMutationHooks{
 		AllowTrashedPage: true,
+		// Mapping says who an imported person is, as part of the move, not
+		// an edit of what they're named in (see the function's comment).
+		KeepsEditTime: true, PreserveRowEditStamps: true, LeafenOwn: true,
+		SuppressNotifications: true, SuppressAutomationEvents: true, SkipRelationPairSync: true,
 		Authorize: func(txApp core.App) (pageAuthorization, error) {
-			return authorizePageBody(txApp, principalID, item.PageID, importedPeopleMappingPermission)
+			return authorizeImportedPeopleMappingPage(txApp, principalID, item.PageID)
 		},
 		BeforeApply: func(txApp core.App, authorization pageAuthorization, _ *crdt.Doc) error {
 			if authorization.Workspace.WorkspaceID != job.WorkspaceID || authorization.Workspace.OwnerID != job.OwnerID {
@@ -183,7 +195,7 @@ func applyImportedPeopleMappingPage(
 					transaction.GetText(ygoBlockTextRootPrefix+format.BlockID).Format(transaction, format.Index, format.Length, crdt.Attributes{"userId": format.UserID})
 				}
 			})
-			if err := saveNotionYgoDocuments(txApp, authorization.Workspace.PrincipalID, documents); err != nil {
+			if err := saveNotionYgoDocuments(txApp, leafenSystemAuthorID, documents); err != nil {
 				return err
 			}
 			return markImportedPeopleMappingItem(txApp, job.ID, item.PageID, 1, changedBlocks)
@@ -196,7 +208,7 @@ func applyImportedPeopleMappingPage(
 		// A page with nothing to change is marked done as a change's
 		// follow-up is written (ygo_persistence_follow_ups.go).
 		return ygo.runFollowUp(func(txApp core.App) error {
-			authorization, err := authorizePageBody(txApp, principalID, item.PageID, importedPeopleMappingPermission)
+			authorization, err := authorizeImportedPeopleMappingPage(txApp, principalID, item.PageID)
 			if err != nil {
 				return err
 			}
@@ -426,7 +438,7 @@ func skipUnreachableImportedPeopleMappingPage(
 			return err
 		} else if page.GetString("workspace") != job.WorkspaceID {
 			gone = true
-		} else if _, err := authorizePageBody(txApp, principalID, item.PageID, importedPeopleMappingPermission); err == nil {
+		} else if _, err := authorizeImportedPeopleMappingPage(txApp, principalID, item.PageID); err == nil {
 			// The page opens now; what was refused wasn't the page.
 			return nil
 		} else if !isPermissionDenied(err) {

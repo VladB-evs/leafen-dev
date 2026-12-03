@@ -10,7 +10,6 @@
   "connect": "Devam et",
   "scanCode": "QR kod tarayın",
   "scanUnavailable": "Kamera burada kullanılamıyor. Bunun yerine davet bağlantısını veya adresi yapıştırın.",
-  "invalidAddress": "Bir davet bağlantısı veya Leafen adresi girin",
   "notLeafen": "Bu adreste yanıt veren bir Leafen yok",
   "plainAddressRefused": "Leafen burada yalnızca güvenli bir adrese (https://) bağlanır. Sunucunun https adresini girin; ekranında gösterilen QR kodunu tarayın ya da davet bağlantısını açın.",
   "choiceHead": "Nasıl başlamak istersiniz?",

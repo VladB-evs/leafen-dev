@@ -10,7 +10,15 @@ import { styles } from "./accountSettingsStyles";
 import devices from "./AccountDevices.module.css";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
 import { errorField } from "@/lib/errorField";
+import { ADDRESS_NOT_LEAFEN_CODE } from "@/lib/addressNotLeafen";
 import { unitsLeft } from "@/lib/serverClock";
+import { userErrorText } from "@/lib/settingsErrors";
+
+/** A refusal the device code won't be tried again after: an answer below 500, not a limit to wait out. */
+function refusal(error: unknown) {
+  const status = errorField(error, "status");
+  return typeof status === "number" && status >= 400 && status < 500 && status !== 429;
+}
 
 /**
  * "새 기기 로그인" above the account's devices (account_device_codes.go): a QR
@@ -104,6 +112,14 @@ export function AccountAddDevice({ session, sessions, onToggle, standing = false
             // Single sign-on only isn't a failure here: the new device signs in with the company account.
             errorField(failed, "code") === enterpriseSAMLErrorCodes.required
               ? <p className={devices.addDeviceJoined} role="status" data-account-device-sso>{t("addDeviceSSO")}</p>
+              // At an address that no longer reaches Leafen (a quick tunnel's, gone as Leafen started again)
+              // no try here can make one: the band at the top takes the new address, and this device goes on there.
+              : errorField(failed, "code") === ADDRESS_NOT_LEAFEN_CODE
+                ? <p className={styles.errorText} role="alert" data-account-device-address-gone>{t("addDeviceAddressGone")}</p>
+              // A refusal stays one (useDeviceCode): it says why — an organization asking for a password and
+              // 2-step verification, say — not that it waits for the server, whose answer it already is.
+              : refusal(failed)
+                ? <p className={styles.errorText} role="alert" data-account-device-refused>{userErrorText(failed, "")}</p>
               // It tries again by itself; nothing for the person to reload.
               : <p className={styles.errorText} role="alert">{t("addDeviceRetrying")}</p>
           ) : (

@@ -10,7 +10,7 @@ import { useBlockFileActions } from "./useBlockFileActions";
 /**
  * An image block's picture full screen: the block menu's and tools' "전체
  * 화면" (useBlockImageMenu), and a single press on the picture where the
- * page can't be edited (MediaBlockContent). With more than one picture drawn
+ * page can't be edited or a phone's tap (pressShowsPicture). With more than one picture drawn
  * on the page it steps back and next through them in reading order by its
  * bar or the arrow keys (drawnPageImages, as the page stood when it opened),
  * each coming at 100%, its download the shown picture's.

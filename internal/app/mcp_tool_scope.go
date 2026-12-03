@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"fmt"
 	"slices"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -104,8 +103,7 @@ func mcpToolScopeGuard(app core.App) mcp.Middleware {
 					refused[name] = err != nil || refusal != ""
 				}
 				listed.Tools = slices.DeleteFunc(listed.Tools, func(tool *mcp.Tool) bool {
-					return authority.Scope < mcpToolScope(tool.Name) || mcpToolClosed(authority, tool.Name) != "" ||
-						mcpNotionOnlyToolHidden(authority, tool.Name) || refused[tool.Name]
+					return !mcpToolOffered(authority, tool.Name, refused[tool.Name])
 				})
 				return listed, nil
 			}
@@ -118,11 +116,16 @@ func mcpToolScopeGuard(app core.App) mcp.Middleware {
 				return next(ctx, method, request)
 			}
 			// The refusal is the tool's answer, which the agent reads, as any
-			// other refusal of a call is.
-			if required := mcpToolScope(call.Params.Name); authority.Scope < required {
-				return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: fmt.Sprintf(
-					"%s needs the %s scope and this connection reaches %s here. %s",
-					call.Params.Name, userKeyScopeNames[required], userKeyScopeNames[authority.Scope], mcpConnectionWiden(authority))}}}, nil
+			// other refusal of a call is. One workspace_id holds to a
+			// workspace is judged by that one's organization's key policy
+			// (mcp_tool_scope_held.go).
+			if required, held := mcpToolScope(call.Params.Name), mcpCallScope(authority, call.Params.Name, call.Params.Arguments); held.Scope < required {
+				refusal := mcpToolScopeRefusal(app, held, call.Params.Name, required)
+				// A login the agent can't approve ends on its screen, which says why.
+				if call.Params.Name == "leafen_sign_in_requests" {
+					refusal = refuseAgentSignInHeld(app, held, call.Params.Arguments, refusal)
+				}
+				return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: refusal}}}, nil
 			}
 			if closed := mcpToolClosed(authority, call.Params.Name); closed != "" {
 				return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: closed}}}, nil

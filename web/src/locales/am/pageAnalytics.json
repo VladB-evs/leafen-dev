@@ -92,8 +92,10 @@
     "label_one": "በቀን እይታዎች፣ በአጠቃላይ {{count}} እይታ",
     "label_other": "በቀን እይታዎች፣ በአጠቃላይ {{count}} እይታዎች",
     "on": "በ{{date}}",
-    "total": "ጠቅላላ እይታዎች {{count}}",
-    "unique": "ልዩ እይታዎች {{count}}"
+    "total_one": "ጠቅላላ እይታ {{count}}",
+    "total_other": "ጠቅላላ እይታዎች {{count}}",
+    "unique_one": "ልዩ እይታ {{count}}",
+    "unique_other": "ልዩ እይታዎች {{count}}"
   },
   "viewers": "ተመልካቾች",
   "organizationShowsEveryone": "ድርጅትዎ የተመለከቱትን ሰዎች በሙሉ ያሳያል",

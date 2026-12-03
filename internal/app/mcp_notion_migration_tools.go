@@ -77,7 +77,7 @@ type leafenMCPNotionMigrationScanInput struct {
 type leafenMCPNotionMigrationOutput struct {
 	Migration notionMigration `json:"migration"`
 	// Where the person watches it live (notion_migration_wait_next.go), and
-	// the scan's line for them with its address (notion_migration_stage_lines.go).
+	// the scan's line with its address (notion_migration_stage_lines.go).
 	Link      string `json:"link,omitempty"`
 	StageLine string `json:"stage_line,omitempty"`
 	Next      string `json:"next"`
@@ -258,10 +258,9 @@ func registerMCPNotionMigrationRunTools(server *mcp.Server, app core.App, readOn
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "leafen_notion_migration_status", Title: "Follow a Notion migration",
-		Description: "Reads where a migration is: its one stage (scanning, planning, reading, creating, comments, verifying, done or stopped), the link the person can open now, the import's progress and real counts, what hasn't come whole so far (not_whole: the counts Leafen's screen shows, each item in words; import_issues: each of them with the first pages it was on, linked, and what was there), once done what still differs from Notion and what stays at Leafen's defaults, and the next step. Lists that grow with the move come by their groups and counts only: list formats_left, differences or reported_values gives one of them item by item, a window at a time. " +
-			"Without migration_id it reads the person's latest migration — the one whose run started last — in any workspace this connection reaches, with their others in brief: call it so when they say their move is done in a conversation that has no migration_id. " +
-			"While the run goes, wait_seconds (at most 45) answers as soon as the run ends. " +
-			"The migration and its import come short, with what to act on and what the person hears, and while the run goes not_whole by its counts alone; detail true gives all of it as stored, for a value the short answer leaves out. " +
+		Description: "Reads where a migration is: its one stage (scanning, planning, reading, creating, comments, verifying, done or stopped), the link the person can open now, the import's progress and real counts, what hasn't come whole so far (not_whole: the counts Leafen's screen shows, each item in words; import_issues: each of them with the first pages it was on, linked, and what was there), once done what still differs from Notion and what stays at Leafen's defaults (by groups and counts; list goes over one), and the next step. " +
+			"Without migration_id it reads the person's latest migration in any workspace this connection reaches, with their others in brief: call it so when they say their move is done in a conversation that has no migration_id. " +
+			"While the run goes, not_whole comes by its counts alone. " +
 			"import.progress.percentDone is the share of the run's time gone, in whole percent; detail's timeShare is the same in thousandths. Times named …At are milliseconds since 1970 (UTC).",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input leafenMCPNotionMigrationStatusInput) (*mcp.CallToolResult, leafenMCPNotionMigrationStatusOutput, error) {
@@ -369,7 +368,8 @@ func listMCPNotionMigrationSources(
 			output.notionImportHandoffFields, output.Next = notionImportHandoff(app, authority.owner(), authority.Resource, workspace.WorkspaceID, false)
 		}
 		if input.Cursor == "" && notionMigrationFirstWordsDue(authority.ConnectionID, workspace.WorkspaceID) {
-			output.FirstWords, output.Next = notionMigrationFirstWords(app, authority.owner()), notionMigrationFirstWordsNext+output.Next
+			language := personLanguageCode(app, authority.owner(), nil)
+			output.FirstWords, output.Next = notionMigrationFirstWords(app, authority.owner()), notionMigrationFirstWordsNextFor(language)+output.Next
 		}
 		return nil, output, nil
 	}
@@ -426,9 +426,11 @@ func startMCPNotionMigration(
 		return nil, leafenMCPNotionMigrationOutput{}, mcpNotionMigrationStartNotMade(err)
 	}
 	link := notionMigrationLiveLink(app, authority, workspace.WorkspaceID)
-	language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
-	next := notionMigrationWithStageLine(notionMigrationStartedNext, language, notionMigrationStatusStage(migration, nil))
-	return nil, leafenMCPNotionMigrationOutput{Migration: notionMigrationAnswered(migration), Link: link, Next: notionMigrationNamesLink(next, link),
+	// The scan's line, in Leafen's words where the person reads Korean or
+	// English (notion_migration_person_lines.go): a fact, as the answer comes
+	// while the agent's turn goes on.
+	language := personLanguageCode(app, authority.owner(), nil)
+	return nil, leafenMCPNotionMigrationOutput{Migration: notionMigrationAnswered(migration), Link: link, Next: notionMigrationNamesLink(notionMigrationStartedNext, link),
 		StageLine: notionMigrationStageLineIn(language, migration, nil, link, 0)}, nil
 }
 

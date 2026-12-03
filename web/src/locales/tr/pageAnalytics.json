@@ -92,8 +92,10 @@
     "label_one": "Günlük görüntülemeler, toplam {{count}}",
     "label_other": "Günlük görüntülemeler, toplam {{count}}",
     "on": "{{date}}",
-    "total": "Toplam görüntüleme {{count}}",
-    "unique": "Tekil görüntüleme {{count}}"
+    "total_one": "Toplam görüntüleme {{count}}",
+    "total_other": "Toplam görüntüleme {{count}}",
+    "unique_one": "Tekil görüntüleme {{count}}",
+    "unique_other": "Tekil görüntüleme {{count}}"
   },
   "viewers": "Görüntüleyenler",
   "organizationShowsEveryone": "Kuruluşunuz görüntüleyen herkesi gösterir",

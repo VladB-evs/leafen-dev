@@ -11,6 +11,7 @@ import { randomPageIcon } from "../page/PageHeader";
 import headerStyles from "../page/PageHeader.module.css";
 import { hasExplicitPageIcon, isPagePictureIcon, PageIconGlyph } from "../page/PageIcon";
 import { PageIconPicker } from "../page/PageIconPicker";
+import { usePageHeadSheet } from "../page/PageHeadSheetPickers";
 import type { PagePresentationChange } from "../page/pagePresentation";
 import { useRowPageHeadAwayOnPhone } from "@/lib/emptyPageTitleCaret";
 
@@ -144,13 +145,19 @@ export function RowPageHeading({
     ? iconPickerAnchor && <AnchoredIconPicker anchor={iconPickerAnchor} onClose={closePicker} picker={pickerProps} />
     : <PageIconPicker placement="inline" {...pickerProps} onClose={closePicker} />
     : null;
+  // A phone's options are rows of the page's "…" sheet, its layout's there already (usePageHeadSheet).
+  const uploadTarget = { workspaceId: row.workspaceId, pageId: row.id };
+  // One who may only read it keeps the sheet's "이동 경로 보기" (pageHeadSheetOptions).
+  const sheet = usePageHeadSheet(row.id, compact ? null : onChange ? {
+    icon: { current: icon, uploadTarget, onChange }, cover: { current: row.cover, uploadTarget, onChange } } : {});
+  const rowOptions = !sheet.inSheet, customizeLayout = rowOptions ? onCustomizeLayout : undefined;
   // A picture heads the row page in a 140px box, as a page's does.
   const picture = !compact && isPagePictureIcon(icon);
   const iconSize = rowPageIconSize(icon, compact);
   return (
     <div ref={headRef} className={headerStyles.header} data-has-cover={row.cover ? "true" : "false"}
       data-has-icon={hasIcon ? "true" : "false"} data-title-empty={titleEmpty ? "true" : "false"} data-compact={compact ? "true" : undefined} data-row-page-header
-      data-layout-heading={layoutHeading ? "true" : undefined}>
+      data-layout-heading={layoutHeading ? "true" : undefined} data-options-in-sheet={sheet.inSheet ? "true" : undefined}>
       {hasIcon ? (
         <div className={headerStyles.iconWrap}>
           {onChange ? (
@@ -170,10 +177,10 @@ export function RowPageHeading({
       {/* The options under the icon, over the title, as a page's; their row is
           there with none in it, keeping its band (PageHeader.module.css). */}
       <div className={headerStyles.controls} data-wrap="true" data-row-page-header-controls
-        {...(onChange && (!hasIcon || !row.cover) || onCustomizeLayout || controls || verifyControl || backlinks
+        {...(rowOptions && onChange && (!hasIcon || !row.cover) || customizeLayout || controls || verifyControl || backlinks
           ? { role: "toolbar", "aria-label": t("pageOptions") } : { "aria-hidden": true })}>
         {backlinks}
-        {!hasIcon && onChange ? (
+        {rowOptions && !hasIcon && onChange ? (
           <div className={headerStyles.addIconWrap}>
             <button ref={iconButtonRef} type="button" className={headerStyles.ctrlBtn} aria-haspopup="dialog"
               aria-expanded={pickerOpen} data-page-header-control
@@ -187,7 +194,7 @@ export function RowPageHeading({
             {picker}
           </div>
         ) : null}
-        {!row.cover && onChange ? (
+        {rowOptions && !row.cover && onChange ? (
           <button type="button" className={headerStyles.ctrlBtn} aria-label={t("addPageCover")} data-page-header-control
             onClick={() => void onChange({ cover: nextCover(row.cover), coverPosition: 50 })}>
             <PhotoIcon size="tiny" weight="fill" aria-hidden="true" />
@@ -195,15 +202,16 @@ export function RowPageHeading({
           </button>
         ) : null}
         {verifyControl}
-        {onCustomizeLayout ? (
+        {customizeLayout ? (
           <button type="button" className={headerStyles.ctrlBtn} data-page-header-control data-row-page-customize-layout
-            onClick={onCustomizeLayout}>
+            onClick={customizeLayout}>
             <PageLayoutIcon size="tiny" weight="fill" aria-hidden="true" />
             <span>{t("customizeLayout")}</span>
           </button>
         ) : null}
         {controls}
       </div>
+      {sheet.pickers}
       {children}
     </div>
   );

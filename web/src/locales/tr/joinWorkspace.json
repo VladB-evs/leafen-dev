@@ -3,6 +3,8 @@
   "invalidTitle": "Bu davet bağlantısı açılamıyor",
   "invalidBody": "Bağlantı kapatıldı veya yeni bir bağlantıyla değiştirildi. Yeni bir bağlantı için çalışma alanı sahibinden isteyin.",
   "failed": "Davet kontrol edilemedi. Birazdan tekrar deneyin.",
+  "joinFailed": "Katılınamadı. Birazdan tekrar deneyin.",
+  "requestFailed": "İstek gönderilemedi. Birazdan tekrar deneyin.",
   "title": "{{name}} çalışma alanına katıl",
   "teamspaceTitle": "{{name}} ekip alanına katıl",
   "teamspaceBody": "Sayfalarını kenar çubuğunuzda görmek için katılın.",

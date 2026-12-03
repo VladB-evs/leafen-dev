@@ -203,9 +203,9 @@
 }
 /* On a touch screen its buttons row stands 16px down, as a page's (Notion's,
    seen 2026-11-12 at 402pt: 22 under the top bar's line; 2026-11-14 on an
-   iPad at 834 as on a phone: the buttons at 60, the icon at 100). */
+   iPad at 834 as on a phone: the buttons at 60, the icon at 100); a phone's, with no row, its own (PageHeader.module.css). */
 :global(:is([data-phone="true"], [data-touch="true"])) .doc[data-database-page="true"][data-has-cover="false"] :global([data-page-header-root]:has([data-page-header-controls])) {
-  padding-top: 16px;
+  padding-top: var(--head-top, 16px);
 }
 .missing {
   max-width: 720px;

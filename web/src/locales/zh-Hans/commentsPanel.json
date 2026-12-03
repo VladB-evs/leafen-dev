@@ -76,7 +76,9 @@
   "edit": {
     "aria": "编辑评论",
     "cancel": "取消编辑评论",
-    "save": "更新评论"
+    "save": "更新评论",
+    "discardConfirm": "放弃你对这条评论的更改？",
+    "discard": "放弃"
   },
   "delete": {
     "commentConfirm": "删除此评论？"
@@ -93,10 +95,7 @@
     "underline": "下划线：“{{text}}”",
     "strikethrough": "删除线：“{{text}}”",
     "code": "代码：“{{text}}”",
-    "format": "格式：“{{text}}”",
-    "accepted": "已接受",
-    "rejected": "已拒绝",
-    "withdrawn": "已撤回"
+    "format": "格式：“{{text}}”"
   },
   "errors": {
     "notAllowed": "无法对讨论做出此更改。",
@@ -168,6 +167,7 @@
     "limit_other": "一条评论最多可添加 {{count}} 个文件。",
     "limitOk": "OK",
     "file": "文件",
+    "image": "图片",
     "delete": "删除",
     "viewOriginal": "查看原始内容",
     "downloadItem": "下载",
@@ -179,6 +179,7 @@
     "label": "页面旁的讨论",
     "open": "打开 {{author}} 的讨论",
     "more": "更多信息",
+    "unfold": "展开",
     "moreReplies_other": "显示 {{count}} 条回复"
   },
   "thread": {
@@ -188,7 +189,9 @@
   "draft": {
     "unfinished": "要完成评论草稿吗？",
     "unfinishedDetail": "新评论会替换你正在写的草稿，该草稿将被删除。",
-    "back": "返回草稿"
+    "back": "返回草稿",
+    "commentingEnded": "你已无法在此页面添加评论",
+    "copyWords": "拷贝你写的内容"
   },
   "property": {
     "title": "{{name}} 的评论"

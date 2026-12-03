@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"database/sql"
 	"errors"
 	"net/http"
@@ -13,7 +14,8 @@ import (
 )
 
 // Page-level rules (schema_baseline.json): people with full access
-// on a database's page add, change and delete them; a rule names a person,
+// on a database's page add, change and delete them (a wiki's source takes
+// no new one, database_page_rules_wiki.go); a rule names a person,
 // created-by or last-edited-by property and a role (view, comment or edit,
 // as Notion's offers). A rule's grants are its row pages' shares marked
 // with it, kept in step whenever its rows' values or the rules change. A
@@ -75,26 +77,14 @@ func loadDatabasePageRules(app core.App, workspaceID, pageID string) (publicMuta
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "pageId": pageID}).All(&properties); err != nil {
 		return response, err
 	}
-	sources := []string{}
+	sources := []struct {
+		ID   string `db:"id"`
+		Wiki bool   `db:"wiki"`
+	}{}
 	if err := app.DB().NewQuery(`
-		SELECT [[id]] FROM {{leafen_data_sources}} WHERE [[page_id]]={:pageId} AND [[workspace_id]]={:workspaceId} ORDER BY [[id]]
-	`).Bind(dbx.Params{"workspaceId": workspaceID, "pageId": pageID}).Column(&sources); err != nil {
+		SELECT [[id]],[[wiki]] FROM {{leafen_data_sources}} WHERE [[page_id]]={:pageId} AND [[workspace_id]]={:workspaceId} ORDER BY [[id]]
+	`).Bind(dbx.Params{"workspaceId": workspaceID, "pageId": pageID}).All(&sources); err != nil {
 		return response, err
-	}
-	known := map[string]bool{}
-	for _, sourceID := range sources {
-		for _, property := range properties {
-			if property.DataSourceID == sourceID {
-				known[sourceID+"\x00"+property.ID] = true
-				response.Properties = append(response.Properties, publicMutationRuleProperty{
-					DataSourceID: property.DataSourceID, PropertyID: property.ID, Name: property.Name, Type: property.Type,
-				})
-			}
-		}
-		known[sourceID+"\x00"+databasePageRuleCreator] = true
-		response.Properties = append(response.Properties, publicMutationRuleProperty{
-			DataSourceID: sourceID, PropertyID: databasePageRuleCreator, Type: "created_by",
-		})
 	}
 	rules := []storedDatabasePageRule{}
 	if err := app.DB().NewQuery(`
@@ -103,6 +93,29 @@ func loadDatabasePageRules(app core.App, workspaceID, pageID string) (publicMuta
 		ORDER BY [[created_at]],[[id]]
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "pageId": pageID}).All(&rules); err != nil {
 		return response, err
+	}
+	// A wiki's source offers no property for a new rule, only those its rules
+	// from before name (database_page_rules_wiki.go).
+	named := map[string]bool{}
+	for _, rule := range rules {
+		named[rule.DataSourceID+"\x00"+rule.PropertyID] = true
+	}
+	known := map[string]bool{}
+	offer := func(property publicMutationRuleProperty, wiki bool) {
+		if key := property.DataSourceID + "\x00" + property.PropertyID; !wiki || named[key] {
+			known[key] = true
+			response.Properties = append(response.Properties, property)
+		}
+	}
+	for _, source := range sources {
+		for _, property := range properties {
+			if property.DataSourceID == source.ID {
+				offer(publicMutationRuleProperty{
+					DataSourceID: property.DataSourceID, PropertyID: property.ID, Name: property.Name, Type: property.Type,
+				}, source.Wiki)
+			}
+		}
+		offer(publicMutationRuleProperty{DataSourceID: source.ID, PropertyID: databasePageRuleCreator, Type: "created_by"}, source.Wiki)
 	}
 	for _, rule := range rules {
 		if known[rule.DataSourceID+"\x00"+rule.PropertyID] {
@@ -126,6 +139,10 @@ func readDatabasePageRules(event *core.RequestEvent) error {
 	response, err := loadDatabasePageRules(event.App, authorization.Workspace.WorkspaceID, authorization.Page.Id)
 	if err == nil {
 		response, err = withPeoplePageRule(event.App, authorization.Page, response)
+	}
+	if err == nil {
+		// One of the page's databases opened on its own reads its own (database_page_rules_scope.go).
+		response, err = pageRulesOfDatabase(event.App, authorization.Page.Id, pageRulesDatabaseOf(event), response)
 	}
 	if err != nil {
 		return publicMutationRouteError(event, err, "page-rules-read")
@@ -189,6 +206,9 @@ func changeDatabasePageRule(event *core.RequestEvent) error {
 		return err
 	}
 	err = event.App.RunInTransaction(change)
+	if err == nil {
+		response, err = pageRulesOfDatabase(event.App, pageID, pageRulesDatabaseOf(event), response)
+	}
 	if err != nil {
 		return publicMutationRouteError(event, err, "page-rule-change")
 	}
@@ -203,6 +223,9 @@ func applyDatabasePageRuleChange(
 	now := time.Now().UTC().UnixMilli()
 	switch input.Action {
 	case "create":
+		if wiki, err := pageWikiSource(app, authorization.Workspace.WorkspaceID, authorization.Page.Id, input.DataSourceID); err != nil || wiki {
+			return "", cmp.Or(err, errDatabasePageRuleOnWiki)
+		}
 		var property *publicMutationRuleProperty
 		for index := range current.Properties {
 			candidate := current.Properties[index]

@@ -16,6 +16,8 @@ import {
 } from "@/publicMutationWire.generated";
 import { outOfTrashIn, pageMapOf } from "@/lib/pageIndex";
 import { pageHref } from "@/lib/navigation";
+import { pagePathPlaceHref } from "@/lib/pagePathPieces";
+import { parentChain } from "@/lib/parentChain";
 /** Sharing needs a page's identity and presentation, including row pages
  * whose editor projection does not carry generic page content/cursors. */
 export type SharePage = { id: string; workspaceId: string; title: string; parentId?: string | null; inTrash?: boolean; kind?: "page" | "database";
@@ -25,6 +27,25 @@ export type SharePage = { id: string; workspaceId: string; title: string; parent
   titleSpans?: readonly TextSpan[];
   /** The page's own icon, shown where it gives sharing to the pages under it. */
   icon?: string; iconType?: Page["iconType"]; hasContent?: boolean };
+
+/**
+ * The page at the top of the pages above a page, as far as the reader's pages
+ * reach it: none for a page at the top, or one whose top they don't see. The
+ * walk goes to the top however deep, and a chain that comes back on itself
+ * ends where it would climb a page a second time (lib/parentChain.ts).
+ */
+export function topOfPagesAbove(page: SharePage, pages: readonly SharePage[]): SharePage | null {
+  const byId = pageMapOf(pages);
+  const climb = parentChain(page.id);
+  let top: SharePage | null = null;
+  for (let at = page; at.parentId && climb(at.parentId); ) {
+    const above = byId.get(at.parentId);
+    if (!above) return null;
+    top = above;
+    at = above;
+  }
+  return top;
+}
 
 /** How a change the share window sent ended: done, refused and read back, or neither. */
 export type ShareMutationOutcome = "succeeded" | "recovered" | "failed";
@@ -110,12 +131,27 @@ export function shareParentTitle(parent: { title: string; database?: boolean }) 
 }
 
 /**
- * Where an unlinked page's "기본값 보기" and the name in its band go: the
- * page above, or, for a page at its teamspace's top, the teamspace's members
- * in its settings, as Notion's (seen 2026-11-16; its code, read the same day).
+ * Where the page a page's sharing comes from, or left, opens from its band:
+ * the page above, or a database item's database whole, as the database's
+ * piece of its path opens it (pagePathPlaceHref) — an inline one alone, a
+ * full-page one its page, at the view this person (`userId`) last chose
+ * there — as Notion's band opens it, not the page holding it (seen
+ * 2026-12-03, twice: at the view last opened there).
  */
-export function shareUnlinkDefaultsHref(unlink: { parentId: string; teamspace?: boolean }) {
-  if (!unlink.teamspace) return pageHref(unlink.parentId);
+export function shareParentHref(parent: { parentId: string; parentDatabase?: boolean; parentBlockId?: string; parentViewId?: string }, userId: string | undefined) {
+  if (!parent.parentDatabase) return pageHref(parent.parentId);
+  return pagePathPlaceHref({ kind: "database", id: parent.parentBlockId || parent.parentId, pageId: parent.parentId,
+    blockId: parent.parentBlockId, viewId: parent.parentViewId, title: "" }, userId);
+}
+
+/**
+ * Where an unlinked page's "기본값 보기" and the name in its band go: the
+ * page above (shareParentHref), or, for a page at its teamspace's top, the
+ * teamspace's members in its settings, as Notion's (seen 2026-11-16; its
+ * code, read the same day).
+ */
+export function shareUnlinkDefaultsHref(unlink: { parentId: string; parentDatabase?: boolean; parentBlockId?: string; parentViewId?: string; teamspace?: boolean }, userId: string | undefined) {
+  if (!unlink.teamspace) return shareParentHref(unlink, userId);
   const url = new URL(window.location.href);
   url.searchParams.set("teamspace-settings", unlink.parentId);
   url.searchParams.set("teamspace-tab", "members");
@@ -131,12 +167,24 @@ export function defaultSiteSlug(page: SharePage, untitled: string) {
   return `${titleSlug || "page"}-${idPart}`;
 }
 
+// Latin letters that carry no accent apart from their base letter, written
+// as their base letters, as a letter with an accent is ("đường" "duong").
+const SITE_SLUG_LETTERS: Readonly<Record<string, string>> = {
+  "ß": "ss", "đ": "d", "ð": "d", "ı": "i", "ø": "o", "æ": "ae", "œ": "oe", "ł": "l", "þ": "th", "ħ": "h", "ŧ": "t",
+};
+
 /** Words as a site's address takes them: small letters and digits, a "-"
- * between, at most `limit` letters (the server's rule, public_visibility.go). */
+ * between, at most `limit` letters (the server's rule, public_visibility.go).
+ * A letter with an accent keeps its base letter in the word ("Bến" "ben",
+ * "São" "sao"); its accent, split off, no longer splits the word in two
+ * (2026-12-03: "Bến Gió Labs" made "be-n-gio-labs"). Notion's address drops
+ * such letters ("B-n-Gi-Labs", seen 2026-12-03); Leafen's keeps them. */
 function siteSlugWords(value: string, limit: number) {
   return value
     .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
     .toLowerCase()
+    .replace(/[ßđðıøæœłþħŧ]/g, (letter) => SITE_SLUG_LETTERS[letter] ?? letter)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, limit)
@@ -166,8 +214,9 @@ export function matchingPrincipalOptions(
 ) {
   const normalized = query.trim().toLocaleLowerCase();
   const leads = (option: PublicMutationPrincipalOption) => option.principalType === publicMutationPrincipalTypes.user && option.principalId === leadUserId;
+  // Someone from the person's other workspaces is found by name, never suggested (workspace_principal_directory.go).
   return [...options.filter(leads), ...options.filter(option => !leads(option))].filter((option) => (
-    (!normalized || personTextHolds(`${option.label} ${option.email}`, normalized))
+    (!normalized ? !option.colleague : personTextHolds(`${option.label} ${option.email}`, normalized))
     && !(option.principalType === publicMutationPrincipalTypes.user && excludedUserIds.includes(option.principalId))
     && !permissions.some((permission) => (
       permission.principalType === option.principalType && permission.principalId === option.principalId

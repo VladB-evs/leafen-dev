@@ -66,7 +66,8 @@ func searchTableRowLine(app core.App, workspaceID string, cells [][]graphTextSpa
 	words := make([]string, len(cells))
 	said := false
 	for index, cell := range cells {
-		words[index], _ = searchSpansText(app, workspaceID, cell, names, nil)
+		// Its words as they stand (page_suggestion_cells.go).
+		words[index], _ = searchSpansText(app, workspaceID, graphTextSpansAsTheyStand(cell, false), names, nil)
 		words[index] = strings.TrimSpace(searchBlockText(words[index]))
 		said = said || words[index] != ""
 	}

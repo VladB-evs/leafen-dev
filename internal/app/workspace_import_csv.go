@@ -70,6 +70,9 @@ func workspaceImportCSVHashParts(input workspaceImportInput) []string {
 	if input.CSVDayFirst {
 		parts = append(parts, "day-first")
 	}
+	if input.CSVDecimalComma {
+		parts = append(parts, "decimal-comma")
+	}
 	return parts
 }
 

@@ -5,7 +5,12 @@ package app
 // through those the walk would reach each from the one above it
 // (bootstrapSharedStepSQL), as far as one it starts from
 // (bootstrapSharedBaseSQL) — the walk read the other way, which costs the
-// page's depth instead of every shared page's.
+// page's depth instead of every shared page's. It climbs by the page tree
+// (pageTreeParentSQL): from a wiki's page to the page above it in the wiki,
+// or to the wiki's own page, as the walk goes down through those places too
+// (bootstrap_shared_wiki_step.go) — by parents alone it stopped at a wiki's
+// page, whose parent is its data source, and a page under one shared with
+// the person listed nothing (page_children_wiki.go).
 
 // bootstrapSharedBasesSQL names, after bootstrapShareRootsSQL's names, as
 // shared_base, where the walk starts; a statement goes on with more of its
@@ -35,7 +40,7 @@ func bootstrapSharedClimbOneSQL(name, base, step string) string {
 			SELECT [[` + name + `]].[[slot]], [[up_parent]].[[id]], [[up_parent]].[[workspace]]
 			FROM [[` + name + `]]
 			JOIN {{leafen_pages}} [[up_node]] ON [[up_node]].[[id]] = [[` + name + `]].[[id]]
-			JOIN {{leafen_pages}} [[up_parent]] ON [[up_parent]].[[id]] = [[up_node]].[[parent_id]]
+			JOIN {{leafen_pages}} [[up_parent]] ON [[up_parent]].[[id]] = ` + pageTreeParentSQL("[[up_node]]") + `
 				AND [[up_parent]].[[workspace]] = [[up_node]].[[workspace]]
 			WHERE ([[` + name + `]].[[id]], [[` + name + `]].[[workspace]]) NOT IN (SELECT [[id]], [[workspace]] FROM [[` + base + `]])
 				AND ` + step + `

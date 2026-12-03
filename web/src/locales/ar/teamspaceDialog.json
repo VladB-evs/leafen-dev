@@ -115,6 +115,8 @@
   "sidebarAddMembers": "إضافة أعضاء",
   "sidebarSettings": "إعدادات مساحة الفريق",
   "sidebarJoin": "الانضمام إلى مساحة الفريق",
+  "sidebarRequest": "طلب الانضمام إلى مساحة الفريق",
+  "sidebarRequested": "تم طلب الانضمام",
   "sidebarViewMembers": "عرض الأعضاء",
   "sidebarJoinAsMember": "الانضمام كعضو",
   "sidebarJoinAsOwner": "الانضمام كمالك",

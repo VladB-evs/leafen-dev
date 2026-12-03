@@ -68,7 +68,7 @@
   "resultsHead": "Kết quả tìm kiếm",
   "resultsCount": "Kết quả tìm kiếm ({{count}})",
   "resultsCountMore": "Kết quả tìm kiếm ({{count}}+)",
-  "editedAt": "Đã chỉnh sửa vào {{time}}",
+  "editedAt": "Đã chỉnh sửa {{time}}",
   "editedTime": {
     "now": "vừa xong",
     "minutes": "{{minutes}} phút trước",

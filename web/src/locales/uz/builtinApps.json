@@ -1,7 +1,7 @@
 {
   "web-clip": {
     "name": "Veb kliplar",
-    "description": "Kliperingiz yuborgan veb-sahifalarni — MarkSnip yoki webhook'ga yuboradigan har qanday vosita — o'zingizning Veb kliplar bazangizda sahifa sifatida saqlaydi.",
+    "description": "Kliperingiz yuborgan veb-sahifalarni — MarkSnip yoki webhook’ga yuboradigan har qanday vosita — o‘zingizning Veb kliplar bazangizda sahifa sifatida saqlaydi.",
     "endpoints": {
       "clip": {
         "name": "Kliperlar klip yuboradigan manzil"
@@ -10,9 +10,9 @@
     "actions": {
       "find": {
         "name": "Veb kliplarni topish",
-        "description": "Foydalanuvchining kliplari — sarlavhasi, manzili yoki qisqacha mazmunidagi so'zlar bo'yicha, eng yangilari birinchi.",
+        "description": "Foydalanuvchining kliplari — sarlavhasi, manzili yoki qisqacha mazmunidagi so‘zlar bo‘yicha, eng yangilari birinchi.",
         "inputLabels": {
-          "query": "So'zlar",
+          "query": "So‘zlar",
           "limit": "Nechta"
         }
       }
@@ -116,7 +116,7 @@
         }
       },
       "draft": {
-        "name": "Bu yerdan so'rov boshlash"
+        "name": "Bu yerdan so‘rov boshlash"
       },
       "discard": {
         "name": "Qoralamani o‘chirish",
@@ -128,23 +128,23 @@
       "approve": {
         "name": "Tasdiqlash",
         "inputLabels": {
-          "requestId": "So'rov",
+          "requestId": "So‘rov",
           "note": "Izoh"
         }
       },
       "reject": {
         "name": "Rad etish",
         "inputLabels": {
-          "requestId": "So'rov",
+          "requestId": "So‘rov",
           "note": "Izoh"
         }
       },
       "pending": {
         "name": "Meni kutayotganlar",
-        "description": "Qaror qilishni kutayotgan so'rovlar."
+        "description": "Qaror qilishni kutayotgan so‘rovlar."
       },
       "overview": {
-        "name": "Umumiy ko'rinish"
+        "name": "Umumiy ko‘rinish"
       }
     },
     "slashItems": {
@@ -154,13 +154,13 @@
     },
     "menuActions": {
       "draft": {
-        "name": "Tasdiqlashni so'rash"
+        "name": "Tasdiqlashni so‘rash"
       }
     }
   },
   "briefing": {
     "name": "Kunlik brifing",
-    "description": "Muddati o'tgan, bugun va shu haftada bajarilishi kerak bo'lgan ochiq vazifalaringiz, o'qilmagan mentionlaringiz — tanlagan soatingizda ertalabki bildirishnoma bilan.",
+    "description": "Muddati o‘tgan, bugun va shu haftada bajarilishi kerak bo‘lgan ochiq vazifalaringiz, o‘qilmagan mentionlaringiz — tanlagan soatingizda ertalabki bildirishnoma bilan.",
     "surfaces": {
       "blocks": {
         "today": {
@@ -176,13 +176,13 @@
     "actions": {
       "today": {
         "name": "Bugungi brifing",
-        "description": "Ochiq vazifalaringiz muddati bo'yicha va o'qilmagan mentionlaringiz."
+        "description": "Ochiq vazifalaringiz muddati bo‘yicha va o‘qilmagan mentionlaringiz."
       }
     }
   },
   "mail": {
     "name": "Pochta",
-    "description": "Tashkilotingiz pochta serveridagi yoki Gmail'dagi pochta qutingiz: kiruvchi xatlar, har bir xabar va tasdiqlaganingizdan keyin yuboradigan xatlaringiz — yangi xat kelganda bildirishnoma bilan.",
+    "description": "Tashkilotingiz pochta serveridagi yoki Gmail’dagi pochta qutingiz: kiruvchi xatlar, har bir xabar va tasdiqlaganingizdan keyin yuboradigan xatlaringiz — yangi xat kelganda bildirishnoma bilan.",
     "settings": {
       "imap": {
         "name": "Kiruvchi pochta serveri (IMAP)",
@@ -196,7 +196,7 @@
     "credentials": {
       "mail": {
         "name": "Pochta hisobi",
-        "help": "Tashkilot pochta serveridagi hisobingiz. Foydalanuvchi nomi odatda elektron pochta manzilingizga to'g'ri keladi.",
+        "help": "Tashkilot pochta serveridagi hisobingiz. Foydalanuvchi nomi odatda elektron pochta manzilingizga to‘g‘ri keladi.",
         "fields": {
           "address": {
             "name": "Pochta manzili"
@@ -233,8 +233,8 @@
         "description": "Foydalanuvchining kiruvchi xatlaridagi eng yangi xabarlar."
       },
       "read": {
-        "name": "Xatni o'qish",
-        "description": "Bitta xatning matni, o'qilgan deb belgilanadi."
+        "name": "Xatni o‘qish",
+        "description": "Bitta xatning matni, o‘qilgan deb belgilanadi."
       },
       "send": {
         "name": "Xat yuborish",
@@ -251,7 +251,7 @@
   },
   "office-editor": {
     "name": "Ofis tahrirlovchisi",
-    "description": "Sahifalardagi Word, Excel va PowerPoint (docx, xlsx, pptx) fayllarini brauzerda WordCraft, GridCraft va DeckCraft yordamida tahrirlash uchun ochadi va ularni oʻz formatida saqlaydi.",
+    "description": "Sahifalardagi Word, Excel va PowerPoint (docx, xlsx, pptx) fayllarini brauzerda WordCraft, GridCraft va DeckCraft yordamida tahrirlash uchun ochadi va ularni o‘z formatida saqlaydi.",
     "surfaces": {
       "fileOpeners": {
         "docx": {
@@ -295,7 +295,7 @@
   },
   "vault": {
     "name": "Seyf",
-    "description": "Bitwarden ilovalari server sifatida ishlatadigan parollar seyfi: qurilmalaringizda shifrlanadi, shuning uchun hatto Leafen ham uni o'qiy olmaydi. Umumiy seyflar (beta) tashkilotingiz guruhlariga amal qiladi.",
+    "description": "Bitwarden ilovalari server sifatida ishlatadigan parollar seyfi: qurilmalaringizda shifrlanadi, shuning uchun hatto Leafen ham uni o‘qiy olmaydi. Umumiy seyflar (beta) tashkilotingiz guruhlariga amal qiladi.",
     "endpoints": {
       "bw": {
         "name": "Bitwarden ilovalari uchun server"
@@ -306,7 +306,7 @@
         "name": "Yopilgan va ishlatilmayotgan seyflarni har kecha tartibga solish"
       },
       "follow": {
-        "name": "Umumiy seyflar o'z guruhlariga amal qiladi"
+        "name": "Umumiy seyflar o‘z guruhlariga amal qiladi"
       }
     },
     "actions": {
@@ -323,7 +323,7 @@
         "name": "Barcha qurilmalardan chiqish"
       },
       "reset": {
-        "name": "Seyfimni o'chirib, qaytadan boshlash"
+        "name": "Seyfimni o‘chirib, qaytadan boshlash"
       },
       "shared": {
         "name": "Umumiy seyflarim"
@@ -349,7 +349,7 @@
   },
   "webdav": {
     "name": "Drayv",
-    "description": "Leafen sahifalari va fayllarini WebDAV orqali Finder, Windows Explorer va Office'da papkalar sifatida ochadi; o'zingizning va umumiy fayllaringiz uchun ham joy bor.",
+    "description": "Leafen sahifalari va fayllarini WebDAV orqali Finder, Windows Explorer va Office’da papkalar sifatida ochadi; o‘zingizning va umumiy fayllaringiz uchun ham joy bor.",
     "surfaces": {
       "importSources": {
         "obsidian": {
@@ -370,19 +370,19 @@
       },
       "notes": {
         "name": "Notlarni topish",
-        "description": "Ombordagi notlarni nomlari yoki matnidagi so'zlar bo'yicha topadi.",
+        "description": "Ombordagi notlarni nomlari yoki matnidagi so‘zlar bo‘yicha topadi.",
         "inputLabels": {
           "vault": "Ombor",
-          "query": "Nomdagi so'zlar",
-          "text": "Matndagi so'zlar",
+          "query": "Nomdagi so‘zlar",
+          "text": "Matndagi so‘zlar",
           "limit": "Nechta"
         }
       },
       "note": {
-        "name": "Notni o'qish",
+        "name": "Notni o‘qish",
         "description": "Not yozilganidek, bosh qismi, havolalari va teglari bilan.",
         "inputLabels": {
-          "path": "Yo'l"
+          "path": "Yo‘l"
         }
       }
     }

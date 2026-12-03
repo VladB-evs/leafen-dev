@@ -169,6 +169,7 @@
         { "goName": "Rule", "jsonName": "rule", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "RuleCreator", "jsonName": "ruleCreator", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "SignupToken", "jsonName": "signupToken", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "InvitationURL", "jsonName": "invitationUrl", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "InviteMail", "jsonName": "inviteMail", "goType": "string", "tsType": "\"limited\" | \"failed\"", "optional": true }
       ]
     },
@@ -208,7 +209,8 @@
         { "goName": "Email", "jsonName": "email", "goType": "string", "tsType": "string" },
         { "goName": "Guest", "jsonName": "guest", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Restricted", "jsonName": "restricted", "goType": "bool", "tsType": "boolean", "optional": true },
-        { "goName": "WorkspaceOwner", "jsonName": "workspaceOwner", "goType": "bool", "tsType": "boolean", "optional": true }
+        { "goName": "WorkspaceOwner", "jsonName": "workspaceOwner", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "Colleague", "jsonName": "colleague", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {
@@ -219,7 +221,8 @@
         { "goName": "Label", "jsonName": "label", "goType": "string", "tsType": "string" },
         { "goName": "Email", "jsonName": "email", "goType": "string", "tsType": "string" },
         { "goName": "IsCurrent", "jsonName": "isCurrent", "goType": "bool", "tsType": "boolean" },
-        { "goName": "PrivatePage", "jsonName": "privatePage", "goType": "bool", "tsType": "boolean", "optional": true }
+        { "goName": "PrivatePage", "jsonName": "privatePage", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "Role", "jsonName": "role", "goType": "string", "tsType": "PublicMutationRole", "optional": true }
       ]
     },
     {
@@ -335,7 +338,9 @@
       "fields": [
         { "goName": "ParentID", "jsonName": "parentId", "goType": "string", "tsType": "string" },
         { "goName": "ParentTitle", "jsonName": "parentTitle", "goType": "string", "tsType": "string" },
-        { "goName": "ParentDatabase", "jsonName": "parentDatabase", "goType": "bool", "tsType": "boolean", "optional": true }
+        { "goName": "ParentDatabase", "jsonName": "parentDatabase", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "ParentBlockID", "jsonName": "parentBlockId", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "ParentViewID", "jsonName": "parentViewId", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {
@@ -345,6 +350,8 @@
         { "goName": "ParentID", "jsonName": "parentId", "goType": "string", "tsType": "string" },
         { "goName": "ParentTitle", "jsonName": "parentTitle", "goType": "string", "tsType": "string" },
         { "goName": "ParentDatabase", "jsonName": "parentDatabase", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "ParentBlockID", "jsonName": "parentBlockId", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "ParentViewID", "jsonName": "parentViewId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Teamspace", "jsonName": "teamspace", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Changes", "jsonName": "changes", "goType": "[]publicMutationRelinkChange", "tsType": "PublicMutationRelinkChange[]" },
         { "goName": "TeamspaceChanges", "jsonName": "teamspaceChanges", "goType": "[]publicMutationTeamspaceRelinkChange", "tsType": "PublicMutationTeamspaceRelinkChange[]" }
@@ -354,7 +361,7 @@
       "goName": "publicMutationTeamspaceRelinkChange",
       "tsName": "PublicMutationTeamspaceRelinkChange",
       "fields": [
-        { "goName": "Group", "jsonName": "group", "goType": "string", "tsType": "\"owner\" | \"member\"" },
+        { "goName": "Group", "jsonName": "group", "goType": "string", "tsType": "\"owner\" | \"member\" | \"everyone\"" },
         { "goName": "FromRole", "jsonName": "fromRole", "goType": "string", "tsType": "PublicMutationRole | \"none\"" },
         { "goName": "ToRole", "jsonName": "toRole", "goType": "string", "tsType": "PublicMutationRole | \"none\"" }
       ]
@@ -364,7 +371,7 @@
       "tsName": "PublicMutationShareInheritanceInput",
       "fields": [
         { "goName": "ExpectedRevision", "jsonName": "expectedRevision", "goType": "int", "tsType": "number" },
-        { "goName": "Action", "jsonName": "action", "goType": "string", "tsType": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"teamspace_person\" | \"web_role\"" },
+        { "goName": "Action", "jsonName": "action", "goType": "string", "tsType": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"teamspace_person\" | \"web_role\" | \"private_owner\"" },
         { "goName": "PrincipalType", "jsonName": "principalType", "goType": "string", "tsType": "PublicMutationPrincipalType", "optional": true },
         { "goName": "PrincipalID", "jsonName": "principalId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Role", "jsonName": "role", "goType": "string", "tsType": "PublicMutationRole | \"none\" | \"\"", "optional": true },
@@ -511,6 +518,7 @@
         { "goName": "PageRuleCount", "jsonName": "pageRuleCount", "goType": "int", "tsType": "number", "optional": true },
         { "goName": "CanManage", "jsonName": "canManage", "goType": "bool", "tsType": "boolean" },
         { "goName": "ViewerRole", "jsonName": "viewerRole", "goType": "string", "tsType": "PublicMutationRole" },
+        { "goName": "ViewerAccess", "jsonName": "viewerAccess", "goType": "*publicMutationOtherAccess", "tsType": "PublicMutationOtherAccess | null", "optional": true },
         { "goName": "ViewerGuest", "jsonName": "viewerGuest", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "EmailSends", "jsonName": "emailSends", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "OwnLineOnly", "jsonName": "ownLineOnly", "goType": "bool", "tsType": "boolean", "optional": true },

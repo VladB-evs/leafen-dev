@@ -34,18 +34,13 @@ type notionImportPresentation struct {
 	// Anchor is what a sub-page its mention found hangs on: "title", "cell" for a database page's
 	// (notion_import_field_pages.go), "block", or "unmentioned" (notion_import_line_pages.go).
 	Anchor string `json:"anchor,omitempty"`
-	// History is a page's Notion times and people (notion_import_page_stamps.go).
+	// History is a page's Notion times and people, or a database's times (notion_import_*_stamps.go).
 	History *notionImportPageHistory `json:"history,omitempty"`
 }
 
-// notionImportPresentationText encodes the icon, cover when asked, archived
-// state and description a Notion page or database carries, "" for none.
-func notionImportPresentationText(object notionProviderObject, withCover bool) string {
-	return encodeNotionImportPresentation(notionImportObjectPresentation(object, withCover))
-}
-
 // notionImportObjectPresentation is what a Notion page or database carries
-// that its source keeps (notionImportPresentationText).
+// that its source keeps: its icon, its cover when asked, whether it is
+// archived and a database's description (notionImportDatabaseSourceText).
 func notionImportObjectPresentation(object notionProviderObject, withCover bool) notionImportPresentation {
 	presentation := notionImportPresentation{
 		Icon:     notionImportPresentationValue(object.Icon, "emoji", "external", nativeIconType),
@@ -343,7 +338,7 @@ func refreshNotionImportPresentationFileURL(
 		return rawURL, name, nil
 	}
 	if suffix == notionPresentationDatabaseIcon || suffix == notionPresentationDatabaseCover {
-		object, _, _, err = client.databaseForImport(ctx, owner)
+		object, err = client.presentedDatabase(ctx, owner)
 	} else {
 		object, err = client.page(ctx, owner)
 	}
@@ -487,7 +482,7 @@ func notionImportSpelledSpans(spans []graphTextSpan, text string) []graphTextSpa
 }
 
 // notionImportedPageTitleSpans is what an imported page's title keeps of the
-// formatting its source recorded (notionImportPresentationText), while it
+// formatting its source recorded (notionImportObjectPresentation), while it
 // spells the title as kept; none otherwise.
 func notionImportedPageTitleSpans(sourceText, title string) string {
 	stored := notionImportPresentation{}

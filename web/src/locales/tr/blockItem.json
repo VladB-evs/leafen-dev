@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Hata {{status}})",
     "back": "Geri",
     "next": "İleri",
+    "share": "Paylaş",
     "place_one": "{{position}} / {{count}}",
     "place_other": "{{position}} / {{count}}"
   },

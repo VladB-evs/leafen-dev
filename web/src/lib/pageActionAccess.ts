@@ -18,7 +18,8 @@ const refused = isDefinitiveReadDenial;
 // stays as it is unless the answer changes it (2026-11-04: it read as
 // read-only for that round trip, and what was typed then was lost).
 export function createPageActionAccess(session: Session) {
-  const reads = new Map<string, { asked: number; promise: Promise<boolean>; editable: boolean; suggests: boolean; manages: boolean; known: boolean; busy?: string; copyPercent?: number }>();
+  const reads = new Map<string, { asked: number; promise: Promise<boolean>; editable: boolean; suggests: boolean; manages: boolean; known: boolean; busy?: string; copyPercent?: number;
+    aboveClosed?: boolean }>();
   const listeners = new Set<() => void>();
   const controllers = new Set<AbortController>();
   let retired = false, snapshot = 0;
@@ -48,6 +49,8 @@ export function createPageActionAccess(session: Session) {
     canComment: (pageId: string) => reads.get(pageId)?.editable === true || reads.get(pageId)?.suggests === true || own(pageId),
     /** Full access, which moving the page asks, as Notion's move does. */
     canManage: (pageId: string) => reads.get(pageId)?.manages === true || own(pageId),
+    /** Whether its answer said the page it is in isn't theirs to edit, so it neither moves nor goes to the trash (the server's pageAboveClosedTo). */
+    aboveClosed: (pageId: string) => reads.get(pageId)?.aboveClosed === true,
     /** What is running on the page and holds its changes back for now, as its answer named it. */
     busy: (pageId: string) => reads.get(pageId)?.busy ?? "",
     /** How far the copy this page is the top of has come, as its answer said; undefined if none is being made. */
@@ -64,7 +67,8 @@ export function createPageActionAccess(session: Session) {
       const controller = new AbortController();
       controllers.add(controller);
       const entry = { asked: snapshot, promise: Promise.resolve(false), editable: previous?.editable ?? false, suggests: previous?.suggests ?? false,
-        manages: previous?.manages ?? false, busy: previous?.busy ?? "", copyPercent: previous?.copyPercent, known: previous?.known ?? false };
+        manages: previous?.manages ?? false, busy: previous?.busy ?? "", copyPercent: previous?.copyPercent, known: previous?.known ?? false,
+        aboveClosed: previous?.aboveClosed };
       entry.promise = request<PageActionAccess>(`/pages/${encodeURIComponent(pageId)}?accessOnly=1`, { signal: controller.signal }, session)
         .then((access) => {
           if (retired || controller.signal.aborted) return false;
@@ -75,6 +79,7 @@ export function createPageActionAccess(session: Session) {
           entry.manages = access.canManage === true;
           entry.busy = access.busy ?? "";
           entry.copyPercent = access.copyPercent;
+          entry.aboveClosed = access.aboveClosed === true;
           entry.known = true;
           changed();
           return entry.editable;

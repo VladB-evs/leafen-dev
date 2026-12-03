@@ -1,0 +1,25 @@
+/* The new address's field in the band, beside its button. */
+.address {
+  flex: 0 1 260px;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 28px;
+  padding-inline: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 6px;
+  background: var(--bg-app);
+  color: var(--text-default);
+  font: inherit;
+}
+
+.address:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -1px;
+}
+
+/* A phone's narrow line: the field takes the row, its button beside it. */
+@media (max-width: 767px) {
+  .address {
+    flex: 1 1 0;
+  }
+}

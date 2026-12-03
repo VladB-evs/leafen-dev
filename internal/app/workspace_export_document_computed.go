@@ -31,7 +31,7 @@ func (document *workspaceExportDocument) queryContext(dataSourceID string) (data
 		// language the export writes its dates in, as Notion's export does
 		// ("2026년 1월 2일 오전 10:30", seen 2026-11-12), and a view's filter
 		// matches those words.
-		FormulaTime: databaseFormulaTime{Location: document.exportLocation(), Language: document.Language},
+		FormulaTime: databaseFormulaTime{Location: document.exportLocation(), Language: document.Language, Workdays: document.workdays},
 	}
 	for _, property := range document.Properties[dataSourceID] {
 		stored, ok := workspaceExportQueryProperty(property)
@@ -209,8 +209,8 @@ func (document *workspaceExportDocument) loadRowPages(app core.App) error {
 		err = app.DB().NewQuery(`
 			SELECT [[row]].[[id]], COALESCE([[page]].[[created]], [[row]].[[created]]) AS [[created]],
 				COALESCE([[page]].[[updated]], [[row]].[[updated]]) AS [[updated]],
-				COALESCE([[row_record]].[[created_by]], '') AS [[created_by]],
-				COALESCE([[row_record]].[[last_edited_by]], '') AS [[last_edited_by]]
+				` + databaseRowKeptCreatedBySQL + ` AS [[created_by]],
+				` + databaseRowKeptLastEditedBySQL + ` AS [[last_edited_by]]
 			FROM {{leafen_database_rows}} AS [[row]]
 			LEFT JOIN {{leafen_database_row_pages}} AS [[page]] ON [[page]].[[row_id]] = [[row]].[[id]]
 			LEFT JOIN {{leafen_pages}} AS [[row_record]] ON [[row_record]].[[id]] = [[row]].[[id]]
@@ -278,9 +278,17 @@ func (document *workspaceExportDocument) loadPeople(app core.App) error {
 		}
 	}
 	// One a copy brought from another workspace reads by the name it kept,
-	// as the app shows them (workspace_carried_people.go).
+	// as the app shows them (workspace_carried_people.go); one a migration or
+	// a move kept, by the name kept for them (database_row_kept_authors.go).
 	if err := document.loadCarriedPeople(app, ordered); err != nil {
 		return err
+	}
+	kept, err := keptImportedPeople(app, document.WorkspaceID, ordered)
+	if err != nil {
+		return err
+	}
+	for _, person := range kept {
+		document.People[person.ID] = person.Name
 	}
 	// A connection's bot a person value names reads by its connection's
 	// name, as Notion's export names an integration's bot (seen 2026-11-12:

@@ -5,7 +5,17 @@
   --site-border: var(--border-subtle);
   --site-surface: var(--bg-elevated);
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  /* The bar, the page and "Made with Leafen", each in its own row, the page
+     taking what the other two leave (2026-12-02: a fourth row left from the
+     page's path, which went into the bar, put the page in a row of its own
+     height and pushed "Made with Leafen" out under the window, the whole
+     site scrolling to it over the page's end on a phone). */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* One column as wide as the window, whatever its rows hold: a page's long
+     path in the bar, which ends in "…", or a wide table, which scrolls in its
+     page, never widen the site past a phone's screen (2026-12-02: at 393px a
+     sub-page's path made the bar and the page 652px and 571px wide). */
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   /* The site is the window: its bar stays and the page scrolls under it, one
      scroll, as Notion's published site (2026-10-16: the site grew with the
@@ -40,6 +50,7 @@
    page under the site's first, in 14px on the left; the page shortcuts as
    plain links right before the icons. */
 .header {
+  grid-row: 1;
   position: relative;
   z-index: 5;
   display: flex;
@@ -119,10 +130,13 @@
   outline: none;
 }
 
-/* The search, then the site's share and "⋯" buttons, at the bar's right. */
+/* The search, then the site's share and "⋯" buttons, at the bar's right,
+   whole however long the page's path before them: the path gives up its
+   room first and ends in "…". */
 .tools {
   margin-inline-start: auto;
   display: flex;
+  flex: none;
   align-items: center;
   gap: 0;
   min-width: 0;
@@ -201,11 +215,13 @@
 .content {
   --app-height: 100%;
   --topbar-height: 0px;
+  grid-row: 2;
   min-height: 0;
   color: var(--site-text);
 }
 
 .branding {
+  grid-row: 3;
   padding: 16px 24px;
   border-top: 1px solid var(--site-border);
   color: var(--site-muted);

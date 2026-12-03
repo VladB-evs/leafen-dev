@@ -94,10 +94,12 @@ func (r *durableJobRunner) discoverNotionDataSourceProperties(
 	if payload.DatabasePropertyCursor == "" && payload.DatabasePropertyFingerprint == "" {
 		// One never named comes over unnamed, which its database's list calls
 		// "New data source" (notion_import_database_unnamed.go).
+		// Its Notion times go to it last (notion_import_database_stamps.go).
 		title := notionObjectTitle(source)
 		staged = append(staged, stagedNotionSource{
 			SourceID: key, Kind: "database", ParentSourceID: databaseID, ParentKind: notionImportPropertyIssueParentKind,
 			Position: payload.DatabaseSourceIndex, Title: title,
+			Text: encodeNotionImportPresentation(notionImportPresentation{History: notionImportObjectHistory(source)}),
 		})
 	}
 	// Its properties are staged under its key, and its formulas name them by
@@ -248,6 +250,9 @@ func (linker *notionImportLinker) relationTarget(link notionImportPropertyLink) 
 type notionImportFirstDataSourceMark struct {
 	FirstDataSource bool `json:"firstDataSource"`
 	Unnamed         bool `json:"unnamed,omitzero"`
+	// History is when Notion made and last changed it
+	// (notion_import_database_stamps.go).
+	History *notionImportPageHistory `json:"history,omitempty"`
 }
 
 func decodeNotionImportFirstDataSource(text string) (notionImportFirstDataSourceMark, bool) {
@@ -266,6 +271,7 @@ func notionImportFirstDataSource(
 ) stagedNotionSource {
 	text, _ := json.Marshal(notionImportFirstDataSourceMark{
 		FirstDataSource: true, Unnamed: notionDatabaseOfSeveralUnnamed(database, notionDatabaseOfSeveralSourceNames(first, others)),
+		History: first.history,
 	})
 	// One never named comes over unnamed (notion_import_database_unnamed.go).
 	title := first.Name

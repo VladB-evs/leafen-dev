@@ -22,8 +22,11 @@
     "ungroup": "I-ungroup",
     "closeGroup": "Isara ang grupo",
     "changeIcon": "Palitan ang icon",
+    "changeColor": "Palitan ang kulay",
     "name": "Pangalan ng grupo",
     "namePlaceholder": "Pangalanan ang grupong ito",
+    "tabs": "Mga tab",
+    "tabsInGroup": "Mga tab sa grupong ito",
     "colors": {
       "default": "Default",
       "gray": "Abo",

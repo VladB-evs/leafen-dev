@@ -28,6 +28,7 @@ var errMCPUserDirectoryCursorInvalid = errors.New("invalid MCP user directory cu
 
 type notionMCPGetUsersInput struct {
 	TeamspaceID string `json:"teamspace_id,omitempty" jsonschema:"Optional team from notion-get-teams, or a workspace from its workspaces, choosing the workspace to read"`
+	PageID      string `json:"page_id,omitempty" jsonschema:"Optional page: its workspace's members and the guests the page is shared with, whom its @ menu offers"`
 	UserID      string `json:"user_id,omitempty" jsonschema:"Specific Notion-compatible user ID, or self"`
 	Query       string `json:"query,omitempty" jsonschema:"Optional case-insensitive name or email filter"`
 	StartCursor string `json:"start_cursor,omitempty" jsonschema:"Opaque continuation from a prior response"`
@@ -68,7 +69,7 @@ func registerMCPDirectoryTools(
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-get-users", Title: "Get Leafen users",
-		Description: "Read one fixed-scope workspace user directory with bounded continuation, or one user by user_id. An agent working as a guest reads people one at a time, by user_id (the IDs comments and pages name them by), each by name and picture without others' emails; one working as a restricted member reads others without their emails too, as its person's screen shows them.",
+		Description: "Read the workspace user directory with bounded continuation — on a connection reaching several, all their people, each once, unless workspace_id or teamspace_id names one — or one user, a guest too, by user_id: the ID comments, fetch and sharing name them by, or Leafen's own. The list holds members, and given page_id that page's guests, to find and mention there. An agent working as a guest reads people by user_id, or with page_id and a name in query those its own @ on that page finds; as a guest or a restricted member, it reads others without their emails, as its person's screen shows them.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPGetUsersInput) (*mcp.CallToolResult, notionMCPGetUsersOutput, error) {
 		return getMCPUsers(ctx, app, input)
@@ -83,6 +84,13 @@ func getMCPUsers(
 	authority, err := mcpAuthorityFromContext(ctx)
 	if err != nil {
 		return nil, notionMCPGetUsersOutput{}, err
+	}
+	if strings.TrimSpace(input.PageID) != "" {
+		// The people a page's "@" offers, its guests too (mcp_tool_directory_page.go).
+		return getMCPUsersOnPage(ctx, app, authority, input)
+	}
+	if mcpUsersAcrossWorkspaces(authority, input) {
+		return getMCPUsersAcrossWorkspaces(ctx, app, authority, input)
 	}
 	userID := strings.TrimSpace(input.UserID)
 	// One person asked for by user_id is read as the connection's person
@@ -115,11 +123,9 @@ func getMCPUsers(
 		} else if kept := notionPersonReferenceID(userID); validImportedPeopleSourceID(kept) {
 			// A Notion person an import kept, by their person values' ID (mcp_tool_directory_kept.go).
 			return mcpKeptNotionUser(app, workspace.WorkspaceID, kept)
-		} else {
-			internalID, err = resolveNotionCompatibleUserID(userID)
-			if err != nil {
-				return nil, notionMCPGetUsersOutput{}, mcpInvalid("user_id is an ID notion-get-users gives, or self")
-			}
+		} else if internalID = leafenPersonReference(userID); !validNotionCompatibleInternalID(internalID) {
+			// Its Notion-compatible ID, or its Leafen ID as Leafen's own API names people.
+			return nil, notionMCPGetUsersOutput{}, mcpInvalid("user_id is an ID notion-get-users gives, or self")
 		}
 		user, found, err := mcpPersonAsReader(app, authority, workspace.WorkspaceID, internalID)
 		if err == nil && !found {

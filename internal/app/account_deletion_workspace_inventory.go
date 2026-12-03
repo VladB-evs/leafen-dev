@@ -173,5 +173,6 @@ var accountDeletionWorkspaceInventory = []accountDeletionPersonTable{
 	{Table: "leafen_workspace_people_rows", Key: "user_id", Disposition: accountDeletionKeptRecord},
 	{Table: "leafen_workspace_person_profiles", Key: "user_id", Disposition: accountDeletionCleared},
 	{Table: "leafen_workspace_restricted_members", Key: "user_id", Disposition: accountDeletionWithParent},
+	{Table: workspaceOwnerMembersTable, Key: "user_id", Disposition: accountDeletionWithParent},
 	{Table: "leafen_workspace_search_daily", Key: "user_id", Disposition: accountDeletionKeptRecord},
 }

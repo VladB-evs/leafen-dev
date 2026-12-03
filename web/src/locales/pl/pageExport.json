@@ -26,6 +26,14 @@
   "exported": "Pobrano eksport",
   "printing": "Otwarto okno drukowania",
   "failed": "Nie udało się wyeksportować tej strony. Spróbuj ponownie.",
+  "failure": {
+    "changed": "Ta strona lub jeden z jej plików zmienił się w trakcie eksportowania. Spróbuj ponownie.",
+    "storage": "Serwer nie mógł odczytać pliku tej strony, więc strona nie została wyeksportowana. Powiadom administratora serwera.",
+    "busy": "Serwer był zajęty innymi zadaniami, więc strona nie została wyeksportowana. Spróbuj ponownie za chwilę.",
+    "permission": "Nie masz uprawnień do wyeksportowania tej strony ani strony w niej zawartej.",
+    "save": "Plik został utworzony, ale ta przeglądarka nie mogła go zapisać. Sprawdź wolne miejsce i spróbuj ponownie.",
+    "reference": "Referencja błędu: {{reference}}"
+  },
   "linkOutside": "Powiązana baza danych lub relacja na tej stronie wskazuje bazę danych spoza niej, więc tej strony nie można wyeksportować osobno jako archiwum Leafen. Użyj eksportu archiwum przestrzeni roboczej, aby wyeksportować ją wraz ze źródłem.",
   "turnedOff": "Eksportowanie zostało wyłączone przez Twoją organizację lub przestrzeń zespołu tej strony. Jeśli potrzebujesz eksportu, poproś administratora przestrzeni roboczej.",
   "includeDatabases": "Widoki bazy danych",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Eksport będzie możliwy po ponownym połączeniu z serwerem."
 }

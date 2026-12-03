@@ -10,7 +10,6 @@
   "connect": "Naprej",
   "scanCode": "Skeniraj QR-kodo",
   "scanUnavailable": "Kamera tukaj ni na voljo. Namesto tega prilepite povezavo za povabilo ali naslov.",
-  "invalidAddress": "Vnesite povezavo za povabilo ali naslov Leafna.",
   "notLeafen": "Na tem naslovu se Leafen ne odziva.",
   "plainAddressRefused": "Tu se Leafen poveže samo z varnim naslovom (https://). Vnesite strežnikov naslov https ali skenirajte QR-kodo oziroma odprite povezavo za povabilo, ki jo prikazuje njegov zaslon.",
   "choiceHead": "Kako želite začeti?",

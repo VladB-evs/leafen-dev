@@ -6,7 +6,9 @@ import { settingsErrorMessage, writeUncertainMark } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
 import { styles } from "@/components/settings/workspaceSettingsOverviewStyles";
 
-type SignInPolicy = { passwordTwoStep: boolean };
+// membersToSetUp: its members (not owners or guests) without a password or
+// 2-step verification yet, who set them up before going on once it's on.
+type SignInPolicy = { passwordTwoStep: boolean; membersToSetUp?: number };
 
 const signInPolicyPath = (organizationId: string) => `/organizations/${encodeURIComponent(organizationId)}/sign-in-policy`;
 
@@ -14,8 +16,10 @@ const signInPolicyPath = (organizationId: string) => `/organizations/${encodeURI
  * The organization's sign-in rule (
  * an organization's policy comes before device registration): its owner may
  * ask members to sign in with a password and 2-step verification instead of
- * joining devices with a code. Single sign-on only is the SAML provider's
- * own enforcement, above.
+ * joining devices with a code. Turning it on signs no one out: the members
+ * it asks who have no password or 2-step verification yet set them up before
+ * going on, and the setting says how many they are. Single sign-on only is
+ * the SAML provider's own enforcement, above.
  */
 export function OrganizationSignInPolicy({ session, organizationId }: { session: Session; organizationId: string }) {
   const { t } = useTranslation("workspaceSettingsDialog");
@@ -62,6 +66,11 @@ export function OrganizationSignInPolicy({ session, organizationId }: { session:
             <SwitchMark on={policy.passwordTwoStep} />
           </button>
         </div>
+      ) : null}
+      {policy?.membersToSetUp ? (
+        <p className={styles.organizationMeta} data-sign-in-policy-members>
+          {t(policy.passwordTwoStep ? "signInPolicyMembersToSetUp" : "signInPolicyMembersAhead", { count: policy.membersToSetUp })}
+        </p>
       ) : null}
       {/* Told under the switches, not above them: a box there moved what was pressed (2026-11-06). */}
       {error ? <div className={styles.notice} role="alert" {...writeUncertainMark(error)}>{error}</div> : null}

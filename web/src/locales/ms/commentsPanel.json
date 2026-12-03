@@ -76,7 +76,9 @@
   "edit": {
     "aria": "Edit komen",
     "cancel": "Batal edit komen",
-    "save": "Kemas kini komen"
+    "save": "Kemas kini komen",
+    "discardConfirm": "Buang perubahan pada komen ini?",
+    "discard": "Buang"
   },
   "delete": {
     "commentConfirm": "Padam komen ini?"
@@ -93,10 +95,7 @@
     "underline": "Garis bawah: “{{text}}”",
     "strikethrough": "Garis coret: “{{text}}”",
     "code": "Kod: “{{text}}”",
-    "format": "Format: “{{text}}”",
-    "accepted": "Diterima",
-    "rejected": "Ditolak",
-    "withdrawn": "Ditarik balik"
+    "format": "Format: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Anda tidak boleh membuat perubahan ini pada perbincangan.",
@@ -168,6 +167,7 @@
     "limit_other": "Satu komen boleh memuatkan sehingga {{count}} fail",
     "limitOk": "OK",
     "file": "Fail",
+    "image": "Imej",
     "delete": "Padam",
     "viewOriginal": "Lihat fail asal",
     "downloadItem": "Muat turun",
@@ -179,6 +179,7 @@
     "label": "Perbincangan di sisi halaman",
     "open": "Buka perbincangan {{author}}",
     "more": "Lihat lagi",
+    "unfold": "Kembangkan",
     "moreReplies_other": "Tunjukkan {{count}} balasan"
   },
   "thread": {
@@ -188,7 +189,9 @@
   "draft": {
     "unfinished": "Selesaikan draf komen anda?",
     "unfinishedDetail": "Komen baharu akan menggantikan draf yang sedang anda tulis, dan draf itu akan dipadamkan.",
-    "back": "Kembali ke draf"
+    "back": "Kembali ke draf",
+    "commentingEnded": "Anda tidak lagi boleh menulis komen pada halaman ini",
+    "copyWords": "Salin apa yang anda tulis"
   },
   "property": {
     "title": "Komen pada {{name}}"

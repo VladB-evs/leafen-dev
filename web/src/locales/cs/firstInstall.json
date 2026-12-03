@@ -10,7 +10,6 @@
   "connect": "Pokračovat",
   "scanCode": "Naskenovat QR kód",
   "scanUnavailable": "Kameru tady použít nelze. Vložte místo ní pozvánkový odkaz nebo adresu.",
-  "invalidAddress": "Zadejte pozvánkový odkaz nebo adresu Leafenu",
   "notLeafen": "Na této adrese neodpovídá žádný Leafen",
   "plainAddressRefused": "Tady se Leafen připojuje jen k zabezpečené adrese (https://). Zadejte https adresu serveru nebo naskenujte QR kód či otevřete pozvánkový odkaz z jeho obrazovky.",
   "choiceHead": "Jak chcete začít?",

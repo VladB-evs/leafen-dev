@@ -1,5 +1,6 @@
 import type { NativePageMetadataChange } from "@/lib/nativePageMetadata";
 import { tellPageEditedHere } from "@/lib/pageEditedHere";
+import { notePageMovedHere } from "@/lib/usePageOnlyReader";
 import type { Page } from "@/types";
 
 type HeldPlace = Pick<Page, "parentId" | "inTrash">;
@@ -23,8 +24,15 @@ export function placeEditedParents(page: HeldPlace, change: NativePageMetadataCh
   return change.position !== undefined && !change.keepLastEdit && to ? [to] : [];
 }
 
-/** Shows the pages a place change saved from here edits as edited now, by this person (pageEditedHere.ts). */
+/**
+ * Shows the pages a place change saved from here edits as edited now, by
+ * this person (pageEditedHere.ts); one that put the page under another page
+ * or at a place's top has what shows how far pages reach read it again
+ * (usePageOnlyReader.ts notePageMovedHere).
+ */
 export function tellPlaceEditedHere(page: HeldPlace, change: NativePageMetadataChange, userId: string) {
   const now = new Date().toISOString();
   for (const id of placeEditedParents(page, change)) tellPageEditedHere({ id, updatedAt: now, lastEditedBy: userId });
+  if (change.inTrash === undefined && (change.teamspaceId !== undefined
+    || (change.parentId !== undefined && change.parentId !== (page.parentId ?? "")))) notePageMovedHere();
 }

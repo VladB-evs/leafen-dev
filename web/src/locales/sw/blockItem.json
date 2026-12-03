@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Hitilafu {{status}})",
     "back": "Rudi",
     "next": "Ifuatayo",
+    "share": "Shiriki",
     "place_one": "{{position}} kati ya {{count}}",
     "place_other": "{{position}} kati ya {{count}}"
   },

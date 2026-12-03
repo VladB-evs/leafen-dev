@@ -1,9 +1,9 @@
 "use client";
 
-import { pageIconSource, usePageNames } from "@/lib/pageNames";
+import { pageIconSource } from "@/lib/pageNames";
 import { AppPropertyCell } from "@/components/apps/AppPropertyCell";
-import { type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject, memo, useContext, useEffect, useMemo, useRef } from "react";
-import { CellCommentsContext } from "./cellCommentsContext";
+import { useEffect, useMemo, useRef } from "react";
+import { useCellDiscussed } from "./cellCommentsContext";
 import { useTranslation } from "react-i18next";
 import { pageHref } from "@/lib/navigation";
 import {
@@ -50,10 +50,10 @@ import { rowCellSpans } from "./richTextCellModel";
 import { valueAsRead } from "./valueAsRead";
 import { shortUrlParts, useUrlDisplay } from "./urlDisplay";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
-import { TitleWithCustomEmoji } from "@/components/page/TitleWithCustomEmoji";
+import { ReadonlyRelationChip, type RelationChipWays } from "./ReadonlyRelationChip";
+import { formulaRelatedReady, formulaRelatedSources } from "./formulaRelatedSources";
 import { RollupPageLinks } from "./RollupPageLinks";
 import { useRelationChipsDrawn } from "./relationChipsDrawn";
-import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { ownWords } from "@/lib/textDirection";
 
 // A value looks as its cell does: the title, chips, files, relations and
@@ -78,60 +78,13 @@ export type PropertyValueReadContext = {
 
 type PropValueProps = Parameters<typeof LeafenPropValue>[0];
 
-type RelationChipWays = {
-  click(pageId: string, event: ReactMouseEvent<HTMLAnchorElement>): void;
-  line(pageId: string, event: ReactMouseEvent<HTMLElement> | ReactKeyboardEvent<HTMLElement>): void;
-};
-
-/**
- * A related page's chip, for those who only read it: drawn again for its page
- * and how it opens alone, its presses going by the value as last drawn
- * (`ways`). A row's page holding a relation of 100 pages drew all their
- * chips again each time it was drawn (seen 2026-11-13), as an editor's did
- * before (PropertyRelationCellView).
- */
-const ReadonlyRelationChip = memo(function ReadonlyRelationChip({ page, href, line, link, ways }: {
-  page: Page; href: string; line: boolean; link: boolean; ways: RefObject<RelationChipWays>;
-}) {
-  const pageNames = usePageNames();
-  const { t } = useTranslation("propValue");
-  const title = pageNames.title(page);
-  return (
-    <span className={styles.relationChip} data-row-relation-chip
-      {...(line ? { role: "button", tabIndex: 0, "aria-label": t("openRelation", { title }),
-        onClick: (event: ReactMouseEvent<HTMLElement>) => ways.current.line(page.id, event),
-        onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => {
-          if (fieldEnter(event) || event.key === " ") ways.current.line(page.id, event);
-        } } :
-        {})}>
-      <span className={styles.relationPageIcon} aria-hidden="true">
-        <PageIconGlyph page={pageIconSource(page)} size={18} />
-      </span>
-      {link ? (
-        <a
-          className={styles.relationChipLink}
-          href={href}
-          aria-label={t("openRelation", { title })}
-          onClick={(e) => ways.current.click(page.id, e)}
-          onAuxClick={(e) => e.stopPropagation()}
-        >
-          <span className={styles.relationChipName}><TitleWithCustomEmoji text={title} named={page} workspaceId={page.workspaceId} /></span>
-        </a>
-      ) : (
-        <span className={styles.relationChipText}><span className={styles.relationChipName}>
-          <TitleWithCustomEmoji text={title} named={page} workspaceId={page.workspaceId} /></span></span>
-      )}
-    </span>
-  );
-});
-
 /** How much room a card's discussion mark leaves round a value of each type (PropValue). */
 const MARK_ROOMS: Readonly<Record<string, string>> = { person: "chips", relation: "chips", select: "options", status: "options", multi_select: "options" };
 
 /** Read-only display of a row's value for a property (used by list/gallery/board); an app's cell where an app draws it. */
 export function PropValue(props: PropValueProps) {
   // A value with an open discussion is marked on a card as in its table's cell (Notion's, seen 2026-11-03).
-  const discussed = useContext(CellCommentsContext)?.discussed(props.row.id, props.prop.id);
+  const discussed = useCellDiscussed(props.row.id, props.prop.id);
   const value = !props.prop.config?.appEditor ? <LeafenPropValue {...props} />
     : <AppPropertyCell row={props.row} prop={props.prop} editable={false} onSet={() => undefined} fallback={<LeafenPropValue {...props} />} />;
   // One mark round the whole value, as Notion's card (seen 2026-11-11): 4px round people and pages, 2px round options.
@@ -188,11 +141,11 @@ function LeafenPropValue({
   const v = valueAsRead(row, prop);
 
   // Every database a rollup of rollups reaches, each known once the one
-  // before it loads.
+  // before it loads; a formula's, those it reads pages of (formulaRelatedSources.ts).
   const hopDbIds =
     prop.type === "rollup"
       ? rollupHopDatabaseIds(prop, targetProps, propsByDb, context.bounds.rollup).join("\u0000")
-      : "";
+      : prop.type === "formula" ? formulaRelatedSources(prop, sourceProps).join("\u0000") : "";
   const requiredSchemaDatabaseIds = useMemo(
     () => collectPropertyValueSchemaDatabaseIds([
       relationTargetDbId,
@@ -415,6 +368,7 @@ function LeafenPropValue({
     return value ? <span className={field}>{rollupGivesNumber(prop.config?.rollupFunction, targetProperty, prop.config) ? <span data-number-text>{value}</span> : value}</span> : null;
   }
   if (prop.type === "formula") {
+    if (!formulaRelatedReady(row, prop, sourceProps, { propsByDb, pagesById, hydrated: context.hydratedRelationTargetIds, bounds: context.bounds.rollup })) return null; // Not worked out without the pages it reads.
     const display = formulaDisplay(row, prop, context.bounds, untitledPageDisplayTitle("page"), () => evaluateFormula({
       row,
       prop,

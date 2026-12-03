@@ -6,6 +6,8 @@
   "addPageCover": "新增封面",
   "addPageComment": "新增留言",
   "addVerification": "新增驗證",
+  "changeCover": "變更封面",
+  "showPath": "顯示路徑",
   "changeIcon": "變更頁面圖示",
   "openAll": "全部打開",
   "pageOptions": "頁面選項",
@@ -15,6 +17,7 @@
   "untitled": "新頁面",
   "verify": {
     "title": "驗證頁面",
+    "again": "重新驗證",
     "indefinitely": "無限期",
     "forDays_other": "持續 {{count}} 天",
     "pickDate": "選擇日期",

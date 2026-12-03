@@ -14,6 +14,7 @@
   "fullAccessEveryone": "所有擁有完整存取權限的人員",
   "fullAccess": "全部權限",
   "fullAccessTip": "此屬性會沿用資料庫的權限：在資料庫有完整權限，在這裡也有完整權限",
+  "fullAccessStays": "對資料庫具有完整存取權限的{{who}}仍可看到及編輯此屬性。若要隱藏此屬性，請在資料庫的分享設定中降低該權限。",
   "holderWorkspace": "所有工作空間成員",
   "holderTeamspaceMembers": "團隊協作區成員",
   "holderTeamspaceOwners": "團隊協作區擁有者",

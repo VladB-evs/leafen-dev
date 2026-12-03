@@ -36,6 +36,10 @@ type preparedFormConfiguration struct {
 }
 
 func normalizeFormConfigureRequest(input formConfigureRequest) (formConfigureRequest, error) {
+	// Every field at fault that needs no look at the database, at once (form_configure_problems.go).
+	if problems := formConfigureProblems(input); len(problems) > 0 {
+		return formConfigureRequest{}, refuseFields(errFormInvalid, problems...)
+	}
 	var err error
 	for _, field := range []struct {
 		name  string
@@ -150,13 +154,14 @@ func saveFormLink(
 	tokenDigest, audience string,
 ) error {
 	enabled := audience != formAudienceNone
-	// Opening a form to anyone with its link publishes it to the web.
+	// Opening a form to anyone with its link publishes it to the web; one
+	// open to the web already stays so as it is edited.
 	if audience == formAudienceWeb && link.Audience != formAudienceWeb {
 		workspace, err := app.FindRecordById(workspacesCollection, link.WorkspaceID)
 		if err != nil {
 			return err
 		}
-		if err := enforceSharingSecurityPublicSharing(app, workspace.GetString("organization")); err != nil {
+		if err := enforceOrganizationPublishing(app, workspace.GetString("organization")); err != nil {
 			return err
 		}
 		if err := enforceTeamspacePublishing(app, link.PageID); err != nil {
@@ -232,8 +237,9 @@ func configureForm(
 		return formConfigureResponse{}, err
 	}
 	prepared.Link.TokenDigest = formTokenDigest(token)
-	prepared.Link.Audience = input.Audience
-	prepared.Link.Enabled = input.Audience != formAudienceNone
+	// The link keeps the audience it has until saveFormLink, which asks
+	// whether this change opens the form to the web.
+	audienceBefore := prepared.Link.Audience
 
 	nextConfig := make(map[string]any, len(prepared.Source.ViewConfig)+4)
 	for key, value := range prepared.Source.ViewConfig {
@@ -278,7 +284,12 @@ func configureForm(
 					authorization.Workspace.WorkspaceID != prepared.Link.WorkspaceID {
 					return errFormForbidden
 				}
-				return saveFormLink(txApp, prepared.Link, prepared.Link.TokenDigest, input.Audience)
+				if err := saveFormLink(txApp, prepared.Link, prepared.Link.TokenDigest, input.Audience); err != nil {
+					return err
+				}
+				// Opened or closed: the audit log keeps the audience before and after.
+				return recordFormAudienceAudit(txApp, authorization, principalID, prepared.Source.View.ID,
+					prepared.Source.View.Name, audienceBefore, input.Audience)
 			},
 		},
 	)

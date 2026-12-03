@@ -45,6 +45,7 @@ import { POPOVER_MARGIN } from "@/lib/popoverPlacement";
 import { chordLetter, primaryModifier } from "@/lib/keyboardShortcuts";
 import type { TextSpan } from "@/lib/types";
 import { DatabaseTitleField, DatabaseTitleText, respelledName } from "./DatabaseTitleField";
+import { DatabaseTitleToolsSlot } from "./DatabaseTitleTools";
 import { cellValueFromSpans } from "./richTextCellModel";
 import type { RichTextCellHandle } from "./RichTextCellEditor";
 import { useDatabaseHolderMarks } from "./databaseBlockRowMarks";
@@ -358,6 +359,7 @@ function InlineDatabaseView({
           {linkedName ? titleDisplay.text : <DatabaseTitleText title={headSource.title} spans={headSource.titleSpans as TextSpan[] | undefined} fallback={titleDisplay.text} />}
         </span>
       ) : nameField}
+      <DatabaseTitleToolsSlot />
       {editing === "icon" && !readOnly && !locked && (!linkedMember || linkedBlock) ? (
         <div className={styles.inlineDatabaseIconPicker}>
           <PageIconPicker placement="anchored" current={linkedBlock ? linkedDatabasePresentation(block) : headSource}

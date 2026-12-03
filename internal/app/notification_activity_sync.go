@@ -478,6 +478,6 @@ func readSyncedProductNotifications(
 			ActorConnection: noticeKeptConnection(row.ActorConnection),
 		})
 	}
-	notificationInboxItemsNow(app, principalID, items)
+	notificationInboxItemsNow(app, principalID, workspaceID, items)
 	return items, nil
 }

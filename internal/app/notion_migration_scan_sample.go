@@ -59,7 +59,7 @@ func scanNotionMigrationItem(
 	case "page":
 		return scanNotionMigrationPage(ctx, client, store, change, item)
 	case "blocks":
-		return scanNotionMigrationBlocks(ctx, client, store.migrationID, change, item)
+		return scanNotionMigrationBlocks(ctx, client, store, change, item)
 	case "database":
 		return scanNotionMigrationDatabase(ctx, client, store, change, item)
 	case "rows":

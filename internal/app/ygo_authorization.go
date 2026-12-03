@@ -75,17 +75,15 @@ func newYgoRoomAuthorization(app core.App, server *ygowebsocket.Server) *ygoRoom
 }
 
 func (a *ygoRoomAuthorization) Authorize(request *http.Request) (ygowebsocket.ConnectionConfig, bool) {
-	token := bearerToken(request)
-	if token == "" {
-		token = request.URL.Query().Get("token")
-	}
+	token := socketToken(request)
 	user, connection, err := a.socketPerson(token)
 	if err != nil {
 		a.refusals.note(a.app, request, "", http.StatusUnauthorized, errorCodeUnauthorized, "session")
 		return ygowebsocket.ConnectionConfig{}, false
 	}
-	// The socket carries its token in the query, outside the HTTP session
-	// middleware, so it admits the token through the same open-session read.
+	// The socket carries its token outside the HTTP session middleware
+	// (socket_sign_in.go), so it admits the token through the same
+	// open-session read.
 	room := strings.TrimSpace(request.PathValue("room"))
 	// The revision is read before the access, so a change committed between
 	// the two is checked again at the socket's first write.
@@ -141,8 +139,9 @@ func (a *ygoRoomAuthorization) Authorize(request *http.Request) (ygowebsocket.Co
 }
 
 func (a *ygoRoomAuthorization) ServeHTTP(response http.ResponseWriter, request *http.Request) {
-	// The packaged client's own page opens rooms as the server's own does.
-	if !socketOriginAllowed(request, packagedClientOrigins) {
+	// The packaged client's own page opens rooms as the server's own does, and
+	// so does a page at an earlier address of the server (socket_earlier_origins.go).
+	if !socketOriginAllowed(request, socketOriginsOf(a.app)) {
 		a.refusals.note(a.app, request, "", http.StatusForbidden, errorCodePermissionDenied, "origin")
 		http.Error(response, http.StatusText(http.StatusForbidden), http.StatusForbidden)
 		return
@@ -177,10 +176,7 @@ const (
 // admitPersonSocket counts a socket against its person until it closes. A
 // socket whose person can't be read goes on, to be refused by Authorize.
 func (a *ygoRoomAuthorization) admitPersonSocket(request *http.Request) (func(), string, bool) {
-	token := bearerToken(request)
-	if token == "" {
-		token = request.URL.Query().Get("token")
-	}
+	token := socketToken(request)
 	user, _, err := a.socketPerson(token)
 	if err != nil || user == nil {
 		return func() {}, "", true

@@ -21,6 +21,18 @@ import (
 // as the section leaves such pages (workspaceWidePageIDs). A wiki's page is
 // in the list already, a template is no page shared.
 //
+// A page a database's page-level rule gives the person — the row naming them
+// in its Reviewer property, say — and nothing else is left to search and to
+// links too: Notion's sidebar listed no such row for the member a rule named,
+// while the row opened for them with no database above it, and the database
+// itself said they had no access and offered to ask for it, as Leafen's does
+// (seen 2026-12-02 in Chrome in a Business workspace: the sidebar in the
+// member's own tabs at two times; the database opened from a link in a page
+// shared with them, and by its address, where Notion went to the owner's
+// account). A share given by hand — to them, a group of
+// theirs or their email — or a web link they came in through still lists it
+// (databaseRuleShareOnlySQL).
+//
 // Every such page is listed, however many: what leaves one out is decided
 // before anything is counted, so a page left out takes no place of one kept
 // (a cut of the first 200 made before the pages whose database the person
@@ -63,6 +75,7 @@ func sharedDatabasePageIDs(app core.App, principalID string, ids []string) ([]st
 			AND NOT EXISTS (SELECT 1 FROM {{leafen_database_row_trash}} [[shared_row_trash]]
 				WHERE [[shared_row_trash]].[[row_id]] = [[row_page]].[[id]])
 			AND NOT ` + workspaceWideOnlySQL("[[row_page]].[[id]]") + `
+			AND NOT ` + databaseRuleShareOnlySQL("[[row_page]].[[id]]") + `
 		ORDER BY [[row_page]].[[created]], [[row_page]].[[id]]
 	`).Bind(params).All(&candidates); err != nil {
 		return nil, err
@@ -141,4 +154,57 @@ func sharedDatabasePageReads(app core.App, principalID, pageID string) (bool, er
 		return false, nil
 	}
 	return err == nil, err
+}
+
+// databaseRuleOnlyPageIDs are, of a window of the pages the shared walk
+// reaches, those only a database's page-level rule gives the person
+// (databaseRuleShareOnlySQL) — a wiki's pages, which the walk carries, as
+// the rows of other databases aren't.
+func databaseRuleOnlyPageIDs(app core.App, principalID string, rows []storedBootstrapPage) (map[string]bool, error) {
+	ruled := map[string]bool{}
+	if len(rows) == 0 {
+		return ruled, nil
+	}
+	ids := make([]string, len(rows))
+	for index, row := range rows {
+		ids[index] = row.ID
+	}
+	encoded, err := json.Marshal(ids)
+	if err != nil {
+		return nil, err
+	}
+	found := []string{}
+	if err := app.DB().NewQuery(`
+		SELECT [[listed]].[[value]] FROM json_each({:ids}) [[listed]]
+		WHERE ` + databaseRuleShareOnlySQL("[[listed]].[[value]]") + `
+	`).Bind(dbx.Params{"ids": string(encoded), "principalId": principalID}).Column(&found); err != nil {
+		return nil, err
+	}
+	for _, id := range found {
+		ruled[id] = true
+	}
+	return ruled, nil
+}
+
+// databaseRuleShareOnlySQL says a page (an ID expression) reaches the person
+// {:principalId} only by a database's page-level rule: the share in their
+// name is a rule's (one person has one share of a page, a hand-given one
+// taking a rule's place, database_page_rules.go), and no share given to a
+// group of theirs or their verified email, nor a web link of it they came in
+// through, reaches them.
+func databaseRuleShareOnlySQL(pageID string) string {
+	return `(EXISTS (SELECT 1 FROM {{leafen_page_permissions}} [[ruled]]
+				WHERE [[ruled]].[[page_id]] = ` + pageID + ` AND [[ruled]].[[principal_type]] = 'user'
+					AND [[ruled]].[[principal_id]] = {:principalId} AND [[ruled]].[[rule_id]] != '')
+			AND NOT EXISTS (SELECT 1 FROM {{leafen_page_permissions}} [[by_hand]]
+				WHERE [[by_hand]].[[page_id]] = ` + pageID + ` AND (
+					([[by_hand]].[[principal_type]] = 'email' AND lower(trim([[by_hand]].[[principal_id]])) IN (` + verifiedAccountEmailSQL("principalId") + `))
+					OR ([[by_hand]].[[principal_type]] = 'group' AND [[by_hand]].[[principal_id]] IN (
+						SELECT [[hand_group]].[[group_id]] FROM {{leafen_workspace_permission_group_members}} [[hand_group]]
+						WHERE [[hand_group]].[[user_id]] = {:principalId}))))
+			AND NOT EXISTS (SELECT 1 FROM {{leafen_page_link_visitors}} [[ruled_visitor]]
+				JOIN {{leafen_public_share_links}} [[ruled_link]] ON [[ruled_link]].[[id]] = [[ruled_visitor]].[[link_id]]
+					AND [[ruled_link]].[[root_page_id]] = ` + pageID + ` AND [[ruled_link]].[[web_enabled]] = 1
+					AND ([[ruled_link]].[[expires_at]] = '' OR [[ruled_link]].[[expires_at]] > strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+				WHERE [[ruled_visitor]].[[user_id]] = {:principalId}))`
 }

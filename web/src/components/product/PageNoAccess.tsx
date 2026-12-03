@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import type { AccessRequestOutcome } from "@/lib/accessRequests";
+import { accessRequestKind, accessRequestWords, type AccessRequestOutcome } from "@/lib/accessRequests";
 import { SendIcon } from "@/components/icons";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { loadSession } from "@/lib/authSessionStore";
@@ -135,7 +135,8 @@ export function PageNoAccess({ pageId, workspaceName, appSlug, account, onAddAcc
             }}>
             {t("requestAccess")}
           </button>
-          {outcome && outcome !== "busy" ? <p className={styles.outcome} data-route-access-request-outcome={outcome}>{t(`accessRequest_${outcome}`)}</p> : null}
+          {outcome && outcome !== "busy" ? <p className={styles.outcome} data-route-access-request-outcome={accessRequestKind(outcome)}>
+            {accessRequestWords(outcome, (kind) => t(`accessRequest_${kind}`))}</p> : null}
         </>}
       </div>}
       <SignedInAs account={account} onAddAccount={onAddAccount} />

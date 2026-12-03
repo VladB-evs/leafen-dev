@@ -6,6 +6,8 @@
   "addPageCover": "Tambah kulit",
   "addPageComment": "Tambah komen",
   "addVerification": "Tambah pengesahan",
+  "changeCover": "Tukar sampul",
+  "showPath": "Papar laluan",
   "changeIcon": "Tukar ikon halaman",
   "openAll": "Buka semua",
   "pageOptions": "Pilihan halaman",
@@ -15,6 +17,7 @@
   "untitled": "Halaman baharu",
   "verify": {
     "title": "Sahkan halaman",
+    "again": "Sahkan semula",
     "indefinitely": "Tanpa had",
     "forDays_other": "Selama {{count}} hari",
     "pickDate": "Pilih tarikh",

@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { CommentIcon } from "@/icons/leafen";
-import { CellCommentsContext } from "./cellCommentsContext";
+import { CellCommentsContext, useRowCommentCount } from "./cellCommentsContext";
 import styles from "./RowCommentCount.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
@@ -16,7 +16,7 @@ export function RowCommentCount({ rowId, line = false, inset = 10, insideButton 
   lineClassName }: { rowId: string; line?: boolean; inset?: number; insideButton?: boolean; lineClassName?: string }) {
   const { t } = useTranslation("commentsPanel");
   const comments = useContext(CellCommentsContext);
-  const count = comments?.rowComments(rowId) ?? 0;
+  const count = useRowCommentCount(rowId);
   if (!comments || count === 0) return null;
   const open = (event: { preventDefault(): void; stopPropagation(): void; currentTarget: Element }) => {
     event.preventDefault();

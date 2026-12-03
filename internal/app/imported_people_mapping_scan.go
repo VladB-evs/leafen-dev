@@ -94,7 +94,7 @@ func scanImportedPeople(app core.App, principalID, workspaceID, rawCursor string
 			batches++
 			switch cursor.Phase {
 			case importedPeopleScanPhaseValues:
-				done, err := scanImportedPeopleValues(txApp, &cursor, &result, access)
+				done, err := scanImportedPeopleValues(txApp, authorization.OwnerID, &cursor, &result, access)
 				if err != nil {
 					return err
 				}
@@ -111,7 +111,7 @@ func scanImportedPeople(app core.App, principalID, workspaceID, rawCursor string
 					WorkspaceID: workspaceID, Revision: revision,
 					Phase: importedPeopleScanPhaseMentions, PeopleOnly: peopleOnly}
 			case importedPeopleScanPhaseMentions:
-				done, err := scanImportedPeopleMentions(txApp, &cursor, &result, access)
+				done, err := scanImportedPeopleMentions(txApp, authorization.OwnerID, &cursor, &result, access)
 				if err != nil {
 					return err
 				}
@@ -132,6 +132,9 @@ func scanImportedPeople(app core.App, principalID, workspaceID, rawCursor string
 			}
 		}
 		if len(result.People) > 0 {
+			if err := nameImportedPeople(txApp, workspaceID, result.People); err != nil {
+				return err
+			}
 			if err := suggestImportedPeopleMembers(txApp, authorization, result.People); err != nil {
 				return err
 			}
@@ -157,7 +160,7 @@ func (access importedPeoplePageAccess) editable(app core.App, principalID, pageI
 	if editable, known := access[pageID]; known {
 		return editable, nil
 	}
-	_, err := authorizePageBody(app, principalID, pageID, importedPeopleMappingPermission)
+	_, err := authorizeImportedPeopleMappingPage(app, principalID, pageID)
 	if err != nil && !isPermissionDenied(err) {
 		return false, err
 	}
@@ -165,17 +168,19 @@ func (access importedPeoplePageAccess) editable(app core.App, principalID, pageI
 	return err == nil, nil
 }
 
-func scanImportedPeopleValues(app core.App, cursor *importedPeopleScanCursor, result *notionImportedPeopleScanResult, access importedPeoplePageAccess) (bool, error) {
+// scanImportedPeopleValues reads the people the person values and formatted
+// text cells of the mapping's pages (importedPeopleMappingPagesSQL) name.
+func scanImportedPeopleValues(app core.App, ownerID string, cursor *importedPeopleScanCursor, result *notionImportedPeopleScanResult, access importedPeoplePageAccess) (bool, error) {
 	rows := []importedPeopleValueRow{}
 	err := app.DB().NewQuery(`
-		SELECT [[page_id]], [[row_id]], [[property_id]], [[type]], [[value]], [[spans]]
-		FROM {{leafen_database_row_values}}
-		WHERE [[workspace_id]]={:workspaceId}
-			AND ([[type]]='person' AND ` + importedPeopleMarkedSQL("[[value]]") + ` OR ` + importedPeopleMarkedSQL("[[spans]]") + `)
-			AND (([[page_id]]>{:pageId}) OR ([[page_id]]={:pageId} AND [[row_id]]>{:rowId})
-				OR ([[page_id]]={:pageId} AND [[row_id]]={:rowId} AND [[property_id]]>={:propertyId}))
-		ORDER BY [[page_id]], [[row_id]], [[property_id]] LIMIT {:limit}
-	`).Bind(dbx.Params{"workspaceId": cursor.WorkspaceID, "pageId": cursor.PageID, "rowId": cursor.RowID, "propertyId": cursor.PropertyID, "limit": notionImportedPeopleItems + 1}).All(&rows)
+		SELECT [[cell]].[[page_id]], [[cell]].[[row_id]], [[cell]].[[property_id]], [[cell]].[[type]], [[cell]].[[value]], [[cell]].[[spans]]
+		FROM {{leafen_database_row_values}} [[cell]] JOIN {{leafen_pages}} [[page]] ON [[page]].[[id]]=[[cell]].[[page_id]]
+		WHERE [[cell]].[[workspace_id]]={:workspaceId} AND ` + importedPeopleMappingPagesSQL("[[page]]") + `
+			AND ([[cell]].[[type]]='person' AND ` + importedPeopleMarkedSQL("[[cell]].[[value]]") + ` OR ` + importedPeopleMarkedSQL("[[cell]].[[spans]]") + `)
+			AND (([[cell]].[[page_id]]>{:pageId}) OR ([[cell]].[[page_id]]={:pageId} AND [[cell]].[[row_id]]>{:rowId})
+				OR ([[cell]].[[page_id]]={:pageId} AND [[cell]].[[row_id]]={:rowId} AND [[cell]].[[property_id]]>={:propertyId}))
+		ORDER BY [[cell]].[[page_id]], [[cell]].[[row_id]], [[cell]].[[property_id]] LIMIT {:limit}
+	`).Bind(dbx.Params{"workspaceId": cursor.WorkspaceID, "owner": ownerID, "pageId": cursor.PageID, "rowId": cursor.RowID, "propertyId": cursor.PropertyID, "limit": notionImportedPeopleItems + 1}).All(&rows)
 	if err != nil {
 		return false, err
 	}
@@ -222,11 +227,12 @@ func scanImportedPeopleValues(app core.App, cursor *importedPeopleScanCursor, re
 	return len(rows) <= notionImportedPeopleItems, nil
 }
 
-// scanImportedPeopleMentions reads the people the workspace's block text
-// mentions: the cursor's page on from its block, then the next pages that
-// can name an imported person (importedPeoplePageMarkedSQL), each page's
-// document read once; the others' documents are not read.
-func scanImportedPeopleMentions(app core.App, cursor *importedPeopleScanCursor, result *notionImportedPeopleScanResult, access importedPeoplePageAccess) (bool, error) {
+// scanImportedPeopleMentions reads the people the block text of the
+// mapping's pages (importedPeopleMappingPagesSQL) mentions: the cursor's page
+// on from its block, then the next pages that can name an imported person
+// (importedPeoplePageMarkedSQL), each page's document read once; the others'
+// documents are not read.
+func scanImportedPeopleMentions(app core.App, ownerID string, cursor *importedPeopleScanCursor, result *notionImportedPeopleScanResult, access importedPeoplePageAccess) (bool, error) {
 	if cursor.PageID != "" {
 		if done, err := scanImportedPeoplePageMentions(app, cursor, result, access, cursor.PageID); err != nil || !done {
 			return false, err
@@ -235,10 +241,10 @@ func scanImportedPeopleMentions(app core.App, cursor *importedPeopleScanCursor, 
 	pages := []string{}
 	if err := app.DB().NewQuery(`
 		SELECT [[page]].[[id]] FROM {{leafen_pages}} [[page]]
-		WHERE [[page]].[[workspace]]={:workspaceId} AND [[page]].[[id]]>{:pageId}
+		WHERE ` + importedPeopleMappingPagesSQL("[[page]]") + ` AND [[page]].[[id]]>{:pageId}
 			AND ` + importedPeoplePageMarkedSQL("[[page]].[[id]]") + `
 		ORDER BY [[page]].[[id]] LIMIT {:limit}
-	`).Bind(dbx.Params{"workspaceId": cursor.WorkspaceID, "pageId": cursor.PageID, "limit": importedPeopleMentionPages}).Column(&pages); err != nil {
+	`).Bind(dbx.Params{"workspaceId": cursor.WorkspaceID, "owner": ownerID, "pageId": cursor.PageID, "limit": importedPeopleMentionPages}).Column(&pages); err != nil {
 		return false, err
 	}
 	for _, pageID := range pages {
@@ -342,32 +348,12 @@ func orderedImportedPeopleSources(found map[string]importedPeopleSource) []impor
 	return result
 }
 
-func appendImportedPeopleSources(result *notionImportedPeopleScanResult, sources []importedPeopleSource, offset int, property bool) int {
-	room := notionImportedPeopleItems - len(result.People)
-	if offset >= len(sources) || room == 0 {
-		return 0
-	}
-	end := offset + room
-	if end > len(sources) {
-		end = len(sources)
-	}
-	for _, source := range sources[offset:end] {
-		person := notionImportedPerson{SourceID: source.SourceID, DisplayName: source.DisplayName, Email: source.Email}
-		if property {
-			person.PropertyValueCount = source.Count
-		} else {
-			person.MentionCount = source.Count
-		}
-		result.People = append(result.People, person)
-	}
-	return end - offset
-}
-
 func scanImportedPeopleMembers(app core.App, authorization workspaceAuthorization, cursor *importedPeopleScanCursor, result *notionImportedPeopleScanResult) error {
 	rows := []importedPeopleMemberRow{}
 	err := app.DB().NewQuery(`
 		SELECT [[user]].[[id]] AS [[user_id]], [[user]].[[name]], [[user]].[[email]],
-			CASE WHEN [[user]].[[id]]=[[workspace]].[[workspace_owner]] THEN 'owner' ELSE 'member' END AS [[role]]
+			CASE WHEN [[user]].[[id]]=[[workspace]].[[workspace_owner]]
+				OR ` + workspaceOwnerMemberSQL("[[workspace]].[[id]]", "[[user]].[[id]]") + ` THEN 'owner' ELSE 'member' END AS [[role]]
 		FROM {{users}} [[user]] JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]]={:workspaceId}
 		JOIN {{leafen_organization_memberships}} [[organization_member]]
 			ON [[organization_member]].[[organization]]=[[workspace]].[[organization]]

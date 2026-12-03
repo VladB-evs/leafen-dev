@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "En gäst utan full åtkomst kan inte kopiera den här sidans innehåll.",
     "export": "En gäst utan full åtkomst kan inte exportera den här sidan.",
+    "copyContentsOff": "Export är inaktiverat av din organisation eller av den här sidans teamutrymme, så innehållet kan inte heller kopieras.",
+    "exportsOff": "Export är inaktiverat av din organisation eller av den här sidans teamutrymme.",
     "move": "Att flytta den här sidan kräver full åtkomst till den.",
+    "moveAbove": "För att flytta den här sidan krävs redigeringsåtkomst till sidan ovanför.",
     "trash": "Att flytta den här sidan till papperskorgen kräver redigeringsåtkomst till sidan ovanför."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Sidinnehållet har kopierats",
     "couldntCopyContents": "Det gick inte att kopiera sidinnehållet",
     "nothingToCopy": "Det finns inget på den här sidan att kopiera",
-    "alreadyDuplicatingPage": "Den här sidan dupliceras redan. Kopian visas i sidofältet när den är klar."
+    "alreadyDuplicatingPage": "Den här sidan dupliceras redan. Kopian visas i sidofältet när den är klar.",
+    "couldntConvertToTeamspace": "Det gick inte att göra sidan till ett teamutrymme"
   },
   "notify": {
     "label": "Meddela mig",
@@ -214,5 +218,12 @@
     "customize": "Anpassa sida",
     "updates": "Uppdateringar av sidan",
     "pageLocked": "Sidan har låsts"
+  },
+  "convert": {
+    "teamspace": "Teamutrymme",
+    "teamspaceNote": "Ett utrymme med egna medlemmar och egen åtkomst",
+    "wiki": "Wiki",
+    "question": "Vill du göra den här sidan till ett teamutrymme?",
+    "detail": "Sidan, dess undersidor och medlemmarna som den delas med flyttas till ett nytt teamutrymme."
   }
 }

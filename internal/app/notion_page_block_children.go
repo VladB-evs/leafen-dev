@@ -411,7 +411,7 @@ func notionChildPageBlockObject(
 	}
 	trashed := page.GetBool("in_trash")
 	// A full-page database or a wiki is a child database, named by its
-	// database's ID and title (notionPageDatabaseBlock).
+	// database's ID and title, at its database's times (notionPageDatabaseBlock).
 	if database, found, err := notionPageDatabaseBlock(app, page, hasChildren); err != nil {
 		return nil, err
 	} else if found {
@@ -421,6 +421,7 @@ func notionChildPageBlockObject(
 		if err != nil {
 			return nil, err
 		}
+		createdTime, lastEditedTime = database.blockTimes(createdTime, lastEditedTime)
 		return map[string]any{
 			"object": "block", "id": databaseID, "parent": parent,
 			"created_time":     createdTime,

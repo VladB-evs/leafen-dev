@@ -31,7 +31,7 @@ func workspaceSearchHighlightWindow(runes []rune, first [2]int) (int, int) {
 	limit := start + workspaceSearchHighlightRunes
 	end := len(runes)
 	if first[1] > limit {
-		start, end = workspaceSearchHighlightNextWord(runes, first[0]-workspaceSearchHighlightLead), first[1]
+		start, end = min(workspaceSearchHighlightNextWord(runes, first[0]-workspaceSearchHighlightLead), first[0]), first[1]
 	} else if limit < len(runes) {
 		end = workspaceSearchHighlightWordEnd(runes, limit)
 	}
@@ -70,18 +70,28 @@ func workspaceSearchHighlightWordStart(runes []rune, at int) int {
 }
 
 // workspaceSearchHighlightNextWord is where the first word starting at a
-// character or after it starts.
+// character or after it starts; a word it falls in that is longer than a
+// highlight's edge keeps whole is cut there instead, as in a script written
+// without spaces or a long address — moving to its end would pass the
+// keyword the highlight is to show.
 func workspaceSearchHighlightNextWord(runes []rune, at int) int {
 	if at <= 0 {
 		return 0
 	}
-	for at < len(runes) && !unicode.IsSpace(runes[at-1]) {
-		at++
+	if at >= len(runes) {
+		return len(runes)
 	}
-	for at < len(runes) && unicode.IsSpace(runes[at]) {
-		at++
+	from := at
+	for from < len(runes) && !unicode.IsSpace(runes[from-1]) && from-at < workspaceSearchHighlightWordRunes {
+		from++
 	}
-	return at
+	if from < len(runes) && !unicode.IsSpace(runes[from-1]) {
+		return at
+	}
+	for from < len(runes) && unicode.IsSpace(runes[from]) {
+		from++
+	}
+	return from
 }
 
 // workspaceSearchHighlightWordEnd is where a highlight running to a

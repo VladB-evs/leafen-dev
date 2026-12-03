@@ -8,6 +8,7 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { Trash, X } from "@/icons/leafen";
 import { QuestionCircleIcon } from "@/icons/leafen/automationIcons";
 import styles from "./ConfirmActionDialog.module.css";
+import spaciousStyles from "./ConfirmActionSpacious.module.css";
 import { enterBeingPressed, focusedOpener } from "@/lib/lastPress";
 
 export type ConfirmActionRequest = {
@@ -107,6 +108,10 @@ export type ConfirmActionRequest = {
   /** The question 18/27, as Notion's asks before a form view is deleted
    *  (seen 2026-11-12); its other questions, a view's delete too, 16/24. */
   headline?: boolean;
+  /** Notion's question before a page becomes a teamspace (seen 2026-12-03):
+   *  350px, 24 in, the 32px mark, the question 18/27 and its line 14/21 grey,
+   *  roomier between them (ConfirmActionSpacious.module.css). */
+  spacious?: boolean;
   /** Tab and ⇧Tab leave the focus on the action, ringed, never on "취소", as
    *  Notion's question before a comment goes (seen 2026-11-26 in two tabs,
    *  three Tabs after it opened, a letter after: "삭제" kept the focus each
@@ -241,7 +246,7 @@ export function ConfirmCard(props: ConfirmActionRequest & ConfirmCardOptions & {
 
 function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, danger, icon: ownIcon, discard, notes, wide, roomy,
   primary, compact, titleSm, accent, box, move, hint, large, choicesLabel, closeFirst, rememberKey, dangerChoices, emphasis,
-  headline, staysOnEscape, tabKeepsAction, choices, actions, onAnswer, markers, busy,
+  headline, staysOnEscape, tabKeepsAction, spacious, choices, actions, onAnswer, markers, busy,
   required }: ConfirmActionRequest & ConfirmCardOptions & {
   choices?: readonly ConfirmChoice[];
   /** Actions in place of the one confirm, each answering its value. */
@@ -264,6 +269,8 @@ function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, dange
   // deleted for good, a comment, discarding a share's changes) — or the
   // "×" where the request asks it to (closeFirst).
   const closes = move || large || dangerChoices;
+  // A part's own class where a card is drawn apart (ConfirmActionSpacious.module.css).
+  const part = (base: string, own: string) => spacious ? `${base} ${own}` : base;
   // An Enter that asks — a field's Enter whose answer is a notice (a cover's
   // link that is no image's) — doesn't answer it too: its press would go on
   // to the action the card has just focused, and the card would close before
@@ -282,7 +289,7 @@ function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, dange
     <div className={styles.overlay} style={{ zIndex }}>
       <button type="button" className={styles.backdrop} tabIndex={-1} aria-label={cancel ?? confirmLabel}
         onClick={() => { if (!required) onAnswer(null); }} />
-      <div ref={dialogRef} className={styles.dialog} role="alertdialog" aria-modal="true" aria-labelledby={messageId}
+      <div ref={dialogRef} className={spacious ? `${styles.dialog} ${spaciousStyles.spacious}` : styles.dialog} role="alertdialog" aria-modal="true" aria-labelledby={messageId}
         aria-describedby={detail ? detailId : undefined}
         onKeyDown={tabKeepsAction ? (event) => {
           if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -295,11 +302,12 @@ function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, dange
         data-compact={compact ? "true" : undefined} data-title-sm={titleSm ? "true" : undefined}
         data-accent={accent ? "true" : undefined} data-move={move ? "true" : undefined} data-large={large ? "true" : undefined}
         data-danger-choices={dangerChoices ? "true" : undefined} data-headline={headline ? "true" : undefined}
-        data-discard={discard ? "true" : undefined} {...markers?.dialog}>
+        data-discard={discard ? "true" : undefined} data-spacious={spacious ? "true" : undefined} {...markers?.dialog}>
         {closes ? <button ref={closeRef} type="button" className={styles.close} aria-label={i18next.t("common:actions.close")} onClick={() => onAnswer(null)}>
           <X size="small" aria-hidden="true" /></button> : null}
-        {icon ? <span className={styles.icon} aria-hidden="true">{icon}</span> : null}
-        <p className={styles.message}><span id={messageId}>{emphasized(message, emphasis)}</span>{detail ? <span id={detailId} className={styles.detail}>{detail}
+        {icon ? <span className={part(styles.icon, spaciousStyles.icon)} aria-hidden="true">{icon}</span> : null}
+        <p className={part(styles.message, spaciousStyles.message)}><span id={messageId}>{emphasized(message, emphasis)}</span>
+          {detail ? <span id={detailId} className={part(styles.detail, spaciousStyles.detail)}>{detail}
           {hint ? <> <button type="button" className={styles.hint} aria-label={hint} title={hint}><QuestionCircleIcon size="small" aria-hidden="true" /></button></> : null}
         </span> : null}</p>
         {box ? <div className={styles.box}>{box}</div> : null}
@@ -318,9 +326,9 @@ function ConfirmActionDialog({ message, detail, confirmLabel, cancelLabel, dange
         {actions ? actions.map((action, index) => (
           <button key={action.value} ref={index === 0 ? actionRef : undefined} type="button" className={styles.action} data-lead={index === 0 ? "true" : undefined} data-danger={action.danger ? "true" : undefined}
             disabled={busy} data-confirm-action-choice={action.value} onClick={() => onAnswer(action.value)}>{action.label}</button>
-        )) : <button ref={actionRef} type="button" className={styles.action} data-lead="true" data-danger={typeof red === "string" ? red : red ? "true" : undefined}
+        )) : <button ref={actionRef} type="button" className={part(styles.action, spaciousStyles.answer)} data-lead="true" data-danger={typeof red === "string" ? red : red ? "true" : undefined}
           disabled={busy} {...markers?.confirm} onClick={() => { if (keep && rememberKey) remember(rememberKey); onAnswer(chosen); }}>{confirmLabel}</button>}
-        {cancel === null ? null : <button type="button" className={styles.action}
+        {cancel === null ? null : <button type="button" className={part(styles.action, spaciousStyles.answer)}
           disabled={busy} {...markers?.cancel} onClick={() => onAnswer(null)}>{cancel}</button>}
         {rememberKey ? <label className={styles.remember}>
           <input type="checkbox" checked={keep} onChange={(event) => setKeep(event.target.checked)} />{i18next.t("common:dontAskAgain")}

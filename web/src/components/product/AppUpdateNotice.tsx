@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "@/icons/leafen";
-import { desktopUpdater } from "@/lib/desktopUpdater";
+import { desktopUpdater, type DesktopUpdaterState } from "@/lib/desktopUpdater";
+import { packagedWindows } from "@/lib/desktopMenuCommands";
 import { isPackagedClient } from "@/lib/packagedClient";
 import styles from "../admin/BackupFailureNotice.module.css";
 
 /** A newer version: fetched and ready on a Mac, out for the person to install on the Windows zip. */
 type Version = { version: string; security: boolean };
 type RolledBack = { version: string };
+
+/** A security release the app's own server found (its daily check), which the app's band speaks for. */
+export type OwnServerSecurityRelease = { version: string };
 
 async function callUpdater<T>(method: string, ...args: unknown[]): Promise<T> {
   const { Call } = await import("@wailsio/runtime");
@@ -21,16 +25,27 @@ async function callUpdater<T>(method: string, ...args: unknown[]): Promise<T> {
  * didn't come up and was rolled back says so once. The Windows zip installs
  * nothing by itself (2026-11-17): a newer version out says so with its
  * download page — the Microsoft Store or the new zip — until the person
- * closes it for this run. Nothing shows in a browser, on a phone or in a
- * store's app.
+ * closes it for this run. Nothing shows in a browser or on a phone.
+ *
+ * On the app's own server a security release that server found is this
+ * band's to say, in place of the server's band (useProductTopNotice), with a
+ * button that does what this install can: the Mac app downloads it now and
+ * then offers the restart, the zip opens its download page, a store's app
+ * opens its page in the store, which updates it once it has the version —
+ * so the band never asks for an update the store can't give yet — and an app
+ * whose updating is off opens the update settings, where its switch is.
+ * `urgent` says the band is about a security release, which comes before
+ * the bands that only advise.
  */
-export function useAppUpdateNotice() {
+export function useAppUpdateNotice(ownServerSecurity: OwnServerSecurityRelease | null, openUpdates: () => void): { notice: ReactNode; urgent: boolean } {
   const { t } = useTranslation("app");
+  const [updater, setUpdater] = useState<DesktopUpdaterState | null>(null);
   const [staged, setStaged] = useState<Version | null>(null);
   const [available, setAvailable] = useState<Version | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [rolledBack, setRolledBack] = useState<RolledBack | null>(null);
   const [restarting, setRestarting] = useState(false);
+  const [fetching, setFetching] = useState(false);
 
   // Only the desktop app updates: a browser loads its server's version, a
   // phone app comes from its store.
@@ -49,6 +64,9 @@ export function useAppUpdateNotice() {
     };
     void desktopUpdater.state().then((state) => {
       if (!live) return;
+      setUpdater(state);
+      // A store's app has nothing of its own to fetch, keep or say.
+      if (state.store) return;
       if (state.manual) {
         if (!state.enabled) return;
         void callUpdater<Version | null>("Available").then((value) => { if (live && value?.version) setAvailable(value); }, () => undefined);
@@ -62,9 +80,16 @@ export function useAppUpdateNotice() {
     return () => { live = false; stops.forEach((stop) => stop()); };
   }, []);
 
+  const dismiss = (version: string) => (
+    <button type="button" className={styles.dismiss} onClick={() => setDismissed(version)}
+      aria-label={t("appUpdate.dismiss")} title={t("appUpdate.dismiss")}>
+      <X size="regular" aria-hidden="true" />
+    </button>
+  );
+
   if (rolledBack) {
     const text = t("appUpdate.rolledBack", { version: rolledBack.version });
-    return (
+    return { urgent: false, notice: (
       <div className={styles.suggestion} role="status" data-app-update-rolled-back>
         <span className={styles.text} title={text}>{text}</span>
         <button type="button" className={styles.dismiss} onClick={() => setRolledBack(null)}
@@ -72,11 +97,11 @@ export function useAppUpdateNotice() {
           <X size="regular" aria-hidden="true" />
         </button>
       </div>
-    );
+    ) };
   }
   if (available && available.version !== dismissed) {
     const text = t(available.security ? "appUpdate.securityAvailable" : "appUpdate.available", { version: available.version });
-    return (
+    return { urgent: available.security, notice: (
       <div className={available.security ? styles.notice : styles.suggestion} role="status"
         data-app-update={available.security ? "security-available" : "available"}>
         <span className={styles.text} title={text}>{text}</span>
@@ -84,22 +109,71 @@ export function useAppUpdateNotice() {
           onClick={() => { void callUpdater("OpenDownload").catch(() => undefined); }}>
           {t("appUpdate.openDownload")}
         </button>
-        <button type="button" className={styles.dismiss} onClick={() => setDismissed(available.version)}
-          aria-label={t("appUpdate.dismiss")} title={t("appUpdate.dismiss")}>
-          <X size="regular" aria-hidden="true" />
+        {dismiss(available.version)}
+      </div>
+    ) };
+  }
+  if (staged) {
+    const text = t(staged.security ? "appUpdate.securityReady" : "appUpdate.ready", { version: staged.version });
+    return { urgent: staged.security, notice: (
+      <div className={staged.security ? styles.notice : styles.suggestion} role="status" data-app-update={staged.security ? "security" : "ready"}>
+        <span className={styles.text} title={text}>{text}</span>
+        <button type="button" className={staged.security ? styles.action : styles.suggestionAction} disabled={restarting}
+          onClick={() => { setRestarting(true); void callUpdater("RestartNow").catch(() => setRestarting(false)); }}>
+          {t("appUpdate.restart")}
         </button>
       </div>
-    );
+    ) };
   }
-  if (!staged) return null;
-  const text = t(staged.security ? "appUpdate.securityReady" : "appUpdate.ready", { version: staged.version });
-  return (
-    <div className={staged.security ? styles.notice : styles.suggestion} role="status" data-app-update={staged.security ? "security" : "ready"}>
+  if (!ownServerSecurity || !updater) return { notice: null, urgent: false };
+  const version = ownServerSecurity.version;
+  const updateNow = () => callUpdater("UpdateNow").catch(() => undefined);
+  if (updater.store) {
+    // The store updates its app when it has the version; until then the
+    // band says that rather than asking for an update, and closes for this run.
+    if (version === dismissed) return { notice: null, urgent: false };
+    const store = packagedWindows() ? "Microsoft Store" : "App Store";
+    const text = t("appUpdate.storeSecurity", { version, store });
+    return { urgent: true, notice: (
+      <div className={styles.notice} role="status" data-app-update="store-security">
+        <span className={styles.text} title={text}>{text}</span>
+        <button type="button" className={styles.action} onClick={() => { void updateNow(); }}>{t("appUpdate.openStore", { store })}</button>
+        {dismiss(version)}
+      </div>
+    ) };
+  }
+  if (updater.manual) {
+    // The zip, before its own look has found the version: the button looks
+    // now and opens the download page.
+    if (version === dismissed) return { notice: null, urgent: false };
+    const text = t("appUpdate.securityAvailable", { version });
+    return { urgent: true, notice: (
+      <div className={styles.notice} role="status" data-app-update="security-available">
+        <span className={styles.text} title={text}>{text}</span>
+        <button type="button" className={styles.action} onClick={() => { void updateNow(); }}>{t("appUpdate.openDownload")}</button>
+        {dismiss(version)}
+      </div>
+    ) };
+  }
+  if (!updater.enabled) {
+    const text = t("appUpdate.securityOff", { version });
+    return { urgent: true, notice: (
+      <div className={styles.notice} role="status" data-app-update="security-off">
+        <span className={styles.text} title={text}>{text}</span>
+        <button type="button" className={styles.action} onClick={openUpdates}>{t("appUpdate.openSettings")}</button>
+      </div>
+    ) };
+  }
+  // The Mac app before its own look has fetched the version: the button
+  // fetches it now, and the band then offers the restart (leafen:update-staged).
+  const text = t("appUpdate.securityOut", { version });
+  return { urgent: true, notice: (
+    <div className={styles.notice} role="status" data-app-update="security-out">
       <span className={styles.text} title={text}>{text}</span>
-      <button type="button" className={staged.security ? styles.action : styles.suggestionAction} disabled={restarting}
-        onClick={() => { setRestarting(true); void callUpdater("RestartNow").catch(() => setRestarting(false)); }}>
-        {t("appUpdate.restart")}
+      <button type="button" className={styles.action} disabled={fetching}
+        onClick={() => { setFetching(true); void updateNow().finally(() => setFetching(false)); }}>
+        {t(fetching ? "appUpdate.fetching" : "appUpdate.fetch")}
       </button>
     </div>
-  );
+  ) };
 }

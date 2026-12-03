@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -22,6 +23,12 @@ type storedCanonicalActorProfile struct {
 // An app's own account is marked App: every screen naming who did something
 // names it as a connection is — its name alone, never "〈name〉님", on a
 // connection's face — as the page's history marks it "(앱)".
+// A person a workspace keeps by name, with no account here — a Notion
+// migration's person or integration matched to no member, a workspace move's
+// person not paired — is named by the name kept for them, as their mentions
+// and person values are (keptActorProfiles): in a page's history, on a
+// reaction they made (2026-12-02: a moved reaction by someone not paired
+// named no one).
 func readCanonicalActorProfiles(app core.App, actorIDs []string) ([]commentActorProfile, error) {
 	unique := make(map[string]struct{}, len(actorIDs))
 	for _, actorID := range actorIDs {
@@ -64,11 +71,61 @@ func readCanonicalActorProfiles(app core.App, actorIDs []string) ([]commentActor
 	if err != nil {
 		return nil, err
 	}
+	known := make(map[string]bool, len(rows))
 	for _, row := range rows {
+		known[row.UserID] = true
 		profiles = append(profiles, commentActorProfile{
 			UserID: row.UserID, DisplayName: row.DisplayName,
 			Avatar: row.Avatar, Revision: row.Revision, App: apps[row.UserID],
 		})
+	}
+	kept, err := keptActorProfiles(app, ordered, known)
+	if err != nil {
+		return nil, err
+	}
+	return append(profiles, kept...), nil
+}
+
+// keptActorProfiles names the people among actorIDs that no account is but a
+// workspace keeps by name, an integration as an app is named. An ID names
+// one person wherever it is kept: a Notion person's ID is theirs, a stand-in's
+// the moved person's on their old server.
+func keptActorProfiles(app core.App, actorIDs []string, known map[string]bool) ([]commentActorProfile, error) {
+	wanted := []string{}
+	for _, actorID := range actorIDs {
+		if !known[actorID] && validImportedPeopleSourceID(actorID) {
+			wanted = append(wanted, actorID)
+		}
+	}
+	profiles := []commentActorProfile{}
+	if len(wanted) == 0 {
+		return profiles, nil
+	}
+	encoded, err := json.Marshal(wanted)
+	if err != nil {
+		return nil, err
+	}
+	moved := ""
+	if tableKnown(app, "leafen_workspace_moved_people") {
+		moved = ` UNION ALL SELECT [[person_id]], [[name]], '' FROM {{leafen_workspace_moved_people}}
+			WHERE [[name]] != '' AND [[person_id]] IN (SELECT [[value]] FROM json_each({:ids}))`
+	}
+	rows := []struct {
+		ID   string `db:"id"`
+		Name string `db:"name"`
+		Kind string `db:"kind"`
+	}{}
+	if err := app.DB().NewQuery(`
+		SELECT [[kept]].[[id]], MIN([[kept]].[[name]]) AS [[name]], MIN([[kept]].[[kind]]) AS [[kind]] FROM (
+			SELECT [[source_id]] AS [[id]], [[display_name]] AS [[name]], [[kind]] FROM {{leafen_notion_imported_people}}
+			WHERE [[display_name]] != '' AND [[source_id]] IN (SELECT [[value]] FROM json_each({:ids}))` + moved + `
+		) [[kept]] GROUP BY [[kept]].[[id]] ORDER BY [[kept]].[[id]]
+	`).Bind(dbx.Params{"ids": string(encoded)}).All(&rows); err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		known[row.ID] = true
+		profiles = append(profiles, commentActorProfile{UserID: row.ID, DisplayName: row.Name, App: row.Kind == notionMigrationPersonIntegration})
 	}
 	return profiles, nil
 }

@@ -160,6 +160,7 @@
     "dlp": "Organisationens dataregler blockerade en åtgärd. Ändra åtgärden och aktivera den sedan igen.",
     "delivery": "En avisering, ett e-postmeddelande eller en webhook kunde inte skickas efter flera försök. Kontrollera vart den skickas och aktivera den sedan igen.",
     "webhooks_off": "Webhooks från automatiseringar är inaktiverade i inställningarna för den här arbetsytan. Aktivera dem och aktivera sedan den här igen.",
+    "email_off": "Den här servern skickar ingen e-post ännu. En administratör ställer in serverns e-post i Inställningar → Server → E-postleverans, eller så tar du bort e-poststeget; slå sedan på det här igen.",
     "unknown": "Den stoppades efter ett fel. Öppna den för att kontrollera och aktivera den sedan igen."
   },
   "automationSaveFailed": "Det gick inte att spara automatiseringen",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Etikett för avbrytknapp i åtgärd {{number}}",
   "connectionForAction": "Anslutning för åtgärd {{number}}",
   "emailForAction": "E-post för åtgärd {{number}}",
+  "emailToLabel": "Till",
+  "emailSubjectLabel": "Ämne",
+  "emailServerOff": "Den här servern skickar ingen e-post ännu. En administratör ställer in serverns e-post i Inställningar → Server → E-postleverans innan det här steget kan skicka.",
   "falseValue": "okontrollerad",
   "filterForAction": "Filter för åtgärd {{number}}",
   "latitudeForAction": "Latitud för åtgärd {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Ladda mer",
   "dateFilter": {
     "datePartFor": "Datum för {{name}} att filtrera efter",
+    "partsTitle": "Datumalternativ",
     "parts": {
       "start": "Startdatum",
       "end": "Slutdatum"

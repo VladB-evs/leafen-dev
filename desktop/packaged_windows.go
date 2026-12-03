@@ -41,8 +41,9 @@ const (
 )
 
 var (
-	procGetCurrentPackageFullName = kernel32.NewProc("GetCurrentPackageFullName")
-	iidStartupTaskStatics         = mustGUID("{EE5B60BD-A148-41A7-B26E-E8B88A1E62F8}")
+	procGetCurrentPackageFullName   = kernel32.NewProc("GetCurrentPackageFullName")
+	procGetCurrentPackageFamilyName = kernel32.NewProc("GetCurrentPackageFamilyName")
+	iidStartupTaskStatics           = mustGUID("{EE5B60BD-A148-41A7-B26E-E8B88A1E62F8}")
 )
 
 // packagedApp says whether the app runs from its package: only a packaged
@@ -52,6 +53,18 @@ var packagedApp = sync.OnceValue(func() bool {
 	result, _, _ := procGetCurrentPackageFullName.Call(uintptr(unsafe.Pointer(&length)), 0)
 	return result == errorInsufficientBuffer
 })
+
+// storePageURL is the app's page in the Microsoft Store, by its package
+// family, which says whether a newer version is there and takes it; without
+// the family, the store's downloads and updates.
+func storePageURL() string {
+	var length uint32 = 256
+	name := make([]uint16, length)
+	if result, _, _ := procGetCurrentPackageFamilyName.Call(uintptr(unsafe.Pointer(&length)), uintptr(unsafe.Pointer(&name[0]))); result != 0 || length == 0 {
+		return "ms-windows-store://downloadsandupdates"
+	}
+	return "ms-windows-store://pdp/?PFN=" + syscall.UTF16ToString(name[:length])
+}
 
 // startupTaskState is the login item's state for the window: "needs-approval"
 // when the person turned Leafen off in Windows' startup apps, which only they

@@ -5,9 +5,9 @@ import { chordLetter, detectKeyboardShortcutPlatform, matchesKeyboardShortcut, p
 import { copyEditorBlocks, pasteBlocksAfter, pastesServerBlocks, wholeLineCopied, writeEditorBlockClipboard, readSelectionPaste } from "./blockClipboard";
 import {
   allBlockSelection, arrowBlockSelection, blockStateChange, edgeBlockSelection, indentSelectedBlocks,
-  lastTopLevelBlock, outdentSelectedBlocks, selectedRootsInOrder, togglesCollapsedChange,
-  type BlockSelectionWalk,
+  lastTopLevelBlock, outdentSelectedBlocks, selectedRootsInOrder, togglesCollapsedChange, type BlockSelectionWalk,
 } from "./blockSelectionKeyboard";
+import { wordlessBlock } from "./blockOwnComment";
 import { holdChosenBlockKeys, requestEditorBlockCommand, type EditorBlockCommand } from "./editorCommands";
 import { spaceShowsFullScreen } from "./blockFileMenuModel";
 import { duplicateChosenBlocks } from "./editorBlockDuplicate";
@@ -198,8 +198,8 @@ export function useBlockSelectionKeys({ adapter, rootRef, nested, rootBlockId, s
                     : matchesKeyboardShortcut("unsyncAllSynced", event) && one && anchor.type === "synced_block" ? "unsyncAll" : null;
       if (blockCommand) {
         handled();
-        // Commenting on a block marks its text instead, as Notion's (seen 2026-11-04).
-        if (blockCommand === "comment") setSelection(new Set());
+        // Commenting on a block marks its text instead, as Notion's (seen 2026-11-04); one with no words stays chosen, uncommented.
+        if (blockCommand === "comment" && !wordlessBlock(adapter, anchor)) setSelection(new Set());
         requestEditorBlockCommand(anchor.id, blockCommand);
         return;
       }

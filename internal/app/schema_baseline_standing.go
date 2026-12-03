@@ -112,6 +112,12 @@ var schemaBaselineRetired = map[string]struct {
 	// 860: a page's trash marks its workspace's guests to be read again
 	// whatever page holds the share (people_guest_trash_checks.go).
 	peopleGuestPageTrashTrigger: {nativePeopleGuestTrashChecksVersion, nativePeopleGuestTrashChecksName},
+	// 903: an invitation's code, kept as its hash in token_hash
+	// (invitation_codes_at_rest_schema.go).
+	"leafen_workspace_name_invitations.token": {nativeInvitationCodesAtRestVersion, nativeInvitationCodesAtRestName},
+	"leafen_signup_invitations.token":         {nativeInvitationCodesAtRestVersion, nativeInvitationCodesAtRestName},
+	"leafen_workspace_invite_links.token":     {nativeInvitationCodesAtRestVersion, nativeInvitationCodesAtRestName},
+	"leafen_teamspace_invite_links.token":     {nativeInvitationCodesAtRestVersion, nativeInvitationCodesAtRestName},
 }
 
 var earlierWikiListingRetired = struct {

@@ -25,7 +25,8 @@ const scheduledBackupSuggestionAge = 7 * 24 * time.Hour
 // backups shows: they are off, the screen can turn them on, nobody dismissed
 // it, and the data is worth keeping.
 func scheduledBackupTurnOnSuggested(app core.App, stored storedScheduledBackup, now time.Time) bool {
-	if stored.Enabled || stored.SetByEnvironment || stored.SuggestionDismissedAt > 0 {
+	// A standby's backups are its primary's: its own schedule waits.
+	if stored.Enabled || stored.SetByEnvironment || stored.SuggestionDismissedAt > 0 || stored.StandbyEnabled {
 		return false
 	}
 	// Two pages are the welcome page and one of one's own, counted as the

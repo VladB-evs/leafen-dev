@@ -109,7 +109,10 @@ export type LibrarySource =
  * at the top, its teamspace, the reader's shared pages or their private
  * pages. A shared page's says nothing, as Notion's library leaves it empty
  * for whoever shares it and whoever it is shared with, guest or member (seen
- * 2026-11-12 and 11-13).
+ * 2026-11-12 and 11-13). So does a page under one the reader doesn't see
+ * that names no shared page — a database's row or a wiki's page a
+ * page-level rule gives them: their private pages are at the top, as a
+ * path piece's menu reads them (pagesBeside).
  */
 export function librarySource(page: Page, input: Pick<LibraryInput, "pages" | "sharedPageIds">): LibrarySource {
   // People's own database is under nothing, its "출처" empty, as Notion's (seen 2026-11-16).
@@ -118,7 +121,7 @@ export function librarySource(page: Page, input: Pick<LibraryInput, "pages" | "s
   const parent = page.parentId ? pageMapOf(input.pages).get(page.parentId) : undefined;
   if (parent) return { kind: "page", page: parent };
   if (page.teamspaceId) return { kind: "teamspace", teamspaceId: page.teamspaceId };
-  if (input.sharedPageIds.includes(page.id)) return { kind: "shared" };
+  if (page.parentId || input.sharedPageIds.includes(page.id)) return { kind: "shared" };
   return { kind: "private" };
 }
 

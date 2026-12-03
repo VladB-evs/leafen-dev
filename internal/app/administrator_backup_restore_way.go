@@ -44,11 +44,16 @@ func administratorBackupRestoreWay(app core.App) (string, string) {
 // typedServerProgram is this program as a terminal takes it, as the desktop
 // app types its own (desktop/program_typed.go): its full path, quoted where
 // it holds a space or a quote; on Windows after PowerShell's "&", without
-// its extension, so that the app's console program beside it runs.
+// its extension, so that the app's console program beside it runs. A
+// program in the Microsoft Store's package is typed by its alias, its name
+// alone: Windows runs no program inside a package by its path.
 func typedServerProgram() string {
 	program, err := os.Executable()
 	if err != nil {
 		return "leafen"
+	}
+	if runsFromPackage() {
+		return strings.TrimSuffix(filepath.Base(program), filepath.Ext(program))
 	}
 	if runtime.GOOS == "windows" {
 		return "& " + psQuoted(strings.TrimSuffix(program, filepath.Ext(program)))

@@ -21,7 +21,7 @@ import (
 type contentGraphExternalRevision struct {
 	PageID   string `json:"pageId" db:"page_id"`
 	Revision int64  `json:"revision" db:"revision"`
-	InTrash  bool   `json:"inTrash,omitempty" db:"-"`
+	InTrash  bool   `json:"inTrash,omitzero" db:"-"`
 }
 
 type contentGraphExternalRevisions struct {

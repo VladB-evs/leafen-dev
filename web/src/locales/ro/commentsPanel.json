@@ -78,7 +78,9 @@
   "edit": {
     "aria": "Editează comentariul",
     "cancel": "Anulează editarea comentariului",
-    "save": "Actualizează comentariul"
+    "save": "Actualizează comentariul",
+    "discardConfirm": "Renunțați la modificările aduse acestui comentariu?",
+    "discard": "Renunțați"
   },
   "delete": {
     "commentConfirm": "Ștergi acest comentariu?"
@@ -95,10 +97,7 @@
     "underline": "Subliniat: „{{text}}”",
     "strikethrough": "Tăiat: „{{text}}”",
     "code": "Cod: „{{text}}”",
-    "format": "Format: „{{text}}”",
-    "accepted": "Acceptat",
-    "rejected": "Respins",
-    "withdrawn": "Retras"
+    "format": "Format: „{{text}}”"
   },
   "errors": {
     "notAllowed": "Nu poți face această modificare în discuție.",
@@ -172,6 +171,7 @@
     "limit_other": "Un comentariu poate conține cel mult {{count}} de fișiere",
     "limitOk": "OK",
     "file": "Fișier",
+    "image": "Imagine",
     "delete": "Șterge",
     "viewOriginal": "Vezi originalul",
     "downloadItem": "Descarcă",
@@ -185,6 +185,7 @@
     "label": "Discuții lângă pagină",
     "open": "Deschide discuția {{author}}",
     "more": "Vezi mai mult",
+    "unfold": "Extindeți",
     "moreReplies_one": "Arată {{count}} răspuns",
     "moreReplies_few": "Arată {{count}} răspunsuri",
     "moreReplies_other": "Arată {{count}} de răspunsuri"
@@ -196,7 +197,9 @@
   "draft": {
     "unfinished": "Finalizezi schița comentariului?",
     "unfinishedDetail": "Un comentariu nou înlocuiește schița pe care o scriai, iar aceasta este ștearsă.",
-    "back": "Înapoi la schiță"
+    "back": "Înapoi la schiță",
+    "commentingEnded": "Nu mai puteți comenta pe această pagină",
+    "copyWords": "Copiați ce ați scris"
   },
   "property": {
     "title": "Comentarii la {{name}}"

@@ -277,16 +277,17 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPage(event *core.RequestEvent)
 		if preliminary.AuthorityRevision != input.ExpectedAuthorityRevision {
 			return writeDatabaseRowPageActionError(event, errDatabaseRowPageConflict, "move-preview")
 		}
-		// A move to another page it can't make is refused, with its reason,
-		// before the values it would lose are counted.
+		// A move it can't make is refused, with its reason, before the values
+		// it would lose are counted: to another page it can't add to, or
+		// without its full access, to another database of its page too.
 		if targetPageID != preliminary.ContainerPageID {
 			if _, err := authorizePageBody(event.App, user.Id, targetPageID, permissionWorkspaceWrite); err != nil {
 				err = destinationViewOnlyIfDenied(event.App, user.Id, targetPageID, "targetDataSourceId", "that database", err)
 				return writeDatabaseRowPageActionError(event, databaseRowPageMoveRefusal(err), "move-preview")
 			}
-			if err := authorizeDatabaseRowPlaceMove(event.App, user.Id, preliminary, nil); err != nil {
-				return writeDatabaseRowPageActionError(event, err, "move-preview")
-			}
+		}
+		if err := authorizeDatabaseRowPlaceMove(event.App, user.Id, preliminary, nil); err != nil {
+			return writeDatabaseRowPageActionError(event, err, "move-preview")
 		}
 		tree, err := databaseRowPageMoveTree(event.App, preliminary)
 		if err != nil {
@@ -379,7 +380,7 @@ func writeDatabaseRowPageActionError(event *core.RequestEvent, err error, stage 
 		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You can view this database row but not change it.")
 	case errors.Is(err, errDatabaseRowPageMoveDenied):
 		return apiError(event, http.StatusForbidden, errorCodeDatabaseRowPageMoveDenied,
-			"Moving it to another page needs full access to it and edit access to where it goes.")
+			"Moving it out of its database, or into another, needs full access to it and edit access to where it goes.")
 	case errors.Is(err, errDatabaseRowPageNotFound), errors.Is(err, errDatabaseMutationNotFound), isPermissionDenied(err):
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseRowPageNotFound, "Database row not found.")
 	case errors.Is(err, errLegalHoldPreventsPermanentDelete):

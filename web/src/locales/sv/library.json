@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Inte anslutit till några teamutrymmen",
   "noTeamspacesToJoin": "Inga teamutrymmen att gå med i",
   "moreTeamspaceSettings": "Gå med, visa medlemmar eller kopiera {{name}}",
+  "moreClosedTeamspaceSettings": "Begär att gå med, visa medlemmar eller kopiera {{name}}",
   "editView": "Redigera vy",
   "hideSidebarSection": "Dölj avsnitt i sidofältet",
   "showSidebarSection": "Visa avsnitt i sidofältet",

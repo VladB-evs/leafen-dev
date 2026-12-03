@@ -75,6 +75,9 @@ type notionMCPVersionChangesOutput struct {
 	// fit in one answer (mcpVersionChangesWindow).
 	OlderChangesEndTime string `json:"older_changes_end_time,omitempty"`
 	Message             string `json:"message,omitempty"`
+	// FileURLs are a download address for each file the changes name
+	// (mcp_version_file_urls.go).
+	FileURLs map[string]string `json:"file_urls,omitempty"`
 }
 
 func listMCPPageVersionChanges(ctx context.Context, app core.App, input notionMCPVersionChangesInput) (notionMCPVersionChangesOutput, error) {
@@ -254,7 +257,14 @@ func listMCPPageVersionChanges(ctx context.Context, app core.App, input notionMC
 			return output, err
 		}
 	}
-	return output, nil
+	var named strings.Builder
+	encoder := json.NewEncoder(&named)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(output.Changes); err != nil {
+		return output, failedBecause(errMCPToolFailed, err)
+	}
+	output.FileURLs, err = mcpVersionFileURLs(app, authority, named.String())
+	return output, err
 }
 
 // mcpVersionContributor is who made a version, as Notion names them: a
@@ -283,8 +293,12 @@ func mcpVersionContributor(version pageHistoryVersionWire) notionMCPVersionContr
 // moved up among its siblings not listed, a deleted one "removed").
 func mcpVersionChanges(
 	before, after pageHistorySnapshotResponse, created bool, edits map[string]*mcpVersionEdits, inRange []pageHistoryVersionWire,
-	text func(pageHistoryBlockWire) string,
+	text func(pageHistoryBlockWire, ...pageHistoryBlockWire) string,
 ) []notionMCPVersionChange {
+	// A callout is written with the line that stands as its words, and that
+	// line is the callout's (mcp_version_callout_words.go).
+	was, is := mcpVersionCalloutLinesOf(before.Blocks), mcpVersionCalloutLinesOf(after.Blocks)
+	mcpVersionCalloutEdits(edits, was, is)
 	stamper := mcpVersionStamper(edits, mcpVersionPageRange(edits, inRange))
 	stamp := func(change notionMCPVersionChange, key string) notionMCPVersionChange {
 		change = stamper(change, key)
@@ -304,8 +318,9 @@ func mcpVersionChanges(
 	}
 	// A sub-page's block, or a full-page database's, isn't listed: what
 	// it holds is its own page's, as Notion's (seen 2026-11-13).
-	own := func(block pageHistoryBlockWire) bool {
-		return block.Type != graphBlockTypeChildPage && block.Type != graphBlockTypeChildDatabase
+	own := func(block pageHistoryBlockWire, lines mcpVersionCalloutLines) bool {
+		_, words := lines.callout[block.ID]
+		return block.Type != graphBlockTypeChildPage && block.Type != graphBlockTypeChildDatabase && !words
 	}
 	earlier := map[string]pageHistoryBlockWire{}
 	for _, block := range before.Blocks {
@@ -314,22 +329,24 @@ func mcpVersionChanges(
 	later := map[string]bool{}
 	for _, block := range after.Blocks {
 		later[block.ID] = true
-		if !own(block) {
+		if !own(block, is) {
 			continue
 		}
-		was, had := earlier[block.ID]
+		prior, had := earlier[block.ID]
 		switch {
 		case !had:
-			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "added", After: text(block)}, block.ID))
-		case was.Type != block.Type || was.PlainText != block.PlainText || mcpVersionContentAsCompared(was.Content) != mcpVersionContentAsCompared(block.Content):
-			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "edited", Before: text(was), After: text(block)}, block.ID))
-		case was.ParentID != block.ParentID:
-			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "moved", After: text(block)}, block.ID))
+			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "added", After: text(block, is.inside(block)...)}, block.ID))
+		case prior.Type != block.Type || prior.PlainText != block.PlainText ||
+			mcpVersionContentAsCompared(prior.Content) != mcpVersionContentAsCompared(block.Content) || mcpVersionCalloutWordsChanged(was, is, block.ID):
+			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "edited",
+				Before: text(prior, was.inside(prior)...), After: text(block, is.inside(block)...)}, block.ID))
+		case prior.ParentID != block.ParentID:
+			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "moved", After: text(block, is.inside(block)...)}, block.ID))
 		}
 	}
 	for _, block := range before.Blocks {
-		if !later[block.ID] && own(block) {
-			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "removed", Before: text(block)}, block.ID))
+		if !later[block.ID] && own(block, was) {
+			changes = append(changes, stamp(notionMCPVersionChange{Type: "block", Action: "removed", Before: text(block, was.inside(block)...)}, block.ID))
 		}
 	}
 	return changes
@@ -343,11 +360,13 @@ func mcpVersionChanges(
 // [링크](https://example.com) <date start=\"2026-11-20\" /> <mention
 // url=\"user://…\">이름</mention><br />둘째 줄". A database block is its tag
 // as fetch writes it (seen 2026-11-13: "<database url=… data-source-url=…
-// inline=\"true\">\nName\n</database>"). failed is what stopped a block's
-// writing, if anything did.
+// inline=\"true\">\nName\n</database>"). A block is written with the
+// blocks given inside it: a callout with its words' line
+// (mcp_version_callout_words.go). failed is what stopped a block's writing,
+// if anything did.
 func mcpVersionBlockText(
 	app core.App, authority mcpAuthority, page *core.Record, databases []pageHistoryDatabaseWire, versions ...[]pageHistoryBlockWire,
-) (text func(pageHistoryBlockWire) string, failed func() error, err error) {
+) (text func(pageHistoryBlockWire, ...pageHistoryBlockWire) string, failed func() error, err error) {
 	names := map[string]string{}
 	for _, database := range databases {
 		if _, named := names[database.BlockID]; !named {
@@ -364,11 +383,11 @@ func mcpVersionBlockText(
 	}
 	writer.mentions.PageTitle = nil
 	var stopped error
-	text = func(block pageHistoryBlockWire) string {
+	text = func(block pageHistoryBlockWire, inside ...pageHistoryBlockWire) string {
 		if tag, ok := mcpVersionDatabaseTag(app, authority, page.Id, block, names[block.ID]); ok {
 			return tag
 		}
-		alone := mcpHistoryBlocks([]pageHistoryBlockWire{block})
+		alone := mcpHistoryBlocks(append([]pageHistoryBlockWire{block}, inside...))
 		alone[0].ParentID = ""
 		// A table's row is written only inside its table: alone, it is its
 		// <tr> with its cells' words as it stands there, so an edited cell

@@ -77,8 +77,15 @@ export function useNativeAutocomplete<T>({ items, query, onQuery, keyOf, textOf,
   const delegate = useMemo(() => nativeMenuKeyboardDelegate(state.collection, dimmedRowsTakeKeys ? NO_KEYS : state.disabledKeys, listRef),
     [state.collection, state.disabledKeys, listRef, dimmedRowsTakeKeys]);
   const shouldFocusWrap = wrap !== "stop";
-  const { inputProps, listBoxProps: options } = useComboBox({ inputRef, listBoxRef: listRef, popoverRef: WHOLE_PAGE,
-    "aria-label": label, shouldFocusWrap, keyboardDelegate: delegate }, state);
+  // A touch that ends at the field's very middle is a screen reader's tap to
+  // Aria (VoiceOver taps there), which toggles the list: the list closed, and
+  // the picker with it — a phone's people sheet shut as its search field was
+  // tapped, its typed name then going nowhere (seen 2026-12-02, a tap at the
+  // middle in a Pixel-sized Chromium; one off the middle kept it open). These
+  // pickers' lists stand open while they do, so such a tap only takes the
+  // field, as any tap does.
+  const { inputProps: { onTouchEnd: _middleTapToggles, ...inputProps }, listBoxProps: options } = useComboBox({ inputRef,
+    listBoxRef: listRef, popoverRef: WHOLE_PAGE, "aria-label": label, shouldFocusWrap, keyboardDelegate: delegate }, state);
   const { listBoxProps } = useListBox({ ...options, ...ariaScrollsNothing, shouldFocusWrap, shouldFocusOnHover: false,
     autoFocus: open && state.isOpen ? options.autoFocus : false,
     escapeKeyBehavior: "none", keyboardDelegate: delegate }, state, listRef);

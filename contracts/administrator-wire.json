@@ -91,6 +91,7 @@
     { "goName": "errorCodeReplicaUnavailable", "tsName": "replicaUnavailable", "value": "LEAFEN_REPLICA_UNAVAILABLE" },
     { "goName": "errorCodeServerMoved", "tsName": "serverMoved", "value": "LEAFEN_SERVER_MOVED" },
     { "goName": "errorCodeServerPaused", "tsName": "serverPaused", "value": "LEAFEN_SERVER_PAUSED" },
+    { "goName": "errorCodeServerStandby", "tsName": "serverStandby", "value": "LEAFEN_SERVER_STANDBY" },
     { "goName": "errorCodeStandbyCodeInvalid", "tsName": "standbyCodeInvalid", "value": "LEAFEN_STANDBY_CODE_INVALID" },
     { "goName": "errorCodeStandbyNotFresh", "tsName": "standbyNotFresh", "value": "LEAFEN_STANDBY_NOT_FRESH" },
     { "goName": "errorCodeStandbyVersionOlder", "tsName": "standbyVersionOlder", "value": "LEAFEN_STANDBY_VERSION_OLDER" },
@@ -1465,6 +1466,7 @@
         { "goName": "ErrorCode", "jsonName": "errorCode", "goType": "string", "tsType": "string" },
         { "goName": "TookOverAt", "jsonName": "tookOverAt", "goType": "string", "tsType": "string" },
         { "goName": "TookOverFrom", "jsonName": "tookOverFrom", "goType": "string", "tsType": "string" },
+        { "goName": "OutsideReconnecting", "jsonName": "outsideReconnecting", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "DirectCheck", "jsonName": "directCheck", "goType": "string", "tsType": "string" }
       ]
     },

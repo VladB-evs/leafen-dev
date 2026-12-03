@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Bruker logget ut på én enhet",
   "auditLoginAttempt": "Påloggingsforsøk",
   "auditSettingsUpdate": "Innstillinger endret",
+  "auditSwitcherListsUpdate": "Kontolister for andre servere slått på eller av",
+  "auditStandbyTakeover": "Standby-serveren overtok som primær",
+  "auditAdministratorAgentConnection": "Agent koblet til med administratorrettigheter",
+  "auditAdministratorChange": "Serverendring",
+  "auditChangeOutsideAccess": "Tilgang utenfra endret",
+  "auditChangeApps": "App-policy eller app endret",
+  "auditChangeReplication": "Kontinuerlig replikering endret",
+  "auditChangeStandbyCode": "Tilkoblingskode for standby-server opprettet",
+  "auditChangeStandbyPaired": "Standby-server lagt til",
+  "auditChangeStandbyUnpaired": "Standby-server fjernet",
+  "auditChangeStandbyAuto": "Automatisk overtakelse endret",
+  "auditChangeStandbyTakeoverByHand": "Standby-server gjort til primær manuelt",
+  "auditChangeBackupRun": "Sikkerhetskopi kjørt manuelt",
+  "auditChangeBackupProtection": "Beskyttelse av sikkerhetskopi endret",
+  "auditChangeRestore": "Gjenopprettet fra en sikkerhetskopi",
+  "auditChangeWorkspaceContent": "Innhold i arbeidsområdet endret av en administrator",
   "auditSignupPolicyRef": "Registreringspolicy {{policy}}",
   "changePassphrase": "Endre passfrase",
   "changePasswordButton": "Endre passord",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Kunne ikke laste inn revisjonsloggen",
   "errLoadMembers": "Kunne ikke laste inn medlemmer",
   "errLoadOrganization": "Kunne ikke laste inn organisasjonen",
+  "errChangeOrganization": "Kunne ikke endre innstillingene for organisasjonen",
   "errLoadStorageReport": "Kunne ikke laste inn lagringsrapporten",
   "errLoadWorkspaces": "Kunne ikke laste inn arbeidsområdene",
   "errRevokeMcpConnection": "Kunne ikke trekke tilbake MCP-tilkoblingen",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Administrer gjenopprettingskoder",
   "manualKeyLabel": "Manuell oppføringsnøkkel",
   "manualTokenCreated": "Nøkkelen er opprettet. Du kan se den igjen i Utviklerverktøy → MCP-tokener.",
-  "manualTokensDesc": "Nøkler laget for hånd, hver en MCP-token: for et program uten OAuth, eller for å binde en agent til ett arbeidsområde og verktøyene og sidene som velges på agentsiden.",
+  "manualTokensDesc": "Manuelt opprettede nøkler, alle er MCP-token: for et program uten OAuth, eller for å begrense en agent til ett arbeidsområde og til verktøyene og sidene som er valgt på agentsiden. En nøkkel du lager, vises i «Tilkoblede agenter» ovenfor; «Åpne siden» i «…»-menyen fører dit.",
   "manualTokensTitle": "Nøkler du lager",
   "mcpServerUrlDesc": "Legg til denne adressen i MCP-klienter som ChatGPT, Claude og Cursor. En klient som selv åpner standard pålogging (OAuth), ber om Leafen-pålogging og ditt samtykke i nettleseren.",
   "mcpServerUrlTitle": "MCP-serverens nettadresse",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Bare organisasjonseieren eller en IT-administrator kan endre disse innstillingene.",
   "orgUsageTitle": "Organisasjonsbruk",
   "organizationAdminTitle": "Organisasjonsadministrator",
+  "organizationNameField": "Organisasjonsnavn",
+  "organizationNameHint": "Navnet som organisasjonens folk, apper og revisjonslogg leser. Det begynner som eierens.",
+  "organizationNameOwnerOnly": "Bare organisasjonens eier kan endre navnet.",
+  "organizationNameLeave": "Vil du lagre organisasjonsnavnet du skrev inn?",
+  "organizationYourRole": "Din rolle",
   "organizationFallback": "Organisasjon",
   "ownerTransferFailed": "Kunne ikke overføre eierskapet til arbeidsområdet",
   "passphraseChangedNotice": "Passordfrasen for lokal lås er endret",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Skriv for å søke …",
   "searchWorkspacesPlaceholder": "Søk etter arbeidsområder",
   "serverAuditTitle": "Serverrevisjonslogg",
+  "serverAuditOrganizationPointer": "Endringer i arbeidsområdets medlemmer og eierskap ligger i organisasjonens revisjonslogg",
+  "serverAuditOrganizationReaders": "Organisasjonens eier og samsvarsadministratorene leser den, og eieren av hvert arbeidsområde leser postene for sitt eget arbeidsområde der.",
+  "serverAuditOrganizationOpen": "Åpne organisasjonens revisjonslogg",
   "serverWorkspacesTitle": "Serverarbeidsområder",
   "serverWorkspacesSubtitle": "Alle arbeidsområdene på denne serveren.",
   "setupInProgress": "Oppsett pågår",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Sjekk av sensitive termer",
   "enterpriseBlock": "Blokker lagring ved treff",
   "enterpriseSensitiveTerms": "Sensitive termer",
-  "enterpriseSensitiveTermsHelp": "Én per linje",
+  "enterpriseSensitiveTermsHelp": "Ett på hver linje. Hvert begrep blir funnet slik det er skrevet, uten hensyn til store og små bokstaver; mønstre som regulære uttrykk leses ikke.",
   "enterprise_blockPublicSharing": "Blokker offentlig nettdeling",
   "enterprise_blockExternalSharing": "Blokker ekstern deling",
   "enterprise_blockFileDownloads": "Blokker filnedlastinger",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Opprett beviseksport",
   "enterpriseDiscoveryExported_one": "Eksporterte {{count}} element fra eDiscovery",
   "enterpriseDiscoveryExported_other": "Eksporterte {{count}} elementer fra eDiscovery",
+  "enterpriseDiscoveryVersions": "Hver sides tidligere ordlyd fra versjonshistorikken blir med, sammen med når og av hvem.",
+  "enterpriseDiscoveryEmpty": "Ingenting samsvarte med søket, så ingen fil ble lagret.",
   "enterpriseLegalTitle": "Lagringsplikt",
   "enterpriseHoldStatusReleased": "Opphevet",
   "enterpriseHoldScopeOtherWorkspace": "Et arbeidsområde",
@@ -491,6 +518,7 @@
   "enterprisePages": "Valgte sider",
   "enterpriseScopeSearch": "Søk etter navn",
   "enterpriseScopeNone": "Ingen resultater",
+  "enterpriseScopePagesElsewhere": "Denne organisasjonens sider vises her mens ett av arbeidsområdene er åpent.",
   "enterpriseScopePeopleLoadFailed": "Kunne ikke laste inn personene",
   "enterpriseScopeRemove": "Fjern {{name}}",
   "enterpriseCreateHold": "Opprett juridisk lagringsplikt",
@@ -590,9 +618,14 @@
     "outHelp": "På serveren som skal ta imot, oppretter du et nytt arbeidsområde og starter det med «Flytt fra en annen server» for å få en kode. Lim den inn her. Serveren må ha denne versjonen eller nyere.",
     "codeLabel": "Kode fra den andre serveren",
     "check": "Sjekk koden",
-    "pairsHelp": "Koble hver person her til en konto på {{address}}. Det de har skrevet, og kommentarene deres, følger da med til den kontoen. De som ikke kobles, blir stående som et navn og kan kobles senere i Innstillinger → Personer → Importerte personer.",
+    "pairsHelp": "Koble hver person her til en konto på {{address}}. Det de har skrevet, kommentarene og de private sidene deres overføres da til den kontoen. Alle som ikke kobles, blir stående som et navn og kan kobles senere i Innstillinger → Personer → Importerte personer.",
     "notPaired": "Ikke koblet",
-    "stays": "Fra flyttingen starter kan ingen endre dette arbeidsområdet her. Sider som bare noen andre kan lese, blir værende her.",
+    "stays": "Fra flyttingen starter, kan ingen endre dette arbeidsområdet her.",
+    "goPages_one": "{{pages}} privat side du ikke kan åpne, blir flyttet til personens konto på den nye serveren: {{people}}.",
+    "goPages_other": "{{pages}} private sider du ikke kan åpne, blir flyttet til personenes kontoer på den nye serveren: {{people}}.",
+    "staysPages_one": "{{pages}} privat side til noen som ikke er koblet, blir værende her, der vedkommende fortsatt kan åpne den: {{people}}.",
+    "staysPages_other": "{{pages}} private sider til personer som ikke er koblet, blir værende her, der de fortsatt kan åpne dem: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Flytt arbeidsområdet",
     "cancel": "Avbryt",
     "failed": "Flyttingen stoppet, og arbeidsområdet tar imot endringer igjen som før. For å prøve på nytt, lim inn den samme koden igjen. Hvis den ikke godtas, opprett en ny på den andre serveren.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} importerer det …"
     },
     "moved": "Dette arbeidsområdet er flyttet til {{address}}. Det tar ikke lenger imot endringer her.",
-    "pagesLeft": "Sider som bare andre kan lese, ble ikke flyttet og blir værende her.",
+    "pagesLeft": "Private sider til personer som ikke ble koblet, ble ikke flyttet og blir værende her.",
     "notCarried": "Personer som er koblet til en konto der, beholder medlemskapet og delingen av sidene sine. Andre vises der slik at de kan inviteres, og offentlige lenker og nettsteder kommer slått av, for å slås på igjen på den nye adressen.",
     "movedPeopleTitle_one": "{{count}} person ble ikke koblet til en konto her",
     "movedPeopleTitle_other": "{{count}} personer ble ikke koblet til en konto her",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Ingen tilkoblinger ennå",
   "connectionAddedBy": "Lagt til av {{name}} den {{date}}",
   "connectionUnknownPerson": "Ukjent",
-  "connectionAllPages": "Alle sider",
+  "connectionNoPages": "Ingen sidetilgang",
   "connectionSomePages_one": "{{count}} side",
   "connectionSomePages_other": "{{count}} sider",
   "connectionInstalled": "Installert",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Du kan legge til én tilgangsnøkkel til (opptil {{limit}}).",
   "passkeyUnavailable": "Tilgangsnøkler fungerer bare på en https-adresse.",
   "passkeyUnavailableNoAddress": "Denne serveren har ingen egen adresse ennå, så den kan ikke lagre tilgangsnøkler. De virker når den har en fast adresse.",
-  "passkeyUnavailableTemporaryAddress": "Denne adressen endres hver gang Leafen starter på nytt, så den kan ikke lagre tilgangsnøkler. De virker når serveren har en fast adresse.",
-  "passkeyUnavailableIPAddress": "Adressen til denne serveren er et tall som 127.0.0.1, og slike adresser kan ikke lagre tilgangsnøkler. De virker på en navngitt adresse: localhost eller en https-adresse.",
+  "passkeyUnavailableTemporaryAddress": "Denne serverens offentlige adresse er en midlertidig adresse som endres hver gang Leafen startes på nytt, så den kan ikke beholde tilgangsnøkler. De fungerer når serveren har fått en fast adresse.",
+  "passkeyUnavailableIPAddress": "Denne serverens offentlige adresse er et tall som 127.0.0.1, og en slik adresse kan ikke beholde tilgangsnøkler. De fungerer når den offentlige adressen er en navngitt adresse: localhost eller en https-adresse.",
   "passkeySSO": "Organisasjonen din krever SSO. Logg inn med SSO.",
   "passkeyDeviceUnsupported": "Åpne serverens sikre offentlige adresse i en nettleser som støtter tilgangsnøkler.",
   "continueWithPasskey": "Fortsett med tilgangsnøkkel",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Kunne ikke lagre sikkerhetsinnstillingene for deling",
   "auditConnectionRequest": "Endring via {{connection}}",
   "auditKeyRequest": "Endring via en nøkkel",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Stengt",
+    "workspace": "Arbeidsområdemedlemmer med lenken",
+    "web": "Alle med lenken"
+  },
   "auditCallTarget": {
     "page": "Side",
     "block": "Blokk",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Avbryt invitasjon",
   "invitationCancelFailed": "Kunne ikke avbryte invitasjonen",
   "auditUnknownPerson": "Ukjent person",
+  "auditShareEveryone": "Alle i {{workspace}}",
   "auditRoles": {
     "view": "Kan vise",
     "comment": "Kan kommentere",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Bedriftskonto",
       "passkey_signin": "Tilgangsnøkkel",
       "device_code": "Innloggingskode",
+      "agent_sign_in": "Godkjent av en agent",
       "invitation_join": "Ble med ved invitasjon",
       "setup": "Serveroppsett",
       "other": "Annen måte"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Årsak: {{reason}}",
     "masked": "Noe du ikke kan åpne",
-    "by": "Av {{name}}"
+    "by": "Av {{name}}",
+    "administratorCodeAsked": "En påloggingsside på serverens nettverk ba om administratorens engangskode"
   },
   "signInHistory": {
     "title": "Innloggingshistorikk",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Eksportområdet er ikke gyldig. Kontroller datoene og filtrene, og eksporter på nytt.",
   "auditExportNotSaved": "Kunne ikke lagre revisjonsloggfilen på denne enheten. Eksporter den på nytt.",
   "auditLoadFailed": "Kunne ikke laste inn revisjonsloggen",
+  "auditWorkspaceScope": "Bare dette arbeidsområdets poster. Organisasjonens eier og samsvarsadministratorene leser resten av organisasjonens revisjonslogg.",
   "auditLoading": "Laster inn …",
   "auditMore": "Mer",
   "auditScopedView": "Personer med full tilgang til et teamområde eller en side kan i historikken til en person se hva vedkommende gjorde der.",
@@ -1534,7 +1577,8 @@
       "member_role": "Medlemsrolle oppdatert",
       "owner_transfer": "Eierskap overført",
       "admin_role_add": "Administratorrolle tildelt",
-      "admin_role_remove": "Administratorrolle fjernet"
+      "admin_role_remove": "Administratorrolle fjernet",
+      "rename": "Organisasjon omdøpt"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Arbeidsområdets eierskap overført"
+      "transfer": "Arbeidsområdets eierskap overført",
+      "add": "Arbeidsområdeeier lagt til",
+      "remove": "Arbeidsområdeeier gjort til medlem"
     },
     "workspace_guest": {
       "remove": "Gjest fjernet"
@@ -1820,7 +1866,11 @@
         "record": "Agentchattens arbeid registrert"
       },
       "command": "Agenten kjørte en kommando",
-      "approval": "Agentgodkjenning besvart"
+      "approval": "Agentgodkjenning besvart",
+      "connection": {
+        "request_allowed": "Agenttilkobling tillatt",
+        "request_declined": "Agenttilkobling avvist"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Egenskapstilgang endret"
+      },
+      "form": {
+        "audience_changed": "Skjemaåtkomst endret"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} dager igjen",
   "nameInviteFailed": "Kunne ikke behandle invitasjonen etter navn",
   "signInPolicyTitle": "Innlogging",
-  "signInPolicyDescription": "Medlemmer logger inn med de registrerte enhetene sine og legger til flere med en QR-kode eller en kode. Hvis du i stedet krever passord og totrinnsbekreftelse, logges enheter som er lagt til med en kode, ut. Eiere og gjester påvirkes ikke. Vil du bare tillate enkeltpålogging (SSO), krever du det under SAML SSO.",
+  "signInPolicyDescription": "Medlemmer logger inn med de registrerte enhetene sine og legger til flere med en QR-kode eller en kode. Hvis du i stedet krever passord og totrinnsbekreftelse, blir ingen logget ut: et medlem som bruker en enhet lagt til med en kode, eller som mangler totrinnsbekreftelse, setter opp det som mangler før det går videre. Eiere og gjester påvirkes ikke. Vil du bare bruke SSO, må du kreve det under SAML SSO.",
   "signInPolicyPasswordTwoStep": "Krev passord og totrinnsbekreftelse",
+  "signInPolicyMembersAhead_one": "Når dette er slått på, setter {{count}} medlem opp et passord eller totrinnsbekreftelse neste gang det bruker Leafen.",
+  "signInPolicyMembersAhead_other": "Når dette er slått på, setter {{count}} medlemmer opp et passord eller totrinnsbekreftelse neste gang de bruker Leafen.",
+  "signInPolicyMembersToSetUp_one": "{{count}} medlem må fortsatt sette opp et passord eller totrinnsbekreftelse neste gang det bruker Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} medlemmer må fortsatt sette opp et passord eller totrinnsbekreftelse neste gang de bruker Leafen.",
   "signInPolicyFailed": "Kunne ikke behandle innloggingsinnstillingen",
   "agents": {
     "meta": "Koble KI-agenter som Claude Code og Codex til Leafen, slik at de kan lese arbeidet ditt her og lagre det som er viktig.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (utenfor Docker-nettverket; den virkelige adressen er skjult)",
       "placeUnknown": "en ukjent adresse",
-      "effect": "Den opptrer som deg og kan gjøre alt du kan i Leafen, i alle arbeidsområdene dine. Den forblir tilkoblet til du kobler den fra i Leafens «{{screen}}».",
+      "effect": "Det handler som deg og kan gjøre alt du kan i Leafen, i alle arbeidsområdene dine. Det forblir tilkoblet til {{date}}, med mindre du kobler det fra tidligere i Leafens «{{screen}}».",
       "own": "Tillat den bare hvis du selv startet denne tilkoblingen på den andre datamaskinen din."
     },
     "connectorHint": "Legg til en tilkobling med denne adressen i Claude (Tilpass → Tilkoblinger → Legg til → Legg til egendefinert tilkobling) eller ChatGPT (Programtillegg → + → Legg til egendefinert MCP-server), og logg deretter inn i Leafen når du blir bedt om det.",
@@ -1982,7 +2039,7 @@
     "copyText": "Kopier tekst",
     "pasteHint": "Kopier teksten og lim den inn i en agent som Claude Code eller Codex: den kobler seg til selv.",
     "keyLine": "Nøkkelen en agent får: mine egne tillatelser · til {{date}} (chatteapp-tilkoblinger fornyer seg selv mens de er i bruk)",
-    "narrowLineGuest": "Som gjest her får agenten din bare tilgang til sidene som er delt med deg, og gjør der det du selv kan. For å koble den fra ber du den om det.",
+    "narrowLineGuest": "Som gjest her når agenten din bare sidene som er delt med deg, og gjør der det du har tillatelse til. Innstillinger → Funksjoner → Agenter viser den under Tilkoblede agenter, der du kobler den fra.",
     "narrowLine": "Som standard når en agent alt du når. Vil du gi den mindre, lager du i stedet et MCP-token (Innstillinger → Funksjoner → Agenter → MCP-adresse og nøkler → Opprett nøkkel): ett arbeidsområde, med sidene og verktøyene du velger på tokenets side.",
     "workspacesLegend": "Arbeidsområder som skal kobles til",
     "defaultWorkspaceLine": "Standardarbeidsområde: der agenten arbeider når den ikke oppgir noe arbeidsområde",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Du har nådd grensen for agenttilkoblinger ({{count}} tilkobling på tvers av alle arbeidsområder). Koble fra en du ikke lenger bruker før du kobler til en ny.",
     "capacityFull_other": "Du har nådd grensen for agenttilkoblinger ({{count}} tilkoblinger på tvers av alle arbeidsområder). Koble fra en du ikke lenger bruker før du kobler til en ny.",
     "move": "Flytting til en ny server: ta sikkerhetskopi, gjenopprett den på den nye serveren, og koble deretter til agentene dine på nytt her.",
-    "advanced": "MCP-adresse og nøkler"
+    "advanced": "MCP-adresse og nøkler",
+    "openPage": "Åpne siden",
+    "openPageNewKey": "Gi nøkkelen nytt navn, velg verktøyene den bruker og sidene den når, og se nøkkelen igjen senere."
   },
   "accountSubtitle": "Administrer profil, påloggingsinformasjon og enheter",
   "generalSubtitle": "Administrer arbeidsområdets navn, domener med mer",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Fungerer én gang, i {{count}} minutter til. En ny vises før den utløper. «Ferdig» avslutter denne koden.",
   "addDeviceQRAlt": "QR-kode for å logge inn på en annen enhet",
   "addDeviceRetrying": "Kunne ikke lage en kode. Den vises her av seg selv når serveren svarer.",
+  "addDeviceAddressGone": "Denne adressen når ikke lenger frem til Leafen, så det kan ikke lages noen kode her. Skriv inn den nye adressen du får av en administrator, i feltet øverst: denne enheten fortsetter der, fortsatt innlogget, og lager koden der.",
   "addDeviceJoined": "Den nye enheten er logget inn. Logger du ut på denne enheten, logges ikke den nye ut. Vil du logge den ut, velger du «Logg ut» ved siden av den i Innstillinger → Konto → Enheter.",
   "openInBrowser": "Åpne i nettleseren",
   "openInBrowserDesc": "Åpner denne datamaskinens Leafen i nettleseren din her, innlogget på denne kontoen som en ny enhet.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Alle sider i dette arbeidsområdet som er delt med deg, blir ikke lenger delt med deg.",
   "memberLeaveManaged": "Organisasjonen din administrerer hvem som er i dette arbeidsområdet. Be en administrator om å fjerne deg.",
   "memberLeaveAction": "Fjern",
-  "memberOwnerStays": "Et arbeidsområde har én eier, så du kan ikke fratre eller forlate det ennå.",
-  "memberOwnerStaysDetail": "Gjør et annet medlem til eier først. Da blir du medlem.",
+  "memberOwnerStays": "Du er den eneste eieren av arbeidsområdet, så du kan ikke fratre eller forlate det ennå.",
+  "memberOwnerStaysDetail": "Gjør først et annet medlem til eier. Deretter kan du bli medlem eller forlate arbeidsområdet.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Vil du gjøre {{name}} til eier av arbeidsområdet?",
-  "memberOwnerConfirmDetail": "Et arbeidsområde har én eier, så du blir medlem.",
   "memberRemoveConfirm": "Vil du fjerne {{name}} som medlem av dette arbeidsområdet?",
   "memberRemoveConfirmDetail": "De mister tilgangen til sidene i arbeidsområdet. Sider som deles direkte med dem, forblir delt, som gjest.",
   "tokenRevokeConfirm": "Vil du oppheve tokenet {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Opphev nå",
       "revokeNowNote": "Når du oppdaterer, slutter det nåværende API-tokenet å fungere med en gang. Alle API-forespørsler fra denne tilkoblingen avvises til den bruker det nye tokenet.",
       "tokenOnce": "Dette tokenet kan ikke vises igjen. Oppdater det for å se et nytt.",
+      "tokenExpires": "Slutter {{date}}, fordi organisasjonen til dette arbeidsområdet har satt en levetid for nøkler. Oppdater den da for å få en ny periode.",
       "capabilities": "Funksjoner",
       "capabilitiesDescription": "Angi hva en forespørsel med denne tilkoblingens API-token kan gjøre",
       "contentGroup": "Innholdsfunksjoner",
@@ -2548,7 +2607,8 @@
         "subscribed": "Abonnerer på hendelser",
         "subscribedNote": "Hendelser av disse typene sendes til webhook-nettadressen.",
         "events": "Velg hendelsene å lytte til",
-        "allEvents": "Hendelser ({{count}})",
+        "allEvents_one": "Hendelser ({{count}})",
+        "allEvents_other": "Hendelser ({{count}})",
         "groupCount_one": "{{count}} hendelse",
         "groupCount_other": "{{count}} hendelser",
         "groupChosen_one": "{{chosen}}/{{count}} hendelse",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} lagt til",
   "enterpriseSensitiveTermsNone": "Ingen termer lagt til",
   "enterpriseSensitiveTermsEdit": "Rediger sensitive termer",
-  "enterprise_blockPublicSharingDescription": "Sider kan ikke publiseres på nettet.",
+  "enterpriseSensitiveTermsView": "Se sensitive termer",
+  "enterprise_blockPublicSharingDescription": "Sider og skjemaer kan ikke publiseres på nett, og det som er publisert, blir tatt ned.",
   "enterprise_blockExternalSharingDescription": "Sider kan ikke deles med personer utenfor organisasjonen.",
   "enterprise_blockFileDownloadsDescription": "Filer på sider kan ikke lastes ned.",
   "enterprise_blockExportsDescription": "Sider og arbeidsområder kan ikke eksporteres.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Overfør arbeidsområdet vedkommende eier først.",
   "organizationGroupsRow": "Organisasjonsgrupper",
   "organizationGroupsDescription": "Grupperer personer på tvers av organisasjonen. Grupper som en identitetsleverandør sender via SCIM, vises også her.",
+  "organizationGroupsSharing": "Sider deles med arbeidsområdenes egne grupper (Innstillinger → Personer → Grupper), ikke med disse.",
   "organizationGroupScim": "Denne gruppen administreres av en identitetsleverandør via SCIM. Endre navn og medlemmer der.",
   "adminRoleColumn": "Rolle",
   "adminRoleHoldersColumn": "Innehas av",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Legg til nye kontoer her",
   "enterpriseLinkedNewAccountsGone": "Arbeidsområdet som nye kontoer blir med i, er slettet. Personer som logger inn for første gang, kommer ikke inn i noe arbeidsområde før de blir invitert. Velg hvor nye kontoer skal bli med, i tabellen nedenfor.",
   "organizationSubtitle": "Administrer organisasjonens medlemmer, grupper, administratorroller og datalagring",
+  "organizationWorkspaceAuditSubtitle": "Se hvem som gjorde hva i dette arbeidsområdet, i revisjonsloggen",
+  "organizationMembersSearchDescription": "Se personene i organisasjonen og rollene deres, og deaktiver eller fjern dem.",
   "auditSettingOn": "På",
   "auditSettingOff": "Av",
   "auditSettingChanged": "endret",

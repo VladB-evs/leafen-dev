@@ -92,8 +92,10 @@
     "label_one": "ਰੋਜ਼ਾਨਾ ਵਿਊਜ਼, ਕੁੱਲ {{count}}",
     "label_other": "ਰੋਜ਼ਾਨਾ ਵਿਊਜ਼, ਕੁੱਲ {{count}}",
     "on": "{{date}} ਨੂੰ",
-    "total": "ਕੁੱਲ ਵਿਊਜ਼ {{count}}",
-    "unique": "ਵਿਲੱਖਣ ਵਿਊਜ਼ {{count}}"
+    "total_one": "ਕੁੱਲ ਵਿਊਜ਼ {{count}}",
+    "total_other": "ਕੁੱਲ ਵਿਊਜ਼ {{count}}",
+    "unique_one": "ਵਿਲੱਖਣ ਵਿਊਜ਼ {{count}}",
+    "unique_other": "ਵਿਲੱਖਣ ਵਿਊਜ਼ {{count}}"
   },
   "viewers": "ਵੇਖਣ ਵਾਲੇ",
   "organizationShowsEveryone": "ਤੁਹਾਡੀ ਸੰਸਥਾ ਦੇਖਣ ਵਾਲੇ ਹਰ ਵਿਅਕਤੀ ਨੂੰ ਦਿਖਾਉਂਦੀ ਹੈ",

@@ -1,6 +1,8 @@
 package app
 
 import (
+	"strings"
+
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -20,8 +22,24 @@ type workspaceExportMentionNames struct {
 	titles      map[string]string
 	closed      map[string]bool
 	people      map[string]string
+	// own are the server's addresses a link to its page may be written at,
+	// read the first time a link is (ownPageLink).
+	own map[string]bool
 	// failed is a lookup's error other than a refusal; the writer returns it.
 	failed error
+}
+
+// ownPageLink is a text link's path in the app when it is a whole address
+// of one of the server's pages at any of its addresses, which the export
+// then links as the page it is (server_own_origins.go); "" for any other.
+func (names *workspaceExportMentionNames) ownPageLink(link string) string {
+	if !strings.Contains(link, "/p/") {
+		return ""
+	}
+	if names.own == nil {
+		names.own = serverOwnAddresses(names.app)
+	}
+	return ownPageLinkPath(link, names.own)
 }
 
 func newWorkspaceExportMentionNames(app core.App, job storedJob, language string) *workspaceExportMentionNames {
@@ -56,7 +74,8 @@ func (document *workspaceExportDocument) namesAsRead(app core.App) {
 }
 
 // namedRuns are runs with their page and person mentions named now, a page
-// without a title by untitled (linkUntitled).
+// without a title by untitled (linkUntitled), and their links to the
+// server's pages at any of its addresses as those pages (ownPageLink).
 func (document *workspaceExportDocument) namedRuns(runs []workspaceExportTextRun, untitled string) []workspaceExportTextRun {
 	if document.names == nil {
 		return runs
@@ -64,6 +83,12 @@ func (document *workspaceExportDocument) namedRuns(runs []workspaceExportTextRun
 	var named []workspaceExportTextRun
 	for index, run := range runs {
 		switch {
+		case run.Mention == "" && run.Link != "":
+			path := document.names.ownPageLink(run.Link)
+			if path == "" {
+				continue
+			}
+			run.Link = path
 		case run.Mention == "page" && run.PageID != "":
 			if searchMentionClosed(document.closes(), run.Mention, run.PageID, "") {
 				run.PageID = ""

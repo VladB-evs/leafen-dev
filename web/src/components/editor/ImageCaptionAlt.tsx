@@ -15,20 +15,26 @@ export function captionOffersAlt(block: GraphBlock | null | undefined, adapter: 
  * text, as Notion's "대체 텍스트 추가" (seen 2026-11-14 on a picture that did
  * not load, 2026-11-15 on an uploaded one, two tabs): a 12px, weight 500 word
  * 6px in, 26 high, on the tertiary tint, round 6, 3.5px under the line's top
- * at the picture's end; there while writing an empty caption, and with one
- * written, whatever the pointer does. A press opens the alt text window; once
- * the picture has alt text, the picture's own "ALT" stands at its foot instead.
- * Pressed under an empty caption, the window opens at "ALT" (Notion's, its
- * caption gone, opened at the window's corner) and the caption closes after it.
+ * at the picture's end. It is there while the caption is empty, as it is
+ * opened to be written, and fades out over 300ms once a letter is in it, back
+ * as it is emptied, whatever the pointer does: a written caption's words run
+ * to the line's end with nothing over them (Notion's, seen 2026-12-02 in
+ * Chrome at 1440 in two tabs at different times — one letter typed hid it,
+ * the caption's last letter taken back showed it again; a long caption's
+ * first line under a picture in a 321px column ran under its hidden "ALT").
+ * A press opens the alt text window; once the picture has alt text, the
+ * picture's own "ALT" stands at its foot instead. Pressed under an empty
+ * caption, the window opens at "ALT" (Notion's, its caption gone, opened at
+ * the window's corner) and the caption closes after it.
  */
-export function ImageCaptionAlt({ block, adapter, onOpenChange }: {
-  block: GraphBlock; adapter: NativeEditorGraphAdapter; onOpenChange?: (open: boolean) => void;
+export function ImageCaptionAlt({ block, adapter, empty, onOpenChange }: {
+  block: GraphBlock; adapter: NativeEditorGraphAdapter; empty: boolean; onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation("blockHandle");
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpenState] = useState(false);
   const setOpen = (next: boolean) => { setOpenState(next); onOpenChange?.(next); };
-  return <span className={css.place} contentEditable={false} data-caption-alt>
+  return <span className={css.place} contentEditable={false} data-caption-alt data-written={empty ? undefined : "true"}>
     <button ref={button} type="button" className={css.button} aria-label={t("altText.add")}
       onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
       onClick={(event) => { event.stopPropagation(); setOpen(true); }}>{t("altText.addShort")}</button>

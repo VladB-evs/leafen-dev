@@ -3,6 +3,8 @@
   "invalidTitle": "Impossible d’ouvrir ce lien d’invitation",
   "invalidBody": "Ce lien a été désactivé ou remplacé par un nouveau. Demandez un nouveau lien au propriétaire de l’espace de travail.",
   "failed": "Impossible de vérifier l’invitation. Réessayez dans un instant.",
+  "joinFailed": "Impossible de rejoindre. Réessayez dans un instant.",
+  "requestFailed": "Impossible d’envoyer la demande. Réessayez dans un instant.",
   "title": "Rejoindre {{name}}",
   "teamspaceTitle": "Rejoindre l’espace d’équipe {{name}}",
   "teamspaceBody": "Rejoignez l’espace d’équipe pour voir ses pages dans votre barre latérale.",

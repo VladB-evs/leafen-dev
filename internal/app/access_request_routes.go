@@ -173,6 +173,9 @@ func accessRequestError(event *core.RequestEvent, err error) error {
 	case errors.Is(err, errOrganizationSharingSecurityBlocked):
 		return apiError(event, http.StatusForbidden, errorCodeOrganizationSharingSecurityBlocked,
 			"The organization's sharing settings don't allow this.")
+	case isDLPPolicyDecisionError(err):
+		// Approving a share the DLP policy blocks says so, as the share would.
+		return writeDLPPolicyError(event, err, "access-request")
 	case errors.Is(err, errWorkspaceMemberAddDisabled):
 		return apiError(event, http.StatusForbidden, errorCodeWorkspaceMemberAddDisabled, "Adding members is turned off.")
 	}

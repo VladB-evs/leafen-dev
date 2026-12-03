@@ -340,15 +340,21 @@ func updateNotionDatabaseSource(
 	if input.Icon != nil {
 		ctx = withDatabaseOwnIcon(ctx)
 	}
+	// Its times stay as they were (notion_database_edit_times_kept.go).
+	ctx = withDatabaseEditTimesKept(ctx)
+	kept := &databaseEditTimes{}
 	return applyNotionDataSourceMutationReach(
 		ctx, ygo, authorization, "notion-public-database-update:"+newDiagnosticReference(),
 		func(txApp core.App, current notionDatabaseRowPageAuthorization, _ *crdt.Doc) ([]graphOperation, error) {
 			if current.Container.ContainerID != container.ID {
 				return nil, errDatabaseRowPageConflict
 			}
+			if err := kept.capture(txApp, container.ID); err != nil {
+				return nil, err
+			}
 			return planNotionDataSourceUpdate(txApp, current, request, title)
 		},
-		nil, inPlace,
+		kept.restore, inPlace,
 	)
 }
 

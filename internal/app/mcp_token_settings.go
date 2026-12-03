@@ -56,7 +56,7 @@ type mcpTokenPageView struct {
 	IconType string `db:"icon_type" json:"iconType"`
 	// Its kind names it while untitled (page_name_kind.go).
 	PageKind     string                `db:"page_kind" json:"pageKind"`
-	ViewBlock    bool                  `db:"view_block" json:"viewBlock,omitempty"`
+	ViewBlock    bool                  `db:"view_block" json:"viewBlock,omitzero"`
 	SourceTitles []databaseSourceTitle `db:"-" json:"sourceTitles,omitempty"`
 }
 

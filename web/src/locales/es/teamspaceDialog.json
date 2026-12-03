@@ -112,6 +112,8 @@
   "sidebarAddMembers": "Agregar miembros",
   "sidebarSettings": "Configuración de espacio de equipo",
   "sidebarJoin": "Unirse al espacio de equipo",
+  "sidebarRequest": "Solicitar unirse al espacio de equipo",
+  "sidebarRequested": "Solicitud enviada",
   "sidebarViewMembers": "Ver miembros",
   "sidebarJoinAsMember": "Unirse como miembro",
   "sidebarJoinAsOwner": "Unirse como propietario",

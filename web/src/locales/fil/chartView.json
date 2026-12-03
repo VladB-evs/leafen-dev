@@ -40,7 +40,7 @@
   "noData": "Walang data",
   "noDataInRange": "Walang data dahil sa saklaw ng axis",
   "noGroupProperty": "Wala pang maipapakita sa chart",
-  "noGroupPropertyDesc": "Magdagdag ng select, status, tao, checkbox, petsa, numero, o text na property para i-group ang chart na ito.",
+  "noGroupPropertyDesc": "Magdagdag ng select, status, tao, checkbox, petsa, numero, o property na teksto para i-group ang chart na ito.",
   "total": "Kabuuan",
   "unsupportedAggregateDesc": "Hindi makakalkula ang {{aggregate}} mula sa {{property}}. Pumili ng compatible na property o pagkalkula.",
   "unsupportedAggregateTitle": "Hindi available ang pagkalkulang ito sa chart",

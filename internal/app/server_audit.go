@@ -57,10 +57,11 @@ func recordAdministratorAccountAudit(
 }
 
 // recordServerSettingsAudit keeps one event per server setting a save
-// changed. Sections holding credentials record only whether they are on.
+// changed, and says whether there was one. Sections holding credentials
+// record only whether they are on.
 func recordServerSettingsAudit(
 	app core.App, actorID string, revision int, current, next storedAdministratorSettings, at int64,
-) error {
+) (bool, error) {
 	type change struct {
 		field, from, to string
 		changed         bool
@@ -93,6 +94,7 @@ func recordServerSettingsAudit(
 			current.SwitcherListsEnabled != next.SwitcherListsEnabled},
 		{"read_log", on(current.ReadLogEnabled), on(next.ReadLogEnabled), current.ReadLogEnabled != next.ReadLogEnabled},
 	}
+	kept := false
 	for _, item := range changes {
 		if !item.changed {
 			continue
@@ -101,10 +103,11 @@ func recordServerSettingsAudit(
 			"id": core.GenerateDefaultRandomId(), "actor_id": actorID, "revision": revision, "field": item.field,
 			"from_value": item.from, "to_value": item.to, "created_at": at,
 		}).Execute(); err != nil {
-			return err
+			return false, err
 		}
+		kept = true
 	}
-	return nil
+	return kept, nil
 }
 
 func listAdministratorAuditLog(event *core.RequestEvent) error {

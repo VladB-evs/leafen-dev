@@ -45,7 +45,7 @@ export function PageTrashBanner({
 
   const nested = trashRoot.id !== page.id;
   // One a legal hold keeps says so before the press (deleting it is refused).
-  const held = useTrashLegalHolds(session, page.workspaceId, canDeleteForever, trashRoot.trashedAt);
+  const held = useTrashLegalHolds(session, page.workspaceId, true, trashRoot.trashedAt);
 
   async function restore() {
     if (!onPageMetadataChange) return false;

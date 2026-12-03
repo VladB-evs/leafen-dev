@@ -46,7 +46,9 @@ func authorizeUnlinkedRowPage(
 	role := pageAccessRoleNone
 	authority, err := authorizeWorkspace(app, principalID, workspaceID, permissionWorkspaceRead)
 	if err == nil {
-		role = privatePageAccessRole(rowPage, principalID)
+		if role, err = privatePageAccessRole(app, rowPage, principalID); err != nil {
+			return pageAuthorization{}, err
+		}
 		if teamspaceID := rowPage.GetString("teamspace_id"); teamspaceID != "" {
 			teamspaceAuthority, teamspaceRole, err := effectiveTeamspaceRoleOnPage(app, principalID, workspaceID, teamspaceID, rowPage.Id)
 			if err != nil && !isPermissionDenied(err) {

@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Katıldığınız ekip alanı yok",
   "noTeamspacesToJoin": "Katılabileceğiniz ekip alanı yok",
   "moreTeamspaceSettings": "{{name}} alanına katıl, üyeleri görüntüle veya alanı çoğalt",
+  "moreClosedTeamspaceSettings": "{{name}} için katılma isteği gönder, üyeleri gör veya çoğalt",
   "editView": "Görünümü düzenle",
   "hideSidebarSection": "Bölümü kenar çubuğunda gizle",
   "showSidebarSection": "Bölümü kenar çubuğunda göster",

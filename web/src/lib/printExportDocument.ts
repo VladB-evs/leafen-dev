@@ -1,5 +1,6 @@
 import { hasDesktopMenuBar, savesPdfFile } from "./desktopMenuCommands";
 import { drawPrintedEquations } from "./printExportEquations";
+import { drawPrintedMermaid } from "./printExportMermaid";
 
 /**
  * PDF export prints the server's printable HTML export: the page (and its
@@ -93,6 +94,7 @@ export async function printExportDocument(
     const printed = frame.contentDocument;
     if (!view || !printed) throw new Error("The printable export could not be opened.");
     await drawPrintedEquations(printed);
+    await drawPrintedMermaid(printed);
     options.signal?.throwIfAborted();
     await Promise.all(Array.from(printed.images, (image) => image.decode().catch(() => undefined)));
     // Where Chrome draws the sheets' feet, their numbers are placed here.

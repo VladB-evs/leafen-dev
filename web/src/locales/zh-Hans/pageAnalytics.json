@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "每日浏览量，共 {{count}} 次",
     "on": "{{date}}",
-    "total": "总浏览量 {{count}}",
-    "unique": "独立浏览量 {{count}}"
+    "total_other": "共 {{count}} 次浏览",
+    "unique_other": "共 {{count}} 次独立浏览"
   },
   "viewers": "查看者",
   "organizationShowsEveryone": "你的组织会显示所有查看者",

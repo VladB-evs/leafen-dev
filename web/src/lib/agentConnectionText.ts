@@ -13,6 +13,8 @@ type AgentConnectionTextInput = {
   clientName: string;
   /** How long the code's key lives: a year unless chosen. */
   expiresIn?: PersonalAccessTokenLifetime;
+  /** The day that key ends as the person reads it, where an organization ends it sooner (lib/heldKeyDays). */
+  keyEnds?: string;
   /** The server's public address, written or its tunnel's; "" with none, and one not outside (outsideAddress) counts as none. */
   publicAddress: string;
   /** What the agent does once connected, in place of asking how to start. */
@@ -40,7 +42,7 @@ export async function makeAgentConnection(session: Session, input: AgentConnecti
     ...(input.expiresIn ? { expiresIn: input.expiresIn } : {}),
   }, input.signal);
   // The day its key ends, as the person reads it; the server counts it from the trade.
-  const keyEnds = new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" })
+  const keyEnds = input.keyEnds ?? new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" })
     .format(personalAccessTokenExpiry(input.expiresIn ?? "1y"));
   const publicOrigin = outsideAddress(input.publicAddress) ? new URL(input.publicAddress).origin : "";
   // The text's words, and the move's first words it may give (startInChat).

@@ -4,9 +4,11 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -134,7 +136,7 @@ func serveNotionFileUploadSend(event *core.RequestEvent, publicID string) error 
 	event.Request.Body = http.MaxBytesReader(
 		event.Response, event.Request.Body, notionFileUploadMaxPartBytes+(2<<20),
 	)
-	files, err := event.FindUploadedFiles("file")
+	files, err := sentFormFiles(event, "file")
 	if event.Request.MultipartForm != nil {
 		defer event.Request.MultipartForm.RemoveAll()
 	}
@@ -409,8 +411,16 @@ func notionFileUploadError(event *core.RequestEvent, err error) error {
 			event, http.StatusNotFound, notionErrorObjectNotFound,
 			"There's no file upload with the requested ID.",
 		)
+	// Any other failure says why, as on every upload road
+	// (file_upload_failure_words.go).
+	case errors.Is(err, syscall.ENOSPC), errors.Is(err, syscall.EDQUOT):
+		return notionServerDiskLow(event, errors.Join(errServerDiskLow, err))
+	case errors.Is(err, fs.ErrPermission), errors.Is(err, syscall.EROFS):
+		return notionCompatibilityErrorWithData(event, http.StatusServiceUnavailable, "service_unavailable",
+			fileUploadStorageUnwritable, nil, err)
 	default:
-		return notionRequestNotCompleted(event, err)
+		return notionCompatibilityErrorWithData(event, http.StatusInternalServerError, "internal_server_error",
+			fileUploadFailureWords("Couldn't save the file", ""), nil, err)
 	}
 }
 

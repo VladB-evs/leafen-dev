@@ -3,6 +3,7 @@ import { propertyTypeLabel } from "@/components/database/propertyTypes";
 import type { PropertyType } from "@/lib/types";
 import { formatFileSize } from "../database/files";
 import { appText } from "./administratorAppsApi";
+import { languageIntlLocale, activeDateLocale } from "@/lib/i18n";
 
 /**
  * An app's declarations in the reader's words (the serverConsole namespace):
@@ -15,20 +16,20 @@ type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 function list(items: string[], language: string) {
   try {
-    return new Intl.ListFormat(language, { type: "conjunction" }).format(items);
+    return new Intl.ListFormat(languageIntlLocale(language), { type: "conjunction" }).format(items);
   } catch {
     return items.join(", ");
   }
 }
 
 function clock(language: string, hour: number, minute: number) {
-  return new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
+  return new Intl.DateTimeFormat(activeDateLocale(language), { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
     .format(new Date(Date.UTC(2024, 0, 1, hour, minute)));
 }
 
 function weekdayName(language: string, day: number) {
   // 2024-01-07 was a Sunday, cron's day 0.
-  return new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + day)));
+  return new Intl.DateTimeFormat(activeDateLocale(language), { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + day)));
 }
 
 /** The weekdays a cron field names (0 Sunday), or null for one this doesn't read. */

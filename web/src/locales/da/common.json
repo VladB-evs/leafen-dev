@@ -73,6 +73,8 @@
       "inProgress": "I gang"
     },
     "workspaceName": "Området tilhørende {{name}}",
+    "organizationName": "{{name}}s organisation",
+    "organizationUnnamed": "Personlig organisation",
     "welcomePage": {
       "title": "Kom godt i gang",
       "intro": "Velkommen til Leafen! Denne side er din, og du kan beholde, ændre eller slette den.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Indtast mindst {{count}} tegn.",
     "check": "Kontrollér, hvad du har indtastet."
   },
+  "serverAddressUnreadable": "Det er ikke en adresse. Indtast adressen eller invitationslinket, præcis som du fik det.",
   "dontAskAgain": "Spørg ikke igen",
   "listNames": {
     "two": "{{first}} og {{second}}",

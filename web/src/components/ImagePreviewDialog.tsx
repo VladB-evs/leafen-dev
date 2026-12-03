@@ -13,6 +13,11 @@ import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { CoverCredit } from "./page/CoverCredit";
 import { ImagePreviewSteps, type PictureSteps, usePictureStepKeys } from "./ImagePreviewSteps";
 import {
+  canSharePictures, ImagePreviewPhoneBars, phoneHeldShift, phoneTappedZoom, sharePicture, usePhonePictureTaps,
+} from "./ImagePreviewPhone";
+import { phoneScreen } from "@/lib/screenKind";
+import { inlineEndKey } from "@/lib/readingDirection";
+import {
   heldShift, heldZoom, maximumZoom, minimumZoom, type PictureShift, pressedShift, pressedZoom, unshifted, wheelZoomBy,
   zoomedIn, zoomedOut,
 } from "./imagePreviewZoom";
@@ -82,6 +87,10 @@ export function ImagePreviewDialog({
 }) {
   const { t } = useTranslation("blockItem");
   const backdropRef = useRef<HTMLDivElement>(null);
+  const pictureRef = useRef<HTMLDivElement>(null);
+  // A phone's view is Notion's app's (ImagePreviewPhone): a head and a foot a tap hides and brings back.
+  const [phone] = useState(phoneScreen);
+  const [barsHidden, setBarsHidden] = useState(false);
   const [zoom, setZoom] = useState(100);
   // The zoom typed in its field while the field is open, null while shut;
   // kept in a ref as well for the field's own events of the same moment.
@@ -141,6 +150,7 @@ export function ImagePreviewDialog({
   const dragFrom = useRef<PictureShift | null>(null);
   const [held, setHeld] = useState(false);
   function shiftTo(asked: PictureShift) {
+    if (phone) { setPan(panNow.current = phoneShift(asked, zoomNow.current)); return; }
     const shift = heldShift(asked);
     const from = dragFrom.current;
     if (from) dragFrom.current = { x: from.x + asked.x - shift.x, y: from.y + asked.y - shift.y };
@@ -148,19 +158,56 @@ export function ImagePreviewDialog({
   }
   function pressPicture(x: number, y: number) {
     pressedAt.current = { x, y };
-    const scale = zoomNow.current / 100;
+    // A phone's drag moves it with the finger, as Notion's app.
+    const scale = phone ? 1 : zoomNow.current / 100;
     dragFrom.current = { x: x / scale - panNow.current.x, y: y / scale - panNow.current.y };
     setHeld(true);
   }
   function dragImage(x: number, y: number) {
     const from = dragFrom.current;
     if (!pressedAt.current || !from || zoomNow.current <= 100) return;
-    const scale = zoomNow.current / 100;
+    const scale = phone ? 1 : zoomNow.current / 100;
     shiftTo({ x: x / scale - from.x, y: y / scale - from.y });
   }
   function letGo() {
     dragFrom.current = null;
     setHeld(false);
+  }
+
+  // The shift a phone holds a zoomed picture to: its edges no further in than the view's.
+  function phoneShift(asked: PictureShift, at: number) {
+    const picture = pictureRef.current, room = backdropRef.current;
+    if (!picture || !room || at <= 100) return unshifted;
+    return phoneHeldShift(asked, at, { width: picture.offsetWidth, height: picture.offsetHeight },
+      { width: room.clientWidth, height: room.clientHeight });
+  }
+  // A phone's tap hides the head and foot or brings them back, and a double tap zooms about where it lands, the
+  // place under it staying there, as Notion's app (seen 2026-12-02: beside the picture too; 175%, 300%, 100%).
+  const phoneTap = usePhonePictureTaps({
+    single: () => setBarsHidden((hidden) => !hidden),
+    double: (x, y) => {
+      const from = zoomNow.current / 100, to = phoneTappedZoom(zoomNow.current);
+      const middle = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      const held = panNow.current;
+      zoomNow.current = to;
+      setZoom(to);
+      setPan(panNow.current = phoneShift({
+        x: x - middle.x - (to / 100 / from) * (x - middle.x - held.x),
+        y: y - middle.y - (to / 100 / from) * (y - middle.y - held.y),
+      }, to));
+    },
+  });
+  // A phone's swipe across a picture that fits steps to the next or the one before, as Notion's app.
+  const swipeFrom = useRef<{ x: number; y: number } | null>(null);
+  function swiped(x: number, y: number) {
+    const from = swipeFrom.current;
+    swipeFrom.current = null;
+    if (!from || !steps || steps.count < 2 || zoomNow.current > 100) return;
+    const dx = x - from.x, dy = y - from.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    const towardEnd = inlineEndKey(document.documentElement) === "ArrowRight" ? dx < 0 : dx > 0;
+    const to = steps.at + (towardEnd ? 1 : -1);
+    if (to >= 0 && to < steps.count) steps.go(towardEnd ? 1 : -1);
   }
 
   // A press on the picture zooms it toward where it lands (pressedZoom, pressedShift), as Notion's (seen 2026-11-15
@@ -170,6 +217,7 @@ export function ImagePreviewDialog({
     const from = pressedAt.current;
     pressedAt.current = null;
     if (from && Math.hypot(x - from.x, y - from.y) > 4) return;
+    if (phone) { phoneTap(x, y); return; }
     const to = pressedZoom(zoomNow.current);
     zoomNow.current = to;
     setZoom(to);
@@ -257,24 +305,31 @@ export function ImagePreviewDialog({
     <div
       ref={backdropRef}
       // Idle, its bars gone, by a class: the view's marks are what sweeps of its kind read.
-      className={controlsShown ? styles.backdrop : `${styles.backdrop} ${styles.idle}`}
+      className={controlsShown || phone ? styles.backdrop : `${styles.backdrop} ${styles.idle}`}
       style={{ zIndex }}
       role="dialog"
       aria-modal="true"
       aria-label={label}
       data-attachment-image-preview
       data-image-preview-zoom={shownZoom}
+      data-bars-hidden={phone && barsHidden ? "true" : undefined}
       tabIndex={-1}
       // Drawn into the body but still inside its opener's React tree, a
       // press in it goes no further: a press on the shade closes the view
       // alone, as Notion's (seen 2026-11-29 in Chrome 1440 and iPhone Safari
       // 402) — before, it went on to the files value that opened it, whose
       // list or "파일 속성" screen opened under it.
-      onPointerDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        if (phone) swipeFrom.current = { x: event.clientX, y: event.clientY };
+      }}
+      onPointerUp={(event) => { if (phone) swiped(event.clientX, event.clientY); }}
       onMouseDown={(event) => event.stopPropagation()}
       onClick={(event) => {
         event.stopPropagation();
-        if (event.target === event.currentTarget) onClose();
+        if (event.target !== event.currentTarget) return;
+        if (phone) phoneTap(event.clientX, event.clientY);
+        else onClose();
       }}
       onPointerMove={showControls}
       onAuxClick={(event) => event.stopPropagation()}
@@ -283,6 +338,11 @@ export function ImagePreviewDialog({
       {/* Its bars, centred together over the foot: a comment's back and next first, 10 before the rest, whose
           place stays empty with no other picture, as Notion's (seen 2026-11-29 at 1440: 56 + 10 + 160 from
           607, and 10 + 160 from 635 alone). */}
+      {phone ? <ImagePreviewPhoneBars
+        title={steps && stepping ? steps.placeNote(steps.at + 1, steps.count) : t("image.place", { position: 1, count: 1 })}
+        closeLabel={closeLabel} shareLabel={t("image.share")} downloadLabel={downloadLabel} onClose={onClose}
+        onShare={canSharePictures() && src ? () => { void sharePicture(src, alt); } : undefined}
+        onDownload={downloads ? onDownload ?? (() => { void triggerBrowserLinkDownload(src, alt); }) : undefined} /> : (
       <div className={styles.bars} data-shown={controlsShown ? "true" : undefined} data-steps={stepping || undefined}>
       {steps && stepping ? <ImagePreviewSteps steps={steps} /> : null}
       <div
@@ -348,7 +408,7 @@ export function ImagePreviewDialog({
           data-tip-note={t("image.closeKey")} data-tip-note-half
           data-image-preview-control="close" onClick={onClose}><CollapseIcon size="regular" frame={CLOSE_MARK} aria-hidden="true" /></button>
       </div>
-      </div>
+      </div>)}
       {/* A photo from Unsplash names its photographer and Unsplash in the window's top end corner while the
           controls show (CoverCredit). */}
       <CoverCredit cover={src} place="top" shown={controlsShown} />
@@ -360,6 +420,7 @@ export function ImagePreviewDialog({
           keyboard's way. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       {src ? <div
+        ref={pictureRef}
         className={styles.picture}
         data-image-preview-picture
         data-zoomed={zoom > 100 ? "true" : undefined}

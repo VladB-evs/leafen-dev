@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Jeder mit Vollzugriff",
   "fullAccess": "Vollzugriff",
   "fullAccessTip": "Diese Eigenschaft folgt der Datenbank: Vollzugriff dort bedeutet Vollzugriff hier",
+  "fullAccessStays": "Vollzugriff auf die Datenbank lässt diese Eigenschaft für {{who}} sichtbar und bearbeitbar. Um sie zu verbergen, senke diesen Zugriff in der Freigabe der Datenbank.",
   "holderWorkspace": "Alle Workspace-Mitglieder",
   "holderTeamspaceMembers": "Teamspace-Mitglieder",
   "holderTeamspaceOwners": "Teamspace-Besitzer/-innen",

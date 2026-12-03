@@ -122,7 +122,7 @@
     // keys (tab_strip_group_menu.js), its name or colors otherwise.
     function keysList() {
       if (!shown) return null;
-      if (shown.kind === "group") return groupMenu.linesHaveKeys(shown) ? shown : null;
+      if (shown.kind === "group") return groupMenu.keysList(shown);
       return shown.sub && shown.sub.lit >= 0 ? shown.sub : shown;
     }
 
@@ -277,9 +277,10 @@
       if (shown && shown.kind === "group" && !groupMenu.refresh(shown, groups)) close("");
     }
 
-    // Closes the menus, telling the app why ("escape", "outside", "blur" or
-    // "" — the app gives the keys back to what it opened from, or to the
-    // page for "blur"), or saying nothing (null): a pick, or the app's own.
+    // Closes the menus, telling the app why ("escape", "outside", "pressed",
+    // "blur" or "" — the app gives the keys back to what it opened from, to
+    // the page for "blur", or leaves them to the press for "pressed"), or
+    // saying nothing (null): a pick, or the app's own.
     function close(why) {
       if (!shown) return;
       shown = null;
@@ -322,25 +323,31 @@
       return true;
     }
 
-    // A press outside the menus closes them; on the strip it does what it
-    // does there too (Notion's: another tab pressed is shown). While the
-    // page's picker is over a group's menu, any press the strip takes is
-    // outside the picker: it closes the picker alone and does nothing more
-    // (pressOutside says true), nor does the click it ends in (tab_strip.js).
+    // A press outside the menus but on the strip's drag places closes them
+    // (tab_strip_press.js). On the strip's bar a tab's menu lets it do what
+    // it does there (Notion's: another tab pressed is shown, back goes back),
+    // the keys going where that press takes them ("pressed"); a group's
+    // menu takes it whole, as one below the strip, what it opened from
+    // keeping the keys (Notion's: back, a tab or the sidebar button pressed
+    // did nothing more; its Windows app 2026-12-03). While the page's picker
+    // is over a group's menu, such a press is outside the picker: it closes
+    // the picker alone. pressOutside says whether the press does nothing
+    // more, nor the click it ends in (tab_strip.js).
     function pressedOutside(target) {
       return Boolean(shown) && (shown.picking || !(target instanceof Element && target.closest(".smenu")));
     }
-    function pressOutside() {
+    function pressOutside(inBar) {
       if (shown && shown.picking) {
         strip.send({ do: "picker-close" });
         return true;
       }
-      close("outside");
-      return false;
+      const goesOn = inBar && shown && shown.kind !== "group";
+      close(goesOn ? "pressed" : "outside");
+      return !goesOn;
     }
 
     const groupMenu = window.leafenStripGroupMenu({ element, rows, light, step, word, look, pick, ringLit, send: strip.send,
-      close: (why) => close(why || "") });
+      close: (why) => close(why || ""), state: strip.state, tellRoom });
 
     return { open, close, keydown, pressedOutside, pressOutside, pickerAt, refresh, regained, isOpen: () => Boolean(shown),
       picking: () => Boolean(shown && shown.picking) };

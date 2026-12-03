@@ -6,6 +6,7 @@ import i18next from "i18next";
 import { isWriteUncertainText, userErrorText } from "@/lib/settingsErrors";
 import { useWaitingNote } from "@/lib/pendingChoice";
 import { useReadAgainAfterUncertainWrites } from "@/lib/uncertainWrites";
+import { usePromiseKeptOnReadAgain } from "@/lib/readAgainPromise";
 import { BookmarkIcon, DotsHorizontal, PencilSmallIcon, Trash } from "@/icons/leafen";
 import {
   createPageHistoryBookmark,
@@ -29,9 +30,10 @@ const newestFirst = (items: PageHistoryBookmark[]) =>
 /**
  * The page's bookmarked versions, as Notion's version history keeps them
  * (seen 2026-10-01): each a named mark on one version, newest version first.
- * A change that fails throws for the history to say so.
+ * A change that fails throws for the history to say so; what the history
+ * says (`shown`) of one sent without the answer goes as the list is read again.
  */
-export function usePageHistoryBookmarks(session: Session, pageId: string, onError: (message: string) => void) {
+export function usePageHistoryBookmarks(session: Session, pageId: string, onError: (message: string) => void, shown?: string | null) {
   const [bookmarks, setBookmarks] = useState<PageHistoryBookmark[]>([]);
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
@@ -39,6 +41,7 @@ export function usePageHistoryBookmarks(session: Session, pageId: string, onErro
   // A bookmark made or removed without the server's answer may have been
   // taken after all: once the server answers again, the list is read again.
   const readAgain = useReadAgainAfterUncertainWrites();
+  usePromiseKeptOnReadAgain(shown, () => onErrorRef.current(""));
   // Read once a page and signed-in session: a new copy of the same session
   // reads nothing again; each read takes the latest copy.
   const sessionKey = session.sessionId ?? `${session.user.id}:${session.token}`;
@@ -93,6 +96,8 @@ export function PageHistoryBookmarkNameDialog({
   // (2026-11-06: the words went to the history's top bar, in red, while
   // this stayed open with nothing said).
   const [failure, setFailure] = useState("");
+  // A rename, or a make the list read again didn't hold, sent without the answer: the dialog stays, its promise kept.
+  usePromiseKeptOnReadAgain(failure, () => setFailure(""));
   const waitingNote = useWaitingNote(busy);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLFormElement>(null);

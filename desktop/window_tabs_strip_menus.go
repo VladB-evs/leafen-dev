@@ -17,8 +17,9 @@ import (
 // 창"), then the closes and opening the last closed again, which the strip
 // draws itself, grown over the window while it is open (tab_strip_menu.js,
 // window_tabs_strip_room*.go); a group head's right press opens the group's
-// menu under it — 220 wide, from the head's foot over the strip — its name,
-// icon and color, "그룹 해제" and "그룹 닫기", which the strip draws the same
+// menu under it — 260 wide, from the head's foot over the strip — its color,
+// icon and name, its tabs, "그룹 해제" and "그룹 닫기" (its 7.44.1 shape of
+// 2026-12-03), which the strip draws the same
 // way (tab_strip_group_menu.js) but for the icon picker, the shown page's
 // over it (web/src/components/desktop/DesktopStripMenus.tsx), the strip
 // leaving its place to it. Both say back what was chosen (the strip's
@@ -41,6 +42,8 @@ type stripMenu struct {
 	from    *appTab
 	page    *appTab
 	picking bool
+	// room is what the strip keeps of the window for it, as it last said.
+	room stripRoom
 }
 
 // stripRect is a place on the strip, from the strip's top left.
@@ -173,6 +176,31 @@ func (t *windowTabs) openGroupPicker(frame *tabFrame, at stripRect) {
 		"group": menuGroupOf(menu.group)})
 }
 
+// showFromGroupMenu shows a tab of the group whose menu is open, from its
+// list there, as Notion 7.44.1's group menu does (its Windows app,
+// 2026-12-03): the menu stays open over the page shown now, which hears of
+// it as the one before did, and its name keeps the keys.
+func (t *windowTabs) showFromGroupMenu(frame *tabFrame, tab *appTab) {
+	menu := frame.menu
+	if menu == nil || menu.kind != "group" || tab == nil || tab == frame.active || tab.group != menu.group {
+		return
+	}
+	if menu.picking {
+		t.closeGroupPicker(frame)
+	}
+	tellStripPage(menu, map[string]any{"kind": ""})
+	// Shown with the menu set aside, which showing another tab closes.
+	frame.menu = nil
+	frame.keysOnStrip = true
+	t.selectTab(frame, tab)
+	frame.keysOnStrip = false
+	frame.menu = menu
+	menu.page = frame.active
+	tellStripPage(menu, map[string]any{"kind": "open", "through": false})
+	growStrip(frame, true, menu.room)
+	t.drawStrip(frame)
+}
+
 // closeGroupPicker closes the page's icon picker over a group's menu, or
 // takes that it closed itself; the menu's name takes the keys again.
 func (t *windowTabs) closeGroupPicker(frame *tabFrame) {
@@ -211,8 +239,8 @@ func (t *windowTabs) closeStripMenu(frame *tabFrame, keys stripKeys) {
 		}
 	}
 	t.drawStrip(frame)
-	if keys == keysToOpener {
-		ringStrip(frame, openerRing(frame, menu))
+	if ring, ok := closingRing(frame, menu, keys); ok {
+		ringStrip(frame, ring)
 	}
 }
 
@@ -256,15 +284,28 @@ func (t *windowTabs) stripMenuSaid(frame *tabFrame, said stripMenuMessage) {
 		// The page under the menu was pressed (Windows, where it takes the
 		// presses outside the menu, and the Mac's a tab's menu lets through):
 		// the menu closes, as Notion's — a tab's for the press to go on in
-		// the page, which keeps the keys; a group's having taken it.
-		keys := keysToOpener
+		// the page, which keeps the keys; a group's having taken it, its
+		// head taking them unringed.
+		keys := keysQuietToOpener
 		if frame.menu != nil && frame.menu.kind == "tab" {
 			keys = keysToPage
 		}
 		t.closeStripMenu(frame, keys)
 		return
+	case "historyOpened":
+		// The strip takes a press on its button as only closing it.
+		if tab := frame.active; tab != nil {
+			tab.history = historyWay(said.Forward)
+			tellStripHistory(frame)
+		}
+		return
 	case "historyClosed":
-		t.historyClosed(frame, said.Forward)
+		// One a press on the strip closed leaves the keys to that press.
+		if tab := frame.active; tab != nil && tab.history != "" {
+			tab.history = ""
+			tellStripHistory(frame)
+			t.historyClosed(frame, said.Forward, said.Keys)
+		}
 		return
 	case "picker":
 		// The page's picker stands here over the menu: the strip leaves it the place.

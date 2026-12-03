@@ -22,8 +22,11 @@
     "ungroup": "Anulează gruparea",
     "closeGroup": "Închide grupul",
     "changeIcon": "Schimbă pictograma",
+    "changeColor": "Schimbă culoarea",
     "name": "Nume grup",
     "namePlaceholder": "Denumește acest grup",
+    "tabs": "File",
+    "tabsInGroup": "File în acest grup",
     "colors": {
       "default": "Implicit",
       "gray": "Gri",

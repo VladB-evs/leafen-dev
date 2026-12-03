@@ -22,8 +22,11 @@
     "ungroup": "取消组合",
     "closeGroup": "关闭群组",
     "changeIcon": "更改图标",
+    "changeColor": "更改颜色",
     "name": "群组名称",
     "namePlaceholder": "为该群组命名",
+    "tabs": "选项卡",
+    "tabsInGroup": "此群组中的选项卡",
     "colors": {
       "default": "默认",
       "gray": "灰色",

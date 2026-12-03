@@ -1,5 +1,5 @@
 {
-  "quickAddressChanges": "Bu vaqtinchalik manzil: u har safar Leafen qayta ishga tushganda (yangilanishdan soʻng yoki bu kompyuter yoki Docker qayta ishga tushganda) hamda tunnel oʻchirilib yoqilganda oʻzgaradi, shundan keyin undan foydalanadigan agentlar, telefonlar va havolalar ishlamay qoladi. Oʻzgarmaydigan manzil uchun Sozlamalar → Server → Tashqaridan ulanish boʻlimida oʻz domeningiz, oʻz Cloudflare tunnellingiz yoki Tailscale’dan foydalaning.",
+  "quickAddressChanges": "Bu vaqtinchalik manzil: u har safar Leafen qayta ishga tushganda (yangilanishdan so‘ng yoki bu kompyuter yoki Docker qayta ishga tushganda) hamda tunnel o‘chirilib yoqilganda o‘zgaradi, shundan keyin undan foydalanadigan agentlar, telefonlar va havolalar ishlamay qoladi. O‘zgarmaydigan manzil uchun Sozlamalar → Server → Tashqaridan ulanish bo‘limida o‘z domeningiz, o‘z Cloudflare tunnellingiz yoki Tailscale’dan foydalaning.",
   "serverBusy": "Server bu amalni bajarish uchun juda band edi. Birozdan so‘ng qayta urinib ko‘ring.",
   "retry": "Qayta urinish",
   "actions": {
@@ -9,20 +9,20 @@
     "back": "Orqaga",
     "search": "Qidirish",
     "create": "Yaratish",
-    "delete": "O'chirish",
+    "delete": "O‘chirish",
     "clearAll": "Hammasini tozalash",
     "done": "Tayyor",
-    "add": "Qo'shish",
+    "add": "Qo‘shish",
     "reportIssue": "Muammo haqida xabar berish"
   },
   "copiedToClipboard": "Buferga nusxalandi",
-  "couldNotCopy": "Nusxalab bo'lmadi",
+  "couldNotCopy": "Nusxalab bo‘lmadi",
   "copyByHand": {
-    "hint": "Yuqoridagi havolani o'ng tugma bilan bosib nusxalang."
+    "hint": "Yuqoridagi havolani o‘ng tugma bilan bosib nusxalang."
   },
   "labels": {
     "untitled": "Nomsiz",
-    "reference": "Ma'lumotnoma",
+    "reference": "Ma’lumotnoma",
     "newPage": "Yangi sahifa"
   },
   "generated": {
@@ -37,7 +37,7 @@
       "status": "Holat",
       "select": "Tanlash",
       "date": "Sana",
-      "assignee": "Mas'ul",
+      "assignee": "Mas’ul",
       "tags": "Teglar",
       "createdTime": "Yaratilgan",
       "place": "Joy",
@@ -59,13 +59,13 @@
       "verification": "Tekshiruv",
       "lastEditedTime": "Oxirgi tahrirlangan vaqt",
       "allPages": "Barcha sahifalar",
-      "pagesIOwn": "O'zimning sahifalarim",
+      "pagesIOwn": "O‘zimning sahifalarim",
       "parentItem": "Yuqori element",
       "subItems": "Quyi elementlar"
     },
     "viewNames": {
       "table": "Jadval",
-      "data": "Ma'lumotlar"
+      "data": "Ma’lumotlar"
     },
     "statusGroups": {
       "todo": "Bajarilishi kerak",
@@ -73,6 +73,8 @@
       "inProgress": "Jarayonda"
     },
     "workspaceName": "{{name}} maydoni",
+    "organizationName": "{{name}}ning tashkiloti",
+    "organizationUnnamed": "Shaxsiy tashkilot",
     "welcomePage": {
       "title": "Boshlash",
       "intro": "Leafen’ga xush kelibsiz! Bu sahifa sizniki — uni saqlab qolishingiz, o‘zgartirishingiz yoki o‘chirishingiz mumkin.",
@@ -133,9 +135,9 @@
       "notGrantedAdd": "Siz bu ilovani hali qo‘shmagansiz. Uni ilovalar ro‘yxatida o‘zingiz qo‘shishingiz mumkin.",
       "notGrantedManager": "Siz hali bu ilovadan foydalanishi mumkin bo‘lganlar qatorida emassiz. Server → Ilovalar bo‘limida undan kim foydalanishi mumkinligini tanlang.",
       "otherOrganization": "Bu ilova sizning boshqa tashkilotingizda ishlatiladi, bu ish maydonida emas.",
-      "guest": "Siz bu yerda mehmonsiz, shuning uchun ilovalardan foydalana olmaysiz: ular ish maydoni a'zolari uchun. Administrator avval sizni ish maydoniga a'zo sifatida qo‘shishi mumkin.",
+      "guest": "Siz bu yerda mehmonsiz, shuning uchun ilovalardan foydalana olmaysiz: ular ish maydoni a’zolari uchun. Administrator avval sizni ish maydoniga a’zo sifatida qo‘shishi mumkin.",
       "openServerApps": "Server → Ilovalarni ochish",
-      "browseApps": "Ilovalarni ko'rish"
+      "browseApps": "Ilovalarni ko‘rish"
     },
     "unreachableTitle": "Ilovani ochib bo‘lmadi",
     "unreachable": "Leafenga ulanib bo‘lmadi. Qayta urinib ko‘ring.",
@@ -144,48 +146,48 @@
     "openLinkAction": "Ochish",
     "by": "{{developer}} tomonidan",
     "openWorkspace": "Ilova ish maydonini ochish",
-    "more": "Ko'proq",
+    "more": "Ko‘proq",
     "approval": "{{app}} “{{action}}” amalini ishga tushirmoqchi. Ruxsat berilsinmi?",
     "credential": {
       "title": "{{app}}: {{name}}",
-      "sealed": "Leafen siz kiritgan maʼlumotlarni shu serverda shifrlab saqlaydi. {{app}} ularni hech qachon koʻrmaydi — Leafen ularni faqat ilova siz uchun ulanganda toʻldiradi.",
-      "appPassword": "Agar xizmat ilova parollari yoki API tokenlarini taqdim etsa, asosiy parolingiz oʻrniga ulardan birini ishlating. Buni istalgan vaqtda Ilovalar boʻlimida olib tashlashingiz mumkin.",
+      "sealed": "Leafen siz kiritgan ma’lumotlarni shu serverda shifrlab saqlaydi. {{app}} ularni hech qachon ko‘rmaydi — Leafen ularni faqat ilova siz uchun ulanganda to‘ldiradi.",
+      "appPassword": "Agar xizmat ilova parollari yoki API tokenlarini taqdim etsa, asosiy parolingiz o‘rniga ulardan birini ishlating. Buni istalgan vaqtda Ilovalar bo‘limida olib tashlashingiz mumkin.",
       "cancel": "Bekor qilish",
       "save": "Saqlash",
-      "off": "Administrator hali bu ilovaga hisob maʼlumotlarini berishga ruxsat bermagan.",
+      "off": "Administrator hali bu ilovaga hisob ma’lumotlarini berishga ruxsat bermagan.",
       "failed": "Saqlab bo‘lmadi. Qayta urinib ko‘ring."
     },
     "approvalImportant": "Ilova bu amalni muhim deb belgilagan.",
-    "approvalExternal": "Bu amal Leafen tashqarisidagi narsalarga, masalan, xat yuborishga taʼsir qilishi mumkin.",
+    "approvalExternal": "Bu amal Leafen tashqarisidagi narsalarga, masalan, xat yuborishga ta’sir qilishi mumkin.",
     "approvalOnce": "Bir martalik ruxsat",
     "approvalHour": "Bir soatlik ruxsat",
     "approvalDecline": "Ruxsat bermaslik",
     "approvalYes": "Ha",
-    "approvalNo": "Yoʻq",
-    "approvalEmpty": "(boʻsh)",
+    "approvalNo": "Yo‘q",
+    "approvalEmpty": "(bo‘sh)",
     "approvalDeclined": "Bajarilmadi: ruxsat bermadingiz",
     "did": {
       "open": "Qilgan ishlari",
       "title": "{{name}} siz uchun qilgan ishlari",
-      "body": "Ilova bu yerda siz uchun yaqinda nima qilgani koʻrsatilgan. U oʻzgartirgan sahifalarni birma-bir qaytarishingiz mumkin.",
+      "body": "Ilova bu yerda siz uchun yaqinda nima qilgani ko‘rsatilgan. U o‘zgartirgan sahifalarni birma-bir qaytarishingiz mumkin.",
       "none": "Ilova bu yerda hali siz uchun hech narsa qilmagan.",
-      "failed": "Ilova nima qilganini oʻqib boʻlmadi",
+      "failed": "Ilova nima qilganini o‘qib bo‘lmadi",
       "revert": "Bekor qilish",
       "reverted": "Qaytarilgan",
-      "revertFailed": "Sahifani qaytarib boʻlmadi",
+      "revertFailed": "Sahifani qaytarib bo‘lmadi",
       "untitled": "Sarlavhasiz",
       "undo": "Qaytarishni ishga tushirish",
-      "undoBody": "Bu amal uchun ilovaning oʻz qaytarish amali",
+      "undoBody": "Bu amal uchun ilovaning o‘z qaytarish amali",
       "undoLabel": "Bekor qilish",
       "undone": "Ilova qaytardi",
-      "outside": "U Leafen tashqarisiga ta'sir qildi (masalan, yuborgan xati); buni bu yerda qaytarib bo‘lmaydi.",
+      "outside": "U Leafen tashqarisiga ta’sir qildi (masalan, yuborgan xati); buni bu yerda qaytarib bo‘lmaydi.",
       "nothing": "Leafen ichida hech narsani o‘zgartirmadi.",
       "more_one": "va yana {{count}} ta",
       "more_other": "va yana {{count}} ta",
       "comment": "“{{page}}” sahifasiga izoh: “{{text}}”",
       "commentNoText": "“{{page}}” sahifasiga izoh",
       "commentDelete": "Izohni o‘chirish",
-      "commentDeleted": "Izoh o'chirildi",
+      "commentDeleted": "Izoh o‘chirildi",
       "commentDeleteFailed": "Izohni o‘chirib bo‘lmadi",
       "unlisted": "Leafen ichida boshqa narsalarni o‘zgartirdi; ularni bu yerda sanab yoki qaytarib bo‘lmaydi.",
       "via": {
@@ -209,7 +211,7 @@
     "platformMissing": {
       "phone": "Bu telefonda Leafen ilovalarni ishga tushirmaydi. Ilovalar ish stoli kompyuteri, NAS yoki bulut kabi doim ishlab turuvchi serverda ishlaydi.",
       "store": "Ilovalar Leafen’dan yuklab olingan ilovada ishlaydi, bu App Store nashrida emas.",
-      "move": "Boshqa serverga o'tish"
+      "move": "Boshqa serverga o‘tish"
     }
   },
   "appGuest": {
@@ -250,41 +252,41 @@
     },
     "open": "Ochish",
     "opensFromFiles": "Fayllardan ochiladi",
-    "add": "Qo'shish",
+    "add": "Qo‘shish",
     "notAllowed": "Ruxsat berilmagan",
     "request": "So‘rov yuborish",
     "requestAgain": "Qayta so‘rash",
     "requested": "So‘ralgan",
     "reason": "Nima uchun kerakligi (ixtiyoriy)",
-    "send": "So'rov yuborish",
+    "send": "So‘rov yuborish",
     "none": "Mos ilova topilmadi",
     "empty": "Hali hech bir katalog ilovalarni taklif qilmaydi",
-    "readFailed": "Ilovalarni o'qib bo'lmadi",
+    "readFailed": "Ilovalarni o‘qib bo‘lmadi",
     "loading": "Ilovalar yuklanmoqda…",
-    "requestFailed": "So'rovni yuborib bo'lmadi.",
-    "addFailed": "Ilovani qo'shib bo'lmadi",
-    "inTrash": "Bu ilova savatda. Uni tiklashni administratordan so'rang.",
+    "requestFailed": "So‘rovni yuborib bo‘lmadi.",
+    "addFailed": "Ilovani qo‘shib bo‘lmadi",
+    "inTrash": "Bu ilova savatda. Uni tiklashni administratordan so‘rang.",
     "credentials": {
-      "title": "Ilovalarga bergan ma'lumotlaringiz",
-      "note": "Ilovalar bu ma'lumotlarni hech qachon ko'rmaydi; Leafen ularni ilova sizning nomingizdan ulanganda to'ldiradi. Ilova ulardan foydalanmasligi uchun birini olib tashlang.",
+      "title": "Ilovalarga bergan ma’lumotlaringiz",
+      "note": "Ilovalar bu ma’lumotlarni hech qachon ko‘rmaydi; Leafen ularni ilova sizning nomingizdan ulanganda to‘ldiradi. Ilova ulardan foydalanmasligi uchun birini olib tashlang.",
       "used": "Oxirgi marta: {{when}}",
-      "unused": "hali yo'q",
+      "unused": "hali yo‘q",
       "remove": "Olib tashlash",
-      "removeFailed": "Uni o'chirib bo'lmadi"
+      "removeFailed": "Uni o‘chirib bo‘lmadi"
     },
     "passwords": {
       "title": "Ilova parollari",
       "note": "Leafen’dan tashqaridagi dasturlar — fayl menejeri, parol menejerining kengaytmasi — ilovaga uning manzili orqali ulanish uchun shu parollardan foydalanadi. Ular faqat siz ilova orqali qilishingiz mumkin bo‘lgan ishlarni bajaradi va Leafen’ga kira olmaydi.",
       "copy": "Nusxalash",
       "item": "{{hint}} bilan tugaydi · yaratilgan: {{created}} · oxirgi foydalanish: {{used}}",
-      "unused": "hali yo'q",
+      "unused": "hali yo‘q",
       "revoke": "Bekor qilish",
       "revokeNamed": "{{name}}ni bekor qilish",
       "revokeConfirm": "‘{{name}}’ parolini bekor qilasizmi?",
       "revokeConfirmDetail": "Undan foydalanadigan dasturlar endi ilovaga kira olmaydi.",
       "namePlaceholder": "Nom (masalan, Ish noutbuki)",
       "create": "Yaratish",
-      "createdTitle": "Bu parol faqat hozir ko'rinadi",
+      "createdTitle": "Bu parol faqat hozir ko‘rinadi",
       "createdNote": "Foydalanuvchi nomi va parolni dasturning kirish oynasiga kiriting.",
       "username": "Foydalanuvchi nomi",
       "password": "Parol",
@@ -315,7 +317,7 @@
         "monthly": "har oyning {{day}}-kuni {{time}} da"
       }
     },
-    "install": "O'rnatish",
+    "install": "O‘rnatish",
     "chooseUsers": "Kim foydalanishini tanlang"
   },
   "appPlace": {
@@ -369,13 +371,13 @@
   "serverAliases": {
     "maple": "Zarang",
     "clover": "Beda",
-    "acorn": "Yong'oq",
+    "acorn": "Yong‘oq",
     "sprout": "Nihol",
     "fern": "Qirqquloq",
-    "moss": "Yo'sin",
+    "moss": "Yo‘sin",
     "willow": "Tol",
     "birch": "Qayin",
-    "pinecone": "G'udda",
+    "pinecone": "G‘udda",
     "ginkgo": "Ginkgo",
     "bamboo": "Bambuk",
     "petal": "Gulbarg",
@@ -384,7 +386,7 @@
     "basil": "Rayhon",
     "olive": "Zaytun",
     "tulip": "Lola",
-    "dandelion": "Qoqio't",
+    "dandelion": "Qoqio‘t",
     "sunflower": "Kungaboqar",
     "camellia": "Kameliya",
     "lavender": "Lavanda",
@@ -400,7 +402,7 @@
     "serverBackup": "Leafen server zaxirasi"
   },
   "fieldRefusal": {
-    "fill": "Bu maydonni to'ldiring.",
+    "fill": "Bu maydonni to‘ldiring.",
     "choose": "Variantni tanlang.",
     "email": "To‘liq elektron pochta manzilini kiriting.",
     "url": "http:// yoki https:// bilan boshlanadigan to‘liq URL kiriting.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Kamida {{count}} belgi kiriting.",
     "check": "Kiritganingizni tekshiring."
   },
+  "serverAddressUnreadable": "Bu manzil emas. Manzil yoki taklif havolasini sizga berilganidek kiriting.",
   "dontAskAgain": "Boshqa so‘ramaslik",
   "listNames": {
     "two": "{{first}} va {{second}}",

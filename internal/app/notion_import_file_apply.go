@@ -55,6 +55,10 @@ func applyNotionFile(
 			content, blockType, err = notionCopiedFileContent(app, job, task, metadata, source.Kind, caption)
 		}
 	}
+	if err == nil && !omitted {
+		// Its size as Notion keeps it, when the reading came first (notion_migration_formats_media.go).
+		content, err = notionMigrationMediaContent(app, payload.MigrationID, source.SourceID, blockType, content)
+	}
 	if err != nil {
 		return false, false, false, err
 	}

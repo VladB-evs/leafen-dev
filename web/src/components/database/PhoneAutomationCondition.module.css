@@ -208,29 +208,16 @@
   margin-inline-start: 8px;
 }
 
-/* The screen's groups 28px apart (the screen's own gap), each lined on top
-   only, the line in that gap; its rows 45px with a line under each, the last
-   one's too; a search 52px high, its words 17px on a 24px line
-   (ConditionPicksField), nothing under it but, over people's "모든 옵션", a
-   pixel of the ground (Notion's,
-   seen 2026-11-17 on a Galaxy A90 at 411 by CDP and in screenshot pixels: a
-   select's, people's and a relation's screens). */
-:global([data-phone-sheet="screen"][data-phone-trigger-condition]) .screen :global([data-phone-sheet-group]) {
-  border-block: 0;
-  box-shadow: 0 -1px 0 var(--border-subtle);
-}
-
+/* The screen's groups lined on top only and its rows with a line under each, the last one's too, as every whole
+   screen's (PhoneSheetRows.module.css); its own rows 45px with that line; a search 52px high, its words 17px on a
+   24px line (ConditionPicksField), nothing under it but, over people's "모든 옵션", a pixel of the ground (Notion's,
+   seen 2026-11-17 on a Galaxy A90 at 411 by CDP and in screenshot pixels: a select's, people's and a relation's
+   screens). */
 :global([data-phone-sheet="screen"][data-phone-trigger-condition]) .screen :global([data-phone-sheet-group]) .check,
 :global([data-phone-sheet="screen"][data-phone-trigger-condition]) .screen :global([data-phone-sheet-group] [data-phone-trigger-state]),
 :global([data-phone-sheet="screen"][data-phone-trigger-condition]) .screen :global([data-phone-sheet-group] [data-filter-choice]) {
   min-height: 45px;
   border-bottom: 1px solid var(--border-secondary);
-}
-
-/* A checkbox's states have no mark before them, so their words start 16px in, as a sheet's other rows without an icon
-   (PhoneSheet's data-bare) — "체크 표시 해제됨" at 16 (Notion's, seen 2026-11-18 on a Galaxy A90 at 411). */
-:global([data-phone-sheet="screen"][data-phone-trigger-condition]) .screen :global([data-phone-sheet-group] [data-phone-trigger-state]) {
-  padding-inline-start: calc(16px + var(--phone-safe-start, 0px));
 }
 
 .searchGroup > :first-child:not(:last-child) {

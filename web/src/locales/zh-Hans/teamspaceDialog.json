@@ -110,6 +110,8 @@
   "sidebarAddMembers": "添加成员",
   "sidebarSettings": "团队协作区设置",
   "sidebarJoin": "加入团队协作区",
+  "sidebarRequest": "申请加入团队协作区",
+  "sidebarRequested": "已请求加入",
   "sidebarViewMembers": "查看成员",
   "sidebarJoinAsMember": "以成员身份加入",
   "sidebarJoinAsOwner": "以所有者身份加入",

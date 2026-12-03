@@ -18,9 +18,10 @@ import (
 // A form's file question takes files as Notion's does (seen 2026-11-02:
 // "업로드", with a size limit of 100MB and at most 20 files): each goes up on
 // its own,
-// for the form's database page, sent by whom the form's answer is written
-// as — a member respondent themselves, or the form's owner for the web — and
-// is noted against the form and its question. An answer names the files by
+// for the form's database page, sent as the form's answer goes in — by the
+// form's own grant in its workspace owner's name for a member and the web, a
+// guest with their own access (formAnswerAuthority) — and is noted against
+// the form and its question. An answer names the files by
 // their id, and only files sent through that form for that question, not
 // yet in another answer, join the new page: no other file of the workspace
 // can be slipped into a response. A file over one request's size goes up in
@@ -118,7 +119,7 @@ func authorizeFormFile(event *core.RequestEvent, token, propertyID string) (form
 // a place — and says whom the act goes as.
 func authorizeFormQuestion(event *core.RequestEvent, token, propertyID, propertyType string) (formFileGrant, error) {
 	if !validFormToken(token) {
-		return formFileGrant{}, formInvalid("token is the one in the form's link, /forms/{token}")
+		return formFileGrant{}, formInvalid("token is the one in the form's link, /form/{token}")
 	}
 	if propertyID == "" {
 		return formFileGrant{}, formInvalid("propertyId is empty: the question's propertyId")
@@ -131,35 +132,37 @@ func authorizeFormQuestion(event *core.RequestEvent, token, propertyID, property
 	if err != nil {
 		return formFileGrant{}, err
 	}
-	actorID := principalID
+	// A member's or a web respondent's files go up by the form's own grant,
+	// as its answer does (formAnswerAuthority), in its workspace owner's
+	// name, the one its grant works under; a guest's with their own access.
+	byForm := false
 	switch link.Audience {
 	case formAudienceWorkspace:
 		if principalID == "" {
 			return formFileGrant{}, errFormAuthenticationRequired
 		}
-		// A member's files go up with the form's owner's access, as its answer.
 		member, err := formWorkspaceMember(event.App, principalID, link)
 		if err != nil {
 			return formFileGrant{}, err
 		}
-		if member {
-			if err := formPageOpen(event.App, link); err != nil {
-				return formFileGrant{}, err
-			}
-			actorID = link.Owner
-		}
+		byForm = member
 	case formAudienceWeb:
 		if err := authorizeFormDefinition(event.App, principalID, link); err != nil {
 			return formFileGrant{}, err
 		}
-		actorID = link.Owner
+		byForm = true
 	default:
 		return formFileGrant{}, errFormNotFound
 	}
-	authorization, err := authorizePageBody(event.App, actorID, link.PageID, permissionWorkspaceWrite)
-	if isPermissionDenied(err) || err == nil && (authorization.Workspace.OwnerID != link.Owner ||
-		authorization.Workspace.WorkspaceID != link.WorkspaceID) {
-		return formFileGrant{}, errFormNotFound
+	var authorization pageAuthorization
+	if byForm {
+		authorization, err = formAnswerAuthority(event.App, link)
+	} else {
+		authorization, err = authorizePageBody(event.App, principalID, link.PageID, permissionWorkspaceWrite)
+		if isPermissionDenied(err) || err == nil && (authorization.Workspace.OwnerID != link.Owner ||
+			authorization.Workspace.WorkspaceID != link.WorkspaceID) {
+			err = errFormNotFound
+		}
 	}
 	if err != nil {
 		return formFileGrant{}, err
@@ -168,9 +171,11 @@ func authorizeFormQuestion(event *core.RequestEvent, token, propertyID, property
 	if err != nil || source.ViewConfig["type"] != graphViewTypeForm || source.ViewConfig["leafenFormAudience"] != link.Audience {
 		return formFileGrant{}, refusedUnlessStorage(errFormNotFound, err)
 	}
-	// An anonymous answer's files go up as the form's owner, as a web form's do.
-	if link.Audience == formAudienceWorkspace && formSourceAnonymous(source) {
-		actorID = link.Owner
+	// An anonymous answer's files go up in the form's name too, as a web
+	// form's do.
+	actorID := principalID
+	if byForm || link.Audience == formAudienceWorkspace && formSourceAnonymous(source) {
+		actorID = authorization.Workspace.WorkspaceOwnerID
 	}
 	for index, question := range source.Form.Questions {
 		if question.PropertyID == propertyID && !question.Hidden && source.Properties[index].Type == propertyType {
@@ -217,7 +222,7 @@ func noteFormFileUpload(app core.App, fileID, linkID, propertyID string) error {
 
 func uploadFormFile(event *core.RequestEvent) error {
 	event.Request.Body = http.MaxBytesReader(event.Response, event.Request.Body, fileTransferDirectBytes+(1<<16))
-	uploads, err := event.FindUploadedFiles("file")
+	uploads, err := sentFormFiles(event, "file")
 	if event.Request.MultipartForm != nil {
 		defer event.Request.MultipartForm.RemoveAll()
 	}
@@ -240,11 +245,12 @@ func uploadFormFile(event *core.RequestEvent) error {
 	}
 	link, actorID := grant.link, grant.actorID
 	input := fileUploadPrepareInput{
-		// Many web respondents send as the form's owner: each request is the form's own.
+		// Many web respondents send in the form's name: each request is the form's own.
 		RequestID: "form:" + link.ID + ":" + requestID, WorkspaceID: link.WorkspaceID,
-		Name: strings.TrimSpace(upload.OriginalName), Size: upload.Size,
-		ContentType: directProductFileContentType(event), PageID: link.PageID, Purpose: fileUploadPurposePage,
+		Size: upload.Size, ContentType: directProductFileContentType(event), PageID: link.PageID, Purpose: fileUploadPurposePage,
 	}
+	// The part's name read whatever bytes it came in, or a stand-in (file_sent_name.go).
+	input.Name, _ = settledFileName(upload.OriginalName, "", input.ContentType)
 	if err := normalizeProductFileUploadInput(&input); err != nil {
 		return directFileUploadError(event, err, "form-file-validate")
 	}

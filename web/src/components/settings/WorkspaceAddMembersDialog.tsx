@@ -15,6 +15,7 @@ import { workspaceMembershipBounds, type WorkspaceGuestDirectoryItem, type Works
 import { accessRequestBounds } from "@/accessRequestWire.generated";
 import { WorkspaceNameInvitations } from "./WorkspaceNameInvitations";
 import styles from "./WorkspaceAddMembersDialog.module.css";
+import phoneCss from "./WorkspaceAddMembersPhone.module.css";
 import requestStyles from "./WorkspaceMemberRequest.module.css";
 import { WorkspaceAddMembersTouch } from "./WorkspaceAddMembersPhone";
 import { AddMembersRoleCard, AddMembersRoleRow, type AddMembersRole } from "./WorkspaceAddMembersRole";
@@ -41,7 +42,7 @@ function addressesIn(text: string, all: boolean) {
 }
 
 type Suggestion = { key: string; label: string; email: string; userId?: string; avatar?: string | null; here: boolean;
-  /** Someone with no address, added by their account (the server's member candidates). */
+  /** Someone on this server found by name, added by their account (the server's member candidates). */
   person?: boolean;
   /** The typed address itself. */
   address?: boolean;
@@ -91,7 +92,7 @@ export function WorkspaceAddMembersDialog({
   const [chosen, setChosen] = useState<string[]>(() => [...(initialEmails ?? [])]);
   // A person picked from the suggestions stands in their chip by the row's name, as Notion's ("june lee", 2026-11-22).
   const [chipNames, setChipNames] = useState<Readonly<Record<string, string>>>({});
-  // People picked by name who have no address: a name invitation's account removed earlier.
+  // People picked by name, added by their account: the server's people found by their name.
   const [chosenPeople, setChosenPeople] = useState<PickedPerson[]>([]);
   const [candidates, setCandidates] = useState<WorkspaceMemberCandidate[]>([]);
   const [query, setQuery] = useState("");
@@ -140,8 +141,8 @@ export function WorkspaceAddMembersDialog({
 
   const typed = query.trim().toLowerCase();
 
-  // A name the owner types also finds the organization's people with no
-  // address, whom no email reaches (Leafen's own: its name invitations).
+  // A name the owner types also finds the people on this server they may add — the organization's, and those they
+  // share another workspace with (workspace_member_candidates.go) — whatever addresses they have, if any.
   useEffect(() => {
     setCandidates([]);
     if (request || !typed || typed.includes("@") || Array.from(typed).length > workspaceMembershipBounds.memberCandidateQueryRunes) return undefined;
@@ -377,7 +378,17 @@ export function WorkspaceAddMembersDialog({
   </>;
 
   const memberNames = members.map((member) => member.displayName);
-  const nameView = <>{head(t("nameInviteTitle"))}<WorkspaceNameInvitations session={session} workspaceId={workspace.id} memberNames={memberNames} /></>;
+  // An invitation by name brings the role chosen here, as an emailed one does; its own screen shows the choice
+  // where there is one (2026-12-02: a restricted member picked here came in as a member).
+  const restricted = role === "restricted";
+  const nameRole = roles.length < 2 ? null : phone || wide
+    ? <div className={phoneCss.part}><span className={phoneCss.label}>{t("memberPhoneLevel")}</span>
+      <AddMembersRoleRow value={role} roles={roles} wide={!phone} disabled={busy} onChange={setRole} /></div>
+    // The role the invitation brings, between the grey line and the name, under its label as on the first view.
+    : <div><span className={styles.label} style={{ marginBlockStart: 0 }}>{t("memberRoleMenuTitle")}</span>
+      <AddMembersRoleCard value={role} roles={roles} disabled={busy} onChange={setRole} /></div>;
+  const nameView = <>{head(t("nameInviteTitle"))}<WorkspaceNameInvitations session={session} workspaceId={workspace.id}
+    memberNames={memberNames} restricted={restricted} role={nameRole} /></>;
 
   // A touch screen's, as Notion's phone and iPad "멤버 추가": what is found stands in the screen's rows under the role (WorkspaceAddMembersPhone).
   if (phone || wide) return <WorkspaceAddMembersTouch wide={!phone} dialogRef={dialogRef} titleId={titleId} listId={listId} zIndex={zIndex} request={request}
@@ -385,7 +396,8 @@ export function WorkspaceAddMembersDialog({
     activeKey={pickable[active]?.key} onPick={pick} unfound={listOpen ? unfoundWords : ""}
     error={error} errorId={errorId}
     role={<AddMembersRoleRow value={role} roles={roles} wide={!phone} disabled={busy} onChange={setRole} />}
-    nameInvitations={<WorkspaceNameInvitations session={session} workspaceId={workspace.id} memberNames={memberNames} phone />}
+    nameInvitations={<WorkspaceNameInvitations session={session} workspaceId={workspace.id} memberNames={memberNames} phone
+      restricted={restricted} role={nameRole} />}
     onCancel={onClose} onSend={() => void send()} />;
 
   return createPortal(

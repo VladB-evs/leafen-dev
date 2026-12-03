@@ -158,7 +158,7 @@ function ToolMigrationAgain({ migration: initial, session, workspaceId, onDone }
         if (current.runState === "failed") {
           const job = current.importJobId ? await api.notionImportJob(sessionRef.current, workspaceId, current.importJobId).catch(() => null) : null;
           if (!stopped()) setReconnecting(false);
-          const failure = notionImportFailure(t, job, current.source ?? "");
+          const failure = notionImportFailure(t, job, current.source ?? "", current.sourceTool);
           if (!stopped()) setError(joinSentences([t("importDialog:migration.stopped"), failure.text, failure.reference]));
         }
       }
@@ -177,7 +177,7 @@ function ToolMigrationAgain({ migration: initial, session, workspaceId, onDone }
         <UploadProgressBar className={styles.progressTrack} label={t("importDialog:tools.again")}
           progress={{ phase: migration.status === "scanning" ? "preparing" : "uploading", percent }} />
       ) : null}
-      <p>{t("importDialog:tools.againLead")}</p>
+      <p>{t("importDialog:tools.againLead", { name: migration.source ?? "" })}</p>
       {done && migration.importTopPageId ? (
         <a className={styles.primary} href={pageHref(migration.importTopPageId)} data-notion-migration-open>
           {t("importDialog:migration.open")}

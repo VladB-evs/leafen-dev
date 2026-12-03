@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Wote walio na ufikiaji kamili",
   "fullAccess": "Ufikiaji kamili",
   "fullAccessTip": "Sifa hii hufuata hifadhidata: ufikiaji kamili huko ni ufikiaji kamili hapa",
+  "fullAccessStays": "Ufikiaji kamili wa hifadhidata huifanya sifa hii ionekane na iharirike kwa {{who}}. Ili kuificha kwao, punguza ufikiaji huo katika mipangilio ya kushiriki ya hifadhidata.",
   "holderWorkspace": "Wanachama wote wa nafasi ya kazi",
   "holderTeamspaceMembers": "Wanachama wa nafasi ya timu",
   "holderTeamspaceOwners": "Wamiliki wa nafasi ya timu",

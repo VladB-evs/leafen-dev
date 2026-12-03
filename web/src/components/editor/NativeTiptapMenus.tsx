@@ -61,6 +61,7 @@ import { pageHref } from "@/lib/navigation";
 import { readsRightToLeft } from "@/lib/readingDirection";
 import { compositionEnds, imeComposing } from "@/lib/fieldKeyBoundary";
 import { giveFocusBack } from "@/lib/focusGiveBack";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /** Toggle headings a "· 전환" item closes on the line it turns (Notion's, seen 2026-11-06). */
 const CLOSED_WHEN_TURNED: ReadonlySet<string> = new Set(["toggle_heading_1", "toggle_heading_2", "toggle_heading_3"]);
@@ -380,7 +381,7 @@ export function NativeTiptapMenus() {
       field.block.id === range.occurrenceId && range.from >= field.contentFrom && range.to <= field.contentFrom + field.node.content.size);
     if (!field) return;
     controller.suggestMention(field.block.nativeId, nativeOffsetAt(field.node.content, range.from - field.contentFrom),
-      nativeOffsetAt(field.node.content, range.to - field.contentFrom), insertion);
+      nativeOffsetAt(field.node.content, range.to - field.contentFrom), insertion, field.field);
   }
   function pickMention(item: MentionItem, how?: MentionPick) {
     const range = menuRef.current; close(); if (!range) return;
@@ -397,7 +398,7 @@ export function NativeTiptapMenus() {
       const request = { range, title: item.title, expected, relative }; pageRequest.current = request;
       if (makeLinePage(request)) return;
       void makePage(adapter.pageId, request).then(() => latest.current.adapter.graphSync?.reread())
-        .catch(() => latest.current.adapter.moveContext?.onStatus?.(blockItemText("mention.addPageFailed"), "error"));
+        .catch((error: unknown) => latest.current.adapter.moveContext?.onStatus?.(heldRefusalReason(error) || blockItemText("mention.addPageFailed"), "error"));
       return;
     }
     const insertion = mentionInsertion(item);

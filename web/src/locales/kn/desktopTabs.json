@@ -22,8 +22,11 @@
     "ungroup": "ಗುಂಪು ಬೇರ್ಪಡಿಸಿ",
     "closeGroup": "ಗುಂಪು ಮುಚ್ಚಿ",
     "changeIcon": "ಐಕಾನ್ ಬದಲಾಯಿಸಿ",
+    "changeColor": "ಬಣ್ಣ ಬದಲಿಸಿ",
     "name": "ಗುಂಪಿನ ಹೆಸರು",
     "namePlaceholder": "ಈ ಗುಂಪಿಗೆ ಹೆಸರು ನೀಡಿ",
+    "tabs": "ಟ್ಯಾಬ್ಗಳು",
+    "tabsInGroup": "ಈ ಗುಂಪಿನ ಟ್ಯಾಬ್ಗಳು",
     "colors": {
       "default": "ಡೀಫಾಲ್ಟ್",
       "gray": "ಬೂದು",

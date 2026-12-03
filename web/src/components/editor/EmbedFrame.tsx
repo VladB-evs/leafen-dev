@@ -53,7 +53,7 @@ export function useEmbedSize(adapter: NativeEditorGraphAdapter, block: GraphBloc
  * foot are dragged, as a link's embed (LinkEmbedBlock), its tools on hover —
  * a link's PDF in the box the block API gave it (embedBoxWidth).
  */
-export function EmbedFrame({ adapter, block, nested, marks, mode = "embed", alignWhenNarrowed = false, captionUnder = false, frameClassName = "", children }: {
+export function EmbedFrame({ adapter, block, nested, marks, mode = "embed", alignWhenNarrowed = false, captionUnder = false, frameClassName = "", readerTools = false, children }: {
   adapter: NativeEditorGraphAdapter; block: GraphBlock; nested: boolean;
   /** What names the figure: its data attributes. */
   marks: Record<`data-${string}`, string | undefined>;
@@ -64,6 +64,11 @@ export function EmbedFrame({ adapter, block, nested, marks, mode = "embed", alig
   /** Its caption sits under its frame at its width, as a link's embed's (Notion's, seen 2026-11-11). */
   captionUnder?: boolean;
   frameClassName?: string;
+  /**
+   * Whether a signed-in reader has its tools that change nothing (ImageBlockTools), as Notion's guests over
+   * an uploaded PDF's embed (seen 2026-12-03 in two tabs); over a frame of a page or a linked file they have none.
+   */
+  readerTools?: boolean;
   children: ReactNode;
 }) {
   const size = useEmbedSize(adapter, block, nested, { captionUnder });
@@ -78,7 +83,7 @@ export function EmbedFrame({ adapter, block, nested, marks, mode = "embed", alig
             canAlign={!alignWhenNarrowed || embedNarrowed(block)} />
           <BlockCornerHandles kind="embed" figureRef={size.figureRef} boxRef={boxRef} grips="edges" onSize={size.onSize}
             onEnd={(end) => size.onEnd(end, true)} />
-        </> : null}
+        </> : readerTools && adapter.session ? <ImageBlockTools adapter={adapter} block={block} mode={mode} align={size.align} canAlign={false} /> : null}
       </div>
     </figure>
   );

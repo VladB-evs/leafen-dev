@@ -22,8 +22,11 @@
     "ungroup": "ਗਰੁੱਪ ਵੱਖ ਕਰੋ",
     "closeGroup": "ਗਰੁੱਪ ਬੰਦ ਕਰੋ",
     "changeIcon": "ਆਈਕਨ ਬਦਲੋ",
+    "changeColor": "ਰੰਗ ਬਦਲੋ",
     "name": "ਗਰੁੱਪ ਦਾ ਨਾਮ",
     "namePlaceholder": "ਇਸ ਗਰੁੱਪ ਦਾ ਨਾਮ ਦਿਓ",
+    "tabs": "ਟੈਬਾਂ",
+    "tabsInGroup": "ਇਸ ਗਰੁੱਪ ਦੀਆਂ ਟੈਬਾਂ",
     "colors": {
       "default": "ਡਿਫਾਲਟ",
       "gray": "ਸਲੇਟੀ",

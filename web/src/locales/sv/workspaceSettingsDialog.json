@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Användaren loggade ut på en enhet",
   "auditLoginAttempt": "Inloggningsförsök",
   "auditSettingsUpdate": "Inställningsändring",
+  "auditSwitcherListsUpdate": "Kontolistor för andra servrar har aktiverats eller inaktiverats",
+  "auditStandbyTakeover": "Standby-server tog över som primär",
+  "auditAdministratorAgentConnection": "Agent ansluten med administratörsbehörighet",
+  "auditAdministratorChange": "Serverändring",
+  "auditChangeOutsideAccess": "Extern åtkomst ändrad",
+  "auditChangeApps": "Apppolicy eller app ändrad",
+  "auditChangeReplication": "Kontinuerlig replikering ändrad",
+  "auditChangeStandbyCode": "Anslutningskod för standby-server skapad",
+  "auditChangeStandbyPaired": "Standby-server tillagd",
+  "auditChangeStandbyUnpaired": "Standby-server borttagen",
+  "auditChangeStandbyAuto": "Automatiskt övertagande ändrat",
+  "auditChangeStandbyTakeoverByHand": "Standby-server gjordes manuellt till primär",
+  "auditChangeBackupRun": "Säkerhetskopiering körd manuellt",
+  "auditChangeBackupProtection": "Säkerhetskopieringsskydd ändrat",
+  "auditChangeRestore": "Återställd från en säkerhetskopia",
+  "auditChangeWorkspaceContent": "Arbetsytans innehåll ändrat av en administratör",
   "auditSignupPolicyRef": "Registreringspolicy {{policy}}",
   "changePassphrase": "Ändra lösenfras",
   "changePasswordButton": "Ändra lösenord",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Det gick inte att läsa in granskningsloggen",
   "errLoadMembers": "Det gick inte att läsa in medlemmar",
   "errLoadOrganization": "Det gick inte att läsa in organisationen",
+  "errChangeOrganization": "Det gick inte att ändra organisationens inställningar",
   "errLoadStorageReport": "Det gick inte att läsa in lagringsrapporten",
   "errLoadWorkspaces": "Det gick inte att läsa in arbetsytorna",
   "errRevokeMcpConnection": "Det gick inte att återkalla MCP-anslutningen",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Hantera återställningskoder",
   "manualKeyLabel": "Manuell inmatningsnyckel",
   "manualTokenCreated": "Nyckeln har skapats. Du kan se den igen i Utvecklarverktyg → MCP-token.",
-  "manualTokensDesc": "Manuellt skapade nycklar, var och en en MCP-token: för program utan OAuth, eller för att begränsa en agent till en arbetsyta och de verktyg och sidor som valts på dess sida.",
+  "manualTokensDesc": "Nycklar som skapas för hand, var och en en MCP-token: för ett program utan OAuth, eller för att hålla en agent till en arbetsyta och de verktyg och sidor som valts på agentens sida. En nyckel du skapar visas under Anslutna agenter ovan; ”Öppna dess sida” i menyn ”…” leder dit.",
   "manualTokensTitle": "Nycklar du skapar",
   "mcpServerUrlDesc": "Lägg till den här adressen i MCP-klienter som ChatGPT, Claude och Cursor. En klient som själv öppnar standardinloggningen (OAuth) ber om Leafens inloggning och ditt godkännande i webbläsaren.",
   "mcpServerUrlTitle": "Webbadress för MCP-server",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Endast organisationsägaren eller en IT-administratör kan ändra de här inställningarna.",
   "orgUsageTitle": "Organisationens användning",
   "organizationAdminTitle": "Organisationsadministratör",
+  "organizationNameField": "Organisationens namn",
+  "organizationNameHint": "Namnet som organisationens medlemmar, appar och granskningslogg läser. Det börjar som ägarens namn.",
+  "organizationNameOwnerOnly": "Endast organisationens ägare kan ändra namnet.",
+  "organizationNameLeave": "Vill du spara organisationsnamnet du skrev?",
+  "organizationYourRole": "Din roll",
   "organizationFallback": "Organisation",
   "ownerTransferFailed": "Det gick inte att överföra ägaren av arbetsytan",
   "passphraseChangedNotice": "Lösenfrasen för lokalt lås har ändrats",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Skriv för att söka …",
   "searchWorkspacesPlaceholder": "Sök efter arbetsytor",
   "serverAuditTitle": "Serverns granskningslogg",
+  "serverAuditOrganizationPointer": "Ändringar av medlemmar och ägarskap i arbetsytan finns i organisationens granskningslogg",
+  "serverAuditOrganizationReaders": "Organisationens ägare och dess compliance-administratörer läser den, och varje arbetsytas ägare läser den arbetsytans poster där.",
+  "serverAuditOrganizationOpen": "Öppna organisationens granskningslogg",
   "serverWorkspacesTitle": "Serverns arbetsytor",
   "serverWorkspacesSubtitle": "Alla arbetsytor på den här servern.",
   "setupInProgress": "Konfiguration pågår",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Kontroll av känsliga termer",
   "enterpriseBlock": "Blockera sparning vid träff",
   "enterpriseSensitiveTerms": "Känsliga termer",
-  "enterpriseSensitiveTermsHelp": "En term per rad",
+  "enterpriseSensitiveTermsHelp": "En term per rad. Varje term hittas som den är skriven, oberoende av versaler och gemener; mönster som reguljära uttryck läses inte.",
   "enterprise_blockPublicSharing": "Blockera offentlig delning på webben",
   "enterprise_blockExternalSharing": "Blockera extern delning",
   "enterprise_blockFileDownloads": "Blockera filnedladdningar",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Skapa bevisexport",
   "enterpriseDiscoveryExported_one": "{{count}} upptäcktsobjekt har exporterats",
   "enterpriseDiscoveryExported_other": "{{count}} upptäcktsobjekt har exporterats",
+  "enterpriseDiscoveryVersions": "Varje sidas tidigare formuleringar från versionshistoriken följer med, tillsammans med när och av vem de skrevs.",
+  "enterpriseDiscoveryEmpty": "Ingenting matchade sökningen, så ingen fil sparades.",
   "enterpriseLegalTitle": "Rättsliga stopp",
   "enterpriseHoldStatusReleased": "Släppt",
   "enterpriseHoldScopeOtherWorkspace": "En arbetsyta",
@@ -491,6 +518,7 @@
   "enterprisePages": "Valda sidor",
   "enterpriseScopeSearch": "Sök efter namn",
   "enterpriseScopeNone": "Inga resultat",
+  "enterpriseScopePagesElsewhere": "Den här organisationens sidor visas här medan en av dess arbetsytor är öppen.",
   "enterpriseScopePeopleLoadFailed": "Det gick inte att läsa in personerna",
   "enterpriseScopeRemove": "Ta bort {{name}}",
   "enterpriseCreateHold": "Skapa arkiveringsskyldighet",
@@ -590,9 +618,14 @@
     "outHelp": "Skapa en ny arbetsyta på den mottagande servern och starta den med ”Flytta från en annan server” för att få en kod. Klistra sedan in koden här. Servern måste ha den här versionen eller en nyare.",
     "codeLabel": "Kod från den andra servern",
     "check": "Kontrollera koden",
-    "pairsHelp": "Matcha varje person här med ett konto på {{address}}. Deras texter och kommentarer följer då med till kontot. Den som inte matchas finns kvar som ett namn och kan matchas senare i Inställningar → Personer → Importerade personer.",
+    "pairsHelp": "Koppla varje person här till ett konto på {{address}}. Deras texter, kommentarer och privata sidor följer då med till kontot. Den som inte kopplas finns kvar som ett namn och kan kopplas senare i Inställningar → Personer → Importerade personer.",
     "notPaired": "Inte matchad",
-    "stays": "Från det att flytten startar kan ingen ändra den här arbetsytan här. Sidor som bara någon annan kan läsa blir kvar här.",
+    "stays": "Från det att flytten börjar kan ingen ändra den här arbetsytan här.",
+    "goPages_one": "{{pages}} privat sida som du inte kan öppna flyttas till personens konto på den nya servern: {{people}}.",
+    "goPages_other": "{{pages}} privata sidor som du inte kan öppna flyttas till personernas konton på den nya servern: {{people}}.",
+    "staysPages_one": "{{pages}} privat sida som tillhör någon som inte kopplats stannar här, där personen fortfarande kan öppna den: {{people}}.",
+    "staysPages_other": "{{pages}} privata sidor som tillhör personer som inte kopplats stannar här, där de fortfarande kan öppna dem: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Flytta arbetsytan",
     "cancel": "Avbryt",
     "failed": "Flytten avbröts och arbetsytan tar emot ändringar igen som tidigare. Försök igen genom att klistra in samma kod på nytt. Om den inte godtas skapar du en ny på den andra servern.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} importerar den …"
     },
     "moved": "Den här arbetsytan har flyttats till {{address}}. Den tar inte längre emot ändringar här.",
-    "pagesLeft": "Sidor som bara andra kan läsa flyttades inte och finns kvar här.",
+    "pagesLeft": "Privata sidor som tillhör personer som inte kopplades flyttades inte utan stannar här.",
     "notCarried": "Personer som matchats med ett konto där behåller sitt medlemskap och sina siddelningar. Övriga listas där för att bjudas in, och offentliga länkar och webbplatser kommer inaktiverade för att kunna aktiveras igen på den nya adressen.",
     "movedPeopleTitle_one": "{{count}} person matchades inte med ett konto här",
     "movedPeopleTitle_other": "{{count}} personer matchades inte med ett konto här",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Inga anslutningar ännu",
   "connectionAddedBy": "Tillagd av {{name}} den {{date}}",
   "connectionUnknownPerson": "Okänd",
-  "connectionAllPages": "Alla sidor",
+  "connectionNoPages": "Ingen sidåtkomst",
   "connectionSomePages_one": "{{count}} sida",
   "connectionSomePages_other": "{{count}} sidor",
   "connectionInstalled": "Installerat",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Du kan lägga till en inloggningsnyckel till (upp till {{limit}}).",
   "passkeyUnavailable": "Inloggningsnycklar fungerar bara på en https-adress.",
   "passkeyUnavailableNoAddress": "Den här servern har ingen egen adress ännu, så den kan inte lagra passkeys. De fungerar när den har en fast adress.",
-  "passkeyUnavailableTemporaryAddress": "Den här adressen ändras varje gång Leafen startas om, så den kan inte lagra passkeys. De fungerar när servern har en fast adress.",
-  "passkeyUnavailableIPAddress": "Den här serverns adress är ett nummer som 127.0.0.1, vilket inte kan lagra passkeys. De fungerar på en namngiven adress: localhost eller en https-adress.",
+  "passkeyUnavailableTemporaryAddress": "Den här serverns publika adress är tillfällig och ändras varje gång Leafen startas om, så den kan inte lagra inloggningsnycklar. De fungerar när servern har en fast adress.",
+  "passkeyUnavailableIPAddress": "Den här serverns publika adress är ett nummer som 127.0.0.1, och då kan den inte lagra inloggningsnycklar. De fungerar när den publika adressen är ett namn: localhost eller en https-adress.",
   "passkeySSO": "Din organisation kräver SSO. Logga in med SSO.",
   "passkeyDeviceUnsupported": "Öppna serverns säkra offentliga adress i en webbläsare som stöder inloggningsnycklar.",
   "continueWithPasskey": "Fortsätt med inloggningsnyckel",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Det gick inte att spara säkerhetsinställningarna för delning",
   "auditConnectionRequest": "Ändring via {{connection}}",
   "auditKeyRequest": "Ändring via en nyckel",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Stängd",
+    "workspace": "Medlemmar i arbetsytan med länken",
+    "web": "Alla som har länken"
+  },
   "auditCallTarget": {
     "page": "Sida",
     "block": "Block",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Avbryt inbjudan",
   "invitationCancelFailed": "Det gick inte att avbryta inbjudan",
   "auditUnknownPerson": "Okänd person",
+  "auditShareEveryone": "Alla på {{workspace}}",
   "auditRoles": {
     "view": "Kan visa",
     "comment": "Kan kommentera",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Företagskonto",
       "passkey_signin": "Inloggningsnyckel",
       "device_code": "Inloggningskod",
+      "agent_sign_in": "Godkänd av en agent",
       "invitation_join": "Gick med via inbjudan",
       "setup": "Serverkonfiguration",
       "other": "Ett annat sätt"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Orsak: {{reason}}",
     "masked": "Något du inte kan öppna",
-    "by": "Av {{name}}"
+    "by": "Av {{name}}",
+    "administratorCodeAsked": "En inloggningssida på serverns nätverk begärde administratörens engångskod"
   },
   "signInHistory": {
     "title": "Inloggningshistorik",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Exportintervallet är inte giltigt. Kontrollera datumen och filtren och exportera sedan igen.",
   "auditExportNotSaved": "Det gick inte att spara granskningsloggfilen på den här enheten. Exportera den igen.",
   "auditLoadFailed": "Det gick inte att läsa in granskningsloggen",
+  "auditWorkspaceScope": "Endast den här arbetsytans poster. Resten av organisationens granskningslogg läses av organisationens ägare och dess compliance-administratörer.",
   "auditLoading": "Läser in …",
   "auditMore": "Fler",
   "auditScopedView": "Personer med full åtkomst till ett teamutrymme eller en sida kan i någons historik se vad den personen gjorde där.",
@@ -1534,7 +1577,8 @@
       "member_role": "Medlemsrollen har uppdaterats",
       "owner_transfer": "Ägarskap överfört",
       "admin_role_add": "Administratörsroll har tilldelats",
-      "admin_role_remove": "Administratörsroll borttagen"
+      "admin_role_remove": "Administratörsroll borttagen",
+      "rename": "Organisationen har bytt namn"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Arbetsytans ägarskap överfört"
+      "transfer": "Arbetsytans ägarskap överfört",
+      "add": "Ägare av arbetsyta tillagd",
+      "remove": "Ägare av arbetsyta blev medlem"
     },
     "workspace_guest": {
       "remove": "Gäst borttagen"
@@ -1820,7 +1866,11 @@
         "record": "Agentchattens arbete har registrerats"
       },
       "command": "Agenten körde ett kommando",
-      "approval": "Agentgodkännande besvarat"
+      "approval": "Agentgodkännande besvarat",
+      "connection": {
+        "request_allowed": "Agentanslutning tillåten",
+        "request_declined": "Agentanslutning avvisad"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Egenskapens åtkomst ändrad"
+      },
+      "form": {
+        "audience_changed": "Formuläråtkomst ändrad"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} dagar kvar",
   "nameInviteFailed": "Det gick inte att behandla inbjudan via namn",
   "signInPolicyTitle": "Inloggning",
-  "signInPolicyDescription": "Medlemmar loggar in med registrerade enheter och lägger till fler med QR-kod eller kod. Om du i stället kräver lösenord och tvåstegsverifiering loggas enheter som lagts till med kod ut; ägare och gäster påverkas inte. Om du bara vill ha single sign-on kräver du det under SAML SSO.",
+  "signInPolicyDescription": "Medlemmar loggar in med sina registrerade enheter och lägger till fler med en QR-kod eller en kod. Om du i stället kräver ett lösenord och tvåstegsverifiering loggas ingen ut: en medlem på en enhet som lagts till med en kod, eller utan tvåstegsverifiering, ställer in det som saknas innan de går vidare. Ägare och gäster påverkas inte. Om du bara vill använda enkel inloggning kräver du det under SAML SSO.",
   "signInPolicyPasswordTwoStep": "Kräv ett lösenord och tvåstegsverifiering",
+  "signInPolicyMembersAhead_one": "När det är på ställer {{count}} medlem in ett lösenord eller tvåstegsverifiering nästa gång medlemmen använder Leafen.",
+  "signInPolicyMembersAhead_other": "När det är på ställer {{count}} medlemmar in ett lösenord eller tvåstegsverifiering nästa gång de använder Leafen.",
+  "signInPolicyMembersToSetUp_one": "{{count}} medlem behöver fortfarande ställa in ett lösenord eller tvåstegsverifiering nästa gång medlemmen använder Leafen.",
+  "signInPolicyMembersToSetUp_other": "{{count}} medlemmar behöver fortfarande ställa in ett lösenord eller tvåstegsverifiering nästa gång de använder Leafen.",
   "signInPolicyFailed": "Det gick inte att behandla inloggningsinställningen",
   "agents": {
     "meta": "Anslut AI-agenter som Claude Code och Codex till Leafen så att de kan läsa ditt arbete här och spara det som är viktigt.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (utanför Docker-nätverket; den riktiga adressen är dold)",
       "placeUnknown": "en okänd adress",
-      "effect": "Den arbetar som du och kan göra allt du kan göra i Leafen, i alla dina arbetsytor. Den förblir ansluten tills du kopplar från den i Leafens ”{{screen}}”.",
+      "effect": "Den arbetar som du och kan göra allt du kan i Leafen, i alla dina arbetsytor. Den förblir ansluten till {{date}}, om du inte kopplar från den tidigare i Leafens ”{{screen}}”.",
       "own": "Tillåt den bara om du själv startade den här anslutningen på din andra dator."
     },
     "connectorHint": "Lägg till en anslutning med den här adressen i Claude (Anpassa → Anslutningar → Lägg till → Lägg till anpassad anslutning) eller ChatGPT (Plugin → + → Lägg till anpassad MCP-server) och logga sedan in på Leafen när den frågar.",
@@ -1982,7 +2039,7 @@
     "copyText": "Kopiera text",
     "pasteHint": "Kopiera texten och klistra in den i en agent som Claude Code eller Codex: den ansluter sig själv.",
     "keyLine": "Nyckeln en agent får: mina egna behörigheter · till {{date}} (chattapparnas anslutningar förnyar sig själva medan de används)",
-    "narrowLineGuest": "Som gäst här når din agent bara de sidor som delas med dig och gör där det du får göra. För att koppla från den ber du den göra det.",
+    "narrowLineGuest": "Som gäst här når din agent bara de sidor som delas med dig och gör där det du får göra. Inställningar → Funktioner → Agenter listar den under Anslutna agenter, där du kopplar från den.",
     "narrowLine": "En agent når som standard allt du når. Vill du ge den mindre, skapa en MCP-token i stället (Inställningar → Funktioner → Agenter → MCP-adress och nycklar → Skapa nyckel): en arbetsyta, med de sidor och verktyg du väljer på dess sida.",
     "workspacesLegend": "Arbetsytor att ansluta",
     "defaultWorkspaceLine": "Standardarbetsyta: där agenten arbetar när den inte anger någon arbetsyta",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Du har nått gränsen för agentanslutningar ({{count}} anslutning totalt i alla arbetsytor). Koppla från en anslutning som du inte längre använder innan du ansluter en ny.",
     "capacityFull_other": "Du har nått gränsen för agentanslutningar ({{count}} anslutningar totalt i alla arbetsytor). Koppla från en anslutning som du inte längre använder innan du ansluter en ny.",
     "move": "Flytta till en ny server: säkerhetskopiera, återställ på den nya servern och återanslut sedan dina agenter här.",
-    "advanced": "MCP-adress och nycklar"
+    "advanced": "MCP-adress och nycklar",
+    "openPage": "Öppna dess sida",
+    "openPageNewKey": "Byt namn på nyckeln, välj vilka verktyg den använder och vilka sidor den når, och se nyckeln igen senare."
   },
   "accountSubtitle": "Hantera din profil, dina inloggningsuppgifter och enheter",
   "generalSubtitle": "Hantera arbetsytans namn, domäner och mycket mer",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Fungerar en gång, i {{count}} minuter till. En ny visas innan den går ut. Klart avslutar den här koden.",
   "addDeviceQRAlt": "QR-kod för att logga in på en annan enhet",
   "addDeviceRetrying": "Det gick inte att skapa en kod. Den visas här automatiskt när servern svarar.",
+  "addDeviceAddressGone": "Den här adressen når inte längre Leafen, så ingen kod kan skapas här. Ange den nya adressen som en administratör ger dig i fältet högst upp: den här enheten fortsätter där inloggad och skapar koden där.",
   "addDeviceJoined": "Den nya enheten är inloggad. Om du loggar ut på den här enheten loggas inte den nya enheten ut. För att logga ut den väljer du ”Logga ut” bredvid den i Inställningar → Konto → Enheter.",
   "openInBrowser": "Öppna i webbläsaren",
   "openInBrowserDesc": "Öppnar Leafen på den här datorn i webbläsaren och loggar in på det här kontot som en ny enhet.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Alla sidor i den här arbetsytan som har delats med dig kommer inte längre att delas med dig.",
   "memberLeaveManaged": "Din organisation hanterar vilka som är med i den här arbetsytan. Be en administratör att ta bort dig.",
   "memberLeaveAction": "Ta bort",
-  "memberOwnerStays": "En arbetsyta har en ägare, så du kan inte avgå eller lämna den ännu.",
-  "memberOwnerStaysDetail": "Gör först en annan medlem till ägare. Du blir medlem.",
+  "memberOwnerStays": "Du är arbetsytans enda ägare, så du kan inte byta roll eller lämna den ännu.",
+  "memberOwnerStaysDetail": "Gör först en annan medlem till ägare. Sedan kan du bli medlem eller lämna arbetsytan.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Vill du göra {{name}} till ägare av arbetsytan?",
-  "memberOwnerConfirmDetail": "En arbetsyta har en ägare, så du blir medlem.",
   "memberRemoveConfirm": "Ta bort {{name}} som medlem i den här arbetsytan?",
   "memberRemoveConfirmDetail": "De förlorar åtkomsten till arbetsytans sidor. Sidor som delas direkt med dem förblir delade, som gäst.",
   "tokenRevokeConfirm": "Vill du återkalla token {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Återkalla nu",
       "revokeNowNote": "När du uppdaterar slutar den nuvarande API-token att fungera direkt. Alla API-förfrågningar från den här anslutningen avvisas tills den använder den nya token.",
       "tokenOnce": "Denna token kommer inte att visas igen. Uppdatera den för att se en ny.",
+      "tokenExpires": "Slutar {{date}}, eftersom organisationen för den här arbetsytan anger en livstid för nycklar. Uppdatera den då för en ny period.",
       "capabilities": "Funktioner",
       "capabilitiesDescription": "Ange vad en begäran med den här anslutningens API-token får göra",
       "contentGroup": "Innehållsfunktioner",
@@ -2548,7 +2607,8 @@
         "subscribed": "Händelser som du prenumererar på",
         "subscribedNote": "Händelser av dessa typer skickas till webhook-webbadressen.",
         "events": "Välj de händelser du vill lyssna på",
-        "allEvents": "Händelser ({{count}})",
+        "allEvents_one": "Händelser ({{count}})",
+        "allEvents_other": "Händelser ({{count}})",
         "groupCount_one": "{{count}} händelse",
         "groupCount_other": "{{count}} händelser",
         "groupChosen_one": "{{chosen}}/{{count}} händelse",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} tillagda",
   "enterpriseSensitiveTermsNone": "Inga termer tillagda",
   "enterpriseSensitiveTermsEdit": "Redigera känsliga termer",
-  "enterprise_blockPublicSharingDescription": "Sidor kan inte publiceras på webben.",
+  "enterpriseSensitiveTermsView": "Visa känsliga termer",
+  "enterprise_blockPublicSharingDescription": "Sidor och formulär kan inte publiceras på webben, och det som redan är publicerat går offline.",
   "enterprise_blockExternalSharingDescription": "Sidor kan inte delas med personer utanför organisationen.",
   "enterprise_blockFileDownloadsDescription": "Filer på sidor kan inte laddas ner.",
   "enterprise_blockExportsDescription": "Sidor och arbetsytor kan inte exporteras.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Lämna först över arbetsytan som personen äger.",
   "organizationGroupsRow": "Organisationsgrupper",
   "organizationGroupsDescription": "Grupperar personer i hela organisationen. Grupper som identitetsleverantören skickar via SCIM visas också här.",
+  "organizationGroupsSharing": "Sidor delas med en arbetsytas egna grupper (dess Inställningar → Personer → Grupper), inte med de här.",
   "organizationGroupScim": "Den här gruppen hanteras av en identitetsleverantör via SCIM. Ändra namn och medlemmar där.",
   "adminRoleColumn": "Roll",
   "adminRoleHoldersColumn": "Innehas av",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Lägg till nya konton här",
   "enterpriseLinkedNewAccountsGone": "Arbetsytan som nya konton går med i har raderats. Personer som loggar in för första gången kan inte gå in på en arbetsyta förrän de har bjudits in. Välj i tabellen nedan vilken arbetsyta nya konton ska gå med i.",
   "organizationSubtitle": "Hantera organisationens medlemmar, grupper, administratörsroller och datalagring",
+  "organizationWorkspaceAuditSubtitle": "Se vem som gjorde vad i den här arbetsytan i granskningsloggen",
+  "organizationMembersSearchDescription": "Se organisationens personer och deras roller, och inaktivera dem eller ta bort dem från organisationen.",
   "auditSettingOn": "På",
   "auditSettingOff": "Av",
   "auditSettingChanged": "ändrad",

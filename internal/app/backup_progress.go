@@ -233,7 +233,7 @@ func init() {
 			"finished, with errorCode, errorReason — what the place or the system said — and errorCause, that answer's common cause, when it failed), what it went through " +
 			"and sent, filesSkipped (files deleted while it ran, left out), startedAt and finishedAt; lastRestore a " +
 			"restore that stopped after its request was answered.",
-		"POST /admin/backups/schedule/run": "Starts a backup now. While one is already running nothing more starts: it answers " +
+		"POST /admin/backups/schedule/run": "Starts a backup now: it answers 202 with backupStarted true (false while a restore runs, which it waits for). While one is already running nothing more starts: it answers " +
 			"200 with alreadyRunning true and that run's schedule.progress — say it is already backing up. Turning backups on, " +
 			"or sending them elsewhere, with PUT /admin/backups/schedule starts the first backup at once: its answer has backupStarted true.",
 		"POST /admin/backups/schedule/restore": restoreProgress,

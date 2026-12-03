@@ -160,6 +160,7 @@
     "dlp": "Sheria za data za shirika lako zilizuia kitendo. Badilisha kitendo, kisha iwashe tena.",
     "delivery": "Arifa, barua pepe au webhook haikuweza kutumwa baada ya majaribio kadhaa. Angalia mahali panapokwenda, kisha iwashe tena.",
     "webhooks_off": "Webhook kutoka kwa otomatiki zimezimwa katika mipangilio ya nafasi hii ya kazi. Ziwashe, kisha iwashe tena.",
+    "email_off": "Seva hii haitumi barua pepe bado. Msimamizi husanidi utumaji barua katika Mipangilio → Seva → Uwasilishaji wa barua pepe, au ondoa hatua ya barua pepe; kisha uiwashe tena.",
     "unknown": "Ilisimama baada ya hitilafu. Ifungue ili uikague, kisha iwashe tena."
   },
   "automationSaveFailed": "Imeshindwa kuhifadhi otomatiki",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Lebo ya kughairi ya kitendo {{number}}",
   "connectionForAction": "Muunganisho wa kitendo {{number}}",
   "emailForAction": "Barua pepe ya kitendo {{number}}",
+  "emailToLabel": "Kwa",
+  "emailSubjectLabel": "Mada",
+  "emailServerOff": "Seva hii haitumi barua pepe bado. Msimamizi husanidi utumaji barua katika Mipangilio → Seva → Uwasilishaji wa barua pepe ili hatua hii iweze kutuma.",
   "falseValue": "haijachaguliwa",
   "filterForAction": "Kichujio cha kitendo {{number}}",
   "latitudeForAction": "Latitudo ya kitendo {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Pakia zaidi",
   "dateFilter": {
     "datePartFor": "Tarehe ya {{name}} ya kuchuja",
+    "partsTitle": "Chaguo za tarehe",
     "parts": {
       "start": "Tarehe ya kuanza",
       "end": "Tarehe ya mwisho"

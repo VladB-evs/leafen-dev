@@ -130,12 +130,24 @@ function textEdges(words: string): [string, string, string] {
  */
 const LINKED = /^(?:https?:\/\/|mailto:|tel:|#|\/(?!\/)|\/\/[^/\s?#]+\.[^/\s?#]+(?:[/?#]|$))/i;
 
+/**
+ * A picture's line, the width its document draws it at marked after it
+ * (workspace_import_markdown_marks.go): an export draws a narrowed picture at
+ * its block's px, Notion's and Leafen's alike (<img style="width:432px">),
+ * and one kept as a share of its column at that share ("width:30%"), so a
+ * page exported and brought back keeps its pictures as wide as they were.
+ * One in a table's cell keeps none: its width is the cell's, as an export
+ * draws a files property's thumbnail there (<img style="width:20px;…">).
+ */
 function imageLine(image: Element, context: HtmlContext) {
   const source = image.getAttribute("src")?.trim() ?? "";
   const alt = collapse(image.getAttribute("alt") ?? "");
   const reference = context.references.get(source);
-  if (reference && reference.kind !== "page") return importFileLine(reference, alt);
-  return /^https?:\/\//i.test(source) && !/[\s()]/.test(source) ? `![${escapeImportMarkdown(alt)}](${source})` : "";
+  const line = reference && reference.kind !== "page" ? importFileLine(reference, alt)
+    : /^https?:\/\//i.test(source) && !/[\s()]/.test(source) ? `![${escapeImportMarkdown(alt)}](${source})` : "";
+  const drawn = image.closest("td, th") ? "" : (image as HTMLElement).style?.width?.trim() ?? "";
+  const width = /^\d+(?:\.\d+)?(?:px|%)$/.exec(drawn)?.[0];
+  return line && width ? `${line}[](leafen-width:${width})` : line;
 }
 
 /**

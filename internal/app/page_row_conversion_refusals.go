@@ -35,13 +35,24 @@ func pageIntoDatabaseStateRefused(page *core.Record) error {
 	return nil
 }
 
-// pageIntoDatabaseAccessRefused refuses a page moved into a database in
-// another place than its own — a teamspace, or private pages — by someone
-// without full access to it.
+// pageIntoDatabaseAccessRefused refuses a page moved into a database, in its
+// own place or another, by someone without full access to it.
 func pageIntoDatabaseAccessRefused() error {
-	return refusedFor(http.StatusForbidden, errorCodeDatabaseRowPageMoveDenied, "Check pageId: the database is in another place than "+
-		"the page (a teamspace or private pages), and moving a page to another place takes full access to it; ask someone with "+
-		"full access to the page to move it, or to give you full access.", apiErrorField{Name: "pageId", Problem: "full access needed"})
+	return refusedFor(http.StatusForbidden, errorCodeDatabaseRowPageMoveDenied, "Check pageId: moving a page into a database, "+
+		"as anywhere else, takes full access to it; ask someone with full access to the page to move it, or to give you full access.",
+		apiErrorField{Name: "pageId", Problem: "full access needed"})
+}
+
+// pageIntoDatabaseAboveRefused refuses a page moved into a database by one
+// who may not edit the page it is in, or, a guest, from the top of what is
+// shared with them (pageLeavingAboveRefusal) — as its move anywhere else is.
+func pageIntoDatabaseAboveRefused(page *core.Record, refusal *pageParentRefusal) error {
+	next, problem := "ask someone who edits that page to move it, or to give you edit access to it", "the page it is in isn't yours to edit"
+	if page.GetString("parent_id") == "" {
+		next, problem = "ask a member of the workspace who has full access to it to move it", "a guest's page at the top of what is shared"
+	}
+	return refusedFor(http.StatusForbidden, errorCodeDatabaseRowPageMoveDenied, "Check pageId: "+refusal.reason+"; "+next+".",
+		apiErrorField{Name: "pageId", Problem: problem})
 }
 
 // pageIntoDatabaseSourceRefused is why the data source a page moves into
@@ -123,13 +134,13 @@ func rowUnderPageAccessRefused(parentID string) error {
 		parentID+"; name a page you can edit, or ask its owners to let you.", apiErrorField{Name: "targetPageId", Problem: "not one you can add pages to"})
 }
 
-// rowToPlaceAccessRefused refuses a database's item moved out to another
-// place than its database's (field names it) by someone without full access
-// to it (authorizeDatabaseRowPlaceMove).
+// rowToPlaceAccessRefused refuses a database's item moved out of its
+// database (field names where to) by someone without full access to it
+// (authorizeDatabaseRowPlaceMove), in its database's place or another.
 func rowToPlaceAccessRefused(field string) error {
-	return refusedFor(http.StatusForbidden, errorCodeDatabaseRowPageMoveDenied, "Check "+field+": that is another place than this "+
-		"item's database (a teamspace or private pages), and moving it there takes full access to it; ask someone with full access "+
-		"to the item to move it, or to give you full access.", apiErrorField{Name: field, Problem: "full access needed"})
+	return refusedFor(http.StatusForbidden, errorCodeDatabaseRowPageMoveDenied, "Check "+field+": moving this item out of its "+
+		"database takes full access to it, as every move of a page does; ask someone with full access to the item to move it, or "+
+		"to give you full access.", apiErrorField{Name: field, Problem: "full access needed"})
 }
 
 // rowToTopAccessRefused refuses a database's item moved to the top of a

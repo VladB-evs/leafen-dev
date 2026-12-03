@@ -73,6 +73,8 @@
       "inProgress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ"
     },
     "workspaceName": "{{name}} ಅವರ ಸ್ಪೇಸ್",
+    "organizationName": "{{name}} ಅವರ ಸಂಸ್ಥೆ",
+    "organizationUnnamed": "ವೈಯಕ್ತಿಕ ಸಂಸ್ಥೆ",
     "welcomePage": {
       "title": "ಪ್ರಾರಂಭಿಸುವುದು",
       "intro": "Leafen ಗೆ ಸ್ವಾಗತ! ಈ ಪುಟ ನಿಮ್ಮದು — ಇದನ್ನು ಉಳಿಸಿಕೊಳ್ಳಬಹುದು, ಬದಲಾಯಿಸಬಹುದು ಅಥವಾ ಅಳಿಸಬಹುದು.",
@@ -410,6 +412,7 @@
     "tooShort_other": "ಕನಿಷ್ಠ {{count}} ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.",
     "check": "ನಮೂದಿಸಿದ್ದನ್ನು ಪರಿಶೀಲಿಸಿ."
   },
+  "serverAddressUnreadable": "ಅದು ವಿಳಾಸವಲ್ಲ. ನಿಮಗೆ ನೀಡಿದಂತೆಯೇ ವಿಳಾಸ ಅಥವಾ ಆಹ್ವಾನ ಲಿಂಕ್ ನಮೂದಿಸಿ.",
   "dontAskAgain": "ಮತ್ತೆ ಕೇಳಬೇಡಿ",
   "listNames": {
     "two": "{{first}} ಮತ್ತು {{second}}",

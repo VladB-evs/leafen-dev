@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name>, <page>{{title}}</page> sayfasını düzenledi",
       "wikiExpired": "<page>{{title}}</page> için wiki doğrulamasının süresi doldu",
       "automation": "<name>{{title}}</name> bir mesaj gönderdi",
+      "automationPaused": "<name>{{title}}</name> bir hata nedeniyle durdu",
       "agentReconnect": "Leafen'in genel adresi <page>{{title}}</page> olarak değişti: ajanlarınızı yeniden bağlayın",
       "quickAddressChanged": "Leafen'in geçici genel adresi <page>{{title}}</page> olarak değişti: eski adreste açılan veya gönderilen şeyler artık ona ulaşmıyor",
       "addressMoveSoon": "Leafen’in eski genel adresi yakında yönlendirmeyi durduracak: hâlâ bu adresi kullanan bağlantıları <page>{{title}}</page> adresine taşıyın",

@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Organisaation jäsenten on käytettävä vahvistettua organisaatiodomainia.",
     "workspaceUrlInUse": "Kyseinen työtilan URL-osoite on jo käytössä.",
     "mcpConnectionsFull": "Olet saavuttanut palvelijayhteyksien enimmäismäärän. Katkaise yhteys palvelijaan, jota et enää käytä, kohdassa Asetukset → Ominaisuudet → Palvelijat ja yritä sitten uudelleen.",
+    "automationEmailOff": "Tämä palvelin ei vielä lähetä sähköpostia, joten sähköpostivaihetta ei voi suorittaa. Ylläpitäjä määrittää palvelimen sähköpostin kohdassa Asetukset → Palvelin → Sähköpostin toimitus, tai poista sähköpostivaihe; kytke sitten automaatio päälle.",
     "mcpConnectionHttpsRequired": "Tämän palvelimen osoite ei ole HTTPS, joten palvelijat eivät voi muodostaa siihen yhteyttä. Ota julkinen osoite käyttöön tai avaa Leafen localhost-osoitteessaan ja yhdistä siellä.",
     "mcpConnectionCodesFull": "Liian monta yhdistämiskoodia on vielä käyttämättä. Koodit vanhenevat 10 minuutin kuluttua, joten yritä pian uudelleen.",
     "invitationsFull": "Liian monta kutsua on vielä odottamassa. Peruuta joitakin ensin.",
     "dlpPolicyBlocked": "Organisaatiosi tietojen menetyksen estokäytäntö estää tämän.",
+    "dlpTermInLine": "Organisaatiosi tietojen menetyksen estokäytäntö estää arkaluontoisen termin rivillä, joka alkaa ”{{line}}”. Poista termi siltä riviltä ja yritä uudelleen tai kysy organisaation ylläpitäjältä, mitkä termit se estää.",
+    "dlpRuleBlocks": "Organisaatiosi tietojen menetyksen estokäytäntö estää tämän: ”{{rule}}”. Organisaation ylläpitäjä voi muuttaa sitä.",
+    "dlpTooMuchToCheck": "Organisaatiosi tietojen menetyksen estokäytäntö ei voi tarkistaa näin paljon kerralla, joten se estää sen. Yritä pienemmissä osissa.",
     "organizationStorageLimitExceeded": "Organisaatiosi tallennustilan raja on saavutettu, joten tätä ei voitu lähettää. Pyydä organisaatiosi ylläpitäjää nostamaan rajaa tai tyhjentämään tiedostoja.",
     "appVersionRevoked": "Sovellushakemisto on peruuttanut tämän version, joten sitä ei asennettu. Lähetä toinen versio.",
     "appInTrash": "Tämä sovellus on roskakorissa, joten sitä ei päivitetty. Palauta se sovellusluettelosta ja päivitä se sitten.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Linkitetyn työtilan on oltava yksi organisaation työtiloista.",
     "samlRequiredPerson": "Tämän henkilön organisaatio sallii vain kertakirjautumisen (SSO). Kerro hänelle, että hänen on kirjauduttava sisään yrityksensä käyttäjätilillä.",
     "permissionDenied": "Käyttöoikeutesi eivät salli tätä muutosta. Pyydä käyttöoikeutta joltakulta, joka voi muokata sitä.",
-    "notionMigrationMovedBefore": "Tämä on jo siirretty tähän työtilaan tai sitä siirretään parhaillaan, joten uusi tuonti tekisi jokaisesta sivusta kaksi. Jos haluat tuoda vain Notionissa muuttuneet asiat, paina aiemmassa siirrossa ”Tuo muutokset uudelleen”."
+    "notionMigrationMovedBefore": "Tämä on jo siirretty tähän työtilaan tai sitä siirretään parhaillaan, joten uusi tuonti tekisi jokaisesta sivusta kaksi. Jos haluat tuoda vain Notionissa muuttuneet asiat, paina aiemmassa siirrossa ”Tuo muutokset uudelleen”.",
+    "deviceSignInRestricted": "Organisaatiosi edellyttää, että kirjaudut sisään sähköpostiosoitteellasi, salasanallasi ja kaksivaiheisella koodilla etkä laitekoodilla: kirjaudu sillä tavalla uudella laitteella."
   }
 }

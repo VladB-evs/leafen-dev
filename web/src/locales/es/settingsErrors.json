@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Los miembros de la organización deben usar un dominio verificado de la organización.",
     "workspaceUrlInUse": "Esa URL del espacio de trabajo ya está en uso.",
     "mcpConnectionsFull": "Alcanzaste el límite de conexiones de agentes. Desconecta una que ya no uses en Configuración → Funciones → Agentes y vuelve a intentarlo.",
+    "automationEmailOff": "Este servidor todavía no envía correo electrónico, así que el paso de correo no se puede ejecutar. Un administrador configura el correo del servidor en Configuración → Servidor → Entrega de correo electrónico, o quita el paso de correo; después, activa la automatización.",
     "mcpConnectionHttpsRequired": "La dirección de este servidor no es HTTPS, así que los agentes no pueden conectarse. Activa una dirección pública o abre Leafen en su dirección de localhost y conéctate desde ahí.",
     "mcpConnectionCodesFull": "Hay demasiados códigos de conexión sin usar. Los códigos vencen a los 10 minutos, así que inténtalo de nuevo en un momento.",
     "invitationsFull": "Hay demasiadas invitaciones pendientes. Cancela algunas primero.",
     "dlpPolicyBlocked": "La política de prevención de pérdida de datos de tu organización bloquea esta acción.",
+    "dlpTermInLine": "La política de prevención de pérdida de datos de tu organización bloquea un término sensible en la línea que empieza por “{{line}}”. Quita el término de esa línea e inténtalo de nuevo, o pregunta a un administrador de la organización qué términos bloquea.",
+    "dlpRuleBlocks": "La política de prevención de pérdida de datos de tu organización bloquea esto: “{{rule}}”. Un administrador de la organización puede cambiarla.",
+    "dlpTooMuchToCheck": "La política de prevención de pérdida de datos de tu organización no puede revisar tanto contenido a la vez, así que lo bloquea. Inténtalo en partes más pequeñas.",
     "organizationStorageLimitExceeded": "Se alcanzó el límite de almacenamiento de tu organización, así que no se pudo subir. Pide a un admin de la organización que aumente el límite o que libere espacio eliminando archivos.",
     "appVersionRevoked": "Un catálogo de apps revocó esta versión, así que no se instaló. Sube otra versión.",
     "appInTrash": "Esta app está en la Papelera, así que no se actualizó. Restáurala desde la lista de apps y luego actualízala.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "El espacio de trabajo vinculado debe ser uno de los espacios de trabajo de la organización.",
     "samlRequiredPerson": "La organización de esta persona solo permite el inicio de sesión único (SSO). Dile que inicie sesión con su cuenta de la empresa.",
     "permissionDenied": "Tu acceso aquí no permite este cambio. Pídele a alguien que pueda editarlo que te dé acceso.",
-    "notionMigrationMovedBefore": "Esto ya se movió a este espacio de trabajo, o se está moviendo, así que una nueva importación duplicaría cada página. Para traer solo lo que cambió en Notion, usa “Importar cambios de nuevo” en la migración anterior."
+    "notionMigrationMovedBefore": "Esto ya se movió a este espacio de trabajo, o se está moviendo, así que una nueva importación duplicaría cada página. Para traer solo lo que cambió en Notion, usa “Importar cambios de nuevo” en la migración anterior.",
+    "deviceSignInRestricted": "Tu organización pide que inicies sesión con tu correo electrónico, tu contraseña y tu código de verificación en dos pasos, no con un código de dispositivo: inicia sesión así en el dispositivo nuevo."
   }
 }

@@ -16,12 +16,36 @@
   background: var(--bg-block-selected);
 }
 
-/* Several shares changed on one line stand 9px apart, as Notion's page
-   updates draw them (seen 2026-11-17: two added bands, each 3px off a 3px
-   gap of its own). */
-.change + .change,
-.change + .change[data-change="added"] {
-  margin-block-start: 6px;
+.change[data-change="removed"] {
+  margin-block-end: 6px;
+}
+
+/* The shares an updates line changed, under its time and place as Notion's
+   page updates draw them (seen 2026-12-03, 1440 dark, two tabs at two
+   times): each in a box 4px inside above and below with a 3px gap of its
+   own under it, 8px under the time and place (12 to the name); a share given
+   on its band, 3px over it and 3 under (11 to the band, 15 to the name); a
+   share taken away faded to .4, 6px under it. One after another they stand
+   so — two bands 9px apart, two changed roles 3 — whatever gap the line
+   keeps between its own parts (InboxPermissionChanges). */
+.changes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.changes > .change {
+  padding-block: 4px;
+  margin-block: 0 3px;
+}
+
+.changes > .change[data-change="added"] {
+  margin-block: 3px 6px;
+}
+
+.changes > .change[data-change="removed"] {
+  margin-block-end: 9px;
+  opacity: 0.4;
 }
 
 .person {
@@ -38,10 +62,6 @@
 
 .change[data-change="added"] .role {
   color: var(--c-accent-blue);
-}
-
-.change[data-change="removed"] {
-  margin-block-end: 6px;
 }
 
 .change[data-change="removed"] .person,

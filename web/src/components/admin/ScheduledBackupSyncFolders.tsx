@@ -1,19 +1,17 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { listSyncFolders, type SyncFolder } from "../../lib/deviceFolder";
+import { listSyncFolders, SYNC_SERVICE_NAMES, syncFolderPlace, type SyncFolder } from "../../lib/deviceFolder";
 import settingsStyles from "./AdministratorSettingsPage.module.css";
 import styles from "./ScheduledBackupSyncFolders.module.css";
-
-// The services' own names, which stay in every language.
-const SERVICE_NAMES: Record<SyncFolder["service"], string> = {
-  "google-drive": "Google Drive", "icloud-drive": "iCloud Drive", dropbox: "Dropbox", onedrive: "OneDrive",
-};
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * The cloud drives' folders the desktop app found on this computer, first
  * among the places for backups (2026-10-17): picking one backs up there
- * every day, keeping the last seven, at once. Nothing shows in a browser, on
- * a phone or when none is found.
+ * every day, keeping the last seven, at once. Each is named by where its
+ * drive keeps the backups, its path on this computer only its tip
+ * (syncFolderPlace). Nothing shows in a browser, on a phone or when none is
+ * found.
  */
 export function ScheduledBackupSyncFolders({ current, busy, onPick }: {
   /** The folder backups go to now, or "" while they are off. */
@@ -39,10 +37,10 @@ export function ScheduledBackupSyncFolders({ current, busy, onPick }: {
           <li key={folder.path} className={styles.folder} data-sync-folder={folder.service}>
             <span className={styles.names}>
               <span className={styles.service}>
-                {SERVICE_NAMES[folder.service]}
+                {SYNC_SERVICE_NAMES[folder.service]}
                 {folder.account ? <span className={styles.account}> · {folder.account}</span> : null}
               </span>
-              <span className={styles.path} title={folder.path}>{folder.path}</span>
+              <span className={styles.path} title={folder.path} {...ownWords("ltr")}>{syncFolderPlace(folder)}</span>
             </span>
             {folder.path === current ? (
               <span className={styles.inUse}>{t("schedule.syncFolderInUse")}</span>

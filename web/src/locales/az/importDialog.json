@@ -390,10 +390,19 @@
       "uploading": "Yüklənir",
       "accepting": "Təqdim edilir"
     },
-    "needsEmptyTitle": "Leafen faylı boş iş sahəsinə idxal olunur",
-    "needsEmptyBody": "Bu iş sahəsində artıq səhifələr var. Yeni iş sahəsi yaradın və fayl birbaşa oraya gələcək.",
-    "needsEmptyBodyChoose": "Bu iş sahəsində artıq səhifələr var. Yeni iş sahəsi yaradın, sonra faylı orada seçin.",
-    "newWorkspace": "Yeni iş sahəsi yaradın"
+    "intoWorkspaceTitle": "Burada bir səhifənin altına gətirin",
+    "intoWorkspaceBody": "Bu iş sahəsində artıq səhifələr var, ona görə {{name}} köçürmə kimi daxil olur: hansı səhifənin altına yerləşəcəyini seçin və nəyin köçürüləcəyini yoxlayın; əlaqələri və faylları ilə birlikdə gəlir. Onu bütöv şəkildə ayrı bir iş sahəsi kimi bərpa etmək üçün yeni iş sahəsi yaradın.",
+    "intoWorkspaceBodyChoose": "Bu iş sahəsində artıq səhifələr var, ona görə Leafen faylı seçdiyiniz səhifənin altına köçürmə kimi daxil olur, əlaqələri və faylları ilə birlikdə gəlir. Onu bütöv şəkildə ayrı bir iş sahəsi kimi bərpa etmək üçün yeni iş sahəsi yaradın.",
+    "intoWorkspace": "Gətirin",
+    "moveTitle": "Leafen faylını gətirin",
+    "moveRefused": "Leafen faylını oxumaq alınmadı. Onu Leafen-dən yenidən ixrac edin və bir daha cəhd edin.",
+    "moveRefusedWhy": "Leafen faylını oxumaq alınmadı — {{detail}}. Onu Leafen-dən yenidən ixrac edin və bir daha cəhd edin.",
+    "moveEarlierFailed": "Əvvəllər Leafen fayllarından idxal edilənləri yükləmək alınmadı.",
+    "newWorkspace": "Yeni iş sahəsi yaradın",
+    "sourceName": "Leafen faylı",
+    "moveScanFailed": "Leafen faylının oxunması dayandı. Onu Leafen-dən yenidən ixrac edin və bir daha cəhd edin.",
+    "moveFileFailed": "Leafen faylının içindəki fayl kopyalana bilmədi. Yenidən cəhd edin; yenə uğursuz olarsa, onu Leafen-dən yenidən ixrac edin və buraya gətirin.",
+    "moveAgain": "Yenidən idxal etmək üçün eyni səhifələri Leafen-dən yenidən ixrac edin və İdxal bölməsindəki Leafen kartında həmin faylı seçin."
   },
   "csvWindow": {
     "location": "İdxal yeri",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "“{{column}}” sütununda bəzi tarixlər gün/ay, bəziləri isə ay/gün kimi yazılıb. Hər biri uyğun olduğu tək üsulla oxunur, hər ikisinə uyğun gələnlər isə {{order}} sırası ilə oxunur.",
     "dayFirst": "gün/ay",
     "monthFirst": "ay/gün",
-    "dayOrderHint": "Gün/Ay/İl və ya Ay/Gün/İl tarix formatı onları bu sıra ilə oxuyur."
+    "dayOrderHint": "Gün/Ay/İl və ya Ay/Gün/İl tarix formatı onları bu sıra ilə oxuyur.",
+    "numbersUnread_one": "“{{column}}” sütununda {{count}} xana rəqəm kimi oxunmur, ona görə boş qalacaq.",
+    "numbersUnread_other": "“{{column}}” sütununda {{count}} xana rəqəm kimi oxunmur, ona görə boş qalacaq."
   },
   "tabs": {
     "browse": "Kəşf et",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Paketi idxal etmək mümkün olmadı — {{detail}}. Tətbiqdə düzəldin və yenidən yaradın.",
     "chooseRoot": "Köçürüləcək ən üst səhifəni seçin",
     "again": "Yeni paketdən yenidən idxal edilir",
-    "againLead": "Son planı yenidən işə salır: yeni olanlar daxil olur, alətdə dəyişənlər yenilənir, Leafen-də etdiyiniz dəyişikliklər isə olduğu kimi qalır.",
+    "againLead": "Son planı yenidən işə salır: yeni olanlar daxil olur, {{name}} daxilində dəyişənlər yenilənir, bu iş sahəsində etdiyiniz dəyişikliklər isə qalır.",
     "earlier": "Əvvəllər bu alətdən bu iş sahəsinə köçürmüsünüz. Eyni məzmunu yenidən köçürsəniz, həmin idxal davam edir; digər hər şey ayrıca köçürülür.",
     "earlierFailed": "Bu alətdən əvvəl köçürülənlər yüklənmədi",
     "staging": {

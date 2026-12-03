@@ -238,11 +238,8 @@ func organizationPeopleError(event *core.RequestEvent, err error, stage string) 
 			errorCodeOrganizationPeopleQueryInvalid, err,
 		)
 	case isPermissionDenied(err):
-		return apiErrorWithCause(
-			event, http.StatusNotFound, errorCodeOrganizationNotFound,
-			"Organization not found.", "organization_people", stage,
-			errorCodeOrganizationNotFound, err,
-		)
+		status, code, message := organizationRefusal(err)
+		return apiErrorWithCause(event, status, code, message, "organization_people", stage, code, err)
 	default:
 		return apiErrorWithCause(
 			event, http.StatusInternalServerError, errorCodeOrganizationAuthorityInvalid,

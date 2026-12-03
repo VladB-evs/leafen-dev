@@ -160,6 +160,8 @@ func (r *durableJobRunner) createInstanceProductExport(event *core.RequestEvent)
 	}
 	status := http.StatusAccepted
 	if replayed {
+		// The same request sent again started nothing more.
+		administratorRequestChangedNothing(event)
 		status = http.StatusOK
 	}
 	return event.JSON(status, instanceProductExportJobResult{Replayed: replayed, Job: job})

@@ -1,0 +1,15 @@
+/* A place that takes the files dropped on it (commentFileDrop.tsx). */
+.place {
+  position: relative;
+}
+/* While a file is dragged over it, a chosen block's blue lies over all of it,
+   over what it holds and taking no pointer, as Notion's (seen 2026-12-02:
+   rgba(35, 131, 226, 0.14) over the whole box or discussion). */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 88;
+  border-radius: inherit;
+  background: var(--bg-block-selected);
+  pointer-events: none;
+}

@@ -164,8 +164,10 @@ func (renderer *workspaceExportRenderer) blockMarkdown(block *workspaceExportDoc
 			}
 		}
 		return strings.Join(links, "\n\n")
-	case graphBlockTypeColumnList, graphBlockTypeColumn, graphBlockTypeTab, graphBlockTypeTemplate:
+	case graphBlockTypeColumnList, graphBlockTypeColumn, graphBlockTypeTemplate:
 		return strings.TrimPrefix(text+nested(""), "\n\n")
+	case graphBlockTypeTab:
+		return renderer.tabsMarkdown(block)
 	case graphBlockTypeSyncedBlock:
 		// A copy of a page's body is a link to the page (workspace_export_synced_page.go).
 		if page := syncedCopyPage(block.Content); page != "" {
@@ -224,6 +226,27 @@ func (renderer *workspaceExportRenderer) quoteMarkdown(block *workspaceExportDoc
 		quote += "\n> \n" + strings.Join(lines, "\n") + "\n> "
 	}
 	return quote
+}
+
+// tabsMarkdown is a tab block as Notion's Markdown export writes it (seen
+// 2026-12-02 on a page of two tabs): each tab's name on a line of its own and
+// what the tab holds after it, unindented, a blank line between them all.
+// Under its name, four spaces in, what a tab holds read as a code block.
+func (renderer *workspaceExportRenderer) tabsMarkdown(block *workspaceExportDocBlock) string {
+	parts := []string{}
+	for _, label := range renderer.children[block.ID] {
+		name := renderer.runsMarkdown(label.Runs)
+		if icon := strings.TrimSpace(mapString(label.Content, "icon")); icon != "" && !strings.Contains(icon, "/") {
+			name = strings.TrimSpace(icon + " " + name)
+		}
+		if name != "" {
+			parts = append(parts, name)
+		}
+		if children := renderer.blocksMarkdown(renderer.children[label.ID], ""); children != "" {
+			parts = append(parts, children)
+		}
+	}
+	return strings.Join(parts, "\n\n")
 }
 
 // toggleChildrenMarkdown is a toggle's children as Notion's export writes
@@ -302,9 +325,9 @@ func (renderer *workspaceExportRenderer) pageMarkdown(page *workspaceExportDocPa
 		})
 	}
 	if row := document.RowByID[page.ID]; row != nil {
-		return renderer.markdownFile(page.Icon, page.IconType, row.Title, renderer.rowPropertyLines(row), body)
+		return renderer.markdownFile(row.Title, renderer.rowPropertyLines(row), body)
 	}
-	return renderer.markdownFile(page.Icon, page.IconType, page.Title, nil, body)
+	return renderer.markdownFile(page.Title, nil, body)
 }
 
 func (renderer *workspaceExportRenderer) rowMarkdown(row *workspaceExportDocRow) string {
@@ -312,22 +335,24 @@ func (renderer *workspaceExportRenderer) rowMarkdown(row *workspaceExportDocRow)
 	renderer.page = row.ID
 	renderer.useBlocks(document.RowBlocks[row.ID])
 	body := append(append([]*workspaceExportDocBlock(nil), renderer.children[""]...), document.rowSubPageLinks(row)...)
-	return renderer.markdownFile(row.Icon, row.IconType, row.Title, renderer.rowPropertyLines(row), body)
+	return renderer.markdownFile(row.Title, renderer.rowPropertyLines(row), body)
 }
 
-// markdownFile is a page's Markdown file: its icon and title as a heading,
-// the lines naming its properties, then its blocks, a blank line apart.
+// markdownFile is a page's Markdown file: its title as a heading, without
+// its icon, as Notion's export writes it (seen 2026-12-02, twice in two tabs:
+// a sub-page and rows with emoji icons headed "# 1. 입찰 개요"), the lines
+// naming its properties, then its blocks, a blank line apart.
 // Notion's files end without a line end (seen 2026-11-07) or a space after
 // it — a page ending in a quote ends in ">" (seen 2026-11-30 and 2026-12-01). Its heading is
 // its title without the spaces at its ends, the untitled name for none (seen
 // 2026-11-13: " 앞뒤 " heads "# 앞뒤", a title of spaces "# ").
-func (renderer *workspaceExportRenderer) markdownFile(icon, iconType, title string, properties []string, body []*workspaceExportDocBlock) string {
+func (renderer *workspaceExportRenderer) markdownFile(title string, properties []string, body []*workspaceExportDocBlock) string {
 	renderer.linked = map[string]bool{}
 	heading := renderer.untitled
 	if title != "" {
 		heading = strings.TrimSpace(title)
 	}
-	parts := []string{"# " + workspaceExportIconText(icon, iconType) + heading}
+	parts := []string{"# " + heading}
 	if len(properties) > 0 {
 		parts = append(parts, strings.Join(properties, "\n"))
 	}
@@ -357,8 +382,17 @@ func (renderer *workspaceExportRenderer) rowPropertyLines(row *workspaceExportDo
 // relation, rollup of pages and formula of nothing left out; a checkbox's
 // and a formula's "No", a count's and a sum's "0" and a status's default
 // written). Notion's HTML still lists a multi-select of none, its cell empty
-// (seen 2026-11-13), as a printable export does here; its Markdown does not.
+// (seen 2026-11-13), as a printable export does here; its Markdown does not,
+// and its HTML lists one hidden on the page while empty so too. A property
+// the page always hides (hideInPagePanel) is left out whatever it holds, as
+// Notion's Markdown and HTML leave it out (seen 2026-12-02: a wiki page's
+// Last edited time, which a wiki starts always hidden, and the same property
+// on an ordinary database's page set to always hide, left out of both; set
+// to always show, written).
 func (renderer *workspaceExportRenderer) rowPageListsProperty(property *workspaceExportDocProperty, cell workspaceExportCell) bool {
+	if hidden, _ := property.Config["hideInPagePanel"].(bool); hidden {
+		return false
+	}
 	if len(cell.Parts) > 0 || cell.Plain != "" {
 		return true
 	}

@@ -92,8 +92,10 @@
     "label_one": "بازدیدها به تفکیک روز، در مجموع {{count}}",
     "label_other": "بازدیدها به تفکیک روز، در مجموع {{count}}",
     "on": "در {{date}}",
-    "total": "مجموع بازدیدها {{count}}",
-    "unique": "بازدیدهای یکتا {{count}}"
+    "total_one": "کل بازدیدها {{count}}",
+    "total_other": "کل بازدیدها {{count}}",
+    "unique_one": "بازدیدهای یکتا {{count}}",
+    "unique_other": "بازدیدهای یکتا {{count}}"
   },
   "viewers": "بازدیدکنندگان",
   "organizationShowsEveryone": "سازمان شما همهٔ بازدیدکنندگان را نشان می‌دهد.",

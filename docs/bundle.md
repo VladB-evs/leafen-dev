@@ -32,7 +32,7 @@ A ZIP file whose entries are **stored** (not compressed), in this order:
   "format": "leafen.archive",
   "formatVersion": 13,
   "generatedAt": "2026-10-13T00:00:00Z",
-  "scope": { "kind": "workspace", "rootIds": ["<top page id>", "…"] },
+  "scope": { "kind": "workspace", "rootIds": [] },
   "source": { "workspaceId": "<any id of the source>", "workspaceName": "<shown in the import's report>" },
   "counts": {
     "pages": 2, "blocks": 4, "databases": 0, "dataSources": 0, "dbProperties": 0, "dbViews": 0,
@@ -51,7 +51,11 @@ A ZIP file whose entries are **stored** (not compressed), in this order:
 
 Each stream's `records`, `bytes` and SHA-256 are of the entry exactly as
 stored, and `counts` are of the entity lines by kind (`databases` and
-`dataSources` both count `dataSource` lines). `formatVersion` 13 is today's;
+`dataSources` both count `dataSource` lines). A whole workspace's `scope` is
+`workspace`, its top pages those whose `parentId` is `""`; `rootIds` may name
+them, however many, and Leafen's own export leaves it empty. A page's archive
+is `subtree`, with its one page in `rootIds`. The descriptor without
+`rootIds` is at most 1 MB. `formatVersion` 13 is today's;
 10, 11 and 12 still import (10 has no `dbAutomations` count). From 13 a
 `rowBlockTrash` line holds a database page's trashed blocks as a
 `blockTrash` line holds a page's, with the database page's `rowId`; before,
@@ -97,9 +101,30 @@ when another tool writes the bundle):
 ```
 
 Leafen's own export adds `createdBy` and `lastEditedBy`, the IDs of who made
-and last changed the page on the server it came from. They matter only when a
+and last changed the page on the server it came from, `createdAt`, when it was
+made there, and on a private page
+`privateOwnerId`, whose private page it is there. They matter only when a
 workspace moves between Leafen servers, where the people are paired with
-accounts on the new one; another tool leaves them out.
+accounts on the new one: a private page at the top of its tree goes to the
+account its owner was paired with, or else to whoever imports the bundle.
+Another tool leaves them out. Its `row` lines add them
+for the database page too, with `createdAt` and `updatedAt` (milliseconds), so
+the database's pages come back made and last changed when and by whom they
+were; its `block`, `dataSource` and `databaseContainer` lines add `createdAt`
+and `updatedAt` (milliseconds) too, so each block, database and data source
+comes back made and last changed when it was, and its `block` and
+`rowPageBlock` lines add `createdBy` and `lastEditedBy`, so a moved block names
+who made and last changed it as its page does.
+Where the maker or last editor is someone the workspace keeps by name —
+a person an earlier move didn't pair, or a Notion person a migration matched
+to no member — the line adds `keptCreatedBy` or `keptLastEditedBy`, the ID it
+keeps them by (the last editor's while the page or block is as they left it);
+a move brings those people with their names, so the page or block names them
+on the new server too. A database page's and a
+template's body carry their text as spans; on a mention of someone a move or a
+migration kept by name, the span also carries what it kept of them
+(`leafenUser` or `notionUser`: their name and email), as a page's document
+does, so they can be matched to an account wherever the bundle goes.
 
 `position` orders a page among its siblings. A block's `position` is a string
 that sorts its blocks among their siblings (`p0000000000`, `p0000000001`, …);
@@ -196,7 +221,9 @@ it in the tool: the comment opens with that name and its time (`Kim Minsu ·
 discussion's first comment closes the discussion. Leafen's own export adds
 `authorId`, who wrote it on the server it came from, which a move between
 Leafen servers keeps when that person is paired with an account on the new
-one. A migration from a bundle
+one; a comment by someone the move leaves unpaired opens with their name and
+its time, as one with `author` does, and the comment line of such a comment
+adds `keptAuthorId`, the ID they are kept by, which a later move keeps. A migration from a bundle
 moves a page's and a row's open discussions as they are; a resolved discussion
 and the comments on a block stay behind, as in a migration from Notion. The
 descriptor counts the lines in `comments`.
@@ -279,7 +306,11 @@ scan, plan, check, run, report and run again. The bundle is its source.
 
 An app does all of this with one call: its import screen hands Leafen the
 bundle with `importBundle`, and Leafen's window takes the person through the
-rest ([apps.md](apps.md#moving-from-another-tool)). Give the bundle one top
+rest ([apps.md](apps.md#moving-from-another-tool)). A Leafen archive dropped
+on the import screen of a workspace that already has pages goes the same way
+(its source's `tool` is `leafen:archive`, and its `origin` the archive's
+workspace and, for a page's archive, its page, so the same workspace or page
+archived again carries on its move). Give the bundle one top
 page — the vault, the space — and it moves without a choice. The steps below are
 the same for an agent or a script.
 

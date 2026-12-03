@@ -155,7 +155,11 @@ func pauseDatabaseAutomationDefinition(
 	if changed != 1 {
 		return false, errDatabaseAutomationUnavailable
 	}
-	// An open list shows it paused at once, as a person's change does.
+	// An open list shows it paused at once, as a person's change does, and
+	// whoever turned it on hears of it in their inbox (database_automation_paused_notice.go).
 	announceDatabaseAutomationsAfterCommit(app, candidate.PageID)
+	if err := noticeDatabaseAutomationPaused(app, candidate, reason); err != nil {
+		return false, err
+	}
 	return true, nil
 }

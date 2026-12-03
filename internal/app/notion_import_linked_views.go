@@ -88,11 +88,12 @@ func notionImportLinkedSourceKey(
 }
 
 // notionImportLinkedViewSources reads the views of a database block Notion
-// refused and stages them, or nothing when it is no linked database the import
-// can follow; with them, each one whose source Notion won't give, reported,
-// and unavailable when it had only such views.
+// refused and stages them, its title hidden as Notion hides it, or nothing
+// when it is no linked database the import can follow; with them, each one
+// whose source Notion won't give, reported, and unavailable when it had only
+// such views.
 func notionImportLinkedViewSources(
-	ctx context.Context, client notionProviderClient, payload *notionImportJobPayload, databaseID string,
+	ctx context.Context, client notionProviderClient, payload *notionImportJobPayload, databaseID string, titleHidden bool,
 ) (sources []stagedNotionSource, unavailable bool, err error) {
 	ids, cursor := []string{}, ""
 	for {
@@ -137,7 +138,7 @@ func notionImportLinkedViewSources(
 		}
 		plan := notionImportViewPlan{
 			ID: view.ID, Name: notionImportViewGivenName(view.Name), Type: view.Type, DataSourceKey: key, LinkedBlock: databaseID,
-			Filter: notionImportPresentJSON(view.Filter), Sorts: notionImportPresentJSON(view.Sorts),
+			TitleHidden: titleHidden, Filter: notionImportPresentJSON(view.Filter), Sorts: notionImportPresentJSON(view.Sorts),
 			QuickFilters:  notionImportPresentJSON(view.QuickFilters),
 			Configuration: notionImportPresentJSON(view.Configuration),
 		}
@@ -184,13 +185,15 @@ type dbxExecutor interface {
 
 // linkedViewPlace is where a linked database's view goes: its block, on the
 // page that holds it, of the data source it shows. Gone is a block an
-// earlier run made that isn't there any more (goneLinkedBlock).
+// earlier run made that isn't there any more (goneLinkedBlock); ownPage its
+// own page and given that page's name (notion_import_linked_full_page.go).
 type linkedViewPlace struct {
-	block        storedNotionBlock
-	gone         bool
-	title        string
-	dataSourceID string
-	reference    linkedDatabaseReferenceRow
+	block          storedNotionBlock
+	gone           bool
+	title          string
+	dataSourceID   string
+	reference      linkedDatabaseReferenceRow
+	ownPage, given string
 }
 
 // linkedViewPlace reads a linked view's place, or nil when its block did not
@@ -211,6 +214,9 @@ func (linker *notionImportLinker) linkedViewPlace(plan notionImportViewPlan) (*l
 		return nil, err
 	}
 	place := &linkedViewPlace{block: block, gone: !found}
+	if place.ownPage, place.given, err = linker.linkedOwnPage(plan.LinkedBlock, block); err != nil {
+		return nil, err
+	}
 	if len(titles) == 1 {
 		place.title = titles[0]
 	}
@@ -266,6 +272,9 @@ func (linker *notionImportLinker) dropLinkedBlock(plan notionImportViewPlan, pla
 		[]graphOperation{{Kind: graphOperationKindDeleteBlock, Deletion: &graphBlockDelete{BlockID: place.block.ID}}},
 		notionGraphApplyReferences{},
 	); err != nil {
+		return err
+	}
+	if err := linker.leaveLinkedOwnPage(place); err != nil {
 		return err
 	}
 	return recordNotionImportPublicationIssue(linker.app, linker.job.ID, plan.LinkedBlock, subject, reason)
@@ -399,7 +408,9 @@ func (place *linkedViewPlace) blockOperation(viewID string, sourceTitle string) 
 	// its tag empty: it comes over unnamed, as one made in Leafen is. One
 	// named "Untitled" by hand reads the same through the API, so it comes
 	// over unnamed too, as a view so named does (notionImportViewOwnName).
-	if title := place.title; strings.TrimSpace(title) != "" && title != sourceTitle && title != notionUnnamedLinkedDatabaseTitle {
+	if place.ownPage != "" {
+		place.ownPageContent(content, place.given)
+	} else if title := place.title; strings.TrimSpace(title) != "" && title != sourceTitle && title != notionUnnamedLinkedDatabaseTitle {
 		content["linkedTitle"] = title
 	}
 	block := &graphBlock{

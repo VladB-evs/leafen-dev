@@ -213,7 +213,7 @@ func readDatabaseRowPageBodyCopy(
 		}
 		body = append(body, newRowPageBlock{
 			ID: copiedID(block.ID), ParentID: copiedID(block.ParentID), Position: block.Position,
-			Type: block.Type, Content: content, Spans: spans,
+			Type: block.Type, Content: content, Spans: spans, Kept: graphTextBlockKeptPeople(textDocument, block.ID),
 		})
 	}
 	if !asCopies {

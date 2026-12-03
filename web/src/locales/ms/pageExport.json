@@ -26,6 +26,14 @@
   "exported": "Eksport dimuat turun",
   "printing": "Dialog cetak dibuka",
   "failed": "Halaman ini tidak dapat dieksport. Cuba lagi.",
+  "failure": {
+    "changed": "Halaman ini atau fail di dalamnya berubah semasa dieksport. Cuba lagi.",
+    "storage": "Pelayan tidak dapat membaca fail halaman ini, jadi halaman ini tidak dieksport. Beritahu pentadbir pelayan anda.",
+    "busy": "Pelayan sibuk dengan kerja lain, jadi halaman ini tidak dieksport. Cuba lagi sebentar lagi.",
+    "permission": "Anda tiada akses untuk mengeksport halaman ini atau halaman di dalamnya.",
+    "save": "Fail telah dijana, tetapi pelayar ini tidak dapat menyimpannya. Semak ruang kosongnya dan cuba lagi.",
+    "reference": "Rujukan ralat: {{reference}}"
+  },
   "linkOutside": "Pangkalan data terpaut atau hubungan pada halaman ini merujuk kepada pangkalan data di luarnya, jadi halaman ini tidak boleh dieksport sebagai arkib Leafen secara berasingan. Gunakan Eksport arkib ruang kerja untuk membawanya bersama sumbernya.",
   "turnedOff": "Eksport dimatikan oleh organisasi anda atau ruang pasukan halaman ini. Tanya pentadbir ruang kerja jika anda memerlukannya.",
   "includeDatabases": "Paparan pangkalan data",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Anda boleh mengeksport selepas bersambung semula ke pelayan."
 }

@@ -3,6 +3,8 @@
   "invalidTitle": "Te povezave za povabilo ni mogoče odpreti",
   "invalidBody": "Povezava je bila izklopljena ali zamenjana z novo. Za novo povezavo prosite lastnika delovnega prostora.",
   "failed": "Povabila ni bilo mogoče preveriti. Poskusite znova čez trenutek.",
+  "joinFailed": "Pridružitev ni uspela. Poskusite znova čez trenutek.",
+  "requestFailed": "Zahteve ni bilo mogoče poslati. Poskusite znova čez trenutek.",
   "title": "Pridružitev: {{name}}",
   "teamspaceTitle": "Pridružite se ekipnemu prostoru {{name}}",
   "teamspaceBody": "Pridružite se, da se bodo njegove strani prikazale v stranski vrstici.",

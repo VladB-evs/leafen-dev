@@ -103,7 +103,8 @@ export function useDatabaseViewController(
   // the home's pinned database, whose rows open there without a view
   // (DatabaseNamesAddressContext).
   const namesAddress = useContext(DatabaseNamesAddressContext);
-  const pageNamesView = useDatabaseOwnPage() && namesAddress;
+  const onOwnPage = useDatabaseOwnPage();
+  const pageNamesView = onOwnPage && namesAddress;
   const ownPage = pageNamesView && !widget;
   // A database's own page opened in a peek over another page names its view
   // there too as it opens, beside the peek's (`?v=<view>&p=<its page>&pm=s`),
@@ -161,7 +162,10 @@ export function useDatabaseViewController(
       if (!isCurrent(context)) return null;
       // Its ⌘Z shows the view shown now again (noteDatabaseViewAdded).
       const blockId = snapshot.block.id, fromId = snapshot.activeView.id;
-      return adapter.createView(snapshot.block, snapshot.dataSource, type, () => isCurrent(context), snapshot.activeView, undefined, (made) => {
+      // It takes its database's title setting (newViewTitleConfig), but a dashboard on its database's own page
+      // starts with its title row, "새 대시보드", off (Notion's, seen 2026-11-18 in two tabs).
+      const titleOff = onOwnPage && type === "dashboard" ? { showDataSourceTitle: false } : undefined;
+      return adapter.createView(snapshot.block, snapshot.dataSource, type, () => isCurrent(context), snapshot.activeView, titleOff, (made) => {
         noteDatabaseViewAdded(blockId, made.id, fromId);
         shown?.(made);
       });

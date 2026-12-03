@@ -20,8 +20,11 @@ type workspaceCSVMergeColumn struct {
 	// dayFirst is a date column whose days of two numbers read day first
 	// (workspace_import_csv_day_order.go).
 	dayFirst bool
-	options  []notionDatabaseRowPageOption
-	added    []notionDatabaseRowPageOption
+	// decimalComma is an importer who writes a decimal comma
+	// (workspace_import_csv_numbers.go).
+	decimalComma bool
+	options      []notionDatabaseRowPageOption
+	added        []notionDatabaseRowPageOption
 	// titles are a relation's related rows by title, the first of each.
 	titles map[string]string
 	// people are a person property's workspace members by email and by a
@@ -263,9 +266,14 @@ func (column *workspaceCSVMergeColumn) value(text string) (json.RawMessage, bool
 		// A percent into a percent property is its fraction ("25.6%" 0.256),
 		// as an export writes one and Notion's merge reads it (seen 2026-11-29).
 		if strings.HasSuffix(strings.TrimSpace(asciiDigitsText(text)), "%") && column.percent() {
-			return workspaceImportCSVPercentValue(asciiDigitsText(text))
+			return workspaceImportCSVPercentValue(asciiDigitsText(text), column.decimalComma)
 		}
-		return workspaceImportCSVValue(column.property.Type, text, column.clock, column.dayFirst)
+		// In the importer's decimal mark (workspace_import_csv_numbers.go).
+		number, ok := parseWorkspaceImportCSVNumber(text, column.decimalComma)
+		if !ok {
+			return nil, false
+		}
+		parsed = number
 	default:
 		return workspaceImportCSVValue(column.property.Type, text, column.clock, column.dayFirst)
 	}

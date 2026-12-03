@@ -15,6 +15,9 @@ func registerTeamspaceRoutes(event *core.ServeEvent, roomInvalidator workspaceRo
 	event.Router.POST(apiRoot+teamspaceMutationPath, func(request *core.RequestEvent) error {
 		return mutateTeamspace(request, roomInvalidator)
 	}).Bind(apis.BodyLimit(teamspaceMutationMaxBodyBytes))
+	event.Router.POST(apiRoot+teamspacePageConversionPath, func(request *core.RequestEvent) error {
+		return convertPageToTeamspace(request, roomInvalidator)
+	}).Bind(apis.BodyLimit(teamspaceMutationMaxBodyBytes))
 }
 
 func readTeamspaceSnapshot(event *core.RequestEvent) error {
@@ -33,7 +36,7 @@ func readTeamspaceSnapshot(event *core.RequestEvent) error {
 	response, err := read(event.Request.Context(), event.App, user.Id, workspaceID,
 		strings.TrimSpace(query.Get("cursor")))
 	if err != nil {
-		return teamspaceRouteError(event, err, "snapshot")
+		return teamspaceRouteError(event, err, "snapshot", "")
 	}
 	return event.JSON(http.StatusOK, response)
 }
@@ -52,7 +55,7 @@ func readTeamspaceManagement(event *core.RequestEvent) error {
 		strings.TrimSpace(query.Get("principalCursor")),
 	)
 	if err != nil {
-		return teamspaceRouteError(event, err, "management")
+		return teamspaceRouteError(event, err, "management", "")
 	}
 	return event.JSON(http.StatusOK, response)
 }
@@ -64,14 +67,14 @@ func mutateTeamspace(event *core.RequestEvent, roomInvalidator workspaceRoomInva
 	}
 	input := teamspaceMutationInput{}
 	if err := event.BindBody(&input); err != nil {
-		return teamspaceRouteError(event, bodyRefusal(errTeamspaceInvalid, "teamspace change", err), "mutation-input")
+		return teamspaceRouteError(event, bodyRefusal(errTeamspaceInvalid, "teamspace change", err), "mutation-input", "")
 	}
 	response, fresh, err := executeTeamspaceMutation(
 		event.Request.Context(), event.App, roomInvalidator, user.Id,
 		strings.TrimSpace(event.Request.PathValue("workspaceId")), input,
 	)
 	if err != nil {
-		return teamspaceRouteError(event, err, "mutation")
+		return teamspaceRouteError(event, err, "mutation", input.Action)
 	}
 	status := http.StatusOK
 	if response.PublicationPending {
@@ -82,9 +85,15 @@ func mutateTeamspace(event *core.RequestEvent, roomInvalidator workspaceRoomInva
 	return event.JSON(status, response)
 }
 
-func teamspaceRouteError(event *core.RequestEvent, err error, stage string) error {
+// teamspaceRouteError answers a refused teamspace read or change; a change
+// names its action, which says where its revision is read again.
+func teamspaceRouteError(event *core.RequestEvent, err error, stage, action string) error {
 	switch {
 	case errors.Is(err, errTeamspaceInvalid):
+		// Each field at fault with why, as the share window's are.
+		if fields := refusalFields(err); len(fields) > 0 {
+			apiErrorAbout(event, nil, fields...)
+		}
 		return apiError(event, http.StatusBadRequest, errorCodeTeamspaceInvalid, refusalMessage("Check the teamspace request.", refusalReason(err)))
 	case errors.Is(err, errTeamspaceNotFound), isPermissionDenied(err):
 		return apiError(event, http.StatusNotFound, errorCodeTeamspaceNotFound, "Teamspace not found.")
@@ -102,7 +111,7 @@ func teamspaceRouteError(event *core.RequestEvent, err error, stage string) erro
 	case errors.Is(err, errTeamspaceLastOwner):
 		return apiError(event, http.StatusConflict, errorCodeTeamspaceLastOwner, "A teamspace keeps at least one owner.")
 	case errors.Is(err, errTeamspaceConflict):
-		return apiError(event, http.StatusConflict, errorCodeTeamspaceConflict, teamspaceConflictMessage(err))
+		return apiError(event, http.StatusConflict, errorCodeTeamspaceConflict, teamspaceConflictMessage(err, strings.TrimSpace(action)))
 	case errors.Is(err, errOrganizationSharingSecurityBlocked):
 		return writeSharingSecurityBlockedError(event)
 	case isSQLiteBusyError(err):

@@ -6,6 +6,8 @@
   "addPageCover": "அட்டையைச் சேர்",
   "addPageComment": "கருத்தைச் சேர்",
   "addVerification": "சரிபார்ப்பைச் சேர்",
+  "changeCover": "கவரை மாற்று",
+  "showPath": "பாதையைக் காட்டு",
   "changeIcon": "பக்க ஐகானை மாற்று",
   "openAll": "அனைத்தையும் திற",
   "pageOptions": "பக்க விருப்பங்கள்",
@@ -16,6 +18,7 @@
   "untitled": "புதிய பக்கம்",
   "verify": {
     "title": "பக்கத்தைச் சரிபார்",
+    "again": "மீண்டும் சரிபார்",
     "indefinitely": "காலவரையின்றி",
     "forDays_one": "{{count}} நாளுக்கு",
     "forDays_other": "{{count}} நாட்களுக்கு",

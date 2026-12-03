@@ -76,7 +76,9 @@
   "edit": {
     "aria": "Edit komentar",
     "cancel": "Batalkan mengedit komentar",
-    "save": "Perbarui komentar"
+    "save": "Perbarui komentar",
+    "discardConfirm": "Buang perubahan pada komentar ini?",
+    "discard": "Buang"
   },
   "delete": {
     "commentConfirm": "Hapus komentar ini?"
@@ -93,10 +95,7 @@
     "underline": "Garis bawah: “{{text}}”",
     "strikethrough": "Coret: “{{text}}”",
     "code": "Kode: “{{text}}”",
-    "format": "Format: “{{text}}”",
-    "accepted": "Diterima",
-    "rejected": "Ditolak",
-    "withdrawn": "Ditarik kembali"
+    "format": "Format: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Anda tidak dapat melakukan perubahan ini pada diskusi.",
@@ -168,6 +167,7 @@
     "limit_other": "Satu komentar dapat memuat hingga {{count}} file.",
     "limitOk": "OK",
     "file": "File",
+    "image": "Gambar",
     "delete": "Hapus",
     "viewOriginal": "Lihat versi asli",
     "downloadItem": "Unduh",
@@ -179,6 +179,7 @@
     "label": "Diskusi di samping halaman",
     "open": "Buka diskusi {{author}}",
     "more": "Lihat lebih banyak",
+    "unfold": "Perluas",
     "moreReplies_other": "Tampilkan {{count}} balasan"
   },
   "thread": {
@@ -188,7 +189,9 @@
   "draft": {
     "unfinished": "Selesaikan draf komentar Anda?",
     "unfinishedDetail": "Komentar baru akan menggantikan draf yang Anda tulis, dan draf itu dihapus.",
-    "back": "Kembali ke draf"
+    "back": "Kembali ke draf",
+    "commentingEnded": "Anda tidak lagi dapat mengomentari halaman ini",
+    "copyWords": "Salin yang Anda tulis"
   },
   "property": {
     "title": "Komentar pada {{name}}"

@@ -1,11 +1,10 @@
 import { usePeopleDirectoryRevision } from "@/lib/workspacePeopleDirectory";
-import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronDown, X, XCircleIcon, XMarkBoldSmallIcon } from "@/icons/leafen";
 import { afterNextPaint } from "@/lib/afterPress";
 import { pageHref } from "@/lib/navigation";
 import { usePageNames } from "@/lib/pageNames";
 import type { DbProperty, FilterOperator, RelativeDateFilterUnit, RelativeDateFilterValue, ViewFilter } from "@/lib/types";
-import { dateRangeFilterValue } from "@/shared/database/queryFilterPolicy";
 import { isRelativeFilterDay, RELATIVE_FILTER_DAYS, relativeFilterDay } from "@/shared/database/queryRelativeDate.mjs";
 import { SearchClearButton } from "@/components/PageActionSearch";
 import { PageIconGlyph } from "../page/PageIcon";
@@ -13,9 +12,10 @@ import { PersonAvatar } from "../people/PersonAvatar";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetMenu, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
 import { PhoneSheetNoResults } from "../shell/PhoneSheetNoResults";
 import { dateKey } from "./dateUtils";
-import { DateFilterCalendar, relativeFilterSpan, useRangePick } from "./DateFilterEditor";
+import { DateFilterCalendar, relativeFilterSpan } from "./DateFilterEditor";
 import { relativeFilterDayText } from "./DateFilterDayChoice";
-import { DateTextInput } from "./DateTextInput";
+import { PhoneDateField, phoneDateFieldStyles } from "./PhoneDateField";
+import { PhoneDateRangeFilterValue } from "./PhoneDateRangeFilterValue";
 import { filterPeople, filterPickId, filterPickValue, pagePicks, relationFilterTarget, type FilterPick } from "./DatabaseFilterValueInput";
 import noteStyles from "./DatabaseFilterPicks.module.css";
 import { useFilterThisPage } from "./filterThisPage";
@@ -27,6 +27,7 @@ import { dateFilterRelativeValue, effectiveFilterOperator, filterOperatorSign } 
 import type { DatabaseFilterSnapshot } from "./databaseFilterSnapshot";
 import { databaseViewLabels } from "./databaseViewLabels";
 import { NumberTextInput } from "./NumberTextInput";
+import { useRelativeDateCount } from "./relativeDateCount";
 import { currentUserFilterValue } from "./query";
 import styles from "./DatabasePhoneFilterValues.module.css";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
@@ -76,9 +77,11 @@ function today() {
 /**
  * A filter value's short choices rising from the bottom, the chosen one
  * ticked at its end; a pick closes it (Notion's phone, seen 2026-11-11 at
- * 402pt: a day field's "⌄" and a relative date's boxes).
+ * 402pt: a day field's "⌄" and a relative date's boxes; 2026-12-02 on a
+ * Galaxy A90 at 411, Chrome's page twice: an advanced rule's relative date
+ * "이번 ›" and "주 ›" rows).
  */
-function PhoneFilterChoiceMenu<Key extends string>({ label, value, options, onPick, onClose }: {
+export function PhoneFilterChoiceMenu<Key extends string>({ label, value, options, onPick, onClose }: {
   label: string;
   value: Key;
   options: ReadonlyArray<{ value: Key; label: string }>;
@@ -119,29 +122,22 @@ function PhoneSelectBox<Key extends string>({ label, value, options, onChange }:
   );
 }
 
-/** A relative date's count in its field, cleared by its "ⓧ" and kept on leaving it. */
+/** A relative date's count in its field, the filter's as it is typed (useRelativeDateCount), cleared by its "ⓧ". */
 function PhoneCountBox({ label, value, onChange }: { label: string; value: number; onChange(value: number): void }) {
   const labels = databaseViewLabels();
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
-  const commit = () => {
-    const next = Number(draft);
-    if (Number.isSafeInteger(next) && next > 0) {
-      setDraft(String(next));
-      if (next !== value) onChange(next);
-    } else setDraft(String(value));
-  };
+  const count = useRelativeDateCount(value, onChange);
+  const draft = count.draft;
   return (
     <label className={styles.countBox}>
       <input type="number" className={styles.field} min={1} step={1} inputMode="numeric" aria-label={label} value={draft}
-        onChange={(event) => setDraft(event.target.value)} onBlur={commit}
+        onChange={(event) => count.type(event.target.value)} onBlur={count.leave}
         onKeyDown={(event) => {
           if (imeComposing(event)) return;
           if (fieldEnter(event)) event.currentTarget.blur();
         }} />
       {draft ? (
         <button type="button" className={styles.clear} aria-label={labels.sheetClearValue} onMouseDown={(event) => event.preventDefault()}
-          onClick={(event) => { setDraft(""); (event.currentTarget.previousElementSibling as HTMLInputElement | null)?.focus(); }}>
+          onClick={(event) => { count.clear(); (event.currentTarget.previousElementSibling as HTMLInputElement | null)?.focus(); }}>
           <XCircleIcon size="regular" aria-hidden="true" />
         </button>
       ) : null}
@@ -198,7 +194,7 @@ export function PhoneDateFilterValue({ filter, property, onChange }: {
     <div className={styles.stack} data-date-filter-value="day">
       <div className={styles.dayField} data-named={named ? "true" : undefined}>
         {named ? <input className={styles.field} value={relativeFilterDayText(filter.value)} disabled aria-label={labels.filterValueFor(property.name)} />
-          : <DateTextInput className={`${styles.field} ${styles.dayValue}`} value={day} placeholder="" ariaLabel={labels.filterValueFor(property.name)}
+          : <PhoneDateField className={`${styles.dayValue} ${phoneDateFieldStyles.inDay}`} value={day} ariaLabel={labels.filterValueFor(property.name)}
             onChange={(next) => write(next ?? undefined)} />}
         {filter.value ? (
           <button type="button" className={styles.clear} aria-label={labels.sheetClearValue} onClick={() => write(undefined)}>
@@ -211,45 +207,6 @@ export function PhoneDateFilterValue({ filter, property, onChange }: {
         <DateFilterCalendar phone start={day || undefined} end={day || undefined} onPick={write} />
       </div>
       {named ? <p className={styles.note}>{dateLabels.relativeNote}</p> : null}
-    </div>
-  );
-}
-
-/** "범위 내": its two fields, each cleared by its "ⓧ", over the month, its ends picked in turn (useRangePick). */
-function PhoneDateRangeFilterValue({ filter, property, onChange }: {
-  filter: ViewFilter;
-  property: DbProperty;
-  onChange(patch: Partial<ViewFilter>): void;
-}) {
-  const labels = databaseViewLabels();
-  const dateLabels = dateFilterLabels();
-  const operator = effectiveFilterOperator(property, filter.operator);
-  const range = dateRangeFilterValue(filter.value);
-  const write = (next: { start?: string; end?: string }) => onChange({
-    operator, value: { ...(next.start ? { start: next.start } : {}), ...(next.end ? { end: next.end } : {}) },
-  });
-  const { due, setDue, pick } = useRangePick(range, write);
-  const ends = [
-    { part: "start" as const, day: range.start, label: dateLabels.rangeStartFor(property.name) },
-    { part: "end" as const, day: range.end, label: dateLabels.rangeEndFor(property.name) },
-  ];
-  return (
-    <div className={styles.stack} data-date-filter-value="range">
-      {ends.map(({ part, day, label }) => (
-        <label key={part} className={styles.rangeField} data-range-part={part}>
-          <DateTextInput className={`${styles.field} ${styles.dayValue}`} value={day ?? ""} placeholder="" ariaLabel={label}
-            onFocus={() => setDue(part)} onChange={(next) => write({ ...range, [part]: next ?? undefined })} />
-          {day ? (
-            <button type="button" className={styles.clear} aria-label={labels.sheetClearValue}
-              onClick={() => { setDue(part); write({ ...range, [part]: undefined }); }}>
-              <XCircleIcon size="regular" aria-hidden="true" />
-            </button>
-          ) : null}
-        </label>
-      ))}
-      <div className={styles.card}>
-        <DateFilterCalendar phone start={range.start} end={range.end} due={due} onPick={pick} />
-      </div>
     </div>
   );
 }

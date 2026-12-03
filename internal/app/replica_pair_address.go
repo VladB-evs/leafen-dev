@@ -26,7 +26,7 @@ func pairAddress(app core.App, stored storedScheduledBackup, loaded bool) string
 		}
 	case running:
 		if standby, _, _ := runner.lease.snapshot(time.Now()); standby != nil {
-			other = standby.Origin
+			other = runner.lease.standbyAddress(standby)
 		}
 	}
 	origin := webOrigin(other)

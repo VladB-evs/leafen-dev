@@ -14,7 +14,9 @@ import (
 // desktop app, where a person with no agent connected yet is — with the code the agent showed:
 // signed in themselves, never with a key, the screen's confirm is their
 // yes, as for what they do there. The connection reaches all their
-// workspaces with everything they may do, as `leafen connect` makes one.
+// workspaces with everything they may do, as `leafen connect` makes one, and
+// its key lives as long as the screen's key life says (expiresIn, as a
+// connection code's), within its organizations' days.
 
 func registerMCPDeviceConnectionScreenRoutes(event *core.ServeEvent) {
 	event.Router.POST(apiRoot+mcpDeviceConnectionPath+"/find", findMCPDeviceConnectionOnScreen)
@@ -22,8 +24,9 @@ func registerMCPDeviceConnectionScreenRoutes(event *core.ServeEvent) {
 }
 
 type mcpDeviceConnectionScreenInput struct {
-	Code  string `json:"code"`
-	Allow bool   `json:"allow"`
+	Code      string `json:"code"`
+	Allow     bool   `json:"allow"`
+	ExpiresIn string `json:"expiresIn"`
 }
 
 // The screen words its confirm itself, in the language it reads in, from
@@ -52,6 +55,10 @@ func mcpDeviceConnectionOnScreen(event *core.RequestEvent, input *mcpDeviceConne
 		return mcpDeviceConnection{}, mcpDevicePlan{}, personAsk{}, true, err
 	}
 	_ = event.BindBody(input)
+	if !mcpTokenLifetimeKnown(input.ExpiresIn) {
+		return mcpDeviceConnection{}, mcpDevicePlan{}, personAsk{}, true, apiError(event, http.StatusBadRequest, errorCodeMCPDeviceConnectionInvalid,
+			"expiresIn is 7d, 30d, 90d, 180d or 1y, or left out for a year.")
+	}
 	limiter := mcpDeviceConnectionLimiterOf(event.App)
 	now := time.Now()
 	tooMany := func() error {
@@ -87,7 +94,7 @@ func mcpDeviceConnectionOnScreen(event *core.RequestEvent, input *mcpDeviceConne
 		return request, mcpDevicePlan{}, personAsk{}, true, apiErrorFrom(event, http.StatusInternalServerError, errorCodeMCPDeviceConnectionFailed,
 			"Couldn't read the workspaces an agent would reach.", err)
 	}
-	plan := mcpDevicePlan{OwnerID: user.Id}
+	plan := mcpDevicePlan{OwnerID: user.Id, Lifetime: input.ExpiresIn}
 	for _, row := range connect.Workspaces {
 		plan.WorkspaceIDs = append(plan.WorkspaceIDs, row.ID)
 	}

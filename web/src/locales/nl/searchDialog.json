@@ -68,7 +68,7 @@
   "resultsHead": "Zoekresultaten",
   "resultsCount": "Zoekresultaten ({{count}})",
   "resultsCountMore": "Zoekresultaten ({{count}}+)",
-  "editedAt": "Bewerkt op {{time}}",
+  "editedAt": "Bewerkt {{time}}",
   "editedTime": {
     "now": "Zojuist",
     "minutes": "{{minutes}}m geleden",

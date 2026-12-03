@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronRight } from "@/icons/leafen";
 import { notionImportStopLabel, notionMigrationRunProgress, notionMigrationTallyAgain, notionMigrationTallyText } from "@/lib/notionMigrationProgress";
 import { countText } from "@/lib/i18n";
+import { bundleSourceWord } from "@/lib/bundleSourceWords";
 
 import { pageHref } from "../../lib/navigation";
 import { usePageNames } from "@/lib/pageNames";
@@ -78,7 +79,7 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
     // databases they want as the roots, which a scan reads alone.
     const stoppedScan = !tool && migration.errorCode === nativeNotionImportErrorCodes.migrationScanStopped;
     return <div className={styles.jobPanel} data-notion-migration-state={stoppedScan ? "scan-stopped" : "failed"}>
-      <strong>{tool ? t("importDialog:tools.scanFailed") : t(stoppedScan ? "importDialog:migration.scanStopped" : "importDialog:migration.scanFailed")}</strong>
+      <strong>{tool ? t(bundleSourceWord(migration.sourceTool, "scanFailed")) : t(stoppedScan ? "importDialog:migration.scanStopped" : "importDialog:migration.scanFailed")}</strong>
       {stoppedScan ? <p>{t(agent ? "importDialog:migration.scanStoppedAgent" : "importDialog:migration.scanStoppedLead")}</p> : null}
     </div>;
   }

@@ -28,6 +28,9 @@ type newRowPageBlock struct {
 	Content map[string]any
 	// Spans, when set, is the block's text.
 	Spans []graphTextSpan
+	// Kept is the record of each kept person its text mentions, by the ID
+	// the mention keeps them by (graph_text_span_kept_people.go).
+	Kept map[string]crdt.Attributes
 	// Created and Updated, when set, keep an imported block's times.
 	Created int64
 	Updated int64
@@ -183,7 +186,7 @@ func writeFirstPageBody(app core.App, page *core.Record, actorID string, blocks 
 			return err
 		}
 		if len(spans) > 0 {
-			replaceNotionBlockResponseText(doc, block.ID, spans)
+			replaceGraphBlockText(doc, block.ID, spans, block.Kept)
 			for _, target := range blockTextPageTargets(doc.GetText(ygoBlockTextRootPrefix + block.ID)) {
 				if _, err := app.DB().NewQuery(`
 					INSERT OR IGNORE INTO {{leafen_block_text_page_references}} ([[block_id]], [[target_page_id]])

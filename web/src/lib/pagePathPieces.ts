@@ -1,7 +1,8 @@
 import { dataSourceDisplayTitle, untitledDatabaseSourcesName, type DatabaseSourceTitle } from "@/components/editor/databaseTitles";
 import type { Page } from "@/types";
 import type { TextSpan } from "@/lib/types";
-import { rememberInlineDatabaseAddress } from "./inlineDatabaseAddress";
+import { chosenViewHref } from "./databaseViewChoice";
+import { pageAddressId, rememberInlineDatabaseAddress } from "./inlineDatabaseAddress";
 import { pageHref } from "./navigation";
 
 /**
@@ -68,6 +69,11 @@ export function dataSourcePieceId(dataSourceId: string) {
   return `${DATA_SOURCE_PIECE}${dataSourceId}`;
 }
 
+/** Whether a piece stands for a source of several, under its database's piece. */
+export function pathPieceIsSource(id: string) {
+  return id.startsWith(DATA_SOURCE_PIECE);
+}
+
 /** The inline database's block a piece stands for; none for another piece. */
 export function inlineDatabasePieceBlock(id: string) {
   return id.startsWith(INLINE_DATABASE_PIECE) ? id.slice(INLINE_DATABASE_PIECE.length) : undefined;
@@ -88,13 +94,23 @@ function pieceId(wire: PagePathPieceWire) {
   return wire.kind === "database" && wire.blockId ? inlineDatabasePieceId(wire.blockId) : wire.id;
 }
 
-/** Where a piece opens: a page at its address, a database or source at its view. */
-export function pagePathPlaceHref(wire: PagePathPlace) {
-  const view = wire.kind !== "page" && wire.viewId ? new URLSearchParams({ v: wire.viewId }) : undefined;
+/**
+ * Where a piece opens: a page at its address; a database at the view its
+ * reader (`userId`) last chose on it in this browser (chosenViewHref), else an
+ * inline one alone at the view the server names, its first, a full-page one
+ * at its page; a source of several at the view the server names, that
+ * source's first, whatever was last chosen there, as Notion's source piece
+ * opens (seen once 2026-12-03 in Chrome: with the source's second view
+ * chosen, and then the other source's, the piece opened its first). The server
+ * can't know a choice kept in a browser, and the database opened at a view
+ * an address names keeps it as this person's choice (chosenDatabaseView).
+ */
+export function pagePathPlaceHref(wire: PagePathPlace, userId?: string) {
   if (wire.kind === "page") return pageHref(wire.id);
-  if (!wire.blockId) return pageHref(wire.pageId, wire.kind === "source" ? view : undefined);
-  rememberInlineDatabaseAddress(wire.blockId, wire.pageId);
-  return pageHref(wire.blockId, view);
+  const view = wire.viewId ? new URLSearchParams({ v: wire.viewId }) : undefined;
+  if (wire.blockId) rememberInlineDatabaseAddress(wire.blockId, wire.pageId);
+  const href = wire.blockId ? pageHref(wire.blockId, view) : pageHref(wire.pageId, wire.kind === "source" ? view : undefined);
+  return wire.kind === "database" && userId ? chosenViewHref(href, wire.blockId || pageAddressId(wire.pageId), userId) : href;
 }
 
 /**
@@ -215,10 +231,16 @@ export function knownPathPage(id: string) {
   return pieces.get(id)?.page;
 }
 
-/** Where a piece the server named opens, where that isn't a page's own address. */
-export function knownPathHref(id: string) {
+/**
+ * Where a piece the server named opens, where that isn't a page's own
+ * address: an inline database's at the view its reader (`userId`) last chose
+ * there, as its place opens it (pagePathPlaceHref).
+ */
+export function knownPathHref(id: string, userId?: string) {
   const href = pieces.get(id)?.href;
-  return href && href !== pageHref(id) ? href : undefined;
+  if (!href || href === pageHref(id)) return undefined;
+  const blockId = inlineDatabasePieceBlock(id);
+  return blockId && userId ? chosenViewHref(href, blockId, userId) : href;
 }
 
 /**

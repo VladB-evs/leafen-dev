@@ -6,6 +6,8 @@
   "addPageCover": "Добавить обложку",
   "addPageComment": "Добавить комментарий",
   "addVerification": "Добавить подтверждение",
+  "changeCover": "Изменить обложку",
+  "showPath": "Показать путь",
   "changeIcon": "Изменить иконку страницы",
   "openAll": "Открыть все",
   "pageOptions": "Параметры страницы",
@@ -18,6 +20,7 @@
   "untitled": "Новая страница",
   "verify": {
     "title": "Подтвердить страницу",
+    "again": "Подтвердить снова",
     "indefinitely": "Бессрочно",
     "forDays_one": "На {{count}} день",
     "forDays_few": "На {{count}} дня",

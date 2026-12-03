@@ -28,6 +28,10 @@ type workspaceMemberAdmissionRequest struct {
 	// ActorOwnAccount is an account the actor brings in for itself — an
 	// app's own account, a person an app adds —, which isn't told by email.
 	ActorOwnAccount bool
+	// JoinedByLink is someone who comes in by the workspace's invite link
+	// themselves, the link's owner the actor: no one added them, so they
+	// aren't told someone did (no "added you" line or email).
+	JoinedByLink bool
 	// Restricted brings someone new in as a restricted member, or invites
 	// them as one (workspace_invitation_restricted.go); someone already a
 	// member keeps their role.
@@ -163,8 +167,9 @@ func admitWorkspaceMember(app core.App, request workspaceMemberAdmissionRequest)
 				return err
 			}
 		}
-		// An account the actor brings in for itself (an app's, a bot's) isn't told.
-		if !request.ActorOwnAccount {
+		// An account the actor brings in for itself (an app's, a bot's) isn't
+		// told, nor someone who came in by the invite link themselves.
+		if !request.ActorOwnAccount && !request.JoinedByLink {
 			if err := queueWorkspaceMemberAddedEmail(txApp, request.WorkspaceID, request.ActorID, memberID,
 				request.Message, time.UnixMilli(now).UTC()); err != nil {
 				return err

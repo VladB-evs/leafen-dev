@@ -67,6 +67,7 @@ func registerAuthSessionRoutes(event *core.ServeEvent) {
 	registerAccountDeviceCodeRoutes(event)
 	registerAgentSignInRoutes(event)
 	registerAddressHandoffRoutes(event)
+	registerAddressProofRoute(event)
 	registerProviderFrameRoutes(event)
 	registerDocumentPreviewRoutes(event)
 	registerPageTextStoredRoutes(event)
@@ -208,8 +209,9 @@ func validateBrowserSession(event *core.RequestEvent) error {
 			"session-validation", "SESSION_AUTHORITY_READ_FAILED", err,
 		)
 	}
-	// An account's first link reaches only its first steps until they're done (account_link_sign_in.go).
-	if refused, err := refuseHeldAccountLinkCall(event, token.Method); refused {
+	// An account's first link, and a sign-in its organization's login rule
+	// holds, reach only their first steps until they're done (account_link_sign_in.go).
+	if refused, err := refuseHeldSignInCall(event, token.Method, sessionID); refused {
 		return err
 	}
 	event.Set(authSessionRequestKey, sessionID)

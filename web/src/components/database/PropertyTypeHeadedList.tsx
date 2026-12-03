@@ -12,6 +12,7 @@ import { PropertyTypeIcon } from "./PropertyTypeIcon";
 import { PropertyTypeInfo, usePropertyTypeTip } from "./PropertyTypeInfo";
 import { PropertyTypeSearchToggle } from "./PropertyTypeSearchToggle";
 import { useTypeListKeys } from "./typeListKeys";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import styles from "./databaseSheet";
 import own from "./PropertyTypeHeadedList.module.css";
 
@@ -40,6 +41,8 @@ export function PropertyTypeHeadedList({ property, choices, label, onChoose, hea
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState<string | null>(null);
+  // The types' English names (propertyTypeFound), asked for as a search is typed: it is drawn again as they come.
+  useEnglishAlsoRead(Boolean(search?.trim()));
   const [pointerRow, setPointerRow] = useState<string | null>(null);
   const typeTip = usePropertyTypeTip();
   const all = choices ?? editablePropertyTypes((property?.type ?? "rich_text") as PropertyType);

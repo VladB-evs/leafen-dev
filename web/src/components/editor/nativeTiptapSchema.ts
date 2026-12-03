@@ -13,6 +13,8 @@ import { DOMSerializer, Fragment, type DOMOutputSpec, type Schema } from "@tipta
 import { nativeProjectionMeta } from "./nativeTiptapBinding";
 import { NativeTiptapLineKeys } from "./nativeTiptapLineKeys";
 import { NativeTiptapClipboardSelection } from "./nativeTiptapClipboardSelection";
+import { NativeTiptapTypedLines } from "./nativeTiptapTypedLines";
+import { NativeTiptapPressFocus } from "./nativeTiptapPressFocus";
 import { NativeTiptapChosenAtoms } from "./nativeTiptapChosenAtoms";
 import { FieldTypedSpaces } from "./fieldTypedSpaces";
 import { NativeTiptapCaptionBound } from "./nativeTiptapCaptionBound";
@@ -253,7 +255,10 @@ const NativeAnnotation = Mark.create({
       "data-comment-id": typeof value.commentId === "string" && /^[A-Za-z0-9_-]+( [A-Za-z0-9_-]+)*$/.test(value.commentId) ? value.commentId : null,
       "data-suggestion-id": id("suggestionId"),
       "data-suggestion": ["insert", "delete", "format"].includes(String(value.suggestion)) ? value.suggestion : null,
-      "data-suggestion-before": typeof value.suggestionBefore === "string" ? value.suggestionBefore : null }, 0];
+      "data-suggestion-before": typeof value.suggestionBefore === "string" ? value.suggestionBefore : null,
+      // The other suggestions that suggest these words away too (page_suggestion_shared.go), separated by spaces.
+      "data-suggestion-also": typeof value.suggestionAlso === "string" && /^[A-Za-z0-9_-]+( [A-Za-z0-9_-]+)*$/.test(value.suggestionAlso)
+        ? value.suggestionAlso : null }, 0];
   },
 });
 
@@ -317,8 +322,8 @@ function nativeInlineExtensions(history: boolean, linkHref: (href: string) => st
       // The body's own paste links chosen words, the caret after them (nativeTiptapClipboard).
       link: { openOnClick: false, autolink: false, linkOnPaste: false },
     }),
-    NativeAtom, NativeAnnotation, NativeColor, NativeBackground, NativeTiptapLineKeys, NativeTiptapClipboardSelection,
-    Code.extend({ excludes: "", addKeyboardShortcuts() {
+    NativeAtom, NativeAnnotation, NativeColor, NativeBackground, NativeTiptapLineKeys, NativeTiptapClipboardSelection, NativeTiptapTypedLines,
+    NativeTiptapPressFocus, Code.extend({ excludes: "", addKeyboardShortcuts() {
       return { ...this.parent?.(), "Mod-e": () => this.editor.commands.toggleCode() };
     } }),
   ];

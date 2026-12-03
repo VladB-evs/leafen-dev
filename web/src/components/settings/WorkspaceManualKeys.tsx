@@ -1,0 +1,161 @@
+import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AppSelect } from "@/components/AppSelect";
+import { EyeIcon, EyeSlashIcon } from "@/icons/leafen";
+import { connectionKey } from "@/lib/agentConnection";
+import { heldKeyDays, keyLifetimeOffered, keyLifetimesWithin } from "@/lib/heldKeyDays";
+import type { PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
+import { KEY_LIFETIME_KEYS, keyLifetimeEnd } from "./KeyLifetimeRow";
+import type { useWorkspaceAIConnections } from "./useWorkspaceAIConnections";
+import { styles } from "./workspaceSettingsOverviewStyles";
+
+// The key while hidden: as many dots as an MCP token's page shows for its key.
+const KEY_HIDDEN = "•".repeat(32);
+
+/**
+ * Agents' "Keys you make": a key made by hand, each an MCP token, with its
+ * name and how long it lives; once made, its connection URI and its key, each
+ * with a copy, and the way to its own page, where an MCP token's tools and pages are
+ * chosen — the page the refusals of what only its person chooses send them to
+ * (internal/app/user_key_person_only_screens.go).
+ */
+export function WorkspaceManualKeys({ connections, workspaceId, capacityFull, copy, onOpenPage, onChooseApps }: {
+  connections: ReturnType<typeof useWorkspaceAIConnections>;
+  workspaceId: string;
+  capacityFull: boolean;
+  copy(value: string, said: string): unknown;
+  /** Opens a connection's own page, outside the settings window. */
+  onOpenPage(id: string): void;
+  /** Chooses the apps of the key just made, where apps may be installed. */
+  onChooseApps?: (id: string) => void;
+}) {
+  const { t } = useTranslation("workspaceSettingsDialog");
+  const [formOpen, setFormOpen] = useState(false);
+  const [name, setName] = useState("");
+  // Closing the key's choices hands focus back to the button that opened them.
+  const openRef = useRef<HTMLButtonElement>(null);
+  // How long the key lives: a year unless chosen, as Notion's personal access tokens, within the days
+  // this workspace's organization holds keys to (lib/heldKeyDays).
+  const [chosenLifetime, setLifetime] = useState<PersonalAccessTokenLifetime>("1y");
+  const heldDays = heldKeyDays(connections.keyDays, workspaceId);
+  const lifetime = keyLifetimeOffered(chosenLifetime, heldDays);
+  const createdUri = connections.createdConnectionUri;
+  const createdKey = connectionKey(createdUri);
+  // The key just made shows in a line of its own, hidden with an eye that
+  // shows it, as an MCP token's page shows its key; the URI that carries it
+  // hides it the same (2026-12-02: the key read only inside the URI's
+  // "#key=", where some took another value for it, and stood on the screen
+  // for anyone looking). The copy buttons copy them whole. A new key starts
+  // hidden.
+  const [shownFor, setShownFor] = useState("");
+  const keyShown = Boolean(createdKey) && shownFor === createdUri;
+  const uriShown = createdKey && !keyShown ? createdUri.replace(createdKey, KEY_HIDDEN) : createdUri;
+  return (
+    <div className={styles.plainGroup}>
+      <div className={styles.securityRow}>
+        <div className={styles.securityInstruction}>
+          <strong>{t("manualTokensTitle")}</strong>
+          <span>{t("manualTokensDesc")}</span>
+        </div>
+        {formOpen ? null : (
+          <button ref={openRef} type="button" className={styles.secondaryButton} data-manual-key-open
+            onClick={() => { setName(t("manualKeyName")); setFormOpen(true); }} disabled={capacityFull}>
+            {t("createToken")}
+          </button>
+        )}
+      </div>
+      {/* The key's choices show once its button is pressed, as a settings list's form does. */}
+      {formOpen ? <>
+        {/* Its name, as the developer tools' new MCP token takes one: it names the key in the
+            list above, on its page and in the records, so it is shown to keep or change. */}
+        <div className={styles.securityRow}>
+          <label className={styles.securityInstruction}>
+            <strong>{t("developerTools.mcpTokenName")}</strong>
+            <span>{t("developerTools.mcpTokenNameHint")}</span>
+            <span className={styles.securitySecret}>
+              <input type="text" value={name} maxLength={255} autoFocus data-manual-key-name
+                placeholder={t("developerTools.mcpTokenNamePlaceholder")} onFocus={(event) => event.currentTarget.select()}
+                onChange={(event) => setName(event.target.value)} />
+            </span>
+          </label>
+        </div>
+        <div className={styles.securityRow}>
+          <label className={styles.securityInstruction}>
+            <strong>{t("personalAccessTokenExpiryLabel")}</strong>
+            <span>{t("personalAccessTokenExpiryNote", { date: keyLifetimeEnd(lifetime, heldDays) })}</span>
+            <AppSelect aria-label={t("personalAccessTokenExpiryLabel")} value={lifetime} data-key-lifetime
+              onChange={(event) => setLifetime(event.target.value as PersonalAccessTokenLifetime)}>
+              {keyLifetimesWithin(heldDays).map((each) => <option key={each} value={each}>{t(KEY_LIFETIME_KEYS[each])}</option>)}
+            </AppSelect>
+          </label>
+        </div>
+        <div className={styles.keyFormActions} data-manual-key-actions>
+          <button type="button" className={styles.secondaryButton}
+            onClick={() => { setFormOpen(false); requestAnimationFrame(() => openRef.current?.focus()); }}>{t("common:actions.cancel")}</button>
+          <button type="button" className={styles.primaryButton}
+            onClick={() => void connections.createManualConnection({ clientName: name.trim(), expiresIn: lifetime }).then(() => setFormOpen(false))}
+            disabled={connections.busyActions.has("manual-token") || capacityFull || !name.trim()}>
+            {t("createToken")}
+          </button>
+        </div>
+      </> : null}
+      {createdUri ? (
+        <div className={styles.recoveryCodes}>
+          <div className={styles.recoveryHeader}>
+            <div>
+              <strong>{t("newManualTokenTitle")}</strong>
+              <span>{t("newManualTokenDesc")}</span>
+            </div>
+            <span className={styles.recoveryActions}>
+              <button type="button" className={styles.secondaryButton}
+                onClick={() => void copy(createdUri, t("mcpSnippetCopied"))}>
+                {t("copyUri")}
+              </button>
+            </span>
+          </div>
+          <code data-created-uri>{uriShown}</code>
+          {createdKey ? <div className={styles.recoveryHeader} data-created-api-key>
+            <div>
+              <strong>{t("apiKeyTitle")}</strong>
+              <span>{t("apiKeyDesc")}</span>
+            </div>
+            <span className={styles.recoveryActions}>
+              <button type="button" className={styles.secondaryButton} aria-label={t("developerTools.mcpToken.showOrHide")}
+                aria-pressed={keyShown} data-created-api-key-show onClick={() => setShownFor(keyShown ? "" : createdUri)}>
+                {keyShown ? <EyeSlashIcon size="small" aria-hidden="true" /> : <EyeIcon size="small" aria-hidden="true" />}
+              </button>
+              <button type="button" className={styles.secondaryButton}
+                onClick={() => void copy(createdKey, t("apiKeyCopied"))}>
+                {t("copyApiKey")}
+              </button>
+            </span>
+          </div> : null}
+          {createdKey ? <code data-created-api-key-value={keyShown ? "shown" : "hidden"}>{keyShown ? createdKey : KEY_HIDDEN}</code> : null}
+          {/* Its tools and pages are chosen on its page, as one made in the developer tools goes there. */}
+          {connections.createdConnectionId ? <div className={styles.recoveryHeader} data-created-connection-page>
+            <div>
+              <strong>{t("agents.openPage")}</strong>
+              <span>{t("agents.openPageNewKey")}</span>
+            </div>
+            <span className={styles.recoveryActions}>
+              <button type="button" className={styles.secondaryButton}
+                onClick={() => onOpenPage(connections.createdConnectionId)}>{t("agents.openPage")}</button>
+            </span>
+          </div> : null}
+          {onChooseApps && connections.createdConnectionId ? <div className={styles.recoveryHeader}>
+            <div>
+              <strong>{t("connectionApps.open")}</strong>
+              <span>{t("connectionApps.newKey")}</span>
+            </div>
+            <span className={styles.recoveryActions}>
+              <button type="button" className={styles.secondaryButton} data-created-connection-apps
+                onClick={() => onChooseApps(connections.createdConnectionId)}>
+                {t("connectionApps.choose")}
+              </button>
+            </span>
+          </div> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

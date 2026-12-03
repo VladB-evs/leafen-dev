@@ -132,7 +132,8 @@
         { "goName": "organizationSettingsActionAdminRoleAdd", "tsName": "adminRoleAdd", "value": "admin_role_add" },
         { "goName": "organizationSettingsActionAdminRoleRemove", "tsName": "adminRoleRemove", "value": "admin_role_remove" },
         { "goName": "organizationSettingsActionFeedRetention", "tsName": "feedRetention", "value": "feed_retention" },
-        { "goName": "organizationSettingsActionAnalyticsRetention", "tsName": "analyticsRetention", "value": "analytics_retention" }
+        { "goName": "organizationSettingsActionAnalyticsRetention", "tsName": "analyticsRetention", "value": "analytics_retention" },
+        { "goName": "organizationSettingsActionRename", "tsName": "rename", "value": "rename" }
       ]
     }
   ],
@@ -359,6 +360,7 @@
         { "goName": "CanManageAdminRoles", "jsonName": "canManageAdminRoles", "goType": "bool", "tsType": "boolean" },
         { "goName": "CanTransferOwnership", "jsonName": "canTransferOwnership", "goType": "bool", "tsType": "boolean" },
         { "goName": "RequiresContentReassignment", "jsonName": "requiresContentReassignment", "goType": "bool", "tsType": "boolean" },
+        { "goName": "TwoStep", "jsonName": "twoStep", "goType": "bool", "tsType": "boolean" },
         { "goName": "CreatedAt", "jsonName": "createdAt", "goType": "string", "tsType": "string" },
         { "goName": "UpdatedAt", "jsonName": "updatedAt", "goType": "string", "tsType": "string" }
       ]

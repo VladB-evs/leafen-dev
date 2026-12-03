@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "কোনো টিমস্পেসে যোগ দেওয়া হয়নি",
   "noTeamspacesToJoin": "যোগ দেওয়ার মতো টিমস্পেস নেই",
   "moreTeamspaceSettings": "{{name}}-এ যোগ দিন, সদস্য দেখুন বা ডুপ্লিকেট করুন",
+  "moreClosedTeamspaceSettings": "{{name}}-এ যোগ দেওয়ার অনুরোধ, সদস্য দেখা বা ডুপ্লিকেট করুন",
   "editView": "ভিউ সম্পাদনা করুন",
   "hideSidebarSection": "সাইডবারে সেকশন লুকান",
   "showSidebarSection": "সাইডবারে সেকশন দেখান",

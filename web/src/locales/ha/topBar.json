@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Ƙara {{pageTitle}} cikin abubuwan da aka fi so",
   "canComment": "Iya yin sharhi",
   "canEdit": "Iya gyara",
   "canView": "Iya gani",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "An kashe amfani ba tare da intanet.",
   "openSidebar": "Buɗe sandar gefe",
   "moreActions": "Ƙarin ayyuka don {{pageTitle}}",
-  "openComments_one": "Buɗe sharhi {{count}} don {{pageTitle}}",
-  "openComments_other": "Buɗe sharhuna {{count}} don {{pageTitle}}",
-  "organizationPeople": "Mutanen ƙungiya",
   "publish": "Wallafa",
-  "removeFavorite": "Cire {{pageTitle}} daga abubuwan da aka fi so",
   "removeAccess": "Cire",
   "share": "Raba",
   "shareDialog": "Raba {{pageTitle}}",
-  "sharePage": "Raba {{pageTitle}}",
   "member": "Mamba",
   "toast": {
     "couldntCopyLink": "Ba a iya kwafa hanyar haɗi ba",
     "couldntUpdateFavorites": "Ba a iya sabunta abubuwan da aka fi so ba",
-    "removedFromAccessList": "An cire daga jerin masu samun dama",
     "sharedWith": "An raba da {{name}}",
     "inviteSentTo": "An aika da gayyata ga {{name}}",
     "sharedWithMore_one": "An raba da {{name}} da ƙarin mutum {{count}}",
@@ -117,6 +110,10 @@
     "view": "Duba shafin yanar gizo",
     "settings": "Saitunan shafin yanar gizo"
   },
+  "siteReach": {
+    "loopback": "Kwamfutar da Leafen ke gudana a kai ita kaɗai ke buɗe wannan uwar garke, don haka babu wanda zai iya ganinta tukuna.",
+    "home": "Cibiyar sadarwarta kaɗai ke buɗe wannan uwar garke, don haka babu wanda ke wajenta da zai iya ganinta tukuna."
+  },
   "webLinkBanner": {
     "text": "An raba shi a yanar gizo: duk wanda ke da hanyar haɗin zai iya ganin wannan shafi.",
     "editorsTip": "Sunayen masu gyara na iya nunawa ga duk wanda zai iya duba wannan shafin."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Masu mallakar {{name}}",
   "anyoneOnWeb": "Kowa da hanyar haɗi",
   "generalAccessMenu": "Canza damar gama gari",
+  "generalOffTeamspace": "{{name}} buɗaɗɗen sararin ƙungiya ne, don haka kowa a wurin aiki yana buɗe wannan shafi. Saitinsa na iya canza hakan.",
+  "generalOffPeople": "Dokar ma'ajiyar bayanan mutane tana ba kowane memba na wurin aiki damar karanta wannan. Ba za a iya kashe ta a nan ba.",
+  "generalOffAbove": "Wani shafi da ke sama yana buɗe wa kowa a wurin aiki, don haka ba za a iya kashe shi a nan ba.",
+  "generalOffWorkspace": "Baƙi ba za su iya raba da kowa a wurin aiki ba.",
+  "generalOffWeb": "An kashe rabawa a yanar gizo a cikin saitunan tsaro.",
   "teamspaceMembers": "Mambobin {{name}}",
   "teamspacePeople_one": "Sararin ƙungiya · mutum {{count}}",
   "teamspacePeople_other": "Sararin ƙungiya · mutane {{count}}",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Saitunan sararin ƙungiya da mambobi...",
   "teamspaceJoin": "Shiga",
   "teamspaceRequest": "Nema",
+  "teamspaceRequested": "An nema",
   "ownerAccessVia": "ta hanyar <b>masu mallakar {{name}}</b>",
+  "ownerKeepsFullAccess": "Kai kaɗai ne ke da cikakkiyar damar shiga wannan shafi. Ba wani cikakkiyar damar shiga kafin ka rage ko cire naka.",
+  "ownerKeepsFullAccessOk": "Ok",
+  "lowerOwnAccessTitle": "A rage damar shigarka ga wannan shafi?",
+  "lowerOwnAccess": "Rage",
+  "removeOwnAccessTitle": "A cire damar shigarka ga wannan shafi?",
+  "removeOwnAccess": "Cire",
+  "everyoneAccessVia": "ta hanyar <b>Kowa a {{name}}</b>",
+  "teamspaceAccessVia": "ta hanyar <b>sararin ƙungiyar {{name}}</b>",
   "personAccess": "Damar shiga mai amfani",
   "unlinkConfirmTitle": "Canza damar shiga kuma daina bin rabawar babban shafi?",
   "unlinkConfirmDetail": "Wannan shafi zai daina bin saitunan raba na babban shafinsa kuma zai riƙe nasa. Admin zai iya dawo da saitunan babban shafin daga baya.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Ba a raba da su ba",
   "alreadyShared": "An riga an raba da su",
   "inviteTypeEmail": "Ci gaba da rubuta imel don gayyata",
+  "inviteNoAddress": "Wanda ba shi da imel",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” ba adireshin imel mai inganci ba ne.",
   "inviteInvalidEmails_one": "Adiresoshin imel marasa inganci: “{{name}}” da {{count}} ƙari",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "To"
   },
   "goBack": "Baya",
-  "goForward": "Gaba"
+  "goForward": "Gaba",
+  "linkedClosed": {
+    "title": "Wasu shafukan da aka haɗa ba za su bayyana ba",
+    "body": "{{names}} ba za su iya buɗe wasu daga cikin shafuka ko rumbunan bayanai da wannan shafi ya haɗa ba. An riga an raba shafin. Ba da dama zai sa duk waɗanda aka gayyata yanzu su iya karanta abubuwan da ke ƙasa.",
+    "listHead": "Za a iya ba da damar karantawa ga",
+    "allow": "Ba da damar karantawa",
+    "ok": "To",
+    "refused": "Ba a iya buɗe wasu abubuwa gare su ba."
+  },
+  "shareOffline": {
+    "title": "Babu haɗi da sabar",
+    "body": "Raba da wallafa na iya canzawa da zarar an sake haɗa ka."
+  }
 }

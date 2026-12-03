@@ -9,6 +9,7 @@ import styles from "./PageDiscussions.module.css";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { usePopoverAppear } from "@/lib/popoverAppear";
 import { NativeMenuItem, useNativeMenu } from "@/lib/nativeMenu";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 const LEVELS: readonly PageNotificationLevel[] = ["all_comments", "replies_and_mentions"];
 
@@ -57,8 +58,8 @@ export function PageNotifyBell({ pageId, session, onFailure, field }: {
     if (next === level) return;
     try {
       setLevel((await api.savePageNotificationPreference(session, pageId, next)).level);
-    } catch {
-      onFailure?.(t("rowMenu:toast.couldntUpdateNotifications"));
+    } catch (error) {
+      onFailure?.(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateNotifications"));
     }
   }
 

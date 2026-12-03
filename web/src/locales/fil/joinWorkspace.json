@@ -3,6 +3,8 @@
   "invalidTitle": "Hindi mabuksan ang link ng imbitasyon na ito",
   "invalidBody": "Na-disable ang link o pinalitan ito ng bago. Humingi ng bagong link sa may-ari ng workspace.",
   "failed": "Hindi ma-check ang imbitasyon. Subukan muli mamaya.",
+  "joinFailed": "Hindi makasali. Subukan muli sa ilang sandali.",
+  "requestFailed": "Hindi maipadala ang kahilingan. Subukan muli sa ilang sandali.",
   "title": "Sumali sa {{name}}",
   "teamspaceTitle": "Sumali sa {{name}} teamspace",
   "teamspaceBody": "Sumali para makita ang mga page nito sa sidebar mo",

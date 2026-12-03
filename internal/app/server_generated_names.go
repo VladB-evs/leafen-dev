@@ -45,6 +45,9 @@ type generatedNames struct {
 	Sprints           generatedSprintNames
 	// A new status's options and groups (newStatusWords).
 	Status generatedStatusNames
+	// What an untitled page reads as where its name is given to something
+	// else: a teamspace made of it (teamspace_page_conversion.go).
+	UntitledPage string
 }
 
 type generatedStatusNames struct {
@@ -85,6 +88,7 @@ var generatedNamesByLanguage = map[string]generatedNames{
 		Status: generatedStatusNames{
 			NotStarted: "Not started", InProgress: "In progress", Done: "Done", ToDo: "To-do", Complete: "Complete",
 		},
+		UntitledPage: "New page",
 	},
 	accountLanguageKo: {
 		Wiki: wikiDatabaseNames{
@@ -108,6 +112,7 @@ var generatedNamesByLanguage = map[string]generatedNames{
 		Status: generatedStatusNames{
 			NotStarted: "시작 전", InProgress: "진행 중", Done: "완료", ToDo: "할 일", Complete: "완료",
 		},
+		UntitledPage: "새 페이지",
 	},
 }
 

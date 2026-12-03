@@ -36,29 +36,48 @@ function pageTextHere(graph: ContentGraph, document: Y.Doc): string {
  * let go with no way to keep it). Let go because the page is locked, it says
  * so as the lock's refusal of changes kept here does, in the same notice.
  */
-export function useRefusedEditsNotice(readGraph: () => ContentGraph, message = "syncStatusBadge:refusedEdits"): RefusedEditsHeard {
+export function useRefusedEditsNotice(readGraph: () => ContentGraph): RefusedEditsHeard {
   const { notify } = useProductToast();
   const graphNow = useRef(readGraph);
   graphNow.current = readGraph;
   return useCallback((document: Y.Doc, lockedPageId?: string) => {
     const text = pageTextHere(graphNow.current(), document);
     if (lockedPageId) sayLockRefused(notify, lockedPageId, productLockRefusalReason({ code: "LEAFEN_PAGE_LOCKED", status: 423 }), [["page-text", text]]);
-    else notify(i18next.t(message), "error", text ? copyAction(text, notify) : undefined);
-  }, [message, notify]);
+    else notify(i18next.t("syncStatusBadge:refusedEdits"), "error", text ? copyAction(() => text, notify) : undefined);
+  }, [notify]);
+}
+
+/**
+ * Says that the organization's DLP policy refused text written on the page,
+ * which stays on it unsent until the term is taken out (lib/dlpHeldText.ts),
+ * and in which line, by its start; offers the page as it is here when
+ * copied; hands back what takes the notice away once the server took the page.
+ */
+export function useDLPHeldEditsNotice(readGraph: () => ContentGraph): (document: Y.Doc, line: string) => () => void {
+  const { notify, dismissMessage } = useProductToast();
+  const graphNow = useRef(readGraph);
+  graphNow.current = readGraph;
+  return useCallback((document: Y.Doc, line: string) => {
+    const message = line ? i18next.t("syncStatusBadge:dlpRefusedEditsInLine", { line })
+      : i18next.t("syncStatusBadge:dlpRefusedEdits");
+    notify(message, "error", copyAction(() => pageTextHere(graphNow.current(), document), notify, DLP_HELD_COPY_WORDS));
+    return () => dismissMessage(message);
+  }, [dismissMessage, notify]);
 }
 
 type Notify = ReturnType<typeof useProductToast>["notify"];
 
-/** The action that copies what was let go, and says whether it could. */
-function copyAction(text: string, notify: Notify) {
+// What a copy says it did: of what was let go, or of a page kept as it is.
+const LET_GO_COPY_WORDS = ["syncStatusBadge:refusedEditsCopied", "syncStatusBadge:refusedEditsNotCopied"] as const;
+const DLP_HELD_COPY_WORDS = ["syncStatusBadge:dlpHeldEditsCopied", "syncStatusBadge:dlpHeldEditsNotCopied"] as const;
+
+/** The action that copies the page's text as `text` reads it then, and says whether it could. */
+function copyAction(text: () => string, notify: Notify, [copiedWords, notCopiedWords]: readonly [string, string] = LET_GO_COPY_WORDS) {
   return {
     label: i18next.t("syncStatusBadge:copyRefusedEdits"),
     autoDismissMs: null,
     onClick: () => {
-      void copyText(text).then((copied) => notify(
-        i18next.t(copied ? "syncStatusBadge:refusedEditsCopied" : "syncStatusBadge:refusedEditsNotCopied"),
-        copied ? "success" : "error",
-      ));
+      void copyText(text()).then((copied) => notify(i18next.t(copied ? copiedWords : notCopiedWords), copied ? "success" : "error"));
     },
   };
 }
@@ -99,7 +118,7 @@ function sayLockRefused(notify: Notify, pageId: string, reason: string, words: I
   lockRefusalsSaid.set(pageId, { reason, words: joined, at: Date.now() });
   // The page's title first, as the page shows it, then the rest in the order written.
   const text = [...joined].sort(([a], [b]) => Number(b === "title") - Number(a === "title")).map(([, word]) => word).filter(Boolean).join("\n");
-  notify(text ? `${reason} ${i18next.t("syncStatusBadge:lockRefusedKept")}` : reason, "error", text ? copyAction(text, notify) : undefined);
+  notify(text ? `${reason} ${i18next.t("syncStatusBadge:lockRefusedKept")}` : reason, "error", text ? copyAction(() => text, notify) : undefined);
 }
 
 /**

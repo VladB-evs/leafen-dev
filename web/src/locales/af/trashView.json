@@ -56,6 +56,7 @@
     "searchPages": "Soek bladsye"
   },
   "retention": "Bladsye word outomaties ná 30 dae in die asblik verwyder",
+  "retentionHeld": "— maar nie bladsye wat ’n aktiewe regsbewaring beskerm nie; dié bly totdat dit opgehef word.",
   "phone": {
     "nothingToShow": "Geen resultate om te wys nie",
     "searchClear": "Vee soektog uit",

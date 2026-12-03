@@ -6,6 +6,7 @@ import type { ShortcutsHelpSectionId } from "@/lib/keyboardShortcutsHelp";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { usePopoverAppear } from "@/lib/popoverAppear";
 import { SHORTCUTS_SECTIONS as ALL, ShortcutsTabMark } from "./ShortcutsTabMark";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import styles from "./KeyboardShortcutsDialog.module.css";
 
 type Widths = Record<ShortcutsHelpSectionId, number>;
@@ -91,7 +92,9 @@ export function ShortcutsTabRow({ active, list = ALL, searching, firstTabRef, ke
   const { t } = useTranslation("keyboardShortcuts");
   const rowRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null), moreMenuRef = useRef<HTMLDivElement>(null);
-  const widths = useMemo(reckon, []);
+  // Reckoned from the tabs' English names, again once they come (englishAlsoRead).
+  const english = useEnglishAlsoRead();
+  const widths = useMemo(() => reckon(), [english]);
   const [room, setRoom] = useState(() => ROW_SHARE * window.innerWidth);
   const [order, setOrder] = useState<ShortcutsHelpSectionId[] | null>(null);
   const [menu, setMenu] = useState(false);

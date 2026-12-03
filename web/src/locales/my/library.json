@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "ပါဝင်ထားသော အဖွဲ့နေရာ မရှိပါ",
   "noTeamspacesToJoin": "ပါဝင်ရန် အဖွဲ့နေရာ မရှိပါ",
   "moreTeamspaceSettings": "{{name}} သို့ ပါဝင်ရန်၊ အဖွဲ့ဝင်များ ကြည့်ရန် သို့မဟုတ် ပုံတူကူးရန်",
+  "moreClosedTeamspaceSettings": "ပါဝင်ခွင့်တောင်း၊ အဖွဲ့ဝင်များကြည့်၊ {{name}} ကို ပုံတူကူး",
   "editView": "မြင်ကွင်း တည်းဖြတ်ရန်",
   "hideSidebarSection": "ဘေးဘားရှိ အပိုင်းကို ဝှက်ရန်",
   "showSidebarSection": "ဘေးဘားရှိ အပိုင်းကို ပြပါ",

@@ -269,7 +269,7 @@ func applyVerification(
 		return errPageVerifiedByProperty
 	}
 	if stored.Revision != input.ExpectedRevision {
-		return errWikiRevisionChanged
+		return errVerificationRevisionMoved
 	}
 	current := []string{}
 	if err := app.DB().NewQuery(`SELECT [[user_id]] FROM {{leafen_wiki_page_owners}}
@@ -410,7 +410,7 @@ func applyVerification(
 		return err
 	}
 	if changed, _ := result.RowsAffected(); changed != 1 {
-		return errWikiRevisionChanged
+		return errVerificationRevisionMoved
 	}
 	return nil
 }

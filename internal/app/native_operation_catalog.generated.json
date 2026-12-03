@@ -5666,6 +5666,14 @@
       "type": "string[]"
      },
      {
+      "name": "field",
+      "type": "string"
+     },
+     {
+      "name": "pasted",
+      "type": "boolean"
+     },
+     {
       "name": "expectedText",
       "type": "string"
      }
@@ -5908,6 +5916,10 @@
      {
       "name": "sourceTitles",
       "type": "Array<string | { title: string; linked: true }>"
+     },
+     {
+      "name": "itemTitle",
+      "type": "string"
      }
     ],
     "NotificationActorConnection": [
@@ -6593,6 +6605,10 @@
      },
      {
       "name": "suggestionBefore",
+      "type": "string"
+     },
+     {
+      "name": "suggestionAlso",
       "type": "string"
      }
     ],
@@ -11595,6 +11611,10 @@
       "type": "string"
      },
      {
+      "name": "url",
+      "type": "string"
+     },
+     {
       "name": "audience",
       "type": "FormAudience"
      },
@@ -12007,6 +12027,16 @@
       "type": "number"
      }
     ],
+    "MCPConnectionListKeyDays": [
+     {
+      "name": "workspaceId",
+      "type": "string"
+     },
+     {
+      "name": "days",
+      "type": "number"
+     }
+    ],
     "MCPConnectionListResponse": [
      {
       "name": "authorityRevision",
@@ -12027,6 +12057,10 @@
      {
       "name": "nextCursor",
       "type": "string | null"
+     },
+     {
+      "name": "keyDays",
+      "type": "MCPConnectionListKeyDays[]"
      }
     ],
     "OrganizationUserKeyPolicy": [
@@ -12967,6 +13001,10 @@
       "type": "boolean"
      },
      {
+      "name": "twoStep",
+      "type": "boolean"
+     },
+     {
       "name": "createdAt",
       "type": "string"
      },
@@ -13262,7 +13300,8 @@
      "admin_role_add",
      "admin_role_remove",
      "feed_retention",
-     "analytics_retention"
+     "analytics_retention",
+     "rename"
     ]
    }
   },
@@ -15221,6 +15260,10 @@
       "type": "string"
      },
      {
+      "name": "invitationUrl",
+      "type": "string"
+     },
+     {
       "name": "inviteMail",
       "type": "\"limited\" | \"failed\""
      }
@@ -15313,6 +15356,10 @@
      {
       "name": "workspaceOwner",
       "type": "boolean"
+     },
+     {
+      "name": "colleague",
+      "type": "boolean"
      }
     ],
     "PublicMutationAccessOwner": [
@@ -15335,6 +15382,10 @@
      {
       "name": "privatePage",
       "type": "boolean"
+     },
+     {
+      "name": "role",
+      "type": "PublicMutationRole"
      }
     ],
     "PublicMutationShareLink": [
@@ -15579,6 +15630,14 @@
      {
       "name": "parentDatabase",
       "type": "boolean"
+     },
+     {
+      "name": "parentBlockId",
+      "type": "string"
+     },
+     {
+      "name": "parentViewId",
+      "type": "string"
      }
     ],
     "PublicMutationShareUnlink": [
@@ -15593,6 +15652,14 @@
      {
       "name": "parentDatabase",
       "type": "boolean"
+     },
+     {
+      "name": "parentBlockId",
+      "type": "string"
+     },
+     {
+      "name": "parentViewId",
+      "type": "string"
      },
      {
       "name": "teamspace",
@@ -15610,7 +15677,7 @@
     "PublicMutationTeamspaceRelinkChange": [
      {
       "name": "group",
-      "type": "\"owner\" | \"member\""
+      "type": "\"owner\" | \"member\" | \"everyone\""
      },
      {
       "name": "fromRole",
@@ -15628,7 +15695,7 @@
      },
      {
       "name": "action",
-      "type": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"teamspace_person\" | \"web_role\""
+      "type": "\"unlink\" | \"relink\" | \"teamspace_role\" | \"teamspace_person\" | \"web_role\" | \"private_owner\""
      },
      {
       "name": "principalType",
@@ -15971,6 +16038,10 @@
      {
       "name": "viewerRole",
       "type": "PublicMutationRole"
+     },
+     {
+      "name": "viewerAccess",
+      "type": "PublicMutationOtherAccess | null"
      },
      {
       "name": "viewerGuest",
@@ -16464,6 +16535,10 @@
      {
       "name": "answeringOwnerCount",
       "type": "number"
+     },
+     {
+      "name": "ownPageRoles",
+      "type": "string[]"
      }
     ],
     "TeamspaceMember": [
@@ -17843,6 +17918,10 @@
      {
       "name": "dayFirst",
       "type": "boolean"
+     },
+     {
+      "name": "decimalComma",
+      "type": "boolean"
      }
     ],
     "WorkspaceCSVMergeNewProperty": [
@@ -17988,6 +18067,10 @@
      },
      {
       "name": "csvDayFirst",
+      "type": "boolean"
+     },
+     {
+      "name": "csvDecimalComma",
       "type": "boolean"
      },
      {
@@ -18360,6 +18443,10 @@
       "type": "boolean"
      },
      {
+      "name": "pagesStayIn",
+      "type": "boolean"
+     },
+     {
       "name": "memberCount",
       "type": "number"
      },
@@ -18390,6 +18477,14 @@
      {
       "name": "teamspaceRevision",
       "type": "number"
+     },
+     {
+      "name": "permissionCursor",
+      "type": "number"
+     },
+     {
+      "name": "workdayCalendar",
+      "type": "string"
      }
     ],
     "Page": [
@@ -18633,6 +18728,10 @@
      },
      {
       "name": "copyTopWritten",
+      "type": "boolean"
+     },
+     {
+      "name": "aboveClosed",
       "type": "boolean"
      }
     ],
@@ -19328,6 +19427,10 @@
       "type": "string"
      },
      {
+      "name": "url",
+      "type": "string"
+     },
+     {
       "name": "mailFailed",
       "type": "boolean"
      },
@@ -19508,6 +19611,10 @@
       "type": "string"
      },
      {
+      "name": "userId",
+      "type": "string"
+     },
+     {
       "name": "role",
       "type": "WorkspaceMemberRole"
      },
@@ -19536,6 +19643,10 @@
      {
       "name": "inviteEmail",
       "type": "boolean"
+     },
+     {
+      "name": "url",
+      "type": "string"
      }
     ],
     "WorkspaceMemberInvitationCancelResponse": [

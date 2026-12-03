@@ -22,6 +22,13 @@ const NUMBER_SIGNS: Partial<Record<FilterOperator, string>> = {
   less_than_or_equal_to: "≤",
 };
 
+/**
+ * A rule's list of properties searches them ("속성을 검색하세요") from seven on, as Notion's: its desktop list (seen
+ * 2026-11-16 at 1440: six had none, seven and eight had it) and its phone's "속성" screen (seen 2026-12-02 on a Galaxy
+ * A90 at 411, Chrome's page and Notion's app: six had none, seven had it).
+ */
+export const RULE_PROPERTY_SEARCH_FROM = 7;
+
 /** Formula comparisons and value inputs use the formula owner's scalar type. */
 export function filterPropertyForComparison(prop: DbProperty, properties: readonly DbProperty[] = [], visited = new Set<string>()): DbProperty {
   // A verification filters as a list of its states, as Notion's (seen 2026-11-05).

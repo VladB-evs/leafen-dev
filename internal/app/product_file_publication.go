@@ -98,6 +98,13 @@ func newProductFileRecord(
 	record.Set("content_type", upload.storedContentType())
 	record.Set("size", upload.TotalSize)
 	record.Set("sha256", digest)
+	// The blob keeps the name the file is stored under, as the storage
+	// takes one (file_sent_name.go), never the bytes a part was sent with.
+	if file != nil {
+		blob := *file
+		blob.OriginalName = fileBlobName(upload.OriginalName)
+		file = &blob
+	}
 	record.Set("blob", file)
 	return record
 }

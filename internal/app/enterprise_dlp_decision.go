@@ -123,7 +123,8 @@ const (
 // (2026-10-16: a blocked block write said the token was not authorized).
 func notionDLPPolicyError(event *core.RequestEvent, err error) error {
 	if errors.Is(err, errDLPPolicyBlocked) {
-		return notionCompatibilityError(event, http.StatusForbidden, notionErrorRestrictedResource, dlpPolicyBlockedReason)
+		_, _, sentence := dlpRefusalSaid(err)
+		return notionCompatibilityError(event, http.StatusForbidden, notionErrorRestrictedResource, sentence)
 	}
 	return notionCompatibilityError(event, http.StatusServiceUnavailable, "service_unavailable", dlpPolicyUnavailableReason)
 }
@@ -140,9 +141,12 @@ func writeDLPPolicyError(event *core.RequestEvent, err error, stage string) erro
 		// as required, which an upload isn't, and an agent's call of it was
 		// told only that pageId was missing).
 		apiErrorAboutOnly(event, nil, dlpRefusedFields(event, err)...)
+		// Which rule and, for a term, which line (enterprise_dlp_refusal.go).
+		cause, reason, sentence := dlpRefusalSaid(err)
+		apiErrorBecause(event, reason, cause)
 		return apiErrorWithCause(
 			event, http.StatusBadRequest, errorCodeDLPPolicyBlocked,
-			"The organization DLP policy blocked this operation.", "enterprise_dlp", stage,
+			sentence, "enterprise_dlp", stage,
 			errorCodeDLPPolicyBlocked, err,
 		)
 	}

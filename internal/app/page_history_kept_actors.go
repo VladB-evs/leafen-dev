@@ -95,29 +95,3 @@ func pageHistoryVersionsBetween(app core.App, pageID string, low, through int) (
 	}
 	return versions, namePageHistoryKeptActors(app, pageID, versions)
 }
-
-// notionKeptActorProfiles names the kept Notion people and integrations
-// among a history's makers, an integration as an app is named.
-func notionKeptActorProfiles(app core.App, actorIDs []string, known map[string]bool) ([]pageHistoryActorProfile, error) {
-	profiles := []pageHistoryActorProfile{}
-	for _, actorID := range actorIDs {
-		if known[actorID] || !strings.HasPrefix(actorID, importedPeopleSourcePrefix) {
-			continue
-		}
-		row := struct {
-			Name string `db:"display_name"`
-			Kind string `db:"kind"`
-		}{}
-		err := app.DB().NewQuery(`SELECT [[display_name]], [[kind]] FROM {{leafen_notion_imported_people}}
-			WHERE [[source_id]] = {:source} ORDER BY [[workspace_id]] LIMIT 1`).Bind(dbx.Params{"source": actorID}).One(&row)
-		if errors.Is(err, sql.ErrNoRows) || err == nil && row.Name == "" {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		known[actorID] = true
-		profiles = append(profiles, pageHistoryActorProfile{UserID: actorID, DisplayName: row.Name, App: row.Kind == notionMigrationPersonIntegration})
-	}
-	return profiles, nil
-}

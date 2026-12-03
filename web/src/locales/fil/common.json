@@ -73,6 +73,8 @@
       "inProgress": "Isinasagawa"
     },
     "workspaceName": "Espasyo ni {{name}}",
+    "organizationName": "Organisasyon ni {{name}}",
+    "organizationUnnamed": "Personal na Organisasyon",
     "welcomePage": {
       "title": "Pagsisimula",
       "intro": "Maligayang pagdating sa Leafen! Ang pahinang ito ay sa iyo—panatilihin, baguhin, o tanggalin ito.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Maglagay ng hindi bababa sa {{count}} karakter.",
     "check": "Suriin ang inilagay mo."
   },
+  "serverAddressUnreadable": "Hindi iyan isang address. Ilagay ang address o invite link tulad ng ibinigay sa iyo.",
   "dontAskAgain": "Huwag nang itanong",
   "listNames": {
     "two": "{{first}} at {{second}}",

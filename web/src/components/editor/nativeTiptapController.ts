@@ -63,6 +63,7 @@ import { pmOffsetAt } from "./nativeTiptapInline";
 import type { SuggestingMode } from "./suggestingMode";
 import { chordLetter, primaryModifier } from "@/lib/keyboardShortcuts";
 import { actedSince, CARET_SCROLL_MARGIN, CARET_SCROLL_THRESHOLD, keepCaretClear } from "./nativeTiptapCaretClear";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * What a person holds when an action begins or ends: a caret, blocks chosen
@@ -229,7 +230,7 @@ export function createNativeTiptapController(
         // cut, nothing is left there, and Notion offers nothing (seen 2026-11-07).
         if (!gone && made().length && source && !pastesCut(blocks)) dispatchPastedBlocksMenu({ blockIds: made(), source });
       }).catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) status?.(blockItemText("database.duplicateFailed"), "error");
+        if (!(error instanceof DOMException && error.name === "AbortError")) status?.(heldRefusalReason(error) || blockItemText("database.duplicateFailed"), "error");
       }).finally(() => requestEditorCopyIndicators(indicators, []));
   }
   /**
@@ -349,8 +350,8 @@ export function createNativeTiptapController(
       NativeTiptapStructureKeys,
       NativeTiptapMergeKeys.configure({ pageId: () => initial.pageId, undo: () => { owner?.undo(false); },
         removeWith: (blockId, change) => heldRun(() => { change(); getAdapter().remove([blockId]); }), withNextUndo: step => owner?.withNext(step) }),
-      NativeTiptapInputRules.configure({ enabled: () => !suggestions.active() }),
-      NativeTiptapClipboard.configure({ ...(options.onPasteRefused ? { onRefused: options.onPasteRefused } : {}), onBlocksPasted: choosePasted, onDatabasesPasted: pasteDatabases }),
+      NativeTiptapInputRules.configure({ enabled: () => !suggestions.active() }), NativeTiptapClipboard.configure({
+        ...(options.onPasteRefused ? { onRefused: options.onPasteRefused } : {}), onBlocksPasted: choosePasted, onDatabasesPasted: pasteDatabases, workspaceId: () => getAdapter().workspaceId }),
       NativeTiptapCopiedWords.configure({ linesCopy: lines => copiedLines(getAdapter(), lines) }), access, suggestions.extension,
       nativeTiptapProductKeys({ adapter: getAdapter, selectBlocks: options.selectBlocks, chooseBlocks: options.chooseBlocks,
         choosePasted, run: heldRun, follow: (change, step) => canWrite() ? owner?.followOrRun(change, step) ?? null : null,

@@ -10,7 +10,8 @@ import { useCommentDraft, type CommentDraftSource } from "./commentDraftStore";
 import { commentDraftEmpty } from "./commentModel";
 import { commentFieldToolsShown } from "./commentFieldTools";
 import { CommentRichField, type CommentFieldHandle } from "./CommentRichField";
-import { leaveCommentBoxOnPhone } from "./phoneCommentSend";
+import { useCommentFileDrop } from "./commentFileDrop";
+import { keepCommentBoxOnPress, leaveCommentBoxOnPhone } from "./phoneCommentSend";
 import toolStyles from "./CommentTools.module.css";
 
 export function CommentComposer({
@@ -72,10 +73,12 @@ export function CommentComposer({
   const [focused, setFocused] = useState(false);
   const draft = useCommentDraft(draftSource);
   const idle = !commentFieldToolsShown({ focused, draftEmpty: commentDraftEmpty(draft), files: attachments?.fileIds.length ?? 0 });
+  // Files dropped anywhere on it are the comment's, as pasted or picked ones.
+  const drop = useCommentFileDrop(attachments?.enabled ? attachments.add : undefined);
   // Send is the inline composer's round tool or the panel's text button, one look or the other.
   const sendLook = inline ? `${toolStyles.tool} ${toolStyles.send}` : styles.submitButton;
   return (
-    <div className={styles.composer} data-comments-composer data-idle={idle ? "true" : undefined}
+    <div ref={drop.ref} className={`${styles.composer} ${drop.className}`} data-comments-composer data-idle={idle ? "true" : undefined}
       onFocus={() => setFocused(true)}
       // Focus going to a menu of its own (React carries a portal's focus back
       // here) or out of the window and back comes in again through onFocus.
@@ -86,6 +89,7 @@ export function CommentComposer({
           handleRef={fieldRef}
           spans={draft}
           pageId={pageId}
+          attach={attachments?.enabled ? attachments.add : undefined}
           ariaLabel={ariaLabel ?? (blockId ? t("commentsPanel:composer.addBlockComment") : t("commentsPanel:composer.addPageComment"))}
           placeholder={blockId ? t("commentsPanel:composer.blockPlaceholder")
             : inline ? t("commentsPanel:composer.pageInlinePlaceholder") : t("commentsPanel:composer.pagePlaceholder")}
@@ -116,15 +120,19 @@ export function CommentComposer({
               aria-label={t("commentsPanel:mention.trigger")} title={t("commentsPanel:mention.trigger")}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => fieldRef.current?.mention()}><AtIcon size="regular" aria-hidden="true" /></button>
+            {/* The round send is named as a reply's is, "댓글 보내기" as Notion's new comment field names its
+                (seen 2026-12-02 at 1440), not "댓글" as a line's hidden comment button is. */}
             <button type="button" className={sendLook} data-comment-send
-              aria-label={inline ? t("commentsPanel:composer.submit") : undefined}
+              aria-label={inline ? t("commentsPanel:reply.send") : undefined}
               disabled={(commentDraftEmpty(draft) && !attachments?.fileIds.length) || attachments?.uploading || submitting}
+              onMouseDown={keepCommentBoxOnPress}
               onClick={(event) => { fieldRef.current?.publish(); onSubmit(); leaveCommentBoxOnPhone(event.currentTarget); }}>
               {inline ? <SendCircleIcon /> : t("commentsPanel:composer.submit")}
             </button>
           </div>
         </div>
       </div>
+      {drop.veil}
     </div>
   );
 }

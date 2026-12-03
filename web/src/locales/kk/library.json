@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Қосылған топ кеңістіктері жоқ",
   "noTeamspacesToJoin": "Қосылатын топ кеңістіктері жоқ",
   "moreTeamspaceSettings": "{{name}} қосылу, мүшелерін көру немесе көшіру",
+  "moreClosedTeamspaceSettings": "Қосылуға өтініш, мүшелерді көру немесе {{name}} көшіру",
   "editView": "Көріністі өңдеу",
   "hideSidebarSection": "Бүйір тақтадағы бөлімді жасыру",
   "showSidebarSection": "Бүйір тақтадағы бөлімді көрсету",

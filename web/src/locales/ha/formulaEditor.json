@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Kewayawa yana tsayawa a wuraren decimal 12, don haka {{precision}} ba zai yi aiki ba.",
     "toNumberList": "Ba za a iya saka jeri a cikin toNumber() ba; yi amfani da first() ko at() don abu ɗaya, ko map() don kowanne.",
     "durationUnit": "“{{unit}}” ba wani rukunin lokaci ba ne da {{name}}() ya san.",
+    "workdayCalendar": "“{{calendar}}” ba kalanda ba ne da {{name}}() ya sani. Leafen yana da: {{calendars}}.",
     "numberFormat": "Tsarin lamba mara inganci “{{format}}”.",
     "unsafePattern": "Furcin ka'ida ba zai iya maimaita rukuni da ya riga ya maimaita ba, kamar (a+)+.",
     "libraryCall": "Ba a iya gudanar da {{name}}() ba."
@@ -183,8 +184,8 @@
     "now": "Kwanan wata da lokacin yanzu.",
     "today": "Kwanan watan yau, ba tare da lokaci ba.",
     "parseDate": "Yana karanta kwanan wata da aka rubuta a tsarin ISO 8601, kamar 2022-01-01.",
-    "nextWorkday": "Kwanan watan idan ranar aiki ce, in ba haka ba sai na gaba: ba ranar karshen mako ko hutun jama'a ba (na Koriya, ko lambar kalanda).",
-    "addWorkdays": "Kwanan wata da aka matsar da adadin ranakun aiki, ana tsallake karshen mako da hutun jama'a (na Koriya, ko lambar kalanda).",
+    "nextWorkday": "Kwanan watan idan ranar aiki ce, in ba haka ba na gaba, wuce ƙarshen mako da bukukuwan jama'a na kalanda da aka ambata (“KR”, ta Koriya ta Kudu, ita kaɗai da Leafen ke da ita zuwa yanzu). Idan ba a ambaci kalanda ba, na wurin aiki: ta Koriya ta Kudu idan mai shi yana cikin yankin lokacin Seoul, in ba haka ba ƙarshen mako kawai.",
+    "addWorkdays": "Kwanan wata da aka motsa da adadin ranakun aiki, yana wuce ƙarshen mako da bukukuwan jama'a na kalanda da aka ambata (“KR”, ta Koriya ta Kudu, ita kaɗai da Leafen ke da ita zuwa yanzu). Idan ba a ambaci kalanda ba, na wurin aiki: ta Koriya ta Kudu idan mai shi yana cikin yankin lokacin Seoul, in ba haka ba ƙarshen mako kawai.",
     "formatDate": "Yana rubuta kwanan wata a matsayin rubutu a tsarin da aka bayar, kuma a wani yankin lokaci idan an ambata ɗaya. A cikin tsarin, “YYYY” shekara ce, “MM” wata ne, “DD” rana ce, “HH” awa ce, “mm” minti ne.",
     "dateAdd": "Kwanan wata da aka ƙara num raka'a. unit ɗaya ne daga cikin “years”, “quarters”, “months”, “weeks”, “days”, “hours” da “minutes”.",
     "dateSubtract": "Kwanan wata da aka cire num raka'a. unit ɗaya ne daga cikin “years”, “quarters”, “months”, “weeks”, “days”, “hours” da “minutes”.",

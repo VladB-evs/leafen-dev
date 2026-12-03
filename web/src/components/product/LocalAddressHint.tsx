@@ -7,6 +7,7 @@ import { linkOrigin, unreachedPublishedAddress } from "@/lib/serverOrigin";
 import type { Session } from "@/types";
 import styles from "./LocalAddressHint.module.css";
 import { sentenceGap } from "@/lib/sentenceGap";
+import { WarningIcon } from "@/icons/leafen/automationIcons";
 
 /**
  * Where a link or QR for another device is made while the server has only a
@@ -18,12 +19,22 @@ import { sentenceGap } from "@/lib/sentenceGap";
  * it says (QuickAddressNote), and to the administrator the way to an address
  * that stays.
  */
-export function LocalAddressHint({ session, address, className, onLeave }: {
-  session: Session;
+export function LocalAddressHint({ session, address, className, onLeave, purpose }: {
+  /** The signed-in account, whose being the server's administrator offers the setting; none offers it to no one. */
+  session: Session | null;
   address?: string;
   className?: string;
   /** The place the hint is in closes as the setting opens. */
   onLeave?: () => void;
+  /**
+   * What the link is for when people outside are its whole point: a site
+   * published to the web, a form anyone with its link fills. A server only
+   * its computer or its network opens says so as a warning, before and after
+   * (2026-12-02: a published notice and three public forms reached no one
+   * outside for three days; the one grey line at the share window's foot
+   * went unread).
+   */
+  purpose?: "publish" | "form";
 }) {
   const { t } = useTranslation("app");
   const reach = addressReach(address || linkOrigin());
@@ -33,17 +44,57 @@ export function LocalAddressHint({ session, address, className, onLeave }: {
   const unreached = gone !== "" && new URL(address || linkOrigin(), gone).origin === gone;
   const administrator = useServerAdministrator(session, reach !== null);
   if (!reach && !quick && !unreached) return null;
+  if (purpose && reach && !unreached) return <OutsideReachWarning purpose={purpose} reach={reach} administrator={administrator} onLeave={onLeave} />;
+  // Who can't open it, said to whoever reads it: "this computer" is the server's only to someone on it (2026-12-02:
+  // a phone read that only "this computer" opened the link, and people asked whether colleagues could).
+  const onServer = addressReach(window.location.origin) === "loopback";
   const lead = unreached ? t("localReach.unreached", { address: gone })
-    : quick ? t("common:quickAddressChanges") : t(reach === "loopback" ? "localReach.loopbackOnly" : "localReach.homeOnly");
+    : quick ? t("common:quickAddressChanges")
+    : t(reach === "home" ? "localReach.homeOnly" : onServer ? "localReach.loopbackOnly" : "localReach.loopbackServerOnly");
   return (
     <p className={className} data-local-address-hint={unreached ? "unreached" : reach || "quick"}>
       {lead}
-      {administrator ? <>{sentenceGap(lead)}<button type="button" className={styles.turnOn} data-local-address-turn-on onClick={() => {
-        onLeave?.();
-        // The server section's address, as the server's notices and the apps' notes name it:
-        // /settings knows only the workspace's and the account's sections (2026-11-13: it opened 일반).
-        pushRoute(`/admin/settings?section=tunnel&from=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
-      }}>{t(unreached ? "localReach.fixAddress" : quick ? "localReach.keepAddress" : "localReach.turnOn")}</button></> : null}
+      {administrator ? <>{sentenceGap(lead)}<button type="button" className={styles.turnOn} data-local-address-turn-on
+        onClick={() => openRemoteAccess(onLeave)}>
+        {t(unreached ? "localReach.fixAddress" : quick ? "localReach.keepAddress" : "localReach.turnOn")}</button></> : null}
     </p>
+  );
+}
+
+function openRemoteAccess(onLeave?: () => void) {
+  onLeave?.();
+  // The server section's address, as the server's notices and the apps' notes name it:
+  // /settings knows only the workspace's and the account's sections (2026-11-13: it opened 일반).
+  pushRoute(`/admin/settings?section=tunnel&from=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
+}
+
+const WARNINGS = {
+  publish: { loopback: "localReach.publishLoopback", home: "localReach.publishHome" },
+  form: { loopback: "localReach.formLoopback", home: "localReach.formHome" },
+} as const;
+
+/**
+ * A site or a public form at an address only the server's computer or its
+ * network opens: what that means for the people it is for, and the way to
+ * outside access — the setting for the administrator, whom to ask for anyone
+ * else.
+ */
+function OutsideReachWarning({ purpose, reach, administrator, onLeave }: {
+  purpose: "publish" | "form";
+  reach: "loopback" | "home";
+  administrator: boolean;
+  onLeave?: () => void;
+}) {
+  const { t } = useTranslation("app");
+  const lead = t(WARNINGS[purpose][reach]);
+  return (
+    <div className={styles.warning} role="note" data-local-address-hint={reach} data-local-address-purpose={purpose}>
+      <WarningIcon size="small" className={styles.warningIcon} aria-hidden="true" />
+      <p>
+        {lead}{sentenceGap(lead)}
+        {administrator ? <button type="button" className={styles.turnOn} data-local-address-turn-on onClick={() => openRemoteAccess(onLeave)}>
+          {t("localReach.turnOn")}</button> : t("localReach.askAdministrator")}
+      </p>
+    </div>
   );
 }

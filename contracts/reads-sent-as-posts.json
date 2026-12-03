@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "name": "reads-sent-as-posts",
+  "description": "The native routes, below the API root and as the router names them, that read though they go as a POST. A GET, a HEAD or an OPTIONS reads by its method; any other request is a write unless it is named here. The server's data-epoch guard lets them through as it lets a GET through, a read-only key may call them, and the web neither refuses them for a restored server nor tells one left unanswered as a change that may not have been saved.",
+  "groups": [
+    {
+      "why": "Asked before anyone signs in, or on a code or link typed in: what an address can't carry, as a backup's place and password, a setup code or a link's token.",
+      "paths": [
+        "/setup/restore/place",
+        "/setup/restore/progress",
+        "/setup/restore/agent/state",
+        "/auth/saml/find",
+        "/auth/password-reset/check",
+        "/workspace-invites/read",
+        "/mcp/device-connections/find",
+        "/mcp-services/probe"
+      ]
+    },
+    {
+      "why": "Queries, searches, previews, reports and counts, sent as a POST for their body or their size.",
+      "paths": [
+        "/data-sources/{dataSourceId}/properties/{propertyId}/access/preview",
+        "/forms/places/search",
+        "/page-analytics",
+        "/page-past-viewers",
+        "/pages/{id}/link-targets",
+        "/pages/{id}/copy-mentions",
+        "/pages/{id}/text-stored",
+        "/pages/{pageId}/database-dependency-graph",
+        "/pages/{pageId}/database-query",
+        "/pages/{pageId}/places/search",
+        "/pages/{pageId}/places/reverse",
+        "/url-metadata",
+        "/url-metadata/pdf",
+        "/workspaces/{workspaceId}/change-probe",
+        "/workspaces/{workspaceId}/file-usage-report",
+        "/workspaces/{workspaceId}/library-pages",
+        "/workspaces/{workspaceId}/people/lookup",
+        "/collaboration-state/{room}/lacks",
+        "/collaboration-state/{room}/missing",
+        "/offline-page-marks",
+        "/deadline-notices/states"
+      ]
+    },
+    {
+      "why": "A file's sealed, short-lived address to read it by, or its frame's: the server keeps nothing of it.",
+      "paths": [
+        "/files/{id}/capability",
+        "/files/{id}/html-frame"
+      ]
+    }
+  ]
+}

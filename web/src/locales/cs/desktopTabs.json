@@ -22,8 +22,11 @@
     "ungroup": "Zrušit seskupení",
     "closeGroup": "Zavřít skupinu",
     "changeIcon": "Změnit ikonu",
+    "changeColor": "Změnit barvu",
     "name": "Název skupiny",
     "namePlaceholder": "Pojmenovat tuto skupinu",
+    "tabs": "Karty",
+    "tabsInGroup": "Karty v této skupině",
     "colors": {
       "default": "Výchozí",
       "gray": "Šedá",

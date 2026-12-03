@@ -17,7 +17,10 @@ import (
 // the same input schema — the same fields under another name, as
 // page_layout's main, sidebar and tab modules — keeps its fields'
 // descriptions where it comes first, in the order of its properties' names,
-// and the later ones say where that is.
+// and the later ones say where that is. A tool's description, likewise,
+// leaves to its fields' own descriptions what they say (a default, a
+// cursor, what a switch adds), and to the server's instructions what they
+// say for every tool.
 
 // mcpListedSchema is a tool's input schema as tools/list gives it, and
 // whether it differs from the tool's own.

@@ -20,6 +20,7 @@ import styles from "./AdministratorSettingsPage.module.css";
 import dataStyles from "./AdministratorDataManagement.module.css";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { ReadFailed } from "../ReadFailed";
+import { joinSentences } from "@/lib/sentenceGap";
 
 // While a move runs, its state is read again this often.
 const STATUS_MS = 2000;
@@ -219,7 +220,7 @@ export function ServerMoveSetting({ session }: {
                   place an old server stopped sending to, lets a new code be made without starting again. */}
               {moveIn.errorCode ? (
                 <p className={dataStyles.live} data-error="true" role="alert" data-server-move-in-failed={moveIn.errorCode}>
-                  {t(stoppedKey(moveIn.errorCode))} {t("serverMove.inStoppedNext")}
+                  {joinSentences([t(stoppedKey(moveIn.errorCode)), t("serverMove.inStoppedNext")])}
                 </p>
               ) : (
                 <p className={styles.emailProviderMeta} role="status">{t("serverMove.receiving")}</p>

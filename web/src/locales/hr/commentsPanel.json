@@ -78,7 +78,9 @@
   "edit": {
     "aria": "Uredi komentar",
     "cancel": "Otkaži uređivanje komentara",
-    "save": "Ažuriraj komentar"
+    "save": "Ažuriraj komentar",
+    "discardConfirm": "Odbaciti promjene na ovom komentaru?",
+    "discard": "Odbaci"
   },
   "delete": {
     "commentConfirm": "Izbrisati ovaj komentar?"
@@ -95,10 +97,7 @@
     "underline": "Podcrtano: „{{text}}“",
     "strikethrough": "Prekriženo: „{{text}}“",
     "code": "Kod: „{{text}}“",
-    "format": "Format: „{{text}}“",
-    "accepted": "Prihvaćeno",
-    "rejected": "Odbijeno",
-    "withdrawn": "Povučeno"
+    "format": "Format: „{{text}}“"
   },
   "errors": {
     "notAllowed": "Ovu promjenu u diskusiji ne možete napraviti.",
@@ -172,6 +171,7 @@
     "limit_other": "Komentar može sadržavati najviše {{count}} datoteka.",
     "limitOk": "U redu",
     "file": "Datoteka",
+    "image": "Slika",
     "delete": "Izbriši",
     "viewOriginal": "Prikaži izvornik",
     "downloadItem": "Preuzmi",
@@ -185,6 +185,7 @@
     "label": "Diskusije uz stranicu",
     "open": "Otvori raspravu: {{author}}",
     "more": "Prikaži više",
+    "unfold": "Proširi",
     "moreReplies_one": "Prikaži {{count}} odgovor",
     "moreReplies_few": "Prikaži {{count}} odgovora",
     "moreReplies_other": "Prikaži {{count}} odgovora"
@@ -196,7 +197,9 @@
   "draft": {
     "unfinished": "Želite li dovršiti skicu komentara?",
     "unfinishedDetail": "Novi komentar zamjenjuje skicu koju ste pisali, a ona se briše.",
-    "back": "Natrag na skicu"
+    "back": "Natrag na skicu",
+    "commentingEnded": "Na ovoj stranici više ne možete komentirati",
+    "copyWords": "Kopiraj napisano"
   },
   "property": {
     "title": "Komentari za {{name}}"

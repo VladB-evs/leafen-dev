@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Təşkilat üzvləri təsdiqlənmiş təşkilat domenindən istifadə etməlidir.",
     "workspaceUrlInUse": "Bu iş sahəsi URL-i artıq istifadə olunur.",
     "mcpConnectionsFull": "Agent bağlantı həddinə çatdınız. Artıq istifadə etmədiyiniz bir bağlantını Ayarlar → Funksiyalar → Agentlər bölməsində ayırın, sonra yenidən cəhd edin.",
+    "automationEmailOff": "Bu server hələ e-poçt göndərmir, ona görə e-poçt addımı işləyə bilməz. Administrator serverin poçtunu Parametrlər → Server → E-poçt çatdırılması bölməsində qurur; ya da e-poçt addımını çıxarın, sonra avtomatlaşdırmanı işə salın.",
     "mcpConnectionHttpsRequired": "Bu serverin ünvanı HTTPS deyil, ona görə agentlər ona qoşula bilməz. İctimai ünvanı aktivləşdirin və ya Leafen-i localhost ünvanında açıb oradan qoşulun.",
     "mcpConnectionCodesFull": "İstifadə olunmamış bağlantı kodlarının sayı çoxdur. Kodlar 10 dəqiqədən sonra etibarsız olur, ona görə bir az sonra yenidən cəhd edin.",
     "invitationsFull": "Gözləyən dəvətlər çoxdur. Əvvəlcə bəzilərini ləğv edin.",
     "dlpPolicyBlocked": "Təşkilatınızın məlumat itkisinin qarşısının alınması siyasəti buna mane olur.",
+    "dlpTermInLine": "Təşkilatınızın məlumat itkisinin qarşısının alınması siyasəti “{{line}}” ilə başlayan sətirdə həssas bir termini bloklayır. Həmin termini o sətirdən çıxarıb yenidən cəhd edin və ya hansı terminləri blokladığını təşkilat administratorundan soruşun.",
+    "dlpRuleBlocks": "Təşkilatınızın məlumat itkisinin qarşısının alınması siyasəti bunu bloklayır: “{{rule}}”. Təşkilat administratoru bunu dəyişə bilər.",
+    "dlpTooMuchToCheck": "Təşkilatınızın məlumat itkisinin qarşısının alınması siyasəti bir dəfəyə bu qədərini yoxlaya bilmir, ona görə də bloklayır. Bunu daha kiçik hissələrlə cəhd edin.",
     "organizationStorageLimitExceeded": "Təşkilatınızın yaddaş həddi dolub, ona görə bu yüklənə bilmədi. Təşkilat administratorundan həddi artırmasını və ya faylları təmizləməsini xahiş edin.",
     "appVersionRevoked": "Tətbiq kataloqu bu versiyanı ləğv edib, ona görə quraşdırılmadı. Başqa versiya yükləyin.",
     "appInTrash": "Bu tətbiq Zibil qutusundadır, ona görə yenilənmədi. Tətbiqlər siyahısından bərpa edin, sonra yeniləyin.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Bağlı iş sahəsi təşkilatın iş sahələrindən biri olmalıdır.",
     "samlRequiredPerson": "Bu şəxsin təşkilatı yalnız vahid giriş (SSO) ilə daxil olmağa icazə verir. Ona şirkət hesabı ilə daxil olmasını deyin.",
     "permissionDenied": "Buradakı icazəniz bu dəyişikliyə imkan vermir. Onu redaktə edə bilən birindən sizə icazə verməsini xahiş edin.",
-    "notionMigrationMovedBefore": "Bu, artıq bu iş sahəsinə köçürülüb və ya köçürülür, ona görə yeni idxal hər səhifədən iki nüsxə yaradar. Notion-da yalnız dəyişənləri gətirmək üçün əvvəlki köçürmədə “Dəyişiklikləri yenidən idxal et” düyməsini basın."
+    "notionMigrationMovedBefore": "Bu, artıq bu iş sahəsinə köçürülüb və ya köçürülür, ona görə yeni idxal hər səhifədən iki nüsxə yaradar. Notion-da yalnız dəyişənləri gətirmək üçün əvvəlki köçürmədə “Dəyişiklikləri yenidən idxal et” düyməsini basın.",
+    "deviceSignInRestricted": "Təşkilatınız cihaz kodu əvəzinə e-poçtunuzla, parolunuzla və iki addımlı doğrulama kodunuzla daxil olmağınızı tələb edir: yeni cihazda bu şəkildə daxil olun."
   }
 }

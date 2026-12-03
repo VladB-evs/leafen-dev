@@ -1,0 +1,24 @@
+/* A range's field and its "ⓧ" over its end, 2px in and in its middle, the
+   words stopping before it (Notion's, measured 2026-12-02 at 1440 dpr 1: a
+   24px button 2 from a 108px field's end, its words 76 wide before it). */
+.rangeEnd {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.rangeEnd > input:has(~ .rangeClear),
+.rangeEnd > .rangeClear ~ input {
+  padding-inline-end: 26px;
+}
+.rangeClear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 2px;
+  margin-block: auto;
+}
+/* The field of the end the calendar sets next rings as a focused field does,
+   the focus in it or not (DateRangeFilterValue; Notion's, seen 2026-12-02:
+   its 1px blue ring in and out on the field the calendar sets next). */
+.rangeEnd[data-due] > input {
+  box-shadow: var(--name-field-ring-focus);
+}

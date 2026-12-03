@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "کوئی ٹیم اسپیس شامل نہیں",
   "noTeamspacesToJoin": "شامل ہونے کے لیے کوئی ٹیم اسپیس نہیں",
   "moreTeamspaceSettings": "{{name}} میں شامل ہوں، ممبران دیکھیں یا نقل بنائیں",
+  "moreClosedTeamspaceSettings": "شامل ہونے کی درخواست دیں، ممبران دیکھیں یا {{name}} کی نقل بنائیں",
   "editView": "ویو میں ترمیم کریں",
   "hideSidebarSection": "سائیڈبار میں سیکشن چھپائیں",
   "showSidebarSection": "سائیڈبار میں سیکشن دکھائیں",

@@ -336,10 +336,19 @@
       "uploading": "上傳中",
       "accepting": "提交中"
     },
-    "needsEmptyTitle": "Leafen 檔案會匯入空白工作空間",
-    "needsEmptyBody": "此工作空間已有頁面。建立新的工作空間後，檔案會直接匯入其中。",
-    "needsEmptyBodyChoose": "此工作空間已有頁面。請建立新的工作空間，再於該處選擇檔案。",
-    "newWorkspace": "建立新的工作空間"
+    "intoWorkspaceTitle": "匯入到此處的頁面之下",
+    "intoWorkspaceBody": "此工作空間已有頁面，因此 {{name}} 會以移動的方式匯入：選擇要放在哪個頁面之下並確認要移動的內容，關聯關係和檔案也會一併匯入。如要完整還原成獨立的工作空間，請建立新的工作空間。",
+    "intoWorkspaceBodyChoose": "此工作空間已有頁面，因此 Leafen 檔案會以移動的方式匯入你選擇的頁面之下，關聯關係和檔案也會一併匯入。如要完整還原成獨立的工作空間，請建立新的工作空間。",
+    "intoWorkspace": "匯入",
+    "moveTitle": "匯入 Leafen 檔案",
+    "moveRefused": "無法讀取 Leafen 檔案。請從 Leafen 重新匯出後再試一次。",
+    "moveRefusedWhy": "無法讀取 Leafen 檔案 — {{detail}}。請從 Leafen 重新匯出後再試一次。",
+    "moveEarlierFailed": "無法載入先前從 Leafen 檔案匯入的內容",
+    "newWorkspace": "建立新的工作空間",
+    "sourceName": "Leafen 檔案",
+    "moveScanFailed": "讀取 Leafen 檔案的程序已停止。請從 Leafen 重新匯出後再試一次。",
+    "moveFileFailed": "無法複製 Leafen 檔案內的其中一個檔案。請再試一次；若持續失敗，請從 Leafen 重新匯出，再匯入該檔案。",
+    "moveAgain": "如要再次匯入，請從 Leafen 重新匯出相同的頁面，並在「匯入」中的 Leafen 卡片選擇該檔案。"
   },
   "csvWindow": {
     "location": "匯入位置",
@@ -380,7 +389,8 @@
     "dayOrderMixed": "「{{column}}」中有些日期是以日為先撰寫，有些則以月為先。每個日期都會依唯一符合的格式讀取，兩者皆符合的則依{{order}}的順序讀取。",
     "dayFirst": "日/月",
     "monthFirst": "月/日",
-    "dayOrderHint": "日期格式若為日/月/年或月/日/年，就會依該順序讀取。"
+    "dayOrderHint": "日期格式若為日/月/年或月/日/年，就會依該順序讀取。",
+    "numbersUnread_other": "「{{column}}」中有 {{count}} 個儲存格無法讀取為數字，因此將留空。"
   },
   "tabs": {
     "browse": "探索",
@@ -690,7 +700,7 @@
     "bundleRefusedWhy": "無法匯入組合包——{{detail}}。請在應用程式中修正後重新建立。",
     "chooseRoot": "選取要移動的頂層頁面",
     "again": "正在從新的組合包再次匯入",
-    "againLead": "再次執行上次的計畫：新增的內容會匯入，工具中變更的內容會更新，而你在 Leafen 中變更的內容則會保留。",
+    "againLead": "再次執行上次的計畫：新增的內容會匯入，{{name}} 中變更的內容會更新，而你在這個工作空間所做的變更則會保留。",
     "earlier": "你曾從這個工具將內容移至此工作空間。再次移動相同內容會接續該次匯入；其他內容則會另行移動。",
     "earlierFailed": "無法載入先前從此工具移動的內容",
     "staging": {

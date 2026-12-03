@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Gebruiker op een toestel afgemeld",
   "auditLoginAttempt": "Aanmeldpoging",
   "auditSettingsUpdate": "Instellingsverandering",
+  "auditSwitcherListsUpdate": "Rekeninglyste van ander bedieners aan- of afgeskakel",
+  "auditStandbyTakeover": "Reserwebediener het as die primêre een oorgeneem",
+  "auditAdministratorAgentConnection": "Agent gekoppel met ’n administrateur se regte",
+  "auditAdministratorChange": "Bedienerverandering",
+  "auditChangeOutsideAccess": "Buitetoegang verander",
+  "auditChangeApps": "Appbeleid of 'n app verander",
+  "auditChangeReplication": "Deurlopende replikasie verander",
+  "auditChangeStandbyCode": "Koppelingskode vir reserweserver geskep",
+  "auditChangeStandbyPaired": "Reserweserver bygevoeg",
+  "auditChangeStandbyUnpaired": "Reserweserver verwyder",
+  "auditChangeStandbyAuto": "Outomatiese oorname verander",
+  "auditChangeStandbyTakeoverByHand": "Reserweserver met die hand primêr gemaak",
+  "auditChangeBackupRun": "Rugsteunkopie met die hand uitgevoer",
+  "auditChangeBackupProtection": "Rugsteunbeveiliging verander",
+  "auditChangeRestore": "Van 'n rugsteunkopie herstel",
+  "auditChangeWorkspaceContent": "Werkspasie-inhoud deur 'n administrateur verander",
   "auditSignupPolicyRef": "Registrasiebeleid {{policy}}",
   "changePassphrase": "Verander wagfrase",
   "changePasswordButton": "Verander wagwoord",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Kon nie die ouditlog laai nie",
   "errLoadMembers": "Kon nie lede laai nie",
   "errLoadOrganization": "Kon nie organisasie laai nie",
+  "errChangeOrganization": "Kon nie die organisasie se instellings verander nie.",
   "errLoadStorageReport": "Kon nie die bergingsverslag laai nie",
   "errLoadWorkspaces": "Kon nie die werkruimtes laai nie",
   "errRevokeMcpConnection": "Kon nie die MCP-verbinding herroep nie",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Bestuur herstelkodes",
   "manualKeyLabel": "Handmatige invoersleutel",
   "manualTokenCreated": "Sleutel geskep. Jy kan dit weer in Ontwikkelaarsgereedskap → MCP-tokens sien.",
-  "manualTokensDesc": "Handgemaakte sleutels, elk 'n MCP-token: vir 'n program sonder OAuth, of om 'n agent tot een werkruimte en die gekose gereedskap en bladsye op sy bladsy te beperk.",
+  "manualTokensDesc": "Sleutels wat met die hand gemaak word, elk 'n MCP-token: vir 'n program sonder OAuth, of om 'n agent tot een werkspasie te beperk en tot die gereedskap en bladsye wat op sy bladsy gekies is. 'n Sleutel wat jy maak, word hierbo in Gekoppelde agente gelys; “Maak die bladsy oop” in sy “…”-kieslys lei jou daarheen.",
   "manualTokensTitle": "Sleutels wat jy skep",
   "mcpServerUrlDesc": "Voeg hierdie adres by MCP-kliënte soos ChatGPT, Claude en Cursor. 'n Kliënt wat die standaardaanmelding (OAuth) self oopmaak, vra vir Leafen-aanmelding en jou toestemming in die blaaier.",
   "mcpServerUrlTitle": "MCP-bediener-URL",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Slegs die organisasie-eienaar of 'n IT-admin kan hierdie instellings verander.",
   "orgUsageTitle": "Organisasiegebruik",
   "organizationAdminTitle": "Organisasie-admin",
+  "organizationNameField": "Organisasienaam",
+  "organizationNameHint": "Die naam wat sy mense, sy apps en sy ouditlog lees. Dit begin as die eienaar se naam.",
+  "organizationNameOwnerOnly": "Net die organisasie se eienaar verander die naam.",
+  "organizationNameLeave": "Stoor die organisasienaam wat jy getik het?",
+  "organizationYourRole": "Jou rol",
   "organizationFallback": "Organisasie",
   "ownerTransferFailed": "Kon nie die werkruimte-eienaar oordra nie",
   "passphraseChangedNotice": "Plaaslike slotwagfrase verander",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Tik om te soek…",
   "searchWorkspacesPlaceholder": "Soek werkruimtes",
   "serverAuditTitle": "Bediener-ouditlog",
+  "serverAuditOrganizationPointer": "Veranderinge aan werkruimtelede en -eienaarskap is in die organisasie se ouditlog",
+  "serverAuditOrganizationReaders": "Die organisasie se eienaar en sy nakomingsadministrateurs lees dit, en elke werkruimte se eienaar lees daardie werkruimte se rekords daar.",
+  "serverAuditOrganizationOpen": "Open organisasie-ouditlog",
   "serverWorkspacesTitle": "Bedienerwerkruimtes",
   "serverWorkspacesSubtitle": "Elke werkruimte op hierdie bediener.",
   "setupInProgress": "Opstelling aan die gang",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Sensitiewe term-kontrole",
   "enterpriseBlock": "Blokkeer stoor by passing",
   "enterpriseSensitiveTerms": "Sensitiewe terme",
-  "enterpriseSensitiveTermsHelp": "Een op elke lyn",
+  "enterpriseSensitiveTermsHelp": "Een op elke lyn. Elkeen word gevind soos dit geskryf is, ongeag hoofletters; patrone soos gereelde uitdrukkings word nie gelees nie.",
   "enterprise_blockPublicSharing": "Blokkeer openbare webdeling",
   "enterprise_blockExternalSharing": "Blokkeer eksterne deling",
   "enterprise_blockFileDownloads": "Blokkeer lêeraflaaie",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Skep bewyse-uitvoer",
   "enterpriseDiscoveryExported_one": "Het {{count}} eDiscovery-item uitgevoer",
   "enterpriseDiscoveryExported_other": "Het {{count}} eDiscovery-items uitgevoer",
+  "enterpriseDiscoveryVersions": "Elke bladsy se vroeëre bewoording uit sy weergawegeskiedenis kom saam, met wanneer en deur wie.",
+  "enterpriseDiscoveryEmpty": "Niks het by die soektog gepas nie, so geen lêer is gestoor nie.",
   "enterpriseLegalTitle": "Regsbewarings",
   "enterpriseHoldStatusReleased": "Opgehef",
   "enterpriseHoldScopeOtherWorkspace": "'n Werkruimte",
@@ -491,6 +518,7 @@
   "enterprisePages": "Gekose bladsye",
   "enterpriseScopeSearch": "Soek op naam",
   "enterpriseScopeNone": "Geen resultate",
+  "enterpriseScopePagesElsewhere": "Hierdie organisasie se bladsye verskyn hier terwyl een van sy werkspasies oop is.",
   "enterpriseScopePeopleLoadFailed": "Kon nie die mense laai nie",
   "enterpriseScopeRemove": "Verwyder {{name}}",
   "enterpriseCreateHold": "Skep regsbewaring",
@@ -590,9 +618,14 @@
     "outHelp": "Skep op die ontvangende bediener 'n nuwe werkruimte en begin dit met “Skuif vanaf 'n ander bediener” om 'n kode te kry, en plak dit dan hier. Daardie bediener moet hierdie weergawe of nuwer hê.",
     "codeLabel": "Kode van die ander bediener",
     "check": "Kontroleer kode",
-    "pairsHelp": "Koppel elke persoon hier aan ’n rekening op {{address}}. Hulle skryfwerk en kommentaar word dan na daardie rekening oorgedra. Enigiemand wat nie gekoppel is nie, bly as ’n naam en kan later in Instellings → Mense → Ingevoerde mense gekoppel word.",
+    "pairsHelp": "Koppel elke persoon hier aan 'n rekening op {{address}}. Hul skryfwerk, kommentaar en privaat bladsye gaan dan na daardie rekening oor. Enigiemand wat nie gekoppel word nie, bly as 'n naam en kan later in Instellings → Mense → Ingevoerde mense gekoppel word.",
     "notPaired": "Nie gekoppel nie",
-    "stays": "Van die begin van die skuif af kan niemand hierdie werkruimte hier verander nie. Bladsye wat net iemand anders kan lees, bly hier.",
+    "stays": "Van die begin van die skuif af kan niemand hierdie werkspasie hier verander nie.",
+    "goPages_one": "{{pages}} privaat bladsy wat jy nie kan oopmaak nie, skuif na die persoon se rekening op die nuwe bediener: {{people}}.",
+    "goPages_other": "{{pages}} privaat bladsye wat jy nie kan oopmaak nie, skuif na die betrokke mense se rekeninge op die nuwe bediener: {{people}}.",
+    "staysPages_one": "{{pages}} privaat bladsy van iemand wat nie gekoppel is nie, bly hier, waar hulle dit steeds kan oopmaak: {{people}}.",
+    "staysPages_other": "{{pages}} privaat bladsye van mense wat nie gekoppel is nie, bly hier, waar hulle dit steeds kan oopmaak: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Skuif die werkruimte",
     "cancel": "Kanselleer",
     "failed": "Die skuif het gestop, en die werkruimte aanvaar weer veranderinge soos voorheen. Om weer te probeer, plak dieselfde kode weer. As dit nie aanvaar word nie, skep 'n nuwe een op die ander bediener.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} voer dit in…"
     },
     "moved": "Hierdie werkruimte het na {{address}} geskuif. Dit aanvaar nie meer veranderinge hier nie.",
-    "pagesLeft": "Bladsye wat net ander mense kan lees, is nie geskuif nie en bly hier.",
+    "pagesLeft": "Privaat bladsye van mense wat nie gekoppel is nie, is nie geskuif nie en bly hier.",
     "notCarried": "Mense wat aan 'n rekening daar gekoppel is, behou hul lidmaatskap en bladsydele. Ander word daar gelys om genooi te word, en openbare skakels en werwe kom afgeskakel aan en kan by die nuwe adres weer aangeskakel word.",
     "movedPeopleTitle_one": "{{count}} persoon is nie hier aan 'n rekening gekoppel nie",
     "movedPeopleTitle_other": "{{count}} mense is nie hier aan 'n rekening gekoppel nie",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Nog geen verbindings nie",
   "connectionAddedBy": "Bygevoeg deur {{name}} op {{date}}",
   "connectionUnknownPerson": "Onbekend",
-  "connectionAllPages": "Alle bladsye",
+  "connectionNoPages": "Geen bladsytoegang",
   "connectionSomePages_one": "{{count}} bladsy",
   "connectionSomePages_other": "{{count}} bladsye",
   "connectionInstalled": "Geïnstalleer",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Jy kan nog een passkey byvoeg (tot {{limit}}).",
   "passkeyUnavailable": "Passkeys werk net op 'n https-adres.",
   "passkeyUnavailableNoAddress": "Hierdie bediener het nog nie sy eie adres nie, so dit kan nie passkeys stoor nie. Hulle werk sodra dit ’n vaste adres het.",
-  "passkeyUnavailableTemporaryAddress": "Hierdie adres verander elke keer wanneer Leafen herbegin, so dit kan nie passkeys stoor nie. Hulle werk sodra die bediener ’n vaste adres het.",
-  "passkeyUnavailableIPAddress": "Hierdie bediener se adres is ’n nommer soos 127.0.0.1, wat nie passkeys kan stoor nie. Hulle werk by ’n adres met ’n naam: localhost of ’n https-adres.",
+  "passkeyUnavailableTemporaryAddress": "Hierdie bediener se publieke adres is ’n tydelike een wat elke keer verander wanneer Leafen herbegin, daarom kan dit nie passkeys stoor nie. Hulle werk sodra die bediener ’n vaste adres het.",
+  "passkeyUnavailableIPAddress": "Hierdie bediener se publieke adres is ’n nommer soos 127.0.0.1, wat nie passkeys kan stoor nie. Hulle werk sodra sy publieke adres ’n genoemde adres is: localhost of ’n https-adres.",
   "passkeySSO": "Jou organisasie vereis SSO. Meld aan met SSO.",
   "passkeyDeviceUnsupported": "Maak die bediener se veilige publieke adres oop in 'n blaaier wat passkeys ondersteun.",
   "continueWithPasskey": "Gaan voort met passkey",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Kon nie die deelveiligheidsinstellings stoor nie",
   "auditConnectionRequest": "Wysiging via {{connection}}",
   "auditKeyRequest": "Wysiging via 'n sleutel",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Gesluit",
+    "workspace": "Werkruimtellede met die skakel",
+    "web": "Enigiemand met die skakel"
+  },
   "auditCallTarget": {
     "page": "Bladsy",
     "block": "Blok",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Kanselleer uitnodiging",
   "invitationCancelFailed": "Kon nie die uitnodiging kanselleer nie.",
   "auditUnknownPerson": "Onbekende persoon",
+  "auditShareEveryone": "Almal in {{workspace}}",
   "auditRoles": {
     "view": "Kan sien",
     "comment": "Kan kommentaar lewer",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Maatskappyrekening",
       "passkey_signin": "Passkey",
       "device_code": "Aanmeldkode",
+      "agent_sign_in": "Deur ’n agent goedgekeur",
       "invitation_join": "Deur uitnodiging aangesluit",
       "setup": "Bedieneropstelling",
       "other": "Ander manier"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Rede: {{reason}}",
     "masked": "Iets wat jy nie kan oopmaak nie",
-    "by": "Deur {{name}}"
+    "by": "Deur {{name}}",
+    "administratorCodeAsked": "’n Aanmeldbladsy op die bediener se netwerk het die administrateur se eenmalige kode aangevra"
   },
   "signInHistory": {
     "title": "Aanmeldgeskiedenis",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Die uitvoerbereik is nie geldig nie. Kontroleer die datums en filters en voer dan weer uit.",
   "auditExportNotSaved": "Kon nie die ouditlog-lêer op hierdie toestel stoor nie. Voer dit weer uit.",
   "auditLoadFailed": "Kon nie die ouditlog laai nie",
+  "auditWorkspaceScope": "Net hierdie werkruimte se rekords. Die organisasie se eienaar en sy nakomingsadministrateurs lees die res van die organisasie se ouditlog.",
   "auditLoading": "Laai tans…",
   "auditMore": "Meer",
   "auditScopedView": "Mense met volle toegang tot 'n spanruimte of 'n bladsy kan in iemand se geskiedenis sien wat daardie persoon daar gedoen het.",
@@ -1534,7 +1577,8 @@
       "member_role": "Lidrol bygewerk",
       "owner_transfer": "Eienaarskap oorgedra",
       "admin_role_add": "Adminrol toegewys",
-      "admin_role_remove": "Adminrol verwyder"
+      "admin_role_remove": "Adminrol verwyder",
+      "rename": "Organisasie hernoem"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Werkruimte-eienaarskap oorgedra"
+      "transfer": "Werkruimte-eienaarskap oorgedra",
+      "add": "Werkruimte-eienaar bygevoeg",
+      "remove": "Werkruimte-eienaar het 'n lid geword"
     },
     "workspace_guest": {
       "remove": "Gas verwyder"
@@ -1820,7 +1866,11 @@
         "record": "Agentgesprek se werk aangeteken"
       },
       "command": "Agent het 'n opdrag uitgevoer",
-      "approval": "Agentgoedkeuring beantwoord"
+      "approval": "Agentgoedkeuring beantwoord",
+      "connection": {
+        "request_allowed": "Agentverbinding toegelaat",
+        "request_declined": "Agentverbinding geweier"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Eienskapstoegang verander"
+      },
+      "form": {
+        "audience_changed": "Vormtoegang verander"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} dae oor",
   "nameInviteFailed": "Kon nie die uitnodiging per naam verwerk nie",
   "signInPolicyTitle": "Aanmelding",
-  "signInPolicyDescription": "Lede meld met hul geregistreerde toestelle aan en voeg meer by met ’n QR-kode of ’n kode. As jy eerder ’n wagwoord en tweestap-verifikasie vereis, word toestelle wat met ’n kode bygevoeg is, afgemeld; eienaars en gaste word nie geraak nie. Vir slegs enkel aanmelding (SSO), vereis dit onder SAML SSO.",
+  "signInPolicyDescription": "Lede meld aan met hul geregistreerde toestelle en voeg meer by met ’n QR-kode of ’n kode. As jy eerder ’n wagwoord en tweestap-verifikasie vereis, word niemand uitgeteken nie: ’n lid op ’n toestel wat met ’n kode bygevoeg is, of sonder tweestap-verifikasie, stel op wat ontbreek voordat hulle voortgaan. Eienaars en gaste word nie geraak nie. Vir slegs enkelmeldingsaanmelding, vereis dit onder SAML SSO.",
   "signInPolicyPasswordTwoStep": "Vereis ’n wagwoord en tweestapverifikasie",
+  "signInPolicyMembersAhead_one": "As dit aangeskakel is, stel {{count}} lid ’n wagwoord of tweestap-verifikasie op wanneer hulle die volgende keer Leafen gebruik.",
+  "signInPolicyMembersAhead_other": "As dit aangeskakel is, stel {{count}} lede ’n wagwoord of tweestap-verifikasie op wanneer hulle die volgende keer Leafen gebruik.",
+  "signInPolicyMembersToSetUp_one": "{{count}} lid moet nog ’n wagwoord of tweestap-verifikasie opstel wanneer hulle die volgende keer Leafen gebruik.",
+  "signInPolicyMembersToSetUp_other": "{{count}} lede moet nog ’n wagwoord of tweestap-verifikasie opstel wanneer hulle die volgende keer Leafen gebruik.",
   "signInPolicyFailed": "Kon nie die aanmeldinstelling verwerk nie.",
   "agents": {
     "meta": "Verbind KI-agente soos Claude Code en Codex aan Leafen, sodat hulle jou werk hier kan lees en kan bewaar wat saak maak.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (buite die Docker-netwerk; die werklike adres is versteek)",
       "placeUnknown": "’n onbekende adres",
-      "effect": "Dit werk as jy en kan alles doen wat jy in Leafen kan doen, in al jou werkspasies. Dit bly gekoppel totdat jy dit in Leafen se “{{screen}}” ontkoppel.",
+      "effect": "Dit werk as jy en kan alles doen wat jy in Leafen kan doen, in al jou werkruimtes. Dit bly verbind tot {{date}}, tensy jy dit gouer in Leafen se “{{screen}}” ontkoppel.",
       "own": "Staan dit net toe as jy self hierdie verbinding op jou ander rekenaar begin het."
     },
     "connectorHint": "Voeg ’n connector met hierdie adres by in Claude (Pas aan → Connectors → Voeg by → Voeg pasgemaakte connector by) of ChatGPT (Plugins → + → Voeg pasgemaakte MCP-server by), en meld dan by Leafen aan wanneer dit vra.",
@@ -1982,7 +2039,7 @@
     "copyText": "Kopieer teks",
     "pasteHint": "Kopieer die teks en plak dit in 'n agent soos Claude Code of Codex: dit koppel homself.",
     "keyLine": "Die sleutel wat 'n agent kry: my eie toestemmings · tot {{date}} (geselsapp-konnektore vernuwe hulself terwyl hulle gebruik word)",
-    "narrowLineGuest": "As ’n gas hier bereik jou agent net die blaaie wat met jou gedeel is, en doen daar net wat jy mag doen. Om dit te ontkoppel, vra die agent om dit te doen.",
+    "narrowLineGuest": "As ’n gas hier bereik jou agent net die bladsye wat met jou gedeel word, en doen daar wat jy mag. Instellings → Funksies → Agente lys dit onder Gekoppelde agente, waar jy dit ontkoppel.",
     "narrowLine": "Standaard bereik ’n agent alles wat jy bereik. Om een minder toegang te gee, maak dit eerder ’n MCP-token (Instellings → Kenmerke → Agente → MCP-adres en sleutels → Skep sleutel): een werkruimte, met die bladsye en gereedskap wat jy op sy bladsy kies.",
     "workspacesLegend": "Werkruimtes om te verbind",
     "defaultWorkspaceLine": "Verstekwerkruimte: waar die agent werk wanneer dit geen werkruimte noem nie",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Jy het die limiet vir agentverbindings bereik ({{count}} verbinding oor alle werkruimtes). Ontkoppel een wat jy nie meer gebruik nie voordat jy nog een koppel.",
     "capacityFull_other": "Jy het die limiet vir agentverbindings bereik ({{count}} verbindings oor alle werkruimtes). Ontkoppel een wat jy nie meer gebruik nie voordat jy nog een koppel.",
     "move": "Om na 'n nuwe bediener te skuif: maak 'n rugsteun, herstel dit op die nuwe bediener en verbind dan jou agente hier weer.",
-    "advanced": "MCP-adres en sleutels"
+    "advanced": "MCP-adres en sleutels",
+    "openPage": "Open sy bladsy",
+    "openPageNewKey": "Hernoem die sleutel, kies die gereedskap wat dit gebruik en die bladsye wat dit bereik, en sien die sleutel later weer."
   },
   "accountSubtitle": "Bestuur jou profiel, aanmeldinligting en toestelle",
   "generalSubtitle": "Bestuur jou werkruimtenaam, domeine en meer",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Werk een keer, vir nog {{count}} minute. 'n Nuwe een verskyn voordat dit verval. Klaar beëindig hierdie kode.",
   "addDeviceQRAlt": "QR-kode om op ’n ander toestel aan te meld",
   "addDeviceRetrying": "Kon nie 'n kode maak nie. Dit verskyn hier vanself sodra die bediener antwoord.",
+  "addDeviceAddressGone": "Hierdie adres bereik nie meer Leafen nie, so hier kan geen kode gemaak word nie. Voer die nuwe adres wat ’n administrateur vir jou gee in die strook aan die bokant in: hierdie toestel gaan daar aangemeld voort en maak die kode daar.",
   "addDeviceJoined": "Die nuwe toestel is aangemeld. As jy op hierdie toestel afmeld, word die nuwe toestel nie afgemeld nie. Om dit af te meld, kies “Meld af” langs dit in Instellings → Rekening → Toestelle.",
   "openInBrowser": "Open in 'n blaaier",
   "openInBrowserDesc": "Maak hierdie rekenaar se Leafen hier in jou blaaier oop, aangemeld by hierdie rekening as ’n nuwe toestel.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Elke bladsy van hierdie werkruimte wat met jou gedeel is, word nie meer met jou gedeel nie.",
   "memberLeaveManaged": "Jou organisasie bestuur wie in hierdie werkruimte is. Vra 'n administrateur om jou te verwyder.",
   "memberLeaveAction": "Verwyder",
-  "memberOwnerStays": "’n Werkruimte het een eienaar, so jy kan nog nie terugtree of die werkruimte verlaat nie.",
-  "memberOwnerStaysDetail": "Maak eers ’n ander lid die eienaar. Dan word jy ’n lid.",
+  "memberOwnerStays": "Jy is die werkruimte se enigste eienaar, so jy kan nog nie jou rol prysgee of vertrek nie.",
+  "memberOwnerStaysDetail": "Maak eers 'n ander lid 'n eienaar; dan kan jy 'n lid word of vertrek.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Maak {{name}} die eienaar van die werkruimte?",
-  "memberOwnerConfirmDetail": "’n Werkruimte het een eienaar, so jy word dan ’n lid.",
   "memberRemoveConfirm": "Verwyder {{name}} as ’n lid van hierdie werkruimte?",
   "memberRemoveConfirmDetail": "Hulle verloor toegang tot die werkruimte se bladsye. Bladsye wat direk met hulle gedeel word, bly gedeel as gas.",
   "tokenRevokeConfirm": "Herroep die token {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Herroep nou",
       "revokeNowNote": "As jy verfris, hou die huidige API-token dadelik op om te werk. Elke API-versoek van hierdie verbinding word geweier totdat dit die nuwe token gebruik.",
       "tokenOnce": "Hierdie token kan nie weer gewys word nie. Verfris dit om een te sien.",
+      "tokenExpires": "Dit eindig op {{date}}, want die organisasie van hierdie werkruimte beperk sleutels tot ’n lewensduur. Vernuwe dit dan vir nog een.",
       "capabilities": "Vermoëns",
       "capabilitiesDescription": "Stel wat ’n versoek met hierdie verbinding se API-token mag doen.",
       "contentGroup": "Inhoudsvermoëns",
@@ -2548,7 +2607,8 @@
         "subscribed": "Ingetekende gebeurtenisse",
         "subscribedNote": "Gebeurtenisse van hierdie soorte word na die webhook-URL gestuur.",
         "events": "Kies die gebeurtenisse om na te luister",
-        "allEvents": "Gebeurtenisse ({{count}})",
+        "allEvents_one": "Gebeurtenis ({{count}})",
+        "allEvents_other": "Gebeurtenisse ({{count}})",
         "groupCount_one": "{{count}} gebeurtenis",
         "groupCount_other": "{{count}} gebeurtenisse",
         "groupChosen_one": "{{chosen}}/{{count}} gebeurtenis",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} bygevoeg",
   "enterpriseSensitiveTermsNone": "Geen terme bygevoeg nie",
   "enterpriseSensitiveTermsEdit": "Wysig sensitiewe terme",
-  "enterprise_blockPublicSharingDescription": "Bladsye kan nie op die web gepubliseer word nie.",
+  "enterpriseSensitiveTermsView": "Bekyk sensitiewe terme",
+  "enterprise_blockPublicSharingDescription": "Bladsye en vorms kan nie op die web gepubliseer word nie, en wat reeds gepubliseer is, gaan vanlyn.",
   "enterprise_blockExternalSharingDescription": "Bladsye kan nie met mense buite die organisasie gedeel word nie.",
   "enterprise_blockFileDownloadsDescription": "Lêers op bladsye kan nie afgelaai word nie.",
   "enterprise_blockExportsDescription": "Bladsye en werkruimtes kan nie uitgevoer word nie.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Oorhandig eers die werkruimte wat hulle besit.",
   "organizationGroupsRow": "Organisasiegroepe",
   "organizationGroupsDescription": "Groepeer mense regoor die organisasie. Groepe wat 'n identiteitsverskaffer via SCIM stuur, verskyn ook hier.",
+  "organizationGroupsSharing": "Bladsye word met ’n werkruimte se eie groepe gedeel (sy Instellings → Mense → Groepe), nie met hierdie nie.",
   "organizationGroupScim": "'n identiteitsverskaffer bestuur hierdie groep via SCIM. Verander die naam en lede daar.",
   "adminRoleColumn": "Rol",
   "adminRoleHoldersColumn": "Beklee deur",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Voeg nuwe rekeninge hier by",
   "enterpriseLinkedNewAccountsGone": "Die werkruimte waarby nuwe rekeninge aansluit, is verwyder. Mense wat vir die eerste keer aanmeld, kan nie 'n werkruimte binnegaan voordat hulle genooi word nie. Kies in die tabel hieronder by watter werkruimte nuwe rekeninge aansluit.",
   "organizationSubtitle": "Bestuur die organisasie se lede, groepe, admin-rolle en databewaring",
+  "organizationWorkspaceAuditSubtitle": "Sien in die ouditlog wie wat in hierdie werkruimte gedoen het",
+  "organizationMembersSearchDescription": "Sien die organisasie se mense en hul rolle, en deaktiveer of verwyder hulle.",
   "auditSettingOn": "aan",
   "auditSettingOff": "af",
   "auditSettingChanged": "verander",

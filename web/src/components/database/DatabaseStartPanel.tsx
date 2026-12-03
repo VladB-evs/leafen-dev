@@ -32,6 +32,7 @@ import { LINK_FIRST_SHOWN, LINK_MOST_SHOWN } from "./linkableSources";
 import { SourceList } from "./StartPanelSourceList";
 import { ExistingSources, StartSearchFound } from "./StartPanelSources";
 import { SearchClearButton } from "@/components/PageActionSearch";
+import { requestInlineDatabase } from "@/lib/inlineDatabaseRequests";
 
 const CsvImportDialog = lazyScreen(() => import("@/components/import/CsvImportDialog").then((module) => ({ default: module.CsvImportDialog })));
 
@@ -254,7 +255,16 @@ export function DatabaseStartPanel({ session, workspaceId, pageId, pageTitle, bl
     catch { if (!controller.signal.aborted) setFailed(true); }
     finally { if (work.current === controller) { work.current = null; setBusy(false); } }
   }
-  const linkSource = (source: DatabaseContainerSource) => actions.linkSource(blockId, source, only, viewId);
+  // A chart just made stays that chart on the source linked in its place and goes on to its settings, asking no
+  // "새 보기" (linkSourceInPlaceOperations; Notion's, seen 2026-12-02 in Chrome: "설정 보기" open on the linked chart),
+  // once this panel is gone: while it shows, the settings' button puts it away instead.
+  const settingsAfter = useRef(false);
+  useEffect(() => () => { if (settingsAfter.current) requestInlineDatabase(`settings:${blockId}`, "view"); }, [blockId]);
+  const linkSource = async (source: DatabaseContainerSource) => {
+    const linked = await actions.linkSource(blockId, source, only, viewId);
+    if (linked && chart && !only && !link && !relink) settingsAfter.current = true;
+    return linked;
+  };
   // A suggestion with nothing to choose is made at once (databaseStarterMadeAtOnce).
   const pick = (candidate: DatabaseStarterTemplate) => {
     const selection = databaseStarterMadeAtOnce(candidate);

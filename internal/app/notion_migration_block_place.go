@@ -337,9 +337,9 @@ func (r *durableJobRunner) placeNotionMigrationMovedBlocks(
 		}); err != nil {
 			return false, err
 		}
-		// Blocks that went to other pages since are known by their pages now.
-		if err := rehomeNotionMigrationBlocks(r.app, payload.MigrationID); err != nil {
-			return false, err
+		// Databases go into the pages the source turned them into; blocks moved since are known by their pages.
+		if moving, err := r.turnAndRehomeNotionMigrationBlocks(ctx, job, payload); err != nil || moving {
+			return moving, err
 		}
 	}
 	pages, more, err := notionMigrationPlacePages(r.app, payload.MigrationID, payload.ReorderCursor)

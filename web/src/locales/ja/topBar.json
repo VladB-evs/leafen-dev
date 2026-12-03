@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}}をお気に入りに追加",
   "canComment": "コメント権限",
   "canEdit": "編集権限",
   "canView": "読み取り権限",
@@ -48,19 +47,14 @@
   "offlinePinRemoved": "オフラインでの使用をオフにしました。",
   "openSidebar": "サイドバーを開く",
   "moreActions": "{{pageTitle}}のその他のアクション",
-  "openComments_other": "{{pageTitle}}の{{count}}件のコメントを開く",
-  "organizationPeople": "組織のユーザー",
   "publish": "公開",
-  "removeFavorite": "{{pageTitle}}をお気に入りから削除",
   "removeAccess": "削除",
   "share": "共有",
   "shareDialog": "{{pageTitle}}を共有",
-  "sharePage": "{{pageTitle}}を共有",
   "member": "メンバー",
   "toast": {
     "couldntCopyLink": "リンクをコピーできませんでした",
     "couldntUpdateFavorites": "お気に入りを更新できませんでした",
-    "removedFromAccessList": "アクセスリストから削除しました",
     "sharedWith": "{{name}}に共有しました",
     "inviteSentTo": "{{name}}に招待を送信しました",
     "sharedWithMore_other": "{{name}}と他{{count}}名に共有しました",
@@ -112,6 +106,10 @@
     "view": "サイトを表示",
     "settings": "サイト設定"
   },
+  "siteReach": {
+    "loopback": "このサーバーを開けるのはLeafenが動作しているコンピューターだけなので、他のユーザーはまだ閲覧できません。",
+    "home": "このサーバーを開けるのは同じネットワーク内だけなので、その外のユーザーはまだ閲覧できません。"
+  },
   "webLinkBanner": {
     "text": "Webで共有中：リンクを知っている人は誰でもこのページを閲覧できます。",
     "editorsTip": "このページを閲覧できる人には編集者の名前が表示される場合があります。"
@@ -140,6 +138,11 @@
   "ownersOfWorkspace": "{{name}}のオーナー",
   "anyoneOnWeb": "Web上でリンクを知る全ユーザー",
   "generalAccessMenu": "一般アクセスを変更",
+  "generalOffTeamspace": "{{name}}はオープンなチームスペースのため、ワークスペースの全員がこのページを開けます。チームスペースの設定で変更できます。",
+  "generalOffPeople": "ユーザーデータベースのルールにより、ワークスペースのメンバー全員が閲覧できます。ここではオフにできません。",
+  "generalOffAbove": "上位のページがワークスペースの全員に公開されているため、ここではオフにできません。",
+  "generalOffWorkspace": "ゲストはワークスペースの全員と共有できません。",
+  "generalOffWeb": "セキュリティ設定でWebでの共有がオフになっています。",
   "teamspaceMembers": "{{name}}のメンバー",
   "teamspacePeople_other": "チームスペース · {{count}}名のユーザー",
   "teamspaceOwners": "オーナー",
@@ -160,7 +163,16 @@
   "teamspaceSettingsAndMembers": "チームスペースの設定とメンバー...",
   "teamspaceJoin": "参加する",
   "teamspaceRequest": "リクエスト",
+  "teamspaceRequested": "リクエスト済み",
   "ownerAccessVia": "<b>{{name}}のオーナー</b>により",
+  "ownerKeepsFullAccess": "このページのフルアクセス権限はあなただけにあります。ご自身の権限を下げるか削除する前に、他のユーザーにフルアクセス権限を付与してください。",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "このページに対するご自身のアクセス権を下げますか？",
+  "lowerOwnAccess": "下げる",
+  "removeOwnAccessTitle": "このページに対するご自身のアクセス権を削除しますか？",
+  "removeOwnAccess": "削除",
+  "everyoneAccessVia": "<b>{{name}}の全員</b>により",
+  "teamspaceAccessVia": "<b>{{name}}チームスペース</b>により",
   "personAccess": "ユーザーアクセス",
   "unlinkConfirmTitle": "アクセス権を変更し、親ページの共有設定を引き継がないようにしますか？",
   "unlinkConfirmDetail": "このページは親ページの共有設定を引き継がなくなり、独自の設定を持ちます。管理者は後から親ページの設定に戻すことができます。",
@@ -234,6 +246,7 @@
   "notSharedYet": "共有していないユーザー：",
   "alreadyShared": "共有済みのユーザー：",
   "inviteTypeEmail": "招待するメールアドレスを入力してください",
+  "inviteNoAddress": "メールアドレスのないユーザー",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "「{{name}}」は有効なメールアドレスではありません",
   "inviteInvalidEmails_other": "有効でないメールアドレス：「{{name}}」ほか{{count}}件",
@@ -324,5 +337,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "戻る",
-  "goForward": "進む"
+  "goForward": "進む",
+  "linkedClosed": {
+    "title": "一部のリンクされたページが表示されません",
+    "body": "{{names}}は、このページにリンクされている一部のページやデータベースを開けません。このページはすでに共有されています。アクセスを許可すると、今回招待したユーザー全員が以下のアイテムを閲覧できるようになります。",
+    "listHead": "閲覧権限を付与できるアイテム",
+    "allow": "閲覧権限を付与",
+    "ok": "OK",
+    "refused": "一部のアイテムへのアクセスを許可できませんでした。"
+  },
+  "shareOffline": {
+    "title": "サーバーに接続されていません",
+    "body": "再接続すると、共有と公開を変更できるようになります。"
+  }
 }

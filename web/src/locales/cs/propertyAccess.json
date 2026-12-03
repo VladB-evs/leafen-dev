@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Všichni s plným přístupem",
   "fullAccess": "Plný přístup",
   "fullAccessTip": "Tato vlastnost se řídí databází: plný přístup tam znamená plný přístup zde.",
+  "fullAccessStays": "Dokud má {{who}} k databázi plný přístup, zůstává tato vlastnost viditelná a upravitelná. Chcete-li ji skrýt, snižte tento přístup ve sdílení databáze.",
   "holderWorkspace": "Všichni členové pracovního prostoru",
   "holderTeamspaceMembers": "Členové týmového prostoru",
   "holderTeamspaceOwners": "Vlastníci týmového prostoru",

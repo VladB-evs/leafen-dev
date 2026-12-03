@@ -32,14 +32,15 @@ function uploadStatus(progress: BlockUploadProgress) {
  * corner; anything else, or until that shows, a gray row with its name and size.
  */
 export function UploadingMedia({ kind, file, progress }: {
-  kind: DroppedFileBlockType; file: File; progress: BlockUploadProgress;
+  /** The file sent, shown as it goes; none for a copy the server makes of another workspace's file (bringBlockFile). */
+  kind: DroppedFileBlockType; file?: File; progress: BlockUploadProgress;
 }) {
   const visual = kind === "image" || kind === "video";
   const [source, setSource] = useState("");
   const [shown, setShown] = useState(false);
   const [naturalWidth, setNaturalWidth] = useState(0);
   useEffect(() => {
-    if (!visual) return undefined;
+    if (!visual || !file) return undefined;
     const url = URL.createObjectURL(file);
     setSource(url);
     setShown(false);
@@ -53,7 +54,7 @@ export function UploadingMedia({ kind, file, progress }: {
         <span className={emptyStyles.rowIcon} aria-hidden="true">{emptyRowMark(kind)}</span>
         <span className={emptyStyles.uploadingText}>
           <span className={emptyStyles.uploadingName}>{progress.fileName}</span>
-          <span className={emptyStyles.uploadingMeta}>{formatFileSize(file.size)} – <UploadSpinner />{status}</span>
+          <span className={emptyStyles.uploadingMeta}>{file ? `${formatFileSize(file.size)} – ` : null}<UploadSpinner />{status}</span>
         </span>
       </div>
     </div> : null}

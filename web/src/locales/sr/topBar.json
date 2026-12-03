@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Додај {{pageTitle}} међу омиљене",
   "canComment": "Може да коментарише",
   "canEdit": "Може да уређује",
   "canView": "Може да прегледа",
@@ -52,21 +51,14 @@
   "offlinePinRemoved": "Коришћење ван мреже је искључено.",
   "openSidebar": "Отвори бочну траку",
   "moreActions": "Још радњи за {{pageTitle}}",
-  "openComments_one": "Отвори {{count}} коментар за {{pageTitle}}",
-  "openComments_few": "Отвори {{count}} коментара за {{pageTitle}}",
-  "openComments_other": "Отвори {{count}} коментара за {{pageTitle}}",
-  "organizationPeople": "Особе у организацији",
   "publish": "Објави",
-  "removeFavorite": "Уклони {{pageTitle}} из омиљених",
   "removeAccess": "Уклони",
   "share": "Подели",
   "shareDialog": "Подели {{pageTitle}}",
-  "sharePage": "Подели {{pageTitle}}",
   "member": "Члан",
   "toast": {
     "couldntCopyLink": "Није могуће копирати линк",
     "couldntUpdateFavorites": "Није могуће ажурирати омиљене",
-    "removedFromAccessList": "Уклоњено са списка приступа",
     "sharedWith": "Подељено са {{name}}",
     "inviteSentTo": "Позивница послата за {{name}}",
     "sharedWithMore_one": "Подељено са {{name}} и још {{count}} особом",
@@ -122,6 +114,10 @@
     "view": "Прикажи сајт",
     "settings": "Подешавања сајта"
   },
+  "siteReach": {
+    "loopback": "Овај сервер отвара само рачунар на коме Leafen ради, па га још нико други не може видети.",
+    "home": "Овај сервер отвара само сопствена мрежа, па га још нико изван ње не може видети."
+  },
   "webLinkBanner": {
     "text": "Подељено на вебу: свако ко има линк може да види ову страницу.",
     "editorsTip": "Имена уредника могу бити приказана свима који могу да виде ову страницу."
@@ -150,6 +146,11 @@
   "ownersOfWorkspace": "Власници {{name}}",
   "anyoneOnWeb": "Свако на вебу са линком",
   "generalAccessMenu": "Промени општи приступ",
+  "generalOffTeamspace": "{{name}} је отворен тимски простор, па сви у радном простору отварају ову страницу. Његова подешавања могу то да промене.",
+  "generalOffPeople": "Правило базе података „Људи“ омогућава сваком члану радног простора да ово чита. То се овде не може искључити.",
+  "generalOffAbove": "Страница изнад је отворена за све у радном простору, па се то овде не може искључити.",
+  "generalOffWorkspace": "Гости не могу да деле са свима у радном простору.",
+  "generalOffWeb": "Дељење на вебу је искључено у безбедносним подешавањима.",
   "teamspaceMembers": "Чланови {{name}}",
   "teamspacePeople_one": "Тимски простор · {{count}} особа",
   "teamspacePeople_few": "Тимски простор · {{count}} особе",
@@ -180,7 +181,16 @@
   "teamspaceSettingsAndMembers": "Подешавања и чланови тимског простора…",
   "teamspaceJoin": "Придружите се",
   "teamspaceRequest": "Затражи",
+  "teamspaceRequested": "Затражено",
   "ownerAccessVia": "преко <b>власника {{name}}</b>",
+  "ownerKeepsFullAccess": "Само ви имате пун приступ овој страници. Дајте неком другом пун приступ пре него што смањите или уклоните свој.",
+  "ownerKeepsFullAccessOk": "У реду",
+  "lowerOwnAccessTitle": "Да смањите свој приступ овој страници?",
+  "lowerOwnAccess": "Смањи",
+  "removeOwnAccessTitle": "Да уклоните свој приступ овој страници?",
+  "removeOwnAccess": "Уклони",
+  "everyoneAccessVia": "преко <b>свих у {{name}}</b>",
+  "teamspaceAccessVia": "преко <b>тимског простора {{name}}</b>",
   "personAccess": "Приступ корисника",
   "unlinkConfirmTitle": "Променити приступ и прекинути праћење дељења надређене странице?",
   "unlinkConfirmDetail": "Ова страница ће престати да прати подешавања дељења надређене странице и задржаће своја. Администратор касније може да врати подешавања надређене странице.",
@@ -258,6 +268,7 @@
   "notSharedYet": "Није подељено са",
   "alreadyShared": "Већ подељено са",
   "inviteTypeEmail": "Унесите имејл за позивницу",
+  "inviteNoAddress": "Особа без имејла",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "„{{name}}“ није важећа имејл адреса",
   "inviteInvalidEmails_one": "Неважеће адресе е-поште: „{{name}}“ и још {{count}} друга адреса",
@@ -352,5 +363,17 @@
     "blockRefusedOk": "У реду"
   },
   "goBack": "Назад",
-  "goForward": "Напред"
+  "goForward": "Напред",
+  "linkedClosed": {
+    "title": "Неке повезане странице се неће приказати",
+    "body": "{{names}} не могу да отворе неке странице или базе података на које ова страница води. Страница је већ дељена. Ако дозволите приступ, сви које сте управо позвали моћи ће да читају ставке испод.",
+    "listHead": "Можете дати приступ за читање",
+    "allow": "Дајте приступ за читање",
+    "ok": "У реду",
+    "refused": "Неке ставке није било могуће отворити за њих."
+  },
+  "shareOffline": {
+    "title": "Нема везе са сервером",
+    "body": "Дељење и објављивање могу да се промене када се поново повежете."
+  }
 }

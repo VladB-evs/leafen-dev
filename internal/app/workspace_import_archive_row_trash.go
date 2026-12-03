@@ -338,6 +338,9 @@ func insertWorkspaceImportArchiveBlockTrash(
 		)
 	}
 	if err == nil {
+		err = keepWorkspaceImportDatabaseTimes(app, authorization.WorkspaceID, trash.DatabaseTimes)
+	}
+	if err == nil {
 		files, fileErr := recoverableBlockTrashManagedFiles(app, row.WorkspaceID, snapshot)
 		if fileErr != nil {
 			return workspaceImportInputError()

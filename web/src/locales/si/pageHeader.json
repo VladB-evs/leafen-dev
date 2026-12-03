@@ -6,6 +6,8 @@
   "addPageCover": "කවරයක් එක් කරන්න",
   "addPageComment": "අදහසක් එක් කරන්න",
   "addVerification": "සත්‍යාපනයක් එක් කරන්න",
+  "changeCover": "කවරය වෙනස් කරන්න",
+  "showPath": "මාර්ගය පෙන්වන්න",
   "changeIcon": "පිටු අයිකනය වෙනස් කරන්න",
   "openAll": "සියල්ල විවෘත කරන්න",
   "pageOptions": "පිටු විකල්ප",
@@ -16,6 +18,7 @@
   "untitled": "නව පිටුව",
   "verify": {
     "title": "පිටුව සත්‍යාපනය කරන්න",
+    "again": "නැවත සත්‍යාපනය කරන්න",
     "indefinitely": "අවිනිශ්චිතව",
     "forDays_one": "දින {{count}}ක් සඳහා",
     "forDays_other": "දින {{count}}ක් සඳහා",

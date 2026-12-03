@@ -160,6 +160,7 @@
     "dlp": "Die Datenregeln deiner Organisation haben eine Aktion blockiert. Ändere die Aktion und aktiviere die Automatisierung dann wieder.",
     "delivery": "Eine Benachrichtigung, E-Mail oder ein Webhook konnte nach mehreren Versuchen nicht gesendet werden. Prüfe, wohin gesendet wird, und aktiviere die Automatisierung dann wieder.",
     "webhooks_off": "Webhooks aus Automatisierungen sind in den Einstellungen dieses Workspace deaktiviert. Aktiviere sie dort und schalte die Automatisierung dann wieder ein.",
+    "email_off": "Dieser Server versendet noch keine E-Mails. Ein Administrator richtet den Mailversand unter Einstellungen → Server → E-Mail-Zustellung ein, oder entferne den E-Mail-Schritt; schalte dies dann wieder ein.",
     "unknown": "Sie wurde nach einem Fehler gestoppt. Öffne sie, um das zu prüfen, und aktiviere sie dann wieder."
   },
   "automationSaveFailed": "Die Automatisierung konnte nicht gespeichert werden",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Abbrechen-Label für Aktion {{number}}",
   "connectionForAction": "Verbindung für Aktion {{number}}",
   "emailForAction": "E-Mail für Aktion {{number}}",
+  "emailToLabel": "An",
+  "emailSubjectLabel": "Betreff",
+  "emailServerOff": "Dieser Server versendet noch keine E-Mails. Ein Administrator muss den Mailversand unter Einstellungen → Server → E-Mail-Zustellung einrichten, bevor dieser Schritt E-Mails senden kann.",
   "falseValue": "nicht abgehakt",
   "filterForAction": "Filter für Aktion {{number}}",
   "latitudeForAction": "Breitengrad für Aktion {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Mehr laden",
   "dateFilter": {
     "datePartFor": "Datum von {{name}} zum Filtern",
+    "partsTitle": "Datumsoptionen",
     "parts": {
       "start": "Startdatum",
       "end": "Enddatum"

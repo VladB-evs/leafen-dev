@@ -78,7 +78,7 @@ func readPublicMutationManagementState(event *core.RequestEvent) error {
 	if err != nil {
 		return publicMutationRouteError(event, err, "state-read")
 	}
-	return event.JSON(http.StatusOK, publicMutationStateResponse{State: state})
+	return event.JSON(http.StatusOK, publicMutationStateResponse{State: withShareInvitationLinks(event, state)})
 }
 
 func mutatePublicVisibility(event *core.RequestEvent) error {
@@ -118,7 +118,7 @@ func mutatePublicVisibility(event *core.RequestEvent) error {
 	if fresh {
 		httpStatus = http.StatusAccepted
 	}
-	return event.JSON(httpStatus, response)
+	return event.JSON(httpStatus, withShareResponseInvitationLinks(event, response))
 }
 
 func executePublicMutation(
@@ -222,11 +222,8 @@ func grantPublicMutationPermission(
 		}
 	}
 	if input.PrincipalType == publicMutationPrincipalUser {
-		if _, err := authorizeOrganization(
-			app, input.PrincipalID, authorization.Workspace.Organization.OrganizationID,
-			permissionOrganizationActive,
-		); err != nil {
-			return refusedUnlessStorage(publicMutationRefused("principalId names no person of this workspace's organization; share by email to invite someone new"), err)
+		if err := admitAccountShareGuest(app, authorization, input.PrincipalID); err != nil {
+			return err
 		}
 	}
 	stored, err := pageShareStoredPrincipal(app, authorization.Page.Id, input.PrincipalType, input.PrincipalID)
@@ -290,9 +287,9 @@ func grantPublicMutationPermission(
 		return nil
 	}
 	if input.PrincipalType == publicMutationPrincipalEmail && invited == "" {
-		return queuePageInviteEmail(
-			ctx, app, authorization.Workspace.WorkspaceID, authorization.Page.Id, authorization.Workspace.PrincipalID,
-			input.PrincipalID, shareID, now,
+		return inviteAddressToPage(
+			ctx, app, authorization.Workspace.WorkspaceID, authorization.Page, authorization.Workspace.PrincipalID,
+			input.PrincipalID, shareID, now, input.InviteMessage,
 		)
 	}
 	return notifyPageShareInvite(

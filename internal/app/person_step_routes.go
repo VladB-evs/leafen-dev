@@ -33,7 +33,7 @@ type personStepView struct {
 	Fields []string `json:"fields"`
 	// What Leafen makes for the person to keep first, and whether they have.
 	Keep string `json:"keep,omitempty"`
-	Kept bool   `json:"kept,omitempty"`
+	Kept bool   `json:"kept,omitzero"`
 	// The operation's answer is shown to the person alone.
 	Shows bool `json:"shows,omitzero"`
 	// The agent's connection that asked.

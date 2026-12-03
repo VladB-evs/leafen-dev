@@ -18,6 +18,7 @@ import type { TeamspaceDialogController } from "./useTeamspaceDialog";
 import { useTeamspaceInviteLink } from "./useTeamspaceInviteLink";
 import styles from "./TeamspaceSettings.module.css";
 import { nameInitial } from "@/lib/nameInitial";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 const PAGE_SECURITY = ["disablePublishing", "disableGuests", "disableExport"] as const;
 
@@ -77,9 +78,11 @@ export function TeamspaceSettingsGeneral({ controller, workspaceName, leaveLock,
       .map((choice) => ({ ...choice, disabled: false })),
     ...(security === "open" ? [] : [{ value: "none" as const, label: t("pageRoles.none") }]),
   ];
-  // Raised past roles members have of their own, it asks first: those go (teamspace_member_page_roles.go).
+  // Raised past roles members have of their own, it asks first: those go (teamspace_member_page_roles.go). The
+  // roles are all its members' as the server counts them (its summary), with those of the ones listed here as changed.
   async function raiseMemberRole(memberPageRole: TeamspacePageRole) {
-    if (teamspacePageRoleRaiseDrops(memberPageRole, controller.members.map((member) => member.pageRole))
+    const own = [...(selected?.summary.ownPageRoles ?? []) as TeamspacePageRole[], ...controller.members.map((member) => member.pageRole)];
+    if (teamspacePageRoleRaiseDrops(memberPageRole, own)
       && !await confirmAction(teamspacePageRoleRaiseQuestion())) return;
     void controller.saveSelectedWith({ memberPageRole }, saved);
   }
@@ -184,7 +187,7 @@ export function TeamspaceSecurityTab({ controller }: { controller: TeamspaceDial
   const invite = useTeamspaceInviteLink(controller.session, controller.workspaceId, selected?.id ?? null,
     Boolean(selected && controller.canInviteSelected));
   const [inviteBusy, setInviteBusy] = useState(false);
-  const [inviteFailed, setInviteFailed] = useState(false);
+  const [inviteFailed, setInviteFailed] = useState("");
   if (!selected) return null;
   const choices: TeamspaceChoice<"owners" | "members">[] = [
     { value: "owners", label: t("securityTab.ownersOnly") },
@@ -219,8 +222,10 @@ export function TeamspaceSecurityTab({ controller }: { controller: TeamspaceDial
             disabled={!owns || !invite.link || inviteBusy} className={styles.switchButton} data-teamspace-invite-link
             onClick={() => {
               setInviteBusy(true);
-              setInviteFailed(false);
-              void invite.set(!invite.link?.enabled).catch(() => setInviteFailed(true)).finally(() => setInviteBusy(false));
+              setInviteFailed("");
+              void invite.set(!invite.link?.enabled)
+                .catch((error: unknown) => setInviteFailed(heldRefusalReason(error) || t("securityTab.inviteLinkChangeFailed")))
+                .finally(() => setInviteBusy(false));
             }}>
             <SwitchMark on={invite.link?.enabled} />
           </button>
@@ -230,7 +235,7 @@ export function TeamspaceSecurityTab({ controller }: { controller: TeamspaceDial
         <ReadFailed message={t("securityTab.inviteLinkLoadFailed")} onRetry={invite.retry} />
       ) : null}
       {owns && inviteFailed ? (
-        <p className={styles.error} role="alert" data-teamspace-invite-link-failed>{t("securityTab.inviteLinkChangeFailed")}</p>
+        <p className={styles.error} role="alert" data-teamspace-invite-link-failed>{inviteFailed}</p>
       ) : null}
       {/* Notion keeps these to its Enterprise plan; here everyone has them. They add to the organization's settings. */}
       <h3 data-security-heading>{t("securityTab.pageSecurity")}</h3>

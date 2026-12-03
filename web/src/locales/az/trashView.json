@@ -56,6 +56,7 @@
     "searchPages": "Səhifələri axtar"
   },
   "retention": "Səhifələr Zibil qutusunda 30 gündən sonra avtomatik silinir",
+  "retentionHeld": "— lakin aktiv hüquqi saxlamanın qoruduğu səhifələr istisnadır; onlar hüquqi saxlanma ləğv edilənə qədər qalır.",
   "phone": {
     "nothingToShow": "Göstəriləcək nəticə yoxdur",
     "searchClear": "Axtarışı təmizlə",

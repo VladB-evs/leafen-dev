@@ -160,6 +160,7 @@
     "dlp": "Organisaatiosi tietosäännöt estivät toiminnon. Muuta toimintoa ja ota se sitten uudelleen käyttöön.",
     "delivery": "Ilmoitusta, sähköpostia tai webhookia ei voitu lähettää useiden yritysten jälkeen. Tarkista, mihin se lähtee, ja ota se sitten uudelleen käyttöön.",
     "webhooks_off": "Automaatioiden webhookit on poistettu käytöstä tämän työtilan asetuksissa. Ota ne käyttöön ja ota sitten tämä uudelleen käyttöön.",
+    "email_off": "Tämä palvelin ei vielä lähetä sähköpostia. Ylläpitäjä määrittää sen postin kohdassa Asetukset → Palvelin → Sähköpostin toimitus, tai poista sähköpostivaihe; kytke tämä sen jälkeen uudelleen päälle.",
     "unknown": "Se pysähtyi virheeseen. Avaa se ja tarkista tilanne, ota se sitten uudelleen käyttöön."
   },
   "automationSaveFailed": "Automaation tallentaminen epäonnistui.",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Toiminnon {{number}} peruutuspainikkeen teksti",
   "connectionForAction": "Toiminnon {{number}} yhteys",
   "emailForAction": "Toiminnon {{number}} sähköposti",
+  "emailToLabel": "kohteeseen",
+  "emailSubjectLabel": "Aihe",
+  "emailServerOff": "Tämä palvelin ei vielä lähetä sähköpostia. Ylläpitäjän on määritettävä sen posti kohdassa Asetukset → Palvelin → Sähköpostin toimitus, ennen kuin tämä vaihe voi lähettää.",
   "falseValue": "ei valittu",
   "filterForAction": "Toiminnon {{number}} suodatin",
   "latitudeForAction": "Toiminnon {{number}} leveysaste",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Lataa enemmän",
   "dateFilter": {
     "datePartFor": "Kohteen {{name}} päivämäärä suodatukseen",
+    "partsTitle": "Päivämääräasetukset",
     "parts": {
       "start": "Aloituspäivämäärä",
       "end": "Päättymispäivämäärä"

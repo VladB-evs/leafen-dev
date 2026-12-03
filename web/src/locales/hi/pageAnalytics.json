@@ -92,8 +92,10 @@
     "label_one": "दिन के अनुसार व्यूज़, कुल {{count}}",
     "label_other": "दिन के अनुसार व्यूज़, कुल {{count}}",
     "on": "{{date}} को",
-    "total": "कुल व्यूज़ {{count}}",
-    "unique": "यूनिक व्यूज़ {{count}}"
+    "total_one": "कुल व्यू {{count}}",
+    "total_other": "कुल व्यू {{count}}",
+    "unique_one": "यूनिक व्यू {{count}}",
+    "unique_other": "यूनिक व्यू {{count}}"
   },
   "viewers": "व्यूअर",
   "organizationShowsEveryone": "आपका संगठन देखने वाले सभी लोगों को दिखाता है",

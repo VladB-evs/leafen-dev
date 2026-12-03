@@ -379,12 +379,15 @@
 }
 /* When the highlighted overlay is shown, keep the editable present (focusable)
    but invisible and stacked beneath the overlay (it still drives layout height
-   via the overlay, which sits in normal flow). */
+   via the overlay, which sits in normal flow). Its words' colors are painted
+   out too: their tokens' own colors showed through beside the overlay's
+   (2026-12-02, a line typed past the block's edge). */
 .code[data-hidden="true"] {
   position: absolute;
   inset: 0;
   z-index: 0;
   color: transparent;
+  -webkit-text-fill-color: transparent;
   overflow: auto;
 }
 .codeHighlighted {

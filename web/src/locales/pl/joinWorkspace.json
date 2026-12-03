@@ -3,6 +3,8 @@
   "invalidTitle": "Nie można otworzyć tego linku zaproszenia",
   "invalidBody": "Link został wyłączony lub zastąpiony nowym. Poproś właściciela przestrzeni roboczej o nowy link.",
   "failed": "Nie udało się sprawdzić zaproszenia. Spróbuj ponownie za chwilę.",
+  "joinFailed": "Nie udało się dołączyć. Spróbuj ponownie za chwilę.",
+  "requestFailed": "Nie udało się wysłać prośby o dołączenie. Spróbuj ponownie za chwilę.",
   "title": "Dołącz do {{name}}",
   "teamspaceTitle": "Dołącz do przestrzeni zespołu {{name}}",
   "teamspaceBody": "Dołącz, aby zobaczyć jej strony na pasku bocznym",

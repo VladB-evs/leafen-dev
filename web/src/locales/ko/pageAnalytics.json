@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "날짜별 조회수, 모두 {{count}}회",
     "on": "{{date}}",
-    "total": "총 조회수 {{count}}회",
-    "unique": "고유 조회수 {{count}}회"
+    "total_other": "총 조회수 {{count}}회",
+    "unique_other": "고유 조회수 {{count}}회"
   },
   "viewers": "조회한 사람",
   "organizationShowsEveryone": "조직이 조회한 사람을 모두 보이게 정했습니다.",

@@ -6,7 +6,7 @@ import type { DbProperty, FilterGroup, ViewFilter } from "@/lib/types";
 import { activeDateLocale } from "@/lib/i18n";
 import { usePageNames } from "@/lib/pageNames";
 import { filterAwaitsValue } from "@/shared/database/queryFilterPolicy";
-import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow, phoneSheetStyles as sheetStyles, usePhoneSheetHead } from "../shell/PhoneSheet";
+import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow, PhoneSheetWideMore, phoneSheetStyles as sheetStyles, usePhoneSheetHead } from "../shell/PhoneSheet";
 import { DatabasePropertyPicker, type SheetRowMark } from "./DatabasePropertyPicker";
 import { DashboardFilterPropertyPicker } from "./DashboardFilterPropertyPicker";
 import { groupedSources, useDashboardFilterSources } from "./dashboardFilterSources";
@@ -155,7 +155,9 @@ export function PhoneFilterList({ view, properties, snapshot, editable, advanced
   const editing = open ? filterOf(open) : undefined;
   const editingProperty = editing ? properties.find(({ id }) => id === editing.propertyId) : undefined;
   const editingIndex = editing ? quick.indexOf(editing) : -1;
+  // Its rows' "›" Notion's larger one (PhoneSheetWideMore), the sheets it opens keeping theirs.
   return (
+    <PhoneSheetWideMore>
     <div className={`${sheetStyles.stack} ${sheetStyles.propertyRows}`} data-phone-filter-list>
       {ownQuery && ownQueryChanged(view, ownQuery) ? (
         <div className={styles.own} data-own-view-query>
@@ -260,5 +262,6 @@ export function PhoneFilterList({ view, properties, snapshot, editable, advanced
         </PhoneSheet>
       ) : null}
     </div>
+    </PhoneSheetWideMore>
   );
 }

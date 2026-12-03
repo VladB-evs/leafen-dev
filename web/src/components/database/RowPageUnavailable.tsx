@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeft, DoubleChevronRight } from "@/icons/leafen";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import editorStyles from "@/components/editor/editorStyles.generated.module.css";
+import { PageBodyUnavailable } from "@/components/editor/PageBodyUnavailable";
 import sheet from "./databaseSheet";
 import { storedRowPeekWidth } from "./sidePeekWidth";
 import { useMainContentRect } from "./useMainContentRect";
@@ -11,9 +12,9 @@ import { useMainContentRect } from "./useMainContentRect";
 /**
  * A database page the server wasn't there to read, and this device keeps no
  * copy of: its peek or its own page opens all the same, its name as its row
- * shows it, and says what a page says then — "이 페이지를 열지 못했습니다.
- * 연결이 돌아오면 엽니다." (EditorSurface) — until it is read (2026-11-11:
- * offline a board card never opened changed the address and showed nothing).
+ * shows it, and says what a page says then (PageBodyUnavailable) — until it
+ * is read (2026-11-11: offline a board card never opened changed the address
+ * and showed nothing).
  */
 export function RowPageUnavailable({ mode, title, onClose }: {
   mode: "side" | "center" | "full";
@@ -55,7 +56,7 @@ export function RowPageUnavailable({ mode, title, onClose }: {
         <div className={`${sheet.rowPeekScroll} nscroll`}>
           <div className={sheet.rowPeekDoc} data-row-page="true" data-row-page-mode={mode}>
             <h1 className={sheet.rowPeekTitle}>{name}</h1>
-            <p className={editorStyles.editorContentUnavailable} data-page-body-unavailable>{t("editor:content.pageBodyUnavailable")}</p>
+            <PageBodyUnavailable className={editorStyles.editorContentUnavailable} />
           </div>
         </div>
       </aside>

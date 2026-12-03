@@ -25,6 +25,9 @@ func registerWorkspaceMembershipRoutes(event *core.ServeEvent, roomInvalidator w
 		Bind(apis.BodyLimit(workspaceGuestRemoveMaxBodyBytes))
 	event.Router.GET(apiRoot+"/workspaces/{workspaceId}/people.csv", exportWorkspacePeople)
 	event.Router.PUT(apiRoot+"/workspaces/{workspaceId}/members/{userId}", grantWorkspaceMembership)
+	event.Router.PUT(apiRoot+"/workspaces/{workspaceId}/members/{userId}/owner", func(event *core.RequestEvent) error {
+		return setWorkspaceOwnerMember(event, roomInvalidator)
+	})
 	event.Router.POST(apiRoot+"/workspaces/{workspaceId}/members", addWorkspaceMemberByEmail)
 	registerWorkspaceNameInvitationRoutes(event)
 	event.Router.Route(workspaceMemberInvitationCancelMethod, apiRoot+workspaceMemberInvitationCancelPath,
@@ -50,7 +53,13 @@ func grantWorkspaceMembership(event *core.RequestEvent) error {
 	if workspaceID == "" || memberID == "" || len(workspaceID) > maxWorkspacePermissionIdentifierLength || len(memberID) > maxWorkspacePermissionIdentifierLength || input.Role != workspaceRoleMember {
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput, "Check the member details.")
 	}
+	return admitWorkspaceMemberByID(event, user.Id, workspaceID, memberID, input.Restricted)
+}
 
+// admitWorkspaceMemberByID adds an account already on the server, by its id,
+// as the member add dialog does a person it lists: PUT …/members/{userId},
+// and POST …/members with a userId in place of an email.
+func admitWorkspaceMemberByID(event *core.RequestEvent, actorID, workspaceID, memberID string, restricted bool) error {
 	// Adding an account already on the server by its id is what the server's
 	// "워크스페이스 멤버 추가" policy governs, as adding it by its address is.
 	if policy, err := loadWorkspaceMemberAddPolicy(event.App); err != nil {
@@ -59,7 +68,7 @@ func grantWorkspaceMembership(event *core.RequestEvent) error {
 		return apiError(event, http.StatusForbidden, errorCodeWorkspaceMemberAddDisabled, "Server policy blocked adding workspace members.")
 	}
 	result, err := admitWorkspaceMemberAsked(event, workspaceMemberAdmissionRequest{
-		ActorID: user.Id, WorkspaceID: workspaceID, UserID: memberID, Restricted: input.Restricted,
+		ActorID: actorID, WorkspaceID: workspaceID, UserID: memberID, Restricted: restricted,
 	})
 	if errors.Is(err, errWorkspaceRestrictedInvitationUnavailable) {
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput, "Check the member details.")
@@ -68,7 +77,7 @@ func grantWorkspaceMembership(event *core.RequestEvent) error {
 		return nil
 	}
 	if isPermissionDenied(err) {
-		return workspaceOwnersOnly(event, user.Id, workspaceID, "Only the workspace's owners add its members.", workspaceNotFound(event))
+		return workspaceOwnersOnly(event, actorID, workspaceID, "Only the workspace's owners add its members.", workspaceNotFound(event))
 	}
 	if errors.Is(err, errWorkspaceMemberTargetMissing) {
 		return apiError(event, http.StatusNotFound, errorCodeUserNotFound, "No account has this user ID.")
@@ -108,12 +117,24 @@ func addWorkspaceMemberByEmail(event *core.RequestEvent) error {
 	if err := event.BindBody(&input); err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceMemberAddInvalid, "Check the member email.")
 	}
+	// An email is invited; an account on the server named by its id joins at
+	// once, as PUT …/members/{userId} adds a person the add dialog lists (an
+	// agent sent a name-only account's id here and was told to check its
+	// email). Either one, not both, and a message only with an email.
+	memberID := strings.TrimSpace(input.UserID)
 	email, valid := normalizeWorkspaceMemberEmail(input.Email)
 	input.Role = strings.TrimSpace(input.Role)
 	input.Message = strings.TrimSpace(input.Message)
-	if workspaceID == "" || len(workspaceID) > maxWorkspacePermissionIdentifierLength ||
-		!valid || input.Role != workspaceRoleMember || utf8.RuneCountInString(input.Message) > maxWorkspaceInvitationMessageRunes {
+	if workspaceID == "" || len(workspaceID) > maxWorkspacePermissionIdentifierLength || (!valid && memberID == "") ||
+		input.Role != workspaceRoleMember || utf8.RuneCountInString(input.Message) > maxWorkspaceInvitationMessageRunes {
 		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceMemberAddInvalid, "Check the member email.")
+	}
+	if memberID != "" {
+		if strings.TrimSpace(input.Email) != "" || input.Message != "" || len(memberID) > maxWorkspacePermissionIdentifierLength {
+			return apiError(event, http.StatusBadRequest, errorCodeWorkspaceMemberAddInvalid,
+				"Check the member: a userId or an email, not both; a message goes only with an email's invitation.")
+		}
+		return admitWorkspaceMemberByID(event, user.Id, workspaceID, memberID, input.Restricted)
 	}
 	result, err := admitWorkspaceMemberAsked(event, workspaceMemberAdmissionRequest{
 		ActorID: user.Id, WorkspaceID: workspaceID, Email: email, ResolveByEmail: true,
@@ -152,6 +173,9 @@ func addWorkspaceMemberByEmail(event *core.RequestEvent) error {
 			return storageError
 		}
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeWorkspaceMemberAddFailed, "Couldn't process the member addition request.", err)
+	}
+	if result.Accepted.Invited { // the link to hand on (invitation_links.go)
+		result.Accepted.URL = workspaceEmailInvitationLink(event, workspaceID, email)
 	}
 	return event.JSON(http.StatusOK, result.Accepted)
 }
@@ -221,6 +245,10 @@ func revokeWorkspaceMembership(event *core.RequestEvent, roomInvalidator workspa
 	}
 	if admission.Missing || errors.Is(err, errWorkspaceMemberTargetMissing) {
 		return apiError(event, http.StatusNotFound, errorCodeWorkspaceMemberNotFound, "This person isn't a member of the workspace.")
+	}
+	if errors.Is(err, errWorkspaceKeepsAnOwner) {
+		return apiError(event, http.StatusConflict, errorCodeWorkspaceMemberConflict,
+			"The workspace keeps at least one owner: make someone else an owner first.")
 	}
 	if errors.Is(err, errWorkspaceMemberLeaveManaged) {
 		return apiError(event, http.StatusConflict, errorCodeWorkspaceMemberLeaveManaged,

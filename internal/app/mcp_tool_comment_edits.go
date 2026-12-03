@@ -16,8 +16,9 @@ import (
 // setCommentReactionForTarget), found by its ID alone as Notion's are. As
 // Notion's tools say, the person edits and deletes only their own comments.
 
-// mcpCommentDeletionTurns bounds the turns one call gives a deletion of a
-// comment and its replies before it answers.
+// mcpCommentDeletionTurns bounds the turns one call gives a deletion begun
+// before a comment's replies stayed in its discussion (processCommentDeletionTurn)
+// before it answers.
 const mcpCommentDeletionTurns = 64
 
 type notionMCPUpdateCommentInput struct {
@@ -71,7 +72,7 @@ func registerMCPCommentEditTools(server *mcp.Server, app core.App) {
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-delete-comment", Title: "Delete a Leafen comment",
-		Description: "Delete a comment you wrote, with its replies when it starts its discussion; the last comment of a discussion takes the discussion with it. Use it only when the person asks to delete the comment; to fix one, use notion-update-comment. Only your own comments can be deleted.",
+		Description: "Delete a comment you wrote — that comment alone, as the comment menu's Delete does: its replies stay in its discussion, the first of them starting it when it was the first; the last comment of a discussion takes the discussion with it. Use it only when the person asks to delete the comment; to fix one, use notion-update-comment. Only your own comments can be deleted.",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: boolPointer(true), IdempotentHint: true},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPDeleteCommentInput) (*mcp.CallToolResult, notionMCPCommentChangeOutput, error) {
 		return deleteMCPNotionComment(ctx, app, input)
@@ -257,10 +258,10 @@ func resolveMCPNotionDiscussion(ctx context.Context, app core.App, input notionM
 			Status: "success", DiscussionID: discussion, Resolved: &input.Resolved,
 		}}, nil
 	}
-	// As the comment's menu offers it (authorizeCommentMutation): to the one
+	// As the comment's menu offers it (authorizeCommentResolve): to the one
 	// who started it, or to someone who may edit the page — said so, where
 	// "can't comment there" misled one who may comment.
-	if row.Resolved != input.Resolved && authorizeCommentMutation(target.Authorization, authority.PrincipalID, row.AuthorID) != nil {
+	if row.Resolved != input.Resolved && authorizeCommentResolve(target.Authorization, authority.PrincipalID, row.AuthorID) != nil {
 		return nil, notionMCPCommentChangeOutput{}, mcpDenied("only the person who started a discussion, or someone who can edit the page, resolves or reopens it")
 	}
 	if row.Resolved != input.Resolved {

@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "正在加载页面正文",
     "pageBodyUnavailable": "无法打开此页面。连接恢复后将自动打开。",
+    "pageBodyAddressGone": "无法打开此页面：此地址已无法访问 Leafen。在顶部的横栏中输入新地址，即可在那里打开。",
     "pageBody": "页面正文"
   },
   "colors": {

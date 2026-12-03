@@ -18,7 +18,12 @@ import (
 // in those bodies, only those blocks, and every block of a body the reading
 // didn't load whole. A comment made after the reading is in a block it
 // didn't name: read again before the run when Notion changed (the guide's
-// part 2).
+// part 2). A comment changes no edit time in Notion, so once a run of the
+// move has finished, a reading from before that run began no longer says
+// which blocks have comments: a run again, which brings what was left in
+// Notion during the move, asks every block then, as with no reading, unless
+// a reading came since (2026-12-02: a comment left after the first run, on
+// a line the reading saw none on, didn't come with the run again).
 
 // notionMigrationDiscussions is a reading's bodies loaded whole (pages and
 // rows, by Notion id) and the blocks in them with comments; and, of the
@@ -74,19 +79,31 @@ const notionMigrationDiscussionsSQL = `
 						AND [[holder]].[[native_id]]=[[block]].[[page_id]]
 						AND [[holder]].[[source_id]] IN (SELECT [[value]] FROM json_each({:bodies}))))`
 
-// notionMigrationCommentAsking is what notionMigrationDiscussionsSQL binds
-// for a migration: whether a reading narrows the asking, and its sets.
-func notionMigrationCommentAsking(app core.App, migrationID string) (dbx.Params, error) {
-	params := dbx.Params{"narrow": 0, "asked": "[]", "bodies": "[]"}
+// notionMigrationCurrentDiscussions is which blocks a migration's reading
+// saw comments on, when it still says so for a run: nil without one, or
+// when it was read before the last run of the move that finished began
+// (lastDone, in milliseconds; 0 when none had).
+func notionMigrationCurrentDiscussions(app core.App, migrationID string, lastDone int64) (*notionMigrationDiscussions, error) {
 	reader, found, err := loadNotionMigrationFormatsReader(app, migrationID)
-	if err != nil || !found || reader.Discussions == nil {
+	if err != nil || !found || reader.Discussions == nil || (lastDone > 0 && reader.ReadAt < lastDone) {
+		return nil, err
+	}
+	return reader.Discussions, nil
+}
+
+// notionMigrationCommentAsking is what notionMigrationDiscussionsSQL binds
+// for a migration's run: whether a reading narrows the asking, and its sets.
+func notionMigrationCommentAsking(app core.App, migrationID string, lastDone int64) (dbx.Params, error) {
+	params := dbx.Params{"narrow": 0, "asked": "[]", "bodies": "[]"}
+	discussions, err := notionMigrationCurrentDiscussions(app, migrationID, lastDone)
+	if err != nil || discussions == nil {
 		return params, err
 	}
-	asked, err := json.Marshal(reader.Discussions.Blocks)
+	asked, err := json.Marshal(discussions.Blocks)
 	if err != nil {
 		return nil, err
 	}
-	bodies, err := json.Marshal(reader.Discussions.Bodies)
+	bodies, err := json.Marshal(discussions.Bodies)
 	if err != nil {
 		return nil, err
 	}
@@ -96,14 +113,15 @@ func notionMigrationCommentAsking(app core.App, migrationID string) (dbx.Params,
 
 // notionMigrationReadDiscussions is, for the estimate, how many blocks a
 // reading named with comments and how many bodies it loaded whole; ok false
-// without a reading of them.
-func notionMigrationReadDiscussions(app core.App, migrationID string) (blocks, bodies int, ok bool) {
-	reader, found, err := loadNotionMigrationFormatsReader(app, migrationID)
-	// dropped read: counts for the report only; unread, the discussions go uncounted
-	if err != nil || !found || reader.Discussions == nil {
+// without a reading of them that still says so for the run
+// (notionMigrationCurrentDiscussions).
+func notionMigrationReadDiscussions(app core.App, migrationID string, lastDone int64) (blocks, bodies int, ok bool) {
+	discussions, err := notionMigrationCurrentDiscussions(app, migrationID, lastDone)
+	// dropped read: counts for the estimate only; unread, the discussions go uncounted
+	if err != nil || discussions == nil {
 		return 0, 0, false
 	}
-	return len(reader.Discussions.Blocks), len(reader.Discussions.Bodies), true
+	return len(discussions.Blocks), len(discussions.Bodies), true
 }
 
 // notionMigrationResolvedLeft is what a run's report says of the resolved

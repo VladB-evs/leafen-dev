@@ -54,7 +54,7 @@ type pagePathPieceWire struct {
 	IconType    string          `json:"iconType"`
 	TeamspaceID string          `json:"teamspaceId,omitempty"`
 	// Row says the page is a database's page.
-	Row bool `json:"row,omitempty"`
+	Row bool `json:"row,omitzero"`
 	// UntitledName is what a database's page without a title is called, as
 	// its own title's place calls it (pagePathUntitledName).
 	UntitledName string `json:"untitledName,omitempty"`
@@ -72,7 +72,7 @@ type pagePathPieceWire struct {
 	// InTrash says the page is in the trash itself, since TrashedAt, sent
 	// there by TrashedBy: the pages under it are there with it
 	// (page_path_trash.go).
-	InTrash   bool   `json:"inTrash,omitempty"`
+	InTrash   bool   `json:"inTrash,omitzero"`
 	TrashedAt string `json:"trashedAt,omitempty"`
 	TrashedBy string `json:"trashedBy,omitempty"`
 }

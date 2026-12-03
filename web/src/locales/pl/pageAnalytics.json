@@ -100,8 +100,14 @@
     "label_many": "Wyświetlenia według dni, łącznie {{count}}",
     "label_other": "Wyświetlenia według dni, łącznie {{count}}",
     "on": "Dnia {{date}}",
-    "total": "Suma wyświetleń: {{count}}",
-    "unique": "Unikalne wyświetlenia: {{count}}"
+    "total_one": "Wyświetlenia ogółem: {{count}}",
+    "total_few": "Wyświetlenia ogółem: {{count}}",
+    "total_many": "Wyświetlenia ogółem: {{count}}",
+    "total_other": "Wyświetlenia ogółem: {{count}}",
+    "unique_one": "Wyświetlenia unikalne: {{count}}",
+    "unique_few": "Wyświetlenia unikalne: {{count}}",
+    "unique_many": "Wyświetlenia unikalne: {{count}}",
+    "unique_other": "Wyświetlenia unikalne: {{count}}"
   },
   "viewers": "Oglądający",
   "organizationShowsEveryone": "Twoja organizacja pokazuje wszystkim, kto wyświetlił tę stronę",

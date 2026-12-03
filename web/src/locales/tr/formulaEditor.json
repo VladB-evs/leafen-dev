@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Yuvarlama 12 ondalık basamakta durur; bu nedenle {{precision}} kullanılamaz.",
     "toNumberList": "Bir liste toNumber() içine konulamaz; tek bir öğe için first() veya at(), her biri için map() kullanın.",
     "durationUnit": "“{{unit}}”, {{name}}() işlevinin bildiği bir zaman birimi değil.",
+    "workdayCalendar": "“{{calendar}}”, {{name}}() işlevinin tanıdığı bir takvim değil. Leafen’de bulunan takvimler: {{calendars}}.",
     "numberFormat": "Geçersiz sayı biçimi “{{format}}”.",
     "unsafePattern": "Düzenli ifadeler, zaten yinelenen bir grubu yeniden yineleyemez; örneğin (a+)+.",
     "libraryCall": "{{name}}() çalıştırılamadı."
@@ -183,8 +184,8 @@
     "now": "Şu anki tarih ve saat.",
     "today": "Bugünün tarihi, saat bilgisi olmadan.",
     "parseDate": "ISO 8601 biçiminde yazılmış bir tarihi (örneğin 2022-01-01) okur.",
-    "nextWorkday": "Tarih iş günüyse o tarihi, değilse bir sonraki iş gününü döndürür; hafta sonları ve resmî tatiller (Kore tatilleri veya bir takvim kodu) atlanır.",
-    "addWorkdays": "Bir tarihi iş günü sayısı kadar öteler; hafta sonları ve resmî tatiller (Kore tatilleri veya bir takvim kodu) atlanır.",
+    "nextWorkday": "İş günüyse tarihi verir, değilse hafta sonlarını ve belirtilen takvimin (“KR”, Güney Kore’ninki; Leafen’in şu an sahip olduğu tek takvim) resmî tatillerini atlayarak bir sonraki iş gününü verir. Takvim belirtilmezse çalışma alanının takvimini kullanır: sahibi Seul saat dilimindeyse Güney Kore’ninki, değilse yalnızca hafta sonları.",
+    "addWorkdays": "Bir tarihi belirtilen iş günü sayısı kadar kaydırır; belirtilen takvimin (“KR”, Güney Kore’ninki; Leafen’in şu an sahip olduğu tek takvim) hafta sonlarını ve resmî tatillerini atlar. Takvim belirtilmezse çalışma alanının takvimini kullanır: sahibi Seul saat dilimindeyse Güney Kore’ninki, değilse yalnızca hafta sonları.",
     "formatDate": "Tarihi verilen biçimde metin olarak yazar; bir saat dilimi belirtilmişse o saat diliminde yazar. Biçimde “YYYY” yıl, “MM” ay, “DD” gün, “HH” saat ve “mm” dakikadır.",
     "dateAdd": "Tarihe num birim eklenmiş hali. unit şunlardan biri olabilir: “years”, “quarters”, “months”, “weeks”, “days”, “hours”, “minutes”.",
     "dateSubtract": "Tarihten num birim çıkarılmış hali. unit şunlardan biri olabilir: “years”, “quarters”, “months”, “weeks”, “days”, “hours”, “minutes”.",

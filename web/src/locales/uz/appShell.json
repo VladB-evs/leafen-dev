@@ -1,13 +1,13 @@
 {
-  "couldntCopyLink": "Havolani nusxalab bo'lmadi",
-  "skipToMain": "Asosiy mazmunga o'tish",
-  "navigationComplete": "{{destination}}ga o'tildi",
+  "couldntCopyLink": "Havolani nusxalab bo‘lmadi",
+  "skipToMain": "Asosiy mazmunga o‘tish",
+  "navigationComplete": "{{destination}}ga o‘tildi",
   "route": {
     "trash": "Savat",
     "settings": "Sozlamalar",
     "apps": "Ilovalar",
     "people": "Odamlar",
-    "noAccess": "Sizda kirish huquqi bo'lmagan sahifa",
+    "noAccess": "Sizda kirish huquqi bo‘lmagan sahifa",
     "notFound": "Topilmagan sahifa"
   },
   "developerBar": {

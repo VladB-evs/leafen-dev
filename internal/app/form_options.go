@@ -65,7 +65,7 @@ func normalizeFormOptionsRequest(input formOptionsRequest) (formOptionsRequest, 
 	case err != nil:
 		return formOptionsRequest{}, formInvalid("propertyId is the question's propertyId, 1–%d characters", maxFormIdentifierCharacters)
 	case len(input.Token) > maxFormTokenCharacters:
-		return formOptionsRequest{}, formInvalid("token is the one in the form's link, /forms/{token}")
+		return formOptionsRequest{}, formInvalid("token is the one in the form's link, /form/{token}")
 	case len(input.Revision) != 64:
 		return formOptionsRequest{}, formInvalid("revision is the form's, as POST /forms {\"action\": \"definition\"} answers it")
 	case len(input.Cursor) > maxFormCursorCharacters:

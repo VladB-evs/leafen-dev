@@ -20,12 +20,14 @@ type notionDatabaseRowPageProperties func(core.App, notionDatabaseRowPageAuthori
 // writeNotionDatabaseRowPageValues writes a row page's property values as one
 // content graph change; afterApply, when given, runs in its transaction and
 // writes the row's own page alone (its look, archive, lock or style).
+// trashShown says its caller's reads name a relation's rows in the trash, as
+// MCP's do and the Public API's don't (TrashedRelationsShown).
 func writeNotionDatabaseRowPageValues(
 	ctx context.Context,
 	ygo *pocketBaseYgoPersistence,
 	identity notionOAuthBearerIdentity,
 	authority databaseRowPageAuthority,
-	mutationID string,
+	mutationID string, trashShown bool,
 	properties notionDatabaseRowPageProperties,
 	afterApply func(core.App) error,
 ) error {
@@ -85,7 +87,8 @@ func writeNotionDatabaseRowPageValues(
 			// Its steps settle the sub-pages on the cells it writes, pages of
 			// their own, and write the row's own page, which a read of the row
 			// takes in: the change says the row (StepsKeepGraph).
-			StepsKeepGraph: true,
+			StepsKeepGraph:        true,
+			TrashedRelationsShown: trashShown,
 			AfterApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {
 				if err := settleFieldAnchoredPages(
 					txApp, identity.PrincipalID, mutationID+":cells", cells, fieldAnchorsKept(txApp),

@@ -89,7 +89,7 @@ func wikiAPIError(event *core.RequestEvent, err error, stage string) error {
 			errorCodeWikiRequestIDReused, "This request ID was used for a different operation."
 	case errors.Is(err, errWikiRevisionChanged):
 		status, code, message = http.StatusConflict,
-			errorCodeWikiRevisionChanged, "The wiki state changed. Load it again."
+			errorCodeWikiRevisionChanged, "The wiki state changed since it was read."
 	case errors.Is(err, errWikiConflict):
 		status, code, message = http.StatusConflict,
 			errorCodeWikiConflict, "The operation can't be applied in the current wiki state."

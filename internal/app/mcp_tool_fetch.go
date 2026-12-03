@@ -53,6 +53,16 @@ func fetchMCPNotionObject(
 	if scheme, _, found := strings.Cut(rawID, "://"); found && (scheme == "formulaResult" || scheme == "rollupResult") {
 		return nil, notionMCPFetchOutput{}, mcpInvalid("a %s:// address names no value to fetch here: fetch the database page itself, whose properties give its formulas' and rollups' values, or read its data source's rows with notion-query-data-sources in rows mode", scheme)
 	}
+	// Nor does it open a formula's code address, as Notion's doesn't (seen
+	// 2026-11-09: "URL type formulaCode not currently supported"); it says
+	// where the code is read, as Notion's version tools give it (2026-12-02:
+	// an agent changing a formula, told only that fetch "doesn't read
+	// formulaCode URLs yet", wrote over the one there).
+	if scheme, _, found := strings.Cut(rawID, "://"); found && scheme == "formulaCode" {
+		return nil, notionMCPFetchOutput{}, mcpInvalid("the fetch tool doesn't read formulaCode URLs, as Notion's doesn't: a formula's code " +
+			"is in notion-view-version's answer for its data source (the collection:// URL before the property's part) at the current time, " +
+			"whose schema gives each formula as written, beside the kind of its result")
+	}
 	// Like Notion's, fetch doesn't open any other kind of URL.
 	if scheme, _, found := strings.Cut(rawID, "://"); found && !slices.Contains([]string{
 		"collection", "view", "database", "http", "https",

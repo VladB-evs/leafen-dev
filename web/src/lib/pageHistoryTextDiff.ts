@@ -38,7 +38,7 @@ const MOST_CHARACTER_CHANGES = 512;
 // What isn't the piece itself: its formatting, comments and suggestions.
 const NOT_THE_PIECE = new Set([
   "text", "bold", "italic", "underline", "strikethrough", "code", "color", "background", "link",
-  "commentId", "suggestion", "suggestionId", "suggestionBefore",
+  "commentId", "suggestion", "suggestionId", "suggestionBefore", "suggestionAlso",
 ]);
 
 type Piece = { key: string; text: string; span: TextSpan; whole: boolean };
@@ -111,7 +111,7 @@ function pushPiece(parts: PageHistoryTextPart[], piece: Piece, change?: PageHist
   }
   // Words taken out are struck as the change's, not as a suggestion they
   // were part of (an accepted one's old words).
-  const { suggestion: _suggestion, suggestionId: _id, suggestionBefore: _before, ...unsuggested } = piece.span;
+  const { suggestion: _suggestion, suggestionId: _id, suggestionBefore: _before, suggestionAlso: _shared, ...unsuggested } = piece.span;
   const cut = { ...(change === "removed" ? unsuggested : piece.span), text: piece.text };
   cutFrom.set(cut, piece.span);
   spans.push(cut);

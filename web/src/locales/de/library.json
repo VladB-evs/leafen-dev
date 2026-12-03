@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Keine Teamspaces beigetreten",
   "noTeamspacesToJoin": "Keine Teamspaces, denen du beitreten kannst",
   "moreTeamspaceSettings": "{{name}} beitreten, Mitglieder anzeigen oder duplizieren",
+  "moreClosedTeamspaceSettings": "Beitritt anfragen, Mitglieder ansehen oder {{name}} duplizieren",
   "editView": "Ansicht bearbeiten",
   "hideSidebarSection": "Abschnitt in der Seitenleiste ausblenden",
   "showSidebarSection": "Abschnitt in der Seitenleiste anzeigen",

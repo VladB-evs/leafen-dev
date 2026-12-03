@@ -51,7 +51,7 @@ export type WorkspaceTeamspaces = {
   ownersOnlyCreate: boolean;
   /** Archived teamspaces whose pages the reader still opens, under their band (PageTeamspaceArchiveBanner). */
   archived?: TeamspaceArchivedPlace[];
-  /** The workspace's teamspace revision the list was read at (its bootstrap's teamspaceRevision). */
+  /** The workspace's permission cursor the list was read at (its bootstrap's permissionCursor). */
   revision?: number;
 };
 

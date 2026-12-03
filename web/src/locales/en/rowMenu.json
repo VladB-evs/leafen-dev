@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "A guest without full access can’t copy this page’s contents.",
     "export": "A guest without full access can’t export this page.",
+    "copyContentsOff": "Exports are turned off by your organization or this page’s teamspace, so its contents can’t be copied either.",
+    "exportsOff": "Exports are turned off by your organization or this page’s teamspace.",
     "move": "Moving this page takes full access to it.",
+    "moveAbove": "Moving this page takes edit access to the page above it.",
     "trash": "Moving this page to the trash takes edit access to the page above it."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Copied page contents",
     "couldntCopyContents": "Couldn’t copy page contents",
     "nothingToCopy": "There’s nothing on this page to copy",
-    "alreadyDuplicatingPage": "This page is already being duplicated. The copy appears in the sidebar when it is done."
+    "alreadyDuplicatingPage": "This page is already being duplicated. The copy appears in the sidebar when it is done.",
+    "couldntConvertToTeamspace": "Couldn’t make the page a teamspace"
   },
   "notify": {
     "label": "Notify me",
@@ -214,5 +218,12 @@
     "customize": "Customize page",
     "updates": "Page updates",
     "pageLocked": "Page locked"
+  },
+  "convert": {
+    "teamspace": "Teamspace",
+    "teamspaceNote": "A space with its own members and access",
+    "wiki": "Wiki",
+    "question": "Make this page a teamspace?",
+    "detail": "The page, its sub-pages and the members it is shared with move into a new teamspace."
   }
 }

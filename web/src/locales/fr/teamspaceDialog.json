@@ -112,6 +112,8 @@
   "sidebarAddMembers": "Ajouter des membres",
   "sidebarSettings": "Paramètres de l’espace d’équipe",
   "sidebarJoin": "Rejoindre l’espace d’équipe",
+  "sidebarRequest": "Demander à rejoindre l’espace d’équipe",
+  "sidebarRequested": "Demande envoyée",
   "sidebarViewMembers": "Afficher les membres",
   "sidebarJoinAsMember": "Rejoindre en tant que membre",
   "sidebarJoinAsOwner": "Rejoindre en tant que propriétaire",

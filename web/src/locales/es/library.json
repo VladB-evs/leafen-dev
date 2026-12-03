@@ -111,6 +111,7 @@
   "noJoinedTeamspaces": "No te uniste a ningún espacio de equipo",
   "noTeamspacesToJoin": "No hay espacios de equipo a los que unirte",
   "moreTeamspaceSettings": "Unirse, ver miembros o duplicar {{name}}",
+  "moreClosedTeamspaceSettings": "Solicitar unirse, ver miembros o duplicar {{name}}",
   "editView": "Editar vista",
   "hideSidebarSection": "Ocultar sección en la barra lateral",
   "showSidebarSection": "Mostrar sección en la barra lateral",

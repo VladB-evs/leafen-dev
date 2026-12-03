@@ -3,6 +3,7 @@ package app
 import (
 	"database/sql"
 	"errors"
+	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -54,7 +55,32 @@ func authorizeMCPReplyTarget(
 }
 
 // mcpReplyTargetMissing is Notion's refusal of a reply to a comment or a
-// discussion it can't find (seen 2026-11-11).
+// discussion it can't find (seen 2026-11-11). One named by an ID's first
+// characters alone is told to give the whole ID: told only there was no
+// such comment "that you can reach here", under a refusal of reach, an
+// agent that sent a comment's first eight characters took it for a
+// permission it lacked (2026-12-03). One it can't reach is still answered
+// as one that isn't there.
 func mcpReplyTargetMissing(id, kind string) error {
+	if mcpIDCutShort(id) {
+		return mcpInvalid("%q is the start of a %s's ID, not all of it: give its whole ID, 36 characters with the dashes, "+
+			"as notion-get-comments lists it", id, kind)
+	}
 	return mcpDenied("There's no %s with ID: %s that you can reach here; check that you can open it and that this is its workspace: notion-get-comments lists a page's discussions.", kind, id)
+}
+
+// mcpIDCutShort says whether what was written is the start of an ID cut
+// short: hexadecimal digits and dashes only, fewer digits than a UUID's 32,
+// and not a fifteen-character Leafen ID.
+func mcpIDCutShort(written string) bool {
+	digits := 0
+	for _, character := range written {
+		switch {
+		case strings.ContainsRune("0123456789abcdefABCDEF", character):
+			digits++
+		case character != '-':
+			return false
+		}
+	}
+	return digits > 0 && digits < 32 && len(written) != 15
 }

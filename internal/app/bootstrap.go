@@ -102,6 +102,7 @@ func bootstrapProduct(event *core.RequestEvent) error {
 			if err != nil {
 				return err
 			}
+			pagesStayIn := workspacePagesStayIn(txApp)
 			for _, row := range rows {
 				role := ""
 				if row.OwnerID != user.Id {
@@ -111,16 +112,22 @@ func bootstrapProduct(event *core.RequestEvent) error {
 				if err != nil {
 					return err
 				}
-				teamspaceRevision := int(snapshots[row.ID].PermissionCursor)
+				permissionCursor := int(snapshots[row.ID].PermissionCursor)
 				workspace := workspaceResponse{
 					ID: row.ID, OrganizationID: row.OrganizationID, Name: row.Name,
-					SettingsRevision: row.SettingsRevision, Role: role, Restricted: row.Restricted, NoPrivatePages: row.NoPrivatePages, MemberCount: row.MemberCount, AppInstallID: row.AppInstallID, AppSlug: row.AppSlug,
+					SettingsRevision: row.SettingsRevision, Role: role, Restricted: row.Restricted, NoPrivatePages: row.NoPrivatePages,
+					PagesStayIn: pagesStayIn(row.OrganizationID), MemberCount: row.MemberCount, AppInstallID: row.AppInstallID, AppSlug: row.AppSlug,
 					PageAnalyticsEnabled:                  boolPointer(!row.AnalyticsDisabled),
 					PageAnalyticsAnonymousTrackingEnabled: boolPointer(!row.AnonymousDisabled),
-					// Every teamspace change moves it (teamspace_mutation.go), and
-					// the teamspace list is read at it: the sidebar reads the list
-					// again only once it moved. Zero is a revision too.
-					TeamspaceRevision: &teamspaceRevision,
+					// The workspace's permission cursor: every member, teamspace
+					// and permission change moves it (teamspace_mutation.go), the
+					// teamspace list is read at it — the sidebar reads the list
+					// again only once it moved — and an ownership transfer starts
+					// from it. Zero is a cursor too. teamspaceRevision is its old
+					// name, kept for readers of it: an agent read that name as a
+					// teamspace's revision (2026-12-02).
+					PermissionCursor: &permissionCursor, TeamspaceRevision: &permissionCursor,
+					WorkdayCalendar: row.workdayCalendar(),
 				}
 				if row.SettingsRevision > 0 {
 					workspace.Icon = stringPointer(row.Icon)
@@ -181,23 +188,8 @@ func bootstrapProduct(event *core.RequestEvent) error {
 			if err := appendBootstrapPages(txApp, user.Id, &response, rows); err != nil {
 				return err
 			}
-			// A page the person keeps privately is theirs, not shared with them
-			// (pending_guest_private_pages.go).
-			owned, err := privatelyOwnedPageIDs(txApp, user.Id, rows)
-			if err != nil {
+			if err := appendBootstrapSharedPageIDs(txApp, user.Id, &response, rows); err != nil {
 				return err
-			}
-			wide, err := workspaceWidePageIDs(txApp, user.Id, rows)
-			if err != nil {
-				return err
-			}
-			for _, row := range rows {
-				if !owned[row.ID] {
-					response.SharedPageIDs = append(response.SharedPageIDs, row.ID)
-					if wide[row.ID] {
-						response.WorkspaceWidePageIDs = append(response.WorkspaceWidePageIDs, row.ID)
-					}
-				}
 			}
 			if len(rows) > 0 {
 				cursor.SharedCreated, cursor.SharedPageID = rows[len(rows)-1].Created, rows[len(rows)-1].ID
@@ -257,7 +249,7 @@ func appendBootstrapGuestWorkspaces(app core.App, user *core.Record, response *b
 		}
 		workspace := workspaceResponse{
 			ID: row.ID, OrganizationID: row.OrganizationID, Name: row.Name,
-			SettingsRevision: row.SettingsRevision, Guest: true,
+			SettingsRevision: row.SettingsRevision, Guest: true, WorkdayCalendar: row.workdayCalendar(),
 		}
 		if record, err := app.FindRecordById(workspacesCollection, row.ID); storageFailure(err) {
 			return err
@@ -357,11 +349,12 @@ func loadBootstrapWorkspaces(
 			COALESCE((SELECT [[installed_app]].[[slug]] FROM {{leafen_app_installs}} [[installed_app]]
 				WHERE [[installed_app]].[[id]] = [[workspace]].[[app_install_id]]), '') AS [[app_slug]],
 			[[workspace]].[[page_analytics_disabled]], [[workspace]].[[page_analytics_anonymous_tracking_disabled]],
-			CASE WHEN [[workspace]].[[workspace_owner]] = {:principalId} THEN '' ELSE [[visibility]].[[role]] END AS [[role]],
+			CASE WHEN [[workspace]].[[workspace_owner]] = {:principalId}
+				OR ` + workspaceOwnerMemberSQL("[[workspace]].[[id]]", "{:principalId}") + ` THEN '' ELSE [[visibility]].[[role]] END AS [[role]],
 			` + workspaceRestrictedMemberSQL("[[workspace]].[[id]]", "{:principalId}") + ` AS [[restricted]],
 			` + restrictedPrivatePagesOffSQL("[[workspace]].[[id]]", "[[workspace]].[[organization]]", "{:principalId}") + ` AS [[no_private_pages]],
 			[[visibility]].[[workspace_created]] AS [[created]],
-			` + workspaceMemberCountSQL("[[workspace]].[[id]]") + ` AS [[member_count]]
+			` + workspaceMemberCountSQL("[[workspace]].[[id]]") + ` AS [[member_count]], ` + bootstrapOwnerTimeZoneSQL + `
 		FROM {{leafen_bootstrap_workspace_visibility}} [[visibility]]
 			INDEXED BY [[idx_leafen_bootstrap_workspace_visibility_principal_order]]
 		CROSS JOIN {{leafen_workspaces}} [[workspace]]

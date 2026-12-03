@@ -6,6 +6,8 @@
   "addPageCover": "Dodaj naslovno sliko",
   "addPageComment": "Dodaj komentar",
   "addVerification": "Dodaj preverjanje",
+  "changeCover": "Spremeni naslovnico",
+  "showPath": "Pokaži pot",
   "changeIcon": "Spremeni ikono strani",
   "openAll": "Odpri vse",
   "pageOptions": "Možnosti strani",
@@ -18,6 +20,7 @@
   "untitled": "Nova stran",
   "verify": {
     "title": "Preveri stran",
+    "again": "Znova preveri",
     "indefinitely": "Nedoločeno",
     "forDays_one": "Za {{count}} dan",
     "forDays_two": "Za {{count}} dneva",

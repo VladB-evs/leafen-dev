@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Bladsyinhoud word gelaai",
     "pageBodyUnavailable": "Kon nie hierdie bladsy oopmaak nie. Dit sal oopmaak sodra die verbinding terug is.",
+    "pageBodyAddressGone": "Kon nie hierdie bladsy oopmaak nie: hierdie adres bereik nie meer Leafen nie. Voer die nuwe adres in die strook boaan in om dit daar oop te maak.",
     "pageBody": "Bladsyinhoud"
   },
   "colors": {

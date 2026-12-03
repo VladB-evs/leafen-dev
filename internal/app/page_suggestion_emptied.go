@@ -1,0 +1,82 @@
+package app
+
+import (
+	"errors"
+	"slices"
+	"time"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// A suggestion whose words another one's settling takes all of — the words
+// it suggested away, shared by a replacement typed over them
+// (page_suggestion_shared.go), gone as that replacement is accepted — is
+// withdrawn, as one whose own words are all taken back is
+// (saveSuggestionThreads), and as Notion's leaves (seen 2026-12-03 in Chrome,
+// two pages in two tabs at different times, the two people swapped: a first
+// person's "삭제: “quebec”" in a paragraph and "삭제: “bravo”" in a table's
+// cell left their margin cards and the bar's open discussions once the
+// second person's replacement over the struck words was accepted, the
+// paragraph's the discussions side view too, with no resolved mark).
+// Before, it stayed open with a card for words no longer there. A
+// suggestion of new blocks or a break stays for them, as one with no text
+// left does.
+
+// suggestionsSharingWords are the other suggestions holding words a
+// suggestion's runs hold with it: those sharing its words suggested away,
+// and the one whose words it shares.
+func suggestionsSharingWords(runs []suggestionTextRun, suggestionID string) []string {
+	ids := []string{}
+	for _, run := range runs {
+		held := run.suggestionIDsOf()
+		if len(held) < 2 || !slices.Contains(held, suggestionID) {
+			continue
+		}
+		for _, id := range held {
+			if id != suggestionID && !slices.Contains(ids, id) {
+				ids = append(ids, id)
+			}
+		}
+	}
+	return ids
+}
+
+// withdrawEmptiedSuggestions withdraws those of the suggestions that shared
+// words with a settled one (sharing) whose thread is on the same block's
+// text or cell (field) and that hold no words there now (texts).
+func withdrawEmptiedSuggestions(
+	app core.App, authorization commentAuthorization, room string, settled storedComment, field string,
+	sharing []string, texts map[string]string,
+) error {
+	now := time.Now().UTC()
+	for _, id := range sharing {
+		if texts[id] != "" {
+			continue
+		}
+		row, err := loadCommentForTarget(app, authorization.Target, id)
+		if errors.Is(err, errCommentNotFound) {
+			continue
+		} else if err != nil {
+			return err
+		}
+		body, isSuggestion := pageSuggestionThread(row)
+		if !isSuggestion || row.Resolved || body.Suggestion.State != "" || row.BlockID != settled.BlockID || body.Suggestion.Field != field {
+			continue
+		}
+		blocks, err := pageHasSuggestedBlocks(app, room, id)
+		if err != nil {
+			return err
+		}
+		split, err := pageHasSplitSuggestion(app, room, id)
+		if err != nil {
+			return err
+		} else if blocks || split {
+			continue
+		}
+		body.Suggestion.State = suggestionStateWithdrawn
+		if _, err := rewriteSuggestionThread(app, row, body, now); err != nil {
+			return err
+		}
+	}
+	return nil
+}

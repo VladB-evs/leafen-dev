@@ -45,7 +45,7 @@ type databaseContainerPickerItem struct {
 	// names a page everywhere (page_name_kind.go): a full-page database
 	// "새 데이터베이스", a view block's "제목 없음".
 	PageKind  string `json:"pageKind"`
-	ViewBlock bool   `json:"viewBlock,omitempty"`
+	ViewBlock bool   `json:"viewBlock,omitzero"`
 	// The source's own icon, none where it has none
 	// (database_container_picker_icons.go).
 	Icon     string `json:"icon,omitempty"`

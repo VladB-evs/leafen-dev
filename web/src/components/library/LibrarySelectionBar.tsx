@@ -28,6 +28,7 @@ import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { POPOVER_MARGIN } from "@/lib/popoverPlacement";
 import { inlineStartX } from "@/lib/readingDirection";
 import { wordAndCharacterCounts } from "@/lib/wordAndCharacterCounts";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 const MoveToDialog = lazyScreen(() => (
   import("@/components/MoveToDialog").then(({ MoveToDialog: Dialog }) => ({ default: Dialog }))
@@ -198,11 +199,11 @@ export function LibrarySelectionBar({
       const favorite = favoritePageIds.includes(single.id);
       void actions.setFavorite(single.id, !favorite).then(() => {
         onClear();
-      }).catch(() => notify(t("rowMenu:toast.couldntUpdateFavorites"), "error"));
+      }).catch((error: unknown) => notify(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateFavorites"), "error"));
     } else if (action === "removeRecent") {
       api.removePageVisits(session, workspaceId, ids)
         .then(() => { announcePageVisitsChanged(); onClear(); })
-        .catch(() => notify(t("library:selection.couldntRemoveRecent"), "error"));
+        .catch((error: unknown) => notify(heldRefusalReason(error) || t("library:selection.couldntRemoveRecent"), "error"));
     } else if (action === "icon") {
       const center = button ? button.left + button.width / 2 : (menuRect?.left ?? 0);
       setIcon({ top, left: Math.max(POPOVER_MARGIN, center - PICKER_WIDTH / 2) });
@@ -229,7 +230,7 @@ export function LibrarySelectionBar({
 
   function unfavorite() {
     void Promise.all(chosen.map((page) => actions.setFavorite(page.id, false))).then(() => onClear())
-      .catch(() => notify(t("rowMenu:toast.couldntUpdateFavorites"), "error"));
+      .catch((error: unknown) => notify(heldRefusalReason(error) || t("rowMenu:toast.couldntUpdateFavorites"), "error"));
   }
 
   // The menu's foot counts the chosen rows' titles, not their bodies, as a

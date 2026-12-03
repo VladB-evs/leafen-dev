@@ -3,6 +3,8 @@ import { shortcutModifierHeld } from "@/lib/keyboardShortcuts";
 import { rowHoldsCellFocus } from "@/lib/chosenItemFocus";
 import { afterNextPaint } from "@/lib/afterPress";
 import { cellTakesComposition, holdCellComposition, releaseCellComposition } from "./cellCompositionRelease";
+import { chosenCellTakesPaste } from "./chosenCellPaste";
+import { chosenCellTakesTextWithoutKey } from "./chosenCellTextWithoutKey";
 import { writeFieldWords } from "./cellFieldWords";
 import { cellTextField, fitCellEditor, typeTextIntoChosenCell } from "./tableCellKeys";
 import styles from "./chosenCellComposition.module.css";
@@ -20,7 +22,9 @@ import styles from "./chosenCellComposition.module.css";
  * browser has an EditContext (Chrome, Edge) the chosen cell takes the text
  * itself, drawn in its place as it is composed, and hands it to its editor
  * at the first key the input method does not take — that key then goes on
- * there — or as the focus leaves it. Elsewhere the cell's keys are as before.
+ * there — or as the focus leaves it. Elsewhere the cell's keys are as before,
+ * and text that comes with no key of its own starts its editing
+ * (chosenCellTextWithoutKey.ts).
  */
 
 /** The browser's EditContext, as much of it as a cell uses. */
@@ -44,10 +48,13 @@ const BROWSER_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
  * input method's text either: it stays the row's control, with none of the
  * page's selection in it and the keyboard's ring only where the keys left it
  * (taking the text, the cell was ringed after a press beside the menu, and
- * the page's caret stood at its start).
+ * the page's caret stood at its start). A paste on it is the table's, in
+ * every browser (chosenCellPaste.ts).
  */
 export function chosenCellTakesComposition(cell: HTMLElement) {
-  if (EditContextMade && cell.dataset.cellTyping && !rowHoldsCellFocus(cell)) afterNextPaint(() => takeComposition(cell));
+  chosenCellTakesPaste(cell);
+  if (!EditContextMade) chosenCellTakesTextWithoutKey(cell);
+  else if (cell.dataset.cellTyping && !rowHoldsCellFocus(cell)) afterNextPaint(() => takeComposition(cell));
 }
 
 function takeComposition(cell: HTMLElement) {

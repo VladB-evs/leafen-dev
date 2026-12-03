@@ -179,6 +179,7 @@
     "failedAt": "{{host}} (błąd {{status}})",
     "back": "Wstecz",
     "next": "Dalej",
+    "share": "Udostępnij",
     "place_one": "{{position}} z {{count}}",
     "place_few": "{{position}} z {{count}}",
     "place_many": "{{position}} z {{count}}",

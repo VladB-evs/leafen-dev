@@ -76,7 +76,9 @@
   "edit": {
     "aria": "Chỉnh sửa bình luận",
     "cancel": "Hủy chỉnh sửa bình luận",
-    "save": "Cập nhật bình luận"
+    "save": "Cập nhật bình luận",
+    "discardConfirm": "Bạn có muốn hủy thay đổi trong bình luận này không?",
+    "discard": "Hủy bỏ"
   },
   "delete": {
     "commentConfirm": "Xóa bình luận này?"
@@ -93,10 +95,7 @@
     "underline": "Gạch chân: “{{text}}”",
     "strikethrough": "Gạch ngang: “{{text}}”",
     "code": "Mã: “{{text}}”",
-    "format": "Định dạng: “{{text}}”",
-    "accepted": "Đã chấp nhận",
-    "rejected": "Bị từ chối",
-    "withdrawn": "Đã rút lại"
+    "format": "Định dạng: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Không thể thực hiện thay đổi này đối với cuộc thảo luận.",
@@ -168,6 +167,7 @@
     "limit_other": "Một bình luận chứa được tối đa {{count}} tệp.",
     "limitOk": "OK",
     "file": "Tệp",
+    "image": "Hình ảnh",
     "delete": "Xóa",
     "viewOriginal": "Xem bản gốc",
     "downloadItem": "Tải xuống",
@@ -179,6 +179,7 @@
     "label": "Thảo luận bên cạnh trang",
     "open": "Mở thảo luận của {{author}}",
     "more": "Xem thêm",
+    "unfold": "Mở rộng",
     "moreReplies_other": "Hiển thị {{count}} câu trả lời"
   },
   "thread": {
@@ -188,7 +189,9 @@
   "draft": {
     "unfinished": "Hoàn tất bình luận nháp của bạn?",
     "unfinishedDetail": "Bình luận mới sẽ thay thế bản nháp bạn đang viết và bản nháp đó sẽ bị xóa.",
-    "back": "Quay lại bản nháp"
+    "back": "Quay lại bản nháp",
+    "commentingEnded": "Bạn không thể bình luận trên trang này nữa",
+    "copyWords": "Sao chép nội dung bạn đã viết"
   },
   "property": {
     "title": "Bình luận về {{name}}"

@@ -6,6 +6,8 @@
   "addPageCover": "कवर जोड़ें",
   "addPageComment": "टिप्पणी जोड़ें",
   "addVerification": "सत्यापन जोड़ें",
+  "changeCover": "कवर बदलें",
+  "showPath": "पथ दिखाएँ",
   "changeIcon": "पेज आइकन बदलें",
   "openAll": "सभी खोलें",
   "pageOptions": "पेज विकल्प",
@@ -16,6 +18,7 @@
   "untitled": "नया पेज",
   "verify": {
     "title": "पेज सत्यापित करें",
+    "again": "फिर से सत्यापित करें",
     "indefinitely": "अनिश्चित काल",
     "forDays_one": "{{count}} दिन के लिए",
     "forDays_other": "{{count}} दिनों के लिए",

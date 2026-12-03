@@ -129,6 +129,10 @@ func productFileUsageReportAPIError(event *core.RequestEvent, err error, stage s
 	case isPermissionDenied(err):
 		status, code = http.StatusForbidden, errorCodePermissionDenied
 		message = "The file usage report can't be accessed."
+		// A member of the organization without the role for it is told who has it.
+		if refused, _, words := organizationRefusal(err); refused == http.StatusForbidden {
+			message = words
+		}
 	case errors.Is(err, errFileUsageReportInvalid):
 		status, code = http.StatusBadRequest, errorCodeFileUsageReportInvalid
 		message = "Check the file usage report request."

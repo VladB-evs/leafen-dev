@@ -118,46 +118,18 @@ func admitWorkspaceMembershipRevocation(
 	return admission, err
 }
 
-// recordWorkspaceMemberRemovalAudit puts a member taken out of a workspace on
-// its organization's audit log, as Notion's "Member removed" (its help
-// "Workspace audit log", read 2026-11-13): who took them out and whom. One
-// who leaves by themselves is there as having left, which Notion's log has
-// no line of its own for (only its teamspaces' "Member left the teamspace").
-func recordWorkspaceMemberRemovalAudit(app core.App, organizationID, actorID, workspaceID, userID string) error {
-	action := "workspace_member.remove"
-	if actorID == userID {
-		action = "workspace_member.leave"
-	}
-	return recordOrganizationAuditEvent(app, organizationAuditEvent{
-		OrganizationID: organizationID, WorkspaceID: workspaceID, ActorID: actorID,
-		Action: action, TargetType: "workspace_member", TargetID: userID,
-	})
-}
-
-// workspaceMemberProvisionedBySCIM says whether the workspace's organization
-// has its identity provider decide that this person belongs: someone it
-// provisioned would only be put back by leaving, so they ask an administrator
-// instead. People the provider does not manage, such as the owner who set the
-// organization up, leave like anywhere else.
-func workspaceMemberProvisionedBySCIM(app core.App, workspaceID, userID string) (bool, error) {
-	var managed int
-	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_scim_settings}} [[setting]]
-		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[organization]] = [[setting]].[[organization_id]]
-		JOIN {{leafen_organization_memberships}} [[membership]]
-			ON [[membership]].[[organization]] = [[setting]].[[organization_id]]
-		WHERE [[workspace]].[[id]] = {:workspaceId} AND [[setting]].[[enabled]] = 1
-			AND [[membership]].[[user]] = {:userId} AND [[membership]].[[scim_managed]] = 1`).
-		Bind(dbx.Params{"workspaceId": workspaceID, "userId": userID}).Row(&managed)
-	return managed > 0, err
-}
-
 // revokeWorkspaceMembershipInTransaction takes a person's membership of a
 // workspace away and queues the job that invalidates the workspace's rooms
-// as the actor's, or finds the job an earlier revocation queued.
+// as the actor's, or finds the job an earlier revocation queued. The owner
+// the workspace names hands it on first (passWorkspaceFromLeavingOwner).
 func revokeWorkspaceMembershipInTransaction(
 	txApp core.App, actorID, workspaceID, userID string,
 ) (workspaceMembershipRevocationAdmission, error) {
 	admission := workspaceMembershipRevocationAdmission{}
+	// The owner the workspace names goes as any owner does while another stays.
+	if _, err := passWorkspaceFromLeavingOwner(txApp, actorID, workspaceID, userID); err != nil {
+		return admission, err
+	}
 	result, err := txApp.DB().NewQuery(`
 		DELETE FROM {{leafen_workspace_memberships}}
 		WHERE [[workspace_id]]={:workspaceId} AND [[user_id]]={:userId} AND [[role]]={:role}
@@ -266,8 +238,8 @@ func revokeWorkspaceMembershipInTransaction(
 		PermissionCursor: cursor, Revoked: true, JobID: admission.Job.ID,
 	}
 	admission.Removed = true
-	// Leaving the organization's last ordinary workspace leaves its apps' too.
-	return admission, revokeAppWorkspacesAfterLeaving(txApp, workspaceID, userID)
+	// Their teamspaces and groups here go with them, and the organization's last ordinary workspace its apps'.
+	return admission, clearWorkspacePlacesAfterLeaving(txApp, workspaceID, userID)
 }
 
 func workspaceMembershipRevocationRunner(

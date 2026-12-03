@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { answeringServer, typedServerAddress } from "@/lib/typedServerAddress";
+import { answeringServer, typedServerAddress, UNREADABLE_SERVER_ADDRESS } from "@/lib/typedServerAddress";
 import { useAttemptNotice } from "@/lib/useNoticeFor";
 import { type AgentFirstRunRequest, desktopFirstRun, type FirstRunState } from "@/lib/desktopFirstRun";
 import { agentSignInRefusal, signInWithAgentCode } from "@/lib/agentCodeSignIn";
@@ -88,7 +88,7 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
   async function connectTo(typed: string) {
     const { origins, path } = typedServerAddress(typed);
     if (origins.length === 0) {
-      setError(t("invalidAddress"));
+      setError(t(UNREADABLE_SERVER_ADDRESS));
       return;
     }
     setBusy(true);
@@ -133,11 +133,11 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
     const answer = (account: string, refused: string) =>
       desktopFirstRun.answerAgentSignIn(request.at, account, refused).catch(() => undefined);
     const { origins, path } = typedServerAddress(request.signIn);
-    const found = origins.length ? await answeringServer(origins) : { failure: "none" as const };
+    const found = origins.length ? await answeringServer(origins) : { failure: "unreadable" as const };
     if (!("origin" in found)) {
       await answer("", found.failure === "plain" ? "plain" : "address");
       setBusy(false);
-      setError(t(found.failure === "plain" ? "plainAddressRefused" : "notLeafen"));
+      setError(t(found.failure === "plain" ? "plainAddressRefused" : found.failure === "unreadable" ? UNREADABLE_SERVER_ADDRESS : "notLeafen"));
       return;
     }
     try {

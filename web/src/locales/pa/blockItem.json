@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (ਗਲਤੀ {{status}})",
     "back": "ਪਿੱਛੇ",
     "next": "ਅੱਗੇ",
+    "share": "ਸਾਂਝਾ ਕਰੋ",
     "place_one": "{{count}} ਵਿੱਚੋਂ {{position}}",
     "place_other": "{{count}} ਵਿੱਚੋਂ {{position}}"
   },

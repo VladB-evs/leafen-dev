@@ -32,7 +32,7 @@
     "moveFailed": "Strani ni bilo mogoče premakniti",
     "copied": "{{title}} podvojeno v {{workspace}}",
     "copyFailed": "Strani ni bilo mogoče podvojiti",
-    "copyBlockedByOrganization": "Vaša organizacija ne dovoljuje podvajanja strani v druge delovne prostore",
+    "copyBlockedByOrganization": "Varnostne nastavitve tega delovnega prostora preprečujejo premikanje ali podvajanje njegovih strani v druge delovne prostore",
     "movedCountTo_one": "Premaknjena {{count}} stran v {{place}}",
     "movedCountTo_two": "Premaknjeni {{count}} strani v {{place}}",
     "movedCountTo_few": "Premaknjene {{count}} strani v {{place}}",
@@ -43,6 +43,10 @@
   },
   "privateConfirm": "Ali naj bo ta stran zasebna?",
   "privateConfirmDetail": "To stran boste lahko odprli le vi.",
+  "intoTeamspaceConfirm": "Ali želite to stran premakniti v ekipni prostor {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Njeno lastno deljenje se umakne dostopu, ki ga imajo člani ekipnega prostora {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Premakni",
+  "intoTeamspaceFallback": "ta ekipni prostor",
   "tree": {
     "expand": "Razširi",
     "collapse": "Strni",
@@ -97,6 +101,10 @@
     "across_two": "{{count}} omembi in povezavi med njo in stranmi, ki ostanejo tukaj, se odpreta samo ljudem, ki lahko odprejo oba delovna prostora.",
     "across_few": "{{count}} omembe in povezave med njo in stranmi, ki ostanejo tukaj, se odprejo samo ljudem, ki lahko odprejo oba delovna prostora.",
     "across_other": "{{count}} omemb in povezav med njo in stranmi, ki ostanejo tukaj, se odpre samo ljudem, ki lahko odprejo oba delovna prostora.",
+    "acrossSynced_one": "Pri {{count}} sinhroniziranem bloku, katerega izvirnik in kopija končata v različnih delovnih prostorih, je vsebina vidna samo ljudem, ki lahko odprejo oba.",
+    "acrossSynced_two": "Pri {{count}} sinhroniziranih blokih, katerih izvirniki in kopije končajo v različnih delovnih prostorih, je vsebina vidna samo ljudem, ki lahko odprejo oba.",
+    "acrossSynced_few": "Pri {{count}} sinhroniziranih blokih, katerih izvirniki in kopije končajo v različnih delovnih prostorih, je vsebina vidna samo ljudem, ki lahko odprejo oba.",
+    "acrossSynced_other": "Pri {{count}} sinhroniziranih blokih, katerih izvirniki in kopije končajo v različnih delovnih prostorih, je vsebina vidna samo ljudem, ki lahko odprejo oba.",
     "cutLinkedViews_one": "{{count}} povezana zbirka podatkov, ki prikazuje zbirko podatkov med obema delovnima prostoroma, izgubi svoj vir podatkov.",
     "cutLinkedViews_two": "{{count}} povezani zbirki podatkov, ki prikazujeta zbirko podatkov med obema delovnima prostoroma, izgubita svoj vir podatkov.",
     "cutLinkedViews_few": "{{count}} povezane zbirke podatkov, ki prikazujejo zbirko podatkov med obema delovnima prostoroma, izgubijo svoj vir podatkov.",
@@ -110,7 +118,8 @@
   },
   "workspace": {
     "label": "Delovni prostor: {{name}}",
-    "menuLabel": "Delovni prostori"
+    "menuLabel": "Delovni prostori",
+    "pagesStayIn": "Varnostne nastavitve tega delovnega prostora preprečujejo premikanje ali podvajanje njegovih strani v druge delovne prostore."
   },
   "privateConfirmAction": "Premakni v zasebno"
 }

@@ -228,12 +228,26 @@ func (w *apiErrorFormWriter) Written() bool {
 	return w.passed || w.held != 0
 }
 
+// Status is the one place every API answer's status is read from (event.Status
+// stops at this writer): one held back, or the status sent, read through the
+// writers under it down to the router's own — the JSON charset's, just under
+// it, keeps none — so the audit lines of a change made with a key and of an
+// administrator's change, the request log and the reads kept for an app or an
+// export each see the answer's status (2026-12-02: a key's changes kept
+// status 0 in the organization's audit log).
 func (w *apiErrorFormWriter) Status() int {
 	if w.held != 0 {
 		return w.held
 	}
-	if tracker, tracks := w.ResponseWriter.(router.StatusTracker); tracks {
-		return tracker.Status()
+	for writer := w.ResponseWriter; writer != nil; {
+		if tracker, tracks := writer.(router.StatusTracker); tracks {
+			return tracker.Status()
+		}
+		unwrapper, unwraps := writer.(router.RWUnwrapper)
+		if !unwraps {
+			break
+		}
+		writer = unwrapper.Unwrap()
 	}
 	return 0
 }

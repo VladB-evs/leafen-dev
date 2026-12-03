@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { api } from "@/api";
@@ -6,40 +6,64 @@ import type { Session } from "@/types";
 import { accessRequestBounds, type WorkspaceMembershipRequestStatus } from "@/accessRequestWire.generated";
 import { ComposeIcon, Copy, LightningIcon, X } from "@/icons/leafen";
 import { useOverlayLayer } from "@/lib/overlayLayer";
-import { settingsErrorMessage } from "@/lib/settingsErrors";
 import { useClosedForLink } from "@/lib/productWindows";
+import { useSidebarLayout } from "../shell/AppShell";
 import { MembershipAskPicture } from "./MembershipAskPicture";
+import { useMembershipRequestSend } from "./membershipRequestSend";
+import { WorkspaceMembershipRequestSheet } from "./WorkspaceMembershipRequestSheet";
 import styles from "./WorkspaceMembershipRequest.module.css";
+
+// The person's own request state in each workspace, one for every place that
+// asks (the sidebar's "새로", a phone page's guest band), so a request sent
+// from one shows as waiting in the other.
+const statuses = new Map<string, WorkspaceMembershipRequestStatus>();
+const statusListeners = new Set<() => void>();
+let statusVersion = 0;
+const subscribeStatuses = (listener: () => void) => {
+  statusListeners.add(listener);
+  return () => { statusListeners.delete(listener); };
+};
+const statusesVersion = () => statusVersion;
+function keepStatus(key: string, status: WorkspaceMembershipRequestStatus) {
+  statuses.set(key, status);
+  statusVersion += 1;
+  for (const listener of statusListeners) listener();
+}
 
 /**
  * Whether a guest may ask to become a member of the workspace, and the
  * window that asks, as Notion's guest "새로" opens it where the workspace
  * takes such requests (seen 2026-11-12, a Plus workspace's guest); where it
- * takes none "새로" stays the new workspace's menu. Only the person's own
- * request state is read; the workspace roster stays closed to guests.
+ * takes none "새로" stays the new workspace's menu. On a phone it asks in a
+ * short sheet instead (WorkspaceMembershipRequestSheet), the same request
+ * and state. Only the person's own request state is read, again wherever it
+ * is asked from; the workspace roster stays closed to guests.
  */
 export function useWorkspaceMembershipAsk(session: Session, workspaceId: string | null): {
   asks: boolean;
   open(): void;
   dialog: ReactNode;
 } {
-  const [status, setStatus] = useState<WorkspaceMembershipRequestStatus | null>(null);
+  const key = workspaceId ? `${session.user.id}:${workspaceId}` : null;
+  useSyncExternalStore(subscribeStatuses, statusesVersion, statusesVersion);
+  const status = key ? statuses.get(key) ?? null : null;
   const [shown, setShown] = useState(false);
+  const { phone } = useSidebarLayout(true);
   useEffect(() => {
-    setStatus(null);
     setShown(false);
-    if (!workspaceId) return undefined;
+    if (!workspaceId || !key) return undefined;
     const request = new AbortController();
     void api.workspaceMembershipRequestStatus(session, workspaceId, request.signal).then((value) => {
-      if (!request.signal.aborted) setStatus(value);
+      if (!request.signal.aborted) keepStatus(key, value);
     }, () => undefined);
     return () => request.abort();
-  }, [session, workspaceId]);
+  }, [session, workspaceId, key]);
   const open = useCallback(() => setShown(true), []);
   const asks = Boolean(workspaceId && (status?.canRequest || status?.pending));
-  const dialog = shown && workspaceId && status ? (
-    <WorkspaceMembershipRequestDialog session={session} workspaceId={workspaceId} status={status}
-      onStatus={setStatus} onClose={() => setShown(false)} />
+  const Window = phone ? WorkspaceMembershipRequestSheet : WorkspaceMembershipRequestDialog;
+  const dialog = shown && workspaceId && key && status ? (
+    <Window session={session} workspaceId={workspaceId} status={status}
+      onStatus={(value) => keepStatus(key, value)} onClose={() => setShown(false)} />
   ) : null;
   return { asks, open, dialog };
 }
@@ -56,10 +80,8 @@ function WorkspaceMembershipRequestDialog({ session, workspaceId, status, onStat
   onClose(): void;
 }) {
   const { t } = useTranslation(["sidebar", "workspaceSettingsDialog", "common"]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   // Why the person asks, as Notion's "메시지 추가 — 이유(선택 사항)"; it goes with the request.
-  const [message, setMessage] = useState("");
+  const { busy, error, message, setMessage, send } = useMembershipRequestSend(session, workspaceId, status, onStatus);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const messageId = useId();
@@ -68,27 +90,6 @@ function WorkspaceMembershipRequestDialog({ session, workspaceId, status, onStat
   });
   // A link going to a place here closes it as Escape does (closeWindowsForLink), unless it is sending.
   useClosedForLink(() => { if (!busy) onClose(); });
-  const live = useRef(new AbortController());
-  useEffect(() => {
-    const request = new AbortController();
-    live.current = request;
-    return () => request.abort();
-  }, []);
-
-  async function send() {
-    const request = live.current;
-    if (busy || status.pending) return;
-    setBusy(true);
-    setError("");
-    try {
-      await api.requestWorkspaceMembership(session, workspaceId, request.signal, message);
-      if (!request.signal.aborted) onStatus({ canRequest: true, pending: true });
-    } catch (failure) {
-      if (!request.signal.aborted) setError(settingsErrorMessage(failure, t("workspaceSettingsDialog:requestDecideFailed")));
-    } finally {
-      if (!request.signal.aborted) setBusy(false);
-    }
-  }
 
   return createPortal(
     <div className={styles.overlay} style={{ zIndex }}>

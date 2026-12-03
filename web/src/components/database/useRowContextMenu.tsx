@@ -6,6 +6,7 @@ import { lazyScreen } from "@/lib/lazyScreen";
 import type { DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
 import type { GraphProperty, GraphRow } from "@/contentGraph";
 import { roleOpensPageUpdates } from "@/lib/pageAnalyticsPanelService";
+import { useSidebarLayout } from "@/components/shell/AppShell";
 import type { PageAnalyticsPanelService } from "@/lib/pageAnalyticsView";
 import { popoverRectOf } from "@/lib/popoverPlacement";
 import { useProductPagesSelect } from "@/components/product/productPagesStore";
@@ -142,9 +143,10 @@ export function useRowContextMenu(options: RowContextMenuOptions): {
   // The menu open and what its lines opened by the row, which only the menu draws (RowContextMenuSurface).
   const [store] = useState(createRowMenuStore);
   // The row page's updates and analytics, on the tab it opened at: shown only to one who may open them, as its page last read
-  // says (opensPageUpdates) — one kept open beside the page, or asked from a peek, stays shut for one who may only read or comment.
+  // says (opensPageUpdates) — one kept open beside the page, or asked from a peek, stays shut for one who may only read, or comment off a phone.
   const [analyticsAsked, setAnalyticsOpen] = useState<{ rowId: string; tab: "updates" | "analytics" } | null>(null);
-  const analyticsOpen = analyticsAsked && roleOpensPageUpdates(rowPageReadOf(options, analyticsAsked.rowId)?.accessRole) ? analyticsAsked : null;
+  const { phone } = useSidebarLayout(true);
+  const analyticsOpen = analyticsAsked && roleOpensPageUpdates(rowPageReadOf(options, analyticsAsked.rowId)?.accessRole, phone) ? analyticsAsked : null;
   const [historyVersion, setHistoryVersion] = useState<{ rowId: string; versionId: string; title: string } | null>(null);
   const returnToRef = useRef<HTMLElement | null>(null);
 
@@ -223,7 +225,7 @@ export function useRowContextMenu(options: RowContextMenuOptions): {
   // Read from the page list while its dialog is open: a list read again draws
   // the database under it again only then (productPagesStore.tsx).
   const pathRead = useProductPagesSelect((productPages) => analytics && analyticsOpen ? JSON.stringify(pagePathLinks(namedAbove || analytics.pageId,
-    pagesByIdOf(productPages?.pages ?? []))) : "");
+    pagesByIdOf(productPages?.pages ?? []), analytics.session?.user.id)) : "");
   const pathLinks: Array<{ id: string; title: string; href?: string }> = pathRead ? JSON.parse(pathRead) : [];
   if (analytics?.pathDatabase && !namedAbove) pathLinks.push({ id: analytics.pathDatabase.blockId, title: analytics.pathDatabase.title, href: analytics.pathDatabase.href });
   const updateSnapshot = rowPageReadOf(options, analyticsOpen?.rowId ?? historyVersion?.rowId);

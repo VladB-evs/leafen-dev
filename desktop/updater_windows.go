@@ -58,6 +58,18 @@ func (updater *Updater) OpenDownload() error {
 	return desktop.Browser.OpenURL(available.NotesURL)
 }
 
+// updateNow opens the newer version's release page, looking for it first
+// when no look has found it yet; when the list names none newer (a look
+// that is off, or a list behind the server's), the releases page.
+func (updater *Updater) updateNow(ctx context.Context) error {
+	if updater.Available() == nil {
+		if _, err := updater.checkNow(ctx); err != nil || updater.Available() == nil {
+			return updater.openURL(whatsNewAddress)
+		}
+	}
+	return updater.OpenDownload()
+}
+
 // menuLine is the app menu's update line while looking is on: always
 // "업데이트 확인", which says what it found (app_menu_windows.go).
 func (updater *Updater) menuLine() (string, int) { return "check", 0 }

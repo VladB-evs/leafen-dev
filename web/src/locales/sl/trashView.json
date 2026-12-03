@@ -64,6 +64,7 @@
     "searchPages": "Iskanje strani"
   },
   "retention": "Strani se samodejno izbrišejo po 30 dneh v smetnjaku",
+  "retentionHeld": "— ne pa strani, ki jih varuje aktivno pravno zadržanje; te ostanejo, dokler ni odpravljeno.",
   "phone": {
     "nothingToShow": "Ni rezultatov za prikaz",
     "searchClear": "Počisti iskanje",

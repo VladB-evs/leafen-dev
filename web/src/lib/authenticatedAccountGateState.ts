@@ -15,10 +15,13 @@ export interface AuthenticatedAccountGateState {
   // or reset it and handed its link, so its person chooses one, with no
   // current one to type (administrator_account_links.go).
   choosePassword: boolean;
-  // An organization asks its members for 2-step verification and this one,
-  // signed in with a password, has none: they turn it on before going on
-  // (internal/app/account_two_step_enrolment.go).
+  // An organization asks its members to log in with a password and 2-step
+  // verification, and this one has no 2-step verification: they turn it on
+  // before going on (internal/app/account_two_step_enrolment.go).
   twoStepRequired: boolean;
+  // It is on, and this sign-in — a device joined with a code — hasn't shown
+  // its code: they confirm it with the authenticator's code before going on.
+  twoStepConfirmRequired: boolean;
   language: AccountLanguageState | null;
 }
 
@@ -39,6 +42,7 @@ export async function readAuthenticatedAccountGateState(
       ? password.value.mustChangePassword && !password.value.passwordSet
       : false,
     twoStepRequired: password.status === "fulfilled" ? password.value.twoStepRequired === true : false,
+    twoStepConfirmRequired: password.status === "fulfilled" ? password.value.twoStepConfirmRequired === true : false,
     language: language.status === "fulfilled" ? language.value : null,
   };
 }

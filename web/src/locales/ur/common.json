@@ -73,6 +73,8 @@
       "inProgress": "جاری"
     },
     "workspaceName": "{{name}} کا ورک اسپیس",
+    "organizationName": "{{name}} کی تنظیم",
+    "organizationUnnamed": "ذاتی تنظیم",
     "welcomePage": {
       "title": "شروع کرنا",
       "intro": "Leafen میں خوش آمدید! یہ صفحہ آپ کا ہے، اسے رکھیں، تبدیل کریں یا حذف کر دیں۔",
@@ -410,6 +412,7 @@
     "tooShort_other": "کم از کم {{count}} حروف درج کریں۔",
     "check": "درج کردہ معلومات چیک کریں۔"
   },
+  "serverAddressUnreadable": "یہ ایڈریس نہیں ہے۔ ایڈریس یا دعوتی لنک اسی طرح درج کریں جس طرح آپ کو دیا گیا تھا۔",
   "dontAskAgain": "دوبارہ نہ پوچھیں",
   "listNames": {
     "two": "{{first}} اور {{second}}",

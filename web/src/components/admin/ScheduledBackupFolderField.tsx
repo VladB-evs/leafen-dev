@@ -1,7 +1,10 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { chooseServerFolder, canChooseServerFolder, deviceFolderName, pickedFoldersOnly } from "../../lib/deviceFolder";
+import { chooseServerFolder, canChooseServerFolder, deviceFolderName, listSyncFolders, pickedFoldersOnly, type SyncFolder } from "../../lib/deviceFolder";
+import { useCloudFolderShown } from "@/lib/cloudFolderShown";
 import styles from "./AdministratorSettingsPage.module.css";
 import { SettingField, SettingRow } from "./AdministratorSettingRows";
+import { ownWords } from "@/lib/textDirection";
 
 /**
  * The backup folder's field, as where the server runs takes one: on a
@@ -25,6 +28,15 @@ export function ScheduledBackupFolderField({ folder, placeholder, help, disabled
   onChange: (folder: string) => void;
 }) {
   const { t } = useTranslation("serverConsole");
+  // A cloud folder names its drive until the field takes the focus (cloudFolderShown.ts).
+  const [syncFolders, setSyncFolders] = useState<SyncFolder[]>([]);
+  useEffect(() => {
+    let live = true;
+    void listSyncFolders().then((found) => { if (live) setSyncFolders(found); }, () => undefined);
+    return () => { live = false; };
+  }, []);
+  // Its value: the path, or a cloud folder's drive name until it is focused.
+  const shown = useCloudFolderShown(folder, syncFolders);
 
   async function pick() {
     const chosen = await chooseServerFolder(t("schedule.chooseTitle")).catch(() => null);
@@ -51,9 +63,9 @@ export function ScheduledBackupFolderField({ folder, placeholder, help, disabled
   return (
     <>
       <SettingField title={t("schedule.folder")} description={help}>
-        <input value={folder} placeholder={placeholder} disabled={disabled}
+        <input placeholder={placeholder} disabled={disabled}
           maxLength={4096} spellCheck={false} onChange={(event) => onChange(event.target.value)}
-          data-scheduled-backup-folder {...invalid} />
+          data-scheduled-backup-folder {...ownWords("ltr")} {...invalid} {...shown} />
       </SettingField>
       {choosable && canChooseServerFolder() ? (
         <div>

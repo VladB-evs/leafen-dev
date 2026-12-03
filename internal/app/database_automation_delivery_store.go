@@ -175,10 +175,14 @@ func settleDatabaseAutomationDeliveries(
 				DefinitionID: delivery.DefinitionID, DefinitionRevision: delivery.DefinitionRevision,
 				TriggerType: delivery.TriggerType,
 			}
-			// A webhook the workspace turned off is fixed in its settings.
+			// A webhook the workspace turned off is fixed in its settings, an
+			// email on a server whose mail isn't set up in the server's.
 			reason := databaseAutomationPausedReasonDelivery
-			if errorCode == "webhook_disabled_by_workspace" {
+			switch errorCode {
+			case "webhook_disabled_by_workspace":
 				reason = databaseAutomationPausedReasonWebhooksOff
+			case databaseAutomationPausedReasonEmailOff:
+				reason = databaseAutomationPausedReasonEmailOff
 			}
 			if _, err := pauseDatabaseAutomationDefinition(txApp, candidate, reason); err != nil {
 				return err

@@ -15,6 +15,7 @@ import local from "./WorkspaceAllowedEmailDomains.module.css";
 import { styles } from "./workspaceSettingsOverviewStyles";
 import general from "./WorkspaceGeneral.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * Notion's "허용된 이메일 도메인" in 일반 (seen 2026-10-03): a field taking
@@ -51,7 +52,7 @@ export function WorkspaceAllowedEmailDomains({ session, workspaceId }: { session
       const code = failure instanceof LeafenApiError ? failure.code : "";
       setError(code === "LEAFEN_ALLOWED_EMAIL_DOMAIN_INVALID" ? t("allowedEmailDomainInvalid")
         : code === "LEAFEN_ALLOWED_EMAIL_DOMAIN_UNUSED" ? t("allowedEmailDomainUnused")
-          : t("allowedEmailDomainFailed"));
+          : heldRefusalReason(failure) || t("allowedEmailDomainFailed"));
       return false;
     } finally {
       setBusy(false);

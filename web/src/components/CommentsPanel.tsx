@@ -19,7 +19,7 @@ import { usePendingCommentMark } from "./comments/pendingCommentMark";
 import { commentTextPlaces, type CommentQuotePlaces } from "./comments/commentQuotePlaces";
 import { ANCHORED_COMPOSER_WIDTH, ANCHORED_WIDTH, useAnchoredPlace } from "./comments/anchoredCardPlace";
 import { showOpenCommentCard } from "./comments/openCommentCard";
-import { discussionMarks, setActiveCommentThreads } from "./comments/commentPanelEvents";
+import { addressOpenChose, discussionMarks, setActiveCommentThreads } from "./comments/commentPanelEvents";
 import { CommentThreadCard } from "./comments/CommentThreadCard";
 import { CommentComposer } from "./comments/CommentComposer";
 import { CommentReactionChips, useReactionPicker } from "./comments/CommentReactions";
@@ -128,11 +128,11 @@ function DiscussionsPanel({
   const sheet = phone && input.compose === true && !inline && !all && !input.anchorElement;
   // A block's discussions open in a card under the block, as Notion's do
   // (seen 2026-10-08), not in a drawer over the page; so does a row's new comment.
-  const anchored = !sheet && !inline && !all && Boolean(input.blockId || input.anchorElement);
+  const anchored = !sheet && !inline && !all && Boolean(input.blockId || input.anchorElement), chose = anchored && input.activeQuiet === true && addressOpenChose(input.activeCommentId);
   // On a touch screen the card opened to read a block's discussion, from its
   // side mark or its pressed text, is Notion's "토론" sheet (TouchDiscussionSheet).
   const readSheet = touch && anchored && !input.anchorElement && input.compose !== true && !input.initialQuote?.trim();
-  const modal = !inline && !docked && !anchored;
+  const drawer = !inline && !docked && !anchored, modal = drawer && (sheet || touch);
   // The words the new comment quotes, in every block they run across.
   const quotePlaces = input.blockId && input.initialQuoteStart !== undefined && input.initialQuoteEnd !== undefined
     ? commentTextPlaces(input.blockId, input.initialQuoteStart, input.initialQuoteEnd, input.initialQuotePlaces) : null;
@@ -143,7 +143,7 @@ function DiscussionsPanel({
   // Under a page's title, the discussion whose thread opens in a view of its own (DiscussionSide).
   const sideOwner = useId();
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-  const controller = useCommentsPanelController({ ...input, readsShownOnClose: anchored && !readSheet && input.compose !== true });
+  const controller = useCommentsPanelController({ ...input, canComment, readsShownOnClose: anchored && !readSheet && input.compose !== true });
   const anchoredPlace = useAnchoredPlace(anchored && !readSheet ? input.blockId : null, input.compose === true && !input.anchorElement,
     anchored && !readSheet ? input.anchorElement : null, quotePlaces, input.threadIds, controller.panelRef,
     input.compose === true ? ANCHORED_COMPOSER_WIDTH : ANCHORED_WIDTH);
@@ -178,10 +178,10 @@ function DiscussionsPanel({
   // Escape after closing a comment's "…" menu); from its reply field or the
   // card itself it closes the card.
   const escape = useCallback(() => { if (!onCommentButtons(document.activeElement)) close(); }, [close]);
-  // The drawer over the page is a modal layer: it holds the page still and
-  // Escape closes it once nothing opened over it takes the key. A block's card
-  // is a layer a press outside it closes. Docked or in the page, it is part of
-  // the page and Escape closes it from inside it. A new comment's card under
+  // The drawer over the page is a modal layer on a touch screen, holding the page still, Escape closing it once nothing
+  // over it takes the key; on a wide one a press beside it closes it and goes on, as Notion's side panel lets the sidebar's
+  // inbox open at that one press (seen 2026-12-02 in its Business trial, twice). A block's card is a layer a press outside
+  // it closes. Docked or in the page, it is part of the page and Escape closes it from inside it. A new comment's card under
   // its block or row floats over the page, which takes no pointer under it (pageHoverShield.ts): a press anywhere
   // beside it, a page line, a to-do's box, the top bar's "공유", only closes it, no block shows its handle under the
   // pointer and the wheel leaves the page still, as Notion's (2026-11-26, judged after the press by the screen and one
@@ -189,10 +189,10 @@ function DiscussionsPanel({
   // A card reading a block's threads lets the press go on to the page whole (pressGoesOn), as Notion's does: the caret
   // where pressed, and the top bar's "공유" or "⋯" opening at that one press, its field taking the focus (2026-11-26,
   // Chrome 1000 wide, judged after the press by the screen: "공유" two tabs, "⋯" two tabs).
-  const { zIndex } = useOverlayLayer(modal || (anchored && !readSheet), {
+  const { zIndex } = useOverlayLayer(drawer || (anchored && !readSheet), {
     kind: "card", ref: controller.panelRef, modal, modalOwned: modal ? () => [controller.backdropRef.current, controller.panelRef.current] : undefined,
-    restoreFocus: false, onEscape: escape, onOutsidePress: anchored ? close : undefined, floats: anchored && input.compose === true,
-    pressGoesOn: anchored && input.compose !== true,
+    restoreFocus: false, onEscape: escape, onOutsidePress: anchored || drawer && !modal ? close : undefined, floats: anchored && input.compose === true,
+    pressGoesOn: anchored && input.compose !== true || drawer && !modal,
     inside: () => anchored && input.threadIds ? discussionMarks(controller.comments.filter((comment) => !comment.parentId && !comment.resolved).map((comment) => comment.id)) : [],
   });
   // A block's card writes a new comment when one was asked for, quotes text,
@@ -217,7 +217,7 @@ function DiscussionsPanel({
       if (!autoFocusRef.current || docked || input.threadIds) return;
       if (inline || sheet || input.initialQuote?.trim() || (anchored && input.compose)) giveNewCommentCaret(controller.panelRef.current, () => controller.draftRef.current?.focus());
       // A block's card opened by its mark leaves the focus on the mark (below).
-      else if (!anchored || readSheet || input.activeCommentId) controller.panelRef.current?.focus();
+      else if (!anchored || readSheet || (input.activeCommentId && !chose)) controller.panelRef.current?.focus();
     });
     return () => {
       window.cancelAnimationFrame(frame);
@@ -300,9 +300,9 @@ function DiscussionsPanel({
     return () => setActiveCommentThreads([]);
   }, [darkened]);
 
-  // The comment an address or a notice points at comes into view and takes
-  // focus; in a block's card its thread's reply field takes the caret once,
-  // as Notion's does from its inbox (seen 2026-11-06).
+  // The comment an address or a notice points at comes into view and takes focus; in a block's card its thread's
+  // reply field takes the caret once, as Notion's does from its inbox (seen 2026-11-06, 2026-12-02 at 1024 twice) —
+  // its block chosen, opened at a copied link or with the page's load, no field takes it (`chose`, commentLinks.ts).
   const linkedCaret = useRef(false);
   const commentsNow = useRef(controller.comments);
   commentsNow.current = controller.comments;
@@ -315,23 +315,23 @@ function DiscussionsPanel({
     // (2 of 2) — the 2026-11-06 sighting. Opened by pressing its text, the caret stays in the text. Measured 2026-11-15 after the
     // press only, Notion in Chrome 1440: the words pressed, "q" typed went into them, the card lit with its reply
     // field empty (Leafen the same).
-    // Once the caret is in the card's reply field, new comments don't take it.
-    if (!input.activeCommentId || (anchored && linkedCaret.current)) return;
-    const frame = window.requestAnimationFrame(() => {
-      const list = controller.listRef.current;
-      const target = Array.from(list?.querySelectorAll<HTMLElement>("[data-comment-id]") ?? [])
-        .find((element) => element.dataset.commentId === input.activeCommentId);
-      if (!target) return;
-      target.scrollIntoView({ block: "nearest" });
-      const linked = commentsNow.current.find((comment) => comment.id === input.activeCommentId);
+    // Once the caret is in the card's reply field, new comments don't take it; it waits for the card to be placed.
+    if (!input.activeCommentId || (anchored && (linkedCaret.current || chose || (!readSheet && !anchoredPlace)))) return;
+    // A reply under a page's title, drawn as its thread unfolds (CommentCard), is sought a while; at an address, mid-page as Notion's (seen 2026-12-03).
+    const id = input.activeCommentId, since = performance.now(), list = () => controller.listRef.current;
+    let frame = window.requestAnimationFrame(function look() {
+      const target = list()?.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(id)}"]`);
+      if (!target) { if (inline && performance.now() - since < 1_000) frame = window.requestAnimationFrame(look); return; }
+      const linked = commentsNow.current.find((comment) => comment.id === id);
+      target.scrollIntoView({ block: inline && input.activeQuiet && linked?.parentId ? "center" : "nearest" });
       const reply = anchored && autoFocusRef.current && !linkedCaret.current && linked
-        ? list?.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(linked.parentId || linked.id)}"] [data-comment-reply-input]`)
+        ? list()?.querySelector<HTMLElement>(`[data-comment-id="${CSS.escape(linked.parentId || linked.id)}"] [data-comment-reply-input]`)
         : null;
       if (reply) linkedCaret.current = true;
       (reply ?? target).focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [anchored, controller.commentView, controller.comments.length, controller.listRef, input.activeCommentId]);
+  }, [anchored, chose, inline, input.activeQuiet, Boolean(anchoredPlace), controller.commentView, controller.comments.length, controller.listRef, input.activeCommentId]);
 
   function onPanelKeyDown(event: React.KeyboardEvent<HTMLElement>) {
     if (event.defaultPrevented || imeComposing(event)) return;
@@ -362,7 +362,7 @@ function DiscussionsPanel({
       fieldRef={controller.draftRef}
       inline={inline || anchored || sheet}
       escapeLeaves={inline}
-      pageId={input.pageId}
+      pageId={input.rowId ?? input.pageId}
       submitting={controller.submitting}
       onSubmit={() => {
         if (anchored || sheet) setSending(true);

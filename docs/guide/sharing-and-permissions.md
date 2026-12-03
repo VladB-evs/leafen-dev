@@ -7,6 +7,7 @@ web/src/components/page/TopBarShareGeneralAccess.tsx
 web/src/components/page/TopBarShareInviteField.tsx
 web/src/components/page/TopBarShareWebRole.tsx
 web/src/components/page/TopBarShareAdvanced.tsx
+web/src/components/page/useShareRules.ts
 web/src/components/page/TopBarShareInherited.tsx
 web/src/components/page/TopBarShareAccessPanel.tsx
 web/src/components/page/TopBarEditRequest.tsx
@@ -30,12 +31,15 @@ words workspace, teamspace, member and guest are explained in
 
 **Share** in a page's top bar (Cmd+Shift+O, Ctrl+Shift+O) opens the share
 menu. Beside its **Share** and **Publish** tabs, **Learn about sharing** opens
-this chapter in a new tab. Its **Share** tab holds:
+this chapter in a new tab; on a phone, the question mark at the start of the
+share sheet's head does the same. Its **Share** tab holds:
 
 - a field, "Email or group, separated by commas", and **Share**;
 - the people and groups the page is shared with, each with their level. The
   first row is the person who holds full access to the page — you on your
-  own private page, the workspace's owner on a teamspace page;
+  own private page, the workspace's owner on a teamspace page while they are
+  in that teamspace (no such row otherwise) — once, even where the page is
+  also shared with them;
 - **General access**: who else may open the page;
 - **Advanced** and **Copy link**.
 
@@ -56,6 +60,13 @@ same menu.
 
 A row's level menu also has **Remove**, which takes that person's access
 away (they may still reach the page another way, which the menu says).
+Levels below what the person gets anyway from the teamspace, or from
+everyone at the workspace, are dimmed in that menu — your own row's too —
+since a share only adds to what they have. The menu's **Current access** says
+where the level comes from: the page's own share, or — where it gives as much —
+everyone at the workspace, the teamspace, or a page above. Where only such a
+group gives you full access, your own row's menu still opens, with the lower
+levels and **Remove** dimmed, since there is no share of yours to change.
 A member of the workspace who can only view or comment on a page has
 **Request edit access** in its top bar (in the page menu where the bar is
 narrow), and their share menu says "You can
@@ -66,7 +77,9 @@ edit the page has no **Share** button at all.
 ## Share with someone
 
 1. In the field, type an email, a member's name or a group, and choose it.
-   Several can be added at once.
+   Several can be added at once. A name also finds the people you work with
+   in your other workspaces on this server, with an email or without — they
+   are not suggested before you type.
 2. The level beside them starts at **Can view**; choose another if you like.
    **Write a note to go with the invite…** writes a note. When everyone chosen is
    a member of the workspace (not an email, a guest or a restricted member),
@@ -84,13 +97,30 @@ on. Whoever opens it sees **You're invited**, types a name over the one filled
 in and chooses **Join**, then the language Leafen uses; the page opens, and
 their sidebar lists under **Shared** only the pages shared with them. Someone
 who already has an account on this server chooses **I already have an account
-here** and logs in instead.
+here** and logs in instead. Someone from your other workspaces chosen by name
+becomes a guest at once by their account, unless the organization keeps
+guests or outside sharing off.
+
+When the page mentions or links pages that the people you just invited can’t
+open, Leafen then asks: **Some linked pages won’t show** lists the ones you
+may share (your full access). **Give read access** lets everyone you invited
+read each of them; **OK** leaves them as they are. The share itself is done
+either way.
 
 The link is made with the server's own address. While the server has only a
-local address, the share menu's foot says "Only this computer can open this
-address." (or "Only devices on the same network can open this address."), and
-a guest elsewhere cannot open the link; a server administrator sees **Turn on
-outside access** beside it ([Outside address](outside-address.md)).
+local address, the share menu's foot says who can't open it: "This address
+opens only on this computer: other people and other devices can’t open it."
+(read on another device, "…only on the computer Leafen runs on…"; or "This
+address opens only on devices on the same network (the same office or home
+Wi‑Fi): people outside it can’t open it."), and a guest elsewhere cannot open
+the link; a server administrator sees **Turn on outside access** beside it
+([Outside address](outside-address.md)).
+
+Someone with no email is invited by a link: a name that finds no one offers,
+under "Someone without an email", **Make a guest invite link**, which opens
+**Advanced** › **Guest invite links** on a new link's choices — its pages,
+level, expiry and whether one person only may use it. Whoever opens the link
+gives a name and is in at once, as a guest of the pages chosen.
 
 Whether members may invite guests, and whether owners must approve, is set
 in Settings › **Requests** › **Controls**
@@ -104,7 +134,7 @@ only ask, the menu offers **Ask an owner** instead.
 
 - **Only people invited** — only the rows above;
 - **Everyone at** the workspace — every member, at the level you choose
-  (it starts at **Full access**);
+  (it starts at **Full access**, its level menu opening as you choose it);
 - **Anyone on the web with link** — anyone holding the page's web link, even
   without an account. Its level is **Can view**, **Can comment** or **Can
   edit**: reading is for anyone, while commenting and editing are for logged-in
@@ -112,10 +142,22 @@ only ask, the menu offers **Ask an owner** instead.
   **In an hour**, **In a day**, **In a week** or on a day you pick, and
   **Remove** turns the web link off. "Whoever has the link can read this
   page and see who worked on it." While it is on, the page says "Shared on
-  the web: whoever has the link can view this page."
+  the web: whoever has the link can view this page." The web link is the one
+  **Copy link** gives; the page's own address still asks someone signed out
+  to log in, and that sign-in says, at every page's address alike, to ask
+  whoever shared it for the link from **Copy link**.
 
 On a teamspace page the choices name the teamspace's members and owners
-instead of the workspace.
+instead of the workspace. A choice that can't be made here is dimmed, and
+resting the pointer on it says why: the People database's rule or a page
+above keeps everyone in; a guest can't open a page to the whole workspace;
+security settings keep pages off the web.
+
+On a page of an open teamspace, **Only people invited** — or **Remove** on
+the workspace's row — asks **Change access and stop following the parent
+page’s sharing?** and takes away only what the open teamspace gives everyone
+at the workspace: the teamspace's owners and members keep their roles, the
+pages under it follow it, and **Restore settings** gives it back.
 
 The web link is an address with a secret token of its own, not the page's own
 address. **Copy link** in the share menu copies the right one: the page's
@@ -132,11 +174,64 @@ menu says "This page has its own share settings, unlinked from the parent page �
 with **Restore settings** to link them again. A teamspace's pages take the
 teamspace's defaults the same way.
 
+Giving someone more on a sub-page than a page above gives them keeps it
+following the parent: the menu says "This page changes the share settings it
+inherits from the parent page …" — on a database row, naming its database —
+and the name opens it: the page above, or a row's database whole, at a view,
+as the row's path opens it (the unlinked line's name and **View defaults** do
+the same). Setting them back to what the page above
+gives, or removing them, takes the line away. A person shared the sub-page
+alone, or one the page above reaches only through everyone in the workspace,
+gets no such line. A sub-page's own share that gives someone no more than a
+page above gives them — say after moving it under a page that shares them as
+much — is listed under that page, with no row of its own and no line; it
+stays, so if the page above gives them less later, their row and the line
+come back.
+
+The owner of a private page has it through the private page at the top of
+their pages, which their row's menu names. Anyone with full access to a page
+under it — the owner too — can lower or remove the owner's row there as any
+row from a page above, which stops the page following its parent; on the
+private page itself the row changes without that. The owner lowering or
+removing their own row is asked **Lower your own access to this page?** (or
+**Remove your own access to this page?**), and only while someone else keeps
+full access to the page; otherwise the menu says to give someone else full
+access first. A page the owner no longer opens leaves their sidebar and
+their exports, and **Restore settings** gives them back what the page above
+gives them.
+
+Moving a private page that is shared — with people, the workspace or the web —
+to the top of a teamspace asks first, as its own sharing gives way to the
+teamspace's: "Move this page into 〈teamspace〉?" with **Move** and **Cancel**.
+A page shared with no one moves without asking; moving a teamspace's page to
+your private pages asks **Make this page private?**
+
+A private page moved to the top of a teamspace lists the person whose private
+page it was with **Full access** of their own, so lowering the teamspace's
+roles later leaves them their page. A page made at the top of a teamspace gets
+no such row: its maker has it through the teamspace, like everyone else there.
+Its sub-pages and database rows follow it, as any sub-page does.
+
+Moving a page you have **Full access** to where you'd have less — under a page
+shared with you to edit, into a database there, or a database's row into a
+database on another page — keeps your **Full access** on it as a row of its
+own, so the move's **Undo**, and moving or sharing it later, stay yours.
+Nothing else of its old sharing goes with it.
+
 ## Agents
 
 **Advanced** › **Who can grant agents access** decides who may let an agent
 or an app account into the page: **Full access only** (how every page starts)
 or **Anyone with access**. It also lists the agents that have access.
+
+## Database rules
+
+A database's **Advanced** also holds **Page-level access** — **Add new rule**
+gives everyone set in a person property, or the person who made each page,
+a level on those pages — and **Property access**, with the count of its rules
+beside **Advanced**. An inline database keeps these in its own share menu:
+use **Open as full page** on it, then **Share**. The share menu of the page
+holding it lists none of them.
 
 ## Publish to the web
 
@@ -162,7 +257,12 @@ Settings › **Public pages** lists every site, form and link a workspace has
 published. An organization can turn publishing off, and a teamspace can
 (**Disable publishing sites, forms, and public links**). The server must be
 reachable from outside for a site to be seen by others
-([Outside address](outside-address.md)).
+([Outside address](outside-address.md)). While it opens only on its own
+computer or network, the **Publish** tab says so in a yellow box at its top,
+before and after publishing, and so does a form's share menu once **Anyone on
+the web with link** is chosen; the bar over a published page adds a line
+saying no one else can see it yet. An administrator gets **Turn on outside
+access** in the box; anyone else is told to ask the server's administrator.
 
 ## Link previews
 
@@ -205,8 +305,9 @@ press **캐시 초기화**.
 
 - An invite starts at **Can view**; the inviter widens it. Everyone in the
   workspace still starts at **Full access**.
-- The share menu's top row is the person who holds full access to the page,
-  and it keeps full access.
+- The share menu's top row is the person who holds full access to the page:
+  the workspace's owner keeps it on a teamspace page; a private page's owner
+  can be lowered or removed as any row from a page above.
 - Guests and restricted members below full access see only their own row in
   the share menu, never other people's emails.
 - Only people with full access let agents into a page, unless they change it.

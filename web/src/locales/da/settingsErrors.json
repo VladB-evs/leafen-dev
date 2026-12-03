@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Medlemmer af organisationen skal bruge et verificeret organisationsdomæne.",
     "workspaceUrlInUse": "Denne webadresse til arbejdsområdet er allerede i brug.",
     "mcpConnectionsFull": "Du har nået grænsen for agentforbindelser. Afbryd en forbindelse, du ikke længere bruger, i Indstillinger → Funktioner → Agenter, og prøv derefter igen.",
+    "automationEmailOff": "Denne server sender ikke e-mail endnu, så e-mailtrinnet kan ikke køre. En administrator opsætter serverens mail under Indstillinger → Server → E-maillevering, eller også fjerner du e-mailtrinnet; derefter kan du slå automatiseringen til.",
     "mcpConnectionHttpsRequired": "Denne servers adresse er ikke HTTPS, så agenter kan ikke oprette forbindelse til den. Aktivér en offentlig adresse, eller åbn Leafen på dens localhost-adresse, og opret forbindelse der.",
     "mcpConnectionCodesFull": "Der er for mange forbindelseskoder, som endnu ikke er brugt. Koderne udløber efter 10 minutter, så prøv igen om lidt.",
     "invitationsFull": "For mange invitationer afventer. Annuller nogle af dem først.",
     "dlpPolicyBlocked": "Din organisations politik for forebyggelse af datatab blokerer dette.",
+    "dlpTermInLine": "Din organisations politik for forebyggelse af datatab blokerer et følsomt udtryk i linjen, der begynder med “{{line}}”. Fjern udtrykket fra den linje, og prøv igen, eller spørg en organisationsadministrator, hvilke udtryk den blokerer.",
+    "dlpRuleBlocks": "Din organisations politik for forebyggelse af datatab blokerer dette: “{{rule}}”. En organisationsadministrator kan ændre den.",
+    "dlpTooMuchToCheck": "Din organisations politik for forebyggelse af datatab kan ikke kontrollere så meget på én gang og blokerer det derfor. Prøv med mindre dele.",
     "organizationStorageLimitExceeded": "Din organisation har nået sin opbevaringsgrænse, så dette kunne ikke uploades. Bed en administrator i organisationen om at hæve grænsen eller slette nogle filer.",
     "appVersionRevoked": "Et appkatalog har tilbagekaldt denne version, så den blev ikke installeret. Upload en anden version.",
     "appInTrash": "Denne app er i papirkurven, så den blev ikke opdateret. Gendan den fra listen over apps, og opdater den derefter.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Det tilknyttede arbejdsområde skal være et af organisationens arbejdsområder.",
     "samlRequiredPerson": "Denne persons organisation tillader kun single sign-on (SSO). Bed personen om at logge ind med sin virksomhedskonto.",
     "permissionDenied": "Din adgang her tillader ikke denne ændring. Bed en person, der kan redigere det, om at give dig adgang.",
-    "notionMigrationMovedBefore": "Dette er allerede flyttet ind i dette arbejdsområde eller er ved at blive flyttet, så en ny import ville give hver side to gange. Hvis du kun vil hente det, der er ændret i Notion, skal du trykke på »Importér ændringer igen« ved den tidligere flytning."
+    "notionMigrationMovedBefore": "Dette er allerede flyttet ind i dette arbejdsområde eller er ved at blive flyttet, så en ny import ville give hver side to gange. Hvis du kun vil hente det, der er ændret i Notion, skal du trykke på »Importér ændringer igen« ved den tidligere flytning.",
+    "deviceSignInRestricted": "Din organisation kræver, at du logger ind med din e-mail, adgangskode og 2-trins-kode i stedet for en enhedskode: log ind på den måde på den nye enhed."
   }
 }

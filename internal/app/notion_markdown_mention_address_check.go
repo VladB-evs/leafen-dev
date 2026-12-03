@@ -122,7 +122,9 @@ func (site *notionMarkdownSitePages) version1CommentMention(kind, address string
 func notionCommentVersion1MentionSaid(kind, address string) string {
 	switch kind {
 	case "user":
-		if _, person := notionMarkdownPersonAddress(address); !person {
+		// A person a move kept, whom a page's text may hold, a comment's
+		// never does.
+		if id, person := notionMarkdownPersonAddress(address); !person || validImportedPeopleSourceID(id) {
 			return notionCommentVersion1UserSaid
 		}
 	case "data-source":

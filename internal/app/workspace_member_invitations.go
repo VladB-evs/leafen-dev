@@ -92,19 +92,20 @@ func inviteWorkspaceMember(ctx context.Context, app core.App, workspaceID, organ
 // oldest first.
 func loadWorkspaceMemberInvitations(app core.App, workspaceID string) ([]workspaceMemberInvitation, error) {
 	rows := []struct {
-		ID          string `db:"id"`
-		Email       string `db:"email"`
-		CreatedAt   int64  `db:"created_at"`
-		SignupToken string `db:"signup_token"`
-		MailStatus  string `db:"mail_status"`
-		MailError   string `db:"mail_error"`
-		Restricted  bool   `db:"restricted"`
+		ID         string `db:"id"`
+		Email      string `db:"email"`
+		CreatedAt  int64  `db:"created_at"`
+		SignupSeal string `db:"signup_seal"`
+		MailStatus string `db:"mail_status"`
+		MailError  string `db:"mail_error"`
+		Restricted bool   `db:"restricted"`
 	}{}
 	// An owner sees each invitation's sign-up token to copy its link where
-	// the server sends no mail (signup_invitations.go).
+	// the server sends no mail (signup_invitations.go), opened from its seal
+	// (invitation_codes_at_rest.go).
 	if err := app.DB().NewQuery(`
 		SELECT [[invitation]].[[id]], [[invitation]].[[email]], [[invitation]].[[created_at]],
-			COALESCE([[signup]].[[token]], '') AS [[signup_token]],
+			COALESCE([[signup]].[[token_cipher]], '') AS [[signup_seal]],
 			[[invitation]].[[mail_status]], COALESCE([[invitation]].[[mail_error]], '') AS [[mail_error]],
 			[[invitation]].[[restricted]]
 		FROM {{leafen_workspace_invitations}} [[invitation]]
@@ -117,6 +118,10 @@ func loadWorkspaceMemberInvitations(app core.App, workspaceID string) ([]workspa
 	}
 	invitations := make([]workspaceMemberInvitation, 0, len(rows))
 	for _, row := range rows {
+		token, err := openInvitationCode(app, row.SignupSeal)
+		if err != nil {
+			return nil, err
+		}
 		// The mail's last try failed, or every try did, or the limits held
 		// it back: the owner is told, rather than left thinking it went
 		// (2026-11-06: a mail server that couldn't be reached showed only
@@ -124,7 +129,7 @@ func loadWorkspaceMemberInvitations(app core.App, workspaceID string) ([]workspa
 		failed := row.MailStatus == "failed" || (row.MailStatus == "pending" && row.MailError != "") ||
 			row.MailError == inviteEmailRateLimited
 		invitations = append(invitations, workspaceMemberInvitation{
-			ID: row.ID, WorkspaceID: workspaceID, Email: row.Email, CreatedAt: row.CreatedAt, SignupToken: row.SignupToken,
+			ID: row.ID, WorkspaceID: workspaceID, Email: row.Email, CreatedAt: row.CreatedAt, SignupToken: token,
 			MailFailed: failed, Restricted: row.Restricted,
 		})
 	}

@@ -31,7 +31,7 @@ import {
   workspaceImportStatuses,
   type WorkspaceImportJob,
 } from "../../workspaceImportWire.generated";
-import { LeafenArchiveNeedsEmptyCard } from "./LeafenArchiveNeedsEmptyCard";
+import { LeafenArchiveIntoWorkspaceCard } from "./LeafenArchiveIntoWorkspaceCard";
 import { UploadProgressBar } from "./UploadProgressBar";
 import { useProductPages } from "../product/productPagesContext";
 import archiveStyles from "./DirectLeafenArchiveImportPanel.module.css";
@@ -47,7 +47,7 @@ import {
 import styles from "./ImportDialog.module.css";
 import { useImportOperationGeneration } from "./useImportOperationGeneration";
 import { serverOrigin } from "@/lib/serverOrigin";
-import { typedLeafenOrigin } from "@/lib/typedServerAddress";
+import { typedLeafenOrigin, UNREADABLE_SERVER_ADDRESS, UnreadableServerAddress } from "@/lib/typedServerAddress";
 
 type DirectLeafenArchiveImportPanelProps = {
   createWorkspaceArchiveImport: typeof api.createWorkspaceArchiveImport;
@@ -57,7 +57,7 @@ type DirectLeafenArchiveImportPanelProps = {
   initialFile?: File | null;
   /** The workspace was made for that archive: it goes in as soon as it is read. */
   importAtOnce?: boolean;
-  /** Starts a workspace from a Leafen file, the one dropped if any: a bundle goes only into an empty workspace. */
+  /** Starts a workspace from a Leafen file, the one dropped if any: a bundle comes whole only into an empty workspace. */
   onNewWorkspace?: (file: File | null) => void;
 };
 
@@ -70,8 +70,8 @@ export function DirectLeafenArchiveImportPanel({
   onNewWorkspace,
 }: DirectLeafenArchiveImportPanelProps) {
   const { t } = useTranslation(["importDialog", "common"]);
-  // A bundle goes only into a workspace with no pages, which one that has
-  // pages says before anything is chosen (LeafenArchiveNeedsEmptyCard).
+  // A bundle comes whole only into a workspace with no pages; one with pages
+  // takes it as a move, said before anything is chosen (LeafenArchiveIntoWorkspaceCard).
   const productPages = useProductPages();
   const occupied = (productPages?.pages ?? []).some((page) => page.workspaceId === workspaceId);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -191,8 +191,8 @@ export function DirectLeafenArchiveImportPanel({
 
   // A bundle goes only into a workspace with no pages, and says so.
   function startFailureMessage(caught: unknown) {
-    return caught instanceof Error && "code" in caught && caught.code === workspaceImportErrorCodes.targetNotFresh
-      ? t("importDialog:archive.targetNotFresh") : productErrorMessage(caught, "workspaceImport.start");
+    return caught instanceof Error && "code" in caught && caught.code === workspaceImportErrorCodes.targetNotFresh ? t("importDialog:archive.targetNotFresh")
+      : caught instanceof UnreadableServerAddress ? t(UNREADABLE_SERVER_ADDRESS) : productErrorMessage(caught, "workspaceImport.start");
   }
 
   async function apply(chosen = file) {
@@ -338,7 +338,7 @@ export function DirectLeafenArchiveImportPanel({
       ].filter(Boolean).join(" · ")
     : "";
 
-  if (occupied && !job) return <LeafenArchiveNeedsEmptyCard file={initialFile === spentInitial ? null : initialFile} onNewWorkspace={onNewWorkspace} />;
+  if (occupied && !job) return <LeafenArchiveIntoWorkspaceCard file={initialFile === spentInitial ? null : initialFile} onNewWorkspace={onNewWorkspace} session={session} workspaceId={workspaceId} />;
 
   return (
     <section className={styles.panel}>

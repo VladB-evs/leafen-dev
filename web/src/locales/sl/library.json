@@ -112,6 +112,7 @@
   "noJoinedTeamspaces": "Ni pridruženih ekipnih prostorov",
   "noTeamspacesToJoin": "Ni ekipnih prostorov za pridružitev",
   "moreTeamspaceSettings": "Pridružitev, ogled članov ali podvajanje {{name}}",
+  "moreClosedTeamspaceSettings": "Zaprosi za pridružitev, prikaži člane ali podvoji {{name}}",
   "editView": "Uredi pogled",
   "hideSidebarSection": "Skrij razdelek v stranski vrstici",
   "showSidebarSection": "Prikaži razdelek v stranski vrstici",

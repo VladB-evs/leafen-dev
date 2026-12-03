@@ -29,14 +29,14 @@ import (
 // its sidebar draws changed (workspace_change_graphs.go), and the screen then
 // asks its short check as before, reads the layout again unless it has that
 // revision, reads its workspaces again, or reads those pages again. Like a
-// page's socket it carries
-// its token in the query, opens only from the app's own pages, and counts
-// toward the person's live sockets (collaborationSocketsPerPerson).
+// page's socket it carries its token in a subprotocol (socket_sign_in.go),
+// opens only from the app's own pages, and counts toward the person's live
+// sockets (collaborationSocketsPerPerson).
 
 const workspaceChangeSocketPath = "/workspaces/{workspaceId}/change-socket"
 
 // Its origin is checked before it opens, as a page socket's is.
-var workspaceChangeSocketUpgrader = websocket.Upgrader{CheckOrigin: func(*http.Request) bool { return true }}
+var workspaceChangeSocketUpgrader = websocket.Upgrader{CheckOrigin: func(*http.Request) bool { return true }, Subprotocols: socketSubprotocols}
 
 func registerWorkspaceChangeSocketRoute(event *core.ServeEvent) {
 	event.Router.GET(apiRoot+workspaceChangeSocketPath, serveWorkspaceChangeSocket)
@@ -44,17 +44,14 @@ func registerWorkspaceChangeSocketRoute(event *core.ServeEvent) {
 }
 
 func serveWorkspaceChangeSocket(event *core.RequestEvent) error {
-	if !socketOriginAllowed(event.Request, packagedClientOrigins) {
+	if !socketOriginAllowed(event.Request, socketOriginsOf(event.App)) {
 		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "This page can't open the workspace's changes.")
 	}
 	rooms, _ := event.App.Store().Get(ygoRoomAuthorizationStoreKey).(*ygoRoomAuthorization)
 	if rooms == nil {
 		return apiError(event, http.StatusInternalServerError, errorCodeWorkspaceChangeProbeFailed, "Couldn't follow the workspace's changes.")
 	}
-	token := bearerToken(event.Request)
-	if token == "" {
-		token = event.Request.URL.Query().Get("token")
-	}
+	token := socketToken(event.Request)
 	user, _, err := rooms.socketPerson(token)
 	if err != nil || user == nil || user.Collection().Name != "users" {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")

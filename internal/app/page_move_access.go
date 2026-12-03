@@ -30,6 +30,69 @@ func mayMoveFromPage(app core.App, actorID, pageID string) (bool, error) {
 	return true, nil
 }
 
+// A page leaves the page it is in — moved under another page or to another
+// place, or put in the trash — only for one who may edit that page too, as
+// Notion's does, a member's, an owner's and a guest's alike: a workspace
+// owner given full access to a page under another member's private page has
+// "옮기기" and "휴지통으로 이동" dimmed in its "⋯", the tip saying the page
+// above must be theirs to edit, while that member has both (seen 2026-12-03
+// in Chrome, two tabs at different times). So a page under someone's private
+// page can't be taken out of it by one it was shared with, and no one's page
+// goes from under them unseen. A database item's page is its database's to
+// keep, as before. A page at the top of its place has no page above: a
+// member's leaves it by the move's own asks, while a guest's tops what is
+// shared with them, under no page they edit, so it stays, as their trash of
+// it does (page_metadata_guest.go) and as Notion's sidebar dims a guest's
+// "옮기기" there (seen 2026-11-16, two tabs). Its menus read the same rule
+// (readPageActionAccess's aboveClosed); its order among the pages beside it
+// is an edit, as before.
+
+// pageAboveClosedTo reports whether the actor may not edit the page `page` is
+// in — or, a guest, has no page above it at all — so it can't leave it:
+// moved elsewhere or sent to the trash.
+func pageAboveClosedTo(app core.App, actorID string, page *core.Record) (bool, error) {
+	parentID := page.GetString("parent_id")
+	if page.GetString("data_source_id") != "" {
+		return false, nil
+	}
+	if parentID == "" {
+		return workspaceGuest(app, actorID, page.GetString("workspace"))
+	}
+	if _, err := authorizePageBody(app, actorID, parentID, permissionWorkspaceWrite); err != nil {
+		if isPermissionDenied(err) {
+			return true, nil
+		}
+		return false, err
+	}
+	return false, nil
+}
+
+// pageAboveClosedReason is why a page's move or trash was refused for want of
+// leave to edit the page it is in; pageTopClosedReason, a guest's move of a
+// page at the top of what is shared with them, said as their trash of it is.
+const (
+	pageAboveClosedReason = "moving a page elsewhere or to the trash takes leave to edit the page it is in"
+	pageTopClosedReason   = "a guest moves a page elsewhere only from under a page they may edit"
+)
+
+// pageLeavingAboveRefusal refuses a page change that takes the page out of
+// the page it is in (`leaving`) — to the trash, under another page or to
+// another place — to one who may not edit that page (pageAboveClosedTo); a
+// restore its trash puts at the top is no move.
+func pageLeavingAboveRefusal(app core.App, actorID string, page *core.Record, leaving bool) (*pageParentRefusal, error) {
+	if !leaving {
+		return nil, nil
+	}
+	closed, err := pageAboveClosedTo(app, actorID, page)
+	if err != nil || !closed {
+		return nil, err
+	}
+	if page.GetString("parent_id") == "" {
+		return refusedPlace(true, pageTopClosedReason, false, true), nil
+	}
+	return refusedPlace(true, pageAboveClosedReason, false, true), nil
+}
+
 // refuseBlocksToReadOnlyPage is errBlockMoveToReadOnlyPage for blocks moved
 // or copied to a page the person may read, or comment on, but not edit,
 // said as every way that sends something there says it

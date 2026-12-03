@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Dodaj {{pageTitle}} med priljubljene",
   "canComment": "Lahko komentira",
   "canEdit": "Lahko ureja",
   "canView": "Lahko si ogleda",
@@ -54,22 +53,14 @@
   "offlinePinRemoved": "Uporaba brez povezave je izklopljena.",
   "openSidebar": "Odpri stransko vrstico",
   "moreActions": "Več dejanj za {{pageTitle}}",
-  "openComments_one": "Odpri {{count}} komentar za {{pageTitle}}",
-  "openComments_two": "Odpri {{count}} komentarja za {{pageTitle}}",
-  "openComments_few": "Odpri {{count}} komentarje za {{pageTitle}}",
-  "openComments_other": "Odpri {{count}} komentarjev za {{pageTitle}}",
-  "organizationPeople": "Osebe v organizaciji",
   "publish": "Objavi",
-  "removeFavorite": "Odstrani {{pageTitle}} iz priljubljenih",
   "removeAccess": "Odstrani",
   "share": "Deli",
   "shareDialog": "Deli {{pageTitle}}",
-  "sharePage": "Deli {{pageTitle}}",
   "member": "Član",
   "toast": {
     "couldntCopyLink": "Povezave ni bilo mogoče kopirati",
     "couldntUpdateFavorites": "Priljubljenih ni bilo mogoče posodobiti",
-    "removedFromAccessList": "Odstranjeno s seznama dostopa",
     "sharedWith": "V skupni rabi z {{name}}",
     "inviteSentTo": "Povabilo poslano {{name}}",
     "sharedWithMore_one": "V skupni rabi z {{name}} in še {{count}} osebo",
@@ -127,6 +118,10 @@
     "view": "Ogled spletnega mesta",
     "settings": "Nastavitve spletnega mesta"
   },
+  "siteReach": {
+    "loopback": "Ta strežnik se odpre samo na računalniku, na katerem teče Leafen, zato ga drugi še ne morejo videti.",
+    "home": "Ta strežnik se odpre samo znotraj lastnega omrežja, zato ga nihče zunaj njega še ne more videti."
+  },
   "webLinkBanner": {
     "text": "V skupni rabi v spletu: kdor ima povezavo, lahko vidi to stran.",
     "editorsTip": "Imena urejevalcev se lahko prikažejo vsakomur, ki si lahko ogleda to stran."
@@ -155,6 +150,11 @@
   "ownersOfWorkspace": "Lastniki {{name}}",
   "anyoneOnWeb": "Vsi na spletu s povezavo",
   "generalAccessMenu": "Spremenite splošni dostop",
+  "generalOffTeamspace": "{{name}} je odprt ekipni prostor, zato vsi v delovnem prostoru odpirajo to stran. Njegove nastavitve lahko to spremenijo.",
+  "generalOffPeople": "Pravilo zbirke Ljudje dovoljuje branje vsem članom delovnega prostora. Tega tukaj ni mogoče izklopiti.",
+  "generalOffAbove": "Nadrejena stran je odprta za vse v delovnem prostoru, zato tega tukaj ni mogoče izklopiti.",
+  "generalOffWorkspace": "Gostje ne morejo deliti z vsemi v delovnem prostoru.",
+  "generalOffWeb": "Deljenje v spletu je izklopljeno v varnostnih nastavitvah.",
   "teamspaceMembers": "Člani {{name}}",
   "teamspacePeople_one": "Ekipni prostor · {{count}} oseba",
   "teamspacePeople_two": "Ekipni prostor · {{count}} osebi",
@@ -190,7 +190,16 @@
   "teamspaceSettingsAndMembers": "Nastavitve in člani ekipnega prostora…",
   "teamspaceJoin": "Pridruži se",
   "teamspaceRequest": "Zaprosi",
+  "teamspaceRequested": "Zaprošeno",
   "ownerAccessVia": "prek <b>lastnikov {{name}}</b>",
+  "ownerKeepsFullAccess": "Samo vi imate popoln dostop do te strani. Preden svojega znižate ali odstranite, dajte popoln dostop komu drugemu.",
+  "ownerKeepsFullAccessOk": "V redu",
+  "lowerOwnAccessTitle": "Znižati svoj dostop do te strani?",
+  "lowerOwnAccess": "Znižaj",
+  "removeOwnAccessTitle": "Odstraniti svoj dostop do te strani?",
+  "removeOwnAccess": "Odstrani",
+  "everyoneAccessVia": "prek <b>vseh v {{name}}</b>",
+  "teamspaceAccessVia": "prek <b>ekipnega prostora {{name}}</b>",
   "personAccess": "Uporabniški dostop",
   "unlinkConfirmTitle": "Spremeniti dostop in prenehati slediti skupni rabi nadrejene strani?",
   "unlinkConfirmDetail": "Ta stran preneha slediti nastavitvam skupne rabe nadrejene strani in obdrži svoje. Skrbnik lahko pozneje nastavitve nadrejene strani znova povrne.",
@@ -270,6 +279,7 @@
   "notSharedYet": "Ni deljeno z",
   "alreadyShared": "Že deljeno z",
   "inviteTypeEmail": "Za povabilo vnesite e-pošto",
+  "inviteNoAddress": "Oseba brez e-pošte",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "»{{name}}« ni veljaven e-poštni naslov",
   "inviteInvalidEmails_one": "Neveljavni e-poštni naslovi: »{{name}}« in {{count}} drug",
@@ -366,5 +376,17 @@
     "blockRefusedOk": "V redu"
   },
   "goBack": "Nazaj",
-  "goForward": "Naprej"
+  "goForward": "Naprej",
+  "linkedClosed": {
+    "title": "Nekatere povezane strani se ne bodo prikazale",
+    "body": "{{names}} ne morejo odpreti nekaterih strani ali zbirk podatkov, na katere se ta stran povezuje. Stran je že deljena. Če dovolite dostop, bodo vsi, ki ste jih pravkar povabili, lahko brali spodnje elemente.",
+    "listHead": "Bralni dostop lahko omogočite",
+    "allow": "Dovoli branje",
+    "ok": "V redu",
+    "refused": "Nekaterih elementov jim ni bilo mogoče odpreti."
+  },
+  "shareOffline": {
+    "title": "Ni povezave s strežnikom",
+    "body": "Deljenje in objavljanje bo mogoče spremeniti, ko boste znova povezani."
+  }
 }

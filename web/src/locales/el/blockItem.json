@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Σφάλμα {{status}})",
     "back": "Πίσω",
     "next": "Επόμενο",
+    "share": "Κοινή χρήση",
     "place_one": "{{position}} από {{count}}",
     "place_other": "{{position}} από {{count}}"
   },

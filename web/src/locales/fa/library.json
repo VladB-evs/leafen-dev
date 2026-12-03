@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "به هیچ فضای تیمی نپیوسته‌اید",
   "noTeamspacesToJoin": "هیچ فضای تیمی برای پیوستن وجود ندارد",
   "moreTeamspaceSettings": "پیوستن، مشاهده اعضا یا تکثیر {{name}}",
+  "moreClosedTeamspaceSettings": "درخواست عضویت، مشاهده اعضا یا تکثیر {{name}}",
   "editView": "ویرایش نما",
   "hideSidebarSection": "پنهان کردن بخش در نوار کناری",
   "showSidebarSection": "نمایش بخش در نوار کناری",

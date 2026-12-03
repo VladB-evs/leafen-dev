@@ -19,7 +19,8 @@ import (
 )
 
 // What Notion's API doesn't give a connection — each page's, row's and
-// template's full width, small text and font; each database's page layout
+// template's full width, small text and font; each picture's, video's and
+// PDF's size and alignment; each database's page layout
 // and the title its block keeps apart from its sources' names;
 // each view's groups as set by hand (their order, which are hidden, whether
 // empty ones hide, a board's column colors, their counts), its wrap, the order people put
@@ -62,7 +63,9 @@ type notionMigrationFormatsRead struct {
 	Pages     map[string][]any                         `json:"pages"`
 	Databases map[string]notionMigrationDatabaseFormat `json:"databases"`
 	Views     map[string]notionMigrationViewFormat     `json:"views"`
-	Unread    []notionMigrationFormatUnread            `json:"unread"`
+	// Each picture's, video's and PDF's size (notion_migration_formats_media.go).
+	Media  map[string]notionMigrationMediaFormat `json:"media"`
+	Unread []notionMigrationFormatUnread         `json:"unread"`
 	// The bodies read whole and their blocks with comments
 	// (notion_migration_comment_discussions.go).
 	Discussions *notionMigrationDiscussions `json:"discussions"`
@@ -177,7 +180,9 @@ type notionMigrationFormatsCounts struct {
 	Pages     int `json:"pages"`
 	Databases int `json:"databases"`
 	Views     int `json:"views"`
-	Unread    int `json:"unread"`
+	// The pictures, videos and PDFs whose size it kept.
+	Media  int `json:"media"`
+	Unread int `json:"unread"`
 }
 
 func loadNotionMigrationFormatsReader(app core.App, migrationID string) (notionMigrationFormatsReader, bool, error) {
@@ -372,12 +377,16 @@ func takeNotionMigrationFormats(
 				return err
 			}
 		}
+		media, err := keepNotionMigrationMediaFormats(txApp, migrationID, workspaceID, read.Media)
+		if err != nil {
+			return err
+		}
 		// Every item it couldn't read is kept and counted: a reading holds
 		// at most notionMigrationFormatsMostItems in all.
 		reader.ReadAt, reader.Unread, reader.Discussions = reader.UsedAt, read.Unread, notionMigrationDiscussionsKept(read.Discussions)
 		reader.Refused, reader.RefusedAt = "", 0
 		reader.Counts = notionMigrationFormatsCounts{
-			Pages: len(read.Pages), Databases: len(read.Databases), Views: len(read.Views), Unread: len(read.Unread),
+			Pages: len(read.Pages), Databases: len(read.Databases), Views: len(read.Views), Media: media, Unread: len(read.Unread),
 		}
 		return storeNotionMigrationFormat(txApp, migrationID, workspaceID, "reader", "", reader)
 	})
@@ -390,8 +399,8 @@ type leafenMCPNotionMigrationFormatsOutput struct {
 	// it from that tab's first address or from that page, when it is Leafen's
 	// by its hash (notion_migration_formats_reader_start.go).
 	ReaderStart string `json:"reader_start"`
-	// As the reading starts, its line for the person with the address of
-	// their live view (notion_migration_stage_lines.go).
+	// As the reading starts, its line with the address of the person's live
+	// view (notion_migration_stage_lines.go).
 	StageLine string `json:"stage_line,omitempty"`
 	// When Leafen first gave this reader: it gives the same one again until
 	// a reading comes in with it (notion_migration_formats_key.go).
@@ -411,13 +420,13 @@ func registerMCPNotionMigrationFormatsTool(server *mcp.Server, app core.App) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "leafen_notion_migration_formats", Title: "Read what Notion's API doesn't give",
 		Description: "Gives the reader that reads in the person's logged-in Notion what Notion's API doesn't give a connection — " +
-			"each page's, row's and template's full width, small text and font, each database's page layout, " +
-			"each view's groups as set by hand and their counts, its wrap, the order people put its rows in, its default template and its conditions on properties people deleted (Notion's API leaves those out of the view's filter), " +
-			"and each form's title, description, questions and who may answer — " +
+			"pages', rows' and templates' full width, small text and font, pictures', videos' and PDFs' sizes, databases' page layouts, " +
+			"views' hand-set groups and their counts, wrap, row order, default template and conditions on deleted properties, " +
+			"and forms' words and who may answer — " +
 			"and hands it straight to Leafen, which matches it in the migration's run (at once when the run is done already, writing its report again). " +
 			"`reader_page` is Leafen's page for it: opened in a tab of your own, its button opens Notion where the person is logged in, in a new tab, or in that same tab in a browser that opens none. In that Notion tab, `reader_start` — a line of a few hundred characters, to run with your browser tool's JavaScript — " +
 			"takes the reader Leafen's page handed the tab and runs it with its key, only when it is Leafen's own, answering once it has handed in (if it says there is no reader or not Leafen's, nothing ran: open the tab with the button again); `reader` is the same reader whole (about 27,000 characters, with its comments), for a person to read, or to run in a Notion tab opened otherwise. " +
-			"It tells Leafen how far it is as it reads; the tab goes to Leafen and back. It reads settings, and which blocks have comments (and how many of their discussions are resolved) so the run asks only those, never page text, and what it reads doesn't pass through you. " +
+			"It tells Leafen how far it is as it reads; the tab goes to Leafen and back. It reads settings and which blocks have comments, so the run asks only those — never page text — and what it reads doesn't pass through you. " +
 			"Then this tool's `read` says what Leafen got. Until a reading comes in, it gives the same `reader` and `reader_start` and doesn't stop the one reading.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input leafenMCPNotionMigrationScanInput) (*mcp.CallToolResult, leafenMCPNotionMigrationFormatsOutput, error) {
 		authority, workspace, err := mcpNotionMigrationAuthority(ctx, app, input.WorkspaceID, input.MigrationID)
@@ -442,11 +451,11 @@ func registerMCPNotionMigrationFormatsTool(server *mcp.Server, app core.App) {
 		output := notionMigrationFormatsToolOutput(script, given, reader, personLocation(app, authority.owner()))
 		output.ReaderStart = start
 		output.Link, output.ReaderPage = notionMigrationLiveLink(app, authority, workspace.WorkspaceID), endpoint+"/reading?h="+notionMigrationFormatsKeyHash(given.Key)
-		language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
+		language := personLanguageCode(app, authority.owner(), nil) // the person's, for the stage's line (notion_migration_person_lines.go)
 		if strings.Contains(output.Next, notionMigrationLiveWords) {
 			output.StageLine = notionMigrationStageLineOf(language, notionMigrationStageFormats, output.Link, 0)
 		}
-		output.Next = notionMigrationNamesLink(notionMigrationWithStageLine(output.Next, language, notionMigrationStageFormats), output.Link)
+		output.Next = notionMigrationNamesLink(output.Next, output.Link)
 		return nil, output, nil
 	})
 }
@@ -465,7 +474,7 @@ func notionMigrationFormatsScanNext(source string) string {
 
 // notionMigrationReadingAsk is what the one question says of the settings
 // reading, in plain words, before the agent opens Notion for it.
-const notionMigrationReadingAsk = "that you'll open Notion in your browser to read how their pages and databases look (full width, font, page layouts, " +
+const notionMigrationReadingAsk = "that you'll open Notion in your browser to read how their pages and databases look (full width, font, picture sizes, page layouts, " +
 	"board groups, rows put in order by hand, forms) and which blocks have comments, so Leafen sets them as in Notion; that it reads no page text; " +
 	"that without it they come in as Leafen's defaults, listed in the report, and the comments take far longer, since Notion gives comments block " +
 	"by block and Leafen then asks about every block (about three hours more for 30,000 blocks) instead of only those with open comments; " +

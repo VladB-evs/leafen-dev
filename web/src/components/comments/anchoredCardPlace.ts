@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
 import { shownBlockElement } from "@/lib/shownBlockCopy";
-import { commentBlockElement, commentWordsHolder, inCommentWordsHolder } from "./commentBlockElement";
+import { commentBlockElement, commentDrawnBox, commentWordsHolder, inCommentWordsHolder } from "./commentBlockElement";
 import type { CommentTextPlace } from "./commentQuotePlaces";
 import { pendingCommentBox } from "./pendingCommentMark";
 
@@ -19,6 +19,8 @@ const END_EDGE = 8;
 // words (seen 2026-11-09); Leafen draws the same words 20px high, 1px lower.
 const UNDER_WORDS = 3;
 const UNDER_ACROSS = 6;
+// How far a card under or over a block drawing a box keeps off the box (commentDrawnBox).
+const BOX_GAP = 4;
 // Where the comment count Notion puts by a block's first line ends, past the
 // block's right edge (seen 2026-11-09: "💬 1" to 977 by a block to 943).
 const COUNT_MARK_END = 34;
@@ -41,6 +43,35 @@ function pressedWordsBox(blockId: string, threadIds: readonly string[]): DOMRect
     }
   }
   return right >= left ? new DOMRect(left, top, right - left, bottom - top) : null;
+}
+
+/** A block's row, which a card under the block follows. */
+function anchoredRow(blockId: string) {
+  const block = shownBlockElement(blockId);
+  return (block?.firstElementChild as HTMLElement | null) ?? block ?? commentBlockElement(blockId);
+}
+
+// Where a discussion's words stood, centred on them, 4px off their underline
+// (`under`) or over them (`over`), with the top of their block's row then:
+// a card for them stands there once the words are all taken out
+// (noteDiscussionWordsPlace).
+type WordsPlace = { centre: number; under: number; over: number; rowTop: number };
+const wordsPlaces = new Map<string, WordsPlace>();
+const wordsPlace = (words: DOMRect, rowTop: number): WordsPlace =>
+  ({ centre: words.left + words.width / 2, under: words.bottom + 4, over: words.top - 4, rowTop });
+
+/**
+ * Notes where a discussion's words in its block stand now: a card under them
+ * that stays once they are all taken out stays there — the same place across
+ * the window, following the block up and down — as Notion's card, open when
+ * its words were deleted, stays where they stood (seen 2026-12-02 in Chrome at 1440 in
+ * two tabs at different times: centred on the words as the card opened, 4px
+ * under them, though the text moved back to the page's middle as the margin
+ * emptied).
+ */
+export function noteDiscussionWordsPlace(threadId: string, blockId: string) {
+  const words = pressedWordsBox(blockId, [threadId]), row = anchoredRow(blockId);
+  if (words && row) wordsPlaces.set(threadId, wordsPlace(words, row.getBoundingClientRect().top));
 }
 
 /**
@@ -79,8 +110,9 @@ function newCommentPlace(places: readonly CommentTextPlace[]): { centre: number;
  * under it, else above while it fits there, else — a picture taller than
  * the window — over the block, 8px off the window's bottom (Notion's at
  * 560–707 over a 608px picture). It follows the words or the block
- * wherever they move; a row's card follows the row or card it was opened
- * from.
+ * wherever they move — once the words it was opened from are all taken
+ * out, where they stood as it opened (noteDiscussionWordsPlace); a row's
+ * card follows the row or card it was opened from.
  */
 export function useAnchoredPlace(blockId: string | null | undefined, quoting: boolean, element: HTMLElement | null | undefined,
   quote: readonly CommentTextPlace[] | null, pressed: readonly string[] | undefined,
@@ -89,11 +121,7 @@ export function useAnchoredPlace(blockId: string | null | undefined, quoting: bo
   const pressedKey = blockId && !element && pressed?.length ? pressed.join(" ") : "";
   useLayoutEffect(() => {
     if (!blockId && !element) return;
-    const row = () => {
-      if (element) return element.isConnected ? element : null;
-      const block = shownBlockElement(blockId!);
-      return (block?.firstElementChild as HTMLElement | null) ?? block ?? commentBlockElement(blockId!);
-    };
+    const row = () => element ? (element.isConnected ? element : null) : anchoredRow(blockId!);
     const threadIds = pressedKey ? pressedKey.split(" ") : [];
     // The selected text, as it was when the card opened.
     let quoted: { x: number; y: number } | null = null;
@@ -107,8 +135,10 @@ export function useAnchoredPlace(blockId: string | null | undefined, quoting: bo
     // text above it growing — so the card follows it frame by frame while open.
     let frame = 0;
     let last = "";
-    // A block's card overlaps the block 2px, as Notion's: 3px off its line,
-    // which lies 5px inside it; a row's keeps 2px off the row.
+    let noted = false;
+    // A block's card overlaps a line of words 2px, as Notion's: 3px off the
+    // line, which lies 5px inside its block; a row's keeps 2px off the row.
+    // One by a block drawing a box keeps 4px off the box (commentDrawnBox).
     const lineGap = element ? 2 : 3;
     function measure() {
       frame = window.requestAnimationFrame(measure);
@@ -116,10 +146,17 @@ export function useAnchoredPlace(blockId: string | null | undefined, quoting: bo
       if (!line) return;
       const rect = line.getBoundingClientRect();
       const words = threadIds.length ? pressedWordsBox(blockId!, threadIds) : null;
+      // Pressed words all taken out: where they stood as the card opened (noteDiscussionWordsPlace).
+      const stood = !words && threadIds.length === 1 ? wordsPlaces.get(threadIds[0]) : undefined;
+      if (words && threadIds.length === 1 && !noted) {
+        noted = true;
+        wordsPlaces.set(threadIds[0], wordsPlace(words, rect.top));
+      }
+      const drawn = !element && !words && !stood && !quoted && blockId ? commentDrawnBox(shownBlockElement(blockId)) : null;
       // The card's whole height, however much of it the window lets show.
       const height = card.current?.scrollHeight ?? 0;
       const key = [rect.left, rect.top, rect.width, rect.height, words?.left, words?.top, words?.right, words?.bottom,
-        height, window.innerWidth, window.innerHeight].join();
+        stood?.centre, stood?.under, drawn?.top, drawn?.bottom, height, window.innerWidth, window.innerHeight].join();
       if (key === last) return;
       last = key;
       // Kept off a panel docked at the page's right.
@@ -128,7 +165,9 @@ export function useAnchoredPlace(blockId: string | null | undefined, quoting: bo
       const end = Math.min(window.innerWidth, area?.right ?? window.innerWidth) - SIDE_EDGE;
       const width = Math.min(cardWidth, Math.max(240, end - start));
       const anchor = words ? { centre: words.left + words.width / 2, under: words.bottom + 4, over: words.top - 4 }
+        : stood ? { centre: stood.centre, under: stood.under + rect.top - stood.rowTop, over: stood.over + rect.top - stood.rowTop }
         : quoted ? { centre: rect.left + quoted.x, under: rect.top + quoted.y, over: rect.top - 2 }
+        : drawn ? { centre: drawn.left + drawn.width / 2, under: drawn.bottom + BOX_GAP, over: drawn.top - BOX_GAP }
         : { centre: rect.left + rect.width / 2, under: rect.bottom + lineGap, over: rect.top - lineGap };
       const left = Math.max(start, Math.min(anchor.centre - width / 2, end - width));
       const below = window.innerHeight - END_EDGE - anchor.under;

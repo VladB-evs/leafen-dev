@@ -9,6 +9,7 @@ import { writeRowTitle } from "@/lib/rowTitleSave";
 import { type TitleValue } from "@/lib/titleMerge";
 import { sendTitleOverBase } from "@/lib/typedTitleSend";
 import { sendKeepingList } from "@/lib/workspaceListToken";
+import { leaveWiki, wikiPageLeaving } from "@/lib/wikiPageLeave";
 import type { Page, Session } from "@/types";
 import { errorField } from "@/lib/errorField";
 
@@ -193,7 +194,8 @@ async function keptBaseline(session: Session, input: KeptPageMetadata, signal?: 
  * and built again here on the page that send made, is answered as taken
  * (keptChangeTaken.ts), not refused (2026-11-22: a new page's title saved
  * as the tab went to another page was then said to be deleted). A wiki's
- * page's goes by the wiki's page route (keptAsWikiPage).
+ * page's goes by the wiki's page route (keptAsWikiPage), or, put outside its
+ * wiki, by its database page's move and then as the page it is (wikiPageLeave.ts).
  */
 export async function sendKeptPageMetadata(
   session: Session,
@@ -201,9 +203,18 @@ export async function sendKeptPageMetadata(
   signal?: AbortSignal,
 ) {
   let baseline = await keptBaseline(session, input, signal);
-  const change = input.change;
+  let change = input.change;
   let mutationId = input.mutationId;
-  if (isWikiDatabasePage(baseline)) {
+  // Put outside its wiki (a drop in the sidebar), it leaves the wiki as its database page leaves (wikiPageLeave.ts).
+  const leaving = isWikiDatabasePage(baseline) ? await wikiPageLeaving(session, input.pageId, baseline, change, signal) : null;
+  if (leaving) {
+    change = await leaveWiki(session, input.pageId, leaving, change, mutationId, signal);
+    const now = await api.readPage(session, input.pageId, signal);
+    announcePageMetadata(input.pageId);
+    if (!Object.keys(change).length) return { page: now, receipt: { mutationId, cursor: now.cursor, duplicate: false } };
+    baseline = pageMetadataBaseline(now);
+    mutationId = newId();
+  } else if (isWikiDatabasePage(baseline)) {
     const sent = await keptAsWikiPage(session, input.pageId, baseline, change, mutationId, signal);
     if ("receipt" in sent) return sent;
     // Out of its wiki meanwhile, it goes as the page it now is.

@@ -122,7 +122,14 @@ func (p *nativeDatabaseAutomationDeliveryProvider) deliverEmail(
 		}
 	}
 	providerID, err := p.email.Send(ctx, payload, request.ID)
-	if err != nil {
+	// A server whose mail isn't set up, or a send the mail server may have
+	// taken, isn't tried again (database_automation_email.go).
+	switch {
+	case errors.Is(err, errDatabaseAutomationEmailOff):
+		return databaseAutomationDeliveryProviderResult{State: databaseAutomationDeliveryResultFailed, ErrorCode: databaseAutomationPausedReasonEmailOff}
+	case errors.Is(err, errDatabaseAutomationEmailUncertain):
+		return databaseAutomationDeliveryProviderResult{State: databaseAutomationDeliveryResultFailed, ErrorCode: "email_uncertain"}
+	case err != nil:
 		return databaseAutomationDeliveryProviderResult{
 			State: databaseAutomationDeliveryResultRetryable, ErrorCode: "email_provider_retryable",
 		}

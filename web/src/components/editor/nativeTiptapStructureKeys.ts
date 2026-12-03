@@ -5,6 +5,7 @@ import { blockSpec, isBlockType, TAB_INTO_BLOCK_TYPES } from "@/lib/blockSemanti
 import { projectedBlocks, type NativeProjectedBlock } from "./nativeTiptapBinding";
 import { BACKSPACE_KEYS } from "./nativeTiptapMergeKeys";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
+import { keepsItsBlocks } from "./outdentBoundary";
 
 const positionOf = (block: NativeProjectedBlock) => block.contentFrom - 2;
 function childrenOf(block: NativeProjectedBlock) {
@@ -44,6 +45,12 @@ function preserveSelection(tr: Transaction, state: EditorState, block: NativePro
   return tr.scrollIntoView();
 }
 
+/** Whether a block keeps its blocks in when one is taken a level out (keepsItsBlocks). */
+function keepsLines(blocks: readonly NativeProjectedBlock[], block: NativeProjectedBlock) {
+  return keepsItsBlocks(String(block.container.attrs.kind),
+    blocks.find(candidate => candidate.id === block.projectionParentId)?.container.attrs.kind as string | undefined);
+}
+
 /** Keeps native IDs and selection when changing one block's nesting. */
 export function nativeTiptapNestingTransaction(state: EditorState, blocks: readonly NativeProjectedBlock[], block: NativeProjectedBlock, lift: boolean) {
   const siblings = blocks.filter(candidate => candidate.projectionParentId === block.projectionParentId);
@@ -51,7 +58,7 @@ export function nativeTiptapNestingTransaction(state: EditorState, blocks: reado
   const tr = state.tr;
   if (lift) {
     const parent = blocks.find(candidate => candidate.id === block.projectionParentId);
-    if (!parent || !isBlockType(parent.container.attrs.kind) || blockSpec(parent.container.attrs.kind).structural) return null;
+    if (!parent || keepsLines(blocks, parent)) return null;
     // The one line a callout holds stays in it, as Notion's (seen 2026-11-05).
     if (parent.container.attrs.kind === "callout" && parent.node.type.name === "nativeWidget" && siblings.length === 1) return null;
     const group = childrenOf(parent)!;
@@ -128,7 +135,8 @@ export const NativeTiptapStructureKeys = Extension.create({
       // A callout's lines join what comes before them, as Notion's (seen
       // 2026-11-05), and so do a synced block's, its first the line before it,
       // the block kept, empty if that was all (seen 2026-11-15).
-      if (parent && isBlockType(parent.container.attrs.kind) && !blockSpec(parent.container.attrs.kind).structural
+      // A tab's own lines start as a page's do (keepsItsBlocks).
+      if (parent && !keepsLines(blocks, parent)
         && parent.container.attrs.kind !== "callout" && parent.container.attrs.kind !== "synced_block") return nest(true);
       // A heading joins the text before it at once, as a paragraph does; the
       // others turn to text first (Notion's, seen 2026-11-04).

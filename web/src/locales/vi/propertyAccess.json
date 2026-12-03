@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Mọi người có quyền truy cập đầy đủ",
   "fullAccess": "Truy cập đầy đủ",
   "fullAccessTip": "Thuộc tính này tuân theo cơ sở dữ liệu: toàn quyền truy cập ở đó cũng là toàn quyền truy cập ở đây.",
+  "fullAccessStays": "Quyền truy cập đầy đủ vào cơ sở dữ liệu giữ cho thuộc tính này luôn hiển thị và có thể chỉnh sửa đối với {{who}}. Để ẩn thuộc tính này khỏi họ, hãy giảm quyền truy cập đó trong phần chia sẻ của cơ sở dữ liệu.",
   "holderWorkspace": "Tất cả thành viên không gian làm việc",
   "holderTeamspaceMembers": "Thành viên không gian nhóm",
   "holderTeamspaceOwners": "Chủ sở hữu không gian nhóm",

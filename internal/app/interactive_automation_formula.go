@@ -163,7 +163,8 @@ func (formulas *interactiveAutomationFormulas) evaluateValue(
 	}
 	environment := &databaseFormulaEnvironment{
 		now: formulas.now, location: formulas.clock(), property: func(string) (any, error) { return "", nil },
-		related: formulas.buttonPageField,
+		related:  formulas.buttonPageField,
+		workdays: newWorkspaceWorkdays(formulas.app, formulas.authorization.Workspace.WorkspaceID),
 	}
 	if formulas.resolver != nil {
 		environment = formulas.resolver.formulaEnvironment(

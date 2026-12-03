@@ -6,6 +6,7 @@ import styles from "@/components/page/PageView.module.css";
 import { resetDocumentChrome } from "@/lib/documentChrome";
 import { pushRoute } from "@/lib/router";
 import type { Session } from "@/types";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 type Step = { kind: "loading" } | { kind: "turnOn" } | { kind: "confirm" } | { kind: "others"; count: number } | { kind: "retry" };
 
@@ -22,7 +23,7 @@ export function GuestMFARequired({ session }: { session: Session }) {
   const [step, setStep] = useState<Step>({ kind: "loading" });
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   useEffect(() => { resetDocumentChrome(); }, []);
   useEffect(() => {
     const controller = new AbortController();
@@ -39,8 +40,10 @@ export function GuestMFARequired({ session }: { session: Session }) {
   }, [session]);
   const back = `${window.location.pathname}${window.location.search}`;
   async function run(action: () => Promise<void>) {
-    setBusy(true); setFailed(false);
-    try { await action(); window.location.reload(); } catch { setFailed(true); } finally { setBusy(false); }
+    setBusy(true); setFailed("");
+    try { await action(); window.location.reload(); } catch (error) {
+      setFailed(heldRefusalReason(error) || t(step.kind === "confirm" ? "guestMFAConfirmFailed" : "guestMFASignOutFailed"));
+    } finally { setBusy(false); }
   }
   return (
     <>
@@ -69,7 +72,7 @@ export function GuestMFARequired({ session }: { session: Session }) {
             )}
           </div>
         )}
-        {failed ? <p role="alert">{t(step.kind === "confirm" ? "guestMFAConfirmFailed" : "guestMFASignOutFailed")}</p> : null}
+        {failed ? <p role="alert">{failed}</p> : null}
       </div>
     </>
   );

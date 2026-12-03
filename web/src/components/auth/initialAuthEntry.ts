@@ -1,12 +1,17 @@
 import { consumeAuthCallbackCredential } from "@/lib/authCallbackCredential";
 import { dropSignupInvitationFromAddress, isJoinPath, readSignupInvitation } from "@/lib/signupInvitation";
+import { isSignupAddress } from "./signupAddress";
 
 // The link the address carries as the page loads — a sign-in's return, a
 // link from mail, a setup or device code — taken from the address at once
 // and held for the sign-in screen (AuthGate.tsx), or for the signed-in app
 // to say what became of it.
 
-export type InitialAuthEntry = { pathname: string; credential: string; organization: string; failure?: { code: string; reference: string } };
+export type InitialAuthEntry = {
+  pathname: string; credential: string; organization: string; failure?: { code: string; reference: string };
+  /** A device code's link that carries a sign-in on from another address of this server, naming the page to go on at. */
+  carried?: boolean;
+};
 
 /** A code in the address as it was typed, or none where its escapes don't read. */
 function typedPathCode(segment: string): string {
@@ -90,10 +95,13 @@ function consumeInitialAuthEntry(): InitialAuthEntry {
   const device = /^\/device\/([^/]{8,160})\/?$/u.exec(pathname);
   if (device) {
     // A sign-in carried from another address of this server lands on the
-    // page it was on (ProperAddressOffer.tsx); only a path here.
+    // page it was on (ProperAddressOffer.tsx); only a path here. What came
+    // after "#" — the device values it brought (browserStorage.ts) — stays
+    // for what reads it.
     const next = new URLSearchParams(window.location.search).get("next") ?? "";
-    window.history.replaceState(window.history.state, "", /^\/(?![/\\])/u.test(next) ? next : "/");
-    return { pathname: "/device", credential: typedPathCode(device[1] ?? ""), organization: "" };
+    const carried = /^\/(?![/\\])/u.test(next);
+    window.history.replaceState(window.history.state, "", `${carried ? next : "/"}${window.location.hash}`);
+    return { pathname: "/device", credential: typedPathCode(device[1] ?? ""), organization: "", carried };
   }
   return { pathname, credential: "", organization: "" };
 }
@@ -151,9 +159,9 @@ export function authAddressSpent(pathname: string): boolean {
   return !/[?#&](?:token|code|samlCompletion|organization)=/u.test(`${window.location.search}${window.location.hash}`);
 }
 
-/** What a signed-in app does on an auth address it reaches. */
+/** What a signed-in app does on an auth address it reaches: a setup's, a device code's or sign-up's goes home. */
 export function signedInAuthAddress(pathname: string): "home" | "gate" | null {
-  if (pathname === "/setup" || pathname === "/setup/" || /^\/device(?:\/|$)/u.test(pathname)) return "home";
+  if (pathname === "/setup" || pathname === "/setup/" || /^\/device(?:\/|$)/u.test(pathname) || isSignupAddress(pathname)) return "home";
   return SIGNED_IN_GATE_LINKS.has(pathname) ? "gate" : null;
 }
 
@@ -174,7 +182,7 @@ if (typeof window !== "undefined") {
 // /join, which a signed-in person answers) as the page loads.
 const initialInvitation = typeof window === "undefined" || isJoinPath(window.location.pathname) ? "" : readSignupInvitation();
 
-export type LinkLeftWhileSignedIn = { kind: "invitation"; token: string } | { kind: "device"; code: string };
+export type LinkLeftWhileSignedIn = { kind: "invitation"; token: string } | { kind: "device"; code: string; carried: boolean };
 
 // A link left while signed in, read but not yet said, goes with this tab
 // through a reload that comes first — the one that brings the account's
@@ -188,10 +196,10 @@ let unsaidLink: LinkLeftWhileSignedIn | null = null;
 
 function takeKeptLeftLink(): LinkLeftWhileSignedIn | null {
   try {
-    const kept = JSON.parse(window.sessionStorage.getItem(LEFT_LINK_KEY) ?? "null") as Partial<{ kind: string; token: string; code: string }> | null;
+    const kept = JSON.parse(window.sessionStorage.getItem(LEFT_LINK_KEY) ?? "null") as Partial<{ kind: string; token: string; code: string; carried: boolean }> | null;
     window.sessionStorage.removeItem(LEFT_LINK_KEY);
     if (kept?.kind === "invitation" && typeof kept.token === "string" && kept.token) return { kind: "invitation", token: kept.token };
-    if (kept?.kind === "device" && typeof kept.code === "string" && kept.code) return { kind: "device", code: kept.code };
+    if (kept?.kind === "device" && typeof kept.code === "string" && kept.code) return { kind: "device", code: kept.code, carried: kept.carried === true };
   } catch {
     // Nothing kept where nothing can be.
   }
@@ -215,11 +223,15 @@ if (typeof window !== "undefined") {
  * An invitation's or a device's link opened in a browser already signed in:
  * it would make or sign in another account, which this browser, holding one
  * account a server, doesn't do there. The app says so rather than drop it
- * (2026-10-26: both went without a word).
+ * (2026-10-26: both went without a word) — but for a sign-in of the
+ * signed-in person's own carried here from another address, which has no one
+ * to sign in and ends with nothing said (ownDeviceLink.ts).
  */
 export function linkLeftWhileSignedIn(): LinkLeftWhileSignedIn | null {
   if (initialAuthEntryTaken) return null;
-  if (initialAuthEntry.pathname === "/device" && initialAuthEntry.credential) unsaidLink = { kind: "device", code: initialAuthEntry.credential };
+  if (initialAuthEntry.pathname === "/device" && initialAuthEntry.credential) {
+    unsaidLink = { kind: "device", code: initialAuthEntry.credential, carried: initialAuthEntry.carried === true };
+  }
   else unsaidLink = initialInvitation ? { kind: "invitation", token: initialInvitation } : keptLeftLink;
   return unsaidLink;
 }

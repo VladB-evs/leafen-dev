@@ -53,7 +53,11 @@ func configuredPasskeyRP() (*webauthn.WebAuthn, passkeyCapability, error) {
 	}
 	if raw == "" {
 		capability.Reason = passkeyReasonNoAddress
-		if chosen != nil && chosen.Mode == serverTunnelQuick {
+		// Only while a quick tunnel has its address is that the reason: one
+		// chosen that never opened leaves the server with no address
+		// (2026-12-02: a server at 127.0.0.1 whose quick tunnel couldn't
+		// start said its address changed at each restart).
+		if chosen != nil && chosen.Mode == serverTunnelQuick && runningTunnelOrigin() != "" {
 			capability.Reason = passkeyReasonTemporaryAddress
 		}
 		return nil, capability, errPasskeyUnavailable

@@ -21,8 +21,15 @@ export type OpenCommentsDetail = {
   tableRowIds?: readonly string[];
   /** The discussion a comment's address (a notice, a link) opened: a wide page opens its margin card alone. */
   linkedThreadId?: string;
+  /**
+   * Opened at a copied link, or at the address the page was loaded with: its
+   * block is chosen and its card gives no field the caret (commentLinks.ts).
+   */
+  chosen?: boolean;
   /** Words of a database value pressed (`threadIds`): their margin card is marked, not opened (Notion's, seen 2026-11-12). */
   pressedOnly?: boolean;
+  /** The discussion's words all went while its margin card was open: it stays open in a card under where they stood (wordsGoneCard.ts). */
+  wordsGone?: boolean;
   initialQuote?: string;
   initialQuoteEnd?: number;
   initialQuoteStart?: number;
@@ -31,10 +38,45 @@ export type OpenCommentsDetail = {
   pageId: string;
 };
 
-export function openComments(detail: OpenCommentsDetail) {
+// The asks a wide page's margin took, its card opening beside the block (useMarginCompose).
+const takenBeside = new WeakSet<OpenCommentsDetail>();
+// Whether the last opening at each comment's address chose its block (`chosen`), for the card under the block.
+const addressChosen = new Map<string, boolean>();
+
+/** Opens what `detail` asks; whether a wide page's margin took it, its card beside the block. */
+export function openComments(detail: OpenCommentsDetail): boolean {
   // A new comment's box: what is typed from now until it has the caret waits for it (openedFieldCaret).
   if (detail.compose) askCaretForNewComment();
+  if (detail.quiet && detail.activeCommentId) addressChosen.set(detail.activeCommentId, detail.chosen === true);
   window.dispatchEvent(new CustomEvent<OpenCommentsDetail>(OPEN_COMMENTS_EVENT, { detail }));
+  return takenBeside.has(detail);
+}
+
+/**
+ * What an opening asks of the discussion panel, the same wherever a page or
+ * a database page draws it: the block, the threads on the words pressed and
+ * a simple table's rows, a new comment and the words it quotes, and the
+ * comment it opens at — `quiet` when its address opened it, its thread then
+ * without a ring and, with `chosen`, its block chosen and no field given the
+ * caret (commentLinks.ts).
+ */
+export function commentsPanelAsks(detail: OpenCommentsDetail) {
+  return {
+    blockId: detail.blockId, all: detail.all, compose: detail.compose, unmarked: detail.unmarked,
+    activeCommentId: detail.activeCommentId, activeQuiet: detail.quiet, threadIds: detail.threadIds, tableRowIds: detail.tableRowIds,
+    initialQuote: detail.initialQuote, initialQuoteStart: detail.initialQuoteStart, initialQuoteEnd: detail.initialQuoteEnd,
+    initialQuotePlaces: detail.initialQuotePlaces,
+  };
+}
+
+/** The panel is drawn anew for an opening that asks another thing of it. */
+export function commentsPanelKey(detail: OpenCommentsDetail) {
+  return `${detail.pageId}:${detail.all ? "all" : detail.blockId ?? "page"}:${detail.activeCommentId ?? ""}:${detail.threadIds?.join(",") ?? ""}:${detail.compose ? "new" : ""}`;
+}
+
+/** Whether the comment's discussion was last opened at its address with its block chosen (`chosen`). */
+export function addressOpenChose(commentId: string | undefined) {
+  return Boolean(commentId && addressChosen.get(commentId));
 }
 
 // The kinds whose block "댓글" marks none of their words (openBlockComment).
@@ -94,6 +136,28 @@ let marginThreads: ReadonlySet<string> = new Set();
 export function setMarginThreads(ids: readonly string[]) { marginThreads = new Set(ids); }
 export function marginShowsThread(id: string) { return marginThreads.has(id); }
 
+// A database page's property comment being written, or kept with words in
+// it, has its page make room beside its text for it as a block's new comment
+// does, by its row (MarginDiscussions), though its card opens under the value
+// (Notion's, seen 2026-12-03 in Chrome at 1440 in two tabs).
+const propertyDrafts = new Map<string, number>();
+const propertyDraftListeners = new Set<() => void>();
+export function holdPropertyDraftRoom(rowId: string) {
+  propertyDrafts.set(rowId, (propertyDrafts.get(rowId) ?? 0) + 1);
+  propertyDraftListeners.forEach((listener) => listener());
+  return () => {
+    const left = (propertyDrafts.get(rowId) ?? 1) - 1;
+    if (left > 0) propertyDrafts.set(rowId, left); else propertyDrafts.delete(rowId);
+    propertyDraftListeners.forEach((listener) => listener());
+  };
+}
+export function usePropertyDraftRoom(rowId: string | undefined) {
+  return useSyncExternalStore((listener) => {
+    propertyDraftListeners.add(listener);
+    return () => propertyDraftListeners.delete(listener);
+  }, () => Boolean(rowId && propertyDrafts.has(rowId)), () => false);
+}
+
 /**
  * A wide page's new comments, written beside their block where the card will
  * stand: `room` is whether the page's margin has room, and the page sends a new
@@ -111,8 +175,9 @@ export function useMarginCompose() {
    * it again (Notion's, seen 2026-11-11).
    */
   const take = useCallback((detail: OpenCommentsDetail, allowed: boolean) => {
-    const taken = room.current && Boolean(detail.blockId || detail.pressedOnly) && (Boolean(detail.linkedThreadId)
+    const taken = room.current && !detail.wordsGone && Boolean(detail.blockId || detail.pressedOnly) && (Boolean(detail.linkedThreadId)
       || (allowed && (detail.compose === true || Boolean(detail.threadIds?.length))));
+    if (taken) takenBeside.add(detail);
     setCompose(taken ? detail : null);
     return taken;
   }, []);

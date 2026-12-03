@@ -6,6 +6,8 @@
   "addPageCover": "Мұқаба қосу",
   "addPageComment": "Пікір қосу",
   "addVerification": "Растау қосу",
+  "changeCover": "Мұқабаны өзгерту",
+  "showPath": "Жолды көрсету",
   "changeIcon": "Бет белгішесін өзгерту",
   "openAll": "Барлығын ашу",
   "pageOptions": "Бет параметрлері",
@@ -16,6 +18,7 @@
   "untitled": "Жаңа бет",
   "verify": {
     "title": "Бетті растау",
+    "again": "Қайта растау",
     "indefinitely": "Мерзімсіз",
     "forDays_one": "{{count}} күнге",
     "forDays_other": "{{count}} күнге",

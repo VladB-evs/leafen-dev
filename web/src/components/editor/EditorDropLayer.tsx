@@ -30,17 +30,18 @@ import { pageFirstLine } from "./pageFirstLine";
 import { pageEndLine } from "./pageEndLine";
 import { OWN_PRESS } from "./nativeTiptapNodeViews";
 import styles from "./editorStyles.generated.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 type Point = { x: number; y: number };
 // How far a point is beside a line, and above or below it.
 const across = (rect: DOMRect, point: Point) => point.x < rect.left ? rect.left - point.x : point.x > rect.right ? point.x - rect.right : 0;
 const up = (rect: DOMRect, point: Point) => point.y < rect.top ? rect.top - point.y : point.y > rect.bottom ? point.y - rect.bottom : 0;
-// Text and controls keep their own pointer behaviour; a drag elsewhere selects blocks.
+// Text — a simple table cell's room past its text too — and controls keep their own pointer behaviour; a drag elsewhere selects blocks.
 // A handle dragged to resize or move an edge — a table column's, its freeze
 // line's, a dashboard widget's — is a control too: a table's chosen cell stays
 // chosen through a column's resize, as Notion's (seen 2026-11-08), not left
 // for the database block the drag would otherwise select.
-const OWN_POINTER = '[data-rt-editable], [data-native-atom], [contenteditable="true"]:not([data-native-editor-content]), input, textarea, select, button, a, [role="textbox"]:not([data-native-editor-content]), [role="dialog"], [role="menu"], [role="separator"]';
+const OWN_POINTER = '[data-rt-editable], [data-native-table-cell], [data-native-atom], [contenteditable="true"]:not([data-native-editor-content]), input, textarea, select, button, a, [role="textbox"]:not([data-native-editor-content]), [role="dialog"], [role="menu"], [role="separator"]';
 
 // The element that scrolls the editor while files are dragged to its edge.
 function scrollerOf(element: HTMLElement): HTMLElement | null {
@@ -127,7 +128,7 @@ export function EditorDropLayer({
         if (copyIds.length > 0) setPlacing({ originals: [...blockIds], copyIds, drop });
         else notify(labels.cantCopyBlockHere);
       }).catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) notify(blockItemText("database.duplicateFailed"), "error");
+        if (!(error instanceof DOMException && error.name === "AbortError")) notify(heldRefusalReason(error) || blockItemText("database.duplicateFailed"), "error");
       });
       return;
     }

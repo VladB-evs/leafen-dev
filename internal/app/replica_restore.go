@@ -147,8 +147,8 @@ func (source *replicaSource) takeOver(dataDir string, place string) error {
 		KeyID: source.keyID, Since: time.Now().UnixMilli()}); err != nil {
 		return err
 	}
-	holder.Claimed = place
-	return saveReplicaHolder(dataDir, holder)
+	_, err = claimReplicaPlace(dataDir, place)
+	return err
 }
 
 // requestReplicaRestore puts the place's replica together beside the data,

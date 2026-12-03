@@ -56,7 +56,7 @@ export function MermaidExpandTool({ buttonClassName, onExpand }: { buttonClassNa
     data-icon-tip={blockItemText("code.expandDiagram")} data-tip-side="top" data-mermaid-expand onClick={onExpand}><ZoomInIcon size="small" aria-hidden="true" /></button>;
 }
 
-/** Draws the diagram on a white or dark card, the block's own color, and saves it as a picture. */
+/** Draws the diagram on the page's color and saves it as a picture. */
 async function saveDiagramJpeg(diagram: SVGSVGElement, background: string) {
   const box = diagram.getBoundingClientRect();
   const scale = Math.min(3, 4096 / Math.max(box.width, box.height, 1));
@@ -86,13 +86,33 @@ async function saveDiagramJpeg(diagram: SVGSVGElement, background: string) {
   triggerBrowserFileDownload(blob, "diagram.jpeg", { revokeAfterMs: 60_000 });
 }
 
+/**
+ * The page's own color behind a block — the first one with nothing seen
+ * through it, white where none is —, which Notion's picture of a diagram
+ * stands on (seen 2026-12-02 in Chrome, dark: its "이미지 다운로드" JPEG on
+ * #191919, the page's, not the block's lighter tint). A JPEG keeps nothing
+ * see-through: on the block's tint alone the picture came out black, its
+ * lines all but gone in the light theme (2026-12-02).
+ */
+function pageBackground(block: HTMLElement) {
+  // A color's own opacity, read as a canvas paints it, whatever way the browser writes it.
+  const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  for (let element = block.parentElement; element && probe; element = element.parentElement) {
+    const color = getComputedStyle(element).backgroundColor;
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillStyle = color;
+    probe.fillRect(0, 0, 1, 1);
+    if (probe.getImageData(0, 0, 1, 1).data[3] === 255) return color;
+  }
+  return "#ffffff";
+}
+
 export function MermaidDownloadTool({ buttonClassName, previewRef }: { buttonClassName: string; previewRef: RefObject<HTMLElement | null> }) {
   return <button type="button" className={buttonClassName} aria-label={blockItemText("code.downloadDiagram")}
     data-icon-tip={blockItemText("code.tips.download")} data-tip-side="top" data-mermaid-download onClick={() => {
       const diagram = previewRef.current?.querySelector<SVGSVGElement>("svg");
-      if (!diagram) return;
-      const shown = previewRef.current ? getComputedStyle(previewRef.current.closest("[data-mermaid-format-shown]") ?? previewRef.current).backgroundColor : "";
-      void saveDiagramJpeg(diagram, shown && shown !== "rgba(0, 0, 0, 0)" ? shown : "#ffffff").catch(() => {});
+      if (!diagram || !previewRef.current) return;
+      void saveDiagramJpeg(diagram, pageBackground(previewRef.current.closest<HTMLElement>("[data-mermaid-format-shown]") ?? previewRef.current)).catch(() => {});
     }}><ImportIcon size="small" aria-hidden="true" /></button>;
 }
 

@@ -4,6 +4,8 @@ import { api } from "@/api";
 import { GlobeIcon, McpTokenIcon, UserPlusIcon, X } from "@/icons/leafen";
 import { outsideAddress } from "@/lib/addressReach";
 import { hearTabs } from "@/lib/followAcrossTabs";
+import { spotControls } from "@/lib/focusThroughWaits";
+import { keyCameLast } from "@/lib/lastPress";
 import type { PublicRuntimeConfig } from "@/lib/runtimeConfigContract";
 import { fetchRuntimeConfig, subscribeRuntimeConfig } from "@/lib/runtimeConfigService";
 import { readServerAdministrator } from "@/lib/serverAdministrator";
@@ -98,7 +100,8 @@ export function SidebarCardSlot({ session, workspace, onInvite, onOpenSettings }
   }, [userId, workspace, administrator, config?.outsideAddress, agentConnected]);
   const id = sidebarCardNow(userId, workspace, facts);
   if (!id || !workspace) return null;
-  const handle = (how: "press" | "dismiss") => {
+  const handle = (how: "press" | "dismiss", from: HTMLElement) => {
+    focusPastCard(from.closest("[data-sidebar-card]"));
     handleSidebarCard(userId, workspace, id, how);
     setHandled(handled + 1);
   };
@@ -117,7 +120,7 @@ export function SidebarCardSlot({ session, workspace, onInvite, onOpenSettings }
     <div className={styles.area} data-sidebar-card={id} data-sidebar-invite-card={invite ? "" : undefined}>
       <div className={styles.card}>
         <button type="button" className={styles.open} data-sidebar-card-open data-sidebar-invite-open={invite ? "" : undefined}
-          onClick={() => { handle("press"); card.open(); }}>
+          onClick={(event) => { handle("press", event.currentTarget); card.open(); }}>
           <span className={styles.icon}>{card.icon}</span>
           <span className={styles.text}>
             <span className={styles.title}>{card.title}</span>
@@ -125,10 +128,25 @@ export function SidebarCardSlot({ session, workspace, onInvite, onOpenSettings }
           </span>
         </button>
         <button type="button" className={styles.dismiss} aria-label={t("sidebar:cardDismiss")}
-          data-sidebar-card-dismiss data-sidebar-invite-dismiss={invite ? "" : undefined} onClick={() => handle("dismiss")}>
+          data-sidebar-card-dismiss data-sidebar-invite-dismiss={invite ? "" : undefined} onClick={(event) => handle("dismiss", event.currentTarget)}>
           <X size="tiny" aria-hidden="true" />
         </button>
       </div>
     </div>
   );
+}
+
+/**
+ * A card goes as it is pressed or put away: the keys' focus on it goes on to
+ * the control after it in the sidebar (before it, at the sidebar's end), so
+ * the next key goes on from there and what the press opened gives it back
+ * there as it closes — not to the top of the document, the card gone. A
+ * pointer's press leaves the focus as it was.
+ */
+function focusPastCard(card: HTMLElement | null) {
+  const sidebar = card?.closest("[data-app-sidebar]");
+  if (!card || !sidebar || !keyCameLast() || !card.contains(document.activeElement)) return;
+  const controls = spotControls(sidebar).filter((control) => !card.contains(control));
+  const next = controls.find((control) => Boolean(card.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING)) ?? controls.at(-1);
+  next?.focus({ preventScroll: true });
 }

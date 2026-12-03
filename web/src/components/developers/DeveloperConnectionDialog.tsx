@@ -4,11 +4,15 @@ import { useTranslation } from "react-i18next";
 import { request } from "@/apiTransport";
 import { appRegistrationOperations, type AppRegistration } from "@/appRegistrationWire.generated";
 import { AppSelect } from "@/components/AppSelect";
+import { KeyLifetimeRow } from "@/components/settings/KeyLifetimeRow";
 import { useProductPages } from "@/components/product/productPagesContext";
+import { keyLifetimeOffered, useHeldKeyDays } from "@/lib/heldKeyDays";
 import { newId } from "@/lib/ids";
+import type { PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
 import { createInternalConnection, rememberInternalConnectionSecret } from "@/lib/internalConnections";
 import { developerConnectionHref, pushRoute } from "@/lib/router";
 import { useOverlayLayer } from "@/lib/overlayLayer";
+import { usePromiseKeptOnReadAgain } from "@/lib/readAgainPromise";
 import { serverUrl } from "@/lib/serverOrigin";
 import { settingsErrorMessage, writeUncertainMark } from "@/lib/settingsErrors";
 import { type MakeOnce, useSendAgainWhenAnswered } from "@/lib/uncertainWrites";
@@ -22,7 +26,9 @@ import portal from "./DeveloperSelect.module.css";
  * token, opened on its page with the token shown once; or "OAuth", an app
  * with its return addresses and whom it acts as, which sends people to
  * /oauth/authorize for the native API with a key's scope, the
- * address the window shows.
+ * address the window shows. Where the workspace's organization holds keys
+ * to fewer days, the token's expiry is chosen within them, as a key's is;
+ * otherwise it doesn't end, as Notion's doesn't.
  */
 export function DeveloperConnectionDialog({ session, makeInternal, onCreated, onClose }: {
   session: Session; onCreated(): void; onClose(): void;
@@ -38,8 +44,12 @@ export function DeveloperConnectionDialog({ session, makeInternal, onCreated, on
   const [method, setMethod] = useState<"token" | "oauth">("token");
   const pages = useProductPages();
   const workspaceId = pages?.workspaceId ?? "";
+  const heldDays = useHeldKeyDays(session, workspaceId || undefined);
+  const [lifetime, setLifetime] = useState<PersonalAccessTokenLifetime>("1y");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A token connection the list read again didn't hold wasn't made: the window stays, its promise kept.
+  usePromiseKeptOnReadAgain(error, () => setError(""));
   const { zIndex } = useOverlayLayer(true, {
     kind: "dialog", ref: dialogRef, modalOwned: () => [overlayRef.current], onEscape: () => { if (!busy) onClose(); }, initialFocus: nameRef,
   });
@@ -55,7 +65,8 @@ export function DeveloperConnectionDialog({ session, makeInternal, onCreated, on
     setError("");
     try {
       if (method === "token") {
-        const made = await makeInternal(() => createInternalConnection(session, workspaceId, name.trim()));
+        const made = await makeInternal(() => createInternalConnection(session, workspaceId, name.trim(),
+          heldDays > 0 ? keyLifetimeOffered(lifetime, heldDays) : undefined));
         if (made.secret) rememberInternalConnectionSecret(made.id, made.secret);
         onCreated();
         pushRoute(developerConnectionHref(made.id));
@@ -104,6 +115,7 @@ export function DeveloperConnectionDialog({ session, makeInternal, onCreated, on
               </label>
             ))}
           </div>
+          {method === "token" && heldDays > 0 ? <KeyLifetimeRow value={lifetime} onChange={setLifetime} heldDays={heldDays} /> : null}
           {method === "oauth" ? <>
           <p className={styles.dialogNote}>{t("appsDescription")}</p>
           <code className={styles.secret} data-app-authorize-template>

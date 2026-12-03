@@ -112,6 +112,7 @@
   "noJoinedTeamspaces": "Brak dołączonych przestrzeni zespołu",
   "noTeamspacesToJoin": "Brak przestrzeni zespołu do dołączenia",
   "moreTeamspaceSettings": "Dołącz, wyświetl członków lub zduplikuj: {{name}}",
+  "moreClosedTeamspaceSettings": "Poproś o dołączenie, zobacz członków lub zduplikuj {{name}}",
   "editView": "Edytuj widok",
   "hideSidebarSection": "Ukryj sekcję na pasku bocznym",
   "showSidebarSection": "Pokaż sekcję na pasku bocznym",

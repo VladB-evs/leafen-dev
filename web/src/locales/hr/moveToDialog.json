@@ -32,7 +32,7 @@
     "moveFailed": "Nije moguće premjestiti stranicu",
     "copied": "{{title}} duplicirano u {{workspace}}",
     "copyFailed": "Nije moguće duplicirati stranicu",
-    "copyBlockedByOrganization": "Vaša organizacija ne dopušta kopiranje stranica u druge radne prostore",
+    "copyBlockedByOrganization": "Sigurnosne postavke ovog radnog prostora onemogućuju premještanje ili dupliciranje njegovih stranica u druge radne prostore",
     "movedCountTo_one": "Premještena {{count}} stranica u {{place}}",
     "movedCountTo_few": "Premještene {{count}} stranice u {{place}}",
     "movedCountTo_other": "Premješteno {{count}} stranica u {{place}}",
@@ -42,6 +42,10 @@
   },
   "privateConfirm": "Želite li ovu stranicu učiniti privatnom?",
   "privateConfirmDetail": "Ovu stranicu neće moći otvoriti nitko osim vas.",
+  "intoTeamspaceConfirm": "Premjestiti ovu stranicu u {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Njezino vlastito dijeljenje ustupa mjesto pristupu koji imaju članovi timskog prostora {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Premjesti",
+  "intoTeamspaceFallback": "ovaj timski prostor",
   "tree": {
     "expand": "Proširi",
     "collapse": "Sažmi",
@@ -88,6 +92,9 @@
     "across_one": "{{count}} spominjanje ili poveznica između nje i stranica koje ostaju ovdje otvara se samo osobama koje mogu otvoriti oba radna prostora.",
     "across_few": "{{count}} spominjanja ili poveznice između nje i stranica koje ostaju ovdje otvaraju se samo osobama koje mogu otvoriti oba radna prostora.",
     "across_other": "{{count}} spominjanja ili poveznica između nje i stranica koje ostaju ovdje otvara se samo osobama koje mogu otvoriti oba radna prostora.",
+    "acrossSynced_one": "{{count}} sinkronizirani blok čiji original i kopija završe u različitim radnim prostorima prikazuje svoj sadržaj samo onima koji mogu otvoriti oba.",
+    "acrossSynced_few": "{{count}} sinkronizirana bloka čiji original i kopija završe u različitim radnim prostorima prikazuju svoj sadržaj samo onima koji mogu otvoriti oba.",
+    "acrossSynced_other": "{{count}} sinkroniziranih blokova čiji original i kopija završe u različitim radnim prostorima prikazuju svoj sadržaj samo onima koji mogu otvoriti oba.",
     "cutLinkedViews_one": "{{count}} povezana baza podataka koja prikazuje bazu iz drugog radnog prostora gubi svoj izvor podataka.",
     "cutLinkedViews_few": "{{count}} povezane baze podataka koje prikazuju bazu iz drugog radnog prostora gube svoj izvor podataka.",
     "cutLinkedViews_other": "{{count}} povezanih baza podataka koje prikazuju bazu iz drugog radnog prostora gubi svoj izvor podataka.",
@@ -99,7 +106,8 @@
   },
   "workspace": {
     "label": "Radni prostor: {{name}}",
-    "menuLabel": "Radni prostori"
+    "menuLabel": "Radni prostori",
+    "pagesStayIn": "Sigurnosne postavke ovog radnog prostora onemogućuju premještanje ili dupliciranje njegovih stranica u druge radne prostore."
   },
   "privateConfirmAction": "Premjesti u privatno"
 }

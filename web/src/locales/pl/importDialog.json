@@ -498,10 +498,19 @@
       "uploading": "Przesyłanie",
       "accepting": "Przyjmowanie"
     },
-    "needsEmptyTitle": "Plik Leafen trafia do pustej przestrzeni roboczej",
-    "needsEmptyBody": "Ta przestrzeń robocza ma już strony. Utwórz nową przestrzeń roboczą, a plik trafi do niej od razu.",
-    "needsEmptyBodyChoose": "Ta przestrzeń robocza ma już strony. Utwórz nową przestrzeń roboczą, a potem wybierz tam plik.",
-    "newWorkspace": "Utwórz nową przestrzeń roboczą"
+    "intoWorkspaceTitle": "Przenieś go tutaj pod stronę",
+    "intoWorkspaceBody": "Ta przestrzeń robocza ma już strony, więc {{name}} trafi tutaj w ramach przenoszenia: wybierz stronę, pod którą ma się znaleźć, i sprawdź, co zostanie przeniesione — wraz z relacjami i plikami. Aby przywrócić zawartość w całości jako osobną przestrzeń roboczą, utwórz nową przestrzeń roboczą.",
+    "intoWorkspaceBodyChoose": "Ta przestrzeń robocza ma już strony, więc plik Leafen zostanie przeniesiony pod wybraną stronę wraz z relacjami i plikami. Aby przywrócić zawartość w całości jako osobną przestrzeń roboczą, utwórz nową przestrzeń roboczą.",
+    "intoWorkspace": "Przenieś",
+    "moveTitle": "Przenieś plik Leafen",
+    "moveRefused": "Nie udało się odczytać pliku Leafen. Wyeksportuj go ponownie z Leafen i spróbuj jeszcze raz.",
+    "moveRefusedWhy": "Nie udało się odczytać pliku Leafen — {{detail}}. Wyeksportuj go ponownie z Leafen i spróbuj jeszcze raz.",
+    "moveEarlierFailed": "Nie udało się wczytać tego, co wcześniej zaimportowano z plików Leafen",
+    "newWorkspace": "Utwórz nową przestrzeń roboczą",
+    "sourceName": "Plik Leafen",
+    "moveScanFailed": "Odczyt pliku Leafen został przerwany. Wyeksportuj plik z Leafen ponownie i spróbuj jeszcze raz.",
+    "moveFileFailed": "Nie udało się skopiować jednego z plików w pliku Leafen. Spróbuj ponownie; jeśli problem się powtarza, wyeksportuj plik Leafen ponownie i zaimportuj go.",
+    "moveAgain": "Aby zaimportować ponownie, wyeksportuj te same strony z Leafen jeszcze raz i wybierz ten plik na karcie Leafen w oknie importu."
   },
   "csvWindow": {
     "location": "Lokalizacja importu",
@@ -548,7 +557,11 @@
     "dayOrderMixed": "W kolumnie „{{column}}” są daty zapisane najpierw dniem, a inne najpierw miesiącem. Każdą odczytujemy tak, jak pasuje, a te, które pasują do obu formatów, odczytujemy jako {{order}}.",
     "dayFirst": "dzień/miesiąc",
     "monthFirst": "miesiąc/dzień",
-    "dayOrderHint": "Format daty dzień/miesiąc/rok lub miesiąc/dzień/rok odczytuje je w tej kolejności."
+    "dayOrderHint": "Format daty dzień/miesiąc/rok lub miesiąc/dzień/rok odczytuje je w tej kolejności.",
+    "numbersUnread_one": "{{count}} komórka w kolumnie „{{column}}” nie jest liczbą, więc pozostanie pusta.",
+    "numbersUnread_few": "{{count}} komórki w kolumnie „{{column}}” nie są liczbami, więc pozostaną puste.",
+    "numbersUnread_many": "{{count}} komórek w kolumnie „{{column}}” nie można odczytać jako liczby, więc pozostaną puste.",
+    "numbersUnread_other": "{{count}} komórek w kolumnie „{{column}}” nie można odczytać jako liczby, więc pozostaną puste."
   },
   "tabs": {
     "browse": "Przeglądaj",
@@ -1017,7 +1030,7 @@
     "bundleRefusedWhy": "Nie udało się zaimportować pakietu — {{detail}}. Popraw to w aplikacji i utwórz pakiet ponownie.",
     "chooseRoot": "Wybierz stronę najwyższego poziomu do przeniesienia",
     "again": "Ponowne importowanie z nowego pakietu",
-    "againLead": "Uruchamia ponownie poprzedni plan: nowe elementy są importowane, to, co zmieniło się w narzędziu, jest aktualizowane, a Twoje zmiany w Leafen pozostają.",
+    "againLead": "Uruchamia ponownie ostatni plan: nowe treści zostaną zaimportowane, zmiany w {{name}} zostaną zaktualizowane, a zmiany wprowadzone w tym obszarze roboczym pozostaną.",
     "earlier": "Przenoszono już treści z tego narzędzia do tej przestrzeni roboczej. Ponowne przeniesienie tych samych treści kontynuuje tamten import, a wszystko inne zostanie przeniesione osobno.",
     "earlierFailed": "Nie udało się wczytać tego, co wcześniej przeniesiono z tego narzędzia",
     "staging": {

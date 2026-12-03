@@ -6,6 +6,8 @@
   "addPageCover": "カバー画像を追加",
   "addPageComment": "コメントを追加",
   "addVerification": "認証を追加",
+  "changeCover": "カバー画像を変更",
+  "showPath": "パスを表示",
   "changeIcon": "ページアイコンの変更",
   "openAll": "すべて開く",
   "pageOptions": "ページオプション",
@@ -15,6 +17,7 @@
   "untitled": "新規ページ",
   "verify": {
     "title": "有効期限を設定",
+    "again": "再度認証",
     "indefinitely": "無期限",
     "forDays_other": "{{count}}日間",
     "pickDate": "日付を選択",

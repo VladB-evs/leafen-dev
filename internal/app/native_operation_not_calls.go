@@ -69,6 +69,7 @@ func init() {
 		"GET /workspace-move/in/{id}/status":               workspaceMove,
 		"PUT /workspace-move/in/{id}/bundle":               workspaceMove,
 		"PUT /workspace-move/in/{id}/history":              workspaceMove,
+		"PUT /workspace-move/in/{id}/access":               workspaceMove,
 		"PUT /workspace-move/in/{id}/history-files/{file}": workspaceMove,
 		"POST /workspace-move/in/{id}/finish":              workspaceMove,
 		"POST /workspace-move/in/{id}/public":              workspaceMove,

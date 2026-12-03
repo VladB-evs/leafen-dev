@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Indlæser sidebrødtekst",
     "pageBodyUnavailable": "Kunne ikke åbne denne side. Den åbnes, når forbindelsen er tilbage.",
+    "pageBodyAddressGone": "Kunne ikke åbne denne side: denne adresse fører ikke længere til Leafen. Angiv den nye adresse i bjælken øverst for at åbne siden der.",
     "pageBody": "Sidebrødtekst"
   },
   "colors": {

@@ -60,6 +60,7 @@
     "searchPages": "Cerca pagine"
   },
   "retention": "Le pagine vengono eliminate automaticamente dopo 30 giorni nel cestino.",
+  "retentionHeld": "— ma non le pagine protette da un blocco legale attivo, che restano finché non viene revocato.",
   "phone": {
     "nothingToShow": "Nessun risultato da mostrare",
     "searchClear": "Cancella ricerca",

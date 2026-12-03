@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Een gast zonder volledige toegang kan de inhoud van deze pagina niet kopiëren.",
     "export": "Een gast zonder volledige toegang kan deze pagina niet exporteren.",
+    "copyContentsOff": "Exporteren is uitgeschakeld door je organisatie of de teamspace van deze pagina, dus de inhoud kan ook niet worden gekopieerd.",
+    "exportsOff": "Exporteren is uitgeschakeld door je organisatie of de teamspace van deze pagina.",
     "move": "Voor het verplaatsen van deze pagina is volledige toegang nodig.",
+    "moveAbove": "Om deze pagina te verplaatsen heb je bewerkt toegang tot de pagina erboven nodig.",
     "trash": "Om deze pagina naar de prullenbak te verplaatsen, heb je bewerktoegang tot de bovenliggende pagina nodig."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Pagina-inhoud gekopieerd",
     "couldntCopyContents": "Kan de pagina-inhoud niet kopiëren.",
     "nothingToCopy": "Er is niets op deze pagina om te kopiëren.",
-    "alreadyDuplicatingPage": "Deze pagina wordt al gedupliceerd. De kopie verschijnt in de zijbalk zodra dit klaar is."
+    "alreadyDuplicatingPage": "Deze pagina wordt al gedupliceerd. De kopie verschijnt in de zijbalk zodra dit klaar is.",
+    "couldntConvertToTeamspace": "Kon de pagina niet omzetten naar een teamruimte"
   },
   "notify": {
     "label": "Houd me op de hoogte",
@@ -214,5 +218,12 @@
     "customize": "Pagina aanpassen",
     "updates": "Pagina-updates",
     "pageLocked": "Pagina is vergrendeld"
+  },
+  "convert": {
+    "teamspace": "Teamruimte",
+    "teamspaceNote": "Een ruimte met eigen leden en toegang",
+    "wiki": "Wiki",
+    "question": "Van deze pagina een teamruimte maken?",
+    "detail": "De pagina, de bijbehorende subpagina's en de leden met wie de pagina wordt gedeeld, verhuizen naar een nieuwe teamruimte."
   }
 }

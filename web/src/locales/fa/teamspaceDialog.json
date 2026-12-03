@@ -111,6 +111,8 @@
   "sidebarAddMembers": "افزودن اعضا",
   "sidebarSettings": "تنظیمات فضای تیمی",
   "sidebarJoin": "پیوستن به فضای تیمی",
+  "sidebarRequest": "درخواست پیوستن به تیماسپیس",
+  "sidebarRequested": "درخواست داده شد",
   "sidebarViewMembers": "مشاهده اعضا",
   "sidebarJoinAsMember": "پیوستن به‌عنوان عضو",
   "sidebarJoinAsOwner": "پیوستن به‌عنوان مالک",

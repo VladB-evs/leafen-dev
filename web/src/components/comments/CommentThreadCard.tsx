@@ -7,6 +7,7 @@ import { CommentCard } from "./CommentCard";
 import type { CommentAttachmentDraft } from "./commentAttachmentDraft";
 import type { CommentDraftStore } from "./commentDraftStore";
 import type { CommentFieldHandle } from "./CommentRichField";
+import { onCommentPage } from "./commentPageContext";
 import { openDiscussionSide } from "./discussionSide";
 import { useThreadMenuActions } from "./commentMenus";
 import { quoteText } from "./commentModel";
@@ -67,7 +68,8 @@ export function CommentThreadCard({ controller, onStatus, ...card }: ThreadCardP
   statusNow.current = onStatus;
   const status = useCallback<ProductStatusSink>((message, tone) => statusNow.current?.(message, tone), []);
   const replying = controller.replyingId === card.comment.id;
-  return (
+  // Its boxes ask of an "@" on the page the thread is on (commentPageContext.ts).
+  return onCommentPage(card.linkTarget,
     <ThreadCard {...card} onStatus={onStatus ? status : undefined} actions={controller.threadActions}
       activeBlockId={controller.blockId} actorProfiles={controller.actorProfiles}
       replies={controller.repliesByParent.get(card.comment.id) ?? NO_REPLIES} replying={replying}

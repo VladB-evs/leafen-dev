@@ -169,6 +169,9 @@ func (r *durableJobRunner) startWorkspaceArchiveImportWithPeople(
 			if history != nil {
 				_ = removeWorkspaceImportSourceFile(app.DataDir(), history.StorageKey)
 			}
+			if access != nil && access.File != nil {
+				_ = removeWorkspaceImportSourceFile(app.DataDir(), access.File.StorageKey)
+			}
 		}
 	}()
 	requestHash := workspaceImportArchiveRequestHash(workspaceID, upload.SHA256)

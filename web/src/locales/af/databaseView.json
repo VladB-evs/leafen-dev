@@ -160,6 +160,7 @@
     "dlp": "Jou organisasie se datareëls het 'n aksie geblokkeer. Verander die aksie en skakel dit dan weer aan.",
     "delivery": "'n Kennisgewing, e-pos of webhook kon nie ná verskeie pogings gestuur word nie. Kontroleer waarheen dit gaan en skakel dit dan weer aan.",
     "webhooks_off": "Webhooks van outomatiserings is in hierdie werkruimte se instellings afgeskakel. Skakel hulle aan en skakel dit dan weer aan.",
+    "email_off": "Hierdie bediener stuur nog nie e-pos nie. ’n Administrateur stel die bediener se e-pos by Instellings → Bediener → E-posaflewering op, of haal die e-posstap uit; skakel dit dan weer aan.",
     "unknown": "Dit het ná 'n fout gestop. Maak dit oop om dit na te gaan en skakel dit dan weer aan."
   },
   "automationSaveFailed": "Kon nie die outomatisering stoor nie",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Kansellasie-etiket vir aksie {{number}}",
   "connectionForAction": "Verbinding vir aksie {{number}}",
   "emailForAction": "E-pos vir aksie {{number}}",
+  "emailToLabel": "Aan",
+  "emailSubjectLabel": "Onderwerp",
+  "emailServerOff": "Hierdie bediener stuur nog nie e-pos nie. ’n Administrateur moet die bediener se e-pos by Instellings → Bediener → E-posaflewering opstel voordat hierdie stap e-pos kan stuur.",
   "falseValue": "ongemerk",
   "filterForAction": "Filter vir aksie {{number}}",
   "latitudeForAction": "Breedtegraad vir aksie {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Laai meer",
   "dateFilter": {
     "datePartFor": "Datum van {{name}} om op te filtreer",
+    "partsTitle": "Datumopsies",
     "parts": {
       "start": "Begindatum",
       "end": "Einddatum"

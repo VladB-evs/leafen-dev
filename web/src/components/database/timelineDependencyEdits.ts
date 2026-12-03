@@ -4,15 +4,15 @@ import type { TimelineViewOperationContext, TimelineViewOperations } from "./Tim
 
 type LinksWindow = { edges: DatabaseDependencyGraphEdge[] };
 type Run = <Result>(requestKey: string, perform: (context: TimelineViewOperationContext) => Promise<Result>,
-  publish?: (result: Result, context: TimelineViewOperationContext) => void) => Promise<void>;
+  publish?: (result: Result, context: TimelineViewOperationContext) => void, write?: boolean) => Promise<void>;
 
 /**
  * Drawing a timeline's dependency link and taking one away, for one who may
- * change the timeline. A link drawn joins the timeline's links once the
- * server has it, under the ID it was sent with. A link taken away (its
- * line's ✕, TimelineDependencyArrows) leaves them at once, every link
- * between the two rows by its ID, and the server is told after; one it
- * refuses comes back.
+ * change the timeline. Both show at once and the server is told after, as
+ * every press does: a link drawn joins the timeline's links as it is dropped,
+ * under the ID it is sent with, and goes again should the server refuse it;
+ * a link taken away (its line's ✕, TimelineDependencyArrows) leaves them,
+ * every link between the two rows by its ID, and comes back if refused.
  */
 export function timelineDependencyEdits<Window extends LinksWindow>({ readOnly, pairs, edges, revision, setWindow, run, operations }: {
   readOnly: boolean;
@@ -30,8 +30,19 @@ export function timelineDependencyEdits<Window extends LinksWindow>({ readOnly, 
     create(successor: string, predecessor: string) {
       if (readOnly || pairs.some(([currentSuccessor, currentPredecessor]) => currentSuccessor === successor && currentPredecessor === predecessor)) return;
       const id = newId();
-      void run(`dependency:create:${successor}`, (context) => operations.createDependency(successor, predecessor, revision, context, id),
-        () => setWindow((current) => ({ ...current, edges: [...current.edges, { id, predecessorRowId: predecessor, successorRowId: successor }] })));
+      setWindow((current) => ({ ...current, edges: [...current.edges, { id, predecessorRowId: predecessor, successorRowId: successor }] }));
+      // A write, so a second link drawn onto the same bar while the first is
+      // still out goes too; refused or failed, it leaves whatever the timeline
+      // shows by then.
+      void run(`dependency:create:${successor}:${predecessor}`, async (context) => {
+        let kept = false;
+        try {
+          kept = await operations.createDependency(successor, predecessor, revision, context, id);
+        } finally {
+          if (!kept) setWindow((current) => ({ ...current, edges: current.edges.filter((edge) => edge.id !== id) }));
+        }
+        return kept;
+      }, undefined, true);
     },
     remove(successor: string, predecessor: string) {
       const deleteDependency = operations.deleteDependency;

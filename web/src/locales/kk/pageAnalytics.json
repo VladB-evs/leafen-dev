@@ -92,8 +92,10 @@
     "label_one": "Күн бойынша қаралымдар, барлығы {{count}}",
     "label_other": "Күн бойынша қаралымдар, барлығы {{count}}",
     "on": "{{date}} күні",
-    "total": "Барлық қаралым {{count}}",
-    "unique": "Бірегей қаралым {{count}}"
+    "total_one": "Жалпы қаралым: {{count}}",
+    "total_other": "Жалпы қаралым: {{count}}",
+    "unique_one": "Бірегей қаралым: {{count}}",
+    "unique_other": "Бірегей қаралым: {{count}}"
   },
   "viewers": "Қараушылар",
   "organizationShowsEveryone": "Ұйымыңыз қарағандардың барлығын көрсетеді",

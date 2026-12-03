@@ -3,11 +3,15 @@ package app
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"os"
+	"sort"
+	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -117,8 +121,12 @@ func (out *workspaceMoveOut) sendHistoryTo(ctx context.Context, code serverMoveC
 }
 
 // export makes a workspace's bundle as Settings › Export makes one, as
-// actor, and waits for it.
-func (out *workspaceMoveOut) export(ctx context.Context, actorID, workspaceID string) (string, error) {
+// actor, and waits for it. Beside the pages the actor opens, it carries the
+// private pages of the people the move pairs (carried, by their IDs here),
+// each to go to their account there. Such a bundle goes only from server to
+// server: the actor neither sees it nor downloads it as an export of theirs
+// (workspaceExportResponse), as they don't open those pages here.
+func (out *workspaceMoveOut) export(ctx context.Context, actorID, workspaceID string, carried []string) (string, error) {
 	app := out.app
 	options, valid := normalizeWorkspaceExportOptions(workspaceExportFormatNativeArchive, map[string]bool{"includeFiles": true})
 	if !valid {
@@ -129,8 +137,8 @@ func (out *workspaceMoveOut) export(ctx context.Context, actorID, workspaceID st
 		var err error
 		result, err = admitWorkspaceExportInTransaction(txApp, workspaceExportAdmissionInput{
 			ActorID: actorID, WorkspaceID: workspaceID, Format: workspaceExportFormatNativeArchive,
-			Scope: workspaceExportScope{Kind: workspaceExportScopeWorkspace}, Options: options,
-			RequestID: func(revision string) string { return "workspace-move:" + revision },
+			Scope: workspaceExportScope{Kind: workspaceExportScopeWorkspace}, Options: options, CarriedPrivateOf: carried,
+			RequestID: func(revision string) string { return "workspace-move:" + revision + workspaceMoveCarriedKey(carried) },
 		})
 		return err
 	})
@@ -155,6 +163,19 @@ func (out *workspaceMoveOut) export(ctx context.Context, actorID, workspaceID st
 		}
 	}
 	return "", errors.New("the bundle took too long")
+}
+
+// workspaceMoveCarriedKey tells apart the bundles of one workspace's
+// revision by whose private pages they carry, so a move tried again with
+// other pairs makes its own.
+func workspaceMoveCarriedKey(carried []string) string {
+	if len(carried) == 0 {
+		return ""
+	}
+	sorted := append([]string(nil), carried...)
+	sort.Strings(sorted)
+	sum := sha256.Sum256([]byte(strings.Join(sorted, "\x00")))
+	return ":" + hex.EncodeToString(sum[:8])
 }
 
 // workspaceMoveAsk calls the new server's side of the move.

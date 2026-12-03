@@ -3,6 +3,7 @@ package app
 // What a migration read in the person's signed-in Notion of what Notion's API
 // doesn't give (notion_migration_formats_read.go): a row each, by its Notion
 // id — a page's, row's or template's width, small text and font, a
+// picture's, video's or PDF's size (kind media), a
 // database's page layout, and a view's groups, wrap, the order people put its
 // rows in, default template, conditions on deleted properties and a form's
 // words — each rows' order once, for the views that have it (kind order, by

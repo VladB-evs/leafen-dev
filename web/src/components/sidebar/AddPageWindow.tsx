@@ -21,6 +21,7 @@ import { authenticatedProductErrorMessage } from "@/lib/authenticatedProductErro
 import { useClosedForLink } from "@/lib/productWindows";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { makesPrivatePages } from "@/lib/privatePlaces";
+import { ownWords } from "@/lib/textDirection";
 
 type Kind = "page" | "database";
 
@@ -285,7 +286,7 @@ function AddPagePlaceChooser({ anchor, place, places, canAddPrivate, onPick, onC
             <button key={teamspace.id} type="button" role="menuitemradio" aria-checked={current} className={styles.chooserItem}
               data-add-page-place-choice={teamspace.id} onClick={() => onPick({ kind: "teamspace", teamspaceId: teamspace.id })}>
               <span className={styles.placeGlyph} aria-hidden="true">{teamspaceGlyph(teamspace)}</span>
-              <span className={styles.placeName}>{teamspace.name}</span>
+              <span className={styles.placeName} {...ownWords()}>{teamspace.name}</span>
               {current ? <CheckIcon size="small" aria-hidden="true" /> : null}
             </button>
           );

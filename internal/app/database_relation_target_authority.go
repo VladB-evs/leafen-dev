@@ -10,6 +10,15 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
+// A row's relations are written by whoever may change the row, on the screen,
+// through the Public API and MCP alike: a member who may only read the page
+// holding the database but edit one of its rows sets its one-way and two-way
+// relations, the related rows' side too, as Notion's (seen 2026-12-02 in
+// Chrome on a Business workspace's two members, a row page and the table in
+// another tab later). Before, the screen asked for the database's page to
+// edit, and an agent's write for a guest's row did too, where a member's
+// went through.
+//
 // A relation may reach a database on another page the actor can read, and
 // keeps the rows there it already holds (database_relation_held_targets.go).
 // The target data source and the rows a relation value names enter a
@@ -85,6 +94,31 @@ func (access *relationTargetPageAccess) readable(pageID string) bool {
 		}
 	}
 	access.allowed[pageID] = allowed
+	return allowed
+}
+
+// rowReadable reports whether the actor may read a row of another page's
+// database: through that page, or through the row's own sharing — a guest
+// given the row alone opens it, and a relation of theirs may name it, as
+// the row's page reads it (database_row_page.go). Before, only the page
+// holding its database was asked, and the guest heard the row was a page
+// they couldn't open (2026-12-02).
+func (access *relationTargetPageAccess) rowReadable(rowID, pageID string) bool {
+	if access.readable(pageID) || access.principalID == "" || access.failed != nil {
+		return access.allowed[pageID]
+	}
+	key := "row:" + rowID
+	if allowed, checked := access.allowed[key]; checked {
+		return allowed
+	}
+	authority, err := authorizeDatabaseRowPage(access.app, access.principalID, rowID, permissionWorkspaceRead)
+	if storageFailure(err) {
+		access.failed = err
+		return false
+	}
+	allowed := err == nil && authority.OwnerID == access.current.Workspace.OwnerID &&
+		authority.WorkspaceID == access.current.Workspace.WorkspaceID
+	access.allowed[key] = allowed
 	return allowed
 }
 
@@ -193,7 +227,7 @@ func authorizeRelationTargetReferences(
 			ID: target.ID, Owner: target.Owner, PageID: target.PageID, DataSourceID: target.DataSourceID,
 		}
 		switch {
-		case hidden[target.ID] || elsewhere && !access.readable(target.PageID):
+		case hidden[target.ID] || elsewhere && !access.rowReadable(target.ID, target.PageID):
 			unreadable[target.ID] = reference
 		case elsewhere:
 			rows[target.ID] = reference

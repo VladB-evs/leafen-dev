@@ -111,6 +111,8 @@
   "sidebarAddMembers": "አባላትን ጨምር",
   "sidebarSettings": "የቡድን ቦታ ቅንብሮች",
   "sidebarJoin": "የቡድን ቦታን ይቀላቀሉ",
+  "sidebarRequest": "ቲምስፔስን ለመቀላቀል ይጠይቁ",
+  "sidebarRequested": "ለመቀላቀል ተጠይቋል",
   "sidebarViewMembers": "አባላትን ይመልከቱ",
   "sidebarJoinAsMember": "እንደ አባል ይቀላቀሉ",
   "sidebarJoinAsOwner": "እንደ ባለቤት ይቀላቀሉ",

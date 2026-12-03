@@ -78,7 +78,9 @@
   "edit": {
     "aria": "Modifica commento",
     "cancel": "Annulla la modifica del commento",
-    "save": "Aggiorna commento"
+    "save": "Aggiorna commento",
+    "discardConfirm": "Vuoi annullare le modifiche a questo commento?",
+    "discard": "Ignora"
   },
   "delete": {
     "commentConfirm": "Eliminare questo commento?"
@@ -95,10 +97,7 @@
     "underline": "Sottolineatura: “{{text}}”",
     "strikethrough": "Barrato: “{{text}}”",
     "code": "Codice: “{{text}}”",
-    "format": "Formato: “{{text}}”",
-    "accepted": "Accettato",
-    "rejected": "Rifiutato",
-    "withdrawn": "Ritirato"
+    "format": "Formato: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Non è possibile apportare questa modifica alla conversazione.",
@@ -172,6 +171,7 @@
     "limit_other": "Un commento contiene fino a {{count}} file",
     "limitOk": "OK",
     "file": "File",
+    "image": "Immagine",
     "delete": "Elimina",
     "viewOriginal": "Visualizza originale",
     "downloadItem": "Scarica",
@@ -185,6 +185,7 @@
     "label": "Conversazioni accanto alla pagina",
     "open": "Apri conversazione di {{author}}",
     "more": "Visualizza altri",
+    "unfold": "Espandi",
     "moreReplies_one": "Mostra {{count}} risposta",
     "moreReplies_many": "Mostra {{count}} risposte",
     "moreReplies_other": "Mostra {{count}} risposte"
@@ -196,7 +197,9 @@
   "draft": {
     "unfinished": "Vuoi completare il commento in bozza?",
     "unfinishedDetail": "Un nuovo commento sostituisce la bozza che stavi scrivendo, che viene eliminata.",
-    "back": "Torna alla bozza"
+    "back": "Torna alla bozza",
+    "commentingEnded": "Non puoi più commentare questa pagina",
+    "copyWords": "Copia quello che hai scritto"
   },
   "property": {
     "title": "Commenti su {{name}}"

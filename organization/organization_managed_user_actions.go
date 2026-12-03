@@ -177,9 +177,10 @@ func changeOrganizationManagedUser(event *core.RequestEvent) error {
 }
 
 // removeOrganizationManagedUserFromExternalWorkspaces takes the person out of
-// every workspace of another organization they belong to but own, one at a
-// time as its owner's removal of a member does, the workspace's own
-// organization hearing of it in its audit log.
+// every workspace of another organization they belong to but own alone,
+// one at a time as its owner's removal of a member does — one they own with
+// another owner passing to that owner — the workspace's own organization
+// hearing of it in its audit log.
 func removeOrganizationManagedUserFromExternalWorkspaces(event *core.RequestEvent, rooms leafen.WorkspaceRoomInvalidator) error {
 	authorization, ok := authorizeManagedUsers(event)
 	if !ok {
@@ -198,7 +199,8 @@ func removeOrganizationManagedUserFromExternalWorkspaces(event *core.RequestEven
 		}
 		return txApp.DB().NewQuery(`
 			SELECT [[workspace]].[[id]], [[workspace]].[[organization]],
-				[[workspace]].[[workspace_owner]] = {:userId} AS [[owned]]
+				[[workspace]].[[workspace_owner]] = {:userId} AND NOT EXISTS (SELECT 1 FROM {{leafen_workspace_owner_members}} [[other_owner]]
+					WHERE [[other_owner]].[[workspace_id]] = [[workspace]].[[id]]) AS [[owned]]
 			FROM {{leafen_workspaces}} [[workspace]]
 			WHERE [[workspace]].[[deletion_job_id]] = '' AND [[workspace]].[[organization]] <> {:organizationId}
 				AND ([[workspace]].[[workspace_owner]] = {:userId} OR EXISTS (SELECT 1 FROM {{leafen_workspace_memberships}} [[membership]]

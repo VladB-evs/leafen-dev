@@ -218,17 +218,14 @@ func serveNotionBlockUpdate(
 			BeforeApplyOperations:        beforeApplyOperations,
 			AfterApply:                   afterApply,
 			AllowBlockUpdateBeforeDelete: trashAfterUpdate,
-			// Its other steps check references, capture the answer and trash, settle sub-pages.
-			SearchFromNamedBlocks: true, StepsKeepGraph: true,
+			// Its other steps check references, capture the answer and trash, settle sub-pages; its text keeps open suggestions.
+			SearchFromNamedBlocks: true, StepsKeepGraph: true, KeepSuggestedText: true,
 		},
 	); err != nil {
 		return notionBlockMutationError(event, err)
 	}
 	if trashAfterUpdate {
-		if len(updatedAndTrashedBlock) == 0 {
-			return notionRequestNotCompleted(event, nil)
-		}
-		return event.JSON(http.StatusOK, updatedAndTrashedBlock)
+		return serveNotionBlockTrashAnswer(event, authorization.Identity, authorization.Block.ID, fileIssuer, updatedAndTrashedBlock)
 	}
 	if len(updatedBlocks) != 1 {
 		return notionRequestNotCompleted(event, nil)
@@ -296,8 +293,8 @@ func deleteNotionBlock(
 	if err != nil {
 		return notionBlockMutationError(event, err)
 	}
-	response["in_trash"] = true
-	return event.JSON(http.StatusOK, response)
+	// Answered as the trash reads it (notion_block_trash_answer.go).
+	return serveNotionBlockTrashAnswer(event, authorization.Identity, authorization.Block.ID, fileIssuer, response)
 }
 
 func serveNotionBlockChildrenAppend(

@@ -315,6 +315,10 @@ func (ids notionBundleIDs) outbound(answer []byte) ([]byte, error) {
 	if json.Unmarshal(answer, &value) != nil {
 		return answer, nil
 	}
+	// Its pages' times are the workspace's own (notion_bundle_exact_times.go).
+	if err := ids.exactTimes(value); err != nil {
+		return nil, err
+	}
 	candidates := []string{}
 	notionBundleStrings(value, func(text string) string { candidates = append(candidates, text); return text })
 	shown, err := ids.shownIDs(candidates)
@@ -338,25 +342,6 @@ func (ids notionBundleIDs) outbound(answer []byte) ([]byte, error) {
 		return nil, err
 	}
 	return json.Marshal(value)
-}
-
-// notionBundleStrings gives each string in a JSON value to change.
-func notionBundleStrings(value any, change func(string) string) any {
-	switch typed := value.(type) {
-	case string:
-		return change(typed)
-	case map[string]any:
-		for key, child := range typed {
-			typed[key] = notionBundleStrings(child, change)
-		}
-		return typed
-	case []any:
-		for index, child := range typed {
-			typed[index] = notionBundleStrings(child, change)
-		}
-		return typed
-	}
-	return value
 }
 
 func notionBundleUUIDs(candidates []string) []string {

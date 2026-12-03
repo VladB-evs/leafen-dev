@@ -6,6 +6,8 @@
   "addPageCover": "ಕವರ್ ಸೇರಿಸಿ",
   "addPageComment": "ಕಾಮೆಂಟ್ ಸೇರಿಸಿ",
   "addVerification": "ಪರಿಶೀಲನೆ ಸೇರಿಸಿ",
+  "changeCover": "ಕವರ್ ಬದಲಿಸಿ",
+  "showPath": "ಮಾರ್ಗ ತೋರಿಸಿ",
   "changeIcon": "ಪುಟದ ಐಕಾನ್ ಬದಲಾಯಿಸಿ",
   "openAll": "ಎಲ್ಲವನ್ನೂ ತೆರೆಯಿರಿ",
   "pageOptions": "ಪುಟ ಆಯ್ಕೆಗಳು",
@@ -16,6 +18,7 @@
   "untitled": "ಹೊಸ ಪುಟ",
   "verify": {
     "title": "ಪುಟ ಪರಿಶೀಲಿಸಿ",
+    "again": "ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ",
     "indefinitely": "ಅನಿರ್ದಿಷ್ಟವಾಗಿ",
     "forDays_one": "{{count}} ದಿನದವರೆಗೆ",
     "forDays_other": "{{count}} ದಿನಗಳವರೆಗೆ",

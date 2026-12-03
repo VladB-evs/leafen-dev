@@ -213,3 +213,28 @@ var mcpSuggestedOwnMarkers = map[string]string{
 func mcpSuggestedInsideRefusal() error {
 	return mcpInvalid("new_text's lines hold a block inside a block: a suggested edit suggests blocks one after another, each with its words; suggest what goes inside one once it is there")
 }
+
+// mcpSuggestedLinesAtEdge is new_text written as whole lines of blocks at
+// the block's edge, read as the blocks it names: inserted after the block's
+// last word, a first line that opens with a block's marker as fetch writes
+// one (a list item's, a to-do's, a heading's, a quote's) starts a block after
+// it, as if new_text began with a line break; inserted before its first
+// word, a last line that does ends before it, as if new_text ended with one
+// (2026-12-02: three list items suggested after one, "- Dòng A mới.⏎- Dòng B
+// mới.⏎…", had the first glued to it as "Dòng một.- Dòng A mới.", accepted
+// so). Elsewhere in the block the first line goes on where old_text is, a
+// marker there words, as before.
+func mcpSuggestedLinesAtEdge(newText, mode string, at, length int) string {
+	lines := strings.Split(newText, "\n")
+	// A marker at the line's very start: " - 20%" after a word is words.
+	opens := func(line string) bool {
+		return line != "" && line[0] != ' ' && line[0] != '\t' && mcpSuggestedLineMarker.MatchString(line)
+	}
+	switch {
+	case mode == "insert_after" && at == length && opens(lines[0]):
+		return "\n" + newText
+	case mode == "insert_before" && at == 0 && opens(lines[len(lines)-1]):
+		return newText + "\n"
+	}
+	return newText
+}

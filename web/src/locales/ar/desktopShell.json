@@ -105,6 +105,7 @@
     "appMenu": "قائمة التطبيق",
     "inbox": "صندوق الوارد",
     "compose": "جديد",
+    "newPage": "صفحة جديدة",
     "untitledGroup": "مجموعة بلا عنوان",
     "groupHead_zero": "{{name}}، {{count}} من علامات التبويب",
     "groupHead_one": "{{name}}، {{count}} علامة تبويب",

@@ -111,6 +111,8 @@
   "sidebarAddMembers": "Мүшелерді қосу",
   "sidebarSettings": "Топ кеңістігінің параметрлері",
   "sidebarJoin": "Топ кеңістігіне қосылу",
+  "sidebarRequest": "Топ кеңістігіне қосылуды сұрау",
+  "sidebarRequested": "Сұраныс жіберілді",
   "sidebarViewMembers": "Мүшелерді көру",
   "sidebarJoinAsMember": "Мүше ретінде қосылу",
   "sidebarJoinAsOwner": "Иесі ретінде қосылу",

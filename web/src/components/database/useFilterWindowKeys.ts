@@ -9,6 +9,8 @@ const ROWS = "[data-filter-row], [data-filter-add], [data-filter-add-rule], [dat
 /** In a rule's row, its choices, its value and its "⋯", in their order; the join word before it is none of them. */
 const STOPS = "[data-notion-select-button], [data-filter-value-cell], [data-filter-actions]";
 const LIT = "data-filter-key-lit";
+/** A relative date's count field (RelativeDateFilterValueInput), whose Escape the window leaves be. */
+const RELATIVE_COUNT = "[data-relative-date-count]";
 
 /**
  * The keys of an advanced filter's window, as Notion's (seen 2026-11-24 in
@@ -26,8 +28,8 @@ const LIT = "data-filter-key-lit";
  * "⋯" its menu, the value its field, which takes the caret. Escape closes
  * what Enter opened, the control staying lit; then unlights it — from the
  * field, at once, the field letting the focus go to nothing, a letter typed
- * next landing nowhere — and never closes the window, which a press outside
- * it does.
+ * next landing nowhere, but for a relative date's count, which keeps it — and
+ * never closes the window, which a press outside it does.
  *
  * The focus stays where it was as the window opened (seen 2026-11-24 in two
  * tabs at different times, judged after each key by the screen and the next
@@ -112,7 +114,10 @@ export function useFilterWindowKeys(windowRef: RefObject<HTMLElement | null>, an
     const take = () => { event.preventDefault(); event.stopPropagation(); };
     if (fieldEscape(event)) {
       take();
-      escape();
+      // A relative date's count keeps its caret: Escape there does nothing, the window open and the next letter going
+      // into the count, as Notion's (seen 2026-12-03 in Chrome in three tabs at different times, judged after the key by
+      // the screen and one typed letter; a rule's words and number fields let the focus go, seen once each).
+      if (!target.matches(RELATIVE_COUNT)) escape();
       return;
     }
     // A field keeps its arrows and Enter for its caret and its words.

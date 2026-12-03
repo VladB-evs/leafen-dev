@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Nalaganje vsebine strani",
     "pageBodyUnavailable": "Te strani ni bilo mogoče odpreti. Odprla se bo, ko bo povezava znova vzpostavljena.",
+    "pageBodyAddressGone": "Te strani ni bilo mogoče odpreti: ta naslov ne vodi več do Leafena. Vnesite nov naslov v vrstico na vrhu, da jo odprete tam.",
     "pageBody": "Vsebina strani"
   },
   "colors": {

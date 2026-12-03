@@ -56,6 +56,7 @@
     "searchPages": "Sök sidor"
   },
   "retention": "Sidor raderas automatiskt efter 30 dagar i papperskorgen",
+  "retentionHeld": "— men inte sidor som en aktiv arkiveringsskyldighet skyddar, och de finns kvar tills den tas bort.",
   "phone": {
     "nothingToShow": "Inga resultat att visa",
     "searchClear": "Rensa sökning",

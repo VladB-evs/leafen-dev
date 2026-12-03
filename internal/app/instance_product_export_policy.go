@@ -128,7 +128,10 @@ func instanceProductExportPolicyDefinitions() map[string]instanceProductExportTa
 		"leafen_workspace_move_in_slots", "leafen_workspace_move_out_codes")
 	add(instanceProductExportIncluded, "the names of a moved workspace's people with no account here yet, which its history shows", "leafen_workspace_moved_people")
 	add(instanceProductExportIncluded, "the names of the people a copy from another workspace names in its values, kept by the copy's top page", "leafen_workspace_carried_people")
-	add(instanceProductExportIncluded, "the names of a Notion migration's people matched to no member, and what they made", "leafen_notion_imported_people", "leafen_notion_imported_authors")
+	add(instanceProductExportIncluded, "the names of a Notion migration's people matched to no member, and the pages, rows and blocks they made", "leafen_notion_imported_people", "leafen_notion_imported_authors", notionImportedBlockAuthorsTable)
+	add(instanceProductExportIncluded, "who each imported person was mapped to, for a Notion migration's run again", "leafen_imported_people_pairs")
+	add(instanceProductExportIncluded, "who wrote a moved comment, of the people a move didn't pair", "leafen_imported_comment_authors")
+	add(instanceProductExportIncluded, "the members who own a workspace beside the owner it names", workspaceOwnerMembersTable)
 	filePolicy := definitions["leafen_files"]
 	filePolicy.OmittedColumns = map[string]struct{}{"blob": {}}
 	definitions["leafen_files"] = filePolicy

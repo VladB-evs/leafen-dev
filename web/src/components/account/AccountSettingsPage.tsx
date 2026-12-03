@@ -24,6 +24,7 @@ import { AccountSignInHistory } from "./AccountSignInHistory";
 import { ShieldCheckIcon } from "@/icons/leafen";
 import emailStyles from "./AccountEmailManagement.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { NAME_FIELD } from "@/lib/nameField";
 import { ListNotice } from "@/components/settings/SettingsRowNotice";
 
 /** The account's sections of the settings window. */
@@ -175,7 +176,7 @@ function AccountOwnSettingsRows({
                 value={profile.displayName}
                 aria-label={t("ariaProfileDisplayName")}
                 placeholder={t("displayNamePlaceholder")}
-                autoComplete="name"
+                {...NAME_FIELD}
                 disabled={profile.loading || profile.busy || profile.locked || profile.held}
                 onChange={(event) => profile.setDisplayName(event.target.value)}
                 onBlur={saveName}

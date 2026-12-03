@@ -20,6 +20,7 @@ import { ReadFailed } from "@/components/ReadFailed";
 import { useSettingsUnsaved, type SettingsUnsavedWords } from "./settingsUnsaved";
 import { useSidebarPresetReach } from "./useSidebarPresetReach";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 const HOME = "home";
 // Leaving with changes not saved asks as Notion's settings ask for its sidebar (seen 2026-11-18).
@@ -136,7 +137,7 @@ export function SidebarPresetsSection({ session, workspaceId }: { session: Sessi
       setPresets(saved.presets);
       // Changes made since it went stay to be saved.
       setDraft((current) => (sidebarPresetsKey(current ?? []) === sidebarPresetsKey(sent) ? saved.presets : current));
-    }).catch(() => setError(t("sidebarPresetsSaveFailed")));
+    }).catch((error: unknown) => setError(heldRefusalReason(error) || t("sidebarPresetsSaveFailed")));
   };
   // A preset's change undone: as saved, or gone when it is new, as Notion's.
   const reset = (id: string) => {

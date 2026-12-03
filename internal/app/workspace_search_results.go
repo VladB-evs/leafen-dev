@@ -210,7 +210,8 @@ func hydrateWorkspaceSearchResults(
 			[[page]].[[icon_type]], [[page]].[[cover]], [[page]].[[cover_position]], [[page]].[[font]],
 			[[page]].[[small_text]], [[page]].[[full_width]],
 			[[page]].[[backlinks_display]], [[page]].[[page_comments_display]], [[page]].[[table_of_contents_display]], [[page]].[[inline_comments_display]], [[page]].[[kind]], [[page]].[[updated]],
-			[[page]].[[created]], [[page]].[[created_by]], [[page]].[[last_edited_by]],
+			[[page]].[[created]], ` + keptCreatedBySQL("[[page]].[[id]]", "[[page]]") + ` AS [[created_by]],
+			` + keptLastEditedBySQL("[[page]].[[id]]", keptPageUpdatedSQL("[[page]]"), "[[page]]") + ` AS [[last_edited_by]],
 			[[page]].[[verified_at]], [[page]].[[verified_by]], [[page]].[[verification_expires_at]],
 			` + workspaceSearchPreviewSQL + ` AS [[preview]], [[projection]].[[partial]],
 			` + workspaceSearchPassageLaterSQL + ` AS [[passage_later]]
@@ -261,7 +262,8 @@ func hydrateWorkspaceSearchResults(
 			[[row_record]].[[icon]], [[row_record]].[[icon_type]], [[row_record]].[[is_locked]], [[row_record]].[[locked_by]],
 			strftime('%Y-%m-%d %H:%M:%fZ', [[row_page]].[[updated]] / 1000.0, 'unixepoch') AS [[updated]],
 			strftime('%Y-%m-%d %H:%M:%fZ', [[row_page]].[[created]] / 1000.0, 'unixepoch') AS [[created]],
-			[[row_record]].[[created_by]], [[row_record]].[[last_edited_by]],
+			` + keptCreatedBySQL("[[row_page]].[[row_id]]", "[[row_record]]") + ` AS [[created_by]],
+			` + keptLastEditedBySQL("[[row_page]].[[row_id]]", "[[row_page]].[[updated]]", "[[row_record]]") + ` AS [[last_edited_by]],
 			` + workspaceSearchPreviewSQL + ` AS [[preview]], [[projection]].[[partial]],
 			` + workspaceSearchPassageLaterSQL + ` AS [[passage_later]]
 		FROM {{leafen_search_pages_fts}} [[fts]]

@@ -6,6 +6,7 @@ import { suggestionFacts } from "@/components/comments/suggestionModel";
 import { commentServiceFor, databaseRowCommentServiceFor } from "@/lib/commentService";
 import type { Session } from "@/types";
 import { CommentAnchorMarks, type OpenCommentThread } from "./CommentAnchorMarks";
+import { useDiscussionWordsFollowed } from "./discussionWordsFollowed";
 import { SettlingSuggestionMarks } from "./SettlingSuggestionMarks";
 import { TextReactionProvider } from "./TextReactions";
 
@@ -82,6 +83,8 @@ export function BlockCommentCountsProvider({ children, pageId, workspaceId, row 
   useEffect(() => {
     if (service) void service.load(pageId).catch(() => {});
   }, [pageId, service]);
+  // A discussion's words taken out or back on the page as drawn read its discussions again.
+  useDiscussionWordsFollowed(pageId, service, snapshot?.comments);
 
   // What the blocks read stays the same while it says the same, so a change
   // that leaves the blocks' marks as they were — a suggestion settled, a

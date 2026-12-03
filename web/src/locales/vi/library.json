@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "Chưa tham gia không gian nhóm nào",
   "noTeamspacesToJoin": "Không có không gian nhóm để tham gia",
   "moreTeamspaceSettings": "Tham gia, xem thành viên hoặc nhân bản {{name}}",
+  "moreClosedTeamspaceSettings": "Yêu cầu tham gia, xem thành viên hoặc nhân bản {{name}}",
   "editView": "Chỉnh sửa chế độ xem",
   "hideSidebarSection": "Ẩn mục trong thanh bên",
   "showSidebarSection": "Hiển thị mục trong thanh bên",

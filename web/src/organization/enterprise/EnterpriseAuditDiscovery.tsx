@@ -16,6 +16,7 @@ import {
 } from "@/lib/enterpriseSettingsAdapter";
 import { EnterpriseActionFeedback, type EnterpriseActionResult } from "./EnterpriseActionFeedback";
 import { EnterpriseScopePicker, type EnterpriseScopeChoice } from "./EnterpriseScopePicker";
+import { joinSentences } from "@/lib/sentenceGap";
 
 type Shared = {
   busy: string;
@@ -134,9 +135,10 @@ export function EnterpriseDiscovery({ organizationId, busy, result, runAction, s
       format: "jsonl",
     }));
     if (!next) return;
-    const saved = await enterpriseDownloadText(next);
     setCount((current) => current + (next.record.duplicate ? 0 : 1));
-    if (saved === "saved") setNotice(t("enterpriseDiscoveryExported", { count: next.record.itemCount }));
+    // A search nothing matched says so, instead of saving an empty file.
+    if (next.record.itemCount === 0) setNotice(t("enterpriseDiscoveryEmpty"));
+    else if (await enterpriseDownloadText(next) === "saved") setNotice(t("enterpriseDiscoveryExported", { count: next.record.itemCount }));
     setQuery("");
     setCustodians([]);
     setOpen(false);
@@ -147,7 +149,7 @@ export function EnterpriseDiscovery({ organizationId, busy, result, runAction, s
       <div className={styles.securityRow}>
         <div className={styles.securityInstruction}>
           <strong>{t("enterpriseExportDiscovery")}</strong>
-          <span>{t("enterpriseDiscoveryDescription")}</span>
+          <span>{joinSentences([t("enterpriseDiscoveryDescription"), t("enterpriseDiscoveryVersions")])}</span>
           <span>{t("enterpriseDiscoveryCount", { count })}</span>
         </div>
         <button type="button" className={local.rowButton} data-discovery-open onClick={() => setOpen(true)}>
@@ -158,7 +160,7 @@ export function EnterpriseDiscovery({ organizationId, busy, result, runAction, s
       {open ? (
         <SettingsFormDialog title={t("enterpriseExportDiscovery")} busy={working} wide initialFocus={queryRef} onClose={() => setOpen(false)}>
           <form className={dialogs.dialogBody} onSubmit={(event) => void submit(event)} data-discovery-dialog>
-            <p className={dialogs.dialogNote}>{t("enterpriseDiscoveryDescription")}</p>
+            <p className={dialogs.dialogNote}>{joinSentences([t("enterpriseDiscoveryDescription"), t("enterpriseDiscoveryVersions")])}</p>
             <label className={local.dialogField}>
               {t("enterpriseSearchTerms")}
               <input ref={queryRef} value={query} onChange={(event) => setQuery(event.target.value)} />

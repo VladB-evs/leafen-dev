@@ -20,10 +20,16 @@ function day(offset: number) {
  * or a calendar: the menu's words for it, "보드 보기", "타임라인 보기", "캘린더
  * 보기", as Notion's (seen 2026-11-15 in Chrome, Korean: "/보드" in one tab,
  * "/타임라인" and "/캘린더" in another, each view so named; "/표" left its
- * table unnamed). Other layouts keep none of their own here (a dashboard's is
- * named in createStartedDatabase).
+ * table unnamed). A chart, whichever kind, is named by its layout's word,
+ * "차트" — in its settings' name field, not as its placeholder — and keeps it
+ * when it is linked to a database that was there (seen 2026-12-02 in Chrome,
+ * Korean: "/세로 막대 차트" in two tabs at two times, kept when its database
+ * was switched to another, and linked to one; "/도넛 차트" once, its tab
+ * "차트"). Other layouts keep none of their own here (a dashboard's is named
+ * in createStartedDatabase).
  */
 export function slashViewName(type: GraphViewType) {
+  if (type === "chart") return String(i18next.t("databaseView:viewTypes.chart"));
   return type === "board" || type === "timeline" || type === "calendar"
     ? String(i18next.t(`blocks:defs.inline_database_${type}.label`)) : "";
 }

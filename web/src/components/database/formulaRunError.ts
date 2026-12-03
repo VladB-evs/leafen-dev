@@ -2,7 +2,8 @@
 // under its preview, in red, with where it is (seen 2026-11-14 under
 // a Notion test page): round() to places that are no whole number or more
 // than 12, toNumber() of a list, a duration unit dateAdd(), dateSubtract()
-// or dateBetween() don't know, a number format formatNumber() doesn't know,
+// or dateBetween() don't know, a number format formatNumber() doesn't know
+// (and, Leafen's own, a calendar nextWorkday() or addWorkdays() doesn't know),
 // and a function failing in its own work — a sum of a number that is not
 // finite, a fraction's power past a million, a pattern the formula works out
 // that repeats a repetition (one written in it is a type problem,
@@ -11,7 +12,7 @@
 // numbers or dates, show only that it has no value, as Notion's.
 
 export type FormulaRunErrorKey = "roundNonInteger" | "roundTooManyPlaces" | "toNumberList" | "durationUnit"
-  | "numberFormat" | "libraryCall";
+  | "numberFormat" | "libraryCall" | "workdayCalendar";
 
 export class FormulaRunError extends Error {
   /** Where it is in the formula, from the call's start to its end, once a call places it. */

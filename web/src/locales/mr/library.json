@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "कोणतेही टीमस्पेस सामील नाहीत",
   "noTeamspacesToJoin": "सामील होण्यासाठी टीमस्पेस नाहीत",
   "moreTeamspaceSettings": "{{name}} मध्ये सामील व्हा, सदस्य पाहा किंवा डुप्लिकेट करा",
+  "moreClosedTeamspaceSettings": "सहभागी होण्याची विनंती करा, सदस्य पहा किंवा {{name}} डुप्लिकेट करा",
   "editView": "दृश्य संपादित करा",
   "hideSidebarSection": "साइडबारमधील विभाग लपवा",
   "showSidebarSection": "साइडबारमधील विभाग दाखवा",

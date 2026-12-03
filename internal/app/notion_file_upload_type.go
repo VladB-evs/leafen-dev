@@ -1,6 +1,9 @@
 package app
 
-import "strings"
+import (
+	"strings"
+	"unicode/utf8"
+)
 
 // notionFileUploadDefaultTypes is the content type Notion gives a new upload
 // by its name's extension when the request names none (measured 2026-11-11,
@@ -112,6 +115,12 @@ const notionFileUploadUnknownType = "application/octet-stream"
 // such an extension.
 func normalizeNotionFileUploadMetadata(name string, contentType string) (string, string, error) {
 	named, given := name != "", contentType != ""
+	// A name that doesn't read goes by a stand-in, never refused
+	// (file_sent_name.go); of one that reads, Notion keeps what its
+	// characters leave.
+	if _, read := readSentJSONFileName(name); named && !read {
+		name = fileNameStandInFor(name, contentType)
+	}
 	name = notionFileUploadName(name)
 	mediaType := notionFileUploadMediaType(contentType)
 	extension := notionFileUploadExtension(name)
@@ -155,7 +164,9 @@ func normalizeNotionFileUploadMetadata(name string, contentType string) (string,
 func notionFileUploadSentMetadata(upload storedProductFileUpload, fileName string, fileType string) (string, string, error) {
 	name := upload.OriginalName
 	if name == "" {
-		name = notionFileUploadName(fileName)
+		// The part's name read whatever bytes it came in, or a stand-in when
+		// it doesn't read or it has none (file_sent_name.go).
+		name = notionFileUploadName(notionSentPartFileName(fileName, fileType))
 	}
 	sent := strings.TrimSpace(notionFileUploadMediaType(fileType))
 	if sent == "" {
@@ -198,14 +209,29 @@ func notionFileUploadSentMetadata(upload storedProductFileUpload, fileName strin
 	return name, contentType, nil
 }
 
+// notionSentPartFileName is a sent part's file name as text: as sent when it
+// is UTF-8, for Notion's rule to keep its characters; its CP949 bytes read;
+// or a stand-in when it reads as neither or there is none.
+func notionSentPartFileName(sent, contentType string) string {
+	read, ok := readFileName(sent)
+	switch {
+	case ok && utf8.ValidString(sent):
+		return sent
+	case ok:
+		return read
+	}
+	return fileNameStandInFor(sent, contentType)
+}
+
 // notionFileUploadName is a file's name as Notion keeps it (measured
 // 2026-11-11): each whitespace character becomes "_", and of the rest only
 // ASCII letters, digits and "!()-_.", Cyrillic, Hangul jamo, CJK punctuation
 // and kana, the CJK and Hangul ranges from U+3130 and the full- and
-// half-width forms through U+FF9F stay.
+// half-width forms through U+FF9F stay. It is composed first, as Leafen keeps
+// all text (composed_text.go); Notion keeps a decomposed name as sent.
 func notionFileUploadName(value string) string {
 	var kept strings.Builder
-	for _, current := range value {
+	for _, current := range composedText(value) {
 		switch {
 		case notionFileUploadSpace(current):
 			kept.WriteByte('_')

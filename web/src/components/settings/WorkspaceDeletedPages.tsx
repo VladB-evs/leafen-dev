@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { activeDateLocale } from "@/lib/i18n";
 import { ListNotice } from "./SettingsRowNotice";
 import styles from "./WorkspaceDeletedPages.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 function formatDay(at: number) {
   return new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" }).format(at);
@@ -84,8 +85,8 @@ export function WorkspaceDeletedPages(props: { session: Session; workspaceId: st
       }
       leave(page.pageId);
       notify(t("deletedPagesRecovered"), "success");
-    } catch {
-      notify(t("deletedPagesCouldntRecover"), "error");
+    } catch (error) {
+      notify(heldRefusalReason(error) || t("deletedPagesCouldntRecover"), "error");
     } finally {
       setBusy(false);
     }

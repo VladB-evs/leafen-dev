@@ -333,6 +333,8 @@ var userKeyPersonRules = []userKeyRule{
 	// Deleting a database from the trash for good can't be undone, as a page's purge can't.
 	userKeyRoute("POST", "/workspaces/{workspaceId}/deleted-databases/{blockId}/delete", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyReads, "/bootstrap", userKeyScopeRead, userKeyPlacePerson, "").crossing(),
+	// When and why the server's data took its history (data_epoch_cause.go).
+	userKeyRoute(userKeyReads, "/data-epoch", userKeyScopeRead, userKeyPlacePerson, ""),
 	// An app removed from a workspace loses it and its keys at once, as the screen confirms it.
 	userKeyRoute("DELETE", "/workspaces/{workspaceId}/apps/{appId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyWrites, "/workspaces/{workspaceId}/apps/{appId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
@@ -345,6 +347,8 @@ var userKeyPublicRules = []userKeyRule{
 	// Each read a batch names is checked as its own request (read_batch.go).
 	userKeyRoute(userKeyReads, "/read-batch", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/server-identity", userKeyScopeRead, userKeyPlacePublic, ""),
+	// A tab's question to an address it was given: its sign-in's claims in the body decide (server_address_proof.go).
+	userKeyRoute("POST", "/auth/address-proof", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-content", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-content/{source}/{key}/files/{fileId}", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-content/{source}/{key}/files/{fileId}/html-frame", userKeyScopeRead, userKeyPlacePublic, ""),

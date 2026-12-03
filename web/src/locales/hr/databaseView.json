@@ -167,6 +167,7 @@
     "dlp": "Podatkovna pravila vaše organizacije blokirala su radnju. Promijenite radnju pa ponovno uključite automatizaciju.",
     "delivery": "Obavijest, e-poštu ili webhook nije bilo moguće poslati nakon nekoliko pokušaja. Provjerite odredište pa ponovno uključite automatizaciju.",
     "webhooks_off": "Webhookovi iz automatizacija isključeni su u postavkama ovog radnog prostora. Uključite ih pa ponovno uključite ovu automatizaciju.",
+    "email_off": "Ovaj poslužitelj još ne šalje e-poštu. Administrator postavlja poštu u Postavkama → Poslužitelj → Dostava e-pošte ili uklonite korak e-pošte, pa zatim ovo ponovno uključite.",
     "unknown": "Zaustavljena je zbog pogreške. Otvorite je i provjerite pa je ponovno uključite."
   },
   "automationSaveFailed": "Nije moguće spremiti automatizaciju",
@@ -186,6 +187,9 @@
   "cancelLabelForAction": "Oznaka otkazivanja za radnju {{number}}",
   "connectionForAction": "Veza za radnju {{number}}",
   "emailForAction": "E-pošta za radnju {{number}}",
+  "emailToLabel": "Za",
+  "emailSubjectLabel": "Predmet",
+  "emailServerOff": "Ovaj poslužitelj još ne šalje e-poštu. Administrator mora postaviti poštu u Postavkama → Poslužitelj → Dostava e-pošte prije nego što ovaj korak može poslati poruku.",
   "falseValue": "neoznačeno",
   "filterForAction": "Filtar za radnju {{number}}",
   "latitudeForAction": "Geografska širina za radnju {{number}}",
@@ -831,6 +835,7 @@
   "loadMoreCards": "Učitaj više",
   "dateFilter": {
     "datePartFor": "Datum polja {{name}} za filtriranje",
+    "partsTitle": "Opcije datuma",
     "parts": {
       "start": "Datum početka",
       "end": "Datum završetka"

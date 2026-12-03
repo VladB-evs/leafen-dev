@@ -24,7 +24,8 @@ export function SidebarPhoneNavigation(places: SidebarFootPlaces & { onOpenMembe
  * the thumb. With the drawer shut (`pageFoot`), a page has the app's foot
  * of search and a new page over it (PhonePageFoot), the inbox's own.
  */
-export function SidebarPhoneTabBar({ inboxUnread, inboxActive, newChoices, onOpenHome, onOpenInbox, onOpenSearch, pageFoot }: {
+export function SidebarPhoneTabBar({ guest, inboxUnread, inboxActive, newChoices, onOpenHome, onOpenInbox, onOpenSearch, pageFoot }: {
+  guest?: boolean;
   inboxUnread: number;
   inboxActive: boolean;
   pageFoot: boolean;
@@ -56,7 +57,7 @@ export function SidebarPhoneTabBar({ inboxUnread, inboxActive, newChoices, onOpe
         <Plus size="regular" aria-hidden="true" />
       </button> : null}
       {newMenu.menu}
-      {pageFoot ? <PhonePageFoot><SidebarPhoneFoot newChoices={newChoices} onOpenSearch={onOpenSearch} /></PhonePageFoot> : null}
+      {pageFoot ? <PhonePageFoot><SidebarPhoneFoot guest={guest} newChoices={newChoices} onOpenSearch={onOpenSearch} /></PhonePageFoot> : null}
     </nav>
   );
 }
@@ -65,12 +66,20 @@ export function SidebarPhoneTabBar({ inboxUnread, inboxActive, newChoices, onOpe
  * A phone's foot, the inbox's and a page's alike (PhoneFoot), in the Notion
  * Android app's frame: search and a new page, round, at its two ends (the
  * app's "AI에게 질문하기" between them is left out). The new page's
- * button opens "새로" as the drawer's "+" does.
+ * button opens "새로" as the drawer's "+" does. A guest makes nothing in the
+ * workspace, and the app's foot for one is search alone, a pill across the
+ * foot with its word (seen 2026-12-02 on the A90, twice): so is a guest's
+ * here, the drawer's "+" still asking to join as it did.
  */
-export function SidebarPhoneFoot({ newChoices, onOpenSearch }: { newChoices?: SidebarNewChoices; onOpenSearch: () => void }) {
+export function SidebarPhoneFoot({ guest, newChoices, onOpenSearch }: { guest?: boolean; newChoices?: SidebarNewChoices; onOpenSearch: () => void }) {
   const { t } = useTranslation("sidebar");
   const newButton = useRef<HTMLButtonElement>(null);
   const newMenu = useSidebarNewMenu(newButton, newChoices);
+  if (guest) {
+    return <button type="button" data-phone-foot-search="wide" onClick={onOpenSearch}>
+      <Search size="mark" aria-hidden="true" /><span>{t("searchField")}</span>
+    </button>;
+  }
   return <>
     <button type="button" data-phone-foot-search aria-label={t("searchField")} title={t("searchField")} onClick={onOpenSearch}>
       <Search size="regular" aria-hidden="true" />

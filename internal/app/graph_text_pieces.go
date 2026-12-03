@@ -111,10 +111,12 @@ func graphTextSpansAttributes(spans []graphTextSpan) []crdt.Attributes {
 
 // insertGraphTextSpans writes spans, in turn, into a block's empty
 // collaborative text, each with its own formatting and its pieces apart, an
-// empty piece as its embed.
-func insertGraphTextSpans(transaction *crdt.Transaction, text *crdt.YText, spans []graphTextSpan) {
+// empty piece as its embed, and a mention of someone kept with the record
+// the page held for them (graph_text_kept_people.go; kept may be nil).
+func insertGraphTextSpans(transaction *crdt.Transaction, text *crdt.YText, spans []graphTextSpan, kept map[string]crdt.Attributes) {
 	position := 0
 	for index, attributes := range graphTextSpansAttributes(spans) {
+		graphTextWithKeptPeople(attributes, kept)
 		switch {
 		case attributes == nil:
 		case graphTextEmptyPieceSpan(spans[index]):

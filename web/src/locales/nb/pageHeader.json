@@ -6,6 +6,8 @@
   "addPageCover": "Legg til forsidebilde",
   "addPageComment": "Legg til en kommentar",
   "addVerification": "Legg til bekreftelse",
+  "changeCover": "Endre forsidebilde",
+  "showPath": "Vis bane",
   "changeIcon": "Endre sideikon",
   "openAll": "Åpne alle",
   "pageOptions": "Sidealternativer",
@@ -16,6 +18,7 @@
   "untitled": "Ny side",
   "verify": {
     "title": "Bekreft siden",
+    "again": "Bekreft på nytt",
     "indefinitely": "På ubestemt tid",
     "forDays_one": "I {{count}} dag",
     "forDays_other": "I {{count}} dager",

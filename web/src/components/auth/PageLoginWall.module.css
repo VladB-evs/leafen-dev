@@ -105,6 +105,15 @@
   font-weight: 600;
 }
 
+/* The line for whoever was sent a page's address, under the ways in: the panel's small notes' type. */
+.shareHint {
+  margin: 16px 0 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
 /* A phone keeps the page's rows behind and the card's inside narrower. */
 @media (max-width: 480px) {
   .backdrop {

@@ -180,9 +180,19 @@
   color: var(--text-tertiary);
   font-size: 12px;
 }
+/* The entry's 4px gap stands over the words, so the comment being edited
+   adds none of its own (CommentEditComposer). */
 .textIndent {
+  --comment-edit-over: 0px;
   display: block;
   padding-inline-start: 32px;
+}
+/* A comment holding only files has no line of words: its files stand 8
+   under its name — the entry's 4 and 4 of their own, where they stand 8
+   under words — as Notion's resting card (seen 2026-12-02 twice at 1440
+   dpr 1). */
+.textIndent[data-files-only] > [data-comment-attachments] {
+  margin-top: 4px;
 }
 /* A comment's words, as Notion's closed card (seen 2026-11-22 twice at 1440
    dpr 1): its line breaks and spaces kept, wrapped within words where they
@@ -318,4 +328,69 @@
 }
 .column .reactionEntry .reactionRow > button:not([data-reaction-emoji]) {
   visibility: var(--reaction-entry-tools, inherit);
+}
+/* A closed toggle's card for the discussions its shut lines hide
+   (foldedDiscussions.tsx), as Notion's (seen 2026-12-02 in Chrome at 1440
+   dpr 1, two tabs): one row 12px in, the writers' 24px faces, 8px on the
+   count in 14px at 500 on an 18px line, 6px on when the last came in 12px on
+   a 15px line, faint; under the pointer "⇕ 펼치기" in the time's place, 12px
+   on a 21px line with a 12px mark 6px before it, and the card's ground
+   darker (rgb(32, 32, 32) in the dark) where a resting card steps toward the
+   text. */
+.folded {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.card:has(> .folded):hover {
+  inset-inline-start: 0;
+}
+.folded:hover {
+  background: var(--bg-hover);
+}
+:global([data-theme="dark"]) .folded:hover {
+  background: var(--bg-element);
+}
+.foldedFaces {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-inline-end: 2px;
+}
+.foldedFaces > .avatar + .avatar {
+  margin-inline-start: -6px;
+}
+.foldedCount {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.foldedTime,
+.foldedUnfold {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.foldedTime {
+  line-height: 15px;
+}
+.foldedUnfold {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  line-height: 21px;
+}
+.folded:hover > .foldedTime {
+  display: none;
+}
+.folded:hover > .foldedUnfold {
+  display: inline-flex;
 }

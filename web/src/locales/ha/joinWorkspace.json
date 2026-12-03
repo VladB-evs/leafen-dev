@@ -3,6 +3,8 @@
   "invalidTitle": "Ba za a iya buɗe hanyar gayyata ba",
   "invalidBody": "An kashe hanyar ko an maye gurbinta da sabuwa. Ka nemi sabuwar hanyar daga mai wurin aiki.",
   "failed": "Ba a iya duba gayyatar ba. Sake gwadawa nan da ɗan lokaci.",
+  "joinFailed": "Ba a iya shiga ba. Sake gwadawa nan da ɗan lokaci.",
+  "requestFailed": "Ba a iya aika buƙatar ba. Sake gwadawa nan da ɗan lokaci.",
   "title": "Shiga {{name}}",
   "teamspaceTitle": "Shiga sararin ƙungiyar {{name}}",
   "teamspaceBody": "Shiga don ganin shafukansa a gefen allonku",

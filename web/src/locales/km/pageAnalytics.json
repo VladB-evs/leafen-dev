@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "ចំនួនមើលតាមថ្ងៃ សរុប {{count}}",
     "on": "នៅថ្ងៃ {{date}}",
-    "total": "ចំនួនមើលសរុប {{count}}",
-    "unique": "ចំនួនមើលតែមួយ {{count}}"
+    "total_other": "ការមើលសរុប {{count}}",
+    "unique_other": "ចំនួនមើលតែមួយ {{count}}"
   },
   "viewers": "អ្នកមើល",
   "organizationShowsEveryone": "អង្គការរបស់អ្នកបង្ហាញអ្នកដែលបានមើលទាំងអស់",

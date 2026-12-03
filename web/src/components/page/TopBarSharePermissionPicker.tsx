@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { usePendingChoice } from "@/lib/pendingChoice";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -56,7 +56,7 @@ export type ShareRoleToggle = { label: string; checked: boolean; onChange(checke
 type SharePermissionLayout = "inline" | "mention" | "full";
 
 export function TopBarSharePermissionPicker({ value, disabled, invite = false, layout, onChange, onRemove, onOpen, minimumRole,
-  current, held = false, roles = [publicMutationRoles.fullAccess, publicMutationRoles.edit, publicMutationRoles.comment, publicMutationRoles.view],
+  current, currentRole, held = false, roles = [publicMutationRoles.fullAccess, publicMutationRoles.edit, publicMutationRoles.comment, publicMutationRoles.view],
   removeLabel, note, more, person, target, removeMark, sheetOpen, onSheetOpen, extra, removeHead, toggle, readOnly = false, removeDisabled = false }: {
   value: ShareRoleChoice; disabled: boolean; invite?: boolean; minimumRole?: PublicMutationRole;
   /**
@@ -73,6 +73,8 @@ export function TopBarSharePermissionPicker({ value, disabled, invite = false, l
    * "〈page〉 사용자 사용 권한 권한에 따라"; a page above's, 2026-10-11).
    */
   current?: ReactNode;
+  /** The role the head names, where a group gives more than this share (value) does. */
+  currentRole?: ShareRoleChoice;
   /** No choice here changes it (the workspace owner's full access): the menu shows it, its choices and "제거" greyed. */
   held?: boolean;
   /** The roles offered, and what the last row that takes it away says. */
@@ -85,7 +87,11 @@ export function TopBarSharePermissionPicker({ value, disabled, invite = false, l
   target?: ReactNode;
   /** Its "제거" under a bin, as the workspace's row's in Notion's phone and iPad sheet (seen 2026-11-16). */
   removeMark?: boolean;
-  /** On a phone, the sheet opened from outside too, as choosing the workspace opens its own (TopBarShareGeneralAccess). */
+  /**
+   * Opened from outside too, as choosing the workspace opens its roles
+   * (TopBarShareGeneralAccess): a phone's sheet while true, a computer's menu
+   * once, as it turns true, which hands it back (onSheetOpen false).
+   */
   sheetOpen?: boolean; onSheetOpen?(open: boolean): void;
   /** A phone sheet's own rows past the roles, such as copying an invite's link. */
   extra?: ReactNode;
@@ -103,11 +109,11 @@ export function TopBarSharePermissionPicker({ value, disabled, invite = false, l
   const { phone } = useSidebarLayout(true);
   if (readOnly) return more ? null : <span className={`${styles.sharePermission} ${styles.sharePermissionFixed}`} data-share-role-read>{sharePermissionLabel(value, t)}</span>;
   if (phone) return <PhoneSharePermissionSheet value={value} disabled={disabled} invite={invite} onChange={onChange} onRemove={onRemove} onOpen={onOpen}
-    minimumRole={minimumRole} current={current} held={held} removeDisabled={removeDisabled} toggle={toggle} roles={roles} removeLabel={removeLabel} note={note}
-    more={more} person={person} target={target} removeMark={removeMark} sheetOpen={sheetOpen} onSheetOpen={onSheetOpen} extra={extra} removeHead={removeHead} />;
+    minimumRole={minimumRole} current={current} currentRole={currentRole} held={held} removeDisabled={removeDisabled} toggle={toggle} roles={roles}
+    removeLabel={removeLabel} note={note} more={more} person={person} target={target} removeMark={removeMark} sheetOpen={sheetOpen} onSheetOpen={onSheetOpen} extra={extra} removeHead={removeHead} />;
   return <DesktopSharePermissionPicker value={value} disabled={disabled} invite={invite} layout={layout} onChange={onChange} onRemove={onRemove}
-    onOpen={onOpen} minimumRole={minimumRole} current={current} held={held} removeDisabled={removeDisabled} toggle={toggle} roles={roles}
-    removeLabel={removeLabel} note={note} trigger={trigger} menu={menu} />;
+    onOpen={onOpen} minimumRole={minimumRole} current={current} currentRole={currentRole} held={held} removeDisabled={removeDisabled} toggle={toggle}
+    roles={roles} removeLabel={removeLabel} note={note} trigger={trigger} menu={menu} openAsked={sheetOpen} onOpenAsked={onSheetOpen} />;
 }
 
 /** The menu's roles, the ones below the least it may give greyed. */
@@ -115,15 +121,23 @@ function roleDisabled(role: ShareRoleChoice, disabled: boolean, minimumRole?: Pu
   return disabled || Boolean(minimumRole && shareRoleRanks.indexOf(role) < shareRoleRanks.indexOf(minimumRole));
 }
 
-function DesktopSharePermissionPicker({ value, disabled, invite, layout, onChange, onRemove, onOpen, minimumRole, current, held, removeDisabled,
-  toggle, roles, removeLabel, note, trigger, menu }: {
+function DesktopSharePermissionPicker({ value, disabled, invite, layout, onChange, onRemove, onOpen, minimumRole, current, currentRole, held,
+  removeDisabled, toggle, roles, removeLabel, note, trigger, menu, openAsked, onOpenAsked }: {
   value: ShareRoleChoice; disabled: boolean; invite: boolean; layout?: SharePermissionLayout; minimumRole?: PublicMutationRole;
-  current?: ReactNode; held: boolean; removeDisabled: boolean; roles: ShareRoleChoice[]; removeLabel?: string; note?: string; toggle?: ShareRoleToggle;
+  current?: ReactNode; currentRole?: ShareRoleChoice; held: boolean; removeDisabled: boolean; roles: ShareRoleChoice[]; removeLabel?: string; note?: string; toggle?: ShareRoleToggle;
   onChange(role: ShareRoleChoice): void; onRemove?(): void; onOpen?(): void;
   trigger: RefObject<HTMLButtonElement | null>; menu: RefObject<HTMLDivElement | null>;
+  openAsked?: boolean; onOpenAsked?(open: boolean): void;
 }) {
   const { t } = useTranslation("topBar");
   const { state, menuProps, buttonProps, autoFocus } = useMenuButtonTrigger(trigger, disabled, { onOpenChange: next => { if (next) onOpen?.(); } });
+  // Asked from outside, it opens as a click opens it, with no row lit, and the ask is handed back.
+  const { open } = state;
+  useEffect(() => {
+    if (!openAsked || disabled) return;
+    open(null);
+    onOpenAsked?.(false);
+  }, [openAsked, disabled, open, onOpenAsked]);
   // The role picked shows at once while its change is out (lib/pendingChoice.ts).
   const pending = usePendingChoice(value, disabled);
   // Shown whole: short of room under its button it goes up over it, as
@@ -147,7 +161,7 @@ function DesktopSharePermissionPicker({ value, disabled, invite, layout, onChang
       style={{ ...popoverPlacementStyle(placement), position: "fixed", right: "auto", bottom: "auto" }}>
       {placement && current !== undefined ? <div className={inherited.current} data-share-current-access>
         <span className={inherited.heading}>{t("currentAccess")}</span>
-        <span className={inherited.currentRole}><span>{sharePermissionLabel(value, t)}</span>
+        <span className={inherited.currentRole}><span>{sharePermissionLabel(currentRole ?? value, t)}</span>
           <span>{current}</span></span>
         <span className={inherited.heading}>{t("personAccess")}</span>
       </div> : null}
@@ -183,10 +197,10 @@ function DesktopSharePermissionPicker({ value, disabled, invite, layout, onChang
  * roles, 17px with a grey line under each and ✓ at the chosen one, and a red
  * row that takes the access away — its rows sized by their words (fit).
  */
-function PhoneSharePermissionSheet({ value, disabled, invite, onChange, onRemove, onOpen, minimumRole, current, held, removeDisabled, toggle, roles,
-  removeLabel, note, more, person, target, removeMark, sheetOpen, onSheetOpen, extra, removeHead }: {
+function PhoneSharePermissionSheet({ value, disabled, invite, onChange, onRemove, onOpen, minimumRole, current, currentRole, held, removeDisabled,
+  toggle, roles, removeLabel, note, more, person, target, removeMark, sheetOpen, onSheetOpen, extra, removeHead }: {
   value: ShareRoleChoice; disabled: boolean; invite: boolean; minimumRole?: PublicMutationRole;
-  current?: ReactNode; held: boolean; removeDisabled: boolean; roles: ShareRoleChoice[]; removeLabel?: string; note?: string; more?: boolean;
+  current?: ReactNode; currentRole?: ShareRoleChoice; held: boolean; removeDisabled: boolean; roles: ShareRoleChoice[]; removeLabel?: string; note?: string; more?: boolean;
   person?: ReactNode; extra?: ReactNode; removeHead?: ReactNode; toggle?: ShareRoleToggle;
   target?: ReactNode; removeMark?: boolean; sheetOpen?: boolean; onSheetOpen?(open: boolean): void;
   onChange(role: ShareRoleChoice): void; onRemove?(): void; onOpen?(): void;
@@ -215,7 +229,7 @@ function PhoneSharePermissionSheet({ value, disabled, invite, onChange, onRemove
       {person ? <div className={phoneStyles.sheetPerson}>{person}</div> : null}
       {current !== undefined ? <PhoneSheetGroup label={t("topBar:currentAccess")}>
         <div className={phoneStyles.current} data-share-current-access>
-          <span>{sharePermissionLabel(value, t)}</span><span>{current}</span>
+          <span>{sharePermissionLabel(currentRole ?? value, t)}</span><span>{current}</span>
         </div>
       </PhoneSheetGroup> : null}
       <PhoneSheetGroup fit label={current !== undefined || person ? t("topBar:personAccess") : undefined}>

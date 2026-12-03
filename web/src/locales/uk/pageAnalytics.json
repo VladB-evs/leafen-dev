@@ -100,8 +100,14 @@
     "label_many": "Перегляди за днями, усього {{count}}",
     "label_other": "Перегляди за днями, усього {{count}}",
     "on": "{{date}}",
-    "total": "Усього переглядів {{count}}",
-    "unique": "Унікальних переглядів {{count}}"
+    "total_one": "Усього переглядів {{count}}",
+    "total_few": "Усього переглядів {{count}}",
+    "total_many": "Усього переглядів {{count}}",
+    "total_other": "Усього переглядів {{count}}",
+    "unique_one": "Унікальних переглядів {{count}}",
+    "unique_few": "Унікальних переглядів {{count}}",
+    "unique_many": "Унікальних переглядів {{count}}",
+    "unique_other": "Унікальних переглядів {{count}}"
   },
   "viewers": "Хто переглядав",
   "organizationShowsEveryone": "Ваша організація показує всіх, хто переглядав",

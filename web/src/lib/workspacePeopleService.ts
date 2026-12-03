@@ -341,6 +341,40 @@ export function createWorkspacePeopleService(
       return request;
     },
 
+    /** Makes a member an owner, or an owner a member, through a call the caller makes (setWorkspaceMemberOwner). */
+    setMemberOwner(
+      context: WorkspacePeopleContext,
+      userId: string,
+      owner: boolean,
+      run: (signal: AbortSignal) => Promise<void>,
+    ) {
+      const key = memberActionKey(context, `owner:${userId}`);
+      const current = removeInflight.get(key);
+      if (current) return current;
+      const request = (async () => {
+        assertCurrent(context);
+        let mutationError: unknown;
+        try {
+          await run(context.signal);
+        } catch (error) {
+          mutationError = error;
+        }
+        assertCurrent(context);
+        const snapshot = await refreshAfterFailed(context, mutationError);
+        assertCurrent(context);
+        if (mutationError && snapshot.members.some((member) => member.userId === userId && (member.role === "owner") !== owner)) {
+          throw mutationError;
+        }
+        return snapshot;
+      })();
+      removeInflight.set(key, request);
+      const clear = () => {
+        if (removeInflight.get(key) === request) removeInflight.delete(key);
+      };
+      request.then(clear, clear);
+      return request;
+    },
+
     transferOwner(
       context: WorkspacePeopleContext,
       targetUserId: string,

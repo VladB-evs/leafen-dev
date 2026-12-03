@@ -22,8 +22,11 @@
     "ungroup": "Bỏ nhóm",
     "closeGroup": "Đóng nhóm",
     "changeIcon": "Đổi biểu tượng",
+    "changeColor": "Đổi màu",
     "name": "Tên nhóm",
     "namePlaceholder": "Đặt tên cho nhóm này",
+    "tabs": "Tab",
+    "tabsInGroup": "Tab trong nhóm này",
     "colors": {
       "default": "Mặc định",
       "gray": "Xám",

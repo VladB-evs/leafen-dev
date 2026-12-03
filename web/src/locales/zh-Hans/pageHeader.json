@@ -6,6 +6,8 @@
   "addPageCover": "添加封面",
   "addPageComment": "添加评论",
   "addVerification": "添加验证",
+  "changeCover": "更换封面",
+  "showPath": "显示路径",
   "changeIcon": "更改页面图标",
   "openAll": "全部打开",
   "pageOptions": "页面选项",
@@ -15,6 +17,7 @@
   "untitled": "新页面",
   "verify": {
     "title": "验证页面",
+    "again": "重新验证",
     "indefinitely": "无限期",
     "forDays_other": "{{count}} 天",
     "pickDate": "选择特定日期",

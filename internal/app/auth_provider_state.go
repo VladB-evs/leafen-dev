@@ -25,8 +25,10 @@ type storedAuthProviderState struct {
 	RedirectURI      string `db:"redirect_uri"`
 	AppReturn        string `db:"app_return"`
 	AppChallenge     string `db:"app_challenge"`
-	Status           string `db:"status"`
-	ExpiresAt        int64  `db:"expires_at"`
+	// ReturnPlace: where the browser's sign-in started (auth_provider_place.go).
+	ReturnPlace string `db:"return_place"`
+	Status      string `db:"status"`
+	ExpiresAt   int64  `db:"expires_at"`
 }
 
 type storedAuthProviderExchange struct {
@@ -44,6 +46,7 @@ func createAuthProviderState(
 	config authProviderConfig,
 	redirectURI string,
 	appReturn authAppReturn,
+	place string,
 ) (state string, nonce string, verifier string, err error) {
 	state, err = newAuthProviderToken("las_", 32)
 	if err != nil {
@@ -72,9 +75,10 @@ func createAuthProviderState(
 			"settings_revision": config.SettingsRevision, "issuer": config.Issuer,
 			"nonce_hash": hashAuthProviderToken(nonce), "verifier_cipher": verifierCipher,
 			"redirect_uri": redirectURI, "app_return": appReturn.Address, "app_challenge": appReturn.Challenge,
-			"status":     authProviderStatePending,
-			"expires_at": now.Add(authProviderStateTTLSeconds * time.Second).UnixMilli(),
-			"created_at": now.UnixMilli(), "updated_at": now.UnixMilli(),
+			"return_place": signInReturnPlace(place),
+			"status":       authProviderStatePending,
+			"expires_at":   now.Add(authProviderStateTTLSeconds * time.Second).UnixMilli(),
+			"created_at":   now.UnixMilli(), "updated_at": now.UnixMilli(),
 		}).Execute()
 		return err
 	})
@@ -89,7 +93,8 @@ func claimAuthProviderState(app core.App, provider, state string) (storedAuthPro
 	err := app.RunInTransaction(func(txApp core.App) error {
 		err := txApp.DB().NewQuery(`
 			SELECT [[id]], [[provider]], [[settings_revision]], [[issuer]], [[nonce_hash]],
-				[[verifier_cipher]], [[redirect_uri]], [[app_return]], [[app_challenge]], [[status]], [[expires_at]]
+				[[verifier_cipher]], [[redirect_uri]], [[app_return]], [[app_challenge]], [[return_place]],
+				[[status]], [[expires_at]]
 			FROM {{leafen_auth_provider_states}} WHERE [[state_hash]] = {:stateHash}
 		`).Bind(dbx.Params{"stateHash": hashAuthProviderToken(state)}).One(&claimed)
 		if errors.Is(err, sql.ErrNoRows) {

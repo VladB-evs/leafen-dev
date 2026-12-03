@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "Walang sinalihang teamspace",
   "noTeamspacesToJoin": "Walang masasalihang teamspace",
   "moreTeamspaceSettings": "Sumali, tingnan ang mga miyembro, o i-duplicate ang {{name}}",
+  "moreClosedTeamspaceSettings": "Humiling ng pagsali, tingnan ang mga miyembro, o i-duplicate ang {{name}}",
   "editView": "I-edit ang view",
   "hideSidebarSection": "Itago ang seksyon sa sidebar",
   "showSidebarSection": "Ipakita ang seksyon sa sidebar",

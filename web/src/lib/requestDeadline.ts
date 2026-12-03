@@ -6,6 +6,8 @@
 // as an unanswered one does, which says the change may or may not have
 // landed and to check before trying again.
 
+import { asPageStands, bodyCutAsPageGoes, readCutAsPageGoes, untilPageStays } from "./leavingRequests";
+import { whenPageStays } from "./pageLeaving";
 import { noteAnswerTime } from "./serverAnswers";
 
 const RESPONSE_WAIT_MS = 45_000;
@@ -94,6 +96,26 @@ export async function fetchWithDeadline(
 ): Promise<Response> {
   // A caller's own signal — given, or a Request's — still cancels it.
   const callerSignal = init.signal ?? (typeof Request !== "undefined" && input instanceof Request ? input.signal : undefined);
+  // A read asked or cut off as the page goes waits till it stays; a change
+  // asked then outlives the page (lib/leavingRequests.ts).
+  const asked = asPageStands(input, init);
+  if (asked.waits) await untilPageStays(callerSignal);
+  try {
+    return await fetchOnce(fetcher, input, asked.init, waitMs, callerSignal);
+  } catch (cause) {
+    if (!readCutAsPageGoes(input, init, callerSignal)) throw cause;
+    await untilPageStays(callerSignal);
+    return fetchOnce(fetcher, input, init, waitMs, callerSignal);
+  }
+}
+
+async function fetchOnce(
+  fetcher: typeof globalThis.fetch,
+  input: RequestInfo | URL,
+  init: RequestInit,
+  waitMs: number,
+  callerSignal: AbortSignal | null | undefined,
+): Promise<Response> {
   const deadline = new AbortController();
   const forward = () => deadline.abort(callerSignal?.reason);
   if (callerSignal?.aborted) forward();
@@ -108,7 +130,7 @@ export async function fetchWithDeadline(
     // How far the server is, as its API's answers find it (serverAnswers.ts):
     // timed here, as they go and come, not behind the app's own queues.
     if (counted && asksServerItself(input, init)) noteAnswerTime(performance.now() - askedAt);
-    return stallBoundedResponse(response);
+    return stallBoundedResponse(response, callerSignal);
   } catch (cause) {
     if (exceeded && !callerSignal?.aborted) throw waitExceeded();
     throw cause;
@@ -127,9 +149,9 @@ const BODY_MEMBERS = new Set<PropertyKey>(["body", "bodyUsed", "text", "json", "
 const NULL_BODY_STATUSES = new Set([101, 103, 204, 205, 304]);
 
 /** The response, its body read under the stall limit; its address, status and headers as they were. */
-function stallBoundedResponse(response: Response): Response {
+function stallBoundedResponse(response: Response, callerSignal: AbortSignal | null | undefined): Response {
   if (!response.body || typeof response.body.getReader !== "function" || NULL_BODY_STATUSES.has(response.status)) return response;
-  const bounded = new Response(stallBoundedBody(response.body), {
+  const bounded = new Response(stallBoundedBody(response.body, callerSignal), {
     status: response.status, statusText: response.statusText, headers: response.headers,
   });
   return new Proxy(response, {
@@ -173,8 +195,12 @@ export function installFetchDeadline() {
     callsAppShell(input) ? unbounded(input, init) : fetchWithDeadline(unbounded, input, init);
 }
 
-/** A body that fails when the next piece takes longer than the stall limit. */
-function stallBoundedBody(body: ReadableStream<Uint8Array>, stallMs = BODY_STALL_MS): ReadableStream<Uint8Array> {
+/**
+ * A body that fails when the next piece takes longer than the stall limit.
+ * One cut off as the page goes fails only once the page stays, its asker
+ * still waiting (lib/leavingRequests.ts).
+ */
+function stallBoundedBody(body: ReadableStream<Uint8Array>, callerSignal: AbortSignal | null | undefined, stallMs = BODY_STALL_MS): ReadableStream<Uint8Array> {
   const reader = body.getReader();
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
@@ -185,6 +211,8 @@ function stallBoundedBody(body: ReadableStream<Uint8Array>, stallMs = BODY_STALL
         if (done) controller.close();
         else controller.enqueue(value);
       } catch (error) {
+        clearTimeout(timer);
+        if (bodyCutAsPageGoes(callerSignal)) await whenPageStays();
         reader.cancel(error).catch(() => undefined);
         controller.error(error);
       } finally {

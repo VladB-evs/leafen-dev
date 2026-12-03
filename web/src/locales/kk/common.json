@@ -73,6 +73,8 @@
       "inProgress": "Орындалуда"
     },
     "workspaceName": "{{name}} кеңістігі",
+    "organizationName": "{{name}} ұйымы",
+    "organizationUnnamed": "Жеке ұйым",
     "welcomePage": {
       "title": "Бастау",
       "intro": "Leafen-ге қош келдіңіз! Бұл бет сіздікі: оны сақтауға, өзгертуге немесе жоюға болады.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Кемінде {{count}} таңба енгізіңіз.",
     "check": "Енгізген мәліметтеріңізді тексеріңіз."
   },
+  "serverAddressUnreadable": "Бұл мекенжай емес. Мекенжайды немесе шақыру сілтемесін сізге берілген қалпында енгізіңіз.",
   "dontAskAgain": "Қайта сұрамау",
   "listNames": {
     "two": "{{first}} және {{second}}",

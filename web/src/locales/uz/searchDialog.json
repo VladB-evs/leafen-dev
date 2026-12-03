@@ -1,5 +1,5 @@
 {
-  "partial": "Bu yerdagi ba'zi hujjatlar qisman qidiriladi",
+  "partial": "Bu yerdagi ba’zi hujjatlar qisman qidiriladi",
   "searchPlaceholder": "{{workspace}} ichida qidirish…",
   "quickFind": "Leafen qidirish",
   "closeSearch": "Qidiruvni yopish",
@@ -14,7 +14,7 @@
   "searchingDetail": "Qidirilmoqda...",
   "searchAgain": "Qayta qidirish",
   "searchingPageContent": "Sahifa mazmuni qidirilmoqda...",
-  "indexBacklog": "Baʼzi so‘nggi o‘zgarishlar hali indekslanmoqda va hozircha ko‘rinmasligi mumkin.",
+  "indexBacklog": "Ba’zi so‘nggi o‘zgarishlar hali indekslanmoqda va hozircha ko‘rinmasligi mumkin.",
   "noPagesFound": "Sahifalar topilmadi",
   "contentState": {
     "label": "Kontent",
@@ -42,13 +42,13 @@
     "searchTeamspaces": "Jamoa maydonlarini qidirish",
     "remove": "Olib tashlash",
     "clearChosen": "Tozalash",
-    "noPages": "Natija yo'q",
+    "noPages": "Natija yo‘q",
     "unchoose": "{{name}}ni olib tashlash"
   },
   "date": {
     "today": "Bugun",
-    "week": "So'nggi 7 kun",
-    "month": "Soʻnggi 30 kun",
+    "week": "So‘nggi 7 kun",
+    "month": "So‘nggi 30 kun",
     "reset": "Asliga qaytarish",
     "fields": {
       "created": "Yaratilgan",
@@ -57,12 +57,12 @@
   },
   "sort": {
     "best": "Eng mos natijalar",
-    "edited_desc": "Soʻnggi tahrir: avval yangilari",
-    "edited_asc": "Soʻnggi tahrir: avval eskileri",
+    "edited_desc": "So‘nggi tahrir: avval yangilari",
+    "edited_asc": "So‘nggi tahrir: avval eskileri",
     "created_desc": "Yaratilgan: avval yangilari",
     "created_asc": "Yaratilgan: avval eskileri"
   },
-  "databaseBadge": "Ma'lumotlar bazasi",
+  "databaseBadge": "Ma’lumotlar bazasi",
   "templateBadge": "Shablon",
   "currentPage": "Joriy sahifa",
   "resultsHead": "Qidiruv natijalari",
@@ -114,11 +114,11 @@
     "file": "Fayl",
     "audio": "Audio",
     "video": "Video",
-    "bookmark": "Xatcho'p",
+    "bookmark": "Xatcho‘p",
     "embed": "Joylashtirilgan",
     "table": "Jadval",
-    "database": "Ma'lumotlar bazasi",
-    "databasePage": "Ma'lumotlar bazasi"
+    "database": "Ma’lumotlar bazasi",
+    "databasePage": "Ma’lumotlar bazasi"
   },
   "copiedResultLink": "Natija havolasi buferga nusxalandi",
   "newTab": {

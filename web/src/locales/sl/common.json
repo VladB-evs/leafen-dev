@@ -73,6 +73,8 @@
       "inProgress": "V teku"
     },
     "workspaceName": "Prostor {{name}}",
+    "organizationName": "Organizacija {{name}}",
+    "organizationUnnamed": "Osebna organizacija",
     "welcomePage": {
       "title": "Prvi koraki",
       "intro": "Dobrodošli v aplikaciji Leafen! To stran lahko obdržite, spremenite ali izbrišete.",
@@ -424,6 +426,7 @@
     "tooShort_other": "Vnesite vsaj {{count}} znakov.",
     "check": "Preverite vnesene podatke."
   },
+  "serverAddressUnreadable": "To ni naslov. Vnesite naslov ali povezavo za povabilo tako, kot ste jo prejeli.",
   "dontAskAgain": "Ne vprašaj več",
   "listNames": {
     "two": "{{first}} in {{second}}",

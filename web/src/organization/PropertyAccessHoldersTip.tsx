@@ -46,3 +46,24 @@ export function PropertyAccessHoldersTip({ fullAccess, className, children }: {
   );
   return <HoverTip label={label} placement="top-start" wide className={className}>{children}</HoverTip>;
 }
+
+/**
+ * Who keeps the property though the rule narrows it, said under the
+ * exceptions while it does: everyone with full access to the database other
+ * than the reader — a teamspace's members, the workspace, a group, someone
+ * shared with — sees and edits it, as the fixed first exception's tip says
+ * on hover (Leafen's own line: 2026-12-02, two people hid a margin column
+ * from a teamspace whose members all had full access, and it stayed in
+ * view). Named as the tip names them, three at most and how many more.
+ */
+export function FullAccessStaysNote({ rule, viewerId }: { rule: Pick<PropertyAccessRule, "defaultLevel" | "fullAccess"> | null; viewerId: string }) {
+  const { t } = useTranslation("propertyAccess");
+  if (!rule || rule.defaultLevel === "inherit" || rule.defaultLevel === "edit") return null;
+  const others = (rule.fullAccess?.holders ?? []).filter(holder => !(holder.kind === "person" && holder.id === viewerId));
+  if (!others.length) return null;
+  const names = others.slice(0, 3).map(holder => holder.kind === "workspace" ? t("holderWorkspace") : holder.kind === "teamspace_members"
+    ? t("holderTeamspaceMembers") : holder.kind === "teamspace_owners" ? t("holderTeamspaceOwners") : holder.name || t("unknownPerson"));
+  const more = others.length - names.length + (rule.fullAccess?.more ?? 0);
+  const who = more ? `${names.join(", ")} ${t("holdersMore", { count: more })}` : names.join(", ");
+  return <p className={styles.stays} role="note" data-access-full-stays>{t("fullAccessStays", { who })}</p>;
+}

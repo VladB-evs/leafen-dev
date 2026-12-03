@@ -1,4 +1,6 @@
 import { Suspense, useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { contentLanguageOf, contentWordsOf } from "@/lib/contentLanguage";
 import { lazyScreen } from "@/lib/lazyScreen";
 import { materializeContentGraph, type ContentGraph, type GraphBlock, type GraphDataSource, type GraphView } from "@/contentGraph";
 import { PublicFileUrlContext, publicFileUrlsFor } from "@/lib/publicFileUrls";
@@ -83,6 +85,10 @@ export function PublicContentPage({
   pages?: readonly PublicContentPageSummary[];
 }) {
   const graph = useMemo(() => materializeContentGraph(document.graph), [document.graph]);
+  // The page is in the language of its words, the visitor's buttons around it in theirs (contentLanguage.ts).
+  const { i18n } = useTranslation();
+  const contentLanguage = useMemo(() => contentLanguageOf(contentWordsOf(document.page.title, document.graph), i18n.language ?? ""),
+    [document.graph, document.page.title, i18n.language]);
   // A full-page database is drawn as its own page is for its owner, for a web
   // link's, a site's and a view link's visitor alike: laid on the whole canvas
   // with its table under its title (PageView's databasePage), and headed with
@@ -108,6 +114,7 @@ export function PublicContentPage({
       onPresentationChange={ignorePresentation}
       onFocusBody={ignoreFocus}
       publicReadOnly
+      contentLanguage={contentLanguage}
       sharedToken={sharedToken}
       publicSiteSlug={publicSiteSlug}
       faviconHref={faviconHref}

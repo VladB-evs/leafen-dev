@@ -24,6 +24,7 @@ import { rowMoveStep, saveRowMove, stepRowMove, type RowMoveStep } from "@/lib/n
 import { newRowStart } from "@/lib/newRowStart";
 import { makeRowHere } from "@/lib/rowMadeHere";
 import { recordRowMade, type RecordRows } from "@/lib/nativeTableRowSteps";
+import { viewWriteFollowingTitle } from "@/lib/databaseTitleShown";
 import { peopleOwnValue } from "@/components/database/peopleSourceCells";
 
 export type NativeBoardMove = {
@@ -189,8 +190,9 @@ export function createNativeBoardProductAdapter({
   async function updateView(view: GraphView, isCurrent: () => boolean, step?: boolean) {
     if (refuseViewQueryGrowth(graph.views.find((candidate) => candidate.id === view.id)?.config, view.config, setMessage)) return;
     const save = step && persistViewStep ? (operations: GraphOperation[]) => persistGraphOperationRuns(graph, pageId, operations, persistViewStep) : persist;
-    if (!await saveShownAtOnce(graph, pageId, [{ kind: "upsertView", view }], save, isCurrent, () => setGraph((current) => ({
-      ...current, views: current.views.map((candidate) => candidate.id === view.id ? view : candidate),
+    const write = viewWriteFollowingTitle(graph, view);
+    if (!await saveShownAtOnce(graph, pageId, write.operations, save, isCurrent, () => setGraph((current) => ({
+      ...current, views: write.apply(current.views),
     })))) return;
     setMessage(i18next.t("databaseView:status.saved"));
   }

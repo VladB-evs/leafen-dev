@@ -120,8 +120,9 @@ export function ViewLinkView() {
     return (
       <>
         <TopBar title={t("sharedPageView:title")} standalone />
-        <div className={styles.missing} role="alert">
-          <strong>{t("sharedPageView:unavailable")}</strong>
+        {/* The server not answering is no fault of the page: it opens once the connection is back. */}
+        <div className={styles.missing} role={state.failure.kind === "offline" ? "status" : "alert"}>
+          {state.failure.kind === "offline" ? null : <strong>{t("sharedPageView:unavailable")}</strong>}
           <p>{failure.message}</p>
           <div className={styles.missingActions}>
             <button type="button" className={styles.restoreButton} onClick={reload}>{t("sharedPageView:tryAgain")}</button>

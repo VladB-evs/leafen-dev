@@ -67,7 +67,7 @@ func saveSuggestionThreads(
 	case edit.Grew:
 		return revise(edit.SuggestionID)
 	}
-	facts := suggestionThreadFacts{Kind: edit.Kind, Text: suggestionSummary(texts[input.ID])}
+	facts := suggestionThreadFacts{Kind: edit.Kind, Text: suggestionSummary(texts[input.ID]), Field: input.Field}
 	switch edit.Kind {
 	case textSuggestionFormat:
 		facts.Marks = input.Marks
@@ -84,7 +84,8 @@ func saveSuggestionThreads(
 }
 
 // suggestionThreadsNear loads the threads of the suggestions whose text
-// touches a range of a block, and of the suggestion that suggested the
+// touches a range of a block, those sharing its words suggested away
+// (page_suggestion_shared.go) too, and of the suggestion that suggested the
 // block: those an edit there can grow or change.
 func suggestionThreadsNear(
 	app core.App, target nativeCommentTarget, runs []suggestionTextRun, start, end int, blockSuggestion string,
@@ -92,8 +93,8 @@ func suggestionThreadsNear(
 	threads := map[string]storedComment{}
 	ids := []string{blockSuggestion}
 	for _, run := range runs {
-		if _, id := run.suggestion(); run.End >= start && run.Start <= end {
-			ids = append(ids, id)
+		if run.End >= start && run.Start <= end {
+			ids = append(ids, run.suggestionIDsOf()...)
 		}
 	}
 	for _, id := range ids {

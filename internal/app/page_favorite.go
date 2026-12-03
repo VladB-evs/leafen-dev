@@ -53,7 +53,7 @@ func updatePageFavoriteRoute(event *core.RequestEvent) error {
 	case isPermissionDenied(err):
 		return apiError(event, http.StatusNotFound, errorCodePageFavoriteNotFound, "Page not found.")
 	case errors.Is(err, errPageFavoriteConflict):
-		return apiError(event, http.StatusConflict, errorCodePageFavoriteConflict, "The favorite state changed. Try again.")
+		return apiError(event, http.StatusConflict, errorCodePageFavoriteConflict, revisionMovedMessage("The favorite changed since it was read", revisionReadPageFavorite))
 	case errors.Is(err, errPageFavoriteIdentityReused):
 		return apiError(event, http.StatusConflict, errorCodePageFavoriteIdentityReused, "The favorite change request ID can't be reused.")
 	case err != nil:

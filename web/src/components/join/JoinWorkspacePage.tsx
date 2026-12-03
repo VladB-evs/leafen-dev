@@ -13,6 +13,7 @@ import styles from "./JoinWorkspacePage.module.css";
 import { KeptIconGlyph } from "@/components/teamspace/KeptIconGlyph";
 import { errorField } from "@/lib/errorField";
 import { nameInitial } from "@/lib/nameInitial";
+import { userFailureText, writeUncertainMark } from "@/lib/settingsErrors";
 
 type JoinState =
   | { kind: "loading" }
@@ -21,9 +22,11 @@ type JoinState =
   | { kind: "failed" }
   | { kind: "ready"; invite: WorkspaceInvite };
 
+const INVITE_LINK_INVALID = "LEAFEN_WORKSPACE_INVITE_LINK_INVALID";
+
 // A link that invites to nothing says why where the server says.
 function refused(reason: unknown, t: TFunction): JoinState {
-  if (errorField(reason, "code") !== "LEAFEN_WORKSPACE_INVITE_LINK_INVALID") return { kind: "failed" };
+  if (errorField(reason, "code") !== INVITE_LINK_INVALID) return { kind: "failed" };
   return { kind: "invalid", why: invitationEndedText(reason, t) };
 }
 
@@ -42,6 +45,12 @@ export default function JoinWorkspacePage() {
   const [state, setState] = useState<JoinState>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [joined, setJoined] = useState(false);
+  // Why joining, or asking to, failed: said under the invite, which stays to
+  // press again, in the words every screen says a refused change with
+  // (lib/settingsErrors.ts) — a server restored since this device's copies
+  // says to reload from it, not to try again in a moment, which never helps
+  // (2026-12-02: the invite went, and only "couldn't check the invite" stayed).
+  const [failure, setFailure] = useState("");
   // The screen has no name of its own: the window and its tab say "Leafen".
   useEffect(() => { resetDocumentChrome(); }, []);
   useEffect(() => {
@@ -103,15 +112,18 @@ export default function JoinWorkspacePage() {
     // Once, when the invite reads as joined.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [memberOf]);
-  async function join() {
+  async function join(failed: "joinFailed" | "requestFailed") {
     if (!session || busy) return;
     setBusy(true);
+    setFailure("");
     try {
       const invite = await api.joinWorkspaceInvite(session, token);
       setJoined(Boolean(invite.teamspaceMember));
       setState({ kind: "ready", invite });
     } catch (reason) {
-      setState(refused(reason, t));
+      // A link turned off or replaced meanwhile invites to nothing any more.
+      if (errorField(reason, "code") === INVITE_LINK_INVALID) setState(refused(reason, t));
+      else setFailure(userFailureText(reason, t(failed)));
     } finally {
       setBusy(false);
     }
@@ -135,7 +147,7 @@ export default function JoinWorkspacePage() {
           <div className={styles.actions}>
             <button type="button" className={styles.secondary} onClick={() => pushRoute("/")}>{t("backToContent")}</button>
             {teamspace.pending ? null
-              : <button type="button" className={styles.primary} disabled={busy} data-join-teamspace="request" onClick={() => void join()}>{t("request")}</button>}
+              : <button type="button" className={styles.primary} disabled={busy} data-join-teamspace="request" onClick={() => void join("requestFailed")}>{t("request")}</button>}
           </div>
         </> : teamspace ? <>
           <div className={styles.icon} aria-hidden="true"><KeptIconGlyph icon={teamspace.teamspaceIcon} fallback={nameInitial(teamspace.teamspaceName, { asWritten: true })} /></div>
@@ -147,7 +159,7 @@ export default function JoinWorkspacePage() {
             <button type="button" className={styles.primary} onClick={() => openInvited(teamspace.workspaceId)}>{t("openTeamspace")}</button>
           </> : <>
             <p className={styles.text}>{t("teamspaceBody")}</p>
-            <button type="button" className={styles.primary} disabled={busy} data-join-teamspace="join" onClick={() => void join()}>
+            <button type="button" className={styles.primary} disabled={busy} data-join-teamspace="join" onClick={() => void join("joinFailed")}>
               {t("teamspaceJoin")}
             </button>
           </>}
@@ -161,9 +173,10 @@ export default function JoinWorkspacePage() {
             <p className={styles.text} role="status">{t("pending")}</p>
           ) : <>
             <p className={styles.text}>{t("body")}</p>
-            <button type="button" className={styles.primary} disabled={busy} onClick={() => void join()}>{t("join")}</button>
+            <button type="button" className={styles.primary} disabled={busy} onClick={() => void join("joinFailed")}>{t("join")}</button>
           </>}
         </> : null}
+        {invite && failure ? <p className={styles.text} role="alert" data-error data-join-failure {...writeUncertainMark(failure)}>{failure}</p> : null}
         {/* Leafen's own: a server's administrators see all on it. */}
         {invite && !invite.member ? (
           <p className={styles.note} data-server-admin-sees>{t("serverAdminSeesAll")}</p>

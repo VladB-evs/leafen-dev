@@ -92,8 +92,10 @@
     "label_one": "Mionekano kwa siku, {{count}} kwa jumla",
     "label_other": "Mionekano kwa siku, {{count}} kwa jumla",
     "on": "Mnamo {{date}}",
-    "total": "Jumla ya mionekano {{count}}",
-    "unique": "Mionekano ya kipekee {{count}}"
+    "total_one": "Jumla ya mwonekano {{count}}",
+    "total_other": "Jumla ya mionekano {{count}}",
+    "unique_one": "Mwonekano wa kipekee {{count}}",
+    "unique_other": "Mionekano ya kipekee {{count}}"
   },
   "viewers": "Watazamaji",
   "organizationShowsEveryone": "Shirika lako linaonyesha kila mtu aliyetazama",

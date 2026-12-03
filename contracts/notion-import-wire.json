@@ -642,6 +642,7 @@
         { "goName": "AgentHandoff", "jsonName": "agentHandoff", "goType": "bool", "tsType": "boolean" },
         { "goName": "EverDone", "jsonName": "everDone", "goType": "bool", "tsType": "boolean" },
         { "goName": "Source", "jsonName": "source", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "SourceTool", "jsonName": "sourceTool", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "FormatsLeft", "jsonName": "formatsLeft", "goType": "[]notionMigrationFormatsLeftKind", "tsType": "NativeNotionMigrationFormatsLeftKind[]" },
         { "goName": "FilesNotCopied", "jsonName": "filesNotCopied", "goType": "int", "tsType": "number", "optional": true },
         { "goName": "FilesNotCopiedEarlier", "jsonName": "filesNotCopiedEarlier", "goType": "int", "tsType": "number", "optional": true },

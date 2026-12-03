@@ -14,6 +14,7 @@ import {
 import { workspaceExportService } from "@/lib/workspaceExportService";
 import type { Page, Session } from "@/types";
 import type { PageExportChoice } from "./PageExportDialog";
+import { PAGE_EXPORT_SAVE_FAILED } from "./pageExportFailure";
 import {
   workspaceExportFormats,
   workspaceExportScopeKinds,
@@ -174,11 +175,18 @@ export function createNativePageExportAdapter(
     descriptor: ExportDescriptor,
   ) {
     const { completed, response, signal } = await runScoped(target, context, descriptor);
+    // The server made the file: a save this device refuses says so, not
+    // that the export failed (pageExportFailure.ts).
     const saved = await dependencies.saveStreamedResponse(
       response,
       descriptor.fileName(target),
       descriptor.fileType,
-    );
+    ).catch((error: unknown) => {
+      if (signal.aborted || (error instanceof DOMException && error.name === "AbortError")) throw error;
+      throw Object.assign(new Error("The exported file couldn't be saved on this device.", { cause: error }), {
+        code: PAGE_EXPORT_SAVE_FAILED,
+      });
+    });
     signal.throwIfAborted();
     // A save window closed without saving ends the export as a cancel does,
     // saying nothing was downloaded.

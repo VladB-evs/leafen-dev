@@ -62,8 +62,10 @@ export type PagePropertyAccess = {
   rules: { dataSourceId: string; propertyId: string; defaultLevel: PropertyAccessLevel }[];
 };
 
-export function readPagePropertyAccess(session: Session, pageId: string, signal?: AbortSignal) {
-  return request<PagePropertyAccess>(`/pages/${encodeURIComponent(pageId)}/property-access`, { signal }, session);
+/** With a database, the rules of that one of the page's databases alone, opened on its own (database_page_rules_scope.go). */
+export function readPagePropertyAccess(session: Session, pageId: string, signal?: AbortSignal, databaseId = "") {
+  const database = databaseId ? `?${new URLSearchParams({ database: databaseId })}` : "";
+  return request<PagePropertyAccess>(`/pages/${encodeURIComponent(pageId)}/property-access${database}`, { signal }, session);
 }
 
 export type PropertyAccessGroup = { id: string; name: string };

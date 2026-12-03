@@ -6,6 +6,7 @@ import type { NativeComment } from "@/lib/commentService";
 import { koreanActorSubject } from "@/lib/koreanParticles";
 import { personIsBot, personLabel, unknownPersonLabel } from "@/lib/peopleDirectory";
 import styles from "./ReactedHead.module.css";
+import { languageIntlLocale } from "@/lib/i18n";
 
 /*
  * The head of a thread holding only a reaction: it names and pictures those
@@ -63,7 +64,7 @@ function joinedNames(items: readonly Named[], language: string): ReactNode[] {
       return <Fragment key={item.id || "reader"}>{name(item)}{honorific}{joiner}</Fragment>;
     });
   }
-  return new Intl.ListFormat(language, { type: "conjunction" }).formatToParts(items.map((_, index) => String(index)))
+  return new Intl.ListFormat(languageIntlLocale(language), { type: "conjunction" }).formatToParts(items.map((_, index) => String(index)))
     .map((part, index) => part.type === "element"
       ? <Fragment key={index}>{name(items[Number(part.value)])}</Fragment> : part.value);
 }

@@ -22,6 +22,7 @@ import { workspaceImportEndedAs } from "./directLeafenArchiveImportModel";
 import { ImportFailureLine } from "./ImportFailureLine";
 import { requestSettingsWindow } from "@/components/settings/settingsWindowRequest";
 import { IMPORTED_PEOPLE_PART } from "@/lib/importedPeopleMappingView";
+import { bundleSourceWord } from "@/lib/bundleSourceWords";
 import type { NotionImportArrival } from "./useNotionImportController";
 import { NotionMigrationTimeLeft } from "./NotionMigrationTimeLeft";
 import styles from "./ImportBrowse.module.css";
@@ -329,7 +330,7 @@ function MigrationRow({ migration, onChanged, onOpenNotion, onRerun, rerunFailed
           </small>
         ) : null}
         {/* Another tool's next state comes as a new bundle, from its card. */}
-        {migration.source && !running ? <small>{t("history.toolAgain", { name: migration.source })}</small> : null}
+        {migration.source && !running ? <small>{t(bundleSourceWord(migration.sourceTool, "importAgain"), { name: migration.source })}</small> : null}
       </span>
       {/* A canceled run's are not in the report; its window says what it left. */}
       {!running && !canceled && job && job.report.blockIssues + job.report.propertyIssues + job.report.viewIssues > 0 ? (

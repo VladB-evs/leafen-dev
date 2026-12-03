@@ -139,8 +139,12 @@ func scanNotionMigrationPage(
 	return nil
 }
 
+// scanNotionMigrationBlocks reads a window of a page's blocks: what each
+// leaves out, the people its text mentions, and who made and last changed it,
+// whom a moved block names as its pages and rows do
+// (notion_import_block_stamps.go), and what it holds to read next.
 func scanNotionMigrationBlocks(
-	ctx context.Context, client notionProviderClient, migrationID string, change *notionMigrationScanChange,
+	ctx context.Context, client notionProviderClient, store notionMigrationScanStore, change *notionMigrationScanChange,
 	item notionMigrationScanItem,
 ) error {
 	listed, err := client.children(ctx, item.ID, item.Cursor)
@@ -156,6 +160,9 @@ func scanNotionMigrationBlocks(
 		change.blocks[item.PageID]++
 		notionMigrationBlockIssue(change, item.PageID, block)
 		notionMigrationMentionedPeople(change, block)
+		if err := notionMigrationAuthors(store, change, block); err != nil {
+			return err
+		}
 		switch {
 		case block.Type == "child_page":
 			change.queue = append(change.queue, notionMigrationScanItem{Kind: "page", ID: block.ID, ParentID: item.PageID})
@@ -165,7 +172,7 @@ func scanNotionMigrationBlocks(
 			change.queue = append(change.queue, notionMigrationScanItem{Kind: "blocks", ID: block.ID, PageID: item.PageID, Depth: item.Depth + 1})
 		}
 	}
-	if err := notionMigrationScanHeadings(ctx, client, migrationID, change, item, blocks); err != nil {
+	if err := notionMigrationScanHeadings(ctx, client, store.migrationID, change, item, blocks); err != nil {
 		return err
 	}
 	if listed.HasMore && listed.NextCursor != nil {
@@ -295,8 +302,8 @@ func scanNotionMigrationRows(
 	return nil
 }
 
-// notionMigrationAuthors queues, once each, who made and last changed a row or
-// page, a person or an integration: Notion names them by ID alone.
+// notionMigrationAuthors queues, once each, who made and last changed a row,
+// page or block, a person or an integration: Notion names them by ID alone.
 func notionMigrationAuthors(
 	store notionMigrationScanStore, change *notionMigrationScanChange, object notionProviderObject,
 ) error {

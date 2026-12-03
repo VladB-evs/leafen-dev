@@ -50,9 +50,17 @@ export function updateAccountHistoryPolicy(organizationId: string, scopedView: b
 /** What the audit log is read by: all empty for everything. */
 export type AuditLogFilter = { actor: string; action: string; target: string; since: number; until: number };
 
-export function listAuditEvents(organizationId: string, filter: AuditLogFilter, cursor = "", signal?: AbortSignal): Promise<OrganizationAuditEventList> {
+/**
+ * A window of the organization's audit log, or of one workspace's lines in it
+ * (`workspaceId`) — all its owner reads without the organization's audit role
+ * (the server's organization_audit_workspace_scope.go).
+ */
+export function listAuditEvents(
+  organizationId: string, filter: AuditLogFilter, cursor = "", signal?: AbortSignal, workspaceId = "",
+): Promise<OrganizationAuditEventList> {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filter)) if (value) query.set(key, String(value));
+  if (workspaceId) query.set("workspace", workspaceId);
   if (cursor) query.set("cursor", cursor);
   const search = query.toString();
   return request<OrganizationAuditEventList>(`${path(organizationAuditOperations.listEvents.path, { organizationId })}${search ? `?${search}` : ""}`,

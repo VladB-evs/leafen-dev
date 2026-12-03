@@ -1,4 +1,5 @@
 import { CODE_SPACE } from "./htmlImportSpacing";
+import { longestLength } from "./longLists";
 
 /**
  * Inline code of an imported HTML document, <code> or <tt>, as Notion's HTML
@@ -68,7 +69,7 @@ const EMPTY = new RegExp(`${OPEN}${CLOSE}`, "g");
  * one there).
  */
 function inlineCode(code: string) {
-  const fence = "`".repeat(Math.max(0, ...(code.match(/`+/g) ?? []).map((run) => run.length)) + 1);
+  const fence = "`".repeat(longestLength(code.match(/`+/g) ?? []) + 1);
   const space = /^`|`$/.test(code) || (/^ [\s\S]* $/.test(code) && code.trim()) ? " " : "";
   return `${fence}${space}${code}${space}${fence}`;
 }

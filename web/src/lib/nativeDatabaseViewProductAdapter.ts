@@ -19,7 +19,8 @@ import { newId } from "@/lib/ids";
 import { viewTakenAfter } from "@/lib/viewTakenAfter";
 import { persistGraphOperationRuns, saveShownAtOnce } from "@/lib/nativeGraphAuthority";
 import { graphPositionBetween } from "@/lib/nativeBoardProductAdapter";
-import { databaseBlockMembers, databaseLinksSource, withDatabaseBlockMembers } from "@/lib/nativeDataSourceManagement";
+import { databaseBlockMembers, databaseBlockTabs, databaseLinksSource, withDatabaseBlockMembers } from "@/lib/nativeDataSourceManagement";
+import { withDatabaseTitleFollowed } from "@/lib/databaseTitleShown";
 import { createNativeDataSourceManager, type NativeDataSourceManager } from "@/lib/nativeDataSourceManager";
 import type { DatabaseContainerSource } from "@/lib/databaseContainerPicker";
 import {
@@ -36,6 +37,7 @@ import type { DatabaseStarterBand } from "@/lib/databaseStarterBand";
 import type { TextSpan } from "@/lib/types";
 import { linkedDatabasePresentation, writtenBlockName } from "@/lib/inlineDatabaseFullPage";
 import { wikiHomeOf, type WikiHome } from "@/lib/wikiHome";
+import { newViewTitleConfig } from "@/lib/databaseTitleSetting";
 
 export type DataSourceIcon = Required<Pick<GraphDataSource, "icon" | "iconType">>;
 
@@ -286,7 +288,7 @@ export function createNativeDatabaseViewProductAdapter({
   }
 
   async function updateViews(given: readonly GraphView[], isCurrent: () => boolean, step?: boolean) {
-    const { views, copies } = withOwnWidgets(given);
+    const { views, copies } = withOwnWidgets(withDatabaseTitleFollowed(graph, given));
     const changed = new Map(views.map((view) => [view.id, view]));
     const save = step && persistViewStep ? (operations: GraphOperation[]) => persistGraphOperationRuns(graph, pageId, operations, persistViewStep) : persist;
     if (!views.length || !await saveShownAtOnce(graph, pageId, [...views, ...copies].map((view) => ({ kind: "upsertView", view })), save, isCurrent,
@@ -440,17 +442,15 @@ export function createNativeDatabaseViewProductAdapter({
       // menus (seen 2026-11-11: "Untitled" through its API for a board, a
       // chart and a dashboard); a form is "양식 작성기", as Notion names it.
       const view: GraphView = {
-        id: newId(),
-        dataSourceId: source.id,
+        id: newId(), dataSourceId: source.id,
         ...(containerId ? { containerId } : {}),
         type,
         name: type === "form" ? viewName(type) : "",
         position: graphPositionBetween(siblings.at(-1)?.position, undefined),
-        config: config ? { ...parts.config, ...config } : parts.config,
+        config: newViewTitleConfig(databaseBlockTabs(block, graph.views), config ? { ...parts.config, ...config } : parts.config, config),
       };
       // A view added shows at once and is saved behind it, as a setting is
-      // (saveShownAtOnce; a press answers on the
-      // next frame), a step of the page's ⌘Z, a new board's "상태" with it.
+      // (saveShownAtOnce; a press answers on the next frame), a step of the page's ⌘Z, a new board's "상태" with it.
       // One the server refuses goes as the page is read again. Shown only
       // after the server answered, a new tab took 290–315 ms on a NAS's 100
       // ms round trip (2026-11-13).

@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "四舍五入最多保留 12 位小数，因此 {{precision}} 不可用。",
     "toNumberList": "列表不能传入 toNumber()；要取单个项请使用 first() 或 at()，要逐项处理请使用 map()。",
     "durationUnit": "“{{unit}}” 不是 {{name}}() 支持的时间单位。",
+    "workdayCalendar": "“{{calendar}}”不是 {{name}}() 能识别的日历。Leafen 支持：{{calendars}}。",
     "numberFormat": "无效数字格式“{{format}}”。",
     "unsafePattern": "正则表达式不能重复一个本身已经在重复的分组，例如 (a+)+。",
     "libraryCall": "无法运行 {{name}}()。"
@@ -183,8 +184,8 @@
     "now": "当前的日期和时间。",
     "today": "今天的日期，不含时间。",
     "parseDate": "读取以 ISO 8601 形式书写的日期，例如 2022-01-01。",
-    "nextWorkday": "若该日期为工作日则返回该日期，否则返回下一个工作日：跳过周末和公共假日（韩国的公共假日，或日历代码指定的假日）。",
-    "addWorkdays": "按工作日数偏移后的日期，跳过周末和公共假日（韩国的公共假日，或日历代码指定的假日）。",
+    "nextWorkday": "如果该日期是工作日就返回它，否则返回下一个工作日，并跳过所指定日历（“KR”，即韩国的日历，目前 Leafen 仅支持这一个）的周末和公共假日。不指定日历时使用工作空间的日历：所有者位于首尔时区时使用韩国的日历，否则只跳过周末。",
+    "addWorkdays": "把一个日期按工作日数量移动，并跳过所指定日历（“KR”，即韩国的日历，目前 Leafen 仅支持这一个）的周末和公共假日。不指定日历时使用工作空间的日历：所有者位于首尔时区时使用韩国的日历，否则只跳过周末。",
     "formatDate": "按给定格式将日期写为文本；如果指定了时区，则按该时区书写。在格式中，“YYYY”表示年，“MM”表示月，“DD”表示日，“HH”表示小时，“mm”表示分钟。",
     "dateAdd": "日期加上 num 个单位后的值。unit 是“years”、“quarters”、“months”、“weeks”、“days”、“hours”和“minutes”之一。",
     "dateSubtract": "日期减去 num 个单位后的值。unit 是“years”、“quarters”、“months”、“weeks”、“days”、“hours”和“minutes”之一。",

@@ -111,6 +111,8 @@
   "sidebarAddMembers": "Добавяне на членове",
   "sidebarSettings": "Настройки на екипното пространство",
   "sidebarJoin": "Присъединяване към екипно пространство",
+  "sidebarRequest": "Поискайте да се присъедините към екипно пространство",
+  "sidebarRequested": "Заявката е изпратена",
   "sidebarViewMembers": "Преглед на членове",
   "sidebarJoinAsMember": "Присъединете се като член",
   "sidebarJoinAsOwner": "Присъединете се като собственик",

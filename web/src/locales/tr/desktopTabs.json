@@ -22,8 +22,11 @@
     "ungroup": "Gruplamayı kaldır",
     "closeGroup": "Grubu kapat",
     "changeIcon": "Simgeyi değiştir",
+    "changeColor": "Rengi değiştir",
     "name": "Grup adı",
     "namePlaceholder": "Bu gruba ad verin",
+    "tabs": "Sekmeler",
+    "tabsInGroup": "Bu gruptaki sekmeler",
     "colors": {
       "default": "Varsayılan",
       "gray": "Gri",

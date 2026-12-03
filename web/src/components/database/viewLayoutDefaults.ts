@@ -4,7 +4,8 @@ import { CARD_PREVIEW_PAGE_CONTENT } from "./cardPreviewModePolicy";
 import { isBoardValueGroupProperty } from "./boardValueGrouping";
 import { isTableGroupProperty, NO_TABLE_GROUP } from "./tableGrouping";
 import { viewWrapsAtFirst } from "@/lib/viewFirstWrap";
-import { chartFirstAxis } from "./chartGroupingConfiguration";
+import { chartFirstAxis, chartGroupChangePatch } from "./chartGroupingConfiguration";
+import { isChartGroupableProperty } from "./chartViewBuckets";
 import { chartDrawnAxisId } from "./chartDrawnAxis";
 import type { DbProperty } from "@/lib/types";
 import { inPublicOrder } from "./propertyPublicOrder";
@@ -16,6 +17,9 @@ type PropertyLike = Pick<GraphProperty, "id" | "type" | "position" | "publicOrde
 
 /** Properties in the order a view picks its first of a kind in: their API's (inPublicOrder), then their own. */
 const pickOrder = <T extends PropertyLike>(properties: readonly T[]) => inPublicOrder([...properties].sort(compareGraphOrder));
+
+/** The kinds a chart's first axis is chosen among before any other (chartFirstAxis), whose start withChartAxis sets. */
+const CHART_FIRST_TIERS: ReadonlySet<string> = new Set(["select", "status", "multi_select", "date", "person", "number"]);
 
 /** What a grouping says beyond its property that a pick starts without (regroupedViewConfig). */
 const GROUPING_AFRESH = [
@@ -89,13 +93,19 @@ function withBoardGrouping(config: Record<string, unknown>, properties: readonly
  * chartGroupChangePatch writes it, while the chart's own stays unsaid.
  */
 function withChartAxis(config: Record<string, unknown>, properties: readonly PropertyLike[]) {
-  const first = chartFirstAxis(pickOrder(properties));
+  const first = chartFirstAxis(pickOrder(properties).filter(isChartGroupableProperty));
   if (!first) return;
   config.chartGroupBy = first.property.id;
   if (first.dateBy) config.chartDateBy = first.dateBy;
   if (first.property.type === "status") Object.assign(config, { chartSort: "x_ascending", chartAxisHideEmptyGroups: false });
   if (first.property.type === "date" || first.property.type === "number") {
     Object.assign(config, { chartSort: "x_ascending", chartEmptyGroupsUnsaid: true });
+  }
+  // Along any other the chart sorts as a pick of it does: by hand along a checkbox or who made a row, the axis's own
+  // way along the title or text, x_ascending (Notion's start, seen 2026-12-02, the views API read).
+  if (!CHART_FIRST_TIERS.has(first.property.type)) {
+    const { chartSort } = chartGroupChangePatch(first.property as unknown as DbProperty, properties as unknown as DbProperty[]);
+    if (chartSort) config.chartSort = chartSort;
   }
   // Its numbers' ranges are left to the chart, -1 each, as Notion's start reads (the views API's chartAxisRanges).
   if (first.property.type === "number") {
@@ -339,8 +349,6 @@ export function newViewDefaults(type: GraphViewType, properties: readonly Proper
   // with no other view beside it is its database's first and wraps all its content (layoutDefaults).
   const databaseFirst = !context && type === "table" && viewWrapsAtFirst(type);
   const defaults: Record<string, unknown> = { ...layoutDefaults(type, properties), ...(databaseFirst ? { wrap: true } : {}), rowOrder: [] };
-  // A new dashboard beside other views hides its title row, "새 대시보드", until its switch shows it (Notion's, seen 2026-11-18).
-  if (type === "dashboard") defaults.showDataSourceTitle = false;
   if (context) withAddedViewSubitems(defaults, properties);
   // Added beside other views it keeps the count it is made with through its layouts (madeInitialLoadLimit).
   const made = context ? madeInitialLoadLimit(type) : undefined;

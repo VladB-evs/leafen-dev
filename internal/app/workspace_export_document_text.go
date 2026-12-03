@@ -80,6 +80,10 @@ func workspaceExportRunsFromYText(text *crdt.YText, language string, exporter *t
 // workspaceExportRunsFromSpans reads stored span lists: captions, table
 // cells, row page block text and comment bodies.
 func workspaceExportRunsFromSpans(value any, language string, exporter *time.Location) []workspaceExportTextRun {
+	// A cell's words read as they stand (page_suggestion_cells.go).
+	if standing, suggested := graphTableCellsAsTheyStand([]any{value}); suggested {
+		value = standing[0]
+	}
 	spans, _ := value.([]any)
 	runs := make([]workspaceExportTextRun, 0, len(spans))
 	for _, raw := range spans {

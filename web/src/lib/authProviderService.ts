@@ -14,10 +14,7 @@ interface AuthProviderTransport {
 
 const providerID = /^[a-z][a-z0-9_-]{0,31}$/;
 
-export function createAuthProviderService(
-  transport: AuthProviderTransport,
-  navigate: (url: string) => void = (url) => window.location.assign(url),
-) {
+export function createAuthProviderService(transport: AuthProviderTransport) {
   return {
     async listOptions(): Promise<AuthProviderOption[]> {
       const result = await transport.list();
@@ -27,10 +24,11 @@ export function createAuthProviderService(
         return [{ provider, label: name.trim() || provider }];
       });
     },
-    start(provider: string): void {
-      navigate(transport.startURL(provider));
-    },
-    /** The provider's sign-in address on the server, for the packaged app's own sign-in. */
+    /**
+     * The provider's sign-in address on the server: a browser leaves for it
+     * with the place it started from kept (lib/reauthReturnPath.ts), the
+     * packaged app opens it in the system's browser.
+     */
     startURL(provider: string): string {
       return transport.startURL(provider);
     },

@@ -8,7 +8,9 @@ import { i18next } from "@/i18n";
  * MCP's standard sign-in, still asks there. In the person's language with
  * the line that has the agent speak it, as the connection text is
  * (2026-10-16); the command and the program's places stay as they are
- * (2026-11-25: the box read in English on every screen).
+ * (2026-11-25: the box read in English on every screen). On Windows the
+ * program's name is the Microsoft Store app's alias, typed from any folder,
+ * and the zip's console program in its own folder.
  */
 export function agentConnectThisComputerText(): string {
   const t = (key: string, options?: Record<string, unknown>) =>
@@ -17,7 +19,7 @@ export function agentConnectThisComputerText(): string {
     t("thisComputer", {
       command: `\`leafen connect --name "${t("nameHint")}"\``,
       mac: "/Applications/Leafen.app/Contents/MacOS/leafen-desktop",
-      windows: "leafen-desktop.exe",
+      windows: "leafen-desktop",
       docker: "`docker compose exec leafen leafen`",
       source: "dist/leafen",
     }),

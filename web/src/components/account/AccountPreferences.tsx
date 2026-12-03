@@ -60,6 +60,10 @@ export function AccountPreferences({ session, workspaceId, signIn }: {
   const [themePref, setThemePref] = useTheme();
   const [contrastPref, setContrastPref] = useContrast();
   const [language, setLanguage] = useState(() => currentLanguagePreference(session.user.id));
+  // The language changed elsewhere — by an agent, in another tab — moves the
+  // page to it (useAccountLanguageFollow), and the field follows it, not
+  // only the words around it (2026-12-02: it said the old one till reopened).
+  useEffect(() => { setLanguage(currentLanguagePreference(session.user.id)); }, [i18n.resolvedLanguage, session.user.id]);
   const [error, setError] = useState("");
   // Which part of the page the failure is told in: by the control, not at its end.
   const [failedIn, setFailedIn] = useState<"input" | "languageTime" | "viewHistory">("languageTime");

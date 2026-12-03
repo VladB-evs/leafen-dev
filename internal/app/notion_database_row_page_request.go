@@ -409,7 +409,7 @@ func notionDatabaseRowPageRequestValue(
 		place, err := notionDatabaseRowPagePlace(payload)
 		if err != nil {
 			return graphRowValue{}, notionDatabaseRowPageRequestInvalid(
-				"database property %q place is invalid", property.Name,
+				"database property %q place takes lat (-90 to 90) and lon (-180 to 180), both needed, with name, address, aws_place_id and google_place_id optional, each at most 2000 characters", property.Name,
 			)
 		}
 		value = place

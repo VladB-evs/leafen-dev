@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Zaokrúhľovanie končí na 12 desatinných miestach, takže {{precision}} nebude fungovať.",
     "toNumberList": "Zoznam sa nedá vložiť do toNumber(); na jeden prvok použite first() alebo at(), na každý map().",
     "durationUnit": "„{{unit}}“ nie je časová jednotka, ktorú funkcia {{name}}() pozná.",
+    "workdayCalendar": "„{{calendar}}“ nie je kalendár, ktorý {{name}}() pozná. Leafen má: {{calendars}}.",
     "numberFormat": "Neplatný formát čísla „{{format}}“.",
     "unsafePattern": "Regulárne výrazy nemôžu opakovať skupinu, ktorá sa už opakuje, napríklad (a+)+.",
     "libraryCall": "Funkciu {{name}}() sa nepodarilo spustiť."
@@ -183,8 +184,8 @@
     "now": "Aktuálny dátum a čas.",
     "today": "Dnešný dátum bez času.",
     "parseDate": "Načíta dátum zapísaný vo formáte ISO 8601, napríklad 2022-01-01.",
-    "nextWorkday": "Vráti dátum, ak ide o pracovný deň, inak nasledujúci pracovný deň: vynechá víkendy a štátne sviatky (kórejské alebo podľa kódu kalendára).",
-    "addWorkdays": "Posunie dátum o počet pracovných dní, pričom vynechá víkendy a štátne sviatky (kórejské alebo podľa kódu kalendára).",
+    "nextWorkday": "Dátum, ak je pracovný deň, inak nasledujúci pracovný deň; preskočí víkendy a štátne sviatky uvedeného kalendára („KR“, juhokórejský, zatiaľ jediný, ktorý Leafen má). Bez kalendára sa použije kalendár pracovného priestoru: juhokórejský, ak je jeho vlastník v časovom pásme Soulu, inak iba víkendy.",
+    "addWorkdays": "Dátum posunutý o zadaný počet pracovných dní; preskočí víkendy a štátne sviatky uvedeného kalendára („KR“, juhokórejský, zatiaľ jediný, ktorý Leafen má). Bez kalendára sa použije kalendár pracovného priestoru: juhokórejský, ak je jeho vlastník v časovom pásme Soulu, inak iba víkendy.",
     "formatDate": "Zapíše dátum ako text v zadanom formáte a v inom časovom pásme, ak je uvedené. Vo formáte „YYYY“ znamená rok, „MM“ mesiac, „DD“ deň, „HH“ hodinu a „mm“ minútu.",
     "dateAdd": "Dátum s pripočítaným počtom num jednotiek. unit je jeden z „years“, „quarters“, „months“, „weeks“, „days“, „hours“ a „minutes“.",
     "dateSubtract": "Dátum s odpočítaným počtom num jednotiek. unit je jeden z „years“, „quarters“, „months“, „weeks“, „days“, „hours“ a „minutes“.",

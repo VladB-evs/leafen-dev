@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Kuskure {{status}})",
     "back": "Baya",
     "next": "Gaba",
+    "share": "Raba",
     "place_one": "{{position}} cikin {{count}}",
     "place_other": "{{position}} cikin {{count}}"
   },

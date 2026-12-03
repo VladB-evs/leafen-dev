@@ -96,8 +96,12 @@
     "label_few": "Pregledi po danu, ukupno {{count}}",
     "label_other": "Pregledi po danu, ukupno {{count}}",
     "on": "{{date}}",
-    "total": "Ukupno pregleda {{count}}",
-    "unique": "Jedinstveni pregledi {{count}}"
+    "total_one": "{{count}} ukupni pregled",
+    "total_few": "{{count}} ukupna pregleda",
+    "total_other": "{{count}} ukupnih pregleda",
+    "unique_one": "{{count}} jedinstveni pregled",
+    "unique_few": "{{count}} jedinstvena pregleda",
+    "unique_other": "{{count}} jedinstvenih pregleda"
   },
   "viewers": "Posjetitelji",
   "organizationShowsEveryone": "Vaša organizacija prikazuje sve koji su pregledali",

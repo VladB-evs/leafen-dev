@@ -167,6 +167,7 @@
     "dlp": "Le regole sui dati della tua organizzazione hanno bloccato un'azione. Modifica l'azione, poi riattivala.",
     "delivery": "Impossibile inviare una notifica, un'email o un webhook dopo diversi tentativi. Controlla dove viene inviato, poi riattivala.",
     "webhooks_off": "I webhook delle automazioni sono disattivati nelle impostazioni di questo spazio di lavoro. Attivali, poi riattiva l'automazione.",
+    "email_off": "Questo server non invia ancora email. Un amministratore deve configurare la posta in Impostazioni → Server → Consegna email, oppure rimuovi il passaggio email; poi riattiva l'automazione.",
     "unknown": "Si è interrotta dopo un errore. Aprila per controllare, poi riattivala."
   },
   "automationSaveFailed": "Impossibile salvare l'automazione",
@@ -186,6 +187,9 @@
   "cancelLabelForAction": "Etichetta di annullamento per l'azione {{number}}",
   "connectionForAction": "Connessione per l'azione {{number}}",
   "emailForAction": "Email per l'azione {{number}}",
+  "emailToLabel": "A",
+  "emailSubjectLabel": "Oggetto",
+  "emailServerOff": "Questo server non invia ancora email. Un amministratore deve configurare la posta in Impostazioni → Server → Consegna email prima che questo passaggio possa inviare.",
   "falseValue": "non selezionato",
   "filterForAction": "Filtro per l'azione {{number}}",
   "latitudeForAction": "Latitudine per l'azione {{number}}",
@@ -831,6 +835,7 @@
   "loadMoreCards": "Carica altro",
   "dateFilter": {
     "datePartFor": "Data di {{name}} per filtrare",
+    "partsTitle": "Opzioni data",
     "parts": {
       "start": "Data di inizio",
       "end": "Data di fine"

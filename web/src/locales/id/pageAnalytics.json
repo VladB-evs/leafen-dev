@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "Tampilan per hari, total {{count}}",
     "on": "Pada {{date}}",
-    "total": "Total tayangan {{count}}",
-    "unique": "Tayangan unik {{count}}"
+    "total_other": "Total tayangan {{count}}",
+    "unique_other": "Tayangan unik {{count}}"
   },
   "viewers": "Pelihat",
   "organizationShowsEveryone": "Organisasi Anda menampilkan semua orang yang melihat",

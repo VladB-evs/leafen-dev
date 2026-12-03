@@ -96,8 +96,12 @@
     "label_few": "Vizualizări pe zi, {{count}} în total",
     "label_other": "Vizualizări pe zi, {{count}} în total",
     "on": "Pe {{date}}",
-    "total": "Vizualizări totale {{count}}",
-    "unique": "Vizualizări unice {{count}}"
+    "total_one": "Vizualizări totale {{count}}",
+    "total_few": "Vizualizări totale {{count}}",
+    "total_other": "Vizualizări totale {{count}}",
+    "unique_one": "Vizualizări unice {{count}}",
+    "unique_few": "Vizualizări unice {{count}}",
+    "unique_other": "Vizualizări unice {{count}}"
   },
   "viewers": "Vizitatori",
   "organizationShowsEveryone": "Organizația ta arată toate persoanele care au vizualizat",

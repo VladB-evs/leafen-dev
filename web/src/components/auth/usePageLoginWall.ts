@@ -33,8 +33,8 @@ export function usePageWorkspace(pageId: string) {
   return read?.pageId === pageId ? read.workspace : undefined;
 }
 
-// A members' form's link names its workspace as a page's address does (page_login_wall.go).
-async function readFormWorkspace(token: string, signal: AbortSignal): Promise<PageWorkspace> {
+// A members' form's link names its workspace as a page's address does (page_login_wall.go); any other form none.
+export async function readFormWorkspace(token: string, signal: AbortSignal): Promise<PageWorkspace> {
   const response = await fetch(serverPath(`/api/leafen/v1/form-login-wall/${encodeURIComponent(token)}`), { signal });
   return workspaceOf(response.ok ? await response.json() as LoginWallAnswer : null);
 }

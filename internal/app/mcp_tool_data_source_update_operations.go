@@ -1,7 +1,10 @@
 package app
 
 import (
+	"cmp"
 	"encoding/json"
+	"slices"
+	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -109,7 +112,13 @@ func mcpDataSourceUpdateOperations(
 		at[property.ID] = len(operations)
 		operations = append(operations, mcpDataSourcePropertyOperation(location.ID, property))
 	}
-	made := []string{}
+	// The formulas the statements write, checked once all have applied (mcp_data_source_formula_check.go).
+	made, formulas := []string{}, map[string]bool{}
+	writes := func(statement mcpDataSourceUpdateStatement, property storedMCPDataSourceProperty) {
+		if property.Type == graphValueTypeFormula && statement.Column != nil && statement.Column.Formula != "" {
+			formulas[property.ID] = true
+		}
+	}
 	for index, statement := range statements {
 		switch statement.Kind {
 		case mcpDataSourceStatementAdd:
@@ -122,6 +131,7 @@ func mcpDataSourceUpdateOperations(
 					return nil, nil, err
 				}
 				put(property)
+				writes(statement, property)
 				continue
 			}
 			position, err := databasePositionAfter(tail)
@@ -137,6 +147,7 @@ func mcpDataSourceUpdateOperations(
 			}
 			made = append(made, property.ID)
 			put(property)
+			writes(statement, property)
 		case mcpDataSourceStatementRename:
 			property, exists := byName[statement.Name]
 			if !exists {
@@ -169,6 +180,7 @@ func mcpDataSourceUpdateOperations(
 				return nil, nil, err
 			}
 			put(property)
+			writes(statement, property)
 		case mcpDataSourceStatementDrop:
 			// The title stays; the rest goes to the trash, where people can bring it back.
 			property, exists := byName[statement.Name]
@@ -183,6 +195,16 @@ func mcpDataSourceUpdateOperations(
 		default:
 			return nil, nil, graphInputError(errorCodeGraphInvalid, "Check the database change details.")
 		}
+	}
+	left := make([]storedMCPDataSourceProperty, 0, len(byName))
+	for _, property := range byName {
+		left = append(left, property)
+	}
+	slices.SortFunc(left, func(a, b storedMCPDataSourceProperty) int {
+		return cmp.Or(strings.Compare(a.Position, b.Position), strings.Compare(a.ID, b.ID))
+	})
+	if err := keepMCPFormulas(app, location.ID, operations, mcpFormulaScope(left), formulas); err != nil {
+		return nil, nil, err
 	}
 	hidden, err := databaseNewPropertiesHiddenInTables(app, location.PageID, location.ID, made)
 	if err != nil {

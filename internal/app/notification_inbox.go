@@ -217,8 +217,9 @@ func notificationInboxWindowAfter(
 // notificationShownSQL keeps, of a person's notifications, what someone
 // else did and the reminders Leafen sends them — their own reminder too,
 // which names them as its actor (Notion's inbox shows it) — and an
-// automation's messages, an unnamed one's naming its maker as its actor, not
-// what they did themselves. notification prefixes the table's columns.
+// automation's messages and word of its stopping, an unnamed one's naming its
+// maker as its actor, not what they did themselves. notification prefixes the
+// table's columns.
 //
 // A mention in a page's text shows while the mention is there, as Notion's
 // (2026-10-27): deleted, its notification leaves the inbox and its counts;
@@ -228,7 +229,8 @@ func notificationInboxWindowAfter(
 // deleted comment's mention stayed in the inbox).
 func notificationShownSQL(notification string) string {
 	return "((" + notification + "[[actor_id]] != {:userId} OR " + notification + "[[kind]] = 'reminder' OR " +
-		notification + "[[activity_key]] LIKE 'automation-notification:%') AND " + pageMentionShownSQL(notification) +
+		notification + "[[activity_key]] LIKE 'automation-notification:%' OR " +
+		notification + "[[activity_key]] LIKE 'automation-paused:%') AND " + pageMentionShownSQL(notification) +
 		" AND " + commentShownSQL(notification) + ")"
 }
 
@@ -388,7 +390,7 @@ func readNotificationInboxFilteredSnapshotInTransaction(
 	if err != nil {
 		return notificationInboxResponse{}, err
 	}
-	notificationInboxItemsNow(app, principalID, response.Items)
+	notificationInboxItemsNow(app, principalID, workspaceID, response.Items)
 	if err := markNotificationGroups(app, principalID, workspaceID, personalOnly, listed, response.Items); err != nil {
 		return notificationInboxResponse{}, err
 	}

@@ -11,6 +11,7 @@ import {
   productErrorRetold,
   type ProductErrorContext,
 } from "@/lib/productErrorPresentation";
+import { joinSentences } from "@/lib/sentenceGap";
 
 // The lines a sign-in screen holds and draws (lib/authLine.ts).
 export { authLine, authWords, sayAuthLine, type AuthLine, type AuthText } from "@/lib/authLine";
@@ -58,7 +59,7 @@ function authOwnLine(error: unknown): AuthLine | null {
   // hour's limit says an hour, not "a moment" (2026-11-23).
   const counted = typeof code === "string" ? ADDRESS_LIMITS[code] : undefined;
   if (!counted) return null;
-  return authLine((t) => `${t(counted)} ${retryWaitText(retryAfter, t) || t("productErrors:meanings.waitMomentBeforeTryingAgain")}`);
+  return authLine((t) => joinSentences([t(counted), retryWaitText(retryAfter, t) || t("productErrors:meanings.waitMomentBeforeTryingAgain")]));
 }
 
 /**

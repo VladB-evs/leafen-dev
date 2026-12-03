@@ -73,6 +73,8 @@
       "inProgress": "Ana ci gaba"
     },
     "workspaceName": "Sararin {{name}}",
+    "organizationName": "Ƙungiyar {{name}}",
+    "organizationUnnamed": "Ƙungiyar Keɓaɓɓiya",
     "welcomePage": {
       "title": "Fara aiki",
       "intro": "Barka da zuwa Leafen! Wannan shafi naku ne; za ku iya ajiye shi, canza shi ko share shi.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Shigar da aƙalla haruffa {{count}}.",
     "check": "Duba abin da kuka shigar."
   },
+  "serverAddressUnreadable": "Wannan ba adireshi ba ne. Shigar da adireshin ko hanyar gayyata kamar yadda aka ba ka.",
   "dontAskAgain": "Kada a sake tambaya",
   "listNames": {
     "two": "{{first}} da {{second}}",

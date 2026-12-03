@@ -112,6 +112,7 @@
   "noJoinedTeamspaces": "Žiadne pripojené tímové priestory",
   "noTeamspacesToJoin": "Žiadne tímové priestory na pripojenie",
   "moreTeamspaceSettings": "Pripojiť sa, zobraziť členov alebo duplikovať {{name}}",
+  "moreClosedTeamspaceSettings": "Požiadať o vstup, zobraziť členov, duplikovať {{name}}",
   "editView": "Upraviť zobrazenie",
   "hideSidebarSection": "Skryť sekciu na bočnom paneli",
   "showSidebarSection": "Zobraziť sekciu na bočnom paneli",

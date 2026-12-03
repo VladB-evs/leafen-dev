@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Semua orang dengan akses penuh",
   "fullAccess": "Akses penuh",
   "fullAccessTip": "Properti ini mengikuti database: akses penuh di sana berarti akses penuh di sini",
+  "fullAccessStays": "Akses penuh ke database membuat properti ini tetap terlihat dan dapat diedit oleh {{who}}. Untuk menyembunyikannya dari mereka, turunkan akses tersebut di berbagi database.",
   "holderWorkspace": "Semua anggota ruang kerja",
   "holderTeamspaceMembers": "Anggota ruang tim",
   "holderTeamspaceOwners": "Pemilik ruang tim",

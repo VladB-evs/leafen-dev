@@ -21,12 +21,14 @@ type databaseFormulaTime struct {
 	// Language is the reader's, whose words dates read as text in; ""
 	// reads English, as the Public API does (database_formula_locale.go).
 	Language string
+	// Workdays is the workspace's calendar (business_calendar.go).
+	Workdays *workspaceWorkdays
 }
 
-// formulaTime is the plan's clock and time zone, dates read as text in
-// language.
-func (plan databaseQueryPlan) formulaTime(language string) databaseFormulaTime {
-	return databaseFormulaTime{Location: plan.Location, Now: plan.ReferenceTime, Language: language}
+// formulaTime is the plan's clock and time zone, with the language and the
+// workspace's calendar formulas read as they were.
+func (plan databaseQueryPlan) formulaTime(current databaseFormulaTime) databaseFormulaTime {
+	return databaseFormulaTime{Location: plan.Location, Now: plan.ReferenceTime, Language: current.Language, Workdays: current.Workdays}
 }
 
 // databaseFormulaPeople names the people formulas read, each read once,
@@ -87,6 +89,15 @@ func (people *databaseFormulaPeople) name(id string) string {
 				if record, err := people.app.FindRecordById("users", invitees[id].AccountID); err == nil {
 					name = strings.TrimSpace(record.GetString("name"))
 				}
+			}
+		}
+	} else if people.app != nil && validImportedPeopleSourceID(id) {
+		// Someone a migration or a move kept reads by the name kept for
+		// them, as their "Created by" cell does (database_row_kept_authors.go).
+		if people.workspaceID != "" {
+			// dropped read: a person's name as a formula reads it; unread, the formula reads the id's name as none this time
+			if kept, err := keptImportedPeople(people.app, people.workspaceID, []string{id}); err == nil && len(kept) > 0 {
+				name = strings.TrimSpace(kept[0].Name)
 			}
 		}
 	} else if people.app != nil {
@@ -172,6 +183,10 @@ func (resolver *databaseComputedResolver) formulaProperty(
 ) (any, error) {
 	switch property.Type {
 	case graphValueTypeRollup:
+		// One showing its related values is their list (database_formula_rollup_originals.go).
+		if items, shown, err := resolver.rollupOriginals(row, property); shown || err != nil {
+			return items, err
+		}
 		value, err := resolver.evaluate(row, property)
 		return databaseFormulaInput(value), err
 	case graphValueTypeFormula:

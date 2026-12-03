@@ -13,3 +13,28 @@
   color: var(--text-default);
   outline: none;
 }
+
+/* A site or a public form no one outside can open yet: a box that is read,
+   not a grey line at the window's foot. */
+.warning {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 4px 8px 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--c-bg-yellow);
+  color: var(--text-default);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.warning p {
+  margin: 0;
+}
+
+.warningIcon {
+  flex: 0 0 auto;
+  margin-block-start: 2px;
+  color: var(--text-secondary);
+}

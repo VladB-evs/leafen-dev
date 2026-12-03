@@ -11,16 +11,18 @@ import (
 )
 
 // A comment's Markdown attaches a file that notion-create-file-upload or
-// notion-create-attachment made by the suggested_markdown they give, on a
-// line of its own, as Notion's MCP takes one (seen 2026-11-11): the line
-// leaves the comment's text, at most three such lines, the tag naming what
-// the file is — <image> a picture, <pdf> a PDF, <video> and <audio> theirs,
-// <file> and <embed> any file. Among words, or with spaces before it, the tag
-// stays words. A file given twice is attached once, as a comment holds each
-// of its files once in the app and the API.
+// notion-create-attachment made by the suggested_markdown they give, as
+// Notion's MCP takes one on a line of its own (seen 2026-11-11): the tag
+// leaves the comment's text, at most three of them, naming what the file is
+// — <image> a picture, <pdf> a PDF, <video> and <audio> theirs, <file> and
+// <embed> any file. One among words, which Notion keeps as words, is attached
+// too, the words around it kept: an upload's tag is never meant as text, and
+// kept so it reached the comment and its notices as a raw tag with no file
+// and no word of why (2026-12-02). A file given twice is attached once, as a
+// comment holds each of its files once in the app and the API.
 
-var mcpCommentAttachmentLine = regexp.MustCompile(
-	`^<(file|image|pdf|video|audio|embed)\s+source="file-upload://([^"\s]+)"\s*(?:/>|></(?:file|image|pdf|video|audio|embed)>)$`,
+var mcpCommentAttachmentTag = regexp.MustCompile(
+	`<(file|image|pdf|video|audio|embed)\s+source="file-upload://([^"\s]+)"\s*(?:/>|></(?:file|image|pdf|video|audio|embed)>)`,
 )
 
 // mcpCommentAttachments are the files a comment's Markdown attaches, by their
@@ -33,12 +35,28 @@ func mcpCommentAttachments(
 	kept := make([]string, 0, len(lines))
 	found := []attached{}
 	for _, line := range lines {
-		match := mcpCommentAttachmentLine.FindStringSubmatch(line)
-		if match == nil {
+		matches := mcpCommentAttachmentTag.FindAllStringSubmatch(line, -1)
+		if matches == nil {
 			kept = append(kept, line)
 			continue
 		}
-		found = append(found, attached{tag: match[1], id: match[2]})
+		for _, match := range matches {
+			found = append(found, attached{tag: match[1], id: match[2]})
+		}
+		// The words around a tag stay, one space where it stood between them.
+		words := ""
+		for index, piece := range strings.Split(mcpCommentAttachmentTag.ReplaceAllString(line, "\x00"), "\x00") {
+			if index > 0 {
+				piece = strings.TrimLeft(piece, " \t")
+			}
+			if piece = strings.TrimRight(piece, " \t"); piece != "" && strings.TrimSpace(words) != "" {
+				piece = " " + piece
+			}
+			words += piece
+		}
+		if strings.TrimSpace(words) != "" {
+			kept = append(kept, words)
+		}
 	}
 	if len(found) == 0 {
 		return markdown, nil, nil

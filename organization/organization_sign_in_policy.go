@@ -16,13 +16,17 @@ import (
 
 // An organization's owner may ask its members to sign in with a password and
 // 2-step verification rather than by a registered device (the organization's
-// policy comes first). Its members
-// then can't join a device with a code, and the devices they joined so are
-// signed out when the owner turns it on; a member without 2-step
-// verification turns it on right after signing in with a password, before
-// the workspace opens. Owners and guests are not asked, as single sign-on's
-// enforcement leaves them, so no owner is locked out. Single sign-on only is
-// the SAML provider's own enforcement.
+// policy comes first). Its members then can't join a device with a code, and
+// a sign-in of theirs that hasn't gone through both — a device they joined
+// so, a password's sign-in without 2-step verification — is held to its
+// first steps until it has: choosing a password, turning on 2-step
+// verification, or confirming it with the authenticator's code
+// (internal/app/account_two_step_enrolment.go). Turning it on signs no one
+// out, so a member who never had a password goes on from the device in
+// hand; the setting says how many members have those steps ahead. Owners and
+// guests are not asked, as single sign-on's enforcement leaves them, so no
+// owner is locked out. Single sign-on only is the SAML provider's own
+// enforcement.
 
 const (
 	organizationSignInPolicyPath         = "/organizations/{organizationId}/sign-in-policy"
@@ -34,6 +38,13 @@ const (
 // and 2-step verification.
 type organizationSignInPolicy struct {
 	PasswordTwoStep bool `json:"passwordTwoStep"`
+}
+
+// organizationSignInPolicyState is the policy as answered, with how many of
+// the members it asks have no password or no 2-step verification yet.
+type organizationSignInPolicyState struct {
+	PasswordTwoStep bool `json:"passwordTwoStep"`
+	MembersToSetUp  int  `json:"membersToSetUp"`
 }
 
 func registerOrganizationSignInPolicyRoutes(event *core.ServeEvent) {
@@ -57,12 +68,22 @@ func authorizeOrganizationSignInPolicy(event *core.RequestEvent) (leafen.Organiz
 	return authorization, true
 }
 
-func loadOrganizationSignInPolicy(app core.App, organizationID string) (organizationSignInPolicy, error) {
-	count := 0
-	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_sign_in_policies}}
-		WHERE [[organization_id]] = {:organizationId} AND [[policy]] = {:policy}`).
-		Bind(dbx.Params{"organizationId": organizationID, "policy": organizationSignInPasswordTwoStep}).Row(&count)
-	return organizationSignInPolicy{PasswordTwoStep: count > 0}, err
+func loadOrganizationSignInPolicy(app core.App, organizationID string) (organizationSignInPolicyState, error) {
+	policy := organizationSignInPolicyState{}
+	err := app.DB().NewQuery(`SELECT
+		(SELECT COUNT(*) FROM {{leafen_organization_sign_in_policies}}
+			WHERE [[organization_id]] = {:organizationId} AND [[policy]] = {:policy}) > 0,
+		(SELECT COUNT(*) FROM {{leafen_organization_memberships}} [[membership]]
+			WHERE [[membership]].[[organization]] = {:organizationId} AND [[membership]].[[status]] = 'active'
+				AND [[membership]].[[role]] NOT IN ('owner', 'guest')
+				AND (EXISTS (SELECT 1 FROM {{leafen_account_unknown_passwords}} [[unknown]]
+						WHERE [[unknown]].[[owner_id]] = [[membership]].[[user]])
+					OR NOT EXISTS (SELECT 1 FROM {{leafen_auth_mfa_factors}} [[factor]]
+						WHERE [[factor]].[[owner_id]] = [[membership]].[[user]] AND [[factor]].[[type]] = 'totp'
+							AND [[factor]].[[verified_at]] > 0)))`).
+		Bind(dbx.Params{"organizationId": organizationID, "policy": organizationSignInPasswordTwoStep}).
+		Row(&policy.PasswordTwoStep, &policy.MembersToSetUp)
+	return policy, err
 }
 
 func readOrganizationSignInPolicy(event *core.RequestEvent) error {
@@ -78,7 +99,8 @@ func readOrganizationSignInPolicy(event *core.RequestEvent) error {
 }
 
 // updateOrganizationSignInPolicy turns the requirement on or off; turning it
-// on signs out the devices its members joined by a code.
+// on holds its members' sign-ins that haven't gone through a password and
+// 2-step verification to those steps, signing none out.
 func updateOrganizationSignInPolicy(event *core.RequestEvent) error {
 	authorization, ok := authorizeOrganizationSignInPolicy(event)
 	if !ok {
@@ -96,24 +118,20 @@ func updateOrganizationSignInPolicy(event *core.RequestEvent) error {
 				([[organization_id]], [[policy]], [[updated_by]], [[updated_at]])
 				VALUES ({:organizationId}, {:policy}, {:updatedBy}, {:now})
 				ON CONFLICT ([[organization_id]]) DO UPDATE SET [[policy]] = excluded.[[policy]],
-					[[updated_by]] = excluded.[[updated_by]], [[updated_at]] = excluded.[[updated_at]]`
+					[[updated_by]] = excluded.[[updated_by]], [[updated_at]] = excluded.[[updated_at]]
+				WHERE [[policy]] IS NOT excluded.[[policy]]`
 		}
-		if _, err := txApp.DB().NewQuery(statement).Bind(dbx.Params{
+		result, err := txApp.DB().NewQuery(statement).Bind(dbx.Params{
 			"organizationId": authorization.OrganizationID, "policy": organizationSignInPasswordTwoStep,
 			"updatedBy": authorization.PrincipalID, "now": now,
-		}).Execute(); err != nil {
+		}).Execute()
+		if err != nil {
 			return err
 		}
-		if input.PasswordTwoStep {
-			if _, err := txApp.DB().NewQuery(`
-				UPDATE {{leafen_auth_sessions}} SET [[revoked_at]] = {:now}, [[updated_at]] = {:now}
-				WHERE [[revoked_at]] = 0 AND [[sign_in_method]] = 'device' AND [[owner_id]] IN (
-					SELECT [[user]] FROM {{leafen_organization_memberships}}
-					WHERE [[organization]] = {:organizationId} AND [[status]] = 'active'
-						AND [[role]] NOT IN ('owner', 'guest'))
-			`).Bind(dbx.Params{"now": now, "organizationId": authorization.OrganizationID}).Execute(); err != nil {
-				return err
-			}
+		// The requirement as it is already is no change: nothing written and no audit line, as an
+		// organization settings change that leaves its settings as they are.
+		if changed, err := result.RowsAffected(); err != nil || changed == 0 {
+			return err
 		}
 		state := "off"
 		if input.PasswordTwoStep {
@@ -137,16 +155,21 @@ func updateOrganizationSignInPolicy(event *core.RequestEvent) error {
 		return organizationSignInPolicyError(event, err, "write")
 	}
 	if input.PasswordTwoStep {
+		// The pages open on a sign-in it now holds close until its steps are done.
 		leafen.RecheckCollaborationAccessAfterCommit(event.App)
 	}
-	return event.JSON(http.StatusOK, input)
+	policy, err := loadOrganizationSignInPolicy(event.App, authorization.OrganizationID)
+	if err != nil {
+		return organizationSignInPolicyError(event, err, "read")
+	}
+	return event.JSON(http.StatusOK, policy)
 }
 
 // passwordTwoStepAsked says whether an organization the person is an active
 // member of — not its owner or a guest — asks for a password and 2-step
 // verification. It keeps them from joining a device with a code
-// (deviceSignInAllowed) and, without 2-step verification, has them turn it
-// on right after a password's sign-in (internal/app/account_two_step_enrolment.go).
+// (deviceSignInAllowed) and holds a sign-in of theirs to the steps it hasn't
+// gone through (internal/app/account_two_step_enrolment.go).
 func passwordTwoStepAsked(app core.App, userID string) (bool, error) {
 	asked := 0
 	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_memberships}} [[membership]]
@@ -172,7 +195,7 @@ func deviceSignInAllowed(app core.App, userID string) error {
 
 func organizationSignInPolicyError(event *core.RequestEvent, err error, stage string) error {
 	if leafen.IsPermissionDenied(err) || errors.Is(err, sql.ErrNoRows) {
-		return leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		return leafen.OrganizationRefused(event, err)
 	}
 	return leafen.APIErrorWithCause(
 		event, http.StatusInternalServerError, leafen.ErrorCodeOrganizationSettingsInvalid,

@@ -45,7 +45,7 @@ func (window *mcpDiscussionWindow) start(roots []commentRecord) (int, error) {
 	// The answer without a discussion, its counts, next_cursor and left_out at their longest.
 	empty, err := mcpAnswerLength(notionMCPGetCommentsOutput{SuggestedEditsStatus: "available",
 		Text: mcpDiscussionsHead(window.total, window.total) + "\n</discussions>", NextCursor: strings.Repeat("0", longest),
-		LeftOut: mcpCommentsLeftOutWords(999999, 999999)})
+		LeftOut: mcpCommentsLeftOutWords(999999, 999999, slices.Repeat([]string{strings.Repeat("0", mcpDiscussionAddressLongest)}, mcpLeftOutNamed), 999999)})
 	if err != nil {
 		return 0, failedBecause(errMCPToolFailed, err)
 	}

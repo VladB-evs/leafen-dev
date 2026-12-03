@@ -34,19 +34,28 @@ const (
 var errSignupInvitationInvalid = errors.New(errorCodeSignupInvitationInvalid)
 
 // ensureSignupInvitation keeps one sign-up token for an email invitation and
-// returns it.
+// returns it. The token is kept as its hash and sealed
+// (invitation_codes_at_rest.go).
 func ensureSignupInvitation(app core.App, kind, sourceID, email string, now time.Time) (string, error) {
+	if token, err := signupInvitationToken(app, kind, sourceID); err != nil || token != "" {
+		return token, err
+	}
 	random := make([]byte, 24)
 	if _, err := rand.Read(random); err != nil {
 		return "", err
 	}
+	token := signupInvitationTokenPrefix + base64.RawURLEncoding.EncodeToString(random)
+	sealed, err := sealInvitationCode(app, token)
+	if err != nil {
+		return "", err
+	}
 	if _, err := app.DB().NewQuery(`
-		INSERT INTO {{leafen_signup_invitations}} ([[token]], [[kind]], [[source_id]], [[email]], [[created_at]])
-		VALUES ({:token}, {:kind}, {:source}, {:email}, {:now})
+		INSERT INTO {{leafen_signup_invitations}} ([[token_hash]], [[token_cipher]], [[kind]], [[source_id]], [[email]], [[created_at]])
+		VALUES ({:hash}, {:sealed}, {:kind}, {:source}, {:email}, {:now})
 		ON CONFLICT ([[kind]], [[source_id]]) DO NOTHING
 	`).Bind(dbx.Params{
-		"token": signupInvitationTokenPrefix + base64.RawURLEncoding.EncodeToString(random),
-		"kind":  kind, "source": sourceID, "email": normalizePageShareEmail(email), "now": now.UnixMilli(),
+		"hash": invitationCodeHash(token), "sealed": sealed,
+		"kind": kind, "source": sourceID, "email": normalizePageShareEmail(email), "now": now.UnixMilli(),
 	}).Execute(); err != nil {
 		return "", err
 	}
@@ -56,14 +65,17 @@ func ensureSignupInvitation(app core.App, kind, sourceID, email string, now time
 // signupInvitationToken is an email invitation's sign-up token, or "" where
 // it has none.
 func signupInvitationToken(app core.App, kind, sourceID string) (string, error) {
-	token := ""
-	err := app.DB().NewQuery(`SELECT [[token]] FROM {{leafen_signup_invitations}}
+	sealed := ""
+	err := app.DB().NewQuery(`SELECT [[token_cipher]] FROM {{leafen_signup_invitations}}
 		WHERE [[kind]] = {:kind} AND [[source_id]] = {:source}`).
-		Bind(dbx.Params{"kind": kind, "source": sourceID}).Row(&token)
+		Bind(dbx.Params{"kind": kind, "source": sourceID}).Row(&sealed)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
-	return token, err
+	if err != nil {
+		return "", err
+	}
+	return openInvitationCode(app, sealed)
 }
 
 // signupAdmission is what lets an account be made where sign-up is closed.
@@ -99,7 +111,7 @@ func resolveSignupAdmission(app core.App, token, email string, now time.Time) (s
 			CreatedAt int64  `db:"created_at"`
 		}{}
 		err := app.DB().NewQuery(`SELECT [[kind]], [[source_id]], [[email]], [[created_at]] FROM {{leafen_signup_invitations}}
-			WHERE [[token]] = {:token}`).Bind(dbx.Params{"token": token}).One(&stored)
+			WHERE [[token_hash]] = {:hash}`).Bind(dbx.Params{"hash": invitationCodeHash(token)}).One(&stored)
 		if errors.Is(err, sql.ErrNoRows) {
 			return signupAdmission{}, errSignupInvitationInvalid
 		}
@@ -163,15 +175,15 @@ func resolveSignupAdmission(app core.App, token, email string, now time.Time) (s
 		join.Kind = accountJoinTeamspaceLink
 		err = app.DB().NewQuery(`SELECT [[link]].[[workspace_id]], [[link]].[[updated_by]] FROM {{leafen_teamspace_invite_links}} [[link]]
 			JOIN {{leafen_teamspaces}} [[teamspace]] ON [[teamspace]].[[id]] = [[link]].[[teamspace_id]]
-			WHERE [[link]].[[token]] = {:token} AND [[link]].[[enabled]] = 1
+			WHERE [[link]].[[token_hash]] = {:hash} AND [[link]].[[enabled]] = 1
 				AND [[teamspace]].[[deleted_at]] = 0 AND [[teamspace]].[[archived_at]] = 0`).
-			Bind(dbx.Params{"token": key}).Row(&join.WorkspaceID, &join.InviterID)
+			Bind(dbx.Params{"hash": invitationCodeHash(key)}).Row(&join.WorkspaceID, &join.InviterID)
 	} else {
 		join.Kind = accountJoinWorkspaceLink
 		err = app.DB().NewQuery(`SELECT [[link]].[[workspace_id]], [[link]].[[updated_by]] FROM {{leafen_workspace_invite_links}} [[link]]
 			JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[link]].[[workspace_id]]
-			WHERE [[link]].[[token]] = {:token} AND [[link]].[[enabled]] = 1 AND [[workspace]].[[deletion_job_id]] = ''`).
-			Bind(dbx.Params{"token": token}).Row(&join.WorkspaceID, &join.InviterID)
+			WHERE [[link]].[[token_hash]] = {:hash} AND [[link]].[[enabled]] = 1 AND [[workspace]].[[deletion_job_id]] = ''`).
+			Bind(dbx.Params{"hash": invitationCodeHash(token)}).Row(&join.WorkspaceID, &join.InviterID)
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return signupAdmission{}, inviteLinkEndedFor(app, token)
@@ -258,18 +270,18 @@ func describeSignupInvitation(app core.App, token string, join accountJoin, resp
 			response.InviterName = strings.TrimSpace(inviter.GetString("name"))
 		}
 	}
-	sourceSQL := `SELECT [[source_id]] FROM {{leafen_signup_invitations}} WHERE [[token]] = {:token}`
+	sourceSQL := `SELECT [[source_id]] FROM {{leafen_signup_invitations}} WHERE [[token_hash]] = {:hash}`
 	switch join.Kind {
 	case accountJoinPageLink:
 		return describePageGuestLink(app, token, response)
 	case accountJoinWorkspaceEmail:
 		return app.DB().NewQuery(`SELECT [[invite_message]] FROM {{leafen_workspace_invitations}} WHERE [[id]] = (` + sourceSQL + `)`).
-			Bind(dbx.Params{"token": token}).Row(&response.Message)
+			Bind(dbx.Params{"hash": invitationCodeHash(token)}).Row(&response.Message)
 	case accountJoinPageEmail:
 		return app.DB().NewQuery(`SELECT [[share]].[[invite_message]], [[page]].[[title]] FROM {{leafen_page_permissions}} [[share]]
 			JOIN {{`+pagesCollection+`}} [[page]] ON [[page]].[[id]] = [[share]].[[page_id]]
 			WHERE [[share]].[[id]] = (`+sourceSQL+`)`).
-			Bind(dbx.Params{"token": token}).Row(&response.Message, &response.PageTitle)
+			Bind(dbx.Params{"hash": invitationCodeHash(token)}).Row(&response.Message, &response.PageTitle)
 	}
 	return nil
 }
@@ -288,8 +300,8 @@ func readSignupInvitation(event *core.RequestEvent) error {
 	response := signupInvitationResponse{}
 	admission := signupAdmission{}
 	if strings.HasPrefix(token, signupInvitationTokenPrefix) {
-		err := event.App.DB().NewQuery(`SELECT [[email]] FROM {{leafen_signup_invitations}} WHERE [[token]] = {:token}`).
-			Bind(dbx.Params{"token": token}).Row(&response.Email)
+		err := event.App.DB().NewQuery(`SELECT [[email]] FROM {{leafen_signup_invitations}} WHERE [[token_hash]] = {:hash}`).
+			Bind(dbx.Params{"hash": invitationCodeHash(token)}).Row(&response.Email)
 		if err == nil {
 			admission, err = resolveSignupAdmission(event.App, token, response.Email, time.Now())
 		}

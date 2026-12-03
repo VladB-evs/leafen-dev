@@ -183,7 +183,6 @@
     "resourceWorkspace": "Arbeidsområde",
     "resourceOrganization": "Organisasjon",
     "chooseOwner": "Velg en ny eier",
-    "ownsOrganization": "eier allerede en organisasjon",
     "moreResources": "Vis flere eide ressurser",
     "transferAndDelete": "Overfør og slett kontoen",
     "retryCleanup": "Prøv oppryddingen på nytt",
@@ -201,7 +200,8 @@
     "firstLinkExpired": "Lenken for {{email}} utløp etter 7 dager. Tilbakestill passordet for å lage en ny.",
     "confirmResetLinkDetail": "De logges ut av alle nettlesere og apper, KI-tilkoblingene avsluttes, og passordet slutter å virke. Du får en lenke de kan bruke til å velge et nytt.",
     "passwordResetLink": "Avsluttet alle innlogginger og KI-tilkoblinger for {{name}} og lagde en lenke for å velge et nytt passord.",
-    "twoStepTurnedOff": "Slo av totrinnsbekreftelse for {{name}}. Hvis denne serveren sender e-post, får de en e-post som sier det."
+    "twoStepTurnedOff": "Slo av totrinnsbekreftelse for {{name}}. Hvis denne serveren sender e-post, får de en e-post som sier det.",
+    "deviceCodeRestricted": "Organisasjonen deres ber medlemmene logge inn med passord og 2-trinnsbekreftelse, ikke med enhetskode. De logger inn med e-post, passord og 2-trinnskode; har de ikke passord, tilbakestiller du det for å gi dem en lenke til å velge et passord."
   },
   "backup": {
     "title": "Sikkerhetskopifil",
@@ -291,6 +291,7 @@
     "meta": "Denne serverens versjon og kontroll etter nye versjoner.",
     "currentTitle": "Gjeldende versjon",
     "securityBand": "Sikkerhetsoppdateringen {{version}} er ute. Oppdater denne serveren.",
+    "securityBandApp": "Sikkerhetsoppdatering {{version}} er tilgjengelig. Oppdater Leafen-appen på datamaskinen som kjører denne serveren.",
     "securityBandOpen": "Se oppdateringen",
     "checkOutwardOff": "Av mens denne serverens eksterne tilkoblinger er av (tilgang utenfra), slik at bare informasjonen som følger med utgivelsen, brukes."
   },
@@ -340,7 +341,7 @@
     "save": "Lagre",
     "saving": "Lagrer …",
     "saved": "Tidsplanen for sikkerhetskopiering er lagret",
-    "runNow": "Sikkerhetskopier nå",
+    "runNow": "Sikkerhetskopier til sikkerhetskopistedet nå",
     "running": "Sikkerhetskopierer …",
     "requested": "Sikkerhetskopiering startet",
     "done": "Sikkerhetskopien er ferdig",
@@ -520,7 +521,7 @@
   },
   "readLog": {
     "title": "Leselogg",
-    "meta": "Serveren registrerer hver side, hvert element og hver fil den gir ut – hvem som leste hva, når og hvordan – for dem med full tilgang og organisasjonens samsvarsadministratorer. Slått av registreres ingenting mer; det som er registrert, blir værende.",
+    "meta": "Serveren registrerer hver side, hvert element og hver fil den gir ut – hvem som leste hva, når og hvordan – for dem med full tilgang og organisasjonens samsvarsadministratorer, som åpner den fra en sides ⋯ → Mer → Leselogg. Slås den av, registreres ikke mer; det som er registrert, blir værende.",
     "keep": "Registrer lesing"
   },
   "restore": {
@@ -661,6 +662,7 @@
       "permissionsTitle": "Det denne appen kan gjøre",
       "noPermissions": "Den har ikke tilgang til personers data eller eksterne adresser",
       "unreviewedWarning": "Jeg stoler på den som lagde denne appen (ingen appkatalog har gjennomgått den).",
+      "acknowledgeFirst": "For å installere den, merk av for «Jeg stoler på den som lagde denne appen» nedenfor.",
       "install": "Installer",
       "update": "Oppdater",
       "permissionsAdded": "Nye ting den kan gjøre",
@@ -1266,6 +1268,7 @@
     "setByStart": "Oppstartsinnstillingene til denne serveren bestemmer adressen (LEAFEN_PUBLIC_URL). Vil du bruke en annen, fjerner du den fra oppstartsinnstillingene og starter serveren på nytt.",
     "off": "Av",
     "offDescription": "Kun tilgjengelig fra denne datamaskinen eller dette nettverket.",
+    "offThisComputer": "Bare tilgjengelig på denne datamaskinen.",
     "offReached": "Leafen åpner ingen vei inn selv, men denne serveren ble åpnet utenfra på {{origin}}: en proxy eller en portvideresending i ruteren foran den sørger for det.",
     "offRailway": "Railway-adresse",
     "offRailwayDescription": "Railway holder denne serveren åpen utenfra. Leafen åpner ingen egen tilgang, så det er ikke mer å sette opp.",
@@ -1273,7 +1276,7 @@
     "quick": "Prøv en stund, uten konto",
     "quickDescription": "En rask Cloudflare-tunnel som åpnes på sekunder uten konto. Adressen endres hver gang den startes.",
     "quickLimits": "Den tar opptil 200 forespørsler samtidig, uten noen garanti.",
-    "token": "Fortsett å bruke – din egen Cloudflare-tunnel",
+    "token": "Din egen Cloudflare-tunnel",
     "tokenDescription": "Skriv inn tokenet til en tunnel du har opprettet i Cloudflare, og adressen ruten dens betjener. Den kobles til på nytt automatisk når serveren starter.",
     "tokenField": "Tunnel-token",
     "tokenPlaceholder": "Token fra Cloudflare",
@@ -1483,15 +1486,16 @@
     "takeOverConfirm": "Overta",
     "takeOverQuestion": "Vil du overta som primærserver nå?",
     "cancel": "Avbryt",
-    "takeOverWarning": "Denne serveren overtar fra replikaen og starter på nytt som primær. Hvis den gamle primæren fortsatt kjører, slutter den å ta imot endringer.",
+    "takeOverWarning": "Denne serveren tar over fra replikaen og starter på nytt som primærserver. Dens egne data, kontoer og administratorer erstattes også av primærserverens. Hvis den gamle primærserveren fortsatt kjører, slutter den å ta imot endringer.",
     "leave": "Slutt å være standby",
     "help": "For å oppdatere paret med bare et øyeblikks pause: oppdater denne standbyen først, ta over, og oppdater deretter den gamle primæren og legg den til som ny standby.",
     "joinTitle": "Bli standby-server",
     "joinLabel": "Primærens tilkoblingskode",
     "join": "Bli standby",
-    "joinHelp": "Denne serverens egne data erstattes av primærens når den tar over.",
+    "joinHelp": "Når den kobles til, tar denne serveren ikke imot egne endringer. Når den overtar, erstattes dataene, kontoene og administratorene dens av primærserverens: logg inn der med en konto fra primærserveren.",
     "tookOver": "Tok over fra {{address}} kl. {{time}}",
     "tookOverPrimary": "Tok over fra primæren kl. {{time}}",
+    "outsideReconnecting": "Kobler til den offentlige adressen til denne serveren igjen … det tar vanligvis rundt to minutter. Inntil da kan du åpne denne serveren på adressen dens i nettverket.",
     "codeInvalid": "Denne tilkoblingskoden kan ikke brukes. Lag en ny på primærserveren og lim den inn.",
     "notFresh": "Denne serveren replikerer egne data. Slå av replikeringen først.",
     "versionOlder": "Denne serveren er eldre enn primæren. Oppdater den først.",
@@ -1523,6 +1527,9 @@
     "tailscaleFact": "Tilkoblinger går gjennom Tailscale, men dekrypteres på denne serveren.",
     "domain": "Bruk eget domene",
     "domainBody": "En adresse du allerede har, en egen Cloudflare-tunnel eller portvideresending.",
+    "domainDescription": "En https-adresse for ditt eget domene som reversproxyen, portvideresendingen eller Cloudflare-tunnelen din fører til denne serveren. Leafen bruker den overalt.",
+    "tunnelToken": "Kommer den gjennom en egen Cloudflare-tunnel?",
+    "tunnelTokenBody": "Lim inn tokenet Cloudflare ga for den tunnelen: Leafen kjører tunnelen på denne datamaskinen og kobler den til igjen hver gang serveren starter.",
     "domainRecommended": "Anbefalt for bedrifts- og hjemmeservere",
     "directHint": "For en bedriftsserver, eller en server som allerede har en vei inn fra utsiden (portvideresending eller eget domene), anbefales <way>Bruk eget domene</way>.",
     "quick": "Prøv en stund, uten konto",
@@ -1570,7 +1577,8 @@
       "unreachable": "Sjekket: ingenting svarer på HTTPS på denne adressen ennå. Sjekk proxyen, portvideresendingen eller brannmuren.",
       "name": "Sjekket: sertifikatet som svarer på denne adressen, er for et annet navn.",
       "expired": "Sjekket: sertifikatet som svarer på denne adressen, er utløpt.",
-      "untrusted": "Sjekket: denne datamaskinen stoler ikke på sertifikatets utsteder, og enheter som ikke stoler på den, avviser det også."
+      "untrusted": "Sjekket: denne datamaskinen stoler ikke på sertifikatets utsteder, og enheter som ikke stoler på den, avviser det også.",
+      "elsewhere": "Sjekket: noe annet enn denne Leafen svarer på denne adressen. Sjekk at proxyen, portvideresendingen eller Cloudflare-tunnelen fører hit; Leafen sjekker på nytt av seg selv."
     },
     "prompt": {
       "yes": "Ja",
@@ -1636,6 +1644,7 @@
     "skipCost": "Hvis du hopper over dette, kan ikke telefoner og KI-apper på internett komme inn. Du kan slå det på senere i Innstillinger.",
     "skipCostNetwork": "Hvis du hopper over dette, kan bare enheter på samme nettverk komme inn – ikke telefoner på andre steder eller AI-apper på internett. Du kan slå det på senere i Innstillinger.",
     "domainChecking": "Kontrollerer {{address}}…",
+    "tunnelStarting": "Kobler til Cloudflare-tunnelen din for {{address}} …",
     "tailscaleChoice": "Lag en adresse med Tailscale",
     "otherWays": "Andre måter",
     "details": "Detaljer"

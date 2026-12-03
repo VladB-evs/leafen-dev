@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Mindenki teljes hozzáféréssel",
   "fullAccess": "Teljes hozzáférés",
   "fullAccessTip": "Ez a tulajdonság az adatbázist követi: a teljes hozzáférés ott itt is teljes hozzáférést jelent",
+  "fullAccessStays": "Az adatbázishoz való teljes hozzáférés miatt {{who}} számára ez a tulajdonság látható és szerkeszthető marad. Ha el szeretné rejteni, csökkentse ezt a hozzáférést az adatbázis megosztásában.",
   "holderWorkspace": "A munkaterület összes tagja",
   "holderTeamspaceMembers": "Csapattér tagjai",
   "holderTeamspaceOwners": "Csapattér tulajdonosai",
@@ -58,7 +59,7 @@
     "pageCreator": "Ha ő hozta létre az oldalt",
     "highestWins": "Ha egy oldalra több feltétel is érvényes, a legmagasabb hozzáférés számít."
   },
-  "selfName": "{{name}} (Ön)",
+  "selfName": "{{name}} (te)",
   "removeException": "Kivétel eltávolítása",
   "section": {
     "people": "Személyek",

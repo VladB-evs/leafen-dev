@@ -20,6 +20,7 @@ type workspaceImportCommentParentOwner struct {
 	ID         string `db:"id"`
 	TargetKind string `db:"target_kind"`
 	TargetID   string `db:"target_id"`
+	BlockID    string `db:"block_id"`
 }
 
 func (r *durableJobRunner) applyWorkspaceArchiveComments(
@@ -112,6 +113,9 @@ func (r *durableJobRunner) applyWorkspaceArchiveComments(
 			}
 			if err := insertWorkspaceImportCommentReactions(txApp, current.Owner, comment); err != nil {
 				return workspaceImportFailureAt(err, "archive-comment-reaction")
+			}
+			if err := keepWorkspaceImportCommentAuthor(txApp, comment); err != nil {
+				return workspaceImportFailureAt(err, "archive-comment-kept-author")
 			}
 		}
 		commentPageIDs := make([]string, 0, len(comments))
@@ -231,7 +235,7 @@ func validateWorkspaceImportCommentChunk(
 		return nil, nil, err
 	}
 	ready := parents
-	for _, comment := range comments {
+	for index, comment := range comments {
 		if comment.TargetKind == commentTargetPage && comment.TargetID != comment.PageID {
 			return nil, nil, workspaceImportStateErrorAt("archive-comment-page-target")
 		}
@@ -250,8 +254,13 @@ func validateWorkspaceImportCommentChunk(
 			ready[comment.ParentID].TargetID != comment.TargetID) {
 			return nil, nil, workspaceImportStateErrorAt("archive-comment-parent")
 		}
+		// A reply stands where its thread's first comment stands, as one
+		// written here does (comment_reply_place.go).
+		if comment.ParentID != "" {
+			comments[index].BlockID = ready[comment.ParentID].BlockID
+		}
 		ready[comment.ID] = workspaceImportCommentParentOwner{
-			ID: comment.ID, TargetKind: comment.TargetKind, TargetID: comment.TargetID,
+			ID: comment.ID, TargetKind: comment.TargetKind, TargetID: comment.TargetID, BlockID: comments[index].BlockID,
 		}
 	}
 	return comments, attachments, nil
@@ -350,7 +359,7 @@ func loadWorkspaceImportCommentParents(
 	list := workspaceImportCommentQueryList(params, "parent", ids)
 	rows := []workspaceImportCommentParentOwner{}
 	err := app.DB().NewQuery(`
-		SELECT [[id]],[[target_kind]],[[target_id]] FROM {{leafen_comments}}
+		SELECT [[id]],[[target_kind]],[[target_id]],[[block_id]] FROM {{leafen_comments}}
 		WHERE [[workspace_import_job_id]]={:jobId} AND [[id]] IN (` + list + `)
 	`).Bind(params).All(&rows)
 	for _, row := range rows {

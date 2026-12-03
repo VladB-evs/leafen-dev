@@ -22,14 +22,14 @@ export type SignupInvitationState = ReturnType<typeof useSignupInvitation>;
  * withdrawn, turned off, past its end) leaves the page, as the page opens or
  * as its name is sent: sign-in opens with why, and from then on making an
  * account is the server's own sign-up, as with no invitation (2026-11-23:
- * '계정 만들기' opened the ended invitation's name step again). A name the
- * page suggested goes with it; one the person gave stays. Any other failure
+ * '계정 만들기' opened the ended invitation's name step again). The name it
+ * suggested goes with it; one the person typed stays. Any other failure
  * (the server not answering) keeps the invitation, to try again.
  */
-export function useSignupInvitation({ setStep, setError, setDisplayName }: {
+export function useSignupInvitation({ setStep, setError, setSuggestedName }: {
   setStep: Dispatch<SetStateAction<AuthGateControllerStep>>;
   setError: Dispatch<SetStateAction<AuthText>>;
-  setDisplayName: Dispatch<SetStateAction<string>>;
+  setSuggestedName: Dispatch<SetStateAction<string>>;
 }) {
   const [token, setToken] = useState(readSignupInvitation);
   const [email, setEmail] = useState("");
@@ -47,12 +47,12 @@ export function useSignupInvitation({ setStep, setError, setDisplayName }: {
       else dropSignupInvitationFromAddress();
     },
     /** Whether `caught` ended the invitation, which then left the page as said above. */
-    end(caught: unknown, { suggestedName = false } = {}): boolean {
+    end(caught: unknown): boolean {
       if (!token || errorField(caught, "code") !== authErrorCodes.signupInvitationInvalid) return false;
       setToken("");
       setEmail("");
       setDetails(NO_DETAILS);
-      if (suggestedName) setDisplayName("");
+      setSuggestedName("");
       setStep("signin");
       setError(authErrorLine(caught, "auth.signUp"));
       return true;

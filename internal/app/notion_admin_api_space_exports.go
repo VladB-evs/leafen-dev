@@ -67,7 +67,7 @@ type notionAdminSpaceExportStatusResponse struct {
 	LastEditedTime int64    `json:"last_edited_time"`
 	PagesExported  int      `json:"pages_exported"`
 	Status         string   `json:"status"`
-	URLExpiresTime int64    `json:"url_expires_time,omitempty"`
+	URLExpiresTime int64    `json:"url_expires_time,omitzero"`
 }
 
 func serveNotionAdminSpaceExportEnqueue(

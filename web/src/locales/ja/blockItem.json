@@ -164,6 +164,7 @@
     "failedAt": "{{host}}（エラー {{status}}）",
     "back": "戻る",
     "next": "次へ",
+    "share": "共有",
     "place_other": "{{position}}/{{count}}"
   },
   "media": {

@@ -41,3 +41,22 @@
   flex: none;
   color: var(--icon-tertiary);
 }
+
+/* A phone's "?" at its share sheet's head, as Notion's "공유 설정" (read
+   2026-12-03 on a Galaxy A90 at 411, Chrome and Notion's app): a 36px box
+   16px in from the sheet's start (past a turned phone's safe area as the
+   head's "‹"), 16px after it, its 22px circled "?" in the middle in the
+   tertiary ink — the mark 23px from the start, on the line "완료" stands on;
+   the head's 44px high for a finger. */
+.phoneHelp {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  width: 36px;
+  height: 44px;
+  padding-block: 0;
+  padding-inline: calc(16px + var(--phone-safe-start, 0px)) 16px;
+  color: var(--icon-tertiary);
+}

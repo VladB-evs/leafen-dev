@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> het <page>{{title}}</page> gewysig",
       "wikiExpired": "Wiki-verifiëring het vir <page>{{title}}</page> verval",
       "automation": "<name>{{title}}</name> het 'n boodskap gestuur",
+      "automationPaused": "<name>{{title}}</name> het ná ’n fout gestop",
       "agentReconnect": "Leafen se publieke adres het na <page>{{title}}</page> verander: verbind jou agente weer",
       "quickAddressChanged": "Leafen se tydelike openbare adres het na <page>{{title}}</page> verander: wat by die ou een oopgemaak of gestuur is, bereik dit nie meer nie",
       "addressMoveSoon": "Leafen se ou publieke adres hou binnekort op om aan te stuur: skuif die verbindings wat dit nog gebruik na <page>{{title}}</page>",

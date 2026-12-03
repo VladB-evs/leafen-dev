@@ -129,6 +129,21 @@ func (names contractNames) nameRecords(inputs map[string]input) {
 	}
 }
 
+// nameShared names a map of records by their wire names, their fields'
+// types too.
+func (names contractNames) nameShared(records map[string][]field) map[string][]field {
+	named := make(map[string][]field, len(records))
+	for record, fields := range records {
+		renamed := make([]field, len(fields))
+		for index, item := range fields {
+			item.Type = names.nameWords(item.Type)
+			renamed[index] = item
+		}
+		named[names.name(record)] = renamed
+	}
+	return named
+}
+
 // checkRecordNames fails where a record the operation list names starting in
 // lower case is a contract's — named by its Go name, or a type of the
 // server's own spelled as a contract's record in other cases (page beside

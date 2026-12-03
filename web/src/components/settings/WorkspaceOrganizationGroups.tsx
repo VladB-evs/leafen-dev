@@ -21,7 +21,9 @@ import { styles } from "./workspaceSettingsOverviewStyles";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
 /**
- * The organization's groups, as 사람 → 그룹's list: what they are for, and a
+ * The organization's groups, as 사람 → 그룹's list: what they are for — and
+ * that sharing a page offers a workspace's own groups instead (its 사람 →
+ * 그룹), the share window's people being the workspace's, as Notion's — and a
  * group opens to its name and members. A group an identity provider keeps
  * (SCIM) only shows them.
  */
@@ -50,6 +52,7 @@ export function WorkspaceOrganizationGroups({
         <div className={styles.securityInstruction}>
           <strong>{t("organizationGroupsRow")}</strong>
           <span>{t("organizationGroupsDescription")}</span>
+          <span data-organization-groups-sharing>{t("organizationGroupsSharing")}</span>
         </div>
         {canManage ? (
           <button type="button" className={rows.addLink} disabled={disabled} data-organization-group-add onClick={() => setCreating(true)}>

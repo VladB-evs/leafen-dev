@@ -13,8 +13,9 @@ import { isSessionCapacity } from "./authGateRounds";
 import { errorField } from "@/lib/errorField";
 import { unitsLeft } from "@/lib/serverClock";
 
-// "number": approved, waiting for the number the agent got; "ended": a wrong number the fifth time.
-type Phase = "asking" | "waiting" | "number" | "declined" | "expired" | "ended" | "capacity" | "failed";
+// "number": approved, waiting for the number the agent got; "ended": a wrong number the fifth time;
+// "refused": the account's organization keeps agents from approving its logins.
+type Phase = "asking" | "waiting" | "number" | "declined" | "refused" | "expired" | "ended" | "capacity" | "failed";
 
 // How long "복사했습니다" stays on the button.
 const COPIED_FOR = 2_000;
@@ -23,6 +24,7 @@ const LONGEST_WAIT = 15_000;
 // What an ended request says, by why it ended.
 const OVER_LINE = {
   declined: "authGate:agentSignInDeclined",
+  refused: "authGate:agentSignInOrganizationRefused",
   expired: "authGate:agentSignInExpired",
   ended: "authGate:agentSignInNumberEnded",
 } as const;
@@ -79,7 +81,7 @@ export function AgentSignInStep({ busy, onSession, back }: {
     }
     if (answer.status === "pending" || answer.status === "wrong") return true;
     pending.current = "";
-    setPhase(answer.status);
+    setPhase(answer.status === "declined" && "reason" in answer && answer.reason === "organization" ? "refused" : answer.status);
     return false;
   }, []);
 
@@ -194,7 +196,7 @@ export function AgentSignInStep({ busy, onSession, back }: {
   const sentence = start ? t("authGate:agentSignInSentence", { code: start.code }) : "";
   // What is left on the server's clock: the five-minute code reads 5, never 6 (lib/serverClock.ts).
   const minutes = start ? Math.max(1, unitsLeft(start.expiresAt, 60_000, now)) : 0;
-  const over = phase === "declined" || phase === "expired" || phase === "ended" || phase === "failed";
+  const over = phase === "declined" || phase === "refused" || phase === "expired" || phase === "ended" || phase === "failed";
   const numberMinutes = numberUntil ? Math.max(1, unitsLeft(numberUntil, 60_000, now)) : minutes;
   const shown = start && !over ? start.code : "";
   // The sentence as it is sent, its code drawn whole: a marker stands for it.
@@ -245,9 +247,16 @@ export function AgentSignInStep({ busy, onSession, back }: {
           <p className={`${styles.error} ${styles.centered}`} role="alert">
             {phase === "failed" ? sayAuthLine(error) : t(OVER_LINE[phase as keyof typeof OVER_LINE])}
           </p>
-          <button className={styles.primary} type="button" disabled={busy} onClick={() => void ask()} autoFocus data-agent-sign-in-again>
-            {t("authGate:agentSignInNewCode")}
-          </button>
+          {/* A new code is refused as this one was: the way on is another way in. */}
+          {phase === "refused" ? (
+            <button className={styles.primary} type="button" disabled={busy} onClick={back} autoFocus data-agent-sign-in-other-ways>
+              {t("authGate:agentSignInOtherWays")}
+            </button>
+          ) : (
+            <button className={styles.primary} type="button" disabled={busy} onClick={() => void ask()} autoFocus data-agent-sign-in-again>
+              {t("authGate:agentSignInNewCode")}
+            </button>
+          )}
         </>
       ) : phase === "number" ? null : (
         <p className={`${styles.fieldHelp} ${styles.centered}`} role="status" aria-live="polite">

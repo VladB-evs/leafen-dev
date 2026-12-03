@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} sevimlilərə əlavə et",
   "canComment": "Şərh yaza bilər",
   "canEdit": "Redaktə edə bilər",
   "canView": "Baxa bilər",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Oflayn istifadə söndürüldü.",
   "openSidebar": "Yan paneli aç",
   "moreActions": "{{pageTitle}} üçün əlavə əməliyyatlar",
-  "openComments_one": "{{pageTitle}} üçün {{count}} şərhi aç",
-  "openComments_other": "{{pageTitle}} üçün {{count}} şərhi aç",
-  "organizationPeople": "Təşkilatdakı şəxslər",
   "publish": "Dərc et",
-  "removeFavorite": "{{pageTitle}} səhifəsini sevimlilərdən çıxar",
   "removeAccess": "Çıxar",
   "share": "Paylaş",
   "shareDialog": "{{pageTitle}} səhifəsini paylaş",
-  "sharePage": "{{pageTitle}} səhifəsini paylaş",
   "member": "Üzv",
   "toast": {
     "couldntCopyLink": "Link kopyalana bilmədi",
     "couldntUpdateFavorites": "Sevimlilər yenilənə bilmədi",
-    "removedFromAccessList": "Giriş siyahısından çıxarıldı",
     "sharedWith": "{{name}} ilə paylaşıldı",
     "inviteSentTo": "{{name}} üçün dəvət göndərildi",
     "sharedWithMore_one": "{{name}} və daha {{count}} nəfərlə paylaşıldı",
@@ -117,6 +110,10 @@
     "view": "Sayta bax",
     "settings": "Sayt ayarları"
   },
+  "siteReach": {
+    "loopback": "Bu serveri yalnız Leafen-in işlədiyi kompüter aça bilir, ona görə hələ başqa heç kim onu görə bilmir.",
+    "home": "Bu server yalnız öz şəbəkəsindən açılır, ona görə hələ ondan kənardakı heç kim onu görə bilmir."
+  },
   "webLinkBanner": {
     "text": "Vebdə paylaşılıb: linki olan hər kəs bu səhifəyə baxa bilər.",
     "editorsTip": "Redaktor adları bu səhifəni görə bilən hər kəsə görünə bilər."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}} sahibləri",
   "anyoneOnWeb": "İnternetdə linki olan hər kəs",
   "generalAccessMenu": "Ümumi girişi dəyişin",
+  "generalOffTeamspace": "{{name}} açıq komanda sahəsidir, ona görə iş sahəsindəki hər kəs bu səhifəni açır. Komanda sahəsinin parametrləri bunu dəyişə bilər.",
+  "generalOffPeople": "İnsanlar verilənlər bazasının qaydası hər iş sahəsi üzvünə bunu oxumağa imkan verir. Burada söndürülə bilməz.",
+  "generalOffAbove": "Yuxarıdakı səhifə iş sahəsindəki hər kəsə açıqdır, ona görə burada söndürülə bilməz.",
+  "generalOffWorkspace": "Qonaqlar iş sahəsindəki hər kəslə paylaşa bilməz.",
+  "generalOffWeb": "Vebdə paylaşma təhlükəsizlik parametrlərində söndürülüb.",
   "teamspaceMembers": "{{name}} üzvləri",
   "teamspacePeople_one": "Komanda sahəsi · {{count}} nəfər",
   "teamspacePeople_other": "Komanda sahəsi · {{count}} nəfər",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Komanda sahəsi parametrləri və üzvləri...",
   "teamspaceJoin": "Qoşul",
   "teamspaceRequest": "Sorğu göndər",
+  "teamspaceRequested": "Sorğu göndərildi",
   "ownerAccessVia": "<b>{{name}} sahibləri</b> vasitəsilə",
+  "ownerKeepsFullAccess": "Bu səhifəyə tam giriş yalnız sizdədir. Öz girişinizi aşağı salmazdan və ya silməzdən əvvəl başqa birinə tam giriş verin.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Bu səhifədə öz girişinizi aşağı salmaq?",
+  "lowerOwnAccess": "Aşağı sal",
+  "removeOwnAccessTitle": "Bu səhifədə öz girişinizi silmək?",
+  "removeOwnAccess": "Sil",
+  "everyoneAccessVia": "<b>{{name}} daxilindəki hər kəs</b> vasitəsilə",
+  "teamspaceAccessVia": "<b>{{name}} komanda sahəsi</b> vasitəsilə",
   "personAccess": "İstifadəçi girişi",
   "unlinkConfirmTitle": "Girişi dəyişib valideyn səhifənin paylaşımından ayrılasınız?",
   "unlinkConfirmDetail": "Bu səhifə valideyn səhifəsinin paylaşım parametrlərini izləməyi dayandıracaq və öz parametrlərini saxlayacaq. Administrator hələ də valideyn səhifəsinin parametrlərini sonra geri qaytara bilər.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Paylaşılmayıb",
   "alreadyShared": "Artıq paylaşılıb",
   "inviteTypeEmail": "Dəvət etmək üçün e-poçt yazmağa davam edin",
+  "inviteNoAddress": "E-poçtu olmayan biri",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” etibarlı e-poçt deyil",
   "inviteInvalidEmails_one": "Etibarsız e-poçt ünvanları: “{{name}}” və daha {{count}} ünvan",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Geri",
-  "goForward": "İrəli"
+  "goForward": "İrəli",
+  "linkedClosed": {
+    "title": "Bəzi bağlantılı səhifələr görünməyəcək",
+    "body": "{{names}} üçün bu səhifənin bağlantı verdiyi bəzi səhifələr və ya verilənlər bazaları açılmır. Səhifə artıq paylaşılıb. Girişə icazə versəniz, yenicə dəvət etdiyiniz hər kəs aşağıdakı elementləri oxuya biləcək.",
+    "listHead": "Oxu icazəsi verə biləcəyiniz elementlər",
+    "allow": "Oxu icazəsi ver",
+    "ok": "OK",
+    "refused": "Bəzi elementlər onlar üçün açıla bilmədi."
+  },
+  "shareOffline": {
+    "title": "Server bağlantısı yoxdur",
+    "body": "Yenidən qoşulduqdan sonra paylaşma və dərc etmə dəyişə bilər."
+  }
 }

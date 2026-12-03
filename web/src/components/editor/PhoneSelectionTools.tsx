@@ -156,8 +156,9 @@ export function usePhoneChosenWords(editor: Editor, adapter: NativeEditorGraphAd
         run: () => words.toggle(key) })),
       { key: "outdent", icon: ArrowLeftToLine, group: "chosenNest", disabled: !words.oneLine || !words.nest(true), run: nestRun(true) },
       { key: "indent", icon: ArrowRightToLine, group: "chosenNest", disabled: !words.oneLine || !words.nest(false), run: nestRun(false) },
-      { key: "code", label: t("selectionToolbar:marks.code"), pressed: words.marks.code, run: () => words.toggle("code") },
-      { key: "link", label: <span className={styles.linkWord}>{t("selectionToolbar:marks.link")}</span>, disabled: !words.oneLine, run: () => open("link") },
+      { key: "code", label: t("selectionToolbar:marks.code"), name: t("selectionToolbar:marks.code"), pressed: words.marks.code, run: () => words.toggle("code") },
+      { key: "link", label: <span className={styles.linkWord}>{t("selectionToolbar:marks.link")}</span>, name: t("selectionToolbar:marks.link"),
+        disabled: !words.oneLine, run: () => open("link") },
       { key: "equation", icon: InlineEquationIcon, name: t("selectionToolbar:marks.equation"), disabled: !equation, run: () => equation?.() },
       { key: "color", label: <span className={styles.colorWord} style={tint}>{t("phoneToolbar.color")}</span>, run: () => open("color") },
     ];

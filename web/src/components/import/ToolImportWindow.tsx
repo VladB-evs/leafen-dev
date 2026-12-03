@@ -8,8 +8,7 @@ import { appText } from "../admin/administratorAppsApi";
 import { AppPlaceFrame } from "../apps/AppPlaceFrame";
 import type { UsableApp, UsableAppImportSource } from "../../appPlatformWire.generated";
 import type { Session } from "../../types";
-import { ToolMigrationView } from "./ToolMigrationView";
-import { UploadProgressBar } from "./UploadProgressBar";
+import { ToolImportPhaseBody } from "./ToolImportPhaseBody";
 import { useToolImport } from "./useToolImport";
 import importStyles from "./ImportDialog.module.css";
 import windowStyles from "./NotionMigrationWindow.module.css";
@@ -82,18 +81,7 @@ export function ToolImportWindow({ usable, source, onClose, session, workspaceId
                   extra={extra} port={port} style={{ height: 380 }} />
               </>
             ) : <p className={styles.note} role="status">{t("importDialog:migration.reading")}</p>
-          ) : phase.kind === "staging" ? (
-            <div className={importStyles.jobPanel} role="status" data-tool-import-staging={phase.step}>
-              <strong>{t(`importDialog:tools.staging.${phase.step}`)}</strong>
-              <UploadProgressBar className={importStyles.progressTrack} label={t(`importDialog:tools.staging.${phase.step}`)}
-                progress={{ phase: phase.step === "place" ? "preparing" : "uploading", percent: phase.percent }} />
-              <p>{t("importDialog:tools.stagingLead")}</p>
-            </div>
-          ) : phase.kind === "migrate" ? (
-            <ToolMigrationView source={phase.source} earlier={phase.earlier} session={session} workspaceId={workspaceId} onDone={onDone} />
-          ) : (
-            <div className={importStyles.serverStatus} role="alert" data-error data-tool-import-failed>{phase.message}</div>
-          )}
+          ) : <ToolImportPhaseBody phase={phase} session={session} workspaceId={workspaceId} onDone={onDone} />}
         </div>
       </section>
     </div>

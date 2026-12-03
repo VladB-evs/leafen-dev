@@ -138,6 +138,8 @@ export function RichTextCellEditor(props: {
    * Notion's (seen 2026-11-11).
    */
   pastedMarks?: boolean;
+  /** Files pasted in it go here before any words: true when the owner took them (the engine's `takesFiles`). */
+  takesFiles?: (files: File[]) => boolean;
   /** Typing takes a line's shortcuts within words ("--" "—", "**b**"), its menus none: a database's title, as Notion's (seen 2026-11-11). */
   typedRules?: boolean;
   /** A title that takes titles saved elsewhere as they come, merged with the typing here (the engine's `follows`). */
@@ -274,6 +276,7 @@ export function RichTextCellEditor(props: {
         pasteRefused: () => toastRef.current?.notify(i18next.t("editor:pasteRefused"), "error"),
         typedRules: () => latest.current.lineRules === true || latest.current.commentMention === true || latest.current.typedRules === true,
         pastedMarks: () => latest.current.pastedMarks === true,
+        takesFiles: files => latest.current.takesFiles?.(files) === true,
         maxCharacters: () => {
           const holds = latest.current.holds ?? (latest.current.titleCell ? "title" : latest.current.textCell ? "text" : undefined);
           return holds === "title" ? graphWireBounds.titleRunes : holds === "text" ? graphWireBounds.textCharacters : undefined;

@@ -44,6 +44,7 @@ import { AnchoredIconPicker, usePageIconPickerAnchor } from "./AnchoredEmojiPick
 import { hasExplicitPageIcon, isPagePictureIcon, PageIconGlyph } from "./PageIcon";
 import type { PagePresentationChange } from "./pagePresentation";
 import { PageRenamePopover } from "./PageRenamePopover";
+import { usePageHeadSheet } from "./PageHeadSheetPickers";
 import { pageTitleKept } from "@/lib/typedDraftSender";
 import { onPageRenameRequest } from "./pageRenameRequest";
 import styles from "./PageHeader.module.css";
@@ -426,6 +427,21 @@ function PageHeaderBody({
   function closePicker() {
     setPickerOpen(false);
   }
+  const pickIcon = (icon: string, iconType: "emoji" | "image" | "custom_emoji" | "icon") => {
+    onPresentationChange({ icon, iconType });
+    closePicker();
+  };
+  const iconPicks = { onPick: (emoji: string) => pickIcon(emoji, "emoji"), onPickImage: (url: string) => pickIcon(url, "image"),
+    onPickCustomEmoji: (emoji: { id: string }) => pickIcon(emoji.id, "custom_emoji"), onPickBuiltInIcon: (value: string) => pickIcon(value, "icon"),
+    onShuffle: (icon: string, iconType: "emoji" | "icon") => onPresentationChange({ icon, iconType }) };
+  // A phone's options are in the page's "…" sheet, not over the title (usePageHeadSheet).
+  const uploadTarget = { workspaceId: page.workspaceId, pageId: page.id };
+  const sheet = usePageHeadSheet(page.id, compact ? null : {
+    icon: readOnly ? undefined : { current: page, uploadTarget, onChange: onPresentationChange },
+    cover: readOnly ? undefined : { current: page.cover, uploadTarget, onChange: onPresentationChange },
+    description: databaseDescription?.sheet, comment: onOpenComments ?? onStartComment,
+  });
+  const rowOptions = !sheet.inSheet;
 
   // A picture heads the page in a 140px box, an emoji in 78, as Notion's (measured 2026-11-01).
   const picture = !compact && !databaseHead && isPagePictureIcon(page);
@@ -453,28 +469,7 @@ function PageHeaderBody({
       )}
       {!readOnly && pickerOpen && iconPickerAnchor && (
         <AnchoredIconPicker anchor={iconPickerAnchor} onClose={() => closePicker()} picker={{
-          returnFocusRef: iconButtonRef,
-          returnFocusFromKeysOnly: true,
-          pageIcon: true, current: page,
-          uploadTarget: { workspaceId: page.workspaceId, pageId: page.id },
-          onPick: (emoji) => {
-            onPresentationChange({ icon: emoji, iconType: "emoji" });
-            closePicker();
-          },
-          onShuffle: (icon, iconType) => onPresentationChange({ icon, iconType }),
-          onPickImage: (url) => {
-            onPresentationChange({ icon: url, iconType: "image" });
-            closePicker();
-          },
-          onPickCustomEmoji: (emoji) => {
-            onPresentationChange({ icon: emoji.id, iconType: "custom_emoji" });
-            closePicker();
-          },
-          onPickBuiltInIcon: (value) => {
-            onPresentationChange({ icon: value, iconType: "icon" });
-            closePicker();
-          },
-          onRemove: removeIcon,
+          returnFocusRef: iconButtonRef, returnFocusFromKeysOnly: true, pageIcon: true, current: page, uploadTarget, ...iconPicks, onRemove: removeIcon,
         }} />
       )}
     </div>
@@ -487,7 +482,7 @@ function PageHeaderBody({
       data-has-icon={hasIcon && !databaseHead ? "true" : "false"} data-database-head-icon={hasIcon && databaseHead ? "true" : undefined}
       data-database-head={databaseHead ? "true" : undefined}
       data-title-empty={page.title === "" ? "true" : "false"}
-      data-compact={compact ? "true" : undefined}
+      data-compact={compact ? "true" : undefined} data-options-in-sheet={sheet.inSheet ? "true" : undefined}
       data-page-header-root
     >
       {!databaseHead && icon}
@@ -496,9 +491,10 @@ function PageHeaderBody({
           2026-10-17; a phone's head without a cover leads with them, as
           Notion's phone's — PageHeader.module.css). A page the person can't edit — locked, or theirs only to comment on —
           keeps the comment entry above its title, and a locked one its verification, as Notion's locked page does
-          (seen 2026-10-08, 2026-11-14 and 2026-11-16), a locked database its description's showing (useDatabaseDescription); the icon and cover ones go. */}
-      {(backlinks || (readOnly ? Boolean(onOpenComments || verifyControl || databaseDescription?.control) :
-        (!hasIcon || !page.cover || onOpenComments || verifyControl || databaseDescription?.control))) &&
+          (seen 2026-10-08, 2026-11-14 and 2026-11-16), a locked database its description's showing (useDatabaseDescription); the icon and cover ones go.
+          A phone's are rows of the page's "…" sheet instead (usePageHeadSheet). */}
+      {(backlinks || verifyControl || rowOptions && (readOnly ? Boolean(onOpenComments || databaseDescription?.control) :
+        (!hasIcon || !page.cover || onOpenComments || databaseDescription?.control))) &&
         (
         <div
           className={styles.controls}
@@ -508,7 +504,7 @@ function PageHeaderBody({
         >
           {/* As Notion's (seen 2026-10-29): backlinks first, for anyone who reads the page. */}
           {backlinks}
-          {!hasIcon && !readOnly && (
+          {rowOptions && !hasIcon && !readOnly && (
             <div className={styles.addIconWrap}>
               <button
                 ref={iconButtonRef}
@@ -523,35 +519,12 @@ function PageHeaderBody({
                 <span>{t("addIcon")}</span>
               </button>
               {pickerOpen && (
-                <PageIconPicker
-                  returnFocusRef={iconButtonRef}
-                  returnFocusFromKeysOnly
-                  pageIcon current={page}
-                  placement="inline"
-                  uploadTarget={{ workspaceId: page.workspaceId, pageId: page.id }}
-                  onPick={(emoji) => {
-                    onPresentationChange({ icon: emoji, iconType: "emoji" });
-                    closePicker();
-                  }}
-                  onShuffle={(icon, iconType) => onPresentationChange({ icon, iconType })}
-                  onPickImage={(url) => {
-                    onPresentationChange({ icon: url, iconType: "image" });
-                    closePicker();
-                  }}
-                  onPickCustomEmoji={(emoji) => {
-                    onPresentationChange({ icon: emoji.id, iconType: "custom_emoji" });
-                    closePicker();
-                  }}
-                  onPickBuiltInIcon={(value) => {
-                    onPresentationChange({ icon: value, iconType: "icon" });
-                    closePicker();
-                  }}
-                  onClose={() => closePicker()}
-                />
+                <PageIconPicker returnFocusRef={iconButtonRef} returnFocusFromKeysOnly pageIcon current={page} placement="inline"
+                  uploadTarget={uploadTarget} {...iconPicks} onClose={() => closePicker()} />
               )}
             </div>
           )}
-          {!page.cover && !readOnly && (
+          {rowOptions && !page.cover && !readOnly && (
             <button
               type="button"
               className={styles.ctrlBtn}
@@ -565,7 +538,7 @@ function PageHeaderBody({
           )}
           {/* As Notion's (seen 2026-10-01): verification before the comment, offered on a locked page too where its caller gives it. */}
           {verifyControl}
-          {onOpenComments && (
+          {rowOptions && onOpenComments && (
             <button
               type="button"
               className={styles.ctrlBtn}
@@ -577,9 +550,10 @@ function PageHeaderBody({
               <span>{t("addComment")}</span>
             </button>
           )}
-          {databaseDescription?.control}
+          {rowOptions && databaseDescription?.control}
         </div>
       )}
+      {sheet.pickers}
 
       <div className={styles.titleRow}>
         {databaseHead && icon}

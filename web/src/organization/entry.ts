@@ -10,6 +10,7 @@ import { createEnterpriseModuleService, loadEnterpriseModuleSnapshot } from "./e
 import { OrganizationIdentityDomains } from "./OrganizationIdentityDomains";
 import { PropertyAccessDialog } from "./PropertyAccessDialog";
 import { PropertyAccessShareRules } from "./PropertyAccessShareRules";
+import { readPagePropertyAccess } from "./propertyAccessApi";
 import { restrictWorkspaceMember } from "./restrictedMembers";
 import { runOrganizationAuditExport } from "./organizationAuditTransport";
 
@@ -24,6 +25,8 @@ attachOrganizationModule({
   restrictMember: restrictWorkspaceMember,
   PropertyAccessDialog,
   PropertyAccessShareRules,
+  propertyRuleCount: (session, pageId, databaseId, signal) =>
+    readPagePropertyAccess(session, pageId, signal, databaseId).then((access) => access.rules.length),
   enterprise: {
     loadSnapshot: loadEnterpriseModuleSnapshot,
     createService: createEnterpriseModuleService,

@@ -63,6 +63,7 @@ type workspaceMoveInSlot struct {
 	state        string
 	upload       *workspaceImportArchiveUpload
 	history      *workspaceImportArchiveUpload
+	access       *workspaceImportArchiveUpload // who could open what (workspace_move_access_in.go)
 	jobID        string
 	// historyFiles are the files only the history names, by "/<file>"
 	// (workspace_move_history_files.go).
@@ -105,6 +106,7 @@ func registerWorkspaceMoveRoutes(event *core.ServeEvent, jobs *durableJobRunner)
 	event.Router.PUT(apiRoot+"/workspace-move/in/{id}/bundle", in.bundle).Bind(apis.BodyLimit(0))
 	event.Router.PUT(apiRoot+"/workspace-move/in/{id}/history", in.history).Bind(apis.BodyLimit(0))
 	event.Router.PUT(apiRoot+"/workspace-move/in/{id}/history-files/{file}", in.historyFile).Bind(apis.BodyLimit(0))
+	event.Router.PUT(apiRoot+"/workspace-move/in/{id}/access", in.access).Bind(apis.BodyLimit(0))
 	event.Router.POST(apiRoot+"/workspace-move/in/{id}/finish", in.finish).Bind(apis.BodyLimit(4 << 20))
 	event.Router.GET(apiRoot+"/workspace-move/in/{id}/status", in.status)
 	event.Router.POST(apiRoot+"/workspace-move/in/{id}/public", in.public).Bind(apis.BodyLimit(256 << 10))
@@ -128,7 +130,7 @@ func (in *workspaceMoveIn) current(workspaceID string) *workspaceMoveInSlot {
 
 func (in *workspaceMoveIn) drop(slot *workspaceMoveInSlot) {
 	if slot.state != workspaceMoveInImporting {
-		for _, upload := range []*workspaceImportArchiveUpload{slot.upload, slot.history} {
+		for _, upload := range []*workspaceImportArchiveUpload{slot.upload, slot.history, slot.access} {
 			if upload != nil {
 				_ = removeWorkspaceImportSourceFile(in.app.DataDir(), upload.StorageKey)
 			}
@@ -379,8 +381,8 @@ type workspaceMoveFinishInput struct {
 	Members []string `json:"members"`
 	// HistoryFiles are the files only its history names, sent after it.
 	HistoryFiles []workspaceMoveHistoryFile `json:"historyFiles,omitempty"`
-	// Access is who could open what there (workspace_move_access.go); an
-	// older server sends none.
+	// Access is who could open what there (workspace_move_access.go): the
+	// file it sent apart, or, from an older server, the lists or none.
 	Access *workspaceMoveAccess `json:"access,omitempty"`
 }
 
@@ -440,9 +442,13 @@ func (in *workspaceMoveIn) finish(event *core.RequestEvent) error {
 	if err != nil {
 		return fail(http.StatusInternalServerError, "Couldn't check the organization's rules.", err)
 	}
+	access, err := in.keptAccess(event.App, slot, input.Access)
+	if err != nil {
+		return fail(http.StatusBadRequest, "Couldn't read who could open what in the workspace.", err)
+	}
 	jobID, _, err := in.jobs.startWorkspaceArchiveImportWithPeople(event.App, slot.ownerID, slot.workspaceID,
 		"workspace-move:"+slot.code.ID, "workspace-move-"+slot.code.ID, upload, dlpScanner, false, true, input.People, true, history,
-		input.Access)
+		access)
 	if err != nil {
 		return fail(http.StatusConflict, "Couldn't start bringing the workspace in.", err)
 	}

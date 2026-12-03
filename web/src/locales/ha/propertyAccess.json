@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Kowa da cikakken damar shiga",
   "fullAccess": "Cikakken izini",
   "fullAccessTip": "Wannan sifa tana bin database: cikakken izini a can yana nufin cikakken izini a nan",
+  "fullAccessStays": "Cikakken damar shiga database yana sa wannan sifa ta kasance a gani kuma ana iya gyara ta ga {{who}}. Don ɓoye ta daga gare su, rage wannan damar a cikin rabar database ɗin.",
   "holderWorkspace": "Duk mambobin wurin aiki",
   "holderTeamspaceMembers": "Mambobin sararin ƙungiya",
   "holderTeamspaceOwners": "Masu mallakar sararin ƙungiya",

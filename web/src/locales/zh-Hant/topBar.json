@@ -1,5 +1,4 @@
 {
-  "addFavorite": "將 {{pageTitle}} 新增至最愛",
   "canComment": "可以評論",
   "canEdit": "可以編輯",
   "canView": "可以查看",
@@ -48,19 +47,14 @@
   "offlinePinRemoved": "已關閉離線使用。",
   "openSidebar": "打開側邊欄",
   "moreActions": "{{pageTitle}}的其他動作",
-  "openComments_other": "開啟 {{pageTitle}} 的 {{count}} 則留言",
-  "organizationPeople": "組織人員",
   "publish": "發布",
-  "removeFavorite": "將 {{pageTitle}} 從最愛中移除",
   "removeAccess": "移除",
   "share": "分享",
   "shareDialog": "分享 {{pageTitle}}",
-  "sharePage": "分享 {{pageTitle}}",
   "member": "成員",
   "toast": {
     "couldntCopyLink": "無法複製連結",
     "couldntUpdateFavorites": "無法更新最愛",
-    "removedFromAccessList": "已從存取權限清單中移除",
     "sharedWith": "已與 {{name}} 共享",
     "inviteSentTo": "邀請已發送給 {{name}}",
     "sharedWithMore_other": "已與 {{name}} 和另外 {{count}} 人共享",
@@ -112,6 +106,10 @@
     "view": "查看網站",
     "settings": "網站設定"
   },
+  "siteReach": {
+    "loopback": "此伺服器僅開放給執行 Leafen 的電腦，因此其他人目前還看不到。",
+    "home": "此伺服器僅開放給其所在的網路，因此網路外的人目前還看不到。"
+  },
   "webLinkBanner": {
     "text": "已在網路上分享：擁有連結的人都可以查看此頁面。",
     "editorsTip": "任何可以查看此頁面的人都能看到編輯者名稱。"
@@ -140,6 +138,11 @@
   "ownersOfWorkspace": "{{name}}的擁有者",
   "anyoneOnWeb": "網路上知道連結的任何人",
   "generalAccessMenu": "變更一般存取權限",
+  "generalOffTeamspace": "{{name}}是開放的團隊協作區，因此工作空間中的所有人都能開啟此頁面。團隊協作區設定可以變更這項設定。",
+  "generalOffPeople": "「人員」資料庫的規則允許所有工作空間成員讀取此頁面，因此無法在此關閉。",
+  "generalOffAbove": "上層頁面已開放給工作空間中的所有成員，因此無法在此關閉。",
+  "generalOffWorkspace": "訪客無法與工作空間中的所有人分享。",
+  "generalOffWeb": "安全性設定中已關閉網路分享。",
   "teamspaceMembers": "{{name}} 的成員",
   "teamspacePeople_other": "團隊協作區 · {{count}} 位人員",
   "teamspaceOwners": "擁有者",
@@ -160,7 +163,16 @@
   "teamspaceSettingsAndMembers": "團隊協作區設定與成員...",
   "teamspaceJoin": "加入",
   "teamspaceRequest": "要求",
+  "teamspaceRequested": "已申請",
   "ownerAccessVia": "透過<b>{{name}}的擁有者</b>",
+  "ownerKeepsFullAccess": "你是唯一擁有此頁面完整存取權限的人。在降低或移除自己的權限之前，請先將完整存取權限授予其他人。",
+  "ownerKeepsFullAccessOk": "好的",
+  "lowerOwnAccessTitle": "要降低你對此頁面的存取權限嗎？",
+  "lowerOwnAccess": "降低",
+  "removeOwnAccessTitle": "要移除你對此頁面的存取權限嗎？",
+  "removeOwnAccess": "移除",
+  "everyoneAccessVia": "透過<b>{{name}}的所有人</b>",
+  "teamspaceAccessVia": "透過<b>{{name}}團隊協作區</b>",
   "personAccess": "使用者存取權限",
   "unlinkConfirmTitle": "要變更存取權限並停止沿用上層頁面的分享設定嗎？",
   "unlinkConfirmDetail": "此頁面將不再沿用上層頁面的分享設定，改為使用自己的設定。管理員之後仍可還原上層頁面的設定。",
@@ -234,6 +246,7 @@
   "notSharedYet": "未與以下對象共享",
   "alreadyShared": "已與以下對象共享",
   "inviteTypeEmail": "繼續輸入電子郵件地址以進行邀請",
+  "inviteNoAddress": "沒有電子郵件地址的人員",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "「{{name}}」不是有效的電子郵件",
   "inviteInvalidEmails_other": "電子郵件地址無效：「{{name}}」及其他 {{count}} 個",
@@ -324,5 +337,17 @@
     "blockRefusedOk": "好的"
   },
   "goBack": "返回",
-  "goForward": "前進"
+  "goForward": "前進",
+  "linkedClosed": {
+    "title": "部分連結頁面將不會顯示",
+    "body": "{{names}}無法開啟此頁面連結的部分頁面和資料庫。此頁面已分享。允許存取後，你剛剛邀請的所有人都可以讀取下方項目。",
+    "listHead": "你可以授予讀取權限的項目",
+    "allow": "授予讀取權限",
+    "ok": "好的",
+    "refused": "無法將部分項目開放給他們。"
+  },
+  "shareOffline": {
+    "title": "沒有伺服器連線",
+    "body": "重新連線後即可變更分享與發布設定。"
+  }
 }

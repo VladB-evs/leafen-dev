@@ -15,15 +15,20 @@ import type { Session } from "@/types";
  * Notion's (seen 2026-11-28 in Chrome at 1440, dpr 1, two tabs at different
  * times each, nothing in the page before the press: a read guest's and a
  * comment guest's page, and a read member's in a Business workspace; the
- * owner's edited time took the pointer and a hover and opened them).
+ * owner's edited time took the pointer and a hover and opened them). A
+ * phone's "…" sheet offers "페이지 업데이트" to one who may comment on it too
+ * (`phoneCommenter`), as Notion's Android app does a comment guest's, the
+ * row alone in its group (seen 2026-12-03 on the Galaxy A90, two app starts;
+ * a read-only reader's sheet not seen); the server reads a page's updates to
+ * whoever reads the page.
  */
-export function opensPageUpdates(canEdit: boolean): boolean {
-  return canEdit;
+export function opensPageUpdates(canEdit: boolean, phoneCommenter = false): boolean {
+  return canEdit || phoneCommenter;
 }
 
-/** The same for a page read with its access role: a database row's page, a database opened alone in one. */
-export function roleOpensPageUpdates(role: "view" | "comment" | "edit" | "full_access" | undefined): boolean {
-  return opensPageUpdates(role === "edit" || role === "full_access");
+/** The same for a page read with its access role: a database row's page, a database opened alone in one; `phone` for a phone's sheet. */
+export function roleOpensPageUpdates(role: "view" | "comment" | "edit" | "full_access" | undefined, phone = false): boolean {
+  return opensPageUpdates(role === "edit" || role === "full_access", phone && role === "comment");
 }
 
 export function createPageAnalyticsPanelService(

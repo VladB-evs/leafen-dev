@@ -6,6 +6,7 @@ import type { GraphBlockType } from "@/contentGraph";
 import { sanitizeTextSpans } from "@/lib/textOperations";
 import type { TextSpan } from "@/lib/types";
 import { clipboardHtmlForEngine } from "@/lib/clipboardHtml";
+import { composedWords } from "@/lib/composedPastes";
 import { LEAFEN_WORDS_MIME, readTextWithMime } from "@/lib/clipboard";
 import { EDITOR_CLIPBOARD_BOUNDS, EDITOR_PASTE_BOUNDS } from "./editorClipboardPolicy";
 import { parseInlineMarkdown, parseInternalPastedBlocks, parsePastedHtml, parsePastedMarkdown, type PastedBlock } from "./markdownPaste";
@@ -23,6 +24,7 @@ import { readPastedLine } from "./pastedLine";
 import { typedRuleAfter } from "./nativeTiptapInputRules";
 import { notionCopy, pastesTextOverHtml } from "./pastedHtmlChoice";
 import { LINE_KINDS, pastedLineSpans } from "./pastedHtmlLine";
+import { queueBroughtFile, withFilesBroughtTo } from "./pastedFileCopies";
 
 function childGroup(node: Node) {
   return Array.from({ length: node.childCount }, (_, index) => node.child(index)).find(child => child.type.name === "nativeChildren");
@@ -91,8 +93,9 @@ function pastedNode(schema: Schema, pasted: PastedBlock, instance = ""): Node {
   const spans = sanitizeTextSpans(rich) ?? (typeof text === "string" ? [{ text }] : pasted.plainText ? [{ text: pasted.plainText }] : []);
   const body = nativeTiptapBody({ type: kind as GraphBlockType, content: props }, spans, schema);
   const children = (pasted.children ?? []).map(child => pastedNode(schema, child, instance));
-  return schema.nodes.nativeBlock.create(newNativeTiptapAttrs(kind, props, instance),
-    children.length ? [...body, schema.nodes.nativeChildren.create(null, children)] : body);
+  const attrs = newNativeTiptapAttrs(kind, props, instance);
+  queueBroughtFile(String(attrs.sourceId || attrs.id), pasted);
+  return schema.nodes.nativeBlock.create(attrs, children.length ? [...body, schema.nodes.nativeChildren.create(null, children)] : body);
 }
 
 /**
@@ -115,7 +118,9 @@ export function pasteAtDocStart(state: EditorState, blocks: readonly PastedBlock
 
 /** Existing native import policy creates a PM slice; PM owns paste/selection. */
 export const NativeTiptapClipboard = Extension.create<{ onRefused(error: RangeError): void; onBlocksPasted?(ids: readonly string[], copied: boolean): void;
-  onDatabasesPasted?(blocks: readonly PastedBlock[], afterId: string, emptyLine: boolean, source: InternalPasteSource | null): void; }>({
+  onDatabasesPasted?(blocks: readonly PastedBlock[], afterId: string, emptyLine: boolean, source: InternalPasteSource | null): void;
+  /** The workspace of the page pasted in, which files of blocks copied in another are brought to (pastedFileCopies.ts). */
+  workspaceId?(): string; }>({
   name: "nativeClipboard",
   addOptions: () => ({ onRefused(error) { throw error; } }),
   addProseMirrorPlugins() {
@@ -129,7 +134,9 @@ export const NativeTiptapClipboard = Extension.create<{ onRefused(error: RangeEr
         return state.selection.empty ? typedRuleAfter(state.tr) : null;
       },
       props: {
-      transformPastedHTML: html => clipboardHtmlForEngine(html, EDITOR_PASTE_BOUNDS.richtext.maxHtmlCharacters),
+      // Text or HTML dropped from another app is read composed, as a paste's is (composedWords).
+      transformPastedText: text => composedWords(text),
+      transformPastedHTML: html => clipboardHtmlForEngine(composedWords(html), EDITOR_PASTE_BOUNDS.richtext.maxHtmlCharacters),
       handleDOMEvents: {
         paste: (view, event) => {
           refused = false; typed = false;
@@ -197,7 +204,9 @@ export const NativeTiptapClipboard = Extension.create<{ onRefused(error: RangeEr
           const point = view.state.selection.$from;
           const container = point.depth > 1 ? point.node(point.depth - 1) : null;
           const instance = nativeTiptapInstance(container);
-          const internal = parseInternalPastedBlocks(data, EDITOR_PASTE_BOUNDS);
+          const here = this.options.workspaceId?.();
+          const internal = here ? withFilesBroughtTo(parseInternalPastedBlocks(data, EDITOR_PASTE_BOUNDS), here)
+            : parseInternalPastedBlocks(data, EDITOR_PASTE_BOUNDS);
           const url = pastedUrl(text);
           // A page's link copied here pastes as its mention where the caret
           // is, the caret after it, as Notion's (seen 2026-11-07).

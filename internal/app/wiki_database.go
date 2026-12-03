@@ -51,6 +51,12 @@ func isWikiTagsPropertyID(id string) bool {
 	return strings.HasPrefix(id, "wiki-tags-")
 }
 
+// isWikiDatabaseBlockID reports whether an ID is the database a wiki was
+// made with, by its block: the ID search and the MCP tools give the wiki by.
+func isWikiDatabaseBlockID(id string) bool {
+	return strings.HasPrefix(id, "wiki-block-")
+}
+
 // wikiPropertyIDs names the properties a wiki's database was made with; one
 // taken away since is empty.
 type wikiPropertyIDs struct {

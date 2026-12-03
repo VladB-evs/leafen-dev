@@ -160,6 +160,7 @@
     "dlp": "Kuruluşunuzun veri kuralları bir işlemi engelledi. İşlemi değiştirin, ardından yeniden etkinleştirin.",
     "delivery": "Bir bildirim, e-posta veya webhook birkaç denemeden sonra gönderilemedi. Hedefini kontrol edin, ardından yeniden etkinleştirin.",
     "webhooks_off": "Bu çalışma alanının ayarlarında otomasyonlardan gelen webhook’lar kapalı. Ayarlardan bunları açın, ardından otomasyonu yeniden etkinleştirin.",
+    "email_off": "Bu sunucu henüz e-posta göndermiyor. Bir yöneticinin Ayarlar → Sunucu → E-posta gönderimi bölümünden postayı ayarlaması veya e-posta adımını kaldırmanız gerekir; ardından bunu yeniden açın.",
     "unknown": "Bir hata nedeniyle durdu. Kontrol etmek için açın, ardından yeniden etkinleştirin."
   },
   "automationSaveFailed": "Otomasyon kaydedilemedi",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "İşlem {{number}} için iptal etiketi",
   "connectionForAction": "İşlem {{number}} bağlantısı",
   "emailForAction": "İşlem {{number}} e-postası",
+  "emailToLabel": "Kime",
+  "emailSubjectLabel": "Konu",
+  "emailServerOff": "Bu sunucu henüz e-posta göndermiyor. Bu adımın e-posta gönderebilmesi için bir yöneticinin Ayarlar → Sunucu → E-posta gönderimi bölümünden postayı ayarlaması gerekir.",
   "falseValue": "işaretsiz",
   "filterForAction": "İşlem {{number}} filtresi",
   "latitudeForAction": "İşlem {{number}} enlemi",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Daha fazla yükle",
   "dateFilter": {
     "datePartFor": "Filtrelenecek {{name}} tarihi",
+    "partsTitle": "Tarih seçenekleri",
     "parts": {
       "start": "Başlangıç tarihi",
       "end": "Bitiş tarihi"

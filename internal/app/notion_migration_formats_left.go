@@ -26,8 +26,9 @@ import (
 // API doesn't give (view_row_order_unavailable): its rows show newest first
 // until matched to the order Notion's screen shows. A view's conditions on
 // properties people deleted can't come at all, so the plan's agenda says them
-// (notion_migration_formats_deleted_filters.go), and which blocks have
-// comments only steers the run's comments step. What the reading matched is
+// (notion_migration_formats_deleted_filters.go), which blocks have
+// comments only steers the run's comments step, and a picture's, video's or
+// PDF's size isn't listed (notion_migration_formats_media.go). What the reading matched is
 // left out; Reason says whether the rest wasn't read (no reading, or the
 // reader couldn't read it), was read and couldn't be matched, or was read
 // in a view the run couldn't save, which keeps none of it.
@@ -290,7 +291,7 @@ func loadNotionMigrationFormatsMatched(app core.App, jobID string) (notionMigrat
 	if err := app.DB().NewQuery(`
 		SELECT [[format]].[[kind]], [[format]].[[notion_id]], [[format]].[[value]] FROM {{leafen_notion_migration_formats}} AS [[format]]
 		JOIN {{leafen_notion_migrations}} AS [[migration]] ON [[migration]].[[id]] = [[format]].[[migration_id]]
-		WHERE [[migration]].[[import_job_id]] = {:jobId}
+		WHERE [[migration]].[[import_job_id]] = {:jobId} AND [[format]].[[kind]] != 'media'
 	`).Bind(dbx.Params{"jobId": jobID}).All(&rows); err != nil {
 		return matched, err
 	}

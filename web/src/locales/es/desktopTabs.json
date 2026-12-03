@@ -22,8 +22,11 @@
     "ungroup": "Desagrupar",
     "closeGroup": "Cerrar grupo",
     "changeIcon": "Cambiar ícono",
+    "changeColor": "Cambiar color",
     "name": "Nombre del grupo",
     "namePlaceholder": "Nombrar el grupo",
+    "tabs": "Pestañas",
+    "tabsInGroup": "Pestañas de este grupo",
     "colors": {
       "default": "Predeterminado",
       "gray": "Gris",

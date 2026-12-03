@@ -1,0 +1,94 @@
+package app
+
+import (
+	"context"
+
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// populatePublicMutationOwnPermissions lists a window of the page's own
+// shares, after the cursor, as its share window's rows: not the workspace's,
+// which its general access says, nor one no wider than what a page above
+// gives the same one (ownShareCoveredSQL), which the window lists under that
+// page.
+func populatePublicMutationOwnPermissions(
+	ctx context.Context, app core.App, authorization pageAuthorization, state *publicMutationState, permissionCursor string,
+) error {
+	cursor, err := decodePublicMutationPermissionCursor(
+		permissionCursor, authorization.Workspace.PrincipalID, state.WorkspaceID, state.PageID, state.Revision,
+	)
+	if err != nil {
+		return err
+	}
+	above, err := publicMutationSharesAbove(app, state.WorkspaceID, state.PageID)
+	if err != nil {
+		return err
+	}
+	permissions := []storedPublicMutationPermission{}
+	err = app.DB().NewQuery(`
+		SELECT [[permission]].[[id]],[[permission]].[[principal_type]],[[permission]].[[principal_id]],
+			` + publicMutationPrincipalColumnsSQL + `,
+			[[permission]].[[role]],[[permission]].[[created_at]],
+			COALESCE((SELECT [[ruleProperty]].[[name]] FROM {{leafen_database_page_rules}} [[pageRule]]
+				JOIN {{leafen_database_properties}} [[ruleProperty]] ON [[ruleProperty]].[[id]]=[[pageRule]].[[property_id]]
+				WHERE [[pageRule]].[[id]]=[[permission]].[[rule_id]]), '') AS [[rule]],
+			EXISTS (SELECT 1 FROM {{leafen_database_page_rules}} [[creatorRule]]
+				WHERE [[creatorRule]].[[id]]=[[permission]].[[rule_id]] AND [[creatorRule]].[[property_id]]='created_by') AS [[rule_creator]],
+			CASE WHEN [[permission]].[[principal_type]]='email' AND [[invited]].[[id]] IS NULL THEN COALESCE((SELECT [[signup]].[[token_cipher]]
+				FROM {{leafen_signup_invitations}} [[signup]]
+				WHERE [[signup]].[[kind]]='page' AND [[signup]].[[source_id]]=[[permission]].[[id]]), '') ELSE '' END AS [[signup_seal]],
+			CASE WHEN [[permission]].[[principal_type]]='email' AND [[invited]].[[id]] IS NULL THEN COALESCE((SELECT CASE
+				WHEN [[mail]].[[error_code]]='rate_limited' THEN 'limited'
+				WHEN [[mail]].[[status]]='failed' OR ([[mail]].[[status]]='pending' AND [[mail]].[[error_code]]!='')
+					OR ([[mail]].[[status]]='skipped' AND [[mail]].[[error_code]]='email_unavailable') THEN 'failed' ELSE '' END
+				FROM {{leafen_page_invite_emails}} [[mail]] WHERE [[mail]].[[share_id]]=[[permission]].[[id]]), '') ELSE '' END AS [[invite_mail]]
+		FROM {{leafen_page_permissions}} [[permission]] INDEXED BY [[idx_leafen_page_permissions_roster]]
+		` + publicMutationPrincipalJoinsSQL + `
+		WHERE [[permission]].[[workspace_id]]={:workspaceId} AND [[permission]].[[page_id]]={:pageId}
+			AND [[permission]].[[principal_type]]!='workspace' AND NOT ` + ownShareCoveredSQL("[[permission]]") + `
+			AND ({:afterId}='' OR [[permission]].[[created_at]]>{:afterCreated}
+				OR ([[permission]].[[created_at]]={:afterCreated} AND [[permission]].[[id]]>{:afterId}))
+		ORDER BY [[permission]].[[created_at]],[[permission]].[[id]] LIMIT {:limit}
+	`).WithContext(ctx).Bind(dbx.Params{
+		"workspaceId": state.WorkspaceID, "pageId": state.PageID, "pages": above, "ownerId": state.AccessOwner.PrincipalID,
+		"afterCreated": cursor.CreatedAt, "afterId": cursor.ID,
+		"limit": publicMutationPermissionWindow + 1,
+	}).All(&permissions)
+	if err != nil {
+		return err
+	}
+	hasMore := len(permissions) > publicMutationPermissionWindow
+	if hasMore {
+		permissions = permissions[:publicMutationPermissionWindow]
+	}
+	for _, permission := range permissions {
+		// Kept sealed (invitation_codes_at_rest.go).
+		signupToken, err := openInvitationCode(app, permission.SignupSeal)
+		if err != nil {
+			return err
+		}
+		state.Permissions = append(state.Permissions, publicMutationPermission{
+			ID: permission.ID, PrincipalType: permission.PrincipalType,
+			PrincipalID: permission.PrincipalID, PrincipalLabel: permission.PrincipalLabel,
+			PrincipalEmail: permission.PrincipalEmail, PrincipalUserID: permission.PrincipalUser, Role: permission.Role,
+			Guest: permission.Guest, Restricted: permission.Restricted,
+			Rule: permission.Rule, RuleCreator: permission.RuleCreator, SignupToken: signupToken,
+			InviteMail: permission.InviteMail,
+		})
+	}
+	if hasMore {
+		last := permissions[len(permissions)-1]
+		next, err := encodePublicMutationPermissionCursor(publicMutationPermissionCursor{
+			Version:     publicMutationPermissionCursorVersion,
+			PrincipalID: authorization.Workspace.PrincipalID,
+			WorkspaceID: state.WorkspaceID, PageID: state.PageID, Revision: state.Revision,
+			CreatedAt: last.CreatedAt, ID: last.ID,
+		})
+		if err != nil {
+			return err
+		}
+		state.PermissionsNextCursor = &next
+	}
+	return nil
+}

@@ -3,6 +3,9 @@
 package main
 
 import (
+	"path/filepath"
+	"regexp"
+	"runtime"
 	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -11,10 +14,29 @@ import (
 // chooseSavePath asks where the file goes with the system's save dialog, ""
 // when the person closed it without choosing.
 func chooseSavePath(name string) (string, error) {
-	return chosenPath(application.Get().Dialog.SaveFile().
+	dialog := application.Get().Dialog.SaveFile().
 		SetFilename(name).
-		CanCreateDirectories(true).
-		PromptForSingleSelection())
+		CanCreateDirectories(true)
+	// Windows' save window shows a name without an ending it knows (".zip")
+	// and adds back only the chosen type's: with no type, "All Files (*.*)",
+	// a Markdown & CSV export was saved with no ".zip" (2026-12-02). The
+	// name's own ending is offered as its type, as the PDF's print is
+	// (print_file_windows.go), which ends the name with it.
+	if extension := savedFileExtension(name); runtime.GOOS == "windows" && extension != "" {
+		dialog.AddFilter(strings.ToUpper(extension)+" (*."+extension+")", "*."+extension)
+	}
+	return chosenPath(dialog.PromptForSingleSelection())
+}
+
+var savedFileEnding = regexp.MustCompile(`^[A-Za-z0-9]{1,8}$`)
+
+// savedFileExtension is a file name's ending without its dot, "" for none.
+func savedFileExtension(name string) string {
+	extension := strings.TrimPrefix(filepath.Ext(name), ".")
+	if !savedFileEnding.MatchString(extension) {
+		return ""
+	}
+	return strings.ToLower(extension)
 }
 
 // finishSave has nothing more to do: the file is where the person chose.

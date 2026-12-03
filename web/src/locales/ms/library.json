@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "Tiada ruang pasukan disertai",
   "noTeamspacesToJoin": "Tiada ruang pasukan untuk disertai",
   "moreTeamspaceSettings": "Sertai, lihat ahli atau duplikasi {{name}}",
+  "moreClosedTeamspaceSettings": "Mohon sertai, lihat ahli atau duplikasi {{name}}",
   "editView": "Edit paparan",
   "hideSidebarSection": "Sembunyikan bahagian dalam bar sisi",
   "showSidebarSection": "Tunjukkan bahagian dalam bar sisi",

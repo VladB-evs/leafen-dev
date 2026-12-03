@@ -3,6 +3,7 @@
 package main
 
 import (
+	"strconv"
 	"strings"
 )
 
@@ -21,7 +22,35 @@ const (
 	tabPreviewEvent = "leafen:tab-preview"
 	// tabPinnedEvent tells a tab's page whether its tab is pinned.
 	tabPinnedEvent = "leafen:tab-pinned"
+	// stripPressEvent tells the shown page a button or tab of the strip was
+	// pressed, outside it: its menus close as at a press outside them.
+	stripPressEvent = "leafen:strip-press"
 )
+
+// stripPressed takes a press on a button or a tab of the frame's strip that
+// its shown page (shown, the tab it says) hears as a press outside its menus
+// (tab_strip_press.js), the history menu among them, which the page closes
+// as the press goes on to the strip: the keys stay with that press, and the
+// strip, which knows, is not drawn again under it.
+func (t *windowTabs) stripPressed(frame *tabFrame, shown string) {
+	tab := frame.tabByID(shown)
+	if tab == nil {
+		tab = frame.active
+	}
+	if tab == nil || tab.window == nil {
+		return
+	}
+	tab.history = ""
+	tab.window.EmitEvent(stripPressEvent, map[string]any{"window": tab.window.Name()})
+}
+
+// tellStripHistory tells the frame's strip which way's history menu the
+// shown page has open, if one, without drawing it again.
+func tellStripHistory(frame *tabFrame) {
+	if tab := frame.active; tab != nil && frame.window != nil {
+		frame.window.ExecJS("window.leafenStrip&&leafenStrip.history(" + strconv.Quote(tab.history) + ")")
+	}
+}
 
 // historyEntry is one entry of a tab's page's history as its web view lists
 // it (tabHistoryList): its address and the title its page had there.

@@ -24,6 +24,12 @@ type notionProviderOtherDataSource struct {
 	// Unnamed is a first one whose own title is none, which the list names
 	// "New data source" (notion_import_database_unnamed.go).
 	Unnamed bool `json:"-"`
+	// TitleHidden, on a first one, is whether Notion hides its database's
+	// title (notion_import_title_hidden.go).
+	TitleHidden bool `json:"-"`
+	// history, on a first one, is when Notion made and last changed it
+	// (notion_import_database_stamps.go).
+	history *notionImportPageHistory
 }
 
 // databaseForImport reads a database with its properties, and, for a
@@ -57,13 +63,21 @@ func (client notionProviderClient) databaseOfSources(
 		return notionProviderObject{}, none, nil, refused
 	}
 	listed := struct {
-		DataSources []notionProviderOtherDataSource `json:"data_sources"`
+		DataSources         []notionProviderOtherDataSource `json:"data_sources"`
+		ShowDataSourceTitle *bool                           `json:"show_data_source_title"`
 	}{}
 	database := notionProviderObject{}
-	if json.Unmarshal(raw, &database) != nil || json.Unmarshal(raw, &listed) != nil ||
-		database.Object != "database" || database.ID != databaseID ||
-		len(listed.DataSources) < 2 || len(listed.DataSources) > notionImportProviderPageItems {
-		// A database Notion refused for another reason stays refused.
+	read := json.Unmarshal(raw, &database) == nil && json.Unmarshal(raw, &listed) == nil &&
+		database.Object == "database" && database.ID == databaseID
+	if !read || len(listed.DataSources) < 2 || len(listed.DataSources) > notionImportProviderPageItems {
+		// A database Notion refused for another reason stays refused; one
+		// of one source, as a linked database reads, says whether Notion
+		// hides its title and whether it shows it on a page of its own.
+		if read {
+			refused = &notionProviderLinkedRefusal{
+				refused: refused, titleHidden: notionTitleHidden(listed.ShowDataSourceTitle), database: database,
+			}
+		}
 		return notionProviderObject{}, none, nil, refused
 	}
 	for _, source := range listed.DataSources {
@@ -72,11 +86,13 @@ func (client notionProviderClient) databaseOfSources(
 		}
 	}
 	first := listed.DataSources[0]
+	first.TitleHidden = notionTitleHidden(listed.ShowDataSourceTitle)
 	source, err := client.dataSource(ctx, first.ID)
 	if err != nil {
 		return notionProviderObject{}, none, nil, err
 	}
 	database.Properties = source.Properties
+	first.history = notionImportObjectHistory(source)
 	// The first is named as its data source is, as each other one is
 	// (discoverNotionDataSourceProperties).
 	if title := notionObjectTitle(source); strings.TrimSpace(title) != "" {

@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Afrunding stopper ved 12 decimaler, så {{precision}} virker ikke.",
     "toNumberList": "En liste kan ikke bruges i toNumber(). Brug first() eller at() til ét element, eller map() til hvert element.",
     "durationUnit": "“{{unit}}” er ikke en tidsenhed, som {{name}}() kender.",
+    "workdayCalendar": "“{{calendar}}” er ikke en kalender, som {{name}}() kender. Leafen har: {{calendars}}.",
     "numberFormat": "Ugyldigt talformat (\"{{format}}\").",
     "unsafePattern": "Regulære udtryk kan ikke gentage en gruppe, der allerede gentages, f.eks. (a+)+.",
     "libraryCall": "{{name}}() kunne ikke køre."
@@ -183,8 +184,8 @@
     "now": "Datoen og klokkeslættet lige nu.",
     "today": "Dagens dato, uden klokkeslæt.",
     "parseDate": "Læser en dato skrevet i ISO 8601-form, f.eks. 2022-01-01.",
-    "nextWorkday": "Datoen, hvis den er en arbejdsdag, ellers den næste: ingen weekenddag eller helligdag (Koreas eller en kalenders kode).",
-    "addWorkdays": "En dato flyttet med et antal arbejdsdage, hvor weekender og helligdage springes over (Koreas eller en kalenders kode).",
+    "nextWorkday": "Datoen, hvis den er en arbejdsdag, ellers den næste, hen over weekender og de helligdage, der hører til den angivne kalender (“KR”, Sydkoreas, den eneste Leafen har indtil videre). Uden en kalender bruges arbejdsområdets: Sydkoreas, når ejeren er i Seouls tidszone, ellers kun weekender.",
+    "addWorkdays": "En dato flyttet et antal arbejdsdage, hen over weekender og de helligdage, der hører til den angivne kalender (“KR”, Sydkoreas, den eneste Leafen har indtil videre). Uden en kalender bruges arbejdsområdets: Sydkoreas, når ejeren er i Seouls tidszone, ellers kun weekender.",
     "formatDate": "Skriver datoen som tekst i det angivne format og i en anden tidszone, hvis en er angivet. I formatet er “YYYY” året, “MM” måneden, “DD” dagen, “HH” timen og “mm” minuttet.",
     "dateAdd": "Datoen med num enheder lagt til. unit er en af “years”, “quarters”, “months”, “weeks”, “days”, “hours” og “minutes”.",
     "dateSubtract": "Datoen med num enheder trukket fra. unit er en af “years”, “quarters”, “months”, “weeks”, “days”, “hours” og “minutes”.",

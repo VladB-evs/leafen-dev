@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { DragHandleIcon, Plus } from "@/icons/leafen";
 import { optionKeyName } from "@/lib/keyboardShortcuts";
 import { AddHereTip, HandleTip, IconTipButton } from "../IconTipButton";
-import { commentOnOwnBlock } from "./blockOwnComment";
+import { commentOnOwnBlock, emptyBlock, wordlessBlock } from "./blockOwnComment";
 import type { GraphBlock } from "@/contentGraph";
 import { copyText } from "@/lib/copyText";
 import { absolutePageUrl } from "@/lib/navigation";
@@ -23,6 +23,8 @@ import { NativeTiptapReactContext } from "./nativeTiptapReactContext";
 import { suggestedRemovalBlocks } from "./suggestedRemoval";
 import { suggestedNextBlock } from "./suggestingInputModel";
 import { useSuggestingMode } from "./suggestingMode";
+import { useBlockImageMenu } from "./useBlockImageMenu";
+import { useBlockFileMenu } from "./useBlockFileMenu";
 
 /**
  * A block's handle on a page the reader can't change, as Notion's on a
@@ -61,7 +63,8 @@ export function ReadOnlyBlockHandle({ adapter, block, row, onSelect }: {
   const suggesting = useSuggestingMode(), controller = useContext(NativeTiptapReactContext)?.controller;
   const removable = suggesting.active && controller && suggestedRemovalBlocks([block]).length > 0;
   const addable = suggesting.active && controller && suggestedNextBlock(block.type, true) !== null;
-  const commentable = Boolean(adapter.session) && (adapter.database.canComment ?? !adapter.readOnly);
+  // A line with no words of its own takes none (wordlessBlock).
+  const commentable = Boolean(adapter.session) && (adapter.database.canComment ?? !adapter.readOnly) && !wordlessBlock(adapter, block);
   // Someone who may edit the page, read only only while suggesting or under its lock.
   const editor = adapter.database.writableWhileSuggesting === true || adapter.database.lockableUnderPageLock === true;
 
@@ -76,28 +79,50 @@ export function ReadOnlyBlockHandle({ adapter, block, row, onSelect }: {
     else adapter.moveContext?.onStatus?.(message, ok ? "success" : "error");
   }
 
+  // A picture's, a PDF's or another file's own rows that change nothing —
+  // download, full screen, the original, a link's own link — lead its menu
+  // (blockActionMenuItems), and its tools
+  // (ImageBlockTools) ask them here, as an editor's ask its handle's.
+  const notify = (message: string, tone?: "default" | "success" | "error") => {
+    if (toast) toast.notify(message, tone);
+    else adapter.moveContext?.onStatus?.(message, tone === "error" ? "error" : "success");
+  };
+  const imageMenu = useBlockImageMenu(adapter, block, () => setOpen(false), notify, () => row.current?.closest("[data-block-id]") ?? null);
+  const fileMenu = useBlockFileMenu(adapter, block, () => setOpen(false), notify, () => button.current);
+  const openMenu = (at?: EditorBlockMenuAnchor) => {
+    onSelect?.();
+    setAnchor(at);
+    setOpen(true);
+  };
+
   // A "/" row picked while suggesting acts on its line's block here, the
-  // page's own handle not being drawn then (suggestedSlashRows.ts).
-  useEditorBlockCommand(block.id, (command) => {
+  // page's own handle not being drawn then (suggestedSlashRows.ts); a
+  // file's tools ask for its menu, a comment and its own rows.
+  useEditorBlockCommand(block.id, (command, at) => {
     if (command === "copyLink") void copyBlockLink();
     else if (command === "present" && canPresentPage(adapter.pageId)) requestPresentation({ pageId: adapter.pageId, blockId: block.id });
+    else if (command === "menu") openMenu(at);
+    else if (command === "comment" && commentable) commentOnOwnBlock(adapter, block);
+    else if (command === "imageFullScreen") (imageMenu.image?.onFullScreen ?? fileMenu.file?.onFullScreen)?.();
+    else if (command === "imageDownload") (imageMenu.image ?? fileMenu.file)?.onDownload();
+    else if (command === "mediaOriginal") (imageMenu.image ?? fileMenu.file)?.onViewOriginal();
   }, () => button.current ?? row.current);
   const drawn = useHandlesDrawn(row);
-  if (!drawn && !open) return null;
-  return (
+  if (!drawn && !open) return <>{imageMenu.overlays}{fileMenu.overlays}</>;
+  return (<>
+    {imageMenu.overlays}{fileMenu.overlays}
     <div className={styles.gutter} contentEditable={false} data-menu-open={open ? "true" : undefined} data-read-only-handle data-resting={open ? undefined : ""}
       data-adds={addable ? "" : undefined}>
       {addable ? <IconTipButton tabIndex={-1} className={styles.gutterBtn} label={t("buttons.addBlockBelow", { key: optionKeyName() })}
         tip={<AddHereTip />} placement="bottom" wait="handle" onClick={() => controller?.suggestLineBelow(block.id)}><Plus size="regular" aria-hidden="true" /></IconTipButton> : null}
       <IconTipButton ref={button} tabIndex={-1} className={styles.gutterBtn} label={t("buttons.clickHint")} tip={<HandleTip drag={false} />} wait="handle"
         placement="bottom" aria-haspopup="menu" aria-expanded={open} onClick={() => {
-          onSelect?.();
+          if (open) { setOpen(false); return; }
           // The menu stands beside its handle, as an editable page's does
           // (Notion's locked page, seen 2026-11-01).
           const rect = button.current?.getBoundingClientRect();
-          setAnchor(rect ? { x: inlineStartX(rect, -10, button.current), y: rect.bottom + 4,
+          openMenu(rect ? { x: inlineStartX(rect, -10, button.current), y: rect.bottom + 4,
             handle: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } } : undefined);
-          setOpen((value) => !value);
         }}>
         <DragHandleIcon size="regular" aria-hidden="true" /></IconTipButton>
       {open ? (
@@ -105,14 +130,15 @@ export function ReadOnlyBlockHandle({ adapter, block, row, onSelect }: {
           footer={editor ? <BlockMenuFooter session={adapter.session ?? null} pageId={adapter.pageId} blockIds={[block.id]}
             texts={blockMenuCountedTexts(adapter.graph, [block.id], (item) => blockMenuOwnTexts(adapter, item,
               (page) => adapter.moveContext?.pages.find((entry) => entry.id === childPageBlockPageId(page))))} /> : undefined}
+          image={imageMenu.image} file={fileMenu.file}
           onClose={() => setOpen(false)}
           onCopyLink={() => void copyBlockLink()}
           onSuggestRemoval={removable ? () => { setOpen(false); controller?.suggestRemoval([block.id]); } : undefined}
           onComment={commentable ? () => { setOpen(false); commentOnOwnBlock(adapter, block); } : undefined}
           onSuggest={suggesting.onChange ? () => { setOpen(false); suggesting.onChange?.(!suggesting.active); } : undefined}
-          onPresent={canPresentPage(adapter.pageId) ? () => { setOpen(false); requestPresentation({ pageId: adapter.pageId, blockId: block.id }); } : undefined}
+          onPresent={canPresentPage(adapter.pageId) && !emptyBlock(adapter, block) ? () => { setOpen(false); requestPresentation({ pageId: adapter.pageId, blockId: block.id }); } : undefined}
           onColor={() => {}} onDelete={() => {}} onDuplicate={() => {}} onMove={() => {}} toggleCaption={() => {}} turnInto={() => {}} />
       ) : null}
     </div>
-  );
+  </>);
 }

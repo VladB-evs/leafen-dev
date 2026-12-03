@@ -332,7 +332,7 @@ export function WorkspacePeopleSection({
         <WorkspaceMemberTable members={filteredMembers} invitations={filteredInvitations} session={session} workspace={workspace}
           emptyText={t("noSearchResults")}
           canManage={canManage} restrictable={organizationModule()?.restrictMember !== undefined} busyActions={people.busyActions}
-          onMakeOwner={(userId) => void people.transferOwner(userId)}
+          onOwner={(userId, owner) => void people.setOwner(userId, owner)}
           onRestrict={(userId, restricted) => void people.restrictMember(userId, restricted)}
           onRemove={(userId) => void people.removeMember(userId)}
           onCancelInvitation={(invitationId) => {

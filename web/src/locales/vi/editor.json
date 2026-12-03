@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Đang tải nội dung trang",
     "pageBodyUnavailable": "Không thể mở trang này. Trang sẽ mở khi có kết nối trở lại.",
+    "pageBodyAddressGone": "Không thể mở trang này: địa chỉ này không còn trỏ đến Leafen. Nhập địa chỉ mới vào dải ở trên cùng để mở trang tại đó.",
     "pageBody": "Nội dung trang"
   },
   "colors": {

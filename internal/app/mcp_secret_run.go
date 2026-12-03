@@ -91,6 +91,14 @@ func runMCPSecret(ctx context.Context, out io.Writer, entry mcpCallEntry, call m
 	// The secrets it answers with go where they were asked to, never out.
 	for _, save := range call.Saves {
 		value, found := mcpSecretAnswerValue(answered, save.Field)
+		if !found && len(call.Saves) == 1 {
+			// Its one secret, named as its record rather than its field (mcpSecretAnswerOnly).
+			if field, only := mcpSecretAnswerOnly(answered); only {
+				fmt.Fprintf(out, "Its answer's %s holds no secret; its one secret, %s, is kept in its place.\n", save.Field, field)
+				save.Field, value, found = field, mcpSecretAnswerText(answered, field), true
+				files[field] = files[call.Saves[0].Field]
+			}
+		}
 		if !found {
 			return fmt.Errorf("the operation went through, but its answer has no %s, so nothing was kept: check what it answers with "+
 				"(leafen_operations) and name the field again", save.Field)
@@ -251,4 +259,38 @@ func maskMCPSecretFields(value any) {
 			maskMCPSecretFields(item)
 		}
 	}
+}
+
+// mcpSecretAnswerOnly is the one field of an answer holding a secret, by its
+// name (maskMCPSecretFields), where it holds just one: a keep asked of the
+// field naming the thing made — a personal access token's answer gives the
+// token's record as token and its secret as secret — keeps that one, since
+// a secret answered once is never shown again (2026-12-02: --save-file
+// token=… made a token whose secret no one could then have).
+func mcpSecretAnswerOnly(node map[string]any) (string, bool) {
+	found := []string{}
+	var walk func(map[string]any, string)
+	walk = func(object map[string]any, prefix string) {
+		for key, item := range object {
+			switch value := item.(type) {
+			case string:
+				if value != "" && (mcpActionSecretFields[key] || key == "accessToken" || key == "refreshToken") {
+					found = append(found, prefix+key)
+				}
+			case map[string]any:
+				walk(value, prefix+key+".")
+			}
+		}
+	}
+	walk(node, "")
+	if len(found) != 1 {
+		return "", false
+	}
+	return found[0], true
+}
+
+// mcpSecretAnswerText is the text at an answer's field.
+func mcpSecretAnswerText(answered map[string]any, field string) string {
+	text, _ := personStepValue(answered, field).(string)
+	return text
 }

@@ -6,7 +6,7 @@ import {
   createWorkspaceMCPConnectionService,
   type WorkspaceMCPConnectionContext,
 } from "@/lib/workspaceMCPConnections";
-import type { MCPConnectionListItem } from "@/mcpConnectionListWire.generated";
+import type { MCPConnectionListItem, MCPConnectionListKeyDays } from "@/mcpConnectionListWire.generated";
 import type { MCPConnectionInput } from "@/mcpOAuthWire.generated";
 import type { Session, Workspace } from "@/types";
 import { announceMcpConnectionsChanged } from "@/lib/mcpTokens";
@@ -17,6 +17,8 @@ type ConnectionState = {
   connections: MCPConnectionListItem[];
   /** The person's connections against their limit, in every workspace. */
   capacity: { active: number; limit: number } | null;
+  /** The days organizations hold the person's keys to, by workspace (lib/heldKeyDays). */
+  keyDays: MCPConnectionListKeyDays[];
   contextKey: string;
   createdConnectionUri: string;
   /** The connection just made, for choosing its apps at once. */
@@ -59,6 +61,7 @@ export function useWorkspaceAIConnections({
     authorityRevision: -1,
     connections: [],
     capacity: null,
+    keyDays: [],
     contextKey,
     createdConnectionUri: "",
     createdConnectionId: "",
@@ -120,6 +123,7 @@ export function useWorkspaceAIConnections({
           authorityRevision: -1,
           connections: [],
           capacity: null,
+          keyDays: [],
           contextKey,
           createdConnectionUri: "",
           createdConnectionId: "",
@@ -139,6 +143,7 @@ export function useWorkspaceAIConnections({
           authorityRevision: snapshot.authorityRevision,
           connections: snapshot.connections,
           capacity: { active: snapshot.activeConnections, limit: snapshot.connectionLimit },
+          keyDays: snapshot.keyDays,
           contextKey,
           error: "",
           readFailed: "",
@@ -208,6 +213,7 @@ export function useWorkspaceAIConnections({
           authorityRevision: snapshot.authorityRevision,
           connections: snapshot.connections,
           capacity: { active: snapshot.activeConnections, limit: snapshot.connectionLimit },
+          keyDays: snapshot.keyDays,
           contextKey,
           error: "",
           readFailed: "",
@@ -242,14 +248,19 @@ export function useWorkspaceAIConnections({
       const snapshot = await connectionService.revokeConnection(context, connectionId);
       announceMcpConnectionsChanged();
       if (!context.isCurrent()) return "";
+      // A key just made and disconnected no longer shows as new, to copy.
+      const madeGone = (current: ConnectionState) => current.createdConnectionId === connectionId
+        ? { createdConnectionUri: "", createdConnectionId: "" } : {};
       setState((current) => (
         current.contextKey === contextKey
         && current.authorityRevision > snapshot.authorityRevision
-      ) ? current : {
+      ) ? { ...current, ...madeGone(current) } : {
           ...current,
+          ...madeGone(current),
           authorityRevision: snapshot.authorityRevision,
           connections: snapshot.connections,
           capacity: { active: snapshot.activeConnections, limit: snapshot.connectionLimit },
+          keyDays: snapshot.keyDays,
           contextKey,
           error: "",
           readFailed: "",
@@ -270,6 +281,7 @@ export function useWorkspaceAIConnections({
     authorityRevision: -1,
     connections: [],
     capacity: null,
+    keyDays: [],
     contextKey,
     createdConnectionUri: "",
     createdConnectionId: "",

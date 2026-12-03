@@ -19,3 +19,16 @@ export function leaveCommentBoxOnPhone(send: HTMLElement) {
   window.getSelection()?.removeAllRanges();
   active.blur();
 }
+
+/**
+ * On a phone a press on a comment box's send keeps the caret in the box until
+ * the send has begun (leaveCommentBoxOnPhone takes it out then): a press that
+ * took the focus from the field as the finger came down brought back the
+ * page's floating foot (PhoneFoot.tsx) under that finger where no keyboard was
+ * seen to stay up, and its new page took the press from the send (2026-12-02,
+ * a phone browser without a keyboard reported: the reply unsent, the new page
+ * menu open). A desktop's press goes on as before.
+ */
+export function keepCommentBoxOnPress(event: { preventDefault(): void }) {
+  if (phoneScreen()) event.preventDefault();
+}

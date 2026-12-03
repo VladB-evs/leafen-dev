@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> alihariri <page>{{title}}</page>",
       "wikiExpired": "Uthibitishaji wa Wiki umekwisha kwa <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> alituma ujumbe",
+      "automationPaused": "<name>{{title}}</name> imesimama baada ya hitilafu",
       "agentReconnect": "Anwani ya umma ya Leafen imebadilika kuwa <page>{{title}}</page>: unganisha tena mawakala wako",
       "quickAddressChanged": "Anwani ya umma ya muda ya Leafen imebadilika hadi <page>{{title}}</page>: kile kilichofunguliwa au kutumwa kwa anwani ya zamani hakifikii tena",
       "addressMoveSoon": "Anwani ya zamani ya umma ya Leafen itaacha kupeleka hivi karibuni: hamishia miunganisho inayoitumia bado kwenye <page>{{title}}</page>",

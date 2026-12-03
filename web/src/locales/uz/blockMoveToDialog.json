@@ -2,13 +2,13 @@
   "title": "Blokni ko‘chirish",
   "search": {
     "label": "Ko‘chirish manzillarini qidirish",
-    "placeholder": "Sahifani ko'chirish…"
+    "placeholder": "Sahifani ko‘chirish…"
   },
   "dialog": {
     "closeLabel": "Ko‘chirish oynasini yopish"
   },
   "results": {
-    "empty": "Natija yo'q",
+    "empty": "Natija yo‘q",
     "suggested": "Tavsiya etilgan",
     "pages": "Sahifalar",
     "teamspaces": "Jamoa maydonlari",
@@ -16,6 +16,6 @@
   },
   "toast": {
     "locked": "Sahifa qulflangan",
-    "moveFailed": "Blokni ko'chirib bo'lmadi"
+    "moveFailed": "Blokni ko‘chirib bo‘lmadi"
   }
 }

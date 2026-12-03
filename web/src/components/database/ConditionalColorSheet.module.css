@@ -8,11 +8,17 @@
   gap: 24px;
 }
 
-/* "적용 대상:"'s "전체 행", darker grey and close by its "›" (Notion's, seen 2026-10-24). */
+/* "적용 대상:"'s "전체 행" or "이 속성", darker grey, whole, 6px before its "›" (Notion's, seen 2026-10-24; 2026-12-02 on a
+   Galaxy A90 at 411, Chrome's page twice: the value and "›" 6px apart in a row of their own). The row's value box cuts
+   what overflows it, so the pull towards "›" is on that box (5px, where the sheets' values stand 5 before theirs),
+   not on the words inside it — a pull inside narrowed the box under the words and cut "전체 행" to "전체 ㅎ". */
 .applyValue {
-  margin-inline-end: -9px;
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+[data-conditional-color-apply] > span:has(> .applyValue) {
+  margin-inline-end: -5px;
 }
 
 .addMore {

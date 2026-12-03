@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (خطا {{status}})",
     "back": "بازگشت",
     "next": "بعدی",
+    "share": "اشتراک‌گذاری",
     "place_one": "{{position}} از {{count}}",
     "place_other": "{{position}} از {{count}}"
   },

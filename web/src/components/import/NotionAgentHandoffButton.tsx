@@ -9,6 +9,7 @@ import { useConnectedAgents } from "@/lib/useConnectedAgents";
 import type { Session } from "@/types";
 import styles from "./ImportDialog.module.css";
 import own from "./NotionImportAgentFirst.module.css";
+import { joinSentences } from "@/lib/sentenceGap";
 
 /**
  * "에이전트에게 맡기기" of the Notion window, at its start and at the end of
@@ -58,7 +59,7 @@ export function NotionAgentHandoff({ session, workspaceId, step, body, move, cop
       const words = move(publicAddress || serverOrigin());
       if (kind === "move") {
         // The move's first words alone say which language to talk in, as the connection text does.
-        if (await copyText(`${words} ${t("agentPrompt:talk")}`)) {
+        if (await copyText(joinSentences([words, t("agentPrompt:talk")]))) {
           setCopied("move");
           onHanded?.();
         }

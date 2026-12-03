@@ -110,12 +110,18 @@ func notionBlockMarkThreads(app core.App, room, blockID string) []string {
 }
 
 // standing tells an answer that the comments listed under a block their
-// discussions' marks stand in haven't lost what they were left on.
-func (originals *notionCommentOriginals) standing(rows []storedComment) {
+// discussions' marks stand in haven't lost what they were left on — but for
+// those a line join took away, whose block is gone (joinedAway).
+func (originals *notionCommentOriginals) standing(app core.App, rows []storedComment) error {
 	if originals.discussions == nil {
 		originals.discussions = map[string]bool{}
 	}
 	for _, row := range rows {
-		originals.discussions[row.WorkspaceID+"/"+row.TargetKind+"/"+row.TargetID+"/"+row.NotionDiscussionID] = false
+		if joined, err := originals.joinedAway(app, row); err != nil {
+			return err
+		} else if !joined {
+			originals.discussions[row.WorkspaceID+"/"+row.TargetKind+"/"+row.TargetID+"/"+row.NotionDiscussionID] = false
+		}
 	}
+	return nil
 }

@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Dole ne membobin ƙungiya su yi amfani da domain ɗin ƙungiya da aka tabbatar.",
     "workspaceUrlInUse": "An riga an yi amfani da wannan URL ɗin wurin aiki.",
     "mcpConnectionsFull": "Kun kai iyakar haɗin wakili. Cire haɗin wanda ba ku ƙara amfani da shi a Saituna → Fasaloli → Wakilai, sannan sake gwadawa.",
+    "automationEmailOff": "Wannan sabar ba ta aika imel tukuna, don haka ba za a iya gudanar da matakin imel ba. Wani mai gudanarwa ya saita imel ɗin sabar a Saituna → Sabar → Aika imel, ko kuma a cire matakin imel; sannan a kunna aikin atomatik.",
     "mcpConnectionHttpsRequired": "Adireshin wannan sabar ba HTTPS ba ne, don haka wakilai ba za su iya haɗawa da ita ba. Kunna adireshin jama'a, ko buɗe Leafen a adireshin localhost ɗinta sannan ku haɗa a can.",
     "mcpConnectionCodesFull": "Akwai lambobin haɗi da yawa da ba a yi amfani da su ba tukuna. Lambobin suna ƙarewa bayan minti 10, don haka sake gwadawa nan ba da jimawa ba.",
     "invitationsFull": "Akwai gayyata da yawa da ke jira. Soke wasu da farko.",
     "dlpPolicyBlocked": "Manufar hana asarar bayanai ta ƙungiyar ku tana hana wannan.",
+    "dlpTermInLine": "Manufar hana asarar bayanai ta ƙungiyarka tana toshe wata kalma mai muhimmanci a cikin layin da ya fara da “{{line}}”. Cire kalmar daga wannan layin ka sake gwadawa, ko ka tambayi mai gudanarwa na ƙungiyar waɗanne kalmomi take toshewa.",
+    "dlpRuleBlocks": "Manufar hana asarar bayanai ta ƙungiyarka tana toshe wannan: “{{rule}}”. Mai gudanarwa na ƙungiyar zai iya canza ta.",
+    "dlpTooMuchToCheck": "Manufar hana asarar bayanai ta ƙungiyarka ba za ta iya duba duka wannan a lokaci ɗaya ba, don haka tana toshe shi. Gwada a sassa ƙanana.",
     "organizationStorageLimitExceeded": "An kai iyakar ajiyar ƙungiyar ku, don haka ba a iya loda wannan ba. Tambayi admin na ƙungiya ya ƙara iyakar ko ya share fayiloli.",
     "appVersionRevoked": "Wani kundin manhajoji ya soke wannan sigar, don haka ba a shigar da ita ba. Loda wata sigar.",
     "appInTrash": "Wannan manhajar tana cikin Shara, don haka ba a sabunta ta ba. Maido da ita daga jerin manhajoji, sannan ku sabunta ta.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Dole wurin aikin da aka haɗa ya kasance ɗaya daga cikin wuraren aikin ƙungiyar.",
     "samlRequiredPerson": "Ƙungiyar wannan mutum tana ba da izinin shiga ta hanyar SSO kawai. A gaya wa mutumin ya shiga da asusun kamfaninsa.",
     "permissionDenied": "Izinin shigarka a nan bai yarda da wannan canji ba. Ka roƙi wanda zai iya gyara shi ya ba ka izini.",
-    "notionMigrationMovedBefore": "An riga an matsar da wannan zuwa wannan wurin aiki, ko ana matsar da shi, don haka sabon shigo da shi zai ninka kowane shafi. Don kawo abin da ya canza a Notion kawai, ka danna “Sake shigo da canje-canje” a matsar da aka yi a baya."
+    "notionMigrationMovedBefore": "An riga an matsar da wannan zuwa wannan wurin aiki, ko ana matsar da shi, don haka sabon shigo da shi zai ninka kowane shafi. Don kawo abin da ya canza a Notion kawai, ka danna “Sake shigo da canje-canje” a matsar da aka yi a baya.",
+    "deviceSignInRestricted": "Ƙungiyarka tana buƙatar ka shiga da imel ɗinka, kalmar sirri da lambar mataki na biyu, ba da lambar na'ura ba: yi shiga haka a sabuwar na'urar."
   }
 }

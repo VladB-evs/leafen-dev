@@ -204,3 +204,53 @@ func identOf(expression ast.Expr) string {
 		return ""
 	}
 }
+
+// answeredOnlyWithOthers tells a step handing a field to a function whose
+// answers the refusing checks after it read only joined by && with another
+// check: the field is one way among others then, not a need (email, valid :=
+// normalize(input.Email) and !valid && userID == "" — an email, or a userId
+// instead).
+func answeredOnlyWithOthers(steps []ast.Stmt, statement ast.Stmt, flags map[string]bool) bool {
+	assignment, isAssignment := statement.(*ast.AssignStmt)
+	if !isAssignment {
+		return false
+	}
+	answers := []string{}
+	for _, left := range assignment.Lhs {
+		if ident, isIdent := left.(*ast.Ident); isIdent && ident.Name != "_" {
+			answers = append(answers, ident.Name)
+		}
+	}
+	reads := func(expression ast.Expr) bool {
+		for _, name := range answers {
+			if mentions(expression, name) {
+				return true
+			}
+		}
+		return false
+	}
+	withOthers := false
+	for _, step := range steps {
+		check, isIf := step.(*ast.IfStmt)
+		if !isIf || !refusingBlock(check.Body, flags) {
+			continue
+		}
+		for _, term := range joined(check.Cond, token.LOR) {
+			parts := joined(term, token.LAND)
+			reading := 0
+			for _, part := range parts {
+				if reads(part) {
+					reading++
+				}
+			}
+			switch {
+			case reading == 0:
+			case reading == len(parts):
+				return false
+			default:
+				withOthers = true
+			}
+		}
+	}
+	return withOthers
+}

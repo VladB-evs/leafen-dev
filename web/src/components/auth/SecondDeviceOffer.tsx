@@ -6,6 +6,8 @@ import { addressReach } from "@/lib/addressReach";
 import { productErrorMessage } from "@/lib/productErrorPresentation";
 import { readAndFollow } from "@/lib/followAcrossTabs";
 import { linkOrigin } from "@/lib/serverOrigin";
+import { isServerUnreachable } from "@/lib/serverReach";
+import { isUncertainWrite } from "@/lib/uncertainWrites";
 import { useDeviceCode } from "@/lib/useDeviceCode";
 import { useQRCode } from "@/lib/useQRCode";
 import { useViewEntryFocus } from "@/lib/viewEntryFocus";
@@ -44,6 +46,11 @@ export function SecondDeviceOffer({ session, onDone, onBackup }: {
   const phoneless = reach === "loopback";
   const [joined, setJoined] = useState(false);
   const { code, failed } = useDeviceCode(session, !joined && !phoneless);
+  // The code is made as the offer opens, no press of the person's: one the
+  // server couldn't be reached for comes by itself once it answers
+  // (useDeviceCode), and its place says so, as Settings' "새 기기 로그인" does —
+  // not that a change's outcome isn't known and to try again (2026-12-03).
+  const unanswered = failed !== null && (isServerUnreachable(failed) || isUncertainWrite(failed));
   const picture = useQRCode(code?.url ?? "", 176);
   const host = qrHost(code?.url);
   const seen = useRef<Set<string> | null>(null);
@@ -85,7 +92,7 @@ export function SecondDeviceOffer({ session, onDone, onBackup }: {
             <p>{t(joined ? "secondDeviceJoinedBody" : "phoneDeviceBody")}</p>
           </div>
           {joined || phoneless ? null : failed ? (
-            <p className={styles.error} role="alert">{productErrorMessage(failed, "accountSecurity.read")}</p>
+            <p className={styles.error} role="alert">{unanswered ? t("workspaceSettingsDialog:addDeviceRetrying") : productErrorMessage(failed, "accountSecurity.read")}</p>
           ) : (
             <div className={css.join}>
               <div className={css.scan}>

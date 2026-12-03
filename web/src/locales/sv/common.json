@@ -73,6 +73,8 @@
       "inProgress": "Pågår"
     },
     "workspaceName": "Ytan {{name}}",
+    "organizationName": "Organisationen {{name}}",
+    "organizationUnnamed": "Personlig organisation",
     "welcomePage": {
       "title": "Komma igång",
       "intro": "Välkommen till Leafen! Den här sidan är din att behålla, ändra eller radera.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Ange minst {{count}} tecken.",
     "check": "Kontrollera det du angav."
   },
+  "serverAddressUnreadable": "Det där är inte en adress. Ange adressen eller inbjudningslänken precis som du fick den.",
   "dontAskAgain": "Fråga inte igen",
   "listNames": {
     "two": "{{first}} och {{second}}",

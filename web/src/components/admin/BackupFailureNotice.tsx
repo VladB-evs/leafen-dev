@@ -11,6 +11,7 @@ import { onWindowReturn } from "../../lib/windowReturn";
 import { afterStart } from "../../lib/startSettled";
 import { replicationFailureText, scheduledBackupFailureText } from "./scheduledBackupFailure";
 import styles from "./BackupFailureNotice.module.css";
+import { joinSentences } from "@/lib/sentenceGap";
 
 // From the second failure in a row, as the mail to administrators.
 const NOTICE_FAILURES = 2;
@@ -140,7 +141,7 @@ export function useBackupNotice(session: Session, administrator: boolean, openSe
     );
   }
   if (band.kind === "replication") {
-    const text = `${t("replication.notice")} ${replicationFailureText(band.errorCode, band.target, t)}`;
+    const text = joinSentences([t("replication.notice"), replicationFailureText(band.errorCode, band.target, t)]);
     return (
       <div className={styles.notice} role="status" data-replication-failure-notice>
         <span className={styles.text} title={text}>{text}</span>
@@ -148,7 +149,7 @@ export function useBackupNotice(session: Session, administrator: boolean, openSe
       </div>
     );
   }
-  const text = `${t("schedule.notice", { count: band.count })} ${scheduledBackupFailureText(band.errorCode, band.target, t)}`;
+  const text = joinSentences([t("schedule.notice", { count: band.count }), scheduledBackupFailureText(band.errorCode, band.target, t)]);
   return (
     <div className={styles.notice} role="status" data-backup-failure-notice>
       <span className={styles.text} title={text}>{text}</span>

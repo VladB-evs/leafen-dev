@@ -8,7 +8,7 @@ import { Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useS
 import { useBlockHandleDrag } from "./useBlockHandleDrag";
 import { useTranslation } from "react-i18next";
 import { DragHandleIcon, Plus } from "@/icons/leafen";
-import { commentOnOwnBlock } from "./blockOwnComment";
+import { commentOnOwnBlock, emptyBlock, wordlessBlock } from "./blockOwnComment";
 import type { GraphBlock } from "@/contentGraph";
 import { copyText } from "@/lib/copyText";
 import { pageHref } from "@/lib/navigation";
@@ -247,7 +247,7 @@ export function ActiveBlockHandle({
       const typing = editor && !editor.isDestroyed && editor.view.hasFocus() ? nativeTiptapSelectionContext(editor.view.state) : null;
       moveCaret.current = typing?.block.nativeId === block.id && typing.field === "text" ? typing.start : undefined;
       setMoveOpen(true);
-    } else if (command === "comment" && adapter.session) {
+    } else if (command === "comment" && adapter.session && !wordlessBlock(adapter, block)) {
       commentOnOwnBlock(adapter, block);
     } else if (command === "lineBelow") {
       // Enter on a block with no text of its own makes a line after it, as
@@ -519,7 +519,7 @@ export function ActiveBlockHandle({
           } : undefined}
           onClose={dismissMenu} pressed={!openedByCommand.current} onBlockKey={(key) => { setActionOpen(false); runChosenBlockKey(editorContext?.controller, key); }}
           onColor={applyColor}
-          onComment={adapter.session ? () => {
+          onComment={adapter.session && !wordlessBlock(adapter, block) ? () => {
             // The block goes unchosen while its comment is written, as Notion's
             // leaves only the words' mark (seen 2026-11-07).
             setActionOpen(false);
@@ -528,7 +528,7 @@ export function ActiveBlockHandle({
           } : undefined}
           onInsertBelow={() => { setActionOpen(false); runCommand("lineBelow"); }}
           onSuggest={suggesting.onChange ? () => { setActionOpen(false); suggesting.onChange?.(!suggesting.active); } : undefined}
-          onPresent={canPresentPage(adapter.pageId) && block.type !== "divider" ? () => { setActionOpen(false); requestPresentation({ pageId: adapter.pageId, blockId: block.id }); } : undefined}
+          onPresent={canPresentPage(adapter.pageId) && block.type !== "divider" && !emptyBlock(adapter, block) ? () => { setActionOpen(false); runCommand("present"); } : undefined}
           onCopyLink={() => void copyBlockLink()}
           onCopyLinks={() => void copyBlockLinks()}
           onDelete={() => void deleteBlocks()}

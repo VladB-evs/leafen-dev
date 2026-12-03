@@ -6,6 +6,7 @@ import { setNumberSeparatorChoice } from "./numberSeparators";
 import { parseStored, personValue, storePersonValue } from "./browserStorage";
 import { onUncertainWritesSettled } from "./uncertainWrites";
 import { onAccountPreferencesChanged } from "./accountPreferencesEvents";
+import { reloadWhenAtRest } from "./reloadAtRest";
 import { primaryModifier } from "@/lib/keyboardShortcuts";
 import { fieldEnter } from "./fieldKeyBoundary";
 
@@ -155,7 +156,18 @@ export function useAccountDisplayPreferenceSync(session: Session) {
       .then((saved) => {
         if (controller.signal.aborted) return;
         const preferences = normalize(saved);
+        const numbersBefore = current.numberFormat;
         publish(session.user.id, preferences);
+        // Numbers drawn already keep the separators and digits they were
+        // drawn with: a "숫자 형식" changed elsewhere while this window is
+        // open — another window or device, the person's agent — starts this
+        // one again once that takes nothing from the person, as the window it
+        // was changed in does at once and as a language changed elsewhere
+        // does (2026-12-02: an app window kept "€ ١٦٥٫٠٠" after the browser
+        // chose 1,234.56). The first read, as the window starts, only sets it.
+        if (readAgain > 0 && preferences.numberFormat !== numbersBefore) {
+          reloadWhenAtRest({ shown: true, why: "number-format" });
+        }
         // While automatic, the server keeps this device's time zone for the
         // reminders it sends.
         const device = deviceTimeZone();

@@ -39,17 +39,55 @@ func publicMutationFieldsRefused(fields []string, reason string) error {
 const publicMutationRoles = "view, comment, edit or full_access"
 
 func validatePublicMutationInput(input publicMutationInput) error {
+	// A site's publish says every field at fault at once, what every change
+	// holds with its own (public_site_publish_refusal.go); any other change
+	// is refused for its first. The checks stay in this function, where the
+	// operation list reads what each field takes.
+	publish, site := input.Action == publicMutationActionPublishSite, []error{}
+	switch input.Action {
+	case publicMutationActionPublishSite:
+		problem := func(err error) { site = append(site, err) }
+		if len(input.Slug) > 60 || !publicSiteSlugPattern.MatchString(input.Slug) {
+			problem(publicMutationFieldRefused(publicMutationFieldSlug,
+				"slug is the site's address, up to 60 lowercase letters, digits and single hyphens"))
+		}
+		if input.Theme != "system" && input.Theme != "light" && input.Theme != "dark" {
+			problem(publicMutationFieldRefused(publicMutationFieldTheme, "theme is system, light or dark"))
+		}
+		if input.ShowBreadcrumbs == nil || input.ShowSearch == nil || input.ShowBranding == nil {
+			problem(publicMutationFieldsRefused(publicSiteSwitchesLeftOut(input),
+				"showBreadcrumbs, showSearch and showBranding are each true or false"))
+		}
+		if !validPublicSiteFileID(input.PreviewImageFileID) {
+			problem(publicMutationFieldRefused(publicMutationFieldPreviewImageFileID,
+				"previewImageFileId is left out, or names a file of the workspace by its id"))
+		}
+		if !validPublicSiteFileID(input.FaviconFileID) {
+			problem(publicMutationFieldRefused(publicMutationFieldFaviconFileID,
+				"faviconFileId is left out, or names a file of the workspace by its id"))
+		}
+		if !validGoogleAnalyticsID(input.GoogleAnalyticsID) {
+			problem(publicMutationFieldRefused(publicMutationFieldGoogleAnalyticsID,
+				"googleAnalyticsId is left out, or a measurement ID (G-…) or Google tag ID (GT-…)"))
+		}
+	}
+	refused := func(head error) error {
+		if publish {
+			return publicSitePublishRefusal(append([]error{head}, site...))
+		}
+		return head
+	}
 	switch {
 	case input.RequestID == "" || utf8.RuneCountInString(input.RequestID) > publicMutationMaxRequestIDRunes:
-		return publicMutationFieldRefused(publicMutationFieldRequestID,
+		return refused(publicMutationFieldRefused(publicMutationFieldRequestID,
 			"requestId is a new id of yours, 1–%d characters, so the same change sent again isn't made twice",
-			publicMutationMaxRequestIDRunes)
+			publicMutationMaxRequestIDRunes))
 	case input.ExpectedRevision < 0:
-		return publicMutationFieldRefused(publicMutationFieldExpectedRevision,
-			"expectedRevision is the sharing settings' revision as GET reads it, 0 or more")
+		return refused(publicMutationFieldRefused(publicMutationFieldExpectedRevision,
+			"expectedRevision is the sharing settings' revision as GET reads it, 0 or more"))
 	case len(input.NavigationPageIDs) > publicMutationMaxNavigationPages:
-		return publicMutationFieldRefused(publicMutationFieldNavigationPageIDs,
-			"navigationPageIds names at most %d pages", publicMutationMaxNavigationPages)
+		return refused(publicMutationFieldRefused(publicMutationFieldNavigationPageIDs,
+			"navigationPageIds names at most %d pages", publicMutationMaxNavigationPages))
 	}
 	for _, field := range []struct {
 		name, value string
@@ -61,15 +99,24 @@ func validatePublicMutationInput(input publicMutationInput) error {
 		{publicMutationFieldPrincipalID, input.PrincipalID, 255}, {publicMutationFieldPermissionID, input.PermissionID, 255},
 	} {
 		if count := utf8.RuneCountInString(field.value); count > field.most {
-			return publicMutationFieldRefused(field.name, "%s is %d characters, over %d", field.name, count, field.most)
+			return refused(publicMutationFieldRefused(field.name, "%s is %d characters, over %d", field.name, count, field.most))
 		}
 	}
 	for index, value := range input.NavigationPageIDs {
 		if count := utf8.RuneCountInString(value); count > 255 {
-			return publicMutationFieldRefused(publicMutationFieldNavigationPageIDs,
-				"navigationPageIds[%d] is %d characters, over 255", index, count)
+			return refused(publicMutationFieldRefused(publicMutationFieldNavigationPageIDs,
+				"navigationPageIds[%d] is %d characters, over 255", index, count))
 		}
 	}
+	if publish {
+		return publicSitePublishRefusal(site)
+	}
+	return publicMutationActionRefusal(input)
+}
+
+// publicMutationActionRefusal is why a sharing change other than a site's
+// publish can't be made as its action asks, or nil.
+func publicMutationActionRefusal(input publicMutationInput) error {
 	switch input.Action {
 	case publicMutationActionSetWebSharing:
 		switch {
@@ -84,26 +131,6 @@ func validatePublicMutationInput(input publicMutationInput) error {
 		}
 	case publicMutationActionRotateShareToken, publicMutationActionUnpublishSite:
 		return nil
-	case publicMutationActionPublishSite:
-		switch {
-		case len(input.Slug) > 60 || !publicSiteSlugPattern.MatchString(input.Slug):
-			return publicMutationFieldRefused(publicMutationFieldSlug,
-				"slug is the site's address, up to 60 lowercase letters, digits and single hyphens")
-		case input.Theme != "system" && input.Theme != "light" && input.Theme != "dark":
-			return publicMutationFieldRefused(publicMutationFieldTheme, "theme is system, light or dark")
-		case input.ShowBreadcrumbs == nil || input.ShowSearch == nil || input.ShowBranding == nil:
-			return publicMutationFieldsRefused(publicSiteSwitchesLeftOut(input),
-				"showBreadcrumbs, showSearch and showBranding are each true or false")
-		case !validPublicSiteFileID(input.PreviewImageFileID):
-			return publicMutationFieldRefused(publicMutationFieldPreviewImageFileID,
-				"previewImageFileId is left out, or names a file of the workspace by its id")
-		case !validPublicSiteFileID(input.FaviconFileID):
-			return publicMutationFieldRefused(publicMutationFieldFaviconFileID,
-				"faviconFileId is left out, or names a file of the workspace by its id")
-		case !validGoogleAnalyticsID(input.GoogleAnalyticsID):
-			return publicMutationFieldRefused(publicMutationFieldGoogleAnalyticsID,
-				"googleAnalyticsId is left out, or a measurement ID (G-…) or Google tag ID (GT-…)")
-		}
 	case publicMutationActionGrantPermission:
 		switch {
 		case !validPublicMutationPrincipal(input.PrincipalType):

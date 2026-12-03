@@ -160,6 +160,7 @@
     "dlp": "Organisasjonens dataregler blokkerte en handling. Endre handlingen, og slå den på igjen.",
     "delivery": "Et varsel, en e-post eller en webhook kunne ikke sendes etter flere forsøk. Kontroller hvor det sendes, og slå den på igjen.",
     "webhooks_off": "Webhooker fra automatiseringer er slått av i innstillingene for dette arbeidsområdet. Slå dem på, og slå deretter denne på igjen.",
+    "email_off": "Denne serveren sender ikke e-post ennå. En administrator konfigurerer e-posten under Innstillinger → Server → E-postlevering, eller fjerner e-posttrinnet; slå deretter dette på igjen.",
     "unknown": "Den stoppet etter en feil. Åpne den for å sjekke, og slå den på igjen."
   },
   "automationSaveFailed": "Kunne ikke lagre automatiseringen",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Avbryt-etikett for handling {{number}}",
   "connectionForAction": "Tilkobling for handling {{number}}",
   "emailForAction": "E-post for handling {{number}}",
+  "emailToLabel": "Til",
+  "emailSubjectLabel": "Emne",
+  "emailServerOff": "Denne serveren sender ikke e-post ennå. En administrator må konfigurere e-posten under Innstillinger → Server → E-postlevering før dette trinnet kan sende.",
   "falseValue": "ikke merket av",
   "filterForAction": "Filter for handling {{number}}",
   "latitudeForAction": "Breddegrad for handling {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Last inn mer",
   "dateFilter": {
     "datePartFor": "Dato for {{name}} å filtrere etter",
+    "partsTitle": "Datoalternativer",
     "parts": {
       "start": "Startdato",
       "end": "Sluttdato"

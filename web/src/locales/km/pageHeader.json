@@ -6,6 +6,8 @@
   "addPageCover": "បន្ថែមគម្រប",
   "addPageComment": "បន្ថែមមតិយោបល់",
   "addVerification": "បន្ថែមការផ្ទៀងផ្ទាត់",
+  "changeCover": "ប្តូរគម្រប",
+  "showPath": "បង្ហាញផ្លូវ",
   "changeIcon": "ប្ដូររូបតំណាងទំព័រ",
   "openAll": "បើកទាំងអស់",
   "pageOptions": "ជម្រើសទំព័រ",
@@ -15,6 +17,7 @@
   "untitled": "ទំព័រថ្មី",
   "verify": {
     "title": "ផ្ទៀងផ្ទាត់ទំព័រ",
+    "again": "ផ្ទៀងផ្ទាត់ម្តងទៀត",
     "indefinitely": "គ្មានកំណត់",
     "forDays_other": "រយៈពេល {{count}} ថ្ងៃ",
     "pickDate": "ជ្រើសរើសកាលបរិច្ឆេទ",

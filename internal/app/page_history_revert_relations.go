@@ -137,32 +137,19 @@ func leavePageHistoryUnreachableRelations(
 }
 
 // leavePageHistoryRelations readies a database page's own relation values a
-// restore or revert writes: all of them taken out and answered, sorted, when
-// the person may not change its database's page; else as
-// leavePageHistoryUnreachableRelations readies them.
+// restore or revert writes, as leavePageHistoryUnreachableRelations readies
+// them: whoever may change the row writes its relations
+// (planDatabaseRowPageValues).
 func leavePageHistoryRelations(
 	app core.App, actorID string, authority databaseRowPageAuthority, holder pageAuthorization,
 	values map[string]graphRowValue,
 ) ([]string, error) {
-	relations := []string{}
-	for propertyID, value := range values {
-		if value.Type == graphValueTypeRelation {
-			relations = append(relations, propertyID)
-		}
+	relations := false
+	for _, value := range values {
+		relations = relations || value.Type == graphValueTypeRelation
 	}
-	if len(relations) == 0 {
+	if !relations {
 		return nil, nil
-	}
-	writable, err := databaseRowRelationsWritable(app, actorID, authority.ContainerPageID)
-	if err != nil {
-		return nil, err
-	}
-	if !writable {
-		for _, propertyID := range relations {
-			delete(values, propertyID)
-		}
-		sort.Strings(relations)
-		return relations, nil
 	}
 	now, err := readPageHistoryRowValuesNow(app, authority.RowID)
 	if err != nil {

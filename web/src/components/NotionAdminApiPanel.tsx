@@ -71,11 +71,18 @@ export function NotionAdminApiPanel({
     if (!organizationId || !canManageSecurity) return;
     let cancelled = false;
     setBusy("list");
+    // A list read again says nothing of the last one's failure.
+    setMessage("");
     service.listTokens(organizationId)
       .then((next) => {
         if (!cancelled) setTokens(notionAdminBoundTokens(next, bounds));
       })
       .catch((error: unknown) => {
+        // The settings were read again meanwhile (their first read, as the
+        // window opens, often is): this service is put away and the next one
+        // lists them, so it is no failure. It read as "the cause could not
+        // be determined" on a first open with no token at all.
+        if (error instanceof DOMException && error.name === "AbortError") return;
         if (!cancelled) {
           setMessage(notionAdminFailureMessage(
             error,

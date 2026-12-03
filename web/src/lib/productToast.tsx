@@ -39,6 +39,9 @@ type ProductToastContextValue = {
   announce: (message: string) => void;
 };
 
+// How long an announcement's words stay in the live region: long enough for a screen reader to say them.
+const ANNOUNCEMENT_KEPT_MS = 7000;
+
 const ProductToastContext = createContext<ProductToastContextValue | null>(null);
 // The stack the app has mounted, for what is drawn outside the app's tree
 // (the Mac app's right-press menu, components/desktop/DesktopTextMenu.tsx).
@@ -48,6 +51,13 @@ export function ProductToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [announcement, setAnnouncement] = useState<LiveAnnouncement | undefined>();
   const announce = useCallback((message: string) => setAnnouncement({ id: newId(), message }), []);
+  // Said once, its words leave the live region a while later: a screen reader reading the page on, or
+  // another page opened since, finds no "1개 블록 삭제됨" left over from before.
+  useEffect(() => {
+    if (!announcement) return undefined;
+    const timer = setTimeout(() => setAnnouncement((now) => now?.id === announcement.id ? undefined : now), ANNOUNCEMENT_KEPT_MS);
+    return () => clearTimeout(timer);
+  }, [announcement]);
   const dismissalTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   // The timed toasts, each with its time on screen.
   const timed = useRef(new Map<string, number>());
@@ -89,10 +99,19 @@ export function ProductToastProvider({ children }: { children: ReactNode }) {
     const id = newId();
     const list: readonly ToastAction[] = actions === undefined ? [] : "label" in actions ? [actions] : actions;
     const action = list.at(-1), leadingActions = list.slice(0, -1);
-    setToasts((current) => [
-      ...current.filter((toast) => toast.message !== message),
-      { id, message, tone, action, ...(leadingActions.length ? { leadingActions } : {}), ...(icon ? { icon } : {}), ...(detail ? { detail } : {}), ...(person ? { person } : {}) },
-    ].slice(-4));
+    setToasts((current) => {
+      // A message shows once — a question about a person once for each person (mentionInvite.ts).
+      const next = [
+        ...current.filter((toast) => toast.message !== message || toast.person?.userId !== person?.userId),
+        { id, message, tone, action, ...(leadingActions.length ? { leadingActions } : {}), ...(icon ? { icon } : {}), ...(detail ? { detail } : {}), ...(person ? { person } : {}) },
+      ];
+      // Four at most: the oldest that goes by itself makes room first, a question waiting for its answer last.
+      while (next.length > 4) {
+        const passing = next.findIndex((toast) => toast.id !== id && timed.current.has(toast.id));
+        next.splice(passing >= 0 ? passing : 0, 1);
+      }
+      return next;
+    });
     const lifetime = kept || action?.autoDismissMs === null ? undefined : action?.autoDismissMs ?? TOAST_LIFETIME_MS;
     if (lifetime !== undefined) {
       timed.current.set(id, lifetime);

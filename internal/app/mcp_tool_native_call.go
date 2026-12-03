@@ -21,6 +21,20 @@ func mcpNativeKey(authority mcpAuthority) userKeyAuthority {
 	}
 }
 
+// ownScope is the key's scope before its workspaces' organizations hold it:
+// a call through Leafen's MCP runs with its connection's scope held to them
+// already (mcp_tool_scope_held.go), every other key with its own, held as
+// its call is judged (userKeyEffectiveScope). What it lacks is said by this,
+// and what its organizations hold it to by their policy
+// (userKeyPolicyCapRefusal), so the same key hears the same over the API and
+// Leafen's MCP.
+func (key userKeyAuthority) ownScope() userKeyScope {
+	if key.MCP == nil {
+		return key.Scope
+	}
+	return max(key.Scope, key.MCP.Authority.keyScope)
+}
+
 // mcpNativeCall runs one native operation for a tool call, its body sent as
 // JSON, and answers with the operation's answer as it is — one that waits
 // for the person's approval says what to ask them in the conversation.

@@ -83,7 +83,8 @@ export async function loadEnterpriseModuleSnapshot(
     when(areas.identity, () => enterpriseApi.readSCIMConfiguration(session, context.organizationId, context.signal), {
       enabled: false, provisioningMode: "scim_v2", deprovisionAction: "deactivate", revision: 0, tokens: [],
     }),
-    when(areas.security, () => enterpriseApi.readDLPPolicy(session, context.organizationId, context.signal), {
+    // A compliance admin reads the DLP rules too, unchanged (EnterpriseDataLossPrevention's readOnly).
+    when(areas.security || areas.auditLog, () => enterpriseApi.readDLPPolicy(session, context.organizationId, context.signal), {
       enabled: false, contentScanMode: "off", sensitiveTerms: [], blockPublicSharing: false,
       blockExternalSharing: false, blockFileDownloads: false, blockExports: false, revision: 0,
     }),

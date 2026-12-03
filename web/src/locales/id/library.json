@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "Tidak ada ruang tim yang bergabung",
   "noTeamspacesToJoin": "Tidak ada ruang tim untuk bergabung",
   "moreTeamspaceSettings": "Gabung, lihat anggota, atau duplikatkan {{name}}",
+  "moreClosedTeamspaceSettings": "Minta gabung, lihat anggota, atau duplikatkan {{name}}",
   "editView": "Edit tampilan",
   "hideSidebarSection": "Sembunyikan bagian di bilah sisi",
   "showSidebarSection": "Tampilkan bagian di bilah sisi",

@@ -150,8 +150,10 @@ export function WorkspaceConnectionsSection({
   }
 
   const date = (value: number) => new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" }).format(new Date(value));
+  // A connection reaches only the pages chosen for it and those it made, so
+  // one with none reaches none, as the agent connections and MCP tokens say.
   const reach = (connection: WorkspaceConnection) => connection.pages === 0
-    ? t("connectionAllPages")
+    ? t("connectionNoPages")
     : t("connectionSomePages", { count: connection.pages });
   // Each asks in the common confirmation first; focus goes back to the button.
   const actionButton = (id: string, onConfirm: () => void, label: string, named: string) => (

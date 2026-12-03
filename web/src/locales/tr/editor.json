@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Sayfa gövdesi yükleniyor",
     "pageBodyUnavailable": "Bu sayfa açılamadı. Bağlantı geri geldiğinde açılır.",
+    "pageBodyAddressGone": "Bu sayfa açılamadı: bu adres artık Leafen’e ulaşmıyor. Orada açmak için üstteki şeride yeni adresi girin.",
     "pageBody": "Sayfa gövdesi"
   },
   "colors": {

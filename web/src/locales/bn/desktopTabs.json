@@ -22,8 +22,11 @@
     "ungroup": "গ্রুপমুক্ত করুন",
     "closeGroup": "গ্রুপ বন্ধ করুন",
     "changeIcon": "আইকন পরিবর্তন করুন",
+    "changeColor": "রঙ পরিবর্তন করুন",
     "name": "গ্রুপের নাম",
     "namePlaceholder": "এই গ্রুপের নাম দিন",
+    "tabs": "ট্যাব",
+    "tabsInGroup": "এই গ্রুপের ট্যাব",
     "colors": {
       "default": "ডিফল্ট",
       "gray": "ধূসর",

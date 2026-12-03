@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> <page>{{title}}</page> را ویرایش کرد",
       "wikiExpired": "تأیید ویکی برای <page>{{title}}</page> منقضی شد",
       "automation": "<name>{{title}}</name> پیامی فرستاد",
+      "automationPaused": "<name>{{title}}</name> پس از یک خطا متوقف شد",
       "agentReconnect": "نشانی عمومی Leafen به <page>{{title}}</page> تغییر کرد: ایجنت‌های خود را دوباره متصل کنید",
       "quickAddressChanged": "نشانی عمومی موقت Leafen به <page>{{title}}</page> تغییر کرد: آنچه با نشانی قدیمی باز یا فرستاده شده دیگر به آن نمیرسد",
       "addressMoveSoon": "هدایت نشانی عمومی قدیمی Leafen بهزودی متوقف میشود: اتصالاتی را که هنوز از آن استفاده میکنند به <page>{{title}}</page> منتقل کنید",

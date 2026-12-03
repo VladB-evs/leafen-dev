@@ -347,7 +347,7 @@ export function RowContextMenuSurface({ store, options, close, onAnalytics, sugg
         : undefined}
       // For one who may open them (opensPageUpdates), a peek's page opens whole for its updates, docked beside it, as Notion's
       // (usePageSidePanel); elsewhere they open here.
-      onAnalytics={onAnalytics && roleOpensPageUpdates(rowSnapshot?.accessRole) ? () => {
+      onAnalytics={onAnalytics && roleOpensPageUpdates(rowSnapshot?.accessRole, phone) ? () => {
         const whole = menu.rowPage?.openWhole;
         if (whole) { close(); openWholeWithUpdates(menu.rowId, whole); } else { onAnalytics(menu.rowId); close(); }
       } : undefined}

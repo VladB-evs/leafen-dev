@@ -8,7 +8,7 @@ import { cardShowsPageIcon } from "./CardTitleIcon";
 import { ArchivedRowMark } from "./DatabaseArchivedRowsMode";
 import { shortUrlParts, useUrlDisplay } from "./urlDisplay";
 import archivedStyles from "./DatabaseArchivedRows.module.css";
-import { CellCommentsContext } from "./cellCommentsContext";
+import { CellCommentsContext, useCellCommentPending } from "./cellCommentsContext";
 import { propertyLink } from "./propertyLinks";
 import { RichTextCellEditor } from "./RichTextCellEditor";
 import { RichTextCellShown } from "./RichTextCellShown";
@@ -43,7 +43,7 @@ export function PropertyTextCell({
   const readOnly = useCellReadOnly();
   const cellComments = useContext(CellCommentsContext);
   const boxLine = useContext(ValueBoxLine);
-  const pending = cellComments?.pending;
+  const pending = useCellCommentPending(row.id, prop.id);
   const initial = value == null ? "" : String(value);
   const [text, setText] = useState(initial);
   const [editing, setEditing] = useState(!!autoFocus);
@@ -215,7 +215,7 @@ export function PropertyTextCell({
             cellComments.open({ rowId: row.id, property: { id: prop.id, name: prop.name, type: prop.type, config: prop.config },
               commentIds, rect }) :
           undefined}
-        commentPending={pending?.rowId === row.id && pending.propertyId === prop.id ? pending : null}
+        commentPending={pending}
       />
     );
     return prop.type === "title" ? (

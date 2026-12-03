@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Hosť bez plného prístupu nemôže kopírovať obsah tejto stránky.",
     "export": "Hosť bez plného prístupu nemôže exportovať túto stránku.",
+    "copyContentsOff": "Vaša organizácia alebo tímový priestor tejto stránky vypli exporty, preto sa nedá kopírovať ani jej obsah.",
+    "exportsOff": "Exporty sú vypnuté vo vašej organizácii alebo v tímovom priestore tejto stránky.",
     "move": "Presunutie tejto stránky vyžaduje plný prístup k nej.",
+    "moveAbove": "Presun tejto stránky vyžaduje právo upravovať stránku nad ňou.",
     "trash": "Presunutie tejto stránky do koša vyžaduje právo upravovať nadradenú stránku."
   },
   "customize": {
@@ -119,7 +122,8 @@
     "copiedContents": "Skopírovaný obsah stránky",
     "couldntCopyContents": "Nepodarilo sa skopírovať obsah stránky",
     "nothingToCopy": "Na tejto stránke nie je nič na skopírovanie",
-    "alreadyDuplicatingPage": "Táto stránka sa už duplikuje. Po dokončení sa kópia zobrazí na bočnom paneli."
+    "alreadyDuplicatingPage": "Táto stránka sa už duplikuje. Po dokončení sa kópia zobrazí na bočnom paneli.",
+    "couldntConvertToTeamspace": "Nepodarilo sa zmeniť stránku na tímový priestor"
   },
   "notify": {
     "label": "Upozorniť ma",
@@ -218,5 +222,12 @@
     "customize": "Prispôsobiť stránku",
     "updates": "Aktualizácie stránky",
     "pageLocked": "Stránka uzamknutá"
+  },
+  "convert": {
+    "teamspace": "Tímový priestor",
+    "teamspaceNote": "Priestor s vlastnými členmi a prístupom",
+    "wiki": "Wiki",
+    "question": "Chcete z tejto stránky urobiť tímový priestor?",
+    "detail": "Stránka, jej podstránky a členovia, s ktorými je zdieľaná, sa presunú do nového tímového priestoru."
   }
 }

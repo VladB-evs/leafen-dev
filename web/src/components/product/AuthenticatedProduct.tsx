@@ -115,6 +115,7 @@ import { useDatabasePageLocks } from "./databasePageLocks";
 import { AuthenticatedPageEditor } from "./AuthenticatedPageArea";
 import { useEditorPageMenu, usePageEditorMoveContext } from "./editorPageMenu";
 import { workspacePageListsOf } from "@/lib/pageIndex";
+import { setWorkspaceWorkdayCalendar } from "../database/formulaWorkdays";
 
 // What the first screen does not draw — routes other than a page, dialogs,
 // the trash and the developer bar — is downloaded after it, or when opened.
@@ -139,8 +140,7 @@ export default function AuthenticatedProduct({
   const [creatingPage, setCreatingPage] = useState(false);
   const [pageProblem, setPageProblem] = useState<{ id: string; problem: "no-access" | "missing" } | null>(null);
   const rememberPageProblem = useCallback((id: string, problem: "no-access" | "missing") => setPageProblem({ id, problem }), []);
-  // Results and failures surface as toasts; progress and routine saves do
-  // not, nor does an always-present status line, as in Notion.
+  // Results and failures surface as toasts; progress and routine saves do not, nor does an always-present status line, as in Notion.
   const { notify } = useProductToast();
   const announce = useCallback<ProductStatusSink>((message, tone) => {
     if (tone && message) notify(message, tone);
@@ -262,8 +262,9 @@ export default function AuthenticatedProduct({
     session, administratorSettings, administratorKnown: administrator.known, pathname, serverMovedNotice, openServerData: (section = "data") => section === "standby" ? settingsWindow.open("server-standby")
       : section === "updates" ? settingsWindow.open("server-updates") : settingsWindow.open("server-data", { part: "scheduled-backup" }),
   });
-  // The workspace's people name its person values, mentions and bylines.
+  // The workspace's people name its person values, mentions and bylines; its calendar counts its formulas' working days (formulaWorkdays.ts).
   useWorkspacePeopleDirectory(session, selectedWorkspace?.id, Boolean(selectedWorkspace?.guest));
+  setWorkspaceWorkdayCalendar(selectedWorkspace?.workdayCalendar);
   useAppDirectoryRevision();
   // A page under a page in the trash is in the trash too (its own mark aside).
   const selectedWorkspaceTreePages = useMemo(() => (
@@ -277,8 +278,7 @@ export default function AuthenticatedProduct({
     session, pathname, loaded: data.snapshotRevision > 0 && !consent, pages: data.pages, workspace: selectedWorkspace, workspaces: data.workspaces,
     openPage: (page) => openPage(page, false), openLibrary: (workspace) => pushRoute(libraryHref(libraryOpeningView(session.user.id, workspace))),
   });
-  // A body edited away from the page view reads the page list again through
-  // the latest bootstrap read.
+  // A body edited away from the page view reads the page list again through the latest bootstrap read.
   const refreshRef = useRef(refresh);
   refreshRef.current = refresh;
   const refreshPages = useCallback(() => refreshRef.current(session), [session]);
@@ -393,7 +393,7 @@ export default function AuthenticatedProduct({
   useAuthenticatedProductShortcuts({
     quickFindEnabled: selectedWorkspace !== null,
     drawnPage,
-    pages: data.pages,
+    pages: data.pages, userId: session.user.id,
     themePref,
     setThemePref,
     onOpenSearch: openSearch,

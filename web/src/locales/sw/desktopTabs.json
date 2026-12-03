@@ -22,8 +22,11 @@
     "ungroup": "Vunja kikundi",
     "closeGroup": "Funga kikundi",
     "changeIcon": "Badilisha aikoni",
+    "changeColor": "Badilisha rangi",
     "name": "Jina la kikundi",
     "namePlaceholder": "Ita kikundi hiki",
+    "tabs": "Vichupo",
+    "tabsInGroup": "Vichupo katika kikundi hiki",
     "colors": {
       "default": "Chaguo-msingi",
       "gray": "Kijivu",

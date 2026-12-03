@@ -64,6 +64,12 @@ func updateDatabaseAutomationDefinition(
 		if err != nil {
 			return err
 		}
+		// One that stays on takes an email step only where the server sends mail (database_automation_email.go).
+		if row.Status == databaseAutomationStatusActive {
+			if err := refuseDatabaseAutomationEmailWithoutMail(txApp, normalized.ActionJSON); err != nil {
+				return err
+			}
+		}
 		activeDelta := 0
 		if row.Status == databaseAutomationStatusActive {
 			if row.TriggerType == databaseAutomationTriggerEvents && normalized.TriggerType != databaseAutomationTriggerEvents {
@@ -165,6 +171,12 @@ func setDatabaseAutomationDefinitionState(
 			return errDatabaseAutomationConflict
 		}
 		nextStatus, activeDelta := row.Status, 0
+		// Turned on or resumed, an email step needs the server's mail (database_automation_email.go).
+		if (operation == "enabled" && input.Enabled) || operation == "resume" {
+			if err := refuseDatabaseAutomationEmailWithoutMail(txApp, row.ActionJSON); err != nil {
+				return err
+			}
+		}
 		switch operation {
 		case "enabled":
 			if input.Enabled {

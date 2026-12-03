@@ -22,11 +22,13 @@ import type { BlockRun } from "./blockRun";
 import { caretBesideLine } from "./caretBesideLine";
 import { keysFocusHolder, pressedByFinger } from "@/lib/lastPress";
 import { phoneScreen } from "@/lib/screenKind";
+import { tapShowsPicture } from "./pictureViewPress";
 import { softKeyboardShown } from "@/lib/softKeyboard";
 import { BlockCommentAdd, leaveBlockEnd, offersCommentAdd, placeBlockMarks, trackBlockEnd } from "./BlockCommentAdd";
 import { usePageBlockHalo } from "@/lib/pageBlockHalo";
 import { useBlockFlash } from "@/lib/blockFlash";
 import { useBlockLongPress } from "./useBlockLongPress";
+import { placeCaretInCellBox } from "./simpleTableClipboard";
 import styles from "./editorStyles.generated.module.css";
 
 // A row the keys' focus is in shows its handles (data-keys-within on them).
@@ -83,7 +85,7 @@ export function BlockFrame({
   // on the page, as Notion's (seen 2026-11-12); one with a mark or a card
   // there offers none.
   const offersComment = !mirrored && !fixed && Boolean(adapter.session) && (adapter.database.canComment ?? !adapter.readOnly)
-    && offersCommentAdd(block.type) && markCount === 0 && reactionThreads.length === 0;
+    && offersCommentAdd(block) && markCount === 0 && reactionThreads.length === 0;
   // Whether the press began in an inline database: a tab chosen as it is
   // pressed may draw the database anew (a view waiting for its source among
   // linked ones) before the press's mousedown, which then reaches the block.
@@ -115,6 +117,27 @@ export function BlockFrame({
     // blocks around it after, and a column's gap still chooses its columns.
     const inner = event.target instanceof Element ? event.target.closest(`.${styles.blockGroup}`) : null;
     if (inner && inner !== event.currentTarget && !(inner instanceof HTMLElement && inner.dataset.blockType === "column")) return;
+    // A press in a simple table cell's room past its text — under a short
+    // cell's line in a row another cell makes taller — puts the caret at the
+    // end of that cell's text and chooses nothing, as Notion's (seen
+    // 2026-12-03 in two tabs, a letter typed after: pressed under the text's
+    // end and at the room's start corner). It chose the whole table, and the
+    // letters typed next went nowhere.
+    const cellRoom = !adapter.readOnly && event.button === 0 && !(event.shiftKey || event.metaKey || event.ctrlKey || event.altKey)
+      && event.target instanceof Element ? event.target.closest("[data-native-table-cell]") : null;
+    if (cellRoom) {
+      event.preventDefault();
+      placeCaretInCellBox(cellRoom, "end");
+      return;
+    }
+    // A phone's tap on a picture shows it full screen and chooses nothing (pressShowsPicture); the caret the
+    // engine's release would put at the picture goes as a chosen block's does.
+    if (tapShowsPicture(event.target)) {
+      const root = editorRootOf(event.currentTarget);
+      leaveNoCaret(root);
+      window.addEventListener("mouseup", () => leaveNoCaret(root), { once: true });
+      return;
+    }
     // A finger's tap anywhere on a line's block — beside its text, on its
     // bullet or number, in the room above or below it — puts the caret in its
     // text, nearest the tap; the block is chosen from its own ways, its
@@ -234,7 +257,7 @@ export function BlockFrame({
           data-block-color={typeof block.content.color === "string" ? block.content.color : undefined}>
           {children}
         </div>
-        {offersComment ? <BlockCommentAdd row={row} onComment={() => {
+        {offersComment ? <BlockCommentAdd row={row} adapter={adapter} block={block} onComment={() => {
           // The block goes unchosen while its comment is written, as its menu's "댓글".
           setSelection((current) => current.size ? new Set() : current);
           commentOnOwnBlock(adapter, block);

@@ -6,6 +6,8 @@
   "addPageCover": "Προσθήκη εξωφύλλου",
   "addPageComment": "Προσθήκη σχολίου",
   "addVerification": "Προσθήκη επαλήθευσης",
+  "changeCover": "Αλλαγή εξωφύλλου",
+  "showPath": "Εμφάνιση διαδρομής",
   "changeIcon": "Αλλαγή εικονιδίου σελίδας",
   "openAll": "Άνοιγμα όλων",
   "pageOptions": "Επιλογές σελίδας",
@@ -16,6 +18,7 @@
   "untitled": "Νέα σελίδα",
   "verify": {
     "title": "Επαλήθευση σελίδας",
+    "again": "Επαλήθευση ξανά",
     "indefinitely": "Επ' αόριστον",
     "forDays_one": "Για {{count}} ημέρα",
     "forDays_other": "Για {{count}} ημέρες",

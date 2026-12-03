@@ -368,8 +368,8 @@ func validAuthAuditMethod(value string) bool {
 	switch value {
 	case authAuditMethodPasswordSignup, authAuditMethodPasswordSignin,
 		authAuditMethodOAuthSignin, authAuditMethodMFATOTP, authAuditMethodMFARecovery,
-		authAuditMethodSAMLSignin, authAuditMethodPasskeySignin, authAuditMethodDeviceCode, authAuditMethodInvitationJoin,
-		authAuditMethodSetup:
+		authAuditMethodSAMLSignin, authAuditMethodPasskeySignin, authAuditMethodDeviceCode, authAuditMethodAgentSignIn,
+		authAuditMethodInvitationJoin, authAuditMethodSetup:
 		return true
 	default:
 		return false

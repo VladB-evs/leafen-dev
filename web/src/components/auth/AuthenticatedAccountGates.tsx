@@ -22,6 +22,8 @@ import { settleAccountLanguage } from "@/lib/accountLanguageSettled";
 import { useAccountDisplayPreferenceSync } from "@/lib/displayPreferences";
 import { accountPasswordService } from "@/lib/accountPasswordService";
 import { clearSessionIfCurrent, loadSession } from "@/lib/authSessionStore";
+import { onSignInHeldResponse } from "@/lib/signedOutResponse";
+import { useProductToast } from "@/lib/productToast";
 import { revokeCurrentServerSession } from "@/lib/productSignOut";
 import { forgetSignInPassword, readSignInPassword } from "@/lib/signInPasswordHandoff";
 import {
@@ -94,8 +96,19 @@ export function AuthenticatedAccountGates({
   const [chosenAhead] = useState(() => !cachedLanguage && (agentSignedInJustNow(session.user.id) || carriedLanguage() !== ""));
   const [gate, setGate] = useState<Gate>(cachedLanguage ? "clear" : fresh === "" && !chosenAhead ? "language" : "checking");
   const [languageRequired, setLanguageRequired] = useState(!cachedLanguage);
-  // Its organization asks for 2-step verification, which it hasn't turned on yet.
+  // Its organization asks for a password and 2-step verification, which it
+  // hasn't turned on yet — or, on, this sign-in hasn't shown its code (twoStepConfirm).
   const [twoStepRequired, setTwoStepRequired] = useState(false);
+  const [twoStepConfirm, setTwoStepConfirm] = useState(false);
+  // Asked again when the server holds this sign-in to its first steps while
+  // the app is open: its organization turned that rule on meanwhile.
+  const [heldAgain, setHeldAgain] = useState(0);
+  // What the held answers refused meanwhile isn't said over the steps: the
+  // steps say why, and the work waits for them.
+  const { dismissErrors } = useProductToast();
+  useEffect(() => onSignInHeldResponse((token) => {
+    if (token === session.token) setHeldAgain((count) => count + 1);
+  }), [session]);
   // The temporary password typed at sign-in a moment ago, not asked again.
   const [currentPassword, setCurrentPassword] = useState(() => readSignInPassword(session.user.id));
   const [currentPasswordHanded, setCurrentPasswordHanded] = useState(() => currentPassword !== "");
@@ -151,7 +164,8 @@ export function AuthenticatedAccountGates({
         if (chosen) forgetFirstRunLanguage();
         const hiddenChoice = Boolean(chosen) && !isSelectableLanguagePreference(chosen);
         const carried = chosen ? (hiddenChoice ? null : chosen) : isSelectableLanguagePreference(fresh) ? fresh : null;
-        if (freshAccount && carried && !state.mustChangePassword && !state.twoStepRequired) {
+        const twoStepAhead = state.twoStepRequired || state.twoStepConfirmRequired;
+        if (freshAccount && carried && !state.mustChangePassword && !twoStepAhead) {
           void saveLanguage(carried as AccountLanguagePreference);
           return;
         }
@@ -160,7 +174,7 @@ export function AuthenticatedAccountGates({
         // administrator chose it on the setup's first screen (2026-11-19).
         const language = freshAccount && hiddenChoice ? "required" : await applyLanguageState(session.user.id, state);
         if (controller.signal.aborted || generation !== operationGeneration.current) return;
-        if (language === "required" && chosenAhead && !state.mustChangePassword && !state.twoStepRequired) {
+        if (language === "required" && chosenAhead && !state.mustChangePassword && !twoStepAhead) {
           void saveLanguage(selectedLanguage);
           return;
         }
@@ -172,17 +186,25 @@ export function AuthenticatedAccountGates({
         if (language === "here") settleAccountLanguage();
         const nextLanguageRequired = language === "required";
         setLanguageRequired(nextLanguageRequired);
-        setTwoStepRequired(state.twoStepRequired);
+        setTwoStepRequired(twoStepAhead);
+        setTwoStepConfirm(state.twoStepConfirmRequired);
+        if (heldAgain && (state.mustChangePassword || twoStepAhead)) {
+          // The steps open again over an app that went on: nothing of the
+          // last step's going on stays pressed.
+          cleared.current = false;
+          setBusy(false);
+          dismissErrors();
+        }
         setGate(state.mustChangePassword
           ? "password"
-          : state.twoStepRequired ? "twoStep" : nextLanguageRequired ? "language" : "clear");
+          : twoStepAhead ? "twoStep" : nextLanguageRequired ? "language" : "clear");
       });
     return () => {
       operationGeneration.current += 1;
       languageSubmission.current?.abort();
       controller.abort();
     };
-  }, [cachedLanguage, chosenAhead, fresh, freshAccount, session]);
+  }, [cachedLanguage, chosenAhead, dismissErrors, fresh, freshAccount, heldAgain, session]);
 
   // A language an agent chose from the terminal (`leafen setup language`)
   // finishes the step while it shows, as choosing it here does. It is looked
@@ -377,9 +399,10 @@ export function AuthenticatedAccountGates({
   if (gate === "clear") return <>{children}</>;
   if (gate === "checking") return <ProductLoadingScreen source="auth" />;
 
-  // An organization asking for 2-step verification: turned on, the steps go on.
+  // An organization asking for a password and 2-step verification: turned on
+  // or this sign-in confirmed with its code, the steps go on.
   if (gate === "twoStep") {
-    return <TwoStepEnrolmentStep session={session} onSignOut={() => void signOut()}
+    return <TwoStepEnrolmentStep session={session} confirm={twoStepConfirm} onSignOut={() => void signOut()}
       onDone={() => { setTwoStepRequired(false); if (languageRequired) languageTurn(); else setGate("clear"); }} />;
   }
 
@@ -391,7 +414,8 @@ export function AuthenticatedAccountGates({
           <form className={styles.form} onSubmit={(event) => void submitPassword(event)} data-testid="must-change-password">
             <div className={styles.notice}>
               <strong>{t(choosing ? "authGate:choosePasswordTitle" : "authGate:mustChangeTitle")}</strong>
-              <p>{t(choosing ? "authGate:choosePasswordBody" : currentPasswordHanded ? "authGate:mustChangeBodyHanded" : "authGate:mustChangeBody",
+              <p>{t(choosing ? twoStepRequired ? "authGate:choosePasswordAskedBody" : "authGate:choosePasswordBody"
+                : currentPasswordHanded ? "authGate:mustChangeBodyHanded" : "authGate:mustChangeBody",
                 { email: session.user.email })}</p>
             </div>
             {currentPasswordHanded || choosing ? null : <>

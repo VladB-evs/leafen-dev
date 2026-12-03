@@ -6,6 +6,8 @@
   "addPageCover": "Magdagdag ng cover",
   "addPageComment": "Magdagdag ng komento",
   "addVerification": "Magdagdag ng beripikasyon",
+  "changeCover": "Palitan ang cover",
+  "showPath": "Ipakita ang path",
   "changeIcon": "Palitan ang icon ng page",
   "openAll": "Buksan lahat",
   "pageOptions": "Mga opsyon ng page",
@@ -16,6 +18,7 @@
   "untitled": "Bagong pahina",
   "verify": {
     "title": "I-verify ang page",
+    "again": "I-verify muli",
     "indefinitely": "Walang takda",
     "forDays_one": "Para sa {{count}} araw",
     "forDays_other": "Para sa {{count}} araw",

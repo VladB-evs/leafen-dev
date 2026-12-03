@@ -79,7 +79,9 @@
   "edit": {
     "aria": "Uredi komentar",
     "cancel": "Prekliči urejanje komentarja",
-    "save": "Posodobi komentar"
+    "save": "Posodobi komentar",
+    "discardConfirm": "Ali želite zavreči svoje spremembe v tem komentarju?",
+    "discard": "Zavrži"
   },
   "delete": {
     "commentConfirm": "Ali želite izbrisati ta komentar?"
@@ -96,10 +98,7 @@
     "underline": "Podčrtano: »{{text}}«",
     "strikethrough": "Prečrtano: »{{text}}«",
     "code": "Koda: »{{text}}«",
-    "format": "Oblika: »{{text}}«",
-    "accepted": "Sprejeto",
-    "rejected": "Zavrnjeno",
-    "withdrawn": "Umaknjeno"
+    "format": "Oblika: »{{text}}«"
   },
   "errors": {
     "notAllowed": "Te spremembe v razpravi ni mogoče izvesti.",
@@ -174,6 +173,7 @@
     "limit_other": "Komentar lahko vsebuje največ {{count}} datotek.",
     "limitOk": "V redu",
     "file": "Datoteka",
+    "image": "Slika",
     "delete": "Izbriši",
     "viewOriginal": "Prikaži izvirnik",
     "downloadItem": "Prenesi",
@@ -188,6 +188,7 @@
     "label": "Razprave na robu strani",
     "open": "Odpri razpravo {{author}}",
     "more": "Prikaži več",
+    "unfold": "Razširi",
     "moreReplies_one": "Prikaži {{count}} odgovor",
     "moreReplies_two": "Prikaži {{count}} odgovora",
     "moreReplies_few": "Prikaži {{count}} odgovore",
@@ -200,7 +201,9 @@
   "draft": {
     "unfinished": "Ali želite dokončati osnutek komentarja?",
     "unfinishedDetail": "Nov komentar bo nadomestil osnutek, ki ste ga pisali, ta pa bo izbrisan.",
-    "back": "Nazaj na osnutek"
+    "back": "Nazaj na osnutek",
+    "commentingEnded": "Na tej strani ne morete več komentirati",
+    "copyWords": "Kopirajte, kar ste napisali"
   },
   "property": {
     "title": "Komentarji za {{name}}"

@@ -32,7 +32,7 @@
     "moveFailed": "Sivua ei voitu siirtää",
     "copied": "Kohde {{title}} kopioitu kohteeseen {{workspace}}",
     "copyFailed": "Sivua ei voitu kopioida",
-    "copyBlockedByOrganization": "Organisaatiosi ei salli sivujen kopioimista muihin työtiloihin",
+    "copyBlockedByOrganization": "Tämän työtilan suojausasetukset estävät sivujen siirtämisen tai kopioimisen muihin työtiloihin.",
     "movedCountTo_one": "{{count}} sivu siirretty kohteeseen {{place}}",
     "movedCountTo_other": "{{count}} sivua siirretty kohteeseen {{place}}",
     "movedTo": "{{title}} siirretty kohteeseen {{place}}",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Tehdäänkö tästä sivusta yksityinen?",
   "privateConfirmDetail": "Kukaan muu kuin sinä ei voi avata tätä sivua.",
+  "intoTeamspaceConfirm": "Siirretäänkö tämä sivu kohteeseen {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Sivun oma jakaminen korvautuu kohteen {{teamspace}} jäsenten käyttöoikeuksilla.",
+  "intoTeamspaceConfirmAction": "Siirrä",
+  "intoTeamspaceFallback": "tämä tiimitila",
   "tree": {
     "expand": "Laajenna",
     "collapse": "Tiivistä",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "{{count}} muiden henkilöiden suosikeista poistetaan.",
     "across_one": "{{count}} maininta tai linkki sen ja tänne jäävien sivujen välillä avautuu vain henkilöille, jotka voivat avata molemmat työtilat.",
     "across_other": "{{count}} mainintaa ja linkkiä sen ja tänne jäävien sivujen välillä avautuvat vain henkilöille, jotka voivat avata molemmat työtilat.",
+    "acrossSynced_one": "{{count}} synkronoitu lohko, jonka alkuperäinen ja kopio päätyvät eri työtiloihin, näyttää sisältönsä vain niille, jotka voivat avata molemmat.",
+    "acrossSynced_other": "{{count}} synkronoitua lohkoa, joiden alkuperäinen ja kopio päätyvät eri työtiloihin, näyttävät sisältönsä vain niille, jotka voivat avata molemmat.",
     "cutLinkedViews_one": "{{count}} linkitetty tietokanta, joka näyttää kahden työtilan välistä tietokantaa, menettää tietolähteensä.",
     "cutLinkedViews_other": "{{count}} linkitettyä tietokantaa, jotka näyttävät kahden työtilan välistä tietokantaa, menettävät tietolähteensä.",
     "sharedFiles_one": "{{count}} tiedosto, jota muutkin sivut käyttävät, jää tähän työtilaan.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Työtila: {{name}}",
-    "menuLabel": "Työtilat"
+    "menuLabel": "Työtilat",
+    "pagesStayIn": "Tämän työtilan suojausasetukset estävät sen sivujen siirtämisen tai kopioimisen muihin työtiloihin."
   },
   "privateConfirmAction": "Siirrä yksityiseen"
 }

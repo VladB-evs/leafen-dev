@@ -22,8 +22,11 @@
     "ungroup": "ยกเลิกการจัดกลุ่ม",
     "closeGroup": "ปิดกลุ่ม",
     "changeIcon": "เปลี่ยนไอคอน",
+    "changeColor": "เปลี่ยนสี",
     "name": "ชื่อกลุ่ม",
     "namePlaceholder": "ตั้งชื่อกลุ่มนี้",
+    "tabs": "แท็บ",
+    "tabsInGroup": "แท็บในกลุ่มนี้",
     "colors": {
       "default": "ค่าเริ่มต้น",
       "gray": "เทา",

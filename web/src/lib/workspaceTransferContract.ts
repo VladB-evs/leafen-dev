@@ -32,6 +32,8 @@ export interface WorkspaceTransferJob {
   result?: ImportNativeResult;
   errorCode?: string | null;
   errorMessage?: string | null;
+  /** The reference the server's log keeps a failed job's cause under. */
+  diagnosticReference?: string | null;
   attempts?: number;
   nextAttemptAt?: string | null;
   expiresAt?: string;

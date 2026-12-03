@@ -60,6 +60,7 @@
     "searchPages": "Buscar páginas"
   },
   "retention": "Las páginas se eliminan automáticamente después de 30 días en la Papelera",
+  "retentionHeld": "— pero no las páginas que protege una retención legal activa, que permanecen hasta que se libere.",
   "phone": {
     "nothingToShow": "No hay resultados que mostrar",
     "searchClear": "Borrar búsqueda",

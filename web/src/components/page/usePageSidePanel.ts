@@ -102,11 +102,13 @@ function panelAskedWhole(pageId: string) {
 
 /**
  * Whether the page's updates, asked open beside it, show: only to one who may
- * open them (opensPageUpdates) — kept open there, or asked from a peek, before
- * their access fell to reading or commenting, they stay shut.
+ * open them (opensPageUpdates; on a phone, one who may comment too) — kept
+ * open there, or asked from a peek, before their access fell to reading or
+ * commenting, they stay shut.
  */
-export function updatesBesideShown(asked: boolean, canEdit: boolean) {
-  return asked && opensPageUpdates(canEdit);
+export function useUpdatesBesideShown(asked: boolean, canEdit: boolean, canComment: boolean) {
+  const { phone } = useSidebarLayout(true);
+  return asked && opensPageUpdates(canEdit, phone && canComment);
 }
 
 /** The panel the page opens with beside it: the one asked from a peek, else the one kept open there (pageSidePanelKept). */

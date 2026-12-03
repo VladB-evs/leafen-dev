@@ -73,6 +73,8 @@
       "inProgress": "កំពុងដំណើរការ"
     },
     "workspaceName": "កន្លែងរបស់ {{name}}",
+    "organizationName": "អង្គការរបស់ {{name}}",
+    "organizationUnnamed": "អង្គការផ្ទាល់ខ្លួន",
     "welcomePage": {
       "title": "ចាប់ផ្តើម",
       "intro": "សូមស្វាគមន៍មកកាន់ Leafen! អ្នកអាចរក្សាទុក កែប្រែ ឬលុបទំព័រនេះបាន។",
@@ -403,6 +405,7 @@
     "tooShort_other": "សូមបញ្ចូលយ៉ាងតិច {{count}} តួអក្សរ។",
     "check": "ពិនិត្យអ្វីដែលអ្នកបានបញ្ចូល។"
   },
+  "serverAddressUnreadable": "នេះមិនមែនជាអាសយដ្ឋានទេ។ សូមបញ្ចូលអាសយដ្ឋាន ឬតំណអញ្ជើញដូចដែលអ្នកបានទទួល។",
   "dontAskAgain": "កុំសួរម្ដងទៀត",
   "listNames": {
     "two": "{{first}} និង {{second}}",

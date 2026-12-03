@@ -1,7 +1,9 @@
 // What takes the keys on the strip as a menu of it closes, ringed, as Notion
 // 7.44.1's tab bar gives them back to what the menu opened from (measured
 // in its Windows app 2026-11-24): a tab, a group's head or the back or
-// forward button, which the app names (window_tabs_strip_keys.go). The ring
+// forward button, which the app names (window_tabs_strip_keys.go); or what
+// a key moves them to (tab_strip_keys.js): any button of the strip by its
+// ring name, a tab's "×" or a group's end. The ring
 // is the page's keyboard ring (its --keyboard-focus-ring, as the strip is
 // told it); it stays on the thing as the strip is drawn again, till a press
 // on the strip or the keys leave it. A thing given the keys quiet (after a
@@ -17,7 +19,7 @@
 // 6; in the frame after it, 6 of 6 shown).
 (function () {
   "use strict";
-  // parts: the strip's tabs and nav rows (tab_strip.js).
+  // parts: the strip's bar, its tabs and nav rows (tab_strip.js).
   window.leafenStripRing = function (parts) {
     let ringed = null;
     // Taking the keys unringed till a key is pressed (a target's "quiet").
@@ -28,15 +30,17 @@
     let shrinking = null;
 
     function find(target) {
-      if (target.tab) {
-        const slot = [...parts.tabs.querySelectorAll(".slot")].find((node) => node.dataset.id === target.tab);
-        return slot && !slot.classList.contains("hidden") ? slot.querySelector(".tab") : null;
+      if (target.tab || target.close) {
+        const slot = [...parts.tabs.querySelectorAll(".slot")].find((node) => node.dataset.id === (target.tab || target.close));
+        return slot && !slot.classList.contains("hidden") ? slot.querySelector(target.tab ? ".tab" : ".close") : null;
       }
-      if (target.group) {
-        const head = [...parts.tabs.querySelectorAll(".ghead")].find((node) => node.dataset.group === target.group);
-        return head && head.querySelector(".gtitle");
+      if (target.group || target.end) {
+        const part = [...parts.tabs.querySelectorAll(target.group ? ".ghead" : ".gend")]
+          .find((node) => node.dataset.group === (target.group || target.end));
+        return part && part.querySelector(target.group ? ".gtitle" : ".chevron");
       }
-      if (target.button) return parts.nav.querySelector(`[data-nav="${target.button}"]`);
+      // A button of the strip by its name (tab_strip.js): back, forward, the sidebar's, the inbox, "신규" or "+".
+      if (target.button) return parts.bar.querySelector(`[data-ring="${target.button}"]`);
       return null;
     }
 
@@ -49,7 +53,7 @@
     }
 
     function set(target) {
-      ringed = target && (target.tab || target.group || target.button) ? target : null;
+      ringed = target && (target.tab || target.group || target.button || target.close || target.end) ? target : null;
       quiet = Boolean(ringed && target.quiet);
       apply();
     }
@@ -98,7 +102,8 @@
     // A back or forward button, which takes the keys back as its history menu closes.
     function button(node, way) {
       node.dataset.nav = way;
-      node.tabIndex = -1;
+      node.dataset.ring = way;
+      node.dataset.keeps = "true";
       return node;
     }
 
@@ -111,10 +116,16 @@
       });
     }
 
-    document.addEventListener("mousedown", clear, true);
+    // A press takes the ring off; what had the keys as it came stays known
+    // for the press (tab_strip_press.js), a drag place leaving them there.
+    let atPress = null;
+    document.addEventListener("mousedown", () => {
+      atPress = ringed && document.hasFocus() ? { ...ringed, quiet } : null;
+      clear();
+    }, true);
     document.addEventListener("keydown", keyed, true);
     window.addEventListener("blur", clear);
     window.addEventListener("resize", () => { told = window.innerHeight; });
-    return { set, clear, shrinks, button, menuKey, redrawn: () => { if (ringed) apply(); } };
+    return { set, clear, shrinks, button, menuKey, redrawn: () => { if (ringed) apply(); }, heldAtPress: () => atPress };
   };
 })();

@@ -1,0 +1,51 @@
+package app
+
+import (
+	"time"
+
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// clearWorkspacePlacesAfterLeaving takes, in the transaction that takes a
+// member out of a workspace or lets them leave it, their places in it with
+// them: every teamspace of the workspace they are in by name, as owner or
+// member, and its permission groups — as Notion's removal takes someone out
+// of the workspace's teamspaces and groups, and as an organization's removal
+// does (organization_member_removal.go). A teamspace they alone owned goes
+// to the workspace's owner, so none is left with no owner or with one who
+// is gone (2026-12-02: a person taken out stayed in three teamspaces, as an
+// account with no name, one of them as its owner, and each had to be found
+// and taken out by hand). Their apps leave with the organization's last
+// ordinary workspace (revokeAppWorkspacesAfterLeaving).
+func clearWorkspacePlacesAfterLeaving(txApp core.App, workspaceID, userID string) error {
+	now := time.Now().UnixMilli()
+	params := dbx.Params{"workspace": workspaceID, "user": userID, "now": now}
+	for _, statement := range []string{
+		// Their teamspaces they alone own pass to the workspace's owner, a member of it from now on.
+		`INSERT INTO {{leafen_teamspace_members}}
+			([[id]],[[workspace_id]],[[teamspace_id]],[[principal_type]],[[principal_id]],[[workspace_member_id]],
+			 [[role]],[[revision]],[[deleted_at]],[[created_by]],[[created_at]],[[updated_at]])
+		SELECT substr(lower(hex(randomblob(8))),1,15),[[held]].[[workspace_id]],[[held]].[[teamspace_id]],'user',
+			[[workspace]].[[workspace_owner]],[[workspace]].[[workspace_owner]],'owner',1,0,{:user},{:now},{:now}
+		FROM {{leafen_teamspace_members}} [[held]]
+		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[held]].[[workspace_id]]
+		WHERE [[held]].[[workspace_id]] = {:workspace} AND [[held]].[[principal_type]] = 'user'
+			AND [[held]].[[principal_id]] = {:user} AND [[held]].[[role]] = 'owner' AND [[held]].[[deleted_at]] = 0
+			AND [[workspace]].[[workspace_owner]] != {:user}
+			AND NOT EXISTS (SELECT 1 FROM {{leafen_teamspace_members}} [[other]]
+				WHERE [[other]].[[teamspace_id]] = [[held]].[[teamspace_id]] AND [[other]].[[role]] = 'owner'
+					AND [[other]].[[deleted_at]] = 0 AND NOT ([[other]].[[principal_type]] = 'user' AND [[other]].[[principal_id]] = {:user}))
+		ON CONFLICT ([[teamspace_id]],[[principal_type]],[[principal_id]]) DO UPDATE SET
+			[[role]]='owner',[[page_role]]='',[[revision]]=[[revision]]+1,[[deleted_at]]=0,[[updated_at]]=excluded.[[updated_at]]`,
+		`UPDATE {{leafen_teamspace_members}} SET [[deleted_at]] = {:now}, [[revision]] = [[revision]] + 1, [[updated_at]] = {:now}
+		WHERE [[workspace_id]] = {:workspace} AND [[principal_type]] = 'user' AND [[principal_id]] = {:user} AND [[deleted_at]] = 0`,
+		`DELETE FROM {{leafen_workspace_permission_group_members}} WHERE [[user_id]] = {:user}
+			AND [[group_id]] IN (SELECT [[id]] FROM {{leafen_workspace_permission_groups}} WHERE [[workspace_id]] = {:workspace})`,
+	} {
+		if _, err := txApp.DB().NewQuery(statement).Bind(params).Execute(); err != nil {
+			return err
+		}
+	}
+	return revokeAppWorkspacesAfterLeaving(txApp, workspaceID, userID)
+}

@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Pyöristys pysähtyy 12 desimaaliin, joten {{precision}} ei toimi.",
     "toNumberList": "Listaa ei voi laittaa toNumber()-funktioon; käytä first()- tai at()-funktiota yhdelle alkiolle tai map()-funktiota kutakin alkiota varten.",
     "durationUnit": "”{{unit}}” ei ole aikayksikkö, jonka {{name}}() tuntee.",
+    "workdayCalendar": "”{{calendar}}” ei ole kalenteri, jonka {{name}}() tuntee. Leafenin kalenterit: {{calendars}}.",
     "numberFormat": "Virheellinen numeromuoto: \"{{format}}\".",
     "unsafePattern": "Säännölliset lausekkeet eivät voi toistaa ryhmää, joka toistuu jo, kuten (a+)+.",
     "libraryCall": "Funktiota {{name}}() ei voitu suorittaa."
@@ -183,8 +184,8 @@
     "now": "Päivämäärä ja kellonaika juuri nyt.",
     "today": "Tämän päivän päivämäärä ilman kellonaikaa.",
     "parseDate": "Lukee ISO 8601 -muodossa kirjoitetun päivämäärän, kuten 2022-01-01.",
-    "nextWorkday": "Palauttaa päivämäärän, jos se on työpäivä, muuten seuraavan työpäivän: ei viikonloppua eikä juhlapäivää (Korean tai kalenterin koodin mukaan).",
-    "addWorkdays": "Palauttaa päivämäärän, jota on siirretty työpäivien määrällä, ohittaen viikonloput ja juhlapäivät (Korean tai kalenterin koodin mukaan).",
+    "nextWorkday": "Päivämäärä, jos se on työpäivä, muuten seuraava, ohittaen viikonloput ja nimetyn kalenterin juhlapäivät (”KR”, Etelä-Korean kalenteri, ainoa jonka Leafen toistaiseksi tuntee). Ilman kalenteria käytetään työtilan kalenteria: Etelä-Korean, kun sen omistaja on Soulin aikavyöhykkeellä, muuten vain viikonloput.",
+    "addWorkdays": "Päivämäärä siirrettynä työpäivien määrällä, ohittaen viikonloput ja nimetyn kalenterin juhlapäivät (”KR”, Etelä-Korean kalenteri, ainoa jonka Leafen toistaiseksi tuntee). Ilman kalenteria käytetään työtilan kalenteria: Etelä-Korean, kun sen omistaja on Soulin aikavyöhykkeellä, muuten vain viikonloput.",
     "formatDate": "Kirjoittaa päivämäärän tekstinä annetussa muodossa ja toisella aikavyöhykkeellä, jos sellainen on annettu. Muodossa ”YYYY” on vuosi, ”MM” kuukausi, ”DD” päivä, ”HH” tunti ja ”mm” minuutti.",
     "dateAdd": "Päivämäärä, johon on lisätty num yksikköä. unit on yksi seuraavista: ”years”, ”quarters”, ”months”, ”weeks”, ”days”, ”hours” ja ”minutes”.",
     "dateSubtract": "Päivämäärä, josta on vähennetty num yksikköä. unit on yksi seuraavista: ”years”, ”quarters”, ”months”, ”weeks”, ”days”, ”hours” ja ”minutes”.",

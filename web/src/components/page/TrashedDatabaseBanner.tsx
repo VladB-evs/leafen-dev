@@ -30,7 +30,7 @@ export function TrashedDatabaseBanner({ trashed, session, workspaceId, canDelete
 }) {
   const { t } = useTranslation("trashView");
   const { notify } = useProductToast();
-  const held = useTrashLegalHolds(session, workspaceId, canDeleteForever, trashed.trashedAt);
+  const held = useTrashLegalHolds(session, workspaceId, true, trashed.trashedAt);
   const restore = () => restoreDeletedDatabase(session, workspaceId, trashed.blockId).then(() => true, () => {
     notify(t("toast.couldntRestore"), "error");
     return false;

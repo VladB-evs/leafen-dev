@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "四捨五入最多支援 12 位小數，因此無法使用 {{precision}}。",
     "toNumberList": "清單不能放入 toNumber()；如要取出單一項目，請用 first() 或 at()，如要逐一處理，請用 map()。",
     "durationUnit": "「{{unit}}」不是 {{name}}() 可辨識的時間單位。",
+    "workdayCalendar": "「{{calendar}}」不是 {{name}}() 可辨識的日曆。Leafen 目前提供：{{calendars}}。",
     "numberFormat": "無效數字格式「{{format}}」。",
     "unsafePattern": "正規表示式不能重複已經重複的群組，例如 (a+)+。",
     "libraryCall": "無法執行 {{name}}()。"
@@ -183,8 +184,8 @@
     "now": "目前的日期和時間。",
     "today": "今天的日期，不含時間。",
     "parseDate": "讀取以 ISO 8601 格式撰寫的日期，例如 2022-01-01。",
-    "nextWorkday": "若日期為工作日則傳回該日期，否則傳回下一個工作日：略過週末與國定假日（韓國假日，或日曆代碼指定的假日）。",
-    "addWorkdays": "將日期依工作天數移動，略過週末與國定假日（韓國假日，或日曆代碼指定的假日）。",
+    "nextWorkday": "若該日期為工作日則傳回該日期，否則傳回下一個工作日，並跳過所指定日曆的週末與國定假日（「KR」，即南韓日曆，也是 Leafen 目前唯一提供的日曆）。未指定日曆時，採用工作空間的日曆：若擁有者位於首爾時區，則採用南韓日曆，否則只跳過週末。",
+    "addWorkdays": "將日期依工作天數移動，並跳過所指定日曆的週末與國定假日（「KR」，即南韓日曆，也是 Leafen 目前唯一提供的日曆）。未指定日曆時，採用工作空間的日曆：若擁有者位於首爾時區，則採用南韓日曆，否則只跳過週末。",
     "formatDate": "以指定格式將日期寫成文字；若有指定時區，則以該時區表示。格式中，「YYYY」代表年份，「MM」代表月份，「DD」代表日期，「HH」代表小時，「mm」代表分鐘。",
     "dateAdd": "傳回日期加上 num 個單位後的結果。unit 可為「years」、「quarters」、「months」、「weeks」、「days」、「hours」或「minutes」。",
     "dateSubtract": "傳回日期減去 num 個單位後的結果。unit 可為「years」、「quarters」、「months」、「weeks」、「days」、「hours」或「minutes」。",

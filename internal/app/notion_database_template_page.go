@@ -118,6 +118,11 @@ func notionDatabaseTemplatePageObject(
 		return nil, err
 	}
 	record := page.Page
+	// Its maker and last editor read as a database page's (notionPageKeptAuthors).
+	createdBy, lastEditedBy, err := notionPageKeptAuthors(app, record)
+	if err != nil {
+		return nil, err
+	}
 	authorization := notionDatabaseRowPageAuthorization{
 		Identity: identity, Container: container, Page: page,
 		Authority: databaseRowPageAuthority{
@@ -125,7 +130,7 @@ func notionDatabaseTemplatePageObject(
 			ContainerPageID: container.PageID, DataSourceID: container.DataSource,
 			Icon: record.GetString("icon"), IconType: record.GetString("icon_type"),
 			Cover: record.GetString("cover"), CoverPosition: record.GetInt("cover_position"),
-			CreatedBy: record.GetString("created_by"), LastEditedBy: record.GetString("last_edited_by"),
+			CreatedBy: createdBy, LastEditedBy: lastEditedBy,
 			CreatedAt: record.GetDateTime("created").Time().UnixMilli(),
 			UpdatedAt: record.GetDateTime("updated").Time().UnixMilli(),
 		},

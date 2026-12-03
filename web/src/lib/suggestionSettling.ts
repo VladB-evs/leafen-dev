@@ -42,6 +42,7 @@ export function settlingPage(pageId: string) {
 function drawnOfSuggestion(pageId: string, suggestionId: string, { decision, removed }: SuggestionSettling) {
   const page = settlingPage(pageId), id = CSS.escape(suggestionId);
   return [`${page} [data-suggestion-id="${id}"]`, `${page}[data-suggested-by="${id}"]`, `${page} [data-suggested-break-by="${id}"]`,
+    `${page} [data-suggestion-also~="${id}"]`,
     ...decision === "accept" ? removed.map((blockId) => `${page}[data-block-id="${CSS.escape(blockId)}"]`) : []].join(", ");
 }
 

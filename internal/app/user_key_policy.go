@@ -60,27 +60,7 @@ func userKeyPolicyDenial(app core.App, key userKeyAuthority, required userKeySco
 	if key.AppInstallID != "" {
 		return "", nil
 	}
-	for _, workspaceID := range workspaceIDs {
-		var organizationID string
-		if err := app.DB().NewQuery(`SELECT [[organization]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": workspaceID}).Row(&organizationID); err != nil || organizationID == "" {
-			if errors.Is(err, sql.ErrNoRows) {
-				err = nil
-			}
-			if err != nil {
-				return "", err
-			}
-			continue
-		}
-		policy, err := loadOrganizationUserKeyPolicy(app, organizationID)
-		if err != nil {
-			return "", err
-		}
-		if denial := organizationUserKeyDenial(policy, key.Created, key.ExpiresAt); denial != "" {
-			return denial, nil
-		}
-	}
-	return "", nil
+	return organizationKeyDenialOf(app, workspaceIDs, key.Created, key.ExpiresAt)
 }
 
 // organizationKeysOffDenial is the denial of an organization that allows no keys.
@@ -110,7 +90,7 @@ func authorizeUserKeyPolicyManagement(event *core.RequestEvent) (organizationAut
 	organizationID := strings.TrimSpace(event.Request.PathValue("organizationId"))
 	authorization, err := authorizeOrganization(event.App, user.Id, organizationID, permissionOrganizationSecurityAdmin)
 	if isPermissionDenied(err) {
-		_ = apiError(event, http.StatusNotFound, errorCodeOrganizationNotFound, "Organization not found.")
+		_ = organizationRefused(event, err)
 		return organizationAuthorization{}, false
 	}
 	if err != nil {

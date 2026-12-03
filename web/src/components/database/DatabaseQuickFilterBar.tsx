@@ -34,6 +34,7 @@ import { nativeBoardQueryBounds } from "./boardViewModel";
 import { queryConfigOverBounds } from "./queryBudget";
 import { sameViewQuery } from "./databasePersonalQuery";
 import { FilterBarPill, QuickFilterAddPicker } from "./QuickFilterAddPicker";
+import { focusQuickFilterEditor } from "./quickFilterFirstFocus";
 import styles from "./DatabaseQuickFilterBar.module.css";
 
 // Quick filters are the view's filter-bar pills: one condition per property,
@@ -131,14 +132,9 @@ export function QuickFilterPill({ filter, properties, snapshot, writable, open, 
     popoverRectOf(wrapRef.current) ?? NO_RECT, size, viewport, { gap: 4, align: "start", cap: viewport.height / 2 }) : null, [], undefined, false);
   useEffect(() => {
     if (!open) return;
-    // As in Notion, the editor opens on its value field, a checkbox's states with the first lit, or else its first control
-    // (a date's "시작일 ⌄"), ringed when keys opened it; a phone's sheet on itself. Measured 2026-11-15 after the press only (no script in the page before it), Notion in Chrome 1440:
-    // a select filter added from the toolbar, "z" typed went into its option search (Leafen the same); 2026-11-17, a date's added with ↓ Enter or
-    // its pill pressed, Enter opened "시작일 / 종료일" (the ring only by keys; the audit's 11-16 tab the same), a number's added by keys took "5".
-    // A pill out of sight in a bar scrolled sideways comes into it first, as Notion's.
+    // A pill out of sight in a bar scrolled sideways comes into it first, as Notion's; the editor then takes the focus.
     pillRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    const editor = editorRef.current;
-    (editor?.querySelector<HTMLElement>("input:not([type='hidden']), textarea, [data-quick-filter-states]") ?? (phone ? null : editor?.querySelector<HTMLElement>("button:not(:disabled)")) ?? editor)?.focus();
+    focusQuickFilterEditor(editorRef.current, phone);
   }, [open, phone]);
   const property = properties.find(({ id }) => id === filter.propertyId);
   if (!property) return null;

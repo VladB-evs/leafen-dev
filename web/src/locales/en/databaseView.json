@@ -160,6 +160,7 @@
     "dlp": "Your organization’s data rules blocked an action. Change the action, then turn it back on.",
     "delivery": "A notification, email or webhook couldn’t be sent after several tries. Check where it goes, then turn it back on.",
     "webhooks_off": "Webhooks from automations are turned off in this workspace’s settings. Turn them on, then turn this back on.",
+    "email_off": "This server doesn’t send email yet. An administrator sets up its mail in Settings → Server → Email delivery, or take out the email step; then turn this back on.",
     "unknown": "It stopped after an error. Open it to check, then turn it back on."
   },
   "automationSaveFailed": "Couldn’t save the automation",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Cancel label for action {{number}}",
   "connectionForAction": "Connection for action {{number}}",
   "emailForAction": "Email for action {{number}}",
+  "emailToLabel": "To",
+  "emailSubjectLabel": "Subject",
+  "emailServerOff": "This server doesn’t send email yet. An administrator sets up its mail in Settings → Server → Email delivery before this step can send.",
   "falseValue": "unchecked",
   "filterForAction": "Filter for action {{number}}",
   "latitudeForAction": "Latitude for action {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Load more",
   "dateFilter": {
     "datePartFor": "Date of {{name}} to filter by",
+    "partsTitle": "Date options",
     "parts": {
       "start": "Start date",
       "end": "End date"

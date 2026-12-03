@@ -153,6 +153,7 @@
     "dlp": "組織のデータルールによりアクションがブロックされました。アクションを変更してから、もう一度オンにしてください。",
     "delivery": "通知、メール、Webhookの送信が数回失敗しました。送信先を確認してから、もう一度オンにしてください。",
     "webhooks_off": "このワークスペースの設定で、オートメーションからのWebhookがオフになっています。Webhookをオンにしてから、このオートメーションを再度オンにしてください。",
+    "email_off": "このサーバーはまだメールを送信しません。管理者が設定 → サーバー → メール配信でメールを設定するか、メールのステップを外してから、これを再度オンにしてください。",
     "unknown": "エラーが発生したため停止しました。開いて確認してから、もう一度オンにしてください。"
   },
   "automationSaveFailed": "オートメーションを保存できませんでした",
@@ -172,6 +173,9 @@
   "cancelLabelForAction": "アクション{{number}}のキャンセルラベル",
   "connectionForAction": "アクション{{number}}の接続",
   "emailForAction": "アクション{{number}}のメールアドレス",
+  "emailToLabel": "宛先",
+  "emailSubjectLabel": "件名",
+  "emailServerOff": "このサーバーはまだメールを送信しません。このステップがメールを送信できるようになるには、管理者が設定 → サーバー → メール配信でメールを設定する必要があります。",
   "falseValue": "チェックなし",
   "filterForAction": "アクション{{number}}のフィルター",
   "latitudeForAction": "アクション{{number}}の緯度",
@@ -787,6 +791,7 @@
   "loadMoreCards": "さらに読み込む",
   "dateFilter": {
     "datePartFor": "{{name}}の日付で絞り込む",
+    "partsTitle": "日付オプション",
     "parts": {
       "start": "開始日",
       "end": "終了日"

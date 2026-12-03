@@ -113,6 +113,8 @@
   "sidebarAddMembers": "Добавить участников",
   "sidebarSettings": "Настройки командного пространства",
   "sidebarJoin": "Присоединиться к командному пространству",
+  "sidebarRequest": "Запросить вступление в командное пространство",
+  "sidebarRequested": "Запрос отправлен",
   "sidebarViewMembers": "Посмотреть участников",
   "sidebarJoinAsMember": "Присоединиться как участник",
   "sidebarJoinAsOwner": "Присоединиться как владелец",

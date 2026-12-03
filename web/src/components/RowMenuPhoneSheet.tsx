@@ -12,6 +12,9 @@ import { RowMenuPhoneConnections } from "./RowMenuPhoneConnections";
 import { lockedPageRows, phoneActionsUnderLock } from "./lockedPageMenu";
 import { RowMenuPhoneCustomize, type RowMenuPhoneLockForMe } from "./RowMenuPhoneCustomize";
 import type { GuestSidebarRows } from "./useGuestRowMenu";
+import { usePageExportsOff } from "@/lib/pageExportsOff";
+import { usePageMenuWaiting } from "./pageMenuWaiting";
+import { PageHeadSheetRows, usePageHeadSheetOffer } from "./page/pageHeadSheetOptions";
 import styles from "./RowMenuPhoneSheet.module.css";
 
 const FONTS = ["default", "serif", "mono"] as const;
@@ -28,8 +31,12 @@ export type RowMenuPhoneActions = {
   canEdit: boolean;
   /** The page is in the trash, or under a page that is: its export, its updates and the foot alone. */
   trashed?: boolean;
+  /** The page whose head's options a phone finds here instead of over its title (usePageHeadSheet). */
+  headOf?: string;
   /** Whether its contents may be copied or exported: by a guest only with full access, whatever they can edit (copiesPageContents). */
   canExport: boolean;
+  /** The page whose export its organization or teamspace may keep in, which dims those rows too (usePageExportsOff). */
+  exportsOf?: { id: string; workspaceId: string };
   busy: boolean;
   lockedForMe: boolean;
   style: RowMenuPhoneStyle;
@@ -44,7 +51,7 @@ export type RowMenuPhoneActions = {
   onDuplicateToPrivate?: () => void;
   /** "옮기기": opens the move where it is, or lists its places in a half sheet. */
   move?: { onPress(): void } | { sheet(close: () => void): ReactNode };
-  /** "옮기기" shown dimmed: a guest without full access, as the desktop menu's (useRowMenuGroups' canMove). */
+  /** "옮기기" shown dimmed, as the desktop menu's: by the rule of every menu of the page (usePageMoveRow), or a row's own. */
   moveDisabled?: boolean;
   onTrash?: () => void;
   /** "휴지통으로 이동" shown dimmed: a guest's page under a page they only read (useGuestEditsPageAbove). */
@@ -72,8 +79,8 @@ export type RowMenuPhoneActions = {
     onChoose(value: string): void;
     onRetry?: () => void;
   };
-  /** "연결 ›": no "연결 관리" on a phone, as Notion's (seen 2026-11-13). */
-  connections?: { value: string; state: ReturnType<typeof usePageConnections> };
+  /** "연결 ›": no "연결 관리" on a phone, as Notion's (seen 2026-11-13); `guest` for a workspace guest's (RowMenuPhoneConnections). */
+  connections?: { value: string; state: ReturnType<typeof usePageConnections>; guest?: boolean };
   offline?: { on: boolean; onToggle(): void };
   /** Who edited last, at the sheet's foot. */
   foot?: ReactNode;
@@ -90,18 +97,23 @@ type Opened = "customize" | "notify" | "connections" | "duplicate" | "move" | nu
  * notifications › | connections › — each of those two its own group (seen
  * 2026-11-25 on the A90 in Chrome at 411: a page's and a database's page's
  * sheet in two tabs, a database's once) — and who edited it last at its
- * foot. A row with › opens a half sheet over it. Leafen's own rows join
+ * foot. A phone's head options lead the customizing group, where
+ * Notion's app keeps them (usePageHeadSheet). A row with › opens a half sheet over it. Leafen's own rows join
  * the groups they belong to: archive by the lock, the read log by the
  * history, offline last. Notion's "AI로 사용", "번역" and
  * "앱에서 열기" aren't here (no AI in the editor, the page's open-in-app
  * band), nor is "편집 제안": Notion's phone offers no suggesting (its code
  * leaves the row out on a phone; seen 2026-11-18 in iPhone Safari at 402, a
- * page's and a database's page's sheet).
+ * page's and a database's page's sheet). While the server can't be reached
+ * the rows that need it are dimmed and "연결 ›" leaves (usePageMenuWaiting).
  */
 export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMenuPhoneActions; onClose(): void }) {
   const { t } = useTranslation(["rowMenu", "topBar", "common"]);
   const [opened, setOpened] = useState<Opened>(null);
-  const actions = phoneActionsUnderLock(given);
+  const exportsOff = usePageExportsOff(given.exportsOf, Boolean(given.exportsOf));
+  const waits = usePageMenuWaiting();
+  const head = usePageHeadSheetOffer(given.trashed ? undefined : given.headOf);
+  const actions = { ...phoneActionsUnderLock(given), ...(exportsOff ? { canExport: false } : {}) };
   const { kind, canEdit, busy, lockedForMe, style, onStyle } = actions, layoutHeld = kind === "row" && actions.layoutHeld;
   const ownPage = kind === "page" || kind === "row";
   const styleLocked = busy || lockedForMe;
@@ -118,12 +130,13 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
       onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
       {actions.onExport ? (
         <PhoneSheetGroup>
-          <PhoneSheetRow more={false} icon={<ExportIcon size="regular" />} label={t("rowMenu:actions.export")} disabled={!actions.canExport} onPress={actions.onExport} />
+          <PhoneSheetRow more={false} icon={<ExportIcon size="regular" />} label={t("rowMenu:actions.export")} disabled={!actions.canExport || waits.export}
+            onPress={actions.onExport} />
         </PhoneSheetGroup>
       ) : null}
       {actions.onAnalytics ? (
         <PhoneSheetGroup>
-          <PhoneSheetRow more={false} icon={<UpdatesClockIcon size="regular" />} label={t("rowMenu:phone.updates")} onPress={actions.onAnalytics} />
+          <PhoneSheetRow more={false} icon={<UpdatesClockIcon size="regular" />} label={t("rowMenu:phone.updates")} disabled={waits.updates} onPress={actions.onAnalytics} />
         </PhoneSheetGroup>
       ) : null}
       {actions.foot ? <PhoneSheetGroup className={styles.foot}>{actions.foot}</PhoneSheetGroup> : null}
@@ -164,10 +177,11 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
         ) : null}
         {canEdit && actions.onDuplicate ? (
           <PhoneSheetRow more={Boolean(actions.onDuplicateWithoutContent)} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicate")}
-            onPress={actions.onDuplicateWithoutContent ? () => setOpened("duplicate") : press(actions.onDuplicate)} />
+            disabled={waits.duplicate} onPress={actions.onDuplicateWithoutContent ? () => setOpened("duplicate") : press(actions.onDuplicate)} />
         ) : null}
         {canEdit && actions.onDuplicateToPrivate ? (
-          <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicateToPrivate")} onPress={press(actions.onDuplicateToPrivate)} />
+          <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicateToPrivate")} disabled={waits.duplicate}
+            onPress={press(actions.onDuplicateToPrivate)} />
         ) : null}
         {canEdit && move ? (
           <PhoneSheetRow more={"sheet" in move} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")}
@@ -178,13 +192,14 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
             disabled={actions.trashDisabled} data={{ "data-page-trash-action": "" }} />
         ) : null}
       </PhoneSheetGroup>
-      {canEdit && (kind === "page" || kind === "wiki" || actions.onCustomizeLayout || layoutHeld) ? (
+      {head || canEdit && (kind === "page" || kind === "wiki" || actions.onCustomizeLayout || layoutHeld) ? (
         <PhoneSheetGroup>
-          {kind === "database" || kind === "row" ? (
+          {head ? <PageHeadSheetRows pageId={given.headOf} offer={head} onClose={onClose} /> : null}
+          {canEdit && (kind === "database" || kind === "row") && (actions.onCustomizeLayout || layoutHeld) ? (
             <PhoneSheetRow more={false} icon={<PageLayoutIcon size="regular" />} label={t("rowMenu:actions.customizeLayout")}
               disabled={layoutHeld || lockedForMe && kind === "database"} onPress={() => actions.onCustomizeLayout?.()} />
           ) : null}
-          {kind === "page" || kind === "wiki" || layoutHeld ? (
+          {canEdit && (kind === "page" || kind === "wiki" || layoutHeld) ? (
             <PhoneSheetRow more={false} icon={<SlidersIcon size="regular" />} label={t("rowMenu:phone.customize")} onPress={() => setOpened("customize")} />
           ) : null}
         </PhoneSheetGroup>
@@ -200,20 +215,25 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
       ) : null}
       {actions.onExport ? (
         <PhoneSheetGroup>
-          <PhoneSheetRow more={false} icon={<ExportIcon size="regular" />} label={t("rowMenu:actions.export")} disabled={!actions.canExport} onPress={actions.onExport} />
+          <PhoneSheetRow more={false} icon={<ExportIcon size="regular" />} label={t("rowMenu:actions.export")} disabled={!actions.canExport || waits.export}
+            onPress={actions.onExport} />
         </PhoneSheetGroup>
       ) : null}
       {canEdit && actions.wiki && (kind === "page" || kind === "wiki") ? (
         <PhoneSheetGroup>
-          <PhoneSheetRow more={false} icon={<RepeatIcon size="regular" />} label={actions.wiki.label}
+          <PhoneSheetRow more={false} icon={<RepeatIcon size="regular" />} label={actions.wiki.label} disabled={waits.wiki}
             onPress={press(actions.wiki.onToggle)} />
         </PhoneSheetGroup>
       ) : null}
-      {canEdit && (actions.onAnalytics || actions.onHistory || actions.onReadLog) ? (
+      {/* Its updates to whoever it is given for (opensPageUpdates: a commenter's alone in the group), its history and read log to one who edits. */}
+      {actions.onAnalytics || canEdit && (actions.onHistory || actions.onReadLog) ? (
         <PhoneSheetGroup>
-          {actions.onAnalytics ? <PhoneSheetRow more={false} icon={<UpdatesClockIcon size="regular" />} label={t("rowMenu:phone.updates")} onPress={actions.onAnalytics} /> : null}
-          {actions.onHistory ? <PhoneSheetRow more={false} icon={<VersionHistoryIcon size="regular" />} label={t("rowMenu:actions.pageHistory")} onPress={actions.onHistory} /> : null}
-          {actions.onReadLog ? <PhoneSheetRow more={false} icon={<EyeIcon size="regular" />} label={t("rowMenu:actions.readLog")} onPress={actions.onReadLog} /> : null}
+          {actions.onAnalytics ? <PhoneSheetRow more={false} icon={<UpdatesClockIcon size="regular" />} label={t("rowMenu:phone.updates")} disabled={waits.updates}
+            onPress={actions.onAnalytics} /> : null}
+          {canEdit && actions.onHistory ? <PhoneSheetRow more={false} icon={<VersionHistoryIcon size="regular" />} label={t("rowMenu:actions.pageHistory")} disabled={waits.history}
+            onPress={actions.onHistory} /> : null}
+          {canEdit && actions.onReadLog ? <PhoneSheetRow more={false} icon={<EyeIcon size="regular" />} label={t("rowMenu:actions.readLog")} disabled={waits.readLog}
+            onPress={actions.onReadLog} /> : null}
         </PhoneSheetGroup>
       ) : null}
       {actions.notify ? (
@@ -223,7 +243,7 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
             onPress={actions.notify.current ? () => setOpened("notify") : () => actions.notify?.onRetry?.()} />
         </PhoneSheetGroup>
       ) : null}
-      {actions.connections && canEdit ? (
+      {actions.connections && canEdit && !waits.connections ? (
         <PhoneSheetGroup>
           <PhoneSheetRow icon={<ConnectionsIcon size="regular" />} label={t("rowMenu:actions.connections")} value={actions.connections.value}
             disabled={busy} onPress={() => setOpened("connections")} />
@@ -240,9 +260,11 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
       {opened === "duplicate" && actions.onDuplicate ? (
         <PhoneSheet size="half" title={t("rowMenu:actions.duplicate")} onClose={close} onBack={close}>
           <PhoneSheetGroup>
-            <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicateWithContent")} onPress={press(actions.onDuplicate)} />
+            <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicateWithContent")} disabled={waits.duplicate}
+              onPress={press(actions.onDuplicate)} />
             {actions.onDuplicateWithoutContent ? (
-              <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicateWithoutContent")} onPress={press(actions.onDuplicateWithoutContent)} />
+              <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicateWithoutContent")} disabled={waits.duplicate}
+                onPress={press(actions.onDuplicateWithoutContent)} />
             ) : null}
           </PhoneSheetGroup>
         </PhoneSheet>
@@ -263,7 +285,7 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
         </PhoneSheet>
       ) : null}
       {opened === "connections" && actions.connections ? (
-        <RowMenuPhoneConnections connections={actions.connections.state} onLeave={onClose} onBack={close} />
+        <RowMenuPhoneConnections connections={actions.connections.state} guest={actions.connections.guest} onLeave={onClose} onBack={close} />
       ) : null}
     </PhoneSheet>
   );
@@ -273,6 +295,10 @@ export type RowMenuPhoneSidebarActions = {
   canEdit: boolean;
   /** A guest's sheet follows their access as the desktop row menu's (RowMenuSidebarActions, useGuestRowMenu). */
   guestRows?: GuestSidebarRows;
+  /** The page above isn't theirs to edit: "휴지통으로 이동" dimmed (usePageLeavesAbove). */
+  aboveClosed?: boolean;
+  /** "옮기기" dimmed by the rule of every menu of the page, as the desktop row menu's (usePageMoveRow). */
+  moveDisabled?: boolean;
   /** A guest's leaving the page topping what is shared with them, beside favorite (RowMenuSidebarActions). */
   onLeave?: () => void;
   busy: boolean;
@@ -302,7 +328,7 @@ export type RowMenuPhoneSidebarActions = {
  */
 export function RowMenuPhoneSidebarSheet({ actions, onClose }: { actions: RowMenuPhoneSidebarActions; onClose(): void }) {
   const { t } = useTranslation(["rowMenu", "common"]);
-  const { canEdit, busy, favoritesList, guestRows, lockedForMe = false } = actions;
+  const { canEdit, busy, favoritesList, guestRows, aboveClosed = false, lockedForMe = false } = actions;
   const press = (run: () => void) => () => { if (!busy) run(); };
   return (
     <PhoneSheet title={t("rowMenu:phone.title")} titleLarge onClose={onClose} data={{ "data-sidebar-phone-actions": "" }}
@@ -319,14 +345,14 @@ export function RowMenuPhoneSidebarSheet({ actions, onClose }: { actions: RowMen
         ) : null}
         {canEdit && actions.onMove && !lockedForMe ?
           <PhoneSheetRow more={false} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")}
-            disabled={guestRows ? !guestRows.move : false} onPress={press(actions.onMove)} /> :
+            disabled={actions.moveDisabled} onPress={press(actions.onMove)} /> :
           null}
         {canEdit && actions.archive && !guestRows ? <PhoneSheetRow more={false} icon={<ArchiveIcon size="regular" />} label={actions.archive.label} onPress={press(actions.archive.onToggle)} /> : null}
         {canEdit && !favoritesList ? (
-          <PhoneSheetRow more={false} danger icon={<Trash size="regular" />} label={t("rowMenu:actions.moveToTrash")} disabled={lockedForMe || (guestRows ? !guestRows.trash : false)} onPress={press(actions.onTrash)} />
+          <PhoneSheetRow more={false} danger icon={<Trash size="regular" />} label={t("rowMenu:actions.moveToTrash")} disabled={lockedForMe || aboveClosed || (guestRows ? !guestRows.trash : false)} onPress={press(actions.onTrash)} />
         ) : null}
       </PhoneSheetGroup>
-      {canEdit && actions.wiki && !lockedForMe && (guestRows?.wiki ?? true) ? (
+      {canEdit && actions.wiki && !lockedForMe ? (
         <PhoneSheetGroup>
           <PhoneSheetRow more={false} icon={<RepeatIcon size="regular" />} label={actions.wiki.label} onPress={press(actions.wiki.onToggle)} />
         </PhoneSheetGroup>

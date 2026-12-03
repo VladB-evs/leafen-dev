@@ -78,7 +78,16 @@ export function safeLinkMention(url: string | undefined, bounds: RichtextBounds)
 }
 
 export function spanToHtml(span: TextSpan, links?: RichtextPageLinks) {
-  return suggestionWrapped(span, spanContentHtml(span, links));
+  return suggestionWrapped(span, commentWrapped(span, spanContentHtml(span, links)));
+}
+
+// A comment thread's mark lies around the whole of what a span draws — a
+// mention's icon and arrow with its words — as Notion marks the mention
+// itself (seen 2026-12-02 on page, date and person mentions); a suggested
+// edit's lies around that.
+function commentWrapped(span: TextSpan, html: string) {
+  const commentId = safeCommentIdValue(span.commentId);
+  return commentId ? `<span data-comment-id="${escapeHtml(commentId)}">${html}</span>` : html;
 }
 
 function spanContentHtml(span: TextSpan, links?: RichtextPageLinks) {
@@ -148,8 +157,6 @@ function spanContentHtml(span: TextSpan, links?: RichtextPageLinks) {
   if (color) html = `<span data-color="${escapeHtml(color)}">${html}</span>`;
   const background = safeColorTokenValue(colors.background);
   if (background) html = `<span data-color="${escapeHtml(background)}">${html}</span>`;
-  const commentId = safeCommentIdValue(span.commentId);
-  if (commentId) html = `<span data-comment-id="${escapeHtml(commentId)}">${html}</span>`;
   if (equation === text || span.emptyPiece === "equation") return html;
   if (kept) return `<span data-mention="${kept}" contenteditable="false">${html}</span>`;
   if (notFound) return missingMentionHtml(span, html);

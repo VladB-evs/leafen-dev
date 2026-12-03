@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "每日瀏覽次數，總計 {{count}} 次",
     "on": "{{date}}",
-    "total": "總瀏覽次數 {{count}}",
-    "unique": "不重複瀏覽次數 {{count}}"
+    "total_other": "總瀏覽次數 {{count}}",
+    "unique_other": "不重複訪問數 {{count}}"
   },
   "viewers": "檢視者",
   "organizationShowsEveryone": "你的組織會顯示所有檢視者",

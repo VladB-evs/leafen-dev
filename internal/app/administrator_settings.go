@@ -226,6 +226,8 @@ func updateAdministratorSettings(event *core.RequestEvent) error {
 		return err
 	}
 	updatedAt := time.Now().UnixMilli()
+	// Every value the save writes has its line; with none, it changed nothing.
+	changedNothing := false
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		result, err := txApp.DB().NewQuery(`
 			UPDATE {{leafen_server_settings}} SET
@@ -267,10 +269,9 @@ func updateAdministratorSettings(event *core.RequestEvent) error {
 				return err
 			}
 		}
-		if err := recordServerSettingsAudit(txApp, administrator.Id, input.Revision+1, current, next, updatedAt); err != nil {
-			return err
-		}
-		return nil
+		kept, err := recordServerSettingsAudit(txApp, administrator.Id, input.Revision+1, current, next, updatedAt)
+		changedNothing = !kept
+		return err
 	})
 	if errors.Is(err, errAdministratorSettingsConflict) {
 		return apiError(event, http.StatusConflict, errorCodeAdministratorSettingsConflict, "The settings changed elsewhere.")
@@ -282,6 +283,9 @@ func updateAdministratorSettings(event *core.RequestEvent) error {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the administrator settings.", err)
 	}
 	next.Revision = input.Revision + 1
+	if changedNothing {
+		administratorRequestChangedNothing(event)
+	}
 	rememberReadLogRecording(event.App, next.ReadLogEnabled)
 	if checkNow {
 		notifyReleaseManifestRunner(event.App)

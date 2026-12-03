@@ -3,6 +3,8 @@
   "invalidTitle": "Não é possível abrir esta ligação de convite",
   "invalidBody": "A ligação foi desativada ou substituída por uma nova. Peça uma nova ligação a um proprietário do espaço de trabalho.",
   "failed": "Não foi possível verificar o convite. Tente novamente daqui a pouco.",
+  "joinFailed": "Não foi possível aderir. Tente novamente dentro de momentos.",
+  "requestFailed": "Não foi possível enviar o pedido. Tente novamente dentro de momentos.",
   "title": "Entrar em {{name}}",
   "teamspaceTitle": "Entrar no espaço de equipa {{name}}",
   "teamspaceBody": "Entre para ver as páginas deste espaço na sua barra lateral",

@@ -49,6 +49,15 @@ export function ImageBlockTools({ adapter, block, align, mode = "image", canAlig
   // Counted, it opens the picture's card keeping the focus, as a line's mark (BlockFrame).
   const cardOpen = Boolean(useOpenCommentCard(block.id)) && counted;
   const original = mode === "video" || mode === "web" || mode === "embed";
+  // A reader's are the tools that change nothing: a new comment for whoever
+  // may comment, full screen, download or the original, and the menu, whose
+  // rows are a reader's too (ReadOnlyBlockHandle). A reader's picture has its
+  // menu alone, as Notion's guests' (seen 2026-12-03, one who may comment and one
+  // who may only read: a PDF's comment, full screen and download, a video's comment
+  // and original, the comment for the first alone; a picture's "⋯").
+  const reader = Boolean(adapter.readOnly);
+  const commentable = Boolean(adapter.session) && (adapter.database.canComment ?? !reader);
+  const menuAlone = reader && mode === "image";
 
   // The alignment choices close on Escape or a press outside the tools; folded tools have none.
   const choosing = aligning && !folded;
@@ -76,8 +85,8 @@ export function ImageBlockTools({ adapter, block, align, mode = "image", canAlig
   return (
     <div ref={groupRef} className={styles.imageActions} contentEditable={false} data-image-tools={mode}
       data-open={choosing ? "true" : undefined} data-folded={folded ? "true" : undefined}>
-      {folded ? null : <>
-      {adapter.session ? (
+      {folded || menuAlone ? null : <>
+      {commentable ? (
         <button type="button" className={styles.imageToolComment} aria-label={blockItemText("image.tools.comment")}
           data-icon-tip={blockItemText("image.tips.comment")} data-tip-side="top" data-image-tool="comment"
           data-count={counted ? discussions : undefined} aria-haspopup={counted ? "dialog" : undefined} aria-expanded={counted ? cardOpen : undefined}
@@ -87,7 +96,7 @@ export function ImageBlockTools({ adapter, block, align, mode = "image", canAlig
           {counted ? <span>{discussions}</span> : null}
         </button>
       ) : null}
-      {canAlign && !keptFullWidth(block.content) ? <span className={styles.imageAlignWrap}>
+      {canAlign && !reader && !keptFullWidth(block.content) ? <span className={styles.imageAlignWrap}>
         <button type="button" aria-label={blockItemText("image.tools.align")} data-icon-tip={blockItemText("image.tips.align")} data-tip-side="top"
           aria-expanded={aligning} data-image-tool="align" onClick={() => setAligning((open) => !open)}>
           <ImageAlignIcon align={align} size="small" aria-hidden="true" />
@@ -104,11 +113,11 @@ export function ImageBlockTools({ adapter, block, align, mode = "image", canAlig
           </span>
         ) : null}
       </span> : null}
-      <button type="button" aria-label={blockItemText("image.tools.caption")} data-icon-tip={blockItemText("image.tips.caption")} data-tip-side="top"
+      {reader ? null : <button type="button" aria-label={blockItemText("image.tools.caption")} data-icon-tip={blockItemText("image.tips.caption")} data-tip-side="top"
         data-image-tool="caption" onClick={toggleCaption}>
         <CaptionIcon size="small" aria-hidden="true" />
-      </button>
-      {mode === "image" && block.content.fileId ? <button type="button" aria-label={blockItemText("image.tools.crop")}
+      </button>}
+      {mode === "image" && block.content.fileId && !reader ? <button type="button" aria-label={blockItemText("image.tools.crop")}
         data-icon-tip={blockItemText("image.tips.crop")} data-tip-side="top" data-image-tool="crop"
         onClick={event => requestEditorBlockCommand(block.id, "imageCrop", undefined, event.currentTarget)}>
         <CropIcon size="small" aria-hidden="true" />

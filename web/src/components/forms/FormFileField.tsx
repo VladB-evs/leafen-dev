@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FileUploadIcon, X } from "@/icons/leafen";
 import { newId } from "@/lib/ids";
 import styles from "./FormSurface.module.css";
+import { uploadRefusalReason } from "@/lib/uploadRefusal";
 
 export type FormFileAnswer = { fileId: string; name: string; size: number };
 
@@ -53,8 +54,8 @@ export function FormFileField({ id, label, value, disabled, upload, onChange }: 
       try {
         const sent = await upload(file, newId());
         onChange([...latest.current, { fileId: sent.fileId, name: sent.name, size: sent.size }]);
-      } catch {
-        setFailed(t("fileUploadFailed", { name: file.name }));
+      } catch (error) {
+        setFailed(uploadRefusalReason(error) ?? t("fileUploadFailed", { name: file.name }));
       } finally {
         setSending((count) => count - 1);
       }

@@ -58,6 +58,48 @@ export type SyncFolder = {
 
 const SYNC_SERVICES = new Set<string>(["google-drive", "icloud-drive", "dropbox", "onedrive"]);
 
+/** The cloud services' own names, which stay in every language. */
+export const SYNC_SERVICE_NAMES: Record<SyncFolder["service"], string> = {
+  "google-drive": "Google Drive", "icloud-drive": "iCloud Drive", dropbox: "Dropbox", onedrive: "OneDrive",
+};
+
+/**
+ * Where a cloud folder keeps the backups, named as its drive shows it —
+ * "My Drive › Leafen backups", "OneDrive › Leafen backups" — never as its
+ * path on this computer, whose user folder puts the computer account's name
+ * on every shared screen (C:\Users\<name>\OneDrive, /Users/<name>/Library/…).
+ * The path stays the row's tip. A Google Drive's own folder is named as that
+ * drive names it in its language; the others' folder is the drive itself.
+ */
+export function syncFolderPlace(folder: SyncFolder): string {
+  return `${syncFolderDrive(folder)} › Leafen backups`;
+}
+
+const pathParts = (path: string) => path.split(/[\\/]+/u).filter(Boolean);
+
+/** A cloud folder's drive as the drive names itself: a Google Drive's own folder in its language, the others the service. */
+function syncFolderDrive(folder: SyncFolder): string {
+  const parts = pathParts(folder.path);
+  return folder.service === "google-drive" && parts.length ? parts[parts.length - 1] : SYNC_SERVICE_NAMES[folder.service];
+}
+
+/**
+ * A folder in one of the cloud drives found on this computer, named from its
+ * drive ("OneDrive", "My Drive › Work") as syncFolderPlace names the drive's
+ * backups, or null for any other folder. Folders compare as the computer's
+ * own do, without regard to case.
+ */
+export function syncFolderName(path: string, folders: readonly SyncFolder[]): string | null {
+  const own = pathParts(path);
+  for (const folder of folders) {
+    const root = pathParts(folder.path);
+    if (root.length && root.length <= own.length && root.every((part, index) => part.toLowerCase() === own[index]!.toLowerCase())) {
+      return [syncFolderDrive(folder), ...own.slice(root.length)].join(" › ");
+    }
+  }
+  return null;
+}
+
 /**
  * The cloud drives' folders on this computer, which the backup settings
  * offer first; none in a browser, on a phone (its picker shows its drives)

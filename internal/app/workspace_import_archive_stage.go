@@ -16,8 +16,6 @@ import (
 	"github.com/reearth/ygo/crdt"
 )
 
-const workspaceImportArchiveDescriptorBytes = 64 << 10
-
 func stageWorkspaceImportArchiveUpload(appDir, jobID string, body io.Reader) (workspaceImportArchiveUpload, error) {
 	directory := filepath.Join(appDir, workspaceImportDirectory)
 	if err := os.MkdirAll(directory, 0o700); err != nil {
@@ -267,36 +265,11 @@ func validateAndInventoryWorkspaceImportArchive(
 	path, jobID, idSalt string,
 	mapping *sql.DB,
 ) (workspaceExportArchiveDescriptor, storedWorkspaceImportSource, error) {
-	archive, err := zip.OpenReader(path)
-	if err != nil {
-		return workspaceExportArchiveDescriptor{}, storedWorkspaceImportSource{}, workspaceImportInvalid("the bundle isn't a ZIP file")
-	}
-	defer archive.Close()
-	expected := []string{
-		workspaceExportEntitiesPath, workspaceExportFilesIndexPath,
-		workspaceExportFilesDataPath, workspaceExportDescriptorPath,
-	}
-	layout := workspaceImportInvalid("the bundle holds exactly " + strings.Join(expected, ", ") +
-		", in that order, each stored (not compressed) and not encrypted")
-	if len(archive.File) != len(expected) {
-		return workspaceExportArchiveDescriptor{}, storedWorkspaceImportSource{}, layout
-	}
-	entries := map[string]*zip.File{}
-	for index, entry := range archive.File {
-		if entry.Name != expected[index] || entry.Method != zip.Store || entry.FileInfo().IsDir() || entry.Flags&1 != 0 {
-			return workspaceExportArchiveDescriptor{}, storedWorkspaceImportSource{}, layout
-		}
-		entries[entry.Name] = entry
-	}
-	descriptorBytes, err := readWorkspaceImportArchiveEntry(entries[workspaceExportDescriptorPath], workspaceImportArchiveDescriptorBytes)
+	archive, entries, descriptor, err := openWorkspaceImportArchiveEnvelope(path)
 	if err != nil {
 		return workspaceExportArchiveDescriptor{}, storedWorkspaceImportSource{}, err
 	}
-	descriptor := workspaceExportArchiveDescriptor{}
-	if json.Unmarshal(descriptorBytes, &descriptor) != nil || !validWorkspaceImportArchiveDescriptor(descriptor, entries) {
-		return workspaceExportArchiveDescriptor{}, storedWorkspaceImportSource{}, workspaceImportInvalid(workspaceExportDescriptorPath +
-			" isn't a descriptor this Leafen reads: its format, version, streams (records, bytes and SHA-256 of each entry) or counts")
-	}
+	defer archive.Close()
 	files, err := inventoryWorkspaceImportArchiveFiles(
 		descriptor,
 		entries[workspaceExportFilesIndexPath],
@@ -327,22 +300,6 @@ func workspaceImportArchiveInputFormat(version int) string {
 	default:
 		return ""
 	}
-}
-
-func readWorkspaceImportArchiveEntry(entry *zip.File, limit int64) ([]byte, error) {
-	if entry == nil || entry.UncompressedSize64 > uint64(limit) {
-		return nil, workspaceImportInputError()
-	}
-	reader, err := entry.Open()
-	if err != nil {
-		return nil, workspaceImportInputError()
-	}
-	defer reader.Close()
-	data, err := io.ReadAll(io.LimitReader(reader, limit+1))
-	if err != nil || int64(len(data)) > limit || uint64(len(data)) != entry.UncompressedSize64 {
-		return nil, workspaceImportInputError()
-	}
-	return data, nil
 }
 
 func validWorkspaceImportArchiveDescriptor(descriptor workspaceExportArchiveDescriptor, entries map[string]*zip.File) bool {

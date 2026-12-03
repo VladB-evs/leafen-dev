@@ -73,6 +73,8 @@
       "inProgress": "În curs"
     },
     "workspaceName": "Spațiul lui {{name}}",
+    "organizationName": "Organizația {{name}}",
+    "organizationUnnamed": "Organizație personală",
     "welcomePage": {
       "title": "Primii pași",
       "intro": "Bine ai venit în Leafen! Această pagină este a ta: o poți păstra, modifica sau șterge.",
@@ -417,6 +419,7 @@
     "tooShort_other": "Introdu cel puțin {{count}} de caractere.",
     "check": "Verifică ce ai introdus."
   },
+  "serverAddressUnreadable": "Aceasta nu este o adresă. Introdu adresa sau linkul de invitație exact așa cum l-ai primit.",
   "dontAskAgain": "Nu mai întreba",
   "listNames": {
     "two": "{{first}} și {{second}}",

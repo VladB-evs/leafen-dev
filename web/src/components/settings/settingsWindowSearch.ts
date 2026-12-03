@@ -5,7 +5,8 @@ import { organizationModule } from "@/lib/organizationModule";
 import { desktopOwnServer } from "@/components/account/AccountOpenInBrowser";
 import { desktopUpdateSwitchShown } from "@/lib/desktopUpdater";
 import { BACKUP_PLACE_FIELDS, BACKUP_PLACE_PATH_STYLE } from "@/lib/backupPlaceFields";
-import type { SettingsGroup, SettingsSection } from "./settingsWindowModel";
+import { firstRunStepsSkippedNow } from "@/lib/firstRunSteps";
+import { settingsGroups, type OrganizationParts, type SettingsAccess, type SettingsGroup, type SettingsSection } from "./settingsWindowModel";
 
 // The settings search finds the rows of the settings, by their names and
 // descriptions, as Notion's search does (seen 2026-10-02, again 2026-11-06:
@@ -18,10 +19,11 @@ import type { SettingsGroup, SettingsSection } from "./settingsWindowModel";
 // from "선호하는 이름" to "앱 설치"; 2026-11-07: "백업 폴더").
 
 // A key may depend on where the settings show (the push row's, by device),
-// and a row may show only on some devices: one that isn't drawn here isn't
-// found (2026-11-06: "로그인할 때" found nothing though the app had the row).
+// and a row may show only on some devices, or to some people: one that isn't
+// drawn here isn't found (2026-11-06: "로그인할 때" found nothing though the
+// app had the row).
 type SearchKey = string | (() => string);
-type SearchRow = readonly [title: SearchKey, description?: SearchKey, shown?: () => boolean, drawnBy?: readonly SearchKey[]];
+type SearchRow = readonly [title: SearchKey, description?: SearchKey, shown?: (access: SettingsAccess) => boolean, drawnBy?: readonly SearchKey[]];
 
 // Rows a switch or a choice draws are found too; while they aren't drawn, the
 // row that draws them is the one shown (2026-11-07: "백업 폴더" with backups off).
@@ -38,6 +40,29 @@ const onTab = (tab: SearchKey, rows: readonly SearchRow[]): SearchRow[] =>
 // The desktop app's command search: the Mac and Windows apps (desktop/command_search_desktop.go).
 const commandSearchHere = () => hasDesktopMenuBar() || packagedWindows();
 const restrictable = () => organizationModule()?.restrictMember !== undefined;
+// The organization's sign-in rule and its guests' 2-step verification, which
+// 보안's "멤버 및 게스트" shows its owner (WorkspaceSettingsPage ownerControls).
+const ownerSignIn = (access: SettingsAccess) => access.enterpriseItems.owner === true && organizationModule()?.SignInPolicy !== undefined;
+const ownerGuestMFA = (access: SettingsAccess) => access.enterpriseItems.owner === true && organizationModule()?.GuestMFA !== undefined;
+// 조직's rows show by the parts the person sees there (WorkspaceSettingsPage's
+// organizationParts): a workspace's owner without its admin roles finds its
+// audit log alone, not the organization's name or groups 조직 doesn't show
+// them (2026-12-02: "그룹" found "조직 그룹" over a screen of audit lines).
+const organizationPart = (part: (parts: OrganizationParts) => boolean) => (access: SettingsAccess) =>
+  access.organizationParts ? part(access.organizationParts) : false;
+const organizationAudit = organizationPart((parts) => parts.audit === "organization");
+// A workspace's owner and its members and guests are drawn different rows —
+// 일반's settings or the way to leave, 사람's invite link or a request for
+// members, 이모지's owners-only switch — and find only theirs (2026-12-03: a
+// member found 17 of 일반's rows a member isn't shown).
+const owner = (access: SettingsAccess) => access.canManage;
+const notOwner = (access: SettingsAccess) => !access.canManage;
+const ownerOnly = (rows: readonly SearchRow[]): SearchRow[] =>
+  rows.map(([title, description, shown, by]) => [title, description, shown ? (access) => owner(access) && shown(access) : owner, by]);
+// The organization's key policy, which those who manage its security see
+// (WorkspaceUserKeyPolicy); its other rows show once keys are allowed.
+const keyPolicy = (access: SettingsAccess) => access.enterpriseItems.security;
+const billing = (access: SettingsAccess) => access.organizationBilling === true;
 // Who invites whom, the same switches in 요청's "제어" and 보안's "멤버 및 게스트" (WorkspaceSharingSecurity).
 const requestControlRows: SearchRow[] = [
   ["requestControlPageAccess", "requestControlPageAccessDescription"], ["requestControlGuestInvites", "requestControlGuestInvitesDescription"],
@@ -51,7 +76,8 @@ const requestControlRows: SearchRow[] = [
 const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
   account: [
     ["navProfile", "myAccount"], ["profileIconField"], ["emailManagementTitle", "emailManagementDescription", undefined, ["accountEmail"]], ["passwordTitle", "passwordDesc"], ["mfaTitle"],
-    ["recoveryCodesTitle", "recoveryCodesDesc"], ["localLockTitle"],
+    // The recovery codes show in 2-step verification's windows: its row is the one found.
+    ["recoveryCodesTitle", "recoveryCodesDesc", undefined, ["mfaTitle"]], ["localLockTitle"],
     ["supportSection"], ["accountDeletionTitle", "accountDeletionDesc"], ["devicesSection"], ["addDevice", "addDeviceDesc"], ["agentSignInSetting", "agentSignInSettingDesc"], ["signOutAllDevices", "signOutAllDevicesDesc"], ["accountId"],
     ["preferredName"], ["backupSignInTitle", "backupSignInDesc"], ["passkeysTitle", "passkeysDescription"], ["accountEmail"],
     ["openInBrowser", "openInBrowserDesc", desktopOwnServer],
@@ -68,7 +94,8 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
     ["timeZoneField", "timeZoneDescription"],
     ["startPageField", "startPageDescription"],
     ["viewHistoryField", "viewHistoryDescription"],
-    ["desktopBackground:finishSkipped"],
+    // Only while steps of the first run are left for later (FirstRunSkipped).
+    ["desktopBackground:finishSkipped", undefined, (access) => access.userId ? firstRunStepsSkippedNow(access.userId) : false],
   ],
   notifications: [
     [() => pushSettingKeys().title, () => pushSettingKeys().description], ["notificationsSlack", "notificationsSlackDesc"],
@@ -91,18 +118,28 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
     ...drawnBy(["networkProxy:mode"], "networkProxy:address", "networkProxy:noProxy", "networkProxy:username", "networkProxy:password")
       .map(([title, description, , by]) => [title, description, desktopBackgroundAvailable, by] as const),
   ],
+  // A workspace with pages sends them to another server, an empty one takes
+  // them in: the move's part draws the other's rows then (WorkspaceMoveSetting).
   general: [
-    ["workspaceNameField"], ["workspaceUrlField"], ["iconField", "workspaceIconHint"], ["exportTitle", "exportWorkspaceContent"],
-    ["move.title", "move.meta"], ["deleteWorkspace", "deleteWorkspaceDesc"],
-    ["landingPageField"], ["allowedDomainsField"], ["move.outTitle"], ["move.codeLabel"], ["move.inTitle"], ["pageViewAnalyticsField", "pageViewAnalyticsDescription"], ["pageViewAnonymousField", "pageViewAnonymousDescription"], ["peopleDirectoryField"], ["peopleActivityField"], ["peopleHoverCardsField"],
-    ["peopleCsvMembers", "peopleCsvDescription"], ["memberLeaveWorkspace", "memberLeaveWorkspaceDesc"],
+    ...ownerOnly([["workspaceNameField"], ["workspaceUrlField"], ["iconField", "workspaceIconHint"], ["exportTitle", "exportWorkspaceContent"],
+      ["move.title", "move.meta"], ["deleteWorkspace", "deleteWorkspaceDesc"],
+      ["landingPageField"], ["allowedDomainsField"], ["move.outTitle", undefined, undefined, ["move.title"]], ["move.codeLabel", undefined, undefined, ["move.title"]],
+      ["move.inTitle"], ["pageViewAnalyticsField", "pageViewAnalyticsDescription"], ["pageViewAnonymousField", "pageViewAnonymousDescription"], ["peopleDirectoryField"],
+      ["peopleActivityField"], ["peopleHoverCardsField"], ["peopleCsvMembers", "peopleCsvDescription"]]),
+    ["memberLeaveWorkspace", "memberLeaveWorkspaceDesc", notOwner],
   ],
   // A member who can't add members asks for them with their "멤버 추가" button.
-  people: [["navWorkspaceMembers"], ["memberRequestTitle", "memberRequestNote", undefined, ["memberRequestOpen"]], ["inviteLinkTitle", "inviteLinkDescription"]],
+  // The groups are found by their tab, as Notion's "그룹 관리" opens its own
+  // (seen 2026-12-02), and the members by the tabs' list.
+  people: [["navWorkspaceMembers"], ["peopleTabGroups", "groupsLead"], ["memberRequestTitle", "memberRequestNote", notOwner, ["memberRequestOpen"]],
+    ["inviteLinkTitle", "inviteLinkDescription", owner]],
   sidebar: [["sidebarPresetsTitle", "sidebarSubtitle"], ["sidebarPresetDefaultGroup"], ["sidebarPresetOptionalGroup"]],
   import: [["importDialog:file", undefined, undefined, ["importDialog:browse.filesTitle"]], ["importDialog:notion"], ["importDialog:leafen.tab"], ["importDialog:browse.dropTitle"]],
   analytics: [["workspaceAnalytics:title"]],
-  usage: [["filesTile"], ["storageLimitField", "usageLimitDescription"]],
+  // The workspace's usage, and the organization's with its limit for those
+  // who manage its billing (WorkspaceUsageReport).
+  usage: [["usageStorage"], ["filesTile"], ["pendingTile", "usagePendingDescription"], ["workspacesTile", undefined, billing],
+    ["storageLimitField", "usageLimitDescription", billing]],
   integrations: [
     ...onTab("connectionsInstalledTab", [["connectionsInstalledTitle", "connectionsInstalledDescription"]]),
     ...onTab("connectionsManageTab", [["allConnectionsTitle", "allConnectionsDescription"],
@@ -111,21 +148,25 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
   connections: [
     ["mcpServerUrlTitle", "mcpServerUrlDesc"], ["mcpSnippetsTitle", "mcpSnippetsDesc"], ["agents.connectedTitle"],
     ["manualTokensTitle", "manualTokensDesc"],
-    ["keyPolicyAllowed", "keyPolicyDesc"], ["keyPolicyMaxScope"], ["keyPolicyMaxDays"],
+    ["keyPolicyAllowed", "keyPolicyDesc", keyPolicy], ["keyPolicyGuestAgents", "keyPolicyGuestAgentsDesc", keyPolicy, ["keyPolicyAllowed"]],
+    ["keyPolicyMaxScope", undefined, keyPolicy, ["keyPolicyAllowed"]], ["keyPolicyMaxDays", undefined, keyPolicy, ["keyPolicyAllowed"]],
     // Its own row shows only while the address must be https; else "문구 복사" connects one.
     ["agents.connect", undefined, undefined, ["agents.copyText"]],
   ],
   "verified-pages": [["navVerifiedPages", "verifiedPagesSubtitle"]],
   "public-pages": [["navPublicPages", "publicPagesSubtitle"], ["publicSitesTitle"], ["publicFormsTitle"], ["publicLinksTitle"], ["siteBannerTitle", "siteBannerDescription"]],
-  emoji: [["navEmoji", "emojiSubtitle"], ["emojiAdd"], ["emojiOwnersOnlyField", "emojiOwnersOnlyDescription"]],
+  emoji: [["navEmoji", "emojiSubtitle"], ["emojiAdd"], ["emojiOwnersOnlyField", "emojiOwnersOnlyDescription", owner]],
   developer: [["personalAccessTokenCreateTitle", "personalAccessTokenCreateDescription"], ["developerModeField", "developerModeDescription"]],
   teamspaces: [["teamspacesOwnersOnly"]],
   "sharing-security": [
     ...onTab("securityTabGeneral", [["disablePublicSharing", "disablePublicSharingDescription"], ["disableCrossWorkspaceCopies"], ["disableExports"],
-      ["viewLinksTitle"], ["viewLinksLabel"], ["viewLinkSingleUseOnlyLabel"], ["viewLinkWithoutSecretLabel"], ["viewLinkMaxSecondsLabel"], ["userHtmlLabel"]]),
+      ["viewLinksTitle"], ["viewLinksLabel"], ["viewLinkSingleUseOnlyLabel"], ["viewLinkWithoutSecretLabel"], ["viewLinkMaxSecondsLabel"],
+      ["userHtmlTitle"], ["userHtmlLabel"]]),
     ["membersGuestsTitle"],
     ...onTab("membersGuestsTitle", [...requestControlRows, ["restrictedTeamspaceAddsLabel", "restrictedAddsDescription", restrictable],
-      ["restrictedPageAddsLabel", "restrictedAddsDescription", restrictable]]),
+      ["restrictedPageAddsLabel", "restrictedAddsDescription", restrictable],
+      ["signInPolicyTitle", "signInPolicyDescription", ownerSignIn], ["signInPolicyPasswordTwoStep", "signInPolicyDescription", ownerSignIn],
+      ["guestMFATitle", "guestMFADescription", ownerGuestMFA]]),
     ...onTab("securityTabRetention", [["trashRetentionLabel", "trashRetentionDescription"], ["deletedPagesRetentionLabel", "deletedPagesRetentionDescription"]]),
   ],
   identity: [
@@ -137,13 +178,25 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
   ],
   enterprise: [["navEnterprise"], ["enterpriseEnableDlp", "enterpriseDlpDescription"], ["enterpriseRetention", "enterpriseRetentionDescription"], ["enterpriseExportAudit", "enterpriseExportAuditWhere"], ["enterpriseExportDiscovery", "enterpriseDiscoveryDescription"], ["enterpriseLegalHoldsRow", "enterpriseLegalDescription"], ["enterpriseAdminApiConnection", "enterpriseAdminApiDescription"], ["enterpriseAdminApiTokens"],
     ...drawnBy(["enterpriseEnableDlp"], "enterpriseContentMode", "enterpriseSensitiveTerms")],
-  organization: [["navPoliciesDomains"], ["organizationGroupsRow", "organizationGroupsDescription"], ["activityRetention.feed"], ["activityRetention.analytics"], ["auditScopedViewTitle"], ["viewDisplay.title"]],
+  // Its name says who renames it to the others; its members' list and its
+  // admin roles are found by their group's title, as Notion's lists by the
+  // row that manages them (seen 2026-12-02: "멤버 관리", "그룹 관리").
+  organization: [["organizationNameField", "organizationNameHint", organizationPart((parts) => parts.name && parts.owner)],
+    ["organizationNameField", "organizationNameOwnerOnly", organizationPart((parts) => parts.name && !parts.owner)],
+    ["navPoliciesDomains"],
+    ["organizationMembersTitle", "organizationMembersSearchDescription", organizationPart((parts) => parts.people)],
+    ["organizationGroupsRow", "organizationGroupsDescription", organizationPart((parts) => parts.people)],
+    ["adminRolesTitle", "adminRolesSubtitle", organizationPart((parts) => parts.roles)],
+    ["activityRetention.feed", "activityRetention.feedHelp", organizationAudit],
+    ["activityRetention.analytics", "activityRetention.analyticsHelp", organizationPart((parts) => parts.analytics)],
+    ["auditScopedViewTitle", undefined, organizationAudit], ["viewDisplay.title", undefined, organizationAudit],
+    ["navAuditLog", undefined, organizationAudit], ["navAuditLog", "auditWorkspaceScope", organizationPart((parts) => parts.audit === "workspace")]],
   requests: [["requestsTabAll"], ...onTab("requestsTabAll", [["requestsTypeMembers"]]), ...onTab("requestsTabControls", [["requestsControlsTitle"],
     ...requestControlRows])],
   "server-users": [["serverConsole:users.title"]],
   "server-apps": [["serverConsole:apps.title", "serverConsole:apps.meta"], ["serverConsole:apps.strict.title", "serverConsole:apps.strict.body"], ["serverConsole:apps.homeScreen.title", "serverConsole:apps.homeScreen.body"], ["serverConsole:apps.oversight.title", "serverConsole:apps.oversight.body"], ["serverConsole:apps.policy.title"], ["serverConsole:apps.unsigned.title", "serverConsole:apps.unsigned.body"], ["serverConsole:apps.packageLimit.title"]],
   "server-workspaces": [["navServerWorkspaces"]],
-  "server-audit": [["navAuditLog"], ["serverConsole:requestLog.title", "serverConsole:requestLog.meta"], ["serverConsole:readLog.title", "serverConsole:readLog.meta"], ["serverConsole:requestLog.retention"], ["serverConsole:requestLog.successful", "serverConsole:requestLog.help"], ["serverConsole:readLog.keep"]],
+  "server-audit": [["navAuditLog"], ["serverAuditOrganizationPointer", "serverAuditOrganizationReaders"], ["serverConsole:requestLog.title", "serverConsole:requestLog.meta"], ["serverConsole:readLog.title", "serverConsole:readLog.meta"], ["serverConsole:requestLog.retention"], ["serverConsole:requestLog.successful", "serverConsole:requestLog.help"], ["serverConsole:readLog.keep"]],
   // What SMTP needs shows once "SMTP 사용" is on.
   "server-email": [["serverConsole:email.useSmtp", "serverConsole:email.useSmtpBody"],
     ["serverConsole:email.title", "serverConsole:email.meta", undefined, SMTP_ON],
@@ -171,7 +224,8 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
     ...drawnBy(["serverConsole:map.useTiles"], "serverConsole:map.attribution", "serverConsole:map.attributionUrl"),
     ...drawnBy(["serverConsole:placeSearch.enabled"], "serverConsole:placeSearch.provider", "serverConsole:placeSearch.endpoint", "serverConsole:placeSearch.apiKey", "serverConsole:placeSearch.apiKeyId")],
   "server-general": [["serverConsole:identity.name", "serverConsole:identity.nameMeta"], ["serverConsole:identity.title", "serverConsole:identity.meta"],
-    ["serverConsole:report.title", undefined, undefined, ["serverConsole:report.usageTitle"]], ["serverConsole:report.storage"], ["serverConsole:report.authActivity"]],
+    // Its usage, by its group's title: the counts in it are read out, not settings.
+    ["serverConsole:report.usageTitle"], ["serverConsole:report.storage"], ["serverConsole:report.authActivity"]],
   "server-updates": [["serverConsole:nav.updates"], ["serverConsole:updates.dailyCheck"], ["serverConsole:updates.currentTitle"],
     ["serverConsole:updates.sponsor", "serverConsole:updates.sponsorHelp"],
     ["serverConsole:updates.appAutoUpdate", undefined, desktopUpdateSwitchShown],
@@ -181,12 +235,14 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
       "serverConsole:protection.code", "serverConsole:protection.password"),
     ...drawnBy(BACKUP_PLACE, "serverConsole:schedule.folder",
       ...[...BACKUP_PLACE_FIELDS.webdav, ...BACKUP_PLACE_FIELDS.s3].map((field) => field.label), BACKUP_PLACE_PATH_STYLE)],
-  "server-standby": [["serverConsole:replication.title", "serverConsole:replication.help"], ["serverConsole:standby.title", "serverConsole:standby.addHelp"], ["serverConsole:standby.joinLabel"],
+  "server-standby": [["serverConsole:replication.title", "serverConsole:replication.help"], ["serverConsole:standby.title", "serverConsole:standby.addHelp"],
+    ["serverConsole:standby.joinTitle"], ["serverConsole:standby.joinLabel"],
     // Continuous copies and standbys show once regular backups are on: till then "연속 복제" says so.
     ["serverConsole:replication.toggle", "serverConsole:replication.help", undefined, ["serverConsole:replication.title"]],
     ...drawnBy(["serverConsole:replication.title"], "serverConsole:standby.add"),
     ...drawnBy(["serverConsole:standby.add", "serverConsole:replication.title"], "serverConsole:standby.auto")],
-  "server-restore": [["serverConsole:restore.title", "serverConsole:restore.meta"], ["serverConsole:serverMove.title", "serverConsole:serverMove.meta"], ["serverConsole:serverMove.codeLabel"]],
+  "server-restore": [["serverConsole:restore.title", "serverConsole:restore.meta"], ["serverConsole:serverMove.title", "serverConsole:serverMove.meta"],
+    ["serverConsole:serverMove.outTitle", "serverConsole:serverMove.outHelp"], ["serverConsole:serverMove.codeLabel"], ["serverConsole:serverMove.inTitle"]],
 };
 
 export type SettingsSearchResult = {
@@ -203,7 +259,7 @@ function searchKey(key: SearchKey) {
 
 export function searchSettings(
   query: string,
-  groups: SettingsGroup[],
+  access: SettingsAccess,
   name: { group: (group: SettingsGroup["id"]) => string; section: (section: SettingsSection) => string },
   translate: (key: string) => string,
 ): SettingsSearchResult[] {
@@ -214,10 +270,10 @@ export function searchSettings(
   // whose line names the workspace; "백업 폴더" found nothing as one string).
   const words = wanted.split(/\s+/);
   const results: SettingsSearchResult[] = [];
-  for (const group of groups) {
+  for (const group of settingsGroups(access)) {
     for (const section of group.sections) {
       const sectionName = name.section(section);
-      const rows = SETTINGS_SEARCH_ROWS[section].filter(([, , shown]) => !shown || shown()).map(([title, description, , by]) => ({
+      const rows = SETTINGS_SEARCH_ROWS[section].filter(([, , shown]) => !shown || shown(access)).map(([title, description, , by]) => ({
         title: translate(searchKey(title)),
         // A line's link marks (<people>…</people>) aren't words to find or show.
         description: description ? translate(searchKey(description)).replace(/<\/?[a-z]+>/gu, "") : "",

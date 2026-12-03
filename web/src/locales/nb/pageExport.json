@@ -26,6 +26,14 @@
   "exported": "Eksporten er lastet ned",
   "printing": "Utskriftsdialogen er åpnet",
   "failed": "Kunne ikke eksportere denne siden. Prøv på nytt.",
+  "failure": {
+    "changed": "Denne siden eller en fil i den ble endret mens den ble eksportert. Prøv på nytt.",
+    "storage": "Serveren kunne ikke lese en fil i denne siden, så den ble ikke eksportert. Si fra til serverens administrator.",
+    "busy": "Serveren var opptatt med annet arbeid, så siden ble ikke eksportert. Prøv på nytt om et øyeblikk.",
+    "permission": "Du har ikke tilgang til å eksportere denne siden eller en side i den.",
+    "save": "Filen ble laget, men denne nettleseren kunne ikke lagre den. Sjekk ledig plass og prøv på nytt.",
+    "reference": "Feilreferanse: {{reference}}"
+  },
   "linkOutside": "En lenket database eller relasjon på denne siden peker til en database utenfor den, så denne siden kan ikke eksporteres som et Leafen-arkiv alene. Bruk Eksporter arbeidsområdearkiv for å få den med sammen med kilden.",
   "turnedOff": "Eksport er slått av av organisasjonen din eller teamområdet til denne siden. Spør en administrator for arbeidsområdet hvis du trenger det.",
   "includeDatabases": "Databasevisninger",
@@ -39,5 +47,6 @@
     "Letter": "Brev",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Du kan eksportere når du er koblet til serveren igjen."
 }

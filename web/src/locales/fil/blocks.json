@@ -2,7 +2,7 @@
   "defs": {
     "paragraph": {
       "label": "Teksto",
-      "description": "Simulan lang ang pagsulat gamit ang plain text",
+      "description": "Simulan lang ang pagsulat gamit ang payak na teksto",
       "placeholder": "Pindutin ang / para magsingit ng mga block"
     },
     "child_page": {
@@ -296,43 +296,43 @@
       "description": "Ipakita sa page na ito ang data source na mayroon ka na"
     },
     "color_default": {
-      "label": "Default na text",
+      "label": "Default na teksto",
       "description": ""
     },
     "color_gray": {
-      "label": "Gray na text",
+      "label": "Gray na teksto",
       "description": ""
     },
     "color_brown": {
-      "label": "Brown na text",
+      "label": "Brown na teksto",
       "description": ""
     },
     "color_orange": {
-      "label": "Orange na text",
+      "label": "Orange na teksto",
       "description": ""
     },
     "color_yellow": {
-      "label": "Yellow na text",
+      "label": "Yellow na teksto",
       "description": ""
     },
     "color_green": {
-      "label": "Green na text",
+      "label": "Green na teksto",
       "description": ""
     },
     "color_blue": {
-      "label": "Blue na text",
+      "label": "Blue na teksto",
       "description": ""
     },
     "color_purple": {
-      "label": "Purple na text",
+      "label": "Purple na teksto",
       "description": ""
     },
     "color_pink": {
-      "label": "Pink na text",
+      "label": "Pink na teksto",
       "description": ""
     },
     "color_red": {
-      "label": "Red na text",
+      "label": "Red na teksto",
       "description": ""
     },
     "color_default_background": {
@@ -389,7 +389,7 @@
     },
     "inline_date": {
       "label": "Petsa o paalala",
-      "description": "Maglagay ng petsa o paalala sa text"
+      "description": "Maglagay ng petsa o paalala sa teksto"
     },
     "inline_emoji": {
       "label": "Emoji",
@@ -397,7 +397,7 @@
     },
     "inline_equation": {
       "label": "Inline na equation",
-      "description": "Maglagay ng mga simbolo ng matematika sa text"
+      "description": "Maglagay ng mga simbolo ng matematika sa teksto"
     },
     "turn_into": {
       "label": "I-convert sa",
@@ -408,7 +408,7 @@
       "description": "I-import ang data mula sa CSV sa Leafen"
     },
     "import_markdown": {
-      "label": "Text at Markdown",
+      "label": "Teksto at Markdown",
       "description": "Gawing mga page sa Leafen ang mga text file at Markdown file"
     },
     "import_word": {

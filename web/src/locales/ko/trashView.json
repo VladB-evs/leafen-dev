@@ -52,6 +52,7 @@
     "searchPages": "페이지 검색하기"
   },
   "retention": "휴지통에 30일 동안 있던 페이지는 자동으로 삭제됩니다.",
+  "retentionHeld": "— 다만 활성 법적 보존이 보호하는 페이지는 보존이 풀릴 때까지 남습니다.",
   "phone": {
     "nothingToShow": "표시할 결과 없음",
     "searchClear": "검색어 지우기",

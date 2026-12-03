@@ -1,5 +1,5 @@
 import type { FailureClass } from "@/lib/productErrorPresentation";
-import { productErrorText } from "@/lib/productErrorText";
+import { productErrorText, productErrorWords } from "@/lib/productErrorText";
 import type {
   ProductErrorText as LocalizedText,
   ProductErrorContextSpec,
@@ -48,14 +48,14 @@ export function meaningFor(
     ? { key: "meanings.waitMomentBeforeTryingAgain" }
     : stateCheckAction;
   const result = (
-    cause: LocalizedText,
+    cause: LocalizedText | string,
     effect: string,
     nextAction: LocalizedText | string,
     retryDisposition: ProductErrorRetryDisposition,
     retry: LocalizedText,
     known = true,
   ): PublicMeaning => ({
-    cause: local(cause),
+    cause: typeof cause === "string" ? cause : local(cause),
     effect,
     known,
     nextAction: typeof nextAction === "string" ? nextAction : local(nextAction),
@@ -93,6 +93,13 @@ export function meaningFor(
     "safe-after-action",
     { key: "meanings.retryInNewWorkspace" },
   );
+  if (classification === "workspace-move-too-large") return result(
+    { key: "meanings.workspaceMoveLargerThanServerTakes" },
+    deniedEffect,
+    { key: "meanings.askNewServerAboutMoveSize" },
+    "safe-after-action",
+    { key: "meanings.sameMoveStopsAgain" },
+  );
   if (classification === "workspace-import-page-in-trash") return result(
     { key: "meanings.importPageInTrash" },
     deniedEffect,
@@ -100,7 +107,7 @@ export function meaningFor(
     "safe-after-action",
     { key: "meanings.importAgainOnceRestored" },
   );
-  // In the trash, or locked: restore or unlock it, then try again (productErrorHeldMeaning.ts).
+  // In the trash, locked, or a restored server: restore or unlock it, or reload from the server, then try again (productErrorHeldMeaning.ts).
   const held = heldRefusalMeaning(classification, operation, deniedEffect);
   if (held) return held;
   if (classification === "workspace-import-page-deleted") return result(
@@ -246,6 +253,13 @@ export function meaningFor(
     "safe-after-action",
     { key: "meanings.serverDataMovedNoRetry" },
   );
+  if (classification === "server-standby") return result(
+    { key: "meanings.serverIsStandby" },
+    deniedEffect,
+    { key: "meanings.doItOnPrimary" },
+    "safe-after-action",
+    { key: "meanings.serverDataMovedNoRetry" },
+  );
   if (classification === "server-paused") return result(
     { key: "meanings.serverTakesNoChangesNow" },
     deniedEffect,
@@ -271,6 +285,21 @@ export function meaningFor(
     { key: "meanings.samlIdentityDenied" },
     deniedEffect,
     { key: "meanings.samlIdentityDeniedNext" },
+    "safe-after-action",
+    { key: "meanings.samlRetryAfterAdministrator" },
+  );
+  // No company login at the address: said in the company sign-in step's words.
+  if (classification === "saml-provider-not-found") return result(
+    String(productErrorWords()("authGate:companyNotFound")),
+    deniedEffect,
+    { key: "meanings.samlSettingsCheckNext" },
+    "safe-after-action",
+    { key: "meanings.samlRetryAfterAdministrator" },
+  );
+  if (classification === "saml-configuration-invalid") return result(
+    { key: "meanings.samlConfigurationInvalid" },
+    deniedEffect,
+    { key: "meanings.samlSettingsCheckNext" },
     "safe-after-action",
     { key: "meanings.samlRetryAfterAdministrator" },
   );
@@ -347,13 +376,6 @@ export function meaningFor(
     { key: "meanings.tryAgainOnceThatChangeIsDone" },
     "safe-after-wait",
     { key: "meanings.safeTryAgainAfterWait" },
-  );
-  if (classification === "server-restored") return result(
-    { key: "meanings.serverRestoredSinceDeviceCopies" },
-    local({ key: "meanings.changeKeptOnThisDeviceOnly" }),
-    { key: "meanings.takeServerContentAnew" },
-    "safe-after-action",
-    { key: "meanings.retryAfterTakingContentAnew" },
   );
   // A title stays, and a deleted property changes once restored; the reader
   // is told so rather than of a conflict.

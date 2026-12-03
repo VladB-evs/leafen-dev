@@ -111,6 +111,8 @@
   "sidebarAddMembers": "Add members",
   "sidebarSettings": "Teamspace settings",
   "sidebarJoin": "Join teamspace",
+  "sidebarRequest": "Ask to join teamspace",
+  "sidebarRequested": "Asked to join",
   "sidebarViewMembers": "View members",
   "sidebarJoinAsMember": "Join as member",
   "sidebarJoinAsOwner": "Join as owner",

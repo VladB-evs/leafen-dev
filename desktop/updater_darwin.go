@@ -185,6 +185,16 @@ func (updater *Updater) RestartNow() error {
 	return nil
 }
 
+// updateNow switches to the ready version, or fetches the newer one now and
+// keeps it ready, as the six-hourly look does: the band then offers the
+// restart (updateEventStaged).
+func (updater *Updater) updateNow(ctx context.Context) error {
+	if updater.Staged() != nil {
+		return updater.RestartNow()
+	}
+	return updater.check(ctx)
+}
+
 // ReadyAtStart says a version made ready earlier waits to start instead of
 // this one.
 func (updater *Updater) ReadyAtStart() bool {

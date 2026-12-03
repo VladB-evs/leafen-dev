@@ -20,6 +20,8 @@ import {
 } from "./productErrorPresentation";
 import { sharedPageErrorKind, type SharedPageErrorKind } from "./sharedPageErrors";
 import { errorField } from "@/lib/errorField";
+import { i18next } from "@/i18n";
+import { retryWhenServerMayAnswer, serverAnswersLater } from "./serverReach";
 
 type RequestOptions = { signal?: AbortSignal };
 
@@ -54,13 +56,20 @@ export function publicContentFailurePresentation(
   failure: PublicContentFailure,
   context: PublicContentErrorContext,
 ): ProductErrorPresentation {
+  if (failure.kind === "offline") {
+    // No link or site to check and no reference to quote: a page says what a
+    // page in the app says without its body, and opens once the server may
+    // answer (usePublicContentDocument reads it again then); a search typed
+    // goes again as the visitor searches again.
+    const presentation = productErrorReceiptPresentation({ code: "LEAFEN_TRANSPORT_UNAVAILABLE", reference: failure.reference }, context);
+    const message = i18next.t(context === "publicContent.search" ? "settingsErrors:serverUnreachable" : "editor:content.pageBodyUnavailable");
+    return { ...presentation, message, referenceShown: false };
+  }
   const identity = failure.kind === "not-found"
     ? { status: 404 }
     : failure.kind === "rate-limited"
       ? { code: "LEAFEN_RATE_LIMITED", status: 429 }
-      : failure.kind === "offline"
-        ? { code: "LEAFEN_TRANSPORT_UNAVAILABLE" }
-        : { status: failure.status };
+      : { status: failure.status };
   return productErrorReceiptPresentation({
     ...identity,
     reference: failure.reference,
@@ -84,7 +93,8 @@ export function publicContentFailure(
   pageId?: string,
 ): PublicContentFailure {
   return {
-    kind: sharedPageErrorKind(error),
+    // The server not answering is no fault of the link or the site (serverAnswersLater).
+    kind: serverAnswersLater(error) ? "offline" : sharedPageErrorKind(error),
     status: errorStatus(error),
     ...(error instanceof LeafenApiError ? { code: error.code } : {}),
     reference: errorReference(error),
@@ -163,6 +173,46 @@ export function usePublicContentDocument(
       });
     });
     return () => controller.abort();
+  }, [requestedPageId, service, state, supplementalPageId]);
+
+  // A read the server didn't answer goes again by itself once the server may
+  // answer (retryWhenServerMayAnswer), what it said staying meanwhile: a
+  // visitor who opened the link with the connection lost was told to check
+  // the link, and the page never came once the server was back (2026-12-03).
+  // Read, the page shows; any other answer goes the way of a read made anew.
+  useEffect(() => {
+    if (state.status !== "error" || state.failure.kind !== "offline") return undefined;
+    const kept = state.document;
+    const controller = new AbortController();
+    let reading = false;
+    const stop = retryWhenServerMayAnswer(() => {
+      if (reading) return;
+      const request = kept ? nextPublicContentRequest(kept, requestedPageId, supplementalPageId ? [supplementalPageId] : []) : null;
+      if (kept && !request) {
+        setState({ status: "ready", document: kept });
+        return;
+      }
+      reading = true;
+      service.snapshot(request ?? {}, { signal: controller.signal }).then((snapshot) => {
+        if (controller.signal.aborted) return;
+        if (kept && request) {
+          setState({ status: "ready", document: mergePublicContentDocument(kept, snapshot, request) });
+          return;
+        }
+        setState({ status: "ready", document: createPublicContentDocument(snapshot) });
+        markAppInteractiveForOfflineWarm();
+      }, (error: unknown) => {
+        reading = false;
+        if (controller.signal.aborted || isAbort(error)) return;
+        if (serverAnswersLater(error) || sharedPageErrorKind(error) === "offline") return;
+        if (kept) setState({ status: "ready", document: kept });
+        else setReloadKey((key) => key + 1);
+      });
+    });
+    return () => {
+      controller.abort();
+      stop();
+    };
   }, [requestedPageId, service, state, supplementalPageId]);
 
   // A visitor's open tab asks again whether what it shows is still public —

@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Tambah {{pageTitle}} ke kegemaran",
   "canComment": "Boleh komen",
   "canEdit": "Boleh edit",
   "canView": "Boleh lihat",
@@ -48,19 +47,14 @@
   "offlinePinRemoved": "Penggunaan luar talian dimatikan.",
   "openSidebar": "Buka bar sisi",
   "moreActions": "Tindakan lain untuk {{pageTitle}}",
-  "openComments_other": "Buka {{count}} komen untuk {{pageTitle}}",
-  "organizationPeople": "Orang dalam organisasi",
   "publish": "Terbitkan",
-  "removeFavorite": "Buang {{pageTitle}} daripada kegemaran",
   "removeAccess": "Buang",
   "share": "Kongsi",
   "shareDialog": "Kongsi {{pageTitle}}",
-  "sharePage": "Kongsi {{pageTitle}}",
   "member": "Ahli",
   "toast": {
     "couldntCopyLink": "Tidak dapat menyalin pautan",
     "couldntUpdateFavorites": "Tidak dapat mengemas kini Kegemaran",
-    "removedFromAccessList": "Dibuang daripada senarai akses",
     "sharedWith": "Dikongsi dengan {{name}}",
     "inviteSentTo": "Jemputan dihantar kepada {{name}}",
     "sharedWithMore_other": "Dikongsi dengan {{name}} dan {{count}} orang lain",
@@ -112,6 +106,10 @@
     "view": "Lihat tapak",
     "settings": "Tetapan tapak"
   },
+  "siteReach": {
+    "loopback": "Hanya komputer yang menjalankan Leafen dapat membuka pelayan ini, jadi orang lain belum boleh melihatnya.",
+    "home": "Hanya rangkaiannya sendiri dapat membuka pelayan ini, jadi orang di luarnya belum boleh melihatnya."
+  },
   "webLinkBanner": {
     "text": "Dikongsi di web: sesiapa yang mempunyai pautan boleh melihat halaman ini.",
     "editorsTip": "Nama editor mungkin dipaparkan kepada sesiapa yang boleh melihat halaman ini."
@@ -140,6 +138,11 @@
   "ownersOfWorkspace": "Pemilik {{name}}",
   "anyoneOnWeb": "Sesiapa di web dengan pautan",
   "generalAccessMenu": "Tukar akses umum",
+  "generalOffTeamspace": "{{name}} ialah ruang pasukan terbuka, jadi semua orang dalam ruang kerja membuka halaman ini. Tetapan ruang pasukan itu boleh mengubahnya.",
+  "generalOffPeople": "Peraturan pangkalan data Orang membenarkan setiap ahli ruang kerja membacanya. Ia tidak boleh dimatikan di sini.",
+  "generalOffAbove": "Halaman di atas terbuka kepada semua orang dalam ruang kerja, jadi ia tidak boleh dimatikan di sini.",
+  "generalOffWorkspace": "Tetamu tidak boleh berkongsi dengan semua orang dalam ruang kerja.",
+  "generalOffWeb": "Perkongsian di web dimatikan dalam tetapan keselamatan.",
   "teamspaceMembers": "Ahli {{name}}",
   "teamspacePeople_other": "Ruang pasukan · {{count}} orang",
   "teamspaceOwners": "Pemilik",
@@ -160,7 +163,16 @@
   "teamspaceSettingsAndMembers": "Tetapan dan ahli ruang pasukan...",
   "teamspaceJoin": "Sertai",
   "teamspaceRequest": "Minta",
+  "teamspaceRequested": "Diminta",
   "ownerAccessVia": "melalui <b>Pemilik {{name}}</b>",
+  "ownerKeepsFullAccess": "Hanya anda yang mempunyai akses penuh pada halaman ini. Beri akses penuh kepada orang lain sebelum anda menurunkan atau membuang akses anda sendiri.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Turunkan akses anda sendiri pada halaman ini?",
+  "lowerOwnAccess": "Turunkan",
+  "removeOwnAccessTitle": "Buang akses anda sendiri pada halaman ini?",
+  "removeOwnAccess": "Buang",
+  "everyoneAccessVia": "melalui <b>Semua orang di {{name}}</b>",
+  "teamspaceAccessVia": "melalui <b>ruang pasukan {{name}}</b>",
   "personAccess": "Akses pengguna",
   "unlinkConfirmTitle": "Tukar akses dan berhenti mengikut perkongsian halaman induk?",
   "unlinkConfirmDetail": "Halaman ini akan berhenti mengikut tetapan perkongsian induknya dan mengekalkan tetapannya sendiri. Pentadbir masih boleh memulihkan tetapan induk itu kemudian.",
@@ -234,6 +246,7 @@
   "notSharedYet": "Belum dikongsi dengan",
   "alreadyShared": "Sudah dikongsi dengan",
   "inviteTypeEmail": "Terus taip e-mel untuk menjemput",
+  "inviteNoAddress": "Seseorang tanpa e-mel",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” bukan alamat e-mel yang sah",
   "inviteInvalidEmails_other": "Alamat e-mel tidak sah: “{{name}}” dan {{count}} lagi",
@@ -324,5 +337,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Kembali",
-  "goForward": "Ke hadapan"
+  "goForward": "Ke hadapan",
+  "linkedClosed": {
+    "title": "Beberapa halaman terpaut tidak akan dipaparkan",
+    "body": "{{names}} tidak dapat membuka sebahagian halaman atau pangkalan data yang dipautkan oleh halaman ini. Halaman ini sudah dikongsi. Jika anda membenarkan akses, semua orang yang baru anda jemput boleh membaca item di bawah.",
+    "listHead": "Anda boleh memberi akses baca kepada",
+    "allow": "Beri akses baca",
+    "ok": "OK",
+    "refused": "Sesetengah item tidak dapat dibuka untuk mereka."
+  },
+  "shareOffline": {
+    "title": "Tiada sambungan ke pelayan",
+    "body": "Perkongsian dan penerbitan boleh berubah selepas anda bersambung semula."
+  }
 }

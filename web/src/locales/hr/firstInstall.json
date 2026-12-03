@@ -10,7 +10,6 @@
   "connect": "Nastavi",
   "scanCode": "Skenirajte QR kod",
   "scanUnavailable": "Kamera se ovdje ne može koristiti. Umjesto toga zalijepite pozivnu poveznicu ili adresu.",
-  "invalidAddress": "Unesite pozivnu poveznicu ili adresu Leafena",
   "notLeafen": "Na toj se adresi ne javlja nijedan Leafen",
   "plainAddressRefused": "Ovdje se Leafen povezuje samo sa sigurnom adresom (https://). Unesite https adresu poslužitelja ili skenirajte QR kod ili otvorite pozivnu poveznicu koju prikazuje njegov zaslon.",
   "choiceHead": "Kako želite započeti?",

@@ -27,29 +27,42 @@ Every feature here is in every Leafen: there are no plans.
 ## The organization
 
 An organization holds workspaces and the people in them. Setting a server up
-makes one for the first workspace, named after its owner (for example "Alex
-Example's Organization"), with that person as its **Owner**. An organization
+makes one for the first workspace, named after its owner in the language the
+workspace is made in (for example "Alex Example's Organization"), with that
+person as its **Owner**. An organization
 doesn't take over workspaces its people made outside it.
 
 Open the workspace name in the sidebar → **Settings** → **Organization**
 (under **Admin**). The page shows:
 
-- **Organization admin**: the organization's name and your role.
+- **Organization admin**: **Organization name**, which the owner changes
+  and saves with **Save** (an agent does it with the settings change
+  `rename`), and your role.
 - **Members**: everyone in the organization's workspaces, with their role.
 - **Groups**: **Add group** makes a group of people across the organization.
   Groups an identity provider sends over SCIM show here too and are changed
-  there.
+  there. Pages are shared with a workspace's own groups (Settings › **People**
+  › **Groups**), not with these.
 - **Admin roles**: give a member one area of the organization's settings.
   They see only the settings their role covers; their access to pages doesn't
   change.
 - **Data retention**: how long the updates feed and page analytics are kept.
 - **Audit log**: the organization's record, below.
 
+The owner passes the organization on with **Make owner** in a member's ⋯
+menu; the previous owner stays a member who manages people. One person can
+own several organizations, so it passes to someone who has made a workspace
+of their own too. A workspace a person makes goes into the first
+organization they made. Making someone a workspace's owner leaves its
+organization — security, audit log, key policies and admin roles — with the
+organization's owner, as the question before it says; the new owner reads the
+workspace's own lines of the audit log under Settings → **Organization**.
+
 ### Admin roles
 
 | Role | What it may do |
 | --- | --- |
-| Compliance admin | View the audit log, run content search, and manage legal holds. |
+| Compliance admin | View the audit log and the data loss prevention rules, run content search, and manage legal holds. |
 | People admin | View and manage the organization's members, guests and groups. |
 | IT admin | Manage identity, security and integrations across the organization. |
 | Analytics viewer | View members, content and search analytics in the organization's workspaces. |
@@ -93,14 +106,23 @@ The addresses a SAML provider uses follow the server's address; see
 Settings → **Enterprise controls** (under **Admin**):
 
 - **Data loss prevention**: **Use data loss prevention** checks for sensitive
-  terms and blocks the ways out you choose.
+  terms and blocks the ways out you choose. **Edit sensitive terms** takes
+  one term on each line, found as written whatever its letters' case;
+  patterns such as regular expressions aren't read. What the policy refuses
+  says which rule refused and, for a term, the line that holds it, never the
+  term. Compliance admins see the rules here without changing them.
 - **Audit log**: **Audit record retention** keeps records by default; **Open
   audit log** goes to the log.
 - **eDiscovery**: **Create evidence export** searches the organization's
   pages, blocks, comments and file details, the trash included, and downloads
-  the result as a file.
+  the result as a file. Each page's earlier wording from its version history
+  comes along as `page_version` items, one for every minute that changed its
+  words or name, with when and by whom. A search nothing matches says so and
+  saves no file.
 - **Legal holds**: **Create legal hold** keeps what it holds from being deleted
-  for good when someone deletes it.
+  for good when someone deletes it. Its pages are picked from this
+  organization's workspaces only. In the trash, a held page says the hold keeps
+  it to the workspace's owner and to the organization's compliance admins.
 - **Notion-compatible Admin API**: the legal hold, workspace export and managed
   user session operations of Notion's Admin API, at the address and with the
   tokens this section gives.
@@ -108,17 +130,19 @@ Settings → **Enterprise controls** (under **Admin**):
 Settings → **Security** holds the workspace's switches, such as **Disable
 public forms, page links and sites**, **Disable duplicating pages to other
 workspaces**, **Disable page exports**, view links for agents and **User
-HTML**.
+HTML**. With **Disable duplicating pages to other workspaces** on, a page's
+**Move to** shows the other workspaces dimmed, with the reason beside them:
+the page neither moves nor is duplicated there.
 
 ## The records Leafen keeps
 
 | Record | Where | Who reads it |
 | --- | --- | --- |
-| Organization audit log | Settings → **Organization** → **Audit log** | Owners and compliance admins. Filter by person, kind and dates; **Export CSV**. |
-| Server audit log | Settings → Server → **Audit log** | Server administrators: logins and their attempts, device codes, setup and administrator changes. |
+| Organization audit log | Settings → **Organization** → **Audit log** | Owners and compliance admins. A workspace's owner reads that workspace's lines there — its members, guests, teamspaces, sharing and settings, not the reads and edits of its pages, which each page's read log and the workspace's updates show. Filter by person, kind and dates; **Export CSV**. A change made through an agent's or an integration's connection names it beside the person; a form opened or closed says to whom before and after, a data loss prevention change which switches it turned (the sensitive terms by their number only), and an agent's database query which databases it read. |
+| Server audit log | Settings → Server → **Audit log** | Server administrators: logins and their attempts, device codes, setup and administrator changes, every change an administrator makes to the server (outside access, apps, backups, continuous replication, the standby server's code, pairing and takeover), a standby taking over, and an agent connected with an administrator's rights. Workspace member and ownership changes aren't here: its first line says they are in the organization audit log, with **Open organization audit log** for one who reads it. |
 | Server administrator log | Settings → **Security** → **Server administrator log** | The workspace's owner and its organization's admins: what server administrators opened or changed in this workspace. |
 | Request log | Settings → Server → **Audit log** → **Request log** | Server administrators, to find out what went wrong. |
-| Read log | On unless a server administrator turns off **Record reads** in Settings → Server → **Audit log** | People with full access and the organization's compliance admins: who read each page, item and file, when and how. |
+| Read log | On unless a server administrator turns off **Record reads** in Settings → Server → **Audit log** | People with full access and the organization's compliance admins: who read each page, item and file, when and how, from the page's **⋯** › **More** › **Read log**. |
 | Login history | Settings → Account (the row with your name) → **Login history** | The account's own login attempts. |
 
 The request log keeps entries for 5 days by default and one in a hundred

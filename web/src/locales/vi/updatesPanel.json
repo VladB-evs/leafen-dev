@@ -251,6 +251,7 @@
       "pageEdit": "<name>{{name}}</name> đã chỉnh sửa <page>{{title}}</page>",
       "wikiExpired": "Đã hết hạn xác minh Wiki cho <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> đã gửi tin nhắn",
+      "automationPaused": "<name>{{title}}</name> đã dừng sau một lỗi",
       "agentReconnect": "Địa chỉ công khai của Leafen đã đổi thành <page>{{title}}</page>: hãy kết nối lại các trợ lý của bạn",
       "quickAddressChanged": "Địa chỉ công khai tạm thời của Leafen đã đổi thành <page>{{title}}</page>: những gì đã mở hoặc gửi bằng địa chỉ cũ không còn kết nối đến nữa",
       "addressMoveSoon": "Địa chỉ công khai cũ của Leafen sắp ngừng chuyển tiếp: hãy chuyển các kết nối vẫn đang dùng địa chỉ đó sang <page>{{title}}</page>",

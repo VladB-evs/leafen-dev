@@ -92,8 +92,10 @@
     "label_one": "ദിവസം തിരിച്ചുള്ള കാഴ്ചകൾ, ആകെ {{count}}",
     "label_other": "ദിവസം തിരിച്ചുള്ള കാഴ്ചകൾ, ആകെ {{count}}",
     "on": "{{date}}-ന്",
-    "total": "ആകെ കാഴ്ചകൾ {{count}}",
-    "unique": "അദ്വിതീയ കാഴ്ചകൾ {{count}}"
+    "total_one": "ആകെ കാഴ്ചകൾ {{count}}",
+    "total_other": "ആകെ കാഴ്ചകൾ {{count}}",
+    "unique_one": "അദ്വിതീയ കാഴ്ചകൾ {{count}}",
+    "unique_other": "അദ്വിതീയ കാഴ്ചകൾ {{count}}"
   },
   "viewers": "കാഴ്ചക്കാർ",
   "organizationShowsEveryone": "നിങ്ങളുടെ ഓർഗനൈസേഷൻ കണ്ട എല്ലാവരെയും കാണിക്കുന്നു",

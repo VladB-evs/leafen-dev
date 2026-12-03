@@ -60,6 +60,16 @@ export interface WorkspaceMoveCheck {
   people: WorkspaceMovePerson[];
   accounts: WorkspaceMoveAccount[];
   pagesHere: number;
+  /** Whose private pages the owner doesn't open, and how many each: a matched person's go with them, the rest stay here. */
+  stays?: WorkspaceMoveKeptPages[];
+}
+
+export interface WorkspaceMoveKeptPages {
+  /** The person's, as `people` names them. */
+  id: string;
+  name: string;
+  email: string;
+  pages: number;
 }
 
 export const workspaceMoveErrorCodes = {

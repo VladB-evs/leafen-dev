@@ -67,10 +67,10 @@ type storedNotionMigration struct {
 	// it moves what changed since, though a failed run came between.
 	LastDoneStarted int64 `db:"last_done_run_started_at"`
 	AgentHandoff    bool  `db:"agent_handoff"`
-	// SourceLabel names the tool a bundle source's migration moves from.
-	SourceLabel string `db:"source_label"`
-	CreatedAt   int64  `db:"created_at"`
-	UpdatedAt   int64  `db:"updated_at"`
+	// What a bundle source's migration moves from (notion_migration_source.go).
+	storedNotionMigrationSource
+	CreatedAt int64 `db:"created_at"`
+	UpdatedAt int64 `db:"updated_at"`
 	// JobChanged is when the run's import job last changed, while it is kept.
 	JobChanged int64 `db:"-"`
 }
@@ -220,7 +220,7 @@ func loadNotionMigration(app core.App, ownerID, workspaceID, id string) (storedN
 			[[summary_json]],[[error_code]],[[plan_json]],[[plan_revision]],[[run_state]],[[run_plan_revision]],
 			[[import_job_id]],[[run_report_json]],[[run_started_at]],[[last_done_run_started_at]],[[agent_handoff]],[[created_at]],[[updated_at]],
 			COALESCE((SELECT [[bundle]].[[label]] FROM {{leafen_bundle_import_sources}} AS [[bundle]]
-				WHERE [[bundle]].[[connection_id]] = {{leafen_notion_migrations}}.[[connection_id]]), '') AS [[source_label]]
+				WHERE [[bundle]].[[connection_id]] = {{leafen_notion_migrations}}.[[connection_id]]), '') AS [[source_label]], ` + notionMigrationSourceToolSQL + `
 		FROM {{leafen_notion_migrations}}
 		WHERE [[id]]={:id} AND [[workspace_id]]={:workspaceId} AND [[owner]]={:owner}
 	`).Bind(dbx.Params{"id": strings.TrimSpace(id), "workspaceId": workspaceID, "owner": ownerID}).One(&stored)
@@ -251,8 +251,8 @@ func notionMigrationWire(stored storedNotionMigration) (notionMigration, error) 
 	migration := notionMigration{
 		ID: stored.ID, WorkspaceID: stored.WorkspaceID, ConnectionID: stored.ConnectionID, Status: stored.Status,
 		ErrorCode: stored.ErrorCode, RunState: stored.RunState, RunPlanRevision: stored.RunRevision,
-		ImportJobID: stored.ImportJobID, AgentHandoff: stored.AgentHandoff, EverDone: stored.LastDoneStarted > 0, Source: stored.SourceLabel, CreatedAt: stored.CreatedAt, UpdatedAt: stored.UpdatedAt,
-		Roots: []notionImportRoot{}, FormatsLeft: []notionMigrationFormatsLeftKind{},
+		ImportJobID: stored.ImportJobID, AgentHandoff: stored.AgentHandoff, EverDone: stored.LastDoneStarted > 0, Source: stored.SourceLabel, SourceTool: stored.SourceTool,
+		CreatedAt: stored.CreatedAt, UpdatedAt: stored.UpdatedAt, Roots: []notionImportRoot{}, FormatsLeft: []notionMigrationFormatsLeftKind{},
 	}
 	if err := json.Unmarshal([]byte(stored.RootsJSON), &migration.Roots); err != nil {
 		return notionMigration{}, err

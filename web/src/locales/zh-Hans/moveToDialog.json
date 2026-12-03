@@ -32,7 +32,7 @@
     "moveFailed": "无法移动页面",
     "copied": "已为 {{title}} 创建副本到 {{workspace}}",
     "copyFailed": "无法创建页面副本",
-    "copyBlockedByOrganization": "你的组织不允许在其他工作空间中创建页面副本",
+    "copyBlockedByOrganization": "此工作空间的安全设置会阻止将其页面移动或创建副本到其他工作空间",
     "movedCountTo_other": "已将 {{count}} 个页面移动到 {{place}}",
     "movedTo": "将 {{title}} 移动到了 {{place}}",
     "go": "访问",
@@ -40,6 +40,10 @@
   },
   "privateConfirm": "将此页面设为私人？",
   "privateConfirmDetail": "除你之外，没有人能打开此页面。",
+  "intoTeamspaceConfirm": "要将此页面移至 {{teamspace}} 吗？",
+  "intoTeamspaceConfirmDetail": "此页面自身的共享设置将被 {{teamspace}} 成员的访问权限取代。",
+  "intoTeamspaceConfirmAction": "移动",
+  "intoTeamspaceFallback": "此团队协作区",
   "tree": {
     "expand": "展开",
     "collapse": "收起",
@@ -70,6 +74,7 @@
     "cutLinks_other": "{{count}} 个公开链接或邀请链接将失效。",
     "cutFavorites_other": "{{count}} 项他人的最爱将被移除。",
     "across_other": "它与留在此处的页面之间的 {{count}} 个提及和链接，仅对可以打开这两个工作空间的人员开放。",
+    "acrossSynced_other": "{{count}} 个同步区块的原件和副本最终位于不同工作空间时，其内容仅向能同时打开这两个工作空间的人显示。",
     "cutLinkedViews_other": "跨这两个工作空间显示数据库的 {{count}} 个链接数据库将失去其数据源。",
     "sharedFiles_other": "其他页面也在使用的 {{count}} 个文件将留在此工作空间。",
     "confirmAction": "移动",
@@ -77,7 +82,8 @@
   },
   "workspace": {
     "label": "工作空间：{{name}}",
-    "menuLabel": "工作空间"
+    "menuLabel": "工作空间",
+    "pagesStayIn": "此工作空间的安全设置会阻止将其页面移动或创建副本到其他工作空间。"
   },
   "privateConfirmAction": "移动到私人"
 }

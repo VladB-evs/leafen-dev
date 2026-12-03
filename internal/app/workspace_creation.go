@@ -91,10 +91,14 @@ func workspaceCreationResponseFromReceipt(
 	return response, nil
 }
 
+// createWorkspaceStarterPage makes a new workspace's starter page, its
+// welcome page, at the top of its maker's pages; sharedWithWorkspace opens it
+// to everyone in the workspace (shareWelcomePageWithWorkspace).
 func createWorkspaceStarterPage(
 	app core.App,
 	organizationID, ownerID, workspaceID string,
 	welcome *workspaceWelcomePageInput,
+	sharedWithWorkspace bool,
 ) (*pageResponse, error) {
 	nextCursor, err := nextWorkspaceUserStateCursor(app, ownerID)
 	if err != nil {
@@ -127,6 +131,11 @@ func createWorkspaceStarterPage(
 	createdAt := time.Now().UTC().UnixMilli()
 	if err := app.Save(page); err != nil {
 		return nil, err
+	}
+	if sharedWithWorkspace {
+		if err := shareWelcomePageWithWorkspace(app, workspaceID, page.Id, ownerID, createdAt); err != nil {
+			return nil, err
+		}
 	}
 	if err := followCreatedPageComments(app, workspaceID, page.Id, ownerID, createdAt); err != nil {
 		return nil, err
@@ -187,15 +196,17 @@ func createWorkspaceWithWelcome(event *core.RequestEvent, ygo *pocketBaseYgoPers
 		welcome = workspaceWelcomeTextFor(input.Language, language)
 	}
 
-	language := workspaceNameLanguage(input.Language)
-	if language == "" {
-		language = generatedNameLanguage(withRequestLanguage(event.Request.Context(), event.Request), event.App, user.Id)
+	// An organization made with it is named in the workspace's language, or
+	// else the one the server writes to the person in, in any language.
+	organizationLanguage := strings.TrimSpace(input.Language)
+	if organizationLanguage == "" {
+		organizationLanguage = personLanguageCodeIn(withRequestLanguage(event.Request.Context(), event.Request), event.App, user.Id)
 	}
 	var response workspaceCreateResponse
 	identityReused := false
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		var createErr error
-		response, identityReused, createErr = createWorkspaceRecords(txApp, user, input, requestHash, welcome, language)
+		response, identityReused, createErr = createWorkspaceRecords(txApp, user, input, requestHash, welcome, organizationLanguage)
 		return createErr
 	})
 	if identityReused {
@@ -240,10 +251,11 @@ func createWorkspaceWithWelcome(event *core.RequestEvent, ygo *pocketBaseYgoPers
 // person has none, and its starter page, once for a request id: what POST
 // /workspaces does inside its transaction, and what the first run does for
 // a first administrator an agent's conversation started
-// (workspace_initial.go). The language names the organization; the welcome
-// body is written after the transaction (writeWorkspaceWelcomePage).
+// (workspace_initial.go). The language, any Leafen speaks, names the
+// organization; the welcome body is written after the transaction
+// (writeWorkspaceWelcomePage).
 func createWorkspaceRecords(txApp core.App, user *core.Record, input workspaceCreateInput, requestHash string,
-	welcome *workspaceWelcomePageInput, language string) (response workspaceCreateResponse, identityReused bool, err error) {
+	welcome *workspaceWelcomePageInput, organizationLanguage string) (response workspaceCreateResponse, identityReused bool, err error) {
 	receipt, readErr := readWorkspaceCreationReceipt(txApp, user.Id, input.RequestID)
 	if readErr == nil {
 		if receipt.RequestHash != requestHash {
@@ -269,7 +281,7 @@ func createWorkspaceRecords(txApp core.App, user *core.Record, input workspaceCr
 	// An organization made with the first workspace is named in the
 	// workspace's language, which the first setup sends before it saves
 	// the person's choice; otherwise as the server names what it makes.
-	organization, createErr := ensureOwnerOrganization(txApp, user.Id, language)
+	organization, createErr := ensureOwnerOrganization(txApp, user.Id, organizationLanguage)
 	if createErr != nil {
 		return response, false, createErr
 	}
@@ -305,8 +317,10 @@ func createWorkspaceRecords(txApp core.App, user *core.Record, input workspaceCr
 	}
 	var page *pageResponse
 	if !input.SkipDefaultPages {
+		// The first run's own workspace keeps its welcome page its maker's;
+		// one made after it shares it with everyone it will hold.
 		page, createErr = createWorkspaceStarterPage(
-			txApp, organization.Id, user.Id, workspace.Id, welcome,
+			txApp, organization.Id, user.Id, workspace.Id, welcome, !input.EnsureInitialWorkspace,
 		)
 		if createErr != nil {
 			return response, false, createErr

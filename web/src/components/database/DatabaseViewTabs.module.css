@@ -348,9 +348,9 @@
 .viewGlyph[data-own-icon] > * {
   transform: scale(1.2);
 }
-/* "보기 추가": a round 28px "+" right after the tabs, its 16px icon the
-   icons' gray, shown while the pointer is over the tabs' row (Notion's,
-   seen 2026-11-01) or its menu is open, a stop of Tab only then (2026-11-15). */
+/* "보기 추가": a round 28px "+" right after the tabs, its 16px icon the icons' gray, shown while the pointer is over
+   the tabs' row (Notion's, seen 2026-11-01), its menu is open or the keys' focus is in the row (data-keys-within), a
+   stop of Tab then: Notion's is none with the pointer away, which leaves the keyboard no way to add a view. */
 .addViewWrap {
   position: relative;
   display: inline-flex;
@@ -358,7 +358,7 @@
   background: var(--table-surface, var(--bg-app));
   opacity: 0; visibility: hidden;
 }
-.viewTabs:hover .addViewWrap,
+.viewTabs:hover .addViewWrap, .viewTabs[data-keys-within] .addViewWrap,
 .addViewWrap:focus-within,
 .addViewWrap:has([aria-expanded="true"]) {
   opacity: 1; visibility: visible;

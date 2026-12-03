@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Dodaj {{pageTitle}} u favorite",
   "canComment": "Može komentirati",
   "canEdit": "Može uređivati",
   "canView": "Može pregledavati",
@@ -52,21 +51,14 @@
   "offlinePinRemoved": "Izvanmrežna je upotreba isključena.",
   "openSidebar": "Otvori bočnu traku",
   "moreActions": "Više radnji za {{pageTitle}}",
-  "openComments_one": "Otvori {{count}} komentar za {{pageTitle}}",
-  "openComments_few": "Otvori {{count}} komentara za {{pageTitle}}",
-  "openComments_other": "Otvori {{count}} komentara za {{pageTitle}}",
-  "organizationPeople": "Osobe u organizaciji",
   "publish": "Objavi",
-  "removeFavorite": "Ukloni {{pageTitle}} iz favorita",
   "removeAccess": "Ukloni",
   "share": "Podijeli",
   "shareDialog": "Podijeli {{pageTitle}}",
-  "sharePage": "Podijeli {{pageTitle}}",
   "member": "Član",
   "toast": {
     "couldntCopyLink": "Nije moguće kopirati poveznicu",
     "couldntUpdateFavorites": "Nije moguće ažurirati favorite",
-    "removedFromAccessList": "Uklonjeno s popisa pristupa",
     "sharedWith": "Podijeljeno s {{name}}",
     "inviteSentTo": "Pozivnica poslana korisniku {{name}}",
     "sharedWithMore_one": "Podijeljeno s {{name}} i još {{count}} osobom",
@@ -122,6 +114,10 @@
     "view": "Prikaži web-mjesto",
     "settings": "Postavke web-mjesta"
   },
+  "siteReach": {
+    "loopback": "Ovaj poslužitelj može otvoriti samo računalo na kojem radi Leafen, pa ga još nitko drugi ne može vidjeti.",
+    "home": "Ovaj poslužitelj može otvoriti samo njegova vlastita mreža, pa ga još nitko izvan nje ne može vidjeti."
+  },
   "webLinkBanner": {
     "text": "Podijeljeno na webu: svatko tko ima poveznicu može vidjeti ovu stranicu.",
     "editorsTip": "Imena uređivača mogu se prikazati svima koji mogu vidjeti ovu stranicu."
@@ -150,6 +146,11 @@
   "ownersOfWorkspace": "Vlasnici u {{name}}",
   "anyoneOnWeb": "Svi na webu s poveznicom",
   "generalAccessMenu": "Promijeni opći pristup",
+  "generalOffTeamspace": "{{name}} je otvoreni timski prostor, pa svi u radnom prostoru mogu otvoriti ovu stranicu. To se može promijeniti u njegovim postavkama.",
+  "generalOffPeople": "Pravilo baze podataka People svakom članu radnog prostora omogućuje čitanje ovoga. Ovdje se to ne može isključiti.",
+  "generalOffAbove": "Neka stranica iznad otvorena je svima u radnom prostoru, pa se ovdje to ne može isključiti.",
+  "generalOffWorkspace": "Gosti ne mogu dijeliti sa svima u radnom prostoru.",
+  "generalOffWeb": "Dijeljenje na webu isključeno je u sigurnosnim postavkama.",
   "teamspaceMembers": "Članovi u {{name}}",
   "teamspacePeople_one": "Timski prostor · {{count}} osoba",
   "teamspacePeople_few": "Timski prostor · {{count}} osobe",
@@ -180,7 +181,16 @@
   "teamspaceSettingsAndMembers": "Postavke i članovi timskog prostora…",
   "teamspaceJoin": "Pridruži se",
   "teamspaceRequest": "Zatraži",
+  "teamspaceRequested": "Zatraženo",
   "ownerAccessVia": "putem <b>vlasnika u {{name}}</b>",
+  "ownerKeepsFullAccess": "Samo vi imate puni pristup ovoj stranici. Prije nego što snizite ili uklonite svoj, dajte puni pristup nekome drugome.",
+  "ownerKeepsFullAccessOk": "U redu",
+  "lowerOwnAccessTitle": "Sniziti vlastiti pristup ovoj stranici?",
+  "lowerOwnAccess": "Snizi",
+  "removeOwnAccessTitle": "Ukloniti vlastiti pristup ovoj stranici?",
+  "removeOwnAccess": "Ukloni",
+  "everyoneAccessVia": "putem <b>svih u {{name}}</b>",
+  "teamspaceAccessVia": "putem <b>timskog prostora {{name}}</b>",
   "personAccess": "Korisnički pristup",
   "unlinkConfirmTitle": "Promijeniti pristup i prekinuti praćenje dijeljenja nadređene stranice?",
   "unlinkConfirmDetail": "Ova stranica više neće slijediti postavke dijeljenja nadređene stranice i zadržat će svoje. Administrator i dalje može kasnije vratiti postavke nadređene stranice.",
@@ -258,6 +268,7 @@
   "notSharedYet": "Nije podijeljeno s",
   "alreadyShared": "Već podijeljeno s",
   "inviteTypeEmail": "Nastavite upisivati e-adresu",
+  "inviteNoAddress": "Osoba bez e-pošte",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "„{{name}}“ nije valjana e-adresa",
   "inviteInvalidEmails_one": "Nevažeće adrese e-pošte: „{{name}}“ i još {{count}} druga adresa",
@@ -352,5 +363,17 @@
     "blockRefusedOk": "U redu"
   },
   "goBack": "Natrag",
-  "goForward": "Naprijed"
+  "goForward": "Naprijed",
+  "linkedClosed": {
+    "title": "Neke povezane stranice neće se prikazati",
+    "body": "{{names}} ne mogu otvoriti neke od stranica ili baza podataka na koje ova stranica upućuje. Stranica je već podijeljena. Ako dopustite pristup, svi koje ste upravo pozvali moći će čitati stavke u nastavku.",
+    "listHead": "Možete dopustiti čitanje:",
+    "allow": "Dopustite čitanje",
+    "ok": "U redu",
+    "refused": "Neke stavke im nije bilo moguće otvoriti."
+  },
+  "shareOffline": {
+    "title": "Nema veze s poslužiteljem",
+    "body": "Kad se ponovno povežete, dijeljenje i objavljivanje moći će se mijenjati."
+  }
 }

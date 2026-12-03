@@ -22,7 +22,7 @@ const key = (item: { dataSourceId: string; propertyId: string }) => `${item.data
  * chosen. Notion's help mark beside the heading is left out, as page-level
  * rules'.
  */
-export function PropertyAccessShareRules({ session, workspaceId, pageId, disabled, onCountChange }: PropertyAccessShareRulesProps) {
+export function PropertyAccessShareRules({ session, workspaceId, pageId, databaseId = "", disabled, onCountChange }: PropertyAccessShareRulesProps) {
   const { t } = useTranslation("propertyAccess");
   const parts = useRuleParts("property");
   const [state, setState] = useState<PagePropertyAccess | null>(null);
@@ -32,12 +32,12 @@ export function PropertyAccessShareRules({ session, workspaceId, pageId, disable
   const addRef = useRef<HTMLButtonElement>(null);
   const counted = useRef<number | null>(null);
 
-  const load = useCallback((signal?: AbortSignal) => readPagePropertyAccess(session, pageId, signal).then((next) => {
+  const load = useCallback((signal?: AbortSignal) => readPagePropertyAccess(session, pageId, signal, databaseId).then((next) => {
     if (counted.current !== null && next.rules.length !== counted.current) onCountChange(next.rules.length - counted.current);
     counted.current = next.rules.length;
     setState(next);
     setFailed(false);
-  }, () => { if (!signal?.aborted) setFailed(true); }), [onCountChange, pageId, session]);
+  }, () => { if (!signal?.aborted) setFailed(true); }), [databaseId, onCountChange, pageId, session]);
   useEffect(() => {
     const controller = new AbortController();
     void load(controller.signal);

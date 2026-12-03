@@ -1,5 +1,4 @@
 {
-  "addFavorite": "הוספת {{pageTitle}} למועדפים",
   "canComment": "הרשאת תגובה",
   "canEdit": "הרשאת עריכה",
   "canView": "הרשאת צפייה",
@@ -52,21 +51,14 @@
   "offlinePinRemoved": "השימוש במצב לא מקוון בוטל.",
   "openSidebar": "פתיחת סרגל הצד",
   "moreActions": "פעולות נוספות עבור {{pageTitle}}",
-  "openComments_one": "פתיחת תגובה {{count}} עבור {{pageTitle}}",
-  "openComments_two": "פתיחת {{count}} תגובות עבור {{pageTitle}}",
-  "openComments_other": "פתיחת {{count}} תגובות עבור {{pageTitle}}",
-  "organizationPeople": "אנשי הארגון",
   "publish": "פרסום",
-  "removeFavorite": "הסרת {{pageTitle}} מהמועדפים",
   "removeAccess": "הסרה",
   "share": "שיתוף",
   "shareDialog": "שיתוף {{pageTitle}}",
-  "sharePage": "שיתוף {{pageTitle}}",
   "member": "חבר/ה",
   "toast": {
     "couldntCopyLink": "לא ניתן היה להעתיק את הקישור",
     "couldntUpdateFavorites": "לא ניתן היה לעדכן את המועדפים",
-    "removedFromAccessList": "הוסר מרשימת הגישה",
     "sharedWith": "שותף עם {{name}}",
     "inviteSentTo": "ההזמנה נשלחה אל {{name}}",
     "sharedWithMore_one": "שותף עם {{name}} ועם {{count}} אדם נוסף",
@@ -122,6 +114,10 @@
     "view": "צפייה באתר",
     "settings": "הגדרות האתר"
   },
+  "siteReach": {
+    "loopback": "השרת הזה נפתח רק מהמחשב שעליו פועל Leafen, כך שאף אחד אחר עדיין לא יכול לראות אותו.",
+    "home": "השרת הזה נפתח רק מתוך הרשת שלו, כך שאף אחד מחוץ לרשת עדיין לא יכול לראות אותו."
+  },
   "webLinkBanner": {
     "text": "משותף באינטרנט: כל מי שיש לו את הקישור יכול לצפות בדף הזה.",
     "editorsTip": "שמות העורכים עשויים להופיע לכל מי שיכול לצפות בדף הזה."
@@ -150,6 +146,11 @@
   "ownersOfWorkspace": "הבעלים של {{name}}",
   "anyoneOnWeb": "כל אדם באינטרנט שיש לו קישור",
   "generalAccessMenu": "שינוי גישה כללית",
+  "generalOffTeamspace": "מרחב הצוות {{name}} פתוח, כך שכל מי שנמצא בסביבת העבודה יכול לפתוח את הדף הזה. אפשר לשנות זאת בהגדרות שלו.",
+  "generalOffPeople": "הכלל של מאגר האנשים מאפשר לכל חבר בסביבת העבודה לקרוא את זה. לא ניתן לכבות אותו כאן.",
+  "generalOffAbove": "דף שנמצא מעל פתוח לכל מי שבסביבת העבודה, ולכן לא ניתן לכבות זאת כאן.",
+  "generalOffWorkspace": "אורחים לא יכולים לשתף עם כולם בסביבת העבודה.",
+  "generalOffWeb": "שיתוף באינטרנט כבוי בהגדרות האבטחה.",
   "teamspaceMembers": "חברים במרחב צוות {{name}}",
   "teamspacePeople_one": "מרחב צוות · {{count}} אדם",
   "teamspacePeople_two": "מרחב צוות · {{count}} אנשים",
@@ -180,7 +181,16 @@
   "teamspaceSettingsAndMembers": "הגדרות מרחב הצוות והחברים...",
   "teamspaceJoin": "הצטרפות",
   "teamspaceRequest": "שליחת בקשה",
+  "teamspaceRequested": "הבקשה נשלחה",
   "ownerAccessVia": "דרך <b>הבעלים של {{name}}</b>",
+  "ownerKeepsFullAccess": "רק לכם יש גישה מלאה לדף הזה. יש לתת למישהו אחר גישה מלאה לפני שתנמיכו או תסירו את שלכם.",
+  "ownerKeepsFullAccessOk": "אישור",
+  "lowerOwnAccessTitle": "האם להוריד את הגישה שלכם לדף הזה?",
+  "lowerOwnAccess": "הורדה",
+  "removeOwnAccessTitle": "האם להסיר את הגישה שלכם לדף הזה?",
+  "removeOwnAccess": "הסרה",
+  "everyoneAccessVia": "דרך <b>כל החברים ב: {{name}}</b>",
+  "teamspaceAccessVia": "דרך <b>מרחב הצוות {{name}}</b>",
   "personAccess": "גישת משתמשים",
   "unlinkConfirmTitle": "לשנות את הגישה ולהפסיק לעקוב אחרי השיתוף של דף האב?",
   "unlinkConfirmDetail": "הדף הזה יפסיק לפעול לפי הגדרות השיתוף של הדף האב וישמור על הגדרות משלו. מנהל/ת מערכת עדיין יכול/ה להחזיר את הגדרות הדף האב מאוחר יותר.",
@@ -258,6 +268,7 @@
   "notSharedYet": "לא שותף עם",
   "alreadyShared": "כבר שותף עם",
   "inviteTypeEmail": "יש להמשיך להקליד כתובת אימייל כדי להזמין",
+  "inviteNoAddress": "מישהו בלי אימייל",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "\"{{name}}\" אינה כתובת אימייל חוקית",
   "inviteInvalidEmails_one": "כתובות אימייל לא תקינות: \"{{name}}\" ועוד {{count}} נוספת",
@@ -352,5 +363,17 @@
     "blockRefusedOk": "אישור"
   },
   "goBack": "חזרה",
-  "goForward": "הבא"
+  "goForward": "הבא",
+  "linkedClosed": {
+    "title": "חלק מהדפים המקושרים לא יוצגו",
+    "body": "{{names}} לא יכולים לפתוח חלק מהדפים או ממאגרי הידע שהדף הזה מקשר אליהם. הדף כבר משותף. מתן גישה יאפשר לכל מי שהזמנתם עכשיו לקרוא את הפריטים שלמטה.",
+    "listHead": "אפשר להעניק הרשאת קריאה ל:",
+    "allow": "מתן הרשאת קריאה",
+    "ok": "אישור",
+    "refused": "לא ניתן היה לפתוח להם חלק מהפריטים."
+  },
+  "shareOffline": {
+    "title": "אין חיבור לשרת",
+    "body": "אפשר לשנות את השיתוף והפרסום כשהחיבור יחזור."
+  }
 }

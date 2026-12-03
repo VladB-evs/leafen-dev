@@ -4,7 +4,9 @@ import { RichTextCellEditor, type RichTextCellHandle } from "@/components/databa
 import { commentBoxSends, useDisplayPreferences } from "@/lib/displayPreferences";
 import { layerOpenOver, routeOverlayKeyDown } from "@/lib/overlayLayer";
 import { phoneScreen } from "@/lib/screenKind";
+import { appReadsFromRight, wordsNameDirection } from "@/lib/textDirection";
 import { useCommentMentionSnapshot } from "./commentMentionContext";
+import { useCommentPage } from "./commentPageContext";
 import styles from "../CommentsPanel.module.css";
 
 export type CommentFieldHandle = RichTextCellHandle;
@@ -21,6 +23,7 @@ export type CommentFieldHandle = RichTextCellHandle;
  */
 export function CommentRichField({
   ariaLabel,
+  attach,
   autoFocus,
   className,
   containerClassName,
@@ -40,6 +43,16 @@ export function CommentRichField({
   containerClassName?: string;
   dataAttributes?: Record<`data-${string}`, string>;
   handleRef?: Ref<CommentFieldHandle>;
+  /**
+   * Where files pasted in the box go: the comment's own files, as Notion's
+   * comment boxes take them (seen 2026-12-02 in Chrome in two tabs at
+   * different times: a page's new comment, its reply and an edit, and a
+   * block's margin comment; a picture and other files). Files that come with
+   * words in rich text stay out and the words go in, as on a page's line
+   * (pastedFiles): a copy from Word or Excel carries a picture of itself.
+   * Notion's box takes the files then. Without it a paste puts in its words.
+   */
+  attach?: (files: File[]) => void;
   /** The page the comment is on, which the @ menu leaves out of its pages. */
   pageId?: string;
   placeholder?: string;
@@ -53,8 +66,18 @@ export function CommentRichField({
 }) {
   const { enterAddsNewLine } = useDisplayPreferences();
   const mentionSnapshot = useCommentMentionSnapshot();
+  // A row's thread is kept on its database's page but is on the row's own (commentPageContext.ts).
+  const onPage = useCommentPage() ?? pageId;
   // Marked as a comment's box, whose keys put the page's bar away (typingFade.ts).
-  const fieldAttributes = useMemo(() => ({ ...dataAttributes, "data-comment-field": "" }), [dataAttributes]);
+  // Under a right-to-left screen its words read their own way while they are
+  // written, from the side they start on, as the comment reads once sent
+  // (CommentCard's dir="auto"): German typed under Hebrew reads "@Niklas …"
+  // from the left, not with its "@" thrown to the far end. Empty, or with no
+  // letter yet, it keeps the screen's way, its placeholder and caret where
+  // the screen starts.
+  const ownWay = appReadsFromRight() && wordsNameDirection(spans.map((span) => span.text).join(""));
+  const fieldAttributes = useMemo(() => ({ ...dataAttributes, "data-comment-field": "",
+    ...(ownWay ? { dir: "auto" } : {}) }), [dataAttributes, ownWay]);
   return (
     <RichTextCellEditor
       spans={spans}
@@ -68,10 +91,11 @@ export function CommentRichField({
       className={`${styles.commentField} ${className ?? ""}`}
       containerClassName={`${styles.commentFieldBox} ${containerClassName ?? ""}`}
       placeholder={placeholder}
-      pageId={pageId}
+      pageId={onPage}
       dataAttributes={fieldAttributes}
       mentionSnapshot={mentionSnapshot}
       commentMention
+      takesFiles={attach ? (files) => { attach(files); return true; } : undefined}
       toolbarLayout="row"
       handleRef={handleRef}
       onFocus={onFocus}

@@ -22,8 +22,11 @@
     "ungroup": "Rozgrupuj",
     "closeGroup": "Zamknij grupę",
     "changeIcon": "Zmień ikonę",
+    "changeColor": "Zmień kolor",
     "name": "Nazwa grupy",
     "namePlaceholder": "Nazwij tę grupę",
+    "tabs": "Karty",
+    "tabsInGroup": "Karty w tej grupie",
     "colors": {
       "default": "Domyślny",
       "gray": "Szary",

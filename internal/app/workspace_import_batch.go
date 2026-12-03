@@ -97,7 +97,7 @@ func (r *durableJobRunner) createWorkspaceImportBatch(event *core.RequestEvent) 
 		return workspaceImportBodyRefused(event, "batch import request", bindErr)
 	}
 	input.RequestID = strings.TrimSpace(input.RequestID)
-	input.Title = strings.TrimSpace(input.Title)
+	input.Title = composedText(strings.TrimSpace(input.Title)) // kept composed (composed_text.go)
 	input.ParentPageID = strings.TrimSpace(input.ParentPageID)
 	input.TeamspaceID = strings.TrimSpace(input.TeamspaceID)
 	input.DataSourceID = strings.TrimSpace(input.DataSourceID)
@@ -343,7 +343,7 @@ func (r *durableJobRunner) declareWorkspaceImportBatchItems(event *core.RequestE
 				ON CONFLICT ([[job_id]], [[position]]) DO NOTHING
 			`).Bind(dbx.Params{
 				"jobId": job.ID, "position": item.Position, "parent": item.ParentPosition, "kind": item.Kind, "turn": turn,
-				"name": item.Name, "title": strings.TrimSpace(item.Title), "state": state, "fileId": item.FileID,
+				"name": composedText(item.Name), "title": composedText(strings.TrimSpace(item.Title)), "state": state, "fileId": item.FileID,
 				"pageId": newPageID(),
 			}).Execute(); err != nil {
 				return err

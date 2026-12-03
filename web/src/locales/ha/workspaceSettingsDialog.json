@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Mai amfani ya fita a na’ura ɗaya",
   "auditLoginAttempt": "Ƙoƙarin shiga",
   "auditSettingsUpdate": "Canjin saituna",
+  "auditSwitcherListsUpdate": "An kunna ko kashe jerin asusun wasu uwayen garke",
+  "auditStandbyTakeover": "Uwar garken jira ta zama babbar uwar garke",
+  "auditAdministratorAgentConnection": "An haɗa wakili da haƙƙin mai gudanarwa",
+  "auditAdministratorChange": "Canjin uwar garke",
+  "auditChangeOutsideAccess": "An canza shiga daga waje",
+  "auditChangeApps": "An canza manufar app ko app",
+  "auditChangeReplication": "An canza kwafin ci gaba",
+  "auditChangeStandbyCode": "An ƙirƙiri lambar haɗin sabar jiran aiki",
+  "auditChangeStandbyPaired": "An ƙara sabar jiran aiki",
+  "auditChangeStandbyUnpaired": "An cire sabar jiran aiki",
+  "auditChangeStandbyAuto": "An canza karɓar iko ta atomatik",
+  "auditChangeStandbyTakeoverByHand": "An mai da sabar jiran aiki ta zama babbar sabar da hannu",
+  "auditChangeBackupRun": "An yi ajiya da hannu",
+  "auditChangeBackupProtection": "An canza kariyar ajiya",
+  "auditChangeRestore": "An dawo da shi daga ajiya",
+  "auditChangeWorkspaceContent": "Mai gudanarwa ya canza abun cikin filin aiki",
   "auditSignupPolicyRef": "Manufar rajista {{policy}}",
   "changePassphrase": "Canza jumlar sirri",
   "changePasswordButton": "Canza kalmar sirri",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Ba a iya loda rajistar bincike ba",
   "errLoadMembers": "Ba a iya loda mambobi ba",
   "errLoadOrganization": "Ba a iya loda ƙungiya ba",
+  "errChangeOrganization": "Ba a iya canza saitunan ƙungiyar ba",
   "errLoadStorageReport": "Ba a iya loda rahoton ajiya ba",
   "errLoadWorkspaces": "Ba a iya loda wuraren aiki ba",
   "errRevokeMcpConnection": "Ba a iya soke haɗin MCP ba",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Sarrafa lambobin farfaɗo",
   "manualKeyLabel": "Maɓallin shigar da hannu",
   "manualTokenCreated": "An ƙirƙiri maɓalli. Za ka iya sake ganinsa a Kayan aikin haɓakawa → tokens na MCP.",
-  "manualTokensDesc": "Maɓallan da aka yi da hannu, kowanne token na MCP: don shirin da ba shi da OAuth, ko don ɗaure wakili ga wurin aiki ɗaya da kayan aiki da shafukan da aka zaɓa a shafinsa.",
+  "manualTokensDesc": "Maɓallai da aka yi da hannu, kowanne MCP token ne: don shirin da ba shi da OAuth, ko don iyakance wakili ga filin aiki ɗaya da kayan aiki da shafukan da aka zaɓa a shafinsa. Maɓallin da kuka yi yana cikin “Wakilai da aka haɗa” a sama; “Buɗe shafinsa” a cikin menu na “…” yana kaiwa zuwa can.",
   "manualTokensTitle": "Maɓallan da ka ƙirƙira",
   "mcpServerUrlDesc": "Ƙara wannan adireshin ga abokan cinikin MCP kamar ChatGPT, Claude da Cursor. Abokin ciniki da ke buɗe daidaitaccen shiga (OAuth) da kansa yana neman shigar Leafen da yardarka a burauza.",
   "mcpServerUrlTitle": "URL ɗin sabar MCP",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Mai ƙungiyar ko mai gudanar da IT ne kawai za su iya canza waɗannan saituna.",
   "orgUsageTitle": "Amfanin ƙungiya",
   "organizationAdminTitle": "Mai gudanar da ƙungiya",
+  "organizationNameField": "Sunan ƙungiya",
+  "organizationNameHint": "Sunan da mutanenta, app ɗinta da tarihin bincikenta suke karantawa. Yana farawa da na mai shi.",
+  "organizationNameOwnerOnly": "Mai ƙungiyar ne kaɗai ke canza sunanta.",
+  "organizationNameLeave": "A ajiye sunan ƙungiyar da kuka rubuta?",
+  "organizationYourRole": "Matsayinku",
   "organizationFallback": "Ƙungiya",
   "ownerTransferFailed": "Ba a iya canja mai filin aiki ba",
   "passphraseChangedNotice": "An canza kalmar sirri ta kullewar gida",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Rubuta don bincika…",
   "searchWorkspacesPlaceholder": "Bincika wuraren aiki",
   "serverAuditTitle": "Log ɗin binciken sabar",
+  "serverAuditOrganizationPointer": "Canje-canjen memba da mallaka na wurin aiki suna cikin tarihin binciken ƙungiyar",
+  "serverAuditOrganizationReaders": "Mai ƙungiyar da masu kula da bin ka'ida a cikinta suna karanta shi, kuma mai kowane wurin aiki yana karanta bayanan wannan wurin aiki a can.",
+  "serverAuditOrganizationOpen": "Buɗe tarihin binciken ƙungiya",
   "serverWorkspacesTitle": "Wuraren aiki na sabar",
   "serverWorkspacesSubtitle": "Duk wuraren aiki a wannan sabar.",
   "setupInProgress": "Ana yin saiti",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Binciken kalmomi masu muhimmanci",
   "enterpriseBlock": "Toshe ajiye abin da ya dace",
   "enterpriseSensitiveTerms": "Kalmomi masu muhimmanci",
-  "enterpriseSensitiveTermsHelp": "Ɗaya a kowace layi",
+  "enterpriseSensitiveTermsHelp": "Ɗaya a kowace layi. Ana nemo kowanne kamar yadda aka rubuta, ba tare da bambanta manya da ƙananan haruffa ba; ba a karanta tsari irin na regex ba.",
   "enterprise_blockPublicSharing": "Toshe raba a yanar gizo ga jama'a",
   "enterprise_blockExternalSharing": "Toshe raba ga waje",
   "enterprise_blockFileDownloads": "Toshe sauke fayiloli",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Ƙirƙiri fitarwar shaida",
   "enterpriseDiscoveryExported_one": "An fitar da {{count}} abin ganowa",
   "enterpriseDiscoveryExported_other": "An fitar da {{count}} abubuwan ganowa",
+  "enterpriseDiscoveryVersions": "Tsoffin kalmomin kowane shafi daga tarihin sigarsa suna zuwa tare, tare da lokacin da kuma wanda ya rubuta.",
+  "enterpriseDiscoveryEmpty": "Babu abin da ya dace da binciken, don haka ba a ajiye fayil ba.",
   "enterpriseLegalTitle": "Riƙon doka",
   "enterpriseHoldStatusReleased": "An saki",
   "enterpriseHoldScopeOtherWorkspace": "Wurin aiki ɗaya",
@@ -491,6 +518,7 @@
   "enterprisePages": "Zaɓaɓɓun shafuka",
   "enterpriseScopeSearch": "Bincika da suna",
   "enterpriseScopeNone": "Babu sakamako",
+  "enterpriseScopePagesElsewhere": "Shafukan wannan ƙungiyar suna bayyana a nan yayin da ɗaya daga cikin filayen aikinta ke buɗe.",
   "enterpriseScopePeopleLoadFailed": "Ba a iya loda mutane ba.",
   "enterpriseScopeRemove": "Cire {{name}}",
   "enterpriseCreateHold": "Ƙirƙiri riƙon doka",
@@ -590,9 +618,14 @@
     "outHelp": "A uwar garken da za ta karɓa, ƙirƙiri sabon wurin aiki sannan ka fara shi da “Matsar daga wata uwar garke” don samun lamba, sannan ka liƙa ta a nan. Wannan uwar garken tana buƙatar wannan sigar ko sabuwar da ta fi ta.",
     "codeLabel": "Lambar daga wata uwar garke",
     "check": "Duba lambar",
-    "pairsHelp": "Ku haɗa kowane mutum a nan da wani asusu a {{address}}. Rubutunsa da sharhinsa za su koma wannan asusun. Duk wanda ba a haɗa shi ba zai kasance a matsayin suna kawai, kuma za a iya haɗa shi daga baya a Saituna → Mutane → Mutanen da aka shigo da su.",
+    "pairsHelp": "Daidaita kowane mutum a nan da wani asusu a {{address}}. Bayan haka, rubutun kowane mutum, sharhinsa da shafukansa na sirri za su koma wannan asusun. Duk wanda ba a daidaita shi ba zai tsaya a matsayin suna kawai, kuma ana iya daidaita shi daga baya a Saituna → Mutane → Mutanen da aka shigo da su.",
     "notPaired": "Ba a haɗa ba",
-    "stays": "Daga farkon matsawa babu wanda zai iya canza wannan wurin aiki a nan. Shafukan da wani kawai zai iya karantawa suna nan.",
+    "stays": "Daga farkon motsi babu wanda zai iya canza wannan filin aiki a nan.",
+    "goPages_one": "{{pages}} shafi na sirri da ba za ku iya buɗewa ba yana ƙaura zuwa asusun mutumin da ya mallaka a sabuwar sabar: {{people}}.",
+    "goPages_other": "{{pages}} shafuka na sirri da ba za ku iya buɗewa ba suna ƙaura zuwa asusun mutanensu a sabuwar sabar: {{people}}.",
+    "staysPages_one": "{{pages}} shafi na sirri na wanda ba a daidaita ba ya tsaya a nan, inda har yanzu zai iya buɗe shi: {{people}}.",
+    "staysPages_other": "{{pages}} shafuka na sirri na mutanen da ba a daidaita ba sun tsaya a nan, inda har yanzu za su iya buɗe su: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Matsar da wurin aiki",
     "cancel": "Soke",
     "failed": "Matsawar ta tsaya, kuma wurin aikin ya sake karɓar canje-canje kamar a dā. Don sake gwadawa, liƙa wannan lambar kuma. Idan ba a karɓe ta ba, ƙirƙiri sabuwa a wata uwar garke.",
@@ -603,7 +636,7 @@
       "bring-in": "Ana shigo da shi a {{address}}…"
     },
     "moved": "Wannan wurin aiki ya koma {{address}}. Ba ya sake karɓar canje-canje a nan.",
-    "pagesLeft": "Shafukan da wasu kawai za su iya karantawa ba a matsar da su ba, suna nan.",
+    "pagesLeft": "Shafukan sirri na mutanen da ba a haɗa su ba, ba a matsar da su, suna nan.",
     "notCarried": "Mutanen da aka haɗa da asusu a can suna riƙe da membansu da rabon shafukansu. Sauran ana lissafa su a can don a gayyata su, kuma hanyoyin haɗi na jama'a da shafukan yanar gizo suna zuwa a kashe, don a sake kunna su a sabon adireshi.",
     "movedPeopleTitle_one": "Ba a haɗa {{count}} mutum da asusu a nan ba",
     "movedPeopleTitle_other": "Ba a haɗa {{count}} mutane da asusu a nan ba",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Babu haɗe-haɗe tukuna",
   "connectionAddedBy": "{{name}} ya ƙara a {{date}}",
   "connectionUnknownPerson": "Ba a sani ba",
-  "connectionAllPages": "Duk shafuka",
+  "connectionNoPages": "Babu damar shafi",
   "connectionSomePages_one": "{{count}} shafi",
   "connectionSomePages_other": "{{count}} shafuka",
   "connectionInstalled": "An shigar",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Ana iya ƙara maɓallin shiga ɗaya (har zuwa {{limit}}).",
   "passkeyUnavailable": "Maɓallan shiga suna aiki ne kawai a adireshin https.",
   "passkeyUnavailableNoAddress": "Wannan uwar garke ba ta da nata adireshin tukuna, don haka ba za ta iya riƙe passkeys ba. Suna aiki da zarar tana da tsayayyen adireshi.",
-  "passkeyUnavailableTemporaryAddress": "Wannan adireshin yana canzawa duk lokacin da Leafen ya sake farawa, don haka ba za a iya riƙe passkeys ba. Suna aiki da zarar uwar garken tana da tsayayyen adireshi.",
-  "passkeyUnavailableIPAddress": "Adireshin wannan uwar garke lamba ne kamar 127.0.0.1, wanda ba zai iya riƙe passkeys ba. Suna aiki a adireshi mai suna: localhost ko adireshin https.",
+  "passkeyUnavailableTemporaryAddress": "Adireshin jama'a na wannan sabar na wucin gadi ne da ke canzawa duk lokacin da Leafen ya sake farawa, don haka ba zai iya ajiye passkeys ba. Suna aiki da zarar sabar ta sami adireshin dindindin.",
+  "passkeyUnavailableIPAddress": "Adireshin jama'a na wannan sabar lamba ce kamar 127.0.0.1, wadda ba ta iya ajiye passkeys. Suna aiki da zarar adireshinta na jama'a ya zama mai suna: localhost ko adireshin https.",
   "passkeySSO": "Ƙungiyar ku tana buƙatar SSO. Ku shiga da SSO.",
   "passkeyDeviceUnsupported": "Buɗe adireshin jama'a mai tsaro na uwar garke a cikin burauzar da ke goyan bayan maɓallan shiga.",
   "continueWithPasskey": "Ci gaba da passkey",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "An kasa adana saitunan tsaron rabawa",
   "auditConnectionRequest": "Canji ta hanyar {{connection}}",
   "auditKeyRequest": "Canji ta hanyar maɓalli",
+  "auditThrough": "{{person}} ta {{connection}}",
+  "auditFormAudience": {
+    "none": "A rufe",
+    "workspace": "Membobin wurin aiki masu hanyar haɗi",
+    "web": "Duk wanda ke da hanyar haɗi"
+  },
   "auditCallTarget": {
     "page": "Shafi",
     "block": "Toshi",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Soke gayyata",
   "invitationCancelFailed": "Ba a iya soke gayyatar ba",
   "auditUnknownPerson": "Mutum da ba a sani ba",
+  "auditShareEveryone": "Kowa a {{workspace}}",
   "auditRoles": {
     "view": "Iya gani",
     "comment": "Iya yin sharhi",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Asusun kamfani",
       "passkey_signin": "Maɓallin shiga",
       "device_code": "Lambar shiga",
+      "agent_sign_in": "An amince ta wakili",
       "invitation_join": "An shiga da gayyata",
       "setup": "Saitin sabar",
       "other": "Wata hanya"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Dalili: {{reason}}",
     "masked": "Abin da ba a iya buɗewa ba",
-    "by": "Daga {{name}}"
+    "by": "Daga {{name}}",
+    "administratorCodeAsked": "Wani shafin shiga a cibiyar sadarwar sabar ya nemi lambar lokaci ɗaya ta mai gudanarwa."
   },
   "signInHistory": {
     "title": "Tarihin shiga",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Kewayon fitarwa ba daidai ba ne. Duba kwanaki da matattara, sannan a sake fitarwa.",
   "auditExportNotSaved": "An kasa ajiye fayil ɗin tarihin bincike a wannan na'ura. Sake fitar da shi.",
   "auditLoadFailed": "Ba a iya loda rajistar bincike ba",
+  "auditWorkspaceScope": "Bayanan wannan wurin aiki ne kaɗai. Mai ƙungiyar da masu kula da bin ka'ida suna karanta sauran tarihin binciken ƙungiyar.",
   "auditLoading": "Ana lodawa…",
   "auditMore": "Ƙari",
   "auditScopedView": "Mutanen da ke da cikakken damar shiga wani sararin ƙungiya ko wani shafi na iya ganin, a cikin tarihin wani, abin da wannan mutumin ya yi a can.",
@@ -1534,7 +1577,8 @@
       "member_role": "An sabunta matsayin memba",
       "owner_transfer": "An miƙa mallaka",
       "admin_role_add": "An ba da matsayin admin",
-      "admin_role_remove": "An cire matsayin admin"
+      "admin_role_remove": "An cire matsayin admin",
+      "rename": "An canza sunan ƙungiya"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "An miƙa mallakar wurin aiki"
+      "transfer": "An miƙa mallakar wurin aiki",
+      "add": "An ƙara mai wurin aiki",
+      "remove": "An mayar da mai wurin aiki matsayin memba"
     },
     "workspace_guest": {
       "remove": "An cire baƙo"
@@ -1820,7 +1866,11 @@
         "record": "An yi rikodin aikin hirar wakili"
       },
       "command": "Wakili ya aiwatar da umarni",
-      "approval": "An amsa amincewar wakili"
+      "approval": "An amsa amincewar wakili",
+      "connection": {
+        "request_allowed": "An yarda da haɗin wakili",
+        "request_declined": "An ƙi haɗin wakili"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "An canza izinin sifa"
+      },
+      "form": {
+        "audience_changed": "An canza damar fom"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} kwanaki sun rage",
   "nameInviteFailed": "Ba a iya aiwatar da gayyatar da aka yi da suna ba",
   "signInPolicyTitle": "Shiga",
-  "signInPolicyDescription": "Mambobi suna shiga da na'urorin da aka yi wa rijista, kuma suna ƙara ƙari da lambar QR ko lamba. Idan ka buƙaci kalmar sirri da tabbatarwa mataki biyu a maimakon haka, ana fitar da na'urorin da aka ƙara da lamba; hakan bai shafi masu shi da baƙi ba. Don shiga da SSO kawai, ka buƙace shi a ƙarƙashin SAML SSO.",
+  "signInPolicyDescription": "Membobi suna shiga da na'urorinsu da aka yi wa rijista, kuma suna ƙara wasu da lambar QR ko da lamba. Idan kuna buƙatar kalmar sirri da tabbatarwa mataki biyu a maimakon haka, ba a fitar da kowa ba: memba a na'urar da aka ƙara da lamba, ko ba tare da tabbatarwa mataki biyu ba, yana saita abin da ya rage kafin ya ci gaba. Wannan bai shafi masu shi da baƙi ba. Idan kuna son shiga da asusu ɗaya kawai, buƙaci shi a ƙarƙashin SAML SSO.",
   "signInPolicyPasswordTwoStep": "Buƙaci kalmar sirri da tabbatarwa mataki biyu",
+  "signInPolicyMembersAhead_one": "Idan an kunna, memba {{count}} zai saita kalmar sirri ko tabbatarwa mataki biyu a lokacin da zai yi amfani da Leafen.",
+  "signInPolicyMembersAhead_other": "Idan an kunna, membobi {{count}} za su saita kalmar sirri ko tabbatarwa mataki biyu a lokacin da za su yi amfani da Leafen.",
+  "signInPolicyMembersToSetUp_one": "memba {{count}} har yanzu zai saita kalmar sirri ko tabbatarwa mataki biyu a lokacin da zai yi amfani da Leafen.",
+  "signInPolicyMembersToSetUp_other": "membobi {{count}} har yanzu za su saita kalmar sirri ko tabbatarwa mataki biyu a lokacin da za su yi amfani da Leafen.",
   "signInPolicyFailed": "Ba a iya sarrafa saitin shiga ba.",
   "agents": {
     "meta": "Haɗa wakilan AI irin su Claude Code da Codex zuwa Leafen, don su iya karanta aikinku a nan kuma su adana abin da ke da muhimmanci.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (bayan cibiyar sadarwar Docker; an ɓoye ainihin adireshin)",
       "placeUnknown": "adireshin da ba a sani ba",
-      "effect": "Yana aiki a matsayinka, kuma yana iya yin duk abin da za ka iya yi a Leafen, a duk wuraren aikinka. Yana nan da haɗi har sai ka cire haɗinsa a “{{screen}}” na Leafen.",
+      "effect": "Yana aiki a matsayinku, kuma yana iya yin duk abin da za ku iya a Leafen, a duk wuraren aikinku. Yana ci gaba da haɗi har zuwa {{date}}, sai dai idan kun cire haɗinsa da wuri a “{{screen}}” na Leafen.",
       "own": "Ka ba da izini kawai idan ka fara wannan haɗin da kanka a wata kwamfutarka."
     },
     "connectorHint": "Ƙara haɗi da wannan adireshin a Claude (Keɓance → Haɗi → Ƙara → Ƙara haɗi na musamman) ko ChatGPT (Plugins → + → Ƙara uwar garken MCP na musamman), sannan ka shiga Leafen idan ya tambaye ka.",
@@ -1982,7 +2039,7 @@
     "copyText": "Kwafi rubutu",
     "pasteHint": "Kwafi rubutun ka manna a cikin wakili kamar Claude Code ko Codex: yana haɗa kansa.",
     "keyLine": "Maɓallin da wakili ke samu: izinina na kaina · har zuwa {{date}} (masu haɗawa na manhajojin hira suna sabunta kansu yayin amfani)",
-    "narrowLineGuest": "Da yake kai baƙo ne a nan, wakilinka yana isa ne kawai shafukan da aka raba maka, kuma yana yin abin da ka iya yi a can. Don cire haɗinsa, ka ce masa ya cire.",
+    "narrowLineGuest": "A matsayinku na baƙo a nan, wakilinku yana isa ga shafukan da aka raba muku kawai, kuma yana yin abin da kuke iya a can. Ana lissafa shi a ƙarƙashin Wakilai da aka haɗa a Saituna → Fasaloli → Wakilai, inda za ku iya cire haɗinsa.",
     "narrowLine": "A bisa tsoho, wakili yana isa duk inda ka isa. Don ba shi ƙasa da haka, sai ka mai da shi MCP token maimakon (Saituna → Fasaloli → Wakilai → Adireshin MCP da maɓallai → Ƙirƙiri maɓalli): sararin aiki ɗaya, tare da shafuka da kayan aikin da ka zaɓa a shafinsa.",
     "workspacesLegend": "Wuraren aiki don haɗawa",
     "defaultWorkspaceLine": "Wurin aiki na asali: inda wakili yake aiki idan bai ambaci wurin aiki ba",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Kun kai iyakar haɗin wakili ({{count}} haɗin wakili a duk wuraren aiki). Ku cire haɗin wanda ba ku amfani da shi ba kafin ku haɗa wani.",
     "capacityFull_other": "Kun kai iyakar haɗin wakili ({{count}} haɗe-haɗen wakili a duk wuraren aiki). Ku cire haɗin wanda ba ku amfani da shi ba kafin ku haɗa wani.",
     "move": "Ƙaura zuwa sabuwar uwar garke: yi ajiyar bayanai, mayar da shi a sabuwar uwar garke, sannan a sake haɗa wakilai a nan.",
-    "advanced": "Adireshin MCP da maɓallai"
+    "advanced": "Adireshin MCP da maɓallai",
+    "openPage": "Buɗe shafinsa",
+    "openPageNewKey": "Canza sunan maɓallin, zaɓi kayan aikin da yake amfani da su da shafukan da yake isa, kuma sake ganin maɓallin daga baya."
   },
   "accountSubtitle": "Sarrafa bayanan martaba, bayanan shiga, da na'urori",
   "generalSubtitle": "Sarrafa sunan wurin aiki, domain, da sauransu",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Yana aiki sau ɗaya, har da sauran mintuna {{count}}. Wani sabo yana bayyana kafin ya ƙare. Gama yana kawo ƙarshen wannan lambar.",
   "addDeviceQRAlt": "Lambar QR don shiga a wata na'ura",
   "addDeviceRetrying": "Ba a iya ƙirƙirar lamba ba. Za ta bayyana a nan da kanta da zarar uwar garke ta amsa.",
+  "addDeviceAddressGone": "Wannan adireshin ba ya isa Leafen, don haka ba za a iya yin lamba a nan ba. Shigar da sabon adireshin da mai gudanarwa ya ba ku a layin da ke saman: wannan na'urar za ta ci gaba a can tana shiga, kuma tana yin lamba a can.",
   "addDeviceJoined": "An shigar da sabuwar na'ura. Yin fita a wannan na'urar ba zai fitar da sabuwar ba. Don fitar da ita, zaɓi “Fita” da ke gefenta a Saituna → Asusu → Na'urori.",
   "openInBrowser": "Buɗe a burauza",
   "openInBrowserDesc": "Yana buɗe Leafen na wannan kwamfutar a burawzarka a nan, an shiga cikin wannan asusu a matsayin sabuwar na'ura.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Duk shafin wannan wurin aiki da aka raba maka ba za a ƙara raba shi da kai ba.",
   "memberLeaveManaged": "Ƙungiyarku ce ke sarrafa wanda ke cikin wannan wurin aiki. Ku nemi mai gudanarwa ya cire ku.",
   "memberLeaveAction": "Cire",
-  "memberOwnerStays": "Wurin aiki yana da mai shi ɗaya, don haka ba za a iya sauka daga matsayi ko fita ba tukuna.",
-  "memberOwnerStaysDetail": "Fara mayar da wani mamba mai shi. Sannan za ku zama mamba.",
+  "memberOwnerStays": "Kai kaɗai ne mai wannan wurin aiki, don haka ba za ka iya sauka daga matsayinka ko fita ba tukuna.",
+  "memberOwnerStaysDetail": "Da farko ka mai da wani memba ya zama mai wurin aiki; bayan haka za ka iya zama memba ko ka fita.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "Za a mayar da {{name}} mai shi na wurin aiki?",
-  "memberOwnerConfirmDetail": "Wurin aiki yana da mai shi ɗaya, don haka za ku zama mamba.",
   "memberRemoveConfirm": "Cire {{name}} a matsayin memba na wannan wurin aiki?",
   "memberRemoveConfirmDetail": "Za su rasa damar shiga shafukan wurin aiki. Shafukan da aka raba musu kai tsaye za a ci gaba da raba su, a matsayin baƙo.",
   "tokenRevokeConfirm": "Soke token ɗin {{name}}?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Soke yanzu",
       "revokeNowNote": "Sabuntawa yana tsayar da token ɗin API na yanzu nan take. Duk buƙatun API na wannan haɗin ba za a karɓa ba har sai ya yi amfani da sabon token.",
       "tokenOnce": "Ba za a iya sake nuna wannan token ba. Sabunta shi don ganin wani.",
+      "tokenExpires": "Yana ƙarewa a {{date}}, domin ƙungiyar wannan wurin aiki tana ƙayyade tsawon rayuwar maɓalli. Sake sabunta shi a lokacin don wani lokaci.",
       "capabilities": "Iyawa",
       "capabilitiesDescription": "Saita abin da buƙatar da aka yi da token ɗin API na wannan haɗi zai iya yi.",
       "contentGroup": "Iyawar abun ciki",
@@ -2548,7 +2607,8 @@
         "subscribed": "Abubuwan da suka faru da aka yi rijista",
         "subscribedNote": "Ana aika abubuwan da suka faru na waɗannan nau'ikan zuwa adireshin webhook.",
         "events": "Zaɓi abubuwan da suka faru da za a saurara",
-        "allEvents": "Abubuwan da suka faru ({{count}})",
+        "allEvents_one": "Al'amari ({{count}})",
+        "allEvents_other": "Al'amura ({{count}})",
         "groupCount_one": "{{count}} al'amari",
         "groupCount_other": "{{count}} al'amura",
         "groupChosen_one": "{{chosen}}/{{count}} al'amari",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "An ƙara {{count}}",
   "enterpriseSensitiveTermsNone": "Ba a ƙara kalmomi ba",
   "enterpriseSensitiveTermsEdit": "Gyara kalmomi masu mahimmanci",
-  "enterprise_blockPublicSharingDescription": "Ba za a iya wallafa shafuka a yanar gizo ba.",
+  "enterpriseSensitiveTermsView": "Duba kalmomin sirri",
+  "enterprise_blockPublicSharingDescription": "Ba za a iya wallafa shafuka da fom-fom a yanar gizo ba, kuma duk abin da aka riga aka wallafa zai fita daga yanar gizo.",
   "enterprise_blockExternalSharingDescription": "Ba za a iya raba shafuka da mutanen da ke wajen ƙungiyar ba.",
   "enterprise_blockFileDownloadsDescription": "Ba za a iya sauke fayilolin da ke kan shafuka ba.",
   "enterprise_blockExportsDescription": "Ba za a iya fitar da shafuka da wuraren aiki ba.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "A fara ba da wurin aikin da suka mallaka.",
   "organizationGroupsRow": "Rukunonin ƙungiya",
   "organizationGroupsDescription": "Yana haɗa mutane a faɗin ƙungiyar. Ƙungiyoyin da mai ba da ainihi ke aikawa ta SCIM ma suna nan.",
+  "organizationGroupsSharing": "Ana raba shafuka da ƙungiyoyin wurin aiki nasa (Saituna → Mutane → Ƙungiyoyi), ba da waɗannan ba.",
   "organizationGroupScim": "Mai ba da ainihi ne ke kula da wannan rukuni ta SCIM. Canza sunansa da membobinsa a can.",
   "adminRoleColumn": "Matsayi",
   "adminRoleHoldersColumn": "Wanda ke riƙe",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Ƙara sabbin asusu a nan",
   "enterpriseLinkedNewAccountsGone": "An goge wurin aikin da sabbin asusu ke shiga. Mutanen da ke shiga a karon farko ba za su iya shiga wurin aiki ba har sai an gayyace su. Zaɓi wurin da sabbin asusu za su shiga a cikin teburin da ke ƙasa.",
   "organizationSubtitle": "Sarrafa mambobin ƙungiyar, ƙungiyoyi, matsayin masu gudanarwa da adana bayanai",
+  "organizationWorkspaceAuditSubtitle": "Duba wanda ya yi me a wannan wurin aiki a cikin rajistar bincikensa",
+  "organizationMembersSearchDescription": "Duba mutanen ƙungiyar da matsayoyinsu, ka kashe su ko ka cire su daga cikinta",
   "auditSettingOn": "A kunna",
   "auditSettingOff": "A kashe",
   "auditSettingChanged": "An canza",

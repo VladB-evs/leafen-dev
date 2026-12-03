@@ -87,19 +87,29 @@ export async function clearLeftBundlePlaces(session: Session, workspaceId: strin
   }
 }
 
+/** An app's bundle refused: the app made it, and makes it again. */
+const toolBundleRefused = { plain: "importDialog:tools.bundleRefused", why: "importDialog:tools.bundleRefusedWhy" };
+const sameBundleOrigin = (recorded: string, origin: string) => recorded === origin;
+
 export type ToolImportPhase =
   | { kind: "app" }
   | { kind: "staging"; step: "place" | "upload" | "import"; percent: number }
   | { kind: "migrate"; source: BundleSource; earlier: NativeNotionMigration | null }
   | { kind: "failed"; message: string };
 
-export function useToolImport({ session, workspaceId, label, tool }: {
+export function useToolImport({ session, workspaceId, label, tool, originOf = nativeArchiveSourceId, sameOrigin = sameBundleOrigin, refused = toolBundleRefused }: {
   session: Session;
   workspaceId: string;
   /** The tool's name the source keeps, the same in every language. */
   label: string;
   /** The app's tool, "<app id>:<key>", the sources are found by. */
   tool: string;
+  /** What the bundle holds, which a later one holding the same carries on from: by default its descriptor's source. */
+  originOf?: (file: File) => Promise<string>;
+  /** Whether a source recorded under one origin is the one a bundle of another carries on: by default the same origin. */
+  sameOrigin?: (recorded: string, origin: string) => boolean;
+  /** The words a bundle refused is told in, with and without the reason. */
+  refused?: { plain: string; why: string };
 }) {
   const { t } = useTranslation("importDialog");
   const [phase, setPhase] = useState<ToolImportPhase>({ kind: "app" });
@@ -131,10 +141,13 @@ export function useToolImport({ session, workspaceId, label, tool }: {
     try {
       setPhase({ kind: "staging", step: "place", percent: 0 });
       const file = new File([bundle], `${label}.leafen.zip`, { type: "application/vnd.leafen.archive+zip" });
-      const origin = await nativeArchiveSourceId(file).catch((caught: unknown) => {
-        throw new LocalizedError(caught instanceof Error ? t("tools.bundleRefusedWhy", { detail: caught.message.replace(/\.$/u, "") }) : t("tools.bundleRefused"));
+      // A refusal is said in words written for the reader (LocalizedError):
+      // the failure line shows those as they are, and any other error as its
+      // reason-less fallback.
+      const origin = await originOf(file).catch((caught: unknown) => {
+        throw new LocalizedError(caught instanceof Error ? t(refused.why, { detail: caught.message.replace(/\.$/u, "") }) : t(refused.plain));
       });
-      let known = earlier?.find((item) => item.origin === origin) ?? null;
+      let known = earlier?.find((item) => item.origin !== undefined && sameOrigin(item.origin, origin)) ?? null;
       if (known) {
         known = await api.bundleSource(session, workspaceId, known.connectionId);
         if (known.stagingWorkspaceName) await removeWorkspace(known.stagingWorkspaceId, known.stagingWorkspaceName);
@@ -156,7 +169,7 @@ export function useToolImport({ session, workspaceId, label, tool }: {
       while (job.status !== "completed") {
         // Leafen says where and what the bundle got wrong, for the app that made it.
         if (job.status === "failed" || job.status === "cancelled") {
-          throw new Error(job.errorDetail ? t("tools.bundleRefusedWhy", { detail: job.errorDetail }) : t("tools.bundleRefused"));
+          throw new LocalizedError(job.errorDetail ? t(refused.why, { detail: job.errorDetail.replace(/\.$/u, "") }) : t(refused.plain));
         }
         if (live.current) setPhase({ kind: "staging", step: "import", percent: (job.processedItems / Math.max(job.totalItems, 1)) * 100 });
         await new Promise((resolve) => setTimeout(resolve, jobPollMs));
@@ -171,10 +184,10 @@ export function useToolImport({ session, workspaceId, label, tool }: {
       if (live.current) setPhase({ kind: "migrate", source: { ...source, stagingWorkspaceName: name }, earlier: before });
     } catch (caught) {
       if (unbound) await removeWorkspace(unbound.id, unbound.name).catch(() => undefined);
-      if (live.current) setPhase({ kind: "failed", message: userErrorText(caught, t("tools.bundleRefused")) });
+      if (live.current) setPhase({ kind: "failed", message: userErrorText(caught, t(refused.plain)) });
       throw caught;
     }
-  }, [earlier, label, phase.kind, removeWorkspace, session, t, tool, workspaceId]);
+  }, [earlier, label, originOf, phase.kind, refused, removeWorkspace, sameOrigin, session, t, tool, workspaceId]);
 
   /** The run is done: the workspace that held the bundle goes. */
   const finish = useCallback(async () => {

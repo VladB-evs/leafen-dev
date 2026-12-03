@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "Organisationens medlemmar måste använda en verifierad domän från organisationen.",
     "workspaceUrlInUse": "Den webbadressen till arbetsytan används redan.",
     "mcpConnectionsFull": "Du har nått gränsen för agentanslutningar. Koppla från en som du inte längre använder i Inställningar → Funktioner → Agenter och försök sedan igen.",
+    "automationEmailOff": "Den här servern skickar inga e-postmeddelanden ännu, så e-poststeget kan inte köras. En administratör ställer in serverns e-post under Inställningar → Server → E-postleverans, eller så tar du bort e-poststeget; aktivera sedan automatiseringen.",
     "mcpConnectionHttpsRequired": "Adressen till den här servern är inte HTTPS, så agenter kan inte ansluta till den. Aktivera en offentlig adress eller öppna Leafen på dess localhost-adress och anslut där.",
     "mcpConnectionCodesFull": "För många anslutningskoder har inte använts ännu. Koderna upphör att gälla efter 10 minuter, så försök igen om en stund.",
     "invitationsFull": "För många inbjudningar väntar. Avbryt några först.",
     "dlpPolicyBlocked": "Din organisations policy för dataförlustskydd blockerar detta.",
+    "dlpTermInLine": "Din organisations policy för skydd mot dataförlust blockerar en känslig term i raden som börjar med ”{{line}}”. Ta bort termen från den raden och försök igen, eller fråga en organisationsadministratör vilka termer den blockerar.",
+    "dlpRuleBlocks": "Din organisations policy för skydd mot dataförlust blockerar det här: ”{{rule}}”. En organisationsadministratör kan ändra den.",
+    "dlpTooMuchToCheck": "Din organisations policy för skydd mot dataförlust kan inte kontrollera så här mycket åt gången och blockerar det därför. Försök med mindre delar.",
     "organizationStorageLimitExceeded": "Organisationens lagringsgräns har nåtts, så det gick inte att ladda upp. Be en organisationsadministratör att höja gränsen eller rensa bort filer.",
     "appVersionRevoked": "En appkatalog har återkallat den här versionen, så den installerades inte. Ladda upp en annan version.",
     "appInTrash": "Den här appen ligger i papperskorgen, så den uppdaterades inte. Återställ den från applistan och uppdatera den sedan.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "Den länkade arbetsytan måste vara en av organisationens arbetsytor.",
     "samlRequiredPerson": "Den här personens organisation tillåter endast single sign-on (SSO). Be personen att logga in med sitt företagskonto.",
     "permissionDenied": "Din åtkomst här tillåter inte den här ändringen. Be någon som kan redigera den att ge dig åtkomst.",
-    "notionMigrationMovedBefore": "Det här har redan flyttats till den här arbetsytan, eller håller på att flyttas, så en ny import skulle skapa varje sida två gånger. Om du bara vill hämta det som ändrats i Notion trycker du på ”Importera ändringar igen” i den tidigare flytten."
+    "notionMigrationMovedBefore": "Det här har redan flyttats till den här arbetsytan, eller håller på att flyttas, så en ny import skulle skapa varje sida två gånger. Om du bara vill hämta det som ändrats i Notion trycker du på ”Importera ändringar igen” i den tidigare flytten.",
+    "deviceSignInRestricted": "Din organisation vill att du loggar in med e-post, lösenord och tvåstegskod i stället för en enhetskod: logga in på det sättet på den nya enheten."
   }
 }

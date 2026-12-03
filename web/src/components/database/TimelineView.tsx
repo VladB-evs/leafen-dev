@@ -146,7 +146,7 @@ export interface TimelineViewOperations extends ViewRowsWrite<TimelineViewOperat
   updateView(view: GraphView, context: TimelineViewOperationContext, step?: boolean): Promise<void>;
   moveOrResizeRow(rowId: string, values: Readonly<Record<string, unknown>>, context: TimelineViewOperationContext,
     alongside?: Readonly<Record<string, Readonly<Record<string, unknown>>>>): Promise<void>;
-  createDependency(successorRowId: string, predecessorRowId: string, revision: number, context: TimelineViewOperationContext, id?: string): Promise<void>;
+  createDependency(successorRowId: string, predecessorRowId: string, revision: number, context: TimelineViewOperationContext, id?: string): Promise<boolean>;
   /** Takes links away by their IDs, saying whether the server took it; without it no line offers its ✕. */
   deleteDependency?(edgeIds: readonly string[], revision: number, context: TimelineViewOperationContext): Promise<boolean>;
   loadMoreDependencies(cursor: string | null, visibleRowIds: readonly string[], context: TimelineViewOperationContext): Promise<TimelineDependencyPage>;

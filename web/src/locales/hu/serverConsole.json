@@ -31,7 +31,7 @@
     "signupPolicy": "Regisztrációs szabályzat",
     "signupInvited": "Csak meghívottak",
     "signupPublic": "Bárki",
-    "signupInvitedHelp": "Azok hozhatnak létre fiókot, akik meghívással rendelkeznek, a munkaterület által engedélyezett e-mail-domainekről érkeznek, vagy az Ön szervezetének SSO-jával jelentkeznek be. Más felhasználók azt látják, hogy a regisztráció le van zárva.",
+    "signupInvitedHelp": "Azok hozhatnak létre fiókot, akik meghívással rendelkeznek, a munkaterület által engedélyezett e-mail-domainekről érkeznek, vagy a szervezeted SSO-jával jelentkeznek be. Más felhasználók azt látják, hogy a regisztráció le van zárva.",
     "signupPublicHelp": "Bárki létrehozhat fiókot, aki eléri ezt a szervert.",
     "signupContact": "Kapcsolattartó (nem kötelező)",
     "signupContactHelp": "Szó szerint jelenik meg azoknak, akiknél a regisztráció zárt, vagy a szerver nem tud e-mailt küldeni. E-mail-cím vagy csapatnév. Üresen hagyva nem látszik.",
@@ -183,7 +183,6 @@
     "resourceWorkspace": "Munkaterület",
     "resourceOrganization": "Szervezet",
     "chooseOwner": "Új tulajdonos kiválasztása",
-    "ownsOrganization": "már szervezet tulajdonosa",
     "moreResources": "További saját erőforrások",
     "transferAndDelete": "Átadás és fióktörlés",
     "retryCleanup": "Tisztítás újrapróbálása",
@@ -201,7 +200,8 @@
     "firstLinkExpired": "A {{email}} számára készült hivatkozás 7 nap után lejárt. Új hivatkozás készítéséhez állítsa vissza a jelszót.",
     "confirmResetLinkDetail": "Minden böngészőből és appból kijelentkezik, AI-kapcsolatai megszakadnak, és a jelenlegi jelszava nem működik tovább. Kapsz egy linket, amellyel új jelszót választhat.",
     "passwordResetLink": "{{name}} minden bejelentkezését és AI-kapcsolatát megszakítottuk, és készítettünk egy linket az új jelszó megadásához.",
-    "twoStepTurnedOff": "Kikapcsoltuk a kétlépcsős azonosítást {{name}} fiókjánál. Ha ez a szerver küld e-mailt, erről értesítést kap."
+    "twoStepTurnedOff": "Kikapcsoltuk a kétlépcsős azonosítást {{name}} fiókjánál. Ha ez a szerver küld e-mailt, erről értesítést kap.",
+    "deviceCodeRestricted": "A szervezetüknél a munkatársaknak jelszóval és kétlépcsős hitelesítéssel kell bejelentkezniük, nem eszközkóddal. Jelentkezzenek be az e-mail-címükkel, a jelszavukkal és a kétlépcsős kódjukkal; ha nincs jelszavuk, állítsa vissza, hogy egy linken újat választhassanak."
   },
   "backup": {
     "title": "Biztonsági mentési fájl",
@@ -291,6 +291,7 @@
     "meta": "A szerver verziója és az új verziók ellenőrzése.",
     "currentTitle": "Jelenlegi verzió",
     "securityBand": "Megjelent a {{version}} biztonsági frissítés. Frissítse ezt a szervert.",
+    "securityBandApp": "Megjelent a(z) {{version}} biztonsági frissítés. Frissítsd a Leafen alkalmazást azon a számítógépen, amely ezt a szervert futtatja.",
     "securityBandOpen": "Frissítés megtekintése",
     "checkOutwardOff": "Amíg a szerver külső kapcsolatai ki vannak kapcsolva (Hozzáférés kívülről), nem ellenőriz, így csak a kiadáshoz mellékelt információk használatosak."
   },
@@ -340,7 +341,7 @@
     "save": "Mentés",
     "saving": "Mentés…",
     "saved": "A biztonsági mentés ütemezése elmentve.",
-    "runNow": "Biztonsági mentés most",
+    "runNow": "Biztonsági mentés most a mentési helyre",
     "running": "Biztonsági mentés…",
     "requested": "Biztonsági mentés elindítva",
     "done": "A biztonsági mentés elkészült.",
@@ -520,7 +521,7 @@
   },
   "readLog": {
     "title": "Megtekintési napló",
-    "meta": "A szerver rögzíti az általa kiadott összes oldalt, elemet és fájlt – hogy ki mit, mikor és hogyan olvasott – a teljes hozzáféréssel rendelkezők és a szervezet megfelelőségi adminisztrátorai számára. Kikapcsolva semmi többet nem rögzít, a korábban rögzített adatok megmaradnak.",
+    "meta": "A szerver feljegyzi az összes általa kiadott oldalt, elemet és fájlt – ki, mit, mikor és hogyan olvasott –, a teljes hozzáféréssel rendelkezők és a szervezet megfelelőségi adminisztrátorai számára, akik egy oldal ⋯ → Továbbiak → Olvasási napló menüjéből nyitják meg. Kikapcsolva semmi több nem íródik fel; ami feljegyződött, megmarad.",
     "keep": "Olvasások rögzítése"
   },
   "restore": {
@@ -661,6 +662,7 @@
       "permissionsTitle": "Amit ez az alkalmazás megtehet",
       "noPermissions": "Nem fér hozzá az emberek adataihoz vagy külső címekhez.",
       "unreviewedWarning": "Megbízom az alkalmazás készítőjében (egyetlen alkalmazáskatalógus sem ellenőrizte).",
+      "acknowledgeFirst": "A telepítéshez jelölje be lent a „Megbízom az alkalmazás készítőjében” lehetőséget.",
       "install": "Telepítés",
       "update": "Frissítés",
       "permissionsAdded": "Új lehetőségek",
@@ -1227,7 +1229,7 @@
     "certificateAutomatic": "A Leafen beszerzi a tanúsítványt",
     "certificateAutomaticDescription": "Csak a domain megadásával a Leafen beszerzi a tanúsítványt a {{issuer}} szolgáltatótól, megújítja, és maga fogadja a HTTPS-t. A domain DNS-rekordjának ennek a szervernek a nyilvános IP-címére kell mutatnia, a routerének pedig a külső 443-as portot erre a számítógépre, a {{port}} portra kell továbbítania; a Leafen egyiket sem módosítja.",
     "certificateAutomaticFact": "A kiválasztásával elfogadja a {{issuer}} szolgáltatási feltételeit. A tanúsítvány és a hozzá tartozó fiókkulcs az adatmappában marad, így egy frissítés vagy új image megőrzi őket, és ha a megújítás ideje a szerver kikapcsolt állapotában járt le, induláskor megújítja. Ha a portot már egy másik program használja, a Leafen nem nyúl hozzá, és megmondja, melyik az.",
-    "certificateHandToAgentBody": "Adja át a DNS-rekordot és a router porttovábbítását egy ügynöknek: a szerver által mért értékeket tartalmazó szöveg a vágólapra másolódik, és Önnek csak a routerbe és a DNS-szolgáltatóba kell bejelentkeznie.",
+    "certificateHandToAgentBody": "Add át a DNS-rekordot és a router porttovábbítását egy ügynöknek: a szerver által mért értékeket tartalmazó szöveg a vágólapra másolódik, és neked csak a routerbe és a DNS-szolgáltatóba kell bejelentkezned.",
     "certificateOwn": "Saját tanúsítványfájlok",
     "certificateOwnDescription": "Ez a kiszolgáló maga fogadja a HTTPS-t a {{port}} porton, a parancssorban vagy egy ügynök által megadott tanúsítvánnyal.",
     "ownAddressAutomatic": "(ez a kiszolgáló maga fogadja a HTTPS-t a {{port}} porton, és a tanúsítványát a(z) {{issuer}} szolgáltatótól szerzi be és újítja meg)",
@@ -1266,6 +1268,7 @@
     "setByStart": "Ennek a kiszolgálónak a címét az indítási beállításai adják meg (LEAFEN_PUBLIC_URL). Ha másikat szeretne használni, törölje azt az indítási beállításokból, és indítsa újra a kiszolgálót.",
     "off": "Ki",
     "offDescription": "Csak erről a számítógépről vagy hálózatról érhető el.",
+    "offThisComputer": "Csak ezen a számítógépen érhető el.",
     "offReached": "A Leafen maga nem nyit utat befelé, de ezt a kiszolgálót kívülről is elérték a következő címen: {{origin}} — az előtte lévő proxy vagy az útválasztó porttovábbítása szolgálja ki.",
     "offRailway": "Railway-cím",
     "offRailwayDescription": "A Railway kívülről is elérhetővé teszi ezt a szervert. A Leafen nem nyit saját útvonalat, így nincs több beállítanivaló.",
@@ -1273,7 +1276,7 @@
     "quick": "Próbálja ki egy ideig, fiók nélkül",
     "quickDescription": "Cloudflare-gyorsalagút, amely fiók nélkül, másodpercek alatt megnyílik. A címe minden indításkor megváltozik.",
     "quickLimits": "Egyszerre legfeljebb 200 kérést fogad, garancia nélkül.",
-    "token": "Tovább használom — saját Cloudflare-alagút",
+    "token": "Saját Cloudflare-alagút",
     "tokenDescription": "Adja meg a Cloudflare-ben létrehozott alagút tokenjét és annak az útvonalnak a címét, amelyet kiszolgál. A kiszolgáló indításakor automatikusan újracsatlakozik.",
     "tokenField": "Alagút token",
     "tokenPlaceholder": "Cloudflare-token",
@@ -1473,7 +1476,7 @@
     "standbyRow": "Készenléti szerver",
     "following": "Ez a kiszolgáló a(z) {{address}} címet követi, és átveszi az irányítást, ha az nem válaszol.",
     "followingPlace": "Ez a kiszolgáló a biztonsági mentés helyén keresztül követi az elsődleges kiszolgálót, és átveszi az irányítást, ha az nem válaszol.",
-    "primaryBeat": "Elsődleges",
+    "primaryBeat": "Állapot",
     "followedLabel": "Követett",
     "followedAt": "{{time}}-ig",
     "starting": "Indítás…",
@@ -1483,15 +1486,16 @@
     "takeOverConfirm": "Átvétel",
     "takeOverQuestion": "Most átveszi az elsődleges szerepét?",
     "cancel": "Mégse",
-    "takeOverWarning": "Ez a szerver a replikából veszi át az adatokat, és elsődlegesként indul újra. Ha a régi elsődleges még fut, nem fogad tovább módosításokat.",
+    "takeOverWarning": "Ez a szerver átveszi a replika helyét, és elsődlegesként indul újra: a saját adatai, fiókjai és adminisztrátorai helyére az elsődleges adatai, fiókjai és adminisztrátorai lépnek. Ha a régi elsődleges még fut, nem fogad el több változtatást.",
     "leave": "Készenlét megszüntetése",
     "help": "A pár frissítése egy pillanatnyi szünettel: először frissítse ezt a készenléti szervert, vegye át az irányítást, majd frissítse a régi elsődlegest, és adja hozzá új készenléti szerverként.",
     "joinTitle": "Készenléti szerverré válás",
     "joinLabel": "Az elsődleges kapcsolódási kódja",
     "join": "Készenléti szerverré válás",
-    "joinHelp": "Amikor ez a szerver átveszi az irányítást, a saját adatait az elsődleges adatai váltják fel.",
+    "joinHelp": "Amint csatlakozik, ez a szerver nem fogad saját változtatásokat. Amikor átveszi a szerepet, az adatai – a fiókokkal és az adminisztrátorokkal együtt – az elsődleges adataival helyettesítődnek: ezután az elsődleges egyik fiókjával jelentkezzen be.",
     "tookOver": "Átvette az irányítást {{address}} címtől ekkor: {{time}}.",
     "tookOverPrimary": "Az elsődlegestől {{time}} időpontban vette át az irányítást.",
+    "outsideReconnecting": "A nyilvános cím újracsatlakoztatása ehhez a szerverhez… általában körülbelül két percig tart. Addig ezt a szervert a hálózati címén nyissa meg.",
     "codeInvalid": "Ez a kapcsolódási kód nem használható. Hozzon létre újat az elsődleges szerveren, és illessze be.",
     "notFresh": "Ez a szerver a saját adatait replikálja; először kapcsolja ki a replikációt.",
     "versionOlder": "Ez a szerver régebbi az elsődlegesnél; először frissítse.",
@@ -1523,6 +1527,9 @@
     "tailscaleFact": "A kapcsolatok a Tailscale-en haladnak át, de a visszafejtésük ezen a szerveren történik.",
     "domain": "Saját domain használata",
     "domainBody": "Egy már meglévő cím, saját Cloudflare-alagút vagy porttovábbítás.",
+    "domainDescription": "A saját domainje olyan https-címe, amelyet a fordított proxyja, a porttovábbítása vagy a Cloudflare-alagútja ehhez a szerverhez juttat. A Leafen mindenhol ezt használja.",
+    "tunnelToken": "Saját Cloudflare-alagúton keresztül érkezik?",
+    "tunnelTokenBody": "Illessze be a tokent, amelyet a Cloudflare az adott alagúthoz adott: a Leafen ezen a számítógépen futtatja az alagutat, és a szerver minden indításakor újracsatlakoztatja.",
     "domainRecommended": "Vállalati és otthoni szerverekhez ajánlott",
     "directHint": "Vállalati szerver esetén, vagy ha már van kívülről bejutási lehetőség (porttovábbítás vagy saját domain), a <way>Saját domain használata</way> ajánlott.",
     "quick": "Próbálja ki egy ideig, fiók nélkül",
@@ -1570,7 +1577,8 @@
       "unreachable": "Ellenőrizve: ezen a címen még semmi nem válaszol HTTPS-en. Ellenőrizze a proxyt, a porttovábbítást vagy a tűzfalat.",
       "name": "Ellenőrizve: az ezen a címen válaszoló tanúsítvány más névre szól.",
       "expired": "Ellenőrizve: az ezen a címen válaszoló tanúsítvány lejárt.",
-      "untrusted": "Ellenőrizve: ez a számítógép nem bízik a tanúsítvány kiállítójában, és a kiállítót nem megbízhatóként kezelő eszközök is elutasítják a tanúsítványt."
+      "untrusted": "Ellenőrizve: ez a számítógép nem bízik a tanúsítvány kiállítójában, és a kiállítót nem megbízhatóként kezelő eszközök is elutasítják a tanúsítványt.",
+      "elsewhere": "Ellenőrizve: ezen a címen nem ez a Leafen válaszol, hanem valami más. Ellenőrizze, hogy a proxyja, a porttovábbítása vagy a Cloudflare-alagútja ide vezet-e; a Leafen magától újra ellenőrzi."
     },
     "prompt": {
       "yes": "igen",
@@ -1636,6 +1644,7 @@
     "skipCost": "Ha kihagyja, az interneten lévő telefonok és AI-alkalmazások nem tudnak bejönni. Később a Beállításokban bekapcsolhatja.",
     "skipCostNetwork": "Ha ezt kihagyja, csak az ugyanazon a hálózaton lévő eszközök tudnak belépni – a máshol lévő telefonok és az internetes AI-alkalmazások nem. Később a Beállításokban kapcsolhatja be.",
     "domainChecking": "{{address}} ellenőrzése…",
+    "tunnelStarting": "A {{address}} Cloudflare-alagútjának csatlakoztatása…",
     "tailscaleChoice": "Cím létrehozása a Tailscale-lel",
     "otherWays": "Más módok",
     "details": "Részletek"
@@ -1725,7 +1734,7 @@
   "outward": {
     "title": "Külső kapcsolatok",
     "switch": "Csatlakozás a hálózaton kívülre",
-    "help": "A szerver csak azért lép ki a hálózatából, amit az önálló üzemeltetési útmutató felsorol: a naponta végzett újverzió-ellenőrzés és a támogatók listája, az alkalmazáskatalógus, a böngészők térképcsempéi, a hivatkozás-előnézetek, az alagutak és az Ön által csatlakoztatott szolgáltatások. A munkaterület adatai maguktól egyikhez sem kerülnek el. Zárt hálózat esetén kapcsolja ki: a szerver ekkor ezen a számítógépen és annak hálózatán kívül semmit nem ér el, a benne lévő levelezőszerver, bejelentkezési szolgáltató és biztonsági mentések pedig tovább működnek.",
+    "help": "A szerver csak azért lép ki a hálózatából, amit az önálló üzemeltetési útmutató felsorol: a naponta végzett újverzió-ellenőrzés és a támogatók listája, az alkalmazáskatalógus, a böngészők térképcsempéi, a hivatkozás-előnézetek, az alagutak és az általad csatlakoztatott szolgáltatások. A munkaterület adatai maguktól egyikhez sem kerülnek el. Zárt hálózat esetén kapcsold ki: a szerver ekkor ezen a számítógépen és annak hálózatán kívül semmit nem ér el, a benne lévő levelezőszerver, bejelentkezési szolgáltató és biztonsági mentések pedig tovább működnek.",
     "environmentOff": "A LEAFEN_OUTWARD_CONNECTIONS=off szerverkörnyezeti változó a teljes telepítésben kikapcsolta."
   }
 }

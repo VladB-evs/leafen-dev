@@ -7,6 +7,7 @@ import { pushRoute } from "@/lib/router";
 import { bundledCoverGallery } from "@/coverImageWire.generated";
 import type { Session } from "@/types";
 import type { DatabaseSourceTitle } from "@/components/editor/databaseTitles";
+import { activeDateLocale } from "@/lib/i18n";
 
 /**
  * A workspace's people profiles, as Notion's (seen 2026-10-12): the card a
@@ -191,7 +192,7 @@ export function personProfileCover(userId: string) {
 export function personLocalTime(timeZone: string, language: string, now = new Date()) {
   if (!timeZone) return "";
   try {
-    return new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit", timeZone }).format(now);
+    return new Intl.DateTimeFormat(activeDateLocale(language), { hour: "2-digit", minute: "2-digit", timeZone }).format(now);
   } catch {
     return "";
   }

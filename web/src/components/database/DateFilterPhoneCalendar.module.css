@@ -1,0 +1,13 @@
+/* A filter's month on a phone, beside DateFilterEditor.module.css's phone month (.phoneCalendar, .filterHead): the
+   head's month and "‹ ›" as Notion's caption places them (seen 2026-12-02 on a Galaxy A90 at 411, Chrome's page read
+   after the sheet opened and Notion's app in pixels; a filter's quick sheet, a rule's day and range screens alike).
+   Notion's month is a 24px line 4px under the head's top, both in the head's middle, so its words sit about 2px under
+   that middle; its "‹ ›" sit on the baseline of a 24px line of their own, the line's 3px under them, so they sit about
+   1.5px over it. The fonts are Leafen's, so the line under "‹ ›" is set here rather than left to the font's descent. */
+.month {
+  margin-top: 4px;
+}
+
+.shift {
+  margin-bottom: 3px;
+}

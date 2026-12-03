@@ -41,6 +41,12 @@ func personCardMembership(app core.App, authorization workspaceAuthorization, pe
 	case personID == authorization.WorkspaceOwnerID:
 		return personMembershipOwner, nil
 	}
+	// A member owning the workspace beside the owner it names is its owner too.
+	if owns, err := workspaceMemberOwns(app, authorization.WorkspaceID, personID); err != nil {
+		return "", err
+	} else if owns {
+		return personMembershipOwner, nil
+	}
 	restricted, err := workspaceMemberRestricted(app, authorization.WorkspaceID, personID)
 	if err != nil || !restricted {
 		return personMembershipMember, err

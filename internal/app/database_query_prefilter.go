@@ -140,7 +140,7 @@ func (prefilter databaseQueryPrefilter) keptText(propertyID string, texts []stri
 
 // kept is a row's kept value for the property, holding one of the targets
 // when there are any: a single value or an array's item, trimmed as the
-// filter compares them.
+// filter compares them (a kept person's record by their ID, databaseQueryItemText).
 func (prefilter databaseQueryPrefilter) kept(propertyID string, targets []string) string {
 	index := len(prefilter.params)
 	value := fmt.Sprintf("prefilterValue%d", index)
@@ -159,8 +159,8 @@ func (prefilter databaseQueryPrefilter) kept(propertyID string, targets []string
 	}
 	return clause + fmt.Sprintf(` AND EXISTS (
 			SELECT 1 FROM json_each(CASE WHEN json_valid([[%[1]s]].[[value]]) THEN [[%[1]s]].[[value]] ELSE 'null' END) AS [[%[1]sItem]]
-			WHERE trim([[%[1]sItem]].[[value]]) IN (%[2]s)
-		))`, value, strings.Join(placeholders, ", "))
+			WHERE trim(%[3]s) IN (%[2]s)
+		))`, value, strings.Join(placeholders, ", "), databaseQueryKeptItemSQL("[["+value+"Item]]"))
 }
 
 // databaseQuerySourceScope is the rows a query reads after its cursor: its
@@ -215,8 +215,8 @@ var databaseQuerySourceHeadersSQL = `
 			COALESCE([[page]].[[created]], [[row]].[[created]]) AS [[created]],
 			[[row]].[[created]] AS [[row_created]],
 			COALESCE([[page]].[[updated]], [[row]].[[updated]]) AS [[updated]],
-			COALESCE([[row_record]].[[created_by]], '') AS [[created_by]],
-			COALESCE([[row_record]].[[last_edited_by]], '') AS [[last_edited_by]]`
+			` + databaseRowKeptCreatedBySQL + ` AS [[created_by]],
+			` + databaseRowKeptLastEditedBySQL + ` AS [[last_edited_by]]`
 
 // countDatabaseQuerySourceWindow counts, for a query that only counts and
 // whose filter SQL decides, the rows of the turn's window that match.

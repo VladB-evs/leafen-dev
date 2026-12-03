@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "未加入任何团队协作区",
   "noTeamspacesToJoin": "没有可加入的团队协作区",
   "moreTeamspaceSettings": "加入、查看成员或创建 {{name}} 的副本",
+  "moreClosedTeamspaceSettings": "申请加入、查看成员或创建 {{name}} 的副本",
   "editView": "编辑视图",
   "hideSidebarSection": "在侧边栏中隐藏版块",
   "showSidebarSection": "在侧边栏中显示版块",

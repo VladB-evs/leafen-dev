@@ -26,11 +26,19 @@
   "exported": "İxrac yükləndi",
   "printing": "Çap pəncərəsi açıldı",
   "failed": "Bu səhifəni ixrac etmək mümkün olmadı. Yenidən cəhd edin.",
+  "failure": {
+    "changed": "İxrac edilərkən bu səhifə və ya içindəki fayl dəyişdi. Yenidən cəhd edin.",
+    "storage": "Server bu səhifənin fayllarından birini oxuya bilmədi, ona görə ixrac edilmədi. Server administratoruna xəbər verin.",
+    "busy": "Server başqa işlərlə məşğul idi, ona görə səhifə ixrac edilmədi. Bir azdan yenidən cəhd edin.",
+    "permission": "Bu səhifəni və ya onun içindəki səhifəni ixrac etmək üçün giriş hüququnuz yoxdur.",
+    "save": "Fayl hazırlandı, amma bu brauzer onu saxlaya bilmədi. Boş yeri yoxlayın və yenidən cəhd edin.",
+    "reference": "Xəta istinadı: {{reference}}"
+  },
   "linkOutside": "Bu səhifədəki bağlantılı verilənlər bazası və ya əlaqə ondan kənarda olan verilənlər bazasına istinad edir, buna görə bu səhifə təkbaşına Leafen arxivi kimi ixrac edilə bilməz. Onu mənbəyi ilə birlikdə ixrac etmək üçün “İş sahəsi arxivini ixrac et” seçimindən istifadə edin.",
   "turnedOff": "İxrac təşkilatınız və ya bu səhifənin komanda sahəsi tərəfindən deaktiv edilib. İxraca ehtiyacınız varsa, iş sahəsi administratoruna müraciət edin.",
   "includeDatabases": "Verilənlər bazası görünüşləri",
   "databaseView": {
-    "current": "Cari görünüm",
+    "current": "Cari görünüş",
     "default": "Standart görünüş"
   },
   "paper": {
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Serverə yenidən qoşulduqdan sonra ixrac edə bilərsiniz."
 }

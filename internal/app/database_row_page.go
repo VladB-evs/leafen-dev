@@ -30,9 +30,9 @@ var (
 	// answered it is refused as forbidden; to callers that only hide what
 	// they can't reach it is still a row not found.
 	errDatabaseRowPageReadOnly = fmt.Errorf("%w: read only", errDatabaseRowPageNotFound)
-	// errDatabaseRowPageMoveDenied is a move of a row the person changes to
-	// another page, refused for want of full access to it or of edit access
-	// where it goes (2026-10-31). The move is answered with that reason;
+	// errDatabaseRowPageMoveDenied is a move of a row the person changes out
+	// of its database or into another, refused for want of full access to it
+	// or of edit access where it goes. The move is answered with that reason;
 	// to callers that only hide what they can't reach it is still a denial.
 	errDatabaseRowPageMoveDenied = fmt.Errorf("move needs full access to the row and edit access where it goes: %w", permissionDenied())
 )
@@ -242,7 +242,8 @@ func readDatabaseRowPageAuthorities(app core.App, rowIDs []string, sourceConditi
 }
 
 // databaseRowPageAuthoritySQL reads what a row's page is under: its row, its
-// record unless a deletion holds it, and its place in the trash. The row is
+// record unless a deletion holds it, and its place in the trash; its maker
+// and last editor as its cells read them (database_row_kept_authors.go). The row is
 // found by its id; its owner, workspace, page and source are read after (+),
 // or SQLite, which keeps no statistics, reads its source's every row.
 var databaseRowPageAuthoritySQL = `
@@ -253,7 +254,8 @@ var databaseRowPageAuthoritySQL = `
 			[[row_record]].[[cover]], [[row_record]].[[cover_position]], [[row_record]].[[is_locked]], [[row_record]].[[locked_by]],
 			[[row_record]].[[font]], [[row_record]].[[small_text]], [[row_record]].[[full_width]], [[row_record]].[[table_of_contents_display]],
 			[[row_record]].[[archived_at]], [[row_record]].[[archived_by]],
-			[[row_record]].[[created_by]], [[row_record]].[[last_edited_by]],
+			` + databaseRowKeptCreatedBySQL + ` AS [[created_by]],
+			` + databaseRowKeptLastEditedBySQL + ` AS [[last_edited_by]],
 			[[page]].[[created]], [[page]].[[updated]],
 			[[page]].[[body_snapshot_revision]],
 			COALESCE([[trash]].[[trashed_at]], 0) AS [[trashed_at]],

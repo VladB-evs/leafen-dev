@@ -31,13 +31,24 @@ func pagePlaceOf(page *core.Record) pagePlace {
 }
 
 // authorizePagePlaceMove reports whether the mover may take the page to its
-// new place.
+// new place: by its full access, to where they may put it (mayPutPageThere).
 func authorizePagePlaceMove(
 	app core.App, actorID string, authorization pageAuthorization, parentID string, destination pagePlace,
 ) (bool, error) {
 	if moves, err := mayMoveFromPage(app, actorID, authorization.Page.Id); err != nil || !moves {
 		return false, err
 	}
+	return mayPutPageThere(app, actorID, authorization, parentID, destination)
+}
+
+// mayPutPageThere reports whether the mover may put the page where it goes:
+// under a page they can edit, at the top of a teamspace they can edit in —
+// the one it is in too — or at the top of their private pages. A database's
+// page leaving its database for the top of a place is asked the same
+// (checkDatabaseRowToPagePlace).
+func mayPutPageThere(
+	app core.App, actorID string, authorization pageAuthorization, parentID string, destination pagePlace,
+) (bool, error) {
 	workspaceID := authorization.Workspace.WorkspaceID
 	switch {
 	case parentID != "":
@@ -62,8 +73,9 @@ func authorizePagePlaceMove(
 }
 
 // authorizeDatabaseRowPlaceMove admits a database page leaving its database
-// for another page or database only for someone with full access to it: it
-// takes on the new parent's sharing, as any moved page does (2026-10-31).
+// — under a page, to the top of a place, or into another database, on its
+// page or another — only for someone with full access to it, as every move
+// of a page asks: it takes on the new parent's sharing, as any moved page does.
 func authorizeDatabaseRowPlaceMove(
 	app core.App, actorID string, authority databaseRowPageAuthority, _ *core.Record,
 ) error {

@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (Грешка {{status}})",
     "back": "Назад",
     "next": "Напред",
+    "share": "Споделяне",
     "place_one": "{{position}} от {{count}}",
     "place_other": "{{position}} от {{count}}"
   },

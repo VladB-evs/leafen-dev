@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState, type MouseEvent, type MutableRef
 import { useTranslation } from "react-i18next";
 import type { CommentActorProfile } from "@/commentWire.generated";
 import type { NativeComment } from "@/lib/commentService";
+import { useCommentPowers } from "./commentPermissions";
 import { firstNewComment } from "@/lib/commentThreadUnread";
 import type { TextSpan } from "@/lib/types";
 import { usePeopleDirectoryRevision } from "@/lib/workspacePeopleDirectory";
@@ -14,6 +15,7 @@ import { CommentAttachmentList } from "./CommentAttachmentList";
 import type { CommentAttachmentDraft } from "./commentAttachmentDraft";
 import type { CommentDraftSource } from "./commentDraftStore";
 import { CommentEditComposer, type CommentEditFiles } from "./CommentEditComposer";
+import { useCommentFileDrop } from "./commentFileDrop";
 import { CommentHoverActions, commentHoverHost, commentUnreadDot, suggestionSettleButtons } from "./CommentHoverActions";
 import { CommentReactionChips, useReactionPicker } from "./CommentReactions";
 import { CommentReplyComposer } from "./CommentReplyComposer";
@@ -191,7 +193,7 @@ export function CommentCard({
   // can go once it is settled.
   const openSuggestion = suggestion !== null && suggestion.state === null;
   const canResolve = canComment && (canEditPage || isOwn) && !suggestion;
-  const canManageOwn = canComment && isOwn && !openSuggestion;
+  const powers = useCommentPowers(comment, { userId, canComment, openSuggestion });
   const [editing, setEditing] = useState(false);
   const [editDraft, setEditDraft] = useState<TextSpan[]>([]);
   // Flat, its replies fold and open behind their own row
@@ -222,6 +224,16 @@ export function CommentCard({
     onStartReply();
   };
   const openOwnReply = ownReply ? openReply : undefined;
+  // Files dropped anywhere on the discussion — the whole thread drawn flat,
+  // else its card — are its reply's, as pasted ones, while its reply box
+  // shows; with none showing, a thread under a page's title with no replies
+  // and its box not opened, they go nowhere and not into the page, as Notion's
+  // (seen 2026-12-02 in two tabs; commentFileDrop).
+  const replyShown = flat ? ownReply && (replyOpen || replying || replies.length > 0) : canComment && !comment.resolved && !reactionThread;
+  const replyTake = !canComment ? undefined : replyShown && replyAttachments?.enabled
+    ? (files: File[]) => { if (!replying) onStartReply(); replyAttachments.add(files); } : () => {};
+  const threadDrop = useCommentFileDrop(flat ? replyTake : undefined, threadRef);
+  const cardDrop = useCommentFileDrop(flat ? undefined : replyTake, cardRef);
   const revealAnchor = () => { if (onRevealAnchor() && !comment.resolved) openReply(); };
   const toggleResolved = () => { if (onToggleResolved()) openReply(); };
   const listed = listedQuote !== undefined;
@@ -250,7 +262,7 @@ export function CommentCard({
   }
   const menu = threadMenuItems(t, {
     comment,
-    canEdit: canManageOwn && !editing && !suggestion && !reactionThread, canDelete: canManageOwn,
+    canEdit: powers.edit && !editing && !suggestion && !reactionThread, canDelete: powers.remove,
     onEdit: () => { setEditDraft(spans); setEditing(true); }, onCopyLink, onThreadState,
     onDelete: () => onDeleteComment(comment),
   });
@@ -290,6 +302,8 @@ export function CommentCard({
       active={reply.id === activeCommentId}
       quiet={activeQuiet}
       flat={flat}
+      beside={beside}
+      under={under}
       onEditComment={onEditComment}
       onAttachError={onAttachError}
       onDeleteComment={onDeleteComment}
@@ -302,8 +316,8 @@ export function CommentCard({
   </Fragment>);
 
   const card = (
-    <article ref={cardRef}
-      className={`${styles.comment} ${commentHoverHost}`}
+    <article ref={cardDrop.ref}
+      className={`${styles.comment} ${commentHoverHost} ${cardDrop.className}`}
       role="listitem"
       aria-label={comment.resolved
         ? t("commentsPanel:card.commentAriaResolved", { author: spokenAuthor, time })
@@ -353,12 +367,10 @@ export function CommentCard({
           </div>
         )}
         {quote && !beside && !listed && !under && !windowQuote && <div className={styles.commentQuote}>{quote}</div>}
-        {suggestion ? (
-          <SuggestionCardSummary facts={suggestion} listed={listed}>
-            {suggestion.state ? <span> · {t(`commentsPanel:suggestion.${suggestion.state}`)}</span> : null}
-          </SuggestionCardSummary>
-        ) : editing ? (
-          <CommentEditComposer draft={editDraft} workspaceId={comment.workspaceId} pageId={comment.pageId}
+        {/* A settled suggestion says so only by its thread's "✓ 해결됨", its
+            summary as it was, accepted or rejected alike (ResolvedThreadMark). */}
+        {suggestion ? <SuggestionCardSummary facts={suggestion} listed={listed} /> : editing ? (
+          <CommentEditComposer boxed={beside} draft={editDraft} workspaceId={comment.workspaceId} pageId={comment.pageId}
             held={comment.attachments} onAttachError={onAttachError}
             onDraft={setEditDraft} onCancel={() => setEditing(false)} onSave={saveEdit} />
         ) : reactedHead ? null : (
@@ -368,7 +380,7 @@ export function CommentCard({
           </div>
         )}
         {!editing && (
-          <CommentAttachmentList comment={comment} attachments={comment.attachments} canRemove={canManageOwn}
+          <CommentAttachmentList comment={comment} attachments={comment.attachments} canRemove={powers.edit} pictureTools={!under}
             editor={{ id: face.userId ?? "", name: author, at: comment.editedAt || comment.createdAt, bot: face.bot }}
             onRemove={(fileId) => onRemoveAttachment(comment, fileId)} />
         )}
@@ -403,6 +415,7 @@ export function CommentCard({
       {alone && canComment && comment.resolved && !reactionThread
         ? <ResolvedThreadCard onReopen={canResolve ? toggleResolved : undefined} /> : null}
       {reactionPicker.picker}
+      {cardDrop.veil}
     </article>
   );
   const lineFirst = newWhole ? <CommentNewLine shape="thread" /> : null;
@@ -418,9 +431,9 @@ export function CommentCard({
     </div>
   ) : null;
   // Listed, the whole thread is chosen and pressed (AllDiscussions).
-  return <div ref={threadRef} className={`${styles.flatThread} ${listed ? listedStyles.listedThread : ""}`} role="none"
+  return <div ref={threadDrop.ref} className={`${styles.flatThread} ${listed ? listedStyles.listedThread : ""} ${threadDrop.className}`} role="none"
     data-comment-thread={comment.id} data-listed={listed ? "true" : undefined} data-selected={selected ? "true" : undefined}
     onClick={listed ? revealFromCard : undefined}>{lineFirst}{card}
     <TitleThreadReplies count={replies.length} open={repliesOpen} onToggle={toggleReplies}
-      replies={replies.map((reply) => ({ id: reply.id, node: replyCard(reply) }))} replyRow={ownReplyRow} /></div>;
+      replies={replies.map((reply) => ({ id: reply.id, node: replyCard(reply) }))} replyRow={ownReplyRow} />{threadDrop.veil}</div>;
 }

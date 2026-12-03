@@ -15,11 +15,12 @@ import { notifyValueKey, RowMenuChoiceSubmenu } from "./RowMenuSubmenus";
 import styles from "./RowMenu.module.css";
 import { pageMenuSearchWords } from "@/lib/pageMenuSearchWords";
 import { menuKeyHint } from "@/lib/menuKeyHint";
-import { useGuestEditsPageAbove } from "@/lib/pageActionAccessContext";
+import { useGuestEditsPageAbove, usePageLeavesAbove } from "@/lib/pageActionAccessContext";
 import { pageMenuRows } from "./lockedPageMenu";
 import { pageHoldsUndo } from "./editor/pageUndo";
 import { pageMenuGuestRows, pageMenuOffers, type PageMenuRowKey } from "@/lib/pageReaderChrome";
-import { usePageMenuDimmedTips } from "@/lib/dimmedRowTips";
+import { usePageMenuDimmedTips, usePageMoveRow } from "@/lib/dimmedRowTips";
+import { usePageExportsOff } from "@/lib/pageExportsOff";
 
 /** Choices a page menu row opens beside the menu, drawn by the menu that reads them. */
 export type RowMenuPanels = Partial<Record<"notify" | "connections", (row: HTMLElement, onClose: () => void, onCloseAll: () => void) => ReactNode>>;
@@ -131,9 +132,13 @@ export function useRowMenuGroups({
   const offers = (row: PageMenuRowKey) => pageMenuOffers(row, canEdit);
   // What a guest's "⋯" leaves out, a row's page's alike (pageMenuGuestRows).
   const guestRows = pageMenuGuestRows(guest, canMove);
-  // Its dimmed rows say why beside them (usePageMenuDimmedTips, dimmedRowTips.ts).
+  // Its dimmed rows say why beside them (usePageMenuDimmedTips, dimmedRowTips.ts); an export its
+  // organization or teamspace keeps in dims both rows the contents leave by (usePageExportsOff).
   const dimmedTips = usePageMenuDimmedTips();
-  const exportData = { "data-page-export-action": "", ...(guestRows.contents ? {} : dimmedTips.export) };
+  const exportsOff = usePageExportsOff(page);
+  const contentsLeave = guestRows.contents && !exportsOff;
+  const exportData = { "data-page-export-action": "", ...(!guestRows.contents ? dimmedTips.export : exportsOff ? dimmedTips.exportsOff : {}) };
+  const contentsData = { "data-page-copy-contents": "", ...(!guestRows.contents ? dimmedTips.contents : exportsOff ? dimmedTips.contentsOff : {}) };
   // A locked database's menu keeps no lock, move, merge or history row, its
   // lock mark unlocking it, as Notion's (seen 2026-11-11).
   const databaseLocked = databasePage && lockKind !== "page" && locked && lockedForMe;
@@ -214,7 +219,7 @@ export function useRowMenuGroups({
           offers("import") && lockRows.import ? item(show, "import", t("rowMenu:actions.import"), <ImportIcon size="regular" aria-hidden="true" />, onImport,
             { data: { "data-page-import-action": "" } }) : null,
           item(show, "export", t("rowMenu:actions.export"), <ExportIcon size="regular" aria-hidden="true" />, onExport,
-            { disabled: !guestRows.contents, data: exportData }),
+            { disabled: !contentsLeave, data: exportData }),
           // Leafen's read log follows the export, so a page's menu is no taller than Notion's and needs no scrolling in a
           // 723px window. It takes full access (read_log_routes.go), which a guest has only where given it; a member may
           // also be a compliance administrator.
@@ -231,8 +236,10 @@ export function useRowMenuGroups({
     ],
   };
 
-  // A guest copies beside the page and throws it away only under a page above they edit (useGuestEditsPageAbove).
-  const editsAbove = useGuestEditsPageAbove(page.parentId, guest);
+  // A guest copies beside the page and throws it away only under a page above they edit (useGuestEditsPageAbove);
+  // anyone throws it away only from a page above they edit (usePageLeavesAbove), and moves it by the rule of every menu of the page (usePageMoveRow).
+  const editsAbove = useGuestEditsPageAbove(page.parentId, guest), leavesAbove = usePageLeavesAbove(page.id);
+  const move = usePageMoveRow(page, guest, Boolean(canMove)), trashes = editsAbove && leavesAbove;
   const duplicate = offers("duplicate") && editsAbove && lockRows.duplicate ? (onDuplicateWithoutContent ? {
     // A database's "복제 ›": with its rows or without them (seen 2026-10-17).
     submenu: "duplicate", label: t("rowMenu:actions.duplicate"), icon: <Copy size="regular" aria-hidden="true" />, width: 275,
@@ -255,20 +262,20 @@ export function useRowMenuGroups({
     item(visible, "analytics", t("topBar:updatesAndAnalytics"), <UpdatesClockIcon size="regular" aria-hidden="true" />, onAnalytics,
       { data: { "data-page-analytics-action": "" }, search: pageMenuSearchWords("updatesAndAnalytics") }),
     item(visible, "export", t("rowMenu:actions.export"), <ExportIcon size="regular" aria-hidden="true" />, onExport,
-      { disabled: !guestRows.contents, data: exportData }),
+      { disabled: !contentsLeave, data: exportData }),
   ]];
   return [
     [
       item(visible, "link", t("rowMenu:actions.copyLink"), <LinkIcon size="regular" aria-hidden="true" />, onCopyLink, { hint: shortcutCompactLabel("copyPageLink") }),
       // A guest without full access, one who edits too, can't copy its contents or export it, the dimmed row saying why; a member who reads does (copiesPageContents).
       plainPage ? item(visible, "contents", t("rowMenu:actions.copyContents"), <ClipboardIcon size="regular" aria-hidden="true" />, onCopyContents,
-        { disabled: !guestRows.contents, data: { "data-page-copy-contents": "", ...(guestRows.contents ? {} : dimmedTips.contents) } }) : null,
+        { disabled: !contentsLeave, data: contentsData }) : null,
       duplicate,
       offers("duplicate-private") && lockRows.duplicate ? item(visible, "duplicate-private", t("rowMenu:actions.duplicateToPrivate"), <Copy size="regular" aria-hidden="true" />,
         onDuplicateToPrivate, { data: { "data-duplicate-to-private": "" } }) : null,
       // A locked page can't move, nor go back to an earlier version, as Notion's (lockedPageMenu.ts).
       offers("move") && lockRows.move && onMove ? item(visible, "move", t("rowMenu:actions.moveTo"), <ArrowBendUpRightIcon size="regular" aria-hidden="true" />, onMove,
-        { hint: menuKeyHint("⌘⇧P"), disabled: !guestRows.move, data: guestRows.move ? undefined : dimmedTips.move }) : null,
+        { hint: menuKeyHint("⌘⇧P"), disabled: !move.moves, data: move.tip }) : null,
       offers("merge-csv") && !databaseLocked ? item(visible, "merge-csv", t("rowMenu:actions.mergeCSV"), <MergeCsvIcon size="regular" aria-hidden="true" />, onMergeCSV,
         { disabled: lockedForMe, data: { "data-page-merge-csv-action": "" } }) : null,
       // The history and the updates are found by their own words too (pageMenuSearchWords: "2.0", "수정").
@@ -299,10 +306,10 @@ export function useRowMenuGroups({
       // A guest archives nothing (archivesPages), as Notion's guest has no 보관.
       guestRows.archive && archiveState !== "inherited" && !(locked && lockedForMe && archiveState === "active") ? item(visible, "archive", t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"),
         <ArchiveIcon size="regular" aria-hidden="true" />, onArchive, { disabled: lockedForMe, data: { "data-page-archive-action": archiveState } }) : null,
-      // A guest's under no page above they edit says why beside it (usePageMenuDimmedTips).
+      // Dimmed under a page above they don't edit, it says why beside it (usePageMenuDimmedTips).
       item(visible, "trash", t("rowMenu:actions.moveToTrash"), <Trash size="regular" aria-hidden="true" />,
-        onTrash, { disabled: lockedForMe || !editsAbove, className: styles.dangerOnHover,
-          data: { "data-page-trash-action": "", ...(editsAbove || lockedForMe ? {} : dimmedTips.trash) } }),
+        onTrash, { disabled: lockedForMe || !trashes, className: styles.dangerOnHover,
+          data: { "data-page-trash-action": "", ...(trashes || lockedForMe ? {} : dimmedTips.trash) } }),
     ] : [],
     [more],
   ];

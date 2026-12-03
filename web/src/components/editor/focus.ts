@@ -147,6 +147,8 @@ export function focusTitleStartInPlace(pageId: string): boolean {
  * (blockOccurrences), `drawsOriginal` that it is such a copy, the line made
  * its original's (2026-11-18: an empty copy's "내용 추가" on its original's
  * page put the caret in the original, far from the press on a long page).
+ * Each such hint is marked `data-empty-hint`: a press on it lets go of the
+ * chosen blocks, as one on words does (Editor's pointed).
  */
 export function focusMadeLine(make: () => { id: string } | null | undefined, at: string, drawsOriginal = false) {
   const line = make();

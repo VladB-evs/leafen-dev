@@ -29,10 +29,14 @@
     "verifiedDomainRequired": "A szervezet tagjainak ellenőrzött szervezeti domaint kell használniuk.",
     "workspaceUrlInUse": "Ez a munkaterület-URL már használatban van.",
     "mcpConnectionsFull": "Elérte az ügynökkapcsolatok korlátját. A Beállítások → Funkciók → Ügynökök menüben bontsa a már nem használt kapcsolatot, majd próbálja újra.",
+    "automationEmailOff": "Ez a szerver még nem küld e-mailt, ezért az e-mail-lépés nem futhat le. Az adminisztrátor a Beállítások → Szerver → E-mail-kézbesítés menüben állítja be a szerver levelezését, vagy vegye ki az e-mail-lépést, majd kapcsolja be az automatizálást.",
     "mcpConnectionHttpsRequired": "A szerver címe nem HTTPS, ezért az ügynökök nem tudnak csatlakozni hozzá. Kapcsolja be a nyilvános címet, vagy nyissa meg a Leafent a localhost-címén, és onnan csatlakozzon.",
     "mcpConnectionCodesFull": "Túl sok még fel nem használt kapcsolatkód van. A kódok 10 perc után lejárnak, ezért próbálja újra kicsit később.",
     "invitationsFull": "Túl sok meghívás van függőben. Először szüntessen meg néhányat.",
     "dlpPolicyBlocked": "A szervezete adatvesztés-megelőzési szabályzata blokkolja ezt.",
+    "dlpTermInLine": "A szervezet adatvesztés-megelőzési szabályzata egy érzékeny kifejezést tilt a „{{line}}” szöveggel kezdődő sorban. Vegye ki a kifejezést abból a sorból, és próbálja újra, vagy kérdezze meg a szervezet adminisztrátorát, milyen kifejezéseket tilt.",
+    "dlpRuleBlocks": "A szervezet adatvesztés-megelőzési szabályzata blokkolja ezt: „{{rule}}”. A szervezet adminisztrátora módosíthatja.",
+    "dlpTooMuchToCheck": "A szervezet adatvesztés-megelőzési szabályzata nem tud egyszerre ekkora mennyiséget ellenőrizni, ezért blokkolja. Próbálja kisebb részekben.",
     "organizationStorageLimitExceeded": "A szervezet tárhelykorlátja betelt, ezért a feltöltés nem sikerült. Kérje meg a szervezet adminisztrátorát, hogy növelje a korlátot, vagy töröljön fájlokat.",
     "appVersionRevoked": "Egy alkalmazáskatalógus visszavonta ezt a verziót, ezért nem települt. Töltsön fel egy másik verziót.",
     "appInTrash": "Ez az alkalmazás a Kukában van, ezért nem frissült. Állítsa vissza az alkalmazások listájából, majd frissítse.",
@@ -49,6 +53,7 @@
     "samlLinkedWorkspaceInvalid": "A csatolt munkaterületnek a szervezet egyik munkaterületének kell lennie.",
     "samlRequiredPerson": "A személy szervezete csak egyszeri bejelentkezést (SSO) tesz lehetővé. Kérje meg, hogy a vállalati fiókjával jelentkezzen be.",
     "permissionDenied": "Az itteni hozzáférése nem teszi lehetővé ezt a módosítást. Kérje meg valakit, aki szerkesztheti, hogy adjon hozzáférést.",
-    "notionMigrationMovedBefore": "Ezt már áthelyezték ebbe a munkaterületbe, vagy éppen áthelyezés alatt áll, így egy új import minden oldalból két példányt hozna létre. Ha csak a Notionben történt változásokat szeretné behozni, a korábbi áthelyezésnél nyomja meg a „Változások ismételt importálása” lehetőséget."
+    "notionMigrationMovedBefore": "Ezt már áthelyezték ebbe a munkaterületbe, vagy éppen áthelyezés alatt áll, így egy új import minden oldalból két példányt hozna létre. Ha csak a Notionben történt változásokat szeretné behozni, a korábbi áthelyezésnél nyomja meg a „Változások ismételt importálása” lehetőséget.",
+    "deviceSignInRestricted": "A szervezete azt kéri, hogy e-mail-címmel, jelszóval és kétlépcsős kóddal jelentkezzen be, ne eszközkóddal: az új eszközön így jelentkezzen be."
   }
 }

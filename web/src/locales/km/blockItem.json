@@ -164,6 +164,7 @@
     "failedAt": "{{host}} (កំហុស {{status}})",
     "back": "ថយក្រោយ",
     "next": "បន្ទាប់",
+    "share": "ចែករំលែក",
     "place_other": "{{position}} នៃ {{count}}"
   },
   "media": {

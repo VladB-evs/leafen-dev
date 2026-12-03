@@ -10,7 +10,6 @@
   "connect": "Continuar",
   "scanCode": "Escanear código QR",
   "scanUnavailable": "Não é possível usar a câmera aqui. Cole o link do convite ou o endereço.",
-  "invalidAddress": "Insira um link do convite ou um endereço do Leafen",
   "notLeafen": "Nenhum Leafen responde nesse endereço",
   "plainAddressRefused": "Aqui o Leafen só se conecta a um endereço seguro (https://). Insira o endereço https do servidor, ou escaneie o código QR ou abra o link do convite que a tela dele mostra.",
   "choiceHead": "Como você quer começar?",

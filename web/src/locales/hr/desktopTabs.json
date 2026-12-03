@@ -22,8 +22,11 @@
     "ungroup": "Razgrupiraj",
     "closeGroup": "Zatvori grupu",
     "changeIcon": "Promijeni ikonu",
+    "changeColor": "Promijenite boju",
     "name": "Naziv grupe",
     "namePlaceholder": "Nazovite ovu grupu",
+    "tabs": "Kartice",
+    "tabsInGroup": "Kartice u ovoj grupi",
     "colors": {
       "default": "Zadano",
       "gray": "Siva",

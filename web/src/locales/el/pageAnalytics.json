@@ -92,8 +92,10 @@
     "label_one": "Προβολές ανά ημέρα, {{count}} συνολικά",
     "label_other": "Προβολές ανά ημέρα, {{count}} συνολικά",
     "on": "Στις {{date}}",
-    "total": "Σύνολο προβολών {{count}}",
-    "unique": "Μοναδικές προβολές {{count}}"
+    "total_one": "Συνολική προβολή {{count}}",
+    "total_other": "Συνολικές προβολές {{count}}",
+    "unique_one": "Μοναδική προβολή {{count}}",
+    "unique_other": "Μοναδικές προβολές {{count}}"
   },
   "viewers": "Θεατές",
   "organizationShowsEveryone": "Ο οργανισμός σας εμφανίζει όλους όσοι το έχουν δει",

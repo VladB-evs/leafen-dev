@@ -257,7 +257,8 @@ export function AdministratorTunnel({ session }: { session: Session }) {
   // The start settings' address is said in its own line under it.
   const off: [TunnelMode, string, string] = status?.platform === "railway"
     ? ["off", t("tunnel.offRailway"), !status.configured && openedFrom ? t("tunnel.offRailwayAt", { origin: openedFrom }) : t("tunnel.offRailwayDescription")]
-    : ["off", t("tunnel.off"), openedFrom ? t("tunnel.offReached", { origin: openedFrom }) : t("tunnel.offDescription")];
+    // This computer's own server (the app's) listens on it alone: no device on its network opens it either (2026-12-02).
+    : ["off", t("tunnel.off"), openedFrom ? t("tunnel.offReached", { origin: openedFrom }) : t(localOnly ? "tunnel.offThisComputer" : "tunnel.offDescription")];
   const choices: Array<[TunnelMode, string, string]> = [
     off,
     ["tailscale", t("tunnel.tailscale"), t("tunnel.tailscaleDescription")],
@@ -333,7 +334,7 @@ export function AdministratorTunnel({ session }: { session: Session }) {
         </p>
       ) : null}
       {/* Nothing answers there while Leafen gets the certificate itself: that line says it, not the check. */}
-      {status?.mode === "address" && status.addressCheck && !(status.addressCheck.problem === "unreachable"
+      {(status?.mode === "address" || status?.mode === "token") && status.addressCheck && !(status.addressCheck.problem === "unreachable"
         && (status.stage === "certificate" || status.failureKind === "certificate")) ? (
         <p className={status.addressCheck.problem ? styles.errorText : styles.organizationMeta} data-tunnel-address-check={status.addressCheck.problem || "ok"}>
           {status.addressCheck.problem ? t(`remoteChoice.check.${status.addressCheck.problem}`)

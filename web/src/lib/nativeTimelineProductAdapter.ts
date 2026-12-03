@@ -32,6 +32,7 @@ import { spliceItems } from "@/lib/rowsReplaced";
 import { recordRowMade, type RecordRows } from "@/lib/nativeTableRowSteps";
 import { valueChangesOf, type ValueChange } from "@/lib/nativeTableProductAdapter";
 import { sameCell } from "@/lib/valueSteps";
+import { viewWriteFollowingTitle } from "@/lib/databaseTitleShown";
 import { rowDatesOnWritersClock } from "@/lib/writerClock";
 
 export type NativeTimelineDependencyRead = {
@@ -47,8 +48,8 @@ export type NativeTimelineProductAdapter = {
   createDatedRow(source: GraphDataSource, view: GraphView, dayKey: string, seeds: ViewFilterSeedValues, isCurrent: () => boolean,
     alongside?: (row: GraphRow) => void): Promise<GraphRow | null>;
   createDatePropertyAndSelect(source: GraphDataSource, view: GraphView, name: string, isCurrent: () => boolean): Promise<void>;
-  /** id: the link's, when the caller shows it before the server has it (TimelineView). */
-  createDependency(source: GraphDataSource, successorRowId: string, predecessorRowId: string, revision: number, isCurrent: () => boolean, id?: string): Promise<void>;
+  /** id: the link's, which the caller shows before the server has it (timelineDependencyEdits); says whether the server took it. */
+  createDependency(source: GraphDataSource, successorRowId: string, predecessorRowId: string, revision: number, isCurrent: () => boolean, id?: string): Promise<boolean>;
   /** Takes the links away by their IDs, saying whether the server took it. */
   deleteDependency(source: GraphDataSource, edgeIds: readonly string[], revision: number, isCurrent: () => boolean): Promise<boolean>;
   loadDependencies(input: NativeTimelineDependencyRead): Promise<DatabaseDependencyGraphResponse>;
@@ -95,8 +96,9 @@ export function createNativeTimelineProductAdapter({
   async function updateView(view: GraphView, isCurrent: () => boolean, step?: boolean) {
     if (refuseViewQueryGrowth(graph.views.find((candidate) => candidate.id === view.id)?.config, view.config, setMessage)) return;
     const save = step && persistViewStep ? (operations: GraphOperation[]) => persistGraphOperationRuns(graph, pageId, operations, persistViewStep) : persist;
-    if (!await saveShownAtOnce(graph, pageId, [{ kind: "upsertView", view }], save, isCurrent, () => setGraph((current) => ({
-      ...current, views: current.views.map((candidate) => candidate.id === view.id ? view : candidate),
+    const write = viewWriteFollowingTitle(graph, view);
+    if (!await saveShownAtOnce(graph, pageId, write.operations, save, isCurrent, () => setGraph((current) => ({
+      ...current, views: write.apply(current.views),
     })))) return;
     setMessage(i18next.t("databaseView:status.saved"));
   }
@@ -177,8 +179,9 @@ export function createNativeTimelineProductAdapter({
     },
     async createDependency(source, successorRowId, predecessorRowId, revision, isCurrent, id = newId()) {
       const dependencyEdge = { id, dataSourceId: source.id, predecessorRowId, successorRowId, expectedRevision: revision };
-      if (!await persist([{ kind: "upsertDependencyEdge", dependencyEdge }]) || !isCurrent()) return;
-      setMessage(i18next.t("databaseView:status.saved"));
+      if (!await persist([{ kind: "upsertDependencyEdge", dependencyEdge }])) return false;
+      if (isCurrent()) setMessage(i18next.t("databaseView:status.saved"));
+      return true;
     },
     // The server writes the rows' Blocked by along (database_dependency_relations.go).
     async deleteDependency(source, edgeIds, revision, isCurrent) {

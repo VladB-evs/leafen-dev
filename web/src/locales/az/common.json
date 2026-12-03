@@ -73,6 +73,8 @@
       "inProgress": "Davam edir"
     },
     "workspaceName": "{{name}} məkanı",
+    "organizationName": "{{name}} təşkilatı",
+    "organizationUnnamed": "Şəxsi təşkilat",
     "welcomePage": {
       "title": "Başlanğıc",
       "intro": "Leafen-ə xoş gəlmisiniz! Bu səhifə sizin üçündür: onu saxlaya, dəyişdirə və ya silə bilərsiniz.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Ən azı {{count}} simvol daxil edin.",
     "check": "Daxil etdiklərinizi yoxlayın."
   },
+  "serverAddressUnreadable": "Bu, ünvan deyil. Ünvanı və ya dəvət linkini sizə verildiyi kimi daxil edin.",
   "dontAskAgain": "Bir daha soruşmayın",
   "listNames": {
     "two": "{{first}} və {{second}}",

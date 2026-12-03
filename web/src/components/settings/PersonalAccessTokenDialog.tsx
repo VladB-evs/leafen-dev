@@ -12,6 +12,7 @@ import type { Session } from "@/types";
 import styles from "./DeveloperSettings.module.css";
 import own from "./PersonalAccessTokenDialog.module.css";
 import { KeyLifetimeRow } from "./KeyLifetimeRow";
+import { keyLifetimeOffered, useHeldKeyDays } from "@/lib/heldKeyDays";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { errorField } from "@/lib/errorField";
 
@@ -40,6 +41,8 @@ export function PersonalAccessTokenDialog({
   const nameRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [lifetime, setLifetime] = useState<PersonalAccessTokenLifetime>("1y");
+  // Within the days the workspace's organization holds keys to, as the server makes it.
+  const heldDays = useHeldKeyDays(session, workspaceId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [secret, setSecret] = useState("");
@@ -57,7 +60,7 @@ export function PersonalAccessTokenDialog({
     setBusy(true);
     setError("");
     try {
-      const created = await createPersonalAccessToken(session, workspaceId, { name: name.trim(), expiresIn: lifetime });
+      const created = await createPersonalAccessToken(session, workspaceId, { name: name.trim(), expiresIn: keyLifetimeOffered(lifetime, heldDays) });
       setSecret(created.secret);
       onCreated(created.token);
     } catch (failure) {
@@ -119,7 +122,7 @@ export function PersonalAccessTokenDialog({
                 onChange={(event) => setName(event.target.value)}
               />
             </label>
-            <KeyLifetimeRow value={lifetime} onChange={setLifetime} />
+            <KeyLifetimeRow value={lifetime} onChange={setLifetime} heldDays={heldDays} />
             <fieldset className={styles.field}>
               <legend className={styles.fieldLabel}>{t("personalAccessTokenCapabilitiesLabel")}</legend>
               <span className={styles.fieldNote}>{t("personalAccessTokenCapabilitiesNote")}</span>

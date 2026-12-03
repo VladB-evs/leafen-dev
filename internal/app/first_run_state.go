@@ -51,6 +51,8 @@ type setupState struct {
 	Skipped   []string `json:"skipped"`
 	Completed []string `json:"completed"`
 	Done      bool     `json:"done"`
+	// Counts the times Settings brought the steps back: a press sent late names the one it was made in.
+	Round int `json:"round,omitzero"`
 	// A name a command asked to start with, waiting for its person's yes in
 	// the agent's conversation (first_run_person_ask.go), until the server is
 	// set up; then the sign-in a setup window open meanwhile takes.
@@ -63,7 +65,7 @@ type setupState struct {
 	// A screen a command asked the setup person's window to open.
 	Open *setupOpen `json:"open,omitempty"`
 	// The last request taken (its at), and what a command's status reads.
-	Answered int64 `json:"answered,omitempty"`
+	Answered int64 `json:"answered,omitzero"`
 	// The last start request (its at) the server is done with: the first
 	// administrator made and their first workspace listed for them, or the
 	// server set up already. `leafen setup start --confirmation` says Leafen

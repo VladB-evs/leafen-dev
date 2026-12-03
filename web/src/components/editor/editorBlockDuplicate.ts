@@ -4,6 +4,7 @@ import type { EditorSelection, NativeEditorGraphAdapter } from "./editorRuntimeT
 import { copiesOnServer } from "./nativeEditorGraphAdapter";
 import { blockItemText } from "./blockItemLabels";
 import { requestEditorCopyIndicator } from "./nativeTiptapCopyIndicator";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 // The latest duplicate on each page: its originals and the copies chosen.
 const latest = new Map<string, { originals: string[]; copies: string[] }>();
@@ -52,7 +53,7 @@ export function duplicateChosenBlocks(
       history?.adoptServerBlocks(copies);
       noteDuplicate(adapter.pageId, ids, copies);
     }).catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === "AbortError")) status?.(blockItemText("database.duplicateFailed"), "error");
+      if (!(error instanceof DOMException && error.name === "AbortError")) status?.(heldRefusalReason(error) || blockItemText("database.duplicateFailed"), "error");
     }).finally(() => requestEditorCopyIndicator(null));
     return [];
   }

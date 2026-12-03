@@ -8,7 +8,8 @@ import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { newId } from "@/lib/ids";
 import { shortcutTextMark } from "./editorInputModel";
 import { nativeProjectionMeta, projectedBlocks } from "./nativeTiptapBinding";
-import { nativeTiptapTextFields } from "./nativeTiptapTextFields";
+import { nativeTiptapTextFields, type NativeTextField } from "./nativeTiptapTextFields";
+import { pmOffsetAt } from "./nativeTiptapInline";
 import { requestSlashLine } from "./slashLineRequest";
 import { nativeTiptapSelectionContext } from "./nativeTiptapSelectionContext";
 import { createNativeSuggestedDraft } from "./nativeTiptapSuggestedDraft";
@@ -22,6 +23,7 @@ import type { SuggestingMode } from "./suggestingMode";
 import { chordLetter, primaryModifier } from "@/lib/keyboardShortcuts";
 import { compositionEnds, fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { takeDomSelection } from "@/lib/tiptapDomSelection";
+import { CELL_PASTE, createSuggestingCells, suggestingCellAt } from "./suggestingCells";
 
 // The list blocks whose empty item Enter ends (unlist).
 const LIST_KINDS: ReadonlySet<string> = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
@@ -35,7 +37,33 @@ export function createNativeTiptapSuggestions(options: {
 }) {
   const queues = new Map<string, SuggestingInputQueue>();
   // What was suggested here, as ⌘Z and ⌘⇧Z take it back and make it again.
-  const history = new SuggestingHistory((blockId, ops) => active() ? queue(blockId).replay(ops) : Promise.resolve(null));
+  const history = new SuggestingHistory((blockId, ops) => !active() ? Promise.resolve(null)
+    : cells.owns(blockId) ? cells.replay(ops) : queue(blockId).replay(ops));
+  // A simple table's cells, whose words are their row's (suggestingCells.ts); the key that took letters out of one.
+  let cellKey: "backspace" | "delete" | null = null;
+  const cells = createSuggestingCells({
+    view: () => disposed || !editor || editor.isDestroyed ? null : editor.view, active: () => active(),
+    suggest: async edit => {
+      if (!active()) throw new Error("Suggestion scope ended.");
+      return await options.mode()!.suggest(edit);
+    },
+    own: id => options.mode()?.own?.(id) === true,
+    held: (rowId, cell) => {
+      const spans = (options.adapter().graph.blocks.find(block => block.id === rowId)?.content.cells as { text?: string }[][] | undefined)?.[cell];
+      return spans ? spans.map(span => span.text ?? "").join("") : null;
+    },
+    reread: () => options.adapter().graphSync?.reread() ?? Promise.resolve(),
+    record: (key, ops) => history.record(key, ops, "typing"),
+    takeBack: id => options.mode()?.takeBack?.(id) ?? Promise.resolve(false),
+    settled: caret => {
+      if (disposed || !options.current() || !idle()) return;
+      options.settled(caret?.rowId ?? "", null, true);
+      const field = caret && editor.isFocused ? nativeTiptapTextFields(projectedBlocks(editor.state.doc))
+        .find(candidate => candidate.block.nativeId === caret.rowId && candidate.field === caret.cell) : undefined;
+      if (field && caret) editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc,
+        field.contentFrom + pmOffsetAt(field.node.content, caret.offset))).setMeta(nativeProjectionMeta, true).setMeta("addToHistory", false));
+    },
+  });
   const drafts = new Map<string, ReturnType<typeof createNativeSuggestedDraft>>();
   // Lines a break drew before the page holds their blocks (drawSuggestedBreak), by
   // their blocks' ids, with whether each came: until then the page is not drawn again over them.
@@ -115,7 +143,7 @@ export function createNativeTiptapSuggestions(options: {
     });
     queues.set(blockId, value); return value;
   }
-  const idle = () => !composition && !proposals && !drawn.size && ![...queues.values()].some(queue => queue.busy);
+  const idle = () => !composition && !proposals && !drawn.size && ![...queues.values()].some(queue => queue.busy) && !cells.busy();
   // Once nothing waits, the page is drawn again with the caret where it is.
   function settleDrawn() {
     if (!idle() || !editor) return;
@@ -259,6 +287,7 @@ export function createNativeTiptapSuggestions(options: {
     return true;
   }
   function propose(before: EditorState, after: EditorState) {
+    if (suggestingCellAt(before)) { cells.propose(before, after, null); return; }
     const first = target(before), last = target(after);
     if (!first || !last || first.block.id !== last.block.id) return;
     if (first.text === last.text) return;
@@ -301,8 +330,11 @@ export function createNativeTiptapSuggestions(options: {
    * space typed before "@", the mention left on rejecting it); here it is
    * suggested, as all a person does while suggesting is. Offsets are the block's text.
    */
-  function mention(blockId: string, start: number, end: number, insertion: { text: string; attributes: Record<string, string>; spaced?: true }) {
+  function mention(blockId: string, start: number, end: number, insertion: { text: string; attributes: Record<string, string>; spaced?: true },
+    field: NativeTextField = "text") {
     if (!active()) return false;
+    if (typeof field === "number") return cells.mention(blockId, field, start, end,
+      [{ text: insertion.text, ...insertion.attributes }, ...insertion.spaced ? [{ text: " " }] : []]);
     const intent = queue(blockId), written = intent.insert(insertion.text, draft(blockId).select(start, end), false, insertion.attributes);
     if (insertion.spaced) {
       // Right after the mention's last character, none when it was refused: the space goes nowhere then.
@@ -322,6 +354,21 @@ export function createNativeTiptapSuggestions(options: {
         filterTransaction: (tr, state) => {
           if (!active() || !tr.docChanged || tr.getMeta(nativeProjectionMeta)) return true;
           const after = afterState(state, tr), first = target(state), last = target(after);
+          const firstCell = suggestingCellAt(state), lastCell = suggestingCellAt(after);
+          // An edit in a cell stays in it, as typing there does.
+          if (firstCell || lastCell) {
+            if (!firstCell || !lastCell || firstCell.block.id !== lastCell.block.id || firstCell.cell !== lastCell.cell
+              || !tr.steps.every(step => step instanceof ReplaceStep && step.from >= firstCell.contentFrom
+                && step.to <= firstCell.contentFrom + firstCell.node.content.size)) return false;
+            if (composition || imeComposing(editor.view)) return true;
+            if (!handled.has(tr) && firstCell.text !== lastCell.text) {
+              handled.add(tr); proposals++;
+              const key = cellKey, pasted = tr.getMeta(CELL_PASTE) === true;
+              queueMicrotask(() => { try { if (active()) cells.propose(state, after, key, pasted); } finally { proposals--; } });
+            }
+            cellKey = null;
+            return firstCell.text !== lastCell.text;
+          }
           if (!first || !last || first.block.id !== last.block.id
             || first.block.container.attrs.kind !== last.block.container.attrs.kind
             || !tr.steps.every(step => step instanceof ReplaceStep && step.from >= first.contentFrom
@@ -354,6 +401,8 @@ export function createNativeTiptapSuggestions(options: {
               if (chordLetter(event) === "y" || event.shiftKey) history.redo(); else history.undo();
               moved = false; return true;
             }
+            // In a cell, Tab and Enter move between cells, and the key that takes letters out is told.
+            if (suggestingCellAt(view.state)) { cellKey = event.key === "Backspace" ? "backspace" : event.key === "Delete" ? "delete" : null; return false; }
             if (event.key === "Tab") return true;
             const selected = target(view.state);
             if (!selected) return false;
@@ -379,6 +428,10 @@ export function createNativeTiptapSuggestions(options: {
             if (!active()) return false;
             // The whole text: a suggestion longer than the server keeps is refused when sent, never cut.
             const selected = target(view.state), text = (event.clipboardData?.getData("text/plain") ?? "").replace(/\r\n?/gu, "\n");
+            // A cell takes pasted words on its one line.
+            if (suggestingCellAt(view.state) && text) {
+              view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.text(text.replace(/\n+/gu, " ")), false).setMeta(CELL_PASTE, true));
+            }
             if (selected && text) {
               // Lines pasted at the end of a line that has words go into a text block after it, its lines kept in the
               // one block, where Notion's puts them (seen 2026-11-18, a page and a database page: "p1⏎p2⏎p3" one
@@ -409,7 +462,7 @@ export function createNativeTiptapSuggestions(options: {
   });
   return { extension, active, format, mention, slash, remove, lineBelow,
     deferProjection: () =>
-      active() && (!!composition || compositionPending || proposals > 0 || drawn.size > 0 ||
+      active() && (!!composition || compositionPending || proposals > 0 || drawn.size > 0 || cells.busy() ||
         [...queues.values()].some(queue => queue.busy)),
     syncMode() {
       if (active()) return;
@@ -417,5 +470,5 @@ export function createNativeTiptapSuggestions(options: {
       if (frame) cancelAnimationFrame(frame);
       frame = 0; compositionEnd.stop();
     },
-    dispose() { disposed = true; if (frame) cancelAnimationFrame(frame); compositionEnd.stop(); queues.clear(); drafts.clear(); drawn.clear(); pickedLines.clear(); } };
+    dispose() { disposed = true; if (frame) cancelAnimationFrame(frame); compositionEnd.stop(); cells.dispose(); queues.clear(); drafts.clear(); drawn.clear(); pickedLines.clear(); } };
 }

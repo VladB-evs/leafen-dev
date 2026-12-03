@@ -3,6 +3,8 @@
   "invalidTitle": "Inbjudningslänken kan inte öppnas",
   "invalidBody": "Länken har stängts av eller ersatts av en ny. Be en ägare till arbetsytan om en ny länk.",
   "failed": "Det gick inte att kontrollera inbjudan. Försök igen om en stund.",
+  "joinFailed": "Det gick inte att gå med. Försök igen om en stund.",
+  "requestFailed": "Det gick inte att skicka begäran. Försök igen om en stund.",
   "title": "Gå med i {{name}}",
   "teamspaceTitle": "Gå med i teamutrymmet {{name}}",
   "teamspaceBody": "Gå med för att se sidorna i ditt sidofält",

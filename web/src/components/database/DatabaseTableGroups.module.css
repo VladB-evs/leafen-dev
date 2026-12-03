@@ -41,13 +41,20 @@
   font-size: 14px;
   font-weight: 500;
 }
-/* A group's toggle: Notion's dark filled triangle in a 24px button (seen 2026-10-11). */
+/* A group's toggle: Notion's dark filled triangle in a 24px button (seen 2026-10-11).
+   Its width is set as well as its basis, and the browser's button padding
+   taken off: WebKit sizes a head that fits its content (width: max-content)
+   by the toggle's content, 0.8px under its 24px basis at 14px, and the
+   group's name, the one part that shrinks, was cut with "…" by that much
+   with the whole row free beside it. */
 .tableGroupToggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 24px;
+  width: 24px;
   height: 24px;
+  padding: 0;
   margin-inline-end: 3px;
   border-radius: 4px;
   color: var(--text-default);

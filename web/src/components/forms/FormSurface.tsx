@@ -21,7 +21,7 @@ import {
   projectFormQuestionFields,
   type FormSurfaceBounds,
 } from "./formSurfaceBudget";
-import { formSubmitButtonLabel } from "@/lib/formViewProjection";
+import { formSubmitButtonLabel, readFormNumberAnswer } from "@/lib/formViewProjection";
 import { asciiDigitsText } from "@/lib/typedDigits";
 import styles from "./FormSurface.module.css";
 import { FormDropdown } from "./FormDropdown";
@@ -29,6 +29,7 @@ import { FormReferencePicker, type FormReferenceTarget } from "./FormReferencePi
 import { FormPlaceField } from "./FormPlaceField";
 import { FormFileField, type FormFileAnswer } from "./FormFileField";
 import { FormDateField } from "./FormDateField";
+import { useFormContentLanguage } from "./formContentLanguage";
 
 type FormProperty = DbProperty | FormPublicProperty;
 
@@ -64,6 +65,7 @@ export function FormHeader({
   bounds: FormSurfaceBounds;
 }) {
   assertFormHeader(form, bounds);
+  const lang = useFormContentLanguage();
   // A form with no head of its own starts at its questions, as Notion's member page (seen 2026-11-03).
   if (!form.icon && !form.title && !form.description) return null;
   return (
@@ -73,8 +75,8 @@ export function FormHeader({
         {form.icon ? <span className={styles.icon} aria-hidden="true">
           <PageIconGlyph page={formIconSource(form.icon)} size={78} box={78} fallback="none" />
         </span> : null}
-        {form.title ? <h1 className={styles.title}>{form.title}</h1> : null}
-        {form.description && <p className={styles.description}>{form.description}</p>}
+        {form.title ? <h1 className={styles.title} lang={lang}>{form.title}</h1> : null}
+        {form.description && <p className={styles.description} lang={lang}>{form.description}</p>}
       </div>
     </header>
   );
@@ -139,10 +141,11 @@ export function invalidAnswers(form: FormViewConfig, properties: readonly FormPr
     const text = typeof raw === "string" ? raw.trim() : typeof raw === "number" ? String(raw) : "";
     if (!text) continue;
     const type = types.get(question.propertyId);
-    // A number's or a phone's digits in any script or full-width, as a number cell reads them ("٣٠٠٠", "１２"; asciiDigitsText).
+    // A phone's digits in any script or full-width, as a number cell reads them ("٣٠٠٠", "１２"; asciiDigitsText);
+    // a number as the form reads it (readFormNumberAnswer).
     const digits = asciiDigitsText(text);
     if (type === "email" && !validEmail(text)) problems[question.propertyId] = "email";
-    else if (type === "number" && !Number.isFinite(Number(digits))) problems[question.propertyId] = "number";
+    else if (type === "number" && readFormNumberAnswer(text) === undefined) problems[question.propertyId] = "number";
     else if (type === "url" && !validUrl(text)) problems[question.propertyId] = "url";
     else if (type === "phone" && !(/^[\d\s()+.\-]+$/.test(digits) && /\d/.test(digits))) problems[question.propertyId] = "phone";
   }
@@ -192,6 +195,7 @@ function choiceField(
   onChange: (value: unknown) => void,
   label: string,
   placeholder: string,
+  lang?: string,
 ) {
   const options = optionList(property);
   const multi = property.type === "multi_select";
@@ -244,7 +248,7 @@ function choiceField(
               }}
             />
             <span className={styles.choiceMarker} data-radio={single || undefined} aria-hidden="true" />
-            <span>{option.name}</span>
+            <span lang={lang}>{option.name}</span>
           </label>
         );
       })}
@@ -299,6 +303,7 @@ export function FormQuestionFields({
   onChange: (propertyId: string, value: unknown) => void;
 }) {
   const { t } = useTranslation("formView");
+  const lang = useFormContentLanguage();
   const { propertiesById, visibleQuestions } =
     projectFormQuestionFields({
       form,
@@ -343,7 +348,7 @@ export function FormQuestionFields({
             </span>
           )
           : property.type === "select" || property.type === "status" || property.type === "multi_select"
-          ? choiceField(property, question, value, disabled, (next) => onChange(property.id, next), label || property.name, t("formView:typedAnswerPlaceholder"))
+          ? choiceField(property, question, value, disabled, (next) => onChange(property.id, next), label || property.name, t("formView:typedAnswerPlaceholder"), lang)
           : property.type === "checkbox"
             ? (
               // Its label stands after its box and checks it too, as Notion's (seen 2026-11-17: 18px box, the words 12px after it).
@@ -359,7 +364,7 @@ export function FormQuestionFields({
                   onChange={(event) => onChange(property.id, event.currentTarget.checked)}
                 />
                 <span className={styles.choiceMarker} aria-hidden="true" />
-                {question.checkboxLabel ? <span className={styles.checkboxLabel}>{question.checkboxLabel}</span> : null}
+                {question.checkboxLabel ? <span className={styles.checkboxLabel} lang={lang}>{question.checkboxLabel}</span> : null}
               </label>
             )
             : property.type === "date"
@@ -391,10 +396,10 @@ export function FormQuestionFields({
             data-missing={missing.includes(property.id) || undefined}
             data-field-refused={missing.includes(property.id) || invalid[property.id] ? "" : undefined}>
             <label className={styles.questionLabel} htmlFor={`form-answer-${property.id}`}>
-              {label || property.name}
+              <span lang={lang}>{label || property.name}</span>
               {question.required && <span className={styles.required} aria-hidden="true">*</span>}
             </label>
-            {question.description && <p className={styles.questionDescription}>{question.description}</p>}
+            {question.description && <p className={styles.questionDescription} lang={lang}>{question.description}</p>}
             {/* How many a person's or a page's question takes, as Notion's says to its respondent (seen 2026-11-06). */}
             {property.type === "person" || property.type === "relation" ? <span className={styles.questionHint}>
               {formQuestionMostSelections(question, property) === undefined ? t("formView:pickAnyHint")
@@ -428,14 +433,17 @@ export function FormSubmitButton({
   label?: string;
 }) {
   assertFormSubmitButton(form, label, bounds);
+  const lang = useFormContentLanguage();
+  const shown = label ?? formSubmitButtonLabel(form.submit.buttonLabel);
   return (
     <button
       type="submit"
       className={styles.submit}
+      lang={label === undefined && shown === form.submit.buttonLabel ? lang : undefined}
       data-color={form.submit.buttonColor === "blue" ? undefined : form.submit.buttonColor}
       disabled={disabled}
     >
-      {label ?? formSubmitButtonLabel(form.submit.buttonLabel)}
+      {shown}
     </button>
   );
 }

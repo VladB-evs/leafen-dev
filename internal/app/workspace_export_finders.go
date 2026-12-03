@@ -123,7 +123,7 @@ func runningWorkspaceExport(
 		}
 		for _, row := range rows {
 			payload := workspaceExportJobPayload{}
-			if json.Unmarshal([]byte(row.Payload), &payload) != nil || payload.NotionAdmin != nil {
+			if json.Unmarshal([]byte(row.Payload), &payload) != nil || payload.NotionAdmin != nil || len(payload.CarriedPrivateOf) > 0 {
 				continue
 			}
 			if payload.Format == input.Format &&

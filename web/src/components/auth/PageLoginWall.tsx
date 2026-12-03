@@ -1,6 +1,7 @@
-import { Trans } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { WorkspaceIconGlyph, workspaceIconKind } from "@/components/page/PageIcon";
 import { nativeWorkspaceFileIdFromLocator } from "@/lib/workspaceFileTransport";
+import { routeInfoFromPath } from "@/lib/router";
 import type { PageWorkspace } from "./usePageLoginWall";
 import styles from "./PageLoginWall.module.css";
 import { nameInitial } from "@/lib/nameInitial";
@@ -58,4 +59,20 @@ export function PageWallHead({ workspace, line }: {
       </h1>
     </div>
   );
+}
+
+/**
+ * A line, Leafen's own, for whoever was sent a page's address rather than
+ * its web link: a page shared on the web opens signed out only by the link
+ * its share window copies, which can be made again to cut off those who
+ * have it, so its address asks to sign in as any page's does. The words are
+ * the same at every page's address, shared on the web or not, so the wall
+ * tells no one which pages are. Not at a form's link, nor on a step of its
+ * own (a reset, an invitation).
+ */
+export function PageWallShareHint({ step }: { step: string }) {
+  const { t } = useTranslation("authGate");
+  if (routeInfoFromPath(window.location.pathname).kind !== "page") return null;
+  if (step !== "signin" && step !== "email" && step !== "signup") return null;
+  return <p className={styles.shareHint} data-page-wall-share-hint>{t("pageWallShareHint")}</p>;
 }

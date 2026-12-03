@@ -32,7 +32,7 @@
     "moveFailed": "Imeshindwa kuhamisha ukurasa",
     "copied": "{{title}} umenakiliwa kwenye {{workspace}}",
     "copyFailed": "Imeshindwa kunakili ukurasa",
-    "copyBlockedByOrganization": "Shirika lako haliruhusu kurasa kunakiliwa kwenye nafasi zingine za kazi",
+    "copyBlockedByOrganization": "Mipangilio ya usalama ya nafasi hii ya kazi huzuia kurasa zake kuhamishwa au kunakiliwa kwenda nafasi nyingine za kazi",
     "movedCountTo_one": "Ukurasa {{count}} umehamishwa hadi {{place}}",
     "movedCountTo_other": "Kurasa {{count}} zimehamishwa hadi {{place}}",
     "movedTo": "{{title}} umehamishwa hadi {{place}}",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Ungependa kufanya ukurasa huu uwe wa kibinafsi?",
   "privateConfirmDetail": "Hakuna mtu isipokuwa wewe atakayeweza kufungua ukurasa huu.",
+  "intoTeamspaceConfirm": "Uhamishe ukurasa huu hadi {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Mipangilio yake ya kushiriki inabadilishwa na ufikiaji wa wanachama wa {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Hamisha",
+  "intoTeamspaceFallback": "nafasi hii ya timu",
   "tree": {
     "expand": "Panua",
     "collapse": "Kunja",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "Vipendwa {{count}} vya watu wengine vinaondolewa.",
     "across_one": "Tajo au kiungo {{count}} kati yake na kurasa zinazobaki hapa hufungukia tu watu wanaoweza kufungua nafasi zote mbili za kazi.",
     "across_other": "Matajo na viungo {{count}} kati yake na kurasa zinazobaki hapa hufungukia tu watu wanaoweza kufungua nafasi zote mbili za kazi.",
+    "acrossSynced_one": "Kizuizi {{count}} kilichosawazishwa ambacho asili na nakala yake huishia katika nafasi tofauti za kazi huonyesha maudhui yake tu kwa watu wanaoweza kufungua zote mbili.",
+    "acrossSynced_other": "Vizuizi {{count}} vilivyosawazishwa ambavyo asili na nakala zake huishia katika nafasi tofauti za kazi huonyesha maudhui yake tu kwa watu wanaoweza kufungua zote mbili.",
     "cutLinkedViews_one": "Hifadhidata iliyounganishwa {{count}} inayoonyesha hifadhidata kati ya nafasi hizi mbili za kazi inapoteza chanzo chake cha data.",
     "cutLinkedViews_other": "Hifadhidata zilizounganishwa {{count}} zinazoonyesha hifadhidata kati ya nafasi hizi mbili za kazi zinapoteza chanzo chao cha data.",
     "sharedFiles_one": "Faili {{count}} ambayo kurasa nyingine pia hutumia inabaki katika nafasi hii ya kazi.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Nafasi ya kazi: {{name}}",
-    "menuLabel": "Nafasi za kazi"
+    "menuLabel": "Nafasi za kazi",
+    "pagesStayIn": "Mipangilio ya usalama ya nafasi hii ya kazi huzuia kurasa zake kuhamishwa au kunakiliwa kwenda nafasi nyingine za kazi."
   },
   "privateConfirmAction": "Hamishia Binafsi"
 }

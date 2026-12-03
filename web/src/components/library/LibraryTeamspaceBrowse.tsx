@@ -9,6 +9,7 @@ import { TeamspaceKindIcon } from "@/components/teamspace/TeamspaceSecurityIcon"
 import { teamspaceGlyph } from "@/components/teamspace/KeptIconGlyph";
 import { teamspaceSecurity, type DialogTeamspace } from "@/components/teamspace/teamspaceDialogModel";
 import { focusOpener } from "@/lib/overlayLayer";
+import { ownWords } from "@/lib/textDirection";
 import { LibraryNoResults } from "./LibraryEmpty";
 import panelStyles from "./LibraryPanel.module.css";
 import styles from "./LibraryView.module.css";
@@ -103,7 +104,8 @@ export function LibraryTeamspaceGroupEmpty({ group, onClearSearch, onNew }: {
  * A teamspace the reader may join, a row of the table's kind without the
  * handle or the box: its "▶" lists its pages as a joined one's does, and
  * its "⋯" holds Notion's "+ 팀스페이스 참여 · 멤버 보기 · 팀스페이스 복제"
- * (teamspaceMenuRows, seen 2026-11-12). A touch screen's row has no "⋯",
+ * (teamspaceMenuRows, seen 2026-11-12), a closed one's "팀스페이스 참여 요청"
+ * in place of the join. A touch screen's row has no "⋯",
  * nor a menu from a press, as Notion's phone and iPad (seen 2026-11-16 at
  * 402 and 834); Notion's code (read 2026-11-16) gives every row its "▶".
  */
@@ -124,6 +126,8 @@ export function LibraryTeamspaceBrowseRow({ teamspace, canCreate, expanded, touc
     if (restoreFocus) focusOpener(button.current, { preventScroll: true });
   }
   const security = teamspaceSecurity(teamspace);
+  // Its "⋯" names what its menu holds: a closed one is asked to join, not joined.
+  const menuLabel = tl(teamspace.access === "closed" ? "moreClosedTeamspaceSettings" : "moreTeamspaceSettings", { name: teamspace.name });
   return (
     <div className={browseStyles.row} role="row" data-library-teamspace-browse={teamspace.id}>
       <span className={`${styles.nameColumn} ${browseStyles.nameCell}`} role="cell">
@@ -132,11 +136,11 @@ export function LibraryTeamspaceBrowseRow({ teamspace, canCreate, expanded, touc
           <CaretRightFill aria-hidden="true" />
         </button>
         <span className={browseStyles.glyph} aria-hidden="true">{teamspaceGlyph(teamspace)}</span>
-        <span className={browseStyles.name}>{teamspace.name}</span>
+        <span className={browseStyles.name} {...ownWords()}>{teamspace.name}</span>
         {touch ? null : (
           <button ref={button} type="button" className={`${browseStyles.more} ${menu ? browseStyles.moreOpen : ""}`}
             aria-haspopup="menu" aria-expanded={menu}
-            aria-label={tl("moreTeamspaceSettings", { name: teamspace.name })} data-library-teamspace-browse-menu
+            aria-label={menuLabel} data-library-teamspace-browse-menu
             onClick={() => setMenu((current) => !current)}>
             <DotsHorizontal size="small" aria-hidden="true" />
           </button>
@@ -148,7 +152,7 @@ export function LibraryTeamspaceBrowseRow({ teamspace, canCreate, expanded, touc
         <span className={styles.cellText}>{t(`teamspaceDialog:security.${security}`)}</span>
       </span>
       <span className={`${styles.column} ${browseStyles.members}`} role="cell">{teamspace.summary.memberCount}</span>
-      {menu && !touch ? createPortal(<SidebarActionMenu button={button} label={tl("moreTeamspaceSettings", { name: teamspace.name })}
+      {menu && !touch ? createPortal(<SidebarActionMenu button={button} label={menuLabel}
         backdropLabel={t("common:actions.close")} close={close} contentWidth
         rows={teamspaceMenuRows({ t, teamspace, canCreate, onManage, onAct, close })} />, document.body) : null}
     </div>

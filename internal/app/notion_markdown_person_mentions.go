@@ -86,6 +86,14 @@ func (reader notionMarkdownReader) person(app core.App, workspaceID string, fail
 		if userID == "" {
 			return "", "", false
 		}
+		// Someone a move kept reads by the ID it keeps them by, named as the
+		// mention shows them (notion_block_person_mention.go).
+		if validImportedPeopleSourceID(userID) {
+			if reader.NoPeople {
+				return "user://" + userID, "", true
+			}
+			return "user://" + userID, notionKeptPersonMentionName(text), true
+		}
 		// A connection's bot, or a personal access token's, reads by its ID
 		// and its name, whoever reads it, so what is read and written back
 		// keeps it (notion_mention_held.go) — Notion's Markdown writes
@@ -223,7 +231,11 @@ func notionMarkdownPersonAddress(address string) (string, bool) {
 	if emailed && (!strings.Contains(email, "@") || strings.Contains(email, "/")) {
 		return "", false
 	}
-	return id, notionMarkdownPersonUUID(id)
+	// Someone a move kept is named by the ID it keeps them by, as a fetch
+	// reads them (notion_block_person_mention.go); anyone by their Leafen
+	// ID, as Leafen's own API names people (a page's sharing, its members),
+	// though Notion's takes no ID of that form, having none such.
+	return id, notionMarkdownPersonUUID(id) || validImportedPeopleSourceID(id) || validNotionCompatibleInternalID(id)
 }
 
 // notionMarkdownPersonUUID is whether Notion's Markdown takes an ID for a
@@ -274,6 +286,18 @@ func resolveMarkdownPersonMentions(app core.App, workspaceID string, held *notio
 						return err
 					}
 					continue
+				}
+				// Someone a move kept stays mentioned where the page holds
+				// them, as held (notion_block_person_mention.go).
+				if keptID := strings.TrimSpace(span.UserID); validImportedPeopleSourceID(keptID) {
+					userID, words, found, err := held.mention(keptID)
+					if err != nil {
+						return err
+					}
+					if found {
+						span.UserID, span.Text = userID, words
+						continue
+					}
 				}
 				span.Mention, span.UserID = "", ""
 				continue

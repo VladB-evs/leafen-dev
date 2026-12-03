@@ -91,6 +91,7 @@ const (
 \terrorCodeDatabaseAutomationStorageUnavailable = ${JSON.stringify(contract.errors.storageUnavailable)}
 \terrorCodeDatabaseAutomationDatabaseBusy = ${JSON.stringify(contract.errors.databaseBusy)}
 \terrorCodeDatabaseAutomationUnavailable = ${JSON.stringify(contract.errors.unavailable)}
+\terrorCodeDatabaseAutomationEmailOff = ${JSON.stringify(contract.errors.emailOff)}
 
 \tdatabaseAutomationScopeDatabase = "database"
 \tdatabaseAutomationScopeView = "view"

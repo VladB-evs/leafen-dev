@@ -32,7 +32,7 @@
     "moveFailed": "Kunne ikke flytte siden",
     "copied": "Duplikerede {{title}} til {{workspace}}",
     "copyFailed": "Kunne ikke duplikere siden",
-    "copyBlockedByOrganization": "Din organisation tillader ikke, at sider duplikeres til andre arbejdsområder",
+    "copyBlockedByOrganization": "Dette arbejdsområdes sikkerhedsindstillinger forhindrer, at dets sider flyttes eller duplikeres til andre arbejdsområder",
     "movedCountTo_one": "Flyttede {{count}} side til {{place}}",
     "movedCountTo_other": "Flyttede {{count}} sider til {{place}}",
     "movedTo": "Flyttede {{title}} til {{place}}",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Vil du gøre denne side privat?",
   "privateConfirmDetail": "Ingen andre end dig kan åbne denne side.",
+  "intoTeamspaceConfirm": "Vil du flytte denne side til {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Dens egen deling viger for den adgang, som medlemmerne af {{teamspace}} har.",
+  "intoTeamspaceConfirmAction": "Flyt",
+  "intoTeamspaceFallback": "dette teamområde",
   "tree": {
     "expand": "Udvid",
     "collapse": "Skjul",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "{{count}} af andres favoritter fjernes.",
     "across_one": "{{count}} omtale eller link mellem den og sider, der bliver her, åbnes kun for personer, der kan åbne begge arbejdsområder.",
     "across_other": "{{count}} omtaler og links mellem den og sider, der bliver her, åbnes kun for personer, der kan åbne begge arbejdsområder.",
+    "acrossSynced_one": "{{count}} synkroniseret blok, hvis original og kopi ender i forskellige arbejdsområder, viser kun sit indhold til personer, der kan åbne begge.",
+    "acrossSynced_other": "{{count}} synkroniserede blokke, hvis original og kopi ender i forskellige arbejdsområder, viser kun deres indhold til personer, der kan åbne begge.",
     "cutLinkedViews_one": "{{count}} linket database, der viser en database på tværs af de to arbejdsområder, mister sin datakilde.",
     "cutLinkedViews_other": "{{count}} linkede databaser, der viser en database på tværs af de to arbejdsområder, mister deres datakilde.",
     "sharedFiles_one": "{{count}} fil, som andre sider også bruger, bliver i dette arbejdsområde.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Arbejdsområde: {{name}}",
-    "menuLabel": "Arbejdsområder"
+    "menuLabel": "Arbejdsområder",
+    "pagesStayIn": "Dette arbejdsområdes sikkerhedsindstillinger forhindrer, at dets sider flyttes eller duplikeres til andre arbejdsområder."
   },
   "privateConfirmAction": "Flyt til Privat"
 }

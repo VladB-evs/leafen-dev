@@ -139,7 +139,7 @@ func loadWorkspaceExportPageWindow(
 	params["afterCreated"], params["afterId"] = after[0], after[1]
 	return queryWorkspaceExportStage(app, `
 		SELECT 'page' AS [[kind]], '01:' || [[created]] || ':' || [[id]] AS [[sort_key]],
-			[[id]] AS [[page_id]], json_patch(json_patch(json_patch(json_object(
+			[[id]] AS [[page_id]], json_patch(json_patch(json_patch(json_patch(json_object(
 				'id', [[id]], 'workspaceId', [[workspace]], 'teamspaceId', [[teamspace_id]],
 				'title', [[title]], 'content', [[content]],
 				'revision', [[revision]], 'cursor', [[cursor]], 'parentId', `+filter.parentSQL("[[pages]]")+`,
@@ -156,10 +156,10 @@ func loadWorkspaceExportPageWindow(
 				'pageCommentsDisplay', [[page_comments_display]],
 				'tableOfContentsDisplay', [[table_of_contents_display]],
 				'inlineCommentsDisplay', [[inline_comments_display]],
-				'kind', [[kind]],
+				'kind', [[kind]], 'privateOwnerId', CASE WHEN [[teamspace_id]] = '' THEN [[private_owner_id]] ELSE '' END,
 				'movedDatabase', `+databasePageSignpostContainerSQL("[[pages]]")+`,
-				'createdBy', [[created_by]], 'lastEditedBy', [[last_edited_by]],
-				'updatedAt', [[updated]]), `+workspaceExportTitleSpansPatch("[[pages]]")+`),
+				'createdBy', [[created_by]], 'lastEditedBy', [[last_edited_by]], 'createdAt', [[created]],
+				'updatedAt', [[updated]]), `+workspaceExportKeptAuthorsPatch("[[pages]].[[id]]")+`), `+workspaceExportTitleSpansPatch("[[pages]]")+`),
 				`+workspaceExportPageReactionsPatch(commentTargetPage, "[[pages]].[[id]]")+`), `+workspaceExportPageAnchorPatch("[[pages]]")+`) AS [[payload]]
 		FROM {{leafen_pages}} AS [[pages]]
 		WHERE [[workspace]] = {:workspaceId} AND [[owner]] = {:ownerId}
@@ -169,14 +169,21 @@ func loadWorkspaceExportPageWindow(
 	`, params, limit)
 }
 
+// workspaceExportBlockItemSQL is a page's block as an archive line, with when
+// it was made and last changed (milliseconds) and by whom, which a restore
+// keeps (workspace_import_archive_database_times.go,
+// workspace_import_archive_block_people.go).
+var workspaceExportBlockItemSQL = `json_patch(json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]],
+				'parentId', NULLIF([[items]].[[parent_id]], ''), 'position', [[items]].[[position]],
+				'type', [[items]].[[type]], 'content', json([[items]].[[content]]),
+				'createdAt', [[items]].[[created]], 'updatedAt', [[items]].[[updated]]), ` + workspaceExportBlockPeoplePatch("[[items]]") + `)`
+
 func loadWorkspaceExportBlockWindow(
 	app core.App, authorization workspaceAuthorization, filter workspaceExportPageFilter, cursor string, limit int,
 ) ([]storedWorkspaceExportInventoryItem, error) {
 	return loadWorkspaceExportGraphWindow(app, authorization, filter, cursor, limit, "02", `
 		SELECT 'block' AS [[kind]], '02:' || [[items]].[[page_id]] || ':' || [[items]].[[position]] || ':' || [[items]].[[id]] AS [[sort_key]],
-			[[items]].[[page_id]], json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]],
-				'parentId', NULLIF([[items]].[[parent_id]], ''), 'position', [[items]].[[position]],
-				'type', [[items]].[[type]], 'content', json([[items]].[[content]])) AS [[payload]]
+			[[items]].[[page_id]], `+workspaceExportBlockItemSQL+` AS [[payload]]
 		FROM {{leafen_blocks}} AS [[items]] JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]] = [[items]].[[page_id]]
 			AND [[pages]].[[data_source_id]] = ''
 	`)
@@ -241,7 +248,7 @@ func loadWorkspaceExportRowWindow(
 }
 
 // workspaceExportCommentPayloadSQL is a comment as an archive carries it.
-var workspaceExportCommentPayloadSQL = `json_object(
+var workspaceExportCommentPayloadSQL = `json_patch(json_object(
 				'id', [[items]].[[id]], 'pageId', [[items]].[[page_id]],
 				'targetKind', [[items]].[[target_kind]], 'targetId', [[items]].[[target_id]],
 				'blockId', [[items]].[[block_id]], 'parentId', [[items]].[[parent_id]],
@@ -254,7 +261,7 @@ var workspaceExportCommentPayloadSQL = `json_object(
 						'repliesMuted', json(CASE WHEN [[state]].[[replies_muted]] THEN 'true' ELSE 'false' END),
 						'unread', json(CASE WHEN [[state]].[[marked_unread]] THEN 'true' ELSE 'false' END))
 					FROM {{leafen_comment_thread_states}} AS [[state]]
-					WHERE [[state]].[[comment_id]] = [[items]].[[id]] AND [[state]].[[user_id]] = {:actorId})))`
+					WHERE [[state]].[[comment_id]] = [[items]].[[id]] AND [[state]].[[user_id]] = {:actorId}))), ` + workspaceExportKeptCommentAuthorPatch + `)`
 
 // workspaceExportCommentOutsideRowFenceSQL keeps a database page's comments,
 // which are stored on the page holding its database, out of an export while
@@ -367,9 +374,12 @@ func loadWorkspaceExportTemplateWindow(
 // carries it, a page's or a workspace's, by the rules an import checks
 // (workspace_import_archive_database_containers.go): where its block stands
 // or stood, its views source by source, each source's by place, but with its
-// block in the trash not those it owns, which travel in the blockTrash entry.
+// block in the trash not those it owns, which travel in the blockTrash entry;
+// and when it was made and last changed
+// (workspace_import_archive_database_times.go).
 const workspaceExportDatabaseContainerItemSQL = `json_object(
 				'id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'blockId', [[items]].[[block_id]],
+				'createdAt', [[items]].[[created]], 'updatedAt', [[items]].[[updated]],
 				'parentBlockId', NULLIF(COALESCE((SELECT [[parent_id]] FROM {{leafen_blocks}}
 					WHERE [[id]] = [[items]].[[block_id]]), [[items]].[[parent_block_id]]), ''),
 				'position', COALESCE((SELECT [[position]] FROM {{leafen_blocks}}
@@ -419,33 +429,6 @@ func loadWorkspaceExportDatabaseContainerWindow(
 	`, params, limit)
 }
 
-func loadWorkspaceExportBlockTrashWindow(
-	app core.App, authorization workspaceAuthorization, filter workspaceExportPageFilter, cursor string, limit int,
-) ([]storedWorkspaceExportInventoryItem, error) {
-	after, err := workspaceExportStageCursor(cursor, "10", 2)
-	if err != nil {
-		return nil, err
-	}
-	params := exportStageParams(authorization, filter)
-	params["afterPage"], params["afterId"] = after[0], after[1]
-	return queryWorkspaceExportStage(app, `
-		SELECT 'blockTrash' AS [[kind]],
-			'10:' || [[items]].[[page_id]] || ':' || [[items]].[[root_block_id]] AS [[sort_key]],
-			[[items]].[[page_id]], json_object(
-				'rootBlockId', [[items]].[[root_block_id]], 'pageId', [[items]].[[page_id]],
-				'parentId', [[items]].[[parent_id]], 'predecessorId', [[items]].[[predecessor_id]],
-				'successorId', [[items]].[[successor_id]], 'snapshot', json([[items]].[[snapshot_json]]),
-				'blockCount', [[items]].[[block_count]], 'deletedAt', [[items]].[[deleted_at]],
-				'expiresAt', [[items]].[[expires_at]]) AS [[payload]]
-		FROM {{leafen_block_trash_tombstones}} AS [[items]]
-		JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]] = [[items]].[[page_id]]
-		WHERE [[items]].[[workspace_id]] = {:workspaceId} AND [[items]].[[owner_id]] = {:ownerId}
-			AND [[pages]].[[notion_import_staging]] = FALSE AND [[pages]].[[data_source_id]] = '' AND `+filter.sql("[[pages]]")+`
-			AND ([[items]].[[page_id]], [[items]].[[root_block_id]]) > ({:afterPage}, {:afterId})
-		ORDER BY [[items]].[[page_id]], [[items]].[[root_block_id]] LIMIT {:limit}
-	`, params, limit)
-}
-
 // loadWorkspaceExportCustomEmojiWindow exports the workspace's custom emoji,
 // which are no page's: its own and those it carries (custom_emoji_carried.go),
 // which come back carried.
@@ -468,67 +451,5 @@ func loadWorkspaceExportCustomEmojiWindow(
 		WHERE [[workspace_id]]={:workspaceId} AND [[workspace_import_job_id]]=''
 			AND [[id]]>{:afterId}
 		ORDER BY [[id]] LIMIT {:limit}
-	`, params, limit)
-}
-
-func loadWorkspaceExportRowPageBlockWindow(
-	app core.App, authorization workspaceAuthorization, filter workspaceExportPageFilter, cursor string, limit int,
-) ([]storedWorkspaceExportInventoryItem, error) {
-	after, err := workspaceExportStageCursor(cursor, "12", 2)
-	if err != nil {
-		return nil, err
-	}
-	params := exportStageParams(authorization, filter)
-	params["afterRow"], params["afterId"] = after[0], after[1]
-	return queryWorkspaceExportStage(app, `
-		SELECT 'rowPageBlock' AS [[kind]],
-			'12:' || [[items]].[[page_id]] || ':' || [[items]].[[id]] AS [[sort_key]],
-			[[rows]].[[page_id]], json_object(
-				'id', [[items]].[[id]], 'pageId', [[rows]].[[page_id]], 'rowId', [[items]].[[page_id]],
-				'parentId', [[items]].[[parent_id]], 'position', [[items]].[[position]],
-				'type', [[items]].[[type]], 'content', json([[items]].[[content]]),
-				'createdAt', [[items]].[[created]], 'updatedAt', [[items]].[[updated]]) AS [[payload]]
-		FROM {{leafen_blocks}} AS [[items]]
-		JOIN {{leafen_database_rows}} AS [[rows]] ON [[rows]].[[id]]=[[items]].[[page_id]]
-			AND [[rows]].[[workspace_id]]=[[items]].[[workspace_id]]
-		JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]]=[[rows]].[[page_id]]
-		WHERE [[rows]].[[workspace_id]]={:workspaceId} AND [[rows]].[[owner]]={:ownerId}
-			AND [[pages]].[[notion_import_staging]]=FALSE
-			AND (`+filter.sql("[[pages]]")+` OR `+filter.sharedRowSQL("[[rows]].[[id]]")+`)
-			AND `+pageWithoutOwnDeletionFenceSQL("[[rows]].[[id]]")+`
-			AND ([[items]].[[page_id]]>{:afterRow}
-				OR ([[items]].[[page_id]]={:afterRow} AND [[items]].[[id]]>{:afterId}))
-		ORDER BY [[items]].[[page_id]],[[items]].[[id]] LIMIT {:limit}
-	`, params, limit)
-}
-
-func loadWorkspaceExportRowBlockTrashWindow(
-	app core.App, authorization workspaceAuthorization, filter workspaceExportPageFilter, cursor string, limit int,
-) ([]storedWorkspaceExportInventoryItem, error) {
-	after, err := workspaceExportStageCursor(cursor, "13", 2)
-	if err != nil {
-		return nil, err
-	}
-	params := exportStageParams(authorization, filter)
-	params["afterRow"], params["afterId"] = after[0], after[1]
-	return queryWorkspaceExportStage(app, `
-		SELECT 'rowBlockTrash' AS [[kind]],
-			'13:' || [[items]].[[page_id]] || ':' || [[items]].[[root_block_id]] AS [[sort_key]],
-			[[rows]].[[page_id]] AS [[page_id]], json_object(
-				'rootBlockId', [[items]].[[root_block_id]], 'pageId', [[rows]].[[page_id]],
-				'rowId', [[items]].[[page_id]], 'parentId', [[items]].[[parent_id]],
-				'predecessorId', [[items]].[[predecessor_id]], 'successorId', [[items]].[[successor_id]],
-				'snapshot', json([[items]].[[snapshot_json]]), 'blockCount', [[items]].[[block_count]],
-				'deletedAt', [[items]].[[deleted_at]], 'expiresAt', [[items]].[[expires_at]]) AS [[payload]]
-		FROM {{leafen_block_trash_tombstones}} AS [[items]]
-		JOIN {{leafen_database_rows}} AS [[rows]] ON [[rows]].[[id]]=[[items]].[[page_id]]
-			AND [[rows]].[[workspace_id]]=[[items]].[[workspace_id]]
-		JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]]=[[rows]].[[page_id]]
-		WHERE [[items]].[[workspace_id]]={:workspaceId} AND [[items]].[[owner_id]]={:ownerId}
-			AND [[pages]].[[notion_import_staging]]=FALSE AND `+filter.sql("[[pages]]")+`
-			AND `+pageWithoutOwnDeletionFenceSQL("[[rows]].[[id]]")+`
-			AND ([[items]].[[page_id]]>{:afterRow}
-				OR ([[items]].[[page_id]]={:afterRow} AND [[items]].[[root_block_id]]>{:afterId}))
-		ORDER BY [[items]].[[page_id]],[[items]].[[root_block_id]] LIMIT {:limit}
 	`, params, limit)
 }

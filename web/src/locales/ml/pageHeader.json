@@ -6,6 +6,8 @@
   "addPageCover": "കവർ ചേർക്കുക",
   "addPageComment": "കമന്റ് ചേർക്കുക",
   "addVerification": "സ്ഥിരീകരണം ചേർക്കുക",
+  "changeCover": "കവർ മാറ്റുക",
+  "showPath": "പാത കാണിക്കുക",
   "changeIcon": "പേജ് ഐക്കൺ മാറ്റുക",
   "openAll": "എല്ലാം തുറക്കുക",
   "pageOptions": "പേജ് ഓപ്ഷനുകൾ",
@@ -16,6 +18,7 @@
   "untitled": "പുതിയ പേജ്",
   "verify": {
     "title": "പേജ് സ്ഥിരീകരിക്കുക",
+    "again": "വീണ്ടും സ്ഥിരീകരിക്കുക",
     "indefinitely": "അനിശ്ചിതകാലം",
     "forDays_one": "{{count}} ദിവസത്തേക്ക്",
     "forDays_other": "{{count}} ദിവസത്തേക്ക്",

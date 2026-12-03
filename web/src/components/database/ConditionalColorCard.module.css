@@ -198,6 +198,11 @@
   white-space: nowrap;
 }
 
+/* A status group among them in the list's mark and colour, unbolded (ListedValue). */
+.valueChips [data-status-group] {
+  font-weight: 400;
+}
+
 .valuePlaceholder {
   color: var(--text-tertiary);
 }

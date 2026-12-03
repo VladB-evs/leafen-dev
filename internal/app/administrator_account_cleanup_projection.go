@@ -37,19 +37,24 @@ func administratorAccountCleanupSnapshot(app core.App, job storedJob, cursor str
 		WHERE [[job_id]]={:jobId} AND [[status]]='unassigned'`).Bind(dbx.Params{"jobId": job.ID}).Row(&unassigned); err != nil {
 		return administratorAccountCleanup{}, err
 	}
-	status := administratorAccountCleanupPending
-	if job.Status == administratorAccountCleanupWaitingStatus {
-		status = administratorAccountCleanupWaiting
-	} else if job.Status == durableJobStatusCompleted {
-		status = administratorAccountCleanupCompleted
-	} else if job.Status == durableJobStatusFailed {
-		status = administratorAccountCleanupFailed
-	}
 	return administratorAccountCleanup{
-		JobID: job.ID, TargetUserID: payload.TargetUserID, Status: status, Phase: payload.Phase,
+		JobID: job.ID, TargetUserID: payload.TargetUserID, Status: administratorCleanupStatus(job), Phase: payload.Phase,
 		Revision: payload.Revision, ProcessedItems: job.Processed, TotalItems: job.Total,
 		UnassignedCount: unassigned, Assignments: rows, NextCursor: next, ErrorCode: job.ErrorCode,
 	}, nil
+}
+
+// administratorCleanupStatus is a cleanup job's status as its answer says it.
+func administratorCleanupStatus(job storedJob) string {
+	switch job.Status {
+	case administratorAccountCleanupWaitingStatus:
+		return administratorAccountCleanupWaiting
+	case durableJobStatusCompleted:
+		return administratorAccountCleanupCompleted
+	case durableJobStatusFailed:
+		return administratorAccountCleanupFailed
+	}
+	return administratorAccountCleanupPending
 }
 
 func listAdministratorAccountCleanupAssignments(app core.App, jobID, cursor string) ([]administratorAccountTransferAssignment, *string, error) {

@@ -6,6 +6,8 @@
   "addPageCover": "เพิ่มหน้าปก",
   "addPageComment": "เพิ่มความคิดเห็น",
   "addVerification": "เพิ่มการยืนยัน",
+  "changeCover": "เปลี่ยนรูปหน้าปก",
+  "showPath": "แสดงเส้นทาง",
   "changeIcon": "เปลี่ยนไอคอนหน้า",
   "openAll": "เปิดทั้งหมด",
   "pageOptions": "ตัวเลือกของหน้า",
@@ -15,6 +17,7 @@
   "untitled": "หน้าใหม่",
   "verify": {
     "title": "ยืนยันหน้า",
+    "again": "ยืนยันอีกครั้ง",
     "indefinitely": "ไม่มีหมดเขต",
     "forDays_other": "เป็นเวลา {{count}} วัน",
     "pickDate": "เลือกวันที่",

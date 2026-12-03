@@ -118,7 +118,7 @@ func insertMCPPageAnchored(ctx context.Context, app core.App, input notionMCPUpd
 	}
 	before := position.Type == "before_content"
 	output, err := writeMCPPageMarkdownPlaced(ctx, app, mcpLocalID(app, input.PageID),
-		mcpUpdatePageInput{Icon: input.Icon, Cover: input.Cover},
+		mcpUpdatePageInput{Icon: input.Icon, Cover: input.Cover, PageOnly: true},
 		func(page mcpPageMarkdownBlocks) (string, error) {
 			target, err := notionMarkdownAnchorTarget(page.markdown, page.spans, before, position.Anchor, page.reread)
 			if err != nil {

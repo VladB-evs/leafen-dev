@@ -71,7 +71,7 @@ func authorizeAuditRetentionManagement(
 		event.App, user.Id, organizationID, leafen.PermissionOrganizationAuditLog,
 	)
 	if leafen.IsPermissionDenied(err) {
-		_ = leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		_ = leafen.OrganizationRefused(event, err)
 		return leafen.OrganizationAuthorization{}, false
 	}
 	if err != nil {
@@ -92,8 +92,7 @@ func auditRetentionManagementError(event *core.RequestEvent, err error, stage st
 		status, code, message = http.StatusBadRequest,
 			leafen.ErrorCodeAuditRetentionInvalid, "Check the audit retention period."
 	} else if leafen.IsPermissionDenied(err) {
-		status, code, message = http.StatusNotFound,
-			leafen.ErrorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = leafen.OrganizationRefusal(err)
 	}
 	return leafen.APIErrorWithCause(
 		event, status, code, message, "enterprise_audit_retention", stage, code, err,

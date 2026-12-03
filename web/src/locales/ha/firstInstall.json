@@ -10,7 +10,6 @@
   "connect": "Ci gaba",
   "scanCode": "Duba lambar QR",
   "scanUnavailable": "Ba za a iya amfani da kyamarar a nan ba. Manna hanyar haɗin gayyata ko adireshin a maimakon haka.",
-  "invalidAddress": "Shigar da hanyar haɗin gayyata ko adireshin Leafen",
   "notLeafen": "Babu Leafen da ke amsa a wannan adireshin",
   "plainAddressRefused": "A nan Leafen yana haɗawa ne kawai da amintaccen adireshi (https://). Shigar da adireshin https na sabar, ko duba lambar QR, ko buɗe hanyar haɗin gayyata da allonsa ke nunawa.",
   "choiceHead": "Yaya za a fara?",

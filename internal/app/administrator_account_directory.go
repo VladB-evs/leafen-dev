@@ -69,7 +69,7 @@ func listAdministratorAccounts(event *core.RequestEvent) error {
 		return administratorAccountMutationError(event, err, "directory-authority")
 	}
 	if expectedRevision > 0 && expectedRevision != authorityRevision {
-		return administratorAccountMutationError(event, errAdministratorAccountRevision, "directory-revision")
+		return administratorAccountMutationError(event, errAdministratorDirectoryRevision, "directory-revision")
 	}
 
 	rows, err := queryAdministratorAccounts(event.App, search, cursor, administratorAccountDirectoryLimit+1, "")
@@ -81,7 +81,7 @@ func listAdministratorAccounts(event *core.RequestEvent) error {
 		return administratorAccountMutationError(event, err, "directory-authority-recheck")
 	}
 	if verifiedRevision != authorityRevision {
-		return administratorAccountMutationError(event, errAdministratorAccountRevision, "directory-mixed-snapshot")
+		return administratorAccountMutationError(event, errAdministratorDirectoryRevision, "directory-mixed-snapshot")
 	}
 	var nextCursor *string
 	if len(rows) > administratorAccountDirectoryLimit {

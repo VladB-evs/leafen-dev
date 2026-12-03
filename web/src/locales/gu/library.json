@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "જોડાયેલા ટીમસ્પેસ નથી",
   "noTeamspacesToJoin": "જોડાવા માટે કોઈ ટીમસ્પેસ નથી",
   "moreTeamspaceSettings": "{{name}}માં જોડાઓ, સભ્યો જુઓ અથવા ડુપ્લિકેટ કરો",
+  "moreClosedTeamspaceSettings": "જોડાવાની વિનંતી કરો, સભ્યો જુઓ કે {{name}}ની નકલ બનાવો",
   "editView": "વ્યૂ સંપાદિત કરો",
   "hideSidebarSection": "સાઇડબારમાં વિભાગ છુપાવો",
   "showSidebarSection": "સાઇડબારમાં વિભાગ બતાવો",

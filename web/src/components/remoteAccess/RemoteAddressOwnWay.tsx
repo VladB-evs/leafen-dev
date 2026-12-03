@@ -8,6 +8,7 @@ import { remoteAddressPrompt, tailscaleReason, type ServerReach } from "./remote
 import styles from "./RemoteAddressChoice.module.css";
 import { copyText } from "@/lib/copyText";
 import { leafenDocsUrl } from "@/lib/legalLinks";
+import { FirstRunLater } from "@/components/firstSetup/FirstRunLater";
 
 const DO_IT_YOURSELF = leafenDocsUrl("self-hosting.md#do-it-yourself");
 
@@ -96,12 +97,12 @@ export function RemoteAddressOwnWay({ session, reach, workspaceId, screen = fals
           ) : null}
         </div>
       </details>
-      <div className={styles.screenLater}>
+      <FirstRunLater screen={screen} className={styles.screenLater}>
         <button type="button" className={styles.laterLink} data-remote-choice="later" onClick={onLater}>
           {t("serverConsole:remoteChoice.later")}
         </button>
         <p className={styles.fact} data-first-run-skip-cost={screen || undefined}>{t("serverConsole:remoteChoice.laterBody")}</p>
-      </div>
+      </FirstRunLater>
     </div>
   );
 }

@@ -1,8 +1,19 @@
 package app
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var errOrganizationSettingsInvalid = errors.New(errorCodeOrganizationSettingsInvalid)
+
+// The settings moved since they were read: a change sent at a revision
+// they've left, or a snapshot's next page after a change. Each says where
+// they are read again (organizationSettingsError); one code answers both.
+var (
+	errOrganizationSettingsMoved      = errors.New(errorCodeOrganizationSettingsConflict)
+	errOrganizationSettingsPagesMoved = fmt.Errorf("%w: pages", errOrganizationSettingsMoved)
+)
 
 func organizationSettingsRequirement(action string) (organizationPermissionRequirement, error) {
 	switch action {
@@ -29,6 +40,7 @@ func organizationSettingsRequirement(action string) (organizationPermissionRequi
 	case organizationSettingsActionAnalyticsRetention:
 		return permissionOrganizationAnalytics, nil
 	case organizationSettingsActionMemberRole,
+		organizationSettingsActionRename,
 		organizationSettingsActionOwnerTransfer,
 		organizationSettingsActionAdminRoleAdd,
 		organizationSettingsActionAdminRoleRemove:

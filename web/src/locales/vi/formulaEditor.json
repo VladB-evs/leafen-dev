@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Làm tròn chỉ hỗ trợ tối đa 12 chữ số thập phân, nên không thể dùng {{precision}}.",
     "toNumberList": "Không thể đưa danh sách vào toNumber(); hãy dùng first() hoặc at() để lấy một mục, hoặc map() để xử lý từng mục.",
     "durationUnit": "“{{unit}}” không phải là đơn vị thời gian mà hàm {{name}}() biết.",
+    "workdayCalendar": "“{{calendar}}” không phải là lịch mà {{name}}() biết. Leafen có: {{calendars}}.",
     "numberFormat": "Định dạng số “{{format}}” không hợp lệ.",
     "unsafePattern": "Biểu thức chính quy không thể lặp lại một nhóm đã lặp, ví dụ (a+)+.",
     "libraryCall": "Không thể chạy hàm {{name}}()."
@@ -183,8 +184,8 @@
     "now": "Ngày và giờ hiện tại.",
     "today": "Ngày hôm nay, không có giờ.",
     "parseDate": "Đọc một ngày được viết ở định dạng ISO 8601, chẳng hạn 2022-01-01.",
-    "nextWorkday": "Ngày đã cho nếu đó là ngày làm việc, nếu không thì ngày làm việc tiếp theo: bỏ qua ngày cuối tuần và ngày lễ (của Hàn Quốc hoặc theo mã lịch).",
-    "addWorkdays": "Một ngày được dịch chuyển theo số ngày làm việc, bỏ qua ngày cuối tuần và ngày lễ (của Hàn Quốc hoặc theo mã lịch).",
+    "nextWorkday": "Ngày đó nếu là ngày làm việc, nếu không thì ngày làm việc kế tiếp, bỏ qua ngày cuối tuần và ngày lễ của lịch được nêu (“KR”, lịch của Hàn Quốc, lịch duy nhất Leafen có hiện nay). Không nêu lịch thì dùng lịch của không gian làm việc: lịch Hàn Quốc khi chủ sở hữu ở múi giờ Seoul, nếu không thì chỉ bỏ qua ngày cuối tuần.",
+    "addWorkdays": "Một ngày được dịch đi theo số ngày làm việc, bỏ qua ngày cuối tuần và ngày lễ của lịch được nêu (“KR”, lịch của Hàn Quốc, lịch duy nhất Leafen có hiện nay). Không nêu lịch thì dùng lịch của không gian làm việc: lịch Hàn Quốc khi chủ sở hữu ở múi giờ Seoul, nếu không thì chỉ bỏ qua ngày cuối tuần.",
     "formatDate": "Ghi ngày dưới dạng văn bản theo định dạng đã cho, và theo múi giờ khác nếu có chỉ định. Trong định dạng, “YYYY” là năm, “MM” là tháng, “DD” là ngày, “HH” là giờ và “mm” là phút.",
     "dateAdd": "Ngày được cộng thêm num đơn vị. unit là một trong các giá trị “years”, “quarters”, “months”, “weeks”, “days”, “hours” và “minutes”.",
     "dateSubtract": "Ngày được trừ đi num đơn vị. unit là một trong các giá trị “years”, “quarters”, “months”, “weeks”, “days”, “hours” và “minutes”.",

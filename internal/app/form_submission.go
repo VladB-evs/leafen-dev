@@ -14,14 +14,14 @@ import (
 )
 
 type preparedFormSubmission struct {
-	Link             storedFormLink
-	Source           formSource
-	Authorization    pageAuthorization
-	Values           map[string]graphRowValue
-	ReciprocalRows   []*graphDatabaseRow
-	SemanticHash     string
-	RuntimePrincipal string
-	// Member is a member of the workspace answering with the form's owner's access.
+	Link           storedFormLink
+	Source         formSource
+	Authorization  pageAuthorization
+	Values         map[string]graphRowValue
+	ReciprocalRows []*graphDatabaseRow
+	SemanticHash   string
+	// Member is a member of the workspace answering by the form's own grant
+	// (formAnswerAuthority).
 	Member bool
 }
 
@@ -61,11 +61,11 @@ func submitFormResponse(
 	if link.Audience == formAudienceWorkspace && principalID == "" {
 		return formSubmitResponse{}, errFormAuthenticationRequired
 	}
-	// A member's answer is written with the form's owner's access, as a web
-	// one's, and reads as the respondent's: its page's author and history,
-	// the database's edit and its notices. An anonymous one reads as no one's,
-	// "익명" as Notion's (seen 2026-11-05), nor do its files name them.
-	// Anyone else, a guest, writes it with their own page access.
+	// A member's answer goes in by the form's own grant, as a web one's
+	// (formAnswerAuthority), and reads as the respondent's: its page's author
+	// and history, the database's edit and its notices. An anonymous one reads
+	// as no one's, "익명" as Notion's (seen 2026-11-05), nor do its files name
+	// them. Anyone else, a guest, writes it with their own page access.
 	writer, respondent := principalID, principalID
 	anonymous := false
 	if link.Audience == formAudienceWorkspace {
@@ -201,33 +201,28 @@ func prepareCurrentFormSubmission(
 	if err != nil {
 		return prepared, err
 	}
-	runtimePrincipal := principalID
 	if link.Audience == formAudienceWorkspace {
 		if principalID == "" {
 			return prepared, errFormAuthenticationRequired
 		}
-		// A member's answer is written with the form's owner's access, as a web
-		// one's, whether or not the member can open the database.
+		// A member's answer goes in by the form's own grant, as a web one's,
+		// whether or not the member can open the database (formAnswerAuthority);
+		// a guest's with their own page access.
 		member, memberErr := formWorkspaceMember(app, principalID, link)
 		if memberErr != nil {
 			return prepared, memberErr
 		}
 		if member {
-			if err = formPageOpen(app, link); err == nil {
-				runtimePrincipal, prepared.Member = link.Owner, true
-			}
-		}
-		if err == nil {
+			prepared.Member = true
+			prepared.Authorization, err = formAnswerAuthority(app, link)
+		} else {
 			prepared.Authorization, err = authorizePageBody(
-				app, runtimePrincipal, link.PageID, permissionWorkspaceWrite,
+				app, principalID, link.PageID, permissionWorkspaceWrite,
 			)
 		}
 	} else if link.Audience == formAudienceWeb {
 		if err = authorizeFormDefinition(app, principalID, link); err == nil {
-			runtimePrincipal = link.Owner
-			prepared.Authorization, err = authorizePageBody(
-				app, runtimePrincipal, link.PageID, permissionWorkspaceWrite,
-			)
+			prepared.Authorization, err = formAnswerAuthority(app, link)
 		}
 	} else {
 		return prepared, errFormNotFound
@@ -269,8 +264,10 @@ func prepareCurrentFormSubmission(
 	if err := resolveFormFileAnswers(app, link, source, rowID, values); err != nil {
 		return prepared, err
 	}
+	// The rows its relations name are the ones offered to its respondent,
+	// read as they read them (form_options.go).
 	reciprocalRows, err := prepareFormSubmissionReferences(
-		app, runtimePrincipal, link, source, rowID, values,
+		app, principalID, link, source, rowID, values,
 	)
 	if err != nil {
 		return prepared, err
@@ -286,7 +283,6 @@ func prepareCurrentFormSubmission(
 	prepared.Values = values
 	prepared.ReciprocalRows = reciprocalRows
 	prepared.SemanticHash = semanticHash
-	prepared.RuntimePrincipal = runtimePrincipal
 	return prepared, nil
 }
 

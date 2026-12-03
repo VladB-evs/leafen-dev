@@ -1,8 +1,6 @@
 package app
 
 import (
-	"errors"
-
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -38,7 +36,7 @@ func bumpOrganizationSettingsRevision(
 		return 0, err
 	}
 	if changed != 1 {
-		return 0, errors.New(errorCodeOrganizationSettingsConflict)
+		return 0, errOrganizationSettingsMoved
 	}
 	return expectedRevision + 1, nil
 }

@@ -103,7 +103,7 @@ type pageWorkspaceMoveCuts struct {
 	// PeopleLosingAccessAtLeast says the count stopped at the people the plan
 	// asks about (pageWorkspaceMovePeopleAsked): at least that many lose it.
 	PeopleLosingAccess        int  `json:"peopleLosingAccess"`
-	PeopleLosingAccessAtLeast bool `json:"peopleLosingAccessAtLeast,omitempty"`
+	PeopleLosingAccessAtLeast bool `json:"peopleLosingAccessAtLeast,omitzero"`
 	Shares                    int  `json:"shares"`
 	PublicLinks               int  `json:"publicLinks"`
 	GuestLinks                int  `json:"guestLinks"`
@@ -111,15 +111,20 @@ type pageWorkspaceMoveCuts struct {
 }
 
 // pageWorkspaceMoveGaps is what keeps pointing across the two workspaces:
-// mentions and files, which whoever can't open the other workspace doesn't
-// see, and linked views of a database on the other side, which no one sees
-// through: each waits for its source ("데이터 소스 연결").
+// mentions, synced copies and files, which whoever can't open the other
+// workspace doesn't see, and linked views of a database on the other side,
+// which no one sees through: each waits for its source ("데이터 소스 연결").
 type pageWorkspaceMoveGaps struct {
 	MentionsOut    int `json:"mentionsOut"`
 	MentionsIn     int `json:"mentionsIn"`
 	LinkedViewsOut int `json:"linkedViewsOut"`
 	LinkedViewsIn  int `json:"linkedViewsIn"`
 	SharedFiles    int `json:"sharedFiles"`
+	// Synced copies on the moved pages showing an original that stays, and
+	// copies that stay showing an original that moves
+	// (page_workspace_move_synced_copies.go).
+	SyncedCopiesOut int `json:"syncedCopiesOut"`
+	SyncedCopiesIn  int `json:"syncedCopiesIn"`
 }
 
 type storedPageWorkspaceMove struct {
@@ -173,7 +178,7 @@ type pageWorkspaceMoveResponse struct {
 	Plan              pageWorkspaceMovePlan  `json:"plan"`
 	Cut               *pageWorkspaceMoveCuts `json:"cut,omitempty"`
 	ErrorCode         string                 `json:"errorCode,omitempty"`
-	Duplicate         bool                   `json:"duplicate,omitempty"`
+	Duplicate         bool                   `json:"duplicate,omitzero"`
 }
 
 func pageWorkspaceMoveResponseOf(move storedPageWorkspaceMove, duplicate bool) pageWorkspaceMoveResponse {

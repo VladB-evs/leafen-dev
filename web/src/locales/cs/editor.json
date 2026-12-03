@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Načítání obsahu stránky",
     "pageBodyUnavailable": "Tuto stránku nelze otevřít. Otevře se, až bude připojení obnoveno.",
+    "pageBodyAddressGone": "Stránku se nepodařilo otevřít: tato adresa už nevede do aplikace Leafen. Novou adresu zadejte do horního pruhu a stránku tam otevřete.",
     "pageBody": "Obsah stránky"
   },
   "colors": {

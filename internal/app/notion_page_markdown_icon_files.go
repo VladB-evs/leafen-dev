@@ -68,19 +68,29 @@ func (files notionMarkdownFiles) placedIcon(app core.App, blockType string, cont
 }
 
 // storedFileID is the file a Markdown line names: an upload Upload finds for
-// the writer's connection, or one already on the page.
+// the writer's connection, one already on the page, or one Upload finds by
+// the file's ID.
 func (files notionMarkdownFiles) storedFileID(app core.App, placement notionMarkdownFilePlacement) (string, error) {
-	switch {
-	case placement.Upload != "" && files.Upload != nil:
-		uploaded, err := files.Upload(app, files.WorkspaceID, placement.Upload)
-		if errors.Is(err, errMCPToolInvalid) || errors.Is(err, errMCPScopeDenied) || errors.Is(err, errMCPToolFailed) {
-			return "", err // an MCP refusal says which and why itself
-		} else if err != nil {
-			return "", notionMarkdownFileUnavailable()
+	named := placement.Upload
+	if named == "" && placement.FileID != "" {
+		if files.OnPage[placement.FileID] {
+			return placement.FileID, nil
 		}
-		return uploaded, nil
-	case placement.FileID != "" && files.OnPage[placement.FileID]:
-		return placement.FileID, nil
+		// A file another page holds, named by the address a read gave it
+		// (notion-file-block://), is taken by the one rule a file's ID is
+		// (mcp_file_attach.go): one of the page's workspace that its writer
+		// reads is placed again (2026-12-02: a section page's picture written
+		// on a new page was refused as unavailable).
+		named = placement.FileID
 	}
-	return "", notionMarkdownFileUnavailable()
+	if named == "" || files.Upload == nil {
+		return "", notionMarkdownFileUnavailable()
+	}
+	uploaded, err := files.Upload(app, files.WorkspaceID, named)
+	if errors.Is(err, errMCPToolInvalid) || errors.Is(err, errMCPScopeDenied) || errors.Is(err, errMCPToolFailed) {
+		return "", err // an MCP refusal says which and why itself
+	} else if err != nil {
+		return "", notionMarkdownFileUnavailable()
+	}
+	return uploaded, nil
 }

@@ -220,7 +220,7 @@ func (p *pocketBaseYgoPersistence) writeNotionMarkdownSyncedOriginals(
 			PrincipalID: request.PrincipalID, PublicPageID: publicPageID,
 			MutationID: "notion-synced-original:" + newDiagnosticReference(),
 			Reader:     request.Reader, Version2: request.Version2, PrepareInput: request.PrepareInput,
-			Uploads: request.Uploads, Allows: request.Allows, SkipUnchanged: true, Authorize: authorize,
+			Uploads: request.Uploads, Allows: request.Allows, SkipUnchanged: true, AfterUnread: true, Authorize: authorize,
 			Next: func(current string) (string, bool, error) {
 				return notionMarkdownSyncedSplice(app, current, write.blockID, write.content), allowDeleting, nil
 			},

@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { BUILT_WITH } from "@/lib/builtWith";
 import styles from "./BuiltWithThanks.module.css";
+import { languageIntlLocale } from "@/lib/i18n";
 
 /**
  * One small line under the version in Settings › Server › Updates thanking
@@ -28,7 +29,7 @@ export function BuiltWithThanks() {
 
 function listParts(names: string[], language: string): { type: "element" | "literal"; value: string }[] {
   try {
-    return new Intl.ListFormat(language, { type: "conjunction" }).formatToParts(names);
+    return new Intl.ListFormat(languageIntlLocale(language), { type: "conjunction" }).formatToParts(names);
   } catch {
     return names.flatMap((name, index) => [
       ...(index ? [{ type: "literal" as const, value: ", " }] : []),

@@ -22,6 +22,7 @@ import chromeStyles from "./WorkspaceSettingsChrome.module.css";
 import memberStyles from "./WorkspaceSettingsMembers.module.css";
 import responsiveStyles from "./WorkspaceSettingsResponsive.module.css";
 import { AppSelect } from "@/components/AppSelect";
+import { joinSentences } from "@/lib/sentenceGap";
 
 // A first look answered sooner than this shows nothing until it has answered.
 const LOOKING_SHOWN_AFTER_MS = 400;
@@ -30,10 +31,10 @@ const LOOKING_SHOWN_AFTER_MS = 400;
 // until it has everyone, or as many as it holds, and shows them together
 // (2026-11-06: a large import's first windows named no one, and the list
 // showed only "더 불러오기", which then replaced the window above its people).
-// One person's entries, one a block or a value, are one line: a name or an
-// address an entry lacks is a later one's, as the server merges a block's
-// (mergeImportedPeopleSource; 2026-11-13: a first mention without a name
-// left the line showing the person's ID).
+// A window lists each person once; one a later window names again is the
+// same line, their counts added up, and a name or an address the line lacks
+// is the later one's (2026-11-13: a first mention without a name left the
+// line showing the person's ID).
 function mergeImportedPeople(into: Map<string, ImportedPersonEntry>, people: readonly ImportedPersonEntry[]) {
   const given = (value: string | null) => (value?.trim() ? value : null);
   for (const person of people) {
@@ -165,7 +166,7 @@ export function ImportedPeopleMapping({
       });
       // Pages the admin can't open — another member's private ones — keep their imported people.
       setNotice(summary.skippedPages > 0
-        ? `${applied} ${t("importedPeopleMapping:skipped", { pages: countText(summary.skippedPages) })}`
+        ? joinSentences([applied, t("importedPeopleMapping:skipped", { pages: countText(summary.skippedPages) })])
         : applied);
       // The people just linked leave the list as it says so; the rest is
       // read again behind (2026-11-06: the notice said done while the button

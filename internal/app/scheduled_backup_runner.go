@@ -112,7 +112,7 @@ func (runner *scheduledBackupRunner) runTurn(ctx context.Context, now time.Time)
 	if !schedule.RunRequested && due.After(now) {
 		return min(due.Sub(now), scheduledBackupIdleDelay), nil
 	}
-	// A backup asked for between two scheduled ones ("Back up now") leaves
+	// A backup asked for between two scheduled ones ("Back up to the backup place now") leaves
 	// the next scheduled one where it was: the schedule keeps its times
 	// rather than moving to whenever someone pressed. One that fails is
 	// tried again by the next scheduled time at the latest.

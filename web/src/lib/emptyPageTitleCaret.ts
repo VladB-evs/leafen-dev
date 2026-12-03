@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { openingTakesTitleCaret } from "@/components/database/peekFocusReturn";
 import { caretOnceAnswered, placeCaret } from "@/components/editor/focus";
 import { openedInApp } from "@/lib/router";
+import { openedFirstInTab } from "@/lib/tabFirstDocument";
 import { actedSince } from "./actedSince";
 import { shutBehindModal } from "./modalFocus";
 import { holdingTyping, pageTitleFocusAsked } from "./pageTitleFocus";
@@ -18,11 +19,14 @@ const SETTLE_MS = 120;
  * with blocks gets the caret in its empty title. A page with both a title and
  * blocks leaves the focus where it was. Each page is read once, when its body
  * has loaded — a body emptied later keeps the caret where the writing is. A
- * field already holding the keys keeps them. Opened by its address — the
- * screen this document opened at, a reload too — it takes no caret, a letter
- * typed then going nowhere, as Notion's in Chrome (seen 2026-11-14 and
- * 2026-11-16 at 1440, a title-only page made from the sidebar, judged by a
- * letter typed after the page showed, no script before it) and its phone.
+ * field already holding the keys keeps them. Opened by its address in a tab
+ * that showed the app before — a reload, an address typed into it — it takes
+ * no caret, a letter typed then going nowhere, as Notion's in Chrome (seen
+ * 2026-11-14 and 2026-12-03 at 1440, judged by a letter typed after the page
+ * showed, no script before it) and its phone; the tab's first, a link or an
+ * address opened in a new tab, takes it as an opening in the app (seen
+ * 2026-12-03 in eight new tabs at two times, row pages and pages; a new tab
+ * that took none 2026-11-16 was not seen again — useFullPageTitleFocus.ts).
  *
  * A touch screen — a phone's, a tablet's, an opened fold's — opens a page as
  * Notion's phone does (seen 2026-11-10 in iPhone Safari at 402pt and
@@ -77,7 +81,9 @@ export function useEmptyPageTitleCaret(pageId: string, readOnly: boolean, titleR
     // title typed right after the sidebar's "새로 만들기" › "페이지" or ⌘N was lost). A touch screen
     // asks nothing: its opening takes no caret of itself (openingTakesTitleCaret, as every opening).
     const pointer = openingTakesTitleCaret();
-    const asked = pointer && !readOnly && openedInApp() && !holdingTyping() && !pageTitleFocusAsked(pageId) && !madeHere()
+    // On a pointer's screen the tab's first screen opens as one opened in the app (tabFirstDocument.ts).
+    const opened = () => openedInApp() || pointer && openedFirstInTab();
+    const asked = pointer && !readOnly && opened() && !holdingTyping() && !pageTitleFocusAsked(pageId) && !madeHere()
       ? caretOnceAnswered(() => titleRef.current?.closest("[data-page-peek], [data-row-peek-panel], [data-page-search-root]")) : null;
     const typing = () => {
       const active = document.activeElement;
@@ -109,7 +115,7 @@ export function useEmptyPageTitleCaret(pageId: string, readOnly: boolean, titleR
       if (readOnly || !asked && actedSince(shown.current?.at ?? Number.POSITIVE_INFINITY)) return;
       const title = titleRef.current;
       const untitled = (title?.textContent ?? "").trim() === "";
-      if (!openedInApp()) { asked?.(null); return; }
+      if (!opened()) { asked?.(null); return; }
       if (pointer) {
         if (!empty && !untitled) asked?.(null);
         else if (asked) asked({ key: `title:${pageId}`, position: "end" });

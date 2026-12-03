@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Tambahkan {{pageTitle}} ke favorit",
   "canComment": "Dapat berkomentar",
   "canEdit": "Dapat mengedit",
   "canView": "Dapat melihat",
@@ -48,19 +47,14 @@
   "offlinePinRemoved": "Penggunaan offline dinonaktifkan.",
   "openSidebar": "Buka bilah sisi",
   "moreActions": "Tindakan lainnya untuk {{pageTitle}}",
-  "openComments_other": "Buka {{count}} komentar untuk {{pageTitle}}",
-  "organizationPeople": "Orang di organisasi",
   "publish": "Publikasikan",
-  "removeFavorite": "Hapus {{pageTitle}} dari favorit",
   "removeAccess": "Hapus",
   "share": "Bagikan",
   "shareDialog": "Bagikan {{pageTitle}}",
-  "sharePage": "Bagikan {{pageTitle}}",
   "member": "Anggota",
   "toast": {
     "couldntCopyLink": "Tidak dapat menyalin tautan",
     "couldntUpdateFavorites": "Tidak dapat memperbarui Favorit",
-    "removedFromAccessList": "Dihapus dari daftar akses",
     "sharedWith": "Dibagikan ke {{name}}",
     "inviteSentTo": "Undangan dikirim ke {{name}}",
     "sharedWithMore_other": "Dibagikan ke {{name}} dan {{count}} lainnya",
@@ -112,6 +106,10 @@
     "view": "Lihat situs",
     "settings": "Pengaturan situs"
   },
+  "siteReach": {
+    "loopback": "Hanya komputer tempat Leafen berjalan yang dapat membuka server ini, sehingga orang lain belum bisa melihatnya.",
+    "home": "Hanya jaringan yang sama yang dapat membuka server ini, sehingga orang di luarnya belum bisa melihatnya."
+  },
   "webLinkBanner": {
     "text": "Dibagikan di web: siapa pun yang memiliki tautan dapat melihat halaman ini.",
     "editorsTip": "Nama editor dapat terlihat oleh siapa pun yang dapat melihat halaman ini."
@@ -140,6 +138,11 @@
   "ownersOfWorkspace": "Pemilik {{name}}",
   "anyoneOnWeb": "Siapa saja di web yang memiliki tautan",
   "generalAccessMenu": "Ubah akses umum",
+  "generalOffTeamspace": "{{name}} adalah ruang tim terbuka, sehingga semua orang di ruang kerja dapat membuka halaman ini. Pengaturan ruang tim dapat mengubahnya.",
+  "generalOffPeople": "Aturan database Orang memungkinkan semua anggota ruang kerja membaca ini. Ini tidak dapat dinonaktifkan di sini.",
+  "generalOffAbove": "Halaman di atasnya terbuka untuk semua orang di ruang kerja, sehingga tidak dapat dinonaktifkan di sini.",
+  "generalOffWorkspace": "Tamu tidak dapat berbagi dengan semua orang di ruang kerja.",
+  "generalOffWeb": "Berbagi di web dinonaktifkan di pengaturan keamanan.",
   "teamspaceMembers": "Anggota {{name}}",
   "teamspacePeople_other": "Ruang tim · {{count}} orang",
   "teamspaceOwners": "Pemilik",
@@ -160,7 +163,16 @@
   "teamspaceSettingsAndMembers": "Pengaturan dan anggota ruang tim...",
   "teamspaceJoin": "Gabung",
   "teamspaceRequest": "Minta",
+  "teamspaceRequested": "Diminta",
   "ownerAccessVia": "via <b>Pemilik {{name}}</b>",
+  "ownerKeepsFullAccess": "Hanya Anda yang memiliki akses penuh ke halaman ini. Beri orang lain akses penuh sebelum Anda menurunkan atau menghapus akses Anda sendiri.",
+  "ownerKeepsFullAccessOk": "OKE",
+  "lowerOwnAccessTitle": "Turunkan akses Anda sendiri ke halaman ini?",
+  "lowerOwnAccess": "Turunkan",
+  "removeOwnAccessTitle": "Hapus akses Anda sendiri ke halaman ini?",
+  "removeOwnAccess": "Hapus",
+  "everyoneAccessVia": "via <b>Semua orang di {{name}}</b>",
+  "teamspaceAccessVia": "via <b>ruang tim {{name}}</b>",
   "personAccess": "Akses pengguna",
   "unlinkConfirmTitle": "Ubah akses dan berhenti mengikuti pengaturan berbagi halaman induk?",
   "unlinkConfirmDetail": "Halaman ini akan berhenti mengikuti pengaturan berbagi induknya dan memakai pengaturannya sendiri. Admin tetap dapat memulihkan pengaturan induk nanti.",
@@ -234,6 +246,7 @@
   "notSharedYet": "Tidak dibagikan dengan",
   "alreadyShared": "Sudah dibagikan ke",
   "inviteTypeEmail": "Lanjutkan mengetik alamat email untuk mengundang",
+  "inviteNoAddress": "Seseorang tanpa email",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” bukan alamat email yang valid",
   "inviteInvalidEmails_other": "Alamat email tidak valid: “{{name}}” dan {{count}} lainnya",
@@ -324,5 +337,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Kembali",
-  "goForward": "Teruskan"
+  "goForward": "Teruskan",
+  "linkedClosed": {
+    "title": "Beberapa halaman tertaut tidak akan muncul",
+    "body": "{{names}} tidak dapat membuka beberapa halaman atau database yang ditautkan di halaman ini. Halaman ini sudah dibagikan. Dengan memberikan akses, semua orang yang baru Anda undang dapat membaca item di bawah ini.",
+    "listHead": "Anda dapat memberikan akses baca kepada",
+    "allow": "Berikan akses baca",
+    "ok": "OKE",
+    "refused": "Tidak dapat memberikan akses baca ke beberapa item."
+  },
+  "shareOffline": {
+    "title": "Tidak ada koneksi ke server",
+    "body": "Berbagi dan publikasi dapat diubah setelah Anda terhubung kembali."
+  }
 }

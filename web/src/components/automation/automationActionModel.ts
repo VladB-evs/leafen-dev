@@ -243,7 +243,10 @@ export function automationEditorActionsValid(
   surface: AutomationEditorSurface,
   bounds: AutomationEditorBounds,
   properties: readonly DbProperty[] = [],
+  /** False on a server whose mail isn't set up: an email step can't run there (AutomationEmailFields says so). */
+  serverMail = true,
 ) {
+  if (!serverMail && actions.some((action) => action.type === "send_email")) return false;
   try {
     admitAutomationEditorInputs(actions, [], [], [], bounds);
   } catch {

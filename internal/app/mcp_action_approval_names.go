@@ -111,14 +111,17 @@ var mcpActionNames = map[string]mcpWords{
 	"POST /pages/{pageId}/agent-grant-scope":                                   {"에이전트가 닿는 범위 바꾸기", "Change what agents reach from the page"},
 	"POST /pages/{pageId}/page-rules":                                          {"페이지 액세스 규칙 바꾸기", "Change the page’s access rules"},
 	"POST /access-requests/{requestId}/approve":                                {"액세스 요청 승인하기", "Approve an access request"},
-	// Workspaces and their people.
+	// Workspaces and their people. PUT …/members/{userId} adds an account by
+	// its ID, as the add dialog and POST …/members with a userId do: its
+	// role can only be member, one already a member stays as is.
 	"DELETE /workspaces/{workspaceId}":                                  {"워크스페이스 삭제", "Delete the workspace"},
 	"POST /workspaces/{workspaceId}/file-cleanup":                       {"쓰지 않는 파일 영구 삭제", "Delete unused files for good"},
 	"POST /workspaces/{workspaceId}/guests/remove":                      {"게스트 내보내기", "Remove guests"},
 	"DELETE /workspaces/{workspaceId}/invitations/{invitationId}":       {"초대 취소하기", "Cancel an invitation"},
 	"POST /workspaces/{workspaceId}/members":                            {"멤버 추가하기", "Add a member"},
 	"DELETE /workspaces/{workspaceId}/members/{userId}":                 {"멤버 내보내기", "Remove a member"},
-	"PUT /workspaces/{workspaceId}/members/{userId}":                    {"멤버 역할 바꾸기", "Change a member’s role"},
+	"PUT /workspaces/{workspaceId}/members/{userId}":                    {"멤버 추가하기", "Add a member"},
+	"PUT /workspaces/{workspaceId}/members/{userId}/owner":              {"워크스페이스 소유자 바꾸기", "Change who owns the workspace"},
 	"PUT /workspaces/{workspaceId}/members/{userId}/restriction":        {"멤버 제한 바꾸기", "Change a member’s restriction"},
 	"POST /workspaces/{workspaceId}/owner-transfer":                     {"워크스페이스 소유권 넘기기", "Hand the workspace to a new owner"},
 	"POST /workspaces/{workspaceId}/trash/empty":                        {"휴지통 비우기", "Empty the trash"},

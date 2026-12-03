@@ -10,7 +10,7 @@ type serverTunnelStatus struct {
 	Failure  string `json:"failure,omitempty"`
 	// What kind the failure, or the hold, is, said in the screen's words (server_tunnel_failure.go).
 	FailureKind string `json:"failureKind,omitempty"`
-	Since       int64  `json:"since,omitempty"`
+	Since       int64  `json:"since,omitzero"`
 	// What it is waiting for now (server_tunnel_stage.go).
 	Stage string `json:"stage"`
 	// The address the start settings give (LEAFEN_PUBLIC_URL), and whether

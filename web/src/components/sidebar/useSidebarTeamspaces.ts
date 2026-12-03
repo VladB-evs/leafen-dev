@@ -39,11 +39,12 @@ export function useSidebarTeamspaces({
   // Read again when a page's band brought an archived teamspace back.
   useEffect(() => onTeamspacesReadRequest((asked) => { if (asked === workspaceId) refresh(); }), [refresh, workspaceId]);
 
-  // Read when the workspace's teamspaces changed — its bootstrap's teamspace
-  // revision moved — or when asked, not with every bootstrap: what this
-  // device read at that revision is the list (currentKeptTeamspaces).
+  // Read when the workspace's teamspaces changed — its bootstrap's permission
+  // cursor moved — or when asked, not with every bootstrap: what this
+  // device read at that cursor is the list (currentKeptTeamspaces). A server
+  // before the cursor's name gives it as teamspaceRevision.
   const guest = !workspace || workspace.guest === true;
-  const listRevision = workspace?.teamspaceRevision;
+  const listRevision = workspace?.permissionCursor ?? workspace?.teamspaceRevision;
   const readGeneration = useRef(-1);
   useEffect(() => {
     // A guest sees the pages shared with them, not the workspace's teamspaces.

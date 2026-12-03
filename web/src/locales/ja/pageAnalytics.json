@@ -88,8 +88,8 @@
   "chart": {
     "label_other": "日別の閲覧数、合計{{count}}件",
     "on": "{{date}}",
-    "total": "合計{{count}}件の閲覧",
-    "unique": "{{count}}件のユニーク閲覧"
+    "total_other": "合計閲覧数 {{count}}件",
+    "unique_other": "ユニーク閲覧数 {{count}}件"
   },
   "viewers": "閲覧者",
   "organizationShowsEveryone": "組織は閲覧した全員を表示します",

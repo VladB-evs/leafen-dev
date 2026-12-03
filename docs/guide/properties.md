@@ -103,6 +103,12 @@ deletes it for good or the database is deleted.
 property different access. **Preview as** shows what one person can see.
 Press **Save** to keep the rules.
 
+Everyone with full access to the database always has full access to the
+property too — the first exception, which can't be changed. While the default
+hides or narrows the property, a line under the exceptions names who that
+leaves it to (a teamspace's members, the workspace, someone shared with); to
+hide it from them, lower their access in the database's sharing.
+
 ## Names, limits and defaults
 
 | Name | Limit or default | Notes |
@@ -196,7 +202,11 @@ formats. **Edit property** has:
 - **Date format**: **Full date** (the default), **Short date**,
   **Month/Day/Year**, **Day/Month/Year**, **Year/Month/Day** or
   **Relative**;
-- **Time format**: **12 hour** (the default), **24 hour** or **Hidden**;
+- **Time format**: **12 hour**, **24 hour** or **Hidden**. Left as it is,
+  a time shows as your language writes a short time, and the menu names
+  that format: **12 hour** for 5:00 PM in English, **24 hour** for 17:00 in
+  German or Japanese. Choose **12 hour** to write it on the 12-hour clock in
+  any language;
 - **Reminder**, which each new date gets: **None** (the default),
   **On day of event (9:00 AM)**, **1 day before (9:00 AM)**,
   **2 days before (9:00 AM)** or **1 week before (9:00 AM)**.

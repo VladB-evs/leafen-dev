@@ -2,7 +2,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { koreanActorSubject } from "@/lib/koreanParticles";
 import type { WorkspaceActivityRecord } from "@/workspaceActivityWire.generated";
-import { InboxPermissionChange } from "./updates/InboxPermissionChange";
+import { InboxPermissionChanges } from "./updates/InboxPermissionChange";
 import { permissionLineContext, permissionLineSentence } from "./updates/permissionLine";
 import styles from "./PageAnalyticsPanel.module.css";
 
@@ -43,8 +43,8 @@ export function PageUpdatePermission({ record, page, href, meta, readerId, nameO
           page: <a href={href} className={styles.updatePageLink} onClick={onFollow} /> }} />
     </p>
     {meta}
-    {changes.map((change, at) => <InboxPermissionChange key={at}
-      reader={change.entityType === "generalAccess" ? t("inbox.activity.everyoneInWorkspace", { name: workspaceName }) : nameOf(change.entityId)}
-      from={change.fromRole ?? ""} to={change.toRole ?? ""} />)}
+    <InboxPermissionChanges changes={changes.map((change) => ({
+      reader: change.entityType === "generalAccess" ? t("inbox.activity.everyoneInWorkspace", { name: workspaceName }) : nameOf(change.entityId),
+      from: change.fromRole ?? "", to: change.toRole ?? "" }))} />
   </>;
 }

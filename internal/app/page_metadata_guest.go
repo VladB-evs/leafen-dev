@@ -17,10 +17,11 @@ import (
 // only read the page above or the page tops what is shared with them, and
 // no "보관"; Notion's "보관" is its Business plan's, for the workspace's
 // people, as Leafen's is). The page's menu reads the same rule
-// (pageActionAccessContext's useGuestEditsPageAbove); a member's change is
-// judged by the page alone, as before, and so is the trash of a database
-// item's page, which its database holds. Its archive is refused a guest
-// too, on its own route (database_row_page_archive.go), as every menu
+// (pageActionAccessContext's useGuestEditsPageAbove). Anyone's trash of a
+// page under another needs that page editable too (pageAboveClosedTo); a
+// database item's page is its database's, judged by the page alone. Its
+// archive is refused a guest too, on its own route
+// (database_row_page_archive.go), as every menu
 // leaves "보관" out for them (pageReaderChrome.ts's archivesPages; seen
 // 2026-11-28: a guest's row page "⋯", given edit or full access, has none).
 func pageMetadataGuestRefusal(

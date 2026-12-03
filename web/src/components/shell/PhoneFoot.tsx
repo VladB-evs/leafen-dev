@@ -8,8 +8,9 @@ import styles from "./PhoneFoot.module.css";
  * A phone's foot, as the Notion Android app's on its inbox and its pages
  * (measured 2026-11-21 on the A90 at 411, light): two round 48 buttons, search
  * and a new page, 16 from each side and 4 over the window's foot; the app's
- * "AI에게 질문하기" bar between them is left out. The inbox holds it
- * over its list's end (`inbox`); a page has it over the page (`page`).
+ * "AI에게 질문하기" bar between them is left out; a guest's is search
+ * alone, a pill across it (seen 2026-12-02). The inbox holds it over its
+ * list's end (`inbox`); a page has it over the page (`page`).
  */
 export function PhoneFoot({ place, children }: { place: "inbox" | "page"; children: ReactNode }) {
   return <div className={styles.foot} data-phone-foot={place} data-inbox-phone-foot={place === "inbox" ? "" : undefined}>{children}</div>;

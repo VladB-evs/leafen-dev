@@ -36,7 +36,7 @@
     "servicePassword": "รหัสผ่าน",
     "serviceKeyValue": "คีย์ API",
     "temporaryPassword": "รหัสผ่านชั่วคราว",
-    "firstLink": "ลิงก์สำหรับตั้งรหัสผ่าน",
-    "firstLinkCode": "รหัสของลิงก์"
+    "firstLink": "ลิงค์สำหรับตั้งรหัสผ่าน",
+    "firstLinkCode": "รหัสของลิงค์"
   }
 }

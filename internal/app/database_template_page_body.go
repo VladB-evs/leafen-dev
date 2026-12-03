@@ -97,8 +97,10 @@ func loadDatabaseTemplatePageBody(app core.App, templateID string, rich bool) ([
 		}
 		if spans, text := rowPageBlockText(document, block.ID); len(spans) > 0 {
 			content["text"] = text
+			// An archive's mention of someone kept carries their record
+			// (graph_text_span_kept_people.go).
 			if rich {
-				content["rich"] = spans
+				content["rich"] = graphTextSpansWithKeptPeople(spans, graphTextBlockKeptPeople(document, block.ID))
 			}
 		}
 		var parentID any

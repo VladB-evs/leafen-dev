@@ -34,7 +34,10 @@ type databaseRowPageMovePlan struct {
 
 // planDatabaseRowPageMove plans the whole move inside the mutation that
 // applies it. accepted names the dropped properties the mover agreed to lose.
-// The row's sub-items move with it and keep their parents.
+// The row's sub-items move with it and keep their parents. Going into
+// another database of its page is a move of its page all the same, taking
+// its full access (authorizeDatabaseRowPlaceMove), as one to another page's
+// does: a member given only edit moves it nowhere, as its "옮기기" is dimmed.
 func planDatabaseRowPageMove(
 	app core.App,
 	authority databaseRowPageAuthority,
@@ -44,6 +47,9 @@ func planDatabaseRowPageMove(
 	plan := databaseRowPageMovePlan{
 		RowID: authority.RowID, OwnerID: authority.OwnerID,
 		WorkspaceID: authority.WorkspaceID, PageID: authority.ContainerPageID,
+	}
+	if err := authorizeDatabaseRowPlaceMove(app, authority.mover.principalID, authority, nil); err != nil {
+		return plan, err
 	}
 	tree, err := databaseRowPageMoveTree(app, authority)
 	if err != nil {

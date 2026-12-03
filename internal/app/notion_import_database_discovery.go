@@ -44,9 +44,17 @@ func (r *durableJobRunner) discoverNotionDatabaseChunk(
 			// A linked database comes with its views, and one not shared with the
 			// connection is one Notion will not give: it is reported where it
 			// was, and the rest of the import goes on.
-			views, unavailable, err := notionImportLinkedViewSources(ctx, client, &payload, databaseID)
+			titleHidden := notionImportRefusedTitleHidden(err)
+			fullPage, onPage := notionImportRefusedFullPage(err)
+			views, unavailable, err := notionImportLinkedViewSources(ctx, client, &payload, databaseID, titleHidden)
 			if err != nil {
 				return err
+			}
+			if len(views) > 0 && onPage {
+				// One Notion shows on a page of its own (notion_import_linked_full_page.go).
+				if staged, err := r.stageNotionImportLinkedFullPage(job, payload, fullPage, databaseID, views); staged || err != nil {
+					return err
+				}
 			}
 			switch {
 			case len(views) > 0:
@@ -69,15 +77,22 @@ func (r *durableJobRunner) discoverNotionDatabaseChunk(
 		if database.Object != "database" || database.ID != databaseID {
 			return errors.New(errorCodeNotionImportProviderFailed)
 		}
+		// One of several sources says whether Notion hides its title; one of
+		// one, read in the older version, says it with its archived rows.
+		if first.ID != "" {
+			payload.DatabaseTitleHidden = first.TitleHidden
+		}
 		// One Notion never named comes over unnamed (notion_import_database_unnamed.go).
 		if err := unnameNotionImportDatabase(r.app, job.ID, databaseID, database, others); err != nil {
 			return err
 		}
 		// An inline database keeps its cover, shown when it is opened alone; a
-		// full-page database's cover goes on the page that holds it.
+		// full-page database's cover goes on the page that holds it. Its
+		// Notion times go to it and its data source last
+		// (notion_import_database_stamps.go).
 		inline := database.IsInline == nil || *database.IsInline
 		if err := recordNotionImportPresentation(
-			r.app, job.ID, databaseID, "database", notionImportPresentationText(database, inline),
+			r.app, job.ID, databaseID, "database", notionImportDatabaseSourceText(database, inline),
 		); err != nil {
 			return err
 		}

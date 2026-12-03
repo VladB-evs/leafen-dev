@@ -105,6 +105,7 @@
     "appMenu": "应用菜单",
     "inbox": "收件箱",
     "compose": "新建",
+    "newPage": "新页面",
     "untitledGroup": "未命名群组",
     "groupHead_other": "{{name}}，{{count}} 个选项卡",
     "expandGroup": "展开 {{name}}",

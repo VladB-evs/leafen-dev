@@ -24,10 +24,46 @@ function activeIntlLocale(language = activeLanguage()): string {
   if (base === "ko") return "ko-KR";
   if (base === "en") return "en-US";
   try {
-    return onGregorianMonths(Intl.getCanonicalLocales(normalized)[0] ?? "en-US");
+    return onGregorianMonths(withIntlData(Intl.getCanonicalLocales(normalized)[0] ?? "en-US"));
   } catch {
     return "en-US";
   }
+}
+
+/**
+ * The locale Intl writes the language in, `language` as the screen's (a
+ * translation's `lng` for a line in a language of its own): what a list, a
+ * weekday or a clock written by Intl outside the date helpers takes.
+ */
+export function languageIntlLocale(language?: string): string {
+  return activeIntlLocale(language);
+}
+
+// A language the browser's Intl holds no writing for is written as English,
+// as a line the language's catalog lacks reads in English. Chrome lacks some
+// of the screen's languages altogether — Intl answers those in the browser's
+// own language: a Nepali, Burmese, Khmer, Sinhala or Hausa screen in a Korean
+// Chrome dated "2026년 12월 2일", listed "A, B 및 C", said "5분 전" — and holds
+// only a stub of others, which names its months "M12" ("2026 M12 2" in its
+// Kazakh, Azerbaijani, Punjabi and Uzbek; seen 2026-12-03 in Chrome 158, and
+// in Khmer, Burmese and Hausa in a test Chromium). Firefox and Safari hold
+// them all, and write them in their own words.
+const intlDataLocales = new Map<string, string>();
+
+function withIntlData(locale: string): string {
+  let found = intlDataLocales.get(locale);
+  if (found === undefined) {
+    found = locale;
+    try {
+      const held = Intl.DateTimeFormat.supportedLocalesOf([locale]).length > 0;
+      const december = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(Date.UTC(2000, 11, 15));
+      if (!held || /^M\d+$/u.test(december)) found = "en-US";
+    } catch {
+      found = "en-US";
+    }
+    intlDataLocales.set(locale, found);
+  }
+  return found;
 }
 
 // Dates are drawn on the Gregorian months in every language — a date picker's
@@ -39,7 +75,7 @@ function activeIntlLocale(language = activeLanguage()): string {
 // "fa", counts months of its own — written on Gregorian grids it headed a
 // November "آذر ۱۴۰۵" and chose the 24th under a field reading "۱۴۰۵/۹/۳" —
 // so such a language writes its dates in the Gregorian calendar, in its own
-// words and digits ("۲۴ نوامبر ۲۰۲۶").
+// words ("24 نوامبر 2026"; its digits as every date's, activeDateLocale).
 const GREGORIAN_MONTH_CALENDARS = new Set(["gregory", "iso8601", "buddhist"]);
 const gregorianMonthLocales = new Map<string, string>();
 
@@ -59,8 +95,32 @@ function onGregorianMonths(locale: string): string {
   return found;
 }
 
-export function activeDateLocale(): string {
-  return activeIntlLocale();
+// Dates and times are written in Western digits in every language, as
+// Notion's Arabic writes them (activeOwnDigitsLocale) and as the screen's
+// counts (countText) and "… ago" times are: a language whose Intl writes its
+// own digits by default dated "२ डिसेंबर, २०२६" beside "5 मिनिटांपूर्वी" and
+// "1,234 शब्द" on one Marathi screen, and which digits even differed by browser
+// — Chrome and Firefox wrote Marathi and Bengali dates in their own digits,
+// Safari in Western ones (seen 2026-12-03). A language's own digits stay in
+// the few places that use them (activeOwnDigitsLocale).
+const westernDigitLocales = new Map<string, string>();
+
+/** The locale dates and times are written in: the screen's language's, or `language`'s. */
+export function activeDateLocale(language?: string): string {
+  const locale = activeIntlLocale(language);
+  let found = westernDigitLocales.get(locale);
+  if (found === undefined) {
+    found = locale;
+    try {
+      if (new Intl.DateTimeFormat(locale).resolvedOptions().numberingSystem !== "latn") {
+        found = new Intl.Locale(locale, { numberingSystem: "latn" }).toString();
+      }
+    } catch {
+      // A locale Intl can't take as one stays as it is.
+    }
+    westernDigitLocales.set(locale, found);
+  }
+  return found;
 }
 
 export function activeNumberLocale(): string {
@@ -76,8 +136,8 @@ export function activeNumberLocale(): string {
  * Arabic-Indic digits, and keeps Western digits everywhere else — dates and
  * times in values, mentions, pickers, the timeline and the history list,
  * "… ago" times, other counts and grid numbers — which activeDateLocale
- * writes. Its other languages write the same digits in both, so this is that
- * locale.
+ * writes. Every other language takes the digits Intl writes it in by default
+ * here, Western in Notion's other languages.
  */
 export function activeOwnDigitsLocale(): string {
   const locale = activeIntlLocale();

@@ -78,6 +78,23 @@ func personClockWritten(text string, location *time.Location) string {
 	return text
 }
 
+// personClockTimed is whether a date part an agent writes names a time of
+// day, in any form personClockWritten reads: ISO's, with a "T" before the
+// hour, or SQL's, with a space (2026-12-02: SQL's "2026-12-10 16:58:30",
+// written back as a query gave it and without is_datetime, kept its day
+// alone, where the time was read as a time).
+func personClockTimed(text string) bool {
+	trimmed := strings.TrimSpace(text)
+	if strings.Contains(trimmed, "T") {
+		return true
+	}
+	if len(trimmed) < len("2006-01-02 15:04") || trimmed[10] != ' ' {
+		return false
+	}
+	_, err := time.Parse("2006-01-02 15:04", trimmed[:16])
+	return err == nil
+}
+
 // personClockDateValue is a formula's or rollup's value as a Notion-shaped
 // tool gives it: a date's start and end with their offset on the clock, and
 // no zone beside them, in a list of values too; anything else as it is.

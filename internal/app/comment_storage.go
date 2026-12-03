@@ -309,7 +309,7 @@ func insertCommentRow(
 	input commentCreateInput,
 	nowTime time.Time,
 ) (storedComment, error) {
-	if err := validateCommentAnchor(txApp, authorization, input.BlockID, input.ParentID); err != nil {
+	if err := validateCommentAnchor(txApp, authorization, &input.BlockID, input.ParentID); err != nil {
 		return storedComment{}, err
 	}
 	if err := validateCommentPropertyAnchor(txApp, authorization, input); err != nil {
@@ -347,7 +347,7 @@ func insertCommentRow(
 		ID: input.ID, WorkspaceID: authorization.Page.Workspace.WorkspaceID,
 		PageID: target.StoragePageID, TargetKind: target.Kind, TargetID: target.ID,
 		BlockID: input.BlockID, ParentID: input.ParentID, AuthorID: actorID,
-		BodyJSON: string(input.Body), Revision: 1, CreatedAt: now, UpdatedAt: now,
+		BodyJSON: storedCommentBody(input.Body), Revision: 1, CreatedAt: now, UpdatedAt: now,
 	}
 	row.NotionDiscussionID, err = notionCommentDiscussionID(txApp, row)
 	if err != nil {
@@ -457,7 +457,7 @@ func updateCommentRecordForTarget(
 		if err != nil {
 			return err
 		}
-		if err := authorizeCommentMutation(authorization, actorID, row.AuthorID); err != nil {
+		if err := authorizeCommentChange(authorization, actorID, row.AuthorID, input); err != nil {
 			return err
 		}
 		if len(input.Body) != 0 {
@@ -505,7 +505,7 @@ func updateCommentRecordForTarget(
 		now := nowTime.Format(time.RFC3339Nano)
 		previousBody := row.BodyJSON
 		if len(input.Body) != 0 {
-			row.BodyJSON, row.EditedAt = string(input.Body), now
+			row.BodyJSON, row.EditedAt = storedCommentBody(input.Body), now
 		}
 		if input.Resolved != nil {
 			row.Resolved = *input.Resolved

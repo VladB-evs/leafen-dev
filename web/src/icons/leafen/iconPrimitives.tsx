@@ -33,6 +33,8 @@ export const ICON_SIZES = {
   mark: 26,
   /** An account card's mark above its title, as Notion's (32px, seen 2026-10-30). */
   card: 32,
+  /** A window's state in place of its contents, its mark over the words, as Notion's share sheet offline (36px, seen 2026-12-03). */
+  state: 36,
   /** An empty page's picture over its words, as Notion's "내 작업" (48px, seen 2026-11-08), its lines grown with it (PICTURE_LINE). */
   empty: 48,
 } as const;

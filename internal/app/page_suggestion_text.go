@@ -18,7 +18,8 @@ import (
 // "omega" then struck "echo", one discussion, the caret after "omega").
 // Someone's own open suggestion grows as they keep typing or deleting next
 // to it, and their own suggested text is changed or removed as it is. Text
-// in anyone else's suggestion is left alone. Accepting a suggestion settles
+// anyone else suggests in is left alone, and text they suggest away a
+// replacement shares (page_suggestion_shared.go). Accepting a suggestion settles
 // its text as suggested, and rejecting it settles the text as it was.
 
 // suggestionTextRun is a run of a block's text with one set of attributes,
@@ -55,11 +56,12 @@ func suggestionTextRuns(text *crdt.YText) []suggestionTextRun {
 	return runs
 }
 
-// suggestionTexts are the text each suggestion holds in a block.
+// suggestionTexts are the text each suggestion holds in a block, the text it
+// shares suggested away too.
 func suggestionTexts(text *crdt.YText) map[string]string {
 	texts := map[string]string{}
 	for _, run := range suggestionTextRuns(text) {
-		if _, id := run.suggestion(); id != "" {
+		for _, id := range run.suggestionIDsOf() {
 			texts[id] += run.Text
 		}
 	}
@@ -71,8 +73,10 @@ func suggestionTexts(text *crdt.YText) map[string]string {
 func suggestionWordsOfKind(text *crdt.YText, kind string) map[string]string {
 	words := map[string]string{}
 	for _, run := range suggestionTextRuns(text) {
-		if runKind, id := run.suggestion(); id != "" && runKind == kind {
-			words[id] += run.Text
+		if runKind, _ := run.suggestion(); runKind == kind {
+			for _, id := range run.suggestionIDsOf() {
+				words[id] += run.Text
+			}
 		}
 	}
 	return words
@@ -274,19 +278,30 @@ func suggestInsert(
 }
 
 // suggestReplace suggests text in place of a range: the range's text
-// suggested away and the text suggested in before it, one suggestion; the
-// author's own suggested text in the range is removed instead and anyone
-// else's left alone. A range with nothing left to suggest away is an insert
-// where it was (suggestInsert), as typing over one's own suggested text is.
+// suggested away and the text suggested in before it, one suggestion — or
+// after what stays of the range where wordsAfter, as a simple table's cell
+// takes them (page_suggestion_cells.go); the author's own suggested text in
+// the range is removed instead, text anyone else suggests away shared
+// (page_suggestion_shared.go) and anyone else's suggested text left alone. A
+// range with nothing left to suggest away is an insert where its new words
+// go (suggestInsert), as typing over one's own suggested text is.
 func suggestReplace(
 	transaction *crdt.Transaction, text *crdt.YText, runs []suggestionTextRun,
-	start, end int, content string, marks crdt.Attributes, newID, blockSuggestion string, own suggestionOwner,
+	start, end int, content string, marks crdt.Attributes, newID, blockSuggestion string, own suggestionOwner, wordsAfter bool,
 ) suggestionEdit {
+	othersAway := func(kind, id string) bool {
+		return kind == textSuggestionDelete && id != "" && !own(id, textSuggestionDelete) && !own(id, textSuggestionReplace)
+	}
 	standing := slices.ContainsFunc(runs, func(run suggestionTextRun) bool {
 		kind, id := run.suggestion()
-		return kind == "" && id == "" && run.Start < end && start < run.End
+		return (kind == "" && id == "" || othersAway(kind, id)) && run.Start < end && start < run.End
 	})
 	revised := []string{}
+	// Where the new words go: the range's start, or the end of what stays of it.
+	at := start
+	if wordsAfter {
+		at = end
+	}
 	// From the end, so the runs before keep their offsets.
 	for index := len(runs) - 1; index >= 0; index-- {
 		run := runs[index]
@@ -297,15 +312,24 @@ func suggestReplace(
 		switch kind, id := run.suggestion(); {
 		case kind == "" && id == "":
 			text.Format(transaction, from, to-from, crdt.Attributes{"suggestion": textSuggestionDelete, "suggestionId": newID})
+		case othersAway(kind, id):
+			shareSuggestedAway(transaction, text, run, from, to, newID)
 		case kind == textSuggestionInsert && own(id, kind):
 			text.Delete(transaction, from, to-from)
+			if wordsAfter {
+				at -= to - from
+			}
 			if !slices.Contains(revised, id) {
 				revised = append(revised, id)
 			}
 		}
 	}
 	if !standing {
-		edit := suggestInsert(transaction, text, runs, start, content, marks, newID, blockSuggestion, own)
+		if at != start {
+			// The runs as they stand once the range's own suggested words are out.
+			runs = suggestionTextRuns(text)
+		}
+		edit := suggestInsert(transaction, text, runs, at, content, marks, newID, blockSuggestion, own)
 		for _, id := range revised {
 			if !slices.Contains(edit.Revised, id) {
 				edit.Revised = append(edit.Revised, id)
@@ -313,7 +337,7 @@ func suggestReplace(
 		}
 		return edit
 	}
-	text.Insert(transaction, start, content, suggestedInsertAttributes(marks, newID))
+	text.Insert(transaction, at, content, suggestedInsertAttributes(marks, newID))
 	return suggestionEdit{SuggestionID: newID, Kind: textSuggestionReplace, Changed: true, Revised: revised}
 }
 
@@ -400,6 +424,19 @@ func withdrawSuggested(
 		run := runs[index]
 		from, to := max(run.Start, start), min(run.End, end)
 		kind, id := run.suggestion()
+		// Their replacement's share of text someone else suggests away is taken back too.
+		if from < to && !own(id, kind) {
+			for _, sharer := range run.sharers() {
+				if own(sharer, textSuggestionReplace) {
+					piece := run
+					piece.Start, piece.End = from, to
+					settleSharedSuggestedAway(transaction, text, piece, sharer, false)
+					if !slices.Contains(edit.Revised, sharer) {
+						edit.Revised = append(edit.Revised, sharer)
+					}
+				}
+			}
+		}
 		if from >= to || kind != textSuggestionDelete && kind != textSuggestionFormat || !own(id, kind) {
 			continue
 		}
@@ -420,7 +457,7 @@ func settleSuggestion(
 	for index := len(runs) - 1; index >= 0; index-- {
 		run := runs[index]
 		kind, id := run.suggestion()
-		if id != suggestionID {
+		if settleSharedSuggestedAway(transaction, text, run, suggestionID, accept) || id != suggestionID {
 			continue
 		}
 		length := run.End - run.Start
@@ -428,7 +465,7 @@ func settleSuggestion(
 			text.Delete(transaction, run.Start, length)
 			continue
 		}
-		attributes := crdt.Attributes{"suggestion": nil, "suggestionId": nil, "suggestionBefore": nil}
+		attributes := crdt.Attributes{"suggestion": nil, "suggestionId": nil, "suggestionBefore": nil, textSuggestionAlso: nil}
 		if kind == textSuggestionFormat && !accept {
 			before, _ := run.Attributes["suggestionBefore"].(string)
 			for mark, value := range textSuggestionBefore(before) {

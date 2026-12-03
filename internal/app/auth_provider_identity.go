@@ -49,9 +49,7 @@ func completeAuthProviderSignIn(
 			if err != nil {
 				return err
 			}
-			if err := createAuthProviderExternalIdentity(
-				txApp, state.Provider, claims.Issuer, claims.Subject, user,
-			); err != nil {
+			if err := createAuthProviderExternalIdentity(txApp, state.Provider, claims, user); err != nil {
 				return err
 			}
 		}
@@ -112,16 +110,38 @@ func findAuthProviderUser(app core.App, provider, issuer, subject string) (*core
 	return user, true, err
 }
 
+// createAuthProviderExternalIdentity links the person to the identity the
+// provider signed in. A person holds one link per provider kind (the
+// server's Google or its OIDC): one already there under another issuer or
+// subject — the administrator moved the OIDC sign-in to a new issuer
+// address, or the provider made the person again — moves to this one, as
+// the provider the administrator set proved the account's own address
+// (findOrCreateAuthProviderUser), so the person carries on with no step of
+// their own. Only an address the provider vouched for moves it; a link of
+// another provider kind is never touched.
 func createAuthProviderExternalIdentity(
 	app core.App,
-	provider, issuer, subject string,
+	provider string,
+	claims authProviderClaims,
 	user *core.Record,
 ) error {
-	external := core.NewExternalAuth(app)
-	external.SetCollectionRef(user.Collection().Id)
-	external.SetRecordRef(user.Id)
-	external.SetProvider(provider)
-	external.SetProviderId(authProviderExternalIdentityID(issuer, subject))
+	external, err := app.FindFirstExternalAuthByExpr(dbx.HashExp{
+		"collectionRef": user.Collection().Id,
+		"recordRef":     user.Id,
+		"provider":      provider,
+	})
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		external = core.NewExternalAuth(app)
+		external.SetCollectionRef(user.Collection().Id)
+		external.SetRecordRef(user.Id)
+		external.SetProvider(provider)
+	case err != nil:
+		return err
+	case !claims.EmailVerified:
+		return errors.New(errorCodeAuthProviderAccountFailed)
+	}
+	external.SetProviderId(authProviderExternalIdentityID(claims.Issuer, claims.Subject))
 	return app.Save(external)
 }
 

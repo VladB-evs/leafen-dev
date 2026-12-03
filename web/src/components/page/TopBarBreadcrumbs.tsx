@@ -2,6 +2,7 @@ import {
   type ComponentProps,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -10,8 +11,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { ArchiveIcon } from "@/icons/leafen";
 import { isSyntheticNotionImportRootPage } from "@/lib/importedNotionUi";
-import { databasePageHref, databasePageViewUnknown, inlineDatabaseChosenViewHref, readDatabasePageViews, useDatabasePageViewsRead } from "@/lib/databasePageLink";
-import { useDatabaseViewChoices } from "@/lib/databaseViewChoice";
+import { databasePageHref, databasePageViewUnknown, readDatabasePageViews, useDatabasePageViewsRead } from "@/lib/databasePageLink";
+import { chosenViewHref, useDatabaseViewChoices } from "@/lib/databaseViewChoice";
 import { useNamedPage, usePageNames } from "@/lib/pageNames";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
 import { inlineDatabasePieceBlock, knownPathHref, knownPathPage, pathLeavesOwnPages, pathParent, pathPieceIsPage } from "@/lib/pagePathPieces";
@@ -31,6 +32,7 @@ import {
 import { styles } from "./topBarStyles";
 import { renamePopoverUnder } from "./PageRenamePopover";
 import { PATH_SHEET_MARK, TopBarPathSheet } from "./TopBarPathSheet";
+import { onPagePathSheetRequest } from "./pagePathSheetRequest";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { CrumbMenu, pagesBeside, useCrumbHover } from "./TopBarCrumbMenu";
 import { DEFAULT_SIDEBAR_LAYOUT, SIDEBAR_HOME_TAB, sidebarSection } from "@/components/sidebar/sidebarLayoutModel";
@@ -133,14 +135,14 @@ export function TopBarBreadcrumbs({
   const pageOf = (pageId: string) => pages.find(({ id }) => id === pageId) ?? (pageId === page.id ? page : knownPathPage(pageId) ?? { id: pageId });
   // An inline database's and a source's pieces are no pages (pathPieceIsPage):
   // each opens at the address it was named with — an inline database's at
-  // the view chosen there (inlineDatabaseChosenViewHref) — and nothing is
+  // the view chosen there (chosenViewHref) — and nothing is
   // read for it as for a page (2026-11-30: spread out from the "…" under the
   // pointer, their IDs were read as full-page databases' for their views,
   // which the server could only refuse).
   const hrefFor = (pageId: string) => {
     const own = hrefOf?.(pageId) ?? knownPathHref(pageId);
     const block = inlineDatabasePieceBlock(pageId);
-    if (own && block) return inlineDatabaseChosenViewHref(own, block, userId);
+    if (own && block) return chosenViewHref(own, block, userId);
     return own ?? databasePageHref(pageOf(pageId), userId);
   };
   useDatabasePageViewsRead(pages.some(({ kind }) => kind === "database"));
@@ -218,6 +220,8 @@ export function TopBarBreadcrumbs({
   // Notion's (seen 2026-10-27): on a phone it opens the path as a sheet,
   // elsewhere the rename popover under it.
   const [pathOpen, setPathOpen] = useState(false);
+  // The page's "…" sheet opens the same sheet from its "이동 경로 보기" (pageHeadSheetOptions).
+  useEffect(() => currentOnly ? onPagePathSheetRequest((pageId) => { if (pageId === page.id) setPathOpen(true); }) : undefined, [currentOnly, page.id]);
   function openCurrent(event: ReactMouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

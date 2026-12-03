@@ -39,6 +39,10 @@ type organizationAuditFilter struct {
 	// Actor is whose events, Target what they were done to, by ID.
 	Actor  string
 	Target string
+	// Workspace and WorkspaceOwner are the reading's scope
+	// (organization_audit_workspace_scope.go).
+	Workspace      string
+	WorkspaceOwner bool
 }
 
 // organizationAuditActorNameSQL is who did an audited thing, by name; what an
@@ -153,7 +157,7 @@ func listOrganizationAuditEvents(
 		return organizationAuditEventListResponse{}, err
 	}
 	params := dbx.Params{"organizationId": organizationID, "limit": filter.Limit + 1}
-	conditions := []string{"[[organization_id]] = {:organizationId}"}
+	conditions := append([]string{"[[organization_id]] = {:organizationId}"}, organizationAuditScopeConditions(filter, params)...)
 	if filter.Action != "" {
 		params["action"] = filter.Action
 		conditions = append(conditions, "[[action]] = {:action}")

@@ -345,6 +345,11 @@ function ownDecimalMark() {
   return asciiDigitsText(writtenSeparators(numberSeparators()).decimal);
 }
 
+/** Whether the person writes a decimal comma (ownDecimalMark), as a CSV they bring is read (csvNumbers.ts). */
+export function writesDecimalComma() {
+  return ownDecimalMark() === ",";
+}
+
 /**
  * A number as a person types it, read as Notion reads a number cell's text
  * (seen 2026-11-29 in a won and a plain column; 2026-11-30, a hundred-odd

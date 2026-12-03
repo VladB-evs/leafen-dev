@@ -139,7 +139,8 @@
         { "goName": "OwnerUserIDs", "jsonName": "ownerUserIds", "goType": "[]string", "tsType": "string[]" },
         { "goName": "OwnerCount", "jsonName": "ownerCount", "goType": "int", "tsType": "number" },
         { "goName": "MemberCount", "jsonName": "memberCount", "goType": "int", "tsType": "number" },
-        { "goName": "AnsweringOwnerCount", "jsonName": "answeringOwnerCount", "goType": "int", "tsType": "number", "optional": true }
+        { "goName": "AnsweringOwnerCount", "jsonName": "answeringOwnerCount", "goType": "int", "tsType": "number", "optional": true },
+        { "goName": "OwnPageRoles", "jsonName": "ownPageRoles", "goType": "[]string", "tsType": "string[]", "optional": true }
       ]
     },
     {

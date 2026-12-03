@@ -50,8 +50,9 @@ func mutateOrganizationSettings(event *core.RequestEvent) error {
 	defer release()
 	response := organizationSettingsMutationResponse{}
 	var revocations []string
+	unchanged := false
 	change := func(txApp core.App) error {
-		response, revocations = organizationSettingsMutationResponse{}, nil
+		response, revocations, unchanged = organizationSettingsMutationResponse{}, nil, false
 		authorization, err := authorizeOrganization(txApp, user.Id, organizationID, requirement)
 		if err != nil {
 			return err
@@ -75,10 +76,14 @@ func mutateOrganizationSettings(event *core.RequestEvent) error {
 			return err
 		}
 		if currentRevision != input.ExpectedRevision {
-			return errors.New(errorCodeOrganizationSettingsConflict)
+			return errOrganizationSettingsMoved
 		}
 		now := time.Now().UTC().UnixMilli()
 		subject, err := readOrganizationSettingsAuditSubject(txApp, organizationID, input)
+		if err != nil {
+			return err
+		}
+		rowsBefore, err := databaseRowsChanged(txApp)
 		if err != nil {
 			return err
 		}
@@ -87,6 +92,8 @@ func mutateOrganizationSettings(event *core.RequestEvent) error {
 			_, err = mutateOrganizationSettingsPolicy(txApp, organizationID, input)
 		case organizationSettingsActionFeedRetention, organizationSettingsActionAnalyticsRetention:
 			err = mutateOrganizationActivityRetention(txApp, organizationID, user.Id, input, now)
+		case organizationSettingsActionRename:
+			err = renameOrganization(txApp, organizationID, input.Value)
 		case organizationSettingsActionGroupCreate,
 			organizationSettingsActionGroupUpdate,
 			organizationSettingsActionGroupDelete,
@@ -115,15 +122,21 @@ func mutateOrganizationSettings(event *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		nextRevision, err := readOrganizationSettingsRevision(txApp, organizationID)
-		if err != nil {
+		// A change that left every setting as it was keeps the revision and no audit line (organization_settings_unchanged.go).
+		if unchanged, err = organizationSettingsUnchanged(txApp, rowsBefore); err != nil {
 			return err
 		}
-		if nextRevision == currentRevision {
-			nextRevision, err = bumpOrganizationSettingsRevision(txApp, organizationID, currentRevision)
-		}
-		if err != nil || nextRevision <= currentRevision {
-			return errors.Join(errors.New(errorCodeOrganizationSettingsStateInvalid), err)
+		nextRevision := currentRevision
+		if !unchanged {
+			if nextRevision, err = readOrganizationSettingsRevision(txApp, organizationID); err != nil {
+				return err
+			}
+			if nextRevision == currentRevision {
+				nextRevision, err = bumpOrganizationSettingsRevision(txApp, organizationID, currentRevision)
+			}
+			if err != nil || nextRevision <= currentRevision {
+				return errors.Join(errors.New(errorCodeOrganizationSettingsStateInvalid), err)
+			}
 		}
 		refreshed, err := authorizeOrganization(txApp, user.Id, organizationID, permissionOrganizationAdmin)
 		if err != nil {
@@ -135,15 +148,17 @@ func mutateOrganizationSettings(event *core.RequestEvent) error {
 		}
 		response.Organization = &summary
 		response.Receipt = organizationSettingsMutationReceipt{RequestID: input.RequestID, Revision: nextRevision}
-		target, metadata := subject.line(input, response)
-		metadata["requestId"], metadata["revision"] = input.RequestID, nextRevision
-		if err := recordOrganizationAuditEvent(txApp, organizationAuditEvent{
-			ID:             organizationAuditID(organizationID, "organization_settings.mutate", user.Id+"\x00"+input.RequestID),
-			OrganizationID: organizationID, ActorID: user.Id,
-			Action: "organization_settings." + input.Action, TargetType: "organization_settings",
-			TargetID: target, Metadata: metadata, OccurredAt: now,
-		}); err != nil {
-			return err
+		if !unchanged {
+			target, metadata := subject.line(input, response)
+			metadata["requestId"], metadata["revision"] = input.RequestID, nextRevision
+			if err := recordOrganizationAuditEvent(txApp, organizationAuditEvent{
+				ID:             organizationAuditID(organizationID, "organization_settings.mutate", user.Id+"\x00"+input.RequestID),
+				OrganizationID: organizationID, ActorID: user.Id,
+				Action: "organization_settings." + input.Action, TargetType: "organization_settings",
+				TargetID: target, Metadata: metadata, OccurredAt: now,
+			}); err != nil {
+				return err
+			}
 		}
 		return storeOrganizationSettingsReceipt(
 			txApp, organizationID, user.Id, input.RequestID, requestHash, nextRevision, response, now,
@@ -151,9 +166,13 @@ func mutateOrganizationSettings(event *core.RequestEvent) error {
 	}
 	// A key's call to delete a group, remove a domain or a member, pass the
 	// organization on or shorten what it keeps asks its person only for a
-	// change that would be made (user_key_acting_ask.go).
+	// change that would be made (user_key_acting_ask.go) — none for one that
+	// would leave every setting as it is.
 	err = rehearseBeforeAsking(event, change)
 	if err == nil {
+		if unchanged {
+			askingNoOne(event)
+		}
 		if asked, askErr := askBeforeActing(event); asked {
 			return askErr
 		}
@@ -225,8 +244,9 @@ func mutateOrganizationSettingsPolicy(
 	if !allowed[input.Value] {
 		return false, errOrganizationSettingsInvalid
 	}
+	// Written only where it differs: the same value is no change (organization_settings_unchanged.go).
 	result, err := app.DB().NewQuery(`UPDATE {{leafen_organization_policy_state}} SET [[` + column + `]]={:value}
-		WHERE [[organization_id]]={:organizationId}`).Bind(dbx.Params{
+		WHERE [[organization_id]]={:organizationId} AND [[` + column + `]] IS NOT {:value}`).Bind(dbx.Params{
 		"value": input.Value, "organizationId": organizationID,
 	}).Execute()
 	if err != nil {

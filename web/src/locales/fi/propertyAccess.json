@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Kaikki, joilla on täydet käyttöoikeudet",
   "fullAccess": "Täydet käyttöoikeudet",
   "fullAccessTip": "Tämä ominaisuus seuraa tietokantaa: täysi käyttöoikeus siellä tarkoittaa täyttä käyttöoikeutta täällä.",
+  "fullAccessStays": "Tietokannan täysi käyttöoikeus pitää tämän ominaisuuden näkyvänä ja muokattavana kohteelle {{who}}. Jos haluat piilottaa sen, alenna kyseistä käyttöoikeutta tietokannan jakamisessa.",
   "holderWorkspace": "Kaikki työtilan jäsenet",
   "holderTeamspaceMembers": "Tiimitilan jäsenet",
   "holderTeamspaceOwners": "Tiimitilan omistajat",

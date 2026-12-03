@@ -354,7 +354,7 @@ func pageAccessRequestApprovers(app core.App, page *core.Record, requesterID str
 	}
 	ids := []string{}
 	if err := app.DB().NewQuery(`
-		SELECT [[user_id]] FROM {{leafen_workspace_memberships}} WHERE [[workspace_id]]={:workspaceId} AND [[role]]='owner'
+		SELECT [[user_id]] FROM {{leafen_workspace_owner_members}} WHERE [[workspace_id]]={:workspaceId}
 		UNION SELECT [[principal_id]] FROM {{leafen_teamspace_members}}
 			WHERE [[workspace_id]]={:workspaceId} AND [[principal_type]]='user' AND [[role]]='owner'
 		UNION SELECT [[principal_id]] FROM {{leafen_page_permissions}}

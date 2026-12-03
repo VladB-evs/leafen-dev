@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Tam erişimi olan herkes",
   "fullAccess": "Tam erişim",
   "fullAccessTip": "Bu özellik veritabanını izler: orada tam erişim varsa burada da tam erişim vardır.",
+  "fullAccessStays": "Veritabanına tam erişim, {{who}} için bu özelliği görünür ve düzenlenebilir tutar. Onlardan gizlemek için veritabanının paylaşımında bu erişimi düşürün.",
   "holderWorkspace": "Tüm çalışma alanı üyeleri",
   "holderTeamspaceMembers": "Ekip alanı üyeleri",
   "holderTeamspaceOwners": "Ekip alanı sahipleri",

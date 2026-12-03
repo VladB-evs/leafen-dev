@@ -153,6 +153,7 @@
     "dlp": "Peraturan data organisasi anda menyekat sesuatu tindakan. Ubah tindakan itu, kemudian hidupkannya semula.",
     "delivery": "Pemberitahuan, e-mel atau webhook tidak dapat dihantar selepas beberapa percubaan. Semak destinasinya, kemudian hidupkannya semula.",
     "webhooks_off": "Webhook daripada automasi dimatikan dalam tetapan ruang kerja ini. Hidupkannya, kemudian hidupkan semula automasi ini.",
+    "email_off": "Pelayan ini belum menghantar e-mel. Pentadbir menetapkan e-melnya dalam Tetapan → Pelayan → Penghantaran e-mel, atau buang langkah e-mel; kemudian hidupkan semula ini.",
     "unknown": "Ia berhenti selepas ralat. Buka untuk menyemak, kemudian hidupkannya semula."
   },
   "automationSaveFailed": "Automasi tidak dapat disimpan",
@@ -172,6 +173,9 @@
   "cancelLabelForAction": "Label batal untuk tindakan {{number}}",
   "connectionForAction": "Sambungan untuk tindakan {{number}}",
   "emailForAction": "E-mel untuk tindakan {{number}}",
+  "emailToLabel": "Kepada",
+  "emailSubjectLabel": "Subjek",
+  "emailServerOff": "Pelayan ini belum menghantar e-mel. Pentadbir perlu menetapkan e-melnya dalam Tetapan → Pelayan → Penghantaran e-mel sebelum langkah ini boleh menghantar.",
   "falseValue": "tidak ditanda",
   "filterForAction": "Penapis untuk tindakan {{number}}",
   "latitudeForAction": "Latitud untuk tindakan {{number}}",
@@ -787,6 +791,7 @@
   "loadMoreCards": "Muat lagi",
   "dateFilter": {
     "datePartFor": "Tarikh {{name}} untuk ditapis",
+    "partsTitle": "Pilihan tarikh",
     "parts": {
       "start": "Tarikh mula",
       "end": "Tarikh tamat"

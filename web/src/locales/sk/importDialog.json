@@ -498,10 +498,19 @@
       "uploading": "Nahrávanie",
       "accepting": "Odovzdávanie"
     },
-    "needsEmptyTitle": "Súbor Leafen vyžaduje prázdny pracovný priestor",
-    "needsEmptyBody": "Tento pracovný priestor už má stránky. Vytvorte nový a súbor sa doň hneď naimportuje.",
-    "needsEmptyBodyChoose": "Tento pracovný priestor už má stránky. Vytvorte nový pracovný priestor a potom v ňom vyberte súbor.",
-    "newWorkspace": "Vytvoriť nový pracovný priestor"
+    "intoWorkspaceTitle": "Importovať pod stránku",
+    "intoWorkspaceBody": "Tento pracovný priestor už má stránky, takže {{name}} sa importuje ako presun: vyberte stránku, pod ktorú sa má vložiť, a skontrolujte, čo sa presunie; prinesie so sebou aj vzťahy a súbory. Ak ho chcete obnoviť celý ako samostatný pracovný priestor, vytvorte nový pracovný priestor.",
+    "intoWorkspaceBodyChoose": "Tento pracovný priestor už má stránky, takže súbor Leafen sa vloží ako presun pod vami zvolenú stránku, spolu s jeho vzťahmi a súbormi. Ak ho chcete obnoviť celý ako samostatný pracovný priestor, vytvorte nový pracovný priestor.",
+    "intoWorkspace": "Importovať",
+    "moveTitle": "Importovať súbor Leafen",
+    "moveRefused": "Súbor Leafen sa nepodarilo prečítať. Exportujte ho znova z aplikácie Leafen a skúste to ešte raz.",
+    "moveRefusedWhy": "Súbor Leafen sa nepodarilo prečítať — {{detail}}. Exportujte ho znova z aplikácie Leafen a skúste to ešte raz.",
+    "moveEarlierFailed": "Nepodarilo sa načítať predchádzajúce importy zo súborov Leafen.",
+    "newWorkspace": "Vytvoriť nový pracovný priestor",
+    "sourceName": "Súbor Leafen",
+    "moveScanFailed": "Čítanie súboru Leafen sa zastavilo. Exportujte ho z Leafen znova a skúste to ešte raz.",
+    "moveFileFailed": "Súbor v súbore Leafen sa nepodarilo skopírovať. Skúste to znova; ak to stále zlyháva, exportujte znova súbor Leafen a importujte ho.",
+    "moveAgain": "Ak chcete znova importovať, exportujte tie isté stránky z Leafen znova a vyberte ten súbor na karte Leafen v Importe."
   },
   "csvWindow": {
     "location": "Miesto importu",
@@ -548,7 +557,11 @@
     "dayOrderMixed": "V stĺpci „{{column}}“ sú dátumy zapísané raz deň/mesiac a iné mesiac/deň. Každý sa číta tým jediným spôsobom, ktorý mu vyhovuje, a tie, ktoré vyhovujú obom, sa čítajú v poradí {{order}}.",
     "dayFirst": "deň/mesiac",
     "monthFirst": "mesiac/deň",
-    "dayOrderHint": "Pri formáte dátumu Deň/Mesiac/Rok alebo Mesiac/Deň/Rok sa čítajú v tomto poradí."
+    "dayOrderHint": "Pri formáte dátumu Deň/Mesiac/Rok alebo Mesiac/Deň/Rok sa čítajú v tomto poradí.",
+    "numbersUnread_one": "{{count}} bunka v stĺpci „{{column}}“ sa nedá prečítať ako číslo, preto zostane prázdna.",
+    "numbersUnread_few": "{{count}} bunky v stĺpci „{{column}}“ sa nedajú prečítať ako čísla, preto zostanú prázdne.",
+    "numbersUnread_many": "{{count}} bunky v stĺpci „{{column}}“ sa nedá prečítať ako číslo, preto zostane prázdna.",
+    "numbersUnread_other": "{{count}} buniek v stĺpci „{{column}}“ sa nedá prečítať ako čísla, preto zostanú prázdne."
   },
   "tabs": {
     "browse": "Objaviť",
@@ -1017,7 +1030,7 @@
     "bundleRefusedWhy": "Balík sa nepodarilo importovať — {{detail}}. Opravte to v aplikácii a vytvorte ho znova.",
     "chooseRoot": "Vyberte najvyššiu stránku na presun",
     "again": "Opätovný import z nového balíka",
-    "againLead": "Znova spustí posledný plán: nové položky sa naimportujú, zmeny v nástroji sa aktualizujú a zmeny, ktoré ste urobili v Leafene, zostanú.",
+    "againLead": "Spustí posledný plán znova: nové položky sa naimportujú, zmeny v {{name}} sa aktualizujú a vaše zmeny v tomto pracovnom priestore zostanú zachované.",
     "earlier": "Z tohto nástroja ste už do tohto pracovného priestoru presúvali. Ak presuniete rovnaký obsah znova, bude to pokračovať v tomto importe; ostatné sa presunie samostatne.",
     "earlierFailed": "Nepodarilo sa načítať to, čo bolo z tohto nástroja presunuté predtým",
     "staging": {

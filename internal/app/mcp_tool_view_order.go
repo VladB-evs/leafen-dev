@@ -37,11 +37,12 @@ func checkMCPViewPosition(position *notionMCPViewPosition) error {
 
 // placedMCPView adds a new view where its position puts it among all its
 // database's tabs, as the API does (notionPlacedTabOperations): last when it
-// names none.
+// names none; showing its source's title as the database does, or as title
+// says for every tab.
 func placedMCPView(
-	app core.App, container mcpDatabaseContainerLocation, created graphDatabaseView, position *notionMCPViewPosition,
+	app core.App, container mcpDatabaseContainerLocation, created graphDatabaseView, position *notionMCPViewPosition, title *bool,
 ) ([]graphOperation, error) {
-	placement := notionTabPlacement{kind: "end"}
+	placement := notionTabPlacement{kind: "end", title: title}
 	anchorID := ""
 	if position != nil {
 		placement.kind = position.Type

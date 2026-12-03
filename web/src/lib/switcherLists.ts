@@ -2,6 +2,7 @@ import { request } from "@/apiTransport";
 import type { SwitcherKeyIssued, SwitcherList } from "@/authWire.generated";
 import type { Session } from "@/types";
 import { followAddressChange } from "./addressChangeFollow";
+import { carriedLanguage, carryLanguage } from "./firstRunLanguage";
 import { sessionFromStored, storedSessionOf } from "./authSessionStore";
 import { isPackagedClient } from "./packagedClient";
 import { packagedCredentials } from "./packagedCredentials";
@@ -49,8 +50,20 @@ const CONNECT_REQUEST_MS = 15 * 60_000;
 
 export type ListKeyEntry = { server: string; key: string };
 
-/** A server's page asking this one for its list (the hop's first half), with when it added each account. */
-export type ConnectRequest = { from: string; state: string; keys: ListKeyEntry[]; order?: unknown; at?: number };
+/**
+ * A server's page asking this one for its list (the hop's first half), with when it added each account; `then`, a link
+ * of this server the person gave to add it by (an invitation's, a page's), opened here first.
+ */
+export type ConnectRequest = { from: string; state: string; keys: ListKeyEntry[]; order?: unknown; at?: number; then?: string };
+
+// An account being added on another server reads its screens in the language the person reads now, carried in the
+// address as the hop goes there (a tab's own carried language, lib/firstRunLanguage.ts, stays with its server).
+const LANGUAGE_TAG = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u;
+
+/** A path of this server to go to, from another server's page: one starting with a single "/", else "". */
+function ownPath(value: unknown): string {
+  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : "";
+}
 
 function encode(value: unknown): string {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
@@ -124,19 +137,28 @@ async function issueListKey(signedIn: Session, holder: string): Promise<string> 
 /**
  * Adds another server: hands it this server's key and the others this page
  * knows, and goes there, where the person signs in and allows this page to
- * see their list; that server sends its own key back to /connect/return.
+ * see their list; that server sends its own key back to /connect/return. A
+ * link of that server the person added it by — an invitation's, a page's —
+ * goes along (`then`): that server opens it first, so its invitation is the
+ * way in, and once allowed the person comes back to where it led there, not
+ * here (2026-12-02: an invitation link given to "다른 서버의 계정 추가" lost
+ * its invitation for the other server's sign-in, and the allowing came back
+ * to this server's home). The language the person reads in goes too.
  */
-export async function startServerConnect(signedIn: Session, target: string): Promise<void> {
+export async function startServerConnect(signedIn: Session, target: string, then = ""): Promise<void> {
   const self = serverIdentity();
   const own = await issueListKey(signedIn, target);
   const state = randomState();
+  const link = ownPath(then);
   session()?.setItem(CONNECT_PENDING, JSON.stringify({
-    state, target, returnPath: `${window.location.pathname}${window.location.search}`,
+    state, target, returnPath: `${window.location.pathname}${window.location.search}`, ...(link ? { then: true } : {}),
   }));
   const url = new URL("/connect", target);
   url.searchParams.set("from", self);
   url.searchParams.set("state", state);
-  url.hash = `offer=${encode([...(own ? [{ server: self, key: own }] : []), ...knownListKeys(target)])}&order=${encode(profileOrder())}`;
+  const language = carriedLanguage();
+  url.hash = `offer=${encode([...(own ? [{ server: self, key: own }] : []), ...knownListKeys(target)])}&order=${encode(profileOrder())}${
+    link ? `&then=${encode(link)}` : ""}${LANGUAGE_TAG.test(language) ? `&lang=${encode(language)}` : ""}`;
   window.location.assign(url.toString());
 }
 
@@ -148,9 +170,11 @@ export function handOffUrl(target: string, path: string, workspaceId = "", creat
   const url = new URL(path || "/", target);
   // What the page's own address carries after "#" (a setup link's code) stays beside it.
   const kept = url.hash.replace(/^#/u, "");
+  const language = carriedLanguage();
   url.hash = `${kept ? `${kept}&` :
     ""}${HAND_OFF}=${encode({ workspace: workspaceId, keys: knownListKeys(target), order: profileOrder(),
-      ...(create ? { create: true } : {}), ...(addAccount ? { addAccount: true } : {}) })}`;
+      ...(create ? { create: true } : {}), ...(addAccount ? { addAccount: true } : {}),
+      ...(LANGUAGE_TAG.test(language) ? { lang: language } : {}) })}`;
   return url.toString();
 }
 
@@ -166,14 +190,18 @@ export function absorbSwitcherAddress(): void {
   const query = new URLSearchParams(search);
   if (pathname === "/connect" && query.get("from") && query.get("state")) {
     const from = serverProfileId(query.get("from") ?? "");
+    const then = ownPath(decode(fragment.get("then") ?? ""));
     const request: ConnectRequest = { from, state: (query.get("state") ?? "").slice(0, 64), keys: keysOf(decode(fragment.get("offer") ?? "")),
-      order: decode(fragment.get("order") ?? ""), at: Date.now() };
+      order: decode(fragment.get("order") ?? ""), at: Date.now(), ...(then ? { then } : {}) };
     if (from && from !== serverIdentity()) session()?.setItem(CONNECT_REQUEST, JSON.stringify(request));
-    window.history.replaceState(null, "", "/");
+    const language = decode(fragment.get("lang") ?? "");
+    if (typeof language === "string" && LANGUAGE_TAG.test(language)) carryLanguage(language);
+    // The link the person added this server by opens here, the request waiting for their sign-in through it.
+    window.history.replaceState(null, "", then || "/");
     return;
   }
   if (pathname === "/connect/return") {
-    let pending: { state?: string; target?: string; returnPath?: string } = {};
+    let pending: { state?: string; target?: string; returnPath?: string; then?: boolean } = {};
     try {
       pending = JSON.parse(session()?.getItem(CONNECT_PENDING) ?? "{}");
     } catch {
@@ -187,19 +215,30 @@ export function absorbSwitcherAddress(): void {
       if (query.get("error") === "off") markProfileList(target, "off");
       absorbKeys(keysOf(answer?.keys));
       alignProfileOrder(answer && (answer as { order?: unknown }).order);
+      // Added by a link of its own, the person goes back to where it led there.
+      const landed = ownPath(decode(fragment.get("at") ?? ""));
+      if (pending.then && landed) {
+        window.location.assign(handOffUrl(target, landed));
+        return;
+      }
     }
     const back = pending.returnPath?.startsWith("/") && !pending.returnPath.startsWith("/connect") ? pending.returnPath : "/";
     window.history.replaceState(null, "", back);
     return;
   }
   if (fragment.has(HAND_OFF)) {
-    const handed = decode(fragment.get(HAND_OFF) ?? "") as { workspace?: unknown; keys?: unknown; create?: unknown; addAccount?: unknown } | null;
+    const handed = decode(fragment.get(HAND_OFF) ?? "") as
+      { workspace?: unknown; keys?: unknown; create?: unknown; addAccount?: unknown; lang?: unknown } | null;
     absorbKeys(keysOf(handed?.keys));
+    if (typeof handed?.lang === "string" && LANGUAGE_TAG.test(handed.lang)) carryLanguage(handed.lang);
     if (typeof handed?.workspace === "string" && handed.workspace) requestWorkspaceOpen(handed.workspace);
     if (handed?.create === true) requestWorkspaceCreate();
     if (handed?.addAccount === true) beginAddingAccount();
     alignProfileOrder((handed as { order?: unknown } | null)?.order);
-    window.history.replaceState(null, "", `${pathname}${search}`);
+    // What else the address carries after "#" — an invitation, a setup link's code — stays for the page.
+    fragment.delete(HAND_OFF);
+    const kept = fragment.toString();
+    window.history.replaceState(null, "", `${pathname}${search}${kept ? `#${kept}` : ""}`);
   }
 }
 
@@ -212,7 +251,8 @@ export function pendingConnectRequest(): ConnectRequest | null {
       session()?.removeItem(CONNECT_REQUEST);
       return null;
     }
-    return { from: stored.from, state: stored.state, keys: keysOf(stored.keys), order: stored.order, at: stored.at };
+    const then = ownPath(stored.then);
+    return { from: stored.from, state: stored.state, keys: keysOf(stored.keys), order: stored.order, at: stored.at, ...(then ? { then } : {}) };
   } catch {
     return null;
   }
@@ -223,14 +263,20 @@ export async function answerConnectRequest(signedIn: Session, connect: ConnectRe
   session()?.removeItem(CONNECT_REQUEST);
   const url = new URL("/connect/return", connect.from);
   url.searchParams.set("state", connect.state);
+  // Asked with a link of this server, the person comes back here, to where it led (startServerConnect).
+  const at = connect.then ? `&at=${encode(`${window.location.pathname}${window.location.search}`)}` : "";
   if (!allow) {
     url.searchParams.set("error", "denied");
+    if (at) url.hash = at.slice(1);
   } else {
     absorbKeys(connect.keys);
     alignProfileOrder(connect.order);
     const key = await issueListKey(signedIn, connect.from);
-    if (key) url.hash = `answer=${encode({ key, keys: knownListKeys(connect.from), order: profileOrder() })}`;
-    else url.searchParams.set("error", "off");
+    if (key) url.hash = `answer=${encode({ key, keys: knownListKeys(connect.from), order: profileOrder() })}${at}`;
+    else {
+      url.searchParams.set("error", "off");
+      if (at) url.hash = at.slice(1);
+    }
   }
   window.location.assign(url.toString());
 }

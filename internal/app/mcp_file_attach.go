@@ -157,6 +157,9 @@ func mcpReadableUploadOf(app core.App, authority mcpAuthority, reference string)
 
 func mcpReferencedUploadID(reference string) (string, error) {
 	id := mcpUploadedFileID(reference)
+	if strings.HasPrefix(strings.TrimSpace(reference), mcpFileBlockAddressPrefix) {
+		return "", mcpInvalid("%q isn't a file_upload_id. %s", strings.TrimSpace(reference), mcpFileBlockWay)
+	}
 	if !fileUploadIDPattern.MatchString(id) {
 		return "", mcpInvalid("%q isn't a file_upload_id: give the one notion-create-file-upload or notion-create-attachment answered with, alone or as file-upload://<ID>", strings.TrimSpace(reference))
 	}

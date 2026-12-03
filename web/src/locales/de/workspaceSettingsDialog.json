@@ -99,6 +99,22 @@
   "auditInstanceUserSessionRevoke": "Nutzer/-in auf einem Gerät abgemeldet",
   "auditLoginAttempt": "Anmeldeversuch",
   "auditSettingsUpdate": "Einstellungsänderung",
+  "auditSwitcherListsUpdate": "Kontolisten anderer Server ein- oder ausgeschaltet",
+  "auditStandbyTakeover": "Standby-Server hat als Primärserver übernommen",
+  "auditAdministratorAgentConnection": "Agent mit den Rechten eines Admins verbunden",
+  "auditAdministratorChange": "Serveränderung",
+  "auditChangeOutsideAccess": "Externer Zugriff geändert",
+  "auditChangeApps": "App-Richtlinie oder eine App geändert",
+  "auditChangeReplication": "Kontinuierliche Replikation geändert",
+  "auditChangeStandbyCode": "Verbindungscode für Standby-Server erstellt",
+  "auditChangeStandbyPaired": "Standby-Server hinzugefügt",
+  "auditChangeStandbyUnpaired": "Standby-Server entfernt",
+  "auditChangeStandbyAuto": "Automatische Übernahme geändert",
+  "auditChangeStandbyTakeoverByHand": "Standby-Server manuell als Primärserver festgelegt",
+  "auditChangeBackupRun": "Backup manuell ausgeführt",
+  "auditChangeBackupProtection": "Backup-Schutz geändert",
+  "auditChangeRestore": "Aus einem Backup wiederhergestellt",
+  "auditChangeWorkspaceContent": "Workspace-Inhalt von einem Admin geändert",
   "auditSignupPolicyRef": "Registrierungsrichtlinie {{policy}}",
   "changePassphrase": "Passphrase ändern",
   "changePasswordButton": "Passwort ändern",
@@ -173,6 +189,7 @@
   "errLoadAuditLog": "Das Audit-Log konnte nicht geladen werden",
   "errLoadMembers": "Mitglieder konnten nicht geladen werden.",
   "errLoadOrganization": "Organisation konnte nicht geladen werden.",
+  "errChangeOrganization": "Die Einstellungen der Organisation konnten nicht geändert werden.",
   "errLoadStorageReport": "Speicherplatzbericht konnte nicht geladen werden.",
   "errLoadWorkspaces": "Die Workspaces konnten nicht geladen werden.",
   "errRevokeMcpConnection": "MCP-Verbindung konnte nicht widerrufen werden.",
@@ -221,7 +238,7 @@
   "manageRecoveryTitle": "Wiederherstellungscodes verwalten",
   "manualKeyLabel": "Manueller Eingabeschlüssel",
   "manualTokenCreated": "Schlüssel erstellt. Du findest ihn unter Entwicklertools → MCP-Token wieder.",
-  "manualTokensDesc": "Von Hand erstellte Schlüssel, jeder ein MCP-Token: für ein Programm ohne OAuth oder um einen Agent auf einen Workspace und die auf seiner Seite gewählten Tools und Seiten zu beschränken.",
+  "manualTokensDesc": "Von Hand erstellte Schlüssel, jeder ein MCP-Token: für ein Programm ohne OAuth oder um einen Agenten auf einen Workspace und die auf seiner Seite gewählten Tools und Seiten zu beschränken. Ein erstellter Schlüssel steht oben unter „Verbundene Agenten“; „Seite öffnen“ im Menü „…“ führt dorthin.",
   "manualTokensTitle": "Eigene Schlüssel",
   "mcpServerUrlDesc": "Füge diese Adresse zu MCP-Clients wie ChatGPT, Claude und Cursor hinzu. Ein Client, der die Standard-Anmeldung (OAuth) selbst öffnet, fragt im Browser nach der Leafen-Anmeldung und deiner Zustimmung.",
   "mcpServerUrlTitle": "MCP-Server-URL",
@@ -301,6 +318,11 @@
   "orgSecurityAdminRequired": "Nur der/die Besitzer/-in der Organisation oder ein IT-Admin kann diese Einstellungen ändern.",
   "orgUsageTitle": "Organisationsnutzung",
   "organizationAdminTitle": "Organisations-Admin",
+  "organizationNameField": "Name der Organisation",
+  "organizationNameHint": "Der Name, den seine Personen, seine Apps und sein Audit-Log lesen. Zunächst trägt es den Namen seiner Besitzer/-in.",
+  "organizationNameOwnerOnly": "Nur die Besitzer/-in der Organisation kann ihren Namen ändern.",
+  "organizationNameLeave": "Möchtest du den eingegebenen Namen der Organisation speichern?",
+  "organizationYourRole": "Deine Rolle",
   "organizationFallback": "Organisation",
   "ownerTransferFailed": "Workspace-Besitzer/-in konnte nicht übertragen werden.",
   "passphraseChangedNotice": "Passphrase der lokalen Sperre geändert",
@@ -358,6 +380,9 @@
   "searchPeoplePlaceholder": "Schreibe zum Suchen…",
   "searchWorkspacesPlaceholder": "Workspaces durchsuchen",
   "serverAuditTitle": "Server-Audit-Log",
+  "serverAuditOrganizationPointer": "Änderungen an Workspace-Mitgliedern und an der Eigentümerschaft stehen im Audit-Protokoll der Organisation",
+  "serverAuditOrganizationReaders": "Der/die Organisationsbesitzer/-in und die Compliance-Admins lesen es; die Besitzer/-innen der einzelnen Workspaces lesen dort die Einträge ihres Workspace.",
+  "serverAuditOrganizationOpen": "Audit-Protokoll der Organisation öffnen",
   "serverWorkspacesTitle": "Server-Workspaces",
   "serverWorkspacesSubtitle": "Alle Workspaces auf diesem Server.",
   "setupInProgress": "Einrichtung läuft",
@@ -453,7 +478,7 @@
   "enterpriseContentMode": "Prüfung sensibler Begriffe",
   "enterpriseBlock": "Speichern bei Treffer blockieren",
   "enterpriseSensitiveTerms": "Sensible Begriffe",
-  "enterpriseSensitiveTermsHelp": "Pro Zeile ein Begriff",
+  "enterpriseSensitiveTermsHelp": "Eins pro Zeile. Jedes wird so gefunden, wie es geschrieben steht, abgesehen von Groß- und Kleinschreibung; Muster wie reguläre Ausdrücke werden nicht gelesen.",
   "enterprise_blockPublicSharing": "Öffentliche Web-Freigabe blockieren",
   "enterprise_blockExternalSharing": "Externe Freigabe blockieren",
   "enterprise_blockFileDownloads": "Dateidownloads blockieren",
@@ -475,6 +500,8 @@
   "enterpriseExportDiscovery": "Nachweis-Export erstellen",
   "enterpriseDiscoveryExported_one": "{{count}} Discovery-Element exportiert",
   "enterpriseDiscoveryExported_other": "{{count}} Discovery-Elemente exportiert",
+  "enterpriseDiscoveryVersions": "Der frühere Wortlaut jeder Seite aus ihrem Versionsverlauf kommt mit, samt wann und von wem.",
+  "enterpriseDiscoveryEmpty": "Die Suche ergab keine Treffer, daher wurde keine Datei gespeichert.",
   "enterpriseLegalTitle": "Juristische Sperren",
   "enterpriseHoldStatusReleased": "Freigegeben",
   "enterpriseHoldScopeOtherWorkspace": "Ein Workspace",
@@ -491,6 +518,7 @@
   "enterprisePages": "Ausgewählte Seiten",
   "enterpriseScopeSearch": "Nach Namen durchsuchen",
   "enterpriseScopeNone": "Keine Ergebnisse",
+  "enterpriseScopePagesElsewhere": "Die Seiten dieser Organisation werden hier angezeigt, solange einer ihrer Workspaces geöffnet ist.",
   "enterpriseScopePeopleLoadFailed": "Die Personen konnten nicht geladen werden",
   "enterpriseScopeRemove": "{{name}} entfernen",
   "enterpriseCreateHold": "Rechtliche Sperre erstellen",
@@ -590,9 +618,14 @@
     "outHelp": "Erstelle auf dem empfangenden Server einen neuen Workspace und starte ihn mit „Von einem anderen Server verschieben“, um einen Code zu erhalten. Füge den Code dann hier ein. Der empfangende Server braucht diese Version oder eine neuere.",
     "codeLabel": "Code vom anderen Server",
     "check": "Code prüfen",
-    "pairsHelp": "Ordne jede Person hier einem Konto auf {{address}} zu. Ihre Beiträge und Kommentare gehen dann auf dieses Konto über. Wer nicht zugeordnet wird, bleibt als Name erhalten und kann später unter Einstellungen → Personen → Importierte Personen zugeordnet werden.",
+    "pairsHelp": "Ordne jede Person hier einem Konto auf {{address}} zu. Ihre Beiträge, Kommentare und privaten Seiten gehen dann auf dieses Konto über. Wer nicht zugeordnet wird, bleibt als Name bestehen und kann später unter Einstellungen → Personen → Importierte Personen zugeordnet werden.",
     "notPaired": "Nicht zugeordnet",
-    "stays": "Ab dem Start des Verschiebens kann hier niemand mehr diesen Workspace ändern. Seiten, die nur andere lesen können, bleiben hier.",
+    "stays": "Ab Beginn des Umzugs kann hier niemand diesen Workspace ändern.",
+    "goPages_one": "{{pages}} private Seite, die du nicht öffnen kannst, wandert auf das Konto der jeweiligen Person auf dem neuen Server: {{people}}.",
+    "goPages_other": "{{pages}} private Seiten, die du nicht öffnen kannst, wandern auf die Konten der jeweiligen Personen auf dem neuen Server: {{people}}.",
+    "staysPages_one": "{{pages}} private Seite einer Person ohne Zuordnung bleibt hier, wo diese sie weiterhin öffnen kann: {{people}}.",
+    "staysPages_other": "{{pages}} private Seiten von Personen ohne Zuordnung bleiben hier, wo diese sie weiterhin öffnen können: {{people}}.",
+    "staysPerson": "{{name}} ({{count}})",
     "start": "Workspace verschieben",
     "cancel": "Abbrechen",
     "failed": "Das Verschieben wurde gestoppt, und der Workspace nimmt wieder wie zuvor Änderungen an. Um es erneut zu versuchen, füge denselben Code noch einmal ein. Wird er nicht angenommen, erstelle auf dem anderen Server einen neuen.",
@@ -603,7 +636,7 @@
       "bring-in": "{{address}} importiert es …"
     },
     "moved": "Dieser Workspace wurde nach {{address}} verschoben. Hier werden keine Änderungen mehr angenommen.",
-    "pagesLeft": "Seiten, die nur andere Personen lesen können, wurden nicht verschoben und bleiben hier.",
+    "pagesLeft": "Private Seiten von Personen ohne Zuordnung wurden nicht verschoben und bleiben hier.",
     "notCarried": "Personen, die dort einem Konto zugeordnet sind, behalten ihre Mitgliedschaft und ihre Seitenfreigaben. Alle anderen werden dort zum Einladen aufgeführt, und öffentliche Links und Websites kommen deaktiviert an und lassen sich unter der neuen Adresse wieder aktivieren.",
     "movedPeopleTitle_one": "{{count}} Person wurde hier keinem Konto zugeordnet",
     "movedPeopleTitle_other": "{{count}} Personen wurden hier keinem Konto zugeordnet",
@@ -740,7 +773,7 @@
   "connectionsEmpty": "Noch keine Verbindungen",
   "connectionAddedBy": "Hinzugefügt von {{name}} am {{date}}",
   "connectionUnknownPerson": "Unbekannt",
-  "connectionAllPages": "Alle Seiten",
+  "connectionNoPages": "Kein Seitenzugriff",
   "connectionSomePages_one": "{{count}} Seite",
   "connectionSomePages_other": "{{count}} Seiten",
   "connectionInstalled": "Installiert",
@@ -1067,8 +1100,8 @@
   "passkeyNear": "Du kannst noch einen Passkey hinzufügen (bis zu {{limit}}).",
   "passkeyUnavailable": "Passkeys funktionieren nur unter einer https-Adresse.",
   "passkeyUnavailableNoAddress": "Dieser Server hat noch keine eigene Adresse und kann daher keine Passkeys speichern. Sie funktionieren, sobald er eine feste Adresse hat.",
-  "passkeyUnavailableTemporaryAddress": "Diese Adresse ändert sich bei jedem Neustart von Leafen, daher kann der Server keine Passkeys speichern. Sie funktionieren, sobald der Server eine feste Adresse hat.",
-  "passkeyUnavailableIPAddress": "Die Adresse dieses Servers ist eine Zahl wie 127.0.0.1, die keine Passkeys speichern kann. Sie funktionieren unter einer benannten Adresse: localhost oder einer https-Adresse.",
+  "passkeyUnavailableTemporaryAddress": "Die öffentliche Adresse dieses Servers ist eine temporäre, die sich bei jedem Neustart von Leafen ändert, daher kann er keine Passkeys behalten. Sie funktionieren, sobald der Server eine feste Adresse hat.",
+  "passkeyUnavailableIPAddress": "Die öffentliche Adresse dieses Servers ist eine Zahl wie 127.0.0.1, die keine Passkeys behalten kann. Sie funktionieren, sobald seine öffentliche Adresse einen Namen hat: localhost oder eine https-Adresse.",
   "passkeySSO": "Deine Organisation erfordert SSO. Melde dich mit SSO an.",
   "passkeyDeviceUnsupported": "Öffne die sichere öffentliche Adresse des Servers in einem Browser, der Passkeys unterstützt.",
   "continueWithPasskey": "Mit Passkey fortfahren",
@@ -1119,6 +1152,12 @@
   "sharingSecuritySaveFailed": "Die Sicherheitseinstellungen für Freigaben konnten nicht gespeichert werden.",
   "auditConnectionRequest": "Änderung über {{connection}}",
   "auditKeyRequest": "Änderung über einen Schlüssel",
+  "auditThrough": "{{person}} via {{connection}}",
+  "auditFormAudience": {
+    "none": "Geschlossen",
+    "workspace": "Workspace-Mitglieder mit Link",
+    "web": "Alle mit dem Link"
+  },
   "auditCallTarget": {
     "page": "Seite",
     "block": "Block",
@@ -1418,6 +1457,7 @@
   "cancelInvitation": "Einladung abbrechen",
   "invitationCancelFailed": "Die Einladung konnte nicht abgebrochen werden",
   "auditUnknownPerson": "Unbekannte Person",
+  "auditShareEveryone": "Alle in {{workspace}}",
   "auditRoles": {
     "view": "Kann anzeigen",
     "comment": "Kann kommentieren",
@@ -1451,6 +1491,7 @@
       "saml_signin": "Unternehmenskonto",
       "passkey_signin": "Passkey",
       "device_code": "Anmeldecode",
+      "agent_sign_in": "Genehmigt von einem Agenten",
       "invitation_join": "Per Einladung beigetreten",
       "setup": "Server-Einrichtung",
       "other": "Andere Methode"
@@ -1465,7 +1506,8 @@
     },
     "reason": "Grund: {{reason}}",
     "masked": "Nicht einsehbar",
-    "by": "Von {{name}}"
+    "by": "Von {{name}}",
+    "administratorCodeAsked": "Eine Anmeldeseite im Netzwerk des Servers hat den Einmalcode des Admins angefordert"
   },
   "signInHistory": {
     "title": "Anmeldeverlauf",
@@ -1486,6 +1528,7 @@
   "auditExportFailedRange": "Der Exportbereich ist ungültig. Überprüfe Zeitraum und Filter und exportiere dann erneut.",
   "auditExportNotSaved": "Die Audit-Log-Datei konnte auf diesem Gerät nicht gespeichert werden. Exportiere sie erneut.",
   "auditLoadFailed": "Das Audit-Log konnte nicht geladen werden",
+  "auditWorkspaceScope": "Nur die Einträge dieses Workspace. Den Rest des Audit-Protokolls der Organisation lesen der/die Organisationsbesitzer/-in und die Compliance-Admins.",
   "auditLoading": "Wird geladen …",
   "auditMore": "Mehr",
   "auditScopedView": "Personen mit Vollzugriff auf einen Teamspace oder eine Seite können im Verlauf einer Person sehen, was diese dort getan hat.",
@@ -1534,7 +1577,8 @@
       "member_role": "Mitgliederrolle wurde aktualisiert",
       "owner_transfer": "Besitz übertragen",
       "admin_role_add": "Admin-Rolle wurde zugewiesen",
-      "admin_role_remove": "Admin-Rolle entfernt"
+      "admin_role_remove": "Admin-Rolle entfernt",
+      "rename": "Organisation umbenannt"
     },
     "organization": {
       "guest_mfa": {
@@ -1640,7 +1684,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "Workspace-Besitz übertragen"
+      "transfer": "Workspace-Besitz übertragen",
+      "add": "Workspace-Besitzer/-in hinzugefügt",
+      "remove": "Workspace-Besitzer/-in zum Mitglied herabgestuft"
     },
     "workspace_guest": {
       "remove": "Gast entfernt"
@@ -1820,7 +1866,11 @@
         "record": "Arbeit des Agenten-Chats aufgezeichnet"
       },
       "command": "Befehl vom Agenten ausgeführt",
-      "approval": "Agenten-Genehmigung beantwortet"
+      "approval": "Agenten-Genehmigung beantwortet",
+      "connection": {
+        "request_allowed": "Agent-Verbindung erlaubt",
+        "request_declined": "Agent-Verbindung abgelehnt"
+      }
     },
     "database": {
       "page_rule": {
@@ -1830,6 +1880,9 @@
       },
       "property": {
         "access_changed": "Eigenschaftszugriff geändert"
+      },
+      "form": {
+        "audience_changed": "Formularzugriff geändert"
       }
     },
     "agent_policy": {
@@ -1924,8 +1977,12 @@
   "nameInviteDaysLeft_other": "{{count}} Tage übrig",
   "nameInviteFailed": "Die Einladung nach Namen konnte nicht verarbeitet werden",
   "signInPolicyTitle": "Anmeldung",
-  "signInPolicyDescription": "Mitglieder melden sich mit ihren registrierten Geräten an und fügen weitere mit einem QR-Code oder einem Code hinzu. Wenn du stattdessen ein Passwort und eine 2-Schritt-Verifizierung verlangst, werden mit einem Code hinzugefügte Geräte abgemeldet; Besitzer/-innen und Gäste sind nicht betroffen. Wenn du nur Single Sign-On zulassen willst, verlange es unter SAML SSO.",
+  "signInPolicyDescription": "Mitglieder melden sich mit ihren registrierten Geräten an und fügen weitere mit einem QR-Code oder einem Code hinzu. Wenn du stattdessen ein Passwort und Zwei-Faktor-Authentisierung verlangst, wird niemand abgemeldet: Wer ein mit einem Code hinzugefügtes Gerät nutzt oder keine Zwei-Faktor-Authentisierung hat, richtet das Fehlende ein, bevor es weitergeht. Besitzer/-innen und Gäste sind nicht betroffen. Wenn du nur Single Sign-on willst, verlange es unter SAML SSO.",
   "signInPolicyPasswordTwoStep": "Passwort und Zwei-Faktor-Authentisierung erforderlich",
+  "signInPolicyMembersAhead_one": "Wenn dies aktiviert ist, richtet {{count}} Mitglied beim nächsten Verwenden von Leafen ein Passwort oder Zwei-Faktor-Authentisierung ein.",
+  "signInPolicyMembersAhead_other": "Wenn dies aktiviert ist, richten {{count}} Mitglieder beim nächsten Verwenden von Leafen ein Passwort oder Zwei-Faktor-Authentisierung ein.",
+  "signInPolicyMembersToSetUp_one": "{{count}} Mitglied richtet beim nächsten Verwenden von Leafen noch ein Passwort oder Zwei-Faktor-Authentisierung ein.",
+  "signInPolicyMembersToSetUp_other": "{{count}} Mitglieder richten beim nächsten Verwenden von Leafen noch ein Passwort oder Zwei-Faktor-Authentisierung ein.",
   "signInPolicyFailed": "Die Anmeldeeinstellung konnte nicht verarbeitet werden.",
   "agents": {
     "meta": "Verbinde KI-Agents wie Claude Code und Codex mit Leafen, damit sie deine Arbeit hier lesen und speichern können, was wichtig ist.",
@@ -1968,7 +2025,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (außerhalb des Docker-Netzes; die tatsächliche Adresse ist ausgeblendet)",
       "placeUnknown": "eine unbekannte Adresse",
-      "effect": "Es arbeitet als du und kann in allen deinen Workspaces alles tun, was du in Leafen tun kannst. Es bleibt verbunden, bis du es in Leafens „{{screen}}“ trennst.",
+      "effect": "Es arbeitet als du und kann alles tun, was du in Leafen tun kannst, in allen deinen Workspaces. Es bleibt bis {{date}} verbunden, sofern du die Verbindung nicht vorher in Leafens „{{screen}}“ trennst.",
       "own": "Erlaube es nur, wenn du diese Verbindung auf deinem anderen Computer selbst gestartet hast."
     },
     "connectorHint": "Füge in Claude (Anpassen → Konnektoren → Hinzufügen → Individuellen Konnektor hinzufügen) oder ChatGPT (Plugins → + → Individuellen MCP-Server hinzufügen) einen Konnektor mit dieser Adresse hinzu und melde dich bei Leafen an, wenn du dazu aufgefordert wirst.",
@@ -1982,7 +2039,7 @@
     "copyText": "Text kopieren",
     "pasteHint": "Kopiere den Text und füge ihn in einen Agent wie Claude Code oder Codex ein: Er verbindet sich selbst.",
     "keyLine": "Der Schlüssel, den ein Agent erhält: meine eigenen Berechtigungen · bis {{date}} (Konnektoren von Chat-Apps erneuern sich während der Nutzung selbst)",
-    "narrowLineGuest": "Als Gast hier erreicht dein Agent nur die Seiten, die mit dir geteilt werden, und tut dort, was du darfst. Um die Verbindung zu trennen, bitte den Agenten darum.",
+    "narrowLineGuest": "Als Gast hier erreicht dein Agent nur die Seiten, die mit dir geteilt sind, und tut dort, was du darfst. Einstellungen → Funktionen → Agenten listet ihn unter „Verbundene Agenten“ auf, wo du die Verbindung trennst.",
     "narrowLine": "Standardmäßig erreicht ein Agent alles, was du erreichst. Damit er weniger erreicht, erstelle stattdessen einen MCP-Token (Einstellungen → Funktionen → Agenten → MCP-Adresse und Schlüssel → Schlüssel erstellen): einen Workspace, mit den Seiten und Tools, die du auf seiner Seite auswählst.",
     "workspacesLegend": "Zu verbindende Workspaces",
     "defaultWorkspaceLine": "Standard-Workspace: Hier arbeitet der Agent, wenn er keinen Workspace nennt",
@@ -2026,7 +2083,9 @@
     "capacityFull_one": "Du hast das Limit für Agent-Verbindungen erreicht ({{count}} Verbindung über alle Workspaces hinweg). Trenne eine Verbindung, die du nicht mehr verwendest, bevor du eine neue herstellst.",
     "capacityFull_other": "Du hast das Limit für Agent-Verbindungen erreicht ({{count}} Verbindungen über alle Workspaces hinweg). Trenne eine Verbindung, die du nicht mehr verwendest, bevor du eine neue herstellst.",
     "move": "Umzug auf einen neuen Server: Erstelle ein Backup, stelle es auf dem neuen Server wieder her und verbinde deine Agenten dann hier erneut.",
-    "advanced": "MCP-Adresse und Schlüssel"
+    "advanced": "MCP-Adresse und Schlüssel",
+    "openPage": "Seite öffnen",
+    "openPageNewKey": "Benenne den Key um, wähle die Tools, die er nutzt, und die Seiten, die er erreicht, und sieh dir den Key später erneut an."
   },
   "accountSubtitle": "Verwalte dein Profil, deine Anmeldedaten und deine Geräte",
   "generalSubtitle": "Verwalte den Namen deines Workspaces, Domains und mehr",
@@ -2104,6 +2163,7 @@
   "addDeviceExpires_other": "Einmalig gültig, noch {{count}} Minuten lang. Vor Ablauf erscheint ein neuer Code. Mit „Erledigt“ wird dieser Code beendet.",
   "addDeviceQRAlt": "QR-Code zum Anmelden auf einem anderen Gerät",
   "addDeviceRetrying": "Code konnte nicht erstellt werden. Sobald der Server antwortet, erscheint er hier automatisch.",
+  "addDeviceAddressGone": "Diese Adresse erreicht Leafen nicht mehr, daher kann hier kein Code erstellt werden. Gib die neue Adresse, die dir eine Administrator/-in gibt, in die Leiste oben ein: Dieses Gerät arbeitet dort angemeldet weiter und erstellt dort den Code.",
   "addDeviceJoined": "Das neue Gerät ist angemeldet. Wenn du dich auf diesem Gerät abmeldest, bleibt das neue Gerät angemeldet. Um es abzumelden, wähle in den Einstellungen → Konto → Geräte daneben „Abmelden“.",
   "openInBrowser": "Im Browser öffnen",
   "openInBrowserDesc": "Öffnet das Leafen dieses Computers hier in deinem Browser – als neues Gerät bei diesem Konto angemeldet.",
@@ -2301,11 +2361,9 @@
   "guestLeaveDetail": "Alle Seiten dieses Workspaces, die mit dir geteilt wurden, werden nicht mehr mit dir geteilt.",
   "memberLeaveManaged": "Deine Organisation verwaltet, wer in diesem Workspace ist. Bitte einen Admin, dich zu entfernen.",
   "memberLeaveAction": "Entfernen",
-  "memberOwnerStays": "Ein Workspace hat nur eine/-n Besitzer/-in, daher kannst du noch nicht zurücktreten oder ihn verlassen.",
-  "memberOwnerStaysDetail": "Mach zuerst ein anderes Mitglied zum/zur Besitzer/-in. Du wirst dann Mitglied.",
+  "memberOwnerStays": "Du bist der/die einzige Besitzer/-in dieses Workspace und kannst deshalb noch nicht zurücktreten oder ihn verlassen.",
+  "memberOwnerStaysDetail": "Mache zuerst ein anderes Mitglied zum/zur Besitzer/-in; danach kannst du selbst Mitglied werden oder den Workspace verlassen.",
   "memberOwnerStaysOk": "OK",
-  "memberOwnerConfirm": "{{name}} zum/zur Workspace-Besitzer/-in machen?",
-  "memberOwnerConfirmDetail": "Ein Workspace hat nur eine/-n Besitzer/-in, deshalb wirst du Mitglied.",
   "memberRemoveConfirm": "{{name}} als Mitglied aus diesem Workspace entfernen?",
   "memberRemoveConfirmDetail": "Die Person verliert den Zugriff auf die Seiten des Workspaces. Seiten, die direkt mit ihr geteilt wurden, bleiben weiterhin als Gast mit ihr geteilt.",
   "tokenRevokeConfirm": "Token {{name}} widerrufen?",
@@ -2481,6 +2539,7 @@
       "revokeNow": "Jetzt widerrufen",
       "revokeNowNote": "Mit dem Aktualisieren wird das aktuelle API-Token sofort ungültig. Jede API-Anfrage dieser Verbindung wird abgelehnt, bis sie das neue Token verwendet.",
       "tokenOnce": "Dieses Token kann nicht erneut angezeigt werden. Aktualisiere es, um ein neues zu erhalten.",
+      "tokenExpires": "Endet am {{date}}, da die Organisation dieses Workspace die Lebensdauer von Keys festlegt. Aktualisiere ihn dann für einen weiteren Zeitraum.",
       "capabilities": "Berechtigungen",
       "capabilitiesDescription": "Lege fest, was eine Anfrage mit dem API-Token dieser Verbindung tun darf",
       "contentGroup": "Inhaltsberechtigungen",
@@ -2548,7 +2607,8 @@
         "subscribed": "Abonnierte Ereignisse",
         "subscribedNote": "Ereignisse dieser Art werden an die Webhook-URL gesendet.",
         "events": "Ereignisse zum Anhören auswählen",
-        "allEvents": "Ereignisse ({{count}})",
+        "allEvents_one": "Ereignisse ({{count}})",
+        "allEvents_other": "Ereignisse ({{count}})",
         "groupCount_one": "{{count}} Ereignis",
         "groupCount_other": "{{count}} Ereignisse",
         "groupChosen_one": "{{chosen}}/{{count}} Ereignis",
@@ -2859,7 +2919,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}} hinzugefügt",
   "enterpriseSensitiveTermsNone": "Keine Begriffe hinzugefügt",
   "enterpriseSensitiveTermsEdit": "Sensible Begriffe bearbeiten",
-  "enterprise_blockPublicSharingDescription": "Seiten können nicht im Internet veröffentlicht werden.",
+  "enterpriseSensitiveTermsView": "Sensible Begriffe ansehen",
+  "enterprise_blockPublicSharingDescription": "Seiten und Formulare können nicht im Internet veröffentlicht werden, und bereits veröffentlichte Inhalte gehen offline.",
   "enterprise_blockExternalSharingDescription": "Seiten können nicht mit Personen außerhalb der Organisation geteilt werden.",
   "enterprise_blockFileDownloadsDescription": "Dateien auf Seiten können nicht heruntergeladen werden.",
   "enterprise_blockExportsDescription": "Seiten und Workspaces können nicht exportiert werden.",
@@ -2894,6 +2955,7 @@
   "removeOwnsWorkspace": "Zuerst den Workspace übergeben, den die Person besitzt.",
   "organizationGroupsRow": "Organisationsgruppen",
   "organizationGroupsDescription": "Fasst Personen in der ganzen Organisation zusammen. Auch Gruppen, die ein Identitätsanbieter per SCIM sendet, erscheinen hier.",
+  "organizationGroupsSharing": "Seiten werden mit den eigenen Gruppen eines Workspace geteilt (Einstellungen → Personen → Gruppen), nicht mit diesen hier.",
   "organizationGroupScim": "Diese Gruppe wird von einem Identitätsanbieter über SCIM verwaltet. Ändere ihren Namen und ihre Mitglieder dort.",
   "adminRoleColumn": "Rolle",
   "adminRoleHoldersColumn": "Inhaber/-in",
@@ -2923,6 +2985,8 @@
   "enterpriseLinkedNewAccountsHere": "Neue Konten hier hinzufügen",
   "enterpriseLinkedNewAccountsGone": "Der Workspace, dem neue Konten beitreten, wurde gelöscht. Personen, die sich zum ersten Mal anmelden, können keinen Workspace betreten, bis sie eingeladen werden. Wähle in der Tabelle unten, wo neue Konten beitreten.",
   "organizationSubtitle": "Mitglieder, Gruppen, Admin-Rollen und Datenaufbewahrung der Organisation verwalten",
+  "organizationWorkspaceAuditSubtitle": "Sieh im Audit-Protokoll, wer in diesem Workspace was getan hat",
+  "organizationMembersSearchDescription": "Personen der Organisation und ihre Rollen ansehen, sie deaktivieren oder entfernen.",
   "auditSettingOn": "An",
   "auditSettingOff": "Aus",
   "auditSettingChanged": "geändert",

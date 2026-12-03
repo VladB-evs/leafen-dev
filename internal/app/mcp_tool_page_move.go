@@ -16,13 +16,14 @@ import (
 const mcpMovePagesMaximumItems = 100
 
 type notionMCPMovePagesParent struct {
-	Type         string `json:"type,omitempty" jsonschema:"workspace to move the pages to the top of your private pages; otherwise page_id or data_source_id, or left out"`
+	Type         string `json:"type,omitempty" jsonschema:"workspace to move the pages to the top of your private pages; otherwise page_id, data_source_id or teamspace_id, or left out"`
 	PageID       string `json:"page_id,omitempty" jsonschema:"Destination parent page ID"`
 	DataSourceID string `json:"data_source_id,omitempty" jsonschema:"Destination database: its collection:// data source URL or bare Leafen data source ID; each page becomes one of its pages"`
+	TeamspaceID  string `json:"teamspace_id,omitempty" jsonschema:"A team from notion-get-teams: the pages go at its top, in its workspace"`
 }
 
 type notionMCPMovePagesInput struct {
-	NewParent         notionMCPMovePagesParent `json:"new_parent" jsonschema:"Destination page, a database's data source, or type workspace for the top of your private pages (database pages can't move there); exactly one; database_id parents are not supported by this Leafen vertical"`
+	NewParent         notionMCPMovePagesParent `json:"new_parent" jsonschema:"Destination page, a database's data source, a team's top (teamspace_id), or type workspace for the top of your private pages (database pages can't move to a top); exactly one; database_id parents are not supported by this Leafen vertical"`
 	PageOrDatabaseIDs []string                 `json:"page_or_database_ids" jsonschema:"One to 100 page or database IDs (a database's own ID or collection://…) moved atomically in the requested order; a database moves as its own page does"`
 }
 
@@ -32,7 +33,7 @@ type notionMCPMovePagesInput struct {
 // keeps Notion's fields and its move, which makes such an item a page of its
 // own (measured 2026-11-16 through Notion's API), its answer saying so.
 type leafenMCPMovePagesInput struct {
-	NewParent         notionMCPMovePagesParent `json:"new_parent" jsonschema:"Destination page, a database's data source, or type workspace for the top of your private pages (database pages can't move there); exactly one; database_id parents are not supported by this Leafen vertical"`
+	NewParent         notionMCPMovePagesParent `json:"new_parent" jsonschema:"Destination page, a database's data source, a team's top (teamspace_id), or type workspace for the top of your private pages (database pages can't move to a top); exactly one; database_id parents are not supported by this Leafen vertical"`
 	PageOrDatabaseIDs []string                 `json:"page_or_database_ids" jsonschema:"One to 100 page or database IDs (a database's own ID or collection://…) moved atomically in the requested order; a database moves as its own page does"`
 	LeaveDatabase     bool                     `json:"leave_database,omitzero" jsonschema:"true to move a database's item under a page, out of its database as a page of its own; without it such a move is refused and nothing moves"`
 	DropValues        bool                     `json:"drop_values,omitzero" jsonschema:"true to move a database's item into another database even where that database has nowhere to hold some of its values, those left behind; without it such a move is refused, naming their properties, and nothing moves"`
@@ -42,6 +43,7 @@ type notionMCPMovedPageParent struct {
 	Type         string `json:"type"`
 	PageID       string `json:"page_id,omitempty"`
 	DataSourceID string `json:"data_source_id,omitempty"`
+	TeamspaceID  string `json:"teamspace_id,omitempty"`
 }
 
 type notionMCPMovedPage struct {
@@ -61,10 +63,16 @@ func registerMCPPageMoveTool(server *mcp.Server, app core.App, surface mcpToolSu
 	tool := &mcp.Tool{
 		Name: "notion-move-pages", Title: "Move Leafen pages",
 		Description: "Move one to 100 authorized pages under one authorized destination page, atomically, into one database — a database's items too, as rows into another database — " +
-			"or to the top of your private pages, which leaves them shared with no one, within their workspace: to another, Leafen's API " +
+			"or to the top of a team (teamspace_id from notion-get-teams) or of your private pages, which leaves them shared with no one, within their workspace: to another, Leafen's API " +
 			"moves a page (POST /pages/{id}/workspace-move, leafen_call) or copies one (POST /pages/{id}/duplicate with destinationWorkspaceId). " +
 			"A database moves as a page does, named by its own ID or a data source's. A database page moved under a page leaves its database as a sub-page, its property values kept should it go back; each such move is its own change.",
 		Annotations: &mcp.ToolAnnotations{IdempotentHint: true},
+	}
+	// The Notion-compatible address lists Notion's tools alone: there the way
+	// to another workspace says where leafen_call is (mcp_strict_entrance.go).
+	if surface == mcpToolSurfaceStrict {
+		tool.Description = strings.Replace(tool.Description, "Leafen's API moves a page (POST /pages/{id}/workspace-move, leafen_call)",
+			"leafen_call at Leafen's own MCP address ("+nativeMCPPath+", the same key) moves a page (POST /pages/{id}/workspace-move)", 1)
 	}
 	if surface == mcpToolSurfaceNative {
 		tool.Description = strings.Replace(tool.Description, "A database page moved under a page leaves", "A database page moves under a page only with leave_database true: it leaves", 1)
@@ -122,26 +130,41 @@ func moveMCPPages(
 	}
 	input.PageOrDatabaseIDs = pageOrDatabaseIDs
 	parentID := strings.TrimSpace(input.NewParent.PageID)
+	team := strings.TrimSpace(input.NewParent.TeamspaceID)
 	toPrivate := strings.TrimSpace(input.NewParent.Type) == "workspace"
+	toTop := toPrivate || team != ""
 	if source := strings.TrimSpace(input.NewParent.DataSourceID); source != "" {
-		if parentID != "" || toPrivate {
-			return nil, notionMCPMovePagesOutput{}, mcpInvalid("new_parent names one place: a data_source_id, or a page_id, or the workspace")
+		if parentID != "" || toTop {
+			return nil, notionMCPMovePagesOutput{}, mcpInvalid("new_parent names one place: a data_source_id, or a page_id, or a teamspace_id, or the workspace")
 		}
 		return moveMCPPagesIntoDataSource(ctx, request, app, authority, source, input.PageOrDatabaseIDs, written, dropValues)
 	}
 	pageIDs, valid := normalizeMCPMovePageIDs(input.PageOrDatabaseIDs, parentID)
-	if toPrivate == (parentID != "") || len(parentID) > maxWorkspacePermissionIdentifierLength || !valid {
-		return nil, notionMCPMovePagesOutput{}, mcpInvalid("new_parent is a page (page_id) or the workspace (type workspace), and page_or_database_ids lists the pages to move — none the new parent itself, at most %d", mcpMovePagesMaximumItems)
+	if toPrivate && team != "" || toTop == (parentID != "") || len(parentID) > maxWorkspacePermissionIdentifierLength ||
+		len(team) > maxWorkspacePermissionIdentifierLength || !valid {
+		return nil, notionMCPMovePagesOutput{}, mcpInvalid("new_parent is a page (page_id), a team's top (teamspace_id) or the workspace (type workspace), and page_or_database_ids lists the pages to move — none the new parent itself, at most %d", mcpMovePagesMaximumItems)
 	}
 	// The workspace parent adds the pages to the mover's private pages, as
-	// Notion's does, in the workspace of the first page.
+	// Notion's does, in the workspace of the first page; a team's top takes
+	// them in the team's workspace, as notion-create-pages' teamspace_id
+	// makes them there, and a workspace given as the team is its private top.
 	placeID, teamspaceID := parentID, (*string)(nil)
-	if toPrivate {
-		placeID, teamspaceID = "", new(string)
-	}
-	anchor, err := authorizePage(app, authority.PrincipalID, cmp.Or(parentID, pageIDs[0]), permissionWorkspaceRead)
-	if err != nil {
-		return nil, notionMCPMovePagesOutput{}, mcpPageMoveError(err, pageMetadataApplied, nil)
+	anchor := pageAuthorization{}
+	if team != "" {
+		if anchor.Workspace, err = selectMCPWorkspace(app, authority, mcpWorkspaceInput{TeamspaceID: team}, permissionWorkspaceWrite); err != nil {
+			return nil, notionMCPMovePagesOutput{}, err
+		}
+		if team == anchor.Workspace.WorkspaceID {
+			team, toPrivate = "", true
+		}
+		placeID, teamspaceID = "", &team
+	} else {
+		if toPrivate {
+			placeID, teamspaceID = "", new(string)
+		}
+		if anchor, err = authorizePage(app, authority.PrincipalID, cmp.Or(parentID, pageIDs[0]), permissionWorkspaceRead); err != nil {
+			return nil, notionMCPMovePagesOutput{}, mcpPageMoveError(err, pageMetadataApplied, nil)
+		}
 	}
 	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: anchor.Workspace.WorkspaceID,
@@ -150,10 +173,14 @@ func moveMCPPages(
 		return nil, notionMCPMovePagesOutput{}, mcpDenied("the new place is outside the workspaces this connection was given, or this account can't change it")
 	}
 	seed := mcpCallSeed()
-	batchHash := mcpPageMoveBatchHash(cmp.Or(parentID, "\x00private"), pageIDs)
+	place := cmp.Or(parentID, "\x00private")
+	if team != "" {
+		place = "\x00team:" + team
+	}
+	batchHash := mcpPageMoveBatchHash(place, pageIDs)
 	moved := map[int]notionMCPMovedPage{}
-	if toPrivate {
-		// A database page leaves its database only for a page; all go to the first's workspace.
+	if toTop {
+		// A database page leaves its database only for a page; all go to the first's workspace, or the team's.
 		for index, pageID := range pageIDs {
 			if row, err := app.FindRecordById(pagesCollection, pageID); err == nil && isDatabaseRowPageRecord(row) {
 				return nil, notionMCPMovePagesOutput{}, mcpInvalid("a database's item leaves its database only for a page: give new_parent a page_id")
@@ -211,6 +238,8 @@ func moveMCPPages(
 			parent := notionMCPMovedPageParent{Type: "page_id", PageID: response.Page.ParentID}
 			if toPrivate {
 				parent = notionMCPMovedPageParent{Type: "workspace"}
+			} else if team != "" {
+				parent = notionMCPMovedPageParent{Type: "teamspace_id", TeamspaceID: team}
 			}
 			output.Moved = append(output.Moved, notionMCPMovedPage{
 				ID: response.Page.ID, Title: response.Page.Title,

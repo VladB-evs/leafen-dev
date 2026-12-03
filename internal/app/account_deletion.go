@@ -73,10 +73,6 @@ type storedAccountDeletionWorkspace struct {
 	MemberCount int    `db:"member_count"`
 }
 
-// accountOwnedWorkspaceSQL is true of a workspace the user owns.
-const accountOwnedWorkspaceSQL = `([[workspace]].[[workspace_owner]]={:userId}
-	OR ([[workspace]].[[workspace_owner]]='' AND [[workspace]].[[owner]]={:userId}))`
-
 func registerAccountDeletionRoutes(event *core.ServeEvent, rooms workspaceRoomInvalidator) {
 	event.Router.GET(apiRoot+"/account/deletion", readAccountDeletion)
 	event.Router.POST(apiRoot+"/account/deletion", startAccountDeletion(rooms))
@@ -105,10 +101,8 @@ func accountDeletionPreview(app core.App, userID string) (accountDeletionPreview
 	params := dbx.Params{"userId": userID, "limit": accountDeletionWorkspaceListLimit}
 	owned := `FROM {{leafen_workspaces}} AS [[workspace]]
 		WHERE ` + accountOwnedWorkspaceSQL + ` AND [[workspace]].[[deletion_job_id]]=''`
-	left := `FROM {{leafen_workspace_memberships}} AS [[membership]]
-		JOIN {{leafen_workspaces}} AS [[workspace]] ON [[workspace]].[[id]]=[[membership]].[[workspace_id]]
-		WHERE [[membership]].[[user_id]]={:userId} AND [[workspace]].[[deletion_job_id]]=''
-			AND NOT ` + accountOwnedWorkspaceSQL
+	left := `FROM {{leafen_workspaces}} AS [[workspace]]
+		WHERE ` + accountLeftWorkspaceSQL + ` AND [[workspace]].[[deletion_job_id]]=''`
 	for _, list := range []struct {
 		from     string
 		items    *[]accountDeletionWorkspace
@@ -157,11 +151,12 @@ func accountDeletionPreview(app core.App, userID string) (accountDeletionPreview
 		}
 		return preview, nil
 	}
+	// One they name beside another owner passes with the organization (passAccountSharedWorkspaces).
 	var shared int
 	if err := app.DB().NewQuery(`SELECT EXISTS (SELECT 1 FROM {{leafen_workspaces}} AS [[workspace]]
 		JOIN {{leafen_organizations}} AS [[organization]] ON [[organization]].[[id]]=[[workspace]].[[organization]]
 		WHERE [[organization]].[[owner]]={:userId} AND [[workspace]].[[deletion_job_id]]=''
-			AND NOT ` + accountOwnedWorkspaceSQL + `)`).Bind(params).Row(&shared); err != nil {
+			AND NOT ` + accountOwnedWorkspaceSQL + ` AND [[workspace]].[[workspace_owner]]!={:userId})`).Bind(params).Row(&shared); err != nil {
 		return preview, err
 	}
 	if shared == 1 {
@@ -264,9 +259,7 @@ func assertNoLegalHoldOnAccountAs(app core.App, userID string, custodian bool) e
 	}{}
 	if err := app.DB().NewQuery(`SELECT DISTINCT [[workspace]].[[id]], [[workspace]].[[organization]]
 		FROM {{leafen_workspaces}} AS [[workspace]]
-		WHERE [[workspace]].[[deletion_job_id]]='' AND (` + accountOwnedWorkspaceSQL + ` OR EXISTS (
-			SELECT 1 FROM {{leafen_workspace_memberships}} AS [[membership]]
-			WHERE [[membership]].[[workspace_id]]=[[workspace]].[[id]] AND [[membership]].[[user_id]]={:userId}))`).
+		WHERE [[workspace]].[[deletion_job_id]]='' AND (` + accountOwnedWorkspaceSQL + ` OR ` + accountLeftWorkspaceSQL + `)`).
 		Bind(dbx.Params{"userId": userID}).All(&rows); err != nil {
 		return err
 	}
@@ -281,7 +274,8 @@ func assertNoLegalHoldOnAccountAs(app core.App, userID string, custodian bool) e
 }
 
 // admitAccountWorkspaceDeletions starts the deletion of every workspace a
-// user owns, as its owner deleting it does, and returns them.
+// user owns alone, as its owner deleting it does, and returns them; one they
+// own with others passes to them (passAccountSharedWorkspaces).
 func admitAccountWorkspaceDeletions(app core.App, userID, requestID string) ([]string, error) {
 	owned := []storedAccountDeletionWorkspace{}
 	if err := app.DB().NewQuery(`SELECT [[workspace]].[[id]], [[workspace]].[[name]]
@@ -299,7 +293,7 @@ func admitAccountWorkspaceDeletions(app core.App, userID, requestID string) ([]s
 		}
 		ids = append(ids, workspace.ID)
 	}
-	return ids, nil
+	return ids, passAccountSharedWorkspaces(app, userID)
 }
 
 func accountWorkspaceDeletionRequestID(requestID, workspaceID string) string {

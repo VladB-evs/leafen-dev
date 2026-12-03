@@ -96,8 +96,12 @@
     "label_many": "Vistas por día, {{count}} en total",
     "label_other": "Vistas por día, {{count}} en total",
     "on": "El {{date}}",
-    "total": "Visitas totales {{count}}",
-    "unique": "Visitas únicas {{count}}"
+    "total_one": "{{count}} visita en total",
+    "total_many": "{{count}} visitas en total",
+    "total_other": "{{count}} visitas en total",
+    "unique_one": "{{count}} visita única",
+    "unique_many": "{{count}} visitas únicas",
+    "unique_other": "{{count}} visitas únicas"
   },
   "viewers": "Visitantes",
   "organizationShowsEveryone": "Tu organización muestra quiénes vieron la página",

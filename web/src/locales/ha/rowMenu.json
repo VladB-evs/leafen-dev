@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Baƙo da ba shi da cikakken izini ba zai iya kwafe abubuwan da ke cikin wannan shafi ba.",
     "export": "Baƙo da ba shi da cikakken izini ba zai iya fitar da wannan shafi ba.",
+    "copyContentsOff": "Ƙungiyar ku ko sararin ƙungiyar wannan shafi sun kashe fitarwa, don haka ba za a iya kwafa abun cikinsa ba.",
+    "exportsOff": "An kashe fitar da bayanai daga ƙungiyarka ko teamspace ɗin wannan shafi.",
     "move": "Motsa wannan shafi yana buƙatar cikakken izini a kansa.",
+    "moveAbove": "Matsar da wannan shafi yana buƙatar damar gyara shafin da ke sama da shi.",
     "trash": "Tura wannan shafin zuwa shara yana buƙatar damar gyara shafin da ke sama da shi."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "An kwafa abin cikin shafi",
     "couldntCopyContents": "An kasa kwafa abin cikin shafi",
     "nothingToCopy": "Babu abin da za a kwafa a wannan shafin",
-    "alreadyDuplicatingPage": "An riga ana kwafa wannan shafin. Kwafin zai bayyana a gefen allo idan an gama."
+    "alreadyDuplicatingPage": "An riga ana kwafa wannan shafin. Kwafin zai bayyana a gefen allo idan an gama.",
+    "couldntConvertToTeamspace": "Ba a iya mai da shafin zuwa sararin ƙungiya ba"
   },
   "notify": {
     "label": "Sanar da ni",
@@ -214,5 +218,12 @@
     "customize": "Keɓance shafi",
     "updates": "Sabuntawar shafi",
     "pageLocked": "An kulle shafi"
+  },
+  "convert": {
+    "teamspace": "Sararin ƙungiya",
+    "teamspaceNote": "Sarari mai nasa mambobi da damar shiga",
+    "wiki": "Wiki",
+    "question": "A mai da wannan shafin ya zama sararin ƙungiya?",
+    "detail": "Za a matsar da shafin, shafukan da ke ƙarƙashinsa, da mambobin da aka raba shi da su zuwa sabon sararin ƙungiya."
   }
 }

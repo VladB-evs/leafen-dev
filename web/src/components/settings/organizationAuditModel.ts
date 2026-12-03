@@ -122,7 +122,11 @@ export function organizationAuditActor(
 ) {
   if (event.actorId === "scim") return "SCIM";
   const self = organizationAuditSelf(event) ? organizationAuditTarget(event, t, names) : "";
-  return names[event.actorId] || event.actorName || self || (event.actorId ? t("auditUnknownPerson") : "");
+  const person = names[event.actorId] || event.actorName || self || (event.actorId ? t("auditUnknownPerson") : "");
+  // A change through an agent's or an integration's connection names it beside the person, as the CSV's line does.
+  const through = event.action !== "connection.request" && (event.metadata?.via === "mcp" || event.metadata?.via === "api")
+    && typeof event.metadata?.client === "string" ? event.metadata.client : "";
+  return person && through ? t("auditThrough", { person, connection: through }) : person;
 }
 
 /**
@@ -168,8 +172,11 @@ function organizationValueWord(action: string, value: unknown, t: Translate) {
  */
 function organizationAuditChange(event: OrganizationSettingsAuditEvent, t: Translate) {
   if (event.action === "organization_settings.update") return organizationSettingsChange(event, t);
+  if (event.action === "organization.dlp.updated") return dlpChange(event, t);
+  if (event.action === "database.form.audience_changed") return formAudienceChange(event, t);
   if (event.action === "organization.saml.updated") return samlSettingsChange(event, t);
   if (event.action === "organization.audit_retention.updated") return retentionChange(event, t);
+  if (SHARE_LINE.test(event.action)) return shareChange(event, t);
   const organizationLine = event.action.startsWith("organization_settings.") || event.action === "organization.scim.user.updated"
     || GROUP_LINE.test(event.action);
   if (!organizationLine && !event.action.startsWith("database.page_rule.")) return "";
@@ -183,6 +190,60 @@ function organizationAuditChange(event: OrganizationSettingsAuditEvent, t: Trans
   if (property) parts.push(property);
   if ("from" in metadata || "to" in metadata) parts.push(`${word(metadata.from)} → ${word(metadata.to)}`);
   return parts.join(" · ");
+}
+
+// A page's share given, changed or taken away (public_mutation_audit_share.go).
+const SHARE_LINE = /^public_mutation\.(grant|update|remove)_permission$/u;
+
+/**
+ * Whose share and its role before and after, as the share window words them:
+ * "guest@example.com · 편집 허용 → 읽기 허용", "〈워크스페이스〉의 모든 사용자 ·
+ * 전체 허용 → 댓글 허용"; a share taken away goes to "없음".
+ */
+function shareChange(event: OrganizationSettingsAuditEvent, t: Translate) {
+  const metadata = event.metadata ?? {};
+  const role = (value: unknown) => typeof value === "string" && value ? t(`auditRoles.${value}`, { defaultValue: value }) : t("auditRoles.none");
+  const parts: string[] = [];
+  const member = metadata.principalType === "workspace" ? t("auditShareEveryone", { workspace: String(metadata.member ?? "") })
+    : auditMember(metadata, t);
+  if (member) parts.push(member);
+  if ("from" in metadata || "to" in metadata) parts.push(`${role(metadata.from)} → ${role(metadata.to)}`);
+  return parts.join(" · ");
+}
+
+// The DLP settings a change can name, as the DLP settings word them.
+const DLP_SETTINGS: Readonly<Record<string, string>> = {
+  enabled: "enterpriseEnableDlp", contentScanMode: "enterpriseContentMode", sensitiveTerms: "enterpriseSensitiveTerms",
+  blockPublicSharing: "enterprise_blockPublicSharing", blockExternalSharing: "enterprise_blockExternalSharing",
+  blockFileDownloads: "enterprise_blockFileDownloads", blockExports: "enterprise_blockExports",
+};
+
+/**
+ * What a DLP save changed: "데이터 손실 방지 사용: 끔", the sensitive terms by
+ * their number only ("민감한 용어: 3 → 2"), never the terms.
+ */
+function dlpChange(event: OrganizationSettingsAuditEvent, t: Translate) {
+  const parts: string[] = [];
+  for (const change of Array.isArray(event.metadata?.changes) ? event.metadata.changes : []) {
+    const label = typeof change?.setting === "string" ? DLP_SETTINGS[change.setting] : undefined;
+    if (!label) continue;
+    const value = typeof change.to === "boolean" ? t(change.to ? "auditSettingOn" : "auditSettingOff")
+      : change.setting === "contentScanMode" ? t(change.to === "block" ? "enterpriseBlock" : "enterpriseOff")
+        : `${String(change.from)} → ${String(change.to)}`;
+    parts.push(`${t(label)}: ${value}`);
+  }
+  return parts.join(" · ");
+}
+
+// A form's audiences as the audit log words them.
+const FORM_AUDIENCES: Readonly<Record<string, string>> = {
+  none: "auditFormAudience.none", workspace: "auditFormAudience.workspace", web: "auditFormAudience.web",
+};
+
+/** Who could fill out a form, before and after: "링크가 있는 웹의 모든 사람 → 닫힘". */
+function formAudienceChange(event: OrganizationSettingsAuditEvent, t: Translate) {
+  const word = (value: unknown) => t(FORM_AUDIENCES[String(value)] ?? FORM_AUDIENCES.none);
+  return `${word(event.metadata?.from)} → ${word(event.metadata?.to)}`;
 }
 
 /** The audit log's days kept before and after, as its setting words them: "30일 → 삭제하지 않음". */

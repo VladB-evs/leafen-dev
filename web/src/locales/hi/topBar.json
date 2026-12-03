@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} को पसंदीदा में जोड़ें",
   "canComment": "टिप्पणी कर सकते हैं",
   "canEdit": "संपादित कर सकते हैं",
   "canView": "देख सकते हैं",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "ऑफ़लाइन उपयोग बंद कर दिया गया।",
   "openSidebar": "साइडबार खोलें",
   "moreActions": "{{pageTitle}} के लिए अधिक कार्रवाइयाँ",
-  "openComments_one": "{{pageTitle}} के लिए {{count}} टिप्पणी खोलें",
-  "openComments_other": "{{pageTitle}} के लिए {{count}} टिप्पणियाँ खोलें",
-  "organizationPeople": "संगठन के लोग",
   "publish": "प्रकाशित करें",
-  "removeFavorite": "{{pageTitle}} को पसंदीदा से हटाएं",
   "removeAccess": "हटाएँ",
   "share": "साझा करें",
   "shareDialog": "{{pageTitle}} साझा करें",
-  "sharePage": "{{pageTitle}} साझा करें",
   "member": "सदस्य",
   "toast": {
     "couldntCopyLink": "लिंक कॉपी नहीं किया जा सका",
     "couldntUpdateFavorites": "पसंदीदा अपडेट नहीं किए जा सके",
-    "removedFromAccessList": "एक्सेस सूची से हटा दिया गया",
     "sharedWith": "{{name}} के साथ साझा किया गया",
     "inviteSentTo": "{{name}} को आमंत्रण भेजा गया",
     "sharedWithMore_one": "{{name}} और {{count}} अन्य व्यक्ति के साथ साझा किया गया",
@@ -117,6 +110,10 @@
     "view": "साइट देखें",
     "settings": "साइट सेटिंग्स"
   },
+  "siteReach": {
+    "loopback": "यह सर्वर केवल उसी कंप्यूटर से खुलता है जिस पर Leafen चलता है, इसलिए अभी कोई और इसे नहीं देख सकता।",
+    "home": "यह सर्वर केवल अपने ही नेटवर्क से खुलता है, इसलिए उसके बाहर का कोई भी अभी इसे नहीं देख सकता।"
+  },
   "webLinkBanner": {
     "text": "वेब पर शेयर किया गया: जिसके पास लिंक है, वह यह पेज देख सकता है।",
     "editorsTip": "इस पेज को देख सकने वाले हर व्यक्ति को संपादकों के नाम दिख सकते हैं।"
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}} के मालिक",
   "anyoneOnWeb": "लिंक वाला कोई भी व्यक्ति",
   "generalAccessMenu": "सामान्य पहुँच बदलें",
+  "generalOffTeamspace": "{{name}} एक खुला टीमस्पेस है, इसलिए वर्कस्पेस में हर कोई इस पेज को खोलता है। टीमस्पेस की सेटिंग्स से इसे बदला जा सकता है।",
+  "generalOffPeople": "People डेटाबेस का नियम वर्कस्पेस के हर सदस्य को इसे पढ़ने देता है। इसे यहाँ बंद नहीं किया जा सकता।",
+  "generalOffAbove": "ऊपर का एक पेज वर्कस्पेस में सभी के लिए खुला है, इसलिए इसे यहाँ बंद नहीं किया जा सकता।",
+  "generalOffWorkspace": "गेस्ट वर्कस्पेस में सभी के साथ शेयर नहीं कर सकते।",
+  "generalOffWeb": "सुरक्षा सेटिंग्स में वेब पर शेयरिंग बंद है।",
   "teamspaceMembers": "{{name}} के सदस्य",
   "teamspacePeople_one": "टीमस्पेस · {{count}} व्यक्ति",
   "teamspacePeople_other": "टीमस्पेस · {{count}} व्यक्ति",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "टीमस्पेस सेटिंग्स और सदस्य…",
   "teamspaceJoin": "शामिल हों",
   "teamspaceRequest": "अनुरोध करें",
+  "teamspaceRequested": "अनुरोध भेजा",
   "ownerAccessVia": "<b>{{name}} के मालिक</b> के ज़रिए",
+  "ownerKeepsFullAccess": "इस पेज पर पूरा एक्सेस सिर्फ़ आपके पास है। अपना एक्सेस घटाने या हटाने से पहले किसी और को पूरा एक्सेस दें।",
+  "ownerKeepsFullAccessOk": "ठीक है",
+  "lowerOwnAccessTitle": "इस पेज पर अपना एक्सेस घटाएँ?",
+  "lowerOwnAccess": "घटाएँ",
+  "removeOwnAccessTitle": "इस पेज पर अपना एक्सेस हटाएँ?",
+  "removeOwnAccess": "हटाएँ",
+  "everyoneAccessVia": "<b>{{name}} के सभी लोग</b> के ज़रिए",
+  "teamspaceAccessVia": "<b>{{name}} टीमस्पेस</b> के ज़रिए",
   "personAccess": "उपयोगकर्ता पहुँच",
   "unlinkConfirmTitle": "क्या एक्सेस बदलें और पैरेंट पेज की शेयरिंग को छोड़ दें?",
   "unlinkConfirmDetail": "यह पेज अपने पैरेंट की शेयर सेटिंग्स फ़ॉलो करना बंद कर देगा और अपनी सेटिंग्स रखेगा। कोई एडमिन बाद में पैरेंट की सेटिंग्स वापस ला सकता है।",
@@ -246,6 +257,7 @@
   "notSharedYet": "साझा नहीं किया गया",
   "alreadyShared": "पहले से साझा किया गया",
   "inviteTypeEmail": "आमंत्रित करने के लिए ईमेल लिखें",
+  "inviteNoAddress": "बिना ईमेल वाला व्यक्ति",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” मान्य ईमेल नहीं है",
   "inviteInvalidEmails_one": "अमान्य ईमेल पते: “{{name}}” और {{count}} अन्य",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "ठीक है"
   },
   "goBack": "वापस",
-  "goForward": "आगे"
+  "goForward": "आगे",
+  "linkedClosed": {
+    "title": "कुछ लिंक किए गए पेज नहीं दिखेंगे",
+    "body": "{{names}} इस पेज से लिंक किए गए कुछ पेज या डेटाबेस नहीं खोल सकते। पेज पहले ही शेयर किया जा चुका है। पहुँच देने पर आपके द्वारा अभी आमंत्रित सभी लोग नीचे दिए गए आइटम पढ़ सकेंगे।",
+    "listHead": "आप इन्हें पढ़ने की पहुँच दे सकते हैं",
+    "allow": "पढ़ने की पहुँच दें",
+    "ok": "ठीक है",
+    "refused": "कुछ आइटम उनके लिए नहीं खोले जा सके।"
+  },
+  "shareOffline": {
+    "title": "सर्वर से कनेक्शन नहीं है",
+    "body": "दोबारा कनेक्ट होने पर आप शेयरिंग और पब्लिशिंग बदल सकते हैं।"
+  }
 }

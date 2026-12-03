@@ -29,6 +29,7 @@ import { i18next } from "@/i18n";
 import { useOptionalProductToast } from "@/lib/productToast";
 import type { Session } from "@/types";
 import { editorHoldsPageFocus } from "./editorHoldsPageFocus";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 type MenuAnchor = { left: number; top: number; bottom: number };
 
@@ -181,8 +182,8 @@ export function useFieldMenus(options: {
         return;
       }
       current.replace(replaceCellRange(current.read(), trigger.start, trigger.end, words), trigger.start + words[0].text.length + 1);
-    } catch {
-      moveContext.onStatus?.(blockItemText("mention.addPageFailed"), "error");
+    } catch (error) {
+      moveContext.onStatus?.(heldRefusalReason(error) || blockItemText("mention.addPageFailed"), "error");
     }
   }
   // A sub-page made under the field's own page hangs on the field, its

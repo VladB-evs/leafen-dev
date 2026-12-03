@@ -166,6 +166,10 @@ export function createAccountApi() {
     cancelDeviceCode: (session: Session, codeId: string) => request<void>(
       `/account/device-codes/${encodeURIComponent(codeId)}`, { method: "DELETE" }, session,
     ),
+    // A device link's code, opened here: whether it is this person's own, ended if so.
+    retireDeviceCode: (session: Session, code: string) => request<{ retired: boolean }>(
+      "/account/device-codes/retire", { method: "POST", body: JSON.stringify({ code }) }, session,
+    ),
     // At the account's sign-in limit, replaceOldestSession ends its oldest sign-in for this one.
     joinWithDeviceCode: (code: string, replaceOldestSession = false) => request<Session>(
       "/auth/device", { method: "POST", body: JSON.stringify(replaceOldestSession ? { code, replaceOldestSession } : { code }) },

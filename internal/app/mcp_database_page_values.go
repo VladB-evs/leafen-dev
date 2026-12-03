@@ -118,7 +118,7 @@ func mcpDatabasePageProperties(
 		if normalizeNotionDatabaseRowPagePropertyType(property.Type) != graphValueTypeDate {
 			return nil, mcpDatabasePageValueInvalid("database property %q is not a date", name)
 		}
-		payload, err := mcpDatabasePageDate(name, parts, authority.clock())
+		payload, err := mcpDatabasePageDate(name, parts, authority.clock(), said)
 		if err != nil {
 			return nil, err
 		}
@@ -376,9 +376,11 @@ func mcpDatabasePageUserID(reference string) (string, error) {
 }
 
 // mcpDatabasePageDate reads date:{name}:start, :end and :is_datetime; a date
-// that isn't a time keeps its day only, and a time without an offset is on
-// the person's clock (personClockWritten).
-func mcpDatabasePageDate(name string, parts map[string]any, clock *time.Location) (any, error) {
+// that isn't a time keeps its day only — without is_datetime, a start with a
+// time in ISO's or SQL's form (personClockTimed) is one — a time without an
+// offset is on the person's clock (personClockWritten), and one given to the
+// second is said to keep its minute (mcp_date_minutes.go).
+func mcpDatabasePageDate(name string, parts map[string]any, clock *time.Location, said *mcpMarkdownSaid) (any, error) {
 	for part := range parts {
 		if part != "start" && part != "end" && part != "is_datetime" && part != "deadline" {
 			return nil, mcpDatabasePageValueInvalid("date:%s:%s is not a date part", name, part)
@@ -397,22 +399,23 @@ func mcpDatabasePageDate(name string, parts map[string]any, clock *time.Location
 	withTime := true
 	switch flag := parts["is_datetime"]; flag {
 	case nil:
-		withTime = strings.Contains(start, "T")
+		withTime = personClockTimed(start)
 	case float64(0), "0":
 		withTime = false
 	case float64(1), "1":
 	default:
 		return nil, mcpDatabasePageValueInvalid("date:%s:is_datetime takes 0 or 1", name)
 	}
-	day := func(value string) string {
+	day := func(part, value string) string {
 		if !withTime && len(value) > 10 {
 			return value[:10]
 		}
+		said.dateSecondsDropped(name, part, value, clock)
 		return personClockWritten(value, clock)
 	}
-	date := map[string]any{"start": day(start)}
+	date := map[string]any{"start": day("start", start)}
 	if end, ok := parts["end"].(string); ok && end != "" {
-		date["end"] = day(end)
+		date["end"] = day("end", end)
 	} else if parts["end"] != nil && !ok {
 		return nil, mcpDatabasePageValueInvalid("date:%s:end takes an ISO date", name)
 	}
@@ -455,6 +458,10 @@ func mcpDatabasePagePlace(name string, parts map[string]any) (any, error) {
 	}
 	if empty {
 		return nil, nil
+	}
+	if place["lat"] == nil || place["lon"] == nil {
+		return nil, mcpDatabasePageValueInvalid("place:%s:latitude and place:%s:longitude are needed with any other part: "+
+			"to change only its name or address, give them as notion-fetch shows them", name, name)
 	}
 	return place, nil
 }

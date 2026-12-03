@@ -94,6 +94,22 @@
   "auditInstanceUserSessionRevoke": "사용자 기기 하나 로그아웃",
   "auditLoginAttempt": "로그인 시도",
   "auditSettingsUpdate": "설정 변경",
+  "auditSwitcherListsUpdate": "다른 서버의 계정 목록 켜기·끄기 변경",
+  "auditStandbyTakeover": "예비 서버가 주 서버로 전환됨",
+  "auditAdministratorAgentConnection": "관리자 권한으로 에이전트 연결됨",
+  "auditAdministratorChange": "서버 변경",
+  "auditChangeOutsideAccess": "외부 접속 변경",
+  "auditChangeApps": "앱 정책 또는 앱 변경",
+  "auditChangeReplication": "연속 복제 변경",
+  "auditChangeStandbyCode": "예비 서버 연결 코드 만듦",
+  "auditChangeStandbyPaired": "예비 서버 추가함",
+  "auditChangeStandbyUnpaired": "예비 서버 제거함",
+  "auditChangeStandbyAuto": "자동 전환 변경",
+  "auditChangeStandbyTakeoverByHand": "예비 서버를 직접 주 서버로 전환",
+  "auditChangeBackupRun": "백업을 직접 실행",
+  "auditChangeBackupProtection": "백업 보호 변경",
+  "auditChangeRestore": "백업에서 복원",
+  "auditChangeWorkspaceContent": "관리자가 워크스페이스 콘텐츠 변경",
   "auditSignupPolicyRef": "가입 정책 {{policy}}",
   "changePassphrase": "암호 변경",
   "changePasswordButton": "비밀번호 변경",
@@ -167,6 +183,7 @@
   "errLoadAuditLog": "감사 로그를 불러오지 못했습니다.",
   "errLoadMembers": "멤버를 불러오지 못했습니다.",
   "errLoadOrganization": "조직을 불러오지 못했습니다.",
+  "errChangeOrganization": "조직 설정을 바꾸지 못했습니다.",
   "errLoadStorageReport": "저장공간 보고서를 불러오지 못했습니다.",
   "errLoadWorkspaces": "워크스페이스 목록을 불러오지 못했습니다.",
   "errRevokeMcpConnection": "MCP 연결을 철회하지 못했습니다.",
@@ -214,7 +231,7 @@
   "manageRecoveryTitle": "복구 코드 관리",
   "manualKeyLabel": "수동 입력 키",
   "manualTokenCreated": "키를 만들었습니다. 개발자 도구 → MCP 토큰에서 다시 볼 수 있습니다.",
-  "manualTokensDesc": "손으로 만드는 키로, 각각 MCP 토큰입니다. OAuth가 없는 프로그램에 쓰거나, 에이전트를 한 워크스페이스와 토큰 페이지에서 선택한 도구·페이지로 좁힐 때 씁니다.",
+  "manualTokensDesc": "손으로 만드는 키로, 각각 MCP 토큰입니다. OAuth가 없는 프로그램에 쓰거나, 에이전트를 한 워크스페이스와 토큰 페이지에서 선택한 도구·페이지로 좁힐 때 씁니다. 만든 키는 위 “연결된 에이전트”에 나오고, 그 줄의 “…” 메뉴에서 “연결 페이지 열기”를 누르면 그 페이지로 갑니다.",
   "manualTokensTitle": "직접 만든 키",
   "mcpServerUrlDesc": "ChatGPT, Claude, Cursor 같은 MCP 클라이언트에 이 주소를 추가합니다. 표준 로그인(OAuth)을 스스로 여는 클라이언트는 브라우저에서 리펜 로그인과 연결 허용을 묻습니다.",
   "mcpServerUrlTitle": "MCP 서버 URL",
@@ -293,6 +310,11 @@
   "orgSecurityAdminRequired": "조직 소유자나 IT 관리자만 이 설정을 바꿀 수 있습니다.",
   "orgUsageTitle": "조직 사용량",
   "organizationAdminTitle": "조직 관리",
+  "organizationNameField": "조직 이름",
+  "organizationNameHint": "조직 사람들과 앱, 감사 로그가 읽는 이름입니다. 처음에는 소유자의 이름으로 정해집니다.",
+  "organizationNameOwnerOnly": "조직 이름은 조직 소유자만 바꿀 수 있습니다.",
+  "organizationNameLeave": "입력한 조직 이름을 저장할까요?",
+  "organizationYourRole": "내 역할",
   "organizationFallback": "조직",
   "ownerTransferFailed": "워크스페이스 소유자를 이전하지 못했습니다.",
   "passphraseChangedNotice": "로컬 잠금 암호를 변경했습니다.",
@@ -350,6 +372,9 @@
   "searchPeoplePlaceholder": "검색어를 입력하세요",
   "searchWorkspacesPlaceholder": "워크스페이스 검색",
   "serverAuditTitle": "서버 감사 로그",
+  "serverAuditOrganizationPointer": "워크스페이스 멤버·소유권 변경은 조직 감사 로그에 있습니다",
+  "serverAuditOrganizationReaders": "조직 소유자와 규정 준수 관리자가 읽고, 각 워크스페이스 소유자는 거기서 자기 워크스페이스의 기록을 읽습니다.",
+  "serverAuditOrganizationOpen": "조직 감사 로그 열기",
   "serverWorkspacesTitle": "서버 워크스페이스",
   "serverWorkspacesSubtitle": "이 서버의 모든 워크스페이스를 봅니다.",
   "setupInProgress": "설정 진행 중",
@@ -444,7 +469,7 @@
   "enterpriseContentMode": "민감 용어 검사",
   "enterpriseBlock": "일치하면 저장 막기",
   "enterpriseSensitiveTerms": "민감 용어",
-  "enterpriseSensitiveTermsHelp": "한 줄에 하나씩 넣으세요.",
+  "enterpriseSensitiveTermsHelp": "한 줄에 하나씩 넣으세요. 대소문자를 빼면 적은 그대로 찾으며, 정규식 같은 패턴은 읽지 않습니다.",
   "enterprise_blockPublicSharing": "웹 공개 공유 차단",
   "enterprise_blockExternalSharing": "외부 공유 차단",
   "enterprise_blockFileDownloads": "파일 다운로드 차단",
@@ -465,6 +490,8 @@
   "enterpriseCustodianIds": "보관 대상자 (선택)",
   "enterpriseExportDiscovery": "증거 자료 만들기",
   "enterpriseDiscoveryExported_other": "eDiscovery 항목 {{count}}개를 내보냈습니다.",
+  "enterpriseDiscoveryVersions": "페이지마다 버전 기록에 남은 예전 글도 언제·누가 썼는지와 함께 담깁니다.",
+  "enterpriseDiscoveryEmpty": "검색과 맞는 내용이 없어 파일을 저장하지 않았습니다.",
   "enterpriseLegalTitle": "법적 보존",
   "enterpriseHoldStatusReleased": "해제됨",
   "enterpriseHoldScopeOtherWorkspace": "워크스페이스 하나",
@@ -479,6 +506,7 @@
   "enterprisePages": "선택한 페이지",
   "enterpriseScopeSearch": "이름으로 검색",
   "enterpriseScopeNone": "결과 없음",
+  "enterpriseScopePagesElsewhere": "이 조직의 워크스페이스를 열어 두면 그 페이지가 여기 나옵니다.",
   "enterpriseScopePeopleLoadFailed": "사람을 불러오지 못했습니다.",
   "enterpriseScopeRemove": "{{name}} 빼기",
   "enterpriseCreateHold": "법적 보존 만들기",
@@ -576,9 +604,12 @@
     "outHelp": "받을 서버에서 새 워크스페이스를 만들 때 시작 방식을 “다른 서버에서 옮겨 오기”로 선택하면 코드를 받습니다. 그 코드를 여기에 붙여넣으세요. 받을 서버는 이 서버와 같거나 더 새 버전이어야 합니다.",
     "codeLabel": "다른 서버의 코드",
     "check": "코드 확인",
-    "pairsHelp": "여기 있는 사람마다 {{address}}의 계정을 연결해 줍니다. 연결하면 그 사람이 쓴 글과 댓글이 그 계정으로 이어집니다. 연결하지 않은 사람은 이름만 남고, 나중에 설정 → 사람 → 가져온 사용자에서 연결할 수 있습니다.",
+    "pairsHelp": "여기 있는 사람마다 {{address}}의 계정을 연결해 줍니다. 연결하면 그 사람이 쓴 글과 댓글, 개인 페이지가 그 계정으로 이어집니다. 연결하지 않은 사람은 이름만 남고, 나중에 설정 → 사람 → 가져온 사용자에서 연결할 수 있습니다.",
     "notPaired": "연결 안 됨",
-    "stays": "옮기기를 시작하면 여기서는 아무도 이 워크스페이스를 바꿀 수 없습니다. 다른 사람만 읽는 페이지는 여기 남습니다.",
+    "stays": "옮기기를 시작하면 여기서는 아무도 이 워크스페이스를 바꿀 수 없습니다.",
+    "goPages_other": "내가 열 수 없는 개인 페이지 {{pages}}개는 연결한 사람의 새 서버 계정으로 옮겨집니다: {{people}}.",
+    "staysPages_other": "연결하지 않은 사람의 개인 페이지 {{pages}}개는 옮겨지지 않고 여기 남아, 그 사람이 여기서 계속 열 수 있습니다: {{people}}.",
+    "staysPerson": "{{name}}({{count}}개)",
     "start": "워크스페이스 옮기기",
     "cancel": "취소",
     "failed": "옮기기가 멈췄고 워크스페이스는 전처럼 변경을 받습니다. 다시 하려면 같은 코드를 다시 넣으세요. 받지 않으면 다른 서버에서 새로 만드세요.",
@@ -589,7 +620,7 @@
       "bring-in": "{{address}}에 옮겨 넣는 중입니다…"
     },
     "moved": "이 워크스페이스는 {{address}}(으)로 옮겨졌습니다. 여기서는 더 바꿀 수 없습니다.",
-    "pagesLeft": "옮기지 않은 페이지는 다른 사람만 읽는 페이지로, 여기 남아 있습니다.",
+    "pagesLeft": "옮기지 않은 페이지는 연결하지 않은 사람의 개인 페이지로, 여기 남아 있습니다.",
     "notCarried": "짝지은 사람은 멤버 자리와 페이지 공유를 그대로 가지고 갑니다. 짝 없는 사람은 새 서버에서 초대할 수 있게 보이고, 공개 링크와 사이트는 꺼진 채로 가서 새 주소로 다시 켤 수 있습니다.",
     "movedPeopleTitle_other": "여기 계정과 짝지어지지 않은 사람 {{count}}명",
     "movedPeopleHelp": "이전 서버에서 이 워크스페이스를 함께 쓰던 사람입니다. 초대하면 다시 함께 쓸 수 있고, 이 사람에게 공유했던 페이지는 초대한 뒤 다시 공유하세요.",
@@ -718,7 +749,7 @@
   "connectionsEmpty": "아직 연결이 없습니다.",
   "connectionAddedBy": "{{name}}님이 {{date}}에 추가",
   "connectionUnknownPerson": "알 수 없음",
-  "connectionAllPages": "모든 페이지",
+  "connectionNoPages": "페이지 사용 권한 없음",
   "connectionSomePages_other": "페이지 {{count}}개",
   "connectionInstalled": "설치됨",
   "connectionDisconnect": "연결 해제",
@@ -1033,8 +1064,8 @@
   "passkeyNear": "패스키를 1개 더 추가할 수 있습니다(최대 {{limit}}개).",
   "passkeyUnavailable": "패스키는 https 주소에서만 쓸 수 있습니다.",
   "passkeyUnavailableNoAddress": "이 서버는 아직 자기 주소가 없어 패스키를 둘 수 없습니다. 고정 주소가 정해지면 쓸 수 있습니다.",
-  "passkeyUnavailableTemporaryAddress": "지금 주소는 리펜을 다시 켤 때마다 바뀌어 패스키를 둘 수 없습니다. 서버에 고정 주소가 정해지면 쓸 수 있습니다.",
-  "passkeyUnavailableIPAddress": "이 서버의 주소가 127.0.0.1 같은 숫자여서 패스키를 둘 수 없습니다. 이름이 있는 주소(localhost나 https 주소)에서 쓸 수 있습니다.",
+  "passkeyUnavailableTemporaryAddress": "이 서버의 공개 주소는 리펜을 다시 켤 때마다 바뀌는 임시 주소라 패스키를 둘 수 없습니다. 서버에 고정 주소가 정해지면 쓸 수 있습니다.",
+  "passkeyUnavailableIPAddress": "이 서버의 공개 주소가 127.0.0.1 같은 숫자라 패스키를 둘 수 없습니다. 공개 주소가 이름이 있는 주소(localhost나 https 주소)로 정해지면 쓸 수 있습니다.",
   "passkeySSO": "조직에서 SSO를 요구합니다. SSO로 로그인하세요.",
   "passkeyDeviceUnsupported": "패스키를 지원하는 브라우저에서 서버의 안전한 공개 주소를 여세요.",
   "continueWithPasskey": "패스키로 계속",
@@ -1085,6 +1116,12 @@
   "sharingSecuritySaveFailed": "공유 보안 설정을 저장하지 못했습니다.",
   "auditConnectionRequest": "{{connection}} 연결로 변경",
   "auditKeyRequest": "키로 변경",
+  "auditThrough": "{{person}}({{connection}} 통해)",
+  "auditFormAudience": {
+    "none": "닫힘",
+    "workspace": "링크가 있는 워크스페이스 멤버",
+    "web": "링크가 있는 모든 사람"
+  },
   "auditCallTarget": {
     "page": "페이지",
     "block": "블록",
@@ -1378,6 +1415,7 @@
   "cancelInvitation": "초대 취소",
   "invitationCancelFailed": "초대를 취소하지 못했습니다.",
   "auditUnknownPerson": "알 수 없는 사용자",
+  "auditShareEveryone": "{{workspace}}의 모든 사용자",
   "auditRoles": {
     "view": "읽기 허용",
     "comment": "댓글 허용",
@@ -1411,6 +1449,7 @@
       "saml_signin": "회사 계정",
       "passkey_signin": "패스키",
       "device_code": "로그인 코드",
+      "agent_sign_in": "에이전트 승인",
       "invitation_join": "초대로 가입",
       "setup": "처음 설정",
       "other": "다른 방법"
@@ -1425,7 +1464,8 @@
     },
     "reason": "사유: {{reason}}",
     "masked": "볼 수 없는 대상",
-    "by": "{{name}}님이 했습니다"
+    "by": "{{name}}님이 했습니다",
+    "administratorCodeAsked": "서버 망의 로그인 화면이 관리자의 일회용 코드를 청함"
   },
   "signInHistory": {
     "title": "로그인 기록",
@@ -1445,6 +1485,7 @@
   "auditExportFailedRange": "내보낼 범위가 올바르지 않습니다. 기간과 필터를 확인하고 다시 내보내세요.",
   "auditExportNotSaved": "감사 로그 파일을 이 기기에 저장하지 못했습니다. 다시 내보내세요.",
   "auditLoadFailed": "감사 로그를 불러오지 못했습니다.",
+  "auditWorkspaceScope": "이 워크스페이스의 기록만 보입니다. 조직의 나머지 감사 로그는 조직 소유자와 규정 준수 관리자가 봅니다.",
   "auditLoading": "불러오는 중…",
   "auditMore": "더 보기",
   "auditScopedView": "팀스페이스·페이지의 전체 허용 권한이 있는 사람이 그 안에서 다른 사람이 한 일을 그 사람의 이력에서 볼 수 있습니다.",
@@ -1493,7 +1534,8 @@
       "member_role": "멤버 역할 변경",
       "owner_transfer": "소유권 이전",
       "admin_role_add": "관리자 역할 할당됨",
-      "admin_role_remove": "관리자 역할 해제"
+      "admin_role_remove": "관리자 역할 해제",
+      "rename": "조직 이름 바뀜"
     },
     "organization": {
       "guest_mfa": {
@@ -1599,7 +1641,9 @@
       }
     },
     "workspace_owner": {
-      "transfer": "워크스페이스 소유권 이전"
+      "transfer": "워크스페이스 소유권 이전",
+      "add": "워크스페이스 소유자 추가됨",
+      "remove": "워크스페이스 소유자가 멤버로 바뀜"
     },
     "workspace_guest": {
       "remove": "게스트 제거됨"
@@ -1779,7 +1823,11 @@
         "record": "에이전트 채팅 작업 기록"
       },
       "command": "에이전트가 명령 실행",
-      "approval": "에이전트 승인 응답"
+      "approval": "에이전트 승인 응답",
+      "connection": {
+        "request_allowed": "에이전트 연결 허용함",
+        "request_declined": "에이전트 연결 거부함"
+      }
     },
     "database": {
       "page_rule": {
@@ -1789,6 +1837,9 @@
       },
       "property": {
         "access_changed": "속성 사용 권한 변경됨"
+      },
+      "form": {
+        "audience_changed": "양식 응답 대상 바뀜"
       }
     },
     "agent_policy": {
@@ -1877,8 +1928,12 @@
   "nameInviteDaysLeft_other": "{{count}}일 남음",
   "nameInviteFailed": "이름으로 한 초대를 처리하지 못했습니다.",
   "signInPolicyTitle": "로그인",
-  "signInPolicyDescription": "멤버는 등록된 기기로 로그인하고 QR이나 코드로 기기를 추가합니다. 대신 비밀번호와 2단계 인증을 요구하면 코드로 등록한 기기는 로그아웃됩니다. 소유자와 게스트에게는 적용되지 않습니다. 단일 로그인(SSO)만 사용하려면 SAML SSO에서 요구하세요.",
+  "signInPolicyDescription": "멤버는 등록된 기기로 로그인하고 QR이나 코드로 기기를 추가합니다. 대신 비밀번호와 2단계 인증을 요구해도 아무도 로그아웃되지 않습니다. 코드로 추가한 기기를 쓰거나 2단계 인증이 없는 멤버는 빠진 것을 정한 뒤 계속합니다. 소유자와 게스트에게는 적용되지 않습니다. 단일 로그인(SSO)만 사용하려면 SAML SSO에서 요구하세요.",
   "signInPolicyPasswordTwoStep": "비밀번호와 2단계 인증 요구",
+  "signInPolicyMembersAhead_one": "켜면 멤버 {{count}}명이 다음에 리펜을 쓸 때 비밀번호나 2단계 인증을 정합니다.",
+  "signInPolicyMembersAhead_other": "켜면 멤버 {{count}}명이 다음에 리펜을 쓸 때 비밀번호나 2단계 인증을 정합니다.",
+  "signInPolicyMembersToSetUp_one": "멤버 {{count}}명이 다음에 리펜을 쓸 때 아직 비밀번호나 2단계 인증을 정해야 합니다.",
+  "signInPolicyMembersToSetUp_other": "멤버 {{count}}명이 다음에 리펜을 쓸 때 아직 비밀번호나 2단계 인증을 정해야 합니다.",
   "signInPolicyFailed": "로그인 설정을 처리하지 못했습니다.",
   "agents": {
     "meta": "Claude Code·Codex 같은 AI 에이전트를 리펜에 연결해 작업을 여기서 읽고 오래 남길 것을 저장하게 합니다.",
@@ -1920,7 +1975,7 @@
       "placeCountry": "{{address}} ({{country}})",
       "placeHidden": "{{address}} (도커 네트워크 너머 — 실제 주소는 가려짐)",
       "placeUnknown": "알 수 없는 주소",
-      "effect": "내 이름으로, 내가 리펜에서 할 수 있는 모든 일을 내 모든 워크스페이스에서 할 수 있습니다. 리펜의 “{{screen}}”에서 끊을 때까지 이어집니다.",
+      "effect": "내 이름으로, 내가 리펜에서 할 수 있는 모든 일을 내 모든 워크스페이스에서 할 수 있습니다. {{date}}까지, 또는 그 전에 리펜의 “{{screen}}”에서 끊을 때까지 이어집니다.",
       "own": "다른 컴퓨터에서 직접 연결을 시작한 것이 아니면 허용하지 마세요."
     },
     "connectorHint": "Claude(사용자 지정 → 커넥터 → 추가 → 커스텀 커넥터 추가)나 ChatGPT(플러그인 → + → 맞춤형 MCP 서버 추가)에 이 주소로 커넥터를 추가하고, 리펜이 물으면 로그인하세요.",
@@ -1934,7 +1989,7 @@
     "copyText": "문구 복사",
     "pasteHint": "문구를 복사해 Claude Code·Codex 같은 에이전트에 붙여넣으면 에이전트가 스스로 연결합니다.",
     "keyLine": "에이전트가 받는 키: 내 권한 그대로 · {{date}}까지 (채팅 앱 커넥터는 쓰는 동안 스스로 갱신)",
-    "narrowLineGuest": "여기서 나는 게스트라, 에이전트는 나에게 공유된 페이지에만 닿고 거기서 내가 할 수 있는 만큼만 합니다. 연결을 끊으려면 그 에이전트에게 끊어 달라고 하면 됩니다.",
+    "narrowLineGuest": "여기서 나는 게스트라, 에이전트는 나에게 공유된 페이지에만 닿고 거기서 내가 할 수 있는 만큼만 합니다. 연결한 에이전트는 설정 → 기능 → 에이전트의 “연결된 에이전트”에 나오고, 거기서 끊을 수 있습니다.",
     "narrowLine": "에이전트는 기본으로 내가 닿는 곳에 모두 닿습니다. 더 좁히려면 대신 MCP 토큰을 만드세요(설정 → 기능 → 에이전트 → MCP 주소와 키 → 키 만들기). 워크스페이스 하나에, 토큰 페이지에서 선택한 페이지와 도구만 닿습니다.",
     "workspacesLegend": "연결할 워크스페이스",
     "defaultWorkspaceLine": "기본 워크스페이스: 에이전트가 워크스페이스를 따로 정하지 않을 때 일하는 곳",
@@ -1975,7 +2030,9 @@
     "capacityNear_other": "모든 워크스페이스를 합쳐 에이전트 연결 {{count}}개 중 {{active}}개를 사용하고 있습니다. {{left}}개 더 연결할 수 있으니 사용하지 않는 연결은 끊어 두세요.",
     "capacityFull_other": "에이전트 연결이 가득 찼습니다(모든 워크스페이스를 합쳐 {{count}}개). 새로 연결하려면 사용하지 않는 연결을 먼저 끊으세요.",
     "move": "서버를 옮길 때: 백업한 뒤 새 서버에서 복원하고 여기서 에이전트를 다시 연결하세요.",
-    "advanced": "MCP 주소와 키"
+    "advanced": "MCP 주소와 키",
+    "openPage": "연결 페이지 열기",
+    "openPageNewKey": "키 이름을 바꾸고, 쓸 도구와 닿을 페이지를 선택하고, 나중에 키를 다시 볼 수 있습니다."
   },
   "accountSubtitle": "내 프로필과 로그인, 쓰는 기기를 한곳에서 관리하세요",
   "generalSubtitle": "워크스페이스 이름과 도메인 같은 기본 정보를 관리하세요",
@@ -2053,6 +2110,7 @@
   "addDeviceExpires_other": "한 번만 사용하고, {{count}}분 남았습니다. 끝나기 전에 새 코드가 나옵니다. \"완료\"를 누르면 이 코드는 더 쓸 수 없습니다.",
   "addDeviceQRAlt": "다른 기기에서 로그인하는 QR",
   "addDeviceRetrying": "코드를 만들지 못했습니다. 서버가 다시 응답하면 여기에 자동으로 나옵니다.",
+  "addDeviceAddressGone": "이 주소로는 이제 리펜에 닿지 않아 여기서는 코드를 만들 수 없습니다. 관리자에게 받은 새 주소를 맨 위 띠에 넣으면 이 기기가 로그인된 채로 그 주소에서 계속하고, 거기서 코드를 만듭니다.",
   "addDeviceJoined": "새 기기가 로그인했습니다. 이 기기에서 로그아웃해도 새 기기는 그대로 로그인돼 있습니다. 새 기기를 로그아웃하려면 설정 → 계정 → 기기에서 그 기기의 “로그아웃”을 누르세요.",
   "openInBrowser": "브라우저에서 열기",
   "openInBrowserDesc": "이 컴퓨터의 리펜을 이 컴퓨터의 브라우저에서 열고, 그 브라우저를 이 계정의 새 기기로 로그인합니다.",
@@ -2244,11 +2302,9 @@
   "guestLeaveDetail": "이 워크스페이스에서 공유받은 페이지를 모두 더 이상 볼 수 없게 됩니다.",
   "memberLeaveManaged": "조직이 이 워크스페이스의 멤버를 관리합니다. 관리자에게 제거를 요청하세요.",
   "memberLeaveAction": "제거",
-  "memberOwnerStays": "워크스페이스의 소유자는 한 명이라 아직 역할을 바꾸거나 나갈 수 없습니다.",
-  "memberOwnerStaysDetail": "먼저 다른 멤버를 소유자로 변경하세요. 그러면 회원님은 멤버가 됩니다.",
+  "memberOwnerStays": "이 워크스페이스의 소유자는 나 혼자라 아직 역할을 바꾸거나 나갈 수 없습니다.",
+  "memberOwnerStaysDetail": "먼저 다른 멤버를 소유자로 바꾸세요. 그 뒤에 멤버가 되거나 나갈 수 있습니다.",
   "memberOwnerStaysOk": "확인",
-  "memberOwnerConfirm": "{{name}}님을 워크스페이스 소유자로 변경할까요?",
-  "memberOwnerConfirmDetail": "워크스페이스의 소유자는 한 명이라 회원님은 멤버가 됩니다.",
   "memberRemoveConfirm": "{{name}}님을 워크스페이스에서 제거할까요?",
   "memberRemoveConfirmDetail": "워크스페이스의 페이지에 더 이상 액세스할 수 없습니다. 직접 공유된 페이지는 게스트로 남습니다.",
   "tokenRevokeConfirm": "{{name}}을(를) 철회할까요?",
@@ -2421,6 +2477,7 @@
       "revokeNow": "즉시 철회",
       "revokeNowNote": "새로고침하는 순간 현재 API 토큰은 더는 쓸 수 없습니다. 새 토큰으로 바꿀 때까지 이 연결의 API 요청은 모두 처리되지 않습니다.",
       "tokenOnce": "이 토큰은 다시 볼 수 없습니다. 보려면 토큰을 새로고침하세요.",
+      "tokenExpires": "{{date}}에 끝납니다. 이 워크스페이스의 조직이 키의 수명을 정해 두었습니다. 그때 새로고침하면 새 토큰을 받습니다.",
       "capabilities": "기능",
       "capabilitiesDescription": "이 연결의 API 토큰으로 보낸 요청이 무엇을 할 수 있는지 정합니다.",
       "contentGroup": "콘텐츠 기능",
@@ -2487,7 +2544,7 @@
         "subscribed": "구독한 이벤트",
         "subscribedNote": "아래 종류의 이벤트가 웹훅 URL로 갑니다.",
         "events": "들을 이벤트를 선택하세요.",
-        "allEvents": "이벤트({{count}}개 선택됨)",
+        "allEvents_other": "이벤트({{count}}개 선택됨)",
         "groupCount_other": "{{count}}개 이벤트",
         "groupChosen_other": "{{chosen}}/{{count}}개 이벤트",
         "commentsNeedRead": "이 이벤트를 받으려면 댓글 읽기 기능을 켜야 합니다.",
@@ -2793,7 +2850,8 @@
   "enterpriseSensitiveTermsCount_other": "{{count}}개 등록됨",
   "enterpriseSensitiveTermsNone": "등록된 용어가 없습니다.",
   "enterpriseSensitiveTermsEdit": "민감 용어 편집",
-  "enterprise_blockPublicSharingDescription": "페이지를 웹에 게시할 수 없습니다.",
+  "enterpriseSensitiveTermsView": "민감 용어 보기",
+  "enterprise_blockPublicSharingDescription": "페이지와 양식을 웹에 게시할 수 없고, 이미 게시된 것도 내려갑니다.",
   "enterprise_blockExternalSharingDescription": "조직 밖 사람에게 페이지를 공유할 수 없습니다.",
   "enterprise_blockFileDownloadsDescription": "페이지의 파일을 다운로드할 수 없습니다.",
   "enterprise_blockExportsDescription": "페이지와 워크스페이스를 내보낼 수 없습니다.",
@@ -2827,6 +2885,7 @@
   "removeOwnsWorkspace": "소유한 워크스페이스의 소유권을 먼저 넘겨야 합니다.",
   "organizationGroupsRow": "조직 그룹",
   "organizationGroupsDescription": "조직 전체의 사람을 묶습니다. 인증 공급자가 SCIM으로 보낸 그룹도 여기에 보입니다.",
+  "organizationGroupsSharing": "페이지는 이 그룹이 아니라 각 워크스페이스의 그룹(설정 → 사람 → 그룹)과 공유합니다.",
   "organizationGroupScim": "인증 공급자가 SCIM으로 관리하는 그룹입니다. 이름과 멤버는 인증 공급자에서 바꾸세요.",
   "adminRoleColumn": "역할",
   "adminRoleHoldersColumn": "담당자",
@@ -2854,6 +2913,8 @@
   "enterpriseLinkedNewAccountsHere": "새 계정이 여기로 들어오게 하기",
   "enterpriseLinkedNewAccountsGone": "새 계정이 들어갈 워크스페이스가 삭제되었습니다. 처음 로그인하는 사람은 초대를 받을 때까지 워크스페이스에 들어갈 수 없습니다. 아래 표에서 새 계정이 들어갈 워크스페이스를 선택하세요.",
   "organizationSubtitle": "조직의 멤버, 그룹, 관리자 역할, 데이터 보관을 관리하세요",
+  "organizationWorkspaceAuditSubtitle": "이 워크스페이스에서 누가 무엇을 했는지 감사 로그로 보세요",
+  "organizationMembersSearchDescription": "조직에 속한 사람과 그 역할을 보고, 비활성화하거나 조직에서 제거합니다.",
   "auditSettingOn": "켬",
   "auditSettingOff": "끔",
   "auditSettingChanged": "바뀜",

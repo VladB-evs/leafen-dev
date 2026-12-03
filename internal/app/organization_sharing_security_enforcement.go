@@ -44,14 +44,31 @@ func loadEnforcedSharingSecurityPolicy(app core.App, organizationID string) (sto
 	return policy, err
 }
 
-// publicSharingTurnedOff reports whether the organization has publishing to
-// the web turned off, so what it published is no longer served.
+// publicSharingTurnedOff reports whether the organization keeps publishing
+// to the web off, so what it published is no longer served
+// (enforceOrganizationPublishing).
 func publicSharingTurnedOff(app core.App, organizationID string) (bool, error) {
-	err := enforceSharingSecurityPublicSharing(app, organizationID)
-	if errors.Is(err, errOrganizationSharingSecurityBlocked) {
+	err := enforceOrganizationPublishing(app, organizationID)
+	if errors.Is(err, errOrganizationSharingSecurityBlocked) || errors.Is(err, errDLPPolicyBlocked) {
 		return true, nil
 	}
 	return false, err
+}
+
+// enforceOrganizationPublishing is the one rule for putting content on the
+// web — a page's web link and its site, a form open to anyone with its link:
+// refused while the organization keeps publishing off, by its DLP policy's
+// "Block public web sharing" or by its sharing security's switch, and what
+// it published stays down while either is on (2026-12-03: a form opened to
+// the web and answered signed out where the DLP policy refused the page's
+// web link, since forms asked the sharing security alone).
+func enforceOrganizationPublishing(app core.App, organizationID string) error {
+	if organizationID != "" {
+		if err := enforceOrganizationDLPOutbound(app, organizationID, dlpOutboundPublicSharing); err != nil {
+			return err
+		}
+	}
+	return enforceSharingSecurityPublicSharing(app, organizationID)
 }
 
 // enforceSharingSecurityWorkspaceExports refuses a member's or a guest's
@@ -66,8 +83,9 @@ func enforceSharingSecurityWorkspaceExports(app core.App, principalID, workspace
 }
 
 // sharingSecurityOptions are what the organization lets a page's share
-// dialog offer: publishing to the web, which its DLP policy can also block,
-// and sharing with guests and with emails outside it.
+// dialog offer: publishing to the web, and sharing with guests and with
+// emails outside it — the web and outside emails also unless its DLP policy
+// blocks public or external sharing.
 type sharingSecurityOptions struct {
 	Publishing    bool
 	Guests        bool
@@ -160,6 +178,20 @@ func sharingSecurityShareOptions(app core.App, organizationID string) (sharingSe
 		err := enforceOrganizationDLPOutbound(app, organizationID, dlpOutboundPublicSharing)
 		if errors.Is(err, errDLPPolicyBlocked) {
 			options.Publishing = false
+		} else if err != nil {
+			return sharingSecurityOptions{}, err
+		}
+	}
+	// Blocking external sharing refuses an address no member of the
+	// organization verified, so the share box guesses no addresses for a name
+	// it didn't find (they read as "Dorothea@gmail.com", sure to be refused),
+	// and an account proving an outside address shared with earlier isn't
+	// let in as a guest (page_share_guest_admission.go); its members are
+	// still offered by name, and a share with one of them goes through.
+	if options.ExternalEmail && organizationID != "" {
+		err := enforceOrganizationDLPOutbound(app, organizationID, dlpOutboundExternalSharing)
+		if errors.Is(err, errDLPPolicyBlocked) {
+			options.ExternalEmail = false
 		} else if err != nil {
 			return sharingSecurityOptions{}, err
 		}

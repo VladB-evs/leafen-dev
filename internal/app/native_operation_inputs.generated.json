@@ -225,8 +225,11 @@
    "WorkspaceMemberAddInput": [
     {
      "name": "email",
-     "type": "string",
-     "required": true
+     "type": "string"
+    },
+    {
+     "name": "userId",
+     "type": "string"
     },
     {
      "name": "role",
@@ -388,6 +391,26 @@
     }
    ]
   }
+ },
+ "answerAddressProof": {
+  "record": "addressProofInput",
+  "records": {
+   "addressProofInput": [
+    {
+     "name": "claims",
+     "type": "string"
+    },
+    {
+     "name": "nonce",
+     "type": "string"
+    },
+    {
+     "name": "origin",
+     "type": "string"
+    }
+   ]
+  },
+  "answer": "addressProofAnswer"
  },
  "answerAdministratorContentLog": {
   "query": [
@@ -985,6 +1008,14 @@
   },
   "answer": "pageFileVersion"
  },
+ "authorizeOrganizationAuditRead": {
+  "query": [
+   {
+    "name": "workspace",
+    "type": "string"
+   }
+  ]
+ },
  "beginAuthProviderSignIn": {
   "query": [
    {
@@ -993,6 +1024,10 @@
    },
    {
     "name": "app_return",
+    "type": "string"
+   },
+   {
+    "name": "place",
     "type": "string"
    }
   ]
@@ -1121,6 +1156,10 @@
    },
    {
     "name": "app_return",
+    "type": "string"
+   },
+   {
+    "name": "place",
     "type": "string"
    },
    {
@@ -1367,6 +1406,24 @@
    }
   ],
   "answer": "Bootstrap"
+ },
+ "bringPageFileRoute": {
+  "record": "pageFileBringInput",
+  "records": {
+   "pageFileBringInput": [
+    {
+     "name": "requestId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "fileId",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "answer": "FileTransferFile"
  },
  "callSetupRestoreAgentFind": {
   "record": "setupRestoreAgentCall",
@@ -1724,6 +1781,12 @@
     }
    ]
   },
+  "query": [
+   {
+    "name": "database",
+    "type": "string"
+   }
+  ],
   "answer": "PublicMutationPageRules"
  },
  "changeMCPToken": {
@@ -2395,6 +2458,22 @@
  "continuePublicMutationOperation": {
   "answer": "PublicMutationOperationResponse"
  },
+ "convertPageToTeamspace": {
+  "record": "teamspacePageConversionInput",
+  "records": {
+   "teamspacePageConversionInput": [
+    {
+     "name": "requestId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "string"
+    }
+   ]
+  }
+ },
  "copyPageBlockFileRoute": {
   "record": "pageFileCopyInput",
   "records": {
@@ -3059,7 +3138,14 @@
     },
     {
      "name": "mention",
-     "type": "string"
+     "type": "string",
+     "values": [
+      "automation",
+      "date",
+      "page",
+      "person"
+     ],
+     "closed": true
     },
     {
      "name": "userId",
@@ -3297,7 +3383,7 @@
   "answer": "AccessRequest"
  },
  "createInternalConnection": {
-  "record": "internalConnectionInput",
+  "record": "internalConnectionCreateInput",
   "records": {
    "internalConnectionCapabilitiesChange": [
     {
@@ -3325,11 +3411,37 @@
      "type": "string"
     }
    ],
-   "internalConnectionInput": [
+   "internalConnectionCreateInput": [
     {
      "name": "name",
      "type": "string",
      "required": true
+    },
+    {
+     "name": "icon",
+     "type": "string"
+    },
+    {
+     "name": "capabilities",
+     "type": "internalConnectionCapabilitiesChange"
+    },
+    {
+     "name": "expiresIn",
+     "type": "string",
+     "values": [
+      "180d",
+      "1y",
+      "30d",
+      "7d",
+      "90d"
+     ],
+     "closed": true
+    }
+   ],
+   "internalConnectionInput": [
+    {
+     "name": "name",
+     "type": "string"
     },
     {
      "name": "icon",
@@ -3986,6 +4098,10 @@
      "name": "name",
      "type": "string",
      "required": true
+    },
+    {
+     "name": "restricted",
+     "type": "bool"
     }
    ]
   },
@@ -4108,6 +4224,18 @@
     {
      "name": "allow",
      "type": "bool"
+    },
+    {
+     "name": "expiresIn",
+     "type": "string",
+     "values": [
+      "180d",
+      "1y",
+      "30d",
+      "7d",
+      "90d"
+     ],
+     "closed": true
     }
    ]
   },
@@ -5218,6 +5346,10 @@
     {
      "name": "dayFirst",
      "type": "bool"
+    },
+    {
+     "name": "decimalComma",
+     "type": "bool"
     }
    ],
    "WorkspaceCSVMergeNewProperty": [
@@ -5386,6 +5518,10 @@
     },
     {
      "name": "csvDayFirst",
+     "type": "bool"
+    },
+    {
+     "name": "csvDecimalComma",
      "type": "bool"
     },
     {
@@ -6004,6 +6140,18 @@
     {
      "name": "allow",
      "type": "bool"
+    },
+    {
+     "name": "expiresIn",
+     "type": "string",
+     "values": [
+      "180d",
+      "1y",
+      "30d",
+      "7d",
+      "90d"
+     ],
+     "closed": true
     }
    ]
   },
@@ -6063,6 +6211,15 @@
   "answer": "AccountPasskeyState"
  },
  "finishSetupSteps": {
+  "record": "setupRoundInput",
+  "records": {
+   "setupRoundInput": [
+    {
+     "name": "round",
+     "type": "int"
+    }
+   ]
+  },
   "answer": "setupStepsResponse"
  },
  "forgetAccountPassword": {
@@ -6145,6 +6302,10 @@
    {
     "name": "app_return",
     "type": "string"
+   },
+   {
+    "name": "place",
+    "type": "string"
    }
   ]
  },
@@ -6156,6 +6317,10 @@
    },
    {
     "name": "app_return",
+    "type": "string"
+   },
+   {
+    "name": "place",
     "type": "string"
    },
    {
@@ -7234,6 +7399,10 @@
    {
     "name": "targetType",
     "type": "string"
+   },
+   {
+    "name": "workspace",
+    "type": "string"
    }
   ],
   "answer": "OrganizationAuditEventList"
@@ -7792,6 +7961,18 @@
     {
      "name": "allow",
      "type": "bool"
+    },
+    {
+     "name": "expiresIn",
+     "type": "string",
+     "values": [
+      "180d",
+      "1y",
+      "30d",
+      "7d",
+      "90d"
+     ],
+     "closed": true
     }
    ]
   }
@@ -8306,6 +8487,7 @@
       "member_remove",
       "member_role",
       "owner_transfer",
+      "rename",
       "workspace_creation_policy"
      ],
      "required": true,
@@ -8340,6 +8522,7 @@
      "name": "action",
      "type": "string",
      "values": [
+      "private_owner",
       "relink",
       "teamspace_person",
       "teamspace_role",
@@ -8365,6 +8548,7 @@
      "name": "principalId",
      "type": "string",
      "values": [
+      "everyone",
       "member",
       "owner"
      ]
@@ -9050,6 +9234,14 @@
   ],
   "answer": "OrganizationSettingsSnapshot"
  },
+ "pageRulesDatabaseOf": {
+  "query": [
+   {
+    "name": "database",
+    "type": "string"
+   }
+  ]
+ },
  "parseNotionAdminLegalHoldExportRequest": {
   "record": "notionAdminLegalHoldExportRequest",
   "records": {
@@ -9153,6 +9345,10 @@
     {
      "name": "done",
      "type": "bool"
+    },
+    {
+     "name": "round",
+     "type": "int"
     }
    ]
   },
@@ -10292,7 +10488,14 @@
     },
     {
      "name": "mention",
-     "type": "string"
+     "type": "string",
+     "values": [
+      "automation",
+      "date",
+      "page",
+      "person"
+     ],
+     "closed": true
     },
     {
      "name": "userId",
@@ -10571,7 +10774,13 @@
     },
     {
      "name": "dateTimeFormat",
-     "type": "string"
+     "type": "string",
+     "values": [
+      "12",
+      "24",
+      "hidden"
+     ],
+     "closed": true
     },
     {
      "name": "userId",
@@ -10615,6 +10824,10 @@
     },
     {
      "name": "suggestionBefore",
+     "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
      "type": "string"
     }
    ],
@@ -11349,6 +11562,10 @@
     },
     {
      "name": "suggestionBefore",
+     "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
      "type": "string"
     }
    ]
@@ -12155,6 +12372,10 @@
     {
      "name": "suggestionBefore",
      "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
+     "type": "string"
     }
    ],
    "GraphTextUpdate": [
@@ -12394,6 +12615,14 @@
     {
      "name": "blockIds",
      "type": "string[]"
+    },
+    {
+     "name": "field",
+     "type": "string"
+    },
+    {
+     "name": "pasted",
+     "type": "bool"
     },
     {
      "name": "expectedText",
@@ -12958,6 +13187,18 @@
    ]
   },
   "answer": "AccountDeletionAccepted"
+ },
+ "postAccountDeviceCodesRetire": {
+  "record": "deviceCodeRetireInput",
+  "records": {
+   "deviceCodeRetireInput": [
+    {
+     "name": "code",
+     "type": "string",
+     "required": true
+    }
+   ]
+  }
  },
  "postAccountEmails": {
   "record": "AccountEmailAddInput",
@@ -13799,6 +14040,25 @@
      "name": "pass",
      "type": "string",
      "required": true
+    }
+   ]
+  }
+ },
+ "postAuthAddressProof": {
+  "record": "addressProofInput",
+  "records": {
+   "addressProofInput": [
+    {
+     "name": "claims",
+     "type": "string"
+    },
+    {
+     "name": "nonce",
+     "type": "string"
+    },
+    {
+     "name": "origin",
+     "type": "string"
     }
    ]
   }
@@ -14838,6 +15098,10 @@
     {
      "name": "suggestionBefore",
      "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
+     "type": "string"
     }
    ]
   },
@@ -14970,6 +15234,14 @@
      "type": "string[]"
     },
     {
+     "name": "field",
+     "type": "string"
+    },
+    {
+     "name": "pasted",
+     "type": "bool"
+    },
+    {
      "name": "expectedText",
      "type": "string",
      "required": true
@@ -15070,6 +15342,17 @@
    ]
   }
  },
+ "postFirstRunFinish": {
+  "record": "setupRoundInput",
+  "records": {
+   "setupRoundInput": [
+    {
+     "name": "round",
+     "type": "int"
+    }
+   ]
+  }
+ },
  "postFirstRunSteps": {
   "record": "setupStepInput",
   "records": {
@@ -15087,6 +15370,10 @@
     {
      "name": "done",
      "type": "bool"
+    },
+    {
+     "name": "round",
+     "type": "int"
     }
    ]
   }
@@ -15741,6 +16028,18 @@
     {
      "name": "allow",
      "type": "bool"
+    },
+    {
+     "name": "expiresIn",
+     "type": "string",
+     "values": [
+      "180d",
+      "1y",
+      "30d",
+      "7d",
+      "90d"
+     ],
+     "closed": true
     }
    ]
   }
@@ -15756,6 +16055,18 @@
     {
      "name": "allow",
      "type": "bool"
+    },
+    {
+     "name": "expiresIn",
+     "type": "string",
+     "values": [
+      "180d",
+      "1y",
+      "30d",
+      "7d",
+      "90d"
+     ],
+     "closed": true
     }
    ]
   }
@@ -16397,6 +16708,7 @@
       "member_remove",
       "member_role",
       "owner_transfer",
+      "rename",
       "workspace_creation_policy"
      ],
      "required": true,
@@ -17825,6 +18137,10 @@
     {
      "name": "suggestionBefore",
      "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
+     "type": "string"
     }
    ],
    "GraphTextUpdate": [
@@ -18519,6 +18835,10 @@
     {
      "name": "suggestionBefore",
      "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
+     "type": "string"
     }
    ]
   },
@@ -19058,7 +19378,14 @@
     },
     {
      "name": "mention",
-     "type": "string"
+     "type": "string",
+     "values": [
+      "automation",
+      "date",
+      "page",
+      "person"
+     ],
+     "closed": true
     },
     {
      "name": "userId",
@@ -19659,6 +19986,23 @@
    ]
   }
  },
+ "postPagesFileCopies": {
+  "record": "pageFileBringInput",
+  "records": {
+   "pageFileBringInput": [
+    {
+     "name": "requestId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "fileId",
+     "type": "string",
+     "required": true
+    }
+   ]
+  }
+ },
  "postPagesGuestRequests": {
   "record": "AccessRequestGuestInput",
   "records": {
@@ -20059,6 +20403,7 @@
      "name": "action",
      "type": "string",
      "values": [
+      "private_owner",
       "relink",
       "teamspace_person",
       "teamspace_role",
@@ -20084,6 +20429,7 @@
      "name": "principalId",
      "type": "string",
      "values": [
+      "everyone",
       "member",
       "owner"
      ]
@@ -20208,6 +20554,14 @@
      "type": "string[]"
     },
     {
+     "name": "field",
+     "type": "string"
+    },
+    {
+     "name": "pasted",
+     "type": "bool"
+    },
+    {
      "name": "expectedText",
      "type": "string",
      "required": true
@@ -20241,6 +20595,23 @@
    ]
   },
   "answer": "CommentMutationResponse"
+ },
+ "postPagesTeamspaceConversion": {
+  "record": "teamspacePageConversionInput",
+  "records": {
+   "teamspacePageConversionInput": [
+    {
+     "name": "requestId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "string"
+    }
+   ]
+  },
+  "answer": "teamspacePageConversionResponse"
  },
  "postPagesTemplatesExecute": {
   "record": "interactiveAutomationExecuteInput",
@@ -20575,6 +20946,10 @@
     },
     {
      "name": "suggestionBefore",
+     "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
      "type": "string"
     }
    ]
@@ -21595,6 +21970,20 @@
  "postWorkspaceMoveInFinish": {
   "record": "workspaceMoveFinishInput",
   "records": {
+   "storedDatabasePropertyAccessException": [
+    {
+     "name": "principalType",
+     "type": "string"
+    },
+    {
+     "name": "principalId",
+     "type": "string"
+    },
+    {
+     "name": "level",
+     "type": "string"
+    }
+   ],
    "workspaceImportPerson": [
     {
      "name": "sourceId",
@@ -21615,6 +22004,17 @@
     {
      "name": "pairOf",
      "type": "string"
+    },
+    {
+     "name": "kind",
+     "type": "string",
+     "values": [
+      "integration"
+     ]
+    },
+    {
+     "name": "guest",
+     "type": "bool"
     }
    ],
    "workspaceMoveAccess": [
@@ -21635,8 +22035,58 @@
      "type": "workspaceMoveSite[]"
     },
     {
+     "name": "pageRoles",
+     "type": "workspaceMovePlaceRoles[]"
+    },
+    {
+     "name": "unlinks",
+     "type": "string[]"
+    },
+    {
+     "name": "propertyAccess",
+     "type": "workspaceMovePropertyAccess[]"
+    },
+    {
+     "name": "groups",
+     "type": "workspaceMoveGroup[]"
+    },
+    {
+     "name": "teamspaceSettings",
+     "type": "workspaceMoveTeamspaceSettings"
+    },
+    {
+     "name": "restricted",
+     "type": "string[]"
+    },
+    {
+     "name": "owners",
+     "type": "string[]"
+    },
+    {
      "name": "applied",
      "type": "bool"
+    },
+    {
+     "name": "file",
+     "type": "workspaceMoveAccessFile"
+    }
+   ],
+   "workspaceMoveAccessFile": [
+    {
+     "name": "storageKey",
+     "type": "string"
+    },
+    {
+     "name": "sha256",
+     "type": "string"
+    },
+    {
+     "name": "bytes",
+     "type": "int64"
+    },
+    {
+     "name": "offset",
+     "type": "int64"
     }
    ],
    "workspaceMoveFinishInput": [
@@ -21664,6 +22114,34 @@
     {
      "name": "access",
      "type": "workspaceMoveAccess"
+    }
+   ],
+   "workspaceMoveGroup": [
+    {
+     "name": "id",
+     "type": "string"
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "icon",
+     "type": "string"
+    },
+    {
+     "name": "members",
+     "type": "workspaceMoveGroupMember[]"
+    }
+   ],
+   "workspaceMoveGroupMember": [
+    {
+     "name": "userId",
+     "type": "string"
+    },
+    {
+     "name": "role",
+     "type": "string"
     }
    ],
    "workspaceMoveHistoryFile": [
@@ -21720,6 +22198,50 @@
      "type": "string"
     }
    ],
+   "workspaceMovePlaceRoles": [
+    {
+     "name": "pageId",
+     "type": "string"
+    },
+    {
+     "name": "teamspaceId",
+     "type": "string"
+    },
+    {
+     "name": "ownerRole",
+     "type": "string"
+    },
+    {
+     "name": "memberRole",
+     "type": "string"
+    },
+    {
+     "name": "openRole",
+     "type": "string"
+    },
+    {
+     "name": "privateOwner",
+     "type": "bool"
+    }
+   ],
+   "workspaceMovePropertyAccess": [
+    {
+     "name": "dataSourceId",
+     "type": "string"
+    },
+    {
+     "name": "propertyId",
+     "type": "string"
+    },
+    {
+     "name": "defaultLevel",
+     "type": "string"
+    },
+    {
+     "name": "exceptions",
+     "type": "storedDatabasePropertyAccessException[]"
+    }
+   ],
    "workspaceMoveSite": [
     {
      "name": "pageId",
@@ -21740,12 +22262,26 @@
      "type": "string"
     },
     {
+     "name": "principalType",
+     "type": "string"
+    },
+    {
      "name": "role",
      "type": "string"
     },
     {
      "name": "pageRole",
      "type": "string"
+    }
+   ],
+   "workspaceMoveTeamspaceSettings": [
+    {
+     "name": "defaultTeamspaceIds",
+     "type": "string[]"
+    },
+    {
+     "name": "ownersOnlyCreate",
+     "type": "bool"
     }
    ]
   }
@@ -21876,6 +22412,10 @@
     },
     {
      "name": "dayFirst",
+     "type": "bool"
+    },
+    {
+     "name": "decimalComma",
      "type": "bool"
     }
    ],
@@ -22215,6 +22755,10 @@
      "type": "bool"
     },
     {
+     "name": "csvDecimalComma",
+     "type": "bool"
+    },
+    {
      "name": "fillEmptyPage",
      "type": "bool"
     }
@@ -22433,7 +22977,7 @@
   }
  },
  "postWorkspacesInternalConnections": {
-  "record": "internalConnectionInput",
+  "record": "internalConnectionCreateInput",
   "records": {
    "internalConnectionCapabilitiesChange": [
     {
@@ -22461,11 +23005,37 @@
      "type": "string"
     }
    ],
-   "internalConnectionInput": [
+   "internalConnectionCreateInput": [
     {
      "name": "name",
      "type": "string",
      "required": true
+    },
+    {
+     "name": "icon",
+     "type": "string"
+    },
+    {
+     "name": "capabilities",
+     "type": "internalConnectionCapabilitiesChange"
+    },
+    {
+     "name": "expiresIn",
+     "type": "string",
+     "values": [
+      "180d",
+      "1y",
+      "30d",
+      "7d",
+      "90d"
+     ],
+     "closed": true
+    }
+   ],
+   "internalConnectionInput": [
+    {
+     "name": "name",
+     "type": "string"
     },
     {
      "name": "icon",
@@ -22614,8 +23184,11 @@
    "WorkspaceMemberAddInput": [
     {
      "name": "email",
-     "type": "string",
-     "required": true
+     "type": "string"
+    },
+    {
+     "name": "userId",
+     "type": "string"
     },
     {
      "name": "role",
@@ -22715,6 +23288,10 @@
      "name": "name",
      "type": "string",
      "required": true
+    },
+    {
+     "name": "restricted",
+     "type": "bool"
     }
    ]
   }
@@ -25387,6 +25964,17 @@
    ]
   }
  },
+ "putWorkspacesMembersOwner": {
+  "record": "workspaceOwnerMemberInput",
+  "records": {
+   "workspaceOwnerMemberInput": [
+    {
+     "name": "owner",
+     "type": "bool"
+    }
+   ]
+  }
+ },
  "putWorkspacesMembersRestriction": {
   "record": "workspaceRestrictionInput",
   "records": {
@@ -26347,6 +26935,9 @@
   ],
   "answer": "contentGraphFileBlocksResponse"
  },
+ "readDataEpochChange": {
+  "answer": "dataEpochChangeResponse"
+ },
  "readDataSourceMentionPreview": {
   "answer": "DataSourceMentionPreviewResponse"
  },
@@ -26403,9 +26994,21 @@
   "answer": "databasePageLeftovers"
  },
  "readDatabasePagePropertyAccess": {
+  "query": [
+   {
+    "name": "database",
+    "type": "string"
+   }
+  ],
   "answer": "DatabasePagePropertyAccess"
  },
  "readDatabasePageRules": {
+  "query": [
+   {
+    "name": "database",
+    "type": "string"
+   }
+  ],
   "answer": "PublicMutationPageRules"
  },
  "readDatabasePropertyAccess": {
@@ -26769,7 +27372,7 @@
   "answer": "OrganizationSharingSecurityPolicy"
  },
  "readOrganizationSignInPolicy": {
-  "answer": "organizationSignInPolicy"
+  "answer": "organizationSignInPolicyState"
  },
  "readOrganizationUserKeyPolicy": {
   "answer": "OrganizationUserKeyPolicy"
@@ -27012,6 +27615,14 @@
    }
   ],
   "answer": "PagePreviewResponse"
+ },
+ "readPageShareLinkedClosed": {
+  "query": [
+   {
+    "name": "principal",
+    "type": "string"
+   }
+  ]
  },
  "readPageTrashLegalHolds": {
   "answer": "TrashLegalHolds"
@@ -28408,6 +29019,19 @@
    ]
   },
   "answer": "databaseAutomationMutationResponse"
+ },
+ "retireOwnDeviceCode": {
+  "record": "deviceCodeRetireInput",
+  "records": {
+   "deviceCodeRetireInput": [
+    {
+     "name": "code",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "answer": "deviceCodeRetireAnswer"
  },
  "retryAdministratorAccountCleanup": {
   "record": "AdministratorAccountCleanupCommitInput",
@@ -31979,14 +32603,6 @@
    }
   ]
  },
- "serveWorkspaceChangeSocket": {
-  "query": [
-   {
-    "name": "token",
-    "type": "string"
-   }
-  ]
- },
  "serveWorkspaceInvite": {
   "record": "WorkspaceInviteTokenInput",
   "records": {
@@ -32712,6 +33328,17 @@
    ]
   },
   "answer": "AdministratorScheduledBackupResult"
+ },
+ "setWorkspaceOwnerMember": {
+  "record": "workspaceOwnerMemberInput",
+  "records": {
+   "workspaceOwnerMemberInput": [
+    {
+     "name": "owner",
+     "type": "bool"
+    }
+   ]
+  }
  },
  "signInAfterSetupRestore": {
   "record": "setupRestoreSignInInput",
@@ -34146,7 +34773,14 @@
     },
     {
      "name": "mention",
-     "type": "string"
+     "type": "string",
+     "values": [
+      "automation",
+      "date",
+      "page",
+      "person"
+     ],
+     "closed": true
     },
     {
      "name": "userId",
@@ -34712,7 +35346,7 @@
     }
    ]
   },
-  "answer": "organizationSignInPolicy"
+  "answer": "organizationSignInPolicyState"
  },
  "updateOrganizationStorageLimit": {
   "record": "OrganizationStorageLimitUpdateInput",
@@ -34976,6 +35610,10 @@
     },
     {
      "name": "suggestionBefore",
+     "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
      "type": "string"
     }
    ],
@@ -35318,6 +35956,10 @@
     {
      "name": "suggestionBefore",
      "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
+     "type": "string"
     }
    ],
    "PageMetadataInput": [
@@ -35608,7 +36250,13 @@
     },
     {
      "name": "dateTimeFormat",
-     "type": "string"
+     "type": "string",
+     "values": [
+      "12",
+      "24",
+      "hidden"
+     ],
+     "closed": true
     },
     {
      "name": "userId",
@@ -35652,6 +36300,10 @@
     },
     {
      "name": "suggestionBefore",
+     "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
      "type": "string"
     }
    ],
@@ -35996,7 +36648,13 @@
     },
     {
      "name": "dateTimeFormat",
-     "type": "string"
+     "type": "string",
+     "values": [
+      "12",
+      "24",
+      "hidden"
+     ],
+     "closed": true
     },
     {
      "name": "userId",
@@ -36040,6 +36698,10 @@
     },
     {
      "name": "suggestionBefore",
+     "type": "string"
+    },
+    {
+     "name": "suggestionAlso",
      "type": "string"
     }
    ],
@@ -36491,6 +37153,9 @@
    ]
   }
  },
+ "workspaceMoveIn.access": {
+  "answer": "workspaceMoveAccessFile"
+ },
  "workspaceMoveIn.accounts": {
   "query": [
    {
@@ -36505,6 +37170,20 @@
  "workspaceMoveIn.finish": {
   "record": "workspaceMoveFinishInput",
   "records": {
+   "storedDatabasePropertyAccessException": [
+    {
+     "name": "principalType",
+     "type": "string"
+    },
+    {
+     "name": "principalId",
+     "type": "string"
+    },
+    {
+     "name": "level",
+     "type": "string"
+    }
+   ],
    "workspaceImportPerson": [
     {
      "name": "sourceId",
@@ -36525,6 +37204,17 @@
     {
      "name": "pairOf",
      "type": "string"
+    },
+    {
+     "name": "kind",
+     "type": "string",
+     "values": [
+      "integration"
+     ]
+    },
+    {
+     "name": "guest",
+     "type": "bool"
     }
    ],
    "workspaceMoveAccess": [
@@ -36545,8 +37235,58 @@
      "type": "workspaceMoveSite[]"
     },
     {
+     "name": "pageRoles",
+     "type": "workspaceMovePlaceRoles[]"
+    },
+    {
+     "name": "unlinks",
+     "type": "string[]"
+    },
+    {
+     "name": "propertyAccess",
+     "type": "workspaceMovePropertyAccess[]"
+    },
+    {
+     "name": "groups",
+     "type": "workspaceMoveGroup[]"
+    },
+    {
+     "name": "teamspaceSettings",
+     "type": "workspaceMoveTeamspaceSettings"
+    },
+    {
+     "name": "restricted",
+     "type": "string[]"
+    },
+    {
+     "name": "owners",
+     "type": "string[]"
+    },
+    {
      "name": "applied",
      "type": "bool"
+    },
+    {
+     "name": "file",
+     "type": "workspaceMoveAccessFile"
+    }
+   ],
+   "workspaceMoveAccessFile": [
+    {
+     "name": "storageKey",
+     "type": "string"
+    },
+    {
+     "name": "sha256",
+     "type": "string"
+    },
+    {
+     "name": "bytes",
+     "type": "int64"
+    },
+    {
+     "name": "offset",
+     "type": "int64"
     }
    ],
    "workspaceMoveFinishInput": [
@@ -36574,6 +37314,34 @@
     {
      "name": "access",
      "type": "workspaceMoveAccess"
+    }
+   ],
+   "workspaceMoveGroup": [
+    {
+     "name": "id",
+     "type": "string"
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "icon",
+     "type": "string"
+    },
+    {
+     "name": "members",
+     "type": "workspaceMoveGroupMember[]"
+    }
+   ],
+   "workspaceMoveGroupMember": [
+    {
+     "name": "userId",
+     "type": "string"
+    },
+    {
+     "name": "role",
+     "type": "string"
     }
    ],
    "workspaceMoveHistoryFile": [
@@ -36630,6 +37398,50 @@
      "type": "string"
     }
    ],
+   "workspaceMovePlaceRoles": [
+    {
+     "name": "pageId",
+     "type": "string"
+    },
+    {
+     "name": "teamspaceId",
+     "type": "string"
+    },
+    {
+     "name": "ownerRole",
+     "type": "string"
+    },
+    {
+     "name": "memberRole",
+     "type": "string"
+    },
+    {
+     "name": "openRole",
+     "type": "string"
+    },
+    {
+     "name": "privateOwner",
+     "type": "bool"
+    }
+   ],
+   "workspaceMovePropertyAccess": [
+    {
+     "name": "dataSourceId",
+     "type": "string"
+    },
+    {
+     "name": "propertyId",
+     "type": "string"
+    },
+    {
+     "name": "defaultLevel",
+     "type": "string"
+    },
+    {
+     "name": "exceptions",
+     "type": "storedDatabasePropertyAccessException[]"
+    }
+   ],
    "workspaceMoveSite": [
     {
      "name": "pageId",
@@ -36650,12 +37462,26 @@
      "type": "string"
     },
     {
+     "name": "principalType",
+     "type": "string"
+    },
+    {
      "name": "role",
      "type": "string"
     },
     {
      "name": "pageRole",
      "type": "string"
+    }
+   ],
+   "workspaceMoveTeamspaceSettings": [
+    {
+     "name": "defaultTeamspaceIds",
+     "type": "string[]"
+    },
+    {
+     "name": "ownersOnlyCreate",
+     "type": "bool"
     }
    ]
   },

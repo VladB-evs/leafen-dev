@@ -55,17 +55,22 @@ func notionMigrationFlowNext(app core.App, ownerID string, migration notionMigra
 		"each with a recommendation; the answer goes into the plan, and leafen_notion_migration_run runs it on the person's yes."
 }
 
-// notionMigrationRunningNext says where a run is: its stage and how far, the
-// time left with why it is far from the time said, and — once, or with
-// detail — what it still does on its own.
+// notionMigrationRunningNext says where a run is: its stage, how its time
+// stands against the time said, with why when it is far from it, and — once,
+// or with detail — what it still does on its own; led by what its stage_line
+// is, a fact, as every answer read while the run goes says it
+// (notion_migration_person_lines.go). How far it is and the time left are
+// said as where they show (notionMigrationRunningFacts), not as numbers: an
+// answer read in the middle of the agent's turn that carried them was passed
+// on to the person at each status (2026-12-02, isolated agents, Korean and
+// Japanese), while Leafen's window and inbox already say them.
 func notionMigrationRunningNext(app core.App, ownerID string, migration notionMigration, job *notionImportJob, steps bool) string {
-	next, big := "Running.", notionMigrationStageReading
+	next := "Running."
 	// dropped read: words only; unread, the stage goes unsaid
 	if stored, err := loadStoredJob(app, migration.ImportJobID, ownerID); err == nil {
 		payload := notionImportJobPayload{}
 		if json.Unmarshal([]byte(stored.PayloadJSON), &payload) == nil {
 			stage := notionImportStage(app, stored, payload)
-			big = notionMigrationStageOfStep(stage)
 			next = "Now: " + notionImportStageName(accountLanguageEn, stage) + "."
 			if stage == "comments" && payload.CommentsLast {
 				next += " The content is all in Leafen and in its place, for the person to look over; only the comments, the check against Notion and the report are left."
@@ -80,66 +85,61 @@ func notionMigrationRunningNext(app core.App, ownerID string, migration notionMi
 			next += " " + where
 		}
 	}
-	language, _ := serverTextLanguage(app, ownerID, nil) // dropped read: words only; unread, they take the default language
-	// The stage's line with its address leads (notion_migration_stage_lines.go).
+	// The person's language, and Korean or English for the server's words
+	// (serverTextLanguage): the stage's line goes by the first
+	// (notion_migration_person_lines.go).
+	person := personLanguageCode(app, ownerID, nil)
+	language := textLanguageOfCode(person)
 	lead := ""
-	if facts := notionMigrationStageLineNext(language, big); facts != "" {
-		lead = facts + ". "
+	if notionMigrationStageLine(person, notionMigrationStatusStage(migration, job)) != "" {
+		lead = notionMigrationStageLineSaid(person) + ". "
 	}
-	return lead + next + notionMigrationEstimateNextOf(migration.RunReport.Estimate, job, language) + notionMigrationRunningFacts
+	return lead + next + notionMigrationEstimateNextOf(migration.RunReport.Estimate, language) + notionMigrationRunningFacts
 }
 
-// notionMigrationRunningFacts is what holds through a run, beside its stage's
-// line with the live view's address (notion_migration_stage_lines.go;
-// 2026-11-21: an agent ran the move, said the inbox would tell them, and
-// gave the link only when asked where to see it; 2026-11-19: the window said
-// the agent was on it while it idled, so Leafen's import window says itself
-// that Leafen goes on alone and the person tells their agent the end,
-// migration.agentRunning).
-const notionMigrationRunningFacts = " Between the stages' lines nothing else is left: their inbox tells them as each stage ends and when the move is done or stops, " +
-	"and nothing waits on them. pages_link, once there, is the moved content to look over meanwhile. wait_seconds (at most 45) answers as soon as the run ends. " +
+// notionMigrationRunningFacts is what holds through a run: Leafen tells the
+// person of each stage itself, its notices opening their live view, while the
+// agent follows the run (notion_migration_person_lines.go; 2026-11-21: an
+// agent ran the move, said the inbox would tell them, and gave the link only
+// when asked where to see it; 2026-11-19: the window said the agent was on it
+// while it idled, so Leafen's import window says itself that Leafen goes on
+// alone and the person tells their agent the end, migration.agentRunning).
+const notionMigrationRunningFacts = " How far it is and the time left show in Leafen's import window as they change, and each stage's notice says the time left then; " +
+	"detail true gives them here too (import.progress, stage_line). " +
+	"Leafen tells the person itself, in their inbox and by push, as each stage ends — each notice opening their live view — and when the move is done or stops; " +
+	"nothing waits on them. pages_link, once there, is the moved content to look over meanwhile. wait_seconds (at most 45) answers as soon as the run ends. " +
 	"The move goes on in Leafen without this conversation: its window tells the person they can close it, and that once it is done they tell their agent, which then checks the result and reports."
 
-// notionMigrationEstimateNext is a running migration's time with the line
-// why in English (notionMigrationEstimateNextOf).
+// notionMigrationEstimateNext is how a running migration's time stands, with
+// the line why in English (notionMigrationEstimateNextOf).
 func notionMigrationEstimateNext(estimate *notionMigrationEstimate) string {
-	return notionMigrationEstimateNextOf(estimate, nil, accountLanguageEn)
+	return notionMigrationEstimateNextOf(estimate, accountLanguageEn)
 }
 
-// notionMigrationEstimateNextOf is a running migration's time: the one number
-// Leafen's screen and the person's inbox show, and, when it is far from the
-// time said at the start, why — the line the screen and the inbox show beside
-// it (notion_migration_time_said.go), in the person's language. Leafen
-// weighs the time itself; the counts don't make another.
-func notionMigrationEstimateNextOf(estimate *notionMigrationEstimate, job *notionImportJob, language string) string {
-	minutes := 0
-	if job != nil && job.Progress != nil {
-		minutes = job.Progress.MinutesLeft
+// notionMigrationEstimateNextOf is how a running migration's time stands
+// against the time said at the start: within it, or, when the one time left
+// Leafen's screen and the person's inbox show (notion_migration_time_left.go)
+// is far from it, why — the line the screen and the inbox show beside it
+// (notion_migration_time_said.go), in the person's language. The time left
+// itself is where it shows (notionMigrationRunningFacts). Leafen weighs the
+// time itself; the counts don't make another.
+func notionMigrationEstimateNextOf(estimate *notionMigrationEstimate, language string) string {
+	if estimate == nil || estimate.EndsAt == 0 {
+		return ""
 	}
 	now := time.Now()
-	if estimate != nil && estimate.EndsAt > 0 {
-		// The time left at the run's pace (notion_migration_time_left.go).
-		minutes = notionMigrationMinutesLeft(estimate, now)
-	}
-	left := ""
-	switch {
-	case notionMigrationAlmostDone(minutes):
-		left = " Almost done."
-	case minutes > 0:
-		left = " Still about " + notionMigrationDuration(accountLanguageEn, minutes) + " left."
-	}
-	if estimate == nil || estimate.EndsAt == 0 {
-		return left
-	}
+	// Leafen tells the person itself, as the window does: a later end in
+	// its one notice of the time, with push; a sooner one in the heads of its
+	// notices, quietly (notion_migration_time_said.go).
 	if say := notionMigrationLeftSay(language, *estimate, now); say != "" {
-		way := "later"
 		if notionMigrationFaster(*estimate, now) {
-			way = "sooner"
+			return fmt.Sprintf(" It ends sooner than said at the start, as Leafen's import window says beside the time left (runReport.estimate.say): %q; "+
+				"their inbox's notices keep to the time left.", say)
 		}
-		return left + fmt.Sprintf(" It ends %s than said at the start. Left to do, unless this conversation said it already: that line to the person with the time left, "+
-			"as the window and the inbox say it (runReport.estimate.say): %q", way, say)
+		return fmt.Sprintf(" It ends later than said at the start: Leafen's inbox tells the person so, with the time left and why, as its import window does "+
+			"(runReport.estimate.say): %q", say)
 	}
-	return left + " That is within the time said at the start (runReport.estimate)."
+	return " It is within the time said at the start (runReport.estimate)."
 }
 
 // notionMigrationStepsAfter names the steps a run still takes after one.

@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Načítava sa obsah stránky",
     "pageBodyUnavailable": "Nepodarilo sa otvoriť túto stránku. Otvorí sa po obnovení pripojenia.",
+    "pageBodyAddressGone": "Túto stránku nebolo možné otvoriť: táto adresa už nevedie na Leafen. Novú adresu zadajte do horného pruhu a stránka sa otvorí tam.",
     "pageBody": "Obsah stránky"
   },
   "colors": {

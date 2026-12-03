@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -31,6 +30,7 @@ func registerReplication(pb core.App, runner *replicationRunner) {
 		return event.Next()
 	})
 	pb.OnServe().BindFunc(func(event *core.ServeEvent) error {
+		noteServerListenAddress(event)
 		event.Router.BindFunc(refuseChangesWhenMoved)
 		event.Router.PUT(apiRoot+"/admin/backups/replication", updateReplication)
 		event.Router.POST(apiRoot+"/admin/backups/replication/apart", keepServerApart)
@@ -49,38 +49,8 @@ func registerReplication(pb core.App, runner *replicationRunner) {
 	})
 }
 
-// refuseChangesWhenMoved answers every change with where the data went
-// once another server took this one's replica over. Reading, signing in, a
-// person's own display settings (so the first screen after signing in goes
-// on to the band saying where the data went) and the backup settings,
-// where an administrator keeps the server apart, still work.
-func refuseChangesWhenMoved(event *core.RequestEvent) error {
-	method := event.Request.Method
-	if method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions {
-		return event.Next()
-	}
-	fence := readReplicaFence(event.App.DataDir())
-	if fence == nil {
-		if replicationPaused(event.App) && !changeAllowedWhileStopped(event.Request.URL.Path) {
-			return apiError(event, http.StatusServiceUnavailable, errorCodeServerPaused,
-				"This server can't reach its backup place, where its standby may take over; changes wait until it can.")
-		}
-		return event.Next()
-	}
-	if changeAllowedWhileStopped(event.Request.URL.Path) {
-		return event.Next()
-	}
-	return apiError(event, http.StatusServiceUnavailable, errorCodeServerMoved,
-		"This server's data moved to another server; changes here aren't kept.")
-}
-
-// changeAllowedWhileStopped is a change a moved or paused server still
-// takes: signing in, a person's own display settings, the backup settings.
-func changeAllowedWhileStopped(path string) bool {
-	return strings.Contains(path, "/auth-with-") || strings.Contains(path, "/auth-refresh") ||
-		strings.HasPrefix(path, apiRoot+"/auth/") || strings.HasPrefix(path, apiRoot+"/admin/backups/") ||
-		path == apiRoot+"/account/display-preferences" || path == apiRoot+"/account/language"
-}
+// refuseChangesWhenMoved and what a server that takes no changes of its own
+// still takes are in server_changes_elsewhere.go.
 
 // projectReplication is the replica's part of the backups' screen.
 func projectReplication(app core.App, stored storedScheduledBackup) administratorReplication {
@@ -142,8 +112,7 @@ func updateReplication(event *core.RequestEvent) error {
 		}
 		// Turned on again, a replica gone from the place starts afresh.
 		if owner == nil && holder.Claimed != "" {
-			holder.Claimed = ""
-			if err := saveReplicaHolder(event.App.DataDir(), holder); err != nil {
+			if _, err := claimReplicaPlace(event.App.DataDir(), ""); err != nil {
 				return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the replication setting.", err)
 			}
 		}
@@ -154,6 +123,10 @@ func updateReplication(event *core.RequestEvent) error {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the replication setting.", err)
 	}
 	notifyReplicationRunner(event.App)
+	// Saved as it was, it changed nothing the audit log keeps.
+	if input.Enabled == stored.ReplicationEnabled {
+		administratorRequestChangedNothing(event)
+	}
 	saved, err := loadScheduledBackup(event.App)
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorReadFailed, "Couldn't read the backup schedule.", err)

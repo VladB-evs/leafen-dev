@@ -105,6 +105,7 @@
     "appMenu": "Menú de la app",
     "inbox": "Bandeja de entrada",
     "compose": "Nuevo",
+    "newPage": "Nueva página",
     "untitledGroup": "Grupo sin título",
     "groupHead_one": "{{name}}, {{count}} pestaña",
     "groupHead_many": "{{name}}, {{count}} pestañas",

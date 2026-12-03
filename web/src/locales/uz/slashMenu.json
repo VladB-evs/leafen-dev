@@ -1,12 +1,12 @@
 {
-  "phoneLinkedView": "Bog'langan ko'rinish",
+  "phoneLinkedView": "Bog‘langan ko‘rinish",
   "blockCommands": "Blok buyruqlari",
   "closeBlockCommands": "Blok buyruqlarini yopish",
   "closeMenu": "Menyuni yopish",
   "groups": {
     "Basic": "Asosiy bloklar",
     "Media": "Media",
-    "Database": "Ma'lumotlar bazasi",
+    "Database": "Ma’lumotlar bazasi",
     "Advanced": "Kengaytirilgan bloklar",
     "Inline": "Inline",
     "Embed": "Embedlar",
@@ -17,9 +17,9 @@
     "BackgroundColor": "Fon rangi",
     "Apps": "Ilovalar"
   },
-  "itemStatus": "{{label}}, {{total}} tadan {{position}}-o'rin. Kiritish uchun Enter tugmasini bosing.",
-  "listStatus_one": "{{count}} ta blok buyrug'i mavjud",
-  "listStatus_other": "{{count}} ta blok buyrug'i mavjud",
+  "itemStatus": "{{label}}, {{total}} tadan {{position}}-o‘rin. Kiritish uchun Enter tugmasini bosing.",
+  "listStatus_one": "{{count}} ta blok buyrug‘i mavjud",
+  "listStatus_other": "{{count}} ta blok buyrug‘i mavjud",
   "noBlocks": "Bloklar topilmadi",
   "noBlocksFor": "\"{{query}}\" uchun bloklar topilmadi",
   "inlineEmoji": "Emoji",
@@ -27,7 +27,7 @@
   "suggested": "Tavsiya etilgan",
   "newMark": "Yangi",
   "appMark": "Ilova · {{app}}",
-  "appBlockDescription": "{{app}} ilovasi o'z ramkasida ko'rsatadigan blok.",
+  "appBlockDescription": "{{app}} ilovasi o‘z ramkasida ko‘rsatadigan blok.",
   "appActionDescription": "{{app}} ilovasi amalini shu yerda ishga tushiradi.",
   "betaMark": "Beta"
 }

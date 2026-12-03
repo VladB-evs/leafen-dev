@@ -251,6 +251,7 @@
       "pageEdit": "<name>{{name}}</name> menyunting <page>{{title}}</page>",
       "wikiExpired": "Pengesahan wiki tamat tempoh untuk <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> menghantar mesej",
+      "automationPaused": "<name>{{title}}</name> berhenti selepas ralat",
       "agentReconnect": "Alamat awam Leafen bertukar kepada <page>{{title}}</page>: sambung semula ejen anda",
       "quickAddressChanged": "Alamat awam sementara Leafen bertukar kepada <page>{{title}}</page>: apa yang dibuka atau dihantar pada alamat lama tidak lagi mencapainya",
       "addressMoveSoon": "Alamat awam lama Leafen tidak lama lagi akan berhenti memajukan: pindahkan sambungan yang masih menggunakannya ke <page>{{title}}</page>",

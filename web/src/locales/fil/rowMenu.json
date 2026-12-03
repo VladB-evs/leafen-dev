@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Hindi makapag-kopya ang bisitang walang buong access ng mga nilalaman ng page na ito.",
     "export": "Hindi makapag-export ang bisitang walang buong access ng page na ito.",
+    "copyContentsOff": "Naka-off ang pag-export dahil sa organisasyon mo o sa teamspace ng page na ito, kaya hindi rin makopya ang nilalaman nito.",
+    "exportsOff": "Naka-off ang mga export dahil sa organisasyon mo o sa teamspace ng page na ito.",
     "move": "Kailangan ng buong access para ilipat ang page na ito.",
+    "moveAbove": "Para ilipat ang pahinang ito, kailangan ng edit access sa pahina sa itaas nito.",
     "trash": "Ang paglilipat ng pahinang ito sa basurahan ay nangangailangan ng access para i-edit ang pahina sa itaas nito."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Nakopya ang nilalaman ng pahina",
     "couldntCopyContents": "Hindi makopya ang nilalaman ng pahina",
     "nothingToCopy": "Walang makokopya sa pahinang ito",
-    "alreadyDuplicatingPage": "Kasalukuyang nire-duplicate ang pahinang ito. Lalabas ang kopya sa sidebar kapag natapos na."
+    "alreadyDuplicatingPage": "Kasalukuyang nire-duplicate ang pahinang ito. Lalabas ang kopya sa sidebar kapag natapos na.",
+    "couldntConvertToTeamspace": "Hindi nagawang gawing teamspace ang pahina"
   },
   "notify": {
     "label": "Abisuhan ako",
@@ -214,5 +218,12 @@
     "customize": "I-customize ang pahina",
     "updates": "Mga update sa page",
     "pageLocked": "Naka-lock ang pahina"
+  },
+  "convert": {
+    "teamspace": "Teamspace",
+    "teamspaceNote": "Isang espasyo na may sariling mga miyembro at access",
+    "wiki": "Wiki",
+    "question": "Gawing teamspace ang pahinang ito?",
+    "detail": "Ang pahina, ang mga sub-page nito, at ang mga miyembrong naka-share dito ay lilipat sa isang bagong teamspace."
   }
 }

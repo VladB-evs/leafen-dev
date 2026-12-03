@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "El redondeo llega hasta 12 decimales, así que {{precision}} no es válido.",
     "toNumberList": "Una lista no puede entrar en toNumber(); usa first() o at() para un elemento, o map() para cada uno.",
     "durationUnit": "“{{unit}}” no es una unidad de tiempo que reconozca {{name}}().",
+    "workdayCalendar": "“{{calendar}}” no es un calendario que {{name}}() conozca. Leafen tiene: {{calendars}}.",
     "numberFormat": "Formato de número no válido “{{format}}”.",
     "unsafePattern": "Las expresiones regulares no pueden repetir un grupo que ya se repite, como (a+)+.",
     "libraryCall": "No se pudo ejecutar {{name}}()."
@@ -183,8 +184,8 @@
     "now": "La fecha y la hora actuales.",
     "today": "La fecha de hoy, sin hora del día.",
     "parseDate": "Lee una fecha escrita en formato ISO 8601, como 2022-01-01.",
-    "nextWorkday": "La fecha si es un día laborable; si no, el siguiente día laborable, sin contar fines de semana ni días festivos (los de Corea o los del código de un calendario).",
-    "addWorkdays": "Una fecha desplazada un número de días laborables, sin contar fines de semana ni días festivos (los de Corea o los del código de un calendario).",
+    "nextWorkday": "La fecha si es un día laborable o, si no, la siguiente, saltando los fines de semana y los días festivos del calendario indicado (“KR”, el de Corea del Sur, el único que Leafen tiene por ahora). Sin calendario, el del espacio de trabajo: el de Corea del Sur cuando su propietario está en la zona horaria de Seúl; si no, solo los fines de semana.",
+    "addWorkdays": "Una fecha desplazada por un número de días laborables, saltando los fines de semana y los días festivos del calendario indicado (“KR”, el de Corea del Sur, el único que Leafen tiene por ahora). Sin calendario, el del espacio de trabajo: el de Corea del Sur cuando su propietario está en la zona horaria de Seúl; si no, solo los fines de semana.",
     "formatDate": "Escribe la fecha como texto en el formato indicado y en otra zona horaria si se especifica una. En el formato, “YYYY” es el año, “MM” el mes, “DD” el día, “HH” la hora y “mm” el minuto.",
     "dateAdd": "La fecha con num unidades agregadas. unit es uno de “years”, “quarters”, “months”, “weeks”, “days”, “hours” y “minutes”.",
     "dateSubtract": "La fecha con num unidades restadas. unit es uno de “years”, “quarters”, “months”, “weeks”, “days”, “hours” y “minutes”.",

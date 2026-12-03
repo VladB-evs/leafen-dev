@@ -56,18 +56,6 @@ type storedPublicMutationOperation struct {
 	UpdatedAt    int64  `db:"updated_at"`
 }
 
-type storedPublicMutationShareLink struct {
-	ID             string `db:"id"`
-	WorkspaceID    string `db:"workspace_id"`
-	RootPageID     string `db:"root_page_id"`
-	TokenCipher    string `db:"token_cipher"`
-	Enabled        bool   `db:"enabled"`
-	WebEnabled     bool   `db:"web_enabled"`
-	ExpiresAt      string `db:"expires_at"`
-	SourceRevision int    `db:"source_revision"`
-	Role           string `db:"role"`
-}
-
 type storedPublicMutationSite struct {
 	ID                string `db:"id"`
 	WorkspaceID       string `db:"workspace_id"`
@@ -101,7 +89,7 @@ type storedPublicMutationPermission struct {
 	RuleCreator bool   `db:"rule_creator"`
 	// An address no account has carries its sign-up token, for the page's
 	// managers to copy where the server sends no mail (signup_invitations.go).
-	SignupToken string `db:"signup_token"`
+	SignupSeal string `db:"signup_seal"`
 	// Its invitation email, when it didn't go: "limited", the limits held it
 	// back, or "failed" (page_share_invite_emails.go).
 	InviteMail string `db:"invite_mail"`
@@ -237,7 +225,7 @@ func authorizePublicMutationAccess(app core.App, actorID, pageID string, minimum
 		authorization, err = authorizePageAccessRole(app, actorID, pageID, minimum)
 	}
 	if isPermissionDenied(err) {
-		return pageAuthorization{}, refusalKeepingHold(err, errPublicMutationNotFound)
+		return pageAuthorization{}, refusalKeepingHold(err, publicMutationAccessRefusal(app, actorID, pageID, minimum))
 	}
 	return authorization, err
 }
@@ -268,28 +256,26 @@ func enforcePublicMutationPolicies(app core.App, authorization pageAuthorization
 		return nil
 	}
 	organizationID := authorization.Workspace.Organization.OrganizationID
-	if err := enforceOrganizationDLPOutbound(app, organizationID, action); err != nil {
+	// Publishing is the organization's one rule, then the page's teamspace's.
+	if action == dlpOutboundPublicSharing {
+		if err := enforceOrganizationPublishing(app, organizationID); err != nil {
+			return err
+		}
+		return enforceTeamspacePublishing(app, authorization.Page.Id)
+	}
+	if err := enforcePublicMutationDLP(app, authorization, input, action); err != nil || input.Action != publicMutationActionGrantPermission {
 		return err
 	}
 	// The organization's sharing security settings apply as well, then the
 	// page's teamspace's own.
-	switch {
-	case action == dlpOutboundPublicSharing:
-		if err := enforceSharingSecurityPublicSharing(app, organizationID); err != nil {
-			return err
-		}
-		return enforceTeamspacePublishing(app, authorization.Page.Id)
-	case input.Action == publicMutationActionGrantPermission:
-		if err := enforceSharingSecurityShare(
-			app, organizationID, authorization.Workspace.WorkspaceID, input.PrincipalType, input.PrincipalID,
-		); err != nil {
-			return err
-		}
-		return enforceTeamspaceShare(
-			app, authorization.Page.Id, organizationID, authorization.Workspace.WorkspaceID, input.PrincipalType, input.PrincipalID,
-		)
+	if err := enforceSharingSecurityShare(
+		app, organizationID, authorization.Workspace.WorkspaceID, input.PrincipalType, input.PrincipalID,
+	); err != nil {
+		return err
 	}
-	return nil
+	return enforceTeamspaceShare(
+		app, authorization.Page.Id, organizationID, authorization.Workspace.WorkspaceID, input.PrincipalType, input.PrincipalID,
+	)
 }
 
 func loadStoredPublicMutationState(app core.App, pageID string) (storedPublicMutationState, error) {
@@ -338,14 +324,8 @@ func readPublicMutationState(
 	if stored.AgentGrantScope == agentGrantScopeAccess {
 		state.AgentGrantScope = agentGrantScopeAccess
 	}
-	// "고급" counts its page-level rules and its properties' access rules.
-	if err := app.DB().NewQuery(`
-		SELECT (SELECT COUNT(*) FROM {{leafen_database_page_rules}} WHERE [[workspace_id]]={:workspaceId} AND [[page_id]]={:pageId})
-			+ (SELECT COUNT(*) FROM {{leafen_database_property_access}} [[access]]
-				JOIN {{leafen_data_sources}} [[source]] ON [[source]].[[id]]=[[access]].[[data_source_id]]
-					AND [[source]].[[page_id]]={:pageId} AND [[source]].[[wiki]]=0
-				WHERE ` + databasePropertyNotTrashedSQL("[[access]].[[property_id]]") + `)
-	`).Bind(dbx.Params{"workspaceId": authorization.Workspace.WorkspaceID, "pageId": authorization.Page.Id}).Row(&state.PageRuleCount); err != nil {
+	// "고급" counts its own database's page-level rules and its properties' access rules (database_page_rules_scope.go).
+	if state.PageRuleCount, err = pageOwnDatabaseRuleCount(app, authorization.Workspace.WorkspaceID, authorization.Page); err != nil {
 		return publicMutationState{}, err
 	}
 	if state.PageID == "" {
@@ -412,71 +392,8 @@ func readPublicMutationState(
 		}
 	}
 	if includePermissions {
-		cursor, err := decodePublicMutationPermissionCursor(
-			permissionCursor, authorization.Workspace.PrincipalID, state.WorkspaceID, state.PageID, state.Revision,
-		)
-		if err != nil {
+		if err := populatePublicMutationOwnPermissions(ctx, app, authorization, &state, permissionCursor); err != nil {
 			return publicMutationState{}, err
-		}
-		permissions := []storedPublicMutationPermission{}
-		err = app.DB().NewQuery(`
-			SELECT [[permission]].[[id]],[[permission]].[[principal_type]],[[permission]].[[principal_id]],
-				` + publicMutationPrincipalColumnsSQL + `,
-				[[permission]].[[role]],[[permission]].[[created_at]],
-				COALESCE((SELECT [[ruleProperty]].[[name]] FROM {{leafen_database_page_rules}} [[pageRule]]
-					JOIN {{leafen_database_properties}} [[ruleProperty]] ON [[ruleProperty]].[[id]]=[[pageRule]].[[property_id]]
-					WHERE [[pageRule]].[[id]]=[[permission]].[[rule_id]]), '') AS [[rule]],
-				EXISTS (SELECT 1 FROM {{leafen_database_page_rules}} [[creatorRule]]
-					WHERE [[creatorRule]].[[id]]=[[permission]].[[rule_id]] AND [[creatorRule]].[[property_id]]='created_by') AS [[rule_creator]],
-				CASE WHEN [[permission]].[[principal_type]]='email' AND [[invited]].[[id]] IS NULL THEN COALESCE((SELECT [[signup]].[[token]]
-					FROM {{leafen_signup_invitations}} [[signup]]
-					WHERE [[signup]].[[kind]]='page' AND [[signup]].[[source_id]]=[[permission]].[[id]]), '') ELSE '' END AS [[signup_token]],
-				CASE WHEN [[permission]].[[principal_type]]='email' AND [[invited]].[[id]] IS NULL THEN COALESCE((SELECT CASE
-					WHEN [[mail]].[[error_code]]='rate_limited' THEN 'limited'
-					WHEN [[mail]].[[status]]='failed' OR ([[mail]].[[status]]='pending' AND [[mail]].[[error_code]]!='')
-						OR ([[mail]].[[status]]='skipped' AND [[mail]].[[error_code]]='email_unavailable') THEN 'failed' ELSE '' END
-					FROM {{leafen_page_invite_emails}} [[mail]] WHERE [[mail]].[[share_id]]=[[permission]].[[id]]), '') ELSE '' END AS [[invite_mail]]
-			FROM {{leafen_page_permissions}} [[permission]] INDEXED BY [[idx_leafen_page_permissions_roster]]
-			` + publicMutationPrincipalJoinsSQL + `
-			WHERE [[permission]].[[workspace_id]]={:workspaceId} AND [[permission]].[[page_id]]={:pageId}
-				AND [[permission]].[[principal_type]]!='workspace'
-				AND ({:afterId}='' OR [[permission]].[[created_at]]>{:afterCreated}
-					OR ([[permission]].[[created_at]]={:afterCreated} AND [[permission]].[[id]]>{:afterId}))
-			ORDER BY [[permission]].[[created_at]],[[permission]].[[id]] LIMIT {:limit}
-		`).WithContext(ctx).Bind(dbx.Params{
-			"workspaceId": state.WorkspaceID, "pageId": state.PageID,
-			"afterCreated": cursor.CreatedAt, "afterId": cursor.ID,
-			"limit": publicMutationPermissionWindow + 1,
-		}).All(&permissions)
-		if err != nil {
-			return publicMutationState{}, err
-		}
-		hasMore := len(permissions) > publicMutationPermissionWindow
-		if hasMore {
-			permissions = permissions[:publicMutationPermissionWindow]
-		}
-		for _, permission := range permissions {
-			state.Permissions = append(state.Permissions, publicMutationPermission{
-				ID: permission.ID, PrincipalType: permission.PrincipalType,
-				PrincipalID: permission.PrincipalID, PrincipalLabel: permission.PrincipalLabel,
-				PrincipalEmail: permission.PrincipalEmail, PrincipalUserID: permission.PrincipalUser, Role: permission.Role,
-				Guest: permission.Guest, Restricted: permission.Restricted,
-				Rule: permission.Rule, RuleCreator: permission.RuleCreator, SignupToken: permission.SignupToken,
-				InviteMail: permission.InviteMail,
-			})
-		}
-		if hasMore {
-			last := permissions[len(permissions)-1]
-			next, err := encodePublicMutationPermissionCursor(publicMutationPermissionCursor{
-				Version:     publicMutationPermissionCursorVersion,
-				PrincipalID: authorization.Workspace.PrincipalID,
-				WorkspaceID: state.WorkspaceID, PageID: state.PageID, Revision: state.Revision,
-				CreatedAt: last.CreatedAt, ID: last.ID,
-			})
-			if err != nil {
-				return publicMutationState{}, err
-			}
-			state.PermissionsNextCursor = &next
 		}
 	}
 	if err := populatePublicMutationAccessSources(ctx, app, authorization, &state); err != nil {
@@ -578,19 +495,6 @@ func publicMutationReaderSeesPeople(app core.App, authorization pageAuthorizatio
 		return false, false, err
 	}
 	return !workspace.Restricted, false, nil
-}
-
-func loadPublicMutationShareLink(
-	app core.App, id, workspaceID, pageID string,
-) (storedPublicMutationShareLink, error) {
-	row := storedPublicMutationShareLink{}
-	err := app.DB().NewQuery(`
-		SELECT [[id]],[[workspace_id]],[[root_page_id]],[[token_cipher]],[[enabled]],[[web_enabled]],[[expires_at]],
-			[[source_revision]],[[role]]
-		FROM {{leafen_public_share_links}}
-		WHERE [[id]]={:id} AND [[workspace_id]]={:workspaceId} AND [[root_page_id]]={:pageId}
-	`).Bind(dbx.Params{"id": id, "workspaceId": workspaceID, "pageId": pageID}).One(&row)
-	return row, err
 }
 
 func securityRandomID() string {

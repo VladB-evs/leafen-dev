@@ -18,7 +18,7 @@ func uploadProductFileDirect(event *core.RequestEvent) error {
 	if !ok {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
 	}
-	uploads, err := event.FindUploadedFiles("file")
+	uploads, err := sentFormFiles(event, "file")
 	if event.Request.MultipartForm != nil {
 		defer event.Request.MultipartForm.RemoveAll()
 	}
@@ -26,12 +26,16 @@ func uploadProductFileDirect(event *core.RequestEvent) error {
 		return directFileUploadError(event, fileUploadRefused("the body is a multipart form with one file in its file field"), "direct-file")
 	}
 	upload := uploads[0]
+	contentType := directProductFileContentType(event)
+	// The part's name, read whatever bytes it came in, or a stand-in
+	// (file_sent_name.go); the answer's name is the one it was kept under.
+	name, _ := settledFileName(upload.OriginalName, "", contentType)
 	input := fileUploadPrepareInput{
 		RequestID:   strings.TrimSpace(event.Request.FormValue("requestId")),
 		WorkspaceID: strings.TrimSpace(event.Request.FormValue("workspaceId")),
-		Name:        strings.TrimSpace(upload.OriginalName),
+		Name:        name,
 		Size:        upload.Size,
-		ContentType: directProductFileContentType(event),
+		ContentType: contentType,
 		PageID:      strings.TrimSpace(event.Request.FormValue("pageId")),
 		Purpose:     strings.TrimSpace(event.Request.FormValue("purpose")),
 	}
@@ -86,6 +90,13 @@ func directProductFileContentType(event *core.RequestEvent) string {
 			if value := strings.TrimSpace(headers[0].Header.Get("Content-Type")); value != "" {
 				return value
 			}
+		}
+		// A part sent with no file name keeps no type of its own
+		// (sentFormFiles): it is the type its bytes show.
+		if values := event.Request.MultipartForm.Value["file"]; len(values) == 1 &&
+			len(event.Request.MultipartForm.File["file"]) == 0 {
+			sniffed, _, _ := strings.Cut(http.DetectContentType([]byte(values[0][:min(len(values[0]), 512)])), ";")
+			return sniffed
 		}
 	}
 	return "application/octet-stream"
@@ -284,8 +295,17 @@ func directFileUploadError(event *core.RequestEvent, err error, stage string) er
 			"file_upload", stage, errorCodeWorkspaceNotFound, err, diagnosticSourcePosition(1),
 		)
 	}
+	// Any other failure says why, as the upload's own table and the storage
+	// tell it, or the step it failed at (file_upload_failure_words.go).
+	if knownFileUploadFailure(err) {
+		return fileUploadError(event, err, stage)
+	}
+	if answered, ok := fileUploadStorageFailure(event, err, stage); ok {
+		return answered
+	}
 	return writeAPIError(
-		event, http.StatusInternalServerError, errorCodeFileUploadFailed, "Couldn't save the file.",
+		event, http.StatusInternalServerError, errorCodeFileUploadFailed,
+		fileUploadFailureWords("Couldn't save the file", stage),
 		"file_upload", stage, errorCodeFileUploadFailed, err, diagnosticSourcePosition(1),
 	)
 }

@@ -62,3 +62,18 @@
   align-items: center;
   cursor: default;
 }
+
+/* On a server no one outside opens: a line of its own under the message and
+   its buttons, with a warning mark, in the bar's blue. */
+.notOutside {
+  display: inline-flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.notOutsideIcon {
+  flex: 0 0 auto;
+}

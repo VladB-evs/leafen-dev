@@ -22,8 +22,11 @@
     "ungroup": "Dela upp",
     "closeGroup": "Stäng grupp",
     "changeIcon": "Ändra ikon",
+    "changeColor": "Ändra färg",
     "name": "Gruppnamn",
     "namePlaceholder": "Namnge den här gruppen",
+    "tabs": "Flikar",
+    "tabsInGroup": "Flikar i den här gruppen",
     "colors": {
       "default": "Standard",
       "gray": "Grå",

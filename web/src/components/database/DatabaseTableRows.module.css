@@ -144,21 +144,22 @@
 .table[data-cell-range="true"] .cell:is(:focus, [data-cell-held="true"]) > .cellFill {
   display: none;
 }
-/* A value with an open discussion keeps the mark the row page's line gives
-   it until the discussion is resolved, as Notion's cell (seen 2026-11-03), a
-   timeline table's too, and the cell's own edit button not at all (Notion's
-   person value, seen 2026-11-05). */
-:is(.cell, .timelineTableCell)[data-property-discussed="true"] :is([data-number-text], [data-table-typed-value] > span, .linkText, .valueMark, .dateValue) {
+/* A value with an open discussion keeps the row page line's mark till it is resolved, as Notion's cell (2026-11-03), a timeline table's
+   too, not the cell's edit button (person, 2026-11-05); a text's, number's, link's or date's words 1px over them in a 20px mark, the
+   words where they were (a number's laid-out box as tall as they are drawn, its 3px under them made up above; Notion's, 2026-12-03,
+   1440, dpr 1, two tabs), a text's darker while written in. Its discussion open (PropertyValueTools), any other value has it too. */
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing])
+  :is([data-number-text], [data-table-typed-value] > span, .linkText, .valueMark, .dateValue, [data-rich-cell-editor] > [data-native-property-text]) {
   background: rgba(255, 203, 0, 0.12);
   border-bottom: 2px solid rgba(255, 203, 0, 0.35);
 }
-/* A select's chips, people and pages keep their look inside one square mark
-   round them all (Notion's, seen 2026-11-05: 2px round a select's chips;
-   2026-11-11: 4px round people and pages); otherwise the mark lays out nothing. */
-.valueMark {
-  display: contents;
-}
-:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing="true"]) .valueMark {
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing])
+  :is([data-rich-cell-editor] > [data-native-property-text], .linkText, .dateValue) { display: inline !important; padding-bottom: 1px; }
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing]) [data-number-text] { margin-top: 3px; padding-bottom: 1px; line-height: normal; }
+/* A select's chips, people and pages keep their look in one square mark round them all, else it lays out nothing (Notion's, 2026-11-05;
+   4px round people, pages, 11-11; 3px round a select's chips, 2 under, 9 below the cell's top, the row's height kept, 12-03, 1440). */
+.valueMark { display: contents; }
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing]) .valueMark {
   display: inline-flex;
   flex-wrap: inherit;
   align-items: center;
@@ -167,24 +168,22 @@
   max-width: 100%;
   padding: 2px;
 }
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing]) .chips > .valueMark { margin-block: 1px -8px; padding: 3px 3px 2px; }
 /* What the cell can't show stays inside the mark, cut at its end. */
-:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing="true"]) :is(.personChips, .relationChips) > .valueMark {
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing]) :is(.personChips, .relationChips) > .valueMark {
   overflow: hidden;
   padding: 4px;
 }
 /* People's mark is as high as a page's, 27px: their 20px chips stand 3px into
    its bottom room, and it sits 7px below the cell's top, the chips 3px lower
    than unmarked (Notion's, seen 2026-11-11). */
-:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing="true"]) .personChips > .valueMark {
-  align-self: flex-start;
-  margin-block-start: 4px;
-}
-:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing="true"]) .personChips > .valueMark > * {
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing]) .personChips > .valueMark { align-self: flex-start; margin-block-start: 4px; }
+:is(.cell, .timelineTableCell):is([data-property-discussed="true"], [data-cell-discussing]) .personChips > .valueMark > * {
   margin-block-end: -3px;
 }
-/* While a cell's discussion is open its value is marked as commented words
-   are (its tools: PropertyValueTools). */
-:is(.cell, .timelineTableCell)[data-cell-discussing="true"] :is([data-number-text], [data-table-typed-value] > span, .linkText, .valueMark, .dateValue) {
+/* A text's words are darker while a comment on them is written, or the text itself. */
+:is(.cell, .timelineTableCell)[data-cell-discussing="true"] [data-rich-cell-editor] > [data-native-property-text],
+:is(.cell, .timelineTableCell)[data-property-discussed="true"] [data-rich-cell-editor]:is(:focus, [data-field-held]) > [data-native-property-text] {
   background: rgba(255, 203, 0, 0.24);
   border-bottom: 2px solid rgb(255, 203, 0);
 }

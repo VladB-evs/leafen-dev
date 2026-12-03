@@ -27,6 +27,7 @@ import { usePageButtonExecutionState } from "./pageButtonExecutionState";
 import { serverHoldsText } from "@/lib/serverTextLacks";
 import { useBlockSetupRequest } from "./blockSetup";
 import styles from "./editorStyles.generated.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 function buttonActions(block: GraphBlock): AutomationAction[] {
   const document = block.content.buttonActionDocument as PageButtonActionDocument | undefined;
@@ -173,7 +174,7 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
               await api.executePageButton(adapter.session, adapter.pageId, block.id, { executionId, undo: true }, adapter.signal);
               await adapter.graphSync?.reread();
               void adapter.moveContext?.onPagesChanged?.()?.catch(() => undefined);
-            } catch { if (adapter.isCurrent()) toast.notify(blockItemText("button.undoFailed"), "error"); }
+            } catch (error) { if (adapter.isCurrent()) toast.notify(heldRefusalReason(error) || blockItemText("button.undoFailed"), "error"); }
           } }] : []),
         ]);
       } else if (inserted) {
@@ -186,7 +187,7 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
               await adapter.graphSync?.reread();
               if (run.current === executionId) { run.current = null; run.phase = undefined; setChallenge(null); }
               toast.notify(blockItemText("button.undone"));
-            } catch { if (adapter.isCurrent()) toast.notify(blockItemText("button.undoFailed"), "error"); }
+            } catch (error) { if (adapter.isCurrent()) toast.notify(heldRefusalReason(error) || blockItemText("button.undoFailed"), "error"); }
           },
         } : undefined);
       }

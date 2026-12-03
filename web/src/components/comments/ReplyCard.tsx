@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CommentActorProfile } from "@/commentWire.generated";
 import type { NativeComment } from "@/lib/commentService";
+import { useCommentPowers } from "./commentPermissions";
 import type { TextSpan } from "@/lib/types";
 import styles from "../CommentsPanel.module.css";
 import { CommentAttachmentList } from "./CommentAttachmentList";
@@ -30,6 +31,8 @@ export function ReplyCard({
   active,
   quiet = false,
   flat = false,
+  beside = false,
+  under = false,
   onEditComment,
   onAttachError,
   onDeleteComment,
@@ -48,6 +51,10 @@ export function ReplyCard({
   quiet?: boolean;
   /** In its thread's column under a page's title, as its first comment. */
   flat?: boolean;
+  /** In a block's card beside the page: its edit stands in a box (CommentEditComposer). */
+  beside?: boolean;
+  /** In a card under its block: its pictures show no tools under the pointer. */
+  under?: boolean;
   onEditComment: (comment: NativeComment, spans: readonly TextSpan[], files?: CommentEditFiles) => void;
   /** A file that could not be added while editing. */
   onAttachError?: (message: string) => void;
@@ -67,7 +74,7 @@ export function ReplyCard({
   const author = authorLabel(comment, userId, actorProfiles);
   const face = commentAuthorFace(comment, actorProfiles);
   const time = timeLabel(comment.createdAt);
-  const canManageOwn = canComment && comment.authorId === userId;
+  const powers = useCommentPowers(comment, { userId, canComment });
   const [editing, setEditing] = useState(false);
   const [editDraft, setEditDraft] = useState<TextSpan[]>([]);
   const reactionPicker = useReactionPicker((emoji) => onReact(comment, emoji, true),
@@ -81,7 +88,7 @@ export function ReplyCard({
   }
   // A reply shows add reaction and "…" on hover (commentMenus.ts).
   const menu = editing ? [] : replyMenuItems(t, {
-    canManage: canManageOwn, repliesMuted, onEdit: () => { setEditDraft(spans); setEditing(true); },
+    canManage: powers.edit, canDelete: powers.remove, repliesMuted, onEdit: () => { setEditDraft(spans); setEditing(true); },
     onCopyThreadLink, onMuteReplies, onDelete: () => onDeleteComment(comment),
   });
 
@@ -104,6 +111,7 @@ export function ReplyCard({
         </div>
         {editing ? (
           <CommentEditComposer
+            boxed={beside}
             draft={editDraft}
             workspaceId={comment.workspaceId}
             pageId={comment.pageId}
@@ -119,7 +127,7 @@ export function ReplyCard({
           </div>
         )}
         {!editing && (
-          <CommentAttachmentList comment={comment} attachments={comment.attachments} canRemove={canManageOwn}
+          <CommentAttachmentList comment={comment} attachments={comment.attachments} canRemove={powers.edit} pictureTools={!under}
             editor={{ id: face.userId ?? "", name: author, at: comment.editedAt || comment.createdAt, bot: face.bot }}
             onRemove={(fileId) => onRemoveAttachment(comment, fileId)} />
         )}

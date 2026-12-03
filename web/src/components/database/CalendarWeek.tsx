@@ -21,6 +21,7 @@ import { RowCommentCount } from "./RowCommentCount";
 import { RowTitleText } from "./RichTextCellText";
 import { rowOpenModeOfClick } from "./rowOpenClick";
 import { useRowDisplayTitle } from "./untitledRowName";
+import { ownWords } from "@/lib/textDirection";
 
 // Each formatter made once a language (dateShapes.ts).
 export const shortDateLabel = (date: Date) => dateInShape(date, "shortDay", activeDateLocale());
@@ -101,10 +102,11 @@ export const CalendarWeek = memo(function CalendarWeek({ weekIndex, days, cards,
             data-weekend={day.getDay() === 0 || day.getDay() === 6 ? "true" : undefined}
             data-drag-over={dragOverKey === key ? "true" : undefined}
             onDoubleClick={(e) => { if (adds && !(e.target as HTMLElement).closest("button")) act.addOn(day); }}>
-            {/* A day's space adds a page on a double click alone, not one click nor one closing a panel (Notion's, 2026-11-15, two tabs); "+" left, the day right, a month's first with its month (2026-11-03). */}
+            {/* A day's space adds a page on a double click alone, not one click nor one closing a panel (Notion's, 2026-11-15, two tabs); "+" left, the day right, a month's first with its month (2026-11-03)
+                — but today's circle holds the day's number alone, the first of a month too, as Notion's (seen 2026-12-02 in Chrome, its clock set to the 1st: "1" in the 24px circle). */}
             <div className={styles.calendarDayHead}>
               {adds && <button type="button" aria-label={t("calendarView:cell.newRowAriaLabel", { date: key })} onClick={() => act.addOn(day)}><Plus size="small" /></button>}
-              {day.getDate() === 1 ? <span data-month-start>{`${monthStartLabel(day)} `}</span> : <span>{day.getDate()}</span>}
+              {day.getDate() === 1 && key !== todayKey ? <span data-month-start>{`${monthStartLabel(day)} `}</span> : <span>{day.getDate()}</span>}
             </div>
             <div className={styles.calendarCards} style={{ height: laneTop(lanes) }}>
               {cards.filter((card) => card.start === dayIndex).map(({ row, span, lane, continuesBefore, continuesAfter }) => {
@@ -131,7 +133,7 @@ export const CalendarWeek = memo(function CalendarWeek({ weekIndex, days, cards,
                       {time ? <span className={styles.calendarCardTime}>{time}</span> : null}
                       {/* With no values shown, its comment count rides on the name's line at its end (Notion's calendar, seen 2026-11-06 and 2026-11-15). */}
                       {shownProps.length === 0 ? <RowCommentCount rowId={row.id} insideButton /> : null}
-                      <span className={styles.calendarCardTitle}><CardTitleIcon row={row} show={pageIcons} size={14} className={styles.cardTitleIcon} /><RowTitleText row={row} title={rowTitle} /></span>
+                      <span className={styles.calendarCardTitle} {...ownWords()}><CardTitleIcon row={row} show={pageIcons} size={14} className={styles.cardTitleIcon} /><RowTitleText row={row} title={rowTitle} /></span>
                     </span>
                     <span className={styles.calendarCardMeta}>
                       <PersonValueLookArea look="calendar">

@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Un oaspete fără acces complet nu poate copia conținutul acestei pagini.",
     "export": "Un oaspete fără acces complet nu poate exporta această pagină.",
+    "copyContentsOff": "Exporturile sunt dezactivate de organizația dumneavoastră sau de spațiul de echipă al acestei pagini, așa că nici conținutul ei nu poate fi copiat.",
+    "exportsOff": "Exporturile sunt dezactivate de organizația dvs. sau de spațiul de echipă al acestei pagini.",
     "move": "Mutarea acestei pagini necesită acces complet la ea.",
+    "moveAbove": "Mutarea acestei pagini necesită acces de editare la pagina de deasupra ei.",
     "trash": "Pentru a muta această pagină la coș, este nevoie de drept de editare la pagina părinte."
   },
   "customize": {
@@ -118,7 +121,8 @@
     "copiedContents": "Conținutul paginii a fost copiat",
     "couldntCopyContents": "Nu s-a putut copia conținutul paginii",
     "nothingToCopy": "Pe această pagină nu există nimic de copiat",
-    "alreadyDuplicatingPage": "Această pagină este deja în curs de duplicare. Copia va apărea în bara laterală după finalizare."
+    "alreadyDuplicatingPage": "Această pagină este deja în curs de duplicare. Copia va apărea în bara laterală după finalizare.",
+    "couldntConvertToTeamspace": "Pagina nu a putut fi transformată în spațiu de echipă"
   },
   "notify": {
     "label": "Anunță-mă",
@@ -216,5 +220,12 @@
     "customize": "Personalizați pagina",
     "updates": "Actualizări pagină",
     "pageLocked": "Pagină blocată"
+  },
+  "convert": {
+    "teamspace": "Spațiu de echipă",
+    "teamspaceNote": "Un spațiu cu membri și acces proprii",
+    "wiki": "Wiki",
+    "question": "Transformi această pagină într-un spațiu de echipă?",
+    "detail": "Pagina, subpaginile ei și membrii cu care este partajată se mută într-un spațiu de echipă nou."
   }
 }

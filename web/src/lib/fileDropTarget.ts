@@ -33,9 +33,11 @@ export function dropTargetForFiles(args: TargetArgs) {
 
 /**
  * A callback ref for an element that takes the files dropped on it: an upload
- * area in a window or menu. Over a page, the innermost place takes the drop,
- * so the page doesn't take the same file again (seen 2026-11-05: a file let go
- * on the image window's upload button made two images).
+ * area in a window or menu, a comment being written. Over a page, or over
+ * another such place, the innermost place takes the drop and is the one
+ * shown as over, so the place around it doesn't take the same file again
+ * (seen 2026-11-05: a file let go on the image window's upload button made
+ * two images).
  */
 export function useFileDrop(take: (files: File[]) => void, { canDrop, onOver }: {
   /** Whether it takes this drag, by the kinds of data it carries; files at all by default. */
@@ -48,15 +50,19 @@ export function useFileDrop(take: (files: File[]) => void, { canDrop, onOver }: 
     element,
     canDrop: ({ source }) => latest.current.canDrop ? latest.current.canDrop(source.types) : source.types.includes("Files"),
     getDropEffect: () => "copy",
-    onDragEnter: () => latest.current.onOver?.(true),
+    onDragEnter: ({ location, self }) => latest.current.onOver?.(innermostPlace(location.current, self)),
+    onDropTargetChange: ({ location, self }) => latest.current.onOver?.(innermostPlace(location.current, self)),
     onDragLeave: () => latest.current.onOver?.(false),
-    onDrop: ({ source }) => {
+    onDrop: ({ source, location, self }) => {
       latest.current.onOver?.(false);
+      if (!innermostPlace(location.current, self)) return;
       const files = getFiles({ source });
       if (files.length > 0) latest.current.take(files);
     },
   }) : undefined, []);
 }
+
+const innermostPlace = (location: Location, self: TargetRecord) => location.dropTargets[0]?.element === self.element;
 
 const places = new Map<Element, TargetArgs>();
 // The places the fallback holds a drag over now, innermost first, as Pragmatic's.

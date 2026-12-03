@@ -8,6 +8,7 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { useFitPopoverInWindow } from "@/lib/popoverPlacement";
 import type { Session } from "@/types";
 import styles from "./AccountAvatarPicker.module.css";
+import { uploadRefusalReason } from "@/lib/uploadRefusal";
 
 const PHOTO_SIDE = 256;
 
@@ -47,7 +48,7 @@ export function AccountAvatarPicker({ session, avatar, onPick, onClose, returnFo
   const fileRef = useRef<HTMLInputElement>(null);
   const upload = useRef<AbortController | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   const layer = useOverlayLayer(true, { kind: "picker", ref, onEscape: onClose, onOutsidePress: onClose, returnFocusRef });
   const { dialogProps } = useDialog({ "aria-label": t("avatarPicker.label") }, ref);
   useFitPopoverInWindow(ref, true);
@@ -63,13 +64,13 @@ export function AccountAvatarPicker({ session, avatar, onPick, onClose, returnFo
     const controller = new AbortController();
     upload.current = controller;
     setUploading(true);
-    setFailed(false);
+    setFailed("");
     try {
       const answer = await api.uploadAccountPhoto(session, await shrinkPhoto(file), controller.signal);
       if (controller.signal.aborted) return;
       onPick(answer.avatar);
-    } catch {
-      if (!controller.signal.aborted) setFailed(true);
+    } catch (error) {
+      if (!controller.signal.aborted) setFailed(uploadRefusalReason(error) ?? t("avatarPicker.uploadFailed"));
     } finally {
       if (upload.current === controller) {
         upload.current = null;
@@ -105,7 +106,7 @@ export function AccountAvatarPicker({ session, avatar, onPick, onClose, returnFo
               event.currentTarget.value = "";
             }} />
         </div>
-        {failed ? <p className={styles.error} role="alert">{t("avatarPicker.uploadFailed")}</p> : null}
+        {failed ? <p className={styles.error} role="alert">{failed}</p> : null}
         <div className={styles.grid} role="listbox" aria-label={t("avatarPicker.icons")}>
           {AVATAR_ICON_NAMES.map((name) => (
             <button key={name} type="button" role="option" aria-selected={chosenIcon === name}

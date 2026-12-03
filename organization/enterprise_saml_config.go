@@ -192,6 +192,16 @@ func saveSAMLConfiguration(
 		if err != nil && !errors.Is(err, errSAMLProviderNotFound) {
 			return err
 		}
+		// The settings it has already are no change: no new revision and no audit line, as an
+		// organization settings change that leaves its settings as they are.
+		if err == nil {
+			if changes, err := samlAuditChanges(txApp, current, normalized); err != nil {
+				return err
+			} else if len(changes) == 0 {
+				response = publicSAMLProviderResponse(current)
+				return nil
+			}
+		}
 		providerID := current.ID
 		revision := current.Revision + 1
 		createdAt := current.CreatedAt

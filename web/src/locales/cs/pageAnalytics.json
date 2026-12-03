@@ -100,8 +100,14 @@
     "label_many": "Zobrazení podle dne, celkem {{count}}",
     "label_other": "Zobrazení podle dne, celkem {{count}}",
     "on": "{{date}}",
-    "total": "Celkem zobrazení {{count}}",
-    "unique": "Jedinečná zobrazení {{count}}"
+    "total_one": "Celkem zobrazení {{count}}",
+    "total_few": "Celkem zobrazení {{count}}",
+    "total_many": "Celkem zobrazení {{count}}",
+    "total_other": "Celkem zobrazení {{count}}",
+    "unique_one": "Unikátní zobrazení {{count}}",
+    "unique_few": "Unikátní zobrazení {{count}}",
+    "unique_many": "Unikátní zobrazení {{count}}",
+    "unique_other": "Unikátní zobrazení {{count}}"
   },
   "viewers": "Návštěvníci",
   "organizationShowsEveryone": "Vaše organizace zobrazuje každého, kdo si stránku prohlédl",

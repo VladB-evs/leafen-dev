@@ -16,7 +16,8 @@ import (
 // A migration's run matches what the reader read in the person's Notion
 // (notion_migration_formats_read.go) to what it made, as its step before the
 // ledger and the report: each page's and row's full width, small text and
-// font as its "..." menu sets them; each database's page layout — its
+// font as its "..." menu sets them; each picture's, video's and PDF's size
+// and alignment (notion_migration_formats_media.go); each database's page layout — its
 // properties in Notion's order, each shown, hidden or hidden when empty, as
 // the row page's "속성 표시 여부" sets them; each view's groups in Notion's
 // order with the hidden ones hidden, its wrap, and its rows in the order
@@ -126,6 +127,16 @@ func applyNotionMigrationFormats(app core.App, job storedJob, payload notionImpo
 				return err
 			}
 			value = view
+		case "media":
+			// A picture's, video's or PDF's size, kept as read (notion_migration_formats_media.go).
+			media := notionMigrationMediaFormat{}
+			if err := json.Unmarshal([]byte(item.Value), &media); err != nil {
+				return err
+			}
+			if err := matcher.media(item.NotionID, media); err != nil {
+				return err
+			}
+			continue
 		default:
 			continue
 		}

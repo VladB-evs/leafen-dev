@@ -118,17 +118,19 @@ func (rows *blockMoveRows) admit(app core.App, actorID, sourcePageID, destinatio
 	if err := pageIntoDatabaseSourceRefused(app, rows.DataSourceID, destinationPageID); err != nil {
 		return err
 	}
-	// A page made here from a line goes into a database in another place only with full access to it, as a page's own move.
-	made := slices.ContainsFunc(rows.Blocks, func(row blockMoveRow) bool { return len(row.Made) > 0 })
-	if crossing, err := pagesInOtherPlaces(app, sourcePageID, destinationPageID); err != nil || made && crossing {
-		if err != nil {
-			return err
+	// A line, or a block a page is made around, leaves its page as blocks moved
+	// to another page do (refuseBlocksLeavingPage): with the full access to the
+	// page it leaves, in its place or another, but into a database on that page
+	// or inside it, or back by the mover's own move. Its page then goes in by
+	// that (MadeFromBlock); a page's block goes in as its page's own move does.
+	made := []string{}
+	for _, row := range rows.Blocks {
+		if len(row.Made) > 0 {
+			made = append(made, row.BlockID)
 		}
-		if _, err := authorizePageAccessRole(app, actorID, sourcePageID, pageAccessRoleFullAccess); isPermissionDenied(err) {
-			return pageIntoDatabaseAccessRefused()
-		} else if err != nil {
-			return err
-		}
+	}
+	if err := refuseBlocksLeavingPage(app, actorID, made, sourcePageID, destinationPageID, blockMoveOperationMove); err != nil {
+		return err
 	}
 	for index := range rows.Blocks {
 		row := &rows.Blocks[index]
@@ -272,7 +274,7 @@ func (p *pocketBaseYgoPersistence) landBlockMoveRow(
 	_, err = p.movePageIntoDatabase(ctx, pageToDatabaseRowRequest{
 		PrincipalID: job.ActorID, PageID: row.PageID, DataSourceID: rows.DataSourceID, ContainerPageID: job.DestinationPageID,
 		MutationID:  databaseRowPageActionIdentity("from-page", job.ActorID, row.PageID, "block-move:"+job.ID),
-		RequestHash: hex.EncodeToString(digest[:]), First: len(row.Made) > 0, Checked: row.Checked,
+		RequestHash: hex.EncodeToString(digest[:]), First: len(row.Made) > 0, MadeFromBlock: len(row.Made) > 0, Checked: row.Checked,
 		CheckedPropertyID: rows.CheckedPropertyID, Lock: pageLockEnforced,
 	})
 	if err != nil {
@@ -380,23 +382,10 @@ func rescheduleBlockMoveAfter(app core.App, job storedBlockMoveJob, wait time.Du
 	return err
 }
 
-// pagesInOtherPlaces says whether two pages are in other places — a
-// teamspace, or someone's private pages (pagePlaceOf).
-func pagesInOtherPlaces(app core.App, pageID, otherID string) (bool, error) {
-	page, err := app.FindRecordById(pagesCollection, pageID)
-	if err != nil {
-		return false, err
-	}
-	other, err := app.FindRecordById(pagesCollection, otherID)
-	if err != nil {
-		return false, err
-	}
-	return pagePlaceOf(page) != pagePlaceOf(other), nil
-}
-
 // blockMoveLeavingChecks is how many of a move's blocks leave their page as
 // blocks moved to another page do (refuseBlockLeavingPage): none going into
-// a database's rows, which goes as a page moved into it does.
+// a database's rows, whose admission asks it of the blocks made pages there
+// and a page's block as its page's move into it (blockMoveRows.admit).
 func blockMoveLeavingChecks(input blockMoveInput) int {
 	if input.DataSourceID != "" {
 		return 0

@@ -36,7 +36,7 @@ type notionMCPCreatePagesInput struct {
 	Pages        []notionMCPCreatePageDefinition `json:"pages" jsonschema:"One to 100 pages under the parent, made in their order"`
 	AllowAsync   *bool                           `json:"allow_async,omitempty" jsonschema:"Leafen creates the pages within the call and answers with them, so true and false answer the same"`
 	CreationMode string                          `json:"creation_mode,omitempty" jsonschema:"draft makes private pages at the workspace's top, as leaving the parent out does; not with a parent"`
-	Position     *notionMCPInsertPosition        `json:"position,omitempty" jsonschema:"Where the pages go in a page parent's content, in the order given: start or end (the default) for its top or bottom; after_content or before_content with an anchor to put them after the block where the anchor ends or before the block where it starts, at that block's level. Only for a page_id parent"`
+	Position     *notionMCPInsertPosition        `json:"position,omitempty" jsonschema:"Where the pages go in a page parent's content, in the order given; at its end when left out. Only for a page_id parent"`
 }
 
 // notionMCPCreatedPage is a page create-pages made, as Notion's answer names
@@ -76,10 +76,10 @@ func mcpCreatedUntitledLeftOut(properties map[string]any) map[string]any {
 }
 
 // mcpCreatedRowProperties are a new row's properties as its tool answers:
-// those given, and its title, "" when none was, as Notion's answers a row
-// (seen 2026-11-14: {"메모":"…","이름":""}).
-func mcpCreatedRowProperties(app core.App, dataSourceID string, given map[string]any) map[string]any {
-	properties := mcpCreatedPageProperties(given)
+// those given, its dates as kept (mcpCreatedDatesKept), and its title,
+// "" when none was, as Notion's answers a row (seen 2026-11-14: {"메모":"…","이름":""}).
+func mcpCreatedRowProperties(app core.App, authority mcpAuthority, dataSourceID, pageID string, given map[string]any) map[string]any {
+	properties := mcpCreatedDatesKept(app, authority, pageID, mcpCreatedPageProperties(given))
 	var name string
 	// dropped read: the tool's answer only; unread, the properties are answered as given
 	if app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_database_properties}} WHERE [[data_source_id]] = {:sourceId} AND [[type]] = 'title' LIMIT 1`).
@@ -185,7 +185,7 @@ func createMCPPagesIn(
 		}
 		output, err := createMCPDatabasePagesBringing(ctx, app, authority, dataSourceID, input.Pages)
 		for index := range output.Pages {
-			output.Pages[index].Properties = mcpCreatedRowProperties(app, dataSourceID, definitionProperties(input.Pages, index))
+			output.Pages[index].Properties = mcpCreatedRowProperties(app, authority, dataSourceID, output.Pages[index].ID, definitionProperties(input.Pages, index))
 		}
 		return nil, output, err
 	}

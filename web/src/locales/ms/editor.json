@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Memuatkan isi halaman",
     "pageBodyUnavailable": "Halaman ini tidak dapat dibuka. Ia akan dibuka apabila sambungan pulih.",
+    "pageBodyAddressGone": "Tidak dapat membuka halaman ini: alamat ini tidak lagi sampai ke Leafen. Masukkan alamat baharu dalam jalur di atas untuk membukanya di sana.",
     "pageBody": "Isi halaman"
   },
   "colors": {

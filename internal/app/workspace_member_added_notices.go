@@ -13,10 +13,13 @@ import (
 // workspace's inbox, as Notion's added member does (seen 2026-11-12: "〈사람〉
 // 다음에 추가됨 〈워크스페이스〉" with a blue dot, a new line for each addition,
 // the one from an earlier addition kept under it). It names who added them
-// and the workspace, and opens the workspace. It travels as Leafen's own
-// system notice, with "workspace:<id>" where a page would be named, and shows
-// while the person is in the workspace; its email is the added email
-// (workspace_member_added_emails.go), not an activity email.
+// and the workspace, and opens the workspace: its address names it
+// (workspacePath), so the app opens it there whichever workspace it shows —
+// from a push, the desktop app's notice or the link an agent hands on from
+// leafen_inbox (2026-12-02: a bare "/" opened the one last shown). It travels
+// as Leafen's own system notice, with "workspace:<id>" where a page would be
+// named, and shows while the person is in the workspace; its email is the
+// added email (workspace_member_added_emails.go), not an activity email.
 
 const (
 	workspaceNoticePagePrefix          = "workspace:"
@@ -40,7 +43,7 @@ func notifyWorkspaceMemberAdded(app core.App, workspaceID, actorID, memberID str
 		ID: appNoticeID("workspace-member-added", workspaceID, memberID, stamp), EventID: appNoticeID("workspace-member-added-event", workspaceID, memberID, stamp),
 		WorkspaceID: workspaceID, UserID: memberID, ActivityKey: workspaceMemberAddedActivityPrefix + stamp,
 		Kind: "system", PageID: workspaceNoticePagePrefix + workspaceID, ActorID: actorID, Title: name,
-		Target: "/", OccurredAt: at, Personal: true,
+		Target: workspacePath(app, workspaceID, "/"), OccurredAt: at, Personal: true,
 	}}, at)
 	return err
 }

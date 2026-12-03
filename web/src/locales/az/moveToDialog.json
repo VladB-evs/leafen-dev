@@ -32,7 +32,7 @@
     "moveFailed": "Səhifə köçürülə bilmədi",
     "copied": "{{title}} səhifəsinin dublikatı {{workspace}} iş sahəsində yaradıldı",
     "copyFailed": "Səhifənin dublikatını yaratmaq mümkün olmadı",
-    "copyBlockedByOrganization": "Təşkilatınız səhifələrin dublikatının digər iş sahələrində yaradılmasına icazə vermir",
+    "copyBlockedByOrganization": "Bu iş sahəsinin təhlükəsizlik ayarları səhifələrinin başqa iş sahələrinə köçürülməsinə və ya dublikatının çıxarılmasına mane olur.",
     "movedCountTo_one": "{{count}} səhifə {{place}} yerinə köçürüldü",
     "movedCountTo_other": "{{count}} səhifə {{place}} yerinə köçürüldü",
     "movedTo": "{{title}} {{place}} yerinə köçürüldü",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Bu səhifəni şəxsi etmək istəyirsiniz?",
   "privateConfirmDetail": "Bu səhifəni sizdən başqa heç kim aça bilməyəcək.",
+  "intoTeamspaceConfirm": "Bu səhifəni {{teamspace}} komanda sahəsinə köçürək?",
+  "intoTeamspaceConfirmDetail": "Onun öz paylaşımı {{teamspace}} komanda sahəsinin üzvlərinin giriş hüququ ilə əvəz olunur.",
+  "intoTeamspaceConfirmAction": "Köçür",
+  "intoTeamspaceFallback": "bu komanda sahəsi",
   "tree": {
     "expand": "Aç",
     "collapse": "Bağla",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "Başqalarının favoritlərindən {{count}} ədədi çıxarılır.",
     "across_one": "Onunla burada qalan səhifələr arasındakı {{count}} qeyd və ya link yalnız hər iki iş sahəsini aça bilən şəxslər üçün açılır.",
     "across_other": "Onunla burada qalan səhifələr arasındakı {{count}} qeyd və link yalnız hər iki iş sahəsini aça bilən şəxslər üçün açılır.",
+    "acrossSynced_one": "Orijinalı və kopyası fərqli iş sahələrinə düşən {{count}} sinxronlaşdırılmış blok öz məzmununu yalnız hər ikisini aça bilən şəxslərə göstərir.",
+    "acrossSynced_other": "Orijinalı və kopyası fərqli iş sahələrinə düşən {{count}} sinxronlaşdırılmış blok öz məzmununu yalnız hər ikisini aça bilən şəxslərə göstərir.",
     "cutLinkedViews_one": "İki iş sahəsi arasında verilənlər bazasını göstərən {{count}} bağlı verilənlər bazası məlumat mənbəyini itirir.",
     "cutLinkedViews_other": "İki iş sahəsi arasında verilənlər bazasını göstərən {{count}} bağlı verilənlər bazası məlumat mənbəyini itirir.",
     "sharedFiles_one": "Digər səhifələrin də istifadə etdiyi {{count}} fayl bu iş sahəsində qalır.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "İş sahəsi: {{name}}",
-    "menuLabel": "İş sahələri"
+    "menuLabel": "İş sahələri",
+    "pagesStayIn": "Bu iş sahəsinin təhlükəsizlik ayarları səhifələrinin başqa iş sahələrinə köçürülməsinə və ya dublikatının çıxarılmasına mane olur."
   },
   "privateConfirmAction": "Şəxsi bölməyə köçür"
 }

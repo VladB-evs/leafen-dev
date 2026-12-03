@@ -296,7 +296,7 @@ func applyInteractiveAutomationPlanSaying(
 		return false, graphChangedParts{}, err
 	}
 	if _, err := applyContentGraphTextUpdates(app, authorization.Page.Id, author,
-		input.TextUpdates, nil, nil, nil, false, copies); err != nil {
+		input.TextUpdates, nil, nil, nil, graphTextIntoEmpty, copies); err != nil {
 		return false, graphChangedParts{}, err
 	}
 	if err := markSearchDirty(app, authorization.Page); err != nil {

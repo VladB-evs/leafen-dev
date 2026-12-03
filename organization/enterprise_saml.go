@@ -99,7 +99,7 @@ func authorizeSAMLManagement(event *core.RequestEvent) (leafen.OrganizationAutho
 	organizationID := strings.TrimSpace(event.Request.PathValue("organizationId"))
 	organization, err := leafen.AuthorizeOrganization(event.App, user.Id, organizationID, leafen.PermissionOrganizationIdentityAdmin)
 	if leafen.IsPermissionDenied(err) {
-		_ = leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		_ = leafen.OrganizationRefused(event, err)
 		return leafen.OrganizationAuthorization{}, false
 	}
 	if err != nil {
@@ -164,11 +164,16 @@ func beginSAMLSignIn(event *core.RequestEvent) error {
 	if err != nil {
 		return samlAPIError(event, err, "start-request-build")
 	}
-	destination, err := request.Redirect(url.QueryEscape(relayState), serviceProvider)
+	// The way back goes as it is: the binding's address encodes it once, so
+	// the IdP reads (and posts back) the path itself.
+	destination, err := request.Redirect(relayState, serviceProvider)
 	if err != nil {
 		return samlAPIError(event, err, "start-redirect-build")
 	}
-	if err := storeSAMLAuthenticationRequest(event.App, provider.ID, request.ID, relayState, appReturn); err != nil {
+	// The IdP is sent only the way back; the request kept here also holds
+	// the place the sign-in started from, for the completion's address.
+	kept := samlRelayStateWithPlace(relayState, query.Get("place"))
+	if err := storeSAMLAuthenticationRequest(event.App, provider.ID, request.ID, kept, appReturn); err != nil {
 		return samlAPIError(event, err, "start-request-write")
 	}
 	return event.Redirect(http.StatusFound, destination.String())
@@ -283,6 +288,35 @@ func samlCompletionRedirect(relayState string, code string) (string, error) {
 	query.Set("samlCompletion", code)
 	destination.RawQuery = query.Encode()
 	return destination.String(), nil
+}
+
+// samlRelayStateWithPlace is the browser's way back with the place its
+// sign-in started from — a page, a ?workspace= link — which the completion
+// takes on (samlCompletionRedirect) to the sign-in's page
+// (web/src/lib/reauthReturnPath.ts), as an OIDC sign-in's return address
+// does (internal/app/auth_provider_place.go). The completion comes to the
+// address the IdP posts to, the server's public one, so a sign-in started at
+// another of its addresses would otherwise lose it with that address's tab
+// storage. A place that is no path of this server's pages is left out.
+func samlRelayStateWithPlace(relayState, place string) string {
+	if place == "" || len(place) > leafen.SAMLMaxRelayStateBytes/2 || strings.HasPrefix(place, "/auth/") ||
+		strings.HasPrefix(place, "/api/") {
+		return relayState
+	}
+	if checked, err := validateSAMLRelayState(place); err != nil || checked != place {
+		return relayState
+	}
+	destination, err := url.Parse(relayState)
+	if err != nil || destination.Path != "/auth/saml/callback" {
+		return relayState
+	}
+	query := destination.Query()
+	query.Set("place", place)
+	destination.RawQuery = query.Encode()
+	if len(destination.String()) > leafen.SAMLMaxRelayStateBytes {
+		return relayState
+	}
+	return destination.String()
 }
 
 func samlAPIError(event *core.RequestEvent, err error, stage string) error {

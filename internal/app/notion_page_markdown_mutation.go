@@ -222,9 +222,11 @@ type pageMarkdownReplacement struct {
 	// BaseGraphRevision, when set, is the body's revision the writer read,
 	// which the write must still find; nil takes the body as it reads now.
 	BaseGraphRevision *int
-	// SkipUnchanged leaves a body whose Markdown the change would not alter.
-	SkipUnchanged bool
-	Authorize     func(core.App) (pageAuthorization, error)
+	// SkipUnchanged leaves a body whose Markdown the change would not alter,
+	// and AfterUnread the body unread after the change, for a writer whose
+	// answer doesn't give it (on a long page a whole reading of its own).
+	SkipUnchanged, AfterUnread bool
+	Authorize                  func(core.App) (pageAuthorization, error)
 	// SyncedOriginal, when set, lets a synced block reference holding blocks
 	// write them into its original on another page: that page's public ID
 	// and the admission its write takes (notion_page_markdown_synced_content.go).
@@ -241,8 +243,13 @@ type pageMarkdownReplacement struct {
 // tags hold and its inline code over lines on one (notionMarkdownVersion2Before),
 // so that the lines it writes read back as the blocks they came from.
 func (request pageMarkdownReplacement) readBefore(before notionPageMarkdownProjection) notionPageMarkdownProjection {
-	if request.Version2 {
-		before.Markdown, before.Lines = notionMarkdownVersion2Before(before.Markdown), notionMarkdownVersion2Before(before.Lines)
+	if markdown, lines := before.Markdown, before.Lines; request.Version2 {
+		// A body's "v2" lines are most often its Markdown, then read once.
+		if before.Markdown = notionMarkdownVersion2Before(markdown); lines == markdown {
+			before.Lines = before.Markdown
+		} else {
+			before.Lines = notionMarkdownVersion2Before(lines)
+		}
 	}
 	if !request.Version2 && request.Reader.APIForm {
 		before.Markdown = notionMarkdownVersion1OwnInput(before.Markdown)
@@ -253,6 +260,7 @@ func (request pageMarkdownReplacement) readBefore(before notionPageMarkdownProje
 	// The addresses of this server's pages the writer writes alone are the
 	// pages' mentions, named as its reader names them.
 	before.SitePages, before.Version1 = request.Reader.sitePages(), !request.Version2 && request.Reader.APIForm
+	before.readings = newNotionMarkdownReadings()
 	return before
 }
 
@@ -314,7 +322,8 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdownAsRead(
 		return result, err
 	}
 	result.Warnings = warnings
-	if request.SkipUnchanged && sameMarkdownBlocksUntouched(markdown, request.readBefore(result.Before)) {
+	before := request.readBefore(result.Before)
+	if request.SkipUnchanged && sameMarkdownBlocksUntouched(markdown, before) {
 		changed, err := p.writeNotionMarkdownSyncedOriginals(ctx, app, request, synced, allowDeleting, &result)
 		result.After = result.Before
 		result.Receipt = graphMutationReceipt{MutationID: request.MutationID, Duplicate: !changed}
@@ -324,7 +333,6 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdownAsRead(
 	if result.Before.Truncated {
 		return result, errPageMarkdownUnsafe
 	}
-	before := request.readBefore(result.Before)
 	plan, err := notionMarkdownReplacementPlan(markdown, &before, allowDeleting)
 	if errors.Is(err, errPageMarkdownUnsafe) {
 		return result, err
@@ -379,13 +387,13 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdownAsRead(
 		// Page blocks follow their pages, as a person's change keeps them.
 		PersonChange:          true,
 		ExplicitStartBlockIDs: plan.StartBlockIDs,
-		// A changed line takes its block's text; one left as it is, the
-		// pieces its line was read in.
-		ReplaceExistingText: true,
-		TextPieces:          plan.TextPieces,
+		// A changed line takes its block's text, its open suggestions kept;
+		// one left as it is, the pieces its line was read in.
+		ReplaceExistingText: true, KeepSuggestedText: true,
+		TextPieces: plan.TextPieces,
 		// Its other steps place files in its operations and read the page
 		// back: search and the page's readers take what its operations named.
-		SearchFromNamedBlocks: true, StepsKeepGraph: true,
+		SearchFromNamedBlocks: true, StepsKeepGraph: true, RowsPassFence: request.BaseGraphRevision == nil,
 		PrepareInput: func(txApp core.App, current pageAuthorization, doc *crdt.Doc, input graphMutationInput) (graphMutationInput, error) {
 			return request.preparedBlocks(txApp, plan, current, doc, input)
 		},
@@ -393,7 +401,7 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdownAsRead(
 		// The titles its tags give pages go with it (notion_page_markdown_sub_page_titles.go).
 		AfterApply: func(txApp core.App, current pageAuthorization, _ *crdt.Doc) error {
 			var err error
-			if left, err = titleNotionMarkdownTagPages(txApp, request.PrincipalID, plan.Renames); err != nil {
+			if left, err = titleNotionMarkdownTagPages(txApp, request.PrincipalID, plan.Renames); err != nil || request.AfterUnread {
 				return err
 			}
 			result.After, err = projectNotionPageMarkdown(
@@ -542,16 +550,4 @@ func notionPageMarkdownMutationError(event *core.RequestEvent, err error) error 
 		}
 	}
 	return notionRequestNotCompleted(event, err)
-}
-
-// sameMarkdownBlocks tells whether Markdown makes the same blocks as the
-// body's, read as the body reads Markdown written over it: the same types,
-// text, marks and content under the same parents.
-func sameMarkdownBlocks(markdown string, before notionPageMarkdownProjection) bool {
-	leftItems, leftErr := parseNotionMarkdown(markdown, before.KeepLineEnds, before.SitePages)
-	rightItems, rightErr := parseNotionMarkdown(before.Markdown, before.KeepLineEnds, before.SitePages)
-	if leftErr != nil || rightErr != nil || len(leftItems) != len(rightItems) {
-		return false
-	}
-	return slices.Equal(notionMarkdownItemShapes(leftItems), notionMarkdownItemShapes(rightItems))
 }

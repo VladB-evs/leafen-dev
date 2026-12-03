@@ -98,6 +98,7 @@
     "roundTooManyPlaces": "Zaokruživanje je ograničeno na 12 decimalnih mjesta pa {{precision}} nije moguće.",
     "toNumberList": "Popis se ne može staviti u toNumber(); upotrijebite first() ili at() za jedan element ili map() za svaki.",
     "durationUnit": "„{{unit}}“ nije vremenska jedinica koju {{name}}() poznaje.",
+    "workdayCalendar": "„{{calendar}}” nije kalendar koji {{name}}() poznaje. Leafen ima: {{calendars}}.",
     "numberFormat": "Nevažeći format broja „{{format}}“.",
     "unsafePattern": "Regularni izrazi ne mogu ponavljati skupinu koja se već ponavlja, kao što je (a+)+.",
     "libraryCall": "{{name}}() nije se mogao izvršiti."
@@ -183,8 +184,8 @@
     "now": "Trenutačni datum i vrijeme.",
     "today": "Današnji datum, bez vremena.",
     "parseDate": "Čita datum zapisan u obliku ISO 8601, primjerice 2022-01-01.",
-    "nextWorkday": "Datum ako je radni dan, inače sljedeći radni dan; preskače vikende i državne praznike (korejske ili one prema kodu kalendara).",
-    "addWorkdays": "Datum pomaknut za broj radnih dana, uz preskakanje vikenda i državnih praznika (korejskih ili onih prema kodu kalendara).",
+    "nextWorkday": "Datum ako je radni dan, inače sljedeći radni dan, preskačući vikende i državne praznike navedenog kalendara („KR”, južnokorejski, jedini koji Leafen za sada ima). Bez kalendara, kalendar radnog prostora: južnokorejski ako je vlasnik u seoulskoj vremenskoj zoni, inače samo vikendi.",
+    "addWorkdays": "Datum pomaknut za broj radnih dana, preskačući vikende i državne praznike navedenog kalendara („KR”, južnokorejski, jedini koji Leafen za sada ima). Bez kalendara, kalendar radnog prostora: južnokorejski ako je vlasnik u seoulskoj vremenskoj zoni, inače samo vikendi.",
     "formatDate": "Zapisuje datum kao tekst u zadanom formatu i u drugoj vremenskoj zoni ako je navedena. U formatu „YYYY“ označava godinu, „MM“ mjesec, „DD“ dan, „HH“ sat, a „mm“ minutu.",
     "dateAdd": "Datum uvećan za num jedinica. unit može biti jedna od vrijednosti „years“, „quarters“, „months“, „weeks“, „days“, „hours“ i „minutes“.",
     "dateSubtract": "Datum umanjen za num jedinica. unit može biti jedna od vrijednosti „years“, „quarters“, „months“, „weeks“, „days“, „hours“ i „minutes“.",

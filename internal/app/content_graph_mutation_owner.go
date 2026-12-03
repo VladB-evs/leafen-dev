@@ -47,7 +47,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 	historyGraphDeltas := []pageHistoryGraphDelta{}
 	var historyDatabases *pageHistoryDatabaseCapture
 	var historyRows *pageHistoryRowCapture
-	textUpdate, wordsStored, typingStored := "", ygoTextStored{}, ygoTextStored{}
+	textUpdate, wordsStored, typingStored, textHeld := "", ygoTextStored{}, ygoTextStored{}, false
 	deletedTextBlockIDs := []string{}
 	var pageReceipt *graphPageMutationReceipt
 	mergedBlockContent := false
@@ -188,7 +188,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 			return false, viewConflict
 		}
 		// The typing from before the change is stored before it (content_graph_mutation_words.go).
-		if typingStored, err = storeGraphMutationTyping(ctx, txApp, principalID, authorization, hooks.Typing); err != nil {
+		if typingStored, err = storeGraphMutationTyping(ctx, txApp, principalID, authorization, hooks.Typing, &textHeld); err != nil {
 			return false, err
 		}
 		if hooks.ResolveRequestHash != nil && hooks.Prepare != nil {
@@ -271,7 +271,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 		}
 
 		page := authorization.Page
-		if err := assertContentGraphFences(txApp, contentOwnerID, pageID, page, input); err != nil {
+		if err := assertContentGraphFences(txApp, contentOwnerID, pageID, page, input, hooks.RowsPassFence); err != nil {
 			return false, err
 		}
 		if input.PageKind != nil {
@@ -286,7 +286,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 		}
 		keptClosedTargets := 0
 		if !hooks.SkipRelationPairSync && !hooks.WorkspaceImportReplaceRollback {
-			if err := keepTrashedRelationTargets(txApp, input.Operations); err != nil {
+			if err := keepTrashedRelationTargets(txApp, input.Operations, hooks.TrashedRelationsShown); err != nil {
 				return false, err
 			}
 			// And the rows the writer can't open (database_relation_closed_targets.go).
@@ -515,7 +515,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 		}
 		textUpdate, err = applyContentGraphTextUpdates(
 			txApp, pageID, principalID, input.TextUpdates, hooks.LiftedTextBlockIDs,
-			deletedTextBlockIDs, hooks.TextPieces, hooks.ReplaceExistingText, hooks.TextSourceCopies,
+			deletedTextBlockIDs, hooks.TextPieces, hooks.textReplacing(), hooks.TextSourceCopies,
 		)
 		if err != nil {
 			return false, err
@@ -532,7 +532,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 				return false, err
 			}
 		}
-		if wordsStored, err = storeGraphMutationWords(ctx, txApp, principalID, authorization, hooks.Words); err != nil {
+		if wordsStored, err = storeGraphMutationWords(ctx, txApp, principalID, authorization, hooks.Words, &textHeld); err != nil {
 			return false, err
 		}
 		if hooks.PersonChange {
@@ -596,9 +596,9 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 			MutationID: input.MutationID, Cursor: cursor, Counts: counts,
 			TextUpdate: textUpdate, Page: pageReceipt, PropertyConversions: conversions,
 			MergedBlockContent: mergedBlockContent, DependencyShifts: dependencyShifts, RelatedChanges: relatedChanges,
-			DependencyShiftTasks: dependencyShiftTasks, DependencyShiftsDenied: dependencyShiftsDenied, WordsStored: len(hooks.Words)+len(hooks.Typing) > 0,
+			DependencyShiftTasks: dependencyShiftTasks, DependencyShiftsDenied: dependencyShiftsDenied, WordsStored: len(hooks.Words)+len(hooks.Typing) > 0 && !textHeld,
 		}
-		if err := roomChange.tell(txApp, contentOwnerID, pageID, cursor, hooks.Words, textUpdate); err != nil {
+		if err := roomChange.tell(txApp, contentOwnerID, pageID, cursor, wordsUnlessHeld(hooks.Words, textHeld), textUpdate); err != nil {
 			return false, err
 		}
 		if dateCommand != nil {

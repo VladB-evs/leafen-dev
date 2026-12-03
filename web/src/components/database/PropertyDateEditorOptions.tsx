@@ -6,6 +6,7 @@ import {
   allTimeZones, loadZoneCities, offsetShortName, readTimeZoneNamesAhead, recentTimeZones, timeZoneGroups, timeZoneRow, timeZoneShortName,
   type ZoneCities,
 } from "./dateTimeZones";
+import { shortTimeCounts24Hours } from "@/lib/dateWords";
 import { DateEditorChoices, DateZoneChoices } from "./DateEditorChoices";
 import { DateDraftTip, useRefusedText } from "./DateDraftTip";
 import { CellMenuPortal } from "./PropertyCellMenu";
@@ -30,6 +31,17 @@ export type DateEditorChoice = {
 /** The date property's formats, in the order Notion's date editor lists them (seen 2026-09-30). */
 export const DATE_FORMATS = ["full", "short", "month_day_year", "day_month_year", "year_month_day", "relative"] as const;
 export const TIME_FORMATS = ["hidden", "12", "24"] as const;
+
+/**
+ * The time format a date's row names: the one kept, or with none kept the one
+ * its times show in — the language's short time, "24" where it counts 24 hours
+ * ("17:00" in Japanese or German), else "12". Notion's row says 12 hours for
+ * none in every language and shows no row in German, French and Hebrew; here
+ * the row stays and names what the cells show, its choices the same.
+ */
+export function shownTimeFormat(timeFormat: string | undefined): string {
+  return timeFormat || (shortTimeCounts24Hours() ? "24" : "12");
+}
 
 /**
  * A row of a desktop window that opens a list beside it: its label, its value
@@ -164,26 +176,36 @@ export function DateZoneRow({ zone, offset = "", current, disabled, label: ownLa
   );
 }
 
-/** A row of the date editor with a switch, as Notion's end date and include time rows. */
+/**
+ * A row of the date editor with a switch, as Notion's end date and include
+ * time rows. The row and its switch are each a stop of the keys, as Notion's
+ * (seen 2026-12-02 twice in a table cell's date window and once in a date
+ * mention's: Tab goes onto the row, lit and ringed, then onto its switch,
+ * ringed on its own track; Enter or Space on either turns it). The row's
+ * press is a button holding its words, laid over the whole row
+ * (switchRowPress), beside the switch and not around it, so neither control
+ * holds the other; a press anywhere on the row turns it, as Notion's.
+ */
 export function DateSwitchRow({ label, checked, disabled, onChange }: {
   label: string;
   checked: boolean;
   disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  // The row's words switch it too, as Notion's (seen 2026-11-02): a press on them did nothing
-  // where the menu holding the row takes its clicks' default.
   return (
-    <label className={styles.switchRow} data-disabled={disabled ? "true" : undefined}
-      onClick={(event) => {
-        if (disabled || event.target instanceof HTMLInputElement) return;
-        event.preventDefault();
-        onChange(!checked);
-      }}>
-      <span className={styles.choiceLabel}>{label}</span>
-      <SwitchInput checked={checked} disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)} />
-    </label>
+    <div className={styles.switchRow} data-disabled={disabled ? "true" : undefined} data-date-switch-row="">
+      <button type="button" className={styles.switchRowPress} aria-pressed={checked} disabled={disabled}
+        onClick={() => onChange(!checked)}>
+        <span className={styles.choiceLabel}>{label}</span>
+      </button>
+      <SwitchInput checked={checked} disabled={disabled} aria-label={label}
+        onChange={(event) => onChange(event.target.checked)}
+        onKeyDown={(event) => {
+          if (!fieldEnter(event)) return;
+          event.preventDefault();
+          onChange(!checked);
+        }} />
+    </div>
   );
 }
 

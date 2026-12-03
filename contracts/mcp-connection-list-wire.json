@@ -69,6 +69,14 @@
       ]
     },
     {
+      "goName": "mcpConnectionListKeyDays",
+      "tsName": "MCPConnectionListKeyDays",
+      "fields": [
+        { "goName": "WorkspaceID", "jsonName": "workspaceId", "goType": "string", "tsType": "string" },
+        { "goName": "Days", "jsonName": "days", "goType": "int", "tsType": "number" }
+      ]
+    },
+    {
       "goName": "mcpConnectionListResponse",
       "tsName": "MCPConnectionListResponse",
       "fields": [
@@ -76,7 +84,8 @@
         { "goName": "Connections", "jsonName": "connections", "goType": "[]mcpConnectionListItem", "tsType": "MCPConnectionListItem[]" },
         { "goName": "ActiveConnections", "jsonName": "activeConnections", "goType": "int", "tsType": "number" },
         { "goName": "ConnectionLimit", "jsonName": "connectionLimit", "goType": "int", "tsType": "number" },
-        { "goName": "NextCursor", "jsonName": "nextCursor", "goType": "*string", "tsType": "string | null" }
+        { "goName": "NextCursor", "jsonName": "nextCursor", "goType": "*string", "tsType": "string | null" },
+        { "goName": "KeyDays", "jsonName": "keyDays", "goType": "[]mcpConnectionListKeyDays", "tsType": "MCPConnectionListKeyDays[]", "optional": true }
       ]
     },
     {

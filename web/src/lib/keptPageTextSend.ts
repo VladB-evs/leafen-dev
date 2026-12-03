@@ -8,6 +8,7 @@ import { serverAway } from "./serverAnswers";
 import { serverWasRestored } from "./dataEpoch";
 import { withPageClosedEverywhere } from "./pageTextOpenLock";
 import { serverLacks } from "./serverTextLacks";
+import { DLP_REFUSED_CLOSE_CODE } from "./dlpHeldText";
 import { pagesWithKeptChangesNow } from "./pageTextBehindKeptChanges";
 
 // Page text written on this device that the server may not have goes to it
@@ -38,9 +39,10 @@ const STORED_WAITS_MS = [500, 1_500, 3_000, 6_000] as const;
 // opened under, or as the server was restored, tells retired: what it took
 // is not waited for, and the turn stops.
 function syncThroughRoom(session: Session, pageId: string, document: Y.Doc) {
-  return new Promise<{ synced: boolean; retired: () => boolean; close: () => void }>((resolve) => {
+  return new Promise<{ synced: boolean; refused: boolean; retired: () => boolean; close: () => void }>((resolve) => {
     let settled = false;
     let gone = false;
+    let refused = false;
     const room = openCopyRoom(session, pageId, document, () => {
       gone = true;
       settle(false);
@@ -50,12 +52,13 @@ function syncThroughRoom(session: Session, pageId: string, document: Y.Doc) {
       settled = true;
       window.clearTimeout(timer);
       if (!synced) room.close();
-      resolve({ synced, retired: () => gone, close: room.close });
+      resolve({ synced, refused, retired: () => gone, close: room.close });
     };
     const timer = window.setTimeout(() => settle(false), ROOM_SYNC_WAIT_MS);
     room.provider.on("sync", (synced: boolean) => { if (synced) settle(true); });
-    // A room closed before it synced is tried again at a later turn.
-    room.provider.on("connection-close", () => settle(false));
+    // A room closed before it synced is tried again at a later turn; one the
+    // DLP policy closed for the copy's text, once it is written to again.
+    room.provider.on("connection-close", (event: CloseEvent | null) => { refused = event?.code === DLP_REFUSED_CLOSE_CODE; settle(false); });
     room.provider.connect();
   });
 }
@@ -79,7 +82,7 @@ async function sendPage(session: Session, pageId: string, updates: Uint8Array[],
   try {
     Y.applyUpdate(document, copy);
     const room = await syncThroughRoom(session, pageId, document);
-    if (!room.synced) return null;
+    if (!room.synced) return room.refused ? false : null;
     try {
       for (const ms of STORED_WAITS_MS) {
         await wait(ms);
@@ -106,7 +109,7 @@ async function sendTurn(session: Session): Promise<"done" | "more" | "away"> {
   for (const page of await listYgoRecoveryLocalEdits(userId, { unsent: true })) {
     const key = JSON.stringify([userId, page.pageId]);
     if (notTaken.get(key) === page.through || page.updates.length === 0) continue;
-    if (serverWasRestored() || serverAway()) return "away";
+    if (serverWasRestored(userId) || serverAway()) return "away";
     if (asked >= MAX_PAGES_PER_TURN) return "more";
     if (await pageNotYetMade(page.pageId)) continue;
     // Read before each page, as the outbox goes on meanwhile.

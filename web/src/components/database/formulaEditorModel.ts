@@ -112,10 +112,15 @@ export function formulaProblemsInOrder(named: readonly FormulaProblem[], types: 
 // formulaNumberSettings is which number settings a formula property's "속성
 // 편집" offers, as Notion's (seen 2026-11-07): a number result takes the
 // format, decimal places and display; a list of numbers the format and display
-// with no decimal places; any other result, or none yet, only "수식 편집".
-export function formulaNumberSettings(expression: string, properties: readonly DbProperty[]): "all" | "format display" | null {
+// with no decimal places; any other result, or none yet, only "수식 편집". A
+// related page's property is read as its database has it (`related`), as the
+// editor reads it: prop("Phasen").first().prop("Blended") of a related sum is
+// a number, which without them read as unknown and offered no format, though
+// the editor named the result a number.
+export function formulaNumberSettings(expression: string, properties: readonly DbProperty[],
+  related?: Readonly<Record<string, readonly DbProperty[] | undefined>>): "all" | "format display" | null {
   if (!expression.trim()) return null;
-  const shape = formulaValueTypeOf(expression, formulaPropertyTypes(properties, true));
+  const shape = formulaValueTypeOf(expression, formulaPropertyTypes(properties, true, related));
   if (shape?.type === "number") return "all";
   return shape?.type === "array" && shape.items === "number" ? "format display" : null;
 }

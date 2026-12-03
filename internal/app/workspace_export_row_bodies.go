@@ -33,8 +33,9 @@ func fillWorkspaceExportRowPageBlockText(app core.App, value map[string]any, doc
 		}
 		documents[rowID] = document
 	}
+	// A mention of someone kept carries their record (graph_text_span_kept_people.go).
 	if spans, plain := rowPageBlockTextAsItStands(document, blockID, false); len(spans) > 0 {
-		content["notionRichTextSpans"], content["text"] = spans, plain
+		content["notionRichTextSpans"], content["text"] = graphTextSpansWithKeptPeople(spans, graphTextBlockKeptPeople(document, blockID)), plain
 	}
 	return nil
 }

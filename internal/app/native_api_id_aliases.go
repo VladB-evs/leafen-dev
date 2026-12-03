@@ -19,9 +19,11 @@ import (
 //   - a database's own ID (databaseOwnPublicID), or the identity made for the
 //     API it answered with before, names the page it is on in a /pages/{id}
 //     route: a full-page database's page for every route, as that page is
-//     the database, and the page holding a database in a page for its
-//     /pages/{id}/databases/… routes — the rest of that page's routes act on
-//     the whole page, which the database's ID doesn't name;
+//     the database, and so a wiki's page for its wiki's database — the ID
+//     search gives the wiki by, as a Notion wiki is a database — and the page
+//     holding a database in a page for its /pages/{id}/databases/… routes —
+//     the rest of that page's routes act on the whole page, which the
+//     database's ID doesn't name;
 //   - a data source's or a view's identity made for the API is its own ID;
 //     a data source's place takes every ID the tools give for it, a
 //     database's that shows one data source too
@@ -116,16 +118,17 @@ func nativeIDWithDashes(value string) string {
 // nativeDatabasePage is the page a /pages/{id} route takes for an ID: the
 // page itself, or the page a database its ID names is on (see above).
 func nativeDatabasePage(app core.App, id string, underDatabases bool) string {
-	if _, uuid := normalizeNotionUUIDRequest(id); !uuid {
+	if _, uuid := normalizeNotionUUIDRequest(id); !uuid && !isWikiDatabaseBlockID(id) {
 		return id
 	}
 	containerID := nativeOwnID(app, notionObjectIdentityDatabase, id)
 	holder := struct {
 		PageID string `db:"page_id"`
 		Kind   string `db:"kind"`
+		Wiki   bool   `db:"is_wiki"`
 	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[container]].[[page_id]], [[page]].[[kind]]
+		SELECT [[container]].[[page_id]], [[page]].[[kind]], [[page]].[[is_wiki]]
 		FROM {{leafen_database_containers}} AS [[container]]
 		JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[container]].[[page_id]]
 		WHERE [[container]].[[id]] = {:container}
@@ -144,10 +147,24 @@ func nativeDatabasePage(app core.App, id string, underDatabases bool) string {
 		}
 		return id
 	}
-	if holder.Kind == pageKindDatabase || underDatabases {
+	if holder.Kind == pageKindDatabase || underDatabases || holder.Wiki && nativeWikiDatabase(app, containerID) {
 		return holder.PageID
 	}
 	return id
+}
+
+// nativeWikiDatabase says whether a database on a wiki's page is its wiki's
+// own, not another database the page holds.
+func nativeWikiDatabase(app core.App, containerID string) bool {
+	sourceID, ok := mcpLocalDataSourceID(app, containerID)
+	if !ok {
+		return false
+	}
+	wiki := false
+	// dropped read: an address's alias only; unread, the ID goes on as written, for the route to answer
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[wiki]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": sourceID}), &wiki)
+	return wiki
 }
 
 // nativeOwnID is the object's own ID for an identity made for the API

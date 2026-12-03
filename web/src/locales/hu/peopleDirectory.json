@@ -1,8 +1,8 @@
 {
   "unknown": "Ismeretlen felhasználó",
   "notionUser": "Notion {{identifier}} felhasználó",
-  "you": "Ön",
-  "youSuffix": "Ön",
+  "you": "Te",
+  "youSuffix": "te",
   "roles": {
     "owner": "tulajdonos",
     "admin": "admin",

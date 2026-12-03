@@ -67,6 +67,7 @@ export function AdministratorSettingsContent({
   appRow,
   currentTenancy,
   onSelectSection,
+  onOpenOrganizationAudit,
 }: {
   section: AdministratorSettingsSection;
   session: Session;
@@ -80,6 +81,8 @@ export function AdministratorSettingsContent({
   currentTenancy?: string;
   /** Goes to another of the server's pages: backups, its standby, restoring. */
   onSelectSection?: (section: AdministratorSettingsSection) => void;
+  /** Opens the organization's audit log, for one who reads it; null while that is read (AdministratorAuditLog). */
+  onOpenOrganizationAudit?: (() => void) | null;
 }) {
   const { t: tc } = useTranslation("serverConsole");
   const [settings, setSettings] = useState(initialSettings);
@@ -220,7 +223,7 @@ export function AdministratorSettingsContent({
         <ServerApps key={`${session.user.id}:${stepsDone}`} session={session} appInstall={appInstall} appRow={appRow} currentTenancy={currentTenancy} />
       ) : section === "audit" ? (
         <>
-          <AdministratorAuditLog key={session.user.id} session={session} />
+          <AdministratorAuditLog key={session.user.id} session={session} onOpenOrganizationAudit={onOpenOrganizationAudit} />
           <AdministratorRequestLog key={`log-${session.user.id}`} session={session} />
           {/* The server's read log, kept for every read unless turned off here (Leafen's own). */}
           <section className={styles.section} aria-labelledby="administrator-read-log-title" data-administrator-read-log={settings.readLog.enabled}>

@@ -82,7 +82,8 @@ differences in wording or help links are left out here.
   page**, and it keeps full access.
 - **Inviting yourself to a page adds nothing.**
 - **The web link has a secret token and can be made anew**; a visitor's open
-  tab closes within 30 seconds when the link or site goes.
+  tab closes within 30 seconds when the link or site goes. The page's own
+  address asks to log in, saying to ask for that link.
 - **A site has no custom domain of its own**; the whole server can be served
   on your own domain instead.
 - **Deleting a page forever stays with the workspace's owner.** Others can
@@ -95,7 +96,8 @@ differences in wording or help links are left out here.
 - **A removed member's open tab closes within seconds**, not on their next
   move.
 - **New workspace asks for a name and how to start, in one window**; there
-  are no plans to choose.
+  are no plans to choose, and a blank one's **Getting Started** page is
+  shared with everyone in the workspace, who can edit it.
 - **By default only people with full access to a page let agents into it.**
 - Guests and restricted members below full access see only their own line in
   a page's share window.
@@ -104,6 +106,8 @@ differences in wording or help links are left out here.
 
 - **Agents can do everything a person saves on screen**, through the API and
   MCP, as the person who connected them.
+- **A guest's and a restricted member's agents connect too**, as they do:
+  both see, connect and disconnect them in Settings → Features → **Agents**.
 - **An organization decides which MCP clients may connect**, instead of
   Notion AI's settings.
 - **A custom MCP connection serves every agent connected to Leafen.** Leafen

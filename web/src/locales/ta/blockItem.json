@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (பிழை {{status}})",
     "back": "பின்செல்",
     "next": "அடுத்து",
+    "share": "பகிர்",
     "place_one": "{{count}} இல் {{position}}",
     "place_other": "{{count}} இல் {{position}}"
   },

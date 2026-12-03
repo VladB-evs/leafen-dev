@@ -9,7 +9,10 @@
 // names it, and where none does, the one this browser remembers for the
 // person on that server (lib/landingWorkspace.ts).
 
+import { serverProfileId } from "./serverProfileId";
 import { keepTabSignIn, tabSignIn } from "./tabSignIn";
+
+export { serverProfileId };
 
 export const LOCAL_PROFILE_ID = "local";
 
@@ -71,16 +74,6 @@ function pageStorage(): ProfileStorage | null {
     return globalThis.localStorage ?? null;
   } catch {
     return null;
-  }
-}
-
-/** A server's profile ID: its origin, or "" for an address that isn't a web server's. */
-export function serverProfileId(address: string): string {
-  try {
-    const url = new URL(address.trim());
-    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : "";
-  } catch {
-    return "";
   }
 }
 

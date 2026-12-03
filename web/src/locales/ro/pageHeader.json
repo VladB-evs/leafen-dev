@@ -6,6 +6,8 @@
   "addPageCover": "Adăugați copertă",
   "addPageComment": "Adaugă comentariu",
   "addVerification": "Adăugați verificare",
+  "changeCover": "Schimbați coperta",
+  "showPath": "Afișați calea",
   "changeIcon": "Schimbă pictograma paginii",
   "openAll": "Deschide tot",
   "pageOptions": "Opțiuni pagină",
@@ -17,6 +19,7 @@
   "untitled": "Pagină nouă",
   "verify": {
     "title": "Verifică pagina",
+    "again": "Verifică din nou",
     "indefinitely": "Nelimitat",
     "forDays_one": "Timp de {{count}} zi",
     "forDays_few": "Timp de {{count}} zile",

@@ -292,9 +292,7 @@ func notionBlockObject(
 	if value, isPage, err := notionPageBlockStandIn(app, block); err != nil || isPage {
 		return value, err
 	}
-	createdBy, lastEditedBy, err := connectionAuthorIDs(
-		app, connectionAuthoredBlock, block.ID, notionBlockEditMark(block.Updated), block.CreatedBy, block.LastEditedBy,
-	)
+	createdBy, lastEditedBy, err := notionBlockPublicAuthorIDs(app, block)
 	if err != nil {
 		return nil, err
 	}

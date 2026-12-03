@@ -313,6 +313,9 @@ func serveNotionUserRetrieve(event *core.RequestEvent, publicUserID string) erro
 	if err != nil || !authorized {
 		return err
 	}
+	if validImportedPeopleSourceID(publicUserID) {
+		return serveNotionKeptUserRetrieve(event, identity, publicUserID)
+	}
 	internalUserID, err := resolveNotionCompatibleUserID(publicUserID)
 	if err != nil {
 		return serveNotionDirectoryBotRetrieve(event, identity, publicUserID)

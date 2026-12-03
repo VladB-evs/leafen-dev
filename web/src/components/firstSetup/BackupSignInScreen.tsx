@@ -32,8 +32,10 @@ export function BackupSignInScreen({ session, onSession, onDone }: {
   const [actionOpen, setActionOpen] = useState(false);
   const [passkeys, setPasskeys] = useState(0);
   const countKeys = useCallback((count: number) => setPasskeys(count), []);
+  const done = () => onDone(Boolean(security.snapshot?.passwordSet) || passkeys > 0);
   return (
-    <FirstRunLayer view={email ? "email" : "parts"} data={{ "data-first-setup-step": "backup" }}>
+    // Escape goes back to the step it came from, as its button does.
+    <FirstRunLayer view={email ? "email" : "parts"} data={{ "data-first-setup-step": "backup" }} onEscape={done}>
       <main className={styles.screen} data-backup-sign-in-screen>
         <section className={`${styles.panel} ${offer.panel}`}>
           <div className={styles.brand}>
@@ -62,7 +64,7 @@ export function BackupSignInScreen({ session, onSession, onDone }: {
                 {security.notice ? <div className={account.notice} data-tone="neutral" role="status">{security.notice}</div> : null}
               </div>
             )}
-            <button type="button" className={styles.primary} onClick={() => onDone(Boolean(security.snapshot?.passwordSet) || passkeys > 0)} data-backup-done>{t("authGate:secondDeviceDone")}</button>
+            <button type="button" className={styles.primary} onClick={done} data-backup-done>{t("authGate:secondDeviceDone")}</button>
           </div>
         </section>
       </main>

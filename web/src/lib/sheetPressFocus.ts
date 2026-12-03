@@ -1,5 +1,6 @@
 import { appleTouchDevice } from "./iosViewport";
-import { keyCameLast, lastPressedControl } from "./lastPress";
+import { keyCameLast, lastPressBeganOn, lastPressedControl } from "./lastPress";
+import type { OverlayLayerOptions } from "./overlayLayer";
 
 // Text being written keeps the focus a sheet over it gives back (its caret, a field's words).
 const TYPING = 'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea, select';
@@ -25,6 +26,20 @@ export function sheetPressLeavesPage(sheet: Element | null, focused: Element | n
   if (!sheet?.matches("[data-phone-sheet]") || !sheetClosedByPress(opener)) return false;
   const tapped = lastPressedControl();
   return appleTouchDevice() || Boolean(tapped && tapped === focused && sheet.contains(tapped));
+}
+
+/**
+ * Whether a press on a layer's shade closed it, for a layer that leaves the
+ * focus on the page then (shadeLeavesPage, overlayKinds.ts: the inbox lying
+ * over the page, as Notion's). Chrome focused the shade at the press, which
+ * goes with the layer; WebKit kept the focus where it was, on the opener,
+ * which lets it go here. `focused` is where the focus was as it closed.
+ */
+export function shadePressLeavesPage(options: Pick<OverlayLayerOptions, "shadeLeavesPage" | "modalOwned">,
+  focused: Element | null, opener: HTMLElement | null) {
+  if (options.shadeLeavesPage !== true || !lastPressBeganOn(options.modalOwned?.() ?? [])) return false;
+  if (opener && focused === opener) opener.blur();
+  return true;
 }
 
 /**

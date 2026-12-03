@@ -98,17 +98,32 @@ func (fields *workspaceImportFieldPages) anchors(block workspaceImportParsedBloc
 }
 
 // titleHeading reads the document's first block as the page's title: a
-// first-level heading with page or data source mentions that spells its
-// title as an export names its file, each mention "@" and the name
-// (Notion's), the page's own sub-pages it names hanging on the title.
+// first-level heading that spells its title as an export names its file —
+// with page or data source mentions, each mention "@" and the name
+// (Notion's), the page's own sub-pages it names hanging on the title; or
+// holding what a file's name can't, its dots, colons and the like spaces
+// there (workspaceImportExportFileTitle: "1. 개요" for "1 개요 <id>.md").
 func (fields *workspaceImportFieldPages) titleHeading(block workspaceImportParsedBlock) (workspaceImportStagedItem, bool) {
-	if fields.title == "" || block.Type != graphBlockTypeHeading1 || !slices.ContainsFunc(block.Spans, workspaceImportNamedMention) ||
-		strings.TrimSpace(workspaceImportExportedName(block.Spans)) != fields.title {
+	if fields.title == "" || block.Type != graphBlockTypeHeading1 {
+		return workspaceImportStagedItem{}, false
+	}
+	named := strings.TrimSpace(workspaceImportTitleHeadingName(block.Text, block.Spans))
+	mentions := slices.ContainsFunc(block.Spans, workspaceImportNamedMention)
+	if !(mentions && named == fields.title || named != fields.title && workspaceImportExportFileTitle(named) == fields.title) {
 		return workspaceImportStagedItem{}, false
 	}
 	return workspaceImportStagedItem{
 		Title: &workspaceImportStagedTitle{Text: block.Text, Spans: block.Spans}, Anchors: fields.anchors(block),
 	}, true
+}
+
+// workspaceImportTitleHeadingName is a title heading's words as an export
+// names its file: its spans', or its text when it has no formatting to keep.
+func workspaceImportTitleHeadingName(text string, spans []graphTextSpan) string {
+	if len(spans) == 0 {
+		return text
+	}
+	return workspaceImportExportedName(spans)
 }
 
 // workspaceImportExportedName is a title as an export names its file, each
@@ -188,12 +203,16 @@ func titleWorkspaceImportPage(app core.App, actorID string, page *core.Record, t
 	if isDatabaseRowPageRecord(page) || page.GetBool("in_trash") {
 		return false, nil
 	}
-	if strings.TrimSpace(workspaceImportExportedName(title.Spans)) != strings.TrimSpace(page.GetString("title")) {
+	named, current := strings.TrimSpace(workspaceImportTitleHeadingName(title.Text, title.Spans)), strings.TrimSpace(page.GetString("title"))
+	if named != current && workspaceImportExportFileTitle(named) != current {
 		return false, nil
 	}
-	spans := title.Spans
+	var titleSpans *[]graphTextSpan
+	if spans := title.Spans; len(spans) > 0 {
+		titleSpans = &spans
+	}
 	input := normalizePageMetadataInput(pageMetadataInput{
-		Title: title.Text, TitleSpans: &spans, ParentID: page.GetString("parent_id"), InTrash: false,
+		Title: title.Text, TitleSpans: titleSpans, ParentID: page.GetString("parent_id"), InTrash: false,
 		MutationID: fmt.Sprintf("workspace-import-title-%s", page.Id), BaseCursor: page.GetInt("cursor"),
 	})
 	if !validPageMetadataMutationInput(page.Id, input) {

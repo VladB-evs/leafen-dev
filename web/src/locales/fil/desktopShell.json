@@ -105,6 +105,7 @@
     "appMenu": "Menu ng App",
     "inbox": "Inbox",
     "compose": "Bago",
+    "newPage": "Bagong pahina",
     "untitledGroup": "Walang pamagat na grupo",
     "groupHead_one": "{{name}}, {{count}} tab",
     "groupHead_other": "{{name}}, {{count}} na tab",

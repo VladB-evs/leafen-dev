@@ -96,6 +96,14 @@ export function teamspaceMenuRows({ t, teamspace, canCreate, privileged = false,
     rows.push({ key: "join", label: t("teamspaceDialog:sidebarJoin"), icon: <Plus size="regular" aria-hidden="true" />,
       data: { "data-sidebar-teamspace-join": "" }, run: () => act("join") });
   }
+  // A closed one is asked to join from the same place, its request window
+  // opening; once asked, the row says so and asks no more (2026-12-02: the
+  // request stood only in its members window, and could be sent twice).
+  if (!member && teamspace.access === "closed" && (teamspace.canRequest || teamspace.requestPending)) {
+    rows.push({ key: "request", label: t(teamspace.requestPending ? "teamspaceDialog:sidebarRequested" : "teamspaceDialog:sidebarRequest"),
+      icon: <Plus size="regular" aria-hidden="true" />, disabled: teamspace.requestPending,
+      data: { "data-sidebar-teamspace-request": teamspace.requestPending ? "sent" : "" }, run: () => act("request") });
+  }
   rows.push(member
     ? { key: "settings", label: t("teamspaceDialog:sidebarSettings"), icon: <Settings size="regular" aria-hidden="true" />,
       data: { "data-sidebar-teamspace-settings": "" }, run: manage }

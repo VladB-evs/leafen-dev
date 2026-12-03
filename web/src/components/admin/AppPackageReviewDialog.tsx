@@ -1,11 +1,13 @@
 import { useId, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { AppInstalledRef, AppPackageReview, AppTenancy } from "@/appPlatformWire.generated";
+import type { AppGrant, AppInstalledRef, AppPackageReview, AppTenancy } from "@/appPlatformWire.generated";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { formatFileSize } from "../database/files";
 import { appDeveloperName, appText } from "./administratorAppsApi";
 import { AppDataChanges } from "./AppDataChanges";
+import { AppGrantPeopleDialog } from "./AppGrantPeopleDialog";
+import { AppGrantRow } from "./AppGrantRow";
 import { AppPackageReadingBody } from "./AppPackageReading";
 import { AppPermissionList, useRevealedLineFocus } from "./AppPermissionList";
 import { AppRowIcon } from "./AppRowIcon";
@@ -14,6 +16,7 @@ import { permissionKey, permissionText } from "./appPermissionWords";
 import type { AppPackageReading } from "./useAppPackageRead";
 import styles from "./AdministratorApps.module.css";
 import reviewStyles from "./AppPackageReviewDialog.module.css";
+import type { Session } from "@/types";
 
 // A review's words by what installing it does to the installed app.
 const changeWords: Record<NonNullable<AppInstalledRef["change"]>, { title: string; from: string; action: string }> = {
@@ -24,6 +27,8 @@ const changeWords: Record<NonNullable<AppInstalledRef["change"]>, { title: strin
 };
 
 type ReviewProps = {
+  /** Whose people a new app's "who can use it" lists. */
+  session: Session;
   review: AppPackageReview;
   /** A new app asks here who may use it, so it works once installed. */
   tenancies?: readonly AppTenancy[];
@@ -33,8 +38,11 @@ type ReviewProps = {
   /** The app is in the trash: it comes back first, so nothing installs over it. */
   inTrash: boolean;
   error: string;
-  /** personCredentials: whether people may give the app their own account details, for an app that asks for them. */
-  onInstall: (acceptDataRemovals: boolean, everyone: readonly string[], personCredentials?: boolean) => void;
+  /**
+   * grants: who may use a new app, by organization — everyone, or chosen people and groups — given as it is installed;
+   * personCredentials: whether people may give the app their own account details, for an app that asks for them.
+   */
+  onInstall: (acceptDataRemovals: boolean, grants: readonly AppGrant[], personCredentials?: boolean) => void;
   onClose: () => void;
 };
 
@@ -82,7 +90,7 @@ export function AppPackageReviewDialog({ review, reading, onReadAgain, returnFoc
   );
 }
 
-function AppPackageReviewBody({ review, tenancies = [], currentTenancy, busy, inTrash, error, onInstall, onClose, titleId, installRef }: ReviewProps & {
+function AppPackageReviewBody({ session, review, tenancies = [], currentTenancy, busy, inTrash, error, onInstall, onClose, titleId, installRef }: ReviewProps & {
   titleId: string;
   installRef: RefObject<HTMLButtonElement | null>;
 }) {
@@ -94,9 +102,15 @@ function AppPackageReviewBody({ review, tenancies = [], currentTenancy, busy, in
   // Everyone in the organization it's installed from may use it at first;
   // other organizations on the server stay off until chosen (permissions
   // narrow by default, 2026-11-06: every organization was on). A server
-  // with one organization keeps that one on.
-  const [notEveryone, setNotEveryone] = useState<ReadonlySet<string>>(() => new Set(tenancies.length > 1
-    ? tenancies.map((tenancy) => tenancy.key).filter((key) => key !== currentTenancy) : []));
+  // with one organization keeps that one on. Unchecked, an organization's
+  // people and groups are chosen here, before it is installed, so it is
+  // never open to everyone on the way to one person (2026-12-02).
+  const [grants, setGrants] = useState<ReadonlyMap<string, AppGrant>>(() => new Map(tenancies.map((tenancy) => [tenancy.key,
+    { tenancyKey: tenancy.key, everyone: tenancies.length <= 1 || tenancy.key === currentTenancy, userIds: [], groupIds: [] }])));
+  const [choosingFor, setChoosingFor] = useState<AppTenancy | null>(null);
+  const keep = (grant: AppGrant) => setGrants((held) => new Map(held).set(grant.tenancyKey, grant));
+  const given = [...grants.values()].filter((grant) => grant.everyone || grant.userIds.length || grant.groupIds?.length);
+  const acknowledging = !review.revoked && (review.trust === "signed" || review.trust === "unsigned");
   // An app that asks people for their own account details has that on with
   // its approval, as the review says; the administrator may turn it off here,
   // or later.
@@ -143,6 +157,8 @@ function AppPackageReviewBody({ review, tenancies = [], currentTenancy, busy, in
       <div className={styles.reviewMeta}>
         <span>{t("apps.review.address", { slug: review.slug })}</span>
         <span>{t("apps.review.files", { count: review.fileCount, size: formatFileSize(review.size) })}</span>
+        {/* The key it is signed with, to compare with what its maker publishes. */}
+        {review.developer.keyFingerprint ? <span data-app-review-key>{t("apps.catalogs.key", { fingerprint: review.developer.keyFingerprint })}</span> : null}
       </div>
       {review.revoked ? (
         <p className={styles.note} role="alert" data-app-review-revoked>
@@ -207,17 +223,16 @@ function AppPackageReviewBody({ review, tenancies = [], currentTenancy, busy, in
             <>
               <div className={styles.permissionsTitle}>{t("apps.review.whoTitle")}</div>
               {tenancies.map((tenancy) => (
-                <label key={tenancy.key} className={styles.acknowledge}>
-                  <input type="checkbox" checked={!notEveryone.has(tenancy.key)} disabled={busy} data-app-review-everyone={tenancy.key}
-                    onChange={(event) => setNotEveryone((held) => {
-                      const next = new Set(held);
-                      if (event.target.checked) next.delete(tenancy.key);
-                      else next.add(tenancy.key);
-                      return next;
-                    })} />
-                  {t("apps.everyoneIn", { tenancy: tenancy.name || t("apps.serverTenancy") })}
-                </label>
+                <div key={tenancy.key} className={reviewStyles.who} data-app-review-everyone={tenancy.key}>
+                  <AppGrantRow tenancyKey={tenancy.key} tenancyName={tenancy.name || t("apps.serverTenancy")} grant={grants.get(tenancy.key)} disabled={busy}
+                    onEveryone={(everyone) => { const held = grants.get(tenancy.key); if (held) keep({ ...held, everyone }); }}
+                    onChoose={() => setChoosingFor(tenancy)} />
+                </div>
               ))}
+              {choosingFor ? (
+                <AppGrantPeopleDialog session={session} current={grants.get(choosingFor.key)} tenancy={choosingFor} name={name}
+                  onSave={(grant) => { keep(grant); setChoosingFor(null); }} onClose={() => setChoosingFor(null)} />
+              ) : null}
               <p className={styles.note}>{t("apps.review.whoNote")}</p>
             </>
           ) : null}
@@ -236,11 +251,13 @@ function AppPackageReviewBody({ review, tenancies = [], currentTenancy, busy, in
       )}
       {inTrash ? <div className={styles.error} role="alert">{t("apps.review.inTrash")}</div> : null}
       {error ? <div className={styles.error} role="alert">{error}</div> : null}
+      {/* Why "설치" is off while the check beside it waits (2026-12-02: it went off with no word). */}
+      {acknowledging && !unchanged && !acknowledged ? <p className={styles.note} data-app-review-why-off>{t("apps.review.acknowledgeFirst")}</p> : null}
       <div className={styles.dialogActions}>
         {/* What "설치" waits for stands beside it at the window's foot, in
             sight however long the review above (2026-11-08: under the fold,
             the button showed off with no reason). */}
-        {!review.revoked && !unchanged && (review.trust === "signed" || review.trust === "unsigned") ? (
+        {acknowledging && !unchanged ? (
           <label className={styles.acknowledge}>
             <input type="checkbox" checked={acknowledged} disabled={busy} data-app-review-acknowledge
               onChange={(event) => setAcknowledged(event.target.checked)} />
@@ -254,8 +271,7 @@ function AppPackageReviewBody({ review, tenancies = [], currentTenancy, busy, in
           <button type="button" className={styles.cancel} disabled={busy} onClick={onClose}>{t("common:actions.cancel")}</button>
           <button ref={installRef} type="button" className={styles.primary}
             disabled={busy || inTrash || Boolean(review.revoked) || !acknowledged || Boolean(review.needsLeafen) || removes && !removalsAccepted} data-app-review-install
-            onClick={() => onInstall(removes && removalsAccepted, tenancies.map((tenancy) => tenancy.key).filter((key) => !notEveryone.has(key)),
-              !update && asksCredentials ? personCredentials : undefined)}>
+            onClick={() => onInstall(removes && removalsAccepted, update ? [] : given, !update && asksCredentials ? personCredentials : undefined)}>
             {t(change ? changeWords[change].action : "apps.review.install")}
           </button>
         </>)}

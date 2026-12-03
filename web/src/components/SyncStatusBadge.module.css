@@ -27,6 +27,24 @@
   font-family: inherit;
 }
 
+/* Under every modal window, those drawn lower than its own place too — a
+   first run's full-window step, a peek over the middle: with the body marked
+   (modalFocus.ts) it stands with the page under the window and its shade, as
+   under the windows over 2000 (2026-12-02 on a Galaxy A90: over the agents
+   step it covered the step's "나중에" and took its press). */
+:global(body[data-modal-open]) .badge {
+  z-index: auto;
+}
+
+/* On a phone, over every window and sheet: nothing else there says the
+   connection is lost — its bar has no "오프라인", its drawer's cloud is under
+   them — and they keep its room at their foot (offlineNoticeRoom.ts), so it
+   covers none of their buttons. Under a question the page waits on (9000,
+   overlayLayer.ts). */
+:global(body[data-phone="true"]) .badge {
+  z-index: 8990;
+}
+
 .label {
   min-width: 0;
   overflow-wrap: anywhere;

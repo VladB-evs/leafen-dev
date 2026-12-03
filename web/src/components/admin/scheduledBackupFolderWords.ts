@@ -2,6 +2,7 @@ import { administratorErrorCodes } from "../../administratorWire.generated";
 import { LeafenApiError } from "../../apiTransport";
 import { pickedFoldersOnly } from "../../lib/deviceFolder";
 import { productErrorMessage } from "../../lib/productErrorPresentation";
+import { joinSentences } from "../../lib/sentenceGap";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -67,4 +68,9 @@ export function scheduleMessage(error: unknown, t: Translate, folder = "", conta
     if (error.code === administratorErrorCodes.backupProtectionRequired) return protectionRequiredText(t);
   }
   return productErrorMessage(error, "administratorScheduledBackup.save");
+}
+
+/** The unsaved schedule's line, and that saving starts it where it will: sentences joined as their language joins them. */
+export function unsavedScheduleText(t: Translate, startsOnSave: boolean) {
+  return startsOnSave ? joinSentences([t("shell.unsaved"), t("schedule.startsOnSave")]) : t("shell.unsaved");
 }

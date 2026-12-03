@@ -6,6 +6,8 @@
   "addPageCover": "Lägg till omslag",
   "addPageComment": "Lägg till kommentar",
   "addVerification": "Lägg till verifiering",
+  "changeCover": "Ändra omslag",
+  "showPath": "Visa sökväg",
   "changeIcon": "Ändra sidoikon",
   "openAll": "Öppna alla",
   "pageOptions": "Sidalternativ",
@@ -16,6 +18,7 @@
   "untitled": "Ny sida",
   "verify": {
     "title": "Verifiera sida",
+    "again": "Verifiera igen",
     "indefinitely": "På obestämd tid",
     "forDays_one": "Under {{count}} dag",
     "forDays_other": "Under {{count}} dagar",

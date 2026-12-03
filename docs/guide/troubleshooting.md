@@ -46,7 +46,7 @@ steps are for administrators. To report a problem that isn't here, see
 
 | What you see | What to do |
 | --- | --- |
-| **Only this computer can open this address.** under a QR code or link. | The server has no outside address yet. An administrator turns one on in Settings → Server → **Access from outside** ([Outside address](outside-address.md)). |
+| **This address opens only on this computer: other people and other devices can’t open it.** under a QR code or link. | The server has no outside address yet. An administrator turns one on in Settings → Server → **Access from outside** ([Outside address](outside-address.md)). |
 | A phone can't open the address in the QR code. | The phone must reach that address: on the same network for a local one, or through the outside address. |
 | **Couldn't start it** or **The tunnel hasn't opened yet, and it keeps trying.** | The network may block Tailscale or Cloudflare. Go back and choose another way, such as your own domain. |
 | Agents and links stopped working after the address changed. | The old address forwards to the new one for 90 days. Agents connected through a quick tunnel, or showing **Reconnect**, need a new connection text from Settings → Features → **Agents**. |
@@ -92,6 +92,8 @@ steps are for administrators. To report a problem that isn't here, see
 | **Collaboration disconnected — local changes are kept on this device** | Keep working; changes go to the server once it answers again. |
 | **Waiting to retry offline changes** | The device sends them by itself when it reconnects. |
 | **Can't reach the server. This comes back by itself once it can.** | Check the connection; the server may be stopped, or the computer running the desktop app may be asleep. |
+| On a phone, a page's **⋯** shows **Duplicate**, **Export**, **Turn into wiki**, **Page updates**, **Version history** and **Read log** greyed out, and no **Connections** | They need the server; they come back as soon as it answers again. |
+| On a phone, **Export** says **You can export once you’re connected to the server again.** and **Share settings** says **No connection to the server** | What you chose stays; the window comes back as it was once the server answers. |
 
 ## The desktop app
 

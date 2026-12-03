@@ -251,6 +251,7 @@
       "pageEdit": "<name>{{name}}</name> បានកែសម្រួល <page>{{title}}</page>",
       "wikiExpired": "ការផ្ទៀងផ្ទាត់វិគីបានផុតកំណត់សម្រាប់ <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> បានផ្ញើសារមួយ",
+      "automationPaused": "<name>{{title}}</name> បានឈប់ដំណើរការបន្ទាប់ពីមានកំហុស",
       "agentReconnect": "អាសយដ្ឋានសាធារណៈរបស់ Leafen បានប្តូរទៅជា <page>{{title}}</page>៖ សូមភ្ជាប់ភ្នាក់ងាររបស់អ្នកឡើងវិញ",
       "quickAddressChanged": "អាសយដ្ឋានសាធារណៈបណ្តោះអាសន្នរបស់ Leafen បានប្តូរទៅ <page>{{title}}</page>៖ អ្វីដែលបានបើក ឬផ្ញើនៅអាសយដ្ឋានចាស់ លែងភ្ជាប់មកដល់វាទៀតហើយ",
       "addressMoveSoon": "អាសយដ្ឋានសាធារណៈចាស់របស់ Leafen នឹងឈប់បញ្ជូនបន្តឆាប់ៗនេះ៖ សូមផ្លាស់ទីការតភ្ជាប់ដែលនៅតែប្រើវាទៅ <page>{{title}}</page>",

@@ -366,7 +366,7 @@ func advanceDurableDatabaseQueryRow(
 	context databaseQueryContext,
 	plan databaseQueryPlan,
 ) (storedDatabaseQueryJob, bool, error) {
-	context.FormulaTime = plan.formulaTime(context.FormulaTime.Language)
+	context.FormulaTime = plan.formulaTime(context.FormulaTime)
 	job, err := initializeDatabaseQueryDependencies(app, job, row)
 	if err != nil {
 		return job, false, err

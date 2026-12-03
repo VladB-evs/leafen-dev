@@ -35,9 +35,9 @@ import (
 // one, the entries of a list ranged over, and in what it hands the body, a
 // record of it or a field to, as deep as shapeDepth.
 
-// shapeDepth is how many calls deep a handler's checks are read: an
-// automation's schedule is checked five below its route, a button's block
-// template seven.
+// shapeDepth is how many calls deep a handler's checks are read, a
+// validator and its helpers aside (validator_scope.go): an automation's
+// schedule is checked five below its route, a button's block template seven.
 const shapeDepth = 8
 
 type shapeMode int
@@ -95,6 +95,10 @@ type shapeScope struct {
 	mention func(*field)
 	forbid  func(*field)
 	depth   int
+	// within is a validator's, or a helper's of one, read however deep;
+	// searching one past shapeDepth, gone through for the validators below
+	// it and not read itself (validator_scope.go).
+	within, searching bool
 }
 
 // shapeLookup is a value looked up in a list, and the list.

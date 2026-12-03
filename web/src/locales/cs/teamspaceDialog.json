@@ -113,6 +113,8 @@
   "sidebarAddMembers": "Přidat členy",
   "sidebarSettings": "Nastavení týmového prostoru",
   "sidebarJoin": "Připojit se k týmovému prostoru",
+  "sidebarRequest": "Požádat o připojení k týmovému prostoru",
+  "sidebarRequested": "Žádost odeslána",
   "sidebarViewMembers": "Zobrazit členy",
   "sidebarJoinAsMember": "Připojit se jako člen",
   "sidebarJoinAsOwner": "Připojit se jako vlastník",

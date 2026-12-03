@@ -54,6 +54,11 @@ func writeDatabaseAutomationError(event *core.RequestEvent, err error) error {
 	case errors.Is(err, errDatabaseAutomationUnsupported):
 		return apiError(event, http.StatusBadRequest, errorCodeDatabaseAutomationUnsupported, "This automation isn't supported yet.")
 	case errors.Is(err, errDatabaseAutomationInvalid):
+		// A property it names that its database hasn't, with the ones it has
+		// (database_automation_property_refs.go).
+		if fields := refusalFields(err); len(fields) > 0 {
+			apiErrorAbout(event, nil, fields...)
+		}
 		return apiError(event, http.StatusBadRequest, errorCodeDatabaseAutomationInvalid, refusalMessage("Check the automation details.", refusalReason(err)))
 	case errors.Is(err, errDatabaseAutomationMutationIDReused):
 		return apiError(event, http.StatusConflict, errorCodeDatabaseAutomationMutationIDReused, "This ID was used for a different automation change.")

@@ -98,6 +98,15 @@ func mutateOrganizationActivityRetention(app core.App, organizationID, actorID s
 	if input.Action == organizationSettingsActionAnalyticsRetention {
 		column = "analytics_days"
 	}
+	// The period it keeps already is no change: nothing is written, not who set it last either
+	// (organization_settings_unchanged.go).
+	current, err := loadOrganizationActivityRetention(app, organizationID)
+	if err != nil {
+		return err
+	}
+	if days == current.FeedDays && column == "feed_days" || days == current.AnalyticsDays && column == "analytics_days" {
+		return nil
+	}
 	_, err = app.DB().NewQuery(`INSERT INTO {{leafen_organization_activity_retention_policies}}
 		([[organization_id]], [[feed_days]], [[analytics_days]], [[updated_by]], [[updated_at]])
 		VALUES ({:organization}, {:default}, {:default}, {:actor}, {:now})

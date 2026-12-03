@@ -6,6 +6,8 @@
   "addPageCover": "కవర్ జోడించండి",
   "addPageComment": "వ్యాఖ్య జోడించండి",
   "addVerification": "ధృవీకరణ జోడించండి",
+  "changeCover": "కవర్ మార్చండి",
+  "showPath": "మార్గం చూపించండి",
   "changeIcon": "పేజీ ఐకాన్ను మార్చండి",
   "openAll": "అన్నీ తెరవండి",
   "pageOptions": "పేజీ ఎంపికలు",
@@ -16,6 +18,7 @@
   "untitled": "కొత్త పేజీ",
   "verify": {
     "title": "పేజీని ధృవీకరించండి",
+    "again": "మళ్లీ ధృవీకరించండి",
     "indefinitely": "నిరవధికంగా",
     "forDays_one": "{{count}} రోజు పాటు",
     "forDays_other": "{{count}} రోజుల పాటు",

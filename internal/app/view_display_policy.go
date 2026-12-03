@@ -83,6 +83,12 @@ func updateViewDisplayPolicyRoute(event *core.RequestEvent) error {
 		if current.Revision != input.Revision {
 			return errOrganizationPolicyRevisionChanged
 		}
+		// The policy it has already is no change: no new revision and no line, as an organization settings
+		// change that leaves its settings as they are (organization_settings_unchanged.go).
+		if current.Display == input.Display {
+			response = current
+			return nil
+		}
 		now := time.Now().UnixMilli()
 		response = viewDisplayPolicyResponse{OrganizationID: authorization.OrganizationID, Display: input.Display, Revision: current.Revision + 1}
 		if _, err := txApp.DB().NewQuery(`INSERT INTO {{leafen_organization_view_display_policies}}

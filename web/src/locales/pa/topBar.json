@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} ਨੂੰ ਮਨਪਸੰਦ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ",
   "canComment": "ਟਿੱਪਣੀ ਕਰ ਸਕਦੇ ਹਨ",
   "canEdit": "ਸੰਪਾਦਿਤ ਕਰ ਸਕਦੇ ਹਨ",
   "canView": "ਦੇਖ ਸਕਦੇ ਹਨ",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "ਆਫਲਾਈਨ ਵਰਤੋਂ ਬੰਦ ਕਰ ਦਿੱਤੀ ਗਈ।",
   "openSidebar": "ਸਾਈਡਬਾਰ ਖੋਲ੍ਹੋ",
   "moreActions": "{{pageTitle}} ਲਈ ਹੋਰ ਕਾਰਵਾਈਆਂ",
-  "openComments_one": "{{pageTitle}} ਲਈ {{count}} ਟਿੱਪਣੀ ਖੋਲ੍ਹੋ",
-  "openComments_other": "{{pageTitle}} ਲਈ {{count}} ਟਿੱਪਣੀਆਂ ਖੋਲ੍ਹੋ",
-  "organizationPeople": "ਸੰਗਠਨ ਦੇ ਲੋਕ",
   "publish": "ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ",
-  "removeFavorite": "{{pageTitle}} ਨੂੰ ਮਨਪਸੰਦਾਂ ਵਿੱਚੋਂ ਹਟਾਓ",
   "removeAccess": "ਹਟਾਓ",
   "share": "ਸਾਂਝਾ ਕਰੋ",
   "shareDialog": "{{pageTitle}} ਸਾਂਝਾ ਕਰੋ",
-  "sharePage": "{{pageTitle}} ਸਾਂਝਾ ਕਰੋ",
   "member": "ਮੈਂਬਰ",
   "toast": {
     "couldntCopyLink": "ਲਿੰਕ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ",
     "couldntUpdateFavorites": "ਮਨਪਸੰਦ ਅੱਪਡੇਟ ਨਹੀਂ ਕੀਤੇ ਜਾ ਸਕੇ",
-    "removedFromAccessList": "ਪਹੁੰਚ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ",
     "sharedWith": "{{name}} ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ ਗਿਆ",
     "inviteSentTo": "{{name}} ਨੂੰ ਸੱਦਾ ਭੇਜਿਆ ਗਿਆ",
     "sharedWithMore_one": "{{name}} ਅਤੇ {{count}} ਹੋਰ ਵਿਅਕਤੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ ਗਿਆ",
@@ -117,6 +110,10 @@
     "view": "ਸਾਈਟ ਵੇਖੋ",
     "settings": "ਸਾਈਟ ਸੈਟਿੰਗਾਂ"
   },
+  "siteReach": {
+    "loopback": "ਇਹ ਸਰਵਰ ਸਿਰਫ਼ ਉਸ ਕੰਪਿਊਟਰ ਤੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਿਸ ’ਤੇ Leafen ਚੱਲਦਾ ਹੈ, ਇਸ ਲਈ ਹੋਰ ਕੋਈ ਅਜੇ ਇਹ ਨਹੀਂ ਵੇਖ ਸਕਦਾ।",
+    "home": "ਇਹ ਸਰਵਰ ਸਿਰਫ਼ ਆਪਣੇ ਨੈੱਟਵਰਕ ਤੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਇਸ ਲਈ ਉਸ ਤੋਂ ਬਾਹਰਲਾ ਕੋਈ ਅਜੇ ਇਹ ਨਹੀਂ ਵੇਖ ਸਕਦਾ।"
+  },
   "webLinkBanner": {
     "text": "ਵੈੱਬ 'ਤੇ ਸਾਂਝਾ ਕੀਤਾ ਗਿਆ: ਜਿਸ ਕੋਲ ਵੀ ਲਿੰਕ ਹੈ, ਉਹ ਇਹ ਪੇਜ ਦੇਖ ਸਕਦਾ ਹੈ।",
     "editorsTip": "ਸੰਪਾਦਕਾਂ ਦੇ ਨਾਮ ਹਰ ਉਸ ਵਿਅਕਤੀ ਨੂੰ ਦਿਖ ਸਕਦੇ ਹਨ ਜੋ ਇਹ ਪੰਨਾ ਦੇਖ ਸਕਦਾ ਹੈ।"
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}} ਦੇ ਮਾਲਕ",
   "anyoneOnWeb": "ਵੈੱਬ ਉੱਤੇ ਲਿੰਕ ਵਾਲਾ ਕੋਈ ਵੀ",
   "generalAccessMenu": "ਆਮ ਪਹੁੰਚ ਬਦਲੋ",
+  "generalOffTeamspace": "{{name}} ਇੱਕ ਖੁੱਲ੍ਹਾ ਟੀਮਸਪੇਸ ਹੈ, ਇਸ ਲਈ ਵਰਕਸਪੇਸ ਵਿੱਚ ਹਰ ਕੋਈ ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਦਾ ਹੈ। ਇਸ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਇਹ ਬਦਲ ਸਕਦੀਆਂ ਹਨ।",
+  "generalOffPeople": "ਲੋਕ ਡੇਟਾਬੇਸ ਦਾ ਨਿਯਮ ਵਰਕਸਪੇਸ ਦੇ ਹਰ ਮੈਂਬਰ ਨੂੰ ਇਹ ਪੜ੍ਹਨ ਦਿੰਦਾ ਹੈ। ਇਹ ਇੱਥੇ ਬੰਦ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।",
+  "generalOffAbove": "ਉੱਪਰ ਦਾ ਇੱਕ ਪੰਨਾ ਵਰਕਸਪੇਸ ਵਿੱਚ ਹਰ ਕਿਸੇ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਇੱਥੇ ਬੰਦ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।",
+  "generalOffWorkspace": "ਮਹਿਮਾਨ ਵਰਕਸਪੇਸ ਵਿੱਚ ਹਰ ਕਿਸੇ ਨਾਲ ਸਾਂਝਾ ਨਹੀਂ ਕਰ ਸਕਦੇ।",
+  "generalOffWeb": "ਸੁਰੱਖਿਆ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਵੈੱਬ ’ਤੇ ਸਾਂਝਾ ਕਰਨਾ ਬੰਦ ਹੈ।",
   "teamspaceMembers": "{{name}} ਦੇ ਮੈਂਬਰ",
   "teamspacePeople_one": "ਟੀਮਸਪੇਸ · {{count}} ਵਿਅਕਤੀ",
   "teamspacePeople_other": "ਟੀਮਸਪੇਸ · {{count}} ਲੋਕ",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "ਟੀਮਸਪੇਸ ਸੈਟਿੰਗਾਂ ਅਤੇ ਮੈਂਬਰ...",
   "teamspaceJoin": "ਸ਼ਾਮਲ ਹੋਵੋ",
   "teamspaceRequest": "ਬੇਨਤੀ ਕਰੋ",
+  "teamspaceRequested": "ਬੇਨਤੀ ਭੇਜੀ",
   "ownerAccessVia": "<b>{{name}} ਦੇ ਮਾਲਕ</b> ਰਾਹੀਂ",
+  "ownerKeepsFullAccess": "ਇਸ ਪੰਨੇ ਤੱਕ ਪੂਰੀ ਪਹੁੰਚ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਕੋਲ ਹੈ। ਆਪਣੀ ਪਹੁੰਚ ਘਟਾਉਣ ਜਾਂ ਹਟਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਕਿਸੇ ਹੋਰ ਨੂੰ ਪੂਰੀ ਪਹੁੰਚ ਦਿਓ।",
+  "ownerKeepsFullAccessOk": "ਠੀਕ ਹੈ",
+  "lowerOwnAccessTitle": "ਇਸ ਪੰਨੇ 'ਤੇ ਆਪਣੀ ਪਹੁੰਚ ਘਟਾਉਣੀ ਹੈ?",
+  "lowerOwnAccess": "ਘਟਾਓ",
+  "removeOwnAccessTitle": "ਇਸ ਪੰਨੇ ਤੋਂ ਆਪਣੀ ਪਹੁੰਚ ਹਟਾਉਣੀ ਹੈ?",
+  "removeOwnAccess": "ਹਟਾਓ",
+  "everyoneAccessVia": "<b>{{name}} ਦੇ ਸਾਰੇ ਲੋਕ</b> ਰਾਹੀਂ",
+  "teamspaceAccessVia": "<b>{{name}} ਟੀਮਸਪੇਸ</b> ਰਾਹੀਂ",
   "personAccess": "ਵਰਤੋਂਕਾਰ ਪਹੁੰਚ",
   "unlinkConfirmTitle": "ਕੀ ਪਹੁੰਚ ਬਦਲ ਕੇ ਪੇਰੈਂਟ ਪੇਜ ਦੀ ਸ਼ੇਅਰਿੰਗ ਛੱਡ ਦਿਓ?",
   "unlinkConfirmDetail": "ਇਹ ਪੇਜ ਹੁਣ ਆਪਣੇ ਪੇਰੈਂਟ ਦੀਆਂ ਸਾਂਝਾਕਰਨ ਸੈਟਿੰਗਾਂ ਦੀ ਪਾਲਣਾ ਨਹੀਂ ਕਰੇਗਾ ਅਤੇ ਆਪਣੀਆਂ ਸੈਟਿੰਗਾਂ ਰੱਖੇਗਾ। ਐਡਮਿਨ ਬਾਅਦ ਵਿੱਚ ਪੇਰੈਂਟ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਾਪਸ ਲਿਆ ਸਕਦਾ ਹੈ।",
@@ -246,6 +257,7 @@
   "notSharedYet": "ਜਿਨ੍ਹਾਂ ਨਾਲ ਸਾਂਝਾ ਨਹੀਂ ਕੀਤਾ",
   "alreadyShared": "ਪਹਿਲਾਂ ਹੀ ਸਾਂਝਾ ਕੀਤਾ ਗਿਆ",
   "inviteTypeEmail": "ਸੱਦਾ ਦੇਣ ਲਈ ਈਮੇਲ ਲਿਖਦੇ ਰਹੋ",
+  "inviteNoAddress": "ਈਮੇਲ ਤੋਂ ਬਿਨਾਂ ਕੋਈ",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” ਇੱਕ ਵੈਧ ਈਮੇਲ ਨਹੀਂ ਹੈ",
   "inviteInvalidEmails_one": "ਅਵੈਧ ਈਮੇਲ ਪਤੇ: “{{name}}” ਅਤੇ {{count}} ਹੋਰ",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "ਠੀਕ ਹੈ"
   },
   "goBack": "ਪਿੱਛੇ",
-  "goForward": "ਅੱਗੇ"
+  "goForward": "ਅੱਗੇ",
+  "linkedClosed": {
+    "title": "ਕੁਝ ਲਿੰਕ ਕੀਤੇ ਪੰਨੇ ਨਹੀਂ ਦਿਖਣਗੇ",
+    "body": "{{names}} ਇਸ ਪੰਨੇ ਨਾਲ ਲਿੰਕ ਕੀਤੇ ਕੁਝ ਪੰਨੇ ਜਾਂ ਡੇਟਾਬੇਸ ਨਹੀਂ ਖੋਲ੍ਹ ਸਕਦੇ। ਇਹ ਪੰਨਾ ਪਹਿਲਾਂ ਹੀ ਸਾਂਝਾ ਕੀਤਾ ਜਾ ਚੁੱਕਾ ਹੈ। ਪਹੁੰਚ ਦੇਣ ਨਾਲ ਤੁਹਾਡੇ ਵੱਲੋਂ ਹੁਣੇ ਸੱਦੇ ਗਏ ਸਾਰੇ ਲੋਕ ਹੇਠਾਂ ਦਿੱਤੀਆਂ ਆਈਟਮਾਂ ਪੜ੍ਹ ਸਕਣਗੇ।",
+    "listHead": "ਤੁਸੀਂ ਇਨ੍ਹਾਂ ਨੂੰ ਪੜ੍ਹਨ ਦੀ ਪਹੁੰਚ ਦੇ ਸਕਦੇ ਹੋ",
+    "allow": "ਪੜ੍ਹਨ ਦੀ ਪਹੁੰਚ ਦਿਓ",
+    "ok": "ਠੀਕ ਹੈ",
+    "refused": "ਉਨ੍ਹਾਂ ਲਈ ਕੁਝ ਆਈਟਮਾਂ ਨਹੀਂ ਖੋਲ੍ਹੀਆਂ ਜਾ ਸਕੀਆਂ।"
+  },
+  "shareOffline": {
+    "title": "ਸਰਵਰ ਨਾਲ ਕੋਈ ਕਨੈਕਸ਼ਨ ਨਹੀਂ",
+    "body": "ਦੁਬਾਰਾ ਕਨੈਕਟ ਹੋਣ 'ਤੇ ਸਾਂਝਾਕਰਨ ਅਤੇ ਪ੍ਰਕਾਸ਼ਨ ਬਦਲ ਸਕਦੇ ਹਨ।"
+  }
 }

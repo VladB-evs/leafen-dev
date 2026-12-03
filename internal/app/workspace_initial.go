@@ -37,7 +37,7 @@ func startFirstWorkspace(app core.App, user *core.Record, language string) (stri
 	var response workspaceCreateResponse
 	err = app.RunInTransaction(func(txApp core.App) error {
 		var createErr error
-		response, _, createErr = createWorkspaceRecords(txApp, user, input, requestHash, welcome, nameLanguage)
+		response, _, createErr = createWorkspaceRecords(txApp, user, input, requestHash, welcome, tag)
 		return createErr
 	})
 	if err != nil || response.Page == nil || response.Duplicate {

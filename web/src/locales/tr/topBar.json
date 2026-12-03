@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} öğesini sık kullanılanlara ekle",
   "canComment": "Yorum yapabilir",
   "canEdit": "Düzenleyebilir",
   "canView": "Görüntüleyebilir",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Çevrimdışı kullanım kapatıldı.",
   "openSidebar": "Kenar çubuğunu aç",
   "moreActions": "{{pageTitle}} için diğer eylemler",
-  "openComments_one": "{{pageTitle}} için {{count}} yorumu aç",
-  "openComments_other": "{{pageTitle}} için {{count}} yorumu aç",
-  "organizationPeople": "Kuruluş kişileri",
   "publish": "Yayımla",
-  "removeFavorite": "{{pageTitle}} öğesini favorilerden kaldır",
   "removeAccess": "Kaldır",
   "share": "Paylaş",
   "shareDialog": "{{pageTitle}} öğesini paylaş",
-  "sharePage": "{{pageTitle}} öğesini paylaş",
   "member": "Üye",
   "toast": {
     "couldntCopyLink": "Bağlantı kopyalanamadı",
     "couldntUpdateFavorites": "Favoriler güncellenemedi",
-    "removedFromAccessList": "Erişim listesinden kaldırıldı",
     "sharedWith": "{{name}} ile paylaşıldı",
     "inviteSentTo": "{{name}} kişisine davet gönderildi",
     "sharedWithMore_one": "{{name}} ve {{count}} kişiyle paylaşıldı",
@@ -117,6 +110,10 @@
     "view": "Siteyi görüntüle",
     "settings": "Site ayarları"
   },
+  "siteReach": {
+    "loopback": "Bu sunucuyu yalnızca Leafen’in çalıştığı bilgisayar açar, bu yüzden başka hiç kimse onu henüz göremez.",
+    "home": "Bu sunucuyu yalnızca kendi ağı açar, bu yüzden ağın dışındaki hiç kimse onu henüz göremez."
+  },
   "webLinkBanner": {
     "text": "Web'de paylaşıldı: bağlantıya sahip olan herkes bu sayfayı görüntüleyebilir.",
     "editorsTip": "Bu sayfayı görüntüleyebilen herkes editör adlarını görebilir."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}} sahipleri",
   "anyoneOnWeb": "Bağlantıya sahip herkes",
   "generalAccessMenu": "Genel erişimi değiştir",
+  "generalOffTeamspace": "{{name}} açık bir ekip alanı olduğundan çalışma alanındaki herkes bu sayfayı açar. Ekip alanı ayarları bunu değiştirebilir.",
+  "generalOffPeople": "Kişiler veritabanının kuralı çalışma alanındaki her üyenin bunu okumasına izin veriyor. Burada kapatılamaz.",
+  "generalOffAbove": "Üstteki bir sayfa çalışma alanındaki herkese açık, bu yüzden burada kapatılamaz.",
+  "generalOffWorkspace": "Konuklar çalışma alanındaki herkesle paylaşamaz.",
+  "generalOffWeb": "Web’de paylaşım güvenlik ayarlarında kapatılmış.",
   "teamspaceMembers": "{{name}} üyeleri",
   "teamspacePeople_one": "Ekip alanı · {{count}} kişi",
   "teamspacePeople_other": "Ekip alanı · {{count}} kişi",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Ekip alanı ayarları ve üyeler…",
   "teamspaceJoin": "Katıl",
   "teamspaceRequest": "Talep et",
+  "teamspaceRequested": "İstek gönderildi",
   "ownerAccessVia": "<b>{{name}} sahipleri</b> ile",
+  "ownerKeepsFullAccess": "Bu sayfaya tam erişimi olan tek kişi sizsiniz. Kendi erişiminizi düşürmeden veya kaldırmadan önce başka birine tam erişim verin.",
+  "ownerKeepsFullAccessOk": "Tamam",
+  "lowerOwnAccessTitle": "Bu sayfadaki erişiminizi düşürmek istiyor musunuz?",
+  "lowerOwnAccess": "Düşür",
+  "removeOwnAccessTitle": "Bu sayfadaki erişiminizi kaldırmak istiyor musunuz?",
+  "removeOwnAccess": "Kaldır",
+  "everyoneAccessVia": "<b>{{name}} içindeki herkes</b> aracılığıyla",
+  "teamspaceAccessVia": "<b>{{name}} ekip alanı</b> aracılığıyla",
   "personAccess": "Kullanıcı erişimi",
   "unlinkConfirmTitle": "Erişimi değiştirip üst sayfanın paylaşımını izlemeyi bırakmak istiyor musunuz?",
   "unlinkConfirmDetail": "Bu sayfa üst sayfasının paylaşım ayarlarını izlemeyi bırakıp kendi ayarlarını korur. Bir yönetici üst sayfanın ayarlarını daha sonra geri getirebilir.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Paylaşılmadı",
   "alreadyShared": "Zaten paylaşıldı",
   "inviteTypeEmail": "Davet için e-posta yazın",
+  "inviteNoAddress": "E-postası olmayan biri",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” geçerli bir e-posta değil",
   "inviteInvalidEmails_one": "Geçersiz e-posta adresleri: “{{name}}” ve {{count}} diğeri",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "Tamam"
   },
   "goBack": "Geri",
-  "goForward": "İleri"
+  "goForward": "İleri",
+  "linkedClosed": {
+    "title": "Bazı bağlantılı sayfalar görünmeyecek",
+    "body": "{{names}} bu sayfanın bağlantı verdiği bazı sayfaları veya veritabanlarını açamıyor. Sayfa zaten paylaşıldı. Erişim izni verdiğinizde, az önce davet ettiğiniz herkes aşağıdaki öğeleri okuyabilir.",
+    "listHead": "Okuma erişimi verebileceğiniz öğeler",
+    "allow": "Okuma erişimi ver",
+    "ok": "Tamam",
+    "refused": "Bazı öğelere okuma erişimi verilemedi."
+  },
+  "shareOffline": {
+    "title": "Sunucuya bağlantı yok",
+    "body": "Yeniden bağlandığınızda paylaşım ve yayınlama değiştirilebilir."
+  }
 }

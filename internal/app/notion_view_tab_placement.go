@@ -33,9 +33,12 @@ func notionDatabaseTabs(app core.App, workspaceID, containerID string) ([]notion
 }
 
 // notionTabPlacement is where a new tab goes: "start", "end", or
-// "after_view" the tab whose own ID is anchorID.
+// "after_view" the tab whose own ID is anchorID; and title, the title
+// setting a request gave it, which every tab of its database then takes —
+// left nil, it takes its database's (databaseNewTabTitled).
 type notionTabPlacement struct {
 	kind, anchorID string
+	title          *bool
 }
 
 var errNotionTabAnchorMissing = errors.New("the tab a new view goes after is none of its database's")
@@ -43,11 +46,17 @@ var errNotionTabAnchorMissing = errors.New("the tab a new view goes after is non
 // notionPlacedTabOperations add created where placement puts it among its
 // database's tabs: after them all as it is, or first or after a tab with
 // every tab numbered afresh in that order. A database opens on its first
-// tab, as Notion's does, so one put first is what it opens on.
+// tab, as Notion's does, so one put first is what it opens on. It shows its
+// source's title as its database does, or as the request said, every tab
+// then too (database_title_setting.go).
 func notionPlacedTabOperations(
 	app core.App, workspaceID, containerID string, created graphDatabaseView, placement notionTabPlacement,
 ) ([]graphOperation, error) {
 	tabs, err := notionDatabaseTabs(app, workspaceID, containerID)
+	if err != nil {
+		return nil, err
+	}
+	created, titled, err := databaseNewTabTitled(created, tabs, placement.title)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +78,13 @@ func notionPlacedTabOperations(
 		if created.Position, err = databasePositionAfter(last); err != nil {
 			return nil, err
 		}
-		return []graphOperation{{Kind: graphOperationKindUpsertView, View: &created}}, nil
+		operations := []graphOperation{{Kind: graphOperationKindUpsertView, View: &created}}
+		for _, tab := range tabs {
+			if config, ok := titled[tab.ID]; ok {
+				operations = append(operations, notionViewOperation(tab, tab.Name, tab.Position, config))
+			}
+		}
+		return operations, nil
 	}
 	operations := make([]graphOperation, 0, len(tabs)+2)
 	for index := 0; index <= len(tabs); index++ {
@@ -84,8 +99,12 @@ func notionPlacedTabOperations(
 			kept = index - 1
 		}
 		tab := tabs[kept]
-		if tab.Position != number {
-			operations = append(operations, notionViewOperation(tab, tab.Name, number, json.RawMessage(tab.Config)))
+		config, retitled := titled[tab.ID]
+		if !retitled {
+			config = json.RawMessage(tab.Config)
+		}
+		if tab.Position != number || retitled {
+			operations = append(operations, notionViewOperation(tab, tab.Name, number, config))
 		}
 	}
 	if at == 0 && len(tabs) > 0 {

@@ -113,8 +113,8 @@ func pagePlaceOpensTo(app core.App, principalID, workspaceID, pageID string) (bo
 	if err != nil {
 		return false, err
 	}
-	if privatePageAccessRole(page, principalID) >= pageAccessRoleView {
-		return true, nil
+	if own, err := privatePageAccessRole(app, page, principalID); err != nil || own >= pageAccessRoleView {
+		return err == nil, err
 	}
 	teamspaceID := page.GetString("teamspace_id")
 	if teamspaceID == "" {

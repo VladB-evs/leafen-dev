@@ -92,8 +92,10 @@
     "label_one": "Besigtigings per dag, altesaam {{count}}",
     "label_other": "Besigtigings per dag, altesaam {{count}}",
     "on": "Op {{date}}",
-    "total": "Totale besoeke {{count}}",
-    "unique": "Unieke besoeke {{count}}"
+    "total_one": "Totale besigtigings {{count}}",
+    "total_other": "Totale besigtigings {{count}}",
+    "unique_one": "Unieke besigtigings {{count}}",
+    "unique_other": "Unieke besigtigings {{count}}"
   },
   "viewers": "Besoekers",
   "organizationShowsEveryone": "Jou organisasie wys almal wat dit besoek het",

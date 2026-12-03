@@ -111,6 +111,8 @@
   "sidebarAddMembers": "멤버 추가",
   "sidebarSettings": "팀스페이스 설정",
   "sidebarJoin": "팀스페이스 참여",
+  "sidebarRequest": "팀스페이스 참여 요청",
+  "sidebarRequested": "참여 요청함",
   "sidebarViewMembers": "멤버 보기",
   "sidebarJoinAsMember": "멤버로 참여",
   "sidebarJoinAsOwner": "소유자로 참여",

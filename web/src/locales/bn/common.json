@@ -73,6 +73,8 @@
       "inProgress": "চলমান"
     },
     "workspaceName": "{{name}}-এর স্পেস",
+    "organizationName": "{{name}}-এর সংস্থা",
+    "organizationUnnamed": "ব্যক্তিগত সংস্থা",
     "welcomePage": {
       "title": "শুরু করা",
       "intro": "Leafen-এ স্বাগতম! এই পৃষ্ঠাটি আপনারই—এটি রেখে দিতে, পরিবর্তন করতে বা মুছে ফেলতে পারেন।",
@@ -410,6 +412,7 @@
     "tooShort_other": "কমপক্ষে {{count}}টি অক্ষর লিখুন।",
     "check": "আপনি যা লিখেছেন তা যাচাই করুন।"
   },
+  "serverAddressUnreadable": "এটি কোনো ঠিকানা নয়। যে ঠিকানা বা আমন্ত্রণ লিংক পেয়েছেন, সেটি ঠিক তেমনভাবেই লিখুন।",
   "dontAskAgain": "আর জিজ্ঞাসা করবেন না",
   "listNames": {
     "two": "{{first}} এবং {{second}}",

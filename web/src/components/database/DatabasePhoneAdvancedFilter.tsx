@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Copy, Plus, RepeatIcon, StackPlusIcon, Trash } from "@/icons/leafen";
-import type { DbProperty, FilterGroup, ViewFilter } from "@/lib/types";
-import { PhoneSheet, PhoneSheetGroup, PhoneSheetHeadButton, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
+import type { DbProperty, FilterGroup, FilterOperator, ViewFilter } from "@/lib/types";
+import { PhoneSheet, PhoneSheetGroup, PhoneSheetHeadButton, PhoneSheetRow, PhoneSheetTone, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
 import { PhoneChoiceSheet } from "./DatabasePhonePickers";
-import { NO_VALUE_FILTERS } from "./databaseFilterLabels";
-import { defaultOperator, defaultValue, effectiveFilterOperator, filterOperatorLabel, filterPropertyForComparison } from "./databaseFilterPolicy";
+import { NO_VALUE_FILTERS, relativeDateUnitLabels } from "./databaseFilterLabels";
+import {
+  dateFilterRelativeValue, defaultOperator, defaultValue, effectiveFilterOperator, filterOperatorLabel, filterPropertyForComparison,
+} from "./databaseFilterPolicy";
+import { isDateFilterProperty } from "./DateFilterEditor";
 import type { DatabaseFilterSnapshot } from "./databaseFilterSnapshot";
 import { filterValueText } from "./databaseFilterValueText";
 import { databaseViewLabels } from "./databaseViewLabels";
@@ -24,6 +27,29 @@ function firstRule(property: DbProperty): ViewFilter {
   return { propertyId: property.id, operator: defaultOperator(property), value: defaultValue(property) };
 }
 
+// A text's and an option's value is written in quotes in a group's line, even while it has none ('""').
+const QUOTED_TYPES = new Set(["title", "rich_text", "url", "email", "phone", "select", "multi_select", "status"]);
+
+/**
+ * A rule's value as its group's line writes it, as Notion's (seen 2026-12-02 on a Galaxy A90 at 411, Chrome's page):
+ * a text's or an option's in quotes, '""' while it has none ('이름 값을 포함하는 데이터 ""', '상태 값과 동일한 데이터
+ * "진행"'); a number, a checkbox's state and people bare, nothing while there is none ('수 = 3', '수 =') but a
+ * checkbox's, unticked until picked ('확인 값과 동일한 데이터 체크 표시되지 않음'); a relative date in its words, a count of one left out ('오늘 기준 이번 주', '지난
+ * 주', '지난 2 주').
+ */
+function summaryValue(filter: ViewFilter, property: DbProperty, operator: FilterOperator): string {
+  if (NO_VALUE_FILTERS.has(operator)) return "";
+  if (operator === "relative_to_today" && isDateFilterProperty(property)) {
+    const relative = dateFilterRelativeValue(filter);
+    const count = relative.direction !== "this" && (relative.count ?? 1) > 1 ? String(relative.count) : "";
+    return [databaseViewLabels().relativeDateDirections[relative.direction], count, relativeDateUnitLabels(relative)[relative.unit]]
+      .filter(Boolean).join(" ");
+  }
+  // A checkbox's state not yet picked is written as not ticked, as Notion's line does while its row says "값 선택".
+  const text = filterValueText(property.type === "checkbox" ? filter.value ?? false : filter.value, property);
+  return QUOTED_TYPES.has(property.type) ? `"${text}"` : text;
+}
+
 /** A group's rules in a line, as Notion's group row ('Name 값을 포함하는 데이터 "ab"'). */
 function groupSummary(group: FilterGroup, properties: DbProperty[], join: string): string {
   return shownFilterGroupTerms(group).map((term) => {
@@ -32,8 +58,7 @@ function groupSummary(group: FilterGroup, properties: DbProperty[], join: string
     if (!selected) return "";
     const property = filterPropertyForComparison(selected, properties);
     const operator = effectiveFilterOperator(property, term.filter.operator);
-    const value = NO_VALUE_FILTERS.has(operator) ? "" : filterValueText(term.filter.value, property);
-    return [selected.name, filterOperatorLabel(operator, property), value ? `"${value}"` : ""].filter(Boolean).join(" ");
+    return [selected.name, filterOperatorLabel(operator, property), summaryValue(term.filter, property, operator)].filter(Boolean).join(" ");
   }).filter(Boolean).join(` ${join} `);
 }
 
@@ -116,44 +141,47 @@ export function PhoneAdvancedFilter({ root, path = [], properties, snapshot, onC
   const ordered = shownFilterGroupTerms(group);
   const terms = ordered.map((term, place) => term.kind === "filter" ? rule(term.filter, term.index, place) : subgroup(term.group, term.index, place));
   const picked = picking?.kind === "group" ? picking : null;
+  // Drawn in a rule's tone, its "›" in the second grey where the filter sheet's are in the third (PhoneSheetTone).
   return (
-    <div className={sheetStyles.stack} data-phone-advanced-filter={path.join(".")}>
-      {terms.flatMap((term, at) => at === 0 ? [term] : [
-        <PhoneSheetGroup key={`join-${at}`}>
-          <PhoneSheetRow indent label={joinWord} onPress={() => setPicking({ kind: "conjunction" })} data={{ "data-filter-conjunction": conjunction }} />
-        </PhoneSheetGroup>,
-        term,
-      ])}
-      <PhoneSheetGroup>
-        <PhoneSheetRow icon={<Plus size="regular" />} label={labels.sheetAddFilterRule} more={false} data={{ "data-filter-add-rule": "" }}
-          onPress={() => { const property = properties[0]; if (property) edit((current) => withFilterAdded(current, firstRule(property))); }} />
-        {/* A new group starts with a copy of the last rule, or a first rule, as the desktop's. */}
-        {depth < FILTER_GROUP_MAX_DEPTH ? (
-          <PhoneSheetRow icon={<StackPlusIcon size="regular" />} label={labels.addFilterGroup} description={labels.sheetFilterGroupHint} more={false}
-            data={{ "data-filter-add-group": "" }}
-            onPress={() => edit((current) => {
-              const copied = current.filters.at(-1), property = properties[0];
-              const first = copied ? { ...copied } : property ? firstRule(property) : undefined;
-              return withGroupAdded(current, { conjunction: "and", filters: first ? [first] : [] });
-            })} />
-        ) : null}
-      </PhoneSheetGroup>
-      {onRemoveAll ? (
+    <PhoneSheetTone tone="rules">
+      <div className={sheetStyles.stack} data-phone-advanced-filter={path.join(".")}>
+        {terms.flatMap((term, at) => at === 0 ? [term] : [
+          <PhoneSheetGroup key={`join-${at}`}>
+            <PhoneSheetRow indent label={joinWord} onPress={() => setPicking({ kind: "conjunction" })} data={{ "data-filter-conjunction": conjunction }} />
+          </PhoneSheetGroup>,
+          term,
+        ])}
         <PhoneSheetGroup>
-          <PhoneSheetRow icon={<Trash size="regular" />} label={labels.removeFilter} more={false} onPress={onRemoveAll} data={{ "data-filter-remove-all": "" }} />
+          <PhoneSheetRow icon={<Plus size="regular" />} label={labels.sheetAddFilterRule} more={false} data={{ "data-filter-add-rule": "" }}
+            onPress={() => { const property = properties[0]; if (property) edit((current) => withFilterAdded(current, firstRule(property))); }} />
+          {/* A new group starts with a copy of the last rule, or a first rule, as the desktop's. */}
+          {depth < FILTER_GROUP_MAX_DEPTH ? (
+            <PhoneSheetRow icon={<StackPlusIcon size="regular" />} label={labels.addFilterGroup} description={labels.sheetFilterGroupHint} more={false}
+              data={{ "data-filter-add-group": "" }}
+              onPress={() => edit((current) => {
+                const copied = current.filters.at(-1), property = properties[0];
+                const first = copied ? { ...copied } : property ? firstRule(property) : undefined;
+                return withGroupAdded(current, { conjunction: "and", filters: first ? [first] : [] });
+              })} />
+          ) : null}
         </PhoneSheetGroup>
-      ) : null}
-      {picking?.kind === "conjunction" ? (
-        <PhoneChoiceSheet title={labels.sheetConjunction} onClose={close} data={{ "data-filter-conjunctions": "" }}
-          choices={[{ key: "and", label: labels.sheetAnd, description: labels.sheetAndHint }, { key: "or", label: labels.sheetOr, description: labels.sheetOrHint }]}
-          onPick={(key) => edit((current) => ({ ...current, conjunction: key }))} />
-      ) : null}
-      {picked && groups[picked.index] ? (
-        <PhoneSheet size="screen" title={labels.sheetFilterGroupNumber(ordered.findIndex((term) => term.kind === "group" && term.index === picked.index) + 1)} onClose={close}
-          start={<PhoneSheetHeadButton label={labels.sheetBack} onPress={close} />} data={{ "data-filter-group-screen": "" }}>
-          <PhoneAdvancedFilter root={root} path={[...path, picked.index]} properties={properties} snapshot={snapshot} onCommit={onCommit} />
-        </PhoneSheet>
-      ) : null}
-    </div>
+        {onRemoveAll ? (
+          <PhoneSheetGroup>
+            <PhoneSheetRow icon={<Trash size="regular" />} label={labels.removeFilter} more={false} onPress={onRemoveAll} data={{ "data-filter-remove-all": "" }} />
+          </PhoneSheetGroup>
+        ) : null}
+        {picking?.kind === "conjunction" ? (
+          <PhoneChoiceSheet title={labels.sheetConjunction} onClose={close} data={{ "data-filter-conjunctions": "" }}
+            choices={[{ key: "and", label: labels.sheetAnd, description: labels.sheetAndHint }, { key: "or", label: labels.sheetOr, description: labels.sheetOrHint }]}
+            onPick={(key) => edit((current) => ({ ...current, conjunction: key }))} />
+        ) : null}
+        {picked && groups[picked.index] ? (
+          <PhoneSheet size="screen" title={labels.sheetFilterGroupNumber(ordered.findIndex((term) => term.kind === "group" && term.index === picked.index) + 1)} onClose={close}
+            start={<PhoneSheetHeadButton label={labels.sheetBack} onPress={close} />} data={{ "data-filter-group-screen": "" }}>
+            <PhoneAdvancedFilter root={root} path={[...path, picked.index]} properties={properties} snapshot={snapshot} onCommit={onCommit} />
+          </PhoneSheet>
+        ) : null}
+      </div>
+    </PhoneSheetTone>
   );
 }

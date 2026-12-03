@@ -149,7 +149,7 @@ func authorizeMCPGovernanceManagement(
 		err = assertMCPGovernanceWorkspace(event.App, organizationID, workspaceID)
 	}
 	if leafen.IsPermissionDenied(err) {
-		_ = leafen.APIError(event, http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found.")
+		_ = leafen.OrganizationRefused(event, err)
 		return leafen.OrganizationAuthorization{}, "", false
 	}
 	if err != nil {

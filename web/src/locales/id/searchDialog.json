@@ -68,7 +68,7 @@
   "resultsHead": "Hasil pencarian",
   "resultsCount": "Hasil pencarian ({{count}})",
   "resultsCountMore": "Hasil pencarian ({{count}}+)",
-  "editedAt": "Diedit pukul {{time}}",
+  "editedAt": "Diedit {{time}}",
   "editedTime": {
     "now": "baru saja",
     "minutes": "{{minutes}}m lalu",

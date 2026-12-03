@@ -22,8 +22,11 @@
     "ungroup": "Топтастыруды бұзу",
     "closeGroup": "Топты жабу",
     "changeIcon": "Белгішені өзгерту",
+    "changeColor": "Түсін өзгерту",
     "name": "Топ атауы",
     "namePlaceholder": "Осы топқа атау беріңіз",
+    "tabs": "Қойындылар",
+    "tabsInGroup": "Осы топтағы қойындылар",
     "colors": {
       "default": "Әдепкі",
       "gray": "Сұр",

@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "ยังไม่มีการเข้าร่วมพื้นที่ทำงานของทีม",
   "noTeamspacesToJoin": "ไม่มีพื้นที่ทำงานของทีมให้เข้าร่วม",
   "moreTeamspaceSettings": "เข้าร่วม ดูสมาชิก หรือทำซ้ำ {{name}}",
+  "moreClosedTeamspaceSettings": "ขอเข้าร่วม ดูสมาชิก หรือทำซ้ำ {{name}}",
   "editView": "แก้ไขมุมมอง",
   "hideSidebarSection": "ซ่อนส่วนนี้ในแถบด้านข้าง",
   "showSidebarSection": "แสดงส่วนนี้ในแถบด้านข้าง",

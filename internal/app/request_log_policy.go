@@ -212,6 +212,9 @@ func saveRequestLogPolicy(event *core.RequestEvent) error {
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the request log settings.", err)
 	}
+	if input.Successful == mode && input.RetentionDays == retention {
+		administratorRequestChangedNothing(event)
+	}
 	requestLogSuccessful.Store(input.Successful)
 	return event.JSON(http.StatusOK, projectRequestLog(event.App, input.Successful))
 }

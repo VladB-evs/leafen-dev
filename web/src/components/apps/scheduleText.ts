@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { activeDateLocale } from "@/lib/i18n";
 
 const number = /^\d{1,2}$/u;
 
@@ -19,7 +20,7 @@ export function scheduleText(cron: string, language: string, t: TFunction<"commo
   if (day === "*" && weekday === "*") return t("appPeople.schedules.cron.daily", { time });
   if (day === "*" && weekday === "1-5") return t("appPeople.schedules.cron.weekdays", { time });
   if (day === "*" && /^[0-7](,[0-7])*$/u.test(weekday ?? "")) {
-    const names = new Intl.DateTimeFormat(language, { weekday: "short", timeZone: "UTC" });
+    const names = new Intl.DateTimeFormat(activeDateLocale(language), { weekday: "short", timeZone: "UTC" });
     // 2026-10-04 was a Sunday, cron's day 0 (and 7).
     const days = weekday.split(",").map((value) => names.format(new Date(Date.UTC(2026, 9, 4 + (Number(value) % 7)))));
     return t("appPeople.schedules.cron.weekly", { days: days.join(", "), time });

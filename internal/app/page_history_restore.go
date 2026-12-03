@@ -264,8 +264,14 @@ func restorePageHistoryDocuments(
 	if err := documents.stored(app, ygoStructuralStream, pageID, currentStructural, structuralState); err != nil {
 		return nil, "", err
 	}
+	// The page's texts before the change tell the blocks it leaves as they
+	// are (page_history_restore_kept_blocks.go).
+	currentTexts, _, _, err := documents.read(app, ygoCollaborationStream, pageID)
+	if err != nil {
+		return nil, "", err
+	}
 	if err := replacePageHistoryBlockProjections(
-		app, authorization, actorID, target,
+		app, authorization, actorID, target, currentTexts,
 	); err != nil {
 		return nil, "", err
 	}
@@ -288,6 +294,7 @@ func replacePageHistoryBlockProjections(
 	authorization pageAuthorization,
 	actorID string,
 	target pageHistoryMaterializedState,
+	currentTexts *crdt.Doc,
 ) error {
 	pageID := authorization.Page.Id
 	currentIDs := []string{}
@@ -304,6 +311,16 @@ func replacePageHistoryBlockProjections(
 	if err != nil {
 		return err
 	}
+	unchanged, err := pageHistoryUnchangedBlocks(app, pageID, currentTexts, target, blocks)
+	if err != nil {
+		return err
+	}
+	// Those deleted since come back with their making
+	// (page_history_restore_returning_blocks.go).
+	returning, err := pageHistoryReturningMakers(app, authorization.Workspace.WorkspaceID, pageID, currentIDs, blocks)
+	if err != nil {
+		return err
+	}
 	// The databases the version takes away leave as their blocks do, read
 	// before their blocks' rows go (page_history_linked_views_back.go).
 	databases, err := takeAwayPageHistoryDatabaseBlocks(app, actorID, pageID, blocks)
@@ -315,8 +332,10 @@ func replacePageHistoryBlockProjections(
 	); err != nil {
 		return err
 	}
+	// The blocks the version doesn't hold go; those it holds stay the same
+	// records (page_history_restore_kept_blocks.go).
 	if err := deleteStructuralBlockProjections(
-		app, authorization.Workspace.OwnerID, pageID, currentIDs,
+		app, authorization.Workspace.OwnerID, pageID, pageHistoryBlocksGone(currentIDs, blocks),
 	); err != nil {
 		return err
 	}
@@ -327,10 +346,20 @@ func replacePageHistoryBlockProjections(
 		if block.ParentID != "" {
 			projection.ParentID = &block.ParentID
 		}
-		if err := upsertStructuralBlockProjectionAt(
-			app, authorization.Workspace.OwnerID, authorization.Workspace.WorkspaceID,
-			pageID, actorID, projection, block.ParentID, block.Position,
-		); err != nil {
+		if !unchanged[block.ID] {
+			if err := upsertStructuralBlockProjectionAt(
+				app, authorization.Workspace.OwnerID, authorization.Workspace.WorkspaceID,
+				pageID, actorID, projection, block.ParentID, block.Position,
+			); err != nil {
+				return err
+			}
+		}
+		if made, back := returning[block.ID]; back {
+			if err := keepPageHistoryReturningMaker(app, pageID, block.ID, made); err != nil {
+				return err
+			}
+		}
+		if err := placePageHistoryBlock(app, pageID, block); err != nil {
 			return err
 		}
 		if err := replaceProductFileBlockReference(

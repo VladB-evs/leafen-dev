@@ -162,7 +162,7 @@ func workspacePermissionGroupTeamspacesWhere(group string) string {
 func workspacePermissionGroupReaderParams(access workspaceAuthorization, more dbx.Params) dbx.Params {
 	params := dbx.Params{
 		"workspaceId": access.WorkspaceID, "readerId": access.PrincipalID,
-		"owner": access.PrincipalID == access.WorkspaceOwnerID, "restricted": access.Restricted,
+		"owner": access.Role == workspaceRoleOwner, "restricted": access.Restricted,
 	}
 	for key, value := range more {
 		params[key] = value

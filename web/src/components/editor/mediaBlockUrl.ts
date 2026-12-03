@@ -5,10 +5,10 @@ import { isManagedFileBlock } from "@/contentGraph";
 import { type FilePreviewWidth, filePreviewWidth, useWorkspaceFile } from "@/lib/fileUrls";
 import { nativeWorkspaceFileLocator } from "@/lib/workspaceFileTransport";
 import { serverOrigin } from "@/lib/serverOrigin";
-import { textLinkHref } from "./richtextUrlPolicy";
+import { webLinkHref } from "./richtextUrlPolicy";
 
 /**
- * Where a block's address opens, as a text link's does (textLinkHref): a web
+ * Where a block's address opens, as a web address in text does (webLinkHref): a web
  * address, one written without its scheme over https ("example.com/x",
  * "//e.com/x"), as Notion's API keeps one (notion_block_media_address.go).
  * Never a path or page of this app, nor another scheme ("mailto:", "ftp://");
@@ -21,7 +21,7 @@ export function blockWebAddress(value: unknown) {
   // A scheme is letters before ":" that no port number follows ("localhost:3000/a").
   if (/^[a-z][a-z\d+.-]*:(?!\d)/iu.test(text) && !/^https?:/iu.test(text)) return "";
   try {
-    const parsed = new URL(textLinkHref(text));
+    const parsed = new URL(webLinkHref(text));
     // A host is names or an IP address: Chrome takes "https://not a url" as
     // the host not%20a%20url, which no browser opens.
     const host = /^[a-z\d._-]+$/iu.test(parsed.hostname) || /^\[[\da-f:.]+\]$/iu.test(parsed.hostname);

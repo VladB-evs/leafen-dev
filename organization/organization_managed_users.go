@@ -404,7 +404,7 @@ func managedUsersError(event *core.RequestEvent, err error, stage string) error 
 		return leafen.APIError(event, http.StatusNotFound, errorCodeManagedUserNotFound, "Check userId: no managed user of this "+
 			"organization has that ID. GET /organizations/{organizationId}/managed-users lists them.")
 	case leafen.IsPermissionDenied(err):
-		status, code, message = http.StatusNotFound, leafen.ErrorCodeOrganizationNotFound, "Organization not found."
+		status, code, message = leafen.OrganizationRefusal(err)
 	case errors.Is(err, errManagedUserProtected):
 		return leafen.APIError(event, http.StatusConflict, errorCodeManagedUserProtected,
 			"The organization's owner, server administrators and you can't be changed here.")

@@ -61,15 +61,21 @@ export function EnterpriseScopePicker({ kind, organizationId, workspaces, select
         .map((workspace) => ({ id: workspace.id, label: workspace.name }));
     }
     // Each page with where it sits, as Notion's lists name it, so two pages of
-    // one name tell apart (2026-11-06: two "시작하기").
+    // one name tell apart (2026-11-06: two "시작하기"). Only this
+    // organization's: the workspace open behind the settings may be another
+    // organization's of the same person, whose pages a hold here can't keep
+    // (the server refuses them).
     const pages = productPages?.pages ?? [];
     const pagesById = pagesByIdOf(pages), outOfTrash = outOfTrashIn(pages);
+    const ours = new Set(workspaces.map((workspace) => workspace.id));
     return pages
-      .filter((page) => outOfTrash(page) && matches(pageNames.title(page)))
+      .filter((page) => ours.has(page.workspaceId) && outOfTrash(page) && matches(pageNames.title(page)))
       .slice(0, 8)
       .map((page) => ({ id: page.id, label: pageNames.title(page), place: pagePlace(page, pagesById) }));
   }, [kind, people, productPages?.pages, query, workspaces, pageNames]);
 
+  // The workspace open behind the settings is another organization's: its pages aren't offered here.
+  const pagesElsewhere = kind === "page" && !(productPages?.pages ?? []).some((page) => workspaces.some((workspace) => workspace.id === page.workspaceId));
   const chosen = new Set(selected.map((choice) => choice.id));
   const open = results.filter((result) => !chosen.has(result.id));
   return (
@@ -98,7 +104,11 @@ export function EnterpriseScopePicker({ kind, organizationId, workspaces, select
         ))}
         {kind === "custodian" && failed ? (
           <li><ReadFailed message={t("enterpriseScopePeopleLoadFailed")} onRetry={() => setSearchTurn((turn) => turn + 1)} /></li>
-        ) : open.length === 0 ? <li className={styles.none}>{t("enterpriseScopeNone")}</li> : null}
+        ) : open.length === 0 ? (
+          <li className={styles.none}>
+            {t(kind === "page" && pagesElsewhere ? "enterpriseScopePagesElsewhere" : "enterpriseScopeNone")}
+          </li>
+        ) : null}
       </ul>
     </div>
   );

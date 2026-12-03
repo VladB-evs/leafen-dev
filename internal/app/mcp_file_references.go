@@ -23,3 +23,39 @@ func mcpUploadedFileID(raw string) string {
 	}
 	return raw
 }
+
+// A file in a page is named by its notion-file-block:// address (notion-fetch's
+// Markdown, notion-get-comments' attachment-urls), not by an upload's ID: a
+// tool that takes an upload's ID, given one, or any tool given one where it
+// takes none, says where such a file comes from (2026-12-02: an agent gave
+// notion-download-attachment a page's file and heard only which arguments
+// it takes).
+
+// mcpFileBlockAddressPrefix starts a file block's address.
+const mcpFileBlockAddressPrefix = "notion-file-block://"
+
+// mcpFileBlockWay is where a file a page holds comes from.
+const mcpFileBlockWay = "A notion-file-block:// address names a file in a page: notion-get-file-download-urls takes it in references " +
+	"and answers a link that downloads it, as notion-fetch's include_file_urls does."
+
+// mcpNamesFileBlock says whether a call's arguments give a file block's
+// address anywhere in them.
+func mcpNamesFileBlock(value any) bool {
+	switch typed := value.(type) {
+	case string:
+		return strings.HasPrefix(strings.TrimSpace(typed), mcpFileBlockAddressPrefix)
+	case []any:
+		for _, item := range typed {
+			if mcpNamesFileBlock(item) {
+				return true
+			}
+		}
+	case map[string]any:
+		for _, item := range typed {
+			if mcpNamesFileBlock(item) {
+				return true
+			}
+		}
+	}
+	return false
+}

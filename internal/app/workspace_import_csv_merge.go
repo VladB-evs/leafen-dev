@@ -196,7 +196,7 @@ func (r *durableJobRunner) createWorkspaceCSVMerge(event *core.RequestEvent) err
 	return r.admitWorkspaceImport(event, user.Id, destination.WorkspaceID, workspaceImportAdmission{
 		Input: workspaceImportInput{
 			RequestID: input.RequestID, Format: workspaceImportFormatCSV, Title: destination.Title, CSV: input.CSV,
-			CSVKeepFirstRow: input.KeepFirstRow, CSVDayFirst: input.DayFirst,
+			CSVKeepFirstRow: input.KeepFirstRow, CSVDayFirst: input.DayFirst, CSVDecimalComma: input.DecimalComma,
 		},
 		TargetPageID: destination.PageID, Append: true,
 		MergeDataSourceID: destination.DataSourceID, MergeColumns: input.ColumnPropertyIDs,
@@ -241,6 +241,9 @@ func workspaceImportAdmissionHash(workspaceID string, admission workspaceImportA
 		}
 		if input.CSVDayFirst {
 			version += "-day-first"
+		}
+		if input.CSVDecimalComma {
+			version += "-decimal-comma"
 		}
 		if len(admission.MergeColumns) == 0 {
 			// Its columns go by their headers, whose blank ones the locale

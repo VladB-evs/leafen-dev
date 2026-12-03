@@ -225,18 +225,22 @@ func keepDatabaseStartWriting(app core.App, doc *crdt.Doc, page *core.Record, in
 // the database object gives it: its page's, which a database of several
 // sources keeps apart from its first source's name, as Notion's child
 // database does (seen 2026-11-10; one source shares its name with the page,
-// full_page_database_name.go, but while it shows one from another database).
+// full_page_database_name.go, but while it shows one from another database),
+// and the times its database record keeps.
 type fullPageDatabase struct {
 	ContainerID string `db:"id"`
 	Title       string `db:"title"`
 	Kind        string `db:"kind"`
+	Created     int64  `db:"created"`
+	Updated     int64  `db:"updated"`
 }
 
 // loadFullPageDatabase reads the database a full-page database is.
 func loadFullPageDatabase(app core.App, page *core.Record) (fullPageDatabase, bool, error) {
 	database := fullPageDatabase{}
 	err := app.DB().NewQuery(`
-		SELECT [[container]].[[id]], {:title} AS [[title]], [[container]].[[kind]]
+		SELECT [[container]].[[id]], {:title} AS [[title]], [[container]].[[kind]],
+			[[container]].[[created]], [[container]].[[updated]]
 		FROM {{leafen_database_containers}} AS [[container]]
 		JOIN {{leafen_blocks}} AS [[own]] ON [[own]].[[owner]] = [[container]].[[owner]]
 			AND [[own]].[[page_id]] = [[container]].[[page_id]] AND [[own]].[[id]] = [[container]].[[block_id]]

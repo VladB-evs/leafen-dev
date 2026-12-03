@@ -22,6 +22,7 @@ import { ShareRowTip, ShareRowTipPage } from "./ShareRowTip";
 import tipCss from "./ShareRowTip.module.css";
 import { useTeamspaceRowTips } from "./TopBarShareTeamspace";
 import { nameInitial } from "@/lib/nameInitial";
+import { dimmedRowTip, type DimmedRowTip } from "@/lib/dimmedRowTips";
 
 /** A row of general access, and a choice in its menu. */
 type GeneralRow = "invited" | "workspace" | "web";
@@ -76,7 +77,9 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
   const [choosing, setChoosing] = useState<GeneralRow | null>(null);
   // The checked choice pressed in a phone's sheet stays lit, the sheet open (choicesOf).
   const [lit, setLit] = useState<GeneralRow | null>(null);
-  // Choosing the workspace on a touch screen opens its role sheet at once, as Notion's phone and iPad (seen 2026-11-16).
+  // Choosing the workspace opens its roles at once, as Notion's: on a touch screen its role sheet, as its phone and
+  // iPad (seen 2026-11-16); on a computer its role menu, full access checked, as its Chrome (seen 2026-10-09, and
+  // 2026-12-02 at 1440 in two tabs) — the role is chosen as the page opens to everyone, not found later.
   const [workspaceSheet, setWorkspaceSheet] = useState(false);
   // People's database page names its own rows' general access, and no one
   // changes them there, as Notion's (seen 2026-11-16).
@@ -110,17 +113,25 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
   };
   const webAllowed = web || state?.publishingAllowed !== false;
   const labelOf = (row: GeneralRow) => row === "web" ? t("anyoneOnWeb") : row === "workspace" ? workspaceLabel : t("invitedOnly");
-  // An open teamspace lets everyone in the workspace in; it is set there, so
-  // here it can't be taken off. A page above's lets them in until the page
-  // lowers it or takes it off, unlinking (TopBarShareInheritanceActions).
+  // An open teamspace lets everyone in the workspace in at its role, which
+  // here can't be lowered but can be taken off, unlinking the page from the
+  // teamspace's default; a page above's lets them in until the page lowers it
+  // or takes it off, unlinking too (TopBarShareInheritanceActions).
   const lowers = inheritedWorkspaceLowers(state);
+  const takesOff = Boolean(state?.teamspace?.openRole) && !state?.generalAccessFixed;
   // Everyone's role menu hides the page from their search, the workspace's own row or the one from a page above,
   // whose change unlinks the page (TopBarShare).
   const searchToggle = state?.workspacePermission || lowers ? { label: t("hideFromSearch"),
     checked: state?.workspacePermission?.hideFromSearch === true, onChange: onHideFromSearch } : undefined;
   const keptRole = lowers ? undefined : inheritedRole;
-  const offOf = (choice: GeneralRow) => choice === "invited" ? Boolean(keptRole)
+  const offOf = (choice: GeneralRow) => choice === "invited" ? Boolean(keptRole) && !takesOff
     : choice === "workspace" ? !state?.workspaceSharingAllowed : !webAllowed;
+  // Why a choice is dimmed, in the dark tip beside it (dimmedRowTip): what keeps everyone in
+  // the workspace in — an open teamspace, People's rule or a page above — that a guest can't
+  // open the page to the workspace, or that security settings keep it off the web.
+  const offTip = (choice: GeneralRow): DimmedRowTip => !offOf(choice) ? {} : dimmedRowTip(choice === "invited"
+    ? state?.generalAccessFixed ? t("generalOffPeople") : t("generalOffAbove")
+    : choice === "workspace" ? t("generalOffWorkspace") : t("generalOffWeb"));
   const webPicker = !hasWeb(held) ? null : inheritedWeb ? (readOnly
       ? <TopBarSharePermissionPicker readOnly value={inheritedWeb.role} disabled onChange={onRole} />
       : <TopBarShareWebRole role={inheritedWeb.role as WebLinkRole} expiresAt={inheritedWeb.expiresAt} disabled={disabled} onRole={onWebRole}
@@ -131,8 +142,8 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
   const workspacePicker = !openRole || !hasWorkspace(held) ? null
     : readOnly ? <TopBarSharePermissionPicker readOnly value={openRole} disabled onChange={onRole} />
     : <TopBarSharePermissionPicker value={openRole} disabled={disabled || !state?.workspaceSharingAllowed}
-      onChange={onRole} onRemove={!keptRole ? () => change("noWorkspace") : undefined}
-      toggle={searchToggle}
+      onChange={onRole} onRemove={!keptRole || takesOff ? () => change("noWorkspace") : undefined}
+      toggle={searchToggle} sheetOpen={workspaceSheet} onSheetOpen={setWorkspaceSheet}
       minimumRole={keptRole} note={lowers ? t("teamspaceRoleNote") : undefined} />;
   const pickerOf = (row: GeneralRow) => row === "web" ? webPicker : row === "workspace" ? workspacePicker : null;
   // A touch screen's rows, as a person's (Notion's phone and iPad, seen
@@ -151,14 +162,13 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
       onRemove={() => change("noWeb")}
       removeHead={<TopBarShareWebExpiryPhone expiresAt={webLink.expiresAt} disabled={disabled} onExpiry={onExpiry} />} /> : null)
     : row === "workspace" && hasWorkspace(shown) ? <TopBarSharePermissionPicker more value={workspaceRole}
-      disabled={disabled || !state?.workspaceSharingAllowed} onChange={onRole} onRemove={!keptRole ? () => change("noWorkspace") : undefined}
+      disabled={disabled || !state?.workspaceSharingAllowed} onChange={onRole} onRemove={!keptRole || takesOff ? () => change("noWorkspace") : undefined}
       toggle={searchToggle} target={<><span className={phoneCss.generalTile}>{workspaceInitial}</span><span>{workspaceLabel}</span></>} removeMark
       sheetOpen={workspaceSheet} onSheetOpen={setWorkspaceSheet}
       minimumRole={keptRole} note={lowers ? t("teamspaceRoleNote") : undefined} /> : null;
-  const pick = (row: GeneralRow, choice: GeneralRow) => { if (choice !== row || choice === "invited") change(choice); };
-  // The web link's choice goes back to the share sheet, as Notion's; the workspace's opens its roles over it.
-  const pickTouch = (row: GeneralRow, choice: GeneralRow) => {
-    pick(row, choice);
+  // The web link's choice goes back to the share window, as Notion's; the workspace's opens its roles over it.
+  const pick = (row: GeneralRow, choice: GeneralRow) => {
+    if (choice !== row || choice === "invited") change(choice);
     if (choice === "workspace" && !hasWorkspace(shown) && state?.workspaceSharingAllowed) setWorkspaceSheet(true);
   };
   // The workspace's owners hold People's pages: their row comes first, with
@@ -203,8 +213,8 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
       {choosing ? <PhoneSheet headEven title={t("generalAccess")} onClose={() => { setChoosing(null); setLit(null); }} data={{ "data-share-general-sheet": "" }}>
         <div className={choiceCss.choices}>
           {choicesOf(choosing, held).map(({ choice, checked }) => <button key={choice} type="button" className={choiceCss.choice} disabled={offOf(choice)}
-            data-share-general-choice={choice} aria-pressed={checked} data-lit={lit === choice ? "true" : undefined}
-            onClick={() => { if (checked) { setLit(choice); return; } setChoosing(null); setLit(null); pickTouch(choosing, choice); }}>
+            {...offTip(choice)} data-share-general-choice={choice} aria-pressed={checked} data-lit={lit === choice ? "true" : undefined}
+            onClick={() => { if (checked) { setLit(choice); return; } setChoosing(null); setLit(null); pick(choosing, choice); }}>
             <span className={choiceCss.choiceIcon}>{iconOf(choice)}</span>
             <span className={choiceCss.choiceLabel}>{labelOf(choice)}</span>
             {checked ? <CheckIcon className={choiceCss.choiceCheck} size="page" aria-hidden="true" /> : null}
@@ -223,7 +233,7 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
     {rows.map(row => <GeneralAccessRow key={row} row={row} label={labelOf(row)} readOnly={readOnly} disabled={disabled} waitingNote={pending.note}
       tip={row === "workspace" ? workspaceTip : undefined}
       mark={row === "web" ? <GlobeIcon size="regular" /> : row === "workspace" ? workspaceInitial : <LockIcon size="page" weight="fill" />}
-      choices={choicesOf(row, held).map(({ choice, checked }) => ({ choice, checked, label: labelOf(choice), off: offOf(choice),
+      choices={choicesOf(row, held).map(({ choice, checked }) => ({ choice, checked, label: labelOf(choice), off: offOf(choice), tip: offTip(choice),
         // With the workspace's mark, as Notion's (seen 2026-10-17).
         mark: choice === "web" ? <GlobeIcon size="regular" className={access.generalItemGlobe} aria-hidden="true" />
           : choice === "workspace" ? <span className={access.generalItemMark} aria-hidden="true">{workspaceInitial}</span>
@@ -240,7 +250,7 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
 /** One row of general access on a computer: its mark, its choice with a menu of its own, and its role. */
 function GeneralAccessRow({ row, label, mark, readOnly, disabled, waitingNote, choices, onPick, picker, tip }: {
   row: GeneralRow; label: string; mark: ReactNode; readOnly: boolean; disabled: boolean; waitingNote?: string; tip?: ReactNode;
-  choices: { choice: GeneralRow; checked: boolean; label: string; off: boolean; mark: ReactNode }[];
+  choices: { choice: GeneralRow; checked: boolean; label: string; off: boolean; tip: DimmedRowTip; mark: ReactNode }[];
   onPick(choice: GeneralRow): void; picker: ReactNode;
 }) {
   const { t } = useTranslation("topBar"), trigger = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
@@ -261,7 +271,7 @@ function GeneralAccessRow({ row, label, mark, readOnly, disabled, waitingNote, c
       style={{ ...popoverPlacementStyle(placement), position: "fixed", right: "auto", bottom: "auto" }}>
       <NativeActionMenu {...menuProps} aria-label={t("generalAccess")} autoFocus={autoFocus}>
         {choices.map(item => <NativeActionMenuItem key={item.choice} id={item.choice} role="menuitemradio" aria-checked={item.checked} aria-label={item.label}
-          disabled={item.off} onClick={() => { if (item.checked) return; menuState.close(); onPick(item.choice); }}>
+          disabled={item.off} {...item.tip} onClick={() => { if (item.checked) return; menuState.close(); onPick(item.choice); }}>
           <span className={access.generalItem}>{item.mark}{item.label}</span>
           {item.checked ? <CheckIcon size="small" className={access.roleCheck} aria-hidden="true" /> : null}
         </NativeActionMenuItem>)}

@@ -6,6 +6,8 @@
   "addPageCover": "کور شامل کریں",
   "addPageComment": "تبصرہ شامل کریں",
   "addVerification": "تصدیق شامل کریں",
+  "changeCover": "کور تبدیل کریں",
+  "showPath": "راستہ دکھائیں",
   "changeIcon": "صفحہ کا آئیکن تبدیل کریں",
   "openAll": "سب کھولیں",
   "pageOptions": "صفحہ کے اختیارات",
@@ -16,6 +18,7 @@
   "untitled": "نیا صفحہ",
   "verify": {
     "title": "صفحے کی تصدیق کریں",
+    "again": "دوبارہ تصدیق کریں",
     "indefinitely": "غیر معینہ مدت",
     "forDays_one": "{{count}} دن کے لیے",
     "forDays_other": "{{count}} دن کے لیے",

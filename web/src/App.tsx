@@ -11,10 +11,12 @@ import {
   authAddressSpent, authLinkWaitsWhileSignedIn, linkLeftWhileSignedIn, settleLinkLeftWhileSignedIn, signedInAuthAddress, type LinkLeftWhileSignedIn,
 } from "@/components/auth/initialAuthEntry";
 import { SignedInLinkNotice } from "@/components/auth/SignedInLinkNotice";
+import { ownDeviceLinkRetired } from "@/components/auth/ownDeviceLink";
 import { loadAuthenticatedSession, SignedInCodeAhead } from "@/components/auth/authenticatedModules";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ProductLoadingScreen } from "@/components/loading/ProductLoadingScreen";
 import { SharedPageLoading } from "@/components/SharedPageLoading";
+import { GuestAppView, PublicFormView, PublicSiteView, SharedPageView, ViewLinkView } from "@/components/publicEntryScreens";
 import { PageAnalyticsRuntimeProvider } from "@/lib/pageAnalyticsRuntime";
 import { ProductToastProvider, useProductToast } from "@/lib/productToast";
 import { SlowScreenLoadNotice } from "@/components/product/SlowScreenLoadNotice";
@@ -48,18 +50,6 @@ const PasskeyBrowserPage = lazyScreen(() => import("@/components/auth/PasskeyBro
 const AppSignInBrowserPage = lazyScreen(() => import("@/components/auth/AppSignInBrowserPage").then((module) => ({
   default: module.AppSignInBrowserPage,
 })), { entry: true });
-const GuestAppView = lazyScreen(() => import("@/components/apps/GuestAppView").then((module) => ({ default: module.GuestAppView })), { entry: true });
-const ViewLinkView = lazyScreen(() => import("@/components/ViewLinkView").then((module) => ({ default: module.ViewLinkView })), { entry: true });
-const SharedPageView = lazyScreen(() => import("@/components/SharedPageView").then((module) => ({
-  default: module.SharedPageView,
-})), { entry: true });
-const PublicSiteView = lazyScreen(() => import("@/components/PublicSiteView").then((module) => ({
-  default: module.PublicSiteView,
-})), { entry: true });
-const PublicFormView = lazyScreen(() => import("@/components/PublicFormView").then((module) => ({
-  default: module.PublicFormView,
-})), { entry: true });
-
 const passkeyBrowserEntry = window.location.pathname === "/auth/passkey";
 // An app signing in through this browser (AppSignInBrowserPage).
 const appSignInBrowserEntry = window.location.pathname === "/auth/app";
@@ -104,8 +94,11 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
     }).then(async (live) => {
       if (live) await accountLanguageSettled();
       if (!current || !live) return;
+      // A sign-in of the person's own carried here from another address goes on with nothing said, its code ended (ownDeviceLink.ts).
+      const own = await ownDeviceLinkRetired(initialSession, link);
+      if (!current) return;
       settleLinkLeftWhileSignedIn();
-      setLeftLink(link);
+      if (!own) setLeftLink(link);
     });
     return () => { current = false; };
   }, [initialSession]);

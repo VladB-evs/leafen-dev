@@ -8,11 +8,18 @@ import (
 )
 
 // A relation keeps the rows in trash it names. Reads leave them out, as
-// Notion hides trashed pages from relations, and a person's write keeps
-// them, so restoring a row brings its relations back. So it does the rows on
-// a page deleted for good in its 30 days, and reads leave out the rows
-// deleted for good (database_relation_gone_targets.go), and the rows moved
-// to another database while they are there (database_relation_moved_targets.go).
+// Notion hides trashed pages from relations, and a write whose writer's
+// reads leave them out keeps them, so restoring a row brings its relations
+// back. So it does the rows on a page deleted for good in its 30 days, and
+// reads leave out the rows deleted for good (database_relation_gone_targets.go),
+// and the rows moved to another database while they are there
+// (database_relation_moved_targets.go). An agent's notion-fetch names a row
+// in the trash, as Notion's MCP fetch names a trashed related page, so its
+// update that leaves one out takes it out, as Notion's API drops a trashed
+// page a write leaves out (seen 2026-12-03): an agent that emptied a
+// relation, or gave it another row, read the trashed row it had left out
+// still there, and only restoring it, taking it out and trashing it again
+// removed it (2026-12-03).
 
 // hideTrashedRelationTargets removes from the relation cells a client reads
 // the rows in trash, the rows deleted for good and the rows now in another
@@ -72,8 +79,11 @@ func hideTrashedRelationTargets(app core.App, values []storedGraphRowValue) erro
 
 // keepTrashedRelationTargets adds back to each written relation cell the rows
 // in trash, or on a page deleted for good in its 30 days, that its stored
-// cell names, which the writer could not see.
-func keepTrashedRelationTargets(app core.App, operations []graphOperation) error {
+// cell names, which the writer could not see. A writer whose reads named the
+// rows in trash (shown) gets back only those on a page deleted for good: one
+// in trash it can't open, its read left out too, and the writer's own rule
+// keeps it (keepClosedRelationTargets).
+func keepTrashedRelationTargets(app core.App, operations []graphOperation, shown bool) error {
 	rowIDs := map[string]struct{}{}
 	for _, operation := range operations {
 		if operation.Kind != graphOperationKindUpsertRow || operation.Row == nil {
@@ -112,6 +122,18 @@ func keepTrashedRelationTargets(app core.App, operations []graphOperation) error
 	trashed, _, err := relationTargetsOutOfSight(app, workspaceExportSortedKeys(ids))
 	if err != nil {
 		return err
+	}
+	if shown {
+		seen, err := trashedDatabaseRowIDs(app, workspaceExportSortedKeys(trashed))
+		if err != nil {
+			return err
+		}
+		for id := range seen {
+			delete(trashed, id)
+		}
+		if len(trashed) == 0 {
+			return nil
+		}
 	}
 	for _, operation := range operations {
 		if operation.Kind != graphOperationKindUpsertRow || operation.Row == nil {

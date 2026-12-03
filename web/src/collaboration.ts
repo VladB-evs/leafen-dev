@@ -36,11 +36,11 @@ import {
   type PagePresenceSnapshot,
 } from "./lib/pagePresenceView";
 import { checkServerDataEpochSoon, onServerRestored, serverWasRestored } from "./lib/dataEpoch";
-import { roomParams } from "./lib/roomParams";
+import { roomSignIn } from "./lib/roomParams";
 import { ownLockFlip, takeOwnLockFlip } from "./lib/ownLockFlips";
 import { isLeavingPage } from "./lib/workspaceLeaving";
 import type { Session } from "./types";
-import { caretHere, putCaretBack, type RefusedCaret } from "./lib/refusedCaret";
+import { DLP_REFUSED_CLOSE_CODE, dlpRefusedLine, holdDLPRefusedText } from "./lib/dlpHeldText";
 import { holdTextBehindBlockChanges } from "./lib/textBehindBlockChanges";
 import { holdPageTextOpen } from "./lib/pageTextOpenLock";
 import { serverLacks } from "./lib/serverTextLacks";
@@ -81,10 +81,6 @@ export type { DateMentionChange } from "./lib/collaborativeMentions";
 // The text writes and the read hook live in lib/collaborativeText.ts.
 export { copyBlockTexts, setBlockRichText, useCollaborativeText } from "./lib/collaborativeText";
 
-// The server closes a page's connection with this when the organization's
-// DLP policy refused text written in it (ygo_dlp_write_check.go).
-const DLP_REFUSED_CLOSE_CODE = 4451;
-
 // Whether a page's copy here shows its mentions otherwise than they stand to
 // its reader now (collaborationCopyMentions.ts), with no edit of this device
 // the server lacks; null while that can't be known: offline, or the server
@@ -111,7 +107,7 @@ async function copyOutdated(session: Session, pageId: string, doc: Y.Doc): Promi
 export function openCopyRoom(session: Session, pageId: string, document: Y.Doc, retired: () => void) {
   const provider = new WebsocketProvider(collaborationUrl(), pageId, document, {
     connect: false,
-    params: roomParams(session),
+    ...roomSignIn(session),
     disableBc: true,
   });
   provider.awareness.setLocalState(null);
@@ -128,7 +124,7 @@ export function openCopyRoom(session: Session, pageId: string, document: Y.Doc, 
     close();
     retired();
   };
-  stops = [subscribeSessionGenerationReset(retire), onServerRestored(retire)];
+  stops = [subscribeSessionGenerationReset(retire), onServerRestored(session.user.id, retire)];
   return { provider, close };
 }
 
@@ -142,8 +138,8 @@ export function usePageCollaboration(
     onRefusedEdits?: RefusedEditsHeard;
     /** Told when the open page turned read-only for the person and nothing of theirs was lost. */
     onTurnedReadOnly?: () => void;
-    /** Told, with the page as it was here, when the organization's DLP policy refused text written here. */
-    onDLPRefusedEdits?: (document: Y.Doc) => void;
+    /** Told, with the page as it is here and the start of the line that holds the term (or ""), when the organization's DLP policy refused text written here, which stays here unsent until it changes; it hands back what takes its notice away once the server took the page. */
+    onDLPRefusedEdits?: (document: Y.Doc, line: string) => () => void;
     /**
      * Held by an operation for now (lib/pageBusy.ts): it takes no edits until
      * done, but nothing changed about the person's access, so what was
@@ -188,9 +184,6 @@ export function usePageCollaboration(
   // A page whose copy here was let go opens again from the server's.
   const [generation, setGeneration] = useState(0);
   const forgetBeforeOpen = useRef(false);
-  // Where the caret was when the DLP policy refused what was written: the
-  // page opens again from the server's copy with the caret put back there.
-  const caretAfterRefusal = useRef<RefusedCaret | null>(null);
   const closing = useRef<Promise<unknown>>(Promise.resolve());
   const [openedDocument, setDocument] = useState<Y.Doc | null>(() => session && pageId ? pageTextAhead(session.user.id, pageId) : null); // ahead: drawn at once
   const [collaborationState, setCollaborationState] = useState<CollaborationState>(
@@ -293,7 +286,7 @@ export function usePageCollaboration(
     // 150 ms after its discussion, a NAS-class server 100 ms away).
     const wordsAhead = new AbortController();
     roomWait.signal.addEventListener("abort", () => wordsAhead.abort(), { once: true });
-    const words = afterPageMade(pageId, roomWait.signal).then(async () => (serverWasRestored() || wordsAhead.signal.aborted || await wordsCameWithBlocks(pageId) ? null
+    const words = afterPageMade(pageId, roomWait.signal).then(async () => (serverWasRestored(session.user.id) || wordsAhead.signal.aborted || await wordsCameWithBlocks(pageId) ? null
       : requestBinaryResponse(`/collaboration-state/${encodeURIComponent(pageId)}/missing`, signIn(), {
         // An empty state vector: the whole document.
         method: "POST", body: new Uint8Array([0]) as BodyInit,
@@ -329,7 +322,7 @@ export function usePageCollaboration(
       // restored server refuses it, so the copy can't carry that back.
       provider = new WebsocketProvider(collaborationUrl(), pageId, ydoc, {
         connect: false,
-        params: roomParams(signIn()),
+        ...roomSignIn(signIn()),
         disableBc: true,
         maxBackoffTime: 2500,
       });
@@ -406,7 +399,7 @@ export function usePageCollaboration(
       const connectOnSight = () => {
         if (disposed || !connectInSight || window.document.visibilityState !== "visible") return;
         connectInSight = false;
-        if (!serverWasRestored() && !isLeavingPage(pageId)) provider?.connect();
+        if (!serverWasRestored(session.user.id) && !isLeavingPage(pageId)) provider?.connect();
         else reconnectNotAwaited();
       };
       window.document.addEventListener("visibilitychange", connectOnSight);
@@ -459,20 +452,16 @@ export function usePageCollaboration(
         // at most every ten seconds (lib/dataEpoch.ts).
         checkServerDataEpochSoon(session.user.id);
       });
-      provider.on("closed", ({ code }: { code: number; reason: string }) => {
+      provider.on("closed", ({ code, reason }: { code: number; reason: string }) => {
         if (disposed) return;
         // A connection the server ended for good isn't opened again on sight,
         // and a return waiting for its comments reads them now.
         connectInSight = false;
         reconnectNotAwaited();
-        // The organization's DLP policy refused text written here: it isn't
-        // sent again, the page opens from the server's copy and says why.
+        // The organization's DLP policy refused text written here: it stays
+        // on the page, unsent until it changes, and the page says why.
         if (code === DLP_REFUSED_CLOSE_CODE) {
-          provider?.disconnect();
-          caretAfterRefusal.current = caretHere();
-          forgetBeforeOpen.current = true;
-          onDLPRefusedEdits.current?.(ydoc);
-          setGeneration((current) => current + 1);
+          if (provider) holdDLPRefusedText(provider, ydoc, pageId, signIn, () => disposed, onDLPRefusedEdits.current, dlpRefusedLine(reason));
           return;
         }
         refreshPresence(pagePresenceTerminalStatus(code));
@@ -501,9 +490,6 @@ export function usePageCollaboration(
           closedSinceSync = false;
           breakAsked = false;
           reconnectNotAwaited();
-          const caret = caretAfterRefusal.current;
-          caretAfterRefusal.current = null;
-          if (caret) putCaretBack(caret);
           refreshPresence("connected", false);
           const known = storageRead;
           if (ownFlip && known) setCollaborationState((current) => collaborationStorageTransition(current, known, "synced"));
@@ -515,7 +501,7 @@ export function usePageCollaboration(
       // let go opens again with it now; an open one keeps going.
       followSignIn.current = (next) => {
         if (disposed || !provider) return;
-        provider.params = roomParams(next);
+        Object.assign(provider, roomSignIn(next));
         if (storageStatusContext) storageStatusOwner.observe(storageStatusContext = { ...storageStatusContext, sessionToken: next.token });
         if (provider.shouldConnect && !provider.wsconnected) {
           provider.disconnect();
@@ -533,9 +519,9 @@ export function usePageCollaboration(
       // unsent, until it is let go. A page made on this device has its room
       // once the server made it, which refuses it before (pagesNotYetMade).
       void afterPageMade(pageId, roomWait.signal).then(() => {
-        if (!disposed && !serverWasRestored()) provider?.connect();
+        if (!disposed && !serverWasRestored(session.user.id)) provider?.connect();
       });
-      stopOnRestore = onServerRestored(() => provider?.disconnect());
+      stopOnRestore = onServerRestored(session.user.id, () => provider?.disconnect());
       scheduleCompaction();
     }).catch((error) => {
       const failure = collaborationRecoveryFailure(error, "browser_recovery_replay");

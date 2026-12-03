@@ -47,38 +47,59 @@ func keepNotionImportedPeople(app core.App, workspaceID string, people []notionM
 }
 
 // lookupNotionImportedPeople names the kept Notion people and integrations
-// among these IDs, an integration as a connection is named.
+// among these IDs, an integration as a connection is named, and a workspace
+// move's stand-ins by the names the move kept: every person a workspace
+// keeps by name reads by one rule (keptImportedPeople).
 func lookupNotionImportedPeople(app core.App, workspaceID string, ids []string) ([]workspacePerson, error) {
+	kept, err := keptImportedPeople(app, workspaceID, ids)
+	if err != nil {
+		return nil, err
+	}
+	people := make([]workspacePerson, 0, len(kept))
+	for _, person := range kept {
+		people = append(people, workspacePerson{UserID: person.ID, DisplayName: person.Name, Bot: person.bot()})
+	}
+	return people, nil
+}
+
+// keptImportedPerson is a person a workspace keeps by name, by the ID its
+// pages name them by: a Notion migration's person or integration matched to
+// no member, or a workspace move's person not paired.
+type keptImportedPerson struct {
+	ID    string `db:"source_id"`
+	Name  string `db:"display_name"`
+	Email string `db:"email"`
+	Kind  string `db:"kind"`
+}
+
+// bot says whether the person is an integration, named as a connection is.
+func (person keptImportedPerson) bot() bool { return person.Kind == notionMigrationPersonIntegration }
+
+// keptImportedPeople reads the people among ids the workspace keeps by name:
+// a move's stand-ins (lookupWorkspaceMovedPeople), then the Notion people and
+// integrations, each with the name and email kept for them.
+func keptImportedPeople(app core.App, workspaceID string, ids []string) ([]keptImportedPerson, error) {
 	wanted := make([]string, 0, len(ids))
 	for _, id := range ids {
 		if strings.HasPrefix(id, importedPeopleSourcePrefix) {
 			wanted = append(wanted, id)
 		}
 	}
-	people := []workspacePerson{}
-	if len(wanted) == 0 {
-		return people, nil
+	people, err := lookupWorkspaceMovedPeople(app, workspaceID, ids)
+	if err != nil || len(wanted) == 0 {
+		return people, err
 	}
 	encoded, err := json.Marshal(wanted)
 	if err != nil {
 		return nil, err
 	}
-	rows := []struct {
-		SourceID string `db:"source_id"`
-		Name     string `db:"display_name"`
-		Kind     string `db:"kind"`
-	}{}
+	rows := []keptImportedPerson{}
 	if err := app.DB().NewQuery(`
-		SELECT [[source_id]], [[display_name]], [[kind]] FROM {{leafen_notion_imported_people}}
+		SELECT [[source_id]], [[display_name]], [[kind]], [[email]] FROM {{leafen_notion_imported_people}}
 		WHERE [[workspace_id]] = {:workspaceId} AND [[source_id]] IN (SELECT [[value]] FROM json_each({:ids}))
 		ORDER BY [[source_id]]
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "ids": string(encoded)}).All(&rows); err != nil {
 		return nil, err
 	}
-	for _, row := range rows {
-		people = append(people, workspacePerson{
-			UserID: row.SourceID, DisplayName: row.Name, Bot: row.Kind == notionMigrationPersonIntegration,
-		})
-	}
-	return people, nil
+	return append(people, rows...), nil
 }

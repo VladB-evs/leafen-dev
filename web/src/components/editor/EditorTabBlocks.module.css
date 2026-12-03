@@ -129,6 +129,13 @@
   opacity: 1;
   pointer-events: auto;
 }
+/* A touch screen has no pointer over the row: a tap in it brings the "+"
+   out as the pointer does, until a tap lands elsewhere (pressShowsWithin.ts,
+   Notion's touch screens showing a hovered part on the tap that lands there). */
+:global(:is([data-touch="true"], [data-phone="true"])) .tabList[data-pressed-within] .tabAddButton {
+  opacity: 1;
+  pointer-events: auto;
+}
 .tabAddButton:hover,
 .tabAddButton:focus-visible {
   background: var(--bg-hover);

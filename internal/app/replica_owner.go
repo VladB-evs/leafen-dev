@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -90,8 +91,58 @@ func writeReplicaOwner(store scheduledBackupStore, owner replicaOwner) error {
 	return store.Replace(scheduledBackupStoreJoin(replicaRoot(), replicaOwnerName), raw)
 }
 
+// replicaHolderMu keeps this server's mark whole. Each part of it has its
+// own writer — the replication session's claim, the pair's secret and join
+// token a connection code makes, a standby's pair secret, whether a standby
+// follows — and each changes only its part of the mark as it is when written
+// (updateReplicaHolder): a copy read earlier and written back whole undid
+// what another wrote meanwhile (a session settling its claim for two
+// seconds wiped a code's pair secret and join token, which then let any
+// code join).
+var replicaHolderMu sync.Mutex
+
 // loadReplicaHolder reads this server's mark, making it the first time.
 func loadReplicaHolder(dataDir string) (replicaHolder, error) {
+	replicaHolderMu.Lock()
+	defer replicaHolderMu.Unlock()
+	return loadReplicaHolderLocked(dataDir)
+}
+
+// updateReplicaHolder changes this server's mark as it is now, writing it
+// only if it changed; an error from change leaves it as it was.
+func updateReplicaHolder(dataDir string, change func(*replicaHolder) error) (replicaHolder, error) {
+	replicaHolderMu.Lock()
+	defer replicaHolderMu.Unlock()
+	holder, err := loadReplicaHolderLocked(dataDir)
+	if err != nil {
+		return holder, err
+	}
+	changed := holder
+	if err := change(&changed); err != nil {
+		return holder, err
+	}
+	if changed == holder {
+		return holder, nil
+	}
+	return changed, writeReplicaHolderLocked(dataDir, changed)
+}
+
+// replaceReplicaHolder puts a mark handed on by the server whose data this
+// one takes in place of this server's own.
+func replaceReplicaHolder(dataDir string, raw []byte) error {
+	replicaHolderMu.Lock()
+	defer replicaHolderMu.Unlock()
+	return writeRestoreFile(dataDir, replicaHolderName, json.RawMessage(raw))
+}
+
+// forgetReplicaHolder lets this server's mark go once it was handed on.
+func forgetReplicaHolder(dataDir string) error {
+	replicaHolderMu.Lock()
+	defer replicaHolderMu.Unlock()
+	return os.Remove(filepath.Join(dataDir, replicaHolderName))
+}
+
+func loadReplicaHolderLocked(dataDir string) (replicaHolder, error) {
 	holder := replicaHolder{}
 	raw, err := os.ReadFile(filepath.Join(dataDir, replicaHolderName))
 	if err == nil && json.Unmarshal(raw, &holder) == nil && holder.Holder != "" {
@@ -105,15 +156,24 @@ func loadReplicaHolder(dataDir string) (replicaHolder, error) {
 		return holder, err
 	}
 	holder = replicaHolder{Holder: hex.EncodeToString(mark)}
-	return holder, saveReplicaHolder(dataDir, holder)
+	return holder, writeReplicaHolderLocked(dataDir, holder)
 }
 
-func saveReplicaHolder(dataDir string, holder replicaHolder) error {
+func writeReplicaHolderLocked(dataDir string, holder replicaHolder) error {
 	raw, err := json.Marshal(holder)
 	if err != nil {
 		return err
 	}
 	return writeRestoreFile(dataDir, replicaHolderName, json.RawMessage(raw))
+}
+
+// claimReplicaPlace keeps, in this server's mark, the place whose replica it
+// holds now ("" for none).
+func claimReplicaPlace(dataDir, place string) (replicaHolder, error) {
+	return updateReplicaHolder(dataDir, func(holder *replicaHolder) error {
+		holder.Claimed = place
+		return nil
+	})
 }
 
 func readReplicaFence(dataDir string) *replicaFence {

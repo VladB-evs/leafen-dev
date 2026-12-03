@@ -74,6 +74,8 @@ type mcpInboxNotice struct {
 	Type   string `db:"-" json:"type"`
 	At     string `db:"-" json:"at"`
 	URL    string `db:"-" json:"url,omitempty"`
+	// SuggestedEditURL is a suggested edit's notice's address of it (mcp_inbox_words.go).
+	SuggestedEditURL string `db:"-" json:"suggested_edit_url,omitempty" jsonschema:"A suggested edit's discussion:// address, for notion-get-suggested-edit and notion-resolve-suggested-edit"`
 	// Resolved is a comment's notice whose discussion is resolved now
 	// (mcp_inbox_resolved.go).
 	Resolved bool `db:"-" json:"resolved,omitempty" jsonschema:"The comment's discussion is resolved now: notion-get-comments lists it with include_resolved, or by its discussion_id"`
@@ -96,7 +98,8 @@ func mcpInboxType(notice mcpInboxNotice) string {
 		return "teamspace join request"
 	case strings.HasPrefix(notice.ActivityKey, deadlineActivityPrefix):
 		return "deadline"
-	case strings.HasPrefix(notice.ActivityKey, automationNotificationActivityPrefix):
+	case strings.HasPrefix(notice.ActivityKey, automationNotificationActivityPrefix),
+		strings.HasPrefix(notice.ActivityKey, databaseAutomationPausedActivityPrefix):
 		return "automation"
 	case strings.HasPrefix(notice.ActivityKey, appRequestNoticeKind):
 		return "approval request"
@@ -142,6 +145,7 @@ func loadMCPInboxNotices(ctx context.Context, app core.App, authority mcpAuthori
 			kept[index].Preview = preview
 		}
 		mcpInboxNoticesSaid(app, kept, language)
+		mcpInboxAutomationPages(app, kept, language)
 		return kept
 	}
 	for {

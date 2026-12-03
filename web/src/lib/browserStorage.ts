@@ -152,3 +152,52 @@ export function forgetRetiredGenerationValues(): void {
     // Refused storage keeps them, unread.
   }
 }
+
+// The device values that go with a tab to the server's new address, which is
+// another origin whose storage can't read this one's (2026-12-02: after the
+// address changed, the theme and the sidebar came back as on a new browser):
+// how this browser shows the app. They go in the new address's fragment, which
+// no server or log sees, as `leafen-device=` — from the band that carries a tab
+// on (addressCarry.ts), the proper address's band (ProperAddressOffer.tsx) and
+// the earlier address's page (internal/app/address_handoff.go, which reads the
+// names here from CARRIED_NAMES_KEY) — and the new address keeps them before
+// it draws anything (takeCarriedDeviceValues). What a person keeps here (their
+// recent searches and the like) stays: their words have no place in an address.
+const CARRIED_DEVICE_VALUES = [
+  "leafen:theme", "leafen:contrast", "leafen:sidebar-width", "leafen:sidebar-collapsed",
+  "leafen:row-peek-side-width:v2", "leafen:developer-bar-hidden", "leafen:formula-debug-mode", "leafen:property-access-preview",
+];
+const CARRY_FRAGMENT = "leafen-device";
+const CARRIED_NAMES_KEY = "leafen:device-carried";
+
+/** The fragment part that carries this browser's device values to another address, "" when it keeps none. */
+export function deviceValuesFragment(): string {
+  const values: Record<string, string> = {};
+  for (const name of CARRIED_DEVICE_VALUES) {
+    const value = read(name);
+    if (value !== null) values[name] = value;
+  }
+  return Object.keys(values).length ? `${CARRY_FRAGMENT}=${encodeURIComponent(JSON.stringify(values))}` : "";
+}
+
+/** Keeps the device values an address brings in its fragment, and takes them out of the address bar. */
+export function takeCarriedDeviceValues(): void {
+  write(CARRIED_NAMES_KEY, JSON.stringify(CARRIED_DEVICE_VALUES));
+  // The fragment's other parts stay as they were written: a page's own, a handoff's pass (addressHandoff.ts).
+  const parts = window.location.hash.slice(1).split("&");
+  const carried = parts.find((part) => part.startsWith(`${CARRY_FRAGMENT}=`));
+  if (carried === undefined) return;
+  const rest = parts.filter((part) => part !== carried).join("&");
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${rest ? `#${rest}` : ""}`);
+  let values: unknown = null;
+  try {
+    values = parseStored(decodeURIComponent(carried.slice(CARRY_FRAGMENT.length + 1)));
+  } catch {
+    return;
+  }
+  if (!values || typeof values !== "object") return;
+  for (const name of CARRIED_DEVICE_VALUES) {
+    const value = (values as Record<string, unknown>)[name];
+    if (typeof value === "string") write(name, value);
+  }
+}

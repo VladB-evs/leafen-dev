@@ -59,8 +59,8 @@ func blockCrossWorkspaceCopy(app core.App, source, target leafen.WorkspaceAuthor
 
 // enforceSharingSecurityShare refuses sharing a page of the workspace with
 // someone the organization's settings keep out: anyone who isn't a member
-// of the workspace while guests are turned off, and an email outside the
-// organization while external email sharing is turned off. Shares with the
+// of the workspace while guests are turned off, and an email or an account
+// outside the organization while external email sharing is turned off. Shares with the
 // workspace's groups and integrations stay inside it.
 func blockShare(
 	app core.App, organizationID, workspaceID, principalType, principalID string,
@@ -76,6 +76,16 @@ func blockShare(
 	switch principalType {
 	case leafen.PublicMutationPrincipalUser:
 		userID = principalID
+		// An account outside the organization, found by name, comes in as a
+		// guest as an outside address does, under the same two settings.
+		if _, err := leafen.AuthorizeOrganization(app, userID, organizationID, leafen.PermissionOrganizationActive); leafen.IsPermissionDenied(err) {
+			if policy.ExternalEmailSharing == 0 || policy.GuestAccess == 0 {
+				return leafen.ErrOrganizationSharingSecurityBlocked
+			}
+			return nil
+		} else if err != nil {
+			return err
+		}
 	case leafen.PublicMutationPrincipalEmail:
 		userID, err = leafen.SharingSecurityEmailMember(app, organizationID, principalID)
 		if err != nil {

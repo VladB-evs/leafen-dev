@@ -113,6 +113,8 @@ export function dateFilterLabels() {
   return {
     datePartFor: (name: string) => tr("datePartFor", { name }),
     parts: { start: tr("parts.start"), end: tr("parts.end") },
+    /** The head of an advanced rule's list of parts on a phone ("날짜 옵션"). */
+    partsTitle: tr("partsTitle"),
     dayPlaceholder: tr("dayPlaceholder"),
     relativeDays: (word: RelativeFilterDay) => tr(`relativeDays.${word}`),
     customDay: tr("relativeDays.custom"),

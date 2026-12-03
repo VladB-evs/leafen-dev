@@ -25,13 +25,14 @@ import { MarginDiscussions } from "../comments/MarginDiscussions";
 import { inlineDatabasePlaceholderTitle } from "../editor/databaseTitles";
 import { type DatabaseDescriptionSource, useDatabaseDescription, useTrashedSourcesHead } from "./DatabaseDescription";
 import { useInlineDatabaseHeadLocked } from "../database/databaseHeadLock";
-import { nextCover } from "@/lib/covers";
 import { blockNameSpans, type InlineDatabasePage } from "@/lib/inlineDatabaseFullPage";
 import { InlineDatabasePageTitle } from "./InlineDatabasePageTitle";
 import { usePageCommentSummary } from "./usePageCommentSummary";
 import { usePageColumn } from "./usePageColumn";
 import {
   OPEN_COMMENTS_EVENT,
+  commentsPanelAsks,
+  commentsPanelKey,
   openComments,
   useMarginCompose,
   type OpenCommentsDetail,
@@ -39,6 +40,7 @@ import {
 import { usePageTrashRoot } from "@/lib/pageTrash";
 import { PageTrashBanner } from "./PageTrashBanner";
 import { PageArchiveBanner } from "./PageArchiveBanner";
+import { PageGuestBand } from "./PageGuestBand";
 import { PageTeamspaceArchiveBanner } from "./PageTeamspaceArchiveBanner";
 import { PageTemplateBands } from "./PageTemplateBands";
 import { PageCover } from "./PageCover";
@@ -56,7 +58,7 @@ import { PageSiteBand, PageTopBands } from "./PageTopBands";
 import { LandingPageBanner } from "./LandingPageBanner";
 import { useAppFileEditAccess } from "@/components/apps/appFileOpening";
 import { TopBar } from "./TopBar";
-import { panelOpeningBeside, updatesBesideShown, usePageSidePanel } from "./usePageSidePanel";
+import { panelOpeningBeside, usePageSidePanel, useUpdatesBesideShown } from "./usePageSidePanel";
 import { PageUpdatesSidePanel } from "./PageUpdatesSidePanel";
 import { PageBodyLead, readPageBodyLead } from "./pageBodyLead";
 import { PageCustomizationContext } from "./pageCustomizationContext";
@@ -72,7 +74,7 @@ export function PageView({
   onTitleTyped,
   onPresentationChange,
   onFocusBody,
-  publicReadOnly = false,
+  publicReadOnly = false, contentLanguage,
   sharedToken,
   publicSiteSlug,
   faviconHref,
@@ -118,7 +120,7 @@ export function PageView({
     basePage?: Page,
   ) => boolean | Page | void | Promise<boolean | Page | void>;
   onFocusBody: (selection: BodyFocus) => void;
-  publicReadOnly?: boolean;
+  publicReadOnly?: boolean; /** A published page's language, read from its words (contentLanguage.ts). */ contentLanguage?: string;
   sharedToken?: string;
   publicSiteSlug?: string;
   faviconHref?: string;
@@ -191,7 +193,7 @@ export function PageView({
   // An app opened beside the page, in the discussions' place.
   const [appPanel, setAppPanel] = useState<string | null>(null);
   // "업데이트와 애널리틱스" beside the page, as Notion's (seen 2026-11-01).
-  const [updatesAsked, setUpdatesPanel] = useState(false), updatesPanel = updatesBesideShown(updatesAsked, !viewOnly);
+  const [updatesAsked, setUpdatesPanel] = useState(false), updatesPanel = useUpdatesBesideShown(updatesAsked, !viewOnly, canComment);
   const docRef = useRef<HTMLDivElement>(null);
   usePageColumn(docRef);
   const bodyLead = useCallback(() => readPageBodyLead(docRef.current), []);
@@ -423,14 +425,11 @@ export function PageView({
       />
       <div ref={scrollHostRef} data-page-scroll className={`${styles.scroll} nscroll`}
         data-side-panel={session && sidePanelDocked ? "true" : undefined} data-database-canvas={databaseCanvas ? "true" : undefined}>
-        {!publicReadOnly && session && pages ? (
-          <PageArchiveBanner
-            page={page}
-            pages={pages}
-            session={session}
-            onPageMetadataChange={onPageMetadataChange}
-          />
-        ) : null}
+        {/* A phone guest's band first, then an archived page's: both go up with the page. */}
+        {!publicReadOnly && session && pages ? <>
+          <PageGuestBand session={session} workspaceId={page.workspaceId} />
+          <PageArchiveBanner page={page} pages={pages} session={session} onPageMetadataChange={onPageMetadataChange} />
+        </> : null}
         {trashRoot && session ? <>
           <PageTrashBanner
             page={page}
@@ -453,7 +452,7 @@ export function PageView({
           // The page's frame reads as the app does (its handles, menus, head
           // buttons, icon and tables, lib/readingDirection); each text takes
           // its direction from its words (lib/textDirection), as Notion's.
-          data-page-search-root
+          data-page-search-root lang={contentLanguage || undefined}
           data-has-cover={(inlineDatabasePage ? inlineDatabasePage.cover : page.cover) ? "true" : "false"}
           data-kind={inlineDatabasePage ? "database" : "page"}
           data-inline-database-page={inlineDatabasePage ? "true" : undefined}
@@ -470,9 +469,8 @@ export function PageView({
               name={headerDatabase.viewBlock ? "none" : headerDatabase.linked ? "onceNamed" : "shown"} placeholder={headerDatabase.placeholder}
               readOnly={readOnly || headLocked} onTitleChange={headerDatabase.onTitleChange}
               onIconChange={headerDatabase.onIconChange} uploadTarget={{ workspaceId: page.workspaceId, pageId: page.id }}
-              onAddCover={fullPageHead ? (page.cover ? undefined : () => void onPresentationChange({ cover: nextCover(""), coverPosition: 50 }))
-                : inlineDatabasePage?.onCoverChange && !inlineDatabasePage.cover
-                  ? () => inlineDatabasePage.onCoverChange?.({ cover: nextCover(""), coverPosition: 50 }) : undefined}
+              cover={fullPageHead ? { current: page.cover ?? "", onChange: onPresentationChange } : inlineDatabasePage?.onCoverChange
+                ? { current: inlineDatabasePage.cover, onChange: inlineDatabasePage.onCoverChange } : undefined}
               description={description}
               verifyControl={fullPageHead ? (session && !verifyHeld ? (
                 <PageVerifyControl page={page} session={session} onChange={(change) => onPageChange?.({ ...page, ...change })} />
@@ -532,21 +530,11 @@ export function PageView({
       </div>
       {session && commentPanel ? (
         <CommentsPanel
-          key={`${commentPanel.pageId}:${commentPanel.all ? "all" : commentPanel.blockId ?? "page"}:${commentPanel.activeCommentId ?? ""}:${commentPanel.threadIds?.join(",") ?? ""}:${commentPanel.compose ? "new" : ""}`}
+          key={commentsPanelKey(commentPanel)}
+          {...commentsPanelAsks(commentPanel)}
           pageId={commentPanel.pageId}
-          all={commentPanel.all}
           docked={commentPanel.all && sidePanelDocked}
           workspaceId={page.workspaceId}
-          blockId={commentPanel.blockId}
-          compose={commentPanel.compose}
-          activeCommentId={commentPanel.activeCommentId}
-          activeQuiet={commentPanel.quiet}
-          initialQuote={commentPanel.initialQuote}
-          initialQuoteStart={commentPanel.initialQuoteStart}
-          initialQuoteEnd={commentPanel.initialQuoteEnd}
-          initialQuotePlaces={commentPanel.initialQuotePlaces}
-          unmarked={commentPanel.unmarked}
-          threadIds={commentPanel.threadIds} tableRowIds={commentPanel.tableRowIds}
           organizationId={organizationId}
           session={session}
           canEditPage={!viewOnly}

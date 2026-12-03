@@ -185,10 +185,25 @@ export function blockActionMenuItems(props: BlockActionMenuProps, menu: BlockAct
     action.content = labelProps => <><span aria-hidden="true">{ACTION_ICONS.present}</span>
       <span {...labelProps} className={styles.menuBadged}><span>{title}</span><span className={styles.menuBadge}>{t("blockHandle:menu.beta")}</span></span></>;
   };
+  // A reader's picture or file of any kind leads its menu with its editor's rows that change nothing — a picture's
+  // copy, the download (not a link's but a PDF block's), a full screen where it has one, the original — and a
+  // link's own link goes before the block's (ReadOnlyBlockHandle; Notion's guests', seen 2026-12-03 in two tabs:
+  // a PDF, picture, video, audio, uploaded and linked file, and an uploaded PDF or text file's, a linked PDF's
+  // and a page's embed).
+  const media = readOnly && !many ? image ?? file : undefined;
+  const source = !image && file?.onCopySource && !many ? file.onCopySource : undefined;
+  const sourceRow = readOnly && source ? { id: "copy-source", title: t("blockHandle:media.copySourceLink"), en: "copy source link", run: source, hint: undefined } : null;
+  const mediaRows = media ? [
+    image && media === image ? { id: "copy-image", title: t("blockHandle:media.copyImage"), en: "copy image", run: image.onCopyImage, hint: undefined } : null,
+    !source || activeType === "pdf" ? { id: "download", title: t("blockHandle:media.download"), en: "download", run: media.onDownload, hint: undefined } : null,
+    media.onFullScreen ? { id: "full-screen", title: t("blockHandle:media.fullScreen"), en: "full screen", run: media.onFullScreen, hint: keysFor("fullScreen") } : null,
+    { id: "view-original", title: t("blockHandle:media.viewOriginal"), en: "view original", run: media.onViewOriginal, hint: undefined },
+  ].filter((action) => action !== null) : [];
   if (readOnly && query.trim()) {
     // Its search finds its own rows, best match first, without heads or lines
     // (Notion's while suggesting, seen 2026-11-18: "제" found 편집 내용 제안, then 삭제).
     const found = blockMenuFound(query, [
+      ...mediaRows, sourceRow,
       onCopyLink && !many ? { id: "copy-link", title: t("blockHandle:menu.copyLinkToBlock"), en: "Copy link to block", run: onCopyLink, hint: keysFor("copyBlockLink") } : null,
       onSuggestRemoval ? { id: "delete", title: t("blockHandle:menu.delete"), en: "delete", run: onSuggestRemoval, hint: keysFor("deleteBlock") } : null,
       onComment && !many && shape.comment ? { id: "comment", title: t("blockHandle:menu.comment"), en: "comment", run: onComment, hint: keysFor("addComment") } : null,
@@ -197,8 +212,12 @@ export function blockActionMenuItems(props: BlockActionMenuProps, menu: BlockAct
     ].filter((action) => action !== null), (action) => blockMenuActionSearchNames(action.title, action.en));
     for (const action of found.items) add(action.id, action.title, action.run, undefined, action.hint);
   } else if (readOnly) {
+    for (const row of mediaRows) add(row.id, row.title, row.run, undefined, row.hint);
+    const links = actions.length;
+    if (sourceRow) add(sourceRow.id, sourceRow.title, sourceRow.run);
     if (onCopyLink && !many) add("copy-link", t("blockHandle:menu.copyLinkToBlock"),
       onCopyLink, { "data-copy-block-link": true }, keysFor("copyBlockLink"));
+    if (actions[links] && links > 0) actions[links].before = divider;
     if (onSuggestRemoval) add("delete", t("blockHandle:menu.delete"), onSuggestRemoval,
       { className: `${styles.menuItem} ${styles.menuItemDanger}`, "data-suggest-removal": true }, keysFor("deleteBlock"));
     // Comment and "편집 내용 제안" are a group of their own, as in the full menu

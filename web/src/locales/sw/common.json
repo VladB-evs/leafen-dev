@@ -73,6 +73,8 @@
       "inProgress": "Inaendelea"
     },
     "workspaceName": "Nafasi ya {{name}}",
+    "organizationName": "Shirika la {{name}}",
+    "organizationUnnamed": "Shirika Binafsi",
     "welcomePage": {
       "title": "Kuanza",
       "intro": "Karibu kwenye Leafen! Ukurasa huu ni wako; unaweza kuubakiza, kuubadilisha au kuufuta.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Weka angalau herufi {{count}}.",
     "check": "Angalia ulichoweka."
   },
+  "serverAddressUnreadable": "Hiyo si anwani. Weka anwani au kiungo cha mwaliko jinsi ulivyopewa.",
   "dontAskAgain": "Usiulize tena",
   "listNames": {
     "two": "{{first}} na {{second}}",

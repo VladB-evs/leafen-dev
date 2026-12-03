@@ -215,12 +215,39 @@ function appConnections(session: Session, pageId: string, signal: AbortSignal) {
   );
 }
 
-function changeAppConnection(session: Session, pageId: string, input: PublicMutationAppConnectionInput, signal?: AbortSignal) {
-  return request<PublicMutationAppConnections>(
+/** Whether a page's connections are already as the change asks: connected, or taken off. */
+function appConnectionAsAsked(state: PublicMutationAppConnections, input: PublicMutationAppConnectionInput) {
+  const connect = input.action === "connect";
+  if (input.grantId) {
+    const reach = state.notionConnections.find((connection) => connection.grantId === input.grantId)?.reach ?? "none";
+    return connect ? reach !== "none" : reach === "none";
+  }
+  if (connect) return state.connections.some((connection) => connection.principalId === input.principalId);
+  return !state.connections.some((connection) => connection.shareId === input.shareId);
+}
+
+/**
+ * Connects an app or a Notion-compatible connection to a page, or takes it
+ * off, against the sharing's revision last read. Where the page's sharing
+ * changed meanwhile — another person connected the same one, or shared the
+ * page — the connections are read again: one already as asked answers as
+ * done, with the list as it is now, and else the change is made once more on
+ * it (Notion's "연결" has no revision to refuse; a connection another person
+ * added at the same moment had said only that it couldn't change it).
+ */
+async function changeAppConnection(session: Session, pageId: string, input: PublicMutationAppConnectionInput, signal?: AbortSignal) {
+  const send = (expectedRevision: number) => request<PublicMutationAppConnections>(
     publicMutationPaths.changeAppConnection.path.replace("{pageId}", encodeURIComponent(pageId)),
-    { method: publicMutationPaths.changeAppConnection.method, body: JSON.stringify(input), signal },
+    { method: publicMutationPaths.changeAppConnection.method, body: JSON.stringify({ ...input, expectedRevision }), signal },
     session,
   );
+  try {
+    return await send(input.expectedRevision);
+  } catch (error) {
+    if (!(error instanceof LeafenApiError) || error.code !== publicMutationErrorCodes.revisionConflict) throw error;
+    const now = await appConnections(session, pageId, signal ?? new AbortController().signal);
+    return appConnectionAsAsked(now, input) ? now : send(now.revision);
+  }
 }
 
 /** Everyone one page above gives a page, every window of them. */
@@ -240,18 +267,21 @@ async function inheritedPeople(session: Session, pageId: string, fromPageId: str
   return people;
 }
 
-/** A database page's page-level rules and the properties one may name. */
-function pageRules(session: Session, pageId: string, signal: AbortSignal) {
+/** The page's rules read narrowed to one of its databases, opened on its own (database_page_rules_scope.go). */
+const ofDatabase = (databaseId: string) => databaseId ? `?${new URLSearchParams({ database: databaseId })}` : "";
+
+/** A database page's page-level rules and the properties one may name; with a database, that one's alone. */
+function pageRules(session: Session, pageId: string, signal: AbortSignal, databaseId = "") {
   return request<PublicMutationPageRules>(
-    publicMutationPaths.pageRules.path.replace("{pageId}", encodeURIComponent(pageId)),
+    publicMutationPaths.pageRules.path.replace("{pageId}", encodeURIComponent(pageId)) + ofDatabase(databaseId),
     { method: publicMutationPaths.pageRules.method, signal },
     session,
   );
 }
 
-function changePageRule(session: Session, pageId: string, input: PublicMutationPageRuleInput) {
+function changePageRule(session: Session, pageId: string, input: PublicMutationPageRuleInput, databaseId = "") {
   return request<PublicMutationPageRules>(
-    publicMutationPaths.changePageRule.path.replace("{pageId}", encodeURIComponent(pageId)),
+    publicMutationPaths.changePageRule.path.replace("{pageId}", encodeURIComponent(pageId)) + ofDatabase(databaseId),
     { method: publicMutationPaths.changePageRule.method, body: JSON.stringify(input) },
     session,
   );

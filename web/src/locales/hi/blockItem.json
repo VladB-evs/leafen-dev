@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (त्रुटि {{status}})",
     "back": "पिछला",
     "next": "अगला",
+    "share": "साझा करें",
     "place_one": "{{count}} में से {{position}}",
     "place_other": "{{count}} में से {{position}}"
   },

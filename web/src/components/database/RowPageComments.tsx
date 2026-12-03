@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { useOptionalProductToast } from "@/lib/productToast";
 import type { Session } from "@/types";
+import { useSidebarLayout } from "@/components/shell/AppShell";
 import { CommentsPanel } from "../CommentsPanel";
 import styles from "./DatabaseRowPage.module.css";
 import { ROW_DISCUSSIONS_HEAD } from "./rowDiscussionWords";
@@ -19,16 +20,20 @@ type RowDiscussionsProps = {
 /**
  * A database page's own comments under its properties, as Notion's (seen
  * 2026-09-30, 2026-10-08; head 2026-11-25): its head ("토론"), its open
- * threads and, always, the field for a new one.
+ * threads and, always, the field for a new one. A phone has no head: its
+ * threads and field follow the properties, as Notion's Android app shows a
+ * database page (seen 2026-12-03 on the Galaxy A90 in two app starts, a page
+ * with a comment and one without).
  */
 export function RowPageComments({ autoFocus = false, ...row }: RowDiscussionsProps & {
   /** Puts the caret in the field for a new one, as a wiki page's "댓글 추가" does. */
   autoFocus?: boolean;
 }) {
   const { t } = useTranslation(["commentsPanel", "pageLayout"]);
+  const { phone } = useSidebarLayout(true);
   return (
     <>
-      <div className={styles.rowPageCommentsHeading}>{t(ROW_DISCUSSIONS_HEAD)}</div>
+      {phone ? null : <div className={styles.rowPageCommentsHeading} data-row-page-comments-head>{t(ROW_DISCUSSIONS_HEAD)}</div>}
       <RowPageDiscussions {...row} autoFocus={autoFocus} className={styles.rowPageComments} />
     </>
   );

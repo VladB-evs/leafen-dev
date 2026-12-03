@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (خرابی {{status}})",
     "back": "پچھلا",
     "next": "اگلا",
+    "share": "شیئر کریں",
     "place_one": "{{count}} میں سے {{position}}",
     "place_other": "{{count}} میں سے {{position}}"
   },

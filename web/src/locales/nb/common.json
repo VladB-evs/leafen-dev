@@ -73,6 +73,8 @@
       "inProgress": "Pågår"
     },
     "workspaceName": "{{name}}s område",
+    "organizationName": "{{name}}s organisasjon",
+    "organizationUnnamed": "Personlig organisasjon",
     "welcomePage": {
       "title": "Slik kommer du i gang",
       "intro": "Velkommen til Leafen! Denne siden er din, og du kan beholde, endre eller slette den som du vil.",
@@ -410,6 +412,7 @@
     "tooShort_other": "Skriv inn minst {{count}} tegn.",
     "check": "Kontroller det du skrev inn."
   },
+  "serverAddressUnreadable": "Det der er ikke en adresse. Skriv inn adressen eller invitasjonslenken slik du fikk den.",
   "dontAskAgain": "Ikke spør meg på nytt",
   "listNames": {
     "two": "{{first}} og {{second}}",

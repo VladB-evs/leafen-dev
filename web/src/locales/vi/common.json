@@ -73,6 +73,8 @@
       "inProgress": "Đang thực hiện"
     },
     "workspaceName": "Không gian của {{name}}",
+    "organizationName": "Tổ chức của {{name}}",
+    "organizationUnnamed": "Tổ chức cá nhân",
     "welcomePage": {
       "title": "Bắt đầu",
       "intro": "Chào mừng bạn đến với Leafen! Trang này là của bạn, bạn có thể giữ nguyên, thay đổi hoặc xóa.",
@@ -403,6 +405,7 @@
     "tooShort_other": "Nhập ít nhất {{count}} ký tự.",
     "check": "Kiểm tra nội dung bạn đã nhập."
   },
+  "serverAddressUnreadable": "Đây không phải là một địa chỉ. Hãy nhập địa chỉ hoặc liên kết mời đúng như bạn đã nhận được.",
   "dontAskAgain": "Không hỏi lại",
   "listNames": {
     "two": "{{first}} và {{second}}",

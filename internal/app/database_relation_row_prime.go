@@ -164,3 +164,32 @@ func databaseRowWikiParent(app core.App, rowPage *core.Record) (string, error) {
 }
 
 type rowWikiParentMemoKey struct{ rowID, sourceID string }
+
+// databaseRowWikiParents is, of the rows, the row each wiki's page sits
+// under, as databaseRowWikiParent reads one, for those under one: read for
+// many at once, as a list of pages a person may open judges them.
+func databaseRowWikiParents(app core.App, rowIDs []string) (map[string]string, error) {
+	parents := map[string]string{}
+	if len(rowIDs) == 0 {
+		return parents, nil
+	}
+	encoded, err := json.Marshal(rowIDs)
+	if err != nil {
+		return nil, err
+	}
+	found := []struct {
+		ID     string `db:"id"`
+		Parent string `db:"subitem_parent_id"`
+	}{}
+	if err := app.DB().NewQuery(`
+		SELECT [[row]].[[id]], [[row]].[[subitem_parent_id]] FROM {{leafen_database_rows}} AS [[row]]
+		JOIN {{leafen_data_sources}} AS [[source]] ON [[source]].[[id]] = [[row]].[[data_source_id]] AND [[source]].[[wiki]] = 1
+		WHERE [[row]].[[id]] IN (SELECT [[value]] FROM json_each({:ids})) AND [[row]].[[subitem_parent_id]] != ''
+	`).Bind(dbx.Params{"ids": string(encoded)}).All(&found); err != nil {
+		return nil, err
+	}
+	for _, row := range found {
+		parents[row.ID] = row.Parent
+	}
+	return parents, nil
+}

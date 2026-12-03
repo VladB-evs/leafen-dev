@@ -9,7 +9,7 @@ const booleanMarks = {
   strikethrough: "strike", code: "code",
 } as const;
 const formatting = new Set<string>([...Object.keys(booleanMarks), "color", "background", "link"]);
-const annotationFields = new Set(["commentId", "suggestion", "suggestionId", "suggestionBefore"]);
+const annotationFields = new Set(["commentId", "suggestion", "suggestionId", "suggestionBefore", "suggestionAlso"]);
 
 function metadata(span: TextSpan) {
   return Object.fromEntries(Object.entries(span).filter(([key]) => key !== "text" && !formatting.has(key)));

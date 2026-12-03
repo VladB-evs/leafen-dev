@@ -26,6 +26,14 @@
   "exported": "Export bol stiahnutý",
   "printing": "Okno tlače sa otvorilo",
   "failed": "Túto stránku sa nepodarilo exportovať. Skúste to znova.",
+  "failure": {
+    "changed": "Táto stránka alebo niektorý jej súbor sa počas exportu zmenil. Skúste to znova.",
+    "storage": "Server nedokázal prečítať súbor tejto stránky, preto nebola exportovaná. Informujte správcu servera.",
+    "busy": "Server bol zaneprázdnený inou prácou, preto stránka nebola exportovaná. Skúste to o chvíľu znova.",
+    "permission": "Nemáte oprávnenie exportovať túto stránku ani žiadnu stránku v nej.",
+    "save": "Súbor sa vytvoril, ale tento prehliadač ho nedokázal uložiť. Skontrolujte voľné miesto a skúste to znova.",
+    "reference": "Referencia chyby: {{reference}}"
+  },
   "linkOutside": "Prepojená databáza alebo relácia na tejto stránke odkazuje na databázu mimo nej, takže túto stránku nemožno samostatne exportovať ako archív Leafen. Ak ju chcete získať aj so zdrojovou databázou, použite export archívu pracovného priestoru.",
   "turnedOff": "Exporty sú vypnuté vašou organizáciou alebo tímovým priestorom tejto stránky. Ak export potrebujete, požiadajte správcu pracovného priestoru.",
   "includeDatabases": "Zobrazenia databázy",
@@ -39,5 +47,6 @@
     "Letter": "Letter",
     "Legal": "Legal",
     "Tabloid": "Tabloid"
-  }
+  },
+  "offline": "Exportovať môžete po opätovnom pripojení k serveru."
 }

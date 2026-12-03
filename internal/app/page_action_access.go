@@ -38,6 +38,10 @@ func readPageActionAccess(event *core.RequestEvent, principalID, pageID string) 
 		if response.Busy = pageHoldForMember(txApp, principalID, pageID, response.CanEdit); !response.CanEdit {
 			return nil
 		}
+		// Whether the page above is closed to them, which dims its move and its trash (pageAboveClosedTo).
+		if response.AboveClosed, err = pageAboveClosedTo(txApp, principalID, authorization.Page); err != nil {
+			return err
+		}
 		// Full access to the body, which Notion asks before a database on the
 		// page is turned into a simple table.
 		if _, err := authorizePageBody(txApp, principalID, pageID, permissionWorkspaceOwner); err == nil {

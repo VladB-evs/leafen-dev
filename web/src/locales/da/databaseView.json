@@ -160,6 +160,7 @@
     "dlp": "Din organisations dataregler blokerede en handling. Ret handlingen, og slå den derefter til igen.",
     "delivery": "En notifikation, e-mail eller webhook kunne ikke sendes efter flere forsøg. Kontrollér, hvor den sendes hen, og slå den derefter til igen.",
     "webhooks_off": "Webhooks fra automatiseringer er slået fra i indstillingerne for dette arbejdsområde. Slå dem til, og slå derefter denne til igen.",
+    "email_off": "Denne server sender endnu ikke e-mail. En administrator opsætter dens mail under Indstillinger → Server → E-maillevering, eller også fjerner du e-mailtrinnet; slå derefter dette til igen.",
     "unknown": "Den stoppede efter en fejl. Åbn den for at kontrollere, og slå den derefter til igen."
   },
   "automationSaveFailed": "Kunne ikke gemme automatiseringen",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "Annulleringsknappens tekst for handling {{number}}",
   "connectionForAction": "Forbindelse for handling {{number}}",
   "emailForAction": "E-mail for handling {{number}}",
+  "emailToLabel": "Til",
+  "emailSubjectLabel": "Emne",
+  "emailServerOff": "Denne server sender endnu ikke e-mail. En administrator skal opsætte dens mail under Indstillinger → Server → E-maillevering, før dette trin kan sende.",
   "falseValue": "ikke kontrolleret",
   "filterForAction": "Filter for handling {{number}}",
   "latitudeForAction": "Breddegrad for handling {{number}}",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Indlæs mere",
   "dateFilter": {
     "datePartFor": "Dato for {{name}} at filtrere efter",
+    "partsTitle": "Datoindstillinger",
     "parts": {
       "start": "Startdato",
       "end": "Slutdato"

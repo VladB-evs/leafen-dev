@@ -10,7 +10,6 @@
   "connect": "계속",
   "scanCode": "QR 코드 찍기",
   "scanUnavailable": "여기서는 카메라를 사용할 수 없습니다. 초대 링크나 주소를 붙여넣으세요.",
-  "invalidAddress": "초대 링크나 리펜 주소를 넣으세요.",
   "notLeafen": "그 주소에서 리펜이 답하지 않습니다.",
   "plainAddressRefused": "여기서는 안전한 주소(https://)로만 연결합니다. 서버의 https 주소를 입력하거나, 서버 화면의 QR을 찍거나 초대 링크를 여세요.",
   "choiceHead": "어떻게 시작할까요?",

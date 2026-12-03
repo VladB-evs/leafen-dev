@@ -1,15 +1,15 @@
 {
-  "title": "Ko'rishlar jurnali",
+  "title": "Ko‘rishlar jurnali",
   "keeping_one": "Bu yerdagi har bir ko‘rish qayd etiladi · yozuv {{count}} kun davomida saqlanadi",
   "keeping_other": "Bu yerdagi har bir ko‘rish qayd etiladi · yozuv {{count}} kun davomida saqlanadi",
   "keepingAlways": "Bu yerdagi har bir ko‘rish qayd etiladi va saqlanadi",
   "serverOff": "Bu serverning administratorlari ko‘rishlar jurnalini o‘chirib qo‘ygan; faqat avval qayd etilganlar ko‘rinadi.",
   "readers": "Bu jurnalni kim ko‘radi",
-  "readersFullAccess": "To'liq ruxsatga ega bo'lgan hamma",
+  "readersFullAccess": "To‘liq ruxsatga ega bo‘lgan hamma",
   "readersCompliance": "Faqat muvofiqlik administratorlari",
   "readersFrom": "{{name}}da faqat muvofiqlik administratorlari ko‘ra oladigan qilib belgilangan",
   "empty": "Hozircha hech narsa qayd etilmagan",
-  "more": "Ko'proq yuklash",
+  "more": "Ko‘proq yuklash",
   "notAllowed": "Uning ko‘rishlar jurnalini faqat to‘liq ruxsatga ega bo‘lganlar ko‘ra oladi.",
   "complianceOnly": "Bu ko‘rishlar jurnalini faqat muvofiqlik administratorlari ko‘ra oladi",
   "loadFailed": "Ko‘rishlar jurnalini yuklab bo‘lmadi",
@@ -18,15 +18,15 @@
   "untitled": "Sarlavhasiz",
   "wholeWorkspace": "Butun ish maydoni",
   "kinds": {
-    "viewedLog": "koʻrish jurnalini koʻrdi",
+    "viewedLog": "ko‘rish jurnalini ko‘rdi",
     "watchOn": "yozib olishni yoqdi",
-    "watchOff": "yozib olishni oʻchirdi",
+    "watchOff": "yozib olishni o‘chirdi",
     "readersCompliance": "bu jurnalni faqat muvofiqlik administratorlariga chekladi",
-    "readersFullAccess": "toʻliq ruxsatga ega barchaga bu jurnalni koʻrishga ruxsat berdi"
+    "readersFullAccess": "to‘liq ruxsatga ega barchaga bu jurnalni ko‘rishga ruxsat berdi"
   },
   "via": {
     "appOpen": "Ilovada ochildi",
-    "appList": "Ilovadagi roʻyxatda koʻrsatildi",
+    "appList": "Ilovadagi ro‘yxatda ko‘rsatildi",
     "api": "API",
     "mcp": "Agent",
     "mcpClient": "Agent · {{client}}",

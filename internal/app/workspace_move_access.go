@@ -11,12 +11,15 @@ import (
 
 // Who could open what, carried along when a workspace moves to another
 // Leafen server: the people paired with accounts there keep their page
-// shares and
-// teamspace places, a page shared with every member or with an address
-// stays so, and the public links and sites are told to the new server to
-// offer turning on again at its address — none goes public by itself. The
-// bundle (docs/bundle.md) stays the content alone; this rides the move's
-// finish (workspace_move_in.go) and goes in once the pages are in.
+// shares and teamspace places, a page shared with every member, a group or
+// an address stays so, the groups and the settings on its people, its
+// owners among them, go too (workspace_move_groups.go), what keeps people
+// from pages and values stays (workspace_move_page_limits.go), and the
+// public links and sites are told to the new server to offer turning on
+// again at its address — none goes public by itself. The bundle
+// (docs/bundle.md) stays the content alone; this goes beside it as a file
+// of lines (workspace_move_access_lines.go) and goes in once the pages are
+// in.
 
 // workspaceMoveAccess is what a move carries beside the bundle.
 type workspaceMoveAccess struct {
@@ -24,12 +27,25 @@ type workspaceMoveAccess struct {
 	Teamspaces  []workspaceMoveTeamspaceMember `json:"teamspaces,omitempty"`
 	Links       []workspaceMoveLink            `json:"links,omitempty"`
 	Sites       []workspaceMoveSite            `json:"sites,omitempty"`
+	// What keeps people from pages and values (workspace_move_page_limits.go).
+	PageRoles      []workspaceMovePlaceRoles     `json:"pageRoles,omitempty"`
+	Unlinks        []string                      `json:"unlinks,omitempty"`
+	PropertyAccess []workspaceMovePropertyAccess `json:"propertyAccess,omitempty"`
+	// The groups and the settings on the workspace's people (workspace_move_groups.go).
+	Groups            []workspaceMoveGroup            `json:"groups,omitempty"`
+	TeamspaceSettings *workspaceMoveTeamspaceSettings `json:"teamspaceSettings,omitempty"`
+	Restricted        []string                        `json:"restricted,omitempty"`
+	Owners            []string                        `json:"owners,omitempty"`
 	// Applied is set once the shares went in, so a job run again skips them.
 	Applied bool `json:"applied,omitempty"`
+	// File holds all of it but Links and Sites, which the moved workspace's
+	// summary reads, where the old server sent it apart; the lists above
+	// are an older job's or an older server's.
+	File *workspaceMoveAccessFile `json:"file,omitempty"`
 }
 
 // workspaceMovePermission is a page share: to a person (by the old server's
-// account), an address not signed up yet, or the workspace's members.
+// account), an address not signed up yet, a group, or the workspace's members.
 type workspaceMovePermission struct {
 	PageID        string `db:"page_id" json:"pageId"`
 	PrincipalType string `db:"principal_type" json:"principalType"`
@@ -39,8 +55,11 @@ type workspaceMovePermission struct {
 
 type workspaceMoveTeamspaceMember struct {
 	TeamspaceID string `db:"teamspace_id" json:"teamspaceId"`
-	UserID      string `db:"user_id" json:"userId"`
-	Role        string `db:"role" json:"role"`
+	// UserID is the person's account there, or the group's ID where
+	// PrincipalType is "group" (which an older server reads as no one it paired).
+	UserID        string `db:"user_id" json:"userId"`
+	PrincipalType string `db:"principal_type" json:"principalType,omitempty"`
+	Role          string `db:"role" json:"role"`
 	// PageRole is the member's own role on the teamspace's pages, if any.
 	PageRole string `db:"page_role" json:"pageRole,omitempty"`
 }
@@ -57,112 +76,162 @@ type workspaceMoveSite struct {
 	Slug   string `db:"slug" json:"slug"`
 }
 
-// collectWorkspaceMoveAccess reads, on the old server, what the move carries.
+// collectWorkspaceMoveAccess reads, on the old server, what the move
+// carries, all at once, for a new server that takes no file of it.
 func collectWorkspaceMoveAccess(app core.App, workspaceID string) (workspaceMoveAccess, error) {
 	access := workspaceMoveAccess{}
-	if err := app.DB().NewQuery(`
-		SELECT p.[[page_id]] AS page_id, p.[[principal_type]] AS principal_type, p.[[principal_id]] AS principal_id, p.[[role]] AS role
-		FROM {{leafen_page_permissions}} p JOIN {{leafen_pages}} g ON g.[[id]] = p.[[page_id]]
-		WHERE p.[[workspace_id]] = {:workspace} AND g.[[workspace]] = {:workspace}
-			AND p.[[principal_type]] IN ('user','email','workspace')
-		ORDER BY p.[[page_id]], p.[[principal_type]], p.[[principal_id]]`).
-		Bind(dbx.Params{"workspace": workspaceID}).All(&access.Permissions); err != nil {
-		return access, err
-	}
-	if err := app.DB().NewQuery(`
-		SELECT [[teamspace_id]] AS teamspace_id, [[principal_id]] AS user_id, [[role]] AS role, [[page_role]] AS page_role
-		FROM {{leafen_teamspace_members}}
-		WHERE [[workspace_id]] = {:workspace} AND [[principal_type]] = 'user' AND [[deleted_at]] = 0
-		ORDER BY [[teamspace_id]], [[principal_id]]`).
-		Bind(dbx.Params{"workspace": workspaceID}).All(&access.Teamspaces); err != nil {
-		return access, err
-	}
-	if err := app.DB().NewQuery(`
-		SELECT [[root_page_id]] AS page_id, [[expires_at]] AS expires_at FROM {{leafen_public_share_links}}
-		WHERE [[workspace_id]] = {:workspace} AND [[web_enabled]] = 1 ORDER BY [[root_page_id]]`).
-		Bind(dbx.Params{"workspace": workspaceID}).All(&access.Links); err != nil {
-		return access, err
-	}
-	if err := app.DB().NewQuery(`
-		SELECT [[root_page_id]] AS page_id, [[slug]] AS slug FROM {{leafen_public_sites}}
-		WHERE [[workspace_id]] = {:workspace} AND [[published]] = 1 ORDER BY [[root_page_id]]`).
-		Bind(dbx.Params{"workspace": workspaceID}).All(&access.Sites); err != nil {
+	if err := writeWorkspaceMoveAccessLines(app, workspaceID, func(line workspaceMoveAccessLine) error {
+		switch {
+		case line.Group != nil:
+			access.Groups = append(access.Groups, *line.Group)
+		case line.Restricted != "":
+			access.Restricted = append(access.Restricted, line.Restricted)
+		case line.Owner != "":
+			access.Owners = append(access.Owners, line.Owner)
+		case line.TeamspaceSettings != nil:
+			access.TeamspaceSettings = line.TeamspaceSettings
+		case line.Teamspace != nil:
+			access.Teamspaces = append(access.Teamspaces, *line.Teamspace)
+		case line.PageRole != nil:
+			access.PageRoles = append(access.PageRoles, *line.PageRole)
+		case line.Unlink != "":
+			access.Unlinks = append(access.Unlinks, line.Unlink)
+		case line.Property != nil:
+			access.PropertyAccess = append(access.PropertyAccess, *line.Property)
+		case line.Permission != nil:
+			access.Permissions = append(access.Permissions, *line.Permission)
+		case line.Link != nil:
+			access.Links = append(access.Links, *line.Link)
+		case line.Site != nil:
+			access.Sites = append(access.Sites, *line.Site)
+		}
+		return nil
+	}); err != nil {
 		return access, err
 	}
 	return access, nil
 }
 
+// collectWorkspaceMovePublicPages reads the pages public on the old server.
+func collectWorkspaceMovePublicPages(app core.App, workspaceID string, access *workspaceMoveAccess) error {
+	if err := app.DB().NewQuery(`
+		SELECT [[root_page_id]] AS page_id, [[expires_at]] AS expires_at FROM {{leafen_public_share_links}}
+		WHERE [[workspace_id]] = {:workspace} AND [[web_enabled]] = 1 ORDER BY [[root_page_id]]`).
+		Bind(dbx.Params{"workspace": workspaceID}).All(&access.Links); err != nil {
+		return err
+	}
+	return app.DB().NewQuery(`
+		SELECT [[root_page_id]] AS page_id, [[slug]] AS slug FROM {{leafen_public_sites}}
+		WHERE [[workspace_id]] = {:workspace} AND [[published]] = 1 ORDER BY [[root_page_id]]`).
+		Bind(dbx.Params{"workspace": workspaceID}).All(&access.Sites)
+}
+
 // applyWorkspaceMoveAccess puts the carried shares in on the new server: a
-// person's only when they were paired with an account here, an address's and
-// the members' as they were, on the pages that came in.
-func applyWorkspaceMoveAccess(app core.App, workspaceID, ownerID string, access workspaceMoveAccess,
-	people []workspaceImportPerson) error {
+// person's only when they were paired with an account here, a guest's not
+// paired by their email (workspace_move_guests.go), a group's when it was
+// made here, an address's and the members' as they were, on the pages that
+// came in — a file's a turn's window from where the last turn stopped, saying
+// when none are left; an older job's lists at once. Teamspace places and
+// groups went in with the pages (applyWorkspaceMovePageLimits).
+func applyWorkspaceMoveAccess(app core.App, workspaceID, ownerID string, access *workspaceMoveAccess,
+	people []workspaceImportPerson) (bool, error) {
 	paired := map[string]string{}
 	for _, person := range people {
 		if person.TargetID != "" && person.PairOf == "" {
 			paired[person.SourceID] = person.TargetID
 		}
 	}
+	addresses := workspaceMoveGuestAddresses(people)
+	guests, err := newWorkspaceMoveAddressGuests(app, workspaceID, ownerID)
+	if err != nil {
+		return false, err
+	}
 	now := time.Now().UTC().UnixMilli()
-	for _, share := range access.Permissions {
-		principal := share.PrincipalID
-		switch share.PrincipalType {
-		case "user":
-			principal = paired[share.PrincipalID]
-		case "workspace":
-			principal = workspaceID
-		case "email":
-		default:
-			continue
-		}
-		if principal == "" || principal == ownerID && share.PrincipalType == "user" {
-			continue
-		}
-		if _, err := app.DB().NewQuery(`
-			INSERT INTO {{leafen_page_permissions}}
-				([[id]],[[workspace_id]],[[page_id]],[[principal_type]],[[principal_id]],[[role]],[[created_by]],[[created_at]],[[updated_at]])
-			SELECT {:id},{:workspace},[[id]],{:type},{:principal},{:role},{:owner},{:now},{:now}
-			FROM {{leafen_pages}} WHERE [[id]] = {:page} AND [[workspace]] = {:workspace}
-			ON CONFLICT ([[page_id]],[[principal_type]],[[principal_id]]) DO NOTHING`).
-			Bind(dbx.Params{"id": security.RandomString(15), "workspace": workspaceID, "page": share.PageID,
-				"type": share.PrincipalType, "principal": principal, "role": share.Role, "owner": ownerID, "now": now}).
-			Execute(); err != nil {
-			return err
-		}
+	from, shares, read, done := int64(0), 0, int64(0), true
+	if access.File != nil {
+		from = access.File.Offset
 	}
-	for _, place := range access.Teamspaces {
-		user := paired[place.UserID]
-		if user == "" {
-			continue
+	err = eachWorkspaceMoveAccessLine(app.DataDir(), access, from, func(line workspaceMoveAccessLine, next int64) (bool, error) {
+		if access.File != nil {
+			read, access.File.Offset = next-from, next
 		}
-		if _, err := app.DB().NewQuery(`
-			INSERT INTO {{leafen_teamspace_members}}
-				([[id]],[[workspace_id]],[[teamspace_id]],[[principal_type]],[[principal_id]],[[workspace_member_id]],
-				 [[role]],[[page_role]],[[revision]],[[deleted_at]],[[created_by]],[[created_at]],[[updated_at]])
-			SELECT {:id},{:workspace},[[id]],'user',{:user},{:user},{:role},{:pageRole},1,0,{:owner},{:now},{:now}
-			FROM {{leafen_teamspaces}} WHERE [[id]] = {:teamspace} AND [[workspace_id]] = {:workspace}
-			ON CONFLICT ([[teamspace_id]],[[principal_type]],[[principal_id]]) DO NOTHING`).
-			Bind(dbx.Params{"id": security.RandomString(15), "workspace": workspaceID, "teamspace": place.TeamspaceID,
-				"user": user, "role": place.Role, "pageRole": workspaceMovePageRole(place), "owner": ownerID, "now": now}).Execute(); err != nil {
-			return err
+		if line.Permission != nil {
+			shares++
+			if err := applyWorkspaceMoveShare(app, workspaceID, ownerID, *line.Permission, paired, addresses, guests, now); err != nil {
+				return false, err
+			}
 		}
-	}
-	return nil
+		if access.File != nil && (shares >= workspaceMoveAccessTurnShares || read >= workspaceMoveAccessTurnBytes) {
+			done = false
+			return false, nil
+		}
+		return true, nil
+	})
+	return done, err
 }
 
-// applyWorkspaceMoveAccessTurn puts the carried shares in once the moved
-// workspace's pages and history are in, and notes it in the job.
+// applyWorkspaceMoveShare puts one carried share in, an address's letting in
+// the account that proved it (workspaceMoveAddressGuests).
+func applyWorkspaceMoveShare(app core.App, workspaceID, ownerID string, share workspaceMovePermission, paired, addresses map[string]string,
+	guests *workspaceMoveAddressGuests, now int64) error {
+	principal := share.PrincipalID
+	switch share.PrincipalType {
+	case "user":
+		principal = paired[share.PrincipalID]
+		if address := addresses[share.PrincipalID]; principal == "" && address != "" {
+			share.PrincipalType, principal = "email", address
+		}
+	case "workspace":
+		principal = workspaceID
+	case "email", "group":
+	default:
+		return nil
+	}
+	if principal == "" {
+		return nil
+	}
+	// A person's share of a page that is their own private page here, or
+	// the owner's of a teamspace page, which they open anyway, goes
+	// without: a page shared with whoever moved it may now be its own
+	// person's private page, and the share is what opens it to them.
+	result, err := app.DB().NewQuery(`
+		INSERT INTO {{leafen_page_permissions}}
+			([[id]],[[workspace_id]],[[page_id]],[[principal_type]],[[principal_id]],[[role]],[[created_by]],[[created_at]],[[updated_at]])
+		SELECT {:id},{:workspace},[[id]],{:type},{:principal},{:role},{:owner},{:now},{:now}
+		FROM {{leafen_pages}} WHERE [[id]] = {:page} AND [[workspace]] = {:workspace}
+			AND NOT ({:type} = 'user' AND ([[private_owner_id]] = {:principal} OR ({:principal} = {:owner} AND [[teamspace_id]] != '')))
+			AND ({:type} != 'group' OR ` + workspaceMoveGroupHere("{:principal}") + `)
+		ON CONFLICT ([[page_id]],[[principal_type]],[[principal_id]]) DO NOTHING`).
+		Bind(dbx.Params{"id": security.RandomString(15), "workspace": workspaceID, "page": share.PageID,
+			"type": share.PrincipalType, "principal": principal, "role": share.Role, "owner": ownerID, "now": now}).
+		Execute()
+	if err != nil || share.PrincipalType != "email" {
+		return err
+	}
+	if added, err := result.RowsAffected(); err != nil || added == 0 {
+		return err
+	}
+	return guests.admit(normalizePageShareEmail(principal))
+}
+
+// applyWorkspaceMoveAccessTurn puts a turn of the carried shares in once the
+// moved workspace's pages and history are in, and notes how far in the job.
 func (r *durableJobRunner) applyWorkspaceMoveAccessTurn(job storedJob, payload workspaceImportJobPayload) error {
 	return r.app.RunInTransaction(func(txApp core.App) error {
 		current, err := loadStoredJob(txApp, job.ID, job.Owner)
 		if err != nil || current.Status != durableJobStatusQueued {
 			return err
 		}
-		if err := applyWorkspaceMoveAccess(txApp, current.WorkspaceID, current.Owner, *payload.MoveAccess, payload.People); err != nil {
+		applied := *payload.MoveAccess
+		if applied.File != nil {
+			file := *applied.File
+			applied.File = &file
+		}
+		done, err := applyWorkspaceMoveAccess(txApp, current.WorkspaceID, current.Owner, &applied, payload.People)
+		if err != nil {
 			return err
 		}
-		applied := *payload.MoveAccess
-		applied.Applied = true
+		applied.Applied = done
 		payload.MoveAccess = &applied
 		encoded, err := json.Marshal(payload)
 		if err != nil {
@@ -223,7 +292,10 @@ func readWorkspaceMovedSummary(app core.App, workspaceID string) *workspaceMoved
 		return &summary
 	}
 	payload := workspaceImportJobPayload{}
-	if json.Unmarshal([]byte(raw), &payload) == nil && payload.MoveAccess != nil {
+	if json.Unmarshal([]byte(raw), &payload) == nil {
+		summary.People = workspaceMovedInvitees(summary.People, payload.People)
+	}
+	if payload.MoveAccess != nil {
 		title := func(pageID string) (string, bool) {
 			var value string
 			err := app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id} AND [[workspace]] = {:workspace}`).

@@ -3,6 +3,7 @@ import { authErrorCodes } from "@/authWire.generated";
 import { authLine, type AuthLine, type AuthText } from "@/lib/authLine";
 import { isPageBusyRefusal } from "@/lib/pageBusy";
 import { errorField } from "@/lib/errorField";
+import { joinSentences } from "@/lib/sentenceGap";
 
 const INVITATION_IN_HASH = /(?:^#|&)invitation=([^&]+)/u;
 const JOIN_PATH = /^\/join\/?$/u;
@@ -103,7 +104,7 @@ export function guestLinkHeldText(caught: unknown, t: TFunction): string {
 export function signupClosedNotice(t: TFunction, contact: string, mail: boolean): string {
   // Without mail an invited address can't be proven; only the invitation's link lets its person in.
   const notice = t(mail ? "authGate:signupRestricted" : "authGate:signupRestrictedNoMail");
-  return contact ? `${notice} ${t("authGate:signupContact", { contact })}` : notice;
+  return contact ? joinSentences([notice, t("authGate:signupContact", { contact })]) : notice;
 }
 
 /**
@@ -113,7 +114,7 @@ export function signupClosedNotice(t: TFunction, contact: string, mail: boolean)
  */
 export function signupClosedStepNotice(t: TFunction, contact: string, mail: boolean): string {
   const notice = t(mail ? "authGate:signupClosedWhoMay" : "authGate:signupClosedWhoMayNoMail");
-  return contact ? `${notice} ${t("authGate:signupContact", { contact })}` : notice;
+  return contact ? joinSentences([notice, t("authGate:signupContact", { contact })]) : notice;
 }
 
 /**
@@ -137,7 +138,7 @@ export function signupRefusal(
     const failed = failure();
     return authLine((t) => {
       const [said, ...reference] = failed.say(t).split("\n");
-      return [`${said} ${t("authGate:signupContact", { contact })}`, ...reference].join("\n");
+      return [joinSentences([said, t("authGate:signupContact", { contact })]), ...reference].join("\n");
     });
   }
   return "";

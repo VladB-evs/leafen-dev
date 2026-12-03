@@ -20,6 +20,7 @@ import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { useTypeListKeys } from "./typeListKeys";
 import { PropertyTypeInfo, usePropertyTypeTip } from "./PropertyTypeInfo";
 import { PropertyTypeSearchToggle } from "./PropertyTypeSearchToggle";
+import { useEnglishAlsoRead } from "@/i18n/englishAlsoRead";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
 
 /**
@@ -89,6 +90,8 @@ export function NewPropertyMenu({ anchor, label, types, idSource, onCreate, onCl
   const rule = useNewPropertyTypeRule(idSource, Boolean(idSource));
   const offered = types.filter((type) => !rule.leftOut.includes(type));
   const idDimmed = rule.idDimmed;
+  // The types' English names (propertyTypeFound), asked for as a search is typed: it is drawn again as they come.
+  useEnglishAlsoRead(Boolean(typeQuery?.trim()));
   const shown = offered.filter((type) => !typeQuery || propertyTypeFound(type, typeQuery));
   // Nothing is marked as it opens; the keys move the mark as Notion's (typeListKeys).
   const keys = useTypeListKeys({ keys: shown, searchOpen: typeQuery !== null, searchWords: Boolean(typeQuery?.trim()),

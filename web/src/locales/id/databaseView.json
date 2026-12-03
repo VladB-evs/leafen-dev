@@ -153,6 +153,7 @@
     "dlp": "Aturan data organisasi Anda memblokir suatu tindakan. Ubah tindakannya, lalu aktifkan kembali.",
     "delivery": "Notifikasi, email, atau webhook tidak dapat dikirim setelah beberapa kali percobaan. Periksa tujuan pengirimannya, lalu aktifkan kembali.",
     "webhooks_off": "Webhook dari automasi dinonaktifkan di pengaturan ruang kerja ini. Aktifkan webhook, lalu aktifkan kembali automasi ini.",
+    "email_off": "Server ini belum mengirim email. Administrator menyiapkan emailnya di Pengaturan → Server → Pengiriman email, atau hapus langkah email; lalu aktifkan kembali.",
     "unknown": "Automasi berhenti setelah terjadi kesalahan. Buka untuk memeriksa, lalu aktifkan kembali."
   },
   "automationSaveFailed": "Tidak dapat menyimpan automasi",
@@ -172,6 +173,9 @@
   "cancelLabelForAction": "Label pembatalan untuk tindakan {{number}}",
   "connectionForAction": "Koneksi untuk tindakan {{number}}",
   "emailForAction": "Email untuk tindakan {{number}}",
+  "emailToLabel": "Ke",
+  "emailSubjectLabel": "Judul",
+  "emailServerOff": "Server ini belum mengirim email. Administrator harus menyiapkan emailnya di Pengaturan → Server → Pengiriman email sebelum langkah ini dapat mengirim.",
   "falseValue": "batal dicentang",
   "filterForAction": "Filter untuk tindakan {{number}}",
   "latitudeForAction": "Lintang untuk tindakan {{number}}",
@@ -787,6 +791,7 @@
   "loadMoreCards": "Muat lebih banyak",
   "dateFilter": {
     "datePartFor": "Tanggal {{name}} untuk difilter",
+    "partsTitle": "Opsi tanggal",
     "parts": {
       "start": "Tanggal awal",
       "end": "Tanggal akhir"

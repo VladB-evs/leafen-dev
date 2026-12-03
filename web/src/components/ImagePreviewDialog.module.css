@@ -204,20 +204,98 @@
   cursor: none;
 }
 
-/* A phone's picture view, as Notion's (seen 2026-11-29 in iPhone 17
-   Safari, light: a square, a 2:1 and a 1:2 picture pressed in a files
-   value and in its "파일 속성" screen, and an image block's "전체 화면"):
-   the picture as large as fits across the whole width and 80 in from the
-   top and the foot — 402×402, 402×201 and 277×554 at 402×714, 89×178 at
-   874×338 held on its side — with no bar at all, a drag bringing none. A press on the shade closes it and one on the picture
-   zooms it, as on a desk; the file's "⋯" and the block's "작업" sheet
-   download it. */
+/* A phone's picture view, as Notion's Android app (seen 2026-12-02 on a
+   Galaxy A90 at 411 wide, a 200×100, a 300×900 and an 800×500 picture,
+   twice): on the page's ground, the picture grown or shrunk to fit the whole
+   screen in its middle (200×100 at 411×205.7, 300×900 at the screen's
+   height), under a head and over a foot (ImagePreviewPhoneBars) a tap hides
+   and brings back. */
 :global([data-phone="true"]) .backdrop {
-  padding: 80px 0;
+  padding: 0;
+  background: var(--bg-app);
+  /* One finger's drags are the view's own (a zoomed picture's move, a
+     swipe to the next); two fingers zoom the page as the browser does. */
+  touch-action: pinch-zoom;
 }
 
-:global([data-phone="true"]) .toolbar,
-:global([data-phone="true"]) .stepBar {
+:global([data-phone="true"]) .picture,
+:global([data-phone="true"]) .picture[data-zoomed] {
+  cursor: default;
+}
+
+:global([data-phone="true"]) .image {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* Its head: 56 over a line, the × in a 48 box whose middle stands 30 from
+   the start, the place in the middle in bold 17, as Notion's app. */
+.phoneHead {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  height: 56px;
+  padding-block-start: env(safe-area-inset-top);
+  border-block-end: 1px solid var(--border-default);
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.phoneClose,
+.phoneControl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.phoneClose {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-start: 6px;
+  height: 48px;
+}
+
+.phoneTitle {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Its foot: 44 under a line, share and download 48 wide spaced evenly, as
+   Notion's app (their middles 129 and 282 at 411). */
+.phoneFoot {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-evenly;
+  box-sizing: content-box;
+  height: 44px;
+  padding-block-end: env(safe-area-inset-bottom);
+  border-block-start: 1px solid var(--border-default);
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.phoneControl {
+  height: 44px;
+}
+
+.backdrop[data-bars-hidden] .phoneHead,
+.backdrop[data-bars-hidden] .phoneFoot {
   display: none;
 }
 

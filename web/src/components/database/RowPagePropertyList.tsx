@@ -35,11 +35,12 @@ import sheet from "./databaseSheet";
 import rowPageStyles from "./DatabaseRowPage.module.css";
 import nameStyles from "./RowPagePropertyName.module.css";
 import layoutStyles from "./RowPageLayout.module.css";
-import { inlineStartX } from "@/lib/readingDirection";
 import { listenForRowPropertiesRedone } from "./rowPropertyRedo";
 import { useRowPropertyTabMove } from "./rowPropertyTabMove";
 import { newPropertySource } from "./tableAddPropertyModel";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { ownWords } from "@/lib/textDirection";
+import { useRowPropertyDiscussion } from "./rowPropertyDiscussion";
 
 /** A database page's property value as its list draws it, a template's too; what its editors open over (PropertyCellMenu.tsx). */
 export const ROW_PROPERTY_VALUE_CELL = `${rowPageStyles.rowPropertyValue} ${rowPageStyles.rowPropertyValueInset} ${sheet.rowPropertyValue}`;
@@ -108,7 +109,8 @@ export function RowPagePropertyList({
   const listRef = useRef<HTMLDListElement>(null);
   const [showAllProperties, setShowAllProperties] = useState(false);
   const [menu, setMenu] = useState<{ propertyId: string; anchor: PopoverRect; opened?: "new" | "rollupForm" | "redo" } | null>(null);
-  const [discussion, setDiscussion] = useState<{ propertyId: string; quote: string; left: number; top: number } | null>(null);
+  // A property's discussion under its line, and a new comment written there (rowPropertyDiscussion.ts).
+  const discussions = useRowPropertyDiscussion(listRef, rowId, (id) => comments?.openByProperty.get(id) ?? 0), discussion = discussions.discussion;
   const menuProperty = menu
     ? (propertyEditing?.properties ?? properties).find((property) => property.id === menu.propertyId)
     : undefined;
@@ -197,7 +199,6 @@ export function RowPagePropertyList({
     const rect = name.getBoundingClientRect();
     setMenu({ propertyId: id, anchor: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }, opened });
   }, [renderedProperties, redoneAt]);
-  useEffect(() => setDiscussion(null), [rowId]);
   // A relation drawn as a page section keeps its lines' ends for their own box ("−" and rename), as Notion's has no value tools there (seen 2026-11-07).
   const relationSection = useContext(RelationSectionContext);
   const commentable = (propertyId: string) => {
@@ -217,21 +218,7 @@ export function RowPagePropertyList({
     if (moved.length) void propertyEditing?.onCommitProperties(moved);
   }, { live: true });
 
-  // A property's discussion opens under its line, where its value shows,
-  // a new thread quoting the value as it shows.
-  function openDiscussion(propertyId: string) {
-    const line = listRef.current?.querySelector<HTMLElement>(`[data-row-property-id="${CSS.escape(propertyId)}"]`);
-    const value = line?.querySelector<HTMLElement>("[data-row-property-value]");
-    if (!line || !value) return;
-    setMenu(null);
-    setDiscussion({
-      propertyId,
-      quote: (value.innerText || "").replace(/\s+/gu, " ").trim().slice(0, 200),
-      // Its start: the value's right where the screen reads from the right.
-      left: inlineStartX(value.getBoundingClientRect(), 0, value),
-      top: line.getBoundingClientRect().bottom,
-    });
-  }
+  const openDiscussion = (propertyId: string) => { if (discussions.open(propertyId)) setMenu(null); };
 
   return (<>
     {visitor && !layout ? <div className={layoutStyles.groupLabel} data-row-properties-heading>{t("properties")}</div> : null}
@@ -240,6 +227,7 @@ export function RowPagePropertyList({
       {/* One flat list keyed by property, so a renamed property that moves keeps its line and its focus, as Notion's (seen 2026-11-07). */}
       {renderedProperties.flatMap(({ property, presentationProperty, value, section }, index) => {
         const openThreads = comments?.openByProperty.get(property.id) ?? 0;
+        const drafting = discussions.drafting(property.id);
         // A layout's section heads its properties and folds them away, as Notion's "새 섹션 ⌄".
         const toggleHere = index === firstSection && hiddenPropertyCount > 0 && !only;
         const head = section && section.id !== renderedProperties[index - 1]?.section?.id ? (
@@ -259,7 +247,7 @@ export function RowPagePropertyList({
         if (section && collapsed.has(section.id)) return [lead, head];
         return [lead, head, (
         <div className={rowPageStyles.rowProperty} data-row-property-id={property.id} key={property.id}
-          data-property-comments={openThreads > 0 ? "true" : undefined} {...(movable ? reorder.row(property.id) : {})}
+          data-property-comments={openThreads > 0 || drafting ? "true" : undefined} {...(movable ? reorder.row(property.id) : {})}
           onFocus={markValueEditing} onBlur={markValueEditing}>
           <RowPagePropertyName property={property} open={menu?.propertyId === property.id && menu.opened !== "rollupForm"}
             handle={movable ? reorder.handle(property.id, true, {
@@ -269,7 +257,8 @@ export function RowPagePropertyList({
               ? (rect) => setMenu({ propertyId: property.id, anchor: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } })
               : undefined} />
           <dd className={ROW_PROPERTY_VALUE_CELL} data-row-property-value
-            data-property-commented={(comments?.wholeValueProperties ? comments.wholeValueProperties.has(property.id) : openThreads > 0) ? "true" : undefined}
+            data-property-commented={drafting
+              ?? ((comments?.wholeValueProperties ? comments.wholeValueProperties.has(property.id) : openThreads > 0) ? "true" : undefined)}
             {...(property.type === "rollup" && propertyEditing?.writable && editableRow && !access?.hidden?.includes(property.id)
               ? rollupFormOpener((rect) => setMenu({ propertyId: property.id, anchor: rect, opened: "rollupForm" })) : {})}>
             {access?.hidden?.includes(property.id) ? <PropertyNoAccessValue /> : (<>
@@ -281,15 +270,18 @@ export function RowPagePropertyList({
                   const rect = button.closest<HTMLElement>("[data-row-property-value]")?.getBoundingClientRect();
                   if (rect) setMenu({ propertyId: property.id, anchor: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }, opened: "rollupForm" });
                 } : undefined}
-                onComment={comments && !COMMENTLESS_PROPERTY_TYPES.has(presentationProperty.type) ? () => openDiscussion(property.id) : undefined}
+                // A line under discussion — its "💬 N" at its end, or its card beside a wide page's text — has no "댓글" (Notion's, seen 2026-12-03).
+                onComment={comments && !openThreads && !comments.wholeValueProperties?.has(property.id)
+                  && !COMMENTLESS_PROPERTY_TYPES.has(presentationProperty.type) ? () => openDiscussion(property.id) : undefined}
+                commentDrafting={Boolean(drafting)}
                 copyValue={COPYABLE_PROPERTY_TYPES.has(presentationProperty.type) ? (button) => presentationProperty.type === "url" ? String(value?.value ?? "")
                   : presentationProperty.type === "date" ? copiedDateForProperty(value?.value, presentationProperty as never)
                   : button.closest<HTMLElement>("[data-row-property-value]")?.innerText.replace(/\s+/gu, " ") ?? "" : undefined} />}
             </>)}
           </dd>
-          {openThreads > 0 ? (
-            <RowPropertyCommentsChip count={openThreads} open={discussion?.propertyId === property.id}
-              onOpen={() => openDiscussion(property.id)} />
+          {openThreads > 0 || drafting ? (
+            <RowPropertyCommentsChip count={openThreads + (drafting ? 1 : 0)} open={discussion?.propertyId === property.id}
+              drafting={Boolean(drafting)} onOpen={() => openDiscussion(property.id)} />
           ) : null}
         </div>
         )];
@@ -314,9 +306,12 @@ export function RowPagePropertyList({
           onClose={() => setMenu(null)} />
       ) : null}
       {discussion && discussionProperty && comments ? (
-        <RowPropertyCommentsPopover comments={comments} property={{ id: discussionProperty.id, name: discussionProperty.name,
+        <RowPropertyCommentsPopover key={discussion.propertyId} comments={comments} property={{ id: discussionProperty.id, name: discussionProperty.name,
           type: discussionProperty.type, config: discussionProperty.config }}
-          quote={discussion.quote} anchor={{ left: discussion.left, top: discussion.top }} onClose={() => setDiscussion(null)} />
+          quote={discussion.quote} anchor={{ left: discussion.left, top: discussion.top }} centered initialDraft={discussion.draft}
+          fresh={discussions.drafting(discussion.propertyId) === "writing"}
+          onStarting={discussions.setWriting} onKeepDraft={discussions.keep} onSent={discussions.sent} onClose={discussions.close}
+          staysFor={() => listRef.current} />
       ) : null}
     </dl>
   </>);
@@ -444,7 +439,7 @@ function RowPagePropertyName({ property, open, handle, grip, onOpenMenu }: {
   const name = (
     <>
       <span className={rowPageStyles.rowPropertyGlyph} aria-hidden="true"><PropertyIcon property={property} size="regular" /></span>
-      <span className={nameStyles.label} data-row-property-label>{property.name}</span>
+      <span className={nameStyles.label} data-row-property-label {...ownWords()}>{property.name}</span>
       <span className={nameStyles.marks}>{property.access?.restricted ? <PropertyAccessLock /> : null}</span>
     </>
   );

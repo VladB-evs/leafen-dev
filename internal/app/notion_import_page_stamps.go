@@ -181,7 +181,8 @@ func (r *durableJobRunner) stampNotionImportPagesChunk(job storedJob, payload no
 // stampNotionImportPage gives one page record the times Notion made and last
 // changed it (never before it was made, notionImportEditedAt), and a page the members the plan gives its Notion people (a
 // row's take theirs with its stamps); a kept Notion person or integration
-// stands beside them (notion_imported_authors.go).
+// stands beside them (notion_imported_authors.go). A page's block in the page
+// above it takes its times and members too (stampNotionImportPageBlock).
 func stampNotionImportPage(
 	app core.App, workspaceID, pageID, kind string, created time.Time, stamp notionImportRowStamp, run *notionMigrationRunPlan,
 ) error {
@@ -201,12 +202,14 @@ func stampNotionImportPage(
 			set, params["lastEditedBy"] = append(set, "[[last_edited_by]] = {:lastEditedBy}"), member
 		}
 	}
-	if err := stampNotionImportedAuthors(app, workspaceID, pageID, stamp, run); err != nil || len(set) == 0 {
+	if err := stampNotionImportedAuthors(app, workspaceID, pageID, created, stamp, run); err != nil || len(set) == 0 {
 		return err
 	}
-	_, err := app.DB().NewQuery(`
+	if _, err := app.DB().NewQuery(`
 		UPDATE {{leafen_pages}} SET ` + strings.Join(set, ", ") + `
 		WHERE [[id]] = {:pageId} AND [[workspace]] = {:workspaceId}
-	`).Bind(params).Execute()
-	return err
+	`).Bind(params).Execute(); err != nil || kind != "page" {
+		return err
+	}
+	return stampNotionImportPageBlock(app, workspaceID, pageID, created, stamp, run)
 }

@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Laster inn sidens brødtekst",
     "pageBodyUnavailable": "Kunne ikke åpne denne siden. Den åpnes når tilkoblingen er tilbake.",
+    "pageBodyAddressGone": "Kunne ikke åpne denne siden: denne adressen når ikke lenger frem til Leafen. Skriv inn den nye adressen i feltet øverst for å åpne den der.",
     "pageBody": "Sidens brødtekst"
   },
   "colors": {

@@ -498,10 +498,19 @@
       "uploading": "Nalaganje",
       "accepting": "Oddajanje"
     },
-    "needsEmptyTitle": "Datoteka Leafen se uvozi v prazen delovni prostor",
-    "needsEmptyBody": "Ta delovni prostor že ima strani. Ustvarite nov delovni prostor in datoteka se bo uvozila naravnost vanj.",
-    "needsEmptyBodyChoose": "Ta delovni prostor že ima strani. Ustvarite nov delovni prostor in tam izberite datoteko.",
-    "newWorkspace": "Ustvari nov delovni prostor"
+    "intoWorkspaceTitle": "Uvozi pod eno od strani tukaj",
+    "intoWorkspaceBody": "Ta delovni prostor že ima strani, zato se datoteka {{name}} uvozi kot premik: izberite stran, pod katero naj se uvrsti, in preverite, kaj se premakne; skupaj z njo se prenesejo povezave in datoteke. Če jo želite v celoti obnoviti kot samostojen delovni prostor, ustvarite nov delovni prostor.",
+    "intoWorkspaceBodyChoose": "Ta delovni prostor že ima strani, zato se datoteka Leafen uvozi kot premik, pod stran, ki jo izberete, skupaj s povezavami in datotekami. Če želite eno v celoti obnoviti kot samostojen delovni prostor, ustvarite nov delovni prostor.",
+    "intoWorkspace": "Uvozi",
+    "moveTitle": "Uvozi datoteko Leafen",
+    "moveRefused": "Datoteke Leafen ni bilo mogoče prebrati. Znova jo izvozite iz Leafena in poskusite še enkrat.",
+    "moveRefusedWhy": "Datoteke Leafen ni bilo mogoče prebrati – {{detail}}. Znova jo izvozite iz Leafena in poskusite še enkrat.",
+    "moveEarlierFailed": "Prejšnjega uvoza iz datotek Leafen ni bilo mogoče naložiti.",
+    "newWorkspace": "Ustvari nov delovni prostor",
+    "sourceName": "Datoteka Leafen",
+    "moveScanFailed": "Branje datoteke Leafen se je ustavilo. Znova jo izvozite iz programa Leafen in poskusite še enkrat.",
+    "moveFileFailed": "Datoteke znotraj datoteke Leafen ni bilo mogoče kopirati. Poskusite znova; če se napaka ponovi, znova izvozite celotno datoteko Leafen iz programa Leafen in jo uvozite.",
+    "moveAgain": "Če želite znova uvoziti, znova izvozite iste strani iz programa Leafen in izberite to datoteko na kartici Leafen v možnosti Uvozi."
   },
   "csvWindow": {
     "location": "Mesto uvoza",
@@ -548,7 +557,11 @@
     "dayOrderMixed": "V „{{column}}“ so datumi, napisani z dnevom na začetku, in drugi, napisani z mesecem na začetku. Vsak se prebere tako, kot edino ustreza, tisti, ki ustrezajo obema, pa se preberejo kot {{order}}.",
     "dayFirst": "dan/mesec",
     "monthFirst": "mesec/dan",
-    "dayOrderHint": "Če je oblika datuma dan/mesec/leto ali mesec/dan/leto, se datumi berejo v tem vrstnem redu."
+    "dayOrderHint": "Če je oblika datuma dan/mesec/leto ali mesec/dan/leto, se datumi berejo v tem vrstnem redu.",
+    "numbersUnread_one": "{{count}} celica v stolpcu »{{column}}« se ne prebere kot število, zato ostane prazna.",
+    "numbersUnread_two": "{{count}} celici v stolpcu »{{column}}« se ne prebereta kot število, zato ostaneta prazni.",
+    "numbersUnread_few": "{{count}} celice v stolpcu »{{column}}« se ne preberejo kot število, zato ostanejo prazne.",
+    "numbersUnread_other": "{{count}} celic v stolpcu »{{column}}« se ne prebere kot število, zato ostanejo prazne."
   },
   "tabs": {
     "browse": "Razišči",
@@ -1017,7 +1030,7 @@
     "bundleRefusedWhy": "Paketa ni bilo mogoče uvoziti – {{detail}}. Odpravite težavo v aplikaciji in ga znova ustvarite.",
     "chooseRoot": "Izberite najvišjo stran za premik",
     "again": "Ponovni uvoz iz novega paketa",
-    "againLead": "Ponovno izvede zadnji načrt: kar je novega, se uvozi, kar se je spremenilo v orodju, se posodobi, kar ste spremenili v Leafenu, pa ostane.",
+    "againLead": "Znova izvede zadnji načrt: novo se uvozi, spremembe v {{name}} se posodobijo, spremembe, ki ste jih naredili v tem delovnem prostoru, pa ostanejo.",
     "earlier": "Iz tega orodja ste že prej premaknili vsebino v ta delovni prostor. Če znova premaknete isto vsebino, se uvoz nadaljuje; vse drugo se premakne ločeno.",
     "earlierFailed": "Ni bilo mogoče naložiti, kar je bilo prej premaknjeno iz tega orodja.",
     "staging": {

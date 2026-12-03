@@ -47,7 +47,7 @@ func (runtime *mcpSSESessionRuntime) handler(app core.App, surface mcpToolSurfac
 	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 		authority, ok := request.Context().Value(mcpAuthorityContextKey{}).(mcpAuthority)
 		if !ok || authority.ConnectionID == "" || authority.CredentialHash == "" {
-			writeMCPHTTPError(response, http.StatusUnauthorized, errorCodeMCPUnauthorized)
+			writeMCPUnauthorized(app, response, request)
 			return
 		}
 
@@ -100,7 +100,7 @@ func (runtime *mcpSSESessionRuntime) serveGET(
 	}
 	if !authenticated || current.ConnectionID != authority.ConnectionID ||
 		current.CredentialHash != authority.CredentialHash {
-		writeMCPHTTPError(response, http.StatusUnauthorized, errorCodeMCPUnauthorized)
+		writeMCPUnauthorized(app, response, request)
 		return
 	}
 	handler.ServeHTTP(&mcpSSEStream{ResponseWriter: response, calls: calls}, request.WithContext(ctx))

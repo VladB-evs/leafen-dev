@@ -73,6 +73,8 @@
       "inProgress": "प्रगतीपथावर"
     },
     "workspaceName": "{{name}}चे स्पेस",
+    "organizationName": "{{name}} यांची संस्था",
+    "organizationUnnamed": "वैयक्तिक संस्था",
     "welcomePage": {
       "title": "सुरुवात करा",
       "intro": "Leafen मध्ये तुमचे स्वागत आहे! हे पृष्ठ तुमचे आहे; ते ठेवा, बदला किंवा हटवा.",
@@ -410,6 +412,7 @@
     "tooShort_other": "किमान {{count}} अक्षरे प्रविष्ट करा.",
     "check": "तुम्ही प्रविष्ट केलेले तपासा."
   },
+  "serverAddressUnreadable": "हा पत्ता नाही. पत्ता किंवा आमंत्रण लिंक जसा तुम्हाला दिला आहे तसाच टाका.",
   "dontAskAgain": "पुन्हा विचारू नका",
   "listNames": {
     "two": "{{first}} आणि {{second}}",

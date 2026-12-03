@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Lägg till {{pageTitle}} i Favoriter",
   "canComment": "Kan kommentera",
   "canEdit": "Kan redigera",
   "canView": "Kan visa",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Offlineanvändning har inaktiverats.",
   "openSidebar": "Öppna sidofältet",
   "moreActions": "Fler åtgärder för {{pageTitle}}",
-  "openComments_one": "Öppna {{count}} kommentar för {{pageTitle}}",
-  "openComments_other": "Öppna {{count}} kommentarer för {{pageTitle}}",
-  "organizationPeople": "Personer i organisationen",
   "publish": "Publicera",
-  "removeFavorite": "Ta bort {{pageTitle}} från Favoriter",
   "removeAccess": "Ta bort",
   "share": "Dela",
   "shareDialog": "Dela {{pageTitle}}",
-  "sharePage": "Dela {{pageTitle}}",
   "member": "Medlem",
   "toast": {
     "couldntCopyLink": "Det gick inte att kopiera länken",
     "couldntUpdateFavorites": "Det gick inte att uppdatera Favoriter",
-    "removedFromAccessList": "Borttagen från åtkomstlistan",
     "sharedWith": "Delad med {{name}}",
     "inviteSentTo": "Inbjudan skickades till {{name}}",
     "sharedWithMore_one": "Delades med {{name}} och {{count}} till person",
@@ -117,6 +110,10 @@
     "view": "Visa sida",
     "settings": "Webbplatsinställningar"
   },
+  "siteReach": {
+    "loopback": "Bara datorn som Leafen körs på kan öppna den här servern, så ingen annan kan se den ännu.",
+    "home": "Bara det egna nätverket kan öppna den här servern, så ingen utanför det kan se den ännu."
+  },
   "webLinkBanner": {
     "text": "Delad på webben: alla som har länken kan visa den här sidan.",
     "editorsTip": "Namn på redigerare kan visas för alla som kan se den här sidan."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Ägare till {{name}}",
   "anyoneOnWeb": "Vem som helst på webben med länken",
   "generalAccessMenu": "Ändra allmän åtkomst",
+  "generalOffTeamspace": "{{name}} är ett öppet teamutrymme, så alla i arbetsytan kan öppna den här sidan. Det kan ändras i teamutrymmets inställningar.",
+  "generalOffPeople": "Regeln för databasen Personer gör att alla medlemmar i arbetsytan kan läsa den här sidan. Det går inte att stänga av här.",
+  "generalOffAbove": "En sida ovanför är öppen för alla i arbetsytan, så det går inte att stänga av här.",
+  "generalOffWorkspace": "Gäster kan inte dela med alla i arbetsytan.",
+  "generalOffWeb": "Delning på webben är avstängd i säkerhetsinställningarna.",
   "teamspaceMembers": "Medlemmar i {{name}}",
   "teamspacePeople_one": "Teamutrymme · {{count}} person",
   "teamspacePeople_other": "Teamutrymme · {{count}} personer",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Teamutrymmets inställningar och medlemmar …",
   "teamspaceJoin": "Gå med",
   "teamspaceRequest": "Begär",
+  "teamspaceRequested": "Begärd",
   "ownerAccessVia": "via <b>ägare av {{name}}</b>",
+  "ownerKeepsFullAccess": "Du är den enda med full åtkomst till den här sidan. Ge någon annan full åtkomst innan du sänker eller tar bort din egen.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Vill du sänka din egen åtkomst till den här sidan?",
+  "lowerOwnAccess": "Sänk",
+  "removeOwnAccessTitle": "Vill du ta bort din egen åtkomst till den här sidan?",
+  "removeOwnAccess": "Ta bort",
+  "everyoneAccessVia": "via <b>Alla på {{name}}</b>",
+  "teamspaceAccessVia": "via <b>teamutrymmet {{name}}</b>",
   "personAccess": "Användaråtkomst",
   "unlinkConfirmTitle": "Vill du ändra åtkomst och sluta följa den överordnade sidans delning?",
   "unlinkConfirmDetail": "Sidan slutar följa den överordnade sidans delningsinställningar och behåller sina egna. En administratör kan fortfarande återställa den överordnade sidans inställningar senare.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Delas inte med",
   "alreadyShared": "Delas redan med",
   "inviteTypeEmail": "Fortsätt skriva en e-postadress för att bjuda in",
+  "inviteNoAddress": "Någon utan e-post",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” är inte en giltig e-postadress",
   "inviteInvalidEmails_one": "Ogiltiga e-postadresser: ”{{name}}” och {{count}} annan",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Tillbaka",
-  "goForward": "Framåt"
+  "goForward": "Framåt",
+  "linkedClosed": {
+    "title": "Vissa länkade sidor visas inte",
+    "body": "{{names}} kan inte öppna vissa av de sidor eller databaser som den här sidan länkar till. Sidan är redan delad. Om du ger åtkomst kan alla du just bjöd in läsa objekten nedan.",
+    "listHead": "Du kan ge läsåtkomst till",
+    "allow": "Ge läsåtkomst",
+    "ok": "OK",
+    "refused": "Det gick inte att öppna vissa objekt för dem."
+  },
+  "shareOffline": {
+    "title": "Ingen anslutning till servern",
+    "body": "Delning och publicering kan ändras när du är ansluten igen."
+  }
 }

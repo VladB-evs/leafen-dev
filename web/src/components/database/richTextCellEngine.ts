@@ -39,6 +39,7 @@ import { pastesTextOverHtml } from "../editor/pastedHtmlChoice";
 import { EDITOR_PASTE_BOUNDS } from "../editor/editorClipboardPolicy";
 import { editorHoldsPageFocus } from "../editor/editorHoldsPageFocus";
 import { mergeTitleValues, sameTitle, textChanges, titleFromUnits, titleUnitText, titleUnits, type TitleValue } from "@/lib/titleMerge";
+import { pastedFiles } from "@/lib/pastedFiles";
 
 /** A value written; a title that follows (`follows`) says the value from the server it was typed on. */
 export type RichTextCellChange = { value: string; spans?: TextSpan[]; typedOn?: { value: string; spans?: TextSpan[] } };
@@ -195,6 +196,8 @@ export function createRichTextCellEngine(mount: HTMLElement, initial: TextSpan[]
   typedRules(): boolean;
   /** Whether a paste keeps its marks and Markdown though typing takes no shortcuts (typedRules does both). */
   pastedMarks?(): boolean;
+  /** Files a paste brings (pastedFiles), before its words: true when its owner took them (a comment's box). */
+  takesFiles?(files: File[]): boolean;
   /** The most characters it holds, typing past them refused (fieldTakes); none for no bound but a change's. */
   maxCharacters?(): number | undefined;
   /** A date mention pressed: true when its owner opened it. */
@@ -379,6 +382,8 @@ export function createRichTextCellEngine(mount: HTMLElement, initial: TextSpan[]
     handlePaste: (view, event, slice) => {
       event.stopPropagation();
       if (!event.clipboardData) return true;
+      const files = pastedFiles(event.clipboardData);
+      if (files.length && options.takesFiles?.(files)) return true;
       const at = selection(), value = cellValueFromSpans(read()).value;
       const text = options.pasted(event.clipboardData, value.slice(0, at.start) + value.slice(at.end));
       if (!text) return true;

@@ -18,6 +18,7 @@ const accountActions: Record<string, string> = {
   "device-code": "auditInstanceUserDeviceCode",
   "device-code-command": "auditInstanceUserDeviceCodeCommand",
   "device-code-owner": "auditInstanceUserDeviceCodeOwner",
+  // Put in the log at a login page's ask; its login line beside it names the address that asked.
   "device-code-server-log": "auditInstanceUserDeviceCodeServerLog",
   "device-code-own-window": "auditInstanceUserDeviceCodeOwnWindow",
   "delete-start": "auditInstanceUserDelete",
@@ -42,7 +43,33 @@ const settingsFields: Record<string, string> = {
   backup_place: "auditBackupPlaceUpdate",
   backup_schedule: "auditBackupScheduleUpdate",
   backup_password: "auditBackupPasswordUpdate",
+  switcher_lists: "auditSwitcherListsUpdate",
+  // A standby that took over, and an agent a server administrator connected (server_audit_administrator_changes.go).
+  standby_takeover: "auditStandbyTakeover",
+  administrator_agent_connection: "auditAdministratorAgentConnection",
 };
+
+// An administrator's change the route kept by itself, named by its route
+// ("PUT /admin/tunnel"): the big ones in words, any other as a server change
+// with its route beside it.
+const administratorChanges: ReadonlyArray<readonly [route: RegExp, key: string]> = [
+  [/^(PUT|POST|DELETE) \/admin\/tunnel\b/u, "auditChangeOutsideAccess"],
+  [/^\S+ \/admin\/apps\b/u, "auditChangeApps"],
+  [/^\S+ \/admin\/backups\/replication\b/u, "auditChangeReplication"],
+  [/^POST \/admin\/backups\/standby\/code$/u, "auditChangeStandbyCode"],
+  [/^PUT \/admin\/backups\/standby\/join$/u, "auditChangeStandbyPaired"],
+  [/^DELETE \/admin\/backups\/standby(\/join)?$/u, "auditChangeStandbyUnpaired"],
+  [/^PUT \/admin\/backups\/standby\/auto$/u, "auditChangeStandbyAuto"],
+  [/^POST \/admin\/backups\/standby\/takeover$/u, "auditChangeStandbyTakeoverByHand"],
+  [/^POST \/admin\/backups(\/schedule\/run)?$/u, "auditChangeBackupRun"],
+  [/^\S+ \/admin\/backups\/protection\b/u, "auditChangeBackupProtection"],
+  [/^\S+ \/admin\/backups\/(replica|schedule)\/restore\b/u, "auditChangeRestore"],
+  [/^\S+ \/admin\/workspaces\//u, "auditChangeWorkspaceContent"],
+];
+
+function administratorChangeKey(route: string) {
+  return administratorChanges.find(([pattern]) => pattern.test(route))?.[1];
+}
 
 // What a settings change's values are shown as.
 const settingsValueKeys: Record<string, string> = {
@@ -61,6 +88,7 @@ const settingsValueKeys: Record<string, string> = {
 /** The catalog key that names what an audit event records. */
 export function administratorAuditLabelKey(event: AdministratorAuditEvent): string {
   if (event.kind === "sign_in") return "auditLoginAttempt";
+  if (event.kind === "settings" && event.action === "administrator_change") return administratorChangeKey(event.toValue) ?? "auditAdministratorChange";
   if (event.kind === "settings") return settingsFields[event.action] ?? "auditSettingsUpdate";
   if (event.action === "state") {
     return event.toValue === "disabled" ? "auditInstanceUserDisable" : "auditInstanceUserRestore";
@@ -94,6 +122,15 @@ export function administratorAuditDetails(event: AdministratorAuditEvent, t: TFu
     return details;
   }
   if (actor) details.push(["auditDetailActor", actor]);
+  if (event.kind === "settings" && event.action === "administrator_change") {
+    // The route only where no words name the change.
+    if (!administratorChangeKey(event.toValue)) details.push(["auditDetailTarget", event.toValue]);
+    return details;
+  }
+  if (event.kind === "settings" && event.action === "administrator_agent_connection") {
+    if (event.toValue) details.push(["auditDetailTarget", event.toValue]);
+    return details;
+  }
   if (event.kind === "settings") {
     if (!settingsFields[event.action]) details.push(["auditDetailTarget", event.action]);
     if (event.fromValue !== event.toValue) {

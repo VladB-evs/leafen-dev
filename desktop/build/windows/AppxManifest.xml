@@ -13,16 +13,23 @@
   The app opens at login by the startup task, off until the app turns it on
   (desktop/packaged_windows.go), behind its window as the Run key opens the
   program unpackaged.
+
+  A terminal and an agent run the program by its name, leafen-desktop, from
+  any folder: Windows lets no one run a program inside an installed package
+  by its path, so the package gives its console program (desktop/console)
+  that name as an alias, which waits for the program and shows what it says,
+  as leafen-desktop.com does in the zip's folder.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap10 desktop desktop6 virtualization rescap">
+  IgnorableNamespaces="uap uap3 uap10 desktop desktop6 virtualization rescap">
   <Identity Name="{{identityName}}" Publisher="{{publisher}}" Version="{{version}}" ProcessorArchitecture="{{architecture}}" />
   <Properties>
     <DisplayName>Leafen</DisplayName>
@@ -49,6 +56,11 @@
         <desktop:Extension Category="windows.startupTask" Executable="{{program}}" EntryPoint="Windows.FullTrustApplication" uap10:Parameters="--background">
           <desktop:StartupTask TaskId="LeafenAtLogin" Enabled="false" DisplayName="Leafen" />
         </desktop:Extension>
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="{{console}}" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="{{program}}" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="leafen">
             <uap:DisplayName>Leafen</uap:DisplayName>

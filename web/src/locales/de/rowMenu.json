@@ -66,7 +66,10 @@
   "dimmed": {
     "copyContents": "Ein Gast ohne Vollzugriff kann die Inhalte dieser Seite nicht kopieren.",
     "export": "Ein Gast ohne Vollzugriff kann diese Seite nicht exportieren.",
+    "copyContentsOff": "Exporte sind von deiner Organisation oder dem Teamspace dieser Seite deaktiviert, daher lassen sich auch ihre Inhalte nicht kopieren.",
+    "exportsOff": "Exporte sind von deiner Organisation oder dem Teamspace dieser Seite deaktiviert.",
     "move": "Zum Verschieben dieser Seite ist Vollzugriff nötig.",
+    "moveAbove": "Das Verschieben dieser Seite erfordert Bearbeitungszugriff auf die Seite darüber.",
     "trash": "Um diese Seite in den Papierkorb zu verschieben, brauchst du Bearbeitungszugriff auf die übergeordnete Seite."
   },
   "customize": {
@@ -117,7 +120,8 @@
     "copiedContents": "Seiteninhalte kopiert",
     "couldntCopyContents": "Seiteninhalte konnten nicht kopiert werden",
     "nothingToCopy": "Auf dieser Seite gibt es nichts zu kopieren",
-    "alreadyDuplicatingPage": "Diese Seite wird bereits dupliziert. Die Kopie erscheint in der Seitenleiste, sobald der Vorgang abgeschlossen ist."
+    "alreadyDuplicatingPage": "Diese Seite wird bereits dupliziert. Die Kopie erscheint in der Seitenleiste, sobald der Vorgang abgeschlossen ist.",
+    "couldntConvertToTeamspace": "Die Seite konnte nicht in einen Teamspace umgewandelt werden"
   },
   "notify": {
     "label": "Benachrichtige mich",
@@ -214,5 +218,12 @@
     "customize": "Seite anpassen",
     "updates": "Seitenaktualisierungen",
     "pageLocked": "Seite wurde gesperrt"
+  },
+  "convert": {
+    "teamspace": "Teamspace",
+    "teamspaceNote": "Ein Bereich mit eigenen Mitgliedern und eigenen Zugriffsrechten",
+    "wiki": "Wiki",
+    "question": "Diese Seite in einen Teamspace umwandeln?",
+    "detail": "Die Seite, ihre Unterseiten und die Mitglieder, mit denen sie geteilt wird, werden in einen neuen Teamspace verschoben."
   }
 }

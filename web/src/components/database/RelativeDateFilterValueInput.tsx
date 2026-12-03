@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import type { RelativeDateFilterUnit, RelativeDateFilterValue } from "@/lib/types";
 import { isRelativeDateFilterValue } from "@/shared/database/queryRelativeDate.mjs";
 import { CountChevronDown } from "@/icons/leafen";
@@ -7,6 +6,7 @@ import { relativeDateUnitLabels } from "./databaseFilterLabels";
 import { databaseViewLabels } from "./databaseViewLabels";
 import styles from "./databaseSheet";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { useRelativeDateCount } from "./relativeDateCount";
 
 const DEFAULT_RELATIVE_DATE_FILTER_VALUE: RelativeDateFilterValue = {
   direction: "past",
@@ -92,37 +92,24 @@ function RelativeDateCountInput({
   value: number;
   onChange: (value: number) => void;
 }) {
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
-
-  function commit() {
-    const next = Number(draft);
-    if (Number.isSafeInteger(next) && next > 0) {
-      setDraft(String(next));
-      if (next !== value) onChange(next);
-    } else {
-      setDraft(String(value));
-    }
-  }
-
+  const count = useRelativeDateCount(value, onChange);
+  // Its Escape is the window's, the count kept as typed: a quick filter's closes, giving the focus back to what opened
+  // it; an advanced filter's leaves the caret in the count (useFilterWindowKeys), as Notion's (seen 2026-12-03 in Chrome).
   return (
     <input
       className={styles.relativeDateCount}
+      data-relative-date-count=""
       type="number"
       min={1}
       step={1}
       inputMode="numeric"
       aria-label={ariaLabel}
-      value={draft}
-      onChange={(event) => setDraft(event.target.value)}
-      onBlur={commit}
+      value={count.draft}
+      onChange={(event) => count.type(event.target.value)}
+      onBlur={count.leave}
       onKeyDown={(event) => {
         if (imeComposing(event)) return;
         if (fieldEnter(event)) event.currentTarget.blur();
-        else if (event.key === "Escape") {
-          setDraft(String(value));
-          event.currentTarget.blur();
-        }
       }}
     />
   );

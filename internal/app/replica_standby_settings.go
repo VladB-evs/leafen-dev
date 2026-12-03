@@ -176,8 +176,10 @@ func joinAsStandby(event *core.RequestEvent) error {
 	if asked, err := askBeforeActing(event); asked {
 		return err
 	}
-	holder.PairSecret = code.PairSecret
-	if err := saveReplicaHolder(event.App.DataDir(), holder); err != nil {
+	if _, err := updateReplicaHolder(event.App.DataDir(), func(holder *replicaHolder) error {
+		holder.PairSecret = code.PairSecret
+		return nil
+	}); err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the standby setting.", err)
 	}
 	if _, err := event.App.DB().NewQuery(`
@@ -197,6 +199,7 @@ func joinAsStandby(event *core.RequestEvent) error {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the standby setting.", err)
 	}
 	_ = os.RemoveAll(standbyFolder(event.App))
+	forgetStandbyFollowing()
 	notifyReplicationRunner(event.App)
 	return answerSchedule(event)
 }
@@ -217,6 +220,7 @@ func leaveStandby(event *core.RequestEvent) error {
 		[[revision]] = [[revision]] + 1 WHERE [[id]] = 'default'`).Execute(); err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the standby setting.", err)
 	}
+	forgetStandbyFollowing()
 	notifyReplicationRunner(event.App)
 	return answerSchedule(event)
 }
@@ -230,9 +234,17 @@ func setStandbyAutoTakeover(event *core.RequestEvent) error {
 	if err := event.BindBody(&input); err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodeScheduledBackupInputInvalid, "The standby setting is not valid.")
 	}
+	stored, err := loadScheduledBackup(event.App)
+	if err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorReadFailed, "Couldn't read the backup schedule.", err)
+	}
 	if _, err := event.App.DB().NewQuery(`UPDATE {{leafen_scheduled_backups}} SET [[standby_auto_takeover]] = {:on},
 		[[revision]] = [[revision]] + 1 WHERE [[id]] = 'default'`).Bind(dbx.Params{"on": input.Enabled}).Execute(); err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorSettingsSaveFailed, "Couldn't save the standby setting.", err)
+	}
+	// Saved as it was, it changed nothing the audit log keeps.
+	if input.Enabled == stored.StandbyAutoTakeover {
+		administratorRequestChangedNothing(event)
 	}
 	return answerSchedule(event)
 }
@@ -258,6 +270,8 @@ func takeOverNow(event *core.RequestEvent) error {
 	select {
 	case runner.takeover <- struct{}{}:
 	default:
+		// A takeover already asked for and not yet begun: this asks nothing more.
+		administratorRequestChangedNothing(event)
 	}
 	return answerSchedule(event)
 }
@@ -322,7 +336,8 @@ func projectStandby(app core.App, stored storedScheduledBackup) administratorSta
 		standby, still, paused := runner.lease.snapshot(time.Now())
 		projected.Paused = paused
 		if standby != nil {
-			projected.Role, projected.PeerOrigin, projected.PeerVersion = standbyRolePrimary, standby.Origin, standby.Version
+			// Named by where it answers, never this server's own address (replica_pair_reach.go).
+			projected.Role, projected.PeerOrigin, projected.PeerVersion = standbyRolePrimary, runner.lease.standbyAddress(standby), standby.Version
 			projected.PeerSilentSeconds, projected.Followed = int(still.Seconds()), int64(standby.Followed)
 			projected.DirectCheck = runner.directCheck()
 		}
@@ -334,9 +349,31 @@ func projectStandby(app core.App, stored storedScheduledBackup) administratorSta
 			if at, ok := takeover["at"].(float64); ok {
 				projected.TookOverAt = time.UnixMilli(int64(at)).UTC().Format(time.RFC3339)
 			}
-			projected.TookOverFrom, _ = takeover["from"].(string)
+			projected.TookOverFrom = takeoverFrom(takeover)
+			projected.OutsideReconnecting = outsideReconnectingAfterTakeover(app, takeover)
 			break
 		}
 	}
 	return projected
+}
+
+// outsideReconnectingAfterTakeover says, for a while after a takeover, that
+// the way out the data brought along — a tunnel, a Tailscale address — isn't
+// up here yet: it connects again within a couple of minutes, and until then
+// the public address doesn't answer (2026-12-02: two minutes passed with
+// nothing said).
+func outsideReconnectingAfterTakeover(app core.App, takeover map[string]any) bool {
+	at, _ := takeover["at"].(float64)
+	if at <= 0 || time.Since(time.UnixMilli(int64(at))) > 10*time.Minute {
+		return false
+	}
+	settings, err := loadServerTunnelSettings(app)
+	// dropped read: a line on the screen only; unread, it isn't said this time
+	if err != nil || (settings.Mode != serverTunnelToken && settings.Mode != serverTunnelQuick && settings.Mode != serverTunnelTailscale) {
+		return false
+	}
+	tunnel := serverTunnelOf(app)
+	tunnel.mu.Lock()
+	defer tunnel.mu.Unlock()
+	return tunnel.state != serverTunnelStateOn
 }

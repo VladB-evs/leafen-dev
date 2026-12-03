@@ -180,8 +180,10 @@ A rollup's function is one of `show_original`, `show_unique`, `count`,
 
 - A rollup given an unknown function is saved as **Show original** rather
   than kept as a calculation that can't run.
-- A relation keeps a linked row that is in the trash when an API write
-  leaves it out, so restoring the row restores the link.
+- A relation keeps a linked row that is in the trash when a change from the
+  screen or the API leaves it out, since neither shows that row, so restoring
+  the row restores the link. An agent's `notion-fetch` shows the row, so an
+  agent's update that leaves it out removes it, as Notion does.
 - A one-syllable Korean search in the relation window matches anywhere in a
   row's name.
 - The relation settings have no links to a help center.

@@ -238,8 +238,20 @@ export function playHeldTyping(pieces: readonly HeldPiece[]) {
     input.stopImmediatePropagation();
     queue.push(letter(input.data));
   };
+  // A press made while it plays comes after every key typed before it, as on
+  // Notion's page, where those keys are in their place by then: what is left
+  // goes in at once, where it was going, before the press moves the focus
+  // (2026-12-03: words typed right after ⌘⇧M and a click under the page's
+  // lines, the new comment's box taking the caret as the machine was busy —
+  // its first letter went into the box and the rest followed the click into a
+  // new line at the page's end).
+  const pressed = (press: PointerEvent) => {
+    if (!press.isTrusted) return;
+    while (queue.length) run(queue.shift()!);
+  };
   document.addEventListener("keydown", behind, true);
   document.addEventListener("beforeinput", behindText, true);
+  document.addEventListener("pointerdown", pressed, true);
   // A letter or digit goes on in the next turn; after a space, a mark, an
   // Enter, a paste or a shortcut — what may turn the line or open a menu or a
   // window — a frame passes first, for the page to show what it set off, or a
@@ -259,6 +271,7 @@ export function playHeldTyping(pieces: readonly HeldPiece[]) {
     }
     document.removeEventListener("keydown", behind, true);
     document.removeEventListener("beforeinput", behindText, true);
+    document.removeEventListener("pointerdown", pressed, true);
     playing = null;
   };
   next();

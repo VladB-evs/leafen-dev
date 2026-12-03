@@ -32,7 +32,7 @@
     "moveFailed": "Couldn’t move page",
     "copied": "Duplicated {{title}} to {{workspace}}",
     "copyFailed": "Couldn’t duplicate the page",
-    "copyBlockedByOrganization": "Your organization doesn’t let pages be duplicated into other workspaces",
+    "copyBlockedByOrganization": "This workspace’s security settings keep its pages from moving or being duplicated to other workspaces",
     "movedCountTo_one": "Moved {{count}} page to {{place}}",
     "movedCountTo_other": "Moved {{count}} pages to {{place}}",
     "movedTo": "Moved {{title}} to {{place}}",
@@ -41,6 +41,10 @@
   },
   "privateConfirm": "Make this page private?",
   "privateConfirmDetail": "No one but you will be able to open this page.",
+  "intoTeamspaceConfirm": "Move this page into {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Its own sharing gives way to the access of {{teamspace}}’s members.",
+  "intoTeamspaceConfirmAction": "Move",
+  "intoTeamspaceFallback": "this teamspace",
   "tree": {
     "expand": "Expand",
     "collapse": "Collapse",
@@ -79,6 +83,8 @@
     "cutFavorites_other": "{{count}} of other people’s favorites are removed.",
     "across_one": "{{count}} mention or link between it and pages that stay here opens only for people who can open both workspaces.",
     "across_other": "{{count}} mentions and links between it and pages that stay here open only for people who can open both workspaces.",
+    "acrossSynced_one": "{{count}} synced block whose original and copy end up in different workspaces shows its content only to people who can open both.",
+    "acrossSynced_other": "{{count}} synced blocks whose original and copy end up in different workspaces show their content only to people who can open both.",
     "cutLinkedViews_one": "{{count}} linked database showing a database across the two workspaces loses its data source.",
     "cutLinkedViews_other": "{{count}} linked databases showing a database across the two workspaces lose their data source.",
     "sharedFiles_one": "{{count}} file other pages use too stays in this workspace.",
@@ -88,7 +94,8 @@
   },
   "workspace": {
     "label": "Workspace: {{name}}",
-    "menuLabel": "Workspaces"
+    "menuLabel": "Workspaces",
+    "pagesStayIn": "This workspace’s security settings keep its pages from moving or being duplicated to other workspaces."
   },
   "privateConfirmAction": "Move to Private"
 }

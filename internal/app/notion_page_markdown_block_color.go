@@ -60,6 +60,11 @@ func notionMarkdownBlockColorSuffix(content map[string]any) string {
 // gives the color as a block keeps it; a color Notion has none of stays the
 // line's text.
 func takeNotionMarkdownBlockColor(line string) (string, string) {
+	// Only a line ending in its tag can match: the pattern tried on every
+	// line of a long page was a third of reading its Markdown.
+	if !strings.HasSuffix(line, `"}`) || !strings.Contains(line, `{color="`) {
+		return line, ""
+	}
 	match := notionMarkdownBlockColorPattern.FindStringSubmatch(line)
 	if match == nil {
 		return line, ""

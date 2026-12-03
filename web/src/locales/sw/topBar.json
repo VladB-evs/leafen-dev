@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Ongeza {{pageTitle}} kwenye vipendwa",
   "canComment": "Anaweza kutoa maoni",
   "canEdit": "Anaweza kuhariri",
   "canView": "Anaweza kuona",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Matumizi nje ya mtandao yamezimwa.",
   "openSidebar": "Fungua upau wa kando",
   "moreActions": "Vitendo zaidi vya {{pageTitle}}",
-  "openComments_one": "Fungua maoni {{count}} ya {{pageTitle}}",
-  "openComments_other": "Fungua maoni {{count}} ya {{pageTitle}}",
-  "organizationPeople": "Watu wa shirika",
   "publish": "Chapisha",
-  "removeFavorite": "Ondoa {{pageTitle}} kwenye Vipendwa",
   "removeAccess": "Ondoa",
   "share": "Shiriki",
   "shareDialog": "Shiriki {{pageTitle}}",
-  "sharePage": "Shiriki {{pageTitle}}",
   "member": "Mwanachama",
   "toast": {
     "couldntCopyLink": "Imeshindwa kunakili kiungo",
     "couldntUpdateFavorites": "Imeshindwa kusasisha Vipendwa",
-    "removedFromAccessList": "Imeondolewa kwenye orodha ya ufikiaji",
     "sharedWith": "Imeshirikiwa na {{name}}",
     "inviteSentTo": "Mwaliko umetumwa kwa {{name}}",
     "sharedWithMore_one": "Imeshirikiwa na {{name}} na mtu mwingine {{count}}",
@@ -117,6 +110,10 @@
     "view": "Tazama tovuti",
     "settings": "Mipangilio ya tovuti"
   },
+  "siteReach": {
+    "loopback": "Ni kompyuta inayoendesha Leafen pekee inayofungua seva hii, kwa hivyo hakuna mtu mwingine anayeiona bado.",
+    "home": "Ni mtandao wake pekee unaofungua seva hii, kwa hivyo hakuna mtu nje yake anayeiona bado."
+  },
   "webLinkBanner": {
     "text": "Imeshirikiwa kwenye wavuti: yeyote aliye na kiungo anaweza kuona ukurasa huu.",
     "editorsTip": "Majina ya wahariri yanaweza kuonekana kwa mtu yeyote anayeweza kuona ukurasa huu."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Wamiliki wa {{name}}",
   "anyoneOnWeb": "Mtu yeyote kwenye wavuti mwenye kiungo",
   "generalAccessMenu": "Badilisha ufikiaji wa jumla",
+  "generalOffTeamspace": "{{name}} ni nafasi ya timu iliyo wazi, kwa hivyo kila mtu katika nafasi ya kazi anafungua ukurasa huu. Mipangilio yake inaweza kubadilisha hilo.",
+  "generalOffPeople": "Sheria ya hifadhidata ya Watu inaruhusu kila mwanachama wa nafasi ya kazi kuisoma. Haiwezi kuzimwa hapa.",
+  "generalOffAbove": "Ukurasa ulio juu umefunguliwa kwa kila mtu katika nafasi ya kazi, kwa hivyo hauwezi kuzimwa hapa.",
+  "generalOffWorkspace": "Wageni hawawezi kushiriki na kila mtu katika nafasi ya kazi.",
+  "generalOffWeb": "Kushiriki kwenye wavuti kumezimwa katika mipangilio ya usalama.",
   "teamspaceMembers": "Wanachama wa {{name}}",
   "teamspacePeople_one": "Nafasi ya timu · mtu {{count}}",
   "teamspacePeople_other": "Nafasi ya timu · watu {{count}}",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Mipangilio na wanachama wa nafasi ya timu...",
   "teamspaceJoin": "Jiunge",
   "teamspaceRequest": "Omba",
+  "teamspaceRequested": "Imeombwa",
   "ownerAccessVia": "kupitia <b>Wamiliki wa {{name}}</b>",
+  "ownerKeepsFullAccess": "Wewe peke yako una ufikiaji kamili wa ukurasa huu. Mpe mtu mwingine ufikiaji kamili kabla ya kupunguza au kuondoa wako.",
+  "ownerKeepsFullAccessOk": "Sawa",
+  "lowerOwnAccessTitle": "Punguza ufikiaji wako wa ukurasa huu?",
+  "lowerOwnAccess": "Punguza",
+  "removeOwnAccessTitle": "Ondoa ufikiaji wako wa ukurasa huu?",
+  "removeOwnAccess": "Ondoa",
+  "everyoneAccessVia": "kupitia <b>Kila mtu katika {{name}}</b>",
+  "teamspaceAccessVia": "kupitia <b>Nafasi ya timu {{name}}</b>",
   "personAccess": "Ufikiaji wa mtumiaji",
   "unlinkConfirmTitle": "Badilisha ufikiaji na uache kufuata mipangilio ya kushiriki ya ukurasa mzazi?",
   "unlinkConfirmDetail": "Ukurasa huu utaacha kufuata mipangilio ya kushiriki ya mzazi wake na utabaki na mipangilio yake. Msimamizi bado anaweza kuirejesha mipangilio ya mzazi baadaye.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Haijashirikiwa na",
   "alreadyShared": "Tayari imeshirikiwa na",
   "inviteTypeEmail": "Endelea kuandika barua pepe ili kualika",
+  "inviteNoAddress": "Mtu asiye na barua pepe",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” si barua pepe sahihi",
   "inviteInvalidEmails_one": "Barua pepe zisizo sahihi: “{{name}}” na barua pepe nyingine {{count}}",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "Sawa"
   },
   "goBack": "Nyuma",
-  "goForward": "Mbele"
+  "goForward": "Mbele",
+  "linkedClosed": {
+    "title": "Baadhi ya kurasa zilizounganishwa hazitaonekana",
+    "body": "{{names}} hawawezi kufungua baadhi ya kurasa au hifadhidata ambazo ukurasa huu unaunganisha nazo. Ukurasa tayari umeshirikiwa. Kuruhusu ufikiaji kutawawezesha kila mtu uliyemwalika hivi punde kusoma vipengee vilivyo hapa chini.",
+    "listHead": "Vipengee unavyoweza kuvipa ufikiaji wa kusoma",
+    "allow": "Toa ufikiaji wa kusoma",
+    "ok": "Sawa",
+    "refused": "Baadhi ya vipengee havikuweza kufunguliwa kwao."
+  },
+  "shareOffline": {
+    "title": "Hakuna muunganisho na seva",
+    "body": "Kushiriki na kuchapisha kunaweza kubadilika pindi utakapounganishwa tena."
+  }
 }

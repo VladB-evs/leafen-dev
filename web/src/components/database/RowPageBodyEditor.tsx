@@ -10,7 +10,7 @@ import { PageBodyDatabasePicker } from "@/components/product/PageBodyDatabasePic
 import { usePageBodyEditing } from "@/components/product/usePageBodyEditing";
 import { usePageEditorMoveContext } from "@/components/product/editorPageMenu";
 import { commentServiceFor, databaseRowCommentServiceFor } from "@/lib/commentService";
-import { takeBackOwnSuggestion } from "@/lib/ownSuggestionTakeBack";
+import { isOwnOpenSuggestion, takeBackOwnSuggestion } from "@/lib/ownSuggestionTakeBack";
 import { noteRowBodyEdited } from "@/lib/rowBodyEdits";
 import { useShowPageLockedForMe } from "@/lib/pageLockedForMe";
 import { useAppFileEditAccess } from "@/components/apps/appFileOpening";
@@ -190,6 +190,7 @@ export function RowPageBodyEditor({
       }
     },
     takeBack: (suggestionId) => takeBackOwnSuggestion((ownPage ? commentServiceFor : databaseRowCommentServiceFor)(session, api), rowId, suggestionId),
+    own: (suggestionId) => isOwnOpenSuggestion((ownPage ? commentServiceFor : databaseRowCommentServiceFor)(session, api), rowId, session.user.id, suggestionId),
   }), [onStatus, onSuggestingChange, ownPage, peek, rowId, session, suggesting]);
   // An inline database opened alone is titled by its name; a linked one by
   // its own, or "〈source〉 보기" while it has none, as it is opened alone as a

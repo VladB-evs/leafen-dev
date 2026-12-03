@@ -63,15 +63,11 @@ export async function saveStreamedResponse(
   suggestedName: string,
   fileType: StreamedResponseFileType,
 ): Promise<"saved" | "cancelled"> {
-  const storageWithDirectory = navigator.storage as StorageManager & {
-    getDirectory?: () => Promise<FileSystemDirectoryHandleLike>;
-  };
-  if (storageWithDirectory?.getDirectory) {
-    const root = await storageWithDirectory.getDirectory();
-    const tempName = `.leafen-export-${newId()}.tmp`;
-    const handle = await root.getFileHandle(tempName, { create: true });
+  const streamed = await originPrivateFile();
+  if (streamed) {
+    const { root, tempName, handle, writable } = streamed;
     try {
-      await pipeArchiveResponseToSink(response, writableSink(await handle.createWritable()));
+      await pipeArchiveResponseToSink(response, writableSink(writable));
       const file = await handle.getFile?.();
       if (!file) throw new Error("The browser could not reopen the completed archive.");
       const saved = await triggerBrowserFileDownload(file, suggestedName, {
@@ -106,8 +102,37 @@ export async function saveStreamedResponse(
     await pipeArchiveResponseToSink(response, writableSink(writable));
     return "saved";
   }
-  await response.body?.cancel().catch(() => undefined);
-  throw new Error("This browser cannot save a streamed download. Use a current Chrome, Edge, or Safari release.");
+  // No file to stream into — a private window's, or a browser whose files
+  // can't be written as they come (Safari's in WebKit's private and test
+  // windows, 2026-12-02: the export came down and the save failed): the
+  // file is read whole and downloaded as one.
+  const file = new Blob([await response.blob()], { type: fileType.mimeType });
+  const saved = await triggerBrowserFileDownload(file, suggestedName, { revokeAfterMs: 60_000 });
+  if (saved === "failed") throw new Error("The file couldn't be saved on this device.");
+  return saved;
+}
+
+/**
+ * A file in the origin's private storage a download streams into, with
+ * what writes it; none where the browser has no such storage or refuses
+ * it, nothing of the download read yet.
+ */
+async function originPrivateFile() {
+  const storageWithDirectory = navigator.storage as StorageManager & {
+    getDirectory?: () => Promise<FileSystemDirectoryHandleLike>;
+  };
+  if (!storageWithDirectory?.getDirectory) return null;
+  let root: FileSystemDirectoryHandleLike | null = null;
+  const tempName = `.leafen-export-${newId()}.tmp`;
+  try {
+    root = await storageWithDirectory.getDirectory();
+    const handle = await root.getFileHandle(tempName, { create: true });
+    if (typeof handle.createWritable !== "function") throw new TypeError("No writable file.");
+    return { root, tempName, handle, writable: await handle.createWritable() };
+  } catch {
+    await root?.removeEntry(tempName).catch(() => undefined);
+    return null;
+  }
 }
 
 export async function saveNativeArchiveResponse(response: Response, suggestedName: string) {

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"database/sql"
 	"errors"
 	"strings"
@@ -75,7 +76,10 @@ type rowPageContainerMemoKey struct{ sourceID, ownerID, workspaceID string }
 // role on — none while a deletion fences it, as one deleted for good is in
 // its 30 days (page_deletion_hold.go): gone from its row's own routes
 // (databaseRowPageAuthoritySQL), it is gone from every road by its page's id
-// too, as pageStateAdmits refuses any other page a deletion fences. Only the
+// too, as pageStateAdmits refuses any other page a deletion fences — and so
+// while a deletion fences a page above it. The page above, admitting it,
+// answers that by its own decision; where its own shares or its own rule
+// give it instead, its life does (rowPageGoneThroughOwnRole). Only the
 // owner's lists of pages in their 30 days judge its role whatever its state
 // (owner_listed_pages.go).
 func authorizeRowPageRecord(
@@ -84,7 +88,14 @@ func authorizeRowPageRecord(
 	if rowPage.GetString("deletion_job_id") != "" {
 		return pageAuthorization{}, permissionDenied()
 	}
-	return authorizeRowPageRole(app, principalID, rowPage, minimum)
+	authorization, byAbove, err := decideRowPageRole(app, principalID, rowPage, minimum)
+	if err != nil || byAbove {
+		return authorization, err
+	}
+	if gone, err := rowPageGoneThroughOwnRole(app, rowPage); err != nil || gone {
+		return pageAuthorization{}, cmp.Or(err, permissionDenied())
+	}
+	return authorization, nil
 }
 
 // authorizeRowPageRole authorizes a row page by the higher of the role the
@@ -96,14 +107,24 @@ func authorizeRowPageRecord(
 func authorizeRowPageRole(
 	app core.App, principalID string, rowPage *core.Record, minimum pageAccessRole,
 ) (pageAuthorization, error) {
+	authorization, _, err := decideRowPageRole(app, principalID, rowPage, minimum)
+	return authorization, err
+}
+
+// decideRowPageRole is authorizeRowPageRole, telling too whether the page
+// above admitted the row page (byAbove) rather than its own shares or its
+// own rule.
+func decideRowPageRole(
+	app core.App, principalID string, rowPage *core.Record, minimum pageAccessRole,
+) (pageAuthorization, bool, error) {
 	if principalID == "" || minimum <= pageAccessRoleNone {
-		return pageAuthorization{}, permissionDenied()
+		return pageAuthorization{}, false, permissionDenied()
 	}
 	if err := workspaceMoveFence(app, rowPage.GetString("workspace"), minimum); err != nil {
-		return pageAuthorization{}, err
+		return pageAuthorization{}, false, err
 	}
 	if decided, own, err := authorizeRowPageByOwnRule(app, principalID, rowPage, minimum); own {
-		return decided, err
+		return decided, false, err
 	}
 	containerID, err := databaseRowPageAbove(app, rowPage)
 	if isPermissionDenied(err) && minimum <= pageAccessRoleView {
@@ -111,18 +132,18 @@ func authorizeRowPageRole(
 		// above it while its source is there, reads as it opens from the
 		// trash: through the page holding its database.
 		if trashed, trashedErr := authorizeTrashedSourceRowPageRecord(app, principalID, rowPage); !isPermissionDenied(trashedErr) {
-			return trashed, trashedErr
+			return trashed, true, trashedErr
 		}
 	}
 	if err != nil {
-		return pageAuthorization{}, err
+		return pageAuthorization{}, false, err
 	}
 	// The page above held a while gives its role as held (page_access_hold.go).
 	decided, err := authorizePageAccessRole(app, principalID, containerID, pageAccessRoleView)
 	containerHeld := pageAccessHeld(err)
 	container, err := pageAccessDespiteHold(decided, err)
 	if err != nil && !isPermissionDenied(err) {
-		return pageAuthorization{}, err
+		return pageAuthorization{}, false, err
 	}
 	containerRole := pageAccessRoleNone
 	if err == nil {
@@ -135,7 +156,7 @@ func authorizeRowPageRole(
 	if containerRole < pageAccessRoleFullAccess {
 		granted, grantWorkspace, grantErr := rowPageShareRole(app, principalID, rowPage)
 		if grantErr != nil && (containerRole < minimum || !isPermissionDenied(grantErr) && !isGuestMFARequired(grantErr)) {
-			return pageAuthorization{}, grantErr
+			return pageAuthorization{}, false, grantErr
 		}
 		if grantErr == nil {
 			grantRole = granted
@@ -146,13 +167,32 @@ func authorizeRowPageRole(
 	}
 	role := max(containerRole, grantRole)
 	if role < minimum {
-		return pageAuthorization{}, permissionDenied()
+		return pageAuthorization{}, false, permissionDenied()
 	}
 	authorization := pageAuthorization{Workspace: workspace, Page: rowPage, AccessRole: role}
 	if grantRole < minimum {
-		return heldDecision(containerHeld, authorization, nil)
+		decided, err := heldDecision(containerHeld, authorization, nil)
+		return decided, true, err
 	}
-	return authorization, nil
+	return authorization, containerRole >= minimum, nil
+}
+
+// rowPageGoneThroughOwnRole says a row page its own shares or its own rule
+// admit is gone all the same: a deletion's fence — its 30 days, or a job
+// taking it away — is on a page above it, however it is reached (page_life.go
+// climbs through a wiki's places and the page holding a database). A share
+// on a wiki, or on the page holding a database, reaches its pages after the
+// page itself is deleted for good; they opened for the person shared it
+// while everyone else found them gone (2026-12-02). As a page's own
+// decision (pageStateAdmitsHeld), its life is read only where the workspace
+// has a deletion under way.
+func rowPageGoneThroughOwnRole(app core.App, rowPage *core.Record) (bool, error) {
+	fences, err := workspacePageFences(app, rowPage.GetString("workspace"))
+	if err != nil || !fences.Deleting {
+		return false, err
+	}
+	life, err := readPageLife(app, rowPage.Id)
+	return life.gone(), err
 }
 
 // rowPageShareRole is the role a row page's own shares, and a web link its

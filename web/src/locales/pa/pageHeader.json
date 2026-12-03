@@ -6,6 +6,8 @@
   "addPageCover": "ਕਵਰ ਸ਼ਾਮਲ ਕਰੋ",
   "addPageComment": "ਟਿੱਪਣੀ ਸ਼ਾਮਲ ਕਰੋ",
   "addVerification": "ਤਸਦੀਕ ਸ਼ਾਮਲ ਕਰੋ",
+  "changeCover": "ਕਵਰ ਬਦਲੋ",
+  "showPath": "ਪਾਥ ਦਿਖਾਓ",
   "changeIcon": "ਪੰਨੇ ਦਾ ਆਈਕਨ ਬਦਲੋ",
   "openAll": "ਸਾਰੇ ਖੋਲ੍ਹੋ",
   "pageOptions": "ਪੰਨੇ ਦੇ ਵਿਕਲਪ",
@@ -16,6 +18,7 @@
   "untitled": "ਨਵਾਂ ਪੇਜ",
   "verify": {
     "title": "ਪੇਜ ਤਸਦੀਕ ਕਰੋ",
+    "again": "ਦੁਬਾਰਾ ਪੁਸ਼ਟੀ ਕਰੋ",
     "indefinitely": "ਬੇਮਿਆਦ",
     "forDays_one": "{{count}} ਦਿਨ ਲਈ",
     "forDays_other": "{{count}} ਦਿਨਾਂ ਲਈ",

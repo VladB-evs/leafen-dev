@@ -10,7 +10,6 @@
   "connect": "Teruskan",
   "scanCode": "Imbas kod QR",
   "scanUnavailable": "Kamera tidak dapat digunakan di sini. Tampal pautan jemputan atau alamat.",
-  "invalidAddress": "Masukkan pautan jemputan atau alamat Leafen",
   "notLeafen": "Tiada Leafen yang menjawab di alamat itu",
   "plainAddressRefused": "Di sini, Leafen hanya menyambung ke alamat selamat (https://). Masukkan alamat https pelayan, atau imbas kod QR atau buka pautan jemputan yang dipaparkan pada skrinnya.",
   "choiceHead": "Bagaimana anda mahu bermula?",

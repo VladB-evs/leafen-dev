@@ -64,6 +64,9 @@ type suggestionThreadFacts struct {
 	// text by its blocks (suggestionNewLines).
 	Head  string   `json:"head,omitempty"`
 	Lines []string `json:"lines,omitempty"`
+	// Field names the table row's cell a suggestion is in ("cell:<n>",
+	// page_suggestion_cells.go), none for its block's own text.
+	Field string `json:"field,omitempty"`
 	// Picked is a block "/" picked on the person's own suggested line, a
 	// suggestion of its own; Turned is the break before it, which stays a
 	// suggestion apart (page_suggestion_turns.go).
@@ -228,9 +231,15 @@ func (p *pocketBaseYgoPersistence) createSuggestion(
 	if problem := suggestionCreateProblem(input, units, validMarks); problem != "" {
 		return commentMutationResponse{}, commentInvalid("%s", problem)
 	}
+	if problem := suggestionCellProblem(input); problem != "" {
+		return commentMutationResponse{}, commentInvalid("%s", problem)
+	}
 	hash, err := commentRequestHash("suggest", surface.targetKey(), input.ID, input)
 	if err != nil {
 		return commentMutationResponse{}, err
+	}
+	if cell, _ := suggestionCellOf(input.Field); cell > 0 {
+		return p.createCellSuggestion(actorID, surface, input, cell, marks, hash)
 	}
 	if input.Kind == textSuggestionBlock {
 		return p.createBlockSuggestion(actorID, surface, input, hash)
@@ -306,7 +315,7 @@ func (p *pocketBaseYgoPersistence) createSuggestion(
 			case textSuggestionDelete:
 				edit = suggestDelete(transaction, text, runs, start, end, input.ID, own)
 			case textSuggestionReplace:
-				edit = suggestReplace(transaction, text, runs, start, end, input.Text, marks, input.ID, blockSuggestion, own)
+				edit = suggestReplace(transaction, text, runs, start, end, input.Text, marks, input.ID, blockSuggestion, own, false)
 			case textSuggestionWithdraw:
 				edit = withdrawSuggested(transaction, text, runs, start, end, own)
 			default:
@@ -333,17 +342,7 @@ func (p *pocketBaseYgoPersistence) createSuggestion(
 		if err != nil {
 			return err
 		}
-		record, err := renderComment(thread)
-		if err != nil {
-			return err
-		}
-		if err := attachCommentDetail(txApp, actorID, &record); err != nil {
-			return err
-		}
-		response.Comment = record
-		return insertCommentReceipt(
-			txApp, actorID, thread.WorkspaceID, authorization.Target.StoragePageID, input.RequestID, hash, "create", response,
-		)
+		return answerSuggestionThread(txApp, authorization, actorID, thread.ID, input.RequestID, hash, &response)
 	})
 	return response, err
 }
@@ -408,19 +407,8 @@ func (p *pocketBaseYgoPersistence) resolveSuggestion(
 		if err != nil {
 			return err
 		}
-		if row.BlockID != "" {
-			document, err := loadPageTextDocument(txApp, surface.Room)
-			if err != nil {
-				return err
-			}
-			root := ygoBlockTextRootPrefix + row.BlockID
-			runs := suggestionTextRuns(document.GetText(root))
-			update, changes := transactPageText(document, func(transaction *crdt.Transaction) {
-				settleSuggestion(transaction, transaction.GetText(root), runs, row.ID, accept)
-			})
-			if err := storePageSuggestionText(ctx, txApp, authorization, actorID, input.RequestID, update, changes); err != nil {
-				return err
-			}
+		if err := settleSuggestionWords(ctx, txApp, authorization, actorID, input.RequestID, surface.Room, row, body, accept); err != nil {
+			return err
 		}
 		response, err = finishSuggestionSettle(txApp, authorization, actorID, row, body, input.RequestID, hash, accept)
 		return err

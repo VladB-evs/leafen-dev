@@ -221,6 +221,11 @@ func readWorkspaceGuestPages(event *core.RequestEvent) error {
 	if workspaceID == "" || guest == "" || len(guest) > 512 {
 		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceMemberListInvalid, "Check the guest query.")
 	}
+	guest, err := workspaceGuestKeyOf(event.App, guest)
+	if err != nil {
+		return apiErrorWithCause(event, http.StatusInternalServerError, errorCodeWorkspaceGuestListFailed,
+			"Couldn't load the guest's pages.", "workspace_guest_directory", "guest", errorCodeWorkspaceGuestListFailed, err)
+	}
 	authorization, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceRead)
 	if err != nil {
 		if isPermissionDenied(err) {

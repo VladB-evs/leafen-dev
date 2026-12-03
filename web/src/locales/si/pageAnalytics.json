@@ -92,8 +92,10 @@
     "label_one": "දින අනුව බැලීම්, මුළු {{count}}",
     "label_other": "දින අනුව බැලීම්, මුළු {{count}}",
     "on": "{{date}} දින",
-    "total": "මුළු බැලීම් {{count}}",
-    "unique": "අද්විතීය බැලීම් {{count}}"
+    "total_one": "මුළු බැලීම් {{count}}ක්",
+    "total_other": "මුළු බැලීම් {{count}}ක්",
+    "unique_one": "අද්විතීය බැලීම් {{count}}ක්",
+    "unique_other": "අද්විතීය බැලීම් {{count}}ක්"
   },
   "viewers": "බලන්නන්",
   "organizationShowsEveryone": "ඔබගේ සංවිධානය බැලූ සියලු දෙනා පෙන්වයි",

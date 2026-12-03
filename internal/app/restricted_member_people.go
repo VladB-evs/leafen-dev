@@ -8,23 +8,32 @@ import (
 // A restricted member works with the people they share a place with, as
 // Notion's help ("Who's who in a workspace", read 2026-10-12) has them
 // share and @mention only the members of the same teamspaces and pages:
-// the people of their teamspaces (themselves or through a group), the
-// people their shared pages are shared with, and the workspace's owner.
+// the people of their teamspaces (themselves or through a group), whoever
+// may open a page shared with them — by its own shares and those above it,
+// by account or group, its teamspace's people, a share with
+// the whole workspace — as a guest's pages reach (pagePeopleReachSQL), and
+// the workspace's owner. Only the people on the same pages' own shares were
+// counted before: those who opened a page shared with them through its
+// teamspace, a page above it or a group were found by no "@" (seen
+// 2026-12-02: "geen resultaten" for two who had the page open).
 
 // restrictedVisiblePeopleSQL selects, as user_id, the people a restricted
 // member ({:readerId}) sees in the workspace ({:workspaceId}).
 func restrictedVisiblePeopleSQL() string {
+	// The pages shared with the reader, by account or a group they are in.
+	mine := `SELECT [[my_share]].[[page_id]] FROM {{leafen_page_permissions}} [[my_share]]
+		WHERE [[my_share]].[[workspace_id]] = {:workspaceId}
+			AND (([[my_share]].[[principal_type]] = 'user' AND [[my_share]].[[principal_id]] = {:readerId})
+				OR ([[my_share]].[[principal_type]] = 'group' AND [[my_share]].[[principal_id]] IN (
+					SELECT [[my_group]].[[group_id]] FROM {{leafen_workspace_permission_group_members}} [[my_group]]
+					WHERE [[my_group]].[[user_id]] = {:readerId})))`
 	return `
 		SELECT [[workspace_owner]] AS [[user_id]] FROM {{leafen_workspaces}} WHERE [[id]] = {:workspaceId}
 		UNION SELECT {:readerId}
 		UNION SELECT [[peer]].[[principal_id]] FROM (` + teamspaceEffectiveMembersSQL() + `) [[peer]]
 			WHERE [[peer]].[[teamspace_id]] IN (SELECT [[mine]].[[teamspace_id]] FROM (` + teamspaceEffectiveMembersSQL() + `) [[mine]]
 				WHERE [[mine]].[[principal_id]] = {:readerId})
-		UNION SELECT [[peer_share]].[[principal_id]] FROM {{leafen_page_permissions}} [[peer_share]]
-			WHERE [[peer_share]].[[workspace_id]] = {:workspaceId} AND [[peer_share]].[[principal_type]] = 'user'
-				AND [[peer_share]].[[page_id]] IN (SELECT [[my_share]].[[page_id]] FROM {{leafen_page_permissions}} [[my_share]]
-					WHERE [[my_share]].[[workspace_id]] = {:workspaceId} AND [[my_share]].[[principal_type]] = 'user'
-						AND [[my_share]].[[principal_id]] = {:readerId})`
+		UNION SELECT [[user_id]] FROM (` + pagePeopleReachUsersSQL(mine, "[[workspace]].[[workspace_owner]]") + `)`
 }
 
 // restrictedPeopleFilterSQL narrows workspacePeopleSQL to the people a

@@ -312,7 +312,7 @@ const LOOK = {
 const MENU_WORDS = ["menu.label", "menu.copyLink", "menu.duplicate", "menu.pin", "menu.unpin", "menu.moveTo", "menu.close",
   "menu.closeOthers", "menu.closeLeft", "menu.closeRight", "menu.reopen", "groups.untitled", "groups.removeFromGroup",
   "groups.newGroup", "groups.newWindow", "groups.menu", "groups.name", "groups.namePlaceholder", "groups.changeIcon",
-  "groups.ungroup", "groups.closeGroup", ...TAB_GROUP_COLORS.map((color) => `groups.colors.${color}` as const)] as const;
+  "groups.changeColor", "groups.tabs", "groups.tabsInGroup", "groups.ungroup", "groups.closeGroup", ...TAB_GROUP_COLORS.map((color) => `groups.colors.${color}` as const)] as const;
 
 function readLook() {
   const style = getComputedStyle(document.documentElement);

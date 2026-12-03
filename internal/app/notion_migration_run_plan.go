@@ -61,9 +61,10 @@ func loadNotionMigrationRunPlan(app core.App, ownerID string, payload notionImpo
 		PlanRevision int    `db:"plan_revision"`
 		WorkspaceID  string `db:"workspace_id"`
 		CreatedAt    int64  `db:"created_at"`
+		RunStarted   int64  `db:"run_started_at"`
 	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[plan_json]],[[plan_revision]],[[workspace_id]],[[created_at]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id} AND [[owner]]={:owner}
+		SELECT [[plan_json]],[[plan_revision]],[[workspace_id]],[[created_at]],[[run_started_at]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id} AND [[owner]]={:owner}
 	`).Bind(dbx.Params{"id": payload.MigrationID, "owner": ownerID}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && stored.PlanRevision != payload.MigrationPlanRevision) {
 		return nil, errNotionMigrationPlanConflict
@@ -82,11 +83,24 @@ func loadNotionMigrationRunPlan(app core.App, ownerID string, payload notionImpo
 		splits: map[string][]notionMigrationPlanSplit{}, people: map[string]string{}, choices: map[string]string{},
 	}
 	for _, person := range plan.People {
-		id, member := strings.TrimSpace(person.NotionUserID), strings.TrimSpace(person.MemberID)
+		id, member := canonicalNotionID(person.NotionUserID), strings.TrimSpace(person.MemberID)
 		if id != "" && member != "" {
 			run.people[id] = member
 		}
 		run.choices[id] = notionMigrationPersonChoice(person)
+	}
+	// What a mapping made someone since stands over the plan's choice
+	// (notionMigrationPeoplePairs): a member makes and edits what they did.
+	remembered, err := rememberedNotionPeoplePairs(app, stored.WorkspaceID, stored.RunStarted)
+	if err != nil {
+		return nil, err
+	}
+	for id, target := range remembered {
+		delete(run.people, id)
+		run.choices[id] = notionMigrationChoiceInvite
+		if !peopleValueInviteeIDShape(target) {
+			run.people[id], run.choices[id] = target, notionMigrationChoiceMember
+		}
 	}
 	place := func(sourceID, action, title string) {
 		key := notionMigrationSourceKey(sourceID)
@@ -161,18 +175,18 @@ func (run *notionMigrationRunPlan) member(notionUserID string) string {
 	if run == nil {
 		return ""
 	}
-	return run.people[strings.TrimSpace(notionUserID)]
+	return run.people[canonicalNotionID(notionUserID)]
 }
 
 // plate is the kept Notion person or integration who stands as maker or
 // editor beside the person running the migration: one the plan maps to no
 // member and doesn't leave out, by the ID their values hold; "" for none.
 func (run *notionMigrationRunPlan) plate(notionUserID string) string {
-	id := strings.TrimSpace(notionUserID)
+	id := canonicalNotionID(notionUserID)
 	if run == nil || id == "" || run.people[id] != "" || run.choices[id] == notionMigrationChoiceClear {
 		return ""
 	}
-	return importedPeopleSourcePrefix + canonicalNotionID(id)
+	return importedPeopleSourcePrefix + id
 }
 
 func (run *notionMigrationRunPlan) skips(sourceID string) bool {

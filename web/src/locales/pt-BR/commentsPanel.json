@@ -78,7 +78,9 @@
   "edit": {
     "aria": "Editar comentário",
     "cancel": "Cancelar edição de comentário",
-    "save": "Alterar comentário"
+    "save": "Alterar comentário",
+    "discardConfirm": "Descartar suas alterações neste comentário?",
+    "discard": "Descartar"
   },
   "delete": {
     "commentConfirm": "Excluir este comentário?"
@@ -95,10 +97,7 @@
     "underline": "Sublinhado: “{{text}}”",
     "strikethrough": "Tachado: “{{text}}”",
     "code": "Código: “{{text}}”",
-    "format": "Formato: “{{text}}”",
-    "accepted": "Aceito",
-    "rejected": "Recusado",
-    "withdrawn": "Retirado"
+    "format": "Formato: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Não é possível fazer esta alteração na discussão.",
@@ -172,6 +171,7 @@
     "limit_other": "Um comentário pode ter até {{count}} arquivos",
     "limitOk": "OK",
     "file": "Arquivo",
+    "image": "Imagem",
     "delete": "Excluir",
     "viewOriginal": "Visualizar original",
     "downloadItem": "Baixar",
@@ -185,6 +185,7 @@
     "label": "Discussões ao lado da página",
     "open": "Abrir discussão de {{author}}",
     "more": "Ver mais",
+    "unfold": "Expandir",
     "moreReplies_one": "Mostrar {{count}} resposta",
     "moreReplies_many": "Mostrar {{count}} respostas",
     "moreReplies_other": "Mostrar {{count}} respostas"
@@ -196,7 +197,9 @@
   "draft": {
     "unfinished": "Terminar o rascunho de comentário?",
     "unfinishedDetail": "Um novo comentário substitui o rascunho que você estava escrevendo, e ele será excluído.",
-    "back": "Voltar ao rascunho"
+    "back": "Voltar ao rascunho",
+    "commentingEnded": "Não é mais possível comentar nesta página",
+    "copyWords": "Copiar o que você escreveu"
   },
   "property": {
     "title": "Comentários em {{name}}"

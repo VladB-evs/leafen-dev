@@ -22,8 +22,11 @@
     "ungroup": "समूह भंग करें",
     "closeGroup": "समूह बंद करें",
     "changeIcon": "आइकन बदलें",
+    "changeColor": "रंग बदलें",
     "name": "समूह का नाम",
     "namePlaceholder": "इस समूह का नाम दें",
+    "tabs": "टैब",
+    "tabsInGroup": "इस समूह के टैब",
     "colors": {
       "default": "डिफ़ॉल्ट",
       "gray": "ग्रे",

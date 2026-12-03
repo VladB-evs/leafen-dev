@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Voeg {{pageTitle}} by gunstelinge",
   "canComment": "Kan kommentaar lewer",
   "canEdit": "Kan wysig",
   "canView": "Kan sien",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "Vanlyn gebruik is afgeskakel.",
   "openSidebar": "Maak sybalk oop",
   "moreActions": "Meer aksies vir {{pageTitle}}",
-  "openComments_one": "Maak {{count}} kommentaar vir {{pageTitle}} oop",
-  "openComments_other": "Maak {{count}} kommentare vir {{pageTitle}} oop",
-  "organizationPeople": "Organisasielede",
   "publish": "Publiseer",
-  "removeFavorite": "Verwyder {{pageTitle}} uit gunstelinge",
   "removeAccess": "Verwyder",
   "share": "Deel",
   "shareDialog": "Deel {{pageTitle}}",
-  "sharePage": "Deel {{pageTitle}}",
   "member": "Lid",
   "toast": {
     "couldntCopyLink": "Kon nie die skakel kopieer nie",
     "couldntUpdateFavorites": "Kon nie Gunstelinge bywerk nie",
-    "removedFromAccessList": "Van toegangslys verwyder",
     "sharedWith": "Gedeel met {{name}}",
     "inviteSentTo": "Uitnodiging aan {{name}} gestuur",
     "sharedWithMore_one": "Gedeel met {{name}} en {{count}} ander persoon",
@@ -117,6 +110,10 @@
     "view": "Bekyk webwerf",
     "settings": "Webwerfinstellings"
   },
+  "siteReach": {
+    "loopback": "Net die rekenaar waarop Leafen loop, maak hierdie bediener oop, so niemand anders kan dit nog sien nie.",
+    "home": "Net sy eie netwerk maak hierdie bediener oop, so niemand buite dit kan dit nog sien nie."
+  },
   "webLinkBanner": {
     "text": "Op die web gedeel: enigiemand met die skakel kan hierdie bladsy bekyk.",
     "editorsTip": "Redigeerders se name kan sigbaar wees vir almal wat hierdie bladsy kan bekyk."
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "Eienaars van {{name}}",
   "anyoneOnWeb": "Enigeen op die web met skakel",
   "generalAccessMenu": "Verander algemene toegang",
+  "generalOffTeamspace": "{{name}} is ’n oop teamruimte, so almal in die werkruimte maak hierdie bladsy oop. Die instellings daarvan kan dit verander.",
+  "generalOffPeople": "Die reël van die Mense-databasis laat elke werkruimtelid dit lees. Dit kan nie hier afgeskakel word nie.",
+  "generalOffAbove": "’n Bladsy hoër op is oop vir almal in die werkruimte, so dit kan nie hier afgeskakel word nie.",
+  "generalOffWorkspace": "Gaste kan nie met almal in die werkruimte deel nie.",
+  "generalOffWeb": "Deel op die web is in die sekuriteitsinstellings afgeskakel.",
   "teamspaceMembers": "Lede van {{name}}",
   "teamspacePeople_one": "Spanruimte · {{count}} persoon",
   "teamspacePeople_other": "Spanruimte · {{count}} mense",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "Spanruimte-instellings en lede...",
   "teamspaceJoin": "Sluit aan",
   "teamspaceRequest": "Versoek",
+  "teamspaceRequested": "Versoek",
   "ownerAccessVia": "via <b>Eienaars van {{name}}</b>",
+  "ownerKeepsFullAccess": "Jy is die enigste met volle toegang tot hierdie bladsy. Gee iemand anders volle toegang voordat jy jou eie verlaag of verwyder.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Jou eie toegang tot hierdie bladsy verlaag?",
+  "lowerOwnAccess": "Verlaag",
+  "removeOwnAccessTitle": "Jou eie toegang tot hierdie bladsy verwyder?",
+  "removeOwnAccess": "Verwyder",
+  "everyoneAccessVia": "via <b>Almal by {{name}}</b>",
+  "teamspaceAccessVia": "via <b>{{name}}-teamruimte</b>",
   "personAccess": "Gebruikerstoegang",
   "unlinkConfirmTitle": "Verander toegang en hou op om die ouerbladsy se deling te volg?",
   "unlinkConfirmDetail": "Hierdie bladsy sal ophou om sy ouer se deelinstellings te volg en sy eie behou. ’n Administrateur kan later steeds die ouer se instellings terugbring.",
@@ -246,6 +257,7 @@
   "notSharedYet": "Nie gedeel met nie",
   "alreadyShared": "Reeds gedeel met",
   "inviteTypeEmail": "Tik 'n e-posadres om te nooi",
+  "inviteNoAddress": "Iemand sonder ’n e-posadres",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” is nie ’n geldige e-posadres nie",
   "inviteInvalidEmails_one": "Ongeldige e-posadresse: “{{name}}” en {{count}} ander",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Terug",
-  "goForward": "Vorentoe"
+  "goForward": "Vorentoe",
+  "linkedClosed": {
+    "title": "Sommige gekoppelde bladsye sal nie wys nie",
+    "body": "{{names}} kan nie sommige van die bladsye of databasisse waarna hierdie bladsy skakel, oopmaak nie. Die bladsy is reeds gedeel. As jy toegang toelaat, kan almal wat jy pas genooi het, die items hieronder lees.",
+    "listHead": "Jy kan leestoegang gee aan",
+    "allow": "Gee leestoegang",
+    "ok": "OK",
+    "refused": "Sommige items kon nie vir hulle oopgemaak word nie."
+  },
+  "shareOffline": {
+    "title": "Geen verbinding met die bediener nie",
+    "body": "Deel en publiseer kan verander sodra jy weer gekoppel is."
+  }
 }

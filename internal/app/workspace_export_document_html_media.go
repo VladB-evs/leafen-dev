@@ -1,6 +1,7 @@
 package app
 
 import (
+	"strconv"
 	"strings"
 )
 
@@ -29,6 +30,11 @@ func (renderer *workspaceExportRenderer) codeHTML(block *workspaceExportDocBlock
 	}
 	code := `<code` + codeClass + ` style="white-space:pre-wrap;word-break:break-all">` +
 		workspaceExportEscape(workspaceExportPlainText(block.Runs)) + "</code></pre>"
+	if renderer.mode == workspaceExportModePrint && strings.TrimSpace(mapString(block.Content, "language")) == "mermaid" {
+		// A printed diagram is drawn where its page shows it, which the
+		// app does before printing (printExportMermaid.ts).
+		syntax += ` data-mermaid-shown="` + workspaceExportMermaidShown(mapString(block.Content, "previewFormat")) + `"`
+	}
 	caption := renderer.captionHTML(block)
 	if caption == "" {
 		return `<pre ` + id + ` class="code code-wrap"` + syntax + ">" + code
@@ -53,8 +59,12 @@ func (renderer *workspaceExportRenderer) mediaHTML(block *workspaceExportDocBloc
 		if text := mapString(block.Content, "altText"); text != "" {
 			alt = ` alt="` + workspaceExportEscape(text) + `"`
 		}
+		width := ""
+		if drawn := workspaceExportImageWidth(block.Content); drawn != "" {
+			width = `style="width:` + drawn + `" `
+		}
 		return `<figure ` + id + ` class="image" data-notion-image="` + source + `" dir="ltr"><a href="` + source +
-			`"><img src="` + source + `"` + alt + "/></a>" + caption + "</figure>"
+			`"><img ` + width + `src="` + source + `"` + alt + "/></a>" + caption + "</figure>"
 	case block.Type == graphBlockTypeBookmark && href != "":
 		return `<figure ` + id + ` dir="ltr">` + renderer.bookmarkHTML(block, href) + caption + "</figure>"
 	}
@@ -121,4 +131,35 @@ func (renderer *workspaceExportRenderer) mediaName(block *workspaceExportDocBloc
 		return file.Name
 	}
 	return mapString(block.Content, "url")
+}
+
+// workspaceExportImageWidth is the width a picture's side handles left it on
+// its page, which its HTML and printable exports draw it at, the column
+// still bounding it (figure.image img's max-width): its block's px, as
+// Notion's HTML export writes a narrowed picture's (seen 2026-12-02: a
+// picture drawn 416 wide in a 432 block exported as <img style="width:432px"
+// src=…/>); a share of its column kept before, as that share. One at its own
+// size or at full width has none (2026-12-02: a picture narrowed to 272
+// printed across the sheet, past its end).
+func workspaceExportImageWidth(content map[string]any) string {
+	size := notionBlockSizeOf(content)
+	switch {
+	case size.FullWidth:
+		return ""
+	case size.SizedWidth > 16:
+		return strconv.FormatFloat(size.SizedWidth, 'f', -1, 64) + "px"
+	case size.Width > 0 && size.Width < 100:
+		return strconv.FormatFloat(size.Width, 'f', -1, 64) + "%"
+	}
+	return ""
+}
+
+// workspaceExportMermaidShown is what a Mermaid block shows on its page: its
+// code, its diagram, or both side by side, the editor's default
+// (mermaidFormat in MermaidBlockTools.tsx).
+func workspaceExportMermaidShown(format string) string {
+	if format == "code" || format == "preview" {
+		return format
+	}
+	return "split"
 }

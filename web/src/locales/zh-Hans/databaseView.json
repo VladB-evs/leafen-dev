@@ -153,6 +153,7 @@
     "dlp": "你组织的数据规则阻止了某项操作。请更改该操作，然后重新开启。",
     "delivery": "通知、电子邮件或 Webhook 在多次尝试后仍无法发送。请检查发送目标，然后重新开启。",
     "webhooks_off": "此工作空间的设置中已关闭来自自动化的 Webhook。请先开启它们，然后重新开启此自动化。",
+    "email_off": "此服务器尚未发送电子邮件。管理员可在“设置 → 服务器 → 电子邮件发送”中设置其邮件，也可以移除电子邮件步骤，然后再重新开启此自动化。",
     "unknown": "它在出错后停止了。请打开检查，然后重新开启。"
   },
   "automationSaveFailed": "无法保存自动化",
@@ -172,6 +173,9 @@
   "cancelLabelForAction": "操作 {{number}} 的取消标签",
   "connectionForAction": "操作 {{number}} 的连接",
   "emailForAction": "操作 {{number}} 的电子邮件",
+  "emailToLabel": "发送至",
+  "emailSubjectLabel": "主题",
+  "emailServerOff": "此服务器尚未发送电子邮件。管理员需要先在“设置 → 服务器 → 电子邮件发送”中设置其邮件，此步骤才能发送。",
   "falseValue": "未勾选",
   "filterForAction": "操作 {{number}} 的筛选",
   "latitudeForAction": "操作 {{number}} 的纬度",
@@ -787,6 +791,7 @@
   "loadMoreCards": "加载更多",
   "dateFilter": {
     "datePartFor": "按 {{name}} 的日期筛选",
+    "partsTitle": "日期选项",
     "parts": {
       "start": "开始日期",
       "end": "结束日期"

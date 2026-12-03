@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Hariri maoni",
     "cancel": "Ghairi kuhariri maoni",
-    "save": "Sasisha maoni"
+    "save": "Sasisha maoni",
+    "discardConfirm": "Tupa mabadiliko yako kwenye maoni haya?",
+    "discard": "Tupa"
   },
   "delete": {
     "commentConfirm": "Futa maoni haya?"
@@ -94,10 +96,7 @@
     "underline": "Pigia mstari: “{{text}}”",
     "strikethrough": "Mstari wa kati: “{{text}}”",
     "code": "Msimbo: “{{text}}”",
-    "format": "Umbizo: “{{text}}”",
-    "accepted": "Imekubaliwa",
-    "rejected": "Imekataliwa",
-    "withdrawn": "Imeondolewa"
+    "format": "Umbizo: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Hauwezi kufanya mabadiliko haya kwenye majadiliano.",
@@ -170,6 +169,7 @@
     "limit_other": "Maoni yanaweza kuwa na hadi faili {{count}}.",
     "limitOk": "Sawa",
     "file": "Faili",
+    "image": "Picha",
     "delete": "Futa",
     "viewOriginal": "Tazama asili",
     "downloadItem": "Pakua",
@@ -182,6 +182,7 @@
     "label": "Majadiliano kando ya ukurasa",
     "open": "Fungua majadiliano ya {{author}}",
     "more": "Ona zaidi",
+    "unfold": "Panua",
     "moreReplies_one": "Onyesha jibu {{count}}",
     "moreReplies_other": "Onyesha majibu {{count}}"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Kamilisha rasimu ya maoni yako?",
     "unfinishedDetail": "Maoni mapya huchukua nafasi ya rasimu uliyokuwa ukiandika, na rasimu hiyo hufutwa.",
-    "back": "Rudi kwenye rasimu"
+    "back": "Rudi kwenye rasimu",
+    "commentingEnded": "Huwezi tena kuweka maoni kwenye ukurasa huu",
+    "copyWords": "Nakili ulichoandika"
   },
   "property": {
     "title": "Maoni kuhusu {{name}}"

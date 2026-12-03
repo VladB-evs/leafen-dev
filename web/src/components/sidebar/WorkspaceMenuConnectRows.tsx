@@ -18,16 +18,15 @@ type ConnectWindow = "device" | "agent";
  * 에이전트 연결" the one text an agent connects with, each in a window of
  * its own. The sign-in screen's hints name the first. The same rows stand
  * in the desktop menu, under "계정 추가하기", and in a phone's "계정과
- * 워크스페이스" sheet, over its foot; the settings keep theirs. A restricted
- * member has no agents' settings, and no agents' row (settingsWindowModel).
- * A guest has the row, the one way in their screen has: their agent works
- * on the pages shared with them, with the guest's own access, and where the
- * host organization turned guests' agents off its text says why.
+ * 워크스페이스" sheet, over its foot; the settings keep theirs. Everyone in
+ * the workspace has the row, as everyone has the agents' settings
+ * (settingsWindowModel): a restricted member's agent works as they do, and a
+ * guest's on the pages shared with them, with the guest's own access — where
+ * the host organization turned guests' agents off its text says why.
  */
-export function useWorkspaceMenuConnect({ session, workspace, mayConnectAgents }: {
+export function useWorkspaceMenuConnect({ session, workspace }: {
   session: Session;
   workspace: Workspace | null;
-  mayConnectAgents: boolean;
 }): { rows: (closeMenu: () => void) => ReactNode; windows: ReactNode } {
   const { t } = useTranslation(["sidebar", "workspaceSettingsDialog"]);
   const [open, setOpen] = useState<ConnectWindow | null>(null);
@@ -38,7 +37,7 @@ export function useWorkspaceMenuConnect({ session, workspace, mayConnectAgents }
         <DeviceMobileIcon size="regular" aria-hidden="true" />
         <span>{t("workspaceSettingsDialog:addDevice")}</span>
       </NativeActionMenuItem>
-      {workspace && mayConnectAgents ? (
+      {workspace ? (
         <NativeActionMenuItem type="button" className={styles.workspaceMenuItem} data-workspace-menu-item data-workspace-menu-agent
           role="menuitem" onClick={() => { closeMenu(); setOpen("agent"); }}>
           <McpTokenIcon size="regular" aria-hidden="true" />

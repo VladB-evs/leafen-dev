@@ -29,6 +29,10 @@ var (
 	tabStripRingJS []byte
 	//go:embed tab_strip_hover.js
 	tabStripHoverJS []byte
+	//go:embed tab_strip_press.js
+	tabStripPressJS []byte
+	//go:embed tab_strip_keys.js
+	tabStripKeysJS []byte
 )
 
 // tabStripFiles serves the strip's page to the frames (server.go).
@@ -43,6 +47,8 @@ func tabStripFiles() http.Handler {
 		"/desktop-tabs/tab_strip_group_menu.js": {"text/javascript; charset=utf-8", tabStripGroupMenuJS},
 		"/desktop-tabs/tab_strip_ring.js":       {"text/javascript; charset=utf-8", tabStripRingJS},
 		"/desktop-tabs/tab_strip_hover.js":      {"text/javascript; charset=utf-8", tabStripHoverJS},
+		"/desktop-tabs/tab_strip_press.js":      {"text/javascript; charset=utf-8", tabStripPressJS},
+		"/desktop-tabs/tab_strip_keys.js":       {"text/javascript; charset=utf-8", tabStripKeysJS},
 		// The app's mark for the Windows strip's app menu button, drawn as a
 		// 16px mask: the menu bar's leaf (background_desktop.go).
 		"/desktop-tabs/mark.png": {"image/png", trayMenuBar},

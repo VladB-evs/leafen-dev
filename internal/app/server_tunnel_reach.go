@@ -68,7 +68,7 @@ type serverReach struct {
 	// OutwardOff says the server's outside connections are off, so nothing
 	// was measured: the internet and Tailscale it may not reach, and its
 	// router's port mapping, a way in from outside, isn't one it takes.
-	OutwardOff bool `json:"outwardOff,omitempty"`
+	OutwardOff bool `json:"outwardOff,omitzero"`
 	// What an own domain's DNS record and port forward take, and what the
 	// router's own outside address tells (server_address_own_domain.go).
 	OwnDomain ownDomainFacts `json:"ownDomain"`

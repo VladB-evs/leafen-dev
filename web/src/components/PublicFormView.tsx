@@ -2,7 +2,7 @@ import { CheckIcon, FormBlockIcon, FormSubmittedIcon } from "@/icons/leafen";
 "use client";
 
 import { newId } from "@/lib/ids";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { buildFormSubmissionAnswers, formConfirmationShown } from "@/lib/formViewProjection";
@@ -29,16 +29,21 @@ import {
   unansweredRequiredQuestions,
 } from "./forms/FormSurface";
 import { pageHref } from "@/lib/navigation";
+import { retryWhenServerMayAnswer, serverAnswersLater } from "@/lib/serverReach";
 import { phoneScreen } from "@/lib/screenKind";
 import { showsWhole } from "@/lib/openerScroll";
 import { onWindowReturn } from "@/lib/windowReturn";
 import type { FormSurfaceBounds } from "./forms/formSurfaceBudget";
 import type { FormReferenceTarget } from "./forms/FormReferencePicker";
+import { useFormRefusalWorkspace } from "./forms/useFormRefusalWorkspace";
+import { FormContentLanguage, formContentLanguageOf } from "./forms/formContentLanguage";
 import styles from "./PublicFormView.module.css";
 
 // "closed": a form shown here that stopped taking answers, as Notion's says
-// once it is closed or deleted (seen 2026-11-03).
-type LoadFailure = "signin" | "unavailable" | "closed" | "error";
+// once it is closed or deleted (seen 2026-11-03). "refused": one someone
+// signed in may not answer, whom it never asks to log in.
+// "offline": the server didn't answer, which no one can mend here — it opens once the server may answer.
+type LoadFailure = "signin" | "unavailable" | "refused" | "closed" | "offline" | "error";
 
 const CLOSED_CHECK_MS = 20_000;
 
@@ -69,7 +74,7 @@ export function PublicFormView({
    */
   onSignIn?: () => void;
 }) {
-  const { t } = useTranslation(["formView", "common"]);
+  const { t, i18n } = useTranslation(["formView", "common"]);
   const onDefinitionRef = useRef(onDefinition);
   onDefinitionRef.current = onDefinition;
   const onSignInRef = useRef(onSignIn);
@@ -82,6 +87,7 @@ export function PublicFormView({
   const [definition, setDefinition] = useState<FormDefinitionResult | null>(null);
   const [loadFailure, setLoadFailure] = useState<LoadFailure | null>(null);
   const [loadErrorMessage, setLoadErrorMessage] = useState("");
+  const refusedWorkspace = useFormRefusalWorkspace(token, loadFailure === "refused");
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -124,13 +130,18 @@ export function PublicFormView({
   const load = useCallback(async (
     authority: FormTransportAuthority = "public",
     allowAuthRetry = true,
+    // A read again by itself keeps what the screen says until its answer.
+    quiet = false,
   ) => {
-    setLoadFailure(null);
-    setLoadErrorMessage("");
+    if (!quiet) {
+      setLoadFailure(null);
+      setLoadErrorMessage("");
+    }
     try {
       const result = await serviceRef.current.getDefinition(token, authority);
       // A form open to the web is answered as the web answers it, whoever reads it.
       transportAuthorityRef.current = result.audience === "web" ? "public" : authority;
+      setLoadFailure(null);
       setDefinition(result);
       onDefinitionRef.current?.(result);
       resetReferenceOptions();
@@ -147,11 +158,14 @@ export function PublicFormView({
         if (userId) return load("member", false);
       }
       setDefinition(null);
+      // A form its maker closed says so (410), not that it isn't public or to log in.
       const failure = status === 401
         ? "signin"
-        : status === 404 || status === 403 || status === 410
-          ? "unavailable"
-          : "error";
+        : status === 410
+          ? "closed"
+          : status === 404 || status === 403
+            ? authority === "member" ? "refused" : "unavailable"
+            : serverAnswersLater(error) ? "offline" : "error";
       setLoadFailure(failure);
       if (failure === "signin") onSignInRef.current?.();
       if (failure === "error") {
@@ -235,6 +249,11 @@ export function PublicFormView({
       active = false;
     };
   }, [load]);
+  // A form the server didn't answer for opens by itself once it may, as a
+  // shared page does, not after the visitor presses "다시 시도".
+  useEffect(() => loadFailure === "offline"
+    ? retryWhenServerMayAnswer(() => void load(inApp && serviceRef.current.respondent() ? "member" : "public", true, true))
+    : undefined, [inApp, load, loadFailure]);
 
   // A form closed while it is open turns to the screen of a form that is
   // private or deleted, as Notion's (seen 2026-11-03: at once), here when the window comes back,
@@ -315,12 +334,15 @@ export function PublicFormView({
   }
 
   const respondent = definition && transportAuthorityRef.current === "member" ? service.respondent() : null;
+  // The language the form's maker wrote it in, on their words only (formContentLanguage.ts).
+  const contentLanguage = useMemo(() => definition
+    ? formContentLanguageOf(definition.form, definition.properties, i18n.language) : "", [definition, i18n.language]);
 
   // In the app a form, its end and its absence read as Notion's (seen
   // 2026-11-03): a 600 column on the page's white, its ends in the middle
   // under a grey picture.
   const place = inApp ? "app" : undefined;
-  if ((!definition && !loadFailure) || (loadFailure === "signin" && onSignIn)) {
+  if ((!definition && !loadFailure) || (loadFailure === "signin" && onSignIn) || (loadFailure === "refused" && refusedWorkspace === undefined)) {
     return <main className={styles.page} data-place={place}><div className={styles.state} aria-busy="true">{t("formView:loading")}</div></main>;
   }
 
@@ -333,10 +355,13 @@ export function PublicFormView({
       <main className={styles.page} data-place={centered ? "app" : place} data-centered={centered || undefined}>
         <div className={styles.state} role="status" data-form-unavailable={loadFailure}>
           {centered ? <FormBlockIcon size="card" className={styles.stateMark} aria-hidden="true" /> : null}
-          {/* A form the server didn't answer for is not a form closed to the reader. */}
-          <h1>{loadFailure === "closed" ? t("formView:closedFormTitle") : loadFailure === "error" ? t("formView:loadFailedTitle") : t("formView:unavailableTitle")}</h1>
-          <p>{loadFailure === "closed" ? t("formView:closedFormBody") : loadErrorMessage || t("formView:unavailableBody")}</p>
-          {loadFailure === "error" && (
+          {/* A form the server didn't answer for is not a form closed to the reader. Someone signed in it refused
+              is told whose members it is for, or to ask its maker, never to log in. */}
+          <h1>{loadFailure === "closed" ? t("formView:closedFormTitle") : loadFailure === "error" || loadFailure === "offline" ? t("formView:loadFailedTitle")
+            : loadFailure === "refused" && refusedWorkspace ? t("formView:noticeWorkspaceNamed", { workspace: refusedWorkspace }) : t("formView:unavailableTitle")}</h1>
+          <p>{loadFailure === "closed" ? t("formView:closedFormBody") : loadFailure === "offline" ? t("formView:loadOffline") : loadFailure === "refused"
+            ? t(refusedWorkspace ? "formView:refusedMemberBody" : "formView:unavailableSignedInBody") : loadErrorMessage || t("formView:unavailableBody")}</p>
+          {(loadFailure === "error" || loadFailure === "offline") && (
             <button type="button" onClick={() => void load()}>{t("common:retry")}</button>
           )}
         </div>
@@ -363,8 +388,10 @@ export function PublicFormView({
         <section className={styles.confirmation} role="status" data-form-confirmation>
           {inApp ? <FormSubmittedIcon size="card" className={styles.stateMark} aria-hidden="true" />
             : <div className={styles.confirmationMark} aria-hidden="true"><CheckIcon size="large" /></div>}
-          <h1>{thanks.confirmationTitle}</h1>
-          {thanks.confirmationBody && <p>{thanks.confirmationBody}</p>}
+          {/* A title or body the maker wrote reads in the form's language, Leafen's default in the visitor's. */}
+          <h1 lang={thanks.confirmationTitle === confirmation.confirmationTitle ? contentLanguage || undefined : undefined}>{thanks.confirmationTitle}</h1>
+          {thanks.confirmationBody && <p lang={thanks.confirmationBody === confirmation.confirmationBody ? contentLanguage || undefined : undefined}>
+            {thanks.confirmationBody}</p>}
           <div className={styles.confirmationActions}>
           {/* Its buttons are those the form's "제출 화면" keeps on, as Notion's (seen 2026-11-04). */}
           {submittedRowId && confirmation.showViewResponse !== false ? <a className={styles.confirmationAction} href={pageHref(submittedRowId)} data-form-view-response>
@@ -389,6 +416,7 @@ export function PublicFormView({
 
   return (
     <main className={styles.page} data-public-form data-place={place}>
+      <FormContentLanguage.Provider value={contentLanguage}>
       <FormCover form={definition.form} />
       <form className={styles.form} noValidate onSubmit={(event) => void submit(event)}>
         <FormHeader form={definition.form} bounds={bounds} />
@@ -426,6 +454,7 @@ export function PublicFormView({
           label={submitting ? t("formView:submitting") : undefined}
         />
       </form>
+      </FormContentLanguage.Provider>
     </main>
   );
 }

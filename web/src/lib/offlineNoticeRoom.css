@@ -1,0 +1,19 @@
+/* While the connection notice stands at the screen's foot (offlineNoticeRoom.ts),
+   a phone's windows and sheets keep its room at their own foot — what scrolls
+   in them ends over it, a foot of buttons stands over it — and the round
+   foot buttons of a page and of the inbox (PhoneFoot.tsx) stand over it too,
+   so it covers none of them. Each window's own foot is set aside while it
+   shows, hence the !important. */
+:root[data-offline-notice-room] body[data-phone="true"] :is(
+  [data-phone-window="sheet"],
+  [data-phone-window="screen"],
+  [data-phone-window="own"],
+  [data-phone-sheet]:not([data-sheet-window])
+) {
+  box-sizing: border-box !important;
+  padding-bottom: var(--offline-notice-room) !important;
+}
+
+:root[data-offline-notice-room] body[data-phone="true"] [data-phone-foot] {
+  bottom: var(--offline-notice-room) !important;
+}

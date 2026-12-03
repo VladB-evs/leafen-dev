@@ -14,7 +14,7 @@ export function SyncedEmptyContent({ adapter, originalId, at, drawsOriginal = fa
   adapter: NativeEditorGraphAdapter; originalId: string | null; at: string; drawsOriginal?: boolean;
 }) {
   // Not the page's words: out of the editable area, so not spell-checked, as an empty toggle's hint.
-  return <button type="button" contentEditable={false} className={styles.toggleEmptyChild} disabled={adapter.readOnly} data-editor-empty-content
+  return <button type="button" contentEditable={false} className={styles.toggleEmptyChild} disabled={adapter.readOnly} data-editor-empty-content data-empty-hint
     onClick={() => focusMadeLine(() => editorBlockChildren(adapter.graph, originalId)[0] ?? adapter.insertChild(originalId), at, drawsOriginal)}>
     {blockItemText(adapter.readOnly ? "synced.empty" : "synced.addContent")}
   </button>;

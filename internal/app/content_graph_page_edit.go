@@ -24,9 +24,7 @@ func noteGraphPageEdited(
 	operations []graphOperation, rows *pageHistoryRowCapture, hooks contentGraphMutationHooks,
 ) error {
 	edited := receipt.Counts.Blocks > 0 || receipt.TextUpdate != ""
-	someones := actorID != "" && actorID != leafenSystemAuthorID && !hooks.PreserveRowEditStamps &&
-		hooks.WorkspaceImportReplaceJobID == "" && !hooks.WorkspaceImportReplaceRollback
-	if !edited && someones && graphChangeShapesDatabase(receipt.Counts, operations, rows) {
+	if !edited && graphChangeIsSomeones(actorID, hooks) && graphChangeShapesDatabase(receipt.Counts, operations, rows) {
 		kind := ""
 		if err := app.DB().NewQuery("SELECT [[kind]] FROM {{leafen_pages}} WHERE [[id]] = {:pageId}").
 			WithContext(ctx).Bind(dbx.Params{"pageId": pageID}).Row(&kind); err != nil {
@@ -59,6 +57,16 @@ func noteGraphPageEdited(
 	}
 	// A public connection's change reads as its bot's (connection_page_edits.go).
 	return recordConnectionPageEdit(ctx, app, pageID)
+}
+
+// graphChangeIsSomeones tells a person's or a connection's change from what
+// the server writes itself: People's rows, an ID numbered, a relation
+// mirrored, an import or its rollback, a Leafen file restored (2026-12-03: a
+// restore's later pass writing a data source's properties moved its last
+// change to the restore's time, over the time the file gave it).
+func graphChangeIsSomeones(actorID string, hooks contentGraphMutationHooks) bool {
+	return actorID != "" && actorID != leafenSystemAuthorID && !hooks.PreserveRowEditStamps &&
+		hooks.WorkspaceImportReplaceJobID == "" && !hooks.WorkspaceImportReplaceRollback && !hooks.FileRestore
 }
 
 // graphChangeShapesDatabase tells whether a change reaches what a database

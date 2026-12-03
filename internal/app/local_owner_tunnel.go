@@ -107,7 +107,7 @@ type localOwnerAgentRequestWire struct {
 	Request string `json:"request"`
 	Client  string `json:"client"`
 	Created int64  `json:"created"`
-	Here    bool   `json:"here,omitempty"`
+	Here    bool   `json:"here,omitzero"`
 }
 
 // readAgentRequests lists, for the owner's window, the web agents

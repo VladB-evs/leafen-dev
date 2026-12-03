@@ -32,7 +32,7 @@
     "moveFailed": "Pagina nu a putut fi mutată",
     "copied": "S-a duplicat {{title}} în {{workspace}}",
     "copyFailed": "Pagina nu a putut fi duplicată",
-    "copyBlockedByOrganization": "Organizația ta nu permite duplicarea paginilor în alte spații de lucru",
+    "copyBlockedByOrganization": "Setările de securitate ale acestui spațiu de lucru împiedică mutarea sau duplicarea paginilor sale în alte spații de lucru",
     "movedCountTo_one": "S-a mutat {{count}} pagină în {{place}}",
     "movedCountTo_few": "S-au mutat {{count}} pagini în {{place}}",
     "movedCountTo_other": "S-au mutat {{count}} de pagini în {{place}}",
@@ -42,6 +42,10 @@
   },
   "privateConfirm": "Doriți să faceți această pagină privată?",
   "privateConfirmDetail": "Nimeni în afară de tine nu va putea deschide această pagină.",
+  "intoTeamspaceConfirm": "Mutați această pagină în {{teamspace}}?",
+  "intoTeamspaceConfirmDetail": "Partajarea sa este înlocuită de accesul membrilor din {{teamspace}}.",
+  "intoTeamspaceConfirmAction": "Mutați",
+  "intoTeamspaceFallback": "acest spațiu de echipă",
   "tree": {
     "expand": "Extinde",
     "collapse": "Restrânge",
@@ -88,6 +92,9 @@
     "across_one": "{{count}} mențiune sau link între ea și paginile care rămân aici se deschide doar pentru persoanele care pot deschide ambele spații de lucru.",
     "across_few": "{{count}} mențiuni și linkuri între ea și paginile care rămân aici se deschid doar pentru persoanele care pot deschide ambele spații de lucru.",
     "across_other": "{{count}} de mențiuni și linkuri între ea și paginile care rămân aici se deschid doar pentru persoanele care pot deschide ambele spații de lucru.",
+    "acrossSynced_one": "{{count}} bloc sincronizat își arată conținutul doar persoanelor care pot deschide ambele spații de lucru, atunci când originalul și copia lui ajung în spații de lucru diferite.",
+    "acrossSynced_few": "{{count}} blocuri sincronizate își arată conținutul doar persoanelor care pot deschide ambele spații de lucru, atunci când originalul și copia lor ajung în spații de lucru diferite.",
+    "acrossSynced_other": "{{count}} de blocuri sincronizate își arată conținutul doar persoanelor care pot deschide ambele spații de lucru, atunci când originalul și copia lor ajung în spații de lucru diferite.",
     "cutLinkedViews_one": "{{count}} bază de date conectată care arată o bază de date din celălalt spațiu de lucru își pierde sursa de date.",
     "cutLinkedViews_few": "{{count}} baze de date conectate care arată o bază de date din celălalt spațiu de lucru își pierd sursa de date.",
     "cutLinkedViews_other": "{{count}} de baze de date conectate care arată o bază de date din celălalt spațiu de lucru își pierd sursa de date.",
@@ -99,7 +106,8 @@
   },
   "workspace": {
     "label": "Spațiu de lucru: {{name}}",
-    "menuLabel": "Spații de lucru"
+    "menuLabel": "Spații de lucru",
+    "pagesStayIn": "Setările de securitate ale acestui spațiu de lucru împiedică mutarea sau duplicarea paginilor sale în alte spații de lucru."
   },
   "privateConfirmAction": "Mutați în privat"
 }

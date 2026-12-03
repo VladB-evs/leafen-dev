@@ -44,6 +44,7 @@ export function spanToYTextAttributes(span: TextSpan): Record<string, string | b
   if (span.suggestion) attributes.suggestion = span.suggestion;
   if (span.suggestionId) attributes.suggestionId = span.suggestionId;
   if (span.suggestionBefore) attributes.suggestionBefore = span.suggestionBefore;
+  if (span.suggestionAlso) attributes.suggestionAlso = span.suggestionAlso;
   return Object.keys(attributes).length > 0 ? attributes : undefined;
 }
 
@@ -177,6 +178,7 @@ export function yTextToRichText(text: import("yjs").Text): TextSpan[] | undefine
     }
     if (typeof attributes.suggestionId === "string") span.suggestionId = attributes.suggestionId;
     if (typeof attributes.suggestionBefore === "string") span.suggestionBefore = attributes.suggestionBefore;
+    if (typeof attributes.suggestionAlso === "string") span.suggestionAlso = attributes.suggestionAlso;
     spans.push(span);
   }
   return sanitizeTextSpans(spans);
@@ -214,6 +216,7 @@ const BLOCK_TEXT_ATTR_KEYS = [
   "suggestion",
   "suggestionId",
   "suggestionBefore",
+  "suggestionAlso",
   "piece",
 ] as const;
 

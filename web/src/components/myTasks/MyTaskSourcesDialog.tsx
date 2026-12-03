@@ -7,6 +7,7 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { databaseToolbarConfigBounds, type DatabaseMyTaskSource } from "@/databaseToolbarConfigWire.generated";
 import styles from "./MyTaskSourcesDialog.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * A task database's icon wherever "내 작업" names one — its sources window,
@@ -41,7 +42,7 @@ export function MyTaskSourcesDialog({ candidates, picked: initial, onSave, onClo
   const [query, setQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   const { zIndex } = useOverlayLayer(true, { kind: "dialog", ref: dialogRef, modalOwned: () => [overlayRef.current], onEscape: onClose });
   const max = databaseToolbarConfigBounds.myTaskMaxSources;
   const byId = useMemo(() => new Map(candidates.map((source) => [source.dataSourceId, source])), [candidates]);
@@ -55,12 +56,12 @@ export function MyTaskSourcesDialog({ candidates, picked: initial, onSave, onClo
 
   async function save() {
     setBusy(true);
-    setFailed(false);
+    setFailed("");
     try {
       await onSave(picked);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(heldRefusalReason(error) || t("couldntSave"));
     } finally {
       setBusy(false);
     }
@@ -111,7 +112,7 @@ export function MyTaskSourcesDialog({ candidates, picked: initial, onSave, onClo
           </div>
         </div>
         {helpOpen ? <p className={styles.help} role="note">{t("missingTasksHelp")}</p> : null}
-        {failed ? <p className={styles.error} role="alert">{t("couldntSave")}</p> : null}
+        {failed ? <p className={styles.error} role="alert">{failed}</p> : null}
         <div className={styles.foot}>
           <button type="button" className={styles.helpLink} aria-expanded={helpOpen} onClick={() => setHelpOpen((open) => !open)}>{t("missingTasks")}</button>
           <button type="button" className={styles.done} disabled={busy} onClick={() => void save()} data-my-task-sources-done>{t("done")}</button>

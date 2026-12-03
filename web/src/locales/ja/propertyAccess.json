@@ -14,6 +14,7 @@
   "fullAccessEveryone": "フルアクセス権限のある全員",
   "fullAccess": "フルアクセス権限",
   "fullAccessTip": "このプロパティはデータベースに従います。データベースでフルアクセスなら、ここでもフルアクセスになります。",
+  "fullAccessStays": "データベースへのフルアクセス権限を持つ{{who}}には、このプロパティが引き続き表示され、編集できます。非表示にするには、データベースの共有でそのアクセス権を下げてください。",
   "holderWorkspace": "ワークスペースのメンバー全員",
   "holderTeamspaceMembers": "チームスペースメンバー",
   "holderTeamspaceOwners": "チームスペースオーナー",

@@ -56,8 +56,9 @@ may not open, it may not either. Connected the usual way (`leafen connect`, or
 the text Settings → Features → Agents copies), an agent reaches what its person
 reaches, in all their workspaces. To give an agent less, give it an MCP token
 instead: one workspace, with the pages and tools chosen on its page (Settings →
-Features → Agents → MCP address and keys → **Create key**, then the token's
-page under the developer tools' **MCP tokens**). The person sees each
+Features → Agents → MCP address and keys → **Create key**, then **Open its
+page** in the key's **…** menu under **Connected agents**, or under the
+developer tools' **MCP tokens**). The person sees each
 connection and ends it. What also holds it in:
 
 - Settings → Enterprise controls → **Data loss prevention**: sensitive terms
@@ -92,9 +93,10 @@ tools:
   view, comment or edit — and the pages under it come with it, taking their
   parent's sharing. Sharing a page with the client
   makes them the organization's guest.
-- **Page-level access.** In a database's Share menu, Page-level access → "Add
-  new rule" gives everyone selected in a person property access to their own
-  pages — say, each client to the matters they are named in.
+- **Page-level access.** In a database's Share menu (an inline database's once
+  it is opened as a full page), Page-level access → "Add new rule" gives
+  everyone selected in a person property access to their own pages — say,
+  each client to the matters they are named in.
 - **Property access.** A property's menu → Property access hides a property
   (fees, internal notes) from those it doesn't list, in every view, export and
   agent read.
@@ -104,7 +106,8 @@ tools:
 - **Edits.** Every edit stays in a page's version history and the workspace's
   updates; an agent's edits carry its person's name and its connection's.
 - **The audit log** (Settings → Organization, for the owner and compliance
-  administrators): permissions given and taken, sharing, members and guests,
+  administrators; a workspace's owner reads that workspace's lines there):
+  permissions given and taken, sharing, members and guests,
   page-level rules, logins, keys and connections —
   filtered by person, period, kind and target, and exported as CSV.
   A member's **Activity history** opens from the members table

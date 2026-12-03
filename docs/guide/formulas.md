@@ -317,11 +317,15 @@ date is written in the time zone of the person looking at it.
 
 `nextWorkday()` and `addWorkdays()` skip weekend days and public holidays,
 including substitute and temporary holidays, of a calendar. The calendar is
-`"KR"` (South Korea), which is also the default; it holds the holidays of
-2024 to 2027, and in a year it does not hold only weekends are skipped. A
-calendar Leafen does not have gives an empty value, and so does a count of
-more than 3,660 working days. A negative count moves back. The time of day is
-kept.
+`"KR"` (South Korea); it holds the holidays of 2024 to 2027, and in a year it
+does not hold only weekends are skipped. Without a calendar, a formula counts
+on its workspace's: South Korea's when the workspace owner's time zone is
+Seoul's, else weekends only. It is the owner's time zone, not the reader's,
+so a formula gives everyone the same date. A calendar Leafen does not have
+is an error: the formula has no value and the formula editor names the code
+and the calendars Leafen has. A count of more
+than 3,660 working days gives an empty value. A negative count moves back.
+The time of day is kept.
 
 ### People
 
@@ -369,7 +373,7 @@ For a list of people, use `map()`:
 | `round()` precision | 0 to 12 decimal places | |
 | `formatNumber()` precision | 0 to 12 decimal places | |
 | `formatNumber()` format | `"commas"` | |
-| Working-day calendar | `"KR"`, years 2024–2027 | |
+| Working-day calendar | `"KR"`, years 2024–2027 | Without one, the workspace's: `"KR"` when its owner is in Seoul's time zone, else weekends only. |
 | `addWorkdays()` count | at most 3,660 either way | More gives an empty value. |
 | Date units | years, quarters, months, weeks, days, hours, minutes, seconds, milliseconds | |
 | List positions | from 0 | `at()`, `slice()`, `splice()`, `findIndex()`, `index` |

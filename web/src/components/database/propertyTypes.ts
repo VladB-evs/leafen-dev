@@ -107,7 +107,7 @@ export function propertyTypeFound(type: PropertyType, query: string, { shownOnly
   const letters = query.replace(/\s+/gu, "").toLocaleLowerCase();
   if (lettersInOrder(propertyTypeLabel(type), letters)) return true;
   if (shownOnly || !PROPERTY_TYPE_ORDER.includes(type)) return false;
-  // A screen in Korean holds these English names once its start has settled (englishAlsoRead).
+  // A screen in Korean holds these English names once its start has settled, or once a type search asks for them (englishAlsoRead).
   const english = i18next.getResource("en", "propertyTypes", `labels.${type}`);
   return typeof english === "string" && lettersInOrder(english, letters);
 }

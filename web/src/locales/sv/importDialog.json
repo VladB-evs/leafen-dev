@@ -390,10 +390,19 @@
       "uploading": "Laddar upp",
       "accepting": "Skickar in"
     },
-    "needsEmptyTitle": "En Leafen-fil importeras till en tom arbetsyta",
-    "needsEmptyBody": "Den här arbetsytan har redan sidor. Skapa en ny arbetsyta så importeras filen direkt dit.",
-    "needsEmptyBodyChoose": "Den här arbetsytan har redan sidor. Skapa en ny arbetsyta och välj filen där.",
-    "newWorkspace": "Skapa en ny arbetsyta"
+    "intoWorkspaceTitle": "Ta in den under en sida här",
+    "intoWorkspaceBody": "Den här arbetsytan har redan sidor, så {{name}} kommer in som en flytt: välj sidan den ska ligga under och kontrollera vad som flyttas, så följer dess relationer och filer med. För att återställa den hel som en egen arbetsyta, skapa en ny arbetsyta.",
+    "intoWorkspaceBodyChoose": "Den här arbetsytan har redan sidor, så en Leafen-fil kommer in som en flytt, under en sida du väljer, med sina relationer och filer. För att återställa en hel som en egen arbetsyta, skapa en ny arbetsyta.",
+    "intoWorkspace": "Ta in den",
+    "moveTitle": "Ta in en Leafen-fil",
+    "moveRefused": "Det gick inte att läsa Leafen-filen. Exportera den från Leafen igen och försök en gång till.",
+    "moveRefusedWhy": "Det gick inte att läsa Leafen-filen – {{detail}}. Exportera den från Leafen igen och försök en gång till.",
+    "moveEarlierFailed": "Det gick inte att läsa in det som importerades från Leafen-filer tidigare",
+    "newWorkspace": "Skapa en ny arbetsyta",
+    "sourceName": "Leafen-fil",
+    "moveScanFailed": "Läsningen av Leafen-filen avbröts. Exportera den från Leafen igen och försök en gång till.",
+    "moveFileFailed": "En fil inuti Leafen-filen kunde inte kopieras. Försök igen; om det fortsätter att misslyckas, exportera den från Leafen igen och ta in den.",
+    "moveAgain": "Om du vill importera igen, exportera samma sidor från Leafen igen och välj den filen på Leafen-kortet i Importera."
   },
   "csvWindow": {
     "location": "Importera till",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "”{{column}}” innehåller datum som är skrivna med dagen först och andra med månaden först. Varje datum läses på det sätt som passar, och de som passar båda läses som {{order}}.",
     "dayFirst": "dag/månad",
     "monthFirst": "månad/dag",
-    "dayOrderHint": "Ett datumformat som dag/månad/år eller månad/dag/år läser dem i den ordningen."
+    "dayOrderHint": "Ett datumformat som dag/månad/år eller månad/dag/år läser dem i den ordningen.",
+    "numbersUnread_one": "{{count}} cell i ”{{column}}” läses inte som ett tal och lämnas därför tom.",
+    "numbersUnread_other": "{{count}} celler i ”{{column}}” läses inte som tal och lämnas därför tomma."
   },
   "tabs": {
     "browse": "Upptäck",
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Det gick inte att importera paketet – {{detail}}. Åtgärda det i appen och skapa det igen.",
     "chooseRoot": "Välj den översta sidan som ska flyttas",
     "again": "Importerar igen från det nya paketet",
-    "againLead": "Kör den senaste planen igen: det som är nytt tas in, det som har ändrats i verktyget uppdateras och det du har ändrat i Leafen behålls.",
+    "againLead": "Kör den senaste planen igen: det som är nytt tas in, det som har ändrats i {{name}} uppdateras och det du har ändrat i den här arbetsytan behålls.",
     "earlier": "Du har tidigare flyttat från det här verktyget till den här arbetsytan. Om du flyttar samma innehåll igen fortsätter den importen; allt annat flyttas separat.",
     "earlierFailed": "Det gick inte att läsa in det som tidigare flyttades från det här verktyget",
     "staging": {

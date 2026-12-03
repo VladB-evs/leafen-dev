@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Rediger kommentar",
     "cancel": "Annuller redigering af kommentar",
-    "save": "Opdater kommentar"
+    "save": "Opdater kommentar",
+    "discardConfirm": "Vil du kassere ændringerne i denne kommentar?",
+    "discard": "Kassér"
   },
   "delete": {
     "commentConfirm": "Vil du slette denne kommentar?"
@@ -94,10 +96,7 @@
     "underline": "Understregning: “{{text}}”",
     "strikethrough": "Gennemstregning: “{{text}}”",
     "code": "Kode: “{{text}}”",
-    "format": "Format: “{{text}}”",
-    "accepted": "Accepteret",
-    "rejected": "Afvist",
-    "withdrawn": "Trukket tilbage"
+    "format": "Format: “{{text}}”"
   },
   "errors": {
     "notAllowed": "Du kan ikke foretage denne ændring i diskussionen.",
@@ -170,6 +169,7 @@
     "limit_other": "En kommentar kan indeholde op til {{count}} filer.",
     "limitOk": "OK",
     "file": "Fil",
+    "image": "Billede",
     "delete": "Slet",
     "viewOriginal": "Se originalen",
     "downloadItem": "Download",
@@ -182,6 +182,7 @@
     "label": "Diskussioner ved siden af siden",
     "open": "Åbn {{author}}s diskussion",
     "more": "Se mere",
+    "unfold": "Udvid",
     "moreReplies_one": "Vis {{count}} svar",
     "moreReplies_other": "Vis {{count}} svar"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Afslut dit kommentarudkast?",
     "unfinishedDetail": "En ny kommentar erstatter det udkast, du var ved at skrive, og udkastet slettes.",
-    "back": "Tilbage til udkast"
+    "back": "Tilbage til udkast",
+    "commentingEnded": "Du kan ikke længere kommentere denne side",
+    "copyWords": "Kopiér det, du skrev"
   },
   "property": {
     "title": "Kommentarer til {{name}}"

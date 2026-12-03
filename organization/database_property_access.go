@@ -48,7 +48,7 @@ type databasePropertyAccessPreview struct {
 	GroupName    string                                   `json:"groupName,omitempty"`
 	Via          string                                   `json:"via,omitempty"`
 	ViaGroupName string                                   `json:"viaGroupName,omitempty"`
-	Comment      bool                                     `json:"comment,omitempty"`
+	Comment      bool                                     `json:"comment,omitzero"`
 	Conditions   []leafen.DatabasePropertyAccessCondition `json:"conditions,omitempty"`
 }
 
@@ -97,7 +97,8 @@ func readDatabasePropertyAccess(event *core.RequestEvent) error {
 }
 
 // readDatabasePagePropertyAccess lists a database page's rules for its share
-// window's "고급".
+// window's "고급", or with ?database= those of one of its databases, opened on
+// its own.
 func readDatabasePagePropertyAccess(event *core.RequestEvent) error {
 	user, ok := leafen.AuthenticatedUser(event)
 	if !ok {
@@ -107,7 +108,7 @@ func readDatabasePagePropertyAccess(event *core.RequestEvent) error {
 	if pageID == "" || len(pageID) > maxDatabasePropertyAccessIDLength {
 		return databasePropertyAccessError(event, leafen.ErrDatabasePropertyAccessInvalid, "page")
 	}
-	access, err := leafen.LoadDatabasePagePropertyAccess(event.App, user.Id, pageID)
+	access, err := leafen.LoadDatabasePagePropertyAccess(event.App, user.Id, pageID, strings.TrimSpace(event.Request.URL.Query().Get("database")))
 	if err != nil {
 		return databasePropertyAccessError(event, err, "page")
 	}

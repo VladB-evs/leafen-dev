@@ -77,7 +77,9 @@
   "edit": {
     "aria": "Edit comment",
     "cancel": "Cancel editing comment",
-    "save": "Update comment"
+    "save": "Update comment",
+    "discardConfirm": "Discard your changes to this comment?",
+    "discard": "Discard"
   },
   "delete": {
     "commentConfirm": "Delete this comment?"
@@ -94,10 +96,7 @@
     "underline": "Underline: “{{text}}”",
     "strikethrough": "Strikethrough: “{{text}}”",
     "code": "Code: “{{text}}”",
-    "format": "Format: “{{text}}”",
-    "accepted": "Accepted",
-    "rejected": "Rejected",
-    "withdrawn": "Withdrawn"
+    "format": "Format: “{{text}}”"
   },
   "errors": {
     "notAllowed": "You can’t make this change to the discussion.",
@@ -170,6 +169,7 @@
     "limit_other": "A comment holds up to {{count}} files",
     "limitOk": "OK",
     "file": "File",
+    "image": "Image",
     "delete": "Delete",
     "viewOriginal": "View original",
     "downloadItem": "Download",
@@ -182,6 +182,7 @@
     "label": "Discussions beside the page",
     "open": "Open {{author}}’s discussion",
     "more": "See more",
+    "unfold": "Expand",
     "moreReplies_one": "Show {{count}} reply",
     "moreReplies_other": "Show {{count}} replies"
   },
@@ -192,7 +193,9 @@
   "draft": {
     "unfinished": "Finish your comment draft?",
     "unfinishedDetail": "A new comment replaces the draft you were writing, which is deleted.",
-    "back": "Back to draft"
+    "back": "Back to draft",
+    "commentingEnded": "You can no longer comment on this page",
+    "copyWords": "Copy what you wrote"
   },
   "property": {
     "title": "Comments on {{name}}"

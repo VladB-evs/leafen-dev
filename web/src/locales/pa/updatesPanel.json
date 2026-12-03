@@ -264,6 +264,7 @@
       "pageEdit": "<name>{{name}}</name> ਨੇ <page>{{title}}</page> ਨੂੰ ਸੰਪਾਦਿਤ ਕੀਤਾ",
       "wikiExpired": "<page>{{title}}</page> ਲਈ ਵਿਕੀ ਤਸਦੀਕ ਦੀ ਮਿਆਦ ਖਤਮ ਹੋ ਗਈ",
       "automation": "<name>{{title}}</name> ਨੇ ਇੱਕ ਸੁਨੇਹਾ ਭੇਜਿਆ",
+      "automationPaused": "<name>{{title}}</name> ਇੱਕ ਗਲਤੀ ਤੋਂ ਬਾਅਦ ਰੁਕ ਗਿਆ",
       "agentReconnect": "Leafen ਦਾ ਜਨਤਕ ਪਤਾ <page>{{title}}</page> ਵਿੱਚ ਬਦਲ ਗਿਆ: ਆਪਣੇ ਏਜੰਟ ਦੁਬਾਰਾ ਕਨੈਕਟ ਕਰੋ",
       "quickAddressChanged": "Leafen ਦਾ ਅਸਥਾਈ ਜਨਤਕ ਪਤਾ <page>{{title}}</page> ਉੱਤੇ ਬਦਲ ਗਿਆ: ਪੁਰਾਣੇ ਪਤੇ ਉੱਤੇ ਖੋਲ੍ਹਿਆ ਜਾਂ ਭੇਜਿਆ ਕੁਝ ਵੀ ਹੁਣ ਇਸ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਦਾ",
       "addressMoveSoon": "Leafen ਦਾ ਪੁਰਾਣਾ ਜਨਤਕ ਪਤਾ ਜਲਦੀ ਹੀ ਅੱਗੇ ਭੇਜਣਾ ਬੰਦ ਕਰ ਦੇਵੇਗਾ: ਅਜੇ ਵੀ ਇਸਨੂੰ ਵਰਤ ਰਹੇ ਕਨੈਕਸ਼ਨਾਂ ਨੂੰ <page>{{title}}</page> ’ਤੇ ਲੈ ਜਾਓ",

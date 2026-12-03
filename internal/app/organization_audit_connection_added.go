@@ -60,5 +60,14 @@ func recordAgentConnectionAddedAudit(app core.App, connectionID, ownerID string,
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
+	// An agent connected by a server administrator acts with their rights,
+	// the server's administration's among them: the server audit log keeps it.
+	if administrator, err := isAdministrator(app, ownerID); err != nil {
+		return err
+	} else if administrator {
+		if err := insertServerAuditLine(app, ownerID, serverAuditAdministratorAgent, "", name); err != nil {
+			return err
+		}
+	}
 	return recordConnectionAddedAudit(app, workspaceIDs, ownerID, connectionID, connectionAddedKindAgent, name, at)
 }

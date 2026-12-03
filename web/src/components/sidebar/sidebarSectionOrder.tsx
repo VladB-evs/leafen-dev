@@ -7,12 +7,13 @@ import type { Page } from "@/types";
 import type { PageActionAccessReader } from "@/lib/pageActionAccess";
 import { positionBetween } from "@/lib/ids";
 import { confirmAction } from "../ConfirmActionDialog";
-import { confirmMovePrivate } from "../movePrivateConfirm";
+import { confirmPlaceMove } from "../movePrivateConfirm";
 import { usePageNames } from "@/lib/pageNames";
 import { moveRefusalWords } from "@/lib/moveRefusalWords";
 import { usePageTreeRowContext } from "./pageTreeContext";
 import { sectionTopDropPlan, type PageDropPlan } from "./pageTreeModel";
 import { usePageSectionDrop } from "./usePageTreeRowDrag";
+import { editsInHope, movesOrUnread, movesPage, settleDragReads } from "./sidebarDragAccess";
 
 /**
  * The order of the section a top row sits in — the private or the shared
@@ -174,14 +175,14 @@ export function useMovePageToTop() {
   const pageNames = usePageNames();
   const { t } = useTranslation("pageTreeItem");
   const { notify } = useProductToast();
-  const { store, onPageMetadataChange, onPageChange } = usePageTreeRowContext();
+  const { store, session, onPageMetadataChange, onPageChange } = usePageTreeRowContext();
   return useCallback(async (pageId: string, plan: PageDropPlan | null, order?: SectionOrder | null) => {
     const dragged = store.get().pagesById[pageId];
     if (!plan || !dragged) {
       notify(t("cantMovePageHere"));
       return;
     }
-    if (plan.teamspaceId === "" && dragged.teamspaceId && !await confirmMovePrivate(pageNames.title(dragged))) return;
+    if (!await confirmPlaceMove(session, dragged, pageNames.title(dragged), plan.teamspaceId)) return;
     const kept = order ? await order.toManual() : new Map<string, number>();
     if (!kept) return;
     // Above the section's first page as its pages now stand.
@@ -194,7 +195,7 @@ export function useMovePageToTop() {
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) notify(moveRefusalWords(error, t("couldntMovePage")), "error");
     }
-  }, [notify, onPageChange, onPageMetadataChange, store, t, pageNames]);
+  }, [notify, onPageChange, onPageMetadataChange, session, store, t, pageNames]);
 }
 
 /**
@@ -216,12 +217,13 @@ export function useSectionHeadDrop(section: "private" | "shared", sectionName: s
   const order = useMemo<SectionOrder>(() => ({ sort, toManual }), [sort, toManual]);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [over, setOver] = useState(false);
-  const planFor = (pageId: string) => sectionTopDropPlan({
-    section, pages: store.get().pages, draggedPageId: pageId, sharedPageIds, canEditPage: pageAccess.canEdit, canCreateRoot, privateRootClosed,
+  // A page whose access isn't read yet is taken in hope, its drop judged once read (sidebarDragAccess).
+  const planFor = (pageId: string, canEditPage = pageAccess.canEdit, canMovePage = (id: string) => movesPage(pageAccess, id)) => sectionTopDropPlan({
+    section, pages: store.get().pages, draggedPageId: pageId, sharedPageIds, canEditPage, canMovePage, canCreateRoot, privateRootClosed,
   });
   usePageSectionDrop(element, {
-    accepts: (pageId) => planFor(pageId) !== null,
-    drop: (pageId) => void moveToTop(pageId, planFor(pageId), order),
+    accepts: (pageId) => planFor(pageId, editsInHope(pageAccess, store.get().pagesById[pageId]), (id) => movesOrUnread(pageAccess, id)) !== null,
+    drop: (pageId) => void settleDragReads(pageAccess, [pageId, store.get().pagesById[pageId]?.parentId]).then(() => moveToTop(pageId, planFor(pageId), order)),
   }, setOver);
   return { ref: setElement, over, order };
 }

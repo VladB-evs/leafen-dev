@@ -51,6 +51,19 @@ type storedBootstrapWorkspace struct {
 	AppSlug           string `db:"app_slug"`
 	AnalyticsDisabled bool   `db:"page_analytics_disabled"`
 	AnonymousDisabled bool   `db:"page_analytics_anonymous_tracking_disabled"`
+	// OwnerTimeZone is the owner's, whose calendar its formulas count
+	// working days on unasked (business_calendar.go).
+	OwnerTimeZone string `db:"owner_time_zone"`
+}
+
+// bootstrapOwnerTimeZoneSQL reads a workspace's owner's time zone.
+const bootstrapOwnerTimeZoneSQL = `COALESCE((SELECT [[owner_preferences]].[[time_zone]]
+	FROM {{leafen_account_display_preferences}} [[owner_preferences]]
+	WHERE [[owner_preferences]].[[owner_id]] = [[workspace]].[[workspace_owner]]), '') AS [[owner_time_zone]]`
+
+// workdayCalendar is the calendar the workspace's formulas count on unasked.
+func (row storedBootstrapWorkspace) workdayCalendar() *string {
+	return stringPointer(businessCalendarOfZone(row.OwnerTimeZone))
 }
 
 type storedBootstrapPage struct {

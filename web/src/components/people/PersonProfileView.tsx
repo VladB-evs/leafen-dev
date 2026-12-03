@@ -25,6 +25,7 @@ import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { ReadFailed } from "@/components/ReadFailed";
 import { LeafenApiError } from "@/apiTransport";
 import { nameInitial } from "@/lib/nameInitial";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * A member's profile, as Notion's (seen 2026-10-12): a cover, their picture
@@ -207,17 +208,17 @@ function About({ session, workspace, profile, onSaved }: {
 }) {
   const { t } = useTranslation("peopleProfiles");
   const [draft, setDraft] = useState<string | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
 
   async function save(value: string) {
     setDraft(null);
     if (value.trim() === profile.about) return;
     try {
       const saved = await updatePersonAbout(session, workspace.id, profile.userId, value);
-      setError(false);
+      setError("");
       onSaved(saved.about);
-    } catch {
-      setError(true);
+    } catch (failure) {
+      setError(heldRefusalReason(failure) || t("aboutFailed"));
     }
   }
 
@@ -236,7 +237,7 @@ function About({ session, workspace, profile, onSaved }: {
             if (fieldEnter(event) && !event.shiftKey) { event.preventDefault(); void save(draft); }
           }} />
       )}
-      {error ? <div className={styles.aboutError} role="alert">{t("aboutFailed")}</div> : null}
+      {error ? <div className={styles.aboutError} role="alert">{error}</div> : null}
     </Property>
   );
 }

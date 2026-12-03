@@ -120,23 +120,44 @@ func getMCPTeams(
 
 // mcpTeamspaceWorkspaceID reads a teamspace_id as the workspace it
 // chooses: a connection workspace's own ID, or a teamspace of one of them
-// that the person can see. Anything else is returned as given and refused
-// by the scope check.
+// that the person can see — of any of them on a call workspace_id holds to
+// one, whose refusal then names both (mcp_answer_workspaces.go). Another
+// workspace's ID is returned as given, for the scope check to refuse by
+// name. Anything else is no team this connection reaches, and the refusal
+// says so and where its teams are listed, every tool taking teamspace_id
+// alike (2026-12-02: an unknown team was answered as a workspace this
+// connection wasn't given, and the agent couldn't tell its team ID was
+// wrong).
 func mcpTeamspaceWorkspaceID(app core.App, authority mcpAuthority, teamspaceID string) (string, error) {
-	if teamspaceID == "" || slices.Contains(authority.WorkspaceIDs, teamspaceID) {
+	reached := authority.WorkspaceIDs
+	if authority.whole != nil {
+		reached = authority.whole.WorkspaceIDs
+	}
+	if teamspaceID == "" || slices.Contains(reached, teamspaceID) {
 		return teamspaceID, nil
 	}
 	workspaceID, found, err := mcpTeamspaceOwner(app, teamspaceID)
-	if err != nil || !found || !slices.Contains(authority.WorkspaceIDs, workspaceID) {
-		return teamspaceID, err
+	if err != nil {
+		return "", failedBecause(errMCPToolFailed, err)
 	}
-	if _, _, _, err := authorizeTeamspace(app, authority.PrincipalID, workspaceID, teamspaceID, false); err != nil {
-		if errors.Is(err, errTeamspaceNotFound) {
-			return teamspaceID, nil
+	if found && slices.Contains(reached, workspaceID) {
+		_, _, _, err := authorizeTeamspace(app, authority.PrincipalID, workspaceID, teamspaceID, false)
+		if err == nil {
+			return workspaceID, nil
 		}
-		return "", err
+		if !errors.Is(err, errTeamspaceNotFound) {
+			return "", failedBecause(errMCPToolFailed, err)
+		}
 	}
-	return workspaceID, nil
+	if !found {
+		if _, err := findRecordRemembered(app, workspacesCollection, teamspaceID); err == nil {
+			return teamspaceID, nil
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return "", failedBecause(errMCPToolFailed, err)
+		}
+	}
+	return "", mcpInvalid("there's no team with ID %q that this connection reaches: notion-get-teams lists the teams it does. "+
+		"teamspace_id takes one of them, or one of this connection's workspaces (%s)", appOneLine(teamspaceID, 80), mcpWorkspacesListedOn(authority))
 }
 
 // mcpTeamspaceOwner reads the workspace holding a live teamspace.

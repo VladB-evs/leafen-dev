@@ -22,8 +22,11 @@
     "ungroup": "Degroeperen",
     "closeGroup": "Groep sluiten",
     "changeIcon": "Pictogram wijzigen",
+    "changeColor": "Kleur wijzigen",
     "name": "Groepsnaam",
     "namePlaceholder": "Geef deze groep een naam",
+    "tabs": "Tabbladen",
+    "tabsInGroup": "Tabbladen in deze groep",
     "colors": {
       "default": "Standaard",
       "gray": "Grijs",

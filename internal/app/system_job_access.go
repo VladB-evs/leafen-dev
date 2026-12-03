@@ -25,7 +25,8 @@ import (
 // under its workspace owner's workspace authority, in whose name the work is
 // recorded as before. Only the server's own work makes it, from a workspace
 // it read itself (systemJobSubjectFor): no request, token, connected tool or
-// person's ID stands for it. A step either may take — holding a page for its
+// person's ID stands for it — but a form's answer, which the form's own link
+// lets in on that form's page alone (formAnswerAuthority). A step either may take — holding a page for its
 // 30 days, admitting a permanent deletion or a database's deletion, changing
 // a page's place — asks the subject its caller names (pageAccessSubject); a
 // person is asked as everywhere else.

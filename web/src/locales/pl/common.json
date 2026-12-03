@@ -73,6 +73,8 @@
       "inProgress": "W toku"
     },
     "workspaceName": "Przestrzeń {{name}}",
+    "organizationName": "Organizacja {{name}}",
+    "organizationUnnamed": "Organizacja osobista",
     "welcomePage": {
       "title": "Pierwsze kroki",
       "intro": "Witaj w Leafen! Ta strona jest Twoja — możesz ją zostawić, zmienić lub usunąć.",
@@ -424,6 +426,7 @@
     "tooShort_other": "Wpisz co najmniej {{count}} znaku.",
     "check": "Sprawdź wprowadzone dane."
   },
+  "serverAddressUnreadable": "To nie jest adres. Wpisz adres lub link zaproszenia w takiej postaci, w jakiej go otrzymałeś.",
   "dontAskAgain": "Nie pytaj ponownie",
   "listNames": {
     "two": "{{first}} i {{second}}",

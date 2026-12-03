@@ -40,8 +40,8 @@
       "move": "Simulan ang paglipat"
     },
     "sameConversation": "I-paste ito sa parehong usapan kung saan mo ikinonekta ang agent mo.",
-    "copyConnect": "Kopyahin ang connection text",
-    "copyMove": "Kopyahin ang move text",
+    "copyConnect": "Kopyahin ang teksto ng connection",
+    "copyMove": "Kopyahin ang teksto ng move",
     "copying": "Kinokopya…",
     "agentGoesOn": "Ang iyong agent na ang bahala mula rito.",
     "tokenStays": "Ang token ay nakaimbak lamang sa Leafen at hindi kailanman napupunta sa iyong agent.",
@@ -287,8 +287,8 @@
       "stale_hidden_view_property_setting_ignored_other": "Itinago ng {{count}} view na pinangalanang “{{blockType}}” ang mga property na hindi na-import, kaya nilaktawan ang setting na iyon. Hindi apektado ang na-import mong nilalaman.",
       "view_row_order_unavailable_one": "Hindi ibinibigay ng API ng Notion ang pagkakasunod-sunod ng mga row na inayos nang manu-mano, kaya ang mga view na walang sort ng “{{blockType}}” na database ay nagpapakita ng mga row sa ayos na ibinalik ng Notion.",
       "view_row_order_unavailable_other": "Hindi ibinibigay ng API ng Notion ang pagkakasunod-sunod ng mga row na inayos nang manu-mano, kaya ang mga view na walang sort ng {{count}} database na pinangalanang “{{blockType}}” ay nagpapakita ng mga row sa ayos na ibinalik ng Notion.",
-      "object_name_ambiguous_one": "Ang “{{blockType}}” ay kabilang sa ilang row ng database ng plano, kaya hindi ito na-link; nananatili itong text sa tabi ng relation para ayusin mo.",
-      "object_name_ambiguous_other": "Ang {{count}} pangalan — tulad ng “{{blockType}}” — ay kabilang sa ilang row ng database ng plano, kaya hindi na-link ang mga ito; nananatili silang text sa tabi ng relation para ayusin mo."
+      "object_name_ambiguous_one": "Ang “{{blockType}}” ay kabilang sa ilang row ng database ng plano, kaya hindi ito na-link; nananatili itong teksto sa tabi ng relation para ayusin mo.",
+      "object_name_ambiguous_other": "Ang {{count}} pangalan — tulad ng “{{blockType}}” — ay kabilang sa ilang row ng database ng plano, kaya hindi na-link ang mga ito; nananatili silang teksto sa tabi ng relation para ayusin mo."
     },
     "notWhole": {
       "block_one": "{{count}} block — {{why}}",
@@ -322,7 +322,7 @@
         "table_row_blocks_omitted": "may mga block na hindi ipinapakita ng Notion, naiwan sa Notion",
         "property_type_unsupported": "isang uri ng property na wala sa Leafen, hindi isinama",
         "property_setting_omitted": "dumating nang walang ilang setting",
-        "property_value_formatting_omitted": "dumating ang ilang value bilang text lang, walang formatting o mention",
+        "property_value_formatting_omitted": "dumating ang ilang value bilang teksto lang, walang formatting o mention",
         "property_target_unresolved": "hindi dumating ang tinutukoy nito",
         "relation_value_unresolved": "nawala ang mga relation sa mga page na hindi dumating",
         "property_value_truncated": "unang 25 relation lang ang ibinigay ng Notion",
@@ -343,7 +343,7 @@
         "view_property_unresolved": "isang view na tumutukoy sa isang property na hindi dumating",
         "stale_hidden_view_property_setting_ignored": "hindi isinama ang nakatagong setting ng isang property na wala na",
         "view_row_order_unavailable": "Hindi ibinibigay ng Notion ang pagkakasunod-sunod ng row na mano-manong itinakda",
-        "property_values_preserved": "pinanatili bilang text ayon sa ipinakita ng Notion, gaya ng pinili ng plano"
+        "property_values_preserved": "pinanatili bilang teksto ayon sa ipinakita ng Notion, gaya ng pinili ng plano"
       }
     }
   },
@@ -390,10 +390,19 @@
       "uploading": "Nag-a-upload",
       "accepting": "Pagsumite"
     },
-    "needsEmptyTitle": "Napupunta ang Leafen file sa walang laman na workspace",
-    "needsEmptyBody": "May mga page na ang workspace na ito. Gumawa ng bagong workspace at doon direktang mapupunta ang file.",
-    "needsEmptyBodyChoose": "May mga pahina na ang workspace na ito. Gumawa ng bagong workspace, pagkatapos piliin ang file doon.",
-    "newWorkspace": "Gumawa ng bagong workspace"
+    "intoWorkspaceTitle": "Dalhin ito sa ilalim ng page dito",
+    "intoWorkspaceBody": "May mga page na ang workspace na ito, kaya papasok ang {{name}} bilang isang paglipat: piliin ang page na paglalagyan nito at tingnan kung ano ang ililipat; isasama nito ang mga relation at file nito. Para maibalik ito nang buo bilang sarili nitong workspace, gumawa ng bagong workspace.",
+    "intoWorkspaceBodyChoose": "May mga page na ang workspace na ito, kaya papasok ang isang Leafen file bilang isang paglipat, sa ilalim ng page na pipiliin mo, kasama ang mga relation at file nito. Para maibalik ito nang buo bilang sarili nitong workspace, gumawa ng bagong workspace.",
+    "intoWorkspace": "Dalhin ito",
+    "moveTitle": "Magdala ng Leafen file",
+    "moveRefused": "Hindi nabasa ang Leafen file. I-export ito mula sa Leafen muli at subukan ulit.",
+    "moveRefusedWhy": "Hindi nabasa ang Leafen file — {{detail}}. I-export ito mula sa Leafen muli at subukan ulit.",
+    "moveEarlierFailed": "Hindi na-load ang na-import dati mula sa mga Leafen file.",
+    "newWorkspace": "Gumawa ng bagong workspace",
+    "sourceName": "File ng Leafen",
+    "moveScanFailed": "Huminto ang pagbasa sa file ng Leafen. I-export ito muli mula sa Leafen at subukan ulit.",
+    "moveFileFailed": "Hindi nakopya ang isang file sa loob ng file ng Leafen. Subukan ulit; kung patuloy pa ring mabigo, i-export muli ito mula sa Leafen at i-import iyon.",
+    "moveAgain": "Para mag-import muli, i-export muli ang parehong mga page mula sa Leafen at piliin ang file na iyon sa card ng Leafen sa Import."
   },
   "csvWindow": {
     "location": "Lokasyon ng import",
@@ -436,7 +445,9 @@
     "dayOrderMixed": "May mga petsa sa “{{column}}” na nakasulat nang araw muna at may iba namang buwan muna. Binabasa ang bawat isa sa paraang angkop dito, at ang mga angkop sa dalawa ay binabasa nang {{order}}.",
     "dayFirst": "araw muna",
     "monthFirst": "buwan muna",
-    "dayOrderHint": "Kapag ang format ng petsa ay Araw/Buwan/Taon o Buwan/Araw/Taon, binabasa ang mga petsa sa ganoong pagkakasunod-sunod."
+    "dayOrderHint": "Kapag ang format ng petsa ay Araw/Buwan/Taon o Buwan/Araw/Taon, binabasa ang mga petsa sa ganoong pagkakasunod-sunod.",
+    "numbersUnread_one": "Hindi mabasa bilang numero ang {{count}} cell sa “{{column}}”, kaya maiiwan itong blangko.",
+    "numbersUnread_other": "Hindi mabasa bilang numero ang {{count}} na cell sa “{{column}}”, kaya maiiwan silang blangko."
   },
   "tabs": {
     "browse": "Tuklasin",
@@ -458,7 +469,7 @@
     "kinds": {
       "csv": "Mag-import ng structured data mula sa mga spreadsheet",
       "pdf": "Kunin ang content mula sa mga PDF document",
-      "text": "Mag-import ng plain text at mga naka-format na note",
+      "text": "Mag-import ng payak na teksto at mga naka-format na note",
       "html": "Mag-import ng mga web page at structured content",
       "word": "Dalhin ang iyong mga Word document sa Leafen"
     },
@@ -472,7 +483,7 @@
   },
   "kindWindow": {
     "title": "I-import ang {{name}} sa Leafen",
-    "titleText": "Mag-import ng Text at Markdown",
+    "titleText": "Mag-import ng Teksto at Markdown",
     "chosen": "Mga napiling file",
     "chosenOne": "Napiling file",
     "names": {
@@ -487,12 +498,12 @@
     "leads": {
       "zip": "Ang bawat DOCX, CSV, text, Markdown, HTML at EPUB file ay nagiging isang page sa Leafen",
       "files": "Ang bawat DOCX, CSV, text, Markdown, HTML at EPUB file ay nagiging isang page sa Leafen",
-      "pdf": "Ang bawat PDF ay nagiging page sa Leafen, kinukuha ang text nito at pinapanatili ang formatting hangga't kaya",
+      "pdf": "Ang bawat PDF ay nagiging page sa Leafen, kinukuha ang teksto nito at pinapanatili ang formatting hangga't kaya",
       "text": "Pumapasok ang mga Markdown file bilang mga page sa Leafen, kasama ang headings, code blocks at formatting",
       "html": "Ang mga web page at na-export na content ay nagiging malinis at organisadong page sa Leafen",
       "word": "Nagiging mga page sa Leafen ang mga Word document, pinapanatili ang formatting at structure nito"
     },
-    "dropTitleText": "I-import ang text o Markdown sa Leafen",
+    "dropTitleText": "I-import ang teksto o Markdown sa Leafen",
     "drop": "I-drag at i-drop ang {{name}} o",
     "choose": "Pumili ng mga file",
     "chooseOne": "Pumili ng file",
@@ -582,8 +593,8 @@
       "table_row_blocks_omitted_other": "{{count}} page na may mga row ng table na may mga block na hindi ipinapakita ng Notion — hindi malilipat ang mga block na iyon",
       "property_setting_omitted_one": "{{count}} property na may setting na hindi kayang panatilihin ng Leafen, tulad ng mga aksyon ng button, kalkulasyon ng rollup, o format ng currency",
       "property_setting_omitted_other": "{{count}} property na may mga setting na hindi kayang panatilihin ng Leafen, tulad ng mga aksyon ng button, kalkulasyon ng rollup, o format ng currency",
-      "formats_not_read_one": "Hindi pa binabasa ang hitsura ng Notion — ang full width, maliit na text at font ng mga page, row, at template, ang mga layout ng page, pagkakasunod-sunod, pagtatago at kulay ng mga column ng board, wrap, mga row na manu-manong inayos, at mga title, description, at tanong ng form ay darating gamit ang mga default ng Leafen; ang default template na itinakda para sa isang view lang ay darating bilang default ng database, at ang mga form ay darating na hindi tumatanggap ng sagot. Hindi rin matutukoy kung ang mga kondisyon ng view ay tumutukoy sa mga property na binura sa Notion",
-      "formats_not_read_other": "Hindi pa binabasa ang hitsura ng Notion — ang full width, maliit na text at font ng mga page, row, at template, ang mga layout ng page, pagkakasunod-sunod, pagtatago at kulay ng mga column ng board, wrap, mga row na manu-manong inayos, at mga title, description, at tanong ng form ay darating gamit ang mga default ng Leafen; ang default template na itinakda para sa isang view lang ay darating bilang default ng database, at ang mga form ay darating na hindi tumatanggap ng sagot. Hindi rin matutukoy kung ang mga kondisyon ng view ay tumutukoy sa mga property na binura sa Notion",
+      "formats_not_read_one": "Hindi pa binabasa ang hitsura ng Notion — ang full width, maliit na teksto at font ng mga page, row, at template, ang mga layout ng page, pagkakasunod-sunod, pagtatago at kulay ng mga column ng board, wrap, mga row na manu-manong inayos, at mga title, description, at tanong ng form ay darating gamit ang mga default ng Leafen; ang default template na itinakda para sa isang view lang ay darating bilang default ng database, at ang mga form ay darating na hindi tumatanggap ng sagot. Hindi rin matutukoy kung ang mga kondisyon ng view ay tumutukoy sa mga property na binura sa Notion",
+      "formats_not_read_other": "Hindi pa binabasa ang hitsura ng Notion — ang full width, maliit na teksto at font ng mga page, row, at template, ang mga layout ng page, pagkakasunod-sunod, pagtatago at kulay ng mga column ng board, wrap, mga row na manu-manong inayos, at mga title, description, at tanong ng form ay darating gamit ang mga default ng Leafen; ang default template na itinakda para sa isang view lang ay darating bilang default ng database, at ang mga form ay darating na hindi tumatanggap ng sagot. Hindi rin matutukoy kung ang mga kondisyon ng view ay tumutukoy sa mga property na binura sa Notion",
       "person_not_member_one": "{{count}} taong Notion na walang kinakatawanang miyembro — nananatili ang pangalang Notion sa mga value niya, at ang mga row na ginawa o binago niya ay nagpapakita ng taong nag-import",
       "person_not_member_other": "{{count}} taong Notion na walang kinakatawanang miyembro — nananatili ang pangalang Notion sa mga value nila, at ang mga row na ginawa o binago nila ay nagpapakita ng taong nag-import",
       "sharing_not_moved_one": "Hindi nadadala ang sharing at mga permission — sa Leafen, tulad sa Notion, ang mga teamspace at sharing ang nagtatakda kung sino ang makakakita ng ano",
@@ -788,7 +799,7 @@
     "leafen": "Leafen",
     "dataSource": "Source ng data: {{name}}",
     "reportOnly": "Ulat lang",
-    "preserved": "Napanatili bilang text",
+    "preserved": "Napanatili bilang teksto",
     "values_one": "{{count}} value ang na-map",
     "values_other": "{{count}} value ang na-map"
   },
@@ -799,7 +810,7 @@
     "bundleRefusedWhy": "Hindi na-import ang bundle — {{detail}}. Ayusin ito sa app at likhain muli.",
     "chooseRoot": "Piliin ang pinakamataas na page na ililipat",
     "again": "Nag-i-import muli mula sa bagong bundle",
-    "againLead": "Muling pinapatakbo ang huling plano: papasok ang mga bago, ia-update ang nagbago sa tool, at mananatili ang binago mo sa Leafen.",
+    "againLead": "Muling pinapatakbo ang huling plano: papasok ang mga bago, ia-update ang mga nabago sa {{name}}, at mananatili ang mga binago mo sa workspace na ito.",
     "earlier": "Nakapaglipat ka na dati mula sa tool na ito papunta sa workspace na ito. Kapag muling inilipat ang parehong content, magpapatuloy ang import na iyon; ang anumang iba ay hiwalay na ililipat.",
     "earlierFailed": "Hindi ma-load ang dating inilipat mula sa tool na ito",
     "staging": {

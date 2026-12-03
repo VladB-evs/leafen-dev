@@ -1,11 +1,11 @@
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { LocalAddressHint } from "@/components/product/LocalAddressHint";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
 import { TouchSheetLayout, useSidebarLayout } from "@/components/shell/AppShell";
 import { PhoneSheet } from "@/components/shell/PhoneSheet";
-import { sharePhoneStyles } from "./TopBarSharePhone";
+import { SharePhoneOffline, sharePhoneStyles } from "./TopBarSharePhone";
 import { useDialog } from "react-aria";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { placeAround, popoverBackdropStyle, popoverPlacementStyle, popoverRectOf, usePopoverPlacement } from "@/lib/popoverPlacement";
@@ -17,18 +17,18 @@ import type { GeneralAccessChange } from "./TopBarShareGeneralAccess";
 import type { WebLinkRole } from "./TopBarShareWebRole";
 import { useShareInheritanceActions } from "./TopBarShareInheritanceActions";
 import { TopBarEditRequest } from "./TopBarEditRequest";
-import { TopBarShareHead } from "./TopBarShareHead";
+import { SharePhoneHelp, TopBarShareHead } from "./TopBarShareHead";
 import access from "./TopBarShareAccess.module.css";
 import { publishSheetFill } from "./TopBarSitePublishIntro";
 import { copyText } from "@/lib/clipboard";
 import { newId } from "@/lib/ids";
-import { userErrorText } from "@/lib/settingsErrors";
+import { promisesReadAgain, userErrorText } from "@/lib/settingsErrors";
 import { ShareErrorLine, shareErrorText, shareFieldErrors, type ShareChangeKind } from "./ShareErrorLine";
 import { isUncertainWrite } from "@/lib/uncertainWrites";
 import { publicMutationService } from "@/lib/publicMutationService";
 import { organizationModule } from "@/lib/organizationModule";
 import { PUBLIC_CONTENT_CHANGED_EVENT, takePageShareOpener, useShareReadAgain } from "./pageShareEvents";
-import { publicMutationRoles, type PublicMutationInput, type PublicMutationPageRuleInput, type PublicMutationPermission,
+import { publicMutationRoles, type PublicMutationInput, type PublicMutationPermission,
   type PublicMutationRole, type PublicMutationShareInheritanceInput, type PublicMutationState } from "@/publicMutationWire.generated";
 import type { Session } from "@/types";
 import { styles } from "./topBarStyles";
@@ -38,11 +38,14 @@ import { pushRoute } from "@/lib/router";
 import { usePageLinkCopyNotice } from "@/lib/usePageLinkCopyNotice";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { confirmAction } from "@/components/ConfirmActionDialog";
+import { askDiscardInvite } from "./shareDiscardQuestion";
 import { sharePermissionLabel, shareRoleRank } from "./TopBarSharePermissionPicker";
 import { PageIconGlyph } from "./PageIcon";
 import { questionOverShare, shareLayerUnder, underQuestion, useFocusBackFromQuestion } from "./shareUnderQuestion";
-import { pageTitle, shareParentTitle, type ShareMutationOutcome as MutationOutcome, type SharePage } from "./topBarShareModel";
+import { pageTitle, shareParentTitle, topOfPagesAbove, type ShareMutationOutcome as MutationOutcome, type SharePage } from "./topBarShareModel";
 import { listWorkspaceApps } from "../settings/WorkspaceAppAccounts";
+import { useShareRules } from "./useShareRules";
+import { tellShareEditedPage } from "./shareEditsPage";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 
 type ShareTab = "share" | "publish";
@@ -115,14 +118,8 @@ function ShareWindow({
   const loadApps = useCallback((signal: AbortSignal) => listWorkspaceApps(session, page.workspaceId, signal),
     [session, page.workspaceId]);
   const PropertyRules = organizationModule()?.PropertyAccessShareRules;
-  const pageRules = useMemo(() => ({
-    load: (signal: AbortSignal) => publicMutationService.pageRules(session, page.id, signal),
-    change: (input: PublicMutationPageRuleInput) => publicMutationService.changePageRule(session, page.id, input),
-    countChanged: (delta: number) => {
-      const current = stateRef.current;
-      if (current) setState({ ...current, pageRuleCount: Math.max(0, (current.pageRuleCount ?? 0) + delta) });
-    },
-  }), [page.id, session]);
+  // A database's rules, its own page's or one opened on its own (useShareRules).
+  const rules = useShareRules(session, page, state, stateRef, setState), pageRules = rules.pageRules;
   const site = useShareSiteDraft(page, untitled, onStatus, t);
   // "게시" opens with the last heard site too, before the first paint.
   useLayoutEffect(() => { if (stateRef.current) site.hydrate(stateRef.current); }, []);
@@ -152,23 +149,26 @@ function ShareWindow({
     operationRef.current = null;
   }, [page.id, session.user.id]);
 
+  // A read following a change made elsewhere (readAgain) keeps what a refused change just said: its words stay
+  // until the next change, a retry or another page, as the line under the switch is for (ShareErrorLine). Words
+  // that promised this read (a change sent without the answer) are kept once it lands, and go (promisesReadAgain).
+  const readFor = useRef("");
   useEffect(() => {
     const controller = new AbortController();
     operationRef.current?.abort();
     operationRef.current = controller;
     setLoading(true);
-    setErrorCode("");
-    setErrorAt("");
+    const asked = `${page.id}\n${session.user.id}\n${loadAttempt}`;
+    if (readFor.current !== asked) { setErrorCode(""); setErrorAt(""); }
+    readFor.current = asked;
     void publicMutationService.state(session, page.id, controller.signal, (next) => {
-      if (operationRef.current !== controller) return;
-      if (controller.signal.aborted) return;
-      setState(next);
+      if (operationRef.current === controller && !controller.signal.aborted) setState(next);
     }).then(({ state: next }) => {
-      if (operationRef.current !== controller) return;
-      if (controller.signal.aborted) return;
+      if (operationRef.current !== controller || controller.signal.aborted) return;
       // Read again while the site editor is open (its publish unanswered,
       // then answered), what is being edited there stays, as after a refusal.
       hydrate(next, site.styling);
+      setErrorCode(said => promisesReadAgain(said) ? "" : said);
     }).catch((error: unknown) => {
       if (operationRef.current !== controller || controller.signal.aborted) return;
       setErrorCode(userErrorText(error, t("topBar:shareLoadFailed")));
@@ -220,6 +220,7 @@ function ShareWindow({
       if (controller.signal.aborted || page.id !== pageID || session.user.id !== userID) return "failed";
       hydrate(result.state);
       window.dispatchEvent(new Event(PUBLIC_CONTENT_CHANGED_EVENT));
+      tellShareEditedPage(pageID, input, current, userID);
       if (successMessage) onStatus(successMessage, "default");
       return "succeeded";
     } catch (error: unknown) {
@@ -280,9 +281,7 @@ function ShareWindow({
       closeNow();
       return;
     }
-    void confirmAction({
-      message: t("topBar:discardInviteTitle"), confirmLabel: t("topBar:discardInvite"), cancelLabel: t("topBar:keepInvite"),
-    }).then(discard => { if (discard) closeNow(); });
+    void askDiscardInvite(t).then(discard => { if (discard) closeNow(); });
   }
 
   async function copyLink(target: "web" | "site" | "page", value: string) {
@@ -298,12 +297,13 @@ function ShareWindow({
 
   async function removePermission(permission: PublicMutationPermission) {
     const other = permission.otherAccess;
-    // As Notion's (seen 2026-10-06): taking a share away from someone who still opens the page another
-    // way says so first (an untitled database above as "새 데이터베이스", shareParentTitle); else it just goes.
+    // As Notion's (seen 2026-10-06): taking a share away from someone who still opens the page another way says so first
+    // (an untitled database above as "새 데이터베이스", shareParentTitle); else it just goes, its row leaving the list
+    // with no notice after it (seen 2026-12-03 for an address and twice for an account, two tabs at two times).
     if (other) {
       const source = other.source === "teamspace" ? t("topBar:otherAccessTeamspace", { name: other.label })
         : other.source === "page" ? shareParentTitle({ title: other.label, database: other.database })
-        : other.label || untitled;
+        : other.label ? t("topBar:everyoneInWorkspace", { name: other.label }) : untitled;
       const remove = await confirmAction({
         message: [t("topBar:otherAccessWarning"), t("topBar:otherAccessSource", { source }),
           t("topBar:otherAccessRole", { role: sharePermissionLabel(other.role, t) })].join("\n"),
@@ -311,11 +311,11 @@ function ShareWindow({
       });
       if (!remove) return;
     }
-    void runMutation({ action: "remove_permission", permissionId: permission.id }, t("topBar:toast.removedFromAccessList"));
+    void runMutation({ action: "remove_permission", permissionId: permission.id });
   }
 
   const { changeInherited, changeTeamspaceRole, changeInheritedWeb, inheritedWebRole, relinkSharing, changeInheritedWorkspace,
-    lowersInheritedWorkspace } = useShareInheritanceActions({ stateRef, runMutation, t });
+    lowersInheritedWorkspace, takeInheritedWorkspaceOff, changePrivateOwner } = useShareInheritanceActions({ stateRef, runMutation, t });
   // A change's words go under the row it was made on (a person's, or the
   // general access row), not to the window's end.
   async function changeAt<T>(where: string, change: () => Promise<T>) {
@@ -341,8 +341,8 @@ function ShareWindow({
       expiresAt: stateRef.current?.shareLink?.expiresAt ?? "" }) === "succeeded";
     if (change === "workspace") return await runMutation({ action: "grant_permission", principalType: "workspace",
       principalId: stateRef.current?.workspaceId ?? "", role: stateRef.current?.workspacePermission?.role ?? publicMutationRoles.fullAccess }) === "succeeded";
-    // Everyone in the workspace from a page above goes first, once asked: it unlinks the page.
-    if (change !== "noWeb" && lowersInheritedWorkspace() && !await changeInheritedWorkspace(null)) return false;
+    // Everyone in the workspace by an open teamspace or a page above goes first, once asked: it unlinks the page.
+    if (change !== "noWeb" && !await takeInheritedWorkspaceOff()) return false;
     if (change !== "noWorkspace") {
       if (inheritedWebRole() && !await changeInheritedWeb("none")) return false;
       if (stateRef.current?.webSharingEnabled && await runMutation({ action: "set_web_sharing", enabled: false }) !== "succeeded") return false;
@@ -416,6 +416,7 @@ function ShareWindow({
   ), [page.id], undefined, { kind: "dialog", ...shareLayerUnder(question, close), modalOwned: () => [backdropRef.current],
     returnFocusRef, restoreFocus: true, onEscape: close });
   const { dialogProps } = useDialog({ "aria-label": t("topBar:shareDialog", { pageTitle: pageTitle(page, untitled) }) }, dialogRef);
+  const privateTop = topOfPagesAbove(page, pages);
 
   const headHidden = ((invite.inviting && !phone) || advanced) && activeShareTab === "share";
   const tabs = (
@@ -429,7 +430,7 @@ function ShareWindow({
             {tab === "publish" && state?.site?.published ? <span className={styles.shareTabDot} aria-hidden="true" /> : null}</Tab>)}
         </TabList></TopBarShareHead>
         <TabPanel id="share">
-          <TopBarShareAccessPanel state={state} currentUser={session.user} disabled={controlsDisabled} busy={busy}
+          <TopBarShareAccessPanel state={rules.state} currentUser={session.user} disabled={controlsDisabled} busy={busy}
             visible={Boolean(placement)} policyRefused={policyRefused} loading={loading}
             inTrash={state?.inTrash === true && !restoring}
             dialogRef={dialogRef} {...invite.panel} onMore={() => void loadMorePrincipalOptions()} onPermission={updatePermission}
@@ -443,13 +444,15 @@ function ShareWindow({
             expiresAt={state?.shareLink?.expiresAt ?? ""} onExpiry={next => void changeAt("general", () => updateExpiry(next))}
             onWebRole={role => void changeAt<unknown>("general", () => inheritedWebRole() ? changeInheritedWeb(role) : runMutation({ action: "set_web_sharing",
               enabled: true, expiresAt: stateRef.current?.shareLink?.expiresAt ?? "", role }))}
-            advanced={advanced} onAdvanced={setAdvanced} loadApps={loadApps} database={page.kind === "database"}
+            advanced={advanced} onAdvanced={setAdvanced} loadApps={loadApps} database={rules.database}
             onAgentGrantScope={scope => void runMutation({ agentGrantScope: scope })} pageRules={pageRules}
-            propertyRules={PropertyRules && page.kind === "database" ? <PropertyRules session={session} workspaceId={page.workspaceId}
-              pageId={page.id} disabled={controlsDisabled} onCountChange={pageRules.countChanged} /> : null}
+            propertyRules={PropertyRules && rules.database ? <PropertyRules session={session} workspaceId={page.workspaceId}
+              pageId={page.id} databaseId={rules.databaseId} disabled={controlsDisabled} onCountChange={pageRules.countChanged} /> : null}
             onCopy={() => void (webLink ? copyLink("web", webLink) : copyLink("page", (pageUrl ?? absolutePageUrl(page.id))))}
             editRequest={canRequestEdit ? <TopBarEditRequest page={page} session={session} onStatus={onStatus} className={access.readStripRequest} /> : null}
-            pageTitle={pageTitle(page, untitled)} onInheritedChange={(person, role, teamspace) => void changeInherited(person, role, teamspace)}
+            pageTitle={pageTitle(page, untitled)} privateTop={privateTop ? pageTitle(privateTop, untitled) : undefined}
+            onPrivateOwnerRole={role => void changePrivateOwner(role, Boolean(page.parentId) && !stateRef.current?.shareUnlink)}
+            onInheritedChange={(person, role, teamspace) => void changeInherited(person, role, teamspace)}
             onTeamspaceRole={(group, role) => void changeTeamspaceRole(group, role)}
             pageIcon={pageId => { const above = pages.find(candidate => candidate.id === pageId);
               return <PageIconGlyph page={{ icon: above?.icon ?? "", iconType: above?.iconType ?? "none", kind: above?.kind,
@@ -462,7 +465,7 @@ function ShareWindow({
           {!invite.guestRequest && !policyRefused && !errorAt ? <ShareErrorLine text={errorCode} className={styles.shareError}>
             {!state && !loading ? <> <button type="button" className={access.readStripRequest} data-share-load-retry
               onClick={() => setLoadAttempt(value => value + 1)}>{t("common:retry")}</button></> : null}</ShareErrorLine> : null}
-          {invite.guestNote}
+          {invite.guestNote}{invite.linkedClosed}
         </TabPanel>
         <TabPanel id="publish" className={fill.panel}>
           <TopBarSharePublishTab site={site} state={state} session={session} page={page} pages={pages} untitled={untitled} busy={busy}
@@ -473,13 +476,13 @@ function ShareWindow({
         </TabPanel>
       </Tabs>
   );
-  // A phone's share is Notion's "공유 설정" sheet (seen 2026-10-27), "완료" at its right.
+  // A phone's share is Notion's "공유 설정" sheet (seen 2026-10-27), "완료" at its right, its help's "?" at its left (seen 2026-12-03).
   if (phone) return (
     <PhoneSheet title={t("topBar:shareSettings")} label={t("topBar:shareDialog", { pageTitle: pageTitle(page, untitled) })} sheetRef={dialogRef}
-      headEven onClose={close} action={{ label: t("common:actions.done"), onPress: close }} onKeyDown={routeOverlayKeyDown} bodyClassName={fill.body}
+      headEven start={<SharePhoneHelp />} onClose={close} action={{ label: t("common:actions.done"), onPress: close }} onKeyDown={routeOverlayKeyDown} bodyClassName={fill.body}
       data={{ "data-share-menu": "true", "data-share-phone-sheet": "", "data-access-loaded": state ? "true" : "false" }}>
-      {/* A failure belongs to the tab it happened on. */}
-      <div className={sharePhoneStyles.sheet}>{tabs}</div>
+      {/* A failure belongs to the tab it happened on; the sharing is read again as the server answers again. */}
+      <div className={sharePhoneStyles.sheet}><SharePhoneOffline onBack={() => { if (!busy) setLoadAttempt(value => value + 1); }}>{tabs}</SharePhoneOffline></div>
     </PhoneSheet>
   );
   return createPortal(<>

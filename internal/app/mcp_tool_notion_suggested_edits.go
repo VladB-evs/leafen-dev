@@ -96,9 +96,11 @@ type mcpSuggestionPlace struct {
 	BlockID, Type, Text string
 	Runs                []suggestionTextRun
 	Offset, Length      int
-	Held                string
-	LineStart           bool
-	Opens, Closes       bool
+	// Cell is the table row's cell (from 1) old_text is in, 0 for a block's text.
+	Cell          int
+	Held          string
+	LineStart     bool
+	Opens, Closes bool
 }
 
 // findMCPSuggestionPlace finds old_text as a comment's selection is found
@@ -125,17 +127,24 @@ func findMCPSuggestionPlace(app core.App, authority mcpAuthority, pageID, oldTex
 	query, _ := readMCPExactText(oldText)
 	found := texts.find(texts.markdown.placeText(oldText), query)
 	_, takes := suggestionBlockTypes[texts.markdown.types[found.blockID]]
+	takes = takes || found.cell > 0
 	switch {
 	case found.found == 0:
 		return mcpSuggestionPlace{}, current, mcpInvalid("old_text isn't in the page's Markdown as fetch gives it: copy it exactly from fetch, within one block")
 	case found.found > 1:
 		return mcpSuggestionPlace{}, current, mcpInvalid("old_text is in the page %d times: give more of its words so it names one place", found.found)
+	// A table row's words are its cells', each suggested on its own (2026-12-03: an agent given the row as fetch writes it was told only that the block takes none).
+	case found.blockID != "" && !takes && (texts.markdown.types[found.blockID] == graphBlockTypeTableRow || texts.markdown.types[found.blockID] == graphBlockTypeTable):
+		return mcpSuggestionPlace{}, current, mcpInvalid("old_text spans a table row's cells, or the | between them, and a row as a whole takes no suggested edits: a suggested edit changes the words of one cell; give old_text from within one cell, and suggest each cell's change on its own")
 	case found.blockID != "" && !takes:
-		return mcpSuggestionPlace{}, current, mcpInvalid("old_text is in a block whose text takes no suggested edits: a suggestion changes a paragraph's, heading's, list item's, to-do's, toggle's, quote's, callout's or code block's words")
+		return mcpSuggestionPlace{}, current, mcpInvalid("old_text is in a block whose text takes no suggested edits: a suggestion changes a paragraph's, heading's, list item's, to-do's, toggle's, quote's, callout's or code block's words, or a table cell's")
 	case found.past:
 		return mcpSuggestionPlace{}, current, mcpInvalid("old_text runs past its block's text: a suggested edit stays within one block; suggest each block's change on its own")
 	case found.marked == nil || found.marked.end <= found.marked.start:
 		return mcpSuggestionPlace{}, current, mcpInvalid("old_text holds none of a block's words, only the Markdown around them: copy the words to change from fetch")
+	}
+	if found.cell > 0 {
+		return mcpSuggestionCellPlace(app, pageID, found), current, nil
 	}
 	text := document.GetText(ygoBlockTextRootPrefix + found.blockID)
 	place := mcpSuggestionPlace{BlockID: found.blockID, Type: texts.markdown.types[found.blockID], Text: text.ToString(),
@@ -178,7 +187,10 @@ func createMCPSuggestedEdit(ctx context.Context, request *mcp.CallToolRequest, a
 	if err != nil {
 		return nil, notionMCPSuggestedEditOutput{}, err
 	}
-	suggester := &mcpSuggester{ctx: ctx, app: app, pageID: pageID}
+	if place.Cell > 0 && (len(text.blocks) > 0 || text.last != nil || text.before) {
+		return nil, notionMCPSuggestedEditOutput{}, mcpInvalid("old_text is in a table cell, whose suggestion stays within the cell: new_text has no line breaks")
+	}
+	suggester := &mcpSuggester{ctx: ctx, app: app, pageID: pageID, cell: place.Cell}
 	if err := suggester.suggest(place, mode, text); err != nil {
 		// What the steps before suggested goes back.
 		if len(suggester.threads) > 0 {
@@ -232,6 +244,8 @@ type mcpSuggestedEdit struct {
 	states          map[string]string
 	// settled are its settled threads' words as they settled (suggestionSettledWordsOf).
 	settled map[string][]suggestionSettledBlock
+	// cell is the table cell (from 1) its threads are in, 0 for its block's text.
+	cell int
 }
 
 func readMCPSuggestedEdit(app core.App, authority mcpAuthority, raw string) (mcpSuggestedEdit, error) {
@@ -264,6 +278,9 @@ func readMCPSuggestedEdit(app core.App, authority mcpAuthority, raw string) (mcp
 		edit.kinds[id], edit.states[id], edit.settled[id] = body.Suggestion.Kind, body.Suggestion.State, body.Suggestion.Settled
 		if edit.blockID == "" {
 			edit.blockID = records[index].BlockID
+		}
+		if edit.cell == 0 {
+			edit.cell = suggestionThreadCell(records[index].Body)
 		}
 	}
 	return edit, nil

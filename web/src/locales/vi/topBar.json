@@ -1,5 +1,4 @@
 {
-  "addFavorite": "Thêm {{pageTitle}} vào mục Yêu thích",
   "canComment": "Có thể bình luận",
   "canEdit": "Có thể chỉnh sửa",
   "canView": "Có thể xem",
@@ -48,19 +47,14 @@
   "offlinePinRemoved": "Đã tắt sử dụng ngoại tuyến.",
   "openSidebar": "Mở thanh bên",
   "moreActions": "Hành động khác cho {{pageTitle}}",
-  "openComments_other": "Mở {{count}} bình luận cho {{pageTitle}}",
-  "organizationPeople": "Mọi người trong tổ chức",
   "publish": "Đăng",
-  "removeFavorite": "Xóa {{pageTitle}} khỏi mục Yêu thích",
   "removeAccess": "Xóa",
   "share": "Chia sẻ",
   "shareDialog": "Chia sẻ {{pageTitle}}",
-  "sharePage": "Chia sẻ {{pageTitle}}",
   "member": "Thành viên",
   "toast": {
     "couldntCopyLink": "Không thể sao chép liên kết",
     "couldntUpdateFavorites": "Không thể cập nhật mục Yêu thích",
-    "removedFromAccessList": "Đã xóa khỏi danh sách quyền truy cập",
     "sharedWith": "Đã chia sẻ với {{name}}",
     "inviteSentTo": "Đã gửi lời mời cho {{name}}",
     "sharedWithMore_other": "Đã chia sẻ với {{name}} và {{count}} người khác",
@@ -112,6 +106,10 @@
     "view": "Xem trang web",
     "settings": "Cài đặt trang web"
   },
+  "siteReach": {
+    "loopback": "Chỉ máy tính đang chạy Leafen mới mở được máy chủ này, nên chưa ai khác có thể xem được.",
+    "home": "Máy chủ này chỉ mở trong mạng của chính nó, nên chưa ai bên ngoài mạng có thể xem được."
+  },
   "webLinkBanner": {
     "text": "Đã chia sẻ trên web: bất kỳ ai có liên kết đều có thể xem trang này.",
     "editorsTip": "Tên người chỉnh sửa có thể hiển thị với bất kỳ ai có thể xem trang này."
@@ -140,6 +138,11 @@
   "ownersOfWorkspace": "Chủ sở hữu của {{name}}",
   "anyoneOnWeb": "Bất kỳ ai trên web có liên kết",
   "generalAccessMenu": "Thay đổi quyền truy cập chung",
+  "generalOffTeamspace": "{{name}} là không gian nhóm mở, nên mọi người trong không gian làm việc đều mở được trang này. Cài đặt của không gian nhóm có thể thay đổi điều đó.",
+  "generalOffPeople": "Quy tắc của cơ sở dữ liệu Người cho phép mọi thành viên không gian làm việc đọc nội dung này. Không thể tắt tại đây.",
+  "generalOffAbove": "Một trang ở cấp trên đang mở cho mọi người trong không gian làm việc, nên không thể tắt tại đây.",
+  "generalOffWorkspace": "Khách không thể chia sẻ với mọi người trong không gian làm việc.",
+  "generalOffWeb": "Chia sẻ trên web đã bị tắt trong cài đặt bảo mật.",
   "teamspaceMembers": "Thành viên của {{name}}",
   "teamspacePeople_other": "Không gian nhóm · {{count}} người",
   "teamspaceOwners": "Chủ sở hữu",
@@ -160,7 +163,16 @@
   "teamspaceSettingsAndMembers": "Cài đặt và thành viên không gian nhóm…",
   "teamspaceJoin": "Tham gia",
   "teamspaceRequest": "Yêu cầu",
+  "teamspaceRequested": "Đã yêu cầu",
   "ownerAccessVia": "thông qua <b>chủ sở hữu của {{name}}</b>",
+  "ownerKeepsFullAccess": "Chỉ bạn có quyền truy cập đầy đủ vào trang này. Hãy cấp quyền truy cập đầy đủ cho người khác trước khi hạ hoặc xóa quyền của bạn.",
+  "ownerKeepsFullAccessOk": "OK",
+  "lowerOwnAccessTitle": "Hạ quyền truy cập của bạn vào trang này?",
+  "lowerOwnAccess": "Hạ",
+  "removeOwnAccessTitle": "Xóa quyền truy cập của bạn vào trang này?",
+  "removeOwnAccess": "Xóa",
+  "everyoneAccessVia": "qua <b>Mọi người trong {{name}}</b>",
+  "teamspaceAccessVia": "qua <b>không gian nhóm {{name}}</b>",
   "personAccess": "Quyền truy cập của người dùng",
   "unlinkConfirmTitle": "Thay đổi quyền truy cập và ngừng kế thừa chia sẻ của trang mẹ?",
   "unlinkConfirmDetail": "Trang này sẽ ngừng theo cài đặt chia sẻ của trang mẹ và giữ cài đặt riêng. Quản trị viên vẫn có thể khôi phục cài đặt của trang mẹ sau.",
@@ -234,6 +246,7 @@
   "notSharedYet": "Không được chia sẻ với",
   "alreadyShared": "Đã được chia sẻ với",
   "inviteTypeEmail": "Tiếp tục nhập email để mời",
+  "inviteNoAddress": "Người không có email",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” không phải là email hợp lệ",
   "inviteInvalidEmails_other": "Địa chỉ email không hợp lệ: \"{{name}}\" và {{count}} địa chỉ khác",
@@ -324,5 +337,17 @@
     "blockRefusedOk": "OK"
   },
   "goBack": "Quay lại",
-  "goForward": "Chuyển tiếp"
+  "goForward": "Chuyển tiếp",
+  "linkedClosed": {
+    "title": "Một số trang được liên kết sẽ không hiển thị",
+    "body": "{{names}} không thể mở một số trang hoặc cơ sở dữ liệu được liên kết trên trang này. Trang này đã được chia sẻ. Việc cấp quyền sẽ cho tất cả người bạn vừa mời đọc các mục bên dưới.",
+    "listHead": "Bạn có thể cấp quyền đọc cho",
+    "allow": "Cấp quyền đọc",
+    "ok": "OK",
+    "refused": "Không thể cấp quyền đọc cho một số mục."
+  },
+  "shareOffline": {
+    "title": "Không có kết nối đến máy chủ",
+    "body": "Việc chia sẻ và xuất bản có thể thay đổi khi bạn kết nối lại."
+  }
 }

@@ -7,9 +7,20 @@ import { serverProfileId } from "@/lib/profileRegistry";
 // "leafen.example.com" as a path on this server).
 
 /**
+ * What every field that takes a server's address says of text it can't read
+ * as one (typedServerAddress finds no origin in it): the same words in each,
+ * rather than that Leafen doesn't answer at an address no server can have.
+ */
+export const UNREADABLE_SERVER_ADDRESS = "common:serverAddressUnreadable";
+
+/** typedLeafenOrigin's refusal of text it can't read as a server's address (UNREADABLE_SERVER_ADDRESS). */
+export class UnreadableServerAddress extends Error {}
+
+/**
  * The server's possible origins and the page an invite or setup link names: an
  * address without a scheme is tried over https, then http (a server on the
- * same network often has no certificate).
+ * same network often has no certificate). Text that can't be one — nothing,
+ * or a host no server can have (serverProfileId.ts) — has no origin.
  */
 export function typedServerAddress(typed: string): { origins: string[]; path: string } {
   const text = typed.trim();
@@ -24,23 +35,30 @@ export function typedServerAddress(typed: string): { origins: string[]; path: st
   return { origins, path };
 }
 
-/** Whether a Leafen server answers at the origin. */
-async function answersAsLeafen(origin: string): Promise<boolean> {
+/** The data's epoch a Leafen server at the origin answers with ("" for none), or null where none answers. */
+async function leafenEpochAt(origin: string, waitMs?: number): Promise<string | null> {
   try {
-    const response = await fetch(new URL("/api/leafen/v1/health", origin), { cache: "no-store" });
-    if (!response.ok) return false;
-    const health = await response.json() as { status?: unknown; collaboration?: unknown };
-    return health.status === "ok" && health.collaboration === "ygo";
+    const response = await fetch(new URL("/api/leafen/v1/health", origin), {
+      cache: "no-store", ...(waitMs ? { signal: AbortSignal.timeout(waitMs) } : {}),
+    });
+    if (!response.ok) return null;
+    const health = await response.json() as { status?: unknown; collaboration?: unknown; dataEpoch?: unknown };
+    if (health.status !== "ok" || health.collaboration !== "ygo") return null;
+    return typeof health.dataEpoch === "string" ? health.dataEpoch : "";
   } catch {
-    return false;
+    return null;
   }
 }
 
 /**
- * The first of the origins a Leafen server answers at, or why none does:
- * "plain" where the only ones left are plain addresses this app can't reach.
+ * The first of the origins a Leafen server answers at, with the data's epoch
+ * it answers with (dataEpoch.ts), or why none does: "plain" where the only
+ * ones left are plain addresses this app can't reach. Each is given waitMs
+ * to answer, where one is named.
  */
-export async function answeringServer(origins: readonly string[]): Promise<{ origin: string } | { failure: "plain" | "none" }> {
+export async function answeringServer(origins: readonly string[], waitMs?: number): Promise<
+  { origin: string; dataEpoch: string } | { failure: "plain" | "none" }
+> {
   let refused = false;
   for (const candidate of origins) {
     // A plain address this app can't reach isn't asked: it says so instead of "no server answers".
@@ -48,19 +66,21 @@ export async function answeringServer(origins: readonly string[]): Promise<{ ori
       refused = true;
       continue;
     }
-    if (await answersAsLeafen(candidate)) return { origin: candidate };
+    const dataEpoch = await leafenEpochAt(candidate, waitMs);
+    if (dataEpoch !== null) return { origin: candidate, dataEpoch };
   }
   return { failure: refused ? "plain" : "none" };
 }
 
 /**
  * The origin a typed address leads to: the first that answers as Leafen,
- * else the first it could be (whose own check then says why it fails), else
- * the address as typed.
+ * else the first it could be (whose own check then says why it fails). Text
+ * that can't be an address is refused (UnreadableServerAddress): read as a
+ * path, it named this very server.
  */
 export async function typedLeafenOrigin(typed: string): Promise<string> {
   const { origins } = typedServerAddress(typed);
-  if (origins.length === 0) return typed.trim();
+  if (origins.length === 0) throw new UnreadableServerAddress(typed.trim());
   const found = await answeringServer(origins);
-  return "origin" in found ? found.origin : origins[0] ?? typed.trim();
+  return "origin" in found ? found.origin : origins[0] ?? "";
 }

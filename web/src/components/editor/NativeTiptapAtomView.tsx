@@ -22,6 +22,7 @@ import type { PopoverRect } from "@/lib/popoverPlacement";
 import { captureNativeTiptapRange, mapNativeTiptapRange, resolveNativeTiptapRange, type NativeTiptapRangeLease } from "./nativeTiptapRangeLease";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { giveFocusBack } from "@/lib/focusGiveBack";
+import { withoutThreadMarks } from "@/lib/clipboardServer";
 
 /** Noneditable atom visuals. The engine still owns their surrounding DOM. */
 export function NativeTiptapAtomView(props: NodeViewProps) {
@@ -54,6 +55,11 @@ export function NativeTiptapAtomView(props: NodeViewProps) {
   useMentionedPageNames(span.mention === "page" ? [span] : null);
   const named = links ? withCurrentPublishedMentionName(span) : withCurrentMentionName(span);
   const shown = preview === null ? named : { ...span, text: preview, equation: preview, emptyPiece: preview ? undefined : "equation" as const };
+  // The comment and suggested-edit marks on it are the editor's annotation
+  // around this view, which draws them once over the whole mention, its icon
+  // too, as Notion's (seen 2026-12-02); drawn again inside, they lay a second
+  // tint on its words alone.
+  const drawn = withoutThreadMarks([shown]);
   const closeDate = useCallback(() => { lease.current = null; setDate(null); }, []);
   const wrapper = useRef<HTMLSpanElement>(null);
   // Escape gives the date the focus back, ringed, and Enter there opens its
@@ -138,7 +144,7 @@ export function NativeTiptapAtomView(props: NodeViewProps) {
       const target = dateMentionTarget(chip, chip.parentElement ?? chip);
       if (target && begin()) setDate(target);
     }}>
-    <HtmlSpanWithCustomEmoji html={spansToHtml([shown], EDITOR_MARKDOWN_BOUNDS.richtext, links ?? undefined)}
+    <HtmlSpanWithCustomEmoji html={spansToHtml(drawn, EDITOR_MARKDOWN_BOUNDS.richtext, links ?? undefined)}
       onClick={event => {
         if ((span.equation !== undefined || span.emptyPiece === "equation") && !adapter.readOnly) {
           event.preventDefault(); if (begin()) setEquation(popoverAnchorOf(event.currentTarget)); return;

@@ -22,8 +22,11 @@
     "ungroup": "لغو گروه‌بندی",
     "closeGroup": "بستن گروه",
     "changeIcon": "تغییر آیکون",
+    "changeColor": "تغییر رنگ",
     "name": "نام گروه",
     "namePlaceholder": "نام‌گذاری این گروه",
+    "tabs": "زبانه‌ها",
+    "tabsInGroup": "زبانه‌های این گروه",
     "colors": {
       "default": "پیش‌فرض",
       "gray": "خاکستری",

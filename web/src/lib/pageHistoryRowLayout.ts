@@ -93,7 +93,7 @@ export function pageHistoryRowLayout<Row extends PageHistoryPreviewRow>(rows: re
   }
   const runs = new Map<string, BlockRun | undefined>();
   const runOf = (block: PageHistoryBlock) => {
-    if (!runs.has(block.id)) runs.set(block.id, blockRunOf(block.type, () => spansOf(block)));
+    if (!runs.has(block.id)) runs.set(block.id, blockRunOf(block.type, () => spansOf(block), block.content));
     return runs.get(block.id);
   };
   const parentOf = (block: PageHistoryBlock) => byId.get(block.parentId);

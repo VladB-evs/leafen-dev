@@ -1,6 +1,7 @@
 import { request } from "@/apiTransport";
 import type { Session } from "@/types";
 import type { DatabaseSourceTitle } from "@/components/editor/databaseTitles";
+import type { PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
 
 /** What an internal connection may do with its token: Notion's "기능". */
 export type InternalConnectionCapabilities = {
@@ -27,6 +28,8 @@ export type InternalConnection = {
   tokenMadeAt: number;
   /** Until when the token it had before still works, after a refresh that revokes it in seven days. */
   previousUntil?: number;
+  /** When the token ends, where the workspace's organization holds keys to a life; absent for one that doesn't end. */
+  expiresAt?: number;
   creator: { id: string; name: string };
   pages: number;
   createdAt: number;
@@ -59,9 +62,9 @@ export async function listInternalConnections(session: Session, workspaceId: str
   return (await request<{ items: InternalConnection[] }>(connectionsPath(workspaceId), { signal }, session)).items;
 }
 
-/** Makes a connection; its token is in this answer only. */
-export function createInternalConnection(session: Session, workspaceId: string, name: string) {
-  return request<InternalConnection>(connectionsPath(workspaceId), { method: "POST", body: JSON.stringify({ name }) }, session);
+/** Makes a connection, its token living `expiresIn` where given; the token is in this answer only. */
+export function createInternalConnection(session: Session, workspaceId: string, name: string, expiresIn?: PersonalAccessTokenLifetime) {
+  return request<InternalConnection>(connectionsPath(workspaceId), { method: "POST", body: JSON.stringify({ name, expiresIn }) }, session);
 }
 
 export function updateInternalConnection(

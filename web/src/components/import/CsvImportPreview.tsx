@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { COLOR_NAMES, chipStyle } from "../database/colors";
 import { formatDate } from "../database/dateUtils";
+import { formatNumberValue } from "../database/numberFormat";
 import { PropertyTypeIcon } from "../database/PropertyTypeIcon";
 import { shortUrlParts } from "../database/urlDisplay";
 import type { PropertyType } from "@/lib/types";
@@ -30,12 +31,16 @@ function hashed(text: string) {
  * A date column whose days of two numbers its cells don't settle the order of
  * (csvColumnDayOrder) is named above the table with how it reads them — a
  * line Notion's preview hasn't, whose import reads each cell on its own.
+ * So is a number column holding cells that read as no number in the
+ * person's decimal mark (`decimalComma`, csvNumbers.ts), left empty by the
+ * import: Notion's merge leaves a number with a comma empty, saying nothing.
  */
-export function CsvImportPreview({ title, columns, rows }: {
+export function CsvImportPreview({ title, columns, rows, decimalComma = false }: {
   title: string;
   /** The table's columns once set; none shows the blank table. */
   columns?: readonly CSVPreviewColumn[];
   rows: readonly (readonly string[])[];
+  decimalComma?: boolean;
 }) {
   const { t } = useTranslation(["importDialog"]);
   const [seed] = useState(() => Math.floor(Math.random() * CHIP_COLORS.length));
@@ -48,8 +53,9 @@ export function CsvImportPreview({ title, columns, rows }: {
   const cell = (column: CSVPreviewColumn, text: string) => {
     switch (column.type) {
       case "number": {
-        const value = readCSVImportNumber(text);
-        return value === null ? "" : String(value);
+        // In the person's separators, as its cell will write it ("169,64" where they write a decimal comma).
+        const value = readCSVImportNumber(text, decimalComma);
+        return value === null ? "" : formatNumberValue(value);
       }
       case "checkbox": {
         const checked = readCSVCheckbox(text) === true;
@@ -84,6 +90,13 @@ export function CsvImportPreview({ title, columns, rows }: {
     }
   };
   const unsettled = (columns ?? []).filter((column) => column.dayOrder?.unsettled);
+  const unreadNumbers = (columns ?? []).flatMap((column) => {
+    const count = column.type !== "number" || column.source < 0 ? 0 : rows.filter((row) => {
+      const text = row[column.source] ?? "";
+      return text.trim() !== "" && readCSVImportNumber(text, decimalComma) === null;
+    }).length;
+    return count ? [{ column, count }] : [];
+  });
   if (columns && !columns.some((column) => column.title)) {
     return (
       <section className={styles.preview} aria-label={t("importDialog:csvWindow.preview")} data-csv-preview="true"
@@ -117,6 +130,13 @@ export function CsvImportPreview({ title, columns, rows }: {
                 })}</p>
               ))}
               <p>{t("importDialog:csvWindow.dayOrderHint")}</p>
+            </div>
+          ) : null}
+          {unreadNumbers.length ? (
+            <div className={styles.dayOrders} data-csv-unread-numbers="true">
+              {unreadNumbers.map(({ column, count }) => (
+                <p key={column.key}>{t("importDialog:csvWindow.numbersUnread", { column: column.name, count })}</p>
+              ))}
             </div>
           ) : null}
           <div className={styles.previewTable}>

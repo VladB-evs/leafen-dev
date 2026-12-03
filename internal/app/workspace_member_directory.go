@@ -80,6 +80,7 @@ func readWorkspaceMemberDirectory(event *core.RequestEvent) error {
 	default:
 		event.Response.Header().Set("Cache-Control", "no-store")
 		event.Response.Header().Set("Pragma", "no-cache")
+		withWorkspaceInvitationLinks(event, response.Invitations) // invitation_links.go
 		return event.JSON(http.StatusOK, response)
 	}
 }
@@ -252,13 +253,18 @@ func loadWorkspaceMemberDirectoryCurrentMember(
 		UNION ALL
 		SELECT [[user]].[[id]], [[membership]].[[workspace_id]], [[membership]].[[user_id]],
 		COALESCE(NULLIF(trim([[user]].[[name]]),''),[[user]].[[email]]), [[user]].[[email]],
-		NULLIF([[user]].[[profile_avatar]],''), [[membership]].[[role]], [[membership]].[[created]], [[membership]].[[updated]]
+		NULLIF([[user]].[[profile_avatar]],''), ` + workspaceMemberRoleSQL + `, [[membership]].[[created]], [[membership]].[[updated]]
 		FROM {{leafen_workspace_memberships}} [[membership]] JOIN {{users}} [[user]] ON [[user]].[[id]]=[[membership]].[[user_id]]
 		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]]=[[membership]].[[workspace_id]]
 		WHERE [[membership]].[[workspace_id]]={:workspaceId} AND [[membership]].[[user_id]] != [[workspace]].[[workspace_owner]]
 	) WHERE [[user_id]]={:principalId}`).Bind(dbx.Params{"workspaceId": workspaceID, "principalId": principalID}).One(&row)
 	return workspaceMemberDirectoryWireItem(row), err
 }
+
+// workspaceMemberRoleSQL is a membership's role as the directory says it:
+// owner for a member who owns the workspace (workspace_owner_members.go).
+var workspaceMemberRoleSQL = `CASE WHEN ` + workspaceOwnerMemberSQL("[[membership]].[[workspace_id]]", "[[membership]].[[user_id]]") +
+	` THEN 'owner' ELSE [[membership]].[[role]] END`
 
 // A restricted reader lists the people they share a place with
 // (restricted_member_people.go).
@@ -289,7 +295,7 @@ func loadWorkspaceMemberDirectoryRows(
 		SELECT [[user]].[[id]],[[membership]].[[workspace_id]],[[user]].[[id]],
 			COALESCE(NULLIF(trim([[user]].[[name]]),''),[[user]].[[email]]),
 			[[user]].[[email]],NULLIF([[user]].[[profile_avatar]],''),
-			[[membership]].[[role]],[[membership]].[[created]],[[membership]].[[updated]]
+			` + workspaceMemberRoleSQL + `,[[membership]].[[created]],[[membership]].[[updated]]
 		FROM {{leafen_workspace_memberships}} [[membership]]
 			INDEXED BY [[sqlite_autoindex_leafen_workspace_memberships_1]]
 		JOIN {{users}} [[user]] ON [[user]].[[id]]=[[membership]].[[user_id]]

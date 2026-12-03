@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Tutti con accesso completo",
   "fullAccess": "Accesso completo",
   "fullAccessTip": "Questa proprietà segue il database: l'accesso completo al database vale anche qui",
+  "fullAccessStays": "L’accesso completo al database mantiene questa proprietà visibile e modificabile per {{who}}. Per nasconderla, riduci quell’accesso nella condivisione del database.",
   "holderWorkspace": "Tutti i membri dello spazio di lavoro",
   "holderTeamspaceMembers": "Membri del teamspace",
   "holderTeamspaceOwners": "Proprietari del teamspace",

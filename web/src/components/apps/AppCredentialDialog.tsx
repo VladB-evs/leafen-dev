@@ -6,6 +6,7 @@ import type { AppCredential } from "@/appPlatformWire.generated";
 import { appText } from "@/components/admin/administratorAppsApi";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import styles from "./AppCredentialDialog.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 let host: HTMLDivElement | null = null;
 let root: Root | null = null;
@@ -77,7 +78,7 @@ function AppCredentialDialog({ appName, credential, language, save, onAnswer }: 
     } catch (failure) {
       setBusy(false);
       setError(String(failure instanceof Error ? failure.message : failure).includes("credentials")
-        ? t("appHost.credential.off") : t("appHost.credential.failed"));
+        ? t("appHost.credential.off") : heldRefusalReason(failure) || t("appHost.credential.failed"));
     }
   }
 

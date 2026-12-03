@@ -357,7 +357,7 @@ func notionMarkdownSpanFields(operations []graphOperation) ([]graphTextUpdate, f
 			continue
 		}
 		if operation.Block.Type == graphBlockTypeTableRow {
-			row, err := parseGraphTableRowBlockContent(operation.Block.Content)
+			row, err := graphTableRowAsWritten(operation.Block.Content)
 			if err != nil {
 				continue
 			}
@@ -382,7 +382,7 @@ func notionMarkdownSpanFields(operations []graphOperation) ([]graphTextUpdate, f
 		for index, block := range blocks {
 			var err error
 			if cells[index] >= 0 {
-				row, err := parseGraphTableRowBlockContent(block.Content)
+				row, err := graphTableRowAsWritten(block.Content)
 				if err != nil {
 					return err
 				}

@@ -29,6 +29,12 @@ type workspaceImportPerson struct {
 	// PairOf is, for a person's pair bot, the person: the bot is the pair bot
 	// here of the account the person was paired with.
 	PairOf string `json:"pairOf,omitempty"`
+	// Kind is, for a Notion person the workspace kept by name, whether it
+	// was an integration (workspace_move_kept_people.go).
+	Kind string `json:"kind,omitempty"`
+	// Guest is set for one the moved workspace's pages were shared with
+	// who wasn't its member (workspace_move_guests.go).
+	Guest bool `json:"guest,omitempty"`
 }
 
 const workspaceImportArchivePeopleTable = `
@@ -55,8 +61,9 @@ func fillWorkspaceImportArchivePeople(db *sql.DB, people []workspaceImportPerson
 }
 
 // workspaceImportArchivePerson is who a person the bundle names is here: the
-// account paired, or the stand-in's ID with the name and email it carries;
-// false for one the move didn't name.
+// account paired, or the stand-in's ID with the name and email it carries —
+// one the workspace kept by name keeps the ID it was kept by
+// (workspaceImportStandInID); false for one the move didn't name.
 func workspaceImportArchivePerson(db workspaceImportArchiveQueryer, sourceID string) (string, map[string]any, bool, error) {
 	if sourceID == "" {
 		return "", nil, false, nil
@@ -79,15 +86,16 @@ func workspaceImportArchivePerson(db workspaceImportArchiveQueryer, sourceID str
 	if email != "" {
 		standIn["email"] = email
 	}
-	return workspaceImportPersonPrefix + sourceID, standIn, true, nil
+	return workspaceImportStandInID(sourceID), standIn, true, nil
 }
 
 // workspaceImportArchiveMention makes a mention's person the one here: its
-// `userId`, and for a stand-in its name and email beside it.
+// `userId`, and for a stand-in its name and email beside it. A mention of
+// someone the workspace kept by name holds its record already, and stays.
 func workspaceImportArchiveMention(db workspaceImportArchiveQueryer, attributes map[string]any) error {
 	sourceID, _ := attributes["userId"].(string)
 	target, standIn, known, err := workspaceImportArchivePerson(db, sourceID)
-	if err != nil || !known {
+	if err != nil || !known || target == sourceID {
 		return err
 	}
 	attributes["userId"] = target
@@ -110,7 +118,8 @@ func workspaceImportArchivePersonValue(db workspaceImportArchiveQueryer, value a
 		if err != nil {
 			return nil, err
 		}
-		if !known {
+		// One the workspace kept by name stays as it was kept.
+		if !known || target == sourceID {
 			continue
 		}
 		if standIn == nil {
@@ -131,4 +140,16 @@ func workspaceImportArchiveAccount(db workspaceImportArchiveQueryer, sourceID st
 		return "", err
 	}
 	return target, nil
+}
+
+// workspaceImportArchivePersonName is the name the move brings for a person
+// it names but didn't pair, or "" for one paired, one it doesn't name, or
+// one it brings no name for.
+func workspaceImportArchivePersonName(db workspaceImportArchiveQueryer, sourceID string) (string, error) {
+	_, standIn, known, err := workspaceImportArchivePerson(db, sourceID)
+	if err != nil || !known || standIn == nil {
+		return "", err
+	}
+	name, _ := standIn["displayName"].(string)
+	return name, nil
 }

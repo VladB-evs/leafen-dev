@@ -57,7 +57,7 @@ import { giveFocusBack } from "@/lib/focusGiveBack";
 
 export type UpdatesPanelProps = {
   exiting?: boolean;
-  /** Where the sidebar ends, beside which the inbox opens. */
+  /** Where the sidebar ends, from the screen's start (its right edge in a right-to-left screen), beside which the inbox opens. */
   left?: number;
   onClose: () => void;
   /** A phone's foot: search and a new page, as the sidebar makes them (InboxPhoneFrame.tsx). */
@@ -120,7 +120,12 @@ export function UpdatesPanel({
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const shadeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  // A notice opened its place: the inbox's button gets no focus back as the inbox closes (closeForTarget);
+  // opened again before it is gone, it gives it back again.
+  const openedTarget = useRef(false);
+  useEffect(() => { if (!exiting) openedTarget.current = false; }, [exiting]);
   // What it lists and hides stay as last set, between openings and reloads.
   const [state, setStateValue] = useState<InboxState>(() => readInboxFilter(session.user.id).state);
   const [hidden, setHiddenValue] = useState<ReadonlySet<InboxType>>(() => readInboxFilter(session.user.id).hidden);
@@ -213,9 +218,15 @@ export function UpdatesPanel({
   const layered = !inline && !docked;
   // The sidebar beside it counts as its own for Escape: with the focus back
   // on the sidebar's switcher after its menu closed, Escape closes the inbox,
-  // as Notion's (seen 2026-11-06).
+  // as Notion's (seen 2026-11-06). Its shade over the page closes it at a
+  // press there, which leaves the focus on the page, nothing focused, where
+  // Escape gives it back to its button: Notion's takes the next letter
+  // nowhere, with no ring on its button (2026-12-02, Chrome at 1440, two tabs
+  // at two times, judged by the screen and a letter typed after the press
+  // with no script in the page before it). Its trash gives it back instead.
   const { zIndex } = useOverlayLayer(layered, { kind: "panel", ref: panelRef, onEscape: onClose,
-    inside: () => [document.querySelector("[data-sidebar-slot]")] });
+    inside: () => [document.querySelector("[data-sidebar-slot]")], modalOwned: () => [shadeRef.current], shadeLeavesPage: true,
+    shouldRestoreFocus: () => !openedTarget.current });
   // Beside the sidebar, the sidebar's own menus still open over it, as
   // Notion's (seen 2026-11-06: the workspace menu and a page row's "…"
   // over the inbox): while it lies over the page the sidebar stands just
@@ -247,10 +258,16 @@ export function UpdatesPanel({
   }
 
   // Opening what a notice points at leaves focus to that place rather than
-  // the inbox's button, as Notion's does (seen 2026-11-06: a reply's notice
-  // opens its thread with the caret in the reply field).
+  // the inbox's button, which lets go of it: as Notion's, a reply's notice
+  // opens its thread beside a wide page with no field given the caret, the
+  // next letter going nowhere, and under its block on a narrow one with the
+  // caret in its reply field (seen 2026-12-02 in Chrome at 1440 and 1024,
+  // two tabs each, judged by the screen and a letter typed after the press).
   function closeForTarget() {
     restoreFocusRef.current = null;
+    openedTarget.current = true;
+    const held = document.activeElement;
+    if (held instanceof HTMLElement && (panelRef.current?.contains(held) || held.closest("[data-sidebar-slot]"))) held.blur();
     if (!docked) onClose();
   }
 
@@ -283,7 +300,8 @@ export function UpdatesPanel({
       ref={panelRef}
       className={chrome.panel}
       style={{
-        ...(inline || sheet ? {} : { left, width }),
+        // Its start beside the sidebar's end, on the sidebar's side in either reading direction.
+        ...(inline || sheet ? {} : { insetInlineStart: left, width }),
         ...(zIndex === undefined ? {} : { zIndex }),
       }}
       data-placement={placement}
@@ -410,8 +428,8 @@ export function UpdatesPanel({
     <>
       {layered && !sheet ? (
         // Over the page only, as Notion's: the sidebar stays in reach.
-        <button type="button" className={chrome.backdrop} tabIndex={-1} aria-label={t("updatesPanel:inbox.close")}
-          style={{ left, ...(zIndex === undefined ? {} : { zIndex: zIndex - 1 }) }} onClick={onClose} />
+        <button ref={shadeRef} type="button" className={chrome.backdrop} tabIndex={-1} aria-label={t("updatesPanel:inbox.close")}
+          style={{ insetInlineStart: left, ...(zIndex === undefined ? {} : { zIndex: zIndex - 1 }) }} onClick={onClose} />
       ) : null}
       {panel}
     </>,

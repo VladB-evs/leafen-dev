@@ -3,6 +3,8 @@
   "invalidTitle": "Hierdie uitnodigingskakel kan nie oopgemaak word nie",
   "invalidBody": "Die skakel is afgeskakel of deur 'n nuwe een vervang. Vra 'n werkruimte-eienaar vir 'n nuwe skakel.",
   "failed": "Kon nie die uitnodiging nagaan nie. Probeer oor 'n oomblik weer.",
+  "joinFailed": "Kon nie aansluit nie. Probeer oor ’n oomblik weer.",
+  "requestFailed": "Kon nie die versoek stuur nie. Probeer oor ’n oomblik weer.",
   "title": "Sluit by {{name}} aan",
   "teamspaceTitle": "Sluit by die {{name}}-spanruimte aan",
   "teamspaceBody": "Sluit aan om die bladsye in jou sybalk te sien",

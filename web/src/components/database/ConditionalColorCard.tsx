@@ -18,6 +18,8 @@ import { filterOperatorChange } from "./DatabaseFilterEditors";
 import { QuickFilterValue } from "./DatabaseQuickFilterEditor";
 import { isDateFilterProperty } from "./DateFilterEditor";
 import { NotionSelect } from "./NotionSelect";
+import { statusGroupColumns, statusGroupLabelKey, statusStageOf } from "./propertyStatusPolicy";
+import { StatusGroupLabel } from "./StatusGroupLabel";
 import { PropertySettingButton, PropertySettingCaret } from "./PropertySettingRow";
 import styles from "./ConditionalColorCard.module.css";
 import valueStyles from "./DatabaseQuickFilterBar.module.css";
@@ -117,7 +119,9 @@ function ColorChoice({ setting, property, label, onPick }: {
   </>;
 }
 
-/** A value picked from a list, in a box under the head ("선택..." until one is), the list under it. */
+/** A value picked from a list, in a box under the head ("선택..." until one is), the list under it. Each chosen
+ *  value shows in the order chosen: an option as its chip, a status's group as the list names it, its mark and
+ *  name in its colour, unbolded (Notion's, seen 2026-12-02 in Chrome 1440 dpr 1: "◌ 할 일 ✓ 완료", 14px weight 400). */
 function ListedValue({ filter, property, properties, snapshot, onChange }: {
   filter: ViewFilter; property: DbProperty; properties: DbProperty[]; snapshot: DatabaseFilterSnapshot; onChange(patch: Partial<ViewFilter>): void;
 }) {
@@ -127,8 +131,15 @@ function ListedValue({ filter, property, properties, snapshot, onChange }: {
   const close = (restore = false) => { setOpen(false); if (restore) buttonRef.current?.focus({ preventScroll: true }); };
   const values = Array.isArray(filter.value) ? filter.value : filter.value === undefined || filter.value === "" ? [] : [filter.value];
   const options = Array.isArray(property.config?.options) ? property.config.options as Array<{ id?: string; name?: string; color?: string }> : [];
-  const chips = LISTED_VALUES.has(property.type) && property.type !== "checkbox"
-    ? values.map((value) => options.find((option) => option.id === value || option.name === value)).filter((option) => option !== undefined) : [];
+  const groups = property.type === "status" ? statusGroupColumns(property.config) : [];
+  const chips = LISTED_VALUES.has(property.type) && property.type !== "checkbox" ? values.flatMap((value) => {
+    const option = options.find((candidate) => candidate.id === value || candidate.name === value);
+    if (option) return [<span key={option.id ?? option.name} className={styles.valueChip} style={chipStyle(option.color)}>{option.name}</span>];
+    const at = groups.findIndex((group) => group.id === value || group.name === value), group = groups[at];
+    const key = group && statusGroupLabelKey(group.name);
+    return group ? [<StatusGroupLabel key={group.id} stage={statusStageOf(at, groups.length)} color={group.color}
+      label={key ? i18next.t(`propertyCell:${key}`) : group.name} />] : [];
+  }) : [];
   const text = chips.length ? "" : values.length ? filterValueText(filter.value, property) : "";
   // Its list opens from the box's 240 wide place (the box 4 in, 4 over the place's foot): at the place's start,
   // 4 under it, so 4 before the box and 8 under it, as Notion's (seen 2026-11-22 at 1440 dark, dpr 1).
@@ -136,7 +147,7 @@ function ListedValue({ filter, property, properties, snapshot, onChange }: {
     <button ref={buttonRef} type="button" className={styles.valueBox} aria-haspopup="dialog" aria-expanded={open}
       aria-label={labels.filterValueFor(property.name)} data-conditional-color-value onClick={() => setOpen(!open)}>
       <span className={styles.valueChips}>
-        {chips.map((option) => <span key={option.id ?? option.name} className={styles.valueChip} style={chipStyle(option.color)}>{option.name}</span>)}
+        {chips}
         {text ? <span>{text}</span> : null}
         {!chips.length && !text ? <span className={styles.valuePlaceholder}>{labels.conditionalColorChoose}</span> : null}
       </span>

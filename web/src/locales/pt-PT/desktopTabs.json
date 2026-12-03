@@ -22,8 +22,11 @@
     "ungroup": "Desagrupar",
     "closeGroup": "Fechar grupo",
     "changeIcon": "Alterar ícone",
+    "changeColor": "Alterar cor",
     "name": "Nome do grupo",
     "namePlaceholder": "Dê um nome a este grupo",
+    "tabs": "Separadores",
+    "tabsInGroup": "Separadores neste grupo",
     "colors": {
       "default": "Predefinido",
       "gray": "Cinzento",

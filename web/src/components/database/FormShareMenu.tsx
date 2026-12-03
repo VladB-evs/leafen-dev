@@ -7,7 +7,11 @@ import { AnonymousPersonIcon, CheckIcon, ChevronRight, LinkIcon, LockedDocumentI
 import { NativeMenuItem, useNativeMenu } from "@/lib/nativeMenu";
 import { placeAround, popoverPlacementStyle, popoverRectOf, type PopoverRect, usePopoverPlacement } from "@/lib/popoverPlacement";
 import type { FormAudience } from "@/lib/types";
+import { loadSession } from "@/lib/authSessionStore";
+import { LocalAddressHint } from "@/components/product/LocalAddressHint";
+import { useFormPublishing } from "./useFormPublishing";
 import styles from "./FormView.module.css";
+import own from "./FormShareMenu.module.css";
 
 // What a signed-in respondent may do on the page their response creates, as
 // the share menu names each level.
@@ -30,10 +34,12 @@ type Choice<T extends string> = { value: T; label: string; tag?: { text: string;
  * list under it, then the form's link beside "폼 링크 복사하기".
  */
 export function FormShareMenu({
-  anchor, audience, anonymous, submitterAccess, webDisabled, canCopy, saving, link, workspaceName, status, error,
+  anchor, pageId, audience, anonymous, submitterAccess, webDisabled, canCopy, saving, link, workspaceName, status, error,
   onAudience, onAnonymous, onSubmitterAccess, onCopy, onClose,
 }: {
   anchor: RefObject<HTMLElement | null>;
+  /** The form's page, whose share window says whether it may go on the web. */
+  pageId: string;
   audience: FormAudience;
   anonymous: boolean;
   onAnonymous: (anonymous: boolean) => void;
@@ -53,6 +59,9 @@ export function FormShareMenu({
   onClose: () => void;
 }) {
   const { t } = useTranslation("formView");
+  // The account signed in here, whose being the server's administrator offers outside access.
+  const [session] = useState(loadSession);
+  const publishing = useFormPublishing(session, pageId);
   const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<{ list: "audience" | "access"; anchor: PopoverRect } | null>(null);
   const place = usePopoverPlacement(menu, (size, viewport) => placeAround(
@@ -62,7 +71,7 @@ export function FormShareMenu({
     ? workspaceName ? t("audienceWorkspaceNamed", { workspace: workspaceName }) : t("audienceWorkspace")
     : t(value === "web" ? "audienceWeb" : "audienceNone");
   const audiences: Choice<FormAudience>[] = AUDIENCES.map((value) => ({
-    value, label: audienceLabel(value), disabled: value === "web" && webDisabled,
+    value, label: audienceLabel(value), disabled: value === "web" && (webDisabled || !publishing),
     tag: value === "web" ? { text: t("audienceWebTag"), tone: "public" } : value === "none" ? { text: t("audienceNoneTag"), tone: "private" } : undefined,
   }));
   const accesses: Choice<FormSubmitterAccess>[] = Object.values(formSubmitterAccesses)
@@ -98,6 +107,10 @@ export function FormShareMenu({
         </button>
       </div>
       {webDisabled && audience === "web" ? <p className={styles.error} role="alert">{t("referenceAudienceRequired")}</p> : null}
+      {/* Its organization or teamspace keeps publishing off: said as the page's share window says it. */}
+      {publishing ? null : <p className={own.publishingOff} data-form-publishing-off>{t("topBar:publishingTurnedOff")}</p>}
+      {/* Open to anyone with its link on a server no one outside opens: said here, where it is chosen (LocalAddressHint `purpose`). */}
+      {audience === "web" ? <LocalAddressHint session={session} address={link || undefined} purpose="form" /> : null}
       {status ? <p className={styles.success} role="status">{status}</p> : null}
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {open?.list === "audience" ? (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AppPackageReview, AppPermission, AppTenancy } from "@/appPlatformWire.generated";
+import type { AppGrant, AppPackageReview, AppPermission, AppTenancy } from "@/appPlatformWire.generated";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
 import { appText, fetchCatalogApp, installAppPackage, listInstalledApps, setInstalledAppGrants } from "./administratorAppsApi";
@@ -47,14 +47,13 @@ export function AppInstallFlow({ session, catalogId, appId, name, version, curre
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function install(acceptDataRemovals: boolean, everyone: readonly string[], personCredentials?: boolean) {
+  async function install(acceptDataRemovals: boolean, grants: readonly AppGrant[], personCredentials?: boolean) {
     if (!review) return;
     setBusy(true);
     try {
       const installed = await installAppPackage(session, review, acceptDataRemovals, personCredentials);
-      if (everyone.length) {
-        await setInstalledAppGrants(session, installed.installId, everyone.map((tenancyKey) => ({ tenancyKey, everyone: true, userIds: [] })));
-      }
+      // Who may use it, chosen in the review, from its first moment.
+      if (grants.length) await setInstalledAppGrants(session, installed.installId, [...grants]);
       const name = appText(installed.name, i18n.language);
       if (installed.permissions.some((permission: AppPermission) => SETUP_KINDS.includes(permission.kind))) {
         setSettingUp({ installId: installed.installId, name });
@@ -75,8 +74,8 @@ export function AppInstallFlow({ session, catalogId, appId, name, version, curre
     );
   }
   return review || packages.reading ? (
-    <AppPackageReviewDialog review={review} reading={packages.reading} onReadAgain={packages.again} tenancies={tenancies} currentTenancy={currentTenancy}
+    <AppPackageReviewDialog session={session} review={review} reading={packages.reading} onReadAgain={packages.again} tenancies={tenancies} currentTenancy={currentTenancy}
       busy={busy} inTrash={false} error={error}
-      onInstall={(acceptDataRemovals, everyone, personCredentials) => void install(acceptDataRemovals, everyone, personCredentials)} onClose={onClose} />
+      onInstall={(acceptDataRemovals, grants, personCredentials) => void install(acceptDataRemovals, grants, personCredentials)} onClose={onClose} />
   ) : null;
 }

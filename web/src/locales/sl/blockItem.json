@@ -179,6 +179,7 @@
     "failedAt": "{{host}} (napaka {{status}})",
     "back": "Nazaj",
     "next": "Naprej",
+    "share": "Deli",
     "place_one": "{{position}} od {{count}}",
     "place_two": "{{position}} od {{count}}",
     "place_few": "{{position}} od {{count}}",

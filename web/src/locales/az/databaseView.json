@@ -160,6 +160,7 @@
     "dlp": "Təşkilatınızın məlumat qaydaları bir əməliyyatı blok etdi. Əməliyyatı dəyişdirin, sonra yenidən aktivləşdirin.",
     "delivery": "Bildiriş, e-poçt və ya webhook bir neçə cəhddən sonra göndərilə bilmədi. Hədəfini yoxlayın, sonra yenidən aktivləşdirin.",
     "webhooks_off": "Avtomatlaşdırmaların webhook-ları bu iş sahəsinin parametrlərində söndürülüb. Onları aktivləşdirin, sonra bunu yenidən aktivləşdirin.",
+    "email_off": "Bu server hələ e-poçt göndərmir. Administrator onun poçtunu Parametrlər → Server → E-poçt çatdırılması bölməsində qursun, ya da e-poçt addımını çıxarın; sonra bunu yenidən aktivləşdirin.",
     "unknown": "Xətadan sonra dayanıb. Yoxlamaq üçün onu açın, sonra yenidən aktivləşdirin."
   },
   "automationSaveFailed": "Avtomatlaşdırma saxlanıla bilmədi",
@@ -179,6 +180,9 @@
   "cancelLabelForAction": "{{number}} nömrəli əməliyyatın ləğv etiketi",
   "connectionForAction": "{{number}} nömrəli əməliyyatın bağlantısı",
   "emailForAction": "{{number}} nömrəli əməliyyatın e-poçtu",
+  "emailToLabel": "Kimə",
+  "emailSubjectLabel": "Mövzu",
+  "emailServerOff": "Bu server hələ e-poçt göndərmir. Bu addımın e-poçt göndərə bilməsi üçün administrator onun poçtunu Parametrlər → Server → E-poçt çatdırılması bölməsində qurmalıdır.",
   "falseValue": "işarələnməyib",
   "filterForAction": "{{number}} nömrəli əməliyyatın filtri",
   "latitudeForAction": "{{number}} nömrəli əməliyyatın enliyi",
@@ -809,6 +813,7 @@
   "loadMoreCards": "Daha çox yüklə",
   "dateFilter": {
     "datePartFor": "Filtr üçün {{name}} tarixi",
+    "partsTitle": "Tarix seçimləri",
     "parts": {
       "start": "Başlama tarixi",
       "end": "Bitmə tarixi"

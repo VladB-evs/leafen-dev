@@ -42,6 +42,7 @@ import { recordCommittedNativeEditorCommand } from "./nativeEditorUndoOwner";
 import { nativeEditorScopeUndoable, nativeEditorStepsBegun } from "./nativeEditorUndoScopes";
 import { listenForPageChoose, listenForPageGraphChange, listenForPageHistoryStep, listenForPageUndo } from "./pageUndo";
 import { listenForBodyStartPaste, listenForBodyStartSplit } from "./pageBodyStart";
+import { withFilesBroughtTo } from "./pastedFileCopies";
 import { selectAfterHistoryStep } from "./editorBlockDuplicate";
 import { usePeekSetsChoiceAside } from "@/lib/peekSetsChoiceAside";
 import { pageBodyReady } from "@/lib/pageTitleFocus";
@@ -171,7 +172,7 @@ function EditorBody({ adapter, loading, rootBlockId = null, embedded = false, on
   useEffect(() => controller && !nested && !onlyBlockId && !adapter.fixedBody
     ? listenForBodyStartPaste(adapter.pageId, () => rootRef.current, (blocks) => {
       if (loadingRef.current) return false;
-      const made = controller.pasteAtStart(blocks);
+      const made = controller.pasteAtStart(withFilesBroughtTo(blocks, adapter.workspaceId));
       if (!made) return false;
       // Chosen with no caret, as Notion's (seen 2026-11-04), and this editor's
       // keys act on them, whichever other editor shows.
@@ -182,7 +183,7 @@ function EditorBody({ adapter, loading, rootBlockId = null, embedded = false, on
       }
       return true;
     }) : undefined,
-  [adapter.fixedBody, adapter.pageId, controller, nested, onlyBlockId, setSelection]);
+  [adapter.fixedBody, adapter.pageId, adapter.workspaceId, controller, nested, onlyBlockId, setSelection]);
   useEffect(() => controller && !nested && !onlyBlockId && !adapter.fixedBody
     ? listenForBodyStartSplit(adapter.pageId, () => rootRef.current, (text, title) => !loadingRef.current && controller.startFromTitle(text, title))
     : undefined, [adapter.fixedBody, adapter.pageId, controller, nested, onlyBlockId]);
@@ -250,8 +251,13 @@ function EditorBody({ adapter, loading, rootBlockId = null, embedded = false, on
       // A press on a block's words lets go of the chosen blocks, as Notion's —
       // a right one too, which then opens the text menu on the word, not the
       // block menu (seen 2026-11-13); a code block's colored copy at rest is
-      // its words too (it hands the caret to the code under it).
-      const text = event.target instanceof Element && event.target.closest("[data-rt-editable], [data-code-highlight]");
+      // its words too (it hands the caret to the code under it). So is an
+      // empty block's hint, whose press makes its first line to write in
+      // (focusMadeLine): Notion let go of a chosen tab block at a press on its
+      // empty tab's hint, the letters typed then going in that line unchosen
+      // (seen twice in Chrome, 2026-12-02 in two tabs), and of a chosen toggle
+      // at its empty hint the same way (seen once).
+      const text = event.target instanceof Element && event.target.closest("[data-rt-editable], [data-code-highlight], [data-empty-hint]");
       // So does a plain press on the page around it (besideEditor).
       const beside = event.button === 0 && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey
         && besideEditor(event.target, rootRef.current);

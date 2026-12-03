@@ -15,6 +15,7 @@ const METHOD_SCREEN: Record<AuthAuditMethod, ProductErrorContext> = {
   saml_signin: "auth.providerExchange",
   passkey_signin: "auth.passkey",
   device_code: "auth.deviceCode",
+  agent_sign_in: "auth.deviceCode",
   invitation_join: "auth.signUp",
   setup: "auth.serverSetup",
 };
@@ -37,6 +38,8 @@ export function authAuditMethodText(t: TFunction, method: string): string {
 export function authAuditReasonText(t: TFunction, method: string, code: string, status?: number | null): string {
   if (code === authErrorCodes.signupRestricted) return t("authGate:signupRestricted");
   if (code === authErrorCodes.passwordWait) return t("authGate:passwordWaitReason");
+  // A login page on the server's network asked for an away administrator's code (administrator_sign_in_code.go).
+  if (code === "administrator_code_asked") return t("workspaceSettingsDialog:accountHistory.administratorCodeAsked");
   return productErrorCause(code, knownMethod(method) ? METHOD_SCREEN[method] : "auth.signIn", status || null);
 }
 

@@ -23,6 +23,7 @@ import { MyTaskPersonalDatabaseDialog } from "./MyTaskPersonalDatabaseDialog";
 import { MyTaskDatabaseIcon, MyTaskSourcesDialog } from "./MyTaskSourcesDialog";
 import { pickedMyTaskSources, type MyTasksRead } from "./useMyTasksRead";
 import styles from "./MyTasksPage.module.css";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 // A task with nothing given it but what "새 작업" gave: no name, icon, cover or body, and values only where they were put.
 async function discardUntouched(session: Session, rowId: string) {
@@ -83,8 +84,8 @@ export function useMyTaskActions({ session, workspaceId, read, openHref, onSourc
         fresh.current = task.rowId;
         requestPageTitleFocus(task.rowId);
         pushRoute(openHref(task.rowId));
-      } catch {
-        toast.notify(t("couldntCreate"), "error");
+      } catch (error) {
+        toast.notify(heldRefusalReason(error) || t("couldntCreate"), "error");
       }
     });
   }

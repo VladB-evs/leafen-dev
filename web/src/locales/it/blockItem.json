@@ -174,6 +174,7 @@
     "failedAt": "{{host}} (Errore {{status}})",
     "back": "Indietro",
     "next": "Avanti",
+    "share": "Condividi",
     "place_one": "{{position}} di {{count}}",
     "place_many": "{{position}} di {{count}}",
     "place_other": "{{position}} di {{count}}"

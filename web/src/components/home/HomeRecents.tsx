@@ -12,7 +12,8 @@ import { useProductPages } from "@/components/product/productPagesContext";
 import { useLibraryPages, usePageVisitsReadNow } from "@/components/library/useLibraryData";
 import { libraryRowHref, libraryRowPage } from "@/components/library/libraryModel";
 import { pageHref } from "@/lib/navigation";
-import { pagePlace, placeText } from "@/lib/pagePath";
+import { pagePlace } from "@/lib/pagePath";
+import { PlaceLine } from "@/components/PlaceLine";
 import { pageTrashRoot } from "@/lib/pageTrash";
 import { editorName } from "@/lib/peopleDirectory";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
@@ -222,7 +223,7 @@ export function HomeRecentEdits({ session, workspaceId }: { session: Session; wo
                     <PageIconGlyph page={listedPageIcon(page, edit)} size={18} /></span>
                   <span className={styles.myTaskTitle}>{pageNames.listed(page, titleWithClosedMentions(edit.title, edit.titleSpans) || edit.untitledName, undefined,
                     listedPageNameKind(edit))}</span>
-                  <span className={styles.homeRowNote}>{page ? placeText(pagePlace(page, pagesById)) : ""}</span>
+                  {page ? <PlaceLine place={pagePlace(page, pagesById)} className={styles.homeRowNote} /> : null}
                 </a>
               </li>
             );

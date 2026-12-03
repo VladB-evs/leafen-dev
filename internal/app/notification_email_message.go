@@ -164,14 +164,6 @@ func notificationEmailHeadline(language string, item storedNotificationEmailItem
 	// A suggested edit's notice says so (suggestion_thread_words.go).
 	case item.Suggestion != nil && (item.Kind == "comment" || item.Kind == "mention"):
 		return suggestionNoticeHeadline(language, actor, title)
-	// An automation left unnamed is its maker's, as the inbox reads it.
-	case strings.HasPrefix(item.ActivityKey, "automation-notification:") && item.Title == "" && item.ActorID != "" && language == accountLanguageKo:
-		if actor == koreanUnnamedActor {
-			return "자동화 알림: " + actor + "의 자동화 기능"
-		}
-		return "자동화 알림: " + actor + "님의 자동화 기능"
-	case strings.HasPrefix(item.ActivityKey, "automation-notification:") && item.Title == "" && item.ActorID != "":
-		return "Automation: " + actor + "’s automation"
 	case item.Kind == "system":
 		return systemNoticeHeadline(language, item.ActivityKey, systemNoticeSubject{Actor: actor, Quoted: title, Plain: plain, Name: item.Title})
 	case language == accountLanguageKo && item.Kind == "mention":

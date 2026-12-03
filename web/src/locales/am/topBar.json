@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}}ን ወደ ተወዳጆች ጨምር",
   "canComment": "አስተያየት መስጠት ይችላል",
   "canEdit": "ማርትዕ ይችላል",
   "canView": "ማየት ይችላል",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "ከመስመር ውጭ አጠቃቀም ተሰናክሏል።",
   "openSidebar": "የጎን አሞሌን ክፈት",
   "moreActions": "ለ{{pageTitle}} ተጨማሪ እርምጃዎች",
-  "openComments_one": "ለ{{pageTitle}} {{count}} አስተያየት ክፈት",
-  "openComments_other": "ለ{{pageTitle}} {{count}} አስተያየቶች ክፈት",
-  "organizationPeople": "የድርጅት ተጠቃሚዎች",
   "publish": "አሳትም",
-  "removeFavorite": "{{pageTitle}}ን ከተወዳጆች አስወግድ",
   "removeAccess": "አስወግድ",
   "share": "አጋራ",
   "shareDialog": "{{pageTitle}}ን አጋራ",
-  "sharePage": "{{pageTitle}}ን አጋራ",
   "member": "አባል",
   "toast": {
     "couldntCopyLink": "አገናኙን መቅዳት አልተቻለም",
     "couldntUpdateFavorites": "ተወዳጆችን ማዘመን አልተቻለም",
-    "removedFromAccessList": "ከመዳረሻ ዝርዝር ተወግዷል",
     "sharedWith": "ከ{{name}} ጋር ተጋርቷል",
     "inviteSentTo": "ለ{{name}} ግብዣ ተልኳል",
     "sharedWithMore_one": "ከ{{name}} እና ከ{{count}} ሌላ ሰው ጋር ተጋርቷል",
@@ -117,6 +110,10 @@
     "view": "ጣቢያውን ተመልከት",
     "settings": "የጣቢያ ቅንብሮች"
   },
+  "siteReach": {
+    "loopback": "Leafen የሚሠራበት ኮምፒውተር ብቻ ነው ይህን ሰርቨር ማግኘት የሚችለው፣ ስለዚህ ሌላ ማንም እስካሁን ማየት አይችልም።",
+    "home": "የራሱ ኔትወርክ ብቻ ነው ይህን ሰርቨር ማግኘት የሚችለው፣ ስለዚህ ከውጭ ያለ ማንም እስካሁን ማየት አይችልም።"
+  },
   "webLinkBanner": {
     "text": "በድረ-ገጽ ላይ ተጋርቷል፦ አገናኙ ያለው ማንኛውም ሰው ይህን ገጽ ማየት ይችላል።",
     "editorsTip": "የአርታዒዎች ስሞች ይህን ገጽ ማየት የሚችል ለማንኛውም ሰው ሊታዩ ይችላሉ።"
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "የ{{name}} ባለቤቶች",
   "anyoneOnWeb": "በድረ-ገጽ ላይ አገናኙ ያለው ማንኛውም ሰው",
   "generalAccessMenu": "አጠቃላይ መዳረሻን ይቀይሩ",
+  "generalOffTeamspace": "{{name}} ክፍት ቲምስፔስ ስለሆነ በሥራ ቦታው ያለ ሁሉም ሰው ይህን ገጽ ይከፍታል። የቲምስፔሱ ቅንብሮች ይህን ሊቀይሩ ይችላሉ።",
+  "generalOffPeople": "የሰዎች ዳታቤዝ ደንብ በሥራ ቦታው ያለ እያንዳንዱ አባል ይህን እንዲያነብ ይፈቅዳል። እዚህ ማጥፋት አይቻልም።",
+  "generalOffAbove": "ከላይ ያለ ገጽ በሥራ ቦታው ላለ ሁሉም ክፍት ስለሆነ እዚህ ማጥፋት አይቻልም።",
+  "generalOffWorkspace": "እንግዶች በሥራ ቦታው ካለው ሁሉም ጋር ማጋራት አይችሉም።",
+  "generalOffWeb": "በዌብ ላይ ማጋራት በደህንነት ቅንብሮች ውስጥ ተሰናክሏል።",
   "teamspaceMembers": "የ{{name}} አባላት",
   "teamspacePeople_one": "የቡድን ቦታ · {{count}} ሰው",
   "teamspacePeople_other": "የቡድን ቦታ · {{count}} ሰዎች",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "የቡድን ቦታ ቅንብሮች እና አባላት...",
   "teamspaceJoin": "ይቀላቀሉ",
   "teamspaceRequest": "ይጠይቁ",
+  "teamspaceRequested": "ተጠይቋል",
   "ownerAccessVia": "በ<b>የ{{name}} ባለቤቶች</b> በኩል",
+  "ownerKeepsFullAccess": "የዚህ ገጽ ሙሉ መዳረሻ ያለዎት እርስዎ ብቻ ነዎት። የራስዎን መዳረሻ ዝቅ ከማድረግ ወይም ከማስወገድ በፊት ለሌላ ሰው ሙሉ መዳረሻ ይስጡ።",
+  "ownerKeepsFullAccessOk": "እሺ",
+  "lowerOwnAccessTitle": "በዚህ ገጽ ላይ የራስዎን መዳረሻ ዝቅ ማድረግ ይፈልጋሉ?",
+  "lowerOwnAccess": "ዝቅ ያድርጉ",
+  "removeOwnAccessTitle": "በዚህ ገጽ ላይ የራስዎን መዳረሻ ማስወገድ ይፈልጋሉ?",
+  "removeOwnAccess": "አስወግዱ",
+  "everyoneAccessVia": "በ<b>{{name}} ያሉ ሁሉም</b> በኩል",
+  "teamspaceAccessVia": "በ<b>{{name}} ቲምስፔስ</b> በኩል",
   "personAccess": "የተጠቃሚ መዳረሻ",
   "unlinkConfirmTitle": "መዳረሻን ቀይሮ የወላጅ ገጹን የማጋራት ቅንብር መከተል ይቆም?",
   "unlinkConfirmDetail": "ይህ ገጽ የወላጅ ገጹን የማጋራት ቅንብሮች መከተል ያቆማል እና የራሱን ይይዛል። አስተዳዳሪ በኋላ የወላጅ ገጹን ቅንብሮች መልሶ ማምጣት ይችላል።",
@@ -246,6 +257,7 @@
   "notSharedYet": "ያልተጋሩ",
   "alreadyShared": "ቀድሞ የተጋሩ",
   "inviteTypeEmail": "ለመጋበዝ ኢሜይል መተየብዎን ይቀጥሉ",
+  "inviteNoAddress": "ኢሜይል የሌለው ሰው",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” ትክክለኛ ኢሜይል አይደለም።",
   "inviteInvalidEmails_one": "ትክክለኛ ያልሆኑ የኢሜይል አድራሻዎች፦ “{{name}}” እና {{count}} ተጨማሪ",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "እሺ"
   },
   "goBack": "ወደኋላ",
-  "goForward": "ወደፊት"
+  "goForward": "ወደፊት",
+  "linkedClosed": {
+    "title": "አንዳንድ የተገናኙ ገጾች አይታዩም",
+    "body": "{{names}} ይህ ገጽ የሚያገናኛቸውን አንዳንድ ገጾች ወይም ዳታቤዞች መክፈት አይችሉም። ገጹ አስቀድሞ ተጋርቷል። መዳረሻ መፍቀድ አሁን የጋበዟቸው ሁሉም ከታች ያሉትን ንጥሎች እንዲያነቡ ያደርጋል።",
+    "listHead": "የንባብ መዳረሻ ሊሰጡባቸው የሚችሉ ንጥሎች",
+    "allow": "የንባብ መዳረሻ ይስጡ",
+    "ok": "እሺ",
+    "refused": "አንዳንድ ንጥሎችን ለእነሱ መክፈት አልተቻለም።"
+  },
+  "shareOffline": {
+    "title": "ከሰርቨር ጋር ግንኙነት የለም",
+    "body": "እንደገና ከተገናኙ በኋላ ማጋራትና ማተም ሊለወጥ ይችላል።"
+  }
 }

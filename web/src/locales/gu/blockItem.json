@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (ભૂલ {{status}})",
     "back": "પાછળ",
     "next": "આગળ",
+    "share": "શેર કરો",
     "place_one": "{{count}}માંથી {{position}}",
     "place_other": "{{count}}માંથી {{position}}"
   },

@@ -17,7 +17,10 @@ export function desktopOwnServer(): boolean {
  * "브라우저에서 열기": the desktop app's
  * own server opens in this computer's browser, on the page of a one-time
  * device code that signs that browser in as a device of this account
- * (desktop/local_browser.go).
+ * (desktop/local_browser.go) and goes on at the page this window shows, as
+ * a sign-in carried to another address does: a browser already logged in to
+ * this account goes straight there, and the code ends unused
+ * (ownDeviceLink.ts).
  */
 export function AccountOpenInBrowser({ session }: { session: Session }) {
   const { t } = useTranslation("workspaceSettingsDialog");
@@ -31,7 +34,8 @@ export function AccountOpenInBrowser({ session }: { session: Session }) {
     try {
       made = await api.createDeviceCode(session);
       const { Call } = await import("@wailsio/runtime");
-      await Call.ByName("main.LocalBrowser.OpenDevicePage", made.code);
+      // The settings show over the page, which keeps its address (productWindows.ts).
+      await Call.ByName("main.LocalBrowser.OpenDevicePage", made.code, `${window.location.pathname}${window.location.search}`);
       setState("opened");
     } catch (caught) {
       if (made) void api.cancelDeviceCode(session, made.id).catch(() => undefined);

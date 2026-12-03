@@ -14,7 +14,8 @@ import (
 // reactions resolved through a read key were gone, and the audit log, which
 // names a key's changes only, didn't name it). A GET reads by its method. A
 // write route a rule gives the read scope keeps it only when it is named
-// here with why; any other needs content, and the server names each such
+// here, or among the reads sent as a POST (reads_sent_as_posts.go), with
+// why; any other needs content, and the server names each such
 // route as it starts (logReadKeyWritesHeld). This is the one place that
 // decides it, for the key's check and for the operations a key lists, both
 // of which meet a route's rule through userKeyRuleFor.
@@ -29,41 +30,25 @@ var userKeyReadingWrites = func() map[string]bool {
 	return writes
 }()
 
-// userKeyWritesThatRead are the write routes a read key calls that read.
-var userKeyWritesThatRead = map[string]bool{
-	// Reads sent as a write, for their body or their size: queries,
-	// searches, previews, reports and counts.
-	"POST /data-sources/{dataSourceId}/properties/{propertyId}/access/preview": true,
-	"POST /forms/places/search":                        true,
-	"POST /page-analytics":                             true,
-	"POST /page-past-viewers":                          true,
-	"POST /pages/{id}/link-targets":                    true,
-	"POST /pages/{id}/copy-mentions":                   true,
-	"POST /pages/{id}/text-stored":                     true,
-	"POST /pages/{pageId}/database-dependency-graph":   true,
-	"POST /pages/{pageId}/database-query":              true,
-	"POST /pages/{pageId}/places/search":               true,
-	"POST /pages/{pageId}/places/reverse":              true,
-	"POST /url-metadata":                               true,
-	"POST /url-metadata/pdf":                           true,
-	"POST /workspaces/{workspaceId}/change-probe":      true,
-	"POST /workspaces/{workspaceId}/file-usage-report": true,
-	"POST /workspaces/{workspaceId}/library-pages":     true,
-	"POST /workspaces/{workspaceId}/people/lookup":     true,
-	"POST /collaboration-state/{room}/lacks":           true,
-	"POST /collaboration-state/{room}/missing":         true,
-	"POST /offline-page-marks":                         true,
-	"POST /deadline-notices/states":                    true,
-	// A way to read what the key reads, made for it and ended by it: a
-	// file's address, a frame, a view link, an export of pages to a file.
-	"POST /files/{id}/capability":                           true,
-	"POST /files/{id}/html-frame":                           true,
-	"POST /pages/{pageId}/view-links":                       true,
-	"DELETE /view-links/{viewLinkId}":                       true,
-	"POST /workspaces/{workspaceId}/exports":                true,
-	"POST /workspaces/{workspaceId}/exports/{jobId}/cancel": true,
-	"POST /workspaces/{workspaceId}/exports/{jobId}/retry":  true,
-}
+// userKeyWritesThatRead are the write routes a read key calls that read:
+// the reads sent as a POST, for their body or their size — queries,
+// searches, previews, reports and counts, a file's address or frame — as
+// the server and the web both name them (readRoutesSentAsPosts), and the
+// ways to read made for the key and ended by it.
+var userKeyWritesThatRead = func() map[string]bool {
+	writes := map[string]bool{
+		// A view link, an export of pages to a file.
+		"POST /pages/{pageId}/view-links":                       true,
+		"DELETE /view-links/{viewLinkId}":                       true,
+		"POST /workspaces/{workspaceId}/exports":                true,
+		"POST /workspaces/{workspaceId}/exports/{jobId}/cancel": true,
+		"POST /workspaces/{workspaceId}/exports/{jobId}/retry":  true,
+	}
+	for _, path := range readRoutesSentAsPosts {
+		writes[http.MethodPost+" "+path] = true
+	}
+	return writes
+}()
 
 // userKeyOwnWrites are the write routes a read key calls that change only
 // what is its person's, its app's or its own.

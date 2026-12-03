@@ -110,6 +110,7 @@
   "noJoinedTeamspaces": "የተቀላቀሉ የቡድን ቦታዎች የሉም",
   "noTeamspacesToJoin": "ለመቀላቀል የቡድን ቦታዎች የሉም",
   "moreTeamspaceSettings": "ይቀላቀሉ፣ አባላትን ይመልከቱ ወይም {{name}}ን ያባዙ",
+  "moreClosedTeamspaceSettings": "ለመቀላቀል ይጠይቁ፣ አባላትን ይመልከቱ ወይም {{name}}ን ያባዙ",
   "editView": "እይታን አርትዕ",
   "hideSidebarSection": "ክፍሉን በጎን አሞሌ ውስጥ ይደብቁ",
   "showSidebarSection": "ክፍሉን በጎን አሞሌ ውስጥ ያሳዩ",

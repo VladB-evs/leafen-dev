@@ -50,10 +50,10 @@ func apiErrorSaysMissing(event *core.RequestEvent, status int, code, message str
 	words := strings.FieldsFunc(message, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '_' })
 	names := func(name string) bool { return slices.Contains(words, name[strings.LastIndexAny(name, ".?")+1:]) }
 	fields := apiErrorFields(event)
-	missing, named := []string{}, true
+	missing, named := []apiErrorField{}, true
 	for _, field := range fields {
 		if field.Problem == apiErrorFieldMissing {
-			missing = append(missing, field.Name+" ("+apiOperationInputForm(input, field.Name)+")")
+			missing = append(missing, field)
 			named = named && names(field.Name)
 		}
 	}
@@ -70,18 +70,40 @@ func apiErrorSaysMissing(event *core.RequestEvent, status int, code, message str
 		len(missing) > 0 && named && (len(wrong) == 0 || wrongNamed) && status == http.StatusBadRequest {
 		return status, code, message
 	}
-	said := strings.TrimSpace(apiErrorMissingSentence(missing) + " " + apiErrorWrongSentence(wrong))
 	if status == http.StatusConflict {
-		return http.StatusBadRequest, errorCodeInvalidInput, said
+		return http.StatusBadRequest, errorCodeInvalidInput, apiErrorMissingWords(input, missing, wrong)
 	}
-	// What a route's refusal says of a field in particular goes after.
+	lacking := len(missing) > 0
+	// What a route's refusal says of a field in particular goes after, and
+	// a body's own field it names already, with the values it takes, isn't
+	// said again before it — a query's or a nested one keeps where it goes:
+	// a teamspace's create naming its eight fields at fault had each said
+	// twice more, when one revision it didn't name was missing (2026-12-03).
+	said := ""
 	if strings.Contains(message, ": ") {
-		said += " " + message
+		told := func(field apiErrorField) bool {
+			return !strings.ContainsAny(field.Name, ".?[") && names(field.Name) &&
+				!slices.ContainsFunc(field.Allowed, func(value string) bool { return value != "…" && !names(value) })
+		}
+		said = strings.TrimSpace(apiErrorMissingWords(input,
+			slices.DeleteFunc(missing, told), slices.DeleteFunc(wrong, told)) + " " + message)
+	} else {
+		said = apiErrorMissingWords(input, missing, wrong)
 	}
-	if len(missing) == 0 {
+	if !lacking {
 		return status, code, said
 	}
 	return http.StatusBadRequest, code, said
+}
+
+// apiErrorMissingWords names the inputs a request lacks, with their forms,
+// and the values it sent that its operation doesn't take.
+func apiErrorMissingWords(input apiOperationInput, missing, wrong []apiErrorField) string {
+	lacked := make([]string, 0, len(missing))
+	for _, field := range missing {
+		lacked = append(lacked, field.Name+" ("+apiOperationInputForm(input, field.Name)+")")
+	}
+	return strings.TrimSpace(apiErrorMissingSentence(lacked) + " " + apiErrorWrongSentence(wrong))
 }
 
 // apiErrorAgentRequest tells a request an agent's key makes — not an app's

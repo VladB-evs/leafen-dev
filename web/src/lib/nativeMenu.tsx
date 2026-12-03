@@ -8,6 +8,7 @@ import { useOpenedFromKeyboard } from "./openedFromKeyboard";
 import { keysLeadNow, keysLeadRows, lastLeadingKeyAt, lastPointerMoveAt, pointerKeptLead, useMenuInputLead } from "./menuInputLead";
 import { ariaScrollsNothing } from "./menuKeyScroll";
 import { arrivalHoldsLight, SUBMENU_SETTLE_MS, useSubmenuHeadedFor, useSubmenuHoverHold, useSubmenuOtherRowTakes, useSubmenuSettledClose } from "./submenuHoverHold";
+import { useBesideListLeftUnused } from "./besideListLeftUnused";
 import { rowNameProps } from "./pickerRow";
 import { besideLightHeld, useBesideListLeaving } from "./besideListLeaving";
 import { useMenuVirtualFocus } from "./nativeMenuVirtualFocus";
@@ -176,6 +177,8 @@ export function useNativeSubmenu({ triggerKey, rootTrigger, parentMenuRef, subme
   const held = useSubmenuHoverHold(state.isOpen, triggerRef);
   useSubmenuOtherRowTakes(state.isOpen, { parentMenuRef, submenuRef, triggerRef, focusBack });
   useSubmenuHeadedFor(state.isOpen, { parentMenuRef, triggerRef, list });
+  // Left by the pointer straight out over the page, unused, a list the pointer opened goes (besideListLeftUnused.ts).
+  useBesideListLeftUnused(state.isOpen ? triggerRef.current : null, { list, keysOpened: () => state.focusStrategy !== null, close: state.close });
   // Closed with its menu staying, it fades out (besideListLeaving.ts).
   useBesideListLeaving(state.isOpen, list, () => triggerRef.current);
   const hover = aria.submenuTriggerProps.onHoverChange;

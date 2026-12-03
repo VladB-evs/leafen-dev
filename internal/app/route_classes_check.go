@@ -13,8 +13,9 @@ import (
 // registered without its class (routeClasses), with two, or with one a key
 // can't meet — a route keys reach without a person (userKeyPlacePublic)
 // whose class asks for one — and then each without its key rule
-// (user_key_*_routes.go) and each a key asks its person about with no words
-// to ask in (checkAskedActionNames). A development build stops there, so a route is
+// (user_key_*_routes.go), each leafen_operations lists that its groups' data
+// puts in no group (checkNativeOperationGroupRoutes) and each a key asks its
+// person about with no words to ask in (checkAskedActionNames). A development build stops there, so a route is
 // classified before it is merged, not found later; a release build starts,
 // refusing a route with no class (admitRouteClass) and leaving one with no
 // key rule to the person's own permission (userKeyUnclassifiedRule).
@@ -52,6 +53,9 @@ func checkRouteClasses(app core.App, group any) error {
 		app.Logger().Error("leafen native routes not classified", "problems", problems)
 	}
 	if err := checkUnclassifiedKeyRoutes(app, routes); err != nil {
+		return err
+	}
+	if err := checkNativeOperationGroupRoutes(app, routes); err != nil {
 		return err
 	}
 	return checkAskedActionNames(app, routes)

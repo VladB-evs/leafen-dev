@@ -9,8 +9,8 @@ import (
 // What a refused database automation says to fix (request_refusal.go): the
 // field as the request names it (trigger.conditions[1].operator …) and why,
 // after "Check the automation details.", and an automation in a state the
-// change can't start from says that state instead of "Load the latest
-// automation state again." Status and code stay the route's.
+// change can't start from says that state instead of where its revision is
+// read again. Status and code stay the route's.
 
 // databaseAutomationRefused refuses an automation for the reason given.
 func databaseAutomationRefused(format string, args ...any) error {
@@ -22,7 +22,7 @@ func databaseAutomationConflictMessage(err error) string {
 	if reason := refusalReason(err); reason != "" {
 		return refusalMessage("The automation can't be changed this way now.", reason)
 	}
-	return "Load the latest automation state again."
+	return revisionMovedMessage("The automation changed since it was read", revisionReadAutomation)
 }
 
 // Refusals more than one automation route says.

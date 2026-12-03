@@ -11,6 +11,7 @@ import { DatabaseSprintCompleteDialog, type DatabaseSprintCompletionChoice } fro
 import styles from "./DatabaseSprintComplete.module.css";
 import { statusCheckboxState } from "./propertyStatusPolicy";
 import { valueAsRead } from "./valueAsRead";
+import { languageIntlLocale } from "@/lib/i18n";
 
 function localDay() {
   const day = new Date();
@@ -59,7 +60,7 @@ function sprintChangesNote(changes: DatabaseSprintChanges, t: (key: string, opti
     changes.editedSprints ? t("sprintChanges.editedSprints", { count: changes.editedSprints }) : "",
     changes.editedTasks ? t("sprintChanges.editedTasks", { count: changes.editedTasks }) : "",
   ].filter(Boolean);
-  return new Intl.ListFormat(locale, { type: "conjunction" }).format(parts);
+  return new Intl.ListFormat(languageIntlLocale(locale), { type: "conjunction" }).format(parts);
 }
 
 // The Sprint board's Current sprint view ends its filter bar's row with its

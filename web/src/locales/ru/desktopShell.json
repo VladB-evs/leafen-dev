@@ -105,6 +105,7 @@
     "appMenu": "Меню приложения",
     "inbox": "Входящие",
     "compose": "Создать",
+    "newPage": "Новая страница",
     "untitledGroup": "Группа без названия",
     "groupHead_one": "{{name}}, {{count}} вкладка",
     "groupHead_few": "{{name}}, {{count}} вкладки",

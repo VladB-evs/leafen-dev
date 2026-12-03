@@ -6,6 +6,8 @@
   "addPageCover": "Pridať obal",
   "addPageComment": "Pridať komentár",
   "addVerification": "Pridať overenie",
+  "changeCover": "Zmeniť titulný obrázok",
+  "showPath": "Zobraziť cestu",
   "changeIcon": "Zmeniť ikonu stránky",
   "openAll": "Otvoriť všetko",
   "pageOptions": "Možnosti stránky",
@@ -18,6 +20,7 @@
   "untitled": "Nová stránka",
   "verify": {
     "title": "Overiť stránku",
+    "again": "Overiť znova",
     "indefinitely": "Na neurčito",
     "forDays_one": "Na {{count}} deň",
     "forDays_few": "Na {{count}} dni",

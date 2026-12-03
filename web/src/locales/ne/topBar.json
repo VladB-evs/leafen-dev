@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} लाई मनपर्नेमा थप्नुहोस्",
   "canComment": "टिप्पणी गर्न सक्ने",
   "canEdit": "सम्पादन गर्न सक्ने",
   "canView": "हेर्न सक्ने",
@@ -50,20 +49,14 @@
   "offlinePinRemoved": "अफलाइन प्रयोग बन्द गरियो।",
   "openSidebar": "साइडबार खोल्नुहोस्",
   "moreActions": "{{pageTitle}} का लागि थप कार्यहरू",
-  "openComments_one": "{{pageTitle}} का लागि {{count}} टिप्पणी खोल्नुहोस्",
-  "openComments_other": "{{pageTitle}} का लागि {{count}} टिप्पणीहरू खोल्नुहोस्",
-  "organizationPeople": "संगठनका व्यक्तिहरू",
   "publish": "प्रकाशित गर्नुहोस्",
-  "removeFavorite": "{{pageTitle}} लाई मनपर्नेबाट हटाउनुहोस्",
   "removeAccess": "हटाउनुहोस्",
   "share": "साझा गर्नुहोस्",
   "shareDialog": "{{pageTitle}} साझा गर्नुहोस्",
-  "sharePage": "{{pageTitle}} साझा गर्नुहोस्",
   "member": "सदस्य",
   "toast": {
     "couldntCopyLink": "लिङ्क प्रतिलिपि गर्न सकिएन",
     "couldntUpdateFavorites": "मनपर्ने अद्यावधिक गर्न सकिएन",
-    "removedFromAccessList": "पहुँच सूचीबाट हटाइयो",
     "sharedWith": "{{name}} सँग साझा गरियो",
     "inviteSentTo": "{{name}} लाई निमन्त्रणा पठाइयो",
     "sharedWithMore_one": "{{name}} र थप {{count}} व्यक्तिसँग साझा गरियो",
@@ -117,6 +110,10 @@
     "view": "साइट हेर्नुहोस्",
     "settings": "साइट सेटिङ"
   },
+  "siteReach": {
+    "loopback": "यो सर्भर केवल त्यही कम्प्युटरबाट खोल्न सकिन्छ जसमा Leafen चलिरहेको छ, त्यसैले अरू कसैले अझै यो देख्न सक्दैन।",
+    "home": "यो सर्भर केवल यसकै नेटवर्कबाट खोल्न सकिन्छ, त्यसैले नेटवर्क बाहिरका कसैले अझै यो देख्न सक्दैन।"
+  },
   "webLinkBanner": {
     "text": "वेबमा साझा गरिएको: लिङ्क भएको जो कोहीले यो पृष्ठ हेर्न सक्छ।",
     "editorsTip": "यो पृष्ठ हेर्न सक्ने जो कोहीलाई सम्पादकका नाम देखिन सक्छन्।"
@@ -145,6 +142,11 @@
   "ownersOfWorkspace": "{{name}} का मालिकहरू",
   "anyoneOnWeb": "वेबमा लिङ्क भएका जो कोही",
   "generalAccessMenu": "सामान्य पहुँच परिवर्तन गर्नुहोस्",
+  "generalOffTeamspace": "{{name}} खुला टिमस्पेस भएकाले वर्कस्पेसमा सबैले यो पृष्ठ खोल्न सक्छन्। यसको सेटिङले यो बदल्न सक्छ।",
+  "generalOffPeople": "People डेटाबेसको नियमले वर्कस्पेसका प्रत्येक सदस्यलाई यो पढ्न दिन्छ। यहाँ यो बन्द गर्न सकिँदैन।",
+  "generalOffAbove": "माथिको एउटा पृष्ठ वर्कस्पेसका सबैका लागि खुला छ, त्यसैले यहाँ यो बन्द गर्न सकिँदैन।",
+  "generalOffWorkspace": "अतिथिहरूले वर्कस्पेसका सबैसँग साझा गर्न सक्दैनन्।",
+  "generalOffWeb": "सुरक्षा सेटिङमा वेबमा साझा गर्ने सुविधा बन्द छ।",
   "teamspaceMembers": "{{name}} का सदस्यहरू",
   "teamspacePeople_one": "टिमस्पेस · {{count}} जना",
   "teamspacePeople_other": "टिमस्पेस · {{count}} जना",
@@ -170,7 +172,16 @@
   "teamspaceSettingsAndMembers": "टिमस्पेस सेटिङ र सदस्यहरू…",
   "teamspaceJoin": "सामेल हुनुहोस्",
   "teamspaceRequest": "अनुरोध गर्नुहोस्",
+  "teamspaceRequested": "अनुरोध गरियो",
   "ownerAccessVia": "<b>{{name}}का मालिकहरू</b> मार्फत",
+  "ownerKeepsFullAccess": "यो पृष्ठमा पूर्ण पहुँच तपाईंसँग मात्र छ। आफ्नो पहुँच घटाउनु वा हटाउनुअघि अरू कसैलाई पूर्ण पहुँच दिनुहोस्।",
+  "ownerKeepsFullAccessOk": "ठीक छ",
+  "lowerOwnAccessTitle": "यो पृष्ठमा आफ्नो पहुँच घटाउने?",
+  "lowerOwnAccess": "घटाउनुहोस्",
+  "removeOwnAccessTitle": "यो पृष्ठमा आफ्नो पहुँच हटाउने?",
+  "removeOwnAccess": "हटाउनुहोस्",
+  "everyoneAccessVia": "<b>{{name}} मा सबै</b> मार्फत",
+  "teamspaceAccessVia": "<b>{{name}} टिमस्पेस</b> मार्फत",
   "personAccess": "प्रयोगकर्ता पहुँच",
   "unlinkConfirmTitle": "पहुँच परिवर्तन गरेर मूल पृष्ठको साझेदारी पछ्याउन छोड्ने हो?",
   "unlinkConfirmDetail": "यो पृष्ठले मूल पृष्ठका साझेदारी सेटिङ पछ्याउन छोड्नेछ र आफ्नै सेटिङ राख्नेछ। प्रशासकले पछि मूल पृष्ठका सेटिङ पुनःस्थापित गर्न सक्नेछ।",
@@ -246,6 +257,7 @@
   "notSharedYet": "अझै साझा नगरिएका",
   "alreadyShared": "पहिले नै साझा गरिएका",
   "inviteTypeEmail": "निम्तो दिन इमेल टाइप गरिरहनुहोस्",
+  "inviteNoAddress": "इमेल नभएको व्यक्ति",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "“{{name}}” मान्य इमेल होइन।",
   "inviteInvalidEmails_one": "अवैध इमेल ठेगानाहरू: “{{name}}” र थप {{count}} वटा",
@@ -338,5 +350,17 @@
     "blockRefusedOk": "ठीक छ"
   },
   "goBack": "पछाडि",
-  "goForward": "अगाडि"
+  "goForward": "अगाडि",
+  "linkedClosed": {
+    "title": "केही लिङ्क गरिएका पृष्ठ देखिने छैनन्",
+    "body": "{{names}} ले यो पृष्ठले लिङ्क गरेका केही पृष्ठ वा डाटाबेस खोल्न सक्नुहुन्न। पृष्ठ पहिले नै साझा गरिएको छ। पहुँच दिनुभयो भने तपाईंले भर्खरै निम्त्याउनुभएका सबैले तलका वस्तुहरू पढ्न सक्नेछन्।",
+    "listHead": "तपाईं यिनलाई पढ्ने पहुँच दिन सक्नुहुन्छ",
+    "allow": "पढ्ने पहुँच दिनुहोस्",
+    "ok": "ठीक छ",
+    "refused": "केही वस्तुहरू उनीहरूका लागि खोल्न सकिएन।"
+  },
+  "shareOffline": {
+    "title": "सर्भरसँग जडान छैन",
+    "body": "फेरि जडान भएपछि साझा र प्रकाशनमा परिवर्तन गर्न सकिन्छ।"
+  }
 }

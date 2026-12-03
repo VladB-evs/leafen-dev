@@ -76,7 +76,9 @@
   "edit": {
     "aria": "編輯留言",
     "cancel": "取消編輯留言",
-    "save": "更新留言"
+    "save": "更新留言",
+    "discardConfirm": "要放棄對這則留言的變更嗎？",
+    "discard": "放棄"
   },
   "delete": {
     "commentConfirm": "刪除此留言？"
@@ -93,10 +95,7 @@
     "underline": "底線：「{{text}}」",
     "strikethrough": "刪除線：「{{text}}」",
     "code": "程式碼：「{{text}}」",
-    "format": "格式：「{{text}}」",
-    "accepted": "已接受",
-    "rejected": "已拒絕",
-    "withdrawn": "已撤回"
+    "format": "格式：「{{text}}」"
   },
   "errors": {
     "notAllowed": "無法對此討論進行這項變更。",
@@ -168,6 +167,7 @@
     "limit_other": "一則留言最多可包含 {{count}} 個檔案",
     "limitOk": "好的",
     "file": "檔案",
+    "image": "圖片",
     "delete": "刪除",
     "viewOriginal": "查看原始內容",
     "downloadItem": "下載",
@@ -179,6 +179,7 @@
     "label": "頁面旁的討論",
     "open": "打開 {{author}} 的討論",
     "more": "更多",
+    "unfold": "展開",
     "moreReplies_other": "顯示 {{count}} 則回覆"
   },
   "thread": {
@@ -188,7 +189,9 @@
   "draft": {
     "unfinished": "完成留言草稿了嗎？",
     "unfinishedDetail": "新增留言後，你正在撰寫的草稿會被取代並刪除。",
-    "back": "返回草稿"
+    "back": "返回草稿",
+    "commentingEnded": "你已無法在此頁面留言",
+    "copyWords": "複製你寫的內容"
   },
   "property": {
     "title": "{{name}} 的留言"

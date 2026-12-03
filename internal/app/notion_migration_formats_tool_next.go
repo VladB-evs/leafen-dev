@@ -35,7 +35,8 @@ func notionMigrationFormatsToolOutput(
 		output.Next = "No reading has come in yet. `reader` is the one Leafen gave at reader_given_at: if it is still reading in the Notion tab, " +
 			"it goes on there. " + stillReading
 	case reader.ReadAt == 0:
-		output.Next = "No reading yet: the settings reading the one question explained goes in the person's Notion. " + notionMigrationLiveWords + ". " +
+		output.Next = "No reading yet: the settings reading the one question explained goes in the person's Notion. " + notionMigrationLiveWords +
+			"; the line said on their yes gave them that address. " +
 			"reader_page is Leafen's page for it, opened in the browser the token came from, theirs or the agent's own; its one button opens Notion in a new tab, or in that same tab in a browser that opens none (they log in once if it asks). " +
 			"In that Notion tab, reader_start — a line, with a browser tool's JavaScript — takes the reader Leafen's page handed the tab and runs it (`reader` is the same reader whole, " +
 			"for a tab opened otherwise; it runs only Leafen's own reader, and if it says there is none or another, nothing ran — the tab left the page it opened at, to log in or reloaded, or came from elsewhere: open it with the button again); " +
@@ -44,7 +45,8 @@ func notionMigrationFormatsToolOutput(
 			stillReading + " Without a browser to run it in, the run goes on without it and lists what it couldn't match."
 	default:
 		output.Next = "Leafen has a reading (read): the run matches it, or matched it already when the run was done and wrote its report again. " +
-			"Reading again is for Notion's pages or views changed since."
+			"Reading again is for Notion's pages or views changed since, and before a run again once a run has finished: " +
+			"from a reading older than that run, a run again asks every block for its comments, as comments change no edit time in Notion."
 		if given.Again {
 			output.Next += " A reader run again since takes this one's place when it hands in: read_at is then after it ran. " + stillReading
 		}

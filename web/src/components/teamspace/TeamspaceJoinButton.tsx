@@ -20,6 +20,7 @@ import styles from "./TeamspaceJoinButton.module.css";
  *   standing in for a teamspace no owner answers (teamspace_stand_in_join.go);
  * - for someone outside a closed one "요청", which opens the request window
  *   (TeamspaceRequestWindow), but not the one a request would reach alone;
+ *   once asked, a dim "요청함" that asks no more;
  * - nothing for the rest (a private one, for instance).
  */
 export function TeamspaceJoinButton({ teamspace, leaveLock, busy = false, onJoin, onRequest, onLeave, onAskingChange }: {
@@ -66,6 +67,9 @@ export function TeamspaceJoinButton({ teamspace, leaveLock, busy = false, onJoin
     );
   }
   if (teamspace.access !== "closed" || !(teamspace.canRequest || teamspace.requestPending)) return null;
+  if (teamspace.requestPending) {
+    return <button type="button" className={styles.pill} aria-disabled="true" data-teamspace-request="sent">{t("topBar:teamspaceRequested")}</button>;
+  }
   return (
     <>
       <button type="button" className={styles.pill} aria-haspopup="dialog" aria-expanded={asking}

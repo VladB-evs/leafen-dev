@@ -24,9 +24,9 @@ import { shortcutCompactLabel } from "@/lib/keyboardShortcuts";
 import { styles as topBarStyles } from "./topBarStyles";
 import { usePageReach } from "@/lib/usePageOnlyReader";
 import { usePageCommentSummary } from "./usePageCommentSummary";
-import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { usePageNames } from "@/lib/pageNames";
 import { useDatabaseFavorite } from "./aloneDatabaseFavorite";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 /**
  * The right of a page peek's top bar, as Notion's (seen 2026-10-01): "공유",
@@ -97,11 +97,10 @@ export function PagePeekActions({
   const databaseFavorite = useDatabaseFavorite(inlineDatabase?.blockId, page, inlineDatabase?.title ?? "");
   // What its "⋯" exports and locks: a linked database's or a dashboard's views, else the source it shows (RowPageDatabaseAloneActions).
   const alone = useInlineDatabaseAlone(inlineDatabase?.blockId);
-  const pageTitle = inlineDatabase?.title || page.title || untitledPageDisplayTitle(page);
   const favorite = databaseFavorite ? databaseFavorite.favorite : pageFavorite;
   const changeDatabaseFavorite = databaseFavorite?.change;
   const onFavoriteChange = !databaseFavorite ? onPageFavoriteChange : changeDatabaseFavorite
-    && ((next: boolean) => changeDatabaseFavorite(next).catch(() => onStatus(t("topBar:toast.couldntUpdateFavorites"), "error")));
+    && ((next: boolean) => changeDatabaseFavorite(next).catch((error: unknown) => onStatus(heldRefusalReason(error) || t("topBar:toast.couldntUpdateFavorites"), "error")));
 
   const notifyLinkCopied = usePageLinkCopyNotice(session, page.id, () => setShareOpen(true));
 
@@ -153,7 +152,7 @@ export function PagePeekActions({
       </button>
       {comments.any ? (
         <button ref={commentTrigger} type="button" className={`${sheet.rowPeekIconAction} ${topBarStyles.panelButton}`} data-page-peek-comments
-          aria-label={t("topBar:comment")} title={t(peekComments.tip)} aria-haspopup="dialog" aria-expanded={discussionsOpen} data-panel-open={peekComments.open || undefined}
+          aria-label={t(peekComments.name)} title={t(peekComments.tip)} aria-haspopup="dialog" aria-expanded={discussionsOpen} data-panel-open={peekComments.open || undefined}
           onClick={() => setDiscussionsOpen((open) => !open)}>
           <CommentIcon size="regular" aria-hidden="true" />
         </button>
@@ -165,14 +164,14 @@ export function PagePeekActions({
           onOpenAll={() => openWholeWith(page.id, "discussions", onOpenFullPage)} onClose={() => setDiscussionsOpen(false)} onStatus={onStatus} />
       ) : null}
       <button type="button" className={sheet.rowPeekIconAction} data-page-peek-favorite aria-pressed={favorite}
-        aria-label={favorite ? t("topBar:removeFavorite", { pageTitle }) : t("topBar:addFavorite", { pageTitle })}
+        aria-label={favorite ? t("topBar:removeFavoriteTip") : t("topBar:addFavoriteTip")}
         title={favorite ? t("topBar:removeFavoriteTip") : t("topBar:addFavoriteTip")}
         disabled={favoriteBusy || !onFavoriteChange} onClick={() => void toggleFavorite()}>
         {favorite ? <StarFilled size="regular" aria-hidden="true" /> : <Star size="regular" aria-hidden="true" />}
       </button>
       <span style={{ position: "relative", display: "inline-flex" }}>
         <button ref={menuTrigger} type="button" className={sheet.rowPeekIconAction} data-page-peek-menu aria-haspopup="menu"
-          aria-expanded={menuOpen} aria-label={t("topBar:moreActions", { pageTitle })} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
+          aria-expanded={menuOpen} aria-label={t("topBar:pageActionsTip")} title={t("topBar:pageActionsTip")} data-tip-wait="pageMenu"
           onPointerEnter={warmMenu} onFocus={warmMenu} onClick={() => setMenuOpen((open) => !open)}>
           <DotsHorizontal size="regular" aria-hidden="true" />
         </button>

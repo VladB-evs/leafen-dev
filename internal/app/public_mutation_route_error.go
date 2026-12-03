@@ -21,6 +21,10 @@ func publicMutationRouteError(event *core.RequestEvent, err error, stage string)
 	if pageID, busy := routeRefusedPageHeld(event, err); busy != "" {
 		return answerPageHeld(event, pageID, busy)
 	}
+	// Someone who reads the page hears it takes full access (public_mutation_full_access_refusal.go).
+	if answered, answer := answerPublicMutationFullAccess(event, err); answered {
+		return answer
+	}
 	switch {
 	case errors.Is(err, errPublicMutationInvalid):
 		// The fields it is about, each with why, so the share window says

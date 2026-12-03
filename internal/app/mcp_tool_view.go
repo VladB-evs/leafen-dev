@@ -26,7 +26,7 @@ type notionMCPCreateViewInput struct {
 	Type                string `json:"type" jsonschema:"View type: table, board, list, calendar, timeline, gallery, feed, form, chart, map, or dashboard"`
 	ParentPageID        string `json:"parent_page_id,omitempty" jsonschema:"A page to add an inline linked view of the data source to, at its end. Give this or database_id"`
 	Configure           string `json:"configure,omitempty" jsonschema:"The view's settings in the view language: FILTER, QUICK FILTER, SORT BY, GROUP BY, SUB GROUP BY, CARD LAYOUT, CARD SIZE, CALENDAR BY, TIMELINE BY, MAP BY, SHOW, HIDE, COVER, WRAP CELLS, WRAP PROPERTIES, FREEZE COLUMNS, WIDTH, ICON, CHART and FORM. Read notion://docs/view-dsl-spec, or pass it to notion-fetch; don't guess the syntax"`
-	ShowDataSourceTitle *bool  `json:"show_data_source_title,omitempty" jsonschema:"Whether the view shows its data source's title above it, as fetch's showDataSourceTitle reads it; true when left out"`
+	ShowDataSourceTitle *bool  `json:"show_data_source_title,omitempty" jsonschema:"Whether the database shows its data source's title above its tabs, as fetch's showDataSourceTitle reads it: one setting of the database, which every tab of it then takes; left out, the new view takes the database's"`
 	// Position is where the new tab goes among its database's tabs, as the API's view position is.
 	Position *notionMCPViewPosition `json:"position,omitempty" jsonschema:"With database_id, where the new view's tab goes among the database's tabs, whatever their data source: type start, end (when left out) or after_view with view_id"`
 }
@@ -41,7 +41,7 @@ type notionMCPUpdateViewInput struct {
 	ViewID              string `json:"view_id" jsonschema:"view:// URL or bare Leafen view ID"`
 	Name                string `json:"name,omitempty" jsonschema:"New name for the view"`
 	Configure           string `json:"configure,omitempty" jsonschema:"Settings to change in the view language, as notion-create-view takes them, and CLEAR FILTER, CLEAR QUICK FILTER, CLEAR SORT, CLEAR GROUP BY, CLEAR SUB GROUP BY, CLEAR ICON, CLEAR REFERENCE LINES and CLEAR COLOR RULES. Read notion://docs/view-dsl-spec, or pass it to notion-fetch; don't guess the syntax"`
-	ShowDataSourceTitle *bool  `json:"show_data_source_title,omitempty" jsonschema:"Whether the view shows its data source's title above it, as fetch's showDataSourceTitle reads it"`
+	ShowDataSourceTitle *bool  `json:"show_data_source_title,omitempty" jsonschema:"Whether the database shows its data source's title above its tabs, as fetch's showDataSourceTitle reads it: one setting of the database, so every tab of it changes with this view"`
 }
 
 type mcpViewLocation struct {
@@ -247,7 +247,7 @@ func createMCPView(
 					ID: viewID, DataSourceID: dataSourceID, ContainerID: target.ContainerID,
 					Type: viewType, Name: name, Position: position, Config: encodedConfig,
 				}
-				operations, err := placedMCPView(txApp, container, created, input.Position)
+				operations, err := placedMCPView(txApp, container, created, input.Position, input.ShowDataSourceTitle)
 				return contentGraphMutationPreparation{Operations: operations}, err
 			},
 			AfterApply: func(txApp core.App, current pageAuthorization, doc *crdt.Doc) error {
@@ -367,19 +367,18 @@ func updateMCPView(
 						return contentGraphMutationPreparation{}, err
 					}
 				}
-				if input.ShowDataSourceTitle != nil {
-					if config, err = mcpViewWithTitleShown(config, *input.ShowDataSourceTitle); err != nil {
-						return contentGraphMutationPreparation{}, err
-					}
+				config, titled, err := mcpViewTitled(txApp, current, config, input.ShowDataSourceTitle)
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
 				}
-				return contentGraphMutationPreparation{Operations: []graphOperation{{
+				return contentGraphMutationPreparation{Operations: append([]graphOperation{{
 					Kind: graphOperationKindUpsertView,
 					View: &graphDatabaseView{
 						ID: current.ID, DataSourceID: current.DataSourceID, ContainerID: current.ContainerID,
 						Type: current.Type, Name: viewName, Position: current.Position,
 						Config: config,
 					},
-				}}}, nil
+				}}, titled...)}, nil
 			},
 			AfterApply: func(txApp core.App, current pageAuthorization, doc *crdt.Doc) error {
 				if !form.present() {
@@ -392,7 +391,7 @@ func updateMCPView(
 	if err != nil {
 		return nil, notionMCPViewOutput{}, mcpDatabaseCreateError(err)
 	}
-	if receipt.Counts.Views != 1 {
+	if receipt.Counts.Views < 1 {
 		return nil, notionMCPViewOutput{}, errMCPToolFailed
 	}
 	current, err := loadMCPViewLocation(app, viewID)

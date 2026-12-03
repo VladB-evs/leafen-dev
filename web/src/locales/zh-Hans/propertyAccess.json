@@ -14,6 +14,7 @@
   "fullAccessEveryone": "所有拥有全部权限的人员",
   "fullAccess": "全部权限",
   "fullAccessTip": "此属性跟随数据库：在数据库中拥有完全访问权限，在这里也一样",
+  "fullAccessStays": "对数据库拥有全部权限的 {{who}} 仍可查看并编辑此属性。若要对其隐藏此属性，请在数据库的共享设置中降低该权限。",
   "holderWorkspace": "所有工作空间成员",
   "holderTeamspaceMembers": "团队协作区成员",
   "holderTeamspaceOwners": "团队协作区所有者",

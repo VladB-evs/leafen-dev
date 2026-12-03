@@ -52,6 +52,7 @@
     "searchPages": "Tìm kiếm trang"
   },
   "retention": "Các trang trong Thùng rác sẽ tự động bị xóa sau 30 ngày",
+  "retentionHeld": "— nhưng không gồm các trang được lệnh lưu giữ pháp lý đang có hiệu lực bảo vệ, những trang này vẫn ở lại cho đến khi lệnh được gỡ.",
   "phone": {
     "nothingToShow": "Không có kết quả để hiển thị",
     "searchClear": "Xóa tìm kiếm",

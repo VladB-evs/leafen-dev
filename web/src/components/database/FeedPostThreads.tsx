@@ -40,7 +40,7 @@ export function FeedPostThreads({ rowId, holderPageId, workspaceId, session, can
   // What the server refuses — a comment, or a file for one — says so, as a page's discussion does.
   const toast = useOptionalProductToast();
   const onStatus = useCallback<ProductStatusSink>((message, tone) => toast?.notify(message, tone === "error" ? "error" : "default"), [toast]);
-  const controller = useCommentsPanelController({ pageId: holderPageId, rowId, session, workspaceId, onStatus });
+  const controller = useCommentsPanelController({ pageId: holderPageId, rowId, session, workspaceId, onStatus, canComment });
   const { panelRef } = controller;
   const place = usePopoverPlacement(panelRef, (size, viewport) => placeAround(popoverRectOf(anchor) ?? anchor.getBoundingClientRect(),
     size, viewport, { gap: GAP, align: "center" }), [anchor], undefined, { kind: "menu", onEscape: onClose, onOutsidePress: onClose, inside: () => [anchor], returnFocusRef: { current: anchor } });

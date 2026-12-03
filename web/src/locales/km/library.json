@@ -109,6 +109,7 @@
   "noJoinedTeamspaces": "មិនទាន់ចូលរួមកន្លែងក្រុម",
   "noTeamspacesToJoin": "គ្មានកន្លែងក្រុមឱ្យចូលរួម",
   "moreTeamspaceSettings": "ចូលរួម មើលសមាជិក ឬចម្លង {{name}}",
+  "moreClosedTeamspaceSettings": "សុំចូល មើលសមាជិក ឬស្ទួន {{name}}",
   "editView": "កែសម្រួលទិដ្ឋភាព",
   "hideSidebarSection": "លាក់ផ្នែកនៅក្នុងរបារចំហៀង",
   "showSidebarSection": "បង្ហាញផ្នែកនៅក្នុងរបារចំហៀង",

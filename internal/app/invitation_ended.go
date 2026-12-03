@@ -22,7 +22,9 @@ import (
 //     it left to share (each in the trash or deleted, or none its maker may
 //     still share);
 //   - an invitation by name (workspace_name_invitations.go): used, withdrawn,
-//     past its seven days, or its workspace being deleted;
+//     past its seven days, or its workspace being deleted; and, opened by an
+//     account signed in, written for someone of another name
+//     (auth_invitation_take_name.go);
 //   - a workspace's or teamspace's invite link (workspace_invite_links.go,
 //     teamspace_invite_links.go), which has no end: turned off (its
 //     teamspace archived or gone, or whoever turned it on no longer an
@@ -63,6 +65,7 @@ var invitationEndedSaid = map[string]string{
 	nameInvitationWithdrawn:     "This invitation was withdrawn: ask whoever invited you for a new one.",
 	nameInvitationExpired:       "This invitation is past its 7 days: ask whoever invited you for a new one.",
 	nameInvitationUnknown:       "No invitation has this code: check the whole link was copied, or ask whoever invited you for a new one.",
+	nameInvitationOtherPerson:   "This invitation was written for someone of another name, so this account can't take it: open it where that person logs in, or ask whoever invited you to add this account.",
 	inviteLinkOff:               "This invite link was turned off: ask whoever sent it for a new one.",
 	inviteLinkUnknown:           "No invite link has this code; it may have been replaced by a new one: ask whoever sent it for the current link.",
 	invitationWorkspaceDeleted:  "This invitation's workspace has been deleted.",
@@ -104,7 +107,7 @@ func nameInvitationEndedFor(app core.App, token string, now time.Time) error {
 	err := app.DB().NewQuery(`SELECT [[invitation]].[[status]], [[invitation]].[[expires_at]], [[workspace]].[[deletion_job_id]]
 		FROM {{leafen_workspace_name_invitations}} [[invitation]]
 		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[invitation]].[[workspace_id]]
-		WHERE [[invitation]].[[token]] = {:token}`).Bind(dbx.Params{"token": strings.TrimSpace(token)}).One(&stored)
+		WHERE [[invitation]].[[token_hash]] = {:hash}`).Bind(dbx.Params{"hash": invitationCodeHash(strings.TrimSpace(token))}).One(&stored)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return invitationEnded{nameInvitationUnknown}
@@ -140,12 +143,12 @@ func inviteLinkEndedFor(app core.App, token string) error {
 			FROM {{leafen_teamspace_invite_links}} [[link]]
 			JOIN {{leafen_teamspaces}} [[teamspace]] ON [[teamspace]].[[id]] = [[link]].[[teamspace_id]]
 			JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[link]].[[workspace_id]]
-			WHERE [[link]].[[token]] = {:token}`).Bind(dbx.Params{"token": key}).One(&stored)
+			WHERE [[link]].[[token_hash]] = {:hash}`).Bind(dbx.Params{"hash": invitationCodeHash(key)}).One(&stored)
 	} else {
 		err = app.DB().NewQuery(`SELECT [[link]].[[enabled]], 0 AS [[gone]], [[workspace]].[[deletion_job_id]]
 			FROM {{leafen_workspace_invite_links}} [[link]]
 			JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[link]].[[workspace_id]]
-			WHERE [[link]].[[token]] = {:token}`).Bind(dbx.Params{"token": token}).One(&stored)
+			WHERE [[link]].[[token_hash]] = {:hash}`).Bind(dbx.Params{"hash": invitationCodeHash(token)}).One(&stored)
 	}
 	switch {
 	case errors.Is(err, sql.ErrNoRows):

@@ -39,8 +39,11 @@ const (
 // {:workspaceId} (parent, an SQL expression) that aren't in the trash or
 // archived and that kept, a condition on [[child]], keeps — those after the
 // page whose ID after, an SQL expression, gives, when it isn't empty. The
-// index of each parent's pages by position reads them in that order and
-// stops at the window.
+// pages under it are its sub-pages and, for a wiki's page or a page of a
+// wiki, the wiki's pages under it (pageWikiChildIDsSQL), whose parent is
+// their data source. The index of each parent's pages by position reads its
+// sub-pages in that order and stops at the window; the wiki's pages under
+// it, few to a page, are put in that order among them.
 func pageChildWindowSQL(parent, after, kept, size string) string {
 	cursor := ""
 	if after != "" {
@@ -49,12 +52,17 @@ func pageChildWindowSQL(parent, after, kept, size string) string {
 				SELECT [[after_child]].[[position]], [[after_child]].[[id]] FROM {{leafen_pages}} [[after_child]]
 				WHERE [[after_child]].[[id]] = ` + after + `)`
 	}
-	return `
-		SELECT [[child]].[[id]] FROM {{leafen_pages}} [[child]] INDEXED BY [[` + pagePositionIndex + `]]
-		WHERE [[child]].[[workspace]] = {:workspaceId} AND [[child]].[[parent_id]] = ` + parent + cursor + `
+	live := cursor + `
 			AND [[child]].[[in_trash]] = FALSE AND [[child]].[[archived_at]] = ''
-			AND ` + kept + `
-		ORDER BY [[child]].[[position]], [[child]].[[id]]
+			AND ` + kept
+	return `
+		SELECT [[child]].[[id]], [[child]].[[position]] FROM {{leafen_pages}} [[child]] INDEXED BY [[` + pagePositionIndex + `]]
+		WHERE [[child]].[[workspace]] = {:workspaceId} AND [[child]].[[parent_id]] = ` + parent + live + `
+		UNION ALL
+		SELECT [[child]].[[id]], [[child]].[[position]] FROM {{leafen_pages}} [[child]]
+		WHERE [[child]].[[id]] IN (` + pageWikiChildIDsSQL(parent) + `)
+			AND [[child]].[[workspace]] = {:workspaceId}` + live + `
+		ORDER BY 2, 1
 		LIMIT ` + size
 }
 

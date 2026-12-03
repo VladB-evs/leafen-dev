@@ -27,10 +27,17 @@ import (
 type nativeOperationGrant struct {
 	key  userKeyAuthority
 	kind connectionKind
-	// allows is the scope its workspaces' organizations hold keys to.
-	allows        userKeyScope
-	reachesAll    bool
-	administrator bool
+	// own is the connection's scope before its organizations hold it
+	// (ownScope). allows is the scope its workspaces' organizations hold
+	// keys to, for an operation that acts in a workspace; anywhere, for one
+	// that acts in none — its person's own, the server's —, which every
+	// workspace of the connection holds whatever one a call's workspace_id
+	// held it to: the one rule its call is judged by (userKeyEffectiveScope).
+	// What it lacks is said by own, and what they hold it to by them, as the
+	// call's refusal says it (userKeyPolicyCapRefusal).
+	own, allows, anywhere userKeyScope
+	reachesAll            bool
+	administrator         bool
 	// language is its person's screen's, in which an operation only they do
 	// names its place (user_key_person_only_screens.go).
 	language string
@@ -49,8 +56,12 @@ type nativeOperationConnection struct {
 	OrganizationsAllow string `json:"organizations_allow,omitempty"`
 	AllWorkspaces      bool   `json:"all_workspaces"`
 	Workspaces         int    `json:"workspaces"`
-	// Administrator is its person being this server's administrator, whose
-	// every /admin/ operation is.
+	// Administrator is whether it does this server's administrator's
+	// operations, every /admin/ one: its person is the administrator and it
+	// reaches all their workspaces — an MCP token, in its one, doesn't,
+	// whatever its person is (2026-12-02: a token read "administrator: true"
+	// beside each /admin/ operation's "lacks all workspaces"). Its scope,
+	// said beside it, holds those as it holds any.
 	Administrator bool `json:"administrator"`
 	// Widen is how it gets more, where it has less than all.
 	Widen string `json:"widen,omitempty"`
@@ -78,10 +89,15 @@ const nativeOperationWiden = "A connection does what its person may, less the to
 
 // nativeOperationGrantOf reads a key's grant.
 func nativeOperationGrantOf(app core.App, key userKeyAuthority) (*nativeOperationGrant, error) {
-	grant := &nativeOperationGrant{key: key, allows: userKeyScopeAdmin}
+	grant := &nativeOperationGrant{key: key, own: key.ownScope(), allows: userKeyScopeAdmin, anywhere: userKeyScopeAdmin}
 	var err error
 	if key.AppInstallID == "" {
 		if grant.allows, err = userKeyPolicyCap(app, key.WorkspaceIDs); err != nil {
+			return nil, err
+		}
+		// A call through Leafen's MCP comes held to them already.
+		grant.allows = min(grant.allows, key.Scope)
+		if grant.anywhere, err = userKeyEffectiveScope(app, key, nil); err != nil {
 			return nil, err
 		}
 	}
@@ -99,12 +115,12 @@ func nativeOperationGrantOf(app core.App, key userKeyAuthority) (*nativeOperatio
 
 // connection is the grant as an answer gives it.
 func (grant *nativeOperationGrant) connection() *nativeOperationConnection {
-	connection := &nativeOperationConnection{Kind: string(grant.kind), Scope: userKeyScopeNames[grant.key.Scope], AllWorkspaces: grant.reachesAll,
-		Workspaces: len(grant.key.WorkspaceIDs), Administrator: grant.administrator}
-	if grant.allows < grant.key.Scope {
+	connection := &nativeOperationConnection{Kind: string(grant.kind), Scope: userKeyScopeNames[grant.own], AllWorkspaces: grant.reachesAll,
+		Workspaces: len(grant.key.WorkspaceIDs), Administrator: grant.administrator && grant.reachesAll}
+	if grant.allows < grant.own {
 		connection.OrganizationsAllow = userKeyScopeNames[grant.allows]
 	}
-	if grant.key.AppInstallID == "" && (grant.key.Scope < userKeyScopeAdmin || !grant.reachesAll) {
+	if grant.key.AppInstallID == "" && (min(grant.own, grant.allows) < userKeyScopeAdmin || !grant.reachesAll) {
 		connection.Widen = connectionWiden(grant.kind)
 	}
 	return connection
@@ -129,6 +145,11 @@ func (grant *nativeOperationGrant) of(operation nativeOperation) string {
 	case rule.across && !grant.reachesAll:
 		return nativeOperationLacksAll
 	}
+	// An operation that acts in no workspace is held by them all.
+	allows := grant.allows
+	if rule.place == userKeyPlacePerson || rule.place == userKeyPlacePublic {
+		allows = min(allows, grant.anywhere)
+	}
 	least, most, more := rule.scope, rule.scope, "structural operations"
 	if rule.byOperations {
 		least, most = userKeyScopeContent, userKeyScopeStructure
@@ -138,30 +159,53 @@ func (grant *nativeOperationGrant) of(operation nativeOperation) string {
 		for _, action := range slices.Sorted(maps.Keys(rule.actionScopes)) {
 			scope := rule.actionScopes[action]
 			least, most = min(least, scope), max(most, scope)
-			if scope > min(grant.key.Scope, grant.allows) {
+			if scope > min(grant.own, allows) {
 				needing = append(needing, action)
 			}
 		}
 		// The actions it names none of take the rule's own scope.
-		if rule.scope > min(grant.key.Scope, grant.allows) {
+		if rule.scope > min(grant.own, allows) {
 			needing = append(needing, "any other")
 		}
 		more = "its actions " + strings.Join(needing, ", ")
 	}
 	switch {
-	case grant.key.Scope < least:
+	case grant.own < least:
 		return nativeOperationLacksPrefix + userKeyScopeNames[least]
-	case grant.allows < least:
-		return nativeOperationLacksPrefix + userKeyScopeNames[least] + nativeOperationOrganizations + userKeyScopeNames[grant.allows]
-	case min(grant.key.Scope, grant.allows) < most:
+	case allows < least:
+		return nativeOperationLacksPrefix + userKeyScopeNames[least] + nativeOperationOrganizations + userKeyScopeNames[allows]
+	case min(grant.own, allows) < most:
 		return nativeOperationPartlyPrefix + userKeyScopeNames[most] + " for " + more
 	}
 	return nativeOperationCan
 }
 
-// userKeyScopeRefusal is what a key below a call's scope hears: what it
-// reaches, what the call needs, and how its kind comes to do more.
+// userKeyScopeRefusal is what a key whose own scope is below a call's
+// hears: what it reaches, what the call needs, and how its kind comes to do
+// more.
 func userKeyScopeRefusal(app core.App, key userKeyAuthority, needs userKeyScope) string {
-	return "This key reaches " + userKeyScopeNames[key.Scope] + "; this needs " + userKeyScopeNames[needs] + ". " +
+	return "This key reaches " + userKeyScopeNames[key.ownScope()] + "; this needs " + userKeyScopeNames[needs] + ". " +
 		connectionWiden(connectionKindOf(app, key))
+}
+
+// userKeyPolicyCapRefusal is what a key whose own scope reaches a call
+// hears when its organizations hold keys to less: the policy of the call's
+// workspace's organization — or, a call through Leafen's MCP naming none of
+// its connection's workspaces being held to the strictest of their
+// organizations' (mcp_tool_scope_held.go), that, and the workspace_id that
+// holds it to one's alone. As this_connection says it of the operation
+// (nativeOperationOrganizations), over the API and Leafen's MCP alike.
+func userKeyPolicyCapRefusal(app core.App, key userKeyAuthority, workspaceIDs []string, held, needs userKeyScope) string {
+	says := "This workspace’s organization allows keys up to the " + userKeyScopeNames[held] + " scope; this needs " +
+		userKeyScopeNames[needs] + "."
+	if key.MCP == nil || len(workspaceIDs) == 0 {
+		return says
+	}
+	// dropped read: a refusal's words only; unread, the workspace's organization is said
+	if there, err := userKeyPolicyCap(app, workspaceIDs); err != nil || there <= held {
+		return says
+	}
+	return "A call naming none of this connection's workspaces is held to the strictest key policy of their organizations, which " +
+		"allows keys up to the " + userKeyScopeNames[held] + " scope; this needs " + userKeyScopeNames[needs] + ". " +
+		"With workspace_id, a call is held to that workspace's organization's policy alone."
 }

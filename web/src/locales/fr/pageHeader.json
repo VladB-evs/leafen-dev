@@ -6,6 +6,8 @@
   "addPageCover": "Ajouter une image de couverture",
   "addPageComment": "Ajouter un commentaire",
   "addVerification": "Ajouter une vérification",
+  "changeCover": "Changer l’image de couverture",
+  "showPath": "Afficher le chemin",
   "changeIcon": "Modifier l’icône de la page",
   "openAll": "Tout ouvrir",
   "pageOptions": "Options de la page",
@@ -17,6 +19,7 @@
   "untitled": "Nouvelle page",
   "verify": {
     "title": "Vérifier la page",
+    "again": "Revérifier",
     "indefinitely": "Durée indéterminée",
     "forDays_one": "Pendant {{count}} jour",
     "forDays_many": "Pendant {{count}} jours",

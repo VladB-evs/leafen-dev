@@ -6,7 +6,7 @@ import { HoverTip } from "../IconTipButton";
 import { formatFileSize } from "../database/files";
 import { waitingNoteText } from "@/lib/pendingChoice";
 import type { CommentAttachmentDraft } from "./commentAttachmentDraft";
-import { CommentAttachmentSlider } from "./CommentAttachmentSlider";
+import { CommentAttachmentSlider, CommentFileCards } from "./CommentAttachmentSlider";
 import { CommentDraftPictureView } from "./CommentPictureView";
 import styles from "./CommentAttachments.module.css";
 import toolStyles from "./CommentTools.module.css";
@@ -41,8 +41,9 @@ export function CommentAttachButton({ draft }: { draft: CommentAttachmentDraft }
  * The files a comment being written or edited will hold, as Notion's (seen
  * 2026-11-29 in Chrome at 1440, dpr 1, in two tabs: a page comment, a reply
  * and an edit; the cards first seen 2026-11-06), 4 under its words: the
- * pictures first, then the other files' cards on one line that slides
- * sideways (CommentAttachmentSlider) — not cards wrapping into rows. Up to
+ * pictures first, then the other files' cards — up to three one under
+ * another, from four on one line that slides sideways (CommentFileCards) —
+ * not cards wrapping into rows. Up to
  * three pictures show whole within 120 square, side by side 4 apart; from
  * four they are 48 squares cut to fill, on a sliding line of their own. A
  * card has its name and size, its whole name in a tip above; a picture or a
@@ -54,8 +55,12 @@ export function CommentPendingAttachments({ draft, held = [], onRemoveHeld }: {
   held?: readonly CommentAttachment[];
   onRemoveHeld?: (fileId: string) => void;
 }) {
-  // A picture that couldn't go up is a card, which says so where its size was.
-  const pictures = draft.items.filter((item) => item.preview && !item.failed);
+  // A picture that couldn't go up is a card, which says so where its size was;
+  // so is one whose own pixels this browser can't draw (a HEIC in Chrome, say),
+  // its name and size in place of a broken picture's "?", before and after it
+  // is up — the comment shows it from the server once sent.
+  const [undrawn, setUndrawn] = useState<ReadonlySet<string>>(() => new Set());
+  const pictures = draft.items.filter((item) => item.preview && !item.failed && !undrawn.has(item.key));
   const files = [
     ...held.map((file) => ({ key: file.id, name: file.name, size: file.size, uploading: false, waiting: false, failed: false, remove: () => onRemoveHeld?.(file.id) })),
     ...draft.items.filter((item) => !pictures.includes(item)).map((item) => ({ key: item.key, name: item.name, size: item.size,
@@ -65,7 +70,7 @@ export function CommentPendingAttachments({ draft, held = [], onRemoveHeld }: {
   const small = pictures.length > 3;
   const faces = pictures.map((item) => (
     <PendingPicture key={item.key} name={item.name} src={item.preview ?? ""} small={small} uploading={!item.fileId}
-      remove={() => draft.remove(item.key)} />
+      remove={() => draft.remove(item.key)} undrawn={() => setUndrawn((keys) => new Set(keys).add(item.key))} />
   ));
   return (
     <div className={styles.pending} data-comment-pending-attachments>
@@ -73,7 +78,7 @@ export function CommentPendingAttachments({ draft, held = [], onRemoveHeld }: {
         ? <CommentAttachmentSlider>{faces}</CommentAttachmentSlider>
         : <div className={styles.pendingPictures}>{faces}</div>}
       {files.length ? (
-        <CommentAttachmentSlider>{files.map(({ key, ...file }) => <PendingFileCard key={key} {...file} />)}</CommentAttachmentSlider>
+        <CommentFileCards>{files.map(({ key, ...file }) => <PendingFileCard key={key} {...file} />)}</CommentFileCards>
       ) : null}
     </div>
   );
@@ -84,8 +89,8 @@ export function CommentPendingAttachments({ draft, held = [], onRemoveHeld }: {
  * up; pressed, it opens alone in the picture view (CommentDraftPictureView),
  * as Notion's (seen 2026-11-29).
  */
-function PendingPicture({ name, src, small, uploading, remove }: {
-  name: string; src: string; small: boolean; uploading: boolean; remove: () => void;
+function PendingPicture({ name, src, small, uploading, remove, undrawn }: {
+  name: string; src: string; small: boolean; uploading: boolean; remove: () => void; undrawn: () => void;
 }) {
   const { t } = useTranslation("commentsPanel");
   const [viewing, setViewing] = useState(false);
@@ -95,7 +100,7 @@ function PendingPicture({ name, src, small, uploading, remove }: {
       {/* Pressed, the field keeps its caret, as the "×" does. */}
       <button type="button" className={styles.pendingPictureOpen} aria-haspopup="dialog"
         onMouseDown={(event) => event.preventDefault()} onClick={() => setViewing(true)}>
-        <img src={src} alt={name} draggable={false} />
+        <img src={src} alt={name} draggable={false} onError={undrawn} />
       </button>
       {viewing ? <CommentDraftPictureView name={name} src={src} onClose={() => setViewing(false)} /> : null}
       <button type="button" className={styles.pendingRemove} aria-label={t("attachments.remove")}

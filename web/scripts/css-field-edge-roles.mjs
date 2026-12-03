@@ -18,7 +18,7 @@
 // rest and its input ring while typed in (seen 2026-11-24) — or when it sets a
 // menu search's --menu-search-rest-ring. A field refusing its words is ringed
 // by app/fieldRefusal.css alone (--field-red-ring, Notion's inpRedFocRin, over
-// any rest or focus ring), so no field's rule draws an edge for a refused state
+// its rest ring once the focus has left it), so no field's rule draws an edge for a refused state
 // ([aria-invalid], [data-invalid], refused, wrong …) but those kept below. A line on one side only (a phone
 // sheet's row rule) is not an edge. The fields below keep another edge where
 // Notion was seen drawing one, each with where; the pictures of other apps'

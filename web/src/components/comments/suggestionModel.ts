@@ -90,6 +90,11 @@ function summaryEntries(facts: SuggestionFacts): { key: string; text?: string; k
   // "바꾸기: “echo”" in a deletion's grays over "바꾼 내용:: “omega”" in an
   // addition's blues — Notion's "바꾼 내용:" label takes its ": " too, as
   // "검색 범위::" does; English "Replace" and "with").
+  // One whose new words are still to come — a character typed over a table
+  // cell's words they hold, kept (page_suggestion_cell_kept.go) — reads as a
+  // deletion of its old words, as Notion's card does ("삭제: “ech foxtrot”")
+  // until the next characters come.
+  if (facts.kind === "replace" && !text) return [{ key: "commentsPanel:suggestion.delete", text: facts.replaced, kind: "delete" }];
   if (facts.kind === "replace") {
     return [
       { key: "commentsPanel:suggestion.replaceOld", text: facts.replaced, kind: "delete" },

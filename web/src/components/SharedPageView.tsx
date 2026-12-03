@@ -9,6 +9,8 @@ import { createSharedPageContentService } from "@/lib/publicContentService";
 import { PublicPageHrefContext } from "@/lib/publicPageLinks";
 import { PublicPageSourceContext, type PublicPageSource } from "@/lib/publicPageSource";
 import { pushRoute, useSearchParams } from "@/lib/router";
+import { isServerUnreachable, retryWhenServerMayAnswer } from "@/lib/serverReach";
+import { isUncertainWrite } from "@/lib/uncertainWrites";
 import {
   publicContentFailurePresentation,
   usePublicContentDocument,
@@ -48,11 +50,24 @@ export function SharedPageView({ token, session = null }: { token: string; sessi
       return undefined;
     }
     let live = true;
-    joinShareLink(session, { token, ...(requestedPageId ? { pageId: requestedPageId } : {}) }).then(
+    // The join goes as the link opens, no press of the person's: one the
+    // server couldn't be reached for is sent again once it may answer, the
+    // page read here meanwhile — not left read as anyone's for good.
+    let stopRetry: (() => void) | undefined;
+    const join = () => joinShareLink(session, { token, ...(requestedPageId ? { pageId: requestedPageId } : {}) }).then(
       joined => { if (live) pushRoute(pageHref(joined.pageId)); },
-      () => { if (live) setJoining(false); },
+      (failure: unknown) => {
+        if (!live) return;
+        setJoining(false);
+        if (isServerUnreachable(failure) || isUncertainWrite(failure)) stopRetry ??= retryWhenServerMayAnswer(() => void join());
+        else stopRetry?.();
+      },
     );
-    return () => { live = false; };
+    void join();
+    return () => {
+      live = false;
+      stopRetry?.();
+    };
   }, [session, token, requestedPageId]);
 
   // The page coming is drawn in its shape: the one the link names, or one opened from it.
@@ -69,8 +84,9 @@ export function SharedPageView({ token, session = null }: { token: string; sessi
     return (
       <>
         <TopBar title={t("sharedPageView:title")} standalone />
-        <div className={styles.missing} role="alert">
-          <strong>{t("sharedPageView:unavailable")}</strong>
+        {/* The server not answering is no fault of the page: it opens once the connection is back. */}
+        <div className={styles.missing} role={state.failure.kind === "offline" ? "status" : "alert"}>
+          {state.failure.kind === "offline" ? null : <strong>{t("sharedPageView:unavailable")}</strong>}
           <p>{failure.message}</p>
           <div className={styles.missingActions}>
             <button type="button" className={styles.restoreButton} onClick={reload}>

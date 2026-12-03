@@ -180,7 +180,6 @@
     "resourceWorkspace": "工作空间",
     "resourceOrganization": "组织",
     "chooseOwner": "选择新所有者",
-    "ownsOrganization": "已是组织所有者",
     "moreResources": "显示更多拥有的资源",
     "transferAndDelete": "转移并删除帐号",
     "retryCleanup": "重试清理",
@@ -198,7 +197,8 @@
     "firstLinkExpired": "{{email}} 的链接已在 7 天后过期。重置密码即可生成新链接。",
     "confirmResetLinkDetail": "他们会在所有浏览器和应用中登出，AI 连接也会中断，现有密码将失效。你会获得一个链接，供他们设置新密码。",
     "passwordResetLink": "已结束 {{name}} 的所有登录和 AI 连接，并生成了一个用于设置新密码的链接。",
-    "twoStepTurnedOff": "已关闭 {{name}} 的两步验证。如果此服务器会发送邮件，他们还会收到一封说明邮件。"
+    "twoStepTurnedOff": "已关闭 {{name}} 的两步验证。如果此服务器会发送邮件，他们还会收到一封说明邮件。",
+    "deviceCodeRestricted": "其组织要求其成员使用密码和两步验证登录，而不是设备代码。他们使用电子邮件、密码和两步验证代码登录；如果没有密码，请重置密码，并向他们发送一个用于选择密码的链接。"
   },
   "backup": {
     "title": "备份文件",
@@ -288,6 +288,7 @@
     "meta": "本服务器的版本，以及新版本检查。",
     "currentTitle": "当前版本",
     "securityBand": "安全更新 {{version}} 已发布。请更新此服务器。",
+    "securityBandApp": "安全更新 {{version}} 已发布。请更新运行此服务器的电脑上的 Leafen 应用。",
     "securityBandOpen": "查看更新",
     "checkOutwardOff": "此服务器的外部连接关闭期间（从外部访问），此项检查也会关闭，因此只使用随版本发布的信息。"
   },
@@ -334,7 +335,7 @@
     "save": "保存",
     "saving": "正在保存…",
     "saved": "已保存备份计划",
-    "runNow": "立即备份",
+    "runNow": "立即备份到备份位置",
     "running": "正在备份…",
     "requested": "已开始备份",
     "done": "备份已完成",
@@ -505,7 +506,7 @@
   },
   "readLog": {
     "title": "阅读记录",
-    "meta": "服务器会记录它提供的每个页面、条目和文件——谁在何时以何种方式读取了什么——供拥有完全访问权限的人员和组织的合规管理员查看。关闭后，不会再记录更多内容；已有的记录会保留。",
+    "meta": "服务器会记录其提供的每个页面、条目和文件——谁在何时以何种方式读取了什么——供拥有全部权限的人员和组织的合规管理员查看，他们可从页面的 ⋯ → 更多 → 读取日志中打开。关闭后，不再记录新内容；已记录的内容会保留。",
     "keep": "记录阅读"
   },
   "restore": {
@@ -644,6 +645,7 @@
       "permissionsTitle": "此应用可以进行的操作",
       "noPermissions": "它不会访问人员的数据或外部地址",
       "unreviewedWarning": "我信任此应用的制作者（应用目录尚未审核过它）。",
+      "acknowledgeFirst": "要安装，请勾选下方的“我信任此应用的开发者”。",
       "install": "安装",
       "update": "更新",
       "permissionsAdded": "新增的可执行操作",
@@ -1221,6 +1223,7 @@
     "setByStart": "此服务器的启动设置指定了它的地址（LEAFEN_PUBLIC_URL）。要使用其他地址，请从启动设置中移除该地址，然后重新启动服务器。",
     "off": "关闭",
     "offDescription": "仅可从此计算机或网络访问。",
+    "offThisComputer": "仅可在此计算机上访问。",
     "offReached": "Leafen 本身不会开放任何入口，但此服务器曾从外部地址 {{origin}} 开放：位于其前面的代理或路由器的端口转发正在为其提供服务。",
     "offRailway": "Railway 地址",
     "offRailwayDescription": "Railway 让此服务器可从外部访问。Leafen 不会自行开放任何通道，因此无需再进行设置。",
@@ -1228,7 +1231,7 @@
     "quick": "无需帐号，试用一段时间",
     "quickDescription": "Cloudflare 快速隧道，无需帐号即可在几秒内开启。每次启动时地址都会变化。",
     "quickLimits": "最多同时处理 200 个请求，且不保证可用。",
-    "token": "继续使用 — 你自己的 Cloudflare 隧道",
+    "token": "你自己的 Cloudflare 隧道",
     "tokenDescription": "输入你在 Cloudflare 中创建的隧道的令牌，以及其路由所服务的地址。服务器启动时会自动重新连接。",
     "tokenField": "隧道令牌",
     "tokenPlaceholder": "Cloudflare 令牌",
@@ -1432,15 +1435,16 @@
     "takeOverConfirm": "接管",
     "takeOverQuestion": "确定要现在接管为主服务器吗？",
     "cancel": "取消",
-    "takeOverWarning": "此服务器将接替副本，并作为主服务器重启。如果旧主服务器仍在运行，它将停止接受更改。",
+    "takeOverWarning": "此服务器将接替副本并以主服务器身份重新启动，其自身的数据（包括帐号和管理员）将被主服务器的数据取代。如果旧主服务器仍在运行，它将停止接受更改。",
     "leave": "解除备用",
     "help": "若要在仅短暂中断的情况下更新这一对服务器：先更新此备用服务器，执行接管，再更新旧主服务器并将其添加为新的备用服务器。",
     "joinTitle": "成为备用服务器",
     "joinLabel": "主服务器的连接代码",
     "join": "成为备用服务器",
-    "joinHelp": "接管时，此服务器自身的数据将被主服务器的数据替换。",
+    "joinHelp": "加入后，此服务器将不再接受对其自身所做的更改。接管时，其数据（包括帐号和管理员）将被主服务器的数据取代：请在那里使用主服务器的帐号登录。",
     "tookOver": "已于 {{time}} 从 {{address}} 接管",
     "tookOverPrimary": "已于 {{time}} 从主服务器接管",
+    "outsideReconnecting": "正在将公开地址重新连接到此服务器…通常需要两分钟左右。在此之前，请通过该服务器在网络上的地址打开它。",
     "codeInvalid": "此连接代码无法使用。请在主服务器上新建一个并粘贴。",
     "notFresh": "此服务器正在复制自身的数据；请先将其关闭。",
     "versionOlder": "此服务器的版本比主服务器旧；请先更新。",
@@ -1472,6 +1476,9 @@
     "tailscaleFact": "连接会经由 Tailscale 中转，但在此服务器上解密。",
     "domain": "使用我自己的域名",
     "domainBody": "你已有的地址、自己的 Cloudflare 隧道，或端口转发。",
+    "domainDescription": "你自己的域名的 https 地址，由你的反向代理、端口转发或 Cloudflare 隧道带到此服务器。Leafen 在所有地方都使用它。",
+    "tunnelToken": "通过你自己的 Cloudflare 隧道？",
+    "tunnelTokenBody": "粘贴 Cloudflare 为该隧道提供的令牌：Leafen 会在这台计算机上运行隧道，并在服务器每次启动时重新连接。",
     "domainRecommended": "推荐用于公司及家用服务器",
     "directHint": "如果是公司的服务器，或已有从外部进入的方式（端口转发或自己的域名），推荐<way>使用自己的域名</way>。",
     "quick": "无需帐号，先试用一段时间",
@@ -1519,7 +1526,8 @@
       "unreachable": "已检查：此地址尚无可响应 HTTPS 的服务。请检查代理、端口转发或防火墙。",
       "name": "已检查：此地址响应的证书属于另一个名称。",
       "expired": "已检查：此地址响应的证书已过期。",
-      "untrusted": "已检查：此计算机不信任该证书的颁发者，不信任该颁发者的设备也会拒绝它。"
+      "untrusted": "已检查：此计算机不信任该证书的颁发者，不信任该颁发者的设备也会拒绝它。",
+      "elsewhere": "已检查：在此地址上做出应答的不是这个 Leafen。请检查你的代理、端口转发或 Cloudflare 隧道是否指向这里；Leafen 会自行再次检查。"
     },
     "prompt": {
       "yes": "是",
@@ -1585,6 +1593,7 @@
     "skipCost": "如果跳过这一步，手机和互联网上的 AI 应用将无法访问。你之后可以在设置中开启。",
     "skipCostNetwork": "如果跳过此步骤，只有同一网络中的设备可以访问，其他地方的手机或互联网上的 AI 应用都不行。你之后可以在设置中开启。",
     "domainChecking": "正在检查 {{address}}…",
+    "tunnelStarting": "正在为 {{address}} 连接你的 Cloudflare 隧道…",
     "tailscaleChoice": "用 Tailscale 创建地址",
     "otherWays": "其他方式",
     "details": "详细信息"

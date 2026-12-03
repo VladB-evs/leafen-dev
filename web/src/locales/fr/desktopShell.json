@@ -105,6 +105,7 @@
     "appMenu": "Menu de l’application",
     "inbox": "Boîte de réception",
     "compose": "Nouveau",
+    "newPage": "Nouvelle page",
     "untitledGroup": "Groupe sans titre",
     "groupHead_one": "{{name}}, {{count}} onglet",
     "groupHead_many": "{{name}}, {{count}} onglets",

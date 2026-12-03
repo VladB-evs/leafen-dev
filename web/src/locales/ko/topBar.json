@@ -1,5 +1,4 @@
 {
-  "addFavorite": "{{pageTitle}} 즐겨찾기에 추가",
   "canComment": "댓글 허용",
   "canEdit": "편집 허용",
   "canView": "읽기 허용",
@@ -48,19 +47,14 @@
   "offlinePinRemoved": "오프라인 사용을 해제했습니다.",
   "openSidebar": "사이드바 열기",
   "moreActions": "{{pageTitle}} 더보기",
-  "openComments_other": "{{pageTitle}} 댓글 {{count}}개 열기",
-  "organizationPeople": "조직 사용자",
   "publish": "게시",
-  "removeFavorite": "{{pageTitle}} 즐겨찾기에서 제거",
   "removeAccess": "제거",
   "share": "공유",
   "shareDialog": "{{pageTitle}} 공유",
-  "sharePage": "{{pageTitle}} 공유",
   "member": "멤버",
   "toast": {
     "couldntCopyLink": "링크를 복사하지 못했습니다",
     "couldntUpdateFavorites": "즐겨찾기를 업데이트하지 못했습니다",
-    "removedFromAccessList": "액세스 목록에서 제거됨",
     "sharedWith": "{{name}}님과 공유",
     "inviteSentTo": "{{name}}님에게 초대 보냄",
     "sharedWithMore_other": "{{name}}님 외 {{count}}명과 공유",
@@ -112,6 +106,10 @@
     "view": "사이트 보기",
     "settings": "사이트 설정"
   },
+  "siteReach": {
+    "loopback": "리펜이 도는 컴퓨터에서만 열리는 서버라 다른 사람은 아직 볼 수 없습니다.",
+    "home": "같은 네트워크에서만 열리는 서버라 그 밖의 사람은 아직 볼 수 없습니다."
+  },
   "webLinkBanner": {
     "text": "웹에 공개된 페이지입니다. 링크를 아는 사람은 누구나 볼 수 있습니다.",
     "editorsTip": "이 페이지를 볼 수 있는 사람에게는 편집자 이름이 보일 수 있습니다."
@@ -140,6 +138,11 @@
   "ownersOfWorkspace": "{{name}}의 소유자",
   "anyoneOnWeb": "링크가 있는 웹의 모든 사용자",
   "generalAccessMenu": "일반 사용 권한 바꾸기",
+  "generalOffTeamspace": "{{name}} 팀스페이스가 열려 있어 워크스페이스의 모든 사용자가 이 페이지를 엽니다. 팀스페이스 설정에서 바꿀 수 있습니다.",
+  "generalOffPeople": "사람 데이터베이스의 규칙으로 워크스페이스 멤버 모두가 읽습니다. 여기서는 끌 수 없습니다.",
+  "generalOffAbove": "상위 페이지가 워크스페이스의 모든 사용자에게 열려 있어 여기서는 끌 수 없습니다.",
+  "generalOffWorkspace": "게스트는 워크스페이스의 모든 사용자에게 공유할 수 없습니다.",
+  "generalOffWeb": "보안 설정에서 웹 공유가 꺼져 있습니다.",
   "teamspaceMembers": "{{name}}의 멤버",
   "teamspacePeople_one": "팀스페이스 · {{count}}명의 사용자",
   "teamspacePeople_other": "팀스페이스 · {{count}}명의 사용자",
@@ -162,7 +165,16 @@
   "teamspaceSettingsAndMembers": "팀스페이스 설정과 멤버",
   "teamspaceJoin": "참여하기",
   "teamspaceRequest": "요청",
+  "teamspaceRequested": "요청함",
   "ownerAccessVia": "<b>{{name}}의 소유자</b> 권한에 따라",
+  "ownerKeepsFullAccess": "이 페이지의 전체 허용은 나에게만 있습니다. 내 권한을 낮추거나 빼려면 먼저 다른 사람에게 전체 허용을 주세요.",
+  "ownerKeepsFullAccessOk": "확인",
+  "lowerOwnAccessTitle": "이 페이지에서 내 권한을 낮출까요?",
+  "lowerOwnAccess": "낮추기",
+  "removeOwnAccessTitle": "이 페이지에서 내 액세스를 뺄까요?",
+  "removeOwnAccess": "빼기",
+  "everyoneAccessVia": "<b>{{name}}의 모든 사용자</b> 권한에 따라",
+  "teamspaceAccessVia": "<b>{{name}} 팀스페이스</b> 권한에 따라",
   "personAccess": "사용자 사용 권한",
   "unlinkConfirmTitle": "권한을 바꾸고 상위 페이지의 공유 설정에서 떼어 낼까요?",
   "unlinkConfirmDetail": "이 페이지는 상위 페이지의 공유 설정을 더 이상 따르지 않고 따로 설정을 갖게 됩니다. 관리자는 나중에 상위 페이지의 설정을 복원할 수 있습니다.",
@@ -236,6 +248,7 @@
   "notSharedYet": "공유하지 않은 대상",
   "alreadyShared": "이미 공유한 대상",
   "inviteTypeEmail": "초대하려면 이메일을 입력하세요.",
+  "inviteNoAddress": "이메일이 없는 사람이라면",
   "inviteEmailDomains": "gmail.com,yahoo.com,outlook.com",
   "inviteInvalidEmail": "이메일 주소 형식이 아닌 항목: '{{name}}'",
   "inviteInvalidEmails_other": "이메일 주소 형식이 아닌 항목: '{{name}}' 외 {{count}}개",
@@ -327,5 +340,17 @@
     "blockRefusedOk": "확인"
   },
   "goBack": "뒤로",
-  "goForward": "앞으로"
+  "goForward": "앞으로",
+  "linkedClosed": {
+    "title": "연결된 페이지 중 일부가 보이지 않습니다",
+    "body": "{{names}}님은 이 페이지에 연결된 페이지나 데이터베이스 중 일부를 열 수 없습니다. 공유는 이미 끝났습니다. 허용하면 이번에 초대한 사람 모두가 아래 항목을 읽을 수 있게 됩니다.",
+    "listHead": "읽기 권한을 줄 수 있는 항목",
+    "allow": "읽기 권한 주기",
+    "ok": "확인",
+    "refused": "일부 항목은 읽기 권한을 주지 못했습니다."
+  },
+  "shareOffline": {
+    "title": "서버 연결 없음",
+    "body": "서버에 다시 연결되면 공유와 게시를 바꿀 수 있습니다."
+  }
 }

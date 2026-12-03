@@ -10,7 +10,6 @@
   "connect": "继续",
   "scanCode": "扫描二维码",
   "scanUnavailable": "此处无法使用摄像头。请改为粘贴邀请链接或地址。",
-  "invalidAddress": "请输入邀请链接或 Leafen 地址",
   "notLeafen": "该地址没有 Leafen 应答",
   "plainAddressRefused": "此处 Leafen 只连接安全地址（https://）。请输入服务器的 https 地址，或扫描二维码，或打开其屏幕显示的邀请链接。",
   "choiceHead": "你想如何开始？",

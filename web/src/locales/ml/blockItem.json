@@ -169,6 +169,7 @@
     "failedAt": "{{host}} (പിശക് {{status}})",
     "back": "മുൻപത്തേത്",
     "next": "അടുത്തത്",
+    "share": "പങ്കിടുക",
     "place_one": "{{count}}-ൽ {{position}}",
     "place_other": "{{count}}-ൽ {{position}}"
   },

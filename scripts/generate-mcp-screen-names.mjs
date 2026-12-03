@@ -24,6 +24,8 @@ const screens = {
   agentsMore: ['workspaceSettingsDialog', 'agents.more'],
   agentsOtherComputer: ['workspaceSettingsDialog', 'agents.otherComputer'],
   agentsConnected: ['workspaceSettingsDialog', 'agents.connectedTitle'],
+  // A connected agent's row menu's way to its own page.
+  agentsOpenPage: ['workspaceSettingsDialog', 'agents.openPage'],
   connections: ['workspaceSettingsDialog', 'navIntegrations'],
   workspace: ['workspaceSettingsDialog', 'navWorkspaceGroup'],
   general: ['workspaceSettingsDialog', 'navGeneral'],

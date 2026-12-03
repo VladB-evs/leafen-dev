@@ -66,6 +66,10 @@ type mcpNotionAnswer struct {
 	Leafen map[string]string
 }
 
+// mcpFilenameNoteWhy is why a file tool's answer may say a name that didn't
+// read (mcp_file_upload_name.go).
+const mcpFilenameNoteWhy = "a filename that wasn't readable text, and the name the file is kept under instead: a file is never refused over its name, and the agent learns which name it went by"
+
 var (
 	mcpLeafenWarnings = map[string]string{"warnings": "what Leafen did otherwise than asked, or keeps otherwise than Notion, and names it gave that its answer doesn't show"}
 	mcpNotionResult   = mcpNotionAnswer{Fields: []string{"result"}}
@@ -116,9 +120,10 @@ var mcpNotionAnswerFields = map[string]mcpNotionAnswer{
 	"notion-get-suggested-edit":     mcpNotionSuggestedEdit,
 	"notion-resolve-suggested-edit": mcpNotionSuggestedEdit,
 	"notion-create-attachment": {Fields: []string{"file_upload_id", "filename", "content_type", "content_length", "status",
-		"markdown_source", "suggested_markdown"}},
+		"markdown_source", "suggested_markdown"}, Leafen: map[string]string{"filename_note": mcpFilenameNoteWhy}},
 	"notion-create-file-upload": {Fields: []string{"upload_url", "upload_headers", "file_upload_id", "expires_at"}, Leafen: map[string]string{
 		"upload_request": "how the file goes to upload_url — method, body, form field and a curl line — so no agent has to guess it (2026-11-26: one sent it another way first)",
+		"filename_note":  mcpFilenameNoteWhy,
 	}},
 	"notion-download-attachment":    {Fields: []string{"file_upload_id", "filename", "content_type", "content"}},
 	"notion-get-file-download-urls": {Fields: []string{"files", "unresolved"}},

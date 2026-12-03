@@ -63,10 +63,9 @@ func admitImportedPeopleMappingJob(
 		}
 		snapshot := importedPeoplePageRow{}
 		if err := txApp.DB().NewQuery(`
-			SELECT [[id]], [[created]] FROM {{leafen_pages}}
-			WHERE [[workspace]]={:workspaceId} AND [[owner]]={:owner} AND [[notion_import_staging]]=FALSE
-				AND [[data_source_id]]=''
-			ORDER BY [[created]] DESC, [[id]] DESC LIMIT 1
+			SELECT [[page]].[[id]], [[page]].[[created]] FROM {{leafen_pages}} [[page]]
+			WHERE ` + importedPeopleMappingPagesSQL("[[page]]") + `
+			ORDER BY [[page]].[[created]] DESC, [[page]].[[id]] DESC LIMIT 1
 		`).Bind(dbx.Params{"workspaceId": workspaceID, "owner": authorization.OwnerID}).One(&snapshot); err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
@@ -226,8 +225,7 @@ func discoverImportedPeopleMappingPages(app core.App, principalID string, job *s
 		if current.SnapshotPageID != "" {
 			err = txApp.DB().NewQuery(`
 				SELECT [[page]].[[id]], [[page]].[[created]] FROM {{leafen_pages}} [[page]]
-				WHERE [[page]].[[workspace]]={:workspaceId} AND [[page]].[[owner]]={:owner} AND [[page]].[[notion_import_staging]]=FALSE
-					AND [[page]].[[data_source_id]]=''
+				WHERE ` + importedPeopleMappingPagesSQL("[[page]]") + `
 					AND (([[page]].[[created]]>{:afterCreated}) OR ([[page]].[[created]]={:afterCreated} AND [[page]].[[id]]>{:afterId}))
 					AND (([[page]].[[created]]<{:snapshotCreated}) OR ([[page]].[[created]]={:snapshotCreated} AND [[page]].[[id]]<={:snapshotId}))
 					AND ` + importedPeoplePageMarkedSQL("[[page]].[[id]]") + `
@@ -437,6 +435,9 @@ func finishImportedPeopleMappingJob(app core.App, principalID string, job *store
 		if pending != 0 {
 			*job = current
 			return nil
+		}
+		if err := mapImportedPeopleRecords(txApp, current.WorkspaceID, mappings); err != nil {
+			return err
 		}
 		now := time.Now().UTC().UnixMilli()
 		if _, err := txApp.DB().NewQuery(`UPDATE {{leafen_imported_people_mapping_jobs}}

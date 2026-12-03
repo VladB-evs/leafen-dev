@@ -138,10 +138,12 @@ export function WorkspaceOrganizationMembers({
           {filtered.map((member) => {
             const label = organizationMemberLabel(member, userId, t);
             const deactivated = member.status === "deactivated";
+            // Who has turned 2-step verification on, which the organization's sign-in rule may ask of its members.
             const note = [
               member.email || (member.userId ? personDistinction(member.userId) : ""),
               deactivated ? t("statusDeactivated") : "",
               ...member.adminRoles.map((role) => organizationAdminRoleLabel(role, t)),
+              member.twoStep ? t("mfaOn") : "",
             ].filter(Boolean).join(" · ");
             const hasMenu = rowsFor(member).length > 0;
             return (

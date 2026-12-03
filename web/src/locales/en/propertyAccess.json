@@ -14,6 +14,7 @@
   "fullAccessEveryone": "Everyone with full access",
   "fullAccess": "Full access",
   "fullAccessTip": "This property follows the database: full access there means full access here",
+  "fullAccessStays": "Full access to the database keeps this property in view and editable for {{who}}. To hide it from them, lower that access in the database’s sharing.",
   "holderWorkspace": "All workspace members",
   "holderTeamspaceMembers": "Teamspace members",
   "holderTeamspaceOwners": "Teamspace owners",

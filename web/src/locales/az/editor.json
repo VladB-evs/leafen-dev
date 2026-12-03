@@ -29,6 +29,7 @@
   "content": {
     "loadingPageBody": "Səhifə mətni yüklənir",
     "pageBodyUnavailable": "Bu səhifə açıla bilmədi. Bağlantı bərpa olunanda açılacaq.",
+    "pageBodyAddressGone": "Bu səhifəni açmaq alınmadı: bu ünvan artıq Leafen-ə çatmır. Orada açmaq üçün yuxarıdakı zolaqda yeni ünvanı daxil edin.",
     "pageBody": "Səhifə mətni"
   },
   "colors": {
