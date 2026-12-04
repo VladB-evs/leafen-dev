@@ -117,7 +117,7 @@ func applicationMenu(background *Background, words shellWords, update string, pe
 	file := menu.AddSubmenu(words.say("menu.file.title"))
 	// ⌘T opens search in the shown tab, its page found opening in a new tab
 	// at the end, as Notion's app's does.
-	file.Add(words.say("menu.file.newTab")).SetAccelerator("CmdOrCtrl+T").OnClick(func(*application.Context) { tabsNew() })
+	file.Add(words.say("menu.file.newTab")).SetAccelerator(newTabKeys).OnClick(func(*application.Context) { tabsNew() })
 	// A new window on the start page, as the app's first window opens.
 	file.Add(words.say("menu.file.newWindow")).SetAccelerator("CmdOrCtrl+Shift+N").OnClick(func(*application.Context) {
 		openNewAppWindow(background.front())
@@ -168,7 +168,7 @@ func applicationMenu(background *Background, words shellWords, update string, pe
 	view.AddSeparator()
 	// The page's ⌘\ answers first outside its text (AppShell.tsx); in its
 	// text the key reaches this item, as in Notion's app.
-	view.Add(words.say("menu.view.sidebar")).SetAccelerator("CmdOrCtrl+\\").OnClick(ask(toggleSidebarEvent))
+	view.Add(words.say("menu.view.sidebar")).SetAccelerator(sidebarKeys).OnClick(ask(toggleSidebarEvent))
 	view.AddSeparator()
 	view.Add(words.say("menu.view.zoomIn")).SetAccelerator("CmdOrCtrl+plus").OnClick(func(*application.Context) { tabsZoom(1) })
 	view.Add(words.say("menu.view.zoomOut")).SetAccelerator("CmdOrCtrl+-").OnClick(func(*application.Context) { tabsZoom(-1) })
@@ -176,12 +176,12 @@ func applicationMenu(background *Background, words shellWords, update string, pe
 	role(view, application.ToggleFullscreen, "menu.view.fullScreen")
 
 	history := menu.AddSubmenu(words.say("menu.history.title"))
-	history.Add(words.say("menu.history.back")).SetAccelerator("CmdOrCtrl+[").OnClick(func(*application.Context) {
+	history.Add(words.say("menu.history.back")).SetAccelerator(backKeys).OnClick(func(*application.Context) {
 		if window := background.front(); window != nil {
 			window.ExecJS("history.back()")
 		}
 	})
-	history.Add(words.say("menu.history.forward")).SetAccelerator("CmdOrCtrl+]").OnClick(func(*application.Context) {
+	history.Add(words.say("menu.history.forward")).SetAccelerator(forwardKeys).OnClick(func(*application.Context) {
 		if window := background.front(); window != nil {
 			window.ExecJS("history.forward()")
 		}
@@ -241,9 +241,17 @@ func redrawUpdateLine() {
 // updateFound says what the menu's "업데이트 확인" found: a newer version
 // fetching in the background; the line counts the download meanwhile and
 // turns to "업데이트 적용을 위해 다시 시작" once the version is ready
-// (redrawUpdateLine).
+// (redrawUpdateLine). Where the app can't be switched (update_place_darwin.go)
+// it fetches nothing and says why, as the band does.
 func (background *Background) updateFound(words shellWords, current string, release *app.DesktopRelease) {
-	background.showUpdateResult(words.say("update.downloading"), current+" → "+release.Version)
+	said := "update.downloading"
+	switch runningPlace() {
+	case placeReadOnly:
+		said = "update.moveToApplications"
+	case placeLocked:
+		said = "update.folderLocked"
+	}
+	background.showUpdateResult(words.say(said), current+" → "+release.Version)
 }
 
 // showUpdateResult shows what the menu's "업데이트 확인" found with the app's

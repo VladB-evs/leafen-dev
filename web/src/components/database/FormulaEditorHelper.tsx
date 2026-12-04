@@ -11,6 +11,7 @@ import { PropertyIcon } from "./PropertyIcon";
 import { PropertyTypeIcon } from "./PropertyTypeIcon";
 import { FORMULA_CATALOG, FORMULA_SIGNATURES, type FormulaCatalogEntry, type FormulaReturnType } from "./formulaFunctionCatalog";
 import { FORMULA_PROPERTY_HELP_KINDS, formulaPieces, formulaPropertyExamples, type FormulaScopeName, type FormulaSuggestionGroup } from "./formulaEditorModel";
+import { formulaScopeNameMark } from "./formulaScopeNames";
 import { formulaMethodExamples, formulaMethodTitle, type FormulaMethodPlace } from "./formulaMethodForm";
 import { formulaHelpResult } from "./formulaHelpResult";
 import { localizedPropertyTypeLabel } from "./propertyTypes";
@@ -98,7 +99,7 @@ export function FormulaEditorHelper({ groups, names = [], edit, enclosing = "", 
                     {({ labelProps }) => <>
                     <span className={phoneStyles.rowIcon} aria-hidden="true">
                       {item.kind === "property" ? <PropertyIcon size="small" property={item.property} />
-                        : <PropertyTypeIcon size="small" type={item.kind === "name" ? item.name.type : RETURN_ICON[item.entry.returns]} />}
+                        : <PropertyTypeIcon size="small" type={item.kind === "name" ? formulaScopeNameMark(item.name) : RETURN_ICON[item.entry.returns]} />}
                     </span>
                     <span {...labelProps} className={phoneStyles.rowLabel}>{helperItemLabel(item)}</span>
                     </>}
@@ -141,7 +142,7 @@ export function FormulaEditorHelper({ groups, names = [], edit, enclosing = "", 
                   {({ active, labelProps }) => <>
                   <span className={styles.helperIcon} aria-hidden="true">
                     {item.kind === "property" ? <PropertyIcon size="small" property={item.property} />
-                      : <PropertyTypeIcon size="small" type={item.kind === "name" ? item.name.type : RETURN_ICON[item.entry.returns]} />}
+                      : <PropertyTypeIcon size="small" type={item.kind === "name" ? formulaScopeNameMark(item.name) : RETURN_ICON[item.entry.returns]} />}
                   </span>
                   <span {...labelProps} className={styles.helperLabel}>{helperItemLabel(item)}</span>
                   {active ? <ReturnKeyIcon size="tiny" className={styles.helperEnter} aria-hidden="true" /> : null}

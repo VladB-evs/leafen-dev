@@ -8,7 +8,6 @@ import type { AutomationAction, DbProperty, DbView, EditPropertyAutomationAction
 import { useProductPages } from "@/components/product/productPagesContext";
 import { useUsableAppList } from "@/components/apps/useUsableApps";
 import { AutomationActionFields } from "./AutomationActionFields";
-import { AutomationSlackChannelChip } from "./AutomationSlackChannelChip";
 import { automationFormulaNames, earlierAutomationVariables } from "./automationFormulaNames";
 import { automationActionFormulaFault, automationCheckedNames } from "./automationFormulaFault";
 import {
@@ -27,11 +26,7 @@ import {
 } from "./automationActionModel";
 import { isDatabaseAutomationEditableProperty, isDatabaseAutomationListedProperty } from "@/components/database/databaseAutomationPanelModel";
 import { AutomationEditPropertyEditor, AutomationPropertyPick, AutomationValueFormula, AutomationValuePopover, EditPropertySentence, OPTION_TYPES } from "./AutomationEditProperty";
-import {
-  AutomationRecipientKindChip,
-  automationRecipientKindOf,
-  automationRecipientsOfKind,
-} from "./AutomationRecipientKind";
+import { automationRecipientKindOf } from "./AutomationRecipientKind";
 import editStyles from "./AutomationEditProperty.module.css";
 import {
   admitAutomationEditorInputs,
@@ -40,18 +35,14 @@ import {
 import type { NativeEditorGraphAdapter } from "@/components/editor/editorRuntimeTypes";
 import { editorContentEqual } from "@/components/editor/editorContentDelta";
 import { newId } from "@/lib/ids";
-import { AutomationInsertionPosition } from "./AutomationInsertionPosition";
 import { AutomationActionCard } from "./AutomationActionCard";
 import { AutomationActionIcon, automationMarkTip } from "./AutomationActionIcon";
 import { EditPropertyCardMark } from "./AutomationEditPropertyMark";
 import { automationVariableNamesOf, freshAutomationVariableName } from "./automationVariableNames";
-import { AutomationAddPageTemplate } from "./AutomationAddPageFields";
-import { aimEditPagesAtThisPage, AutomationEditPagesScope, retargetEditPages, type PagesAutomationAction } from "./AutomationEditPagesFields";
-import { AutomationTargetDatabasePicker } from "./AutomationTargetDatabasePicker";
-import { AutomationOpenTargetPicker } from "./AutomationOpenTargetPicker";
+import { aimEditPagesAtThisPage, type PagesAutomationAction } from "./AutomationEditPagesFields";
+import { automationCardHead, type AutomationCardHeadContext } from "./AutomationActionCardHead";
 import { useAutomationDatabaseTitle } from "./AutomationAddedPageChoices";
-import { automationStepsResolved, earlierAddedPages, editStepChoices, withoutAutomationStep } from "./automationStepResults";
-import { AutomationOpenInChip } from "./AutomationOpenInChip";
+import { automationStepsResolved, droppedSteps, withDroppedOpensCleared, withoutAutomationStep } from "./automationStepResults";
 import { AutomationActionTypeMenu, AutomationPhoneSheets, actionTypeMenuRoom, floatingAbove, type AutomationActionTypePage } from "./AutomationActionMenus";
 import { useAutomationTargetDatabases } from "./automationTargetDatabases";
 import { GonePropertyGlyph, GonePropertyMenu } from "./AutomationGoneProperty";
@@ -60,13 +51,6 @@ import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 
 export * from "./automationActionModel";
 
-// Where a heading's chip sits in its sentence, each language's word order
-// being its own ("{{target}}에 페이지 추가", "Add page to {{target}}").
-const CHIP = "\u0000";
-const headingAround = (sentence: string) => {
-  const [before = "", after = ""] = sentence.split(CHIP);
-  return { before: before.trim(), after: after.trim() };
-};
 export type { AutomationEditorBounds } from "./automationActionBudget";
 
 export function AutomationActionEditor({
@@ -137,9 +121,13 @@ export function AutomationActionEditor({
   const currentActions = () => latest.current.readActions?.() ?? latest.current.actions;
   const copying = useRef(new Set<string>());
   // An unfinished choice warns only on actions saved before this editor
-  // opened, as Notion's: one just added starts gray (seen 2026-10-10).
+  // opened or copied in it (copy), as Notion's: one just added starts gray (seen 2026-10-10 and 2026-12-04; a page
+  // button's is red only in its save's blink about a second in, which isn't followed).
   const saved = useRef<Set<string> | null>(null);
   const savedIds = saved.current ??= new Set(actions.map((action) => action.id));
+  // The opens and edits naming an add step not before them as it opened: such an edit warns, such an open that
+  // step moved back leaves unset (automationStepResults.ts).
+  const dropped = useRef<Set<string> | null>(null); dropped.current ??= droppedSteps(actions);
   const warnEarlier = (actions: readonly AutomationAction[]) => {
     if (warnEarlierOnAdd) for (const action of actions) savedIds.add(action.id);
   };
@@ -164,9 +152,10 @@ export function AutomationActionEditor({
   const checked = useMemo(() => targets.properties?.length ? [...properties, ...targets.properties] : properties, [properties, targets.properties]);
   // The names a step's formulas run with: those of where it runs and the variables the steps before it define.
   const namesAt = (index: number) => automationCheckedNames(surface, earlierAutomationVariables(actions, index), properties);
-  // What a step lacks as it is kept: one naming an add step not before it lacks nothing yet (automationStepResults.ts).
+  // What a step lacks as it is kept: an edit naming an add step not before it lacks it only if it did as this
+  // opened, one so just now grey until the settings close (automationStepResults.ts).
   const problemOf = (action: AutomationAction) => { const at = actions.findIndex(({ id }) => id === action.id);
-    return automationActionProblem(actions[at] ?? action, checked, namesAt(at)); };
+    return automationActionProblem(actions[at] ?? action, checked, namesAt(at), dropped.current!.has(action.id) ? actions : undefined); };
   // A formula of a type its property can't take warns at once, as Notion's (seen 2026-11-10): "속성 편집"'s or a page
   // line's; so does "속성 편집"'s that can't be read (seen 2026-11-21).
   const shownProblem = (action: AutomationAction) => {
@@ -204,7 +193,11 @@ export function AutomationActionEditor({
   );
 
   function replace(actionId: string, next: AutomationAction) {
-    latest.current.onChange(currentActions().map((action) => action.id === actionId ? next : action));
+    const actions = currentActions();
+    // An open aimed anew is no longer the one dropped as this opened (withDroppedOpensCleared).
+    const before = actions.find((action) => action.id === actionId);
+    if (before?.type === "open_page" && next.type === "open_page" && (before.target !== next.target || before.pageId !== next.pageId)) dropped.current!.delete(actionId);
+    latest.current.onChange(actions.map((action) => action.id === actionId ? next : action));
   }
 
   function add(type: AutomationActionType, beforeId?: string) {
@@ -235,7 +228,7 @@ export function AutomationActionEditor({
     const destination = actions[target].id;
     const next = actions.filter(action => action.id !== sourceId);
     next.splice(next.findIndex(action => action.id === destination) + (after ? 1 : 0), 0, actions[source]);
-    onChange(next);
+    onChange(withDroppedOpensCleared(next, dropped.current!));
   }
   const editable = useMemo(() => properties.filter(isDatabaseAutomationListedProperty).sort(automationPropertyOrder), [properties]);
   const buttonRowDatabase = surface === "database_button" ? ownDatabaseId : undefined;
@@ -339,6 +332,11 @@ export function AutomationActionEditor({
           && draftContext?.isCurrent()) draftContext.remove([cloned.sourceBlockId!]);
         return;
       }
+      // A copy says what it lacks at once, its original as it was, as Notion's (seen 2026-12-04 in two tabs, a page's
+      // button and a database's: a copy of a grey or a red card red, one added from a menu grey): it counts as saved,
+      // and as dropped where its original is (droppedSteps).
+      savedIds.add(cloned.id);
+      if (dropped.current!.has(action.id)) dropped.current!.add(cloned.id);
       const next = [...current.actions]; next.splice(index + 1, 0, cloned); current.onChange(next);
     } catch (error) {
       draftContext?.moveContext?.onStatus?.(heldRefusalReason(error) || t("databaseView:automationCopyFailed"), "error");
@@ -351,6 +349,8 @@ export function AutomationActionEditor({
   const wideFor = (propertyId: string | undefined) => !OPTION_TYPES.has(properties.find(property => property.id === propertyId)?.type ?? "");
   const inCardWindow = (content: React.ReactNode, wide: boolean) => !phone && cardAnchor
     ? <AutomationValuePopover anchor={cardAnchor} wide={wide} onClose={() => setEditing(null)}>{content}</AutomationValuePopover> : content;
+  const head: AutomationCardHeadContext = { t, actions, properties, pages, views, databases, ownDatabase, targets, databaseTitle, draftContext,
+    savedIds, problemOf, shownProblem, goneTip, editThisPage, replace };
   return <div className={styles.root}>
     <div className={styles.list}>
       {view.map((action, index) => {
@@ -376,45 +376,7 @@ export function AutomationActionEditor({
             : <AutomationActionIcon type={action.type} warn={markWarned(action)} tip={action.type === "edit_property" ? markTip : undefined} />}
           tip={gone ? t("databaseView:automationGonePropertyTip") : undefined} onEdit={gone ? () => undefined : undefined}
           problemTip={markWarned(action) ? markTip : undefined}
-          prefix={action.type === "insert_blocks" ? <AutomationInsertionPosition action={action} number={index+1} onChange={next => replace(action.id,next)} />
-            // A chosen database's edit reads "[작업 전체 ⌄] 편집 [T ⌄] 에서", as Notion's (seen 2026-11-03).
-            // An archive's reads "보관 [페이지 전체 ⌄] [T ⌄] 에서" (seen 2026-11-15).
-            : (action.type === "edit_pages" || action.type === "archive_pages") && action.target.type === "database" && action.target.databaseId
-              ? <AutomationEditPagesScope action={action} number={index + 1} properties={properties}
-              pages={pages} targets={targets} context={draftContext} onChange={next => replace(action.id, next)} />
-            : action.type === "add_page" || action.type === "edit_pages" || action.type === "archive_pages" ? <AutomationTargetDatabasePicker number={index + 1}
-              warnEmpty={savedIds.has(action.id) && problemOf(action) !== null} invalidTip={goneTip}
-              value={action.type === "add_page" ? action.databaseId : action.target.databaseId} databases={databases}
-              targets={targets.targets} search={targets.search} thisPage={action.type === "add_page" ? undefined : editThisPage(action)}
-              steps={action.type === "edit_pages" ? editStepChoices(actions, index, action, next => replace(action.id, next)) : undefined}
-              onChange={databaseId => replace(action.id, action.type === "add_page" ? { ...action, databaseId } : retargetEditPages(action, databaseId))} />
-            : action.type === "open_page" || action.type === "open_form" || action.type === "open_url"
-              ? <AutomationOpenTargetPicker action={action} number={index + 1} views={views} database={ownDatabase}
-                steps={earlierAddedPages(actions, index)} databaseTitle={databaseTitle}
-                warn={savedIds.has(action.id) && problemOf(action) !== null}
-                onChange={next => replace(action.id, next)} />
-            : action.type === "send_slack" ? <AutomationSlackChannelChip connectionId={action.connectionId} channelId={action.channelId} number={index + 1}
-              warn={shownProblem(action) !== null} workspaceId={draftContext?.workspaceId}
-              onChoose={(connectionId, channelId) => replace(action.id, { ...action, connectionId, channelId })} />
-            : action.type === "send_notification" && !pickedOnly ? <AutomationRecipientKindChip kind={kind} number={index + 1}
-              warn={!kind && savedIds.has(action.id)} onChoose={next => replace(action.id, automationRecipientsOfKind(action, next))} />
-            : undefined}
-          suffix={action.type === "add_page" && action.databaseId ? <AutomationAddPageTemplate action={action} number={index + 1}
-            templates={targets.targets[action.databaseId]?.templates} onChange={next => replace(action.id, next)} />
-            : (action.type === "edit_pages" || action.type === "archive_pages") && action.target.type === "database" && action.target.databaseId ? <>
-            <AutomationTargetDatabasePicker number={index + 1} warnEmpty={savedIds.has(action.id)} invalidTip={goneTip} value={action.target.databaseId} databases={databases}
-              targets={targets.targets} search={targets.search} thisPage={editThisPage(action)}
-              steps={action.type === "edit_pages" ? editStepChoices(actions, index, action, next => replace(action.id, next)) : undefined}
-              onChange={databaseId => replace(action.id, retargetEditPages(action, databaseId))} />
-            <span className={styles.actionTitleText} data-head-word>{t("databaseView:editPagesIn")}</span>
-          </>
-            : (action.type === "open_page" && (action.pageId || action.target || action.openIn)) || (action.type === "open_form" && action.viewId)
-            ? <AutomationOpenInChip value={action.openIn} number={index + 1} onChange={openIn => replace(action.id, { ...action, openIn })} /> : undefined}
-          heading={action.type === "add_page" || action.type === "edit_pages" || action.type === "archive_pages" || (action.type === "send_notification" && !pickedOnly)
-            ? headingAround(t(action.type === "add_page" && targets.targets[action.databaseId]?.tasks ? "databaseView:actionHeadings.add_task" : `databaseView:actionHeadings.${action.type}`, { target: CHIP }))
-            : action.type === "open_page" || action.type === "open_form" || action.type === "open_url"
-              ? headingAround(t("databaseView:actionHeadings.open", { target: CHIP }))
-            : action.type === "send_slack" ? headingAround(t("databaseView:actionHeadings.send_slack", { target: CHIP })) : undefined}
+          {...automationCardHead(head, action, index, pickedOnly, kind)}
           sentence={action.type === "edit_property" ? <EditPropertySentence action={action} property={edited} properties={properties} surface={surface}
             fault={automationActionFormulaFault(action, properties, namesAt(index))} /> : undefined}
           onOpen={gone ? () => {

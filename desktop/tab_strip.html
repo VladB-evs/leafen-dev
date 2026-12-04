@@ -38,7 +38,11 @@
   #bar { display: flex; flex-direction: row; align-items: center; height: var(--strip, 40px); width: 100%; background: var(--page); }
   /* The tab bar: the page's color, a line along its foot — a border, as
      Notion's tab bar's, which the zoom keeps one sharp pixel (a shadow's
-     blurred over two at 1.2, 2026-11-24). */
+     blurred over two at 1.2, 2026-11-24). Its line takes the bar's last row,
+     so what stands in it sits half a pixel over the bar's middle, as in
+     Notion's (its Windows app: the tab list 39 high, its tabs and back and
+     forward at 5.5 whether its sidebar is open or folded; the sidebar's
+     head over the open sidebar, which has no line, at 6). */
   .section, #list { height: 100%; box-sizing: border-box; border-bottom: 1px solid var(--line); background: var(--page); }
   .section { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   #lead { min-width: fit-content; }
@@ -73,6 +77,15 @@
   .button.compose { color: var(--text-secondary); }
   /* "신규"'s mark 14 across, as Notion 7.44.1's (measured in its Windows app). */
   .button.compose svg { width: 18px; height: 18px; }
+  /* While one writes in the shown page its tab bar goes with the page's top
+     bar (tab_strip_typing.js): back and forward, the tabs and "+", the
+     folded sidebar's buttons but the Windows app menu's mark, and the line
+     under it all, fading 0.7s either way as the page's bar (web
+     TopBarChrome.module.css); an open sidebar's head stays. */
+  html.fading #nav, html.fading #box, html.fading #lead > * { transition: opacity 0.7s ease; }
+  html.fading .section, html.fading #list { transition: border-color 0.7s ease; }
+  html.typing #nav, html.typing #box, html.typing #lead:not(.over-sidebar) > :not(:has(> .mark)) { opacity: 0; }
+  html.typing .section, html.typing #list { border-bottom-color: transparent; }
   /* The shade a window over the shown page lays on it goes on over the strip
      (web/src/lib/desktopTabShade.ts), the strip still answering under it. */
   #shade { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
@@ -145,7 +158,7 @@
   /* What has the keys on the strip — what a closing menu gives them back
      to, or what Tab goes over (tab_strip_keys.js) — ringed as the page's
      keyboard ring (tab_strip_ring.js); no ring of the web view's own. */
-  .tab:focus, .gtitle:focus, .button:focus, .close:focus, .chevron:focus { outline: none; }
+  .tab:focus, .gtitle:focus, .button:focus, .close:focus, .chevron:focus, .srow:focus { outline: none; }
   .tab.ring, .gtitle.ring, .button.ring, .close.ring, .chevron.ring { box-shadow: var(--m-keyRing, 0 0 0 2px var(--page), 0 0 0 4px #2383e2); }
   .glabel { display: flex; align-items: center; gap: 4px; }
   .gicon { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex-shrink: 0; line-height: 0; }
@@ -272,9 +285,13 @@
 <script src="tab_strip_group_menu.js"></script>
 <script src="tab_strip_ring.js"></script>
 <script src="tab_strip_hover.js"></script>
+<script src="tab_strip_tips.js"></script>
 <script src="tab_strip_press.js"></script>
 <script src="tab_strip_keys.js"></script>
 <script src="tab_strip_drag.js"></script>
+<script src="tab_strip_edge.js"></script>
+<script src="tab_strip_pointer.js"></script>
+<script src="tab_strip_typing.js"></script>
 <script src="tab_strip.js"></script>
 </body>
 </html>

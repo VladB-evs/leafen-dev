@@ -127,7 +127,7 @@ export function CalendarView({
   // A locked database keeps its rows' dates editable but not its view and properties.
   const structureLocked = useDatabaseStructureLocked();
   // A view showing its archived rows makes no page.
-  const creates = !readOnly && useViewOffersNewRows();
+  const creates = useViewOffersNewRows() && !readOnly;
   // It opens on the day it last showed in this browser, else on today: the month today's week ends in, or that week (calendarShownMonth); on its own page the head and the month's own days then follow the week scrolled to, ‹ › 오늘 still going from the anchor.
   const [anchor, setAnchor] = useKeptCalendarAnchor(snapshot.currentUserId, snapshot.view.id, (snapshot.view.config as ViewConfig | undefined)?.calendarLayout ?? "month");
   const [draggingRowId, setDraggingRowId] = useState<string | null>(null);

@@ -128,9 +128,14 @@ func (t *windowTabs) stripSaidHere(frame *tabFrame, said stripMessage) {
 		// on once the menu's own loop is over — left the window's top
 		// following the pointer till the next press (the Windows VM at
 		// 200%, 2026-12-03: the page seemed to scroll with the pointer).
+		// Its top left corner (id "left") sizes it both ways.
 		if primaryButtonDown() {
+			edge := uintptr(w32.HTTOP)
+			if said.ID == "left" {
+				edge = w32.HTTOPLEFT
+			}
 			w32.ReleaseCapture()
-			w32.PostMessage(hwnd, w32.WM_NCLBUTTONDOWN, w32.HTTOP, 0)
+			w32.PostMessage(hwnd, w32.WM_NCLBUTTONDOWN, edge, 0)
 		}
 	case "systemmenu":
 		scale := dpiScale(hwnd)
@@ -218,7 +223,7 @@ func appMenuEntries(frame *tabFrame, words shellWords) []menuEntry {
 		})
 	}
 	file := []menuEntry{
-		{label: say("menu.file.newTab"), keys: "Ctrl+T", do: func() { t.newTabSearch(frame) }},
+		{label: say("menu.file.newTab"), keys: keysText(newTabKeys), do: func() { t.newTabSearch(frame) }},
 		{label: say("menu.file.newWindow"), keys: "Ctrl+Shift+N", do: func() { openNewAppWindow(nil) }},
 		{label: say("menu.file.reopenClosedTab"), keys: "Ctrl+Shift+T", do: t.reopen},
 		{separator: true},
@@ -254,7 +259,7 @@ func appMenuEntries(frame *tabFrame, words shellWords) []menuEntry {
 		{label: say("menu.view.forceReload"), keys: "Ctrl+Shift+R", do: func() { tabsReload(true) }},
 		{label: say("menu.view.developerTools"), keys: "Ctrl+Shift+I", do: tabsInspect},
 		{separator: true},
-		{label: say("menu.view.sidebar"), keys: "Ctrl+\\", do: emit(toggleSidebarEvent)},
+		{label: say("menu.view.sidebar"), keys: keysText(sidebarKeys), do: emit(toggleSidebarEvent)},
 		{separator: true},
 		{label: say("menu.view.zoomIn"), keys: "Ctrl+Plus", do: func() { tabsZoom(1) }},
 		{label: say("menu.view.zoomOut"), keys: "Ctrl+-", do: func() { tabsZoom(-1) }},
@@ -262,11 +267,12 @@ func appMenuEntries(frame *tabFrame, words shellWords) []menuEntry {
 		{label: say("menu.view.fullScreen"), keys: "F11", do: func() { frame.window.ToggleFullscreen() }},
 	}
 	history := []menuEntry{
-		{label: say("menu.history.back"), keys: "Ctrl+[", do: shown(func(tab *appTab) { goTab(tab, false) })},
-		{label: say("menu.history.forward"), keys: "Ctrl+]", do: shown(func(tab *appTab) { goTab(tab, true) })},
+		{label: say("menu.history.back"), keys: keysText(backKeys), do: shown(func(tab *appTab) { goTab(tab, false) })},
+		{label: say("menu.history.forward"), keys: keysText(forwardKeys), do: shown(func(tab *appTab) { goTab(tab, true) })},
 	}
 	window := []menuEntry{
-		{label: say("menu.window.minimize"), keys: "Ctrl+M", do: func() { frame.window.Minimise() }},
+		// As the window's own button: by the system command, which notes where the keys were (window_tabs_windows_frame.go).
+		{label: say("menu.window.minimize"), keys: "Ctrl+M", do: func() { w32.PostMessage(hwndOf(frame.window), w32.WM_SYSCOMMAND, w32.SC_MINIMIZE, 0) }},
 		{label: say("menu.window.previousTab"), keys: "Ctrl+Shift+Tab", do: func() { t.step(frame, -1) }},
 		{label: say("menu.window.nextTab"), keys: "Ctrl+Tab", do: func() { t.step(frame, 1) }},
 		{label: say("menu.window.maximize"), do: func() { frame.window.ToggleMaximise() }},

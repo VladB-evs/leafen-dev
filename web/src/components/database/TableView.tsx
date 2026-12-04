@@ -214,7 +214,7 @@ function NativeTableView({ snapshot, operations, readOnly = false, staticReadOnl
   const structureLocked = useDatabaseStructureLocked();
   // Its head ends with no "+ ⋯" in a dashboard widget being viewed or in a page's
   // layout tab (its builder's keeps it), as Notion's (seen 2026-11-12).
-  const headAddsNone = useDashboardWidgetViewing() || usePageLayoutTabMode() === "page";
+  const widgetViewing = useDashboardWidgetViewing(), headAddsNone = usePageLayoutTabMode() === "page" || widgetViewing;
   const [expandedRows, setExpandedRows] = useState<ReadonlySet<string>>(new Set());
   // A row shown for a sub-item the filter keeps opens onto it, as Notion's (seen 2026-10-11).
   useEffect(() => {

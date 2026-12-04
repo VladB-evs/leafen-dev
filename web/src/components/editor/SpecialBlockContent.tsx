@@ -160,7 +160,7 @@ function LegacyTemplateBlock({ adapter, block }: { adapter: NativeEditorGraphAda
   const label = title || blockItemText("legacyTemplate.label");
   const unavailable = adapter.readOnly || executing || !adapter.session;
 
-  async function useTemplate() {
+  async function executeTemplate() {
     if (unavailable || !adapter.session) return;
     setExecuting(true);
     setStatus("");
@@ -188,7 +188,7 @@ function LegacyTemplateBlock({ adapter, block }: { adapter: NativeEditorGraphAda
 
   return <div className={styles.legacyTemplateBlock} data-legacy-template-block aria-busy={executing}>
     <button type="button" className={styles.buttonAction} disabled={unavailable}
-      aria-label={blockItemText("legacyTemplate.use", { label })} onClick={() => void useTemplate()}>
+      aria-label={blockItemText("legacyTemplate.use", { label })} onClick={() => void executeTemplate()}>
       <Plus size="small" aria-hidden="true" /><span>{executing ? blockItemText("legacyTemplate.adding") : label}</span>
     </button>
     {!adapter.readOnly ? <input className={styles.legacyTemplateTitle} value={title} placeholder={blockItemText("legacyTemplate.label")}

@@ -20,7 +20,13 @@ import (
 // import's databases (workspace_import_csv_merge_targets.go) and the
 // picker's list when it is asked for databases to add rows to
 // (database_container_picker.go with "adds=rows", which offers no view
-// block anyway). The writes those lists lead to check the same rule: a file
+// block anyway). The lists of sources to build on ask for those too, as
+// Notion's leave People out there (seen 2026-12-04 in Chrome): a new
+// database's starter windows' "기존 데이터 소스" — the sidebar's "+" window
+// and an empty page's "데이터베이스" — the sidebar's "데이터베이스 보기", a
+// dashboard's source for a widget and a new view's "기존 데이터 소스
+// 연결하기" (the web's starterDatabaseSources.ts).
+// The writes those lists lead to check the same rule: a file
 // import or a CSV going into a database, a page or a row moved into one,
 // and an action's database read for setting it up.
 

@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"time"
@@ -73,6 +72,9 @@ type updaterPlatform struct {
 	staged         *StagedUpdate
 	downloading    bool
 	received, size int64
+	// unswitchable is a newer version this app can't switch to where it
+	// runs (update_place_darwin.go).
+	unswitchable *UnswitchableUpdate
 }
 
 // SetEnabled turns updating itself on or off; turning it off also lets go
@@ -170,10 +172,11 @@ func (updater *Updater) TakeRolledBack() *RolledBack {
 // RestartNow switches to the ready version now: the helper takes over and
 // the app ends.
 func (updater *Updater) RestartNow() error {
-	if updater.Staged() == nil {
+	staged := updater.Staged()
+	if staged == nil {
 		return errors.New("no new version is ready")
 	}
-	if err := startUpdateHelper(false); err != nil {
+	if err := updater.handOff(staged, false); err != nil {
 		return err
 	}
 	updater.mu.Lock()
@@ -202,8 +205,24 @@ func (updater *Updater) ReadyAtStart() bool {
 	if err != nil {
 		return false
 	}
+	// A switch under way starts the app once it is done; this start leaves
+	// it to that switch.
+	if switchUnderWay(dir) {
+		return true
+	}
 	staged := &StagedUpdate{}
 	if !readJSON(filepath.Join(dir, updateStagedFile), staged) || !app.NewerReleaseVersion(staged.Version, app.ReleaseVersion()) {
+		return false
+	}
+	// An app that can't be switched where it runs hands nothing off
+	// (update_place_darwin.go).
+	if runningPlace() != "" {
+		return false
+	}
+	// Handed off before with no word since (HandOffAtStart): given up now,
+	// before the window asks what to say.
+	if handedOffBefore(dir, staged.Version) {
+		updater.giveUp(dir, staged.Version, "its switch didn't finish")
 		return false
 	}
 	enabled, err := updater.Enabled()
@@ -212,9 +231,30 @@ func (updater *Updater) ReadyAtStart() bool {
 
 // HandOffAtStart starts the helper instead of the app, answering whether it
 // did; the app then ends. The new version starts as this one was: behind
-// its window when it was opened at login.
+// its window when it was opened at login. A start while a switch is under
+// way (switchUnderWay) ends too, for that switch starts the app. A version
+// an earlier start already handed off, with no word since on how its switch
+// ended, isn't handed off again: its helper ended before it could say, and
+// each start would end the same way. It is given up, as is one whose helper
+// doesn't start, and this start goes on as the app.
 func (updater *Updater) HandOffAtStart(background bool) bool {
-	return startUpdateHelper(background) == nil
+	dir, err := updatesDir()
+	if err != nil {
+		return false
+	}
+	if switchUnderWay(dir) {
+		return true
+	}
+	staged := &StagedUpdate{}
+	if !readJSON(filepath.Join(dir, updateStagedFile), staged) {
+		return false
+	}
+	if handedOffBefore(dir, staged.Version) {
+		updater.giveUp(dir, staged.Version, "its switch didn't finish")
+		return false
+	}
+	err = updater.handOff(staged, background)
+	return err == nil || errors.Is(err, errSwitchUnderWay)
 }
 
 // MarkUpdating tells a helper waiting on this version that its server is
@@ -247,8 +287,10 @@ func (updater *Updater) MarkHealthy() {
 func (updater *Updater) atStart(dir string) {
 	// What an earlier switch left: the helper's copy, and a version that
 	// didn't start.
-	if _, err := os.Stat(filepath.Join(dir, updatePendingHealth)); errors.Is(err, os.ErrNotExist) {
-		_ = os.Remove(filepath.Join(dir, "update-helper"))
+	_, pendingErr := os.Stat(filepath.Join(dir, updatePendingHealth))
+	working := helperWorking(dir)
+	if errors.Is(pendingErr, os.ErrNotExist) && !working {
+		_ = os.RemoveAll(filepath.Join(dir, updateHelperCopy))
 		// A switch cut off before its last step leaves the other copy
 		// beside the app (update_helper.go swapInto).
 		if target, err := installedApp(); err == nil {
@@ -261,9 +303,44 @@ func (updater *Updater) atStart(dir string) {
 			}
 		}
 	}
+	// A switch whose helper ended before the new version said it came up —
+	// the Mac shut down while the data was brought up to date —: on this
+	// version a new helper waits as that one would have; on another, the
+	// switch went back partway and its version is given up.
+	if pending := (&StagedUpdate{}); pendingErr == nil && !working && readJSON(filepath.Join(dir, updatePendingHealth), pending) {
+		if pending.Version == app.ReleaseVersion() {
+			if err := startUpdateWatcher(dir, openedAtLogin()); err != nil {
+				switchLog(dir, "no helper could watch %s: %v", pending.Version, err)
+			}
+		} else {
+			abandonVersion(dir, pending.Version, "its switch didn't finish")
+		}
+	}
 	staged := &StagedUpdate{}
 	enabled, _ := updater.Enabled()
-	if enabled["enabled"] && readJSON(filepath.Join(dir, updateStagedFile), staged) && app.NewerReleaseVersion(staged.Version, app.ReleaseVersion()) {
+	if !readJSON(filepath.Join(dir, updateStagedFile), staged) {
+		return
+	}
+	// A version this one isn't older than — the new app installed by hand
+	// over one whose switch never happened — goes with its files.
+	if !app.NewerReleaseVersion(staged.Version, app.ReleaseVersion()) {
+		if !working && staged.Version != "" {
+			_ = os.Remove(filepath.Join(dir, updateStagedFile))
+			_ = os.RemoveAll(filepath.Join(dir, staged.Version))
+		}
+		return
+	}
+	// An app that can't be switched where it runs offers no restart: the
+	// version stays for the copy that fetched it, or goes when this copy
+	// fetched it before it could no longer be switched.
+	if runningPlace() != "" {
+		if target, err := installedApp(); err == nil && staged.Target == target && !working {
+			_ = os.Remove(filepath.Join(dir, updateStagedFile))
+			_ = os.RemoveAll(filepath.Join(dir, staged.Version))
+		}
+		return
+	}
+	if enabled["enabled"] {
 		updater.mu.Lock()
 		updater.staged = staged
 		updater.mu.Unlock()
@@ -317,6 +394,12 @@ func (updater *Updater) check(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	// Where the app can't be switched it fetches nothing; the band says why
+	// (update_place_darwin.go).
+	if place := switchPlace(target); place != "" {
+		updater.cannotSwitch(release, place)
+		return nil
+	}
 	// The menu's line counts the download from here until the version is
 	// ready or has failed, as Notion's counts from when its list names one.
 	updater.followDownload(true, 0, asset.Size)
@@ -359,31 +442,6 @@ func (updater *Updater) check(ctx context.Context) error {
 		desktop.Event.Emit(updateEventStaged, staged)
 	}
 	return nil
-}
-
-// startUpdateHelper starts a copy of this program as the helper that
-// switches versions once the app has ended.
-func startUpdateHelper(background bool) error {
-	dir, err := updatesDir()
-	if err != nil {
-		return err
-	}
-	executable, err := os.Executable()
-	if err != nil {
-		return err
-	}
-	helper := filepath.Join(dir, "update-helper")
-	if err := copyFile(executable, helper, 0o700); err != nil {
-		return err
-	}
-	args := []string{"apply-update", "--pid", fmt.Sprint(os.Getpid())}
-	if background {
-		args = append(args, "--background")
-	}
-	command := exec.Command(helper, args...)
-	command.Env = os.Environ()
-	detach(command)
-	return command.Start()
 }
 
 func copyFile(from, to string, mode os.FileMode) error {

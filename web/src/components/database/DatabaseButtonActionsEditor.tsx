@@ -3,7 +3,6 @@ import type { GraphProperty } from "@/contentGraph";
 import type { AutomationAction, DbProperty, DbView, Page } from "@/lib/types";
 import { AutomationActionEditor } from "@/components/automation/AutomationActionEditor";
 import { AutomationFloatingMenus } from "@/components/automation/AutomationActionMenus";
-import { automationStepsResolved } from "@/components/automation/automationStepResults";
 import { databaseButtonActions, databaseButtonConfig } from "@/lib/databaseButtonConfig";
 import { TYPED_DRAFT_SAVE_MS } from "@/lib/useTypedDraftSave";
 import { databaseAutomationEditorBounds } from "./databaseAutomationPanelModel";
@@ -50,9 +49,6 @@ export function DatabaseButtonActionsEditor({ property, current, onSave, propert
     return () => {
       document.removeEventListener("visibilitychange", onHidden);
       window.removeEventListener("pagehide", onPageHide);
-      // Closed, a step naming an add step that isn't before it lets go of it (automationStepResults.ts).
-      const held = automationStepsResolved(draft.current.actions, true);
-      if (held !== draft.current.actions) Object.assign(draft.current, { actions: held, unsaved: true });
       save.current();
     };
   }, []);

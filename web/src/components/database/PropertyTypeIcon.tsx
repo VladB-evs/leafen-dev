@@ -7,6 +7,7 @@ import {
 } from "@/icons/leafen/propertyTypeMarks";
 import type { GraphValueType } from "../../contentGraph";
 import { Copy, DatePropertyIcon, EyeIcon, SelectIcon } from "../icons";
+import { AutomationStepMark } from "../automation/AutomationStepMark";
 import styles from "./PropertyTypeIcon.module.css";
 
 type RetainedPropertyType =
@@ -40,9 +41,11 @@ type RetainedPropertyType =
 /**
  * A formula name's mark on its chips where no property's is its: a list's
  * "[ ]" and "?" for one of a type that can't be told — an automation
- * variable's, as Notion's chips show them (seen 2026-11-21).
+ * variable's, as Notion's chips show them (seen 2026-11-21) — and the page an
+ * earlier step adds its step's place in a dark round, "❶ 페이지 추가됨"
+ * (seen 2026-12-04 in two tabs).
  */
-export type FormulaValueMark = "value_list" | "value_unknown";
+export type FormulaValueMark = "value_list" | "value_unknown" | `step_${number}`;
 
 /**
  * The class that draws a property's mark at Notion's size where it stands in
@@ -98,5 +101,7 @@ export function PropertyTypeIcon({
   if (type === "last_visited_time") return <EyeIcon {...p} />;
   if (type === "value_list") return <ListResultIcon size={size} className={p.className} aria-hidden />;
   if (type === "value_unknown") return <QuestionMarkIcon size={size} className={p.className} aria-hidden />;
+  // A list row's 16px round, a chip's 12px (AutomationStepMark).
+  if (type.startsWith("step_")) return <AutomationStepMark step={Number(type.slice("step_".length))} chip={size === "tiny"} />;
   return <Copy {...p} />;
 }

@@ -1,6 +1,7 @@
 import { i18next } from "@/i18n";
 import type { routeInfoFromPath } from "@/lib/router";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
+import { peopleDatabaseNameNow } from "@/lib/peopleDatabaseName";
 import type { TextSpan } from "@/lib/types";
 
 /**
@@ -35,7 +36,8 @@ export function productRouteLabel({ route, trashOpen, pageTitle, pageTitleSpans,
     case "apps":
       return i18next.t("appShell:route.apps");
     case "people":
-      return i18next.t("appShell:route.people");
+      // By its name, as its screen says it (peopleDatabaseName.ts).
+      return peopleDatabaseNameNow();
     case "page":
     case "database":
       if (!listSettled || !pageProblem) return "";

@@ -286,6 +286,17 @@ func readWorkspacePeopleDirectory(event *core.RequestEvent) error {
 			"Couldn't read the workspace's people.", "workspace_people", "profiles", errorCodeWorkspaceNotFound, err)
 	}
 	answer := map[string]any{"people": people, "hasMore": hasMore, "profiles": profiles}
+	// And People's name, which the app names it by wherever it shows
+	// (people_database_name.go), to those who open People: a restricted
+	// member and a guest don't (people_database_access.go).
+	if !authorization.Restricted && authorization.Role != workspaceRoleGuest {
+		name, err := peopleDatabaseNameOf(event.App, authorization.WorkspaceID)
+		if err != nil {
+			return apiErrorWithCause(event, http.StatusInternalServerError, errorCodeWorkspaceNotFound,
+				"Couldn't read the workspace's people.", "workspace_people", "people_name", errorCodeWorkspaceNotFound, err)
+		}
+		answer["peopleName"] = name
+	}
 	if nextCursor != "" {
 		answer["nextCursor"] = nextCursor
 	}

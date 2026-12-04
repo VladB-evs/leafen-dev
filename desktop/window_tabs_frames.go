@@ -177,12 +177,16 @@ func (t *windowTabs) openFrame(tabs []*appTab, active *appTab, kept *savedFrame,
 
 // frameFocused is a frame taking the focus: it is the window in front, and
 // the keys go back to its shown page, or to the strip's menu left open over
-// it (Windows keeps it open behind other windows).
+// it (Windows keeps it open behind other windows), or to the part of the
+// strip that held them as the window went behind (keysLeftOnStrip).
 func (t *windowTabs) frameFocused(frame *tabFrame) {
 	t.focus++
 	frame.focused = t.focus
 	if menu := frame.menu; menu != nil && !menu.picking {
 		focusStrip(frame)
+	} else if keysLeftOnStrip(frame) {
+		focusStrip(frame)
+		frame.window.ExecJS("window.leafenStrip&&leafenStrip.keysBack()")
 	} else if tab := frame.active; tab != nil && tab.window != nil && frame.adopted && tab.host == frame {
 		focusTabView(frame, tab)
 	}

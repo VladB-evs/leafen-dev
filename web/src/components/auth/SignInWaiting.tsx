@@ -7,7 +7,8 @@ import { isPackagedClient } from "@/lib/packagedClient";
 import { mayStartOwnSpace, openOwnSpaceHere } from "@/lib/ownSpaceHere";
 import { activeProfileId, LOCAL_PROFILE_ID } from "@/lib/profileRegistry";
 import { returnToFirstScreenSignIn, returnToLocalProfile } from "@/lib/profileSwitch";
-import { answerWaitMs, serverHealthNow, type ServerHealth } from "@/lib/serverAnswers";
+import { reloadKeepingPlace } from "@/lib/reloadKeepingPlace";
+import { answerWaitMs, serverHealthOrSilence, type ServerHealth } from "@/lib/serverAnswers";
 import { serverOrigin } from "@/lib/serverOrigin";
 import { retryWhenServerMayAnswer } from "@/lib/serverReach";
 import styles from "../AuthGate.module.css";
@@ -75,9 +76,20 @@ function ServerAwayCard({ inWindow, tryAgain }: { inWindow: boolean; tryAgain: (
       const pressedAt = performance.now();
       let slow = 0;
       try {
-        const now = await serverHealthNow();
+        const heard = await serverHealthOrSilence();
         if (!live) return;
-        if (now !== "answers") {
+        // Nothing heard at all says nothing of the server in a browser's page:
+        // its own requests may be what is stuck, which only a new load asks
+        // anew (serverHealthOrSilence) — the card says the server is slow, and
+        // "다시 시도" loads the page again as a reload does. The app's window
+        // asks another server, which it takes for away.
+        const silentHere = heard === "silent" && !isPackagedClient();
+        if (silentHere && pressed) {
+          reloadKeepingPlace();
+          return;
+        }
+        const now = silentHere ? "answers" : heard === "silent" ? "away" : heard;
+        if (now !== "answers" || silentHere) {
           setHealth(now);
           return;
         }
@@ -97,7 +109,8 @@ function ServerAwayCard({ inWindow, tryAgain }: { inWindow: boolean; tryAgain: (
       }
     };
     looking.current = look;
-    const word = window.setTimeout(() => setHealth((current) => current ?? "away"), FIRST_WORD_MS);
+    // Nothing heard yet is no word that the server is away in a browser's page (above).
+    const word = window.setTimeout(() => setHealth((current) => current ?? (isPackagedClient() ? "away" : "answers")), FIRST_WORD_MS);
     void look(false);
     // The network or the window coming back asks at once, not at the next turn.
     const stop = retryWhenServerMayAnswer(() => { wait = FIRST_LOOK_MS; void look(false); });

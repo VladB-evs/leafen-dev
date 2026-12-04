@@ -8,16 +8,7 @@ import type { AutomationTargets } from "./automationTargetDatabases";
 import type { AutomationAddedPage } from "./automationStepResults";
 import menuStyles from "./automationTargetMenu.module.css";
 import styles from "./AutomationAddedPageChoices.module.css";
-
-/**
- * An earlier step's mark: its place in a round of the words' color, the
- * number in the ground's, as Notion's (seen 2026-12-04 at dpr 1): 16px with
- * a 12px number in a list's 20px mark box, 12px with a 9px number and 4px
- * before the words on a chip.
- */
-export function AutomationStepMark({ step, chip = false }: { step: number; chip?: boolean }) {
-  return <span className={styles.mark} data-chip={chip || undefined} aria-hidden="true">{step}</span>;
-}
+import { AutomationStepMark } from "./AutomationStepMark";
 
 /** A chip's words for the page an earlier step adds: "❶ 페이지 추가됨". */
 export function AutomationAddedPageWords({ step }: { step: number }) {

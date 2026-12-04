@@ -171,6 +171,22 @@
 .source { margin-top: 1px; }
 .source:focus-visible { box-shadow: var(--keyboard-focus-ring); }
 .note { margin: 0; padding: 8px; color: var(--text-secondary); font-size: 13px; }
+/* "결과 없음" under "기존 데이터 소스" (StartPanelSourceList): a menu row's
+   4px 8px, 1px further in than the heading, its words 12px in the secondary
+   gray 1.4 high and 2px down, 17px under the heading's line and 6px over what
+   follows — Notion's in every "기존 데이터 소스" list (seen 2026-12-04 in
+   Chrome at 1586 dpr 1, a dashboard widget's, "데이터 소스 관리"'s and a
+   view's "데이터베이스": its words 31.9px under the heading's). The heading's
+   9px under it already holds the 1px between Notion's rows, and its margin
+   would swallow this one's 2px, so they sit in its padding. */
+.none {
+  margin: 0 0 6px;
+  margin-inline-start: 1px;
+  padding: 8px 8px 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
 /* A waiting linked view's "자세히 표시": a 28px gray line under its sources. */
 .item.more { gap: 8px; min-height: 28px; margin-top: 1px; color: var(--text-secondary); }
 /* A search's name in "새 '〈search〉' 데이터 소스", cut short on one line. */

@@ -46,16 +46,27 @@
 // left the screen with the mark alone and no word (2026-11-25, a NAS page in
 // an app's browser; Notion's page keeps its spinner with no word, failed or
 // stalled, seen 2026-11-25 for 90 s). Past NOTICE_AFTER_MS with nothing
-// drawn, or at once when one of the app's files fails, it says "연결 중…" or,
-// the server not answering, "연결할 수 없음", with "다시 시도" — in the
-// language the app would start in, as far as the page knows it before the
-// app's words come (bootLanguage). It asks the server again by itself, and
-// once it answers after none, the page loads again.
+// drawn, or at once when one of the app's files fails, it says "연결 중…",
+// or "연결할 수 없음" where the server said it is away, with "다시 시도" — in
+// the language the app would start in, as far as the page knows it before
+// the app's words come (bootLanguage).
+//
+// What this page asks the server finds one of three (askServer): an answer;
+// the server away — a failure of the question before its wait is out (no
+// network, nothing at the address) or a proxy saying so; or nothing at all.
+// Nothing says nothing of the server: this page's own requests may be what
+// is stuck — a page link opened in a new tab of an app's own browser kept
+// saying "연결할 수 없음" with the server up, "다시 시도" asking again from
+// the same page and never getting through, while a reload opened the page
+// (2026-12-03). So the page loads again by itself, as a reload asks anew,
+// once the server answers after a failure (an app's file failed, or the
+// server gave no answer), or once nothing has drawn by STUCK_AFTER_MS
+// without the server saying it is away; "다시 시도" loads it again at once.
 //
 // A page a browser kept (a tab Chrome put away and opens again) can be an
 // older build's, naming modules this server no longer has: the app never
 // starts and the tab stayed blank (2026-11-05). A file of the app's that
-// fails while the server answers loads the page once more from it.
+// fails while the server answers loads the page again from it.
 (() => {
   // A normal start draws well inside it: a returning person's page in under
   // a second, a first visit to a NAS-class server in 2.9–3.3 s, 4.9 s at
@@ -66,8 +77,18 @@
   // How soon the server is asked again, growing to the most (SignInWaiting.tsx).
   const FIRST_LOOK_MS = 2000;
   const MOST_LOOK_MS = 10000;
-  // How long a press shows it is trying, at least.
+  // Nothing drawn this long after the page began, three times a slow first
+  // visit's start, with the server answering or saying nothing: the page's
+  // own files are stuck, and a load again asks for them anew (the files that
+  // came are the browser's to keep).
+  const STUCK_AFTER_MS = 15000;
+  // How long a press waits to hear that the server is away before it loads
+  // the page again all the same, and how long it shows it is trying, at least.
+  const PRESS_WAIT_MS = 1500;
   const PRESS_SHOWN_MS = 600;
+  // A press's load again that hasn't taken the page this long after (its
+  // address not answering yet) leaves "다시 시도" to be pressed again.
+  const PRESS_STAYS_MS = 10000;
   // A load again by itself goes once in this time (a press goes at once).
   const RELOAD_KEY = "leafen:older-build-reload";
   const RELOAD_ONCE_MS = 30000;
@@ -141,13 +162,12 @@
   let lookTimer = 0;
   let lookWait = FIRST_LOOK_MS;
   let asking = false;
-  let fileFailed = false;
   let pressed = false;
-  // Why the page loads again by itself once the server answers: "away", the
-  // server gave no answer — kept until it does; "file", a file of the app's
-  // failed with the server answering — tried once, so a page that fails
-  // again (an older build's, or the server gone wrong) stays, for a press.
-  let loadAgain = "";
+  // What the last question to the server found (askServer), "" before one.
+  let heard = "";
+  // The page loads again by itself as soon as the server answers: a file of
+  // the app's failed, or a question found the server away or heard nothing.
+  let loadOnAnswer = false;
 
   const boot = () => document.getElementById("boot-screen");
   // The app drew in its root (main.tsx hides the loading screen as it does).
@@ -156,23 +176,41 @@
     return Boolean(document.getElementById("root")?.hasChildNodes() || screen?.hidden);
   };
 
-  // Any answer of the server's but a proxy's saying it is away, as the app
-  // reads its health (lib/serverAnswers.ts): an updating server's too, whose
-  // page then says so.
-  const serverAnswers = () => {
+  // "answers": any answer of the server's but a proxy's saying it is away,
+  // as the app reads its health (lib/serverAnswers.ts) — an updating
+  // server's too, whose page then says so; "away": a proxy saying so, or the
+  // question failing before its wait is out; "silent": nothing within it.
+  const askServer = () => {
     const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), ASK_WAIT_MS);
+    let silent = false;
+    const timer = setTimeout(() => {
+      silent = true;
+      stop.abort();
+    }, ASK_WAIT_MS);
     return fetch("/api/leafen/v1/health", { cache: "no-store", redirect: "manual", signal: stop.signal })
       .then(async (answer) => {
-        if (answer.status < 502 || answer.status > 504) return true;
-        if (answer.status !== 503) return false;
+        if (answer.status < 502 || answer.status > 504) return "answers";
+        if (answer.status !== 503) return "away";
         const health = await answer.json().catch(() => null);
-        return health?.status === "migrating" || health?.status === "failed";
-      }, () => false)
+        if (health?.status === "migrating" || health?.status === "failed") return "answers";
+        return silent ? "silent" : "away";
+      }, () => (silent ? "silent" : "away"))
       .finally(() => clearTimeout(timer));
   };
 
+  // A page an offline worker is in charge of opens from what it keeps when
+  // the server is away (public/sw.js), so loading it again can always go.
+  const kept = () => {
+    try {
+      return Boolean(navigator.serviceWorker?.controller);
+    } catch {
+      return false;
+    }
+  };
+
+  // Loads the page again by itself, once in RELOAD_ONCE_MS, while nothing is drawn.
   const reloadOnce = () => {
+    if (drawn()) return false;
     try {
       if (Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < RELOAD_ONCE_MS) return false;
       sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
@@ -204,41 +242,57 @@
     line.firstChild.textContent = WORDS[what];
     line.lastChild.disabled = pressed;
   };
+  // "연결할 수 없음" only where the server said it is away.
+  const sayHeard = () => say(heard === "away" ? "away" : "connecting");
 
   const look = async () => {
     clearTimeout(lookTimer);
     if (asking || drawn()) return;
     asking = true;
-    const answers = await serverAnswers();
+    const found = await askServer();
     asking = false;
-    if (drawn()) return;
-    if (!answers) loadAgain = "away";
-    else if (loadAgain && !pressed) {
-      if (reloadOnce()) return;
-      if (loadAgain === "file") loadAgain = "";
-    }
-    if (!pressed) say(!answers || fileFailed ? "away" : "connecting");
+    if (drawn() || pressed) return;
+    heard = found;
+    if (found !== "answers") loadOnAnswer = true;
+    const stuck = performance.now() >= STUCK_AFTER_MS;
+    if (found !== "away" && ((found === "answers" && loadOnAnswer) || stuck) && reloadOnce()) return;
+    sayHeard();
     lookTimer = setTimeout(look, lookWait);
     lookWait = Math.min(MOST_LOOK_MS, lookWait * 1.5);
   };
 
-  // "다시 시도": the page again once the server answers; else it says so
-  // again, having shown it tried for a moment.
+  // "다시 시도" does what a reload does: the page loads again at once, as
+  // soon as the server answers or PRESS_WAIT_MS have gone by without it
+  // saying it is away. Where it does say so, and nothing keeps the page to
+  // open without it, the page stays — a reload would only leave for the
+  // browser's error page — and says so again, having shown it tried for a
+  // moment, loading again by itself once the server answers.
   async function press() {
     if (pressed) return;
     pressed = true;
+    clearTimeout(lookTimer);
     say("connecting");
     const pressedAt = performance.now();
-    const answers = await serverAnswers();
-    if (answers) {
+    const found = await Promise.race([
+      askServer(),
+      new Promise((resolve) => { setTimeout(() => resolve("silent"), PRESS_WAIT_MS); }),
+    ]);
+    if (found !== "away" || kept()) {
       location.reload();
+      setTimeout(() => {
+        pressed = false;
+        lookWait = FIRST_LOOK_MS;
+        sayHeard();
+        lookTimer = setTimeout(look, lookWait);
+      }, PRESS_STAYS_MS);
       return;
     }
     setTimeout(() => {
       pressed = false;
-      loadAgain = "away";
+      heard = "away";
+      loadOnAnswer = true;
       lookWait = FIRST_LOOK_MS;
-      say("away");
+      sayHeard();
       clearTimeout(lookTimer);
       lookTimer = setTimeout(look, lookWait);
     }, Math.max(0, PRESS_SHOWN_MS - (performance.now() - pressedAt)));
@@ -248,8 +302,7 @@
     const element = event.target;
     const source = element && (element.src || element.href);
     if (!source || !/\/assets\//.test(source) || drawn()) return;
-    if (!fileFailed && !loadAgain) loadAgain = "file";
-    fileFailed = true;
+    loadOnAnswer = true;
     void look();
   }, true);
   setTimeout(() => {

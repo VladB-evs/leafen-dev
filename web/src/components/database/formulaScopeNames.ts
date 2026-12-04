@@ -35,6 +35,15 @@ export type FormulaScopeName = {
 };
 
 /**
+ * A name's mark in a formula's list of names: its type's, but the page an
+ * earlier step adds its step's round with its words beside, "❶ 페이지 추가됨"
+ * (Notion's, seen 2026-12-04 in two tabs; its help's head keeps the page's ↗).
+ */
+export function formulaScopeNameMark(name: FormulaScopeName) {
+  return name.chip?.startsWith("step_") ? name.chip : name.type;
+}
+
+/**
  * The type a formula reads a name as: what it holds where that is known, a
  * time's a date, the run's people a person and its page a page ("block") of
  * its database, whose prop() reads that database's property; the others as

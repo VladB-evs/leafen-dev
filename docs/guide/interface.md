@@ -100,7 +100,8 @@ Above an open page:
 - **Share**, the link button (**Copy link**), ☆ (**Add to Favorites**) and ⋯ (**Page
   settings & actions**, the page menu).
 
-While you type the top bar fades, and it comes back when the pointer moves.
+While you type the top bar fades, and it comes back when the pointer moves; in
+the desktop app the window's tabs and their buttons fade and come back with it.
 Sharing is in [Sharing and permissions](sharing-and-permissions.md); the page
 menu in [Pages](pages.md#the-page-menu).
 

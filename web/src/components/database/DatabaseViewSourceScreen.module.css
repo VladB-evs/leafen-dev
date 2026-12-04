@@ -116,6 +116,21 @@
 
 /* Nothing found, said as Notion's menus say it: a menu row's height and
    type, in gray (seen 2026-10-17). */
+/* "결과 없음" under "기존 데이터 소스", as Notion's in every such list (seen
+   2026-12-04 in Chrome at 1586 dpr 1, a view's "데이터베이스" and "데이터 소스
+   관리"'s "기존 데이터 소스 연결하기" alike: its words 31.9px under the
+   heading's): a menu row's 4px 8px 2px under the heading's 8px and the 1px
+   between rows, 1px further in, its words 12px in the secondary gray 1.4 high
+   and 2px down, 6px over what follows (DatabaseStartPanel.module.css's too). */
+.none {
+  margin: 2px 0 6px;
+  margin-inline-start: 1px;
+  padding: 6px 8px 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .empty {
   display: flex;
   align-items: center;

@@ -210,7 +210,7 @@ async function resolvePlacement(request: PopoverRequest, positionElement: HTMLEl
   // goes on under the keyboard there and its top bar slides away, its list
   // over the line reaching the top of what shows (the lineSide side below).
   const shortened = phoneLine?.shortened === true && lineSide !== undefined;
-  const head = shortened ? 0 : phoneLine?.head ?? padding;
+  const head = shortened ? 0 : phoneLine?.head ?? request.options.marginTop ?? padding;
   const foot = phoneLine ? lineSide !== undefined ? windowFootPadding() : phoneLine.foot : padding;
   const overflow = { padding: padding === across && head === padding && foot === padding ? padding
     : { top: head, bottom: foot, left: across, right: across }, boundary: [] as Element[], rootBoundary: "viewport" as const };

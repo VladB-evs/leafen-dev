@@ -4,7 +4,7 @@ import { canSplit } from "@tiptap/pm/transform";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { projectedBlocks } from "./nativeTiptapBinding";
 import { nativeTiptapNestingTransaction } from "./nativeTiptapStructureKeys";
-import { joinBackward } from "./nativeTiptapMergeKeys";
+import { BACKSPACE_KEYS, joinBackward } from "./nativeTiptapMergeKeys";
 import { blockSpec, isBlockType } from "@/lib/blockSemantics";
 import { nativeTiptapInstance, newNativeTiptapAttrs } from "./nativeTiptapIdentity";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
@@ -169,9 +169,24 @@ export const NativeTiptapKeys = Extension.create({
         if (imeComposing(this.editor.view)) return false;
         const { selection } = this.editor.state;
         if (!(selection instanceof TextSelection) || !selection.empty || selection.$from.parentOffset !== 0) return false;
-        return joinBackward(this.editor);
+        return codeStart() || joinBackward(this.editor);
       },
+      // ⌫'s other keys do there what it does (on a Mac the merge keys'
+      // macKeys already keep still in code); elsewhere they stay theirs.
+      ...Object.fromEntries([...BACKSPACE_KEYS, "Mod-Backspace"].filter(key => key !== "Backspace").map(key => [key, codeStart])),
     };
+    /**
+     * At a code block's start, empty or not, ⌫ keeps still, the caret where
+     * it was, as Notion's (seen 2026-12-04 in Chrome by keys, a letter typed
+     * next going in at the code's start, the block left where it stood). The
+     * engine's own keys put the block under the line before it, or turned
+     * the page's first block, emptied, into a line of text.
+     */
+    function codeStart() {
+      const { state, view } = thisEditor, { selection } = state;
+      return thisEditor.isEditable && !imeComposing(view) && selection instanceof TextSelection && selection.empty
+        && selection.$from.parent.type.name === "nativeCode" && selection.$from.parentOffset === 0;
+    }
     function codeTab(backward: boolean) {
       const { state, view } = thisEditor;
       if (!thisEditor.isEditable || imeComposing(view) || state.selection.$from.parent.type.name !== "nativeCode"

@@ -59,7 +59,7 @@ export function useTimelineRowReorder({ viewId, rootRef, rows, enabled, chosen, 
   /** Puts the rows beside the target; `group` is the target's group, `groupOf` each row's own; `withDates`, the bar moved along the days too; `landed`, their lines there (linesMoved). */
   move(rowIds: readonly string[], target: Landing, group: string | undefined, groupOf: (rowId: string) => string | undefined, withDates?: boolean, landed?: readonly string[]): void;
 }) {
-  const moves = enabled && !useViewingArchivedRows();
+  const moves = !useViewingArchivedRows() && enabled;
   const latest = useRef({ rows, chosen, move });
   latest.current = { rows, chosen, move };
   const rowOf = (id: string) => latest.current.rows.find((row) => row.id === id);

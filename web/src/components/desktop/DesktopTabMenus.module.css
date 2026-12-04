@@ -10,6 +10,11 @@ div.historyMenu {
   max-height: 70vh;
 }
 
+/* Its box takes the keys as it opens, with no ring of its own. */
+div.historyMenu:focus {
+  outline: none;
+}
+
 .historyIcon {
   display: flex;
   font-style: normal;

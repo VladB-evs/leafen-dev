@@ -60,6 +60,18 @@ function useCodeText(adapter: NativeEditorGraphAdapter, block: GraphBlock) {
   return code;
 }
 
+// A code ending in a line break shows the empty line after it, as the
+// editable under the copy does (the editor puts a break there) and as Notion's
+// code does with a zero-width space after the break (seen 2026-12-04): a pre
+// drops the empty line after its last break. Without it a code ending in
+// empty lines rested a line short, the editable under it scrolling and its
+// last line out of sight. The space is past the code's marks, so it is written
+// plain, and a press on that line puts the caret there, the space skipped
+// (pressedOffset).
+function shownCode(text: string) {
+  return text.endsWith("\n") ? `${text}\u200b` : text;
+}
+
 /** How many characters of the colored copy come before a press on it, or its end. */
 function pressedOffset(copy: HTMLElement, x: number, y: number): number | "end" {
   const doc = copy.ownerDocument as Document & { caretPositionFromPoint?(x: number, y: number): { offsetNode: Node; offset: number } | null };
@@ -257,8 +269,8 @@ export function CodeBlock({
                 if (placed && event.button === 0 && engine) followKeptDrag(engine.controller.editor.view);
               }}
             >
-              <Suspense fallback={<code className="code-highlight">{codeText || "​"}</code>}>
-                <CodeHighlight code={codeText} spans={spans} language={language} />
+              <Suspense fallback={<code className="code-highlight">{shownCode(codeText)}</code>}>
+                <CodeHighlight code={shownCode(codeText)} spans={spans} language={language} />
               </Suspense>
             </pre>
           ) : null}

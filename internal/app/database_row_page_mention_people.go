@@ -3,7 +3,6 @@ package app
 import (
 	"database/sql"
 	"errors"
-	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -40,10 +39,7 @@ func readPeopleDatabaseMentionCandidate(app core.App, readerID, workspaceID, que
 	if trashed, err := pageInTrashPath(app, database.PageID); err != nil || trashed {
 		return nil, err
 	}
-	title := strings.TrimSpace(page.GetString("title"))
-	if title == "" {
-		title = peopleDatabaseTitle
-	}
+	title := peopleDatabaseName(page)
 	// By its name's words, as a row is found (mentionSearchRank).
 	if !mentionNameHolds(title, query) {
 		return nil, nil

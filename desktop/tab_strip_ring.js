@@ -28,6 +28,7 @@
     // shrinks back as a menu closes, what ends the wait for it.
     let told = window.innerHeight;
     let shrinking = null;
+    let atBlur = null;
 
     function find(target) {
       if (target.tab || target.close) {
@@ -53,6 +54,7 @@
     }
 
     function set(target) {
+      atBlur = null;
       ringed = target && (target.tab || target.group || target.button || target.close || target.end) ? target : null;
       quiet = Boolean(ringed && target.quiet);
       apply();
@@ -120,12 +122,17 @@
     // for the press (tab_strip_press.js), a drag place leaving them there.
     let atPress = null;
     document.addEventListener("mousedown", () => {
+      atBlur = null;
       atPress = ringed && document.hasFocus() ? { ...ringed, quiet } : null;
       clear();
     }, true);
     document.addEventListener("keydown", keyed, true);
-    window.addEventListener("blur", clear);
+    // What had the keys as the strip lost them, unringed, till a press or a
+    // part takes them anew: the window going behind takes them so, and gives
+    // them back as it comes forward (keysBack, tab_strip.js) — through the
+    // blur and focus WebView2 makes as it is handed the keys it holds.
+    window.addEventListener("blur", () => { if (ringed) atBlur = { ...ringed, quiet: true }; clear(); });
     window.addEventListener("resize", () => { told = window.innerHeight; });
-    return { set, clear, shrinks, button, menuKey, redrawn: () => { if (ringed) apply(); }, heldAtPress: () => atPress };
+    return { set, clear, shrinks, button, menuKey, redrawn: () => { if (ringed) apply(); }, heldAtPress: () => atPress, atBlur: () => atBlur, holds: () => Boolean(ringed) };
   };
 })();

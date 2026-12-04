@@ -21,7 +21,7 @@ var (
 )
 
 // officialReleaseListURL is the address the release's lists are under
-// (release-v1.json, sponsors-v1.json, desktop-v1.json; docs/release-lists.md);
+// (release-v1.json, sponsors-v1.json, desktop-v2.json; docs/release-lists.md);
 // LEAFEN_RELEASE_LIST_URL names another.
 const officialReleaseListURL = "https://leafen.org/lists"
 

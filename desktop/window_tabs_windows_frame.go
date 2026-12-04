@@ -3,8 +3,6 @@
 package main
 
 import (
-	"strconv"
-	"strings"
 	"syscall"
 	"unsafe"
 
@@ -48,6 +46,8 @@ type frameChrome struct {
 	tracking       bool
 	maximized      bool
 	maximizeOnShow bool
+	// stripKeys says the strip held the keys as the window went behind.
+	stripKeys bool
 }
 
 var (
@@ -138,14 +138,15 @@ func isButtonHit(hit uintptr) bool {
 }
 
 // hitTest says what a point of the title bar the strip leaves is: the top
-// resizing edge, or one of the buttons.
+// resizing edge (its top row, its last 12px the corner's, as over Notion's
+// buttons in its Windows app), or one of the buttons.
 func hitTest(hwnd w32.HWND, lparam uintptr) uintptr {
 	x, y, ok := w32.ScreenToClient(hwnd, int(int16(lparam&0xffff)), int(int16((lparam>>16)&0xffff)))
 	if !ok || y < 0 || int32(y) >= scaled(hwnd, stripHeight()) {
 		return 0
 	}
-	if !w32.IsZoomed(hwnd) && framed(hwnd) && int32(y) < resizeBorder(hwnd)/2 {
-		if area := captionRect(hwnd); area != nil && int32(x) >= area.Right-resizeBorder(hwnd) {
+	if !w32.IsZoomed(hwnd) && framed(hwnd) && int32(y) < scaled(hwnd, 1) {
+		if area := captionRect(hwnd); area != nil && int32(x) >= area.Right-scaled(hwnd, 12) {
 			return w32.HTTOPRIGHT
 		}
 		return w32.HTTOP
@@ -261,10 +262,19 @@ func frameWindowProc(hwnd w32.HWND, message uint32, wparam uintptr, pointer unsa
 		}
 		return result
 	case w32.WM_SYSCOMMAND:
+		if wparam&0xfff0 == w32.SC_MINIMIZE {
+			chrome.stripKeys = isStripView(hwnd, viewWithKeys(hwnd))
+		}
 		if appMenuByKey(hwnd, wparam, lparam) {
 			return 0
 		}
 	case w32.WM_ACTIVATE:
+		// Where the keys are as another window comes in front, before they
+		// leave this one (keysLeftOnStrip): the strip's web view or a page's.
+		// Minimized, they left already (WM_SYSCOMMAND below).
+		if view := viewWithKeys(hwnd); wparam&0xffff == w32.WA_INACTIVE && view != 0 {
+			chrome.stripKeys = isStripView(hwnd, view)
+		}
 		result := next()
 		w32.InvalidateRect(hwnd, captionRect(hwnd), false)
 		return result
@@ -356,6 +366,7 @@ func paintCaption(hwnd w32.HWND, chrome *frameChrome) {
 		bar, border = page.over(rgb{0xff, 0xff, 0xff}, 0x1a), border.over(rgb{0xff, 0xff, 0xff}, 0x1a)
 	}
 	bar, border = shadedCaption(hwnd, bar, border)
+	border = fadedCaptionLine(hwnd, bar, border)
 	fillRect(hdc, *area, bar)
 	// The tab bar's bottom line runs on under the buttons, as Notion's tab
 	// bar runs under its overlay.
@@ -424,75 +435,4 @@ func glyphFont(size int32) w32.HFONT {
 	font := w32.CreateFontIndirect(&logFont)
 	glyphFonts[size] = font
 	return font
-}
-
-// rgb is a color the app draws with.
-type rgb struct{ r, g, b uint8 }
-
-func (color rgb) ref() w32.COLORREF {
-	return w32.COLORREF(uint32(color.r) | uint32(color.g)<<8 | uint32(color.b)<<16)
-}
-
-// over is the color with another laid over it at an alpha of 255.
-func (color rgb) over(top rgb, alpha int) rgb {
-	mix := func(under, over uint8) uint8 { return uint8((int(under)*(255-alpha) + int(over)*alpha + 127) / 255) }
-	return rgb{mix(color.r, top.r), mix(color.g, top.g), mix(color.b, top.b)}
-}
-
-// cssColor reads a page's color — #rgb, #rrggbb, rgb() or rgba() — or gives
-// the fallback; a see-through one is laid over white.
-func cssColor(text string, fallback rgb) rgb {
-	return cssColorOn(text, rgb{0xff, 0xff, 0xff}, fallback)
-}
-
-// cssColorOn reads a page's color as cssColor does, a see-through one laid
-// over the color under it.
-func cssColorOn(text string, under, fallback rgb) rgb {
-	text = strings.TrimSpace(strings.ToLower(text))
-	if hex, ok := strings.CutPrefix(text, "#"); ok {
-		// #rgba and #rrggbbaa (as a built page's styles write a see-through
-		// color) keep their alpha.
-		if len(hex) == 3 || len(hex) == 4 {
-			long := []byte{hex[0], hex[0], hex[1], hex[1], hex[2], hex[2]}
-			if len(hex) == 4 {
-				long = append(long, hex[3], hex[3])
-			}
-			hex = string(long)
-		}
-		value, err := strconv.ParseUint(hex, 16, 32)
-		if err != nil || (len(hex) != 6 && len(hex) != 8) {
-			return fallback
-		}
-		if len(hex) == 8 {
-			return under.over(rgb{uint8(value >> 24), uint8(value >> 16), uint8(value >> 8)}, int(value&0xff))
-		}
-		return rgb{uint8(value >> 16), uint8(value >> 8), uint8(value)}
-	}
-	open, close := strings.IndexByte(text, '('), strings.LastIndexByte(text, ')')
-	if !strings.HasPrefix(text, "rgb") || open < 0 || close <= open {
-		return fallback
-	}
-	parts := strings.FieldsFunc(text[open+1:close], func(r rune) bool { return r == ',' || r == ' ' || r == '/' })
-	if len(parts) < 3 {
-		return fallback
-	}
-	var channels [3]uint8
-	for index := range channels {
-		value, err := strconv.ParseFloat(parts[index], 64)
-		if err != nil {
-			return fallback
-		}
-		channels[index] = uint8(min(255, max(0, value)))
-	}
-	color := rgb{channels[0], channels[1], channels[2]}
-	if len(parts) > 3 {
-		alpha, err := strconv.ParseFloat(strings.TrimSuffix(parts[3], "%"), 64)
-		if err == nil && strings.HasSuffix(parts[3], "%") {
-			alpha /= 100
-		}
-		if err == nil && alpha < 1 {
-			return under.over(color, int(alpha*255))
-		}
-	}
-	return color
 }

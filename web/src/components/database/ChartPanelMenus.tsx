@@ -27,7 +27,8 @@ import { fieldEnter } from "@/lib/fieldKeyBoundary";
  * start, the menu's 4 and the row's 8), as a switch row without one.
  */
 function useSheetRow() {
-  return useContext(PhoneSettingsListContext) && !useContext(ChartMenuInside);
+  const sheetList = useContext(PhoneSettingsListContext), insideMenu = useContext(ChartMenuInside);
+  return sheetList && !insideMenu;
 }
 
 export function ChartRow({ icon, label, meta, swatch, disabled, closed, drop, marker, expanded, beside, onOpen }: {

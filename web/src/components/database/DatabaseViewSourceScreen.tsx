@@ -40,6 +40,10 @@ import linkStyles from "./DatabaseLinkPhoneSheets.module.css";
  * a linked database's, 2026-11-12). Under each name, the pages it sits
  * under, then its database's name while that holds several, the
  * database's own sources under "추천" too ("… / 사과 DB 및 사과 둘째", seen 2026-11-15).
+ * A new view's list, "기존 데이터 소스 연결하기", leaves People out as a
+ * source to build on, while a view's own "데이터베이스" turns to it too
+ * (Notion's, seen 2026-12-04 in Chrome: "People" found under the one, nothing
+ * under the other; SOURCES_TO_BUILD_ON).
  */
 export function DatabaseViewSourceScreen({ surface, viewId, currentSourceId, newView = false, onDone, onSwitched }: {
   surface: DatabaseDataSourcesSurface;
@@ -60,12 +64,12 @@ export function DatabaseViewSourceScreen({ surface, viewId, currentSourceId, new
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      void loadCandidates(query.trim(), controller.signal, EXISTING_COUNTED).then(setCandidates).catch(() => {
+      void loadCandidates(query.trim(), controller.signal, EXISTING_COUNTED, newView).then(setCandidates).catch(() => {
         if (!controller.signal.aborted) setCandidates([]);
       });
     }, query ? 120 : 0);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [loadCandidates, query]);
+  }, [loadCandidates, query, newView]);
   const ownIds = new Set(surface.own.map(({ id }) => id));
   // The sources it links from other databases are among its "추천", not again below.
   const linkedIds = new Set(surface.linked.map(({ dataSourceId }) => dataSourceId));
@@ -173,7 +177,7 @@ export function DatabaseViewSourceScreen({ surface, viewId, currentSourceId, new
             <span className={styles.sourceText}><span>{t("databaseView:showMoreDataSources", { count: moreCount })}</span></span>
           </button>
         ) : null}
-        {candidates && sources.length === 0 ? <p className={styles.empty}>{t("databaseView:noDataSourcesFound")}</p> : null}
+        {candidates && sources.length === 0 ? <p className={styles.none}>{t("databaseView:noSearchResults")}</p> : null}
       </div>
       </div>
     </div>

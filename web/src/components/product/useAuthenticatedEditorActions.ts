@@ -35,6 +35,7 @@ import { databaseStartFollowed } from "@/lib/databaseStartRefusal";
 import { overlayPendingGraphOperations } from "./pendingGraphOverlay";
 import { noteSourceLinkStep, withLinkedSourceFrame } from "./sourceLinkStep";
 import type { Bootstrap, Page, Session } from "@/types";
+import { useStarterDatabaseSources } from "@/lib/starterDatabaseSources";
 
 type EditorGraphWrites = {
   commit: (pageId: string, operations: GraphOperation[]) => Promise<boolean>;
@@ -351,16 +352,10 @@ export function useAuthenticatedEditorActions({
     return api.databaseContainerSources(session, selectedPage.workspaceId, query, { cursor, limit: limit ?? (cursor || query ? 25 : 4), signal, first });
   }, [selectedPage, session]);
 
-  const loadDatabaseSources = useCallback(async (
-    query: string,
-    signal: AbortSignal,
-  ) => {
-    if (!selectedPage) return [];
-    const response = await api.databaseContainerSources(
-      session, selectedPage.workspaceId, query, { limit: 25, signal },
-    );
-    return response.items;
-  }, [selectedPage, session]);
+  const loadDatabaseSources = useCallback(async (query: string, signal: AbortSignal) => !selectedPage ? []
+    : (await api.databaseContainerSources(session, selectedPage.workspaceId, query, { limit: 25, signal })).items, [selectedPage, session]);
+  // An empty page's starter offers no People (starterDatabaseSources.ts); its database's start panel links it.
+  const loadStarterSources = useStarterDatabaseSources(session, selectedPage?.workspaceId);
 
   // A database linked from the page's database chooser stands where it goes
   // at once (linkShownHere).
@@ -488,7 +483,7 @@ export function useAuthenticatedEditorActions({
     // What an empty page's starter and a new database's start panel do.
     pageStarter: {
       previewAuthor: session.user, onStartDatabase: startDatabase, onStartLinkedDatabase: startLinkedDatabase,
-      loadDatabaseSources: loadDatabaseSourcePage, onStartTemplate: startTemplate,
+      loadDatabaseSources: loadStarterSources, onStartTemplate: startTemplate,
     } satisfies EditorPageStarterActions,
     databaseStart: {
       previewAuthor: session.user, applyTemplate: applyTemplateInPlace, linkSource: linkSourceInPlace,

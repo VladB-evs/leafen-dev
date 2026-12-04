@@ -8,11 +8,18 @@ test lists; the official address comes with the official keys):
 | --- | --- | --- |
 | `release-v1.json` | the latest version, whether it is a security release, its notes and upgrade links | the release key |
 | `sponsors-v1.json` | Leafen's own line and the sponsors, each with its share (name, logo, slogan, share) | the sponsor list key |
-| `desktop-v1.json` | the latest desktop app and the macOS files (address, SHA-256, size) | the release key |
+| `desktop-v2.json` | the latest desktop app and the macOS files (address, SHA-256, size) | the release key |
 
-The desktop app also reads `desktop-v1.json`: on macOS to update itself, and
+The desktop app also reads `desktop-v2.json`: on macOS to update itself, and
 the Windows zip to say a newer version is out
 ([self-hosting](self-hosting.md#the-desktop-app-updates-itself)).
+
+Desktop apps up to 0.7.2 read `desktop-v1.json`. Their Mac app hands the
+switch to a helper that macOS stops as it starts, so offered a newer version
+it would close at every start instead of opening. That file is no longer
+served, so none of them hears of a newer version, the Windows zip neither:
+those apps update by installing the new app over the old one, once, keeping
+the data folder (on Windows, the new zip from the latest release).
 
 The server sends nothing but a plain GET for each file, asking for it only if
 it changed since the list it holds was issued (`If-Modified-Since`). Without
@@ -72,7 +79,8 @@ The list's format stays as it is meanwhile.
 
 ## The desktop update list
 
-The desktop list's envelope says `leafen-desktop-release/1`. Its list has
+The desktop list's envelope says `leafen-desktop-release/1` (`desktop-v2.json`
+carries the same format as `desktop-v1.json` did). Its list has
 `format`, `issuedAt`, `version`, `security`, `notesUrl` (a Leafen release
 page) and `assets`. Each asset names:
 

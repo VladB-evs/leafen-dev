@@ -5,6 +5,7 @@ import { PageCover } from "@/components/page/PageCover";
 import { TopBar } from "@/components/page/TopBar";
 import { setDocumentChrome } from "@/lib/documentChrome";
 import { canManageNativeWorkspace } from "@/lib/nativeWorkspaceRolePolicy";
+import { usePeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import { personLabel } from "@/lib/peopleDirectory";
 import {
   personProfileCover, personProfileHref, readPersonProfile, updatePersonAbout, updatePersonCover, type PersonProfileData,
@@ -45,6 +46,7 @@ export function PersonProfileView({ session, workspace, userId, embedded = false
   embedded?: boolean;
 }) {
   const { t } = useTranslation("peopleProfiles");
+  const peopleName = usePeopleDatabaseName(workspace.id);
   const [profile, setProfile] = useState<PersonProfileData | null>(null);
   const [missing, setMissing] = useState(false);
   // A read that failed otherwise than "not here" says so, with a way to read again.
@@ -70,7 +72,7 @@ export function PersonProfileView({ session, workspace, userId, embedded = false
   if (missing) {
     return (
       <>
-        {embedded ? null : <TopBar title={t("people")} crumbs={<PeopleCrumbs />} />}
+        {embedded ? null : <TopBar title={peopleName} crumbs={<PeopleCrumbs />} />}
         <div className={styles.unavailable} role="status" data-person-profile-missing>{t("profileMissing")}</div>
       </>
     );
@@ -78,12 +80,12 @@ export function PersonProfileView({ session, workspace, userId, embedded = false
   if (failed) {
     return (
       <>
-        {embedded ? null : <TopBar title={t("people")} crumbs={<PeopleCrumbs />} />}
+        {embedded ? null : <TopBar title={peopleName} crumbs={<PeopleCrumbs />} />}
         <div className={styles.unavailable}><ReadFailed message={t("profileLoadFailed")} onRetry={() => { setFailed(false); setReadTurn((turn) => turn + 1); }} /></div>
       </>
     );
   }
-  if (!profile) return embedded ? null : <TopBar title={t("people")} crumbs={<PeopleCrumbs />} />;
+  if (!profile) return embedded ? null : <TopBar title={peopleName} crumbs={<PeopleCrumbs />} />;
   const person = { userId, name: profile.displayName, avatar: profile.avatar };
   // A restricted member doesn't open People, so their own page's path is its name alone, as Notion's (seen 2026-11-16).
   const restricted = workspace.restricted === true;

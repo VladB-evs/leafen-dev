@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -333,6 +334,10 @@ func mcpPageMoveError(err error, status pageMetadataMutationStatus, refusal *pag
 	}
 	if status == pageMetadataParentConflict {
 		return mcpInvalid("the new parent refused it but no longer says why, so it changed meanwhile: fetch the parent and the page, then move it again")
+	}
+	// A page's own rule refusing it, such as People's, in its words.
+	if requestError := (*graphRequestError)(nil); errors.As(err, &requestError) && requestError.status == http.StatusBadRequest {
+		return mcpGraphReason(errMCPToolInvalid, err)
 	}
 	// A change met at the page's cursor, a move's ID met before (each call
 	// moves under IDs of its own), or what failed: the call's failure, its

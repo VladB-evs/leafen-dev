@@ -22,6 +22,7 @@ import { ShareRowTip, ShareRowTipPage } from "./ShareRowTip";
 import tipCss from "./ShareRowTip.module.css";
 import { useTeamspaceRowTips } from "./TopBarShareTeamspace";
 import { nameInitial } from "@/lib/nameInitial";
+import { usePeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import { dimmedRowTip, type DimmedRowTip } from "@/lib/dimmedRowTips";
 
 /** A row of general access, and a choice in its menu. */
@@ -175,10 +176,11 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
   // full access as words, as Notion's person page and People database name
   // "<workspace>의 소유자 — 전체 허용" (seen 2026-11-16).
   const owners = state?.workspaceOwnersHold ? t("ownersOfWorkspace", { name: state.workspaceName }) : "";
+  const peopleName = usePeopleDatabaseName();
   const fullAccess = sharePermissionLabel(publicMutationRoles.fullAccess, t);
   // A person's page's everyone row is People's rule, and says so over it, as Notion's (seen 2026-11-16 at
   // 1440 in two tabs: that the access comes from People, and that changing it narrows who reaches the page).
-  const peopleTip = owners && lowers ? <Trans t={t} i18nKey="topBar:rowTipInherited" values={{ title: t("peopleProfiles:people") }}
+  const peopleTip = owners && lowers ? <Trans t={t} i18nKey="topBar:rowTipInherited" values={{ title: peopleName }}
     components={{ page: <ShareRowTipPage icon={<PersonCircleIcon size="small" />} /> }} /> : undefined;
   // A teamspace page's everyone row says its access comes from the teamspace while the page follows it (useTeamspaceRowTips).
   const teamspaceTips = useTeamspaceRowTips(state?.teamspace ?? { name: "", icon: "" }, !state?.shareUnlink);

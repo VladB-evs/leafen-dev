@@ -37,9 +37,10 @@
   const stripKeys = window.leafenStripKeys({ send, state: () => state, ring, parts: { lead, nav, tabs, add } });
   // The card of the tab the pointer rests on (tab_strip_hover.js).
   const hover = window.leafenStripHover({ tabs, send, state: () => state, dragged: () => Boolean(dragged), menuOpen: () => stripMenu.isOpen() });
+  const tips = window.leafenStripTips({ send, bar: document.getElementById("bar"), dragged: () => Boolean(dragged), menuOpen: () => stripMenu.isOpen() });
   const tabDrag = window.leafenTabDrag({
     tabs, state: () => state, send,
-    began() { hover.off(); dragged = true; },
+    began() { hover.off(); tips.off(); dragged = true; },
     // A strip the app told meanwhile is drawn now.
     ended() {
       dragged = null;
@@ -75,11 +76,18 @@
     }
     return node;
   }
+  // A button's tip, which the page draws (tab_strip_tips.js): its name, and
+  // under it the keys that do it too (Notion's tab bar's); the page's words
+  // for its own keys (web/src/lib/desktopTabs.ts).
+  const keyed = (name, keys, line) => ({ name, keys, line });
+  const said = (key) => ((state && state.words) || {})[key] || "";
   // A 28×28 button of the strip (Notion's tab bar iconButton).
   // The keys rest on it by its ring name, keeping them as a key presses it if it keeps (tab_strip_keys.js).
   function button(kind, label, onPress, options) {
+    const tip = options && options.tip;
     const node = element("div", `button${options && options.off ? " off" : ""}`,
-      { role: "button", tabindex: "-1", "aria-label": label, "aria-disabled": options && options.off ? "true" : undefined, title: options && options.tip,
+      { role: "button", tabindex: "-1", "aria-label": label, "aria-disabled": options && options.off ? "true" : undefined,
+        "data-tip": tip && tip.name, "data-tip-keys": (tip && tip.keys) || undefined, "data-tip-line": tip && tip.line ? "true" : undefined,
         "data-press": options && options.press, "data-ring": options && options.ring, "data-keeps": options && options.keeps ? "true" : undefined });
     node.innerHTML = ICONS[kind];
     node.addEventListener("click", (event) => {
@@ -138,7 +146,7 @@
     lead.style.width = expanded ? `${state.sidebar.width}px` : "";
     const label = expanded ? labels.closeSidebar : labels.openSidebar;
     const toggle = button(expanded ? "sidebar" : "folded", label, () => send({ do: "sidebar" }),
-      { tip: `${label} (${labels.sidebarKey})`, ring: "sidebar", keeps: true });
+      { tip: keyed(label, labels.sidebarKey), ring: "sidebar", keeps: true });
     const items = shown ? [toggle] : [];
     // The sidebar's head over it, as Notion's tab bar with the switcher at the
     // sidebar's foot: the inbox with its unread count and "신규", at the
@@ -167,8 +175,9 @@
     // middle press lists the history that way (Notion's).
     const go = (way) => (event) => send({ do: way, meta: Boolean(event.metaKey || event.ctrlKey) });
     const history = (way) => () => send({ do: "history", id: way });
-    const back = button(rtl ? "forward" : "back", labels.back, go("back"), { off: !state.back, onMenu: history("back") });
-    const forward = button(rtl ? "back" : "forward", labels.forward, go("forward"), { off: !state.forward, onMenu: history("forward") });
+    const back = button(rtl ? "forward" : "back", labels.back, go("back"), { off: !state.back, onMenu: history("back"), tip: keyed(labels.back, labels.backKey) });
+    const forward = button(rtl ? "back" : "forward", labels.forward, go("forward"),
+      { off: !state.forward, onMenu: history("forward"), tip: keyed(labels.forward, labels.forwardKey) });
     nav.replaceChildren(ring.button(back, "back"), ring.button(forward, "forward"));
     // Past "+", Notion's 54px to move the window by, but in full screen.
     trail.className = `section${state.fullscreen ? " fullscreen" : ""}`;
@@ -181,7 +190,7 @@
     const labels = state.labels;
     const actions = [];
     if (sidebar.inbox) {
-      const inbox = button("inbox", labels.inbox, () => send({ do: "head", id: "inbox" }), { off: sidebar.inbox === "off", tip: labels.inbox, press: "inbox", ring: "inbox" });
+      const inbox = button("inbox", labels.inbox, () => send({ do: "head", id: "inbox" }), { off: sidebar.inbox === "off", tip: keyed(labels.inbox, said("keys.inbox")), press: "inbox", ring: "inbox" });
       if (sidebar.inbox === "open") inbox.classList.add("on");
       // The unread count over the button's corner, "99+" past 99, as the page's.
       const unread = state.unread || 0;
@@ -199,7 +208,7 @@
         const top = window.innerHeight;
         send({ do: "head", id: "new", x: Math.round(box.left), right: Math.round(box.right),
           y: Math.round(box.top) - top, bottom: Math.round(box.bottom) - top });
-      }, { off: sidebar.new === "off", tip: labels.compose, press: "new", ring: "new" });
+      }, { off: sidebar.new === "off", tip: keyed(said("tips.newMenu") || labels.compose, said("keys.newPage"), true), press: "new", ring: "new" });
       compose.classList.add("compose");
       if (sidebar.new === "open") compose.classList.add("on");
       if (sidebar.new === "ask") compose.classList.add("asks");
@@ -225,17 +234,6 @@
     const room = Math.min(list.clientWidth, widest) - ADD - ENDS - pinned * ROOM - fixed;
     const narrow = free > 0 && room / free <= ROOM;
     for (const slot of tabs.querySelectorAll(".slot:not(.pinned)")) slot.classList.toggle("narrow", narrow);
-  }
-
-  // A tab's top 2px move the window as the empty places do, not showing it
-  // (Notion 7.44.1's tab top drag strip, Windows at 100%, 2026-12-03: its top
-  // two rows showed no tab each time, the third did 3 times of 5 — the
-  // pointer set there landing a row up at times — and below, each time).
-  const TAB_TOP = 2;
-  function tabTop(event) {
-    const face = event.target instanceof Element ? event.target.closest(".tab") : null;
-    if (!face) return false;
-    return event.clientY < face.getBoundingClientRect().top + TAB_TOP;
   }
 
   function drawTab(tab, group, info) {
@@ -291,7 +289,7 @@
       if (event.button === 1) send({ do: "close", id: tab.id });
     });
     slot.addEventListener("contextmenu", (event) => {
-      if (tabTop(event)) return;
+      if (edge.place(event)) return;
       event.preventDefault();
       send({ do: "menu", id: tab.id, x: Math.round(event.clientX), y: Math.round(event.clientY) });
     });
@@ -354,7 +352,7 @@
       if (last) nodes.push(parts.end);
     });
     tabs.replaceChildren(...nodes);
-    add.replaceChildren(button("plus", state.labels.newTab, () => send({ do: "new" }), { ring: "add" }));
+    add.replaceChildren(button("plus", state.labels.newTab, () => send({ do: "new" }), { ring: "add", tip: keyed(state.labels.newTabTip, state.labels.newTabKey) }));
     let fixed = 0;
     for (const part of tabs.querySelectorAll(".ghead, .gend")) fixed += part.offsetWidth;
     fitTabs(fixed);
@@ -381,21 +379,12 @@
     window.requestAnimationFrame(() => groupMenu(id, from));
   }
 
-  // The strip's empty places and the top of each tab move the window
-  // (Notion's drag areas, but while a tab is dragged), and a
-  // double press there does what the system says a title bar's does. On
-  // Windows the top edge resizes the window, and a right press there opens
-  // the window's own menu.
-  const RESIZE_EDGE = 4;
-  function empty(target) {
-    return !(target instanceof Element) || !target.closest(".button, .slot, .gtitle, .chevron, .smenu");
-  }
-  function grip(event) {
-    return !dragged && (empty(event.target) || tabTop(event));
-  }
-  function resizing(event) {
-    return windows() && !state.maximized && !state.fullscreen && event.clientY < RESIZE_EDGE;
-  }
+  // The strip's drag places move the window, and a double press there does
+  // what the system says a title bar's does; on Windows its top edge sizes
+  // the window, and a right press on either opens the window's own menu
+  // (tab_strip_edge.js); the pointer's moves on the rest are the shown page's too (tab_strip_pointer.js).
+  const edge = window.leafenStripEdge({ state: () => state, dragged: () => Boolean(dragged) });
+  window.leafenStripPointer({ send, bar: document.getElementById("bar"), place: edge.place });
   // The window's move takes the first press's release on Windows, so the
   // page tells a double press by its time and place (the system's 500ms).
   let lastGrip = { at: -1e9, x: 0, y: 0 };
@@ -411,14 +400,16 @@
     // (tab_strip_press.js), the drag places of the strip's bar (not below it,
     // where it is grown over the page) apart; one it takes whole does nothing more.
     const inBar = event.clientY < document.getElementById("bar").offsetHeight;
-    swallowed = stripPress.down(event, inBar && grip(event), inBar);
+    const at = edge.place(event);
+    // What takes no press there is swallowed as one taken whole, the drag places' way with menus and keys.
+    swallowed = stripPress.down(event, inBar && Boolean(at), inBar) || at === "dead";
     if (swallowed) { event.preventDefault(); event.stopPropagation(); return; }
-    if (event.button !== 0 || !grip(event)) return;
+    if (event.button !== 0 || !at) return;
     event.preventDefault();
     event.stopPropagation();
     const again = event.timeStamp - lastGrip.at < 500 && Math.abs(event.screenX - lastGrip.x) < 4 && Math.abs(event.screenY - lastGrip.y) < 4;
     lastGrip = again ? { at: -1e9, x: 0, y: 0 } : { at: event.timeStamp, x: event.screenX, y: event.screenY };
-    if (resizing(event)) send({ do: "resize" });
+    if (at === "size" || at === "corner") send({ do: "resize", id: at === "corner" ? "left" : "" });
     else if (windows()) {
       if (again) send({ do: "maximize" });
       else post("wails:drag");
@@ -426,7 +417,8 @@
   }, true);
   document.addEventListener("mousemove", (event) => {
     hover.moved(event);
-    document.documentElement.style.cursor = resizing(event) ? "ns-resize" : "";
+    const at = edge.place(event);
+    document.documentElement.style.cursor = at === "size" ? "ns-resize" : at === "corner" ? "nwse-resize" : "";
   });
   // Where the keys go as a press is let go (tab_strip_press.js); for a right
   // press, which may ask for a menu, where it opens none (below).
@@ -446,7 +438,7 @@
   document.addEventListener("contextmenu", (event) => {
     const taken = event.defaultPrevented;
     event.preventDefault();
-    if (windows() && !taken && grip(event)) send({ do: "systemmenu", x: Math.round(event.clientX), y: Math.round(event.clientY) });
+    if (windows() && !taken && /^(size|corner|move)$/.test(edge.place(event))) send({ do: "systemmenu", x: Math.round(event.clientX), y: Math.round(event.clientY) });
     else if (!taken && !stripMenu.isOpen() && !stripPress.stays()) send({ do: "focus" });
   });
   tabs.addEventListener("wheel", (event) => {
@@ -478,6 +470,7 @@
   function openMenu(menu) {
     ring.clear();
     hover.opened();
+    tips.off();
     document.documentElement.classList.add("grown");
     stripMenu.open(menu);
   }
@@ -491,7 +484,13 @@
   function pickerAt(rect) { stripMenu.pickerAt(rect); }
   // Which way's history menu the shown page has open, told without drawing the strip again (window_tabs_page.go).
   const history = (way) => { if (state) state.history = way; };
-  window.leafenStrip = { set, take, takeGroup, openGroupMenu, openMenu, closeMenu, pickerAt, history, ring: (target) => ring.set(target) };
+  // The window come forward with the keys left on the strip (window_tabs_frames.go): the part that had them, else the page.
+  const keysBack = () => {
+    const held = ring.atBlur();
+    if (stripMenu.isOpen() || ring.holds()) return;
+    if (held) ring.set(held); else send({ do: "focus" });
+  };
+  window.leafenStrip = { set, take, takeGroup, openGroupMenu, openMenu, closeMenu, pickerAt, history, keysBack, ring: (target) => ring.set(target) };
   // The page has no Wails runtime of its own: it tells the window it is
   // ready for the app's scripts, then asks for what to show.
   post("wails:runtime:ready");

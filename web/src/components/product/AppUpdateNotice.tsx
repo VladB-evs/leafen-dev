@@ -9,6 +9,8 @@ import styles from "../admin/BackupFailureNotice.module.css";
 /** A newer version: fetched and ready on a Mac, out for the person to install on the Windows zip. */
 type Version = { version: string; security: boolean };
 type RolledBack = { version: string };
+/** A newer version a Mac app can't switch to where it runs: from its disk image or a translocated copy ("read-only"), or in a folder this user can't change ("locked"). */
+type Unswitchable = Version & { place: "read-only" | "locked" };
 
 /** A security release the app's own server found (its daily check), which the app's band speaks for. */
 export type OwnServerSecurityRelease = { version: string };
@@ -25,7 +27,11 @@ async function callUpdater<T>(method: string, ...args: unknown[]): Promise<T> {
  * didn't come up and was rolled back says so once. The Windows zip installs
  * nothing by itself (2026-11-17): a newer version out says so with its
  * download page — the Microsoft Store or the new zip — until the person
- * closes it for this run. Nothing shows in a browser or on a phone.
+ * closes it for this run. A Mac app that can't switch versions where it runs
+ * (opened from its disk image, or in a folder its user can't change) fetches
+ * nothing and says so instead, until closed for this run: move it to
+ * Applications, or take the new version from its download page. Nothing
+ * shows in a browser or on a phone.
  *
  * On the app's own server a security release that server found is this
  * band's to say, in place of the server's band (useProductTopNotice), with a
@@ -44,6 +50,7 @@ export function useAppUpdateNotice(ownServerSecurity: OwnServerSecurityRelease |
   const [available, setAvailable] = useState<Version | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [rolledBack, setRolledBack] = useState<RolledBack | null>(null);
+  const [unswitchable, setUnswitchable] = useState<Unswitchable | null>(null);
   const [restarting, setRestarting] = useState(false);
   const [fetching, setFetching] = useState(false);
 
@@ -53,11 +60,11 @@ export function useAppUpdateNotice(ownServerSecurity: OwnServerSecurityRelease |
     if (!isPackagedClient() || /Android|iPhone|iPad/u.test(navigator.userAgent)) return undefined;
     let live = true;
     const stops: Array<() => void> = [];
-    const follow = (event: string, set: (value: Version | null) => void) => {
+    const follow = <T extends Version>(event: string, set: (value: T | null) => void) => {
       void import("@wailsio/runtime").then(({ Events }) => {
         if (!live) return;
         stops.push(Events.On(event, (said: { data: unknown }) => {
-          const value = (Array.isArray(said.data) ? said.data[0] : said.data) as Version | null;
+          const value = (Array.isArray(said.data) ? said.data[0] : said.data) as T | null;
           set(value?.version ? value : null);
         }));
       }, () => undefined);
@@ -74,8 +81,18 @@ export function useAppUpdateNotice(ownServerSecurity: OwnServerSecurityRelease |
         return;
       }
       void callUpdater<Version | null>("Staged").then((value) => { if (live && value?.version) setStaged(value); }, () => undefined);
-      void callUpdater<RolledBack | null>("TakeRolledBack").then((value) => { if (live && value?.version) setRolledBack(value); }, () => undefined);
-      follow("leafen:update-staged", setStaged);
+      void callUpdater<Unswitchable | null>("Unswitchable").then((value) => { if (live && value?.version) setUnswitchable(value); }, () => undefined);
+      follow<Unswitchable>("leafen:update-unswitchable", setUnswitchable);
+      const takeRolledBack = () => {
+        void callUpdater<RolledBack | null>("TakeRolledBack").then((value) => { if (live && value?.version) setRolledBack(value); }, () => undefined);
+      };
+      takeRolledBack();
+      // A ready version the app gave up on as it started (its switch
+      // couldn't happen) goes, and the band says so at once.
+      follow("leafen:update-staged", (value) => {
+        setStaged(value);
+        if (!value) takeRolledBack();
+      });
     }, () => undefined);
     return () => { live = false; stops.forEach((stop) => stop()); };
   }, []);
@@ -96,6 +113,21 @@ export function useAppUpdateNotice(ownServerSecurity: OwnServerSecurityRelease |
           aria-label={t("appUpdate.dismiss")} title={t("appUpdate.dismiss")}>
           <X size="regular" aria-hidden="true" />
         </button>
+      </div>
+    ) };
+  }
+  if (unswitchable && unswitchable.version !== dismissed) {
+    const text = t(unswitchable.place === "read-only" ? "appUpdate.moveToApplications" : "appUpdate.folderLocked", { version: unswitchable.version });
+    return { urgent: unswitchable.security, notice: (
+      <div className={unswitchable.security ? styles.notice : styles.suggestion} role="status" data-app-update={`unswitchable-${unswitchable.place}`}>
+        <span className={styles.text} title={text}>{text}</span>
+        {unswitchable.place === "locked" && (
+          <button type="button" className={unswitchable.security ? styles.action : styles.suggestionAction}
+            onClick={() => { void callUpdater("OpenDownload").catch(() => undefined); }}>
+            {t("appUpdate.openDownload")}
+          </button>
+        )}
+        {dismiss(unswitchable.version)}
       </div>
     ) };
   }
@@ -127,6 +159,8 @@ export function useAppUpdateNotice(ownServerSecurity: OwnServerSecurityRelease |
   }
   if (!ownServerSecurity || !updater) return { notice: null, urgent: false };
   const version = ownServerSecurity.version;
+  // The same version this app can't switch to, its band closed for this run.
+  if (unswitchable?.version === version) return { notice: null, urgent: false };
   const updateNow = () => callUpdater("UpdateNow").catch(() => undefined);
   if (updater.store) {
     // The store updates its app when it has the version; until then the

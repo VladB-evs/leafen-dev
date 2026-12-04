@@ -86,7 +86,7 @@
       sections.forEach((section, at) => {
         if (at > 0) box.appendChild(element("div", "sdivider", { role: "separator" }));
         for (const line of section) {
-          const row = element("div", `srow${line.danger ? " danger" : ""}`, { role: "menuitem",
+          const row = element("div", `srow${line.danger ? " danger" : ""}`, { role: "menuitem", tabindex: "-1",
             "aria-disabled": line.off ? "true" : undefined, "aria-haspopup": line.sub ? "menu" : undefined,
             "aria-checked": line.checked === undefined ? undefined : String(line.checked) });
           if (line.mark) row.appendChild(line.mark);
@@ -111,9 +111,14 @@
       return lines;
     }
 
+    // Lights a line; in the list the keys work in, the line takes them too, as
+    // the line of Notion's menus does (UI Automation's focus on its MenuItem,
+    // ↓ moving it on; its Windows app).
     function light(state, index) {
       state.lit = index;
       state.lines.forEach((line, at) => line.row.classList.toggle("lit", at === index));
+      const line = index >= 0 ? state.lines[index] : null;
+      if (line && !line.off && keysList() === state && document.activeElement !== line.row) line.row.focus({ preventScroll: true });
       ringLit();
     }
 
@@ -241,6 +246,8 @@
       if (!shown || !shown.sub) return;
       shown.sub.box.remove();
       shown.sub = null;
+      // The keys back on the menu's lit line.
+      if (shown.lit >= 0) light(shown, shown.lit);
       ringLit();
       tellRoom();
     }

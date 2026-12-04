@@ -9,7 +9,7 @@ import type { FormulaScopeName } from "@/components/database/formulaEditorModel"
 import { publicWebAddress } from "@/lib/publicWebAddress";
 import type { AutomationAction, AutomationValueExpression, DbProperty, DbView, Page } from "@/lib/types";
 import { admitAutomationDocument, admitAutomationEditorInputs, type AutomationEditorBounds } from "./automationActionBudget";
-import { automationStepsResolved } from "./automationStepResults";
+import { addedPageStepDropped } from "./automationStepResults";
 
 export type AutomationEditorSurface =
   | "database_button"
@@ -239,7 +239,7 @@ export function automationEditorActionsValid(
 ) {
   if (!serverMail && actions.some((action) => action.type === "send_email")) return false;
   // A step naming an add step that isn't before it is unset (automationStepResults.ts).
-  actions = automationStepsResolved(actions);
+  if (actions.some((_, index) => addedPageStepDropped(actions, index))) return false;
   try {
     admitAutomationEditorInputs(actions, [], [], [], bounds);
   } catch {
@@ -336,6 +336,8 @@ export function automationActionProblem(
   action: AutomationAction, properties?: readonly DbProperty[],
   /** The names its formulas run with (automationCheckedNames): given, a formula that can't run is named too. */
   names?: readonly FormulaScopeName[],
+  /** The actions it is among: given, an edit naming an add step not before it lacks that step (automationStepResults.ts). */
+  actions?: readonly AutomationAction[],
 ): string | null {
   // A formula its editor names a problem in (Notion's, seen 2026-11-21): "속성 편집"'s says it can't be read or has a
   // type error, a variable's, a page line's or a message's says so where it stands, its card red once asked for.
@@ -366,6 +368,7 @@ export function automationActionProblem(
       return action.target.databaseId ? null : `${PROBLEM}.archivePagesTarget`;
     case "set_page_icon": return action.icon && action.iconType ? null : `${PROBLEM}.pageIcon`;
     case "edit_pages":
+      if (actions && addedPageStepDropped(actions, actions.findIndex(({ id }) => id === action.id))) return `${PROBLEM}.editPagesStep`;
       if (!action.target.databaseId) return `${PROBLEM}.editPagesTarget`;
       // A line's formula of a type its property can't take, as "속성 편집"'s (Notion's, seen 2026-11-10).
       return linesTypeWrong(action.changes, properties) ? `${PROBLEM}.formulaType` : faulty;

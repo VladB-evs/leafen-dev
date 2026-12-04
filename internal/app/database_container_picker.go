@@ -92,8 +92,8 @@ func readDatabaseContainerPicker(event *core.RequestEvent) error {
 		}
 	}
 	// "adds=rows" lists the databases a person may add rows to — a move's,
-	// an action's that adds or edits pages — not those to link or relate to
-	// (database_added_rows.go).
+	// an action's that adds or edits pages, and the lists of sources to
+	// build on — not those to link or relate to (database_added_rows.go).
 	adds := strings.TrimSpace(event.Request.URL.Query().Get("adds"))
 	if workspaceID == "" || len(workspaceID) > maxWorkspacePermissionIdentifierLength ||
 		utf8.RuneCountInString(query) > databaseContainerPickerMaximumQuery ||

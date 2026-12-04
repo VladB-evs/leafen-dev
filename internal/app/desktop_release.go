@@ -18,9 +18,15 @@ import (
 // development, from the address the lists themselves come from), so a stolen
 // key alone can't hand the apps a file of its choosing.
 
+// The list is desktop-v2.json. Mac apps up to 0.7.2 read desktop-v1.json and
+// hand a switch to a helper macOS ends as it starts (desktop/update_keep_darwin.go):
+// offered any newer version they would end at every start instead of opening.
+// That list is no longer served, so none of them — the Windows zip neither —
+// hears of a newer version; their people install the new app over the old
+// one themselves, once.
 const (
 	desktopReleaseEnvelopeFormat = "leafen-desktop-release/1"
-	desktopReleaseFile           = "desktop-v1.json"
+	desktopReleaseFile           = "desktop-v2.json"
 	officialDesktopAssetPrefix   = "https://github.com/leafen-org/leafen/releases/download/"
 )
 

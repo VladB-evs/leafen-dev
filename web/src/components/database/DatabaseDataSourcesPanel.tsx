@@ -61,7 +61,8 @@ function CandidateSearch({
   ahead,
 }: {
   placeholder: string;
-  load(query: string, signal: AbortSignal, upTo?: number): Promise<DatabaseContainerSource[]>;
+  /** Sources to build on, People left out, as Notion's "기존 데이터 소스 연결하기" (SOURCES_TO_BUILD_ON). */
+  load(query: string, signal: AbortSignal, upTo?: number, toBuildOn?: boolean): Promise<DatabaseContainerSource[]>;
   choose(candidate: DatabaseContainerSource): void;
   describe(candidates: DatabaseContainerSource[]): { key: string; title: string; detail: string; candidate: DatabaseContainerSource }[];
   /** The database's own sources and those it links, not listed but counted first. */
@@ -75,7 +76,7 @@ function CandidateSearch({
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      void load(query.trim(), controller.signal, EXISTING_COUNTED).then(setCandidates).catch(() => {
+      void load(query.trim(), controller.signal, EXISTING_COUNTED, true).then(setCandidates).catch(() => {
         if (!controller.signal.aborted) setCandidates([]);
       });
     }, query ? 120 : 0);

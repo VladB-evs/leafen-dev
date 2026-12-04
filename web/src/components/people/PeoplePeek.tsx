@@ -11,6 +11,7 @@ import { DoubleChevronRight, OpenAsPage } from "@/icons/leafen";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { pagePeekHref } from "@/lib/pagePeek";
 import { peoplePeekHref } from "@/lib/peopleDatabasePage";
+import { usePeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import { openPersonProfile, PEOPLE_DIRECTORY_HREF, usePeopleProfileSettings } from "@/lib/peopleProfiles";
 import { pushRoute, replaceRoute } from "@/lib/router";
 import { useSideRowPeekPlace } from "@/lib/sideRowPeekLayout";
@@ -67,15 +68,16 @@ export function PeoplePeek({ session, workspace, pageId, mode = "side", onClose:
   };
   const motion = entered ? "open" : "opening";
   const database = read.database;
+  const peopleName = usePeopleDatabaseName(workspace.id);
   return createPortal(
     <>
       {side ? null : <button type="button" className={sheet.rowPeekBackdrop} data-mode="center" data-motion-state={motion}
         tabIndex={-1} aria-label={t("pagePeek:close")} onClick={onClose} />}
       <aside ref={panelRef} className={sheet.rowPeek} data-mode={mode} data-motion-state={motion} data-people-peek={pageId}
         style={side ? { "--row-peek-width": `${width}px` } as CSSProperties : undefined}
-        role="dialog" aria-modal={side ? undefined : true} tabIndex={-1} aria-label={t("peopleProfiles:people")}>
+        role="dialog" aria-modal={side ? undefined : true} tabIndex={-1} aria-label={peopleName}>
         <div className={sheet.rowPeekTop}>
-          <div className={sheet.rowPeekChromeSide} aria-label={t("databaseView:peekOptions", { title: t("peopleProfiles:people") })}>
+          <div className={sheet.rowPeekChromeSide} aria-label={t("databaseView:peekOptions", { title: peopleName })}>
             {side ? (
               <button type="button" className={sheet.rowPeekIconAction} data-people-peek-close
                 aria-label={t("pagePeek:close")} title={t("pagePeek:close")} onClick={onClose}>
@@ -91,7 +93,7 @@ export function PeoplePeek({ session, workspace, pageId, mode = "side", onClose:
           </div>
           {database?.updatedAt ? (
             <div className={sheet.rowPeekActions} data-people-peek-actions>
-              <PeopleDatabaseTopBarActions session={session} workspace={workspace} database={database} title={t("peopleProfiles:people")}
+              <PeopleDatabaseTopBarActions session={session} workspace={workspace} database={database} title={peopleName}
                 editedTime={false} />
             </div>
           ) : null}

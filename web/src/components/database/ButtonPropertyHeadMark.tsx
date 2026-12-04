@@ -13,6 +13,7 @@ import styles from "./ButtonPropertyHeadMark.module.css";
  * (DatabaseButtonActionsEditor), so the mark comes as the action does.
  */
 export function ButtonPropertyHeadMark({ property }: { property: GraphProperty }) {
-  if (property.type !== "button" || !databaseButtonActions(property).some((action) => automationActionProblem(action) !== null)) return null;
+  const actions = property.type === "button" ? databaseButtonActions(property) : [];
+  if (!actions.some((action) => automationActionProblem(action, undefined, undefined, actions) !== null)) return null;
   return <span className={styles.mark} aria-hidden="true" data-button-property-unfinished><WarningTriangleIcon size="regular" /></span>;
 }

@@ -23,7 +23,8 @@ import { PhoneSheetMenu, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "
 import { AutomationPhoneSheets } from "./AutomationActionMenus";
 import { PhoneSheetSearch } from "@/components/shell/PhoneSheetSearch";
 import type { DatabaseSourceTitle } from "@/components/editor/databaseTitles";
-import { AutomationAddedPageOptions, AutomationAddedPageWords, AutomationStepMark, addedPagesShown, useAutomationDatabaseTitle } from "./AutomationAddedPageChoices";
+import { AutomationAddedPageOptions, AutomationAddedPageWords, addedPagesShown, useAutomationDatabaseTitle } from "./AutomationAddedPageChoices";
+import { AutomationStepMark } from "./AutomationStepMark";
 import type { AutomationAddedPage } from "./automationStepResults";
 
 // As Notion's (seen 2026-11-11 with over a hundred sources): five, or a

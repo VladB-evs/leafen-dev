@@ -19,7 +19,10 @@ import { pagesByIdOf } from "@/lib/pageIndex";
  * reads before "N개 더 보기", a search's first twenty, the reach every
  * source window keeps (useSourceListLimit, existingSourcesShown). "기존 데이터
  * 소스" stays when it holds none, "결과 없음" under it, searched in vain or
- * with every source found under "추천" (Notion's, seen 2026-11-11).
+ * with every source found under "추천" (Notion's, seen 2026-11-11), with "추천"
+ * or without it — a new database's and a dashboard widget's, which suggest
+ * none (seen 2026-12-04 in Chrome at 1586 dpr 1: the widget's, "데이터 소스
+ * 관리"'s and a view's "데이터베이스" alike).
  */
 export function SourceList({ searchRef, busy, failed, load, own, ownCounted = false, suggest = [], onBack, onClose, onChoose }: {
   searchRef: React.RefObject<HTMLInputElement | null>; busy: boolean; failed: boolean; own: string;
@@ -59,9 +62,10 @@ export function SourceList({ searchRef, busy, failed, load, own, ownCounted = fa
   const ordered = [...suggested, ...others];
   const { shown: visible, hidden } = existingSourcesShown(sources.map(({ dataSourceId }) => dataSourceId), ordered,
     { searched: query.trim() !== "", limit, ahead: ownCounted && own ? 1 : 0, key: ({ dataSourceId }) => dataSourceId });
-  const groupsShown = [{ heading: t("startPanel.suggested"), items: suggested.filter((source) => visible.includes(source)) },
-    { heading: t("editor:starter.sources"), items: others.filter((source) => visible.includes(source)) }]
-    .filter(({ items }, index) => index > 0 || items.length > 0);
+  // "추천" only when it holds any; "기존 데이터 소스" always, the one that says it found none.
+  const groupsShown = [{ heading: t("startPanel.suggested"), items: suggested.filter((source) => visible.includes(source)), existing: false },
+    { heading: t("editor:starter.sources"), items: others.filter((source) => visible.includes(source)), existing: true }]
+    .filter(({ items, existing }) => existing || items.length > 0);
   const listed = groupsShown.flatMap(({ items }) => items);
   useEffect(() => {
     if (lightFound.current === null || shownFor !== lightFound.current) return;
@@ -78,14 +82,14 @@ export function SourceList({ searchRef, busy, failed, load, own, ownCounted = fa
     <input ref={searchRef} className={styles.search} value={query} placeholder={t("startPanel.linkSearch")} aria-label={t("startPanel.linkSearch")}
       disabled={busy} onChange={(event) => { search(event.target.value); lightFound.current = event.target.value; }} onKeyDown={rows.onKeyDown} />
     <div ref={listRef} className={styles.rows} onPointerMove={rows.onPointerMove}>
-    {groupsShown.map(({ heading, items }, index) => <Fragment key={heading}>
+    {groupsShown.map(({ heading, items, existing }) => <Fragment key={heading}>
         <div className={`${styles.heading} ${styles.listHeading}`}>{heading}</div>
         {/* Under its name, where it sits, as Notion's path line (DataSourceListRow). */}
         {items.map((source) => <DataSourceListRow key={`${source.id}:${source.dataSourceId}`} className={styles.source}
           disabled={busy} data-start-source={source.dataSourceId} data-key={sourceRowKey(source)}
           data-active={rows.lit === sourceRowKey(source) ? "true" : undefined} onClick={() => onChoose(source)}
           source={source} name={dataSourceDisplayTitle(source.title, source.sourceTitles?.length ?? 1)} place={foundDatabaseSourcePlace(source, pagesById)} />)}
-        {index > 0 && !loading && !others.length ? <p className={styles.note}>{t("noSearchResults")}</p> : null}
+        {existing && !loading && !others.length ? <p className={styles.none}>{t("noSearchResults")}</p> : null}
       </Fragment>)}
     {hidden > 0 ? <button type="button" className={`${styles.item} ${styles.more}`} disabled={busy}
       data-key="more" data-active={rows.lit === "more" ? "true" : undefined} onClick={showMore}>

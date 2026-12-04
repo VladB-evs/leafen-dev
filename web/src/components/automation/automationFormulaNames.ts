@@ -57,9 +57,6 @@ export function automationAddedPageFormulaName(actionId: string) {
   return "addedPage_" + Array.from(new TextEncoder().encode(actionId), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-// The numbers in a dark round, as an added page's chip shows its step's place: 1–10, then 11–20.
-const STEP_ROUNDS = "❶❷❸❹❺❻❼❽❾❿⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴";
-
 /** What a memo of the names keeps to: each variable's name and value. */
 export function automationVariablesKey(variables: AutomationVariableList) {
   return JSON.stringify(variables);
@@ -102,11 +99,12 @@ export function automationFormulaNames(
     examples: ["triggerPage", "triggerPage.format()", `triggerPage.prop("Created By")`],
     ...(own ? { fields: automationOwnPageFields(t) } : database ? { database } : {}) }] : [];
   const names: FormulaScopeName[] = own ? [actor, ...times, ...page, creator] : [actor, creator, ...times, ...page];
-  // Each page an earlier step adds, a page of its database (Notion's "페이지 추가 작업으로 생성된 페이지", seen 2026-12-04).
+  // Each page an earlier step adds, a page of its database (Notion's "페이지 추가 작업으로 생성된 페이지", seen 2026-12-04):
+  // "페이지 추가됨" by its step's round, which its row and chips wear as their mark (seen 2026-12-04 in two tabs).
   const added = options.variables.filter((entry): entry is AutomationEarlierAddedPage => typeof entry !== "string" && "addedPage" in entry);
   for (const step of added) {
     const name = automationAddedPageFormulaName(step.actionId);
-    names.push({ name, label: `${STEP_ROUNDS[step.step - 1] ?? step.step} ${label("addedPage")}`, type: "relation", page: true,
+    names.push({ name, label: label("addedPage"), type: "relation", page: true, chip: `step_${step.step}`,
       database: step.databaseId, description: label("addedPageDetail"), examples: [name, `${name}.format()`, `${name}.prop("Created By")`] });
   }
   // Each variable is of what its value gives, read with the names before its own step's (Notion's list in a variable's

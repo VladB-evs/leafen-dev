@@ -76,6 +76,10 @@ func admitDataSourceMove(
 	} else if wiki {
 		return "", notionDataSourceMoveInvalid("A wiki's data source stays with the wiki.")
 	}
+	// People's stays on People's page, and none moves in (people_database_kept.go).
+	if err := refusePeopleSourceMove(app, origin.DataSource, target.PageID); err != nil {
+		return "", err
+	}
 	active, err := blockMoveSetFenceActive(app, []string{origin.PageID, target.PageID})
 	if err != nil {
 		return "", err

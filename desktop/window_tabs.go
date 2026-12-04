@@ -58,6 +58,12 @@ type appTab struct {
 	// "forward", as its page last told; its window's strip takes a press on
 	// that way's button as only closing it (tab_strip_press.js).
 	history string
+	// typing says its window's strip is away for writing in its page while
+	// it shows: its page told at typedAt it put its chrome away, and the
+	// pointer has not moved on the strip's tabs or buttons since
+	// (window_tabs_typing.go).
+	typing  bool
+	typedAt float64
 	window  *application.WebviewWindow
 	// host is the frame its web view is in.
 	host *tabFrame

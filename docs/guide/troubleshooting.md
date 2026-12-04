@@ -103,6 +103,18 @@ try again, copy the details, save the log and open the data folder, and,
 where the database won't open, to restore the last scheduled backup
 ([Desktop and phone apps](desktop-and-phone-apps.md)).
 
+On a Mac, the app copies its data before it switches to a new version, also
+to `~/.leafen/update-copy/<old version>/` in your home folder (in the Finder,
+Go › Go to Folder; the folder starts with a dot, so it is hidden otherwise).
+The app removes that copy once the new version is up or the old one is back,
+so it is there only when an update stopped halfway. If the data folder is gone
+after such an update (an app uninstaller removed it with the app), install
+Leafen again and quit it if it is open, put the contents of that copy's
+`data` folder in place of those of
+`~/Library/Application Support/Leafen/local`, and open Leafen. To replace
+only the app, replace **Leafen** in Applications: an app uninstaller removes
+Leafen's data folder too.
+
 ## Names, limits and defaults
 
 | Name | Limit or default | Notes |

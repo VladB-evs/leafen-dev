@@ -21,8 +21,10 @@ Leafen is made by one person, so for now we take part in it this way:
   describes — never in an issue, a discussion or a pull request.
 
 We can't answer every post; we fix what reproduces first. When a release
-fixes a reported bug, its public commit names the issue number and the
-reporter's GitHub name, and closes the issue.
+fixes a bug or adds what an issue asked for, that change goes in its own
+public commit, which names the issue and lists the person who reported it as
+a co-author — the commit message says the credit is for the report — and the
+release notes thank them. The issue closes with that release.
 
 ## Bug reports
 

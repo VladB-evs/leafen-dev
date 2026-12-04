@@ -32,7 +32,7 @@ type ScreenLoadBoundaryState = {
   reference: string;
   /** The file belongs to a build the server replaced: the boundary above moves the app to the new one. */
   handOver: boolean;
-  /** "다시 시도" was pressed and asks whether the server answers, to load the page again. */
+  /** "다시 시도" was pressed: the page loads again, unless the server says it is away. */
   pressed: boolean;
 };
 

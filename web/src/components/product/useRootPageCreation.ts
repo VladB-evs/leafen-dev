@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
-import { api } from "@/api";
+import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { i18next } from "@/i18n";
 import { requestWorkspaceCreate } from "@/lib/openWorkspace";
 import type { Bootstrap, Page, Session, Workspace } from "@/types";
@@ -14,6 +13,7 @@ import { dropHeldTyping, holdTypingForNewPage, requestPageTitleFocus } from "@/l
 import { authenticatedProductErrorMessage } from "@/lib/authenticatedProductErrors";
 import { inDesktopTab, openNewPageInNewDesktopTab } from "@/lib/desktopTabs";
 import { answerWaitMs } from "@/lib/serverAnswers";
+import { useStarterDatabaseSources } from "@/lib/starterDatabaseSources";
 
 // How long a press for a new page waits for the server, or a few of its round
 // trips where those are longer (lib/serverAnswers.ts answerWaitMs).
@@ -195,9 +195,7 @@ export function useRootPageCreation({ session, selectedWorkspace, setCreatingPag
     }
   }
 
-  const loadAddDatabaseSources = useCallback((query: string, cursor: string | undefined, signal: AbortSignal) => session && selectedWorkspace
-    ? api.databaseContainerSources(session, selectedWorkspace.id, query, { cursor, limit: cursor || query ? 25 : 4, signal })
-    : Promise.resolve({ items: [] }), [session, selectedWorkspace]);
+  const loadAddDatabaseSources = useStarterDatabaseSources(session, selectedWorkspace?.id);
   useEffect(() => { closeAddPageWindow(); setCreatingPage(false); }, [session?.user.id, selectedWorkspace?.id]);
 
   return {createRootPage,loadAddDatabaseSources};

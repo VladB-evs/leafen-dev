@@ -48,8 +48,11 @@ export type DatabaseDataSourcesSurface = {
   moveBack(dataSourceId: string, back: Omit<DatabaseDataSourceMoveBackRequest, "databaseId">): Promise<"moved" | "moving" | "refused" | null>;
   trash(dataSourceId: string): Promise<boolean>;
   restore(dataSourceId: string): Promise<boolean>;
-  /** Sources to link: a page of them, or unsearched up to `upTo` (nativeDataSourceManagement). */
-  loadCandidates(query: string, signal: AbortSignal, upTo?: number): Promise<DatabaseContainerSource[]>;
+  /**
+   * Sources to link: a page of them, or unsearched up to `upTo` (nativeDataSourceManagement);
+   * `toBuildOn`, those to build a new view on, People left out (SOURCES_TO_BUILD_ON).
+   */
+  loadCandidates(query: string, signal: AbortSignal, upTo?: number, toBuildOn?: boolean): Promise<DatabaseContainerSource[]>;
   /** The chosen source's views in its own database, which a new view may take after. */
   loadSourceViews(candidate: DatabaseContainerSource, cursor: string | undefined, signal: AbortSignal): Promise<{ views: GraphView[]; nextCursor?: string }>;
   /** Makes the view take after one of those views: its layout, name and settings. */

@@ -12,6 +12,7 @@ import {
   subscribePeopleDirectory,
   type PersonDirectoryEntry,
 } from "@/lib/peopleDirectory";
+import { rememberPeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import { setPeopleProfileSettings, type PeopleProfileSettings } from "@/lib/peopleProfiles";
 import { onWindowReturn } from "@/lib/windowReturn";
 import type { Session } from "@/types";
@@ -28,6 +29,8 @@ type WorkspacePeopleResponse = {
   hasMore: boolean;
   nextCursor?: string;
   profiles?: PeopleProfileSettings;
+  /** People's name, to those who open People (peopleDatabaseName.ts). */
+  peopleName?: string;
 };
 
 /**
@@ -55,6 +58,7 @@ export async function invitedPeopleValues(session: Session, workspaceId: string,
 export async function readAllWorkspacePeople(session: Session, workspaceId: string, signal: AbortSignal) {
   const people: WorkspacePeopleResponse["people"] = [];
   let profiles: PeopleProfileSettings | null = null;
+  let peopleName: string | undefined;
   let cursor = "";
   do {
     const response = await request<WorkspacePeopleResponse>(
@@ -62,9 +66,10 @@ export async function readAllWorkspacePeople(session: Session, workspaceId: stri
     );
     people.push(...response.people);
     profiles ??= response.profiles ?? null;
+    peopleName ??= response.peopleName;
     cursor = response.nextCursor ?? "";
   } while (cursor);
-  return { people, profiles };
+  return { people, profiles, peopleName };
 }
 
 // Whether a workspace's people were listed since the app started, told with
@@ -132,6 +137,7 @@ export function useWorkspacePeopleDirectory(session: Session | null, workspaceId
           peopleListed = true;
           setWorkspaceDirectoryPeople(people.length, people);
           setPeopleProfileSettings(workspaceId, response.profiles);
+          if (response.peopleName !== undefined) rememberPeopleDatabaseName(workspaceId, response.peopleName);
         })
         .catch(() => undefined);
     };

@@ -101,6 +101,9 @@ func (t *windowTabs) stripSaidHere(*tabFrame, stripMessage) {}
 // paintFrameChrome: a Mac frame's traffic lights are the system's own.
 func paintFrameChrome(*application.WebviewWindow) {}
 
+// fadeCaptionLine: no line runs under a Mac frame's traffic lights but the strip's own.
+func fadeCaptionLine(*application.WebviewWindow, bool) {}
+
 // adoptFrameView sets the strip along the frame's top and its traffic lights
 // in the strip, as Notion's; it says how wide their room is.
 func adoptFrameView(frame *application.WebviewWindow) int {
@@ -161,6 +164,13 @@ func stripPointIn(frame *application.WebviewWindow, px, py int) (int, bool) {
 
 // frameMaximized: a Mac window's zoom isn't kept.
 func frameMaximized(*application.WebviewWindow) bool { return false }
+
+// stripEdge: a Mac window sizes by its own edges, none over the strip (tab_strip_edge.js).
+func stripEdge(*application.WebviewWindow) float64 { return 0 }
+
+// keysLeftOnStrip: a Mac window's shown page takes the keys as it comes
+// forward (Notion's Mac app not measured).
+func keysLeftOnStrip(*tabFrame) bool { return false }
 
 // addTabView puts a tab's web view in its frame, behind the shown one.
 func addTabView(frame *tabFrame, tab *appTab) {

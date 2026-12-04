@@ -204,11 +204,22 @@ func peopleOwnPropertyIDs(database peopleDatabase) []string {
 // so the next bringing up of People keeps it; anyone else's write of it is
 // refused the same way. Leafen's own upkeep of People (LeafenOwn) is no
 // person's write. Before 2026-11-20 such a write was taken, and the next
-// sync put the row back without a word.
+// sync put the row back without a word. A row it doesn't hold yet is no
+// person's to add either, by any way a write comes — its rows are its
+// people (database_added_rows.go) — and the refusal says so, where an
+// agent's new page was once told only that "Name" couldn't be changed.
+
+// peopleRowAddRefusal is what a person's new row in People is answered.
+const peopleRowAddRefusal = "People lists the workspace's people, one page for each, which Leafen adds as a person joins: " +
+	"no page can be added to it. Invite the person to the workspace instead."
 
 // keepPeopleOwnValues applies People's rule to a person's operations: the
-// operations to write, or the refusal.
+// operations to write, or the refusal — People's database block keeping its
+// data source as people_database_kept.go says, and its rows their values.
 func keepPeopleOwnValues(app core.App, principalID string, operations []graphOperation) ([]graphOperation, error) {
+	if err := refusePeopleBlockChanges(app, operations); err != nil {
+		return nil, err
+	}
 	sources := []string{}
 	for _, operation := range operations {
 		if operation.Kind == graphOperationKindUpsertRow && operation.Row != nil && !slices.Contains(sources, operation.Row.DataSourceID) {
@@ -241,6 +252,14 @@ func keepPeopleOwnValues(app core.App, principalID string, operations []graphOpe
 // keepPeopleRowValues is a People row's write as its rule lets the person
 // make it, its About saved into its person's profile.
 func keepPeopleRowValues(app core.App, principalID string, database peopleDatabase, row graphDatabaseRow) (graphDatabaseRow, error) {
+	held := 0
+	if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_rows}} WHERE [[id]] = {:rowId} AND [[data_source_id]] = {:sourceId}`).
+		Bind(dbx.Params{"rowId": row.ID, "sourceId": database.DataSourceID}).Row(&held); err != nil {
+		return row, err
+	}
+	if held == 0 {
+		return row, graphInputError(errorCodeGraphInvalid, peopleRowAddRefusal)
+	}
 	own := peopleOwnPropertyIDs(database)
 	if !slices.ContainsFunc(own, func(id string) bool { _, has := row.Values[id]; return has }) {
 		return row, nil

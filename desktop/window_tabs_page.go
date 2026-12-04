@@ -5,6 +5,8 @@ package main
 import (
 	"strconv"
 	"strings"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // What the shown tab's page draws for the strip, as Notion's app has its
@@ -25,7 +27,58 @@ const (
 	// stripPressEvent tells the shown page a button or tab of the strip was
 	// pressed, outside it: its menus close as at a press outside them.
 	stripPressEvent = "leafen:strip-press"
+	// stripTabInEvent gives the shown page the keys by Tab or Shift+Tab past
+	// the strip's ends, to take where Notion's page takes them.
+	stripTabInEvent = "leafen:strip-tab-in"
+	// stripTipEvent shows the tip of the strip's button the pointer rests
+	// on, or none.
+	stripTipEvent = "leafen:strip-tip"
+	// stripPointedEvent tells the shown page the pointer moved on the
+	// strip's tabs or buttons, where the page does not see it.
+	stripPointedEvent = "leafen:strip-pointed"
 )
+
+// stripTip is a strip button's tip (tab_strip_tips.js): its name, the keys
+// that do it too, and whether the keys go on the name's line.
+type stripTip struct {
+	Name string `json:"name"`
+	Keys string `json:"keys"`
+	Line bool   `json:"line"`
+}
+
+// tipStrip has the frame's shown page draw a strip button's tip under the
+// button (at, its place from the page's top left: the strip's foot is the
+// page's top), or every page take down the one it draws — a tab shown
+// meanwhile holds it as well as the one shown now.
+func tipStrip(frame *tabFrame, tip *stripTip, at stripRect) {
+	shown := frame.active
+	if shown == nil || shown.window == nil {
+		return
+	}
+	if tip == nil || tip.Name == "" {
+		shown.window.EmitEvent(stripTipEvent, map[string]any{"name": ""})
+		return
+	}
+	shown.window.EmitEvent(stripTipEvent, map[string]any{"window": shown.window.Name(), "name": tip.Name, "keys": tip.Keys,
+		"line": tip.Line, "left": at.Left, "right": at.Right, "top": at.Top, "bottom": at.Bottom})
+}
+
+// pointStrip tells the frame's shown page the pointer moved on its strip's
+// tabs or buttons (tab_strip_pointer.js), at x, y in the page's own places
+// (y above its top): the strip, if away for writing, comes back
+// (untypeStrip), and what the page put away comes back as at a move of the
+// pointer over it, if somewhere else than where it saw it last (web
+// lib/typingFade.ts). The strip tells it at most every 100 ms as the pointer
+// moves on, so it goes to that page alone, not to every window as an event
+// the app emits does.
+func pointStrip(frame *tabFrame, x, y int) {
+	shown := frame.active
+	if shown == nil || shown.window == nil {
+		return
+	}
+	untypeStrip(frame)
+	shown.window.DispatchWailsEvent(&application.CustomEvent{Name: stripPointedEvent, Data: map[string]any{"window": shown.window.Name(), "x": x, "y": y}})
+}
 
 // stripPressed takes a press on a button or a tab of the frame's strip that
 // its shown page (shown, the tab it says) hears as a press outside its menus

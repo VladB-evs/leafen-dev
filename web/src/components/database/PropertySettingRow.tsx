@@ -31,12 +31,11 @@ export function PropertySettingButton({ label, labelTip, value, icon, valueIcon,
   buttonRef?: RefObject<HTMLButtonElement | null>; caret?: "right" | "down" | "none";
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value">) {
   // A phone's "속성 편집" draws it as the sheet's own row (PhoneSettingRow), its ⓘ left out.
-  const phoneList = useContext(PhoneSettingsListContext);
+  const phoneList = useContext(PhoneSettingsListContext), placeCaret = useContext(PropertySettingCaret);
   if (usePhonePropertySettings()) return <PhoneSettingRow {...props} label={label} value={value} icon={icon} valueIcon={valueIcon} buttonRef={buttonRef} caret={caret} />;
   // Its mark from Notion's 20px set wherever its caller drew it from (seen 2026-11-18 at 1440 in two tabs: a relation's,
   // a date's, a select's, a person's and a rollup's rows all 20 at 8), its value's as given.
   const mark = iconAtSize(icon, phoneList ? "wide" : "regular"), valueMark = phoneList ? iconAtSize(valueIcon, "wide") : valueIcon;
-  const placeCaret = useContext(PropertySettingCaret);
   return <button {...props} type="button" ref={buttonRef} className={`${styles.row} ${props.className ?? ""}`}
     data-property-setting-row aria-description={props["aria-description"] ?? (typeof value === "string" ? value : undefined)}>
     {mark && <span className={styles.icon} aria-hidden="true">{mark}</span>}

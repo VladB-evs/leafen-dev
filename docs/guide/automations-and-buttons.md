@@ -152,7 +152,9 @@ notice in their inbox naming it, its database and the reason.
    - **Show confirmation**: asks before the next actions run, with a
      **Confirmation message** ("Continue?"), and **Continue** and **Cancel**
      button texts;
-   - **Open page, form, or URL**: opens a page, a form or an address.
+   - **Open page, form, or URL**: opens a page, a form or an address. Only
+     the first action can open an address; on a later one the pasted
+     address is shown faded and can't be chosen.
 4. Press **Done**.
 
 Pressing the button runs its actions in order. **Whoever clicked** and

@@ -115,6 +115,27 @@ export function pageOpened() {
   delete document.documentElement.dataset.typing;
 }
 
+// What a move of the pointer on the desktop app's strip does once watching (watchTypingFade).
+let stripMoved: ((x: number, y: number) => void) | null = null;
+
+/**
+ * The pointer moved on the desktop app's strip of tabs, on its tabs or
+ * buttons, where the page does not see it (desktop/tab_strip_pointer.js), at
+ * x, y in the page's own places (above its top): the chrome comes back as at
+ * a move over the page, if the pointer is somewhere else than where the page
+ * or the strip saw it last. Notion's app's top bar comes back as the pointer
+ * moves on its tab bar, but not as it comes back from the bar's empty places,
+ * which move the window, to the very place it last moved on, where only the
+ * tab bar comes back, the top bar following at the next move (its Windows
+ * app, seen 2026-12-04: the top bar alone staying four times; both coming
+ * back from the page, to the place left for it too, or to another place six
+ * times). The pointer is on none of the page's rows then.
+ */
+export function pointerMovedOnStrip(x: number, y: number) {
+  pointedAt = null;
+  stripMoved?.(x, y);
+}
+
 /** Starts putting the page's chrome away while someone writes. */
 export function watchTypingFade() {
   if (watching || typeof window === "undefined") return;
@@ -199,6 +220,23 @@ export function watchTypingFade() {
     root.dataset.typing = typing;
     if (typing === "true") markPointed();
   };
+  // A move of the pointer brings the chrome back.
+  const bringBack = () => {
+    // A modifier's look waiting for its frame is the pointer's now.
+    if (modifierLook) {
+      modifierLook();
+      modifierLook = null;
+    }
+    if (root.dataset.typing) delete root.dataset.typing;
+  };
+  // One last place for the page's moves and the strip's: the strip tells its
+  // own in the page's places, a whole pixel each.
+  stripMoved = (x, y) => {
+    const known = Number.isFinite(x) && Number.isFinite(y);
+    const same = known && !!last && Math.round(last.x) === x && Math.round(last.y) === y;
+    last = known ? { x, y } : null;
+    if (!same) bringBack();
+  };
   const show = (event: PointerEvent) => {
     if (event.type === "pointerdown") {
       traversed = false;
@@ -208,12 +246,7 @@ export function watchTypingFade() {
     pointedAt = event.target instanceof Element ? event.target : null;
     const moved = event.type === "pointerdown" || !last || last.x !== event.clientX || last.y !== event.clientY;
     last = { x: event.clientX, y: event.clientY };
-    // A modifier's look waiting for its frame is the pointer's now.
-    if (moved && modifierLook) {
-      modifierLook();
-      modifierLook = null;
-    }
-    if (moved && root.dataset.typing) delete root.dataset.typing;
+    if (moved) bringBack();
   };
   window.addEventListener("pointermove", show, { capture: true, passive: true });
   window.addEventListener("pointerdown", show, { capture: true, passive: true });

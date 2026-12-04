@@ -73,10 +73,9 @@ func tabWords() map[string]string {
 		}
 		said[name] = strings.NewReplacer("{{title}}", "{title}", "{{name}}", "{name}", "{{count}}", "{count}").Replace(text)
 	}
-	said["sidebarKey"] = "Cmd+\\"
-	if stripPlatform == "windows" {
-		said["sidebarKey"] = "Ctrl+\\"
-	}
+	// The keys of the app's menus its buttons' tips name (app_menu_keys.go).
+	said["sidebarKey"], said["backKey"] = keysText(sidebarKeys), keysText(backKeys)
+	said["forwardKey"], said["newTabKey"] = keysText(forwardKeys), keysText(newTabKeys)
 	return said
 }
 
@@ -95,6 +94,7 @@ func (t *windowTabs) drawStrip(frame *tabFrame) {
 		"window": frame.window.Name(), "dark": t.look.Dark, "rtl": t.look.RTL, "colors": t.look.Colors, "groupLooks": t.look.Groups,
 		"sidebar": sidebar, "lights": frame.lights, "fullscreen": frame.fullscreen,
 		"unread": t.unread, "labels": tabWords(), "platform": stripPlatform, "maximized": frameMaximized(frame.window),
+		"edge":  stripEdge(frame.window),
 		"strip": stripCSSHeight(), "words": t.look.Words, "menuKeys": stripMenuKeys(),
 	}
 	tabs := make([]stripTab, 0, len(frame.section.tabs))
@@ -123,6 +123,7 @@ func (t *windowTabs) drawStrip(frame *tabFrame) {
 		return
 	}
 	frame.window.ExecJS("window.leafenStrip&&leafenStrip.set(" + string(data) + ")")
+	typeStrip(frame)
 	// The window's own buttons beside the strip take its colors (Windows).
 	paintFrameChrome(frame.window)
 }
@@ -144,6 +145,9 @@ type stripMessage struct {
 	Meta   bool `json:"meta"`
 	// Keys says a menu's line was picked by a key (Enter), not a press.
 	Keys bool `json:"keys"`
+	// Way is how the keys left the strip for the page: by Tab past its last
+	// part (next) or Shift+Tab past its first (previous).
+	Way string `json:"way"`
 	// Rects are the places a menu the strip draws takes over the window
 	// (tab_strip_menu.js), Holes those it leaves to the page's icon picker
 	// over a group's menu; a group's menu's first rect is its icon's.
@@ -157,6 +161,8 @@ type stripMessage struct {
 	Color string `json:"color"`
 	// Press is a shortcut pressed while the strip held the keys (tab_strip_keys.js).
 	Press stripKeyPress `json:"press"`
+	// Tip is a button's tip, which the shown page draws under it (tab_strip_tips.js).
+	Tip stripTip `json:"tip"`
 }
 
 // windowMessage takes a frame's strip's messages; other pages say nothing
@@ -189,7 +195,7 @@ func (t *windowTabs) stripSaid(window application.Window, said stripMessage) {
 	// zoom or its own menu (Windows) — as Notion's tab's and group's menus
 	// stay open over them (its Windows app 2026-12-03).
 	switch said.Do {
-	case "ready", "focus", "hover", "unhover", "menu", "group-menu", "menu-room", "group-say", "group-icon", "group-show",
+	case "ready", "focus", "hover", "unhover", "tip", "untip", "pointed", "menu", "group-menu", "menu-room", "group-say", "group-icon", "group-show",
 		"picker-close", "menu-pick", "menu-closed", "press", "maximize", "resize", "systemmenu":
 	default:
 		t.closeStripMenu(frame, keysStay)
@@ -200,8 +206,13 @@ func (t *windowTabs) stripSaid(window application.Window, said stripMessage) {
 	case "press":
 		t.stripPressed(frame, said.From)
 	case "focus":
-		if frame.active != nil {
-			focusTabView(frame, frame.active)
+		if tab := frame.active; tab != nil {
+			focusTabView(frame, tab)
+			// The page takes them at its top bar's first control or its
+			// sidebar's last (web/src/lib/desktopStripTabIn.ts).
+			if said.Way != "" && tab.window != nil {
+				tab.window.EmitEvent(stripTabInEvent, map[string]any{"window": tab.window.Name(), "way": said.Way})
+			}
 		}
 	case "select":
 		// By Enter or Space on the tab (keys), its tab keeping the keys.
@@ -263,6 +274,12 @@ func (t *windowTabs) stripSaid(window application.Window, said stripMessage) {
 		t.previewTab(frame, tab, said.X, said.Right)
 	case "unhover":
 		t.previewTab(frame, nil, 0, 0)
+	case "tip":
+		tipStrip(frame, &said.Tip, stripRect{Left: said.X, Right: said.Right, Top: said.Y, Bottom: said.Bottom})
+	case "untip":
+		tipStrip(frame, nil, stripRect{})
+	case "pointed":
+		pointStrip(frame, said.X, said.Y)
 	case "menu":
 		if tab != nil {
 			t.openTabMenu(frame, tab, said.X, said.Y)

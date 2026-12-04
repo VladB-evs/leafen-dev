@@ -15,6 +15,8 @@ export type PopoverPlacement = { left: number; top: number; maxHeight?: number; 
 export type PopoverOptions = { margin?: number; cap?: number; heightStep?: { offset: number; step: number };
   /** Its distance from the window's top and foot, where that differs from its sides' (`margin`). */
   marginY?: number;
+  /** Its distance from the window's top alone, where that differs from its foot's (`marginY`). */
+  marginTop?: number;
   /** Too tall for the room past its opener, it moves up over the opener to show whole, up to the window,
    * rather than shrinking there — Notion's long panels (seen 2026-11-02, 11-03: view settings 714 at 173..887). */
   rise?: boolean;

@@ -10,7 +10,7 @@ export function createDatabaseContainersApi() {
       session: Session,
       workspaceId: string,
       queryValue: string,
-      // `first`: sources to list before the rest, as a block's own under "추천"; `addsRows`: only those rows may be added to (no People).
+      // `first`: sources to list before the rest, as a block's own under "추천"; `addsRows`: only those rows may be added to (no People), as a new database's starter asks.
       options: { cursor?: string; limit?: number; signal?: AbortSignal; first?: readonly string[]; addsRows?: boolean } = {},
     ): Promise<DatabaseContainerPickerResponse> => {
       if (guestWorkspace(workspaceId)) return Promise.resolve({ items: [] });

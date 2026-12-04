@@ -588,7 +588,7 @@
   transform: scale(1.2);
 }
 
-.typeButton span {
+.typeButton > span {
   flex: 1;
   min-width: 0;
   overflow: hidden;

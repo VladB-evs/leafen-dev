@@ -331,6 +331,15 @@
 .code .editable code {
   font: inherit;
 }
+/* ...and stands as a block, as a text line's own element does. Left inline,
+   a delete that took its last character (Backspace, Delete, ⌥⌫ or ⌘⌫, in
+   Chrome and WebKit alike) made the browser take the emptied element away
+   and put an empty line in the field outside it, which the editor never
+   reads: the character stayed and every press added a line. A block keeps
+   its place, the browser's empty line inside it. */
+.code .editable > code:global([data-node-view-content-react]) {
+  display: block;
+}
 /* A link the code's words keep is not drawn: they read as code, with no
    underline, card or press of their own, as Notion's (codeHighlightPrismHtml.ts). */
 .code .editable a {

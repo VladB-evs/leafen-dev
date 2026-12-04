@@ -48,7 +48,7 @@ The published image is a release build (`LEAFEN_BUILD_TAGS=leafen_release` and
 the release's version): it trusts only the production signing keys, reads the
 update notice and sponsor list from Leafen's list address and lists the
 official app catalog. An image built from the source is a development build
-(version `0.7.2-dev`), which does none of these by itself:
+(version `0.7.3-dev`), which does none of these by itself:
 
 ```sh
 docker build -t leafen:local .
@@ -1922,16 +1922,34 @@ elsewhere, asks its administrators to update the Leafen app on that computer.
 The switch keeps the data safe:
 
 1. The app ends as it does when closed, so its server stops cleanly.
-2. A helper copies the database (`data.db` with its `-wal` and `-shm` files)
-   and keeps the old app beside it, under `updates/rollback/<old version>/`
-   in the app's data folder.
+2. A helper — the app's program, run from its own copy of the app — copies
+   the data folder (all but the updates and the backups: the database, the
+   files, the settings beside them) and keeps the old app beside it, under
+   `updates/rollback/<old version>/` in the app's data folder. It keeps the
+   same data copy in `~/.leafen/update-copy/<old version>/` too, outside the
+   data folder, where an app uninstaller that removes the app with its data
+   doesn't reach; that one goes as soon as the new version is up or the old
+   one is back, and stays only when a switch stopped halfway
+   ([Troubleshooting](guide/troubleshooting.md#the-desktop-app)).
 3. The helper puts the new app in place and starts it.
 4. If the new version's server doesn't answer within two minutes — or, while
    it says it is bringing the data up to date, within half an hour — the
-   helper puts the old app and the database copy back and starts the old app. The
+   helper puts the old app and the data copy back and starts the old app. The
    band then says the update was rolled back, and that version is skipped.
 
-Only the copy from the last switch is kept.
+Whatever stops a switch — the helper not starting, the data not copied, the
+new app not put in place — the old app starts as it is and that version is
+skipped the same way, so opening the app never ends in nothing. The helper
+writes each step to `updates/switch.log`. Only the copy from the last switch
+is kept.
+
+The switch renames the app in its folder, so an app that can't be renamed
+where it runs downloads nothing. One opened straight from its disk image, or
+from where it was downloaded (macOS runs such an app from a read-only copy),
+says on the band that a newer version is out and to move Leafen to the
+Applications folder and open it again; one in a folder the macOS user can't
+change says so with **Open download page**, from which the new version is
+installed by hand. **Check for Updates…** in the app menu says the same.
 
 Turn it off in Settings → Server → Updates (**Update the Leafen app
 automatically**). Turning it off also drops a version already fetched. For a

@@ -164,8 +164,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   // Code that didn't come is asked for anew only by a new load of the page,
-  // which the press makes once the server answers (appFileAgain.ts): drawn
-  // again in this page, the screen's code failed again.
+  // which the press makes unless the server says it is away (appFileAgain.ts):
+  // drawn again in this page, the screen's code failed again.
   private pressForCode() {
     if (this.state.pressed) return;
     this.setState({ pressed: true });

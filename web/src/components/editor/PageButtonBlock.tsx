@@ -6,7 +6,6 @@ import { AutomationActionEditor } from "@/components/automation/AutomationAction
 import { AutomationFloatingMenus } from "@/components/automation/AutomationActionMenus";
 import { ButtonConfirmationDialog } from "@/components/automation/ButtonConfirmationDialog";
 import { automationActionProblem } from "@/components/automation/automationActionModel";
-import { automationStepsResolved } from "@/components/automation/automationStepResults";
 import { i18next } from "@/i18n";
 import { databaseAutomationEditorBounds } from "@/components/database/databaseAutomationPanelModel";
 import { ButtonClickIcon, Settings } from "@/icons/leafen";
@@ -76,12 +75,8 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
   // While its settings are open, whether an action shows what it lacks (AutomationActionEditor's onWarnings);
   // null until the editor says, the actions it opened with all asked for by then.
   const [openWarned, setOpenWarned] = useState<boolean | null>(null);
-  // Closed, a step naming an add step that isn't before it lets go of it (automationStepResults.ts).
-  const closeSetup = () => {
-    setSetupOpen(false); setOpenWarned(null);
-    const held = automationStepsResolved(actions, true);
-    if (held !== actions) save({ actions: held });
-  };
+  // Closed, a step naming an add step that isn't before it keeps naming it (automationStepResults.ts).
+  const closeSetup = () => { setSetupOpen(false); setOpenWarned(null); };
   // A new button's settings open without taking the keys; opened by a press
   // they put them in its name, as Notion's (seen 2026-11-01).
   const [nameKeys, setNameKeys] = useState(true);
@@ -218,12 +213,14 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
 
   // A button with nothing to do, or an action lacking what it needs, says so
   // by a red mark and the first lack's words, and a press opens its settings,
-  // as Notion's (seen 2026-10-31, 2026-11-01). While its settings are open
-  // the mark stays as long as an action there shows what it lacks — one
-  // saved so when they opened — and goes as that is mended; a new button's,
-  // one with no action, and an action added there leave it off until they
-  // close (Notion's, seen 2026-11-21 reopened in two tabs).
-  const actionProblem = actions.map((action) => automationActionProblem(action)).find((key): key is string => Boolean(key));
+  // as Notion's (seen 2026-10-31, 2026-11-01) — an edit naming an add step
+  // moved after it too, from the moment the settings close (seen 2026-12-04
+  // in two tabs). While its settings are open the mark stays as long as an
+  // action there shows what it lacks — one saved so when they opened — and
+  // goes as that is mended; a new button's, one with no action, and an
+  // action added there leave it off until they close (Notion's, seen
+  // 2026-11-21 reopened in two tabs).
+  const actionProblem = actions.map((action) => automationActionProblem(action, undefined, undefined, actions)).find((key): key is string => Boolean(key));
   const problem = actions.length === 0 ? "blockItem:button.noActions" : actionProblem;
   const idle = Boolean(problem);
   const marked = setupOpen ? openWarned ?? Boolean(actionProblem) : idle;

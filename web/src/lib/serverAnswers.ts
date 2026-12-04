@@ -136,8 +136,22 @@ export type ServerHealth = "answers" | "updating" | "update-failed" | "away";
  * may).
  */
 export async function serverHealthNow(): Promise<ServerHealth> {
+  const health = await serverHealthOrSilence();
+  return health === "silent" ? "away" : health;
+}
+
+/**
+ * How the server answers now, as serverHealthNow asks, but "silent" where
+ * the question got nothing at all within its wait — no answer and no
+ * failure. That says nothing of the server: this page's own requests may be
+ * what is stuck, and a new load of the page asks anew where asking again
+ * from it can't (appFileAgain.ts, as the page's loading screen does,
+ * public/theme-init.js).
+ */
+export async function serverHealthOrSilence(): Promise<ServerHealth | "silent"> {
+  const signal = serverAskSignal();
   try {
-    const answer = await fetch(serverPath(HEALTH_PATH), { cache: "no-store", redirect: serverChosenForPage() ? "follow" : "manual", signal: serverAskSignal() });
+    const answer = await fetch(serverPath(HEALTH_PATH), { cache: "no-store", redirect: serverChosenForPage() ? "follow" : "manual", signal });
     // A page of another's at this address — a temporary tunnel address gone — is no answer of Leafen's (addressNotLeafen.ts).
     if (!answer.ok && answer.status !== 503 && answerIsNotLeafen(answer.status, await answer.text().catch(() => ""))) {
       noteAddressNotLeafen();
@@ -146,10 +160,19 @@ export async function serverHealthNow(): Promise<ServerHealth> {
     if (answer.status < 502 || answer.status > 504) return "answers";
     if (answer.status !== 503) return "away";
     const said = await answer.json().catch(() => null) as { status?: unknown } | null;
-    return said?.status === "migrating" ? "updating" : said?.status === "failed" ? "update-failed" : "away";
+    return said?.status === "migrating" ? "updating" : said?.status === "failed" ? "update-failed" : signal.aborted ? "silent" : "away";
   } catch {
-    return "away";
+    return signal.aborted ? "silent" : "away";
   }
+}
+
+/**
+ * Whether the server said now that it is away (serverHealthOrSilence): a
+ * proxy saying so, or the question failing before its wait was out. An
+ * answer, an update under way, or nothing heard at all is no such word.
+ */
+export async function serverSaysAwayNow(): Promise<boolean> {
+  return await serverHealthOrSilence() === "away";
 }
 
 /** Whether the server answers now (serverHealthNow). */

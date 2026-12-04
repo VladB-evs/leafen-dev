@@ -4,6 +4,7 @@ import { TopBar } from "@/components/page/TopBar";
 import { styles as topBarStyles } from "@/components/page/topBarStyles";
 import { ChevronRight } from "@/icons/leafen";
 import { setDocumentChrome } from "@/lib/documentChrome";
+import { usePeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import { PEOPLE_DIRECTORY_HREF, openPersonProfile, usePeopleProfileSettings, type PersonMembership } from "@/lib/peopleProfiles";
 import { databaseViewUrlWithSelection } from "@/components/database/databaseViewModel";
 import { pushRoute, useSearchParams } from "@/lib/router";
@@ -32,26 +33,27 @@ export function PeopleView({ session, workspace, userId }: {
 }) {
   const profiles = usePeopleProfileSettings();
   const { t } = useTranslation("peopleProfiles");
+  const name = usePeopleDatabaseName(workspace.id);
   const open = profiles?.workspaceId === workspace.id && profiles.settings.directory && !workspace.guest;
   if (userId) {
     return open ? <PersonProfileView key={userId} session={session} workspace={workspace} userId={userId} />
-      : <><TopBar title={t("people")} /><div className={styles.unavailable} role="status" data-people-unavailable>{t("unavailable")}</div></>;
+      : <><TopBar title={name} /><div className={styles.unavailable} role="status" data-people-unavailable>{t("unavailable")}</div></>;
   }
   // A restricted member doesn't open People's page itself (PeopleNoAccess).
   if (workspace.restricted) return <PeopleNoAccess session={session} workspace={workspace} />;
   return <PeopleDirectoryView session={session} workspace={workspace} directory={open} />;
 }
 
-/** The bar's path: "People", where the reader opens it, then the person whose profile is open. */
+/** The bar's path: People by its name, where the reader opens it, then the person whose profile is open. */
 export function PeopleCrumbs({ person, people = true }: { person?: { userId: string; name: string; avatar: string }; people?: boolean }) {
-  const { t } = useTranslation("peopleProfiles");
+  const name = usePeopleDatabaseName();
   return (
     <>
       {people || !person ? <span className={topBarStyles.crumbWrap}>
         <button type="button" className={topBarStyles.crumb} data-people-crumb onClick={() => pushRoute(PEOPLE_DIRECTORY_HREF)}>
           {/* People's own icon 18px, as a page's path draws a page's icon (Notion's, seen 2026-11-19). */}
           <span className={topBarStyles.crumbIcon} data-topbar-crumb-icon aria-hidden="true"><PeopleDatabaseIcon pixels={18} /></span>
-          <span className={topBarStyles.crumbLabel}>{t("people")}</span>
+          <span className={topBarStyles.crumbLabel} {...ownWords()}>{name}</span>
         </button>
       </span> : null}
       {person ? (
@@ -95,7 +97,6 @@ function PeopleDirectoryView({ session, workspace, directory }: {
   /** The workspace lists its people here. */
   directory: boolean;
 }) {
-  const { t } = useTranslation("peopleProfiles");
   const search = useSearchParams();
   const peek = search.get("p");
   const peekMode = search.get("pm") === "c" ? "center" : "side";
@@ -106,15 +107,16 @@ function PeopleDirectoryView({ session, workspace, directory }: {
   };
   const read = usePeopleDirectoryRead(session, workspace, directory);
   const database = read.database;
+  const name = usePeopleDatabaseName(workspace.id);
 
   useEffect(() => {
-    setDocumentChrome({ title: t("people") });
-  }, [t]);
+    setDocumentChrome({ title: name });
+  }, [name]);
 
   return (
     <>
-      <TopBar title={t("people")} crumbs={<PeopleCrumbs />} screenActions={database?.updatedAt
-        ? <PeopleDatabaseTopBarActions session={session} workspace={workspace} database={database} title={t("people")} /> : undefined} />
+      <TopBar title={name} crumbs={<PeopleCrumbs />} screenActions={database?.updatedAt
+        ? <PeopleDatabaseTopBarActions session={session} workspace={workspace} database={database} title={name} /> : undefined} />
       {/* A full-page database's frame, as Notion's People is one (seen
           2026-11-12): its title and table where a database page has them,
           the table running on to the window's edge (PageView.module.css), in

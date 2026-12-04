@@ -47,6 +47,12 @@ func startDatabaseMutationDeletion(event *core.RequestEvent) error {
 			return writeGraphError(event, err, "property-access", errorCodeGraphPropertyAccessDenied, "You can't change this property.")
 		}
 	}
+	if input.TargetKind == databaseMutationTargetSource {
+		// People's data source is deleted by no one (people_database_kept.go).
+		if err := refusePeopleSourceGone(event.App, input.TargetID); err != nil {
+			return writeGraphError(event, err, "people", errorCodeGraphInvalid, peopleKeptRefusal)
+		}
+	}
 	if input.TargetKind == databaseMutationTargetRow {
 		// An unlinked item goes only for whoever may edit it.
 		if err := refuseUnlinkedRowDeletion(event.App, user.Id, input.TargetID); err != nil {

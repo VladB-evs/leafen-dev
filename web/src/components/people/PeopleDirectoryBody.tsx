@@ -4,7 +4,8 @@ import type { DatabaseViewOpenMode } from "@/components/database/DatabaseView";
 import { readPeopleDatabase, type PeopleDatabase } from "@/lib/peopleDatabase";
 import { readPeopleDirectory, usePeopleRevision, type PeopleDirectoryPerson } from "@/lib/peopleProfiles";
 import type { Session, Workspace } from "@/types";
-import { PeopleDatabaseIcon } from "@/components/page/PageIcon";
+import { usePeopleDatabaseName } from "@/lib/peopleDatabaseName";
+import { PeopleDatabaseTitle } from "./PeopleDatabaseTitle";
 import { PeopleDatabaseView } from "./PeopleDatabaseView";
 import styles from "./PeopleView.module.css";
 
@@ -47,12 +48,16 @@ export function PeopleDirectoryBody({ session, workspace, directory, read, onOpe
   onOpenPerson(userId: string, mode: DatabaseViewOpenMode): void;
 }) {
   const { t } = useTranslation("peopleProfiles");
+  const name = usePeopleDatabaseName(workspace.id);
   const { people, database, failed, reread } = read;
-  return <>
-    <h1 className={styles.directoryTitle}><PeopleDatabaseIcon pixels={36} />{t("people")}</h1>
+  const notices = <>
     {directory ? null : <div className={styles.unavailable} role="status" data-people-unavailable>{t("unavailable")}</div>}
     {failed ? <div className={styles.unavailable} role="alert" data-error>{t("loadFailed")}</div> : null}
-    {people && database ? <PeopleDatabaseView session={session} workspace={workspace} people={people} database={database} onReread={reread}
-      onOpenPerson={onOpenPerson} /> : null}
   </>;
+  // Read, its database draws its title, which its owner types on (PeopleDatabaseTitle), the notices under it.
+  if (people && database) {
+    return <PeopleDatabaseView session={session} workspace={workspace} people={people} database={database} onReread={reread}
+      onOpenPerson={onOpenPerson} notices={notices} />;
+  }
+  return <><PeopleDatabaseTitle name={name} placeholder={t("people")} />{notices}</>;
 }

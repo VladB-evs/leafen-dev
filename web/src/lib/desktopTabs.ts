@@ -9,6 +9,7 @@ import { tabSignIn, watchTabSignIn } from "./tabSignIn";
 import { printingInLight } from "./theme";
 import { TAB_GROUP_COLORS, tabGroupLooks, type TabGroupLook } from "./tabGroupColors";
 import { watchPageShade } from "./desktopTabShade";
+import { shortcutCompactLabel } from "./keyboardShortcuts";
 import { useSyncExternalStore } from "react";
 import { i18next } from "@/i18n";
 
@@ -324,6 +325,12 @@ function readLook() {
   const dark = document.documentElement.dataset.theme === "dark";
   const words: Record<string, string> = {};
   for (const key of MENU_WORDS) words[key] = i18next.t(`desktopTabs:${key}`);
+  // The page's own keys and "신규..." its sidebar's head names, for the strip's inbox and new page tips (desktop/tab_strip.js).
+  // The inbox's as Notion's Windows tab bar writes them in that tip alone, Ctrl as the control key's sign (⌃+Alt+U,
+  // U+2303 in its tip's text); the Mac's keys have no "Ctrl+" and stay.
+  words["keys.inbox"] = shortcutCompactLabel("openInbox").replace("Ctrl+", "\u2303+");
+  words["keys.newPage"] = shortcutCompactLabel("newPage");
+  words["tips.newMenu"] = i18next.t("sidebar:newMenuTip");
   report.look = { colors, dark, rtl: document.dir === "rtl", groups: tabGroupLooks(), words };
 }
 

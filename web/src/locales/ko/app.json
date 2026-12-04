@@ -18,6 +18,8 @@
     "storeSecurity": "보안 업데이트(리펜 {{version}} 버전)가 나왔습니다. {{store}}에 올라오면 스토어가 이 앱을 업데이트합니다.",
     "openStore": "{{store}} 열기",
     "rolledBack": "리펜 {{version}} 버전이 켜지지 않아 이전 버전과 업데이트 전 데이터로 되돌렸습니다.",
+    "moveToApplications": "리펜 {{version}} 버전이 나왔습니다. 디스크 이미지나 다운로드한 자리에서 연 리펜은 스스로 업데이트하지 못하니, 응용 프로그램 폴더로 옮긴 뒤 다시 여세요.",
+    "folderLocked": "리펜 {{version}} 버전이 나왔습니다. 이 사용자는 리펜이 있는 폴더를 바꿀 수 없으니, 새 버전을 다운로드해 바꿔 넣으세요.",
     "dismiss": "닫기"
   },
   "serverKeyChanged": {

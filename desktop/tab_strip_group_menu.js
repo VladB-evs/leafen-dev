@@ -143,8 +143,9 @@
       // name given them back) take the lines' ring with them, and their
       // lit line as they leave the lines.
       box.addEventListener("focusin", kit.ringLit);
-      list.addEventListener("blur", () => { if (shown.lit >= 0) kit.light(shown, -1); });
-      tabList.addEventListener("blur", () => { if (shown.tabs.lit >= 0) kit.light(shown.tabs, -1); });
+      const leaves = (event, lines) => !lines.contains(event.relatedTarget);
+      list.addEventListener("focusout", (event) => { if (leaves(event, list) && shown.lit >= 0) kit.light(shown, -1); });
+      tabList.addEventListener("focusout", (event) => { if (leaves(event, tabList) && shown.tabs.lit >= 0) kit.light(shown.tabs, -1); });
       // One line lit at a time: the pointer on one set of lines unlights the other's.
       tabList.addEventListener("mousemove", () => { if (shown.lit >= 0) kit.light(shown, -1); });
       list.addEventListener("mousemove", () => { if (shown.tabs.lit >= 0) kit.light(shown.tabs, -1); });
@@ -189,6 +190,7 @@
       const drawn = JSON.stringify(tabs.map((tab) => [tab.id, tab.title, tab.icon]));
       if (drawn === shown.tabs.drawn) return false;
       const litTab = shown.tabs.lit >= 0 ? shown.tabs.lines[shown.tabs.lit].tab : "";
+      const held = shown.tabList.contains(document.activeElement);
       const heading = element("div", "gheading", { role: "presentation" });
       heading.textContent = word("groups.tabs", "Tabs");
       shown.tabList.replaceChildren(heading);
@@ -202,6 +204,8 @@
       })], shown.tabs);
       const at = shown.tabs.lines.findIndex((line) => line.tab === litTab);
       if (at >= 0) kit.light(shown.tabs, at);
+      // Drawn again while they held the keys: the lit line keeps them, or the lines.
+      if (held) (at >= 0 ? shown.tabs.lines[at].row : shown.tabList).focus({ preventScroll: true });
       return true;
     }
 
@@ -271,11 +275,11 @@
       shown.input.select();
     }
 
-    // The lines that hold the keys (Tab took them there): the tabs', the
-    // actions' (the menu's own lines), or none.
+    // The lines that hold the keys (Tab took them there, to a line of
+    // theirs): the tabs', the actions' (the menu's own lines), or none.
     function keysList(shown) {
-      if (document.activeElement === shown.tabList) return shown.tabs;
-      return document.activeElement === shown.list ? shown : null;
+      if (shown.tabList.contains(document.activeElement)) return shown.tabs;
+      return shown.list.contains(document.activeElement) ? shown : null;
     }
 
     // The focusable parts in the order Tab goes, round within the menu
@@ -285,11 +289,13 @@
     function cycle(shown, event) {
       const parts = shown.palette ? [...shown.grid.children]
         : [shown.input, ...(shown.tabs.lines.length ? [shown.tabList] : []), shown.list, shown.colorButton, shown.iconButton];
-      const at = parts.indexOf(document.activeElement);
+      const at = parts.findIndex((part) => part.contains(document.activeElement));
       const next = at < 0 ? 0 : (at + (event.shiftKey ? -1 : 1) + parts.length) % parts.length;
-      if (parts[next] === shown.list && shown.lit < 0) kit.step(shown, 1);
-      if (parts[next] === shown.tabList && shown.tabs.lit < 0) kit.step(shown.tabs, 1);
-      parts[next].focus({ preventScroll: true });
+      // A set of lines takes them on its lit line, or its first (Notion's line takes the focus itself).
+      const lines = parts[next] === shown.list ? shown : parts[next] === shown.tabList ? shown.tabs : null;
+      if (lines && (lines.lit < 0 || lines.lines[lines.lit].off)) kit.step(lines, 1);
+      const line = lines && lines.lit >= 0 ? lines.lines[lines.lit] : null;
+      (line ? line.row : parts[next]).focus({ preventScroll: true });
     }
 
     // The menu's keys, but while the page's picker has them: Tab round the

@@ -57,6 +57,20 @@
   margin-inline-start: 2px;
 }
 
+/* Its owner's name to type on: one line, "People" faint while it is empty, as a page title's placeholder. */
+.directoryTitleText {
+  min-width: 1px;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.directoryTitleText:is(:empty, [data-empty])::before {
+  content: attr(data-placeholder);
+  color: var(--text-placeholder);
+}
+
 /* On a touch screen its words are a page title's there, 28px (PageHeader). */
 :global(:is([data-phone="true"], [data-touch="true"])) .directoryTitle {
   font-size: 28px;

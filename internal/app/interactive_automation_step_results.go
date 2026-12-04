@@ -18,8 +18,11 @@ import (
 // moved keeps it while it stays after its add. The run keeps each add step's
 // page (interactiveAutomationProgress.AddedPages), so a step after a
 // confirmation or a filter's turns reads it too. A step naming one that is no
-// earlier add of the same automation is refused, and with it the run, as
-// Notion's run of one fails before it adds anything ("버튼 실행에 실패했습니다.").
+// earlier add of the same automation stops the run before it does anything,
+// as a run that can't go on, not as steps to fix: Notion's press of a button
+// whose open names an add step moved after it fails so ("버튼 실행에
+// 실패했습니다.", seen 2026-12-04 in two tabs) with no way to its settings,
+// and a database's automation naming one isn't saved.
 
 const interactiveAutomationTargetAddedPage = "added_page"
 
@@ -58,7 +61,7 @@ func addedPageStepOf(raw json.RawMessage) (string, bool) {
 func normalizeInteractiveAutomationAddedPageTarget(action *interactiveAutomationAction, step string, added map[string]string) error {
 	databaseID, found := added[step]
 	if !found {
-		return automationRefused("target.actionId %q is no add_page step before this one: a step opens or edits the page an earlier step adds", step)
+		return automationRunRefused("target.actionId %q is no add_page step before this one: a step opens or edits the page an earlier step adds", step)
 	}
 	target := interactiveAutomationAddedPageTarget{Type: interactiveAutomationTargetAddedPage, ActionID: step}
 	switch action.Type {

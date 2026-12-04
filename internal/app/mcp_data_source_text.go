@@ -328,6 +328,10 @@ func mcpDataSourceElement(
 		}
 		schema[property.Name] = entry
 	}
+	readOnlyNote, err := mcpDataSourceReadOnlyNote(app, authority, location.ID, visible, schema)
+	if err != nil {
+		return "", err
+	}
 	state := map[string]any{"name": mcpDatabaseTitleAsIndexed(app, location.ID, location.Title), "schema": schema, "url": mcpDataSourceURL(app, location.ID)}
 	if len(unqueryable) > 0 {
 		state["notAvailableInQuerySql"] = unqueryable
@@ -360,7 +364,7 @@ func mcpDataSourceElement(
 		mcpFetchTitleLine("Data source", mcpDataSourceShownTitle(app, authority.PrincipalID, mcpDataSourceAsShown(app, authority, location))),
 		"",
 		mcpFetchDataSourceStateHead,
-		mcpFetchReadOnlyNote,
+		readOnlyNote,
 		"<data-source-state>", encoded, "</data-source-state>",
 		"",
 		mcpFetchDataSourceTableHead + mcpTimesNoteWhereHeld(visible, authority.clock()),

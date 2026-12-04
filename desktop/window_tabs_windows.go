@@ -60,10 +60,22 @@ func frameOptions() application.WebviewWindowOptions {
 
 // tabWindowOptions are a tab's own window's, which never shows, nor in the
 // taskbar; its page's keys are the app's.
+//
+// Nor is it resizable: Wails' page script makes a resizable window's page
+// edges (5px in, corners 15px) start sizing the window the page is in, and
+// a tab's page is in its own window, not the frame it shows in. A press
+// there sized the hidden window, whose new size Wails gave the page, drawn
+// from the frame's corner over the strip with the rest of the frame left
+// empty; let go before the posted press arrived, the size went on following
+// the pointer till the next press, and the page, its press never let go,
+// kept a database view's box choosing as it went (the Windows VM at 100%,
+// 175% and 200%, 2026-12-04). The frame's own edges size the window, as
+// Notion's Windows app's do (no sizing edge inside its page).
 func tabWindowOptions(path string) application.WebviewWindowOptions {
 	options := appWindowOptions(path)
 	options.Hidden = true
 	options.Windows.HiddenOnTaskbar = true
+	options.DisableResize = true
 	options.KeyBindings = tabKeyBindings()
 	return options
 }

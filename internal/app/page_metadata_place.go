@@ -84,6 +84,10 @@ func pageMetadataPlaceRefusal(
 	}
 	placeChanges := destination != pagePlaceOf(page)
 	moving := placeChanges || parentRequested && input.ParentID != page.GetString("parent_id")
+	// People's page stays where Leafen keeps it (people_database_kept.go).
+	if err := refusePeoplePageLeaving(app, subject, page.Id, moving || input.InTrash && !page.GetBool("in_trash")); err != nil {
+		return pagePlace{}, nil, err
+	}
 	if refusal, err := pageLeavingAboveRefusal(app, actorID, page, moving); err != nil || refusal != nil {
 		return pagePlace{}, refusal, err
 	}

@@ -23,8 +23,16 @@ files the issue, or gives you a link to file it yourself.
 
 ## Get started
 
-- **Desktop app:** download the macOS or Windows build from the
-  [latest release](../../releases/latest).
+- **Windows:** from the Microsoft Store.
+
+  <a href="https://apps.microsoft.com/detail/9PB2PG2WL265"><img src="assets/readme/microsoft-store-dark.svg" alt="Download from the Microsoft Store" height="40"></a><br>
+  <sub>A PC without the Store? Download the zip: [x64](../../releases/latest/download/leafen-desktop-windows-amd64.zip) · [Arm](../../releases/latest/download/leafen-desktop-windows-arm64.zip).</sub>
+
+- **macOS:** download the app and move it to Applications.
+
+  <a href="../../releases/latest/download/leafen-desktop-darwin-arm64.dmg"><img src="assets/readme/download-macos-dark.svg" alt="Download for macOS" height="40"></a><br>
+  <sub>For Apple silicon. On an Intel Mac, download the [Intel build](../../releases/latest/download/leafen-desktop-darwin-amd64.dmg).</sub>
+
 - **Docker:** `docker compose up -d` with the repository's [compose.yaml](compose.yaml).
 - **Railway:** one click, with a volume for your data. Railway puts the
   service and its volume in your preferred region (Railway's account
@@ -46,8 +54,13 @@ up in Notion. The more they piled up, the more those records became my work
 and my life. Records that precious sitting on someone else's server made me
 worry they could one day just disappear.
 
+I looked at open-source alternatives too, and kept seeing them move features
+behind a paid plan later, or make self-hosting the harder path so their
+hosting would sell. That wasn't the open source I had hoped for.
+
 So I rebuilt Notion as open source: the same way of working, with the data
-kept where I hold it. I hope it can keep your precious records the same way.
+kept where I hold it, **and every feature in what you download**. I hope it
+can keep your precious records the same way.
 
 ## Works like Notion
 
@@ -91,24 +104,23 @@ More in [Differences from Notion](docs/guide/differences-from-notion.md).
 
 ## Where it is now
 
-This is the 0.7.2 release. My company already runs on it: its Notion
+This is the 0.7.3 release. My company already runs on it: its Notion
 workspace came in through Leafen's Notion import, its staff use it, and
 agents work in it over MCP.
 
-The first three rows are built; the table says how far each area has been
-finished, and what comes next:
+The table says how far each area has been finished, and what comes next:
 
 | | |
 | --- | --- |
 | Finished | Editing pages and blocks, files and media, getting around (sidebar, search, links), databases (properties, views, filters and sorts, forms, templates, automations, task management) |
-| Being finished, for 1.0 | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing |
-| Being finished, after 1.0 | Offline, organization features, apps, document apps, many tabs and dropped connections |
-| Next | Phone apps (iOS, Android) and app store releases (Microsoft Store, Mac App Store, Snap Store) |
+| Built, being finished for 1.0 | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing |
+| Built, being finished after 1.0 | Offline, organization features, apps, document apps, many tabs and dropped connections |
+| Next | Phone apps (iOS, Android) and the other app store releases (Mac App Store, Snap Store) |
 
 - It runs as a desktop app (macOS, Windows) and in Docker; on Linux, run it in
   Docker and use it in a browser. The Mac app is signed and notarized by
-  Apple; the Windows build is not signed yet, so Windows warns the first time
-  you open it.
+  Apple, and the Windows app is in the Microsoft Store; the Windows zip in the
+  releases isn't signed, so Windows warns the first time you open it.
 - Areas not yet finished may have places that look or behave differently from
   Notion.
 - What Leafen promises of itself — the core path, data carried over from the
@@ -128,11 +140,11 @@ finished, and what comes next:
 1. Finish the areas for 1.0 one by one, in the order above.
 2. Check everything in 1.0 again from the start.
 3. **1.0** — the areas for 1.0 finished. Your data already carries over
-   when you update, from 0.7 on, and the Docker image and the Mac app,
-   signed and notarized by Apple, are already out; the Windows build is not
-   signed yet.
-4. After that — the other areas finished, and app store releases, the phone
-   apps among them. Until then a phone uses Leafen in its browser.
+   when you update, from 0.7 on, and the Docker image, the Mac app, signed
+   and notarized by Apple, and the Windows app in the Microsoft Store are
+   already out.
+4. After that — the other areas finished, and the other app store releases,
+   the phone apps among them. Until then a phone uses Leafen in its browser.
 
 Notion keeps changing, so the aim is not to match it at one moment but to
 keep catching up, through 1.0 and after it, until the differences are hard to
@@ -193,8 +205,10 @@ in the ZIP.
 <details>
 <summary>Why does Windows warn me when I open it?</summary>
 
-The Windows build isn't signed yet, so Windows warns the first time you open
-it. A Microsoft Store edition is on its way.
+The Windows zip in the releases isn't signed, so Windows warns the first time
+you open it: click **More info**, then **Run anyway**. Leafen from the
+[Microsoft Store](https://apps.microsoft.com/detail/9PB2PG2WL265) opens
+without a warning, and the store keeps it up to date.
 
 </details>
 
@@ -228,8 +242,11 @@ tells you what to click.
 
 ### Desktop app
 
-Download the macOS or Windows build from the
-[latest release](../../releases/latest), open it and enter your name. For
+Install it with the Windows or macOS button in [Get started](#get-started):
+on Windows from the Microsoft Store, or the zip below it on a PC without the
+Store; on macOS from the latest release. A Windows zip of 0.7.2 or earlier
+doesn't say when a newer version is out: download the new zip from the
+[latest release](../../releases/latest) yourself. Open it and enter your name. For
 others to use it all the time, run it on a computer that is always on and
 connect through its built-in Tailscale address (a company: its own domain or
 a paid Tailscale plan, [Outside address](docs/guide/outside-address.md)).

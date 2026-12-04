@@ -11,9 +11,12 @@
 // - Tab and Shift+Tab go over the strip's buttons in order: the sidebar's,
 //   the inbox and "신규"; back and forward where they can go; along the tabs
 //   each group's head, one tab — the one with the keys, else the shown one —
-//   with its "×", and each group's end; then "+". Past either end the keys
-//   go to the page (Notion's went on into its top bar, or back into its
-//   sidebar's end). The app menu's mark takes none (Notion's "메뉴").
+//   with its "×", and each group's end; then "+". From a button that went
+//   off holding the keys (forward pressed to the end) they go on from its
+//   place, not back to the first. Past either end the keys
+//   go to the page, on into its top bar's first control or back into its
+//   sidebar's last, as Notion's. The app menu's mark takes none (Notion's
+//   "메뉴").
 // - ← and → go round the tabs alone, showing none.
 // - Enter or Space presses what has the keys: a tab is shown and keeps them,
 //   back and forward go and keep them (Space went back, Enter forward, each
@@ -52,7 +55,8 @@
   // strip: send, state, ring (tab_strip_ring.js) and its parts (lead, nav, tabs, add).
   window.leafenStripKeys = function (strip) {
     const { lead, nav, tabs, add } = strip.parts;
-    const usable = (node) => Boolean(node) && !node.classList.contains("off") && node.getClientRects().length > 0;
+    const shown = (node) => Boolean(node) && node.getClientRects().length > 0;
+    const usable = (node) => shown(node) && !node.classList.contains("off");
     const faceOf = (node) => (node instanceof Element ? node.closest(".tab") : null);
 
     // The tab Tab stops at: the one with the keys, else the shown one.
@@ -62,9 +66,11 @@
         || faces.find((face) => face.parentNode.classList.contains("active")) || null;
     }
 
-    // What Tab goes over, in order.
-    function stops() {
-      const nodes = [...lead.querySelectorAll("[data-ring]"), ...nav.querySelectorAll("[data-ring]")].filter(usable);
+    // What Tab goes over, in order; with "off", the buttons that are off
+    // too, in their places (one may still hold the keys it had as it went off).
+    function stops(off) {
+      const keep = off ? shown : usable;
+      const nodes = [...lead.querySelectorAll("[data-ring]"), ...nav.querySelectorAll("[data-ring]")].filter(keep);
       const tab = stopTab();
       for (const child of tabs.children) {
         if (child.classList.contains("ghead")) nodes.push(child.querySelector(".gtitle"));
@@ -76,7 +82,23 @@
         }
       }
       nodes.push(add.querySelector("[data-ring]"));
-      return nodes.filter(usable);
+      return nodes.filter(keep);
+    }
+
+    // Where in the stops Tab (by 1) or Shift+Tab (by -1) goes from what has
+    // the keys: the stop after or before it; from a button that went off
+    // holding them, the stop after or before its place, as Notion's forward
+    // button, pressed till it went off, passed Tab on to the tabs; from
+    // anything else, the first or the last.
+    function nextStop(nodes, by) {
+      const at = nodes.indexOf(document.activeElement);
+      if (at >= 0) return at + by;
+      const all = stops(true);
+      const from = all.indexOf(document.activeElement);
+      if (from < 0) return by > 0 ? 0 : nodes.length - 1;
+      const beyond = by > 0 ? all.slice(from + 1) : all.slice(0, from).reverse();
+      const stop = beyond.find((node) => nodes.includes(node));
+      return stop ? nodes.indexOf(stop) : by > 0 ? nodes.length : -1;
     }
 
     // What the strip's ring keeps on a part as the strip is drawn again (tab_strip_ring.js).
@@ -90,13 +112,12 @@
     }
 
     function move(by) {
-      const nodes = stops();
-      const at = nodes.indexOf(document.activeElement);
-      const next = at < 0 ? (by > 0 ? 0 : nodes.length - 1) : at + by;
+      const nodes = stops(false);
+      const next = nextStop(nodes, by);
       if (next < 0 || next >= nodes.length) {
-        // On past the strip's ends, into the page.
+        // On past the strip's ends, into the page: its top bar or its sidebar's end (web/src/lib/desktopStripTabIn.ts).
         strip.ring.set(null);
-        strip.send({ do: "focus" });
+        strip.send({ do: "focus", way: by > 0 ? "next" : "previous" });
         return;
       }
       strip.ring.set(target(nodes[next]));

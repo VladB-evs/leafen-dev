@@ -4,6 +4,7 @@ import { PageIconGlyph } from "@/components/page/PageIcon";
 import { DotsHorizontal, SidebarChevronRight } from "@/icons/leafen";
 import { copyText } from "@/lib/copyText";
 import { readPeopleDatabase, type PeopleDatabase } from "@/lib/peopleDatabase";
+import { usePeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import { peoplePeekHref } from "@/lib/peopleDatabasePage";
 import { editorName } from "@/lib/peopleDirectory";
 import { PEOPLE_DIRECTORY_HREF } from "@/lib/peopleProfiles";
@@ -43,6 +44,8 @@ export function SidebarFavoritePeopleRow({ page, link, session }: { page: Page; 
   const [database, setDatabase] = useState<PeopleDatabase | null>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
+  // By People's name as the app knows it now (peopleDatabaseName.ts), the favorites' read's until then.
+  const name = usePeopleDatabaseName(page.workspaceId, page.title);
   const expansionKey = `favorite:${page.id}`;
   const expanded = expandedPageIds.has(expansionKey);
   const href = PEOPLE_DIRECTORY_HREF;
@@ -84,9 +87,9 @@ export function SidebarFavoritePeopleRow({ page, link, session }: { page: Page; 
           </button>
           <span className={treeStyles.treeIcon} data-tree-icon="true"><PageIconGlyph page={page} size={18} /></span>
         </span>
-        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true" {...ownWords()}>{page.title}</span>
+        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true" {...ownWords()}>{name}</span>
         <span className={treeStyles.treeActions}>
-          <button ref={moreRef} type="button" className={treeStyles.iconBtn} aria-label={t("pageTreeItem:openActions", { title: page.title })}
+          <button ref={moreRef} type="button" className={treeStyles.iconBtn} aria-label={t("pageTreeItem:openActions", { title: name })}
             onClick={(event) => { event.stopPropagation(); setMenu(treeMenuPoint(event)); }}>
             <DotsHorizontal size="small" />
           </button>
@@ -95,7 +98,7 @@ export function SidebarFavoritePeopleRow({ page, link, session }: { page: Page; 
       {expanded ? <SidebarViewRows views={views} depth={0} marker="data-favorite-people-view"
         href={(viewId) => `${href}?v=${encodeURIComponent(viewId)}`} /> : null}
       {menu ? (
-        <FavoriteDatabaseMenu anchor={menu} title={page.title} editable={false} archived={false} favorite
+        <FavoriteDatabaseMenu anchor={menu} title={name} editable={false} archived={false} favorite
           edited={{ name: editorName(page.lastEditedBy, session.user.id), editorId: page.lastEditedBy || null, at: database?.updatedAt || page.updatedAt }}
           onClose={() => setMenu(null)} onUnfavorite={() => void unfavorite()}
           onCopyLink={() => {

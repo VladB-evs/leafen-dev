@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import type { ContentGraph, GraphBlock, GraphDataSource, GraphRow } from "@/contentGraph";
@@ -14,9 +14,11 @@ import { DatabaseSourceLockContext } from "@/components/database/databaseStructu
 import { PeopleDatabaseIcon, PERSON_ICON_PREFIX, PersonIconContext } from "@/components/page/PageIcon";
 import type { NativeDatabaseViewProductAdapter } from "@/lib/nativeDatabaseViewProductAdapter";
 import { peopleRowPerson, type PeopleDatabase } from "@/lib/peopleDatabase";
+import { rememberPeopleDatabaseName, usePeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import type { PeopleDirectoryPerson } from "@/lib/peopleProfiles";
 import type { Session, Workspace } from "@/types";
 import { PersonAvatar } from "./PersonAvatar";
+import { PeopleDatabaseTitle } from "./PeopleDatabaseTitle";
 import { usePeopleDatabaseWrites } from "./usePeopleDatabaseWrites";
 import { usePeoplePagelessRows } from "./usePeoplePagelessRows";
 import styles from "./PeopleView.module.css";
@@ -32,17 +34,20 @@ import styles from "./PeopleView.module.css";
  * (people_database_rules.go) — and its owner writes it as any database: its
  * views, the properties added after the five, of any kind a database takes,
  * and their values, and anyone's About, into their profile
- * (peopleSourceCells.ts, as every view of People writes it), as Notion's
- * People lets its owner (seen 2026-11-15); its members read it,
+ * (peopleSourceCells.ts, as every view of People writes it), and its name
+ * over it (PeopleDatabaseTitle), as Notion's People lets its owner (seen
+ * 2026-11-15, its name 2026-12-04); its members read it,
  * a restricted member the rows of those they share a place with. Its "⚡" is
  * its database's automations (people_automation_source.go), its owner's to
  * change and its members' to read.
  */
-export function PeopleDatabaseView({ session, workspace, people, database, onOpenPerson, onReread }: {
+export function PeopleDatabaseView({ session, workspace, people, database, notices, onOpenPerson, onReread }: {
   session: Session;
   workspace: Workspace;
   people: readonly PeopleDirectoryPerson[];
   database: PeopleDatabase;
+  /** What its screen says under its title — the list closed, a read failed. */
+  notices?: ReactNode;
   /** Opens a person's profile the way its view's "페이지 보기 선택" says. */
   onOpenPerson(userId: string, mode: DatabaseViewOpenMode): void;
   /** Reads People again from the server. */
@@ -65,9 +70,13 @@ export function PeopleDatabaseView({ session, workspace, people, database, onOpe
     return () => controller.abort();
   }, [automations]);
   const stored = graph.dataSources.find(({ id }) => id === sourceId);
+  // Its name, its owner's to change, as every place naming People shows it (peopleDatabaseName.ts).
+  const kept = stored?.title ?? "";
+  useEffect(() => rememberPeopleDatabaseName(workspace.id, kept), [kept, workspace.id]);
+  const name = usePeopleDatabaseName(workspace.id);
   // People's, which no view of it adds a page to and whose five stay as kept (databaseSourceRules.tsx), as its read says.
-  const source = useMemo<GraphDataSource>(() => ({ ...stored, id: sourceId, pageId: database.pageId, title: t("people"), automationCount,
-    peopleDatabase: true, fixedPropertyIds: [ids.name, ids.email, ids.about, ids.membership, ids.person] }), [automationCount, database.pageId, ids, sourceId, stored, t]);
+  const source = useMemo<GraphDataSource>(() => ({ ...stored, id: sourceId, pageId: database.pageId, title: name, automationCount,
+    peopleDatabase: true, fixedPropertyIds: [ids.name, ids.email, ids.about, ids.membership, ids.person] }), [automationCount, database.pageId, ids, name, sourceId, stored]);
   // With the databases its relations reach, which its read brings (people_database_routes.go).
   const dataSources = useMemo(() => [source, ...graph.dataSources.filter(({ id }) => id !== sourceId)], [graph.dataSources, source, sourceId]);
   // Its five, whose values the server keeps.
@@ -133,8 +142,11 @@ export function PeopleDatabaseView({ session, workspace, people, database, onOpe
           page's view stands in its block (EditorDatabaseBlocks). `?p=〈person〉` is their profile, which
           PeopleView opens, so a reload opens it again as Notion's People (seen 2026-11-15); the view, opening
           its rows itself, opens no row page for it (useDatabaseViewController). */}
+      <PeopleDatabaseTitle name={name} placeholder={t("people")}
+        onRename={adapters.databaseViewAdapter ? (title) => void adapters.databaseViewAdapter?.changeTitle({ ...source, title: kept }, title) : undefined} />
+      {notices}
       <div className={styles.directoryView}>
-        <NativeDatabaseViewMount block={block} source={source} displayTitle={t("people")} dataSources={dataSources} filterGraph={graphForFilters}
+        <NativeDatabaseViewMount block={block} source={source} displayTitle={name} dataSources={dataSources} filterGraph={graphForFilters}
           views={views} activeView={activeView} properties={properties} rows={rows} databaseViewAdapter={viewAdapter} tableAdapter={tableAdapter}
           boardAdapter={adapters.boardAdapter} timelineAdapter={adapters.timelineAdapter}
           pageId={database.pageId} workspaceId={workspace.id} session={session} readOnly={!tableAdapter} configurationReady={false}

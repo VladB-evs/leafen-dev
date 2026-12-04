@@ -84,6 +84,8 @@ export const buildChecks = [
   ["scripts/check-window-heights.mjs"],
   ["scripts/check-module-cycles.mjs"],
   ["scripts/check-current-target-reads.mjs"],
+  // Every render calls the same hooks in the same order: none behind a condition, a loop or an early return.
+  ["scripts/check-hook-order.mjs"],
   ["scripts/check-settings-search-index.mjs"],
   ["scripts/generate-editor-styles.mjs", "--check"],
   ["scripts/vendor-typography-fonts.mjs", "--check"],

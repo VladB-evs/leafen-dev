@@ -82,8 +82,11 @@ so a person who looks sees where things stand.
   [desktop app](#desktop-app) there, also when the person only asks you to
   try Leafen or to see what it is like: it needs nothing else on the
   computer, and you can look around it yourself (next). Copying the app
-  into Applications (on Windows, unzipping its folder), by command or as
-  its steps say, is the install. Take Docker or a build from source only
+  into Applications (on Windows, unzipping the release's zip, whose folder
+  holds the program the commands below run), by command or as its steps
+  say, is the install; Leafen the person installed from the Microsoft Store
+  already is, and its program runs as `leafen-desktop` from any folder. Take
+  Docker or a build from source only
   when the person asks for one, or on Linux, which has no desktop app;
   don't install Docker, Go or Node.js to try Leafen. Of the install, the
   person's hands do one thing at most: the system's question or warning
@@ -122,8 +125,9 @@ so a person who looks sees where things stand.
   their words.
 - Do not bypass the operating system's checks. The Mac app is signed and
   notarized by Apple, so its first launch only asks whether to open an app
-  downloaded from the internet; the Windows build is not signed yet, so its
-  first launch shows a warning. Do not remove quarantine attributes, change
+  downloaded from the internet; the Windows zip is not signed, so its first
+  launch shows a warning (Leafen from the Microsoft Store opens without
+  one). Do not remove quarantine attributes, change
   security settings or disable protections; tell the person what to click
   (below) and wait for them.
 - Do not create accounts for the person or enter passwords for them. Leafen
@@ -338,8 +342,12 @@ They work while Leafen runs.
 
 ## Desktop app
 
-1. Open the repository's latest release (the **Releases** section of the
-   repository page, then **Latest**).
+1. On Windows, install Leafen from the
+   [Microsoft Store](https://apps.microsoft.com/detail/9PB2PG2WL265), which
+   installs and updates it without a warning; open it from there or from the
+   Start menu, and go on at step 4. On macOS, or on a Windows computer
+   without the Store, open the repository's latest release (the **Releases**
+   section of the repository page, then **Latest**).
 2. Download the file for the computer:
 
    | System | File |
@@ -359,17 +367,20 @@ They work while Leafen runs.
    - **macOS** — open the file and drag **Leafen** onto **Applications**, then
      open Leafen from Applications. The app is signed and notarized by Apple:
      the first time, macOS asks whether to open an app downloaded from the
-     internet. Click **Open**.
-   - **Windows** — Leafen for Windows is to come from the Microsoft Store,
-     which installs and updates it without a warning; it isn't there yet. Until
-     then, unzip the folder and run `leafen-desktop.exe`. When "Windows
-     protected your PC" appears, click **More info**, then **Run anyway**.
-     The zip doesn't update itself: when a new version is out, the app says so
-     at the top of its window, and **Open download page** opens the release.
-     Quit Leafen, unzip the new zip in place of the old folder and run it
-     again; your data stays in `%APPDATA%\Leafen`. Once Leafen is in the
-     Microsoft Store, installing it from there opens the same data, and the
-     store keeps it up to date.
+     internet. Click **Open**. The app updates itself; to install a version
+     by hand, replace **Leafen** in Applications with the new one. Your data
+     stays in `~/Library/Application Support/Leafen`, which an app
+     uninstaller (AppCleaner and the like) removes along with the app.
+   - **Windows** (the zip, for a computer without the Microsoft Store) —
+     unzip the folder and run `leafen-desktop.exe`. The zip isn't signed, so
+     the first time "Windows protected your PC" appears: click **More info**,
+     then **Run anyway**. The zip doesn't update itself: when a new version
+     is out, the app says so at the top of its window, and
+     **Open download page** opens the release. Quit Leafen, unzip the new zip
+     in place of the old folder and run it again; your data stays in
+     `%APPDATA%\Leafen`.
+     Installing Leafen from the Microsoft Store later opens the same data, and
+     the store keeps it up to date.
 4. Choose **Start new on this computer** (or **Log in** for a Leafen you use
    already) and enter your name. That is the first account, and the app opens
    your workspace.

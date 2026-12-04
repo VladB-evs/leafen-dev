@@ -25,8 +25,8 @@ type OpenAction = Extract<AutomationAction, { type: "open_page" | "open_form" | 
 
 /**
  * "페이지, 양식 또는 URL 열기", as Notion's (seen 2026-11-02): one action
- * whose chip, asking for a page, form or link until one is chosen, opens a 280px
- * list (AutomationOpenTargetList) — a field to search or paste a link into,
+ * whose chip, asking for a page, form or link (for a page after the first step) until one is chosen, opens a 280px
+ * list (AutomationOpenTargetList) — a field to search or paste a link into, a link on a first step alone,
  * the workspace's pages under "페이지" with where each sits, the databases
  * their bodies hold among them, which the action opens alone, and database
  * rows — and, for the words typed, the forms found under "폼"; a link pasted
@@ -124,12 +124,16 @@ export function AutomationOpenTargetPicker({ action, number, views, database, wa
     close();
   };
   const id = action.id || newId();
+  // Empty — nothing chosen, or the earlier step it named let go of — it asks for a page, form or link on the first
+  // step and for a page on any later one, the same card's words changing as it moves, as Notion's chip (seen
+  // 2026-12-04 in two tabs, a page's button and a database's).
+  const empty = t(number === 1 ? "chooseOpenTarget" : "choosePage");
   return <>
     <button ref={button} type="button" className={`${styles.targetButton} ${chipStyles.chip}`} aria-label={t("openTargetForAction", { number })}
       aria-haspopup="dialog" aria-expanded={open} aria-invalid={warn || undefined}
       data-automation-open-target onClick={() => open ? close() : setOpen(true)}>
       {warn ? <WarningFillIcon size="tiny" aria-hidden="true" /> : null}
-      {step ? <AutomationAddedPageWords step={step.step} /> : <span>{chosen || t("chooseOpenTarget")}</span>}<ChevronDown size="tiny" aria-hidden="true" />
+      {step ? <AutomationAddedPageWords step={step.step} /> : <span>{chosen || empty}</span>}<ChevronDown size="tiny" aria-hidden="true" />
     </button>
     {/* Too tall for the room below, it rises over its chip to show whole, as Notion's (seen 2026-11-05). */}
     {open && product?.session && product.workspaceId ? <AutomationOpenTargetList session={product.session} workspaceId={product.workspaceId}

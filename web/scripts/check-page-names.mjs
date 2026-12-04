@@ -40,8 +40,6 @@ const ALLOWED = [
     "a mention's name as the owner knows it; the readers' module would close a cycle through the people directory"],
   ['components/database/richTextCellEngine.ts', 'import { followPageName } from "@/lib/pageNameRecords";',
     "a field's mention drawn outside React follows its page's name by the records alone"],
-  ['components/sidebar/SidebarFavoritePeopleRow.tsx', '{page.title}</span>',
-    'the People page: its fixed name, which no one renames'],
   ['components/account/AccountNotificationSettings.tsx', '<strong>{row.title}</strong><span>{row.description}</span>',
     "a notification setting's row, not a page"],
   ['components/settings/SettingsSearchResults.tsx', '<strong>{row.title}</strong>',

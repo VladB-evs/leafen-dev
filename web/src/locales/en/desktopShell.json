@@ -79,6 +79,8 @@
     "noConnection": "The update server couldn’t be reached. Check the internet connection, then try again a little later.",
     "latest": "This copy of Leafen is the newest version.",
     "downloading": "A newer Leafen is downloading in the background. When it’s ready, the app menu offers to restart into it.",
+    "moveToApplications": "Leafen opened from its disk image or where it was downloaded can’t update itself. Move it to the Applications folder and open it again.",
+    "folderLocked": "This user can’t change the folder Leafen is in, so the app can’t update itself. Download the new version and replace Leafen in Applications with it.",
     "available": "A new version of Leafen is available. Update it from the Microsoft Store, or download the new zip.",
     "openDownloadPage": "Open the download page?"
   },
@@ -96,6 +98,7 @@
   },
   "tabs": {
     "newTab": "New Tab",
+    "newTabTip": "New tab",
     "back": "Back",
     "forward": "Forward",
     "openSidebar": "Open Sidebar",

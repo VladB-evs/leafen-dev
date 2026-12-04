@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { hasDesktopTabs, onDesktopWindowEvent } from "./desktopMenuCommands";
+import { takeKeysFromStrip } from "./desktopStripTabIn";
 import { keyCameLast } from "./lastPress";
 import { pressOutsidePage } from "./overlayLayer";
+import { pointerMovedOnStrip } from "./typingFade";
 
 // What the Mac or Windows app's shown tab draws for its window's strip of tabs
 // (desktop/window_tabs_page.go, window_tabs_strip_menus.go), as Notion's app
 // has its page draw them (7.42.3 and 7.44.1, measured 2026-11-10 and
 // 2026-11-24): the back and forward buttons' history menu, the card of a tab
-// the pointer rests on, and while a menu the strip draws stands over it, that
+// the pointer rests on, its buttons' tips, and while a menu the strip draws stands over it, that
 // it does — its presses close it — and a group's menu's icon picker. A pinned
 // tab's page also learns it is pinned: the pages it goes to open in new tabs
 // (router.ts).
@@ -15,6 +17,8 @@ import { pressOutsidePage } from "./overlayLayer";
 export type TabHistoryEntry = { offset: number; path: string; title: string };
 export type TabHistoryMenu = { forward: boolean; entries: TabHistoryEntry[] };
 export type TabPreview = { path: string; title: string; icon: string; left: number; right: number };
+/** A strip button's tip, which the page draws under the button (its place from the page's top left; keys, on the name's line where `line`). */
+export type StripTip = { name: string; keys: string; line: boolean; left: number; right: number; top: number; bottom: number };
 /** A group of the window's tabs as its menus show it (desktop/window_tabs_groups.go). */
 export type StripGroup = { id: string; name: string; color: string; icon: string };
 /** A group's icon picker under its menu's icon (at, from the strip's top left; strip, the strip's height). */
@@ -33,6 +37,7 @@ export type StripShadows = { boxes: { left: number; top: number; width: number; 
 type TabPageState = {
   history: TabHistoryMenu | null;
   preview: TabPreview | null;
+  tip: StripTip | null;
   menu: StripCover | null;
   shadows: StripShadows | null;
 };
@@ -42,7 +47,7 @@ type TabPageState = {
 // 2026-11-12: 18 pages gone through listed the newest ten).
 const HISTORY_MENU_ENTRIES = 10;
 
-let state: TabPageState = { history: null, preview: null, menu: null, shadows: null };
+let state: TabPageState = { history: null, preview: null, tip: null, menu: null, shadows: null };
 const listeners = new Set<() => void>();
 let pinned = false;
 let started = false;
@@ -112,6 +117,14 @@ export function startDesktopTabPage(): void {
     const preview = data as unknown as TabPreview;
     update({ preview: preview.path ? preview : null });
   });
+  // The tip of the strip's button the pointer rests on, or none (desktop/tab_strip_tips.js).
+  on("leafen:strip-tip", (data) => {
+    const tip = data as unknown as StripTip;
+    update({ tip: tip.name ? tip : null });
+  });
+  // The pointer moved on the strip's tabs or buttons, at a place the app gives in the page's own (above its top): what
+  // the page put away while one wrote comes back if it moved somewhere else (lib/typingFade.ts).
+  on("leafen:strip-pointed", (data) => pointerMovedOnStrip(Number(data.x), Number(data.y)));
   on("leafen:strip-menu", (data) => {
     const kind = data.kind;
     const menu: StripCover | null = kind === "icon" ? data as unknown as StripIconPicker : kind === "open" ? { kind: "open", through: Boolean(data.through) } : null;
@@ -124,6 +137,31 @@ export function startDesktopTabPage(): void {
   // A shortcut pressed while the Mac strip held the keys, which gave them to the page: pressed here where its focus
   // is, as if it had been pressed here (desktop/window_tabs_strip_shortcuts_darwin.go).
   on("leafen:strip-key", (data) => pressStripKey(data));
+  // Tab past the strip's last part, or Shift+Tab past its first, gave the page the keys (desktop/tab_strip_keys.js).
+  on("leafen:strip-tab-in", (data) => takeKeysFromStrip(data.way === "previous"));
+  tellTyping();
+}
+
+/**
+ * Tells the app whether the page's chrome is away for writing (lib/typingFade.ts — not over a full-page
+ * database, whose top bar stays), as the page starts and each time that changes: the strip's tab bar goes and comes
+ * with it while this page shows (desktop/window_tabs_typing.go). Each call carries when it was made, its page's
+ * time, which a page loaded later starts past.
+ */
+function tellTyping(): void {
+  const root = document.documentElement;
+  let told: boolean | null = null;
+  const tell = () => {
+    const typing = root.dataset.typing === "true";
+    if (typing === told) return;
+    told = typing;
+    const at = performance.timeOrigin + performance.now();
+    void import("@wailsio/runtime")
+      .then(({ Call }) => Call.ByName("main.WindowTabs.Typing", typing, at))
+      .catch(() => undefined);
+  };
+  new MutationObserver(tell).observe(root, { attributes: true, attributeFilter: ["data-typing"] });
+  tell();
 }
 
 /** Presses the strip's key where the page's focus is, down and up. */

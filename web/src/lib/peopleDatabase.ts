@@ -1,5 +1,6 @@
 import { request } from "@/apiTransport";
 import { materializeContentGraph, type ContentGraph, type GraphReadItem } from "@/contentGraph";
+import { rememberPeopleDatabaseName } from "@/lib/peopleDatabaseName";
 import { rememberPeopleDatabasePage } from "@/lib/peopleDatabasePage";
 import type { Session } from "@/types";
 
@@ -38,11 +39,14 @@ export async function readPeopleDatabase(session: Session, workspaceId: string, 
     next = await request<PeopleDatabaseAnswer>(`${path}?cursor=${encodeURIComponent(next.nextCursor)}`, { signal }, session);
     if (Array.isArray(next.items)) items.push(...next.items);
   }
+  const graph = materializeContentGraph(items);
+  // Its name, which every place naming People shows (peopleDatabaseName.ts).
+  rememberPeopleDatabaseName(workspaceId, graph.dataSources.find(({ id }) => id === answer.dataSourceId)?.title);
   return {
     pageId: answer.pageId, updatedAt: answer.updatedAt ?? "", lastEditedBy: answer.lastEditedBy ?? "",
     favorite: answer.favorite === true, favoriteRevision: answer.favoriteRevision ?? 0, dataSourceId: answer.dataSourceId,
     propertyIds: answer.propertyIds, editable: answer.editable === true,
-    graph: materializeContentGraph(items),
+    graph,
   };
 }
 

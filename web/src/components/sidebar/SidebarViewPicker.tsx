@@ -12,6 +12,7 @@ import { NativePickerOption, useNativeAutocomplete } from "@/lib/nativeAutocompl
 import { plainTitleOf } from "@/lib/closedMentions";
 import { dataSourceDisplayTitle } from "@/components/editor/databaseTitles";
 import { sidebarDatabasePlace } from "@/lib/pagePath";
+import { SOURCES_TO_BUILD_ON } from "@/lib/starterDatabaseSources";
 import { pagesByIdOf } from "@/lib/pageIndex";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { PlaceLine } from "../PlaceLine";
@@ -49,7 +50,8 @@ export function sidebarViewPickerAnchor({ main, trigger }: Pick<SidebarBesidePla
  * its name and where it is, a path under it (sidebarDatabasePlace, seen
  * 2026-11-18), as tall as its rows up to 380 and scrolling its field away
  * with them, the page picker's frame (SIDEBAR_PICKER_HEIGHT, seen
- * 2026-11-18). Choosing one puts its view on the tab.
+ * 2026-11-18). Choosing one puts its view on the tab. People isn't among
+ * them, as Notion's leaves it out (SOURCES_TO_BUILD_ON).
  */
 export function SidebarViewPicker({ anchor, session, workspaceId, checkedSourceId, searchFirst, onChoose, onClose }: {
   /** Beside its menu row ("데이터베이스 보기", "출처"), that row its `contextElement` (sidebarViewPickerAnchor). */
@@ -88,7 +90,7 @@ export function SidebarViewPicker({ anchor, session, workspaceId, checkedSourceI
     // Its rows are asked for at once as it opens, as tall as they come; a
     // search waits for the typing to rest.
     const timer = window.setTimeout(() => {
-      void api.databaseContainerSources(session, workspaceId, query.trim(), { limit: LISTED, signal: controller.signal })
+      void api.databaseContainerSources(session, workspaceId, query.trim(), { limit: LISTED, signal: controller.signal, ...SOURCES_TO_BUILD_ON })
         .then(response => { if (!controller.signal.aborted) setSources(response.items); })
         .catch(() => {
           if (!controller.signal.aborted) setSources([]);

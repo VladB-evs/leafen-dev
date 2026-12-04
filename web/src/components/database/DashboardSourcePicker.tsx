@@ -6,6 +6,7 @@ import type { DatabaseContainerSource } from "@/lib/databaseContainerPicker";
 import { placeInWindow, popoverPlacementStyle, popoverRectOf, usePopoverPlacement } from "@/lib/popoverPlacement";
 import { readsRightToLeft } from "@/lib/readingDirection";
 import { keepLayerKeys } from "@/lib/overlayLayer";
+import { SOURCES_TO_BUILD_ON } from "@/lib/starterDatabaseSources";
 import { DatabaseDataSourcesContext } from "./databaseDataSourcesContext";
 import { SourceList } from "./StartPanelSourceList";
 import styles from "./DatabaseStartPanel.module.css";
@@ -19,7 +20,8 @@ const PANEL_WIDTH = 290;
  * taking the keys, every source under "기존 데이터 소스", the database's own
  * among them, five before "N개 더 보기", no new source. "←" from the
  * widget's "새 보기" comes back here, its source under "추천", to give it
- * another. Escape, a press elsewhere and × close it.
+ * another. Escape, a press elsewhere and × close it. People isn't among the
+ * sources, as Notion's leaves it out (SOURCES_TO_BUILD_ON).
  */
 export function DashboardSourcePicker({ widgetId, current, onChoose, onClose }: {
   /** The widget it stands level with: the one being made, or the one whose source it changes. */
@@ -41,7 +43,7 @@ export function DashboardSourcePicker({ widgetId, current, onChoose, onClose }: 
   const session = surface?.session;
   if (!surface || !session) return null;
   const load = (query: string, cursor: string | undefined, signal: AbortSignal, limit?: number, first?: readonly string[]) =>
-    api.databaseContainerSources(session, surface.workspaceId, query, { cursor, limit: limit ?? 25, signal, first });
+    api.databaseContainerSources(session, surface.workspaceId, query, { cursor, limit: limit ?? 25, signal, first, ...SOURCES_TO_BUILD_ON });
   async function choose(source: DatabaseContainerSource) {
     if (busy) return;
     setBusy(true); setFailed(false);
