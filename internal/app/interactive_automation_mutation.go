@@ -127,6 +127,7 @@ func (plan *interactiveAutomationPlan) addPage(
 		row.Values[property.ID] = cell
 	}
 	plan.Effects.Pages = append(plan.Effects.Pages, interactiveAutomationEffectPage{ID: id})
+	plan.noteAddedPage(action.ID, id)
 	if action.TemplateID != "" {
 		plan.TemplateRows = append(plan.TemplateRows, interactiveAutomationTemplateRow{RowID: id, TemplateID: action.TemplateID})
 	}
@@ -147,17 +148,8 @@ func (plan *interactiveAutomationPlan) editPages(
 		return err
 	}
 	for _, rowID := range ids {
-		row := plan.row(rowID, databaseID, "", false)
-		for _, change := range action.Changes {
-			property, ok := properties[change.PropertyID]
-			if !ok || property.DatabaseID != databaseID || property.Type == graphValueTypeButton {
-				return errInteractiveAutomationNotFound
-			}
-			cell, err := plan.cellFor(property, change.Value, row, variables, triggerValues, executionTime)
-			if err != nil {
-				return err
-			}
-			row.Values[property.ID] = cell
+		if err := plan.setChanges(rowID, databaseID, action.Changes, properties, variables, triggerValues, executionTime); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -175,10 +167,22 @@ func (plan *interactiveAutomationPlan) editThisPage(
 	if source.TriggerRowID == "" {
 		return errAutomationNoTriggerRow
 	}
-	row := plan.row(source.TriggerRowID, source.TriggerDatabaseID, "", false)
-	for _, change := range action.Changes {
+	return plan.setChanges(source.TriggerRowID, source.TriggerDatabaseID, action.Changes, properties, variables, triggerValues, executionTime)
+}
+
+// setChanges sets a step's changes on a row of a database, each a property of it.
+func (plan *interactiveAutomationPlan) setChanges(
+	rowID, databaseID string,
+	changes []interactiveAutomationPropertyChange,
+	properties map[string]interactiveAutomationProperty,
+	variables map[string]json.RawMessage,
+	triggerValues map[string]json.RawMessage,
+	executionTime time.Time,
+) error {
+	row := plan.row(rowID, databaseID, "", false)
+	for _, change := range changes {
 		property, ok := properties[change.PropertyID]
-		if !ok || property.DatabaseID != source.TriggerDatabaseID || property.Type == graphValueTypeButton {
+		if !ok || property.DatabaseID != databaseID || property.Type == graphValueTypeButton {
 			return errInteractiveAutomationNotFound
 		}
 		cell, err := plan.cellFor(property, change.Value, row, variables, triggerValues, executionTime)

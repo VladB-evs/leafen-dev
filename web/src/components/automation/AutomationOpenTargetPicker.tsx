@@ -16,6 +16,8 @@ import type { Page as ListedPage } from "@/types";
 import { publicHttpUrl } from "./automationActionModel";
 import { formPlace, useChosenRowPage, type FoundForm } from "./automationOpenTargetChoices";
 import { AutomationOpenTargetList } from "./AutomationOpenTargetList";
+import { AutomationAddedPageWords } from "./AutomationAddedPageChoices";
+import { chosenAddedPage, openAddedPage, type AutomationAddedPage } from "./automationStepResults";
 import styles from "./automationActionEditor.module.css";
 import chipStyles from "./automationHeadChip.module.css";
 
@@ -29,9 +31,10 @@ type OpenAction = Extract<AutomationAction, { type: "open_page" | "open_form" | 
  * their bodies hold among them, which the action opens alone, and database
  * rows — and, for the words typed, the forms found under "폼"; a link pasted
  * offers itself first. What is chosen makes the action a page's, a form's or
- * a link's, as saved ones already are.
+ * a link's, as saved ones already are. Under "이 자동화에서 검색" it offers the
+ * page each earlier step adds, "❶ 페이지 추가됨" (automationStepResults.ts).
  */
-export function AutomationOpenTargetPicker({ action, number, views, database, warn = false, onChange }: {
+export function AutomationOpenTargetPicker({ action, number, views, database, warn = false, steps = [], databaseTitle = () => "", onChange }: {
   action: OpenAction;
   number: number;
   /** Whether a missing choice shows red, as Notion's chip on an action saved so (seen 2026-11-09), and what it says. */
@@ -40,6 +43,9 @@ export function AutomationOpenTargetPicker({ action, number, views, database, wa
   views: readonly DbView[];
   /** The database the actions belong to, as the editor decides it: its "이 페이지" and forms; none for a page's button. */
   database?: Page;
+  /** The pages the steps before this one add, and a database's name for each. */
+  steps?: readonly AutomationAddedPage[];
+  databaseTitle?(databaseId: string): string;
   onChange(action: AutomationAction): void;
 }) {
   const pageNames = usePageNames();
@@ -107,12 +113,14 @@ export function AutomationOpenTargetPicker({ action, number, views, database, wa
     : action.type === "open_form" ? (views.find((view) => view.id === action.viewId) ? viewDisplayName(views.find((view) => view.id === action.viewId)!)
       : found.find((form) => form.viewId === action.viewId) ? viewDisplayName({ name: found.find((form) => form.viewId === action.viewId)!.name, type: "form" }) : "")
       : action.url;
+  const step = chosenAddedPage(action, steps);
   const close = () => { setOpen(false); setQuery(""); };
-  // A page or form chosen in place of another keeps where it opens, as Notion's (seen 2026-11-06).
+  // A page or form chosen in place of another keeps where it opens, as Notion's (seen 2026-11-06); the first opens
+  // over the page, "중앙에서 보기", which it keeps when the step it names is let go of (automationStepResults.ts).
   const kept = action.type !== "open_url" ? action.openIn : undefined;
   const choose = (next: AutomationAction, rowPage?: ListedPage) => {
     if (rowPage) setRowChosen(rowPage);
-    onChange(kept && (next.type === "open_page" || next.type === "open_form") ? { ...next, openIn: kept } : next);
+    onChange(next.type === "open_page" || next.type === "open_form" ? { ...next, openIn: kept ?? "center_peek" } : next);
     close();
   };
   const id = action.id || newId();
@@ -120,12 +128,14 @@ export function AutomationOpenTargetPicker({ action, number, views, database, wa
     <button ref={button} type="button" className={`${styles.targetButton} ${chipStyles.chip}`} aria-label={t("openTargetForAction", { number })}
       aria-haspopup="dialog" aria-expanded={open} aria-invalid={warn || undefined}
       data-automation-open-target onClick={() => open ? close() : setOpen(true)}>
-      {warn ? <WarningFillIcon size="tiny" aria-hidden="true" /> : null}<span>{chosen || t("chooseOpenTarget")}</span><ChevronDown size="tiny" aria-hidden="true" />
+      {warn ? <WarningFillIcon size="tiny" aria-hidden="true" /> : null}
+      {step ? <AutomationAddedPageWords step={step.step} /> : <span>{chosen || t("chooseOpenTarget")}</span>}<ChevronDown size="tiny" aria-hidden="true" />
     </button>
     {/* Too tall for the room below, it rises over its chip to show whole, as Notion's (seen 2026-11-05). */}
     {open && product?.session && product.workspaceId ? <AutomationOpenTargetList session={product.session} workspaceId={product.workspaceId}
       triggerRef={button} number={number} label={t("openTargetForAction", { number })} listed={listed} pagesById={pagesById}
       query={query} onQuery={setQuery} url={url} thisPage={thisPageShown ? thisPage : ""} forms={forms} action={action} id={id}
+      added={{ pages: steps, chosen: step?.actionId, onPick: (page) => choose(openAddedPage(id, page)) }} databaseTitle={databaseTitle}
       onChoose={choose} onClose={close} /> : null}
   </>;
 }

@@ -49,6 +49,8 @@ import { AutomationAddPageTemplate } from "./AutomationAddPageFields";
 import { aimEditPagesAtThisPage, AutomationEditPagesScope, retargetEditPages, type PagesAutomationAction } from "./AutomationEditPagesFields";
 import { AutomationTargetDatabasePicker } from "./AutomationTargetDatabasePicker";
 import { AutomationOpenTargetPicker } from "./AutomationOpenTargetPicker";
+import { useAutomationDatabaseTitle } from "./AutomationAddedPageChoices";
+import { automationStepsResolved, earlierAddedPages, editStepChoices, withoutAutomationStep } from "./automationStepResults";
 import { AutomationOpenInChip } from "./AutomationOpenInChip";
 import { AutomationActionTypeMenu, AutomationPhoneSheets, actionTypeMenuRoom, floatingAbove, type AutomationActionTypePage } from "./AutomationActionMenus";
 import { useAutomationTargetDatabases } from "./automationTargetDatabases";
@@ -155,18 +157,23 @@ export function AutomationActionEditor({
   const ownDatabaseId = surface === "page_button" ? undefined : properties[0]?.databaseId;
   const ownDatabase = useMemo(() => databases.find(({ id }) => id === ownDatabaseId), [databases, ownDatabaseId]);
   const targets = useAutomationTargetDatabases(actions, databases, draftContext?.workspaceId);
+  const databaseTitle = useAutomationDatabaseTitle(databases, targets.targets);
+  // A step naming an add step that isn't before it reads unset; its page's database is the add step's (automationStepResults.ts).
+  const view = automationStepsResolved(actions);
   // What a formula is checked against: this database's properties, and those of a database a page is added to or edited in.
   const checked = useMemo(() => targets.properties?.length ? [...properties, ...targets.properties] : properties, [properties, targets.properties]);
   // The names a step's formulas run with: those of where it runs and the variables the steps before it define.
   const namesAt = (index: number) => automationCheckedNames(surface, earlierAutomationVariables(actions, index), properties);
-  const problemOf = (action: AutomationAction) => automationActionProblem(action, checked, namesAt(actions.findIndex(({ id }) => id === action.id)));
+  // What a step lacks as it is kept: one naming an add step not before it lacks nothing yet (automationStepResults.ts).
+  const problemOf = (action: AutomationAction) => { const at = actions.findIndex(({ id }) => id === action.id);
+    return automationActionProblem(actions[at] ?? action, checked, namesAt(at)); };
   // A formula of a type its property can't take warns at once, as Notion's (seen 2026-11-10): "속성 편집"'s or a page
   // line's; so does "속성 편집"'s that can't be read (seen 2026-11-21).
   const shownProblem = (action: AutomationAction) => {
     const problem = problemOf(action);
     return problem !== null && (savedIds.has(action.id) || problem.endsWith(".formulaType") || problem.endsWith(".formulaParse")) ? problem : null;
   };
-  const warned = actions.some((action) => shownProblem(action) !== null);
+  const warned = view.some((action) => shownProblem(action) !== null);
   useEffect(() => { onWarnings?.(warned); }, [onWarnings, warned]);
   // A card's mark is red while it says what it lacks, once asked for: a page button's new notification too stays grey
   // (Notion's, seen 2026-11-21 in two tabs; red only in a save's blink about 0.9s in, which isn't followed).
@@ -346,8 +353,8 @@ export function AutomationActionEditor({
     ? <AutomationValuePopover anchor={cardAnchor} wide={wide} onClose={() => setEditing(null)}>{content}</AutomationValuePopover> : content;
   return <div className={styles.root}>
     <div className={styles.list}>
-      {actions.map((action, index) => {
-        const remove = () => latest.current.onChange(currentActions().filter(candidate => candidate.id !== action.id));
+      {view.map((action, index) => {
+        const remove = () => latest.current.onChange(withoutAutomationStep(currentActions(), action.id, savedIds));
         // What a red card lacks: its head tips it, a red chip in it too (AutomationActionCard's problemTip).
         const markTip = automationMarkTip(t, problemOf(action));
         const edited = action.type === "edit_property" ? properties.find(property => property.id === action.propertyId) : undefined;
@@ -372,17 +379,19 @@ export function AutomationActionEditor({
           prefix={action.type === "insert_blocks" ? <AutomationInsertionPosition action={action} number={index+1} onChange={next => replace(action.id,next)} />
             // A chosen database's edit reads "[작업 전체 ⌄] 편집 [T ⌄] 에서", as Notion's (seen 2026-11-03).
             // An archive's reads "보관 [페이지 전체 ⌄] [T ⌄] 에서" (seen 2026-11-15).
-            : (action.type === "edit_pages" || action.type === "archive_pages") && action.target.type !== "this_page" && action.target.databaseId
+            : (action.type === "edit_pages" || action.type === "archive_pages") && action.target.type === "database" && action.target.databaseId
               ? <AutomationEditPagesScope action={action} number={index + 1} properties={properties}
               pages={pages} targets={targets} context={draftContext} onChange={next => replace(action.id, next)} />
             : action.type === "add_page" || action.type === "edit_pages" || action.type === "archive_pages" ? <AutomationTargetDatabasePicker number={index + 1}
-              warnEmpty={savedIds.has(action.id)} invalidTip={goneTip}
+              warnEmpty={savedIds.has(action.id) && problemOf(action) !== null} invalidTip={goneTip}
               value={action.type === "add_page" ? action.databaseId : action.target.databaseId} databases={databases}
               targets={targets.targets} search={targets.search} thisPage={action.type === "add_page" ? undefined : editThisPage(action)}
+              steps={action.type === "edit_pages" ? editStepChoices(actions, index, action, next => replace(action.id, next)) : undefined}
               onChange={databaseId => replace(action.id, action.type === "add_page" ? { ...action, databaseId } : retargetEditPages(action, databaseId))} />
             : action.type === "open_page" || action.type === "open_form" || action.type === "open_url"
               ? <AutomationOpenTargetPicker action={action} number={index + 1} views={views} database={ownDatabase}
-                warn={savedIds.has(action.id) && automationActionProblem(action) !== null}
+                steps={earlierAddedPages(actions, index)} databaseTitle={databaseTitle}
+                warn={savedIds.has(action.id) && problemOf(action) !== null}
                 onChange={next => replace(action.id, next)} />
             : action.type === "send_slack" ? <AutomationSlackChannelChip connectionId={action.connectionId} channelId={action.channelId} number={index + 1}
               warn={shownProblem(action) !== null} workspaceId={draftContext?.workspaceId}
@@ -392,12 +401,14 @@ export function AutomationActionEditor({
             : undefined}
           suffix={action.type === "add_page" && action.databaseId ? <AutomationAddPageTemplate action={action} number={index + 1}
             templates={targets.targets[action.databaseId]?.templates} onChange={next => replace(action.id, next)} />
-            : (action.type === "edit_pages" || action.type === "archive_pages") && action.target.type !== "this_page" && action.target.databaseId ? <>
+            : (action.type === "edit_pages" || action.type === "archive_pages") && action.target.type === "database" && action.target.databaseId ? <>
             <AutomationTargetDatabasePicker number={index + 1} warnEmpty={savedIds.has(action.id)} invalidTip={goneTip} value={action.target.databaseId} databases={databases}
-              targets={targets.targets} search={targets.search} thisPage={editThisPage(action)} onChange={databaseId => replace(action.id, retargetEditPages(action, databaseId))} />
+              targets={targets.targets} search={targets.search} thisPage={editThisPage(action)}
+              steps={action.type === "edit_pages" ? editStepChoices(actions, index, action, next => replace(action.id, next)) : undefined}
+              onChange={databaseId => replace(action.id, retargetEditPages(action, databaseId))} />
             <span className={styles.actionTitleText} data-head-word>{t("databaseView:editPagesIn")}</span>
           </>
-            : (action.type === "open_page" && (action.pageId || action.target === "trigger_page")) || (action.type === "open_form" && action.viewId)
+            : (action.type === "open_page" && (action.pageId || action.target || action.openIn)) || (action.type === "open_form" && action.viewId)
             ? <AutomationOpenInChip value={action.openIn} number={index + 1} onChange={openIn => replace(action.id, { ...action, openIn })} /> : undefined}
           heading={action.type === "add_page" || action.type === "edit_pages" || action.type === "archive_pages" || (action.type === "send_notification" && !pickedOnly)
             ? headingAround(t(action.type === "add_page" && targets.targets[action.databaseId]?.tasks ? "databaseView:actionHeadings.add_task" : `databaseView:actionHeadings.${action.type}`, { target: CHIP }))

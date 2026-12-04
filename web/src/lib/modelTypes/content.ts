@@ -301,12 +301,22 @@ export interface AutomationPropertyChange {
   value: AutomationValueExpression;
 }
 
+/**
+ * The page an earlier "페이지 추가 위치" step of the same automation adds,
+ * "❶ 페이지 추가됨", named by that step's ID (interactive_automation_step_results.go).
+ */
+export interface AutomationAddedPageTarget {
+  type: "added_page";
+  actionId: string;
+}
+
 export interface EditPagesAutomationAction {
   id: string;
   type: "edit_pages";
   target: {
-    /** "this_page": the row the button is on, in its database. */
-    type: "database" | "this_page";
+    /** "this_page": the row the button is on, in its database; "added_page": the page step actionId adds, in its database. */
+    type: "database" | "this_page" | "added_page";
+    actionId?: string;
     databaseId: string;
     filter: Record<string, unknown>;
     limit?: number;
@@ -403,8 +413,8 @@ export interface OpenPageAutomationAction {
   id: string;
   type: "open_page";
   pageId: string;
-  /** "이 페이지": the page the button is on, or the row whose button was pressed; then pageId is "". */
-  target?: "trigger_page";
+  /** "이 페이지": the page the button is on, or the row whose button was pressed; or the page an earlier step adds. Then pageId is "". */
+  target?: "trigger_page" | AutomationAddedPageTarget;
   /** Where it opens: beside the page, over it (none named, Notion's default), or in its place. */
   openIn?: "side_peek" | "center_peek" | "full_page";
 }

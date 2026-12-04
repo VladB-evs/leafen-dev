@@ -5,11 +5,13 @@ import type { AutomationAction, AutomationValueExpression, DbProperty } from "@/
 import type { AutomationEditorSurface } from "./automationActionModel";
 import { automationFormulaFault } from "./automationFormulaCheck";
 import { automationVariableKind, automationVariableScopeName, type AutomationVariableKind } from "./automationVariableKind";
+import { earlierAddedPages, type AutomationAddedPage } from "./automationStepResults";
 
 // The names an action's formula runs with, as Notion's automation formulas
 // list them under "속성" (seen 2026-10-23): who ran it, the page's maker,
 // when and on what day, the page that triggered it — whose properties follow
-// its "." — and the variables earlier actions define, each of the type its
+// its "." — the page each earlier add step makes, "❶ 페이지 추가됨" (seen
+// 2026-12-04), and the variables earlier actions define, each of the type its
 // value gives. The server binds the same (interactive_automation_recipients.go
 // contextScope, interactive_automation_formula.go), each variable's value as
 // it was worked out, its type kept.
@@ -28,19 +30,35 @@ function automationVariableFormulaName(name: string) {
 /** A variable an earlier action defines: its name, its value and the action's place. */
 export type AutomationEarlierVariable = { name: string; value: AutomationValueExpression; step: number };
 
-/** Those variables, or their names alone where their values aren't at hand (of a type that can't be told). */
-export type AutomationVariableList = readonly (AutomationEarlierVariable | string)[];
+/** A page an earlier add step makes, which a formula names by its step (automationStepResults.ts). */
+export type AutomationEarlierAddedPage = AutomationAddedPage & { addedPage: true };
 
-/** The variables the actions before one define, in order. */
-export function earlierAutomationVariables(actions: readonly AutomationAction[], index: number): AutomationEarlierVariable[] {
+/** Those variables, or their names alone where their values aren't at hand (of a type that can't be told), and those pages. */
+export type AutomationVariableList = readonly (AutomationEarlierVariable | AutomationEarlierAddedPage | string)[];
+
+/** What the actions before one give its formulas: the variables they define, in order, and the pages they add. */
+export function earlierAutomationVariables(actions: readonly AutomationAction[], index: number): (AutomationEarlierVariable | AutomationEarlierAddedPage)[] {
   const seen = new Set<string>();
-  return actions.slice(0, index).flatMap((action, step) => action.type !== "define_variables" ? [] : action.variables.flatMap((variable) => {
+  const variables = actions.slice(0, index).flatMap((action, step) => action.type !== "define_variables" ? [] : action.variables.flatMap((variable) => {
     const name = variable.name.trim();
     if (!name || seen.has(name)) return [];
     seen.add(name);
     return [{ name, value: variable.value, step }];
   }));
+  return [...variables, ...earlierAddedPages(actions, index).map((page) => ({ ...page, addedPage: true as const }))];
 }
+
+/**
+ * An add step's page's name in a formula, made from its step's ID as the
+ * server binds it (automationAddedPageFormulaName); its chip says its step's
+ * place in a dark round's number, "❶ 페이지 추가됨".
+ */
+export function automationAddedPageFormulaName(actionId: string) {
+  return "addedPage_" + Array.from(new TextEncoder().encode(actionId), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// The numbers in a dark round, as an added page's chip shows its step's place: 1–10, then 11–20.
+const STEP_ROUNDS = "❶❷❸❹❺❻❼❽❾❿⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴";
 
 /** What a memo of the names keeps to: each variable's name and value. */
 export function automationVariablesKey(variables: AutomationVariableList) {
@@ -84,11 +102,20 @@ export function automationFormulaNames(
     examples: ["triggerPage", "triggerPage.format()", `triggerPage.prop("Created By")`],
     ...(own ? { fields: automationOwnPageFields(t) } : database ? { database } : {}) }] : [];
   const names: FormulaScopeName[] = own ? [actor, ...times, ...page, creator] : [actor, creator, ...times, ...page];
+  // Each page an earlier step adds, a page of its database (Notion's "페이지 추가 작업으로 생성된 페이지", seen 2026-12-04).
+  const added = options.variables.filter((entry): entry is AutomationEarlierAddedPage => typeof entry !== "string" && "addedPage" in entry);
+  for (const step of added) {
+    const name = automationAddedPageFormulaName(step.actionId);
+    names.push({ name, label: `${STEP_ROUNDS[step.step - 1] ?? step.step} ${label("addedPage")}`, type: "relation", page: true,
+      database: step.databaseId, description: label("addedPageDetail"), examples: [name, `${name}.format()`, `${name}.prop("Created By")`] });
+  }
   // Each variable is of what its value gives, read with the names before its own step's (Notion's list in a variable's
   // formula leaves its step's others out, seen 2026-11-21), as its line's mark says it (automationVariableKind).
   const properties = options.properties ?? [];
-  const steps: number[] = names.map(() => -1);
+  // Where each name comes from: the run's before any step, an added page at its add step's place (from 0).
+  const steps: number[] = names.map((name) => (added.find((step) => automationAddedPageFormulaName(step.actionId) === name.name)?.step ?? 0) - 1);
   for (const variable of options.variables) {
+    if (typeof variable !== "string" && "addedPage" in variable) continue;
     if (typeof variable === "string") {
       names.push(automationVariableScopeName(t, automationVariableFormulaName(variable), variable, { type: "unknown" }));
       steps.push(Number.MAX_SAFE_INTEGER);

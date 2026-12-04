@@ -7,18 +7,9 @@ import { automationActionFormulaFault, automationCheckedNames } from "./automati
 import { earlierAutomationVariables } from "./automationFormulaNames";
 import type { FormulaScopeName } from "@/components/database/formulaEditorModel";
 import { publicWebAddress } from "@/lib/publicWebAddress";
-import type {
-  AutomationAction,
-  AutomationValueExpression,
-  DbProperty,
-  DbView,
-  Page,
-} from "@/lib/types";
-import {
-  admitAutomationDocument,
-  admitAutomationEditorInputs,
-  type AutomationEditorBounds,
-} from "./automationActionBudget";
+import type { AutomationAction, AutomationValueExpression, DbProperty, DbView, Page } from "@/lib/types";
+import { admitAutomationDocument, admitAutomationEditorInputs, type AutomationEditorBounds } from "./automationActionBudget";
+import { automationStepsResolved } from "./automationStepResults";
 
 export type AutomationEditorSurface =
   | "database_button"
@@ -221,7 +212,7 @@ export function newAutomationEditorAction(
     };
   }
   if (type === "open_page") {
-    return { id: newId(), type, pageId: pages.find((page) => !page.inTrash)?.id ?? "", openIn: "center_peek" };
+    return { id: newId(), type, pageId: pages.find((page) => !page.inTrash)?.id ?? "" }; // where it opens comes with its target
   }
   if (type === "open_form") {
     // Its own database's form, as its list offers that database's first (AutomationOpenTargetPicker).
@@ -247,6 +238,8 @@ export function automationEditorActionsValid(
   serverMail = true,
 ) {
   if (!serverMail && actions.some((action) => action.type === "send_email")) return false;
+  // A step naming an add step that isn't before it is unset (automationStepResults.ts).
+  actions = automationStepsResolved(actions);
   try {
     admitAutomationEditorInputs(actions, [], [], [], bounds);
   } catch {
@@ -322,7 +315,7 @@ export function automationEditorActionsValid(
         || !action.cancelLabel.trim()
       ) return false;
     } else if (action.type === "open_page") {
-      if (!action.pageId && action.target !== "trigger_page") return false;
+      if (!action.pageId && !action.target) return false;
     } else if (action.type === "open_form") {
       if (!action.databaseId || !action.viewId) return false;
     } else if (!publicHttpUrl(action.url)) {
@@ -384,7 +377,7 @@ export function automationActionProblem(
       return fault || properties && automationValueTypeWrong(action.value, properties.find((property) => property.id === action.propertyId), properties)
         ? `${PROBLEM}.formulaType` : null;
     case "open_page":
-      return action.pageId || action.target === "trigger_page" ? null : `${PROBLEM}.openTarget`;
+      return action.pageId || action.target ? null : `${PROBLEM}.openTarget`;
     case "open_form":
       return action.databaseId && action.viewId ? null : `${PROBLEM}.openTarget`;
     case "open_url":

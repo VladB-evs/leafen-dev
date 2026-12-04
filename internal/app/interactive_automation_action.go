@@ -59,6 +59,8 @@ func normalizeAutomationDocument(raw json.RawMessage) (normalizedInteractiveAuto
 	}
 	actionIDs := map[string]struct{}{}
 	variables := map[string]struct{}{}
+	// Each earlier add step's database, by its ID, whose page a later step may name.
+	added := map[string]string{}
 	for index := range document.Actions {
 		action := &document.Actions[index]
 		action.ID = strings.TrimSpace(action.ID)
@@ -70,8 +72,11 @@ func normalizeAutomationDocument(raw json.RawMessage) (normalizedInteractiveAuto
 			return normalizedInteractiveAutomation{}, automationRefused("actions[%d].id is an earlier step's too: each step has its own", index)
 		}
 		actionIDs[action.ID] = struct{}{}
-		if err := normalizeInteractiveAutomationAction(action, variables); err != nil {
+		if err := normalizeInteractiveAutomationAction(action, variables, added); err != nil {
 			return normalizedInteractiveAutomation{}, automationActionAt(err, index)
+		}
+		if action.Type == interactiveAutomationActionAddPage {
+			added[action.ID] = action.DatabaseID
 		}
 	}
 	canonical, err := json.Marshal(document)
@@ -87,6 +92,7 @@ func normalizeAutomationDocument(raw json.RawMessage) (normalizedInteractiveAuto
 func normalizeInteractiveAutomationAction(
 	action *interactiveAutomationAction,
 	variables map[string]struct{},
+	added map[string]string,
 ) error {
 	if action.SourceBlockID != "" && action.Type != interactiveAutomationActionInsertBlocks {
 		return automationRefused("sourceBlockId goes only with type insert_blocks")
@@ -165,7 +171,11 @@ func normalizeInteractiveAutomationAction(
 			return errAutomationOpenIn
 		}
 		// "이 페이지", as Notion's (seen 2026-11-02): the page the button
-		// is on, or the row whose button was pressed, named by no page.
+		// is on, or the row whose button was pressed, named by no page; or
+		// the page an earlier step adds (interactive_automation_step_results.go).
+		if step, named := addedPageStepOf(action.Target); named {
+			return normalizeInteractiveAutomationAddedPageTarget(action, step, added)
+		}
 		if len(action.Target) > 0 {
 			if !automationTargetIsTrigger(action.Target) {
 				return errAutomationTargetNotTrigger
@@ -199,6 +209,12 @@ func normalizeInteractiveAutomationAction(
 	case interactiveAutomationActionAddPage:
 		return normalizeInteractiveAutomationAddPage(action, variables)
 	case interactiveAutomationActionEditPages:
+		if step, named := addedPageStepOf(action.Target); named {
+			if err := normalizeInteractiveAutomationAddedPageTarget(action, step, added); err != nil {
+				return err
+			}
+			return refusalAt(normalizeInteractiveAutomationChanges(action.Changes, variables), "changes")
+		}
 		return normalizeInteractiveAutomationEditPages(action, variables)
 	case interactiveAutomationActionArchivePages:
 		// Notion's "페이지 보관하기…" names its pages as "페이지 편집 위치"

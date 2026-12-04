@@ -5,6 +5,21 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
+// openPageOutcome is what an "open_page" action tells the screen to open:
+// the page an earlier add step of the run made, where its target names that
+// step (interactive_automation_step_results.go), as Notion's "❶ 페이지
+// 추가됨 열기" opens the row its first step added (seen 2026-12-03), else
+// interactiveAutomationOpenPageOutcome's.
+func (plan *interactiveAutomationPlan) openPageOutcome(
+	app core.App, authorization pageAuthorization, source interactiveAutomationSource, action interactiveAutomationAction,
+) (interactiveAutomationOutcome, bool) {
+	if step, named := addedPageStepOf(action.Target); named {
+		rowID := plan.addedPages[step]
+		return interactiveAutomationOutcome{Type: "openPage", PageID: rowID, OpenIn: action.OpenIn}, rowID != ""
+	}
+	return interactiveAutomationOpenPageOutcome(app, authorization, source, action)
+}
+
 // interactiveAutomationOpenPageOutcome is what an "open_page" action tells
 // the screen to open: "이 페이지" — the row whose button was pressed, else
 // the button's own page, as Notion's (seen 2026-11-02) — or its target

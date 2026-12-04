@@ -14,7 +14,8 @@ import (
 // runs, as Notion's are. prop() reads the page that triggered it: its stored
 // values, with an automation's values as they were when it was triggered,
 // and its formulas and rollups as they read now. The automation's variables
-// are names the formula can use. A page button has no triggering page, so
+// are names the formula can use, and so is each page its earlier add steps
+// made (bindAddedPages). A page button has no triggering page, so
 // prop() finds nothing there; a People automation's reads the person's row,
 // their Email from their account (peopleAutomationSnapshotEmails).
 
@@ -28,6 +29,10 @@ type interactiveAutomationFormulas struct {
 	err      error
 	resolver *databaseComputedResolver
 	row      storedDatabaseQueryRow
+	// addedPages and rows are the pages the run's add steps made and the rows
+	// it writes, which its formulas name (interactive_automation_step_results.go).
+	addedPages map[string]string
+	rows       map[string]*plannedInteractiveAutomationRow
 }
 
 func newInteractiveAutomationFormulas(
@@ -179,6 +184,8 @@ func (formulas *interactiveAutomationFormulas) evaluateValue(
 		scope[name] = databaseFormulaInput(databaseQueryRawValue(value))
 		scope[automationVariableFormulaName(name)] = scope[name]
 	}
+	formulas.bindAddedPages(scope)
+	environment.related = formulas.addedPageField(environment.related, scope[interactiveAutomationFormulaExecutionActorName])
 	result, err := evaluateDatabaseFormulaInScope(expression, environment, scope)
 	if err != nil {
 		return nil, errInteractiveAutomationInvalid

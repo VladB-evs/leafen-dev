@@ -3,6 +3,7 @@
   "chooseOpenTarget": "Select page, form, or URL",
   "searchOrPasteLink": "Type to search or paste a link…",
   "openTargetFromAutomation": "From this automation",
+  "addedPageInto": "In {{database}}",
   "openTargetThisPage": "This page",
   "openTargetPages": "Pages",
   "openTargetForms": "Forms",
@@ -1129,6 +1130,8 @@
     "triggerPageDetail": "The page whose edit set off this automation.",
     "thisPage": "This page",
     "thisPageDetail": "The page containing this button",
+    "addedPage": "Page added",
+    "addedPageDetail": "The page an earlier step added.",
     "variableDetailOf": "The variable’s type is {{type}}."
   },
   "conditionalColorDeleteSetting": "Delete color setting",

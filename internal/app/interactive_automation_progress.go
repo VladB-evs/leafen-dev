@@ -13,13 +13,16 @@ import (
 // A confirmation pauses at this action. Earlier effects stay committed. The
 // variables and execution time belong to the run, not each confirmation retry.
 type interactiveAutomationProgress struct {
-	NextAction     int                        `json:"nextAction"`
-	Done           bool                       `json:"done"`
-	Variables      map[string]json.RawMessage `json:"variables,omitempty"`
-	BlockIndex     int                        `json:"blockIndex"`
-	PageIndex      int                        `json:"pageIndex"`
-	ConsumedTokens []string                   `json:"consumedTokens,omitempty"`
-	UndoBlocks     map[string]string          `json:"undoBlocks,omitempty"`
+	NextAction int                        `json:"nextAction"`
+	Done       bool                       `json:"done"`
+	Variables  map[string]json.RawMessage `json:"variables,omitempty"`
+	BlockIndex int                        `json:"blockIndex"`
+	PageIndex  int                        `json:"pageIndex"`
+	// AddedPages are the pages its add steps made, by step, for the steps
+	// after them (interactive_automation_step_results.go).
+	AddedPages     map[string]string `json:"addedPages,omitempty"`
+	ConsumedTokens []string          `json:"consumedTokens,omitempty"`
+	UndoBlocks     map[string]string `json:"undoBlocks,omitempty"`
 	// UndoRows are the rows the run made and changed, for "실행 취소".
 	UndoRows map[string]interactiveAutomationUndoRow `json:"undoRows,omitempty"`
 	// UndoArchives are the rows the run archived, each with the page

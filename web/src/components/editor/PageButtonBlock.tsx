@@ -6,6 +6,7 @@ import { AutomationActionEditor } from "@/components/automation/AutomationAction
 import { AutomationFloatingMenus } from "@/components/automation/AutomationActionMenus";
 import { ButtonConfirmationDialog } from "@/components/automation/ButtonConfirmationDialog";
 import { automationActionProblem } from "@/components/automation/automationActionModel";
+import { automationStepsResolved } from "@/components/automation/automationStepResults";
 import { i18next } from "@/i18n";
 import { databaseAutomationEditorBounds } from "@/components/database/databaseAutomationPanelModel";
 import { ButtonClickIcon, Settings } from "@/icons/leafen";
@@ -75,7 +76,12 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
   // While its settings are open, whether an action shows what it lacks (AutomationActionEditor's onWarnings);
   // null until the editor says, the actions it opened with all asked for by then.
   const [openWarned, setOpenWarned] = useState<boolean | null>(null);
-  const closeSetup = () => { setSetupOpen(false); setOpenWarned(null); };
+  // Closed, a step naming an add step that isn't before it lets go of it (automationStepResults.ts).
+  const closeSetup = () => {
+    setSetupOpen(false); setOpenWarned(null);
+    const held = automationStepsResolved(actions, true);
+    if (held !== actions) save({ actions: held });
+  };
   // A new button's settings open without taking the keys; opened by a press
   // they put them in its name, as Notion's (seen 2026-11-01).
   const [nameKeys, setNameKeys] = useState(true);

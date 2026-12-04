@@ -321,6 +321,7 @@ func interactiveAutomationNoticeRows(app core.App, plan *interactiveAutomationPl
 		}
 		sources[row.DatabaseID] = true
 	}
+	edited = append(edited, plan.editedAddedRows()...)
 	// A page it archived or gave an icon reads as edited too, "1개의 페이지가 편집되었습니다." (Notion's, seen
 	// 2026-11-15 and 2026-11-21).
 	listed := map[string]bool{}

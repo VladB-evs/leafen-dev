@@ -44,6 +44,9 @@ func (plan *interactiveAutomationPlan) aimAtPages(
 	if action.Type == interactiveAutomationActionSetPageIcon {
 		return plan.setPageIcon(app, authorization, source, action)
 	}
+	if step, named := addedPageStepOf(action.Target); named {
+		return plan.editAddedPage(step, action, properties, variables, triggerValues, executionTime)
+	}
 	if interactiveAutomationTargetsThisPage(action) {
 		return plan.editThisPage(source, action, properties, variables, triggerValues, executionTime)
 	}

@@ -16,6 +16,8 @@ import { fieldFocusOnOpen } from "@/lib/screenKind";
 import type { AutomationAction } from "@/lib/types";
 import type { Page, Session } from "@/types";
 import { PlaceLine } from "../PlaceLine";
+import { AutomationAddedPageOptions, addedPagesShown } from "./AutomationAddedPageChoices";
+import type { AutomationAddedPage } from "./automationStepResults";
 import {
   OPEN_TARGETS_AT_FIRST, OPEN_TARGETS_MORE, openTargetPlace, openTargetsShown, orderOpenTargetChoices, searchedRowChoice, visitedRowChoice, visitTimes,
   type OpenTargetChoice,
@@ -29,7 +31,8 @@ const ROWS_SEARCHED = OPEN_TARGETS_MORE * 2;
  * The open list of "페이지, 양식 또는 URL 열기" (AutomationOpenTargetPicker),
  * drawn while it is open: a field to search or paste a link into, a link
  * pasted offered first, "이 페이지" where the action has one, the pages under
- * "페이지" and, for the words typed, the forms under "폼". The pages are the
+ * "페이지" and, for the words typed, the forms under "폼" — the pages earlier
+ * steps add with "이 페이지" (AutomationAddedPageOptions). The pages are the
  * reader's, the databases their bodies hold and, as Notion's (seen
  * 2026-11-24 in two tabs), database rows — those a search finds, those
  * visited lately with nothing typed — in one order (orderOpenTargetChoices),
@@ -37,7 +40,8 @@ const ROWS_SEARCHED = OPEN_TARGETS_MORE * 2;
  * press of "N개 더 보기".
  */
 export function AutomationOpenTargetList({
-  session, workspaceId, triggerRef, number, label, listed, pagesById, query, onQuery, url, thisPage, forms, action, id, onChoose, onClose,
+  session, workspaceId, triggerRef, number, label, listed, pagesById, query, onQuery, url, thisPage, added, databaseTitle, forms, action, id,
+  onChoose, onClose,
 }: {
   session: Session;
   workspaceId: string;
@@ -52,6 +56,9 @@ export function AutomationOpenTargetList({
   url: string;
   /** "이 페이지", where the action's database has one and the search finds it. */
   thisPage: string;
+  /** The pages the steps before this one add, the one it opens if it opens one, and a database's name. */
+  added: { pages: readonly AutomationAddedPage[]; chosen?: string; onPick(page: AutomationAddedPage): void };
+  databaseTitle(databaseId: string): string;
   forms: ReadonlyArray<{ viewId: string; name: string; databaseId: string; where: Place }>;
   action: AutomationAction;
   /** The ID the action chosen keeps. */
@@ -110,11 +117,12 @@ export function AutomationOpenTargetList({
         <span className={menuStyles.targetMark}><LinkIcon size="small" aria-hidden="true" /></span><span><span className={menuStyles.targetTitle}>{url}</span></span>
       </button> : null}
       {/* What the automation itself has, first, as Notion's "이 자동화에서 검색 › ↗ 이 페이지" (seen 2026-11-02). */}
-      {thisPage ? <div className={menuStyles.targetSection}>{t("openTargetFromAutomation")}</div> : null}
+      {thisPage || addedPagesShown(added.pages, query, t("messageNames.addedPage")) ? <div className={menuStyles.targetSection}>{t("openTargetFromAutomation")}</div> : null}
       {thisPage ? <button type="button" role="option" aria-selected={action.type === "open_page" && action.target === "trigger_page"}
         className={menuStyles.targetOption} data-open-target-this-page onClick={() => onChoose({ id, type: "open_page", pageId: "", target: "trigger_page" })}>
         <span className={menuStyles.targetMark}><ArrowUpRightIcon size="small" aria-hidden="true" /></span><span><span className={menuStyles.targetTitle}>{thisPage}</span></span>
       </button> : null}
+      <AutomationAddedPageOptions pages={added.pages} query={query} chosen={added.chosen} databaseTitle={databaseTitle} onPick={added.onPick} />
       {shown.length ? <div className={menuStyles.targetSection}>{t("openTargetPages")}</div> : null}
       {shown.map((choice) => {
         const path = openTargetPlace(choice, pagesById);
@@ -140,7 +148,7 @@ export function AutomationOpenTargetList({
           {form.where.length ? <span className={menuStyles.targetPath}><PlaceLine place={form.where} /></span> : null}
         </span>
       </button>)}
-      {!url && !thisPage && !shown.length && !forms.length ? <p className={menuStyles.targetEmpty}>{t("openTargetNone")}</p> : null}
+      {!url && !thisPage && !addedPagesShown(added.pages, query, t("messageNames.addedPage")) && !shown.length && !forms.length ? <p className={menuStyles.targetEmpty}>{t("openTargetNone")}</p> : null}
     </div>
   </CellMenuPortal>;
 }

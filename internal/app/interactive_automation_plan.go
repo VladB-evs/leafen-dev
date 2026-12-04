@@ -83,6 +83,8 @@ type interactiveAutomationPlan struct {
 	TemplateRows []interactiveAutomationTemplateRow
 	// The rows it archives and whose page icon it sets (interactive_automation_page_icon.go).
 	interactiveAutomationRowPageWrites
+	// What its steps gave for those after them (interactive_automation_step_results.go).
+	interactiveAutomationStepResults
 	// pageID is the page the run belongs to, and databasePages the page
 	// holding each database its actions read or write.
 	pageID        string
@@ -222,10 +224,7 @@ func planInteractiveAutomationActions(
 	if len(seeds) == 1 {
 		progress = seeds[0]
 	}
-	if progress.Variables == nil {
-		progress.Variables = map[string]json.RawMessage{}
-	}
-	variables := progress.Variables
+	variables := progress.seed(&plan)
 	blockIndex, pageIndex := progress.BlockIndex, progress.PageIndex
 	for index, action := range document.Actions {
 		switch action.Type {
@@ -292,7 +291,7 @@ func planInteractiveAutomationActions(
 				ConfirmLabel: resolved.ConfirmLabel, CancelLabel: resolved.CancelLabel,
 			}
 		case interactiveAutomationActionOpenPage:
-			outcome, found := interactiveAutomationOpenPageOutcome(app, authorization, source, action)
+			outcome, found := plan.openPageOutcome(app, authorization, source, action)
 			if !found {
 				return interactiveAutomationPlan{}, errInteractiveAutomationNotFound
 			}

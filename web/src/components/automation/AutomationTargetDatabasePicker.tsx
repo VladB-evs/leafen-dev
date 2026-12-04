@@ -23,6 +23,8 @@ import { PhoneSheetMenu, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "
 import { AutomationPhoneSheets } from "./AutomationActionMenus";
 import { PhoneSheetSearch } from "@/components/shell/PhoneSheetSearch";
 import type { DatabaseSourceTitle } from "@/components/editor/databaseTitles";
+import { AutomationAddedPageOptions, AutomationAddedPageWords, AutomationStepMark, addedPagesShown, useAutomationDatabaseTitle } from "./AutomationAddedPageChoices";
+import type { AutomationAddedPage } from "./automationStepResults";
 
 // As Notion's (seen 2026-11-11 with over a hundred sources): five, or a
 // search's first twenty, then "⋯ N개 더 보기" naming the twenty more a press
@@ -38,7 +40,7 @@ type Option = { id: string; title: string; pageId?: string; sourceTitles?: Datab
  * first five shown, twenty more a press (seen 2026-10-10, 2026-11-11), from
  * the hundred read at once (EXISTING_COUNTED) or all a search finds.
  */
-export function AutomationTargetDatabasePicker({ number, value, warnEmpty = false, invalidTip, databases, targets, search, onChange , thisPage}: {
+export function AutomationTargetDatabasePicker({ number, value, warnEmpty = false, invalidTip, databases, targets, search, onChange, thisPage, steps }: {
   number: number;
   /** Whether no choice yet is shown as a warning: on an action saved so. */
   warnEmpty?: boolean;
@@ -57,6 +59,8 @@ export function AutomationTargetDatabasePicker({ number, value, warnEmpty = fals
    * an automation's archive at the page that set it off, labelled "페이지 실행" (seen 2026-11-15).
    */
   thisPage?: { chosen: boolean; onPick(): void; label?: string };
+  /** An edit may aim at the page an earlier step adds, "❶ 페이지 추가됨", listed with "이 페이지" (automationStepResults.ts). */
+  steps?: { pages: readonly AutomationAddedPage[]; chosen?: AutomationAddedPage; onPick(page: AutomationAddedPage): void };
 }) {
   const pageNames = usePageNames();
   const { t } = useTranslation("databaseView");
@@ -94,7 +98,11 @@ export function AutomationTargetDatabasePicker({ number, value, warnEmpty = fals
   }, [databases, found, pagesById, query]);
   const local = databases.find(database => database.id === value);
   const target = targets[value];
-  const unavailable = !thisPage?.chosen && Boolean(value) && !local && target === null;
+  const databaseTitle = useAutomationDatabaseTitle(databases, targets);
+  const fromRun = (words: string) => (thisPage && (!words.trim() || thisPageLabel.toLowerCase().includes(words.trim().toLowerCase())))
+    || addedPagesShown(steps?.pages ?? [], words, t("messageNames.addedPage"));
+  const own = thisPage?.chosen || Boolean(steps?.chosen);
+  const unavailable = !own && Boolean(value) && !local && target === null;
   const label = thisPage?.chosen ? thisPageLabel : !value ? t("chooseDataSource")
     : local ? pageNames.title({ title: local.title, kind: "database" })
       : target ? pageNames.title({ title: target.title, kind: "database" })
@@ -111,9 +119,10 @@ export function AutomationTargetDatabasePicker({ number, value, warnEmpty = fals
   return <>
     <button ref={button} type="button" className={`${styles.targetButton} ${chipStyles.chip}`} aria-label={t("targetDatabaseForAction", { number })}
       aria-haspopup="dialog" aria-expanded={open} aria-invalid={invalid} data-icon-tip={unavailable ? invalidTip : undefined}
-      data-unset={!value && !thisPage?.chosen && !invalid ? true : undefined}
+      data-unset={!value && !own && !invalid ? true : undefined}
       onClick={() => open ? close() : setOpen(true)}>
-      {invalid ? <WarningFillIcon size="tiny" aria-hidden="true" /> : null}{thisPage?.chosen ? <ArrowUpRightIcon size="small" aria-hidden="true" /> : null}<span>{label}</span><ChevronDown size="tiny" aria-hidden="true" />
+      {invalid ? <WarningFillIcon size="tiny" aria-hidden="true" /> : null}{thisPage?.chosen ? <ArrowUpRightIcon size="small" aria-hidden="true" /> : null}
+      {steps?.chosen ? <AutomationAddedPageWords step={steps.chosen.step} /> : <span>{label}</span>}<ChevronDown size="tiny" aria-hidden="true" />
     </button>
     {/* On a phone a list rising from the screen's foot, its search first with no keyboard up, a row per source with
         its 24px mark and the page holding it in the third grey under its name, then "⋯ N개 더 보기" with its 22px ⋯
@@ -124,11 +133,16 @@ export function AutomationTargetDatabasePicker({ number, value, warnEmpty = fals
       {thisPage && (!query.trim() || thisPageLabel.toLowerCase().includes(query.trim().toLowerCase())) ? <PhoneSheetRow
         icon={<ArrowUpRightIcon size="wide" aria-hidden="true" />} label={thisPageLabel} more={false} value={thisPage.chosen ? <CheckIcon size="small" /> : undefined}
         onPress={() => { close(); thisPage.onPick(); }} data={{ "data-automation-target-this-page": "" }} /> : null}
+      {addedPagesShown(steps?.pages ?? [], query, t("messageNames.addedPage")) ? steps!.pages.map(page => <PhoneSheetRow key={page.actionId}
+        icon={<AutomationStepMark step={page.step} />} label={t("messageNames.addedPage")} more={false}
+        description={<span className={menuStyles.phonePath}>{t("addedPageInto", { database: databaseTitle(page.databaseId) })}</span>}
+        value={steps!.chosen?.actionId === page.actionId ? <CheckIcon size="small" /> : undefined}
+        onPress={() => { close(); steps!.onPick(page); }} data={{ "data-automation-added-page": String(page.step) }} />) : null}
       {shown.map(option => {
         const path = databaseSourcePlace(option.pageId, pagesById, option.sourceTitles, option.databaseTitle);
         return <PhoneSheetRow key={option.id} icon={markOf(option, true)} label={pageNames.title({ title: option.title, kind: "database" })} more={false}
           description={path?.length ? <span className={menuStyles.phonePath}><PlaceLine place={path} /></span> : undefined}
-          value={!thisPage?.chosen && option.id === value ? <CheckIcon size="small" /> : undefined}
+          value={!own && option.id === value ? <CheckIcon size="small" /> : undefined}
           onPress={() => { close(); onChange(option.id); }} data={{ "data-automation-target-option": option.id }} />;
       })}
       {!options.length && (searched || !search) ? <p className={sheetStyles.groupLabel}>{t("noDataSourcesFound")}</p> : null}
@@ -141,19 +155,21 @@ export function AutomationTargetDatabasePicker({ number, value, warnEmpty = fals
       className={menuStyles.targetMenu} width={280} align="center" gap={0} onClose={close}>
       <input autoFocus={fieldFocusOnOpen()} className={menuStyles.targetSearch} aria-label={t("searchDataSources")} placeholder={t("searchDataSources")}
         value={query} onChange={event => typed(event.target.value)} />
+      {fromRun(query) ? <div className={menuStyles.targetSection}>{t("openTargetFromAutomation")}</div> : null}
       {thisPage && (!query.trim() || thisPageLabel.toLowerCase().includes(query.trim().toLowerCase())) ? <>
-        <div className={menuStyles.targetSection}>{t("openTargetFromAutomation")}</div>
         <button type="button" role="option" aria-selected={thisPage.chosen} className={menuStyles.targetOption}
           onClick={() => { thisPage.onPick(); close(); }} data-automation-target-this-page>
           <span className={menuStyles.targetMark}><ArrowUpRightIcon size="small" aria-hidden="true" /></span><span><span className={menuStyles.targetTitle}>{thisPageLabel}</span></span>
           {thisPage.chosen ? <CheckIcon size="small" aria-hidden="true" /> : null}
         </button>
       </> : null}
+      {steps ? <AutomationAddedPageOptions pages={steps.pages} query={query} chosen={steps.chosen?.actionId} databaseTitle={databaseTitle} check
+        onPick={page => { steps.onPick(page); close(); }} /> : null}
       <div className={menuStyles.targetSection}>{t("dataSourcesSection")}</div>
       <div role="listbox" aria-label={t("dataSourcesSection")}>
         {shown.map(option => {
           const path = databaseSourcePlace(option.pageId, pagesById, option.sourceTitles, option.databaseTitle);
-          return <button key={option.id} type="button" role="option" aria-selected={!thisPage?.chosen && option.id === value}
+          return <button key={option.id} type="button" role="option" aria-selected={!own && option.id === value}
             className={menuStyles.targetOption} onClick={() => { onChange(option.id); close(); }}>
             {/* Each by its own icon, as Notion's database pickers (seen 2026-11-10). */}
             <span className={menuStyles.targetMark}>{markOf(option)}</span>

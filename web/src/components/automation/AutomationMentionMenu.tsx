@@ -54,7 +54,8 @@ export function AutomationMentionMenu({ menu, names, properties, snapshot }: {
     const named = (...keys: string[]) => keys.flatMap((key) => names.filter((name) => name.name === key));
     const page = named("triggerPage");
     return [
-      ...names.filter((name) => !RUN_NAMES.has(name.name)).map((name) => item(name, t("mentionGroups.custom"))),
+      // A page an earlier step adds is named in formulas alone: where Notion's "@" lists it isn't seen (automationStepResults.ts).
+      ...names.filter((name) => !RUN_NAMES.has(name.name) && !name.name.startsWith("addedPage_")).map((name) => item(name, t("mentionGroups.custom"))),
       ...page.map((name) => item(name, t("mentionGroups.source"), true)),
       ...named("executionTime", "executionDate").map((name) => item(name, labels.groupDate)),
       ...named("executionActor", "pageCreator").map((name) => item(name, labels.groupPeople)),

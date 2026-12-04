@@ -3,6 +3,7 @@
   "chooseOpenTarget": "열 대상(페이지·양식·URL)을 선택하세요",
   "searchOrPasteLink": "검색어를 입력하거나 링크를 붙여넣으세요.",
   "openTargetFromAutomation": "이 자동화에서 검색",
+  "addedPageInto": "{{database}}에",
   "openTargetThisPage": "이 페이지",
   "openTargetPages": "페이지",
   "openTargetForms": "폼",
@@ -1097,6 +1098,8 @@
     "triggerPageDetail": "편집되어 이 자동화를 실행시킨 페이지입니다.",
     "thisPage": "이 페이지",
     "thisPageDetail": "이 버튼이 포함된 페이지",
+    "addedPage": "페이지 추가됨",
+    "addedPageDetail": "앞 단계가 추가한 페이지입니다.",
     "variableDetailOf": "변수 유형은 {{type}}입니다."
   },
   "conditionalColorDeleteSetting": "색상 설정 삭제",
