@@ -320,11 +320,13 @@ static void leafenDrawFramesAsTheyLoad(void) {
 
 void leafenAnswerContextMenus(Class delegate);
 void leafenAnswerOpenPanels(Class delegate);
+void leafenAnswerLocation(Class delegate);
 
 // leafenPrepareWebViews sets these once, before the app's first window:
 // Wails' window delegate and the app's pop-ups (new_window_darwin.m) answer
 // printing, a page's menu (text_menu_darwin.m) and a file input's open panel
-// (open_panel_darwin.m), every web view's mouse events keep their order, the
+// (open_panel_darwin.m), Wails' window delegate alone a page's ask for the
+// device's location (geolocation_darwin.m), every web view's mouse events keep their order, the
 // app's scripts leave the person's presses alone, spelling is checked as in
 // Notion's app, and frames draw as they load.
 void leafenPrepareWebViews(void) {
@@ -334,6 +336,7 @@ void leafenPrepareWebViews(void) {
 	leafenAnswerContextMenus(objc_getClass("LeafenPopup"));
 	leafenAnswerOpenPanels(objc_getClass("WebviewWindowDelegate"));
 	leafenAnswerOpenPanels(objc_getClass("LeafenPopup"));
+	leafenAnswerLocation(objc_getClass("WebviewWindowDelegate"));
 	leafenOrderMouseEvents();
 	leafenRunScriptsWithoutPress();
 	leafenCheckSpelling();

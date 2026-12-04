@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ChevronUpDown } from "@/icons/leafen";
 import { CellMenuPortal } from "@/components/database/PropertyCellMenu";
 import { PlacePicker } from "@/components/database/PlacePicker";
+import { PLACE_PICKER_LARGE_WIDTH, PLACE_PICKER_WIDTH } from "@/components/database/placePickerView";
 import { placePropertySummary } from "@/components/database/structuredPropertyValues";
 import type { PlaceSearchResponse } from "@/administratorWire.generated";
 import type { PlacePropertyValue } from "@/lib/types";
@@ -34,17 +35,18 @@ export function FormPlaceField({ id, label, value, placeholder, disabled, search
 }) {
   const field = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [large, setLarge] = useState(false);
   const place = formPlaceAnswer(value);
   const shown = place ? placePropertySummary(place) : "";
   return <>
     <button ref={field} id={`form-answer-${id}`} type="button" className={dropdownStyles.field} aria-label={label} aria-haspopup="dialog"
-      aria-expanded={open} disabled={disabled} data-form-place-field onClick={() => setOpen(!open)}>
+      aria-expanded={open} disabled={disabled} data-form-place-field onClick={() => { setLarge(false); setOpen(!open); }}>
       {shown ? <span className={dropdownStyles.fieldChips}>{shown}</span> : <span className={dropdownStyles.placeholder}>{placeholder}</span>}
       <ChevronUpDown size="small" className={dropdownStyles.fieldIcon} aria-hidden="true" />
     </button>
     {open ? <CellMenuPortal triggerRef={field} ariaLabel={label} className={cellStyles.selectMenu} backdropClassName={cellStyles.menuBackdrop}
-      width={240} onClose={() => setOpen(false)}>
-      <PlacePicker value={place} search={search} onChange={onChange} onRemove={() => { onChange(null); setOpen(false); }} />
+      width={large ? PLACE_PICKER_LARGE_WIDTH : PLACE_PICKER_WIDTH} rise={large} onClose={() => setOpen(false)}>
+      <PlacePicker value={place} search={search} large={large} onLarge={setLarge} onChange={onChange} onRemove={() => { onChange(null); setOpen(false); }} />
     </CellMenuPortal> : null}
   </>;
 }

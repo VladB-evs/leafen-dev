@@ -98,6 +98,11 @@
   user-select: none;
 }
 
+/* The larger map (its corner button): as tall as the window allows, up to 400. */
+.picker[data-large] .map {
+  height: min(400px, 56vh);
+}
+
 .map:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent-blue) 56%, transparent);
   outline-offset: -2px;
@@ -120,19 +125,26 @@
   opacity: 1;
 }
 
-/* The map's zoom, Leafen's own as the point is picked on the map (a touch
-   screen has no other way to zoom it). Notion's place map has no zoom, only
-   its corner button "Google Maps에서 열기": 24 square, 6 round on the page's
-   ground, raised (shaOutMd), its glyph 16, 8 in from the map's end, a
-   pointer over it lighting it as a menu row (seen 2026-11-25 at 1440 dark).
-   The two zoom buttons are that button's kind in one box, one over the
-   other, 8 in from the map's top and end — the map's foot is its
-   attribution's. */
-.zoom {
+/* The map's corner, 8 in from its top and end — the map's foot is its
+   attribution's. Notion's place map has only its corner button "Google
+   Maps에서 열기" there: 24 square, 6 round on the page's ground, raised
+   (shaOutMd), its glyph 16, a pointer over it lighting it as a menu row
+   (seen 2026-11-25 at 1440 dark). Leafen's in its place makes the map
+   larger, beside the zoom in the corner itself — Leafen's own, as the
+   point is picked on the map (a touch screen has no other way to zoom it):
+   two buttons of that kind in one box, one over the other. */
+.corner {
   position: absolute;
   inset-block-start: 8px;
   inset-inline-end: 8px;
   z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.zoom,
+.cornerButton {
   display: flex;
   flex-direction: column;
   border-radius: 6px;
@@ -140,6 +152,7 @@
   box-shadow: var(--shadow-raised);
 }
 
+.cornerButton,
 .zoom button {
   display: inline-flex;
   align-items: center;
@@ -153,6 +166,8 @@
   transition: background 0.1s ease-in-out;
 }
 
+.cornerButton:hover,
+.cornerButton:focus-visible,
 .zoom button:hover,
 .zoom button:focus-visible {
   background: var(--bg-hover);
@@ -165,6 +180,22 @@
   color: var(--text-tertiary);
   font-size: 12px;
   line-height: 16px;
+}
+
+/* The window's last line where a provider searches, as Notion's note under
+   its places: 12px in the secondary text, the provider's credit linked. */
+.note {
+  margin: 0;
+  padding: 6px 10px 8px;
+  border-top: 1px solid var(--border-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.note a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .rows {
@@ -209,15 +240,51 @@
   height: 20px;
 }
 
-/* A found place: its name, its address under it. */
+/* A found place, as Notion's (seen 2026-12-04): a 45px row, its name 14px
+   in bold over its address 12px in the secondary text, each one line cut
+   with an ellipsis. */
 .result {
   display: grid;
-  gap: 2px;
+  align-content: center;
+  gap: 1px;
+  min-height: 45px;
   padding-block: 4px;
+}
+
+.result strong,
+.result span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result strong {
+  font-weight: 600;
 }
 
 .result span {
   color: var(--text-secondary);
   font-size: 12px;
-  overflow-wrap: anywhere;
+}
+
+/* The administrator's offer to turn place search on, the window's last row:
+   its words wrap, as they say where the searches would go. */
+.offer {
+  padding: 4px;
+  border-top: 1px solid var(--border-secondary);
+}
+
+.offer .result strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.offer .result span {
+  white-space: normal;
+}
+
+.offer .result:disabled {
+  opacity: 0.5;
 }

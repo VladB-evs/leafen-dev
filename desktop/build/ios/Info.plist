@@ -24,6 +24,8 @@
     <string>LaunchScreen</string>
     <key>NSCameraUsageDescription</key>
     <string>Leafen uses the camera only when you choose to scan a server's QR code.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Leafen uses your location only when you choose Current location for a place.</string>
     <key>NSFaceIDUsageDescription</key>
     <string>Leafen uses Face ID only when you sign back in to this phone's own Leafen.</string>
     <key>UIRequiredDeviceCapabilities</key>

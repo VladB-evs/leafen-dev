@@ -35,6 +35,7 @@ import { AdministratorTunnel } from "./AdministratorTunnel";
 import { AdministratorUserManagement } from "./AdministratorUserManagement";
 import { AdministratorWorkspaceList } from "./AdministratorWorkspaceList";
 import { PersonSteps } from "./PersonSteps";
+import { mapDraft, placeSearchDraft, settingsDraft } from "./administratorSettingsDraft";
 import styles from "./AdministratorSettingsPage.module.css";
 import { LeafenApiError } from "@/apiTransport";
 import { administratorErrorCodes } from "@/administratorWire.generated";
@@ -332,42 +333,6 @@ const providerFieldOfCode: Record<string, ProviderField> = {
   [administratorErrorCodes.oidcSecretRequired]: "oidcSecret",
   [administratorErrorCodes.oidcScopesInvalid]: "oidcScopes",
 };
-
-function settingsDraft(settings: AdministratorSettings): AdministratorSettingsInput {
-  return {
-    version: settings.version,
-    revision: settings.revision,
-    signupPolicy: settings.signupPolicy,
-    signupContact: settings.signupContact,
-    serverName: settings.serverName,
-    memberAddPolicy: settings.memberAddPolicy,
-    smtp: { ...settings.smtp, password: null, clearPassword: false },
-    // Only what is saved: what the server shows about a provider (its
-    // return address, one it had before) isn't the draft's.
-    providers: {
-      google: { enabled: settings.providers.google.enabled, clientId: settings.providers.google.clientId, clientSecret: null, clearSecret: false },
-      oidc: {
-        enabled: settings.providers.oidc.enabled, name: settings.providers.oidc.name, issuer: settings.providers.oidc.issuer,
-        clientId: settings.providers.oidc.clientId, scopes: settings.providers.oidc.scopes, clientSecret: null, clearSecret: false,
-      },
-    },
-    map: mapDraft(settings),
-    placeSearch:placeSearchDraft(settings),
-    updates: { enabled: settings.updates.enabled },
-    sponsorCredit: { enabled: settings.sponsorCredit.enabled },
-    switcherLists: { enabled: settings.switcherLists.enabled },
-    readLog: { enabled: settings.readLog.enabled },
-  };
-}
-
-function placeSearchDraft(settings:AdministratorSettings): NonNullable<AdministratorSettingsInput["placeSearch"]> {
- return {enabled:settings.placeSearch.enabled,provider:settings.placeSearch.provider,endpoint:"",apiKey:"",apiKeyId:"",clearConfig:false};
-}
-
-function mapDraft(settings: AdministratorSettings): NonNullable<AdministratorSettingsInput["map"]> {
-  const { enabled, tileUrl, attribution, attributionUrl } = settings.map;
-  return { enabled, tileUrl, attribution, attributionUrl };
-}
 
 // A secret typed here is never repeated on the screen.
 const SECRET_FIELD = /password|secret|apikey/iu;

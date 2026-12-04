@@ -146,6 +146,8 @@ const tags = [...(store ? ['appstore', 'leafen_noapps'] : []), ...(development ?
 // and the program would not open on an older Mac. The flags, not only the
 // variable, keep the build cache from handing back parts built otherwise.
 const macMinimum = '13.0'
+// The macOS location text, named before the app's Info.plist is written with it.
+const MAC_LOCATION_USE = 'Leafen uses your location only when you choose Current location for a place.'
 const macTarget = goos === 'darwin' ? {
   MACOSX_DEPLOYMENT_TARGET: macMinimum,
   CGO_CFLAGS: `${process.env.CGO_CFLAGS ?? '-O2 -g'} -mmacosx-version-min=${macMinimum}`,
@@ -283,6 +285,12 @@ function infoPlist() {
     <key>NSExceptionDomains</key>
     <dict><key>localhost</key><dict><key>NSIncludesSubdomains</key><true/><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict></dict>
   </dict>`
+  // Why the app asks for the device's location, which macOS shows in its ask
+  // the first time a place's "Current location" is pressed: without it macOS
+  // refuses every ask and never lists the app under Location Services
+  // (desktop/geolocation_darwin.m, and the entitlement beside the others).
+  const macLocationUse = `  <key>NSLocationWhenInUseUsageDescription</key><string>${MAC_LOCATION_USE}</string>
+  <key>NSLocationUsageDescription</key><string>${MAC_LOCATION_USE}</string>`
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -294,6 +302,7 @@ ${entries.map(([key, value]) => `  <key>${key}</key><string>${value}</string>`).
   <key>CFBundleURLTypes</key>
   <array><dict><key>CFBundleURLName</key><string>${appId}.links</string><key>CFBundleURLSchemes</key><array><string>leafen</string></array></dict></array>
 ${macTransportSecurity}
+${macLocationUse}
 </dict>
 </plist>
 `
@@ -339,12 +348,13 @@ function macRelease() {
   return { identity, profile }
 }
 
-// The app signed with the hardened runtime and the app platform's
-// entitlements, by the identity or ad hoc. Ad hoc it runs as the release
+// The app signed with the hardened runtime and its entitlements — the app
+// platform's and Location Services; the store edition's, Location Services
+// alone — by the identity or ad hoc. Ad hoc it runs as the release
 // does, but opens without a warning only on the Mac that built it.
 function macSign(app, identity) {
   const signing = identity ? ['--timestamp', '--sign', identity] : ['--sign', '-']
-  const entitlements = store ? [] : ['--entitlements', join(product, 'desktop', 'build', 'darwin', 'entitlements.plist')]
+  const entitlements = ['--entitlements', join(product, 'desktop', 'build', 'darwin', store ? 'entitlements-store.plist' : 'entitlements.plist')]
   run('codesign', ['--force', '--options', 'runtime', ...entitlements, ...signing, app], { quiet: true })
   run('codesign', ['--verify', '--strict', app], { quiet: true })
 }

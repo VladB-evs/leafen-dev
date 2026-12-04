@@ -5,19 +5,25 @@ import type { PlaceSearchResponse } from "@/administratorWire.generated";
 import type { PlacePropertyValue } from "@/lib/types";
 import styles from "./PlacePicker.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { LOCATION_REFUSAL_WORDS, locationRefusalPlace } from "./placeLocationRefusal";
 
 /** Text leaves the instance only after an explicit search. A closed picker
  * or changed page/session cannot accept a late search or location result.
- * Where an operator's provider searches, its field runs across the window's
- * top and its places follow as rows, as Notion's; the picker's own fields
- * come next, then, with no place yet, "현재 위치" as a menu row. */
-export function PlaceSearchControls({ search, enabled, isCurrent, located, onPick, children }: {
+ * Where a provider searches, the window is laid out as Notion's (seen
+ * 2026-12-04, 240 wide): its field runs across the top, "현재 위치" is the
+ * first row under it while there is no place, the places found follow as
+ * rows in place of the picker's own fields and map until one is chosen, and
+ * the line about where the words go closes the window as Notion's note on
+ * its results does. With no search, the picker's own fields come first and
+ * "현재 위치" after them, then the offer to turn search on (`offer`). */
+export function PlaceSearchControls({ search, enabled, isCurrent, located, onPick, offer, children }: {
  enabled: boolean;
  search?: (query: string, signal: AbortSignal) => Promise<PlaceSearchResponse>;
  isCurrent: () => boolean;
  /** Whether the value has a place; Notion offers "현재 위치" only before it does. */
  located: boolean;
  onPick: (value: PlacePropertyValue) => void;
+ offer?: ReactNode;
  children: ReactNode;
 }) {
  const {t}=useTranslation("propertyCell");
@@ -47,17 +53,24 @@ export function PlaceSearchControls({ search, enabled, isCurrent, located, onPic
    const {latitude:lat,longitude:lon}=position.coords;
    if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)onPick({lat,lon,name:null,address:null});
    else setError(t("placeLocationFailed"));setBusy(false);
-  },()=>{if(current(sequence)){setError(t("placeLocationFailed"));setBusy(false);}},
+  },(failure)=>{if(current(sequence)){
+   // Refused, it says where location is turned on for Leafen; else to try again.
+   setError(failure?.code===1?t(LOCATION_REFUSAL_WORDS[locationRefusalPlace()]):t("placeLocationFailed"));setBusy(false);}},
   {enableHighAccuracy:false,timeout:10000,maximumAge:0});
  }
+ const searching=enabled&&Boolean(search);
+ const here=located?null:<div className={styles.rows}>
+   <button type="button" className={styles.row} onClick={locate} disabled={busy}>
+    <span className={styles.rowIcon} aria-hidden="true"><LocationArrowIcon size="small" /></span>{t("placeCurrentLocation")}</button>
+  </div>;
  return <>
-  {enabled&&search?<>
+  {searching?<>
    <div className={styles.band}><input className={styles.bandInput} aria-label={t("placeSearch")} placeholder={t("placeSearch")} value={query} maxLength={200}
     onChange={event=>{lease.current.sequence++;lease.current.controller?.abort();setBusy(false);setQuery(event.target.value);setResult(null);setError("");}}
     onKeyDown={event=>{if(fieldEnter(event)){event.preventDefault();void find();}}}/>
     <button type="button" className={styles.searchButton} onClick={()=>void find()} disabled={busy||!query.trim()}>{t("placeSearchButton")}</button></div>
-   <p className={styles.hint}>{t("placeSearchPrivacy")}</p>
-   {result?<><div className={styles.rows} aria-label={t("placeSearchResults")}>
+   {here}
+   {result?<div className={styles.rows} aria-label={t("placeSearchResults")}>
     {result.items.map((item,
       index)=><button type="button" key={index} className={styles.result}
         onClick={()=>{if(isCurrent())onPick(item);setResult(null);}}>
@@ -65,14 +78,10 @@ export function PlaceSearchControls({ search, enabled, isCurrent, located, onPic
         <span>{item.address}</span>
       </button>)}
     {!result.items.length?<p className={styles.hint}>{t("placeSearchEmpty")}</p>:null}
-   </div><a className={styles.hint} href={result.attributionUrl} target="_blank" rel="noopener noreferrer">{result.attribution}</a></>:null}
-  </>:null}
-  {children}
-  {located?null:<div className={styles.rows}>
-   <button type="button" className={styles.row} onClick={locate} disabled={busy}>
-    <span className={styles.rowIcon} aria-hidden="true"><LocationArrowIcon size="small" /></span>{t("placeCurrentLocation")}</button>
-  </div>}
+   </div>:children}
+  </>:<>{children}{here}</>}
   {busy?<p className={styles.hint} role="status">{t("placeSearching")}</p>:null}
   {error?<p className={styles.hint} role="alert" data-error>{error}</p>:null}
+  {searching?<p className={styles.note}>{t("placeSearchPrivacy")}{result?<> <a href={result.attributionUrl} target="_blank" rel="noopener noreferrer">{result.attribution}</a></>:null}</p>:offer}
  </>;
 }

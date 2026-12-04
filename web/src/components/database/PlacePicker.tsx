@@ -2,8 +2,8 @@
 
 import type { PlaceSearchResponse } from "@/administratorWire.generated";
 import { PlaceSearchControls } from "./PlaceSearchControls";
-import { MinusIcon, Plus, XMarkIcon } from "@/icons/leafen";
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { CollapseIcon, MinusIcon, OpenAsPage, Plus, XMarkIcon } from "@/icons/leafen";
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PlacePropertyValue } from "@/lib/types";
 import { MapBaseLayer, useRuntimeMapConfig } from "./DatabaseMapBase";
@@ -16,8 +16,8 @@ import {
   zoomCamera,
   type MapCamera,
   type MapViewport,
-  unitedStatesCamera,
 } from "./mapViewModel";
+import { emptyPlaceCamera } from "./placePickerView";
 import mapStyles from "./DatabaseMapView.module.css";
 import styles from "./PlacePicker.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
@@ -31,7 +31,7 @@ const PLACED_ZOOM = 12;
 const CLICK_SLOP = 4;
 
 function startCamera(value: PlacePropertyValue | null): MapCamera {
-  return value ? { ...mercator(value.lat, value.lon), zoom: PLACED_ZOOM } : unitedStatesCamera(VIEWPORT);
+  return value ? { ...mercator(value.lat, value.lon), zoom: PLACED_ZOOM } : emptyPlaceCamera(VIEWPORT);
 }
 
 /**
@@ -45,15 +45,24 @@ function startCamera(value: PlacePropertyValue | null): MapCamera {
  * over a table cell and as wide as the value on a row page: across its top
  * the field, here the name, with the "×" that clears the place; the map the
  * window's width less 8 and 168 high, 4px in; with no place yet, "현재
- * 위치" as a menu row. Leafen's own: the address under the name, and a line telling
- * how the map takes the point.
+ * 위치" as a menu row. Leafen's own: the address under the name, a line telling
+ * how the map takes the point, the map opening over the device's time zone's
+ * city with no point yet (emptyPlaceCamera), and, where Notion's map has its
+ * corner button, one that makes the map larger (`onLarge`; its opener widens
+ * the window).
  */
-export function PlacePicker({ value, onChange, onRemove, search, isCurrent = () => true }: {
+export function PlacePicker({ value, onChange, onRemove, search, isCurrent = () => true, large = false, onLarge, offer }: {
  search?: (query:string,signal:AbortSignal)=>Promise<PlaceSearchResponse>;
  isCurrent?: ()=>boolean;
   value: PlacePropertyValue | null;
   onChange: (value: PlacePropertyValue) => void;
   onRemove: () => void;
+  /** Whether the map is the larger one. */
+  large?: boolean;
+  /** Makes the map larger or back; without it the map keeps its size. */
+  onLarge?: (large: boolean) => void;
+  /** A line offered under the window where no search is on (PlaceSearchOffer). */
+  offer?: ReactNode;
 }) {
   const { t } = useTranslation(["propertyCell", "mapView"]);
   const config = useRuntimeMapConfig();
@@ -62,11 +71,12 @@ export function PlacePicker({ value, onChange, onRemove, search, isCurrent = () 
   const [address, setAddress] = useState(value?.address ?? "");
   const [camera, setCamera] = useState(() => startCamera(value));
   const [viewport, setViewport] = useState(VIEWPORT);
-  const mapRef = useRef<HTMLDivElement>(null);
+  // The map's element: it is drawn again after a search's places have stood in its place.
+  const [mapElement, setMapElement] = useState<HTMLDivElement | null>(null);
   const press = useRef<{ pointerId: number; left: number; top: number; moved: boolean } | null>(null);
 
   useEffect(() => {
-    const element = mapRef.current;
+    const element = mapElement;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
@@ -85,7 +95,7 @@ export function PlacePicker({ value, onChange, onRemove, search, isCurrent = () 
       element.removeEventListener("wheel", onWheel);
       observer?.disconnect();
     };
-  }, []);
+  }, [mapElement]);
 
   const text = (field: string) => field.trim() || null;
 
@@ -142,8 +152,8 @@ export function PlacePicker({ value, onChange, onRemove, search, isCurrent = () 
   const pin = value ? projectToScreen(mercator(value.lat, value.lon), camera, viewport) : null;
   const center = { left: viewport.width / 2, top: viewport.height / 2 };
   return (
-    <div className={styles.picker} data-place-picker>
-      <PlaceSearchControls search={search} enabled={config.placeSearchEnabled} isCurrent={isCurrent} located={Boolean(value)}
+    <div className={styles.picker} data-place-picker data-large={large || undefined}>
+      <PlaceSearchControls search={search} enabled={config.placeSearchEnabled} isCurrent={isCurrent} located={Boolean(value)} offer={offer}
         onPick={(next)=>{setName(next.name??"");setAddress(next.address??"");setCamera(startCamera(next));onChange(next);}}>
         <div className={styles.band}>
           <input className={styles.bandInput} value={name} placeholder={t("propertyCell:placeName")} aria-label={t("propertyCell:placeName")}
@@ -162,7 +172,7 @@ export function PlacePicker({ value, onChange, onRemove, search, isCurrent = () 
         </div>
         <div className={styles.mapRoom}>
           <div
-            ref={mapRef}
+            ref={setMapElement}
             className={styles.map}
             role="application"
             aria-roledescription={t("mapView:roleDescription")}
@@ -178,9 +188,17 @@ export function PlacePicker({ value, onChange, onRemove, search, isCurrent = () 
             <MapBaseLayer camera={camera} viewport={viewport} config={tileConfig} />
             {pin ? <span className={mapStyles.pin} style={{ left: `${pin.left}px`, top: `${pin.top}px` }} aria-hidden="true" data-place-pin><span /></span> : null}
             <span className={styles.crosshair} style={{ left: `${center.left}px`, top: `${center.top}px` }} aria-hidden="true" />
-            <div className={styles.zoom} data-place-zoom>
-              <button type="button" aria-label={t("mapView:zoomIn")} onClick={() => setCamera(zoomCamera(camera, 1, center, viewport))}><Plus size="small" aria-hidden="true" /></button>
-              <button type="button" aria-label={t("mapView:zoomOut")} onClick={() => setCamera(zoomCamera(camera, -1, center, viewport))}><MinusIcon size="small" aria-hidden="true" /></button>
+            <div className={styles.corner}>
+              {onLarge ? (
+                <button type="button" className={styles.cornerButton} aria-label={t(large ? "propertyCell:placeMapSmaller" : "propertyCell:placeMapLarger")}
+                  aria-pressed={large} data-place-larger onClick={() => onLarge(!large)}>
+                  {large ? <CollapseIcon size="small" aria-hidden="true" /> : <OpenAsPage size="small" aria-hidden="true" />}
+                </button>
+              ) : null}
+              <div className={styles.zoom} data-place-zoom>
+                <button type="button" aria-label={t("mapView:zoomIn")} onClick={() => setCamera(zoomCamera(camera, 1, center, viewport))}><Plus size="small" aria-hidden="true" /></button>
+                <button type="button" aria-label={t("mapView:zoomOut")} onClick={() => setCamera(zoomCamera(camera, -1, center, viewport))}><MinusIcon size="small" aria-hidden="true" /></button>
+              </div>
             </div>
           </div>
         </div>

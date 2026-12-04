@@ -18,6 +18,8 @@ import { rollupFormatProperty, rollupGivesNumber, rollupNumberShown, rollupNumbe
 import { placePropertySummary, placePropertyValue } from "./structuredPropertyValues";
 import { CellMenuPortal, propertyValueCell, valueCellFoot } from "./PropertyCellMenu";
 import { PlacePicker } from "./PlacePicker";
+import { PlaceSearchOffer } from "./PlaceSearchOffer";
+import { PLACE_PICKER_LARGE_WIDTH, PLACE_PICKER_WIDTH } from "./placePickerView";
 import { abortWhileRunning, capturePropertyCellRequest, type PropertyCellEnvironment } from "./propertyCellTypes";
 import { useDatabaseStructureLocked } from "./databaseStructureLock";
 import { FormulaEditorDialog } from "./FormulaEditorDialog";
@@ -45,6 +47,8 @@ export function PlaceCell({ row, prop, value, onInput, context, operations }: Pr
 }) {
   const { t } = useTranslation(["propertyCell", "common"]);
   const [open, setOpen] = useState(false);
+  // Its map made larger, the window widens with it and moves up to show whole, until it closes.
+  const [large, setLarge] = useState(false);
   const readOnly = useCellReadOnly();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const place = placePropertyValue(value);
@@ -52,15 +56,15 @@ export function PlaceCell({ row, prop, value, onInput, context, operations }: Pr
   return (
     <div className={styles.placeCell} data-structured-property="place">
       <button ref={triggerRef} type="button" className={styles.placeCellButton} aria-label={t("propertyCell:edit", { name: prop.name })}
-        aria-haspopup="dialog" aria-expanded={open} {...readOnlyStop(readOnly)} onClick={() => setOpen((current) => !current && !readOnly)}>{shown}</button>
+        aria-haspopup="dialog" aria-expanded={open} {...readOnlyStop(readOnly)} onClick={() => { setLarge(false); setOpen((current) => !current && !readOnly); }}>{shown}</button>
       {open && !readOnly ? (
         <CellMenuPortal triggerRef={triggerRef} onClose={() => setOpen(false)} ariaLabel={t("propertyCell:edit", { name: prop.name })}
-          className={styles.selectMenu} backdropClassName={styles.menuBackdrop} width={240} cover>
+          className={styles.selectMenu} backdropClassName={styles.menuBackdrop} width={large ? PLACE_PICKER_LARGE_WIDTH : PLACE_PICKER_WIDTH} rise={large} cover>
           {/* One picker while it is open: a save starts a new request
               generation, and keying it by that drew a new picker over the
               words being typed (2026-11-11: an address cleared after the
               name came back). Its writes check the generation they're in. */}
-          <PlacePicker key={`${row.id}/${prop.id}`} value={place}
+          <PlacePicker key={`${row.id}/${prop.id}`} value={place} large={large} onLarge={setLarge} offer={<PlaceSearchOffer />}
  isCurrent={() => context.currentGeneration() === context.generation}
  search={operations.searchPlaces ? (query,signal) => operations.searchPlaces!(query,signal,context) : undefined}
  onChange={(next) => { if (context.currentGeneration() === context.generation) onInput(next); }} onRemove={() => {

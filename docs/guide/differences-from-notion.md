@@ -126,7 +126,9 @@ differences in wording or help links are left out here.
 - **Deleting a synced block's original keeps its copies' content.**
 - **A block moved to another page keeps its ID**, so links to it still work.
 - **A place property is picked on a map**, and nothing typed leaves the
-  server. An administrator may add a place search provider.
+  server until its administrator turns place search on, from a place's
+  **Turn on place search** (Photon's public server) or with a provider of
+  their own.
 - **Maps draw the tiles of the server's tile server**, OpenStreetMap's unless
   an administrator changes it.
 - **The sidebar is one list** without Notion's chat and meetings tabs, which

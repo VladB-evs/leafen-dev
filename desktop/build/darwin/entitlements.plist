@@ -10,5 +10,11 @@
          platform, is signed without it. -->
     <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
     <true/>
+    <!-- Location Services, which a place's "Current location" asks for
+         (desktop/geolocation_darwin.m): under the hardened runtime macOS
+         refuses an app without it, asking no one. The store edition's
+         entitlements-store.plist carries it alone. -->
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
 </dict>
 </plist>

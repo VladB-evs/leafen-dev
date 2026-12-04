@@ -4,7 +4,7 @@ package main
 
 /*
 #cgo CFLAGS: -x objective-c -fobjc-arc
-#cgo LDFLAGS: -framework AppKit -framework WebKit -framework UniformTypeIdentifiers
+#cgo LDFLAGS: -framework AppKit -framework WebKit -framework UniformTypeIdentifiers -framework CoreLocation
 
 #include <stdbool.h>
 #include <stdlib.h>
@@ -31,7 +31,9 @@ import (
 // is never corrected, as in Notion's app, and a page and each of its frames
 // draw as they load (web_view_darwin.m); a right press opens Notion's app's
 // short menu (text_menu_darwin.m); a file input's open panel dims what its
-// accept list doesn't take (open_panel_darwin.m). All are set
+// accept list doesn't take (open_panel_darwin.m); the app's own page may ask
+// for the device's location, which macOS asks the person about once and
+// Core Location then gives (geolocation_darwin.m). All are set
 // once, before the first window is made, for every window and pop-up the
 // app opens.
 func init() {

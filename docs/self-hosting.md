@@ -1062,7 +1062,17 @@ inputs blank to retain their values, or use **Remove saved provider settings**
 to remove the configuration and disable search. Keep the administrator secret
 key together with the data directory when backing up or moving the server.
 
-Use a self-hosted or contracted Nominatim/Photon endpoint. The OSMF public
+An administrator can also turn search on from a place window: while no
+provider is set, its foot offers them **Turn on place search**, saying the
+words go to Photon's public server. Nothing is sent before it is pressed;
+pressed, it saves Photon with the public endpoint komoot runs
+(OpenStreetMap's places, no key, fair use and no promise of availability) as
+if chosen here. If that server refuses or
+fails, only a search fails; the map and the place's fields work as before.
+No one else sees the line, and it is not offered where the environment names
+or disables a provider.
+
+For heavier use, use a self-hosted or contracted Nominatim/Photon endpoint. The OSMF public
 `nominatim.openstreetmap.org` service is rejected because its
 [usage policy](https://operations.osmfoundation.org/policies/nominatim/)
 forbids generic place-search integrations. Kakao requires its REST API key;

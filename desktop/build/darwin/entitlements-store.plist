@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- The store edition's entitlements under the hardened runtime
+         (scripts/package-desktop.mjs --store): Location Services alone, which
+         a place's "Current location" asks for (desktop/geolocation_darwin.m).
+         It has no app platform, so no executable memory of its own
+         (entitlements.plist). -->
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
+</dict>
+</plist>

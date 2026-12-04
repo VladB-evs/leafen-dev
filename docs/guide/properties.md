@@ -345,10 +345,17 @@ that already have it, but nothing fills it in and it can't be added.
 
 A point on a map, with a **Name** and an **Address**. A cell opens the
 entry fields and a small map: click the map to set the point, or drag it to
-move it, or press **Current location** to use where your device is. Nothing
-typed leaves the server. Where the server's administrator has set up a place
-search provider, a search field ("Search for a location…") is added, and a
-search goes to that provider. The map
+move it, or press **Current location** to use where your device is (the
+first time, your system or browser asks to allow it; refused, the window says
+where to turn it on). With no
+point yet the map opens over the city of your device's time zone. The button
+in the map's corner (**Make the map larger**) widens the window and its map.
+Nothing typed leaves the server. Where place search is on, a search field
+("Search for a location…") runs across the top, **Current location** under
+it, and the places found are listed to choose from; a search goes to the
+server's provider. While no provider is set, the server's administrator sees
+**Turn on place search** at the foot of the window: it turns search on with
+Photon's public server ([Place search](../self-hosting.md#place-search)). The map
 view shows rows by a Place property ([Views](views.md#map-map)). In MCP schemas
 it is `PLACE`.
 
@@ -383,8 +390,8 @@ The type names in schemas are `TITLE`, `TEXT`, `NUMBER`, `SELECT`,
 - Text pasted into a Person or Date cell fills it from a member's name or
   email, or from a date the property's format or ISO 8601 can read; pasted
   "true", "1", "x" and "on" check a Checkbox.
-- A Place is picked on a map; place search exists only where the server's
-  administrator sets up a provider.
+- A Place is picked on a map; place search is on only where the server's
+  administrator turns it on.
 - Dates can be deadlines not to miss, with notices, Leafen's own.
 - Property settings have no links to a help center.
 - Two people typing in the same text cell both keep their letters.
