@@ -5,13 +5,14 @@ import { ColumnSlot } from "./ColumnListContent";
 import { addColumnAfter, columnShares, columnWeights, draggedWeights, moveColumn, removeColumn, setColumnWeights, settledWeights, sharesOf } from "./columnLayoutModel";
 import { draggedListWidth, setColumnListWidth, storedListWidth, widestListIn } from "./columnListWidth";
 import { focusEditable } from "./focus";
+import { chooseListFromGap } from "./columnGapPress";
 import { useNativeTiptapNode, useNativeTiptapUi } from "./nativeTiptapReactContext";
 import { inlineEndKey, inlineSign } from "@/lib/readingDirection";
 
 /** Layout controls keep their native policies; PM retains every child view. */
 export function NativeTiptapColumnView(props: NodeViewProps) {
   const context = useNativeTiptapNode(props);
-  const { block, adapter, graphIndex, setColumnPreview } = context;
+  const { block, adapter, graphIndex, setColumnPreview, setSelection } = context;
   const columnPreview = useNativeTiptapUi(state => state.columnPreview, new Map<string, number>());
   const cancelResize = useRef<(() => void) | null>(null);
   const [edgeResizing, setEdgeResizing] = useState<"start" | "end" | null>(null);
@@ -33,9 +34,10 @@ export function NativeTiptapColumnView(props: NodeViewProps) {
     const room = [...list?.querySelectorAll<HTMLElement>("[data-native-column]") ?? []]
       .filter((column) => column.closest("[data-native-column-list]") === list)
       .reduce((sum, column) => sum + column.getBoundingClientRect().width, 0);
-    const initial = columnWeights(columns), start = event.clientX, sign = inlineSign(event.currentTarget);
-    let weights = initial;
+    const initial = columnWeights(columns), start = event.clientX, sign = inlineSign(event.currentTarget), gap = event.currentTarget;
+    let weights = initial, moved = false;
     const update = (move: globalThis.PointerEvent) => {
+      moved ||= Math.abs(move.clientX - start) >= 4;
       weights = draggedWeights(initial, index, (move.clientX - start) * sign, room);
       const next = sharesOf(weights);
       setColumnPreview(new Map(columns.map((column, at) => [column.id, next[at]])));
@@ -48,6 +50,7 @@ export function NativeTiptapColumnView(props: NodeViewProps) {
     };
     const finish = () => {
       cancel();
+      if (!moved) { chooseListFromGap(gap, block!.parentId, setSelection); return; }
       const settled = settledWeights(weights);
       if (settled.some((weight, at) => weight !== initial[at]) && adapter.isCurrent() && !adapter.readOnly) {
         adapter.changeLayout(graph => setColumnWeights(graph, block!.id, settled));
