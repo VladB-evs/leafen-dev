@@ -216,6 +216,7 @@ export interface BlockContent {
   buttonLabel?: string; // button
   buttonTemplate?: ButtonTemplateBlock[]; // button
   buttonActionDocument?: PageButtonActionDocument; // button shared server action authority
+  clickEffect?: string; // page button: what shows once a press of it has run (lib/clickEffects)
   notionButtonPartial?: boolean; // imported button whose Notion API action/label details were hidden
   notionBlock?: unknown; // imported Notion block metadata used for normalized rendering
 }

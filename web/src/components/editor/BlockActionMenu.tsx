@@ -188,7 +188,8 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
     <BlockStripPanel kind={strip} onClose={onClose} onColor={onColor} turnInto={turnInto}
       source={{ activeColor, activeType, selectionCount, direction, choices: turnChoices }} /></>;
   if (sheet) {
-    const iconOf = (id: string) => id === "listFormat" && !listFormat?.label ? <BulletedListIcon size="regular" />
+    const iconOf = (id: string) => id === "listFormat" && listFormat?.icon ? listFormat.icon
+      : id === "listFormat" && !listFormat?.label ? <BulletedListIcon size="regular" />
       : id === "header-row" ? <TableHeaderRowIcon size="regular" /> : id === "header-column" ? <TableHeaderColumnIcon size="regular" /> : ACTION_ICONS[id];
     const rows = blockSheetGroups(actions, iconOf, t("blockHandle:menu.beta"), new Set(dimmed));
     const kindName = readOnly || panel === "main" ? image && !many ? blockTypeLabel("image") : file && !many ? file.label ?? blockTypeLabel(activeType as GraphBlockType)

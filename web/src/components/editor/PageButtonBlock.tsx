@@ -12,6 +12,7 @@ import { ButtonClickIcon, Settings } from "@/icons/leafen";
 import { WarningFillIcon } from "@/icons/leafen/automationIcons";
 import { buttonActionsRefused, buttonExecutionCanRestart, buttonTargetMissing, buttonRunNoticeText, dispatchButtonClientOutcomes, pageButtonResultFromWire } from "@/lib/buttonExecution";
 import { pageHref } from "@/lib/navigation";
+import { clickEffectOf, playClickEffect } from "@/lib/clickEffects";
 import { buttonResultRequiresConfirmation } from "@/lib/buttonExecutionContract";
 import { newId } from "@/lib/ids";
 import { dataSourcePage } from "@/lib/dataSourcePage";
@@ -84,6 +85,7 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
   const name = typeof block.content.label === "string" ? block.content.label : "";
   const label = name.trim() || blockItemText("button.newButton");
   const actions = buttonActions(block);
+  const actionRef = useRef<HTMLButtonElement>(null);
   const writable = !adapter.readOnly;
   useBlockSetupRequest(block.id, () => {
     if (!writable) return;
@@ -118,6 +120,8 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
       return;
     }
     setRunning(true);
+    // Where the button stands as it is pressed: its run may move it or leave the page.
+    const pressed = actionRef.current?.getBoundingClientRect();
     try {
       // The server runs the actions it has, so the ones just set reach it first.
       if (adapter.graphSync && !await adapter.graphSync.flush()) throw new Error("Button edits did not save.");
@@ -197,6 +201,8 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
       if (buttonResultRequiresConfirmation(result)) { setChallenge(result); return; }
       run.current = null;
       setChallenge(null);
+      const effect = clickEffectOf(block.content);
+      if (effect && pressed && !cancel) playClickEffect(effect, { x: pressed.left + pressed.width / 2, y: pressed.top + pressed.height / 2 });
     } catch (error) {
       if (buttonExecutionCanRestart(error)) { run.current = null; run.phase = undefined; setChallenge(null); }
       // One its server won't run says so, with the way to its settings, as an
@@ -226,7 +232,7 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
   const marked = setupOpen ? openWarned ?? Boolean(actionProblem) : idle;
   return <div className={styles.pageButton} data-page-button>
     <div className={styles.buttonBlock}>
-      <button type="button" className={styles.buttonAction} aria-busy={running || undefined}
+      <button ref={actionRef} type="button" className={styles.buttonAction} aria-busy={running || undefined}
         data-unnamed={name.trim() ? undefined : "true"} data-icon-tip={problem && marked && writable ? i18next.t(problem) : undefined}
         data-tip-keys={marked && writable ? blockItemText("button.clickToEdit") : undefined}
         disabled={!writable || !adapter.session || running} onClick={() => { if (idle) openSetup(); else void execute(); }}>

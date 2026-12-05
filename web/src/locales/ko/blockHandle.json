@@ -42,6 +42,15 @@
     },
     "quoteSize": "인용 크기",
     "quoteLarge": "크게",
+    "clickEffect": "클릭 효과",
+    "clickEffects": {
+      "none": "없음",
+      "confetti": "색종이",
+      "fireworks": "불꽃놀이",
+      "hearts": "하트",
+      "stars": "별",
+      "snow": "눈"
+    },
     "turnIntoPage": "페이지로 전환",
     "turnIntoInline": "인라인 데이터베이스로 전환",
     "turnIntoDatabase": "데이터베이스로 전환",

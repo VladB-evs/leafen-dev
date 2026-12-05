@@ -409,8 +409,8 @@ export function blockActionMenuItems(props: BlockActionMenuProps, menu: BlockAct
       const title = listFormat.label ?? t("blockHandle:menu.listFormat");
       child("listFormat", title);
       // A list's "목록 형식" is marked with a bulleted list, as Notion's (seen 2026-11-10).
-      if (!listFormat.label) actions[actions.length - 1].content = labelProps => <>
-        <span aria-hidden="true"><BulletedListIcon size="regular" /></span><span {...labelProps}>{title}</span></>;
+      if (listFormat.icon || !listFormat.label) actions[actions.length - 1].content = labelProps => <>
+        <span aria-hidden="true">{listFormat.icon ?? <BulletedListIcon size="regular" />}</span><span {...labelProps}>{title}</span></>;
     }
     // Several of a kind edit their icons together, and code blocks their language, after their color (blockMenuSeveral).
     const editIcon = many ? several?.onEditIcon : onEditIcon;

@@ -7,7 +7,8 @@ import { BULLETED_LIST_FORMATS, bulletedListFormat, bulletedListRun, quoteSize }
 import { Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useBlockHandleDrag } from "./useBlockHandleDrag";
 import { useTranslation } from "react-i18next";
-import { DragHandleIcon, Plus } from "@/icons/leafen";
+import { DragHandleIcon, Plus, SparkleBurstIcon } from "@/icons/leafen";
+import { CLICK_EFFECTS, clickEffectOf } from "@/lib/clickEffects";
 import { commentOnOwnBlock, emptyBlock, wordlessBlock } from "./blockOwnComment";
 import type { GraphBlock } from "@/contentGraph";
 import { copyText } from "@/lib/copyText";
@@ -514,6 +515,17 @@ export function ActiveBlockHandle({
             active: quoteSize(block) ?? "default",
             onSelect: (format) => {
               adapter.updateBlock(block, { quoteSize: format === "large" ? "large" : undefined });
+              setActionOpen(false);
+            },
+          } : block.type === "button" ? {
+            label: t("blockHandle:menu.clickEffect"),
+            icon: <SparkleBurstIcon size="regular" />,
+            checked: true,
+            formats: [["none", t("blockHandle:menu.clickEffects.none")],
+              ...CLICK_EFFECTS.map((effect) => [effect, t(`blockHandle:menu.clickEffects.${effect}`)] as const)],
+            active: clickEffectOf(block.content) ?? "none",
+            onSelect: (effect) => {
+              adapter.updateBlock(block, { clickEffect: effect === "none" ? undefined : effect });
               setActionOpen(false);
             },
           } : undefined}

@@ -42,6 +42,15 @@
     },
     "quoteSize": "Quote size",
     "quoteLarge": "Large",
+    "clickEffect": "Click effect",
+    "clickEffects": {
+      "none": "None",
+      "confetti": "Confetti",
+      "fireworks": "Fireworks",
+      "hearts": "Hearts",
+      "stars": "Stars",
+      "snow": "Snow"
+    },
     "turnIntoPage": "Turn into page",
     "turnIntoInline": "Turn into inline database",
     "turnIntoDatabase": "Turn into database",

@@ -34,6 +34,9 @@ export type BlockListFormat<Format extends string = string> = {
   formats: readonly (readonly [Format, string])[]; active: Format | null; onSelect(format: Format): void;
   /** The row's and the submenu's name, when not "목록 형식" — a quote's "인용 크기". */
   label?: string;
+  /** The row's own mark, and whether the list checks the active choice. */
+  icon?: ReactNode;
+  checked?: boolean;
 };
 
 /** A plain row of a submenu that runs one action, as an image's "추가 옵션"; one that `opens` another list leads there instead. */
@@ -86,7 +89,7 @@ export function blockSubmenuChoices(kind: BlockSubmenu, source: BlockSubmenuSour
       const heading = phone ? undefined : kind === "listFormat" ? listFormat?.label ?? t("menu.listFormat")
         : kind === "language" ? t("menu.codeLanguage") : undefined;
       return own.formats.map(([format, marker], index) => ({ id: format, label: marker, group: index === 0 ? heading : undefined,
-        checked: kind === "language" && own.active === format, entry: { id: format, label: marker, icon: null, run: () => own.onSelect(format) } }));
+        checked: (kind === "language" || own.checked === true) && own.active === format, entry: { id: format, label: marker, icon: null, run: () => own.onSelect(format) } }));
     })() : [];
   const label = kind === "listFormat" && listFormat?.label ? listFormat.label
     : t(kind === "turn" ? "menu.turnInto" : kind === "direction" ? "menu.textDirection" : kind === "more" ? "media.moreOptions"
