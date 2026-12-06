@@ -411,6 +411,13 @@ iframe.videoPlayer {
 .fileEmbedRow {
   padding: 2px;
 }
+/* An embed has no caret beside it, as Notion's ("nothing after it and no
+   caret", LinkEmbedBlock). The browser's, drawn on the edge of the row the
+   frame is in, stood as a thin line the frame's height along its side. Its
+   caption and other lines keep their own caret color. */
+:global([data-native-block][data-kind="embed"]) {
+  caret-color: transparent;
+}
 /* The frame lets the pointer go while a handle is dragged over it. */
 .embedBlock[data-resizing] :is(iframe, .linkedPicture),
 .videoBlock[data-resizing] .videoPlayer {
@@ -434,9 +441,10 @@ iframe.videoPlayer {
 .embedBlock[data-resizing] .bottomHandle {
   opacity: 1;
 }
-/* Inside another block a framed block's handles stand at its end side
-   alone (BlockCornerHandles), as Notion's (seen 2026-11-27 at 1440). */
-:global([data-block-id]:not([data-depth="0"])) :is(.imageResizeHandle, .cornerHandle)[data-grip-start] {
+/* Inside another block a picture's or a video's side handles stand at its end
+   side alone (BlockCornerHandles), as Notion's (seen 2026-11-27 at 1440); an
+   embed keeps both. */
+:global([data-block-id]:not([data-depth="0"])) .imageResizeHandle[data-grip-start] {
   display: none;
 }
 /* Notion's foot handle (seen 2026-10-31): 15px across the frame's foot, on

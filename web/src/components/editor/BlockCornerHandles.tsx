@@ -9,9 +9,11 @@ import { readsRightToLeft } from "@/lib/readingDirection";
  * block_width, keptBlockWidth) — or `whole` where it stepped to the column's
  * own block, which keeps no width, or `full` where it stepped to the widest
  * past the column, kept as full width (keptWidthPatch); none for a drag of
- * its height alone. Its box's height in pixels.
+ * its height alone. Its box's height in pixels. `align` is "right" where a
+ * drag of an embed's start side inside another block holds its end side: a
+ * frame at its column's start stands at its end then, kept as its alignment.
  */
-export type BlockBoxSize = { width: number; height: number; block?: number; whole?: boolean; full?: boolean };
+export type BlockBoxSize = { width: number; height: number; block?: number; whole?: boolean; full?: boolean; align?: "right" };
 
 /** The kinds of framed block a drag sizes, each with Notion's least size. */
 export type ResizedBlockKind = "image" | "video" | "audio" | "pdf" | "embed";
@@ -208,10 +210,11 @@ export function letGoOfTextForResize() {
  * side sizes the width alone and one at the foot the height alone; with
  * "sides", as its video block's (seen 2026-11-01), only the side pills; an
  * uploaded document's embed takes some of them (ManagedEmbedBlock).
- * Inside another block the side pills, and an embed's corners, stand at its
- * end side alone (data-grip-start hides the others there), as Notion's (seen
- * 2026-11-27 at 1440 in a column and a toggle: a picture's, a video's and an
- * embed's at their right however aligned; a PDF keeps both corners).
+ * Inside another block a picture's and a video's side pills stand at its end
+ * side alone (data-grip-start hides the other there), as Notion's (seen
+ * 2026-11-27 at 1440 in a column and a toggle; a PDF keeps both corners). An
+ * embed keeps all of its handles there: a drag of its start side holds its
+ * end side, as the frame's column leaves it no room to grow at its start.
  */
 export function BlockCornerHandles({ kind, figureRef, boxRef, grips = "corners", onSize, onEnd }: {
   kind: ResizedBlockKind;
@@ -235,12 +238,14 @@ export function BlockCornerHandles({ kind, figureRef, boxRef, grips = "corners",
     // "left" and "right" are its start and end grips: turned over where the page reads from the right.
     const outward = (grip === "right" || grip === "cornerRight") !== readsRightToLeft(figure) ? 1 : -1;
     const share = frameDragShare(event.currentTarget, figure, kind, outward, event.clientX);
+    // A frame at its column's start has no room there: dragged from its start side it takes its end side.
+    const holdsEnd = kind === "embed" && (grip === "left" || grip === "cornerLeft") && insideAnotherBlock(figure) && figure.dataset.align === "left";
     function sizeAt(x: number, y: number): BlockBoxSize {
       const height = steppedFrameHeight(startHeight + (grip === "left" || grip === "right" ? 0 : y - startY), kind);
       // The foot sizes the height alone, its width kept as it is.
       if (grip === "bottom") return { width: share.start, height };
-      const width = share.at(x);
-      return { width, height, block: share.blockOf(width), whole: share.whole(width), full: share.full(width) };
+      const width = share.at(x), whole = share.whole(width);
+      return { width, height, block: share.blockOf(width), whole, full: share.full(width), align: holdsEnd && !whole ? "right" : undefined };
     }
     function move(next: PointerEvent) {
       latest = sizeAt(next.clientX, next.clientY);
@@ -272,14 +277,13 @@ export function BlockCornerHandles({ kind, figureRef, boxRef, grips = "corners",
   return <>
     {grips === "edges" || grips === "sides" ? (["left", "right"] as const).map((side) => (
       <button key={side} type="button" className={`${styles.imageResizeHandle} ${side === "left" ? styles.imageResizeLeft : styles.imageResizeRight}`}
-        tabIndex={-1} data-edge-handle={side} data-grip-start={side === startSide ? "" : undefined} aria-label={sideName(side)}
+        tabIndex={-1} data-edge-handle={side} data-grip-start={kind !== "embed" && side === startSide ? "" : undefined} aria-label={sideName(side)}
         onPointerDown={(event) => start(side, event)} />
     )) : null}
     {grips === "edges" || grips === "foot" || grips === "corners-foot" ? <button type="button" className={styles.bottomHandle} tabIndex={-1}
       data-edge-handle="bottom" aria-label={blockItemText("common.resize")} onPointerDown={(event) => start("bottom", event)} /> : null}
     {grips !== "sides" && grips !== "foot" ? (["left", "right"] as const).map((side) => (
-      <button key={side} type="button" className={styles.cornerHandle} data-side={side} tabIndex={-1}
-        data-grip-start={kind === "embed" && side === startSide ? "" : undefined} aria-label={sideName(side)}
+      <button key={side} type="button" className={styles.cornerHandle} data-side={side} tabIndex={-1} aria-label={sideName(side)}
         onPointerDown={(event) => start(side === "left" ? "cornerLeft" : "cornerRight", event)}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path fillRule="evenodd" strokeWidth="1.5" d={CORNER} /></svg>
       </button>

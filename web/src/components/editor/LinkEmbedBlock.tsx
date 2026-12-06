@@ -65,7 +65,7 @@ export function EmbedBlock({ adapter, block, nested = false }: { adapter: Native
   // or not (Notion's, seen 2026-11-11: 400 × 336 and 400 × 65; a column 337 wide, 337), where
   // its alignment puts it (fileBlockAlignment: centred under the page, at the start in a toggle).
   const box = dragged ? undefined : embedBoxWidth(block);
-  const align = fileBlockAlignment(block.content.align, nested);
+  const align = dragged?.align ?? fileBlockAlignment(block.content.align, nested);
   // Its handle and wash go by the empty row, 2px in from the place it keeps (BlockEmptyPopover's sides).
   const boxed = (row: ReactNode) => box ? <div style={{ width: embedBoxFrameWidth(box, 6),
     marginInlineStart: align === "left" ? 0 : "auto", marginInlineEnd: align === "right" ? 0 : "auto" }}>
@@ -161,7 +161,8 @@ export function EmbedBlock({ adapter, block, nested = false }: { adapter: Native
           <BlockCornerHandles kind="embed" figureRef={figureRef} boxRef={boxRef} grips="edges" onSize={setDragged} onEnd={(size) => {
             setDragged(null);
             const patch = keptWidthPatch(size, block.content);
-            if (size && (patch || size.height !== storedHeight)) adapter.updateBlock(block, { ...patch, height: size.height });
+            const aligned = size?.align ? { align: size.align } : null;
+            if (size && (patch || aligned || size.height !== storedHeight)) adapter.updateBlock(block, { ...patch, ...aligned, height: size.height });
           }} />
         </> : null}
       </div>

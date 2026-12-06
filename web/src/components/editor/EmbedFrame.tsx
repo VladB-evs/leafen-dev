@@ -14,8 +14,10 @@ export const EMBED_FRAME_HEIGHT = 320;
 /**
  * An embed's size as its handles leave it: its figure's ref and attributes,
  * the height of a frame that has its own, and a drag's moves and end. The end
- * keeps the block's px width (keptWidthPatch) and, where the frame has a
- * height of its own rather than its media's shape, that height.
+ * keeps the block's px width (keptWidthPatch), its alignment where a drag
+ * of its start side inside another block moved it to its end side, and,
+ * where the frame has a height of its own rather than its media's shape,
+ * that height.
  */
 export function useEmbedSize(adapter: NativeEditorGraphAdapter, block: GraphBlock, nested: boolean,
   { defaultHeight = EMBED_FRAME_HEIGHT, captionUnder = true }: { defaultHeight?: number; captionUnder?: boolean } = {}) {
@@ -25,7 +27,7 @@ export function useEmbedSize(adapter: NativeEditorGraphAdapter, block: GraphBloc
   const storedHeight = typeof block.content.height === "number" && block.content.height > 0 ? block.content.height : undefined;
   const width = dragged?.width ?? storedWidth, height = dragged?.height ?? storedHeight ?? defaultHeight;
   const box = dragged ? undefined : embedBoxWidth(block);
-  const align = fileBlockAlignment(block.content.align, nested);
+  const align = dragged?.align ?? fileBlockAlignment(block.content.align, nested);
   // Its caption sits under its frame at its width, as a link's embed's (Notion's, seen 2026-11-11; an
   // uploaded picture's, PDF's and HTML file's under their block, seen 2026-11-30).
   useCaptionUnder(captionUnder ? figureRef : noCaption, `${box ?? ""}\n${width ?? ""}\n${align}`);
@@ -41,8 +43,9 @@ export function useEmbedSize(adapter: NativeEditorGraphAdapter, block: GraphBloc
       setDragged(null);
       const patch = keptWidthPatch(size, block.content);
       if (!size) return;
-      if (ownHeight && (patch || size.height !== storedHeight)) adapter.updateBlock(block, { ...patch, height: size.height });
-      else if (!ownHeight && patch) adapter.updateBlock(block, patch);
+      const aligned = size.align ? { align: size.align } : null;
+      if (ownHeight && (patch || aligned || size.height !== storedHeight)) adapter.updateBlock(block, { ...patch, ...aligned, height: size.height });
+      else if (!ownHeight && (patch || aligned)) adapter.updateBlock(block, { ...patch, ...aligned });
     },
   };
 }
